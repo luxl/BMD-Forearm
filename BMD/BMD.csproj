@@ -12,10 +12,8 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="dfg\" />
       <Folder Include="frontend\packages\" />
       <Folder Include="frontend\packages\bmd-ui\public\" />
-      <Folder Include="wwwroot\" />
     </ItemGroup>
 
 </Project>
