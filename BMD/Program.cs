@@ -9,9 +9,13 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// 'UseDefaultFiles' will default to use 'index.html', should before 'UseStaticFiles'
-app.UseDefaultFiles();
-app.UseStaticFiles();
+if (app.Environment.IsProduction())
+{
+    // 'UseDefaultFiles' will default to use 'index.html', should before 'UseStaticFiles'
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+}
+
 
 app.UseRouting();
 app.UseAuthorization();
