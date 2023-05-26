@@ -12,8 +12,30 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="frontend\packages\" />
-      <Folder Include="frontend\packages\bmd-ui\public\" />
+        <Content Remove="frontend\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Update="vplus-medical.pfx">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
+      <None Remove="frontend\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Remove="frontend\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <EmbeddedResource Remove="frontend\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <_ContentIncludedByDefault Remove="frontend\package.json" />
+      <_ContentIncludedByDefault Remove="frontend\packages\bmd-ui\package.json" />
+      <_ContentIncludedByDefault Remove="frontend\packages\bmd-ui\tsconfig.json" />
+      <_ContentIncludedByDefault Remove="frontend\packages\bmd-ui\tsconfig.node.json" />
+      <_ContentIncludedByDefault Remove="frontend\tsconfig.json" />
     </ItemGroup>
 
 </Project>

@@ -15,6 +15,7 @@ app.UseStaticFiles();
 
 app.UseRouting();
 app.UseAuthorization();
+
 // 'UseEndpoints' should be put before 'UseSpa' 
 app.UseEndpoints(endpoints =>
 {
