@@ -13,6 +13,7 @@
 
     <ItemGroup>
         <Content Remove="frontend\**" />
+        <Content Remove="BMD-MainController\**" />
     </ItemGroup>
 
     <ItemGroup>
@@ -20,14 +21,17 @@
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       </None>
       <None Remove="frontend\**" />
+      <None Remove="BMD-MainController\**" />
     </ItemGroup>
 
     <ItemGroup>
       <Compile Remove="frontend\**" />
+      <Compile Remove="BMD-MainController\**" />
     </ItemGroup>
 
     <ItemGroup>
       <EmbeddedResource Remove="frontend\**" />
+      <EmbeddedResource Remove="BMD-MainController\**" />
     </ItemGroup>
 
     <ItemGroup>
