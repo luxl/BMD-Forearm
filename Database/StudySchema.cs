@@ -8,6 +8,7 @@
 using LinqToDB;
 using LinqToDB.Mapping;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -62,6 +63,12 @@ namespace DataModel
 			/// </summary>
 			[Association(CanBeNull = false, ThisKey = nameof(PatientSex), OtherKey = nameof(PatientSchema.Sex.Sex1))]
 			public PatientSchema.Sex Patientsexfkey { get; set; } = null!;
+
+			/// <summary>
+			/// study_protocol_study_id_fkey backreference
+			/// </summary>
+			[Association(ThisKey = nameof(Id), OtherKey = nameof(ProtocolSchema.StudyProtocol.StudyId))]
+			public IEnumerable<ProtocolSchema.StudyProtocol> StudyProtocols { get; set; } = null!;
 
 			/// <summary>
 			/// study_requesting_department_id_fkey
