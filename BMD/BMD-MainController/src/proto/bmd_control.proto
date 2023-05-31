@@ -1,0 +1,85 @@
+syntax = "proto3";
+package bmd_control;
+import "google/protobuf/empty.proto";
+
+service Movement {
+    rpc MoveScanTable(MoveScanTableReq) returns (CmdResp);
+    rpc StopMoveScanTable(StopMoveScanTableReq) returns (CmdResp);
+    rpc MoveScanArm(MoveScanArmReq) returns (CmdResp);
+    rpc StopMoveScanArm(StopMoveScanTableReq) returns (CmdResp);
+}
+
+service Scanning {
+    rpc StartScan (StartScanReq) returns (CmdResp);
+    rpc PauseScan (PauseScanReq) returns (CmdResp);
+    rpc ResumeScan (ResumeScanReq) returns (CmdResp);
+    rpc CancelScan (CancelScanReq) returns (CmdResp);
+    rpc ImageData (google.protobuf.Empty) returns (stream RawImageData);
+}
+
+service Tube {
+    rpc StartExposure(StartExposureReq) returns (CmdResp);
+    rpc StopExposure(StopExposureReq) returns (CmdResp);
+}
+
+message CmdResp {
+    int32 code = 1;
+    string desc = 2;
+}
+
+message MoveScanTableReq {
+    float position = 1;
+}
+
+message StopMoveScanTableReq {
+
+}
+
+message MoveScanArmReq {
+    float position = 1;
+}
+
+message StopMoveScanArmReq {
+
+}
+
+message StartScanReq {
+    float scan_length = 1;
+    float scan_width = 2;
+    float tube_voltage = 3;
+    float tube_current = 4;
+}
+
+message PauseScanReq {
+
+}
+
+message ResumeScanReq {
+
+}
+
+message CancelScanReq {
+
+}
+
+message RawImageData {
+    bytes data = 1;
+}
+
+message StartExposureReq {
+
+}
+
+message StopExposureReq {
+
+}
+
+message DeviceStatus {
+    float table_position = 1;
+    float table_speed = 2;
+    float arm_position = 3;
+    float arm_speed = 4;
+    bool is_exposure = 5;
+    bool is_scanning = 6;
+    bool is_emergency_stop = 7;
+}
