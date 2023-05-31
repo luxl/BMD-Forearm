@@ -38,9 +38,8 @@ namespace DataModel
 		[Table("analysis", Schema = "analysis")]
 		public class Analysis
 		{
-			[Column("id"     , IsPrimaryKey = true )] public Guid   Id     { get; set; } // uuid
-			[Column("scan_id"                      )] public Guid   ScanId { get; set; } // uuid
-			[Column("type"   , CanBeNull    = false)] public string Type   { get; set; } = null!; // text
+			[Column("id"  , IsPrimaryKey = true )] public Guid   Id   { get; set; } // uuid
+			[Column("type", CanBeNull    = false)] public string Type { get; set; } = null!; // text
 
 			#region Associations
 			/// <summary>
@@ -54,12 +53,6 @@ namespace DataModel
 			/// </summary>
 			[Association(ThisKey = nameof(Id), OtherKey = nameof(AnalysisResult.Id))]
 			public IEnumerable<AnalysisResult> AnalysisResults { get; set; } = null!;
-
-			/// <summary>
-			/// analysis_scan_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(ScanId), OtherKey = nameof(ScanSchema.Scan.Id))]
-			public ScanSchema.Scan Scan { get; set; } = null!;
 
 			/// <summary>
 			/// analysis_type_type_fk

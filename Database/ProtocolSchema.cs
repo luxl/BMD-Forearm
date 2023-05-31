@@ -26,6 +26,10 @@ namespace DataModel
 
 			public ITable<Protocol>         Protocols         => _dataContext.GetTable<Protocol>();
 			public ITable<ProtocolTemplate> ProtocolTemplates => _dataContext.GetTable<ProtocolTemplate>();
+			/// <summary>
+			/// ProtocolId
+			/// </summary>
+			public ITable<StudyProtocol>    StudyProtocols    => _dataContext.GetTable<StudyProtocol>();
 
 			public DataContext(IDataContext dataContext)
 			{
@@ -69,6 +73,31 @@ namespace DataModel
 			#endregion
 		}
 
+		/// <summary>
+		/// ProtocolId
+		/// </summary>
+		[Table("study_protocol", Schema = "protocol")]
+		public class StudyProtocol
+		{
+			/// <summary>
+			/// ProtocolId
+			/// </summary>
+			[Column("protocol_id", IsPrimaryKey = true)] public Guid ProtocolId { get; set; } // uuid
+			/// <summary>
+			/// StudyId
+			/// </summary>
+			[Column("study_id"                        )] public Guid StudyId    { get; set; } // uuid
+			[Column("index"                           )] public int  Index      { get; set; } // integer
+
+			#region Associations
+			/// <summary>
+			/// study_protocol_study_id_fkey
+			/// </summary>
+			[Association(CanBeNull = false, ThisKey = nameof(StudyId), OtherKey = nameof(StudySchema.Study.Id))]
+			public StudySchema.Study Study { get; set; } = null!;
+			#endregion
+		}
+
 		#region Table Extensions
 		public static Protocol? Find(this ITable<Protocol> table, Guid id)
 		{
@@ -88,6 +117,16 @@ namespace DataModel
 		public static Task<ProtocolTemplate?> FindAsync(this ITable<ProtocolTemplate> table, Guid id, CancellationToken cancellationToken = default)
 		{
 			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+		}
+
+		public static StudyProtocol? Find(this ITable<StudyProtocol> table, Guid protocolId)
+		{
+			return table.FirstOrDefault(e => e.ProtocolId == protocolId);
+		}
+
+		public static Task<StudyProtocol?> FindAsync(this ITable<StudyProtocol> table, Guid protocolId, CancellationToken cancellationToken = default)
+		{
+			return table.FirstOrDefaultAsync(e => e.ProtocolId == protocolId, cancellationToken);
 		}
 		#endregion
 	}
