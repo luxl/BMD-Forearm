@@ -71,12 +71,6 @@ namespace DataModel
 
 			#region Associations
 			/// <summary>
-			/// analysis_scan_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(AnalysisSchema.Analysis.ScanId))]
-			public IEnumerable<AnalysisSchema.Analysis> Analyses { get; set; } = null!;
-
-			/// <summary>
 			/// protocol_scan_scan_id_fkey backreference
 			/// </summary>
 			[Association(ThisKey = nameof(Id), OtherKey = nameof(ScanSchema.ProtocolScan.ScanId))]
