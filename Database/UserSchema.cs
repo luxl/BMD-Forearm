@@ -103,8 +103,9 @@ namespace DataModel
 		[Table("login_user_password", Schema = "user")]
 		public class LoginUserPassword
 		{
-			[Column("id"      , IsPrimaryKey = true )] public Guid   Id       { get; set; } // uuid
-			[Column("password", CanBeNull    = false)] public string Password { get; set; } = null!; // text
+			[Column("id"           , IsPrimaryKey = true )] public Guid   Id           { get; set; } // uuid
+			[Column("password_hash", CanBeNull    = false)] public string PasswordHash { get; set; } = null!; // text
+			[Column("salt"         , CanBeNull    = false)] public string Salt         { get; set; } = null!; // text
 
 			#region Associations
 			/// <summary>
