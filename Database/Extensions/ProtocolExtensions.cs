@@ -111,5 +111,77 @@ namespace DataModel
         }
 
         #endregion
+
+        #region Find
+        public static Task<StudyProtocol[]> FindByStudyIdAsync(this ITable<StudyProtocol> table, Guid studyId, CancellationToken cancel = default)
+            => table.Where(ps => ps.StudyId == studyId).ToArrayAsync(cancel);
+        #endregion
+
+        #region Delete
+        #region StudyProtocol
+        public static Task<int> DeleteDbAsync(this StudyProtocol studyProtocol, IDataContext db, CancellationToken cancel = default)
+            => db.DeleteAsync(studyProtocol, null, null, null, null, TableOptions.NotSet, cancel);
+
+        public static Task<int> DeleteByProtocolIdAsync(this ITable<StudyProtocol> table, Guid protocolId, CancellationToken cancel = default)
+            => table.Where(ps => ps.ProtocolId == protocolId).DeleteAsync(cancel);
+
+        public static Task<int> DeleteByScanIdAsync(this ITable<StudyProtocol> table, Guid studyId, CancellationToken cancel = default)
+            => table.Where(ps => ps.StudyId == studyId).DeleteAsync(cancel);
+        #endregion
+
+        #region ProtocolTemplate
+        public static Task<int> DeleteDbAsync(this ProtocolTemplate protocolTemplate, IDataContext db, CancellationToken cancel = default)
+            => db.DeleteAsync(protocolTemplate, null, null, null, null, TableOptions.NotSet, cancel);
+
+        public static Task<int> DeleteByIdAsync(this ITable<ProtocolTemplate> table, Guid protocolTemplateId, CancellationToken cancel = default)
+            => table.Where(s => s.Id == protocolTemplateId).DeleteAsync(cancel);
+
+        public static async Task FullDeleteAsync(this ProtocolTemplate protocolTemplate, IDataContext db, CancellationToken cancel = default)
+        {
+            await protocolTemplate.DeleteDbAsync(db, cancel);
+            var protocolContext = new ProtocolSchema.DataContext(db);
+            await protocolContext.Protocols.DeleteByIdAsync(protocolTemplate.Id, cancel);
+        }
+
+        public static async Task FullDeleteAsync(this ITable<ProtocolTemplate> table, Guid protocolTemplateId, IDataContext db, CancellationToken cancel = default)
+        {
+            await table.DeleteByIdAsync(protocolTemplateId, cancel);
+            var protocolContext = new ProtocolSchema.DataContext(db);
+            await protocolContext.Protocols.DeleteByIdAsync(protocolTemplateId, cancel);
+        }
+        #endregion
+
+        #region Protocol
+        public static Task<int> DeleteDbAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
+            => db.DeleteAsync(protocol, null, null, null, null, TableOptions.NotSet, cancel);
+
+        public static Task<int> DeleteByIdAsync(this ITable<Protocol> table, Guid protocolId, CancellationToken cancel = default)
+            => table.Where(a => a.Id == protocolId).DeleteAsync(cancel);
+
+        private static async Task ProtocolDeleteRelatedAsync(Guid protocolId, IDataContext db, CancellationToken cancel = default)
+        {
+            var scanContext = new ScanSchema.DataContext(db);
+            var protocolScans = await scanContext.ProtocolScans.FindByProtocolIdAsync(protocolId, cancel);
+            await scanContext.ProtocolScans.DeleteByProtocolIdAsync(protocolId, cancel);
+
+            foreach(var sid in protocolScans.Select(ps => ps.ScanId)) 
+            {
+                await scanContext.Scans.FullDeleteByIdAsync(sid, db, cancel);
+            }
+        }
+
+        public static async Task FullDeleteDbAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
+        {
+            await ProtocolDeleteRelatedAsync(protocol.Id, db, cancel);
+            await protocol.DeleteDbAsync(db, cancel);
+        }
+
+        public static async Task FullDeleteByIdAsync(this ITable<Protocol> table, Guid protocolId, IDataContext db, CancellationToken cancel = default)
+        {
+            await ProtocolDeleteRelatedAsync(protocolId, db, cancel);
+            await table.DeleteByIdAsync(protocolId, cancel);
+        }
+        #endregion
+        #endregion
     }
 }

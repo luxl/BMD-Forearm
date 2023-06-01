@@ -17,7 +17,7 @@ namespace DataModel
         public static Task<int> InsertToDbAsync(this ImageRoi imageRoi, IDataContext db, CancellationToken cancel = default)
             => db.InsertAsync(imageRoi, null, null, null, null, TableOptions.NotSet, cancel);
         #endregion
-        
+
         #region Update
         public static Task<int> UpdateDbAsync(this Image image, IDataContext db, CancellationToken cancel = default)
             => db.UpdateAsync(image, null, null, null, null, TableOptions.NotSet, cancel);
@@ -31,7 +31,122 @@ namespace DataModel
         public static Task<int> UpdateDbAsync(this ImageRoi imageRoi, IDataContext db, CancellationToken cancel = default)
             => db.UpdateAsync(imageRoi, null, null, null, null, TableOptions.NotSet, cancel);
         #endregion
-        
+
+        #region Delete
+        public static Task<int> DeleteDbAsync(this Image image, IDataContext db, CancellationToken cancel = default)
+            => db.DeleteAsync(image, null, null, null, null, TableOptions.NotSet, cancel);
+
+        public static Task<int> DeleteDbAsync(this ImageAffine imageAffine, IDataContext db, CancellationToken cancel = default)
+            => db.DeleteAsync(imageAffine, null, null, null, null, TableOptions.NotSet, cancel);
+
+        public static Task<int> DeleteDbAsync(this ImageShape imageShape, IDataContext db, CancellationToken cancel = default)
+            => db.DeleteAsync(imageShape, null, null, null, null, TableOptions.NotSet, cancel);
+
+        public static Task<int> DeleteDbAsync(this ImageRoi imageRoi, IDataContext db, CancellationToken cancel = default)
+            => db.DeleteAsync(imageRoi, null, null, null, null, TableOptions.NotSet, cancel);
+
+        public static Task<int> DeleteByIdAsync(this ITable<Image> table, Guid imgId, CancellationToken cancel = default)
+            => table.Where(img => img.Id == imgId).DeleteAsync(cancel);
+
+        public static Task<int> DeleteByIdAsync(this ITable<ImageAffine> table, Guid imgId, CancellationToken cancel = default)
+            => table.Where(img => img.Id == imgId).DeleteAsync(cancel);
+
+        public static Task<int> DeleteByIdAsync(this ITable<ImageShape> table, Guid imgId, CancellationToken cancel = default)
+            => table.Where(img => img.Id == imgId).DeleteAsync(cancel);
+
+        public static Task<int> DeleteByIdAsync(this ITable<ImageRoi> table, Guid imgId, CancellationToken cancel = default)
+            => table.Where(img => img.Id == imgId).DeleteAsync(cancel);
+
+        public static async Task DeleteAffineAsync(this Image image, IDataContext db, CancellationToken cancel = default)
+        {
+            if (image.ImageAffine != null)
+            {
+                await image.ImageAffine.DeleteDbAsync(db, cancel);
+            }
+        }
+
+        public static async Task DeleteShapeAsync(this Image image, IDataContext db, CancellationToken cancel = default)
+        {
+            if (image.ImageShape != null)
+            {
+                await image.ImageShape.DeleteDbAsync(db, cancel);
+            }
+        }
+
+        public static async Task DeleteRoiAsync(this Image image, IDataContext db, CancellationToken cancel = default)
+        {
+            if (image.ImageRoi != null)
+            {
+                await image.ImageRoi.DeleteDbAsync(db, cancel);
+            }
+        }
+
+        /// <summary>
+        /// This method will delete the following elements:
+        /// <list>
+        /// <item>
+        /// <description>Image</description>
+        /// </item>
+        /// <item>
+        /// <description>ImageAffine</description>
+        /// </item>
+        /// <item>
+        /// <description>ImageShape</description>
+        /// </item>
+        /// <item>
+        /// <description>ImageRoi</description>
+        /// </item>
+        /// <item>
+        /// <description>Blob</description>
+        /// </item>
+        /// </list>
+        /// </summary>
+        /// <returns>Task</returns>
+        public static async Task FullDeleteDbAsync(this Image image, IDataContext db, CancellationToken cancel = default)
+        {
+            await image.DeleteAffineAsync(db, cancel);
+            await image.DeleteShapeAsync(db, cancel);
+            await image.DeleteRoiAsync(db, cancel);
+            await image.DeleteDbAsync(db, cancel);
+            var blob = await image.GetBlob(db, cancel);
+            await blob.DeleteDbAsync(db, cancel);
+        }
+
+        /// <summary>
+        /// This method will delete the following elements:
+        /// <list>
+        /// <item>
+        /// <description>Image</description>
+        /// </item>
+        /// <item>
+        /// <description>ImageAffine</description>
+        /// </item>
+        /// <item>
+        /// <description>ImageShape</description>
+        /// </item>
+        /// <item>
+        /// <description>ImageRoi</description>
+        /// </item>
+        /// <item>
+        /// <description>Blob</description>
+        /// </item>
+        /// </list>
+        /// </summary>
+        /// <returns>Task</returns>
+        public static async Task FullDeleteDbAsync(this ITable<Image> table, Guid imgId, IDataContext db, CancellationToken cancel = default)
+        {
+            var imgContext = new ImageSchema.DataContext(db);
+
+            await imgContext.ImageAffines.DeleteByIdAsync(imgId, cancel);
+            await imgContext.ImageShapes.DeleteByIdAsync(imgId, cancel);
+            await imgContext.ImageRois.DeleteByIdAsync(imgId, cancel);
+            await table.DeleteByIdAsync(imgId, cancel);
+
+            var blobContext = new StorageSchema.DataContext(db);
+            await blobContext.Blobs.DeleteByIdAsync(imgId, cancel);
+        }
+        #endregion
+
         #region FullInsertImageToDbAsync
         public static async Task InsertImageToDbAsync(this Image image, ImageAffine imageAffine, ImageShape imageShape, IDataContext db, CancellationToken cancel = default)
         {
@@ -39,6 +154,16 @@ namespace DataModel
             await imageAffine.InsertToDbAsync(db, cancel);
             await imageShape.InsertToDbAsync(db, cancel);
         }
+        #endregion
+
+        #region GetBlob
+        public static async Task<StorageSchema.Blob> GetBlob(this Image image, IDataContext db, CancellationToken cancel = default)
+        {
+            var blobContext = new StorageSchema.DataContext(db);
+            var blob = (await blobContext.Blobs.FindAsync(image.Id, cancel)) ?? throw new Exception($"Image Blob with id {image.Id} not exits");
+            return blob;
+        }
+
         #endregion
     }
 }
