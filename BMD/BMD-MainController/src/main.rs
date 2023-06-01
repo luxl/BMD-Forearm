@@ -1,5 +1,6 @@
 mod controller;
-mod rtos_comm;
+mod hw_comm;
+mod mock;
 
 use crate::controller::serve;
 
