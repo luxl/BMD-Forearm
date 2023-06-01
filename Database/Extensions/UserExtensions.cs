@@ -1,6 +1,4 @@
-﻿using DataModel;
-using LinqToDB;
-using System.Security.Cryptography;
+﻿using LinqToDB;
 
 namespace DataModel
 {
@@ -72,7 +70,7 @@ namespace DataModel
 
         #endregion
 
-        // TODO: GetSetting, ModifySetting
+        // TODO: GetSetting, UpdateSetting
         #region Login User Setting
 
 

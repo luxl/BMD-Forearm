@@ -17,7 +17,7 @@ namespace DataModel
         public static Task<int> InsertToDbAsync(this ImageRoi imageRoi, IDataContext db, CancellationToken cancel = default)
             => db.InsertAsync(imageRoi, null, null, null, null, TableOptions.NotSet, cancel);
         #endregion
-        
+
         #region Update
         public static Task<int> UpdateDbAsync(this Image image, IDataContext db, CancellationToken cancel = default)
             => db.UpdateAsync(image, null, null, null, null, TableOptions.NotSet, cancel);
@@ -143,7 +143,7 @@ namespace DataModel
             await table.DeleteByIdAsync(imgId, cancel);
 
             var blobContext = new StorageSchema.DataContext(db);
-            await blobContext.Blobs.DeleteByIdAsync(imgId,cancel);
+            await blobContext.Blobs.DeleteByIdAsync(imgId, cancel);
         }
         #endregion
 
