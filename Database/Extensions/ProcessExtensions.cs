@@ -1,5 +1,4 @@
 ﻿using LinqToDB;
-using static DataModel.AnalysisSchema;
 
 namespace DataModel
 {
@@ -66,20 +65,6 @@ namespace DataModel
         {
             process.UpdateStatus(status);
             return process.UpdateDbAsync(db, cancel);
-        }
-
-        public static async Task<Process> GetProcess(this AnalysisProcess analysisProcess, IDataContext db, CancellationToken cancel = default)
-        {
-            var processContext = new ProcessSchema.DataContext(db);
-            var process = await processContext.Processes.FindAsync(analysisProcess.Id, cancel) ?? throw new Exception($"Cannot find process with id {analysisProcess.Id}");
-            return process;
-        }
-
-        public static async Task<Process> GetProcess(this ScanProcess scanProcess, IDataContext db, CancellationToken cancel = default)
-        {
-            var processContext = new ProcessSchema.DataContext(db);
-            var process = await processContext.Processes.FindAsync(scanProcess.Id, cancel) ?? throw new Exception($"Cannot find process with id {scanProcess.Id}");
-            return process;
         }
 
         public static async Task<int> UpdateStatusAsync(this AnalysisProcess analysisProcess, string status, IDataContext db, CancellationToken cancel = default)
@@ -149,7 +134,6 @@ namespace DataModel
             return await process.SetFinishedAsync(db, cancel);
         }
         #endregion
-        #endregion
 
         #region GetProcess
         public static async Task<Process> GetProcess(this AnalysisProcess analysisProcess, IDataContext db, CancellationToken cancel = default)
@@ -209,15 +193,19 @@ namespace DataModel
 
         public static async Task FullDeleteByAnalysisIdAsync(this ITable<AnalysisProcess> table, Guid analysisId, IDataContext db, CancellationToken cancel = default)
         {
-            var processContext = new ProcessSchema.DataContext(db);
-            var pid = await table.Where(ap => ap.AnalysisId == analysisId).Select(ap => ap.Id).SingleAsync(cancel);
+            Guid? trypid = await table.Where(ap => ap.AnalysisId == analysisId).Select(ap => ap.Id).SingleOrDefaultAsync(cancel);
+            if(trypid != null)
+            {
+                var processContext = new ProcessSchema.DataContext(db);
+                var pid = trypid.Value;
+                await processContext.Processes.DeleteByIdAsync(pid, cancel);
+                await table.DeleteByAnalysisIdAsync(analysisId, cancel);
+            }
 
-            await processContext.Processes.DeleteByIdAsync(pid, cancel);
-            await table.DeleteByAnalysisIdAsync(analysisId, cancel);
         }
         #endregion
 
-        #region AnalysisProcess
+        #region ScanProcess
         public static Task<int> DeleteDbAsync(this ScanProcess scanProcess, IDataContext db, CancellationToken cancel = default)
             => db.DeleteAsync(scanProcess, null, null, null, null, TableOptions.NotSet, cancel);
 
@@ -243,11 +231,17 @@ namespace DataModel
 
         public static async Task FullDeleteByScanIdAsync(this ITable<ScanProcess> table, Guid scanId, IDataContext db, CancellationToken cancel = default)
         {
-            var processContext = new ProcessSchema.DataContext(db);
-            var sid = await table.Where(sp => sp.ScanId == scanId).Select(ap => ap.Id).SingleAsync(cancel);
+            Guid? trySid = await table.Where(sp => sp.ScanId == scanId).Select(ap => ap.Id).SingleOrDefaultAsync(cancel);
 
-            await processContext.Processes.DeleteByIdAsync(sid, cancel);
-            await table.DeleteByScanIdAsync(scanId, cancel);
+            if(trySid != null)
+            {
+                var processContext = new ProcessSchema.DataContext(db);
+                var sid = trySid.Value;
+                await processContext.Processes.DeleteByIdAsync(sid, cancel);
+                await table.DeleteByScanIdAsync(scanId, cancel);
+            }
+
+
         }
         #endregion
         #endregion
