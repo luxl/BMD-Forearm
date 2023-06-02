@@ -9,11 +9,11 @@ pub struct ScanTable{
 #[async_trait]
 impl MotionControl for ScanTable {
     async fn move_to(&mut self, position: f32) -> ReturnCode {
-        todo!()
+        100
     }
 
     async fn stop(&mut self,) -> ReturnCode {
-        todo!()
+        200
     }
 }
 

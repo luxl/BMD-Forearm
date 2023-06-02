@@ -2,6 +2,8 @@ mod controller;
 mod hw_comm;
 mod mock;
 
+use std::fs::File;
+use std::io::Write;
 use crate::controller::serve;
 
 #[tokio::main]

@@ -8,7 +8,17 @@ use crate::hw_comm::scan_table_comm::ScanTable;
 
 #[derive(Debug, Default)]
 pub struct MovementController<T> where T: MotionControl{
-    table: Arc<Mutex<T>>
+    table: Arc<Mutex<T>>,
+    arm: Arc<Mutex<T>>,
+}
+
+impl <T: MotionControl> MovementController<T> {
+    pub fn new(table: Arc<Mutex<T>>, arm: Arc<Mutex<T>>) -> Self {
+        Self{
+            table,
+            arm,
+        }
+    }
 }
 
 #[tonic::async_trait]
@@ -17,12 +27,11 @@ impl <T: MotionControl + Send + Sync + 'static> Movement for MovementController<
         println!("Get move scan table request: {:?}", request);
         let pos = request.get_ref().position;
 
-        let mut p = self.table.lock().await;
-        let code = p.move_to(request.get_ref().position).await;
-
         // send position to rtos
+        let code = self.table.lock().await.move_to(request.get_ref().position).await;
+
         let reply = CmdResp{
-            code: 0,
+            code,
             desc: "".to_string(),
         };
 
