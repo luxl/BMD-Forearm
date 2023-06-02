@@ -14,17 +14,25 @@ namespace DataModel
         public static Task<int> InsertToDbAsync(this Analysis analysis, IDataContext db, CancellationToken cancel = default)
             => db.InsertAsync(analysis, null, null, null, null, TableOptions.NotSet, cancel);
 
-        public static Task<int> InsertToDbAndBindScanAsync(this Analysis analysis, Guid scanId, IDataContext db, CancellationToken cancel = default)
+        public static async Task BindScanAsync(Guid analysisId, Guid scanId, IDataContext db, CancellationToken cancel = default)
         {
             var scanAnalysis = new ScanAnalysis
             {
-                AnalysisId = analysis.Id,
+                AnalysisId = analysisId,
                 ScanId = scanId
             };
+            await scanAnalysis.InsertToDbAsync(db, cancel);
+        }
+        public static async Task BindScanAsync(Analysis analysis, Guid scanId, IDataContext db, CancellationToken cancel = default)
+        {
+            await BindScanAsync(analysis.Id, scanId, db, cancel);
+        }
 
-            analysis.ScanAnalysis = scanAnalysis;
+        public static async Task InsertToDbAndBindScanAsync(this Analysis analysis, Guid scanId, IDataContext db, CancellationToken cancel = default)
+        {
 
-            return analysis.InsertToDbAsync(db, cancel);
+            await analysis.InsertToDbAsync(db, cancel);
+            await BindScanAsync(analysis.Id, scanId, db, cancel);
         }
         #endregion
 

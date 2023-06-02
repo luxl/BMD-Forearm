@@ -7,6 +7,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BMD", "BMD\BMD.csproj", "{F
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Database", "Database\Database.csproj", "{EC5F1478-8BEB-4313-8F91-3E108CF6A469}"
 EndProject
+Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "Test", "Test\Test.fsproj", "{384A53F2-930C-4E3B-B8F8-76358FF8A266}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{EC5F1478-8BEB-4313-8F91-3E108CF6A469}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EC5F1478-8BEB-4313-8F91-3E108CF6A469}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EC5F1478-8BEB-4313-8F91-3E108CF6A469}.Release|Any CPU.Build.0 = Release|Any CPU
+		{384A53F2-930C-4E3B-B8F8-76358FF8A266}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{384A53F2-930C-4E3B-B8F8-76358FF8A266}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{384A53F2-930C-4E3B-B8F8-76358FF8A266}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{384A53F2-930C-4E3B-B8F8-76358FF8A266}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
