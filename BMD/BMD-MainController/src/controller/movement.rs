@@ -1,17 +1,24 @@
+use std::sync::{Arc};
+use tokio::sync::Mutex;
 use tonic::{Request, Response, Status};
 use crate::controller::bmd_control::movement_server::Movement;
 use crate::controller::bmd_control::{CmdResp, MoveScanTableReq, StopMoveScanTableReq, MoveScanArmReq};
+use crate::hw_comm::MotionControl;
+use crate::hw_comm::scan_table_comm::ScanTable;
 
 #[derive(Debug, Default)]
-pub struct MovementController {
-
+pub struct MovementController<T> where T: MotionControl{
+    table: Arc<Mutex<T>>
 }
 
 #[tonic::async_trait]
-impl Movement for MovementController {
+impl <T: MotionControl + Send + Sync + 'static> Movement for MovementController<T> {
     async fn move_scan_table(&self, request: Request<MoveScanTableReq>) -> Result<Response<CmdResp>, Status> {
         println!("Get move scan table request: {:?}", request);
         let pos = request.get_ref().position;
+
+        let mut p = self.table.lock().await;
+        let code = p.move_to(request.get_ref().position).await;
 
         // send position to rtos
         let reply = CmdResp{
