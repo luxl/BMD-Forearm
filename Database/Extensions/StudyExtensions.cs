@@ -62,6 +62,27 @@ namespace DataModel
             => table.Where(ps => ps.PatientId == patientId).ToArrayAsync(cancel);
         #endregion
 
+        #region AddProtocol 
+        public static Task AddUnexistedProtocolAsFirstAsync(this Study study, ProtocolSchema.Protocol protocol, IDataContext db, CancellationToken cancel = default)
+            => protocol.InsertAndBindStudyAsFirstToDbAsync(study.Id, db, cancel);
+
+        public static Task AddUnexistedProtocolAsLastAsync(this Study study, ProtocolSchema.Protocol protocol, IDataContext db, CancellationToken cancel = default)
+            => protocol.InsertAndBindStudyAsLastToDbAsync(study.Id, db, cancel);
+
+        public static Task AddUnexistedProtocolAsync(this Study study, int index, ProtocolSchema.Protocol protocol, IDataContext db, CancellationToken cancel = default)
+            => protocol.InsertAndBindStudyToDbAsync(study.Id, index, db, cancel);
+
+        public static Task AddExistedProtocolAsFirstAsync(this Study study, ProtocolSchema.Protocol protocol, IDataContext db, CancellationToken cancel = default)
+            => protocol.BindStudyToDbAsync(study.Id, 1, db, cancel);
+
+        public static Task AddExistedProtocolAsLastAsync(this Study study, ProtocolSchema.Protocol protocol, IDataContext db, CancellationToken cancel = default)
+            => protocol.BindStudyAsLastProtocolToDbAsync(study.Id, db, cancel);
+
+        public static Task AddExistedProtocolAsync(this Study study, int index, ProtocolSchema.Protocol protocol, IDataContext db, CancellationToken cancel = default)
+            => protocol.BindStudyToDbAsync(study.Id, index, db, cancel);
+
+        #endregion
+
         #region Delete
         #region Study
         public static Task<int> DeleteDbAsync(this Study study, IDataContext db, CancellationToken cancel = default)
@@ -74,7 +95,7 @@ namespace DataModel
         {
             var protocolContext = new ProtocolSchema.DataContext(db);
             var studyProtocols = await protocolContext.StudyProtocols.FindByStudyIdAsync(studyId, cancel);
-            await protocolContext.StudyProtocols.DeleteByScanIdAsync(studyId, cancel);
+            //await protocolContext.StudyProtocols.DeleteByScanIdAsync(studyId, db, cancel);
             foreach(var pid in studyProtocols.Select(sp => sp.ProtocolId))
             {
                 await protocolContext.Protocols.FullDeleteByIdAsync(pid, db, cancel);

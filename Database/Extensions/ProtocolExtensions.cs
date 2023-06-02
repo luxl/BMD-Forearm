@@ -1,5 +1,7 @@
 ﻿using DataModel;
 using LinqToDB;
+using static DataModel.ProtocolSchema;
+using static DataModel.ScanSchema;
 
 namespace ScanWithIndex
 {
@@ -24,10 +26,8 @@ namespace DataModel
         public static Task<int> InsertToDbAsync(this StudyProtocol studyProtocol, IDataContext db, CancellationToken cancel = default)
             => db.InsertAsync(studyProtocol, null, null, null, null, TableOptions.NotSet, cancel);
 
-        // TODO: insert and bind study
-        public static async Task InsertAndBindStudyToDbAsync(this Protocol protocol, Guid studyId, int index, IDataContext db, CancellationToken cancel = default)
+        private static async Task BindStudyAsync(this Protocol protocol, Guid studyId, int index, IDataContext db, CancellationToken cancel = default)
         {
-            await protocol.InsertToDbAsync(db, cancel);
             var studyProtocol = new StudyProtocol
             {
                 StudyId = studyId,
@@ -37,7 +37,37 @@ namespace DataModel
             await studyProtocol.InsertToDbAsync(db, cancel);
         }
 
-        public static async Task<ProtocolTemplate> AddToTemplate(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
+        public static async Task BindStudyToDbAsync(this Protocol protocol, Guid studyId, int index, IDataContext db, CancellationToken cancel = default)
+        {
+            var protocolContext = new ProtocolSchema.DataContext(db);
+            await protocolContext.StudyProtocols.AppendIndexAsync(studyId, index, db, cancel);
+            await protocol.BindStudyAsync(studyId,index, db, cancel);
+        }
+        public static async Task BindStudyAsLastProtocolToDbAsync(this Protocol protocol, Guid studyId, IDataContext db, CancellationToken cancel = default)
+        {
+            var protocolContext = new ProtocolSchema.DataContext(db);
+            var index = await protocolContext.StudyProtocols.GetLastIndexAsync(studyId, cancel);
+            await protocol.BindStudyAsync(studyId, index + 1, db, cancel);
+        }
+
+        public static async Task InsertAndBindStudyToDbAsync(this Protocol protocol, Guid studyId, int index, IDataContext db, CancellationToken cancel = default)
+        {
+            await protocol.InsertToDbAsync(db, cancel);
+            await protocol.BindStudyToDbAsync(studyId, index, db, cancel);
+        }
+
+        public static async Task InsertAndBindStudyAsLastToDbAsync(this Protocol protocol, Guid studyId, IDataContext db, CancellationToken cancel = default)
+        {
+            await protocol.InsertToDbAsync(db, cancel);
+            await protocol.BindStudyAsLastProtocolToDbAsync(studyId, db, cancel);
+        }
+
+        public static async Task InsertAndBindStudyAsFirstToDbAsync(this Protocol protocol, Guid studyId, IDataContext db, CancellationToken cancel = default)
+        {
+            await protocol.InsertToDbAsync(db, cancel);
+            await protocol.BindStudyToDbAsync(studyId, 1, db, cancel);
+        }
+        public static async Task<ProtocolTemplate> AddToTemplateAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
         {
             var copyProtocol = await protocol.CopyAsync(Guid.NewGuid(), db, cancel);
 
@@ -49,12 +79,112 @@ namespace DataModel
             await template.InsertToDbAsync(db, cancel);
             return template;
         }
+        #endregion
 
+        #region AddScan
+        public static Task AddUnexistedScanFirstAsync(this Protocol protocol, ScanSchema.Scan scan, IDataContext db, CancellationToken cancel = default)
+            => scan.InsertAndBindStudyAsFirstToDbAsync(protocol.Id, db, cancel);
+
+        public static Task AddUnexistedScanAsLastAsync(this Protocol protocol, ScanSchema.Scan scan, IDataContext db, CancellationToken cancel = default)
+            => scan.InsertAndBindProtocolAsLastToDbAsync(protocol.Id, db, cancel);
+
+        public static Task AddUnexistedScanAsync(this Protocol protocol, int index, ScanSchema.Scan scan, IDataContext db, CancellationToken cancel = default)
+            => scan.InsertAndBindProtocolToDbAsync(protocol.Id, index, db, cancel);
+
+        public static Task AddExistedScanAsFirstAsync(this Protocol protocol, Guid scanId, IDataContext db, CancellationToken cancel = default)
+            => ScanSchema.BindProtocolToDbAsync(scanId, protocol.Id, 1, db, cancel);
+
+        public static Task AddExistedScanAsLastAsync(this Protocol protocol, Guid scanId, IDataContext db, CancellationToken cancel = default)
+            => ScanSchema.BindProtocolAsLastProtocolToDbAsync(scanId, protocol.Id, db, cancel);
+
+        public static Task AddExistedScanAsync(this Protocol protocol, int index, Guid scanId, IDataContext db, CancellationToken cancel = default)
+            => ScanSchema.BindProtocolToDbAsync(scanId, protocol.Id, index, db, cancel);
+
+        #endregion
+
+        #region StudyProtocol Index
+
+        public static async Task<int> GetLastIndexAsync(this ITable<StudyProtocol> table, Guid targetStudy, CancellationToken cancel = default)
+        {
+            var targetTable = await table.FindByStudyIdAsync(studyId: targetStudy, cancel);
+
+            int? i =
+                targetTable
+                    .Select(x => x.Index)
+                    .OrderDescending()
+                    .FirstOrDefault();
+
+            return i == null ? 0: i.Value;
+        }
+
+        public static async Task<int> GetFirstIndexAsync(this ITable<StudyProtocol> table, Guid targetStudy, CancellationToken cancel = default)
+        {
+            var targetTable = await table.FindByStudyIdAsync(studyId: targetStudy, cancel);
+
+            int? i =
+                targetTable
+                    .Select(x => x.Index)
+                    .Order()
+                    .FirstOrDefault();
+
+            return i == null ? 0 : i.Value;
+        }
+        public static async Task ReOrderIndexAsync(this ITable<StudyProtocol> table, Guid targetStudy, IDataContext db, CancellationToken cancel = default)
+        {
+            var targetTable = await table.FindByStudyIdAsync(studyId: targetStudy, cancel);
+            var orderTable = targetTable.OrderBy(x => x.Index);
+
+            int i = 1;
+
+            foreach(var item in orderTable)
+            {
+                item.Index = i++;
+                await item.UpdateDbAsync(db, cancel);
+            }
+        }
+
+        public static async Task AppendIndexAsync(this ITable<StudyProtocol> table, Guid targetStudy, int indexToAdd, IDataContext db, CancellationToken cancel = default)
+        {
+            var targetTable = table.Where(sp => sp.StudyId == targetStudy);
+
+            if (await targetTable.Where(sp => sp.Index == indexToAdd).AnyAsync())
+            {
+                await
+                    targetTable
+                    .Where(sp => sp.Index >= indexToAdd)
+                    .UpdateAsync(sp => new StudyProtocol
+                    {
+                        StudyId = sp.StudyId,
+                        ProtocolId = sp.ProtocolId,
+                        Index = sp.Index + 1
+                    });
+            }
+        }
+        public static async Task DeleteOneIndexAsync(this ITable<StudyProtocol> table, Guid targetStudy, int indexToDelete, IDataContext db, CancellationToken cancel = default)
+        {
+            var targetTable = table.Where(sp => sp.StudyId == targetStudy);
+
+            if (!(await targetTable.Where(sp => sp.Index == indexToDelete).AnyAsync()))
+            {
+                await
+                    targetTable
+                    .Where(sp => sp.Index >= indexToDelete)
+                    .UpdateAsync(sp => new StudyProtocol
+                    {
+                        StudyId = sp.StudyId,
+                        ProtocolId = sp.ProtocolId,
+                        Index = sp.Index - 1
+                    });
+            }
+        }
         #endregion
 
         #region Update
         public static Task<int> UpdateDbAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
             => db.UpdateAsync(protocol, null, null, null, null, TableOptions.NotSet, cancel);
+
+        public static Task<int> UpdateDbAsync(this StudyProtocol studyProtocol, IDataContext db, CancellationToken cancel = default)
+            => db.UpdateAsync(studyProtocol, null, null, null, null, TableOptions.NotSet, cancel);
 
         #endregion
 
@@ -69,20 +199,22 @@ namespace DataModel
             };
             return newProtocol;
         }
-        private static async Task CopyScansAndBindNewProtocol(this Protocol protocol, Guid newId, IDataContext db, CancellationToken cancel = default)
+        public static async Task CopyScansAndBindNewProtocol(this Protocol protocol, Guid newId, IDataContext db, CancellationToken cancel = default)
         {
             var scans = await protocol.GetScans(db, cancel);
-
-            foreach (var sc in scans)
+            if(scans != null)
             {
-                await sc.Scan.CopyAndBindProtocolAsync(Guid.NewGuid(), newId, sc.Index, db, cancel);
+                foreach (var sc in scans)
+                {
+                    await sc.Scan.CopyAndBindProtocolAsync(Guid.NewGuid(), newId, sc.Index, db, cancel);
+                }
             }
         }
         public static async Task<Protocol> CopyAsync(this Protocol protocol, Guid newId, IDataContext db, CancellationToken cancel = default)
         {
+            
             var newProtocol = protocol.Clone(newId);
             await newProtocol.InsertToDbAsync(db, cancel);
-
             await protocol.CopyScansAndBindNewProtocol(newId, db, cancel);
 
             return newProtocol;
@@ -99,17 +231,22 @@ namespace DataModel
         #endregion
 
         #region GetScans
-
-        public static Task<ScanWithIndex.ScanWithIndex[]> GetScans(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
+        public static async Task<ScanWithIndex.ScanWithIndex[]> GetScans(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
         {
+            if (protocol.ProtocolScans == null)
+            {
+                return new ScanWithIndex.ScanWithIndex[0];
+            }
+
             var scanContext = new ScanSchema.DataContext(db);
             var scans =
                 from os in protocol.ProtocolScans
                 join s in scanContext.Scans on os.ScanId equals s.Id
                 select new ScanWithIndex.ScanWithIndex { Index = os.Index, Scan = s };
-            return scans.AsQueryable().ToArrayAsync(cancel);
-        }
 
+
+            return await Task.FromResult(scans.ToArray()).WaitAsync(cancel);
+        }
         #endregion
 
         #region Find
@@ -119,14 +256,32 @@ namespace DataModel
 
         #region Delete
         #region StudyProtocol
-        public static Task<int> DeleteDbAsync(this StudyProtocol studyProtocol, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(studyProtocol, null, null, null, null, TableOptions.NotSet, cancel);
+        public static async Task<int> DeleteDbAsync(this StudyProtocol studyProtocol, IDataContext db, CancellationToken cancel = default)
+        {
+            var i = await db.DeleteAsync(studyProtocol, null, null, null, null, TableOptions.NotSet, cancel);
+            var protocolContext = new ProtocolSchema.DataContext(db);
+            await protocolContext.StudyProtocols.DeleteOneIndexAsync(studyProtocol.StudyId, studyProtocol.Index, db, cancel);
+            return i;
+        }
 
-        public static Task<int> DeleteByProtocolIdAsync(this ITable<StudyProtocol> table, Guid protocolId, CancellationToken cancel = default)
-            => table.Where(ps => ps.ProtocolId == protocolId).DeleteAsync(cancel);
-
-        public static Task<int> DeleteByScanIdAsync(this ITable<StudyProtocol> table, Guid studyId, CancellationToken cancel = default)
-            => table.Where(ps => ps.StudyId == studyId).DeleteAsync(cancel);
+        public static async Task<int> DeleteByProtocolIdAsync(this ITable<StudyProtocol> table, Guid protocolId, IDataContext db, CancellationToken cancel = default)
+        {
+            var targetTable = table.Where(ps => ps.ProtocolId == protocolId);
+            var sp = await targetTable.SingleOrDefaultAsync(cancel);
+            if(sp != null)
+            {
+                var i = await targetTable.DeleteAsync(cancel);
+                await table.DeleteOneIndexAsync(sp.StudyId, sp.Index, db, cancel);
+                return i;
+            }
+            return 0;
+        }
+        public static async Task<int> DeleteByStudyIdAsync(this ITable<StudyProtocol> table, Guid studyId, IDataContext db, CancellationToken cancel = default)
+        {
+            var i = await table.Where(ps => ps.StudyId == studyId).DeleteAsync(cancel);
+            await table.ReOrderIndexAsync(studyId, db, cancel);
+            return i;
+        }
         #endregion
 
         #region ProtocolTemplate
@@ -160,9 +315,12 @@ namespace DataModel
 
         private static async Task ProtocolDeleteRelatedAsync(Guid protocolId, IDataContext db, CancellationToken cancel = default)
         {
+            var protocolContext = new ProtocolSchema.DataContext(db);
+            await protocolContext.StudyProtocols.DeleteByProtocolIdAsync(protocolId,db,cancel);
+
             var scanContext = new ScanSchema.DataContext(db);
             var protocolScans = await scanContext.ProtocolScans.FindByProtocolIdAsync(protocolId, cancel);
-            await scanContext.ProtocolScans.DeleteByProtocolIdAsync(protocolId, cancel);
+            await scanContext.ProtocolScans.DeleteByProtocolIdAsync(protocolId, db, cancel);
 
             foreach(var sid in protocolScans.Select(ps => ps.ScanId)) 
             {
@@ -178,6 +336,7 @@ namespace DataModel
 
         public static async Task FullDeleteByIdAsync(this ITable<Protocol> table, Guid protocolId, IDataContext db, CancellationToken cancel = default)
         {
+
             await ProtocolDeleteRelatedAsync(protocolId, db, cancel);
             await table.DeleteByIdAsync(protocolId, cancel);
         }

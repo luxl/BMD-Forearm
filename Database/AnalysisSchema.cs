@@ -72,7 +72,7 @@ namespace DataModel
 		public class AnalysisResult
 		{
 			[Column("id"                       )] public Guid   Id     { get; set; } // uuid
-			[Column("result", CanBeNull = false)] public string Result { get; set; } = null!; // jsonb
+			[Column("result", CanBeNull = false, DataType = DataType.BinaryJson)] public string Result { get; set; } = null!; // jsonb
 
 			#region Associations
 			/// <summary>
