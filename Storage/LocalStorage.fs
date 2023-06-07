@@ -19,6 +19,9 @@ module LocalStorage =
                         let id = blob.Id
                         let fileToWriteTo = Path.Combine(readerEnv.StorageDirectory.FullName, string id);
             
+                        if File.Exists fileToWriteTo then
+                            failwith $"File with name {fileToWriteTo} already exist!"
+
                         use streamToWriteTo = File.Open(fileToWriteTo, FileMode.Create)
             
                         do! param.DataStream.CopyToAsync(streamToWriteTo, cancel.GetValueOrDefault())
@@ -46,44 +49,27 @@ module LocalStorage =
         let private finder : Finder ManagerReader = fun readerEnv -> 
             let storageContext = new StorageSchema.DataContext(readerEnv.DB)
             {
-                FindBlobMetaOnly = fun (blobId,cancel) -> 
+                FindBlobMetaOnlyAsync = fun (blobId,cancel) -> 
                     task {
                         let! blob = storageContext.Blobs.FindAsync(blobId,cancel.GetValueOrDefault())
                         return blob
                     }
 
-                FindBinaryDataOnly = fun (blobId,cancel) -> 
+                FindBinaryDataOnlyAsync = fun (blobId,streamFunc,cancel) -> 
                     task {
                         let! blob = storageContext.Blobs.FindAsync(blobId,cancel.GetValueOrDefault())
-                        let! data = File.ReadAllBytesAsync(blob.StorageLocation,cancel.GetValueOrDefault())
-                        return data
+                        use fileStream = File.OpenRead(blob.StorageLocation)
+                        do! streamFunc fileStream
+                        return ()
                     }
 
-                FindTextDataOnly = fun (blobId,cancel) -> 
+                FindBinaryByBlobIdAsync = fun (blobId,streamFunc,cancel) -> 
                     task {
                         let! blob = storageContext.Blobs.FindAsync(blobId,cancel.GetValueOrDefault())
-                        let! data = File.ReadAllTextAsync(blob.StorageLocation,cancel.GetValueOrDefault())
-                        return data
-                    }
+                        use fileStream = File.OpenRead(blob.StorageLocation)
+                        do! streamFunc fileStream
 
-                FindBinaryByBlobIdAsync = fun (blobId,cancel) -> 
-                    task {
-                        let! blob = storageContext.Blobs.FindAsync(blobId,cancel.GetValueOrDefault())
-                        let! data = File.ReadAllBytesAsync(blob.StorageLocation,cancel.GetValueOrDefault())
-                        return {
-                            Meta = blob
-                            Data = data
-                        }
-                    }
-
-                FindTextByBlobIdAsync = fun (blobId,cancel) -> 
-                    task {
-                        let! blob = storageContext.Blobs.FindAsync(blobId,cancel.GetValueOrDefault())
-                        let! data = File.ReadAllTextAsync(blob.StorageLocation,cancel.GetValueOrDefault())
-                        return {
-                            Meta = blob
-                            Data = data
-                        }
+                        return blob
                     }
             }
 
@@ -150,9 +136,9 @@ module LocalStorage =
             let blobStorage = Blob.storageManager readerEnv
             let imageContext = new ImageSchema.DataContext(readerEnv.DB)
             {
-                FindImageByIdAsync = fun (imgId,cancel) -> 
+                FindImageByIdAsync = fun (imgId,streamFunc,cancel) -> 
                     task {
-                        let! blob = blobStorage.Find.FindBinaryByBlobIdAsync(imgId,cancel)
+                        let! blob = blobStorage.Find.FindBinaryByBlobIdAsync(imgId,streamFunc,cancel)
                         let! img = imageContext.Images.FindAsync(imgId)
                         let! affine = imageContext.ImageAffines.FindAsync(imgId)
                         let! shape = imageContext.ImageShapes.FindAsync(imgId)
@@ -164,10 +150,12 @@ module LocalStorage =
                                 Shape = shape
                             }
 
-                        return {
-                            ImageMeta = meta
+                        let wrap : Wrapper = {
+                            Image = meta
                             Blob = blob
                         }
+
+                        return wrap
                     }
 
                 FindImageRoiByIdAsync = fun (imgId,cancel) -> 
@@ -184,6 +172,24 @@ module LocalStorage =
         }
 
     type LocalStorage(env : StorageManagerEnvironment) =
+        member _.SubDirectory (dirName : string) =
+            new LocalStorage({
+                DB = env.DB
+                StorageDirectory = env.StorageDirectory.CreateSubdirectory(dirName)
+            })
+
+        member _.ParentDirectory () =
+            new LocalStorage({
+                DB = env.DB
+                StorageDirectory = env.StorageDirectory.Parent
+            })
+
+        member this.SubTodayDateDirectory () = 
+            let today = DateTimeOffset.UtcNow
+            let dateFormat = "yyyy-MM-dd"
+            let dateString = today.ToString(dateFormat)
+            this.SubDirectory(dateString)
+
         interface IStorage with
             member _.Blob = Blob.storageManager env
             member _.Image = Image.storageManager env
