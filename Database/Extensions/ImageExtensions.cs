@@ -142,8 +142,8 @@ namespace DataModel
             await imgContext.ImageRois.DeleteByIdAsync(imgId, cancel);
             await table.DeleteByIdAsync(imgId, cancel);
 
-            var blobContext = new StorageSchema.DataContext(db);
-            await blobContext.Blobs.DeleteByIdAsync(imgId, cancel);
+/*            var blobContext = new StorageSchema.DataContext(db);
+            await blobContext.Blobs.DeleteByIdAsync(imgId, cancel);*/
         }
         #endregion
 
