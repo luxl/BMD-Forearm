@@ -18,6 +18,8 @@ service Scanning {
     rpc ResumeScan (ResumeScanReq) returns (CmdResp);
     rpc CancelScan (CancelScanReq) returns (CmdResp);
     rpc ImageData (google.protobuf.Empty) returns (stream RawImageData);
+    rpc RowScanResult (google.protobuf.Empty) returns (stream RowScanFinished);
+    rpc ScanFinishedMessages (google.protobuf.Empty) returns (stream ScanResult);
 }
 
 service Tube {
@@ -71,6 +73,15 @@ message CancelScanReq {
 
 message RawImageData {
     bytes data = 1;
+}
+
+message RowScanFinished {
+    int32 code = 1;
+    string desc = 2;
+}
+
+message ScanResult {
+
 }
 
 message StartExposureReq {
