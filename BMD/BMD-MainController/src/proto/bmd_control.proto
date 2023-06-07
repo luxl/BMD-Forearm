@@ -2,9 +2,12 @@ syntax = "proto3";
 package bmd_control;
 import "google/protobuf/empty.proto";
 
-service Movement {
+service ScanTable {
     rpc MoveScanTable(MoveScanTableReq) returns (CmdResp);
     rpc StopMoveScanTable(StopMoveScanTableReq) returns (CmdResp);
+}
+
+service ScanArm {
     rpc MoveScanArm(MoveScanArmReq) returns (CmdResp);
     rpc StopMoveScanArm(StopMoveScanTableReq) returns (CmdResp);
 }
@@ -20,6 +23,10 @@ service Scanning {
 service Tube {
     rpc StartExposure(StartExposureReq) returns (CmdResp);
     rpc StopExposure(StopExposureReq) returns (CmdResp);
+}
+
+service Status {
+    rpc GetStatus(google.protobuf.Empty) returns (DeviceStatus);
 }
 
 message CmdResp {
@@ -82,4 +89,9 @@ message DeviceStatus {
     bool is_exposure = 5;
     bool is_scanning = 6;
     bool is_emergency_stop = 7;
+}
+
+message Event {
+    int32 code = 1;
+    string desc = 2;
 }
