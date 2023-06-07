@@ -19,11 +19,6 @@ module IStorage =
     module Blob = 
         type BlobMeta = StorageSchema.Blob
 
-        type Wrapper<'a> = {
-            Meta : BlobMeta
-            Data : 'a
-        }
-
         type SaverParameters = {
             DataStream : Stream
             Meta : BlobMeta
@@ -38,11 +33,9 @@ module IStorage =
         }
 
         type Finder = {
-            FindBlobMetaOnly : Guid * CancellationToken Nullable -> BlobMeta Task
-            FindBinaryDataOnly : Guid * CancellationToken Nullable -> byte array Task
-            FindTextDataOnly : Guid * CancellationToken Nullable -> string Task
-            FindBinaryByBlobIdAsync : Guid * CancellationToken Nullable -> byte array Wrapper Task
-            FindTextByBlobIdAsync : Guid * CancellationToken Nullable -> string Wrapper Task
+            FindBlobMetaOnlyAsync : Guid * CancellationToken Nullable -> BlobMeta Task
+            FindBinaryDataOnlyAsync : Guid * (FileStream -> Task) * CancellationToken Nullable -> Task
+            FindBinaryByBlobIdAsync : Guid * (FileStream -> Task) * CancellationToken Nullable -> BlobMeta Task
         }
 
         type StorageManager = {
@@ -59,8 +52,8 @@ module IStorage =
         }
 
         type Wrapper = {
-            ImageMeta : ImageMeta
-            Blob : byte[] Blob.Wrapper
+            Image : ImageMeta
+            Blob : Blob.BlobMeta
         }
 
         type ImageSaverParameters = {
@@ -76,7 +69,7 @@ module IStorage =
 
         type ImageSaverReturn = {
             Image : ImageSchema.Image
-            Blob : StorageSchema.Blob
+            Blob : Blob.BlobMeta
         }
 
         type Saver = {
@@ -89,7 +82,7 @@ module IStorage =
         }
 
         type Finder = {
-            FindImageByIdAsync : Guid * CancellationToken Nullable -> Wrapper Task
+            FindImageByIdAsync : Guid * (FileStream -> Task) * CancellationToken Nullable -> Wrapper Task
             FindImageRoiByIdAsync : Guid * CancellationToken Nullable -> ImageSchema.ImageRoi Task
         }
 

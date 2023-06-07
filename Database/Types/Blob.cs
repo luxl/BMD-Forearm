@@ -4,7 +4,7 @@
     {
         Test
     }
-
+    
     public static class BlobTypeExtension
     {
         public static string StringValue(this BlobType  blobType)
@@ -17,4 +17,5 @@
                 };
         }
     }
+
 }
