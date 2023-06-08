@@ -8,13 +8,25 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Google.Protobuf" Version="3.23.2" />
+        <PackageReference Include="Grpc.AspNetCore.Server.ClientFactory" Version="2.53.0" />
+        <PackageReference Include="Grpc.Net.Client" Version="2.53.0" />
+        <PackageReference Include="Grpc.Net.ClientFactory" Version="2.53.0" />
+        <PackageReference Include="Grpc.Tools" Version="2.54.0">
+          <PrivateAssets>all</PrivateAssets>
+          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
         <PackageReference Include="linq2db" Version="5.2.1" />
         <PackageReference Include="linq2db.AspNet" Version="5.2.1" />
         <PackageReference Include="linq2db.PostgreSQL" Version="5.2.1" />
         <PackageReference Include="Microsoft.AspNetCore.SpaServices.Extensions" Version="6.0.16" />
         <PackageReference Include="Swashbuckle.AspNetCore" Version="6.2.3" />
     </ItemGroup>
-
+    
+    <ItemGroup>
+        <Protobuf Include="BMD-MainController\src\proto\bmd_control.proto" GrpcServices="Client" />
+    </ItemGroup>
+    
     <ItemGroup>
         <Content Remove="frontend\**" />
         <Content Remove="BMD-MainController\**" />
@@ -51,5 +63,10 @@
       <ProjectReference Include="..\HQLHttpLibrary\HQLHttpLibrary.fsproj" />
       <ProjectReference Include="..\Storage\Storage.fsproj" />
     </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Scan\" />
+    </ItemGroup>
+
 
 </Project>

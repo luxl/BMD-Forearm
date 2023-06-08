@@ -2,9 +2,14 @@ syntax = "proto3";
 package bmd_control;
 import "google/protobuf/empty.proto";
 
-service Movement {
+option csharp_namespace = "BMDControlClient";
+
+service ScanTable {
     rpc MoveScanTable(MoveScanTableReq) returns (CmdResp);
     rpc StopMoveScanTable(StopMoveScanTableReq) returns (CmdResp);
+}
+
+service ScanArm {
     rpc MoveScanArm(MoveScanArmReq) returns (CmdResp);
     rpc StopMoveScanArm(StopMoveScanTableReq) returns (CmdResp);
 }
@@ -15,11 +20,17 @@ service Scanning {
     rpc ResumeScan (ResumeScanReq) returns (CmdResp);
     rpc CancelScan (CancelScanReq) returns (CmdResp);
     rpc ImageData (google.protobuf.Empty) returns (stream RawImageData);
+    rpc RowScanResult (google.protobuf.Empty) returns (stream RowScanFinished);
+    rpc ScanFinishedMessages (google.protobuf.Empty) returns (stream ScanResult);
 }
 
 service Tube {
     rpc StartExposure(StartExposureReq) returns (CmdResp);
     rpc StopExposure(StopExposureReq) returns (CmdResp);
+}
+
+service Status {
+    rpc GetStatus(google.protobuf.Empty) returns (DeviceStatus);
 }
 
 message CmdResp {
@@ -66,6 +77,15 @@ message RawImageData {
     bytes data = 1;
 }
 
+message RowScanFinished {
+    int32 code = 1;
+    string desc = 2;
+}
+
+message ScanResult {
+
+}
+
 message StartExposureReq {
 
 }
@@ -82,4 +102,9 @@ message DeviceStatus {
     bool is_exposure = 5;
     bool is_scanning = 6;
     bool is_emergency_stop = 7;
+}
+
+message Event {
+    int32 code = 1;
+    string desc = 2;
 }

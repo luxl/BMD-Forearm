@@ -1,5 +1,4 @@
-using DataModel;
-using Microsoft.AspNetCore.Http.HttpResults;
+using BMDControlClient;
 using Microsoft.AspNetCore.Mvc;
 using static HQLHttpLibrary.DB;
 
@@ -9,6 +8,13 @@ namespace BMD.Controllers;
 [Route("api/[controller]")]
 public class TestController
 {
+    private readonly ScanTable.ScanTableClient _client;
+
+    public TestController(ScanTable.ScanTableClient client)
+    {
+        _client = client;
+    }
+
     private DatabaseConnection db;
     public TestController(DatabaseConnection db) {
         this.db = db;
@@ -18,6 +24,13 @@ public class TestController
     public async Task<int> Test()
     {
         return 0;
+    }
+
+    [HttpPost("move-table-test")]
+    public async Task ScanTableMoveTest()
+    {
+        var r = await _client.MoveScanTableAsync(new MoveScanTableReq{Position = 8});
+        Console.WriteLine(r.Code);
     }
 
     [HttpPost("test")]

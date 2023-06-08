@@ -1,3 +1,5 @@
+using BMD.DeviceControl;
+
 using LinqToDB.AspNet;
 using static HQLHttpLibrary.DB;
 using System;
@@ -17,6 +19,8 @@ var connStr = builder.Configuration.GetConnectionString("BMD") ?? throw new Exce
 AddPostgresDatabaseConnection(connStr, builder);
 /*builder.Services.AddLinqToDBContext<DatabaseConnection>
         ((provider, options) => options.UsePostgreSQL(connStr));*/
+
+builder.Services.AddBmdGrpcClients(builder.Configuration);
 
 var app = builder.Build();
 

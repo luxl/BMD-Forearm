@@ -1,22 +1,18 @@
 use async_trait::async_trait;
-use crate::hw_comm::{MotionControl, ReturnCode};
+use crate::hw_comm::{ScanTableControl, ReturnCode};
 
 #[derive(Debug, Default)]
-pub struct ScanTable{
+pub struct ScanTableComm {
 
 }
 
 #[async_trait]
-impl MotionControl for ScanTable {
+impl ScanTableControl for ScanTableComm {
     async fn move_to(&mut self, position: f32) -> ReturnCode {
-        todo!()
+        100
     }
 
     async fn stop(&mut self,) -> ReturnCode {
-        todo!()
+        200
     }
-}
-
-pub struct ScanTableMock {
-
 }
