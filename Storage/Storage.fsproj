@@ -8,6 +8,9 @@
   <ItemGroup>
     <Compile Include="IStorage.fs" />
     <Compile Include="LocalStorage.fs" />
+    <Compile Include="Apis\LocalStorage\Common.fs" />
+    <Compile Include="Apis\LocalStorage\Blob.fs" />
+    <Compile Include="Apis\LocalStorage\LocalStorage.fs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -16,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Database\Database.csproj" />
+    <ProjectReference Include="..\HQLHttpLibrary\HQLHttpLibrary.fsproj" />
   </ItemGroup>
 
 </Project>

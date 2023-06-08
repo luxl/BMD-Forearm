@@ -3,6 +3,7 @@
 open System
 open System.IO
 open DataModel
+open HQLHttpLibrary.Raise
 
 module LocalStorage =
     open IStorage
@@ -15,20 +16,32 @@ module LocalStorage =
             {
                 SaveAsync = fun (param,cancel) -> 
                     task {
-                        let blob = param.Meta
+                        let blob = param.Blob 
                         let id = blob.Id
                         let fileToWriteTo = Path.Combine(readerEnv.StorageDirectory.FullName, string id);
-            
                         if File.Exists fileToWriteTo then
                             failwith $"File with name {fileToWriteTo} already exist!"
+                        
+                        try
+                            let blobMeta = new BlobMeta(
+                                Id = blob.Id,
+                                BlobType = blob.BlobType,
+                                Description = blob.Description,
+                                StorageLocation = fileToWriteTo,
+                                CreatedAt = DateTimeOffset.UtcNow
+                            )
 
-                        use streamToWriteTo = File.Open(fileToWriteTo, FileMode.Create)
+                            use streamToWriteTo = File.Open(fileToWriteTo, FileMode.Create)
             
-                        do! param.DataStream.CopyToAsync(streamToWriteTo, cancel.GetValueOrDefault())
+                            do! param.DataStream.CopyToAsync(streamToWriteTo, cancel.GetValueOrDefault())
 
-                        let! insertBlobToDB = blob.InsertToDbAsync(readerEnv.DB,cancel.GetValueOrDefault())
+                            let! insertBlobToDB = blobMeta.InsertToDbAsync(readerEnv.DB,cancel.GetValueOrDefault())
 
-                        return blob
+                            return blobMeta
+                        with
+                        | e -> 
+                            do File.Delete fileToWriteTo
+                            return raise' e
                     }
             }
 
@@ -55,21 +68,20 @@ module LocalStorage =
                         return blob
                     }
 
-                FindBinaryDataOnlyAsync = fun (blobId,streamFunc,cancel) -> 
+                FindBinaryDataOnlyAsync = fun (blobId,cancel) -> 
                     task {
                         let! blob = storageContext.Blobs.FindAsync(blobId,cancel.GetValueOrDefault())
-                        use fileStream = File.OpenRead(blob.StorageLocation)
-                        do! streamFunc fileStream
-                        return ()
+                        return File.OpenRead(blob.StorageLocation) :> Stream
                     }
 
-                FindBinaryByBlobIdAsync = fun (blobId,streamFunc,cancel) -> 
+                FindBinaryByBlobIdAsync = fun (blobId,cancel) -> 
                     task {
                         let! blob = storageContext.Blobs.FindAsync(blobId,cancel.GetValueOrDefault())
-                        use fileStream = File.OpenRead(blob.StorageLocation)
-                        do! streamFunc fileStream
-
-                        return blob
+                        let fileStream = File.OpenRead(blob.StorageLocation)
+                        return {
+                            Meta = blob
+                            Stream = fileStream :> Stream
+                        }
                     }
             }
 
@@ -136,9 +148,9 @@ module LocalStorage =
             let blobStorage = Blob.storageManager readerEnv
             let imageContext = new ImageSchema.DataContext(readerEnv.DB)
             {
-                FindImageByIdAsync = fun (imgId,streamFunc,cancel) -> 
+                FindImageByIdAsync = fun (imgId,cancel) -> 
                     task {
-                        let! blob = blobStorage.Find.FindBinaryByBlobIdAsync(imgId,streamFunc,cancel)
+                        let! blob = blobStorage.Find.FindBinaryByBlobIdAsync(imgId,cancel)
                         let! img = imageContext.Images.FindAsync(imgId)
                         let! affine = imageContext.ImageAffines.FindAsync(imgId)
                         let! shape = imageContext.ImageShapes.FindAsync(imgId)
