@@ -20,7 +20,11 @@
         <PackageReference Include="linq2db.AspNet" Version="5.2.1" />
         <PackageReference Include="linq2db.PostgreSQL" Version="5.2.1" />
         <PackageReference Include="Microsoft.AspNetCore.SpaServices.Extensions" Version="6.0.16" />
-        <PackageReference Include="Swashbuckle.AspNetCore" Version="6.2.3" />
+        <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+        <PackageReference Include="System.Interactive" Version="6.0.1" />
+        <PackageReference Include="System.Interactive.Async" Version="6.0.1" />
+        <PackageReference Include="System.Reactive" Version="6.0.0" />
+        <PackageReference Include="System.Reactive.Linq" Version="6.0.0" />
     </ItemGroup>
     
     <ItemGroup>
