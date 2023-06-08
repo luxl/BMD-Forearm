@@ -10,6 +10,7 @@ using LinqToDB.Mapping;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -44,17 +45,19 @@ namespace DataModel
 			[Column("name"       , CanBeNull    = false)] public string  Name        { get; set; } = null!; // text
 			[Column("description"                      )] public string? Description { get; set; } // text
 
-			#region Associations
-			/// <summary>
-			/// protocol_scan_protocol_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(ScanSchema.ProtocolScan.ProtocolId))]
+            #region Associations
+            /// <summary>
+            /// protocol_scan_protocol_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(ScanSchema.ProtocolScan.ProtocolId))]
 			public IEnumerable<ScanSchema.ProtocolScan> ProtocolScans { get; set; } = null!;
 
-			/// <summary>
-			/// protocol_template_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(ProtocolSchema.ProtocolTemplate.Id))]
+            /// <summary>
+            /// protocol_template_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(ProtocolSchema.ProtocolTemplate.Id))]
 			public ProtocolTemplate? ProtocolTemplate { get; set; }
 			#endregion
 		}
@@ -64,11 +67,12 @@ namespace DataModel
 		{
 			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
 
-			#region Associations
-			/// <summary>
-			/// protocol_template_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Protocol.Id))]
+            #region Associations
+            /// <summary>
+            /// protocol_template_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Protocol.Id))]
 			public Protocol Templateidfkey { get; set; } = null!;
 			#endregion
 		}
@@ -89,11 +93,12 @@ namespace DataModel
 			[Column("study_id"                        )] public Guid StudyId    { get; set; } // uuid
 			[Column("index"                           )] public int  Index      { get; set; } // integer
 
-			#region Associations
-			/// <summary>
-			/// study_protocol_study_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(StudyId), OtherKey = nameof(StudySchema.Study.Id))]
+            #region Associations
+            /// <summary>
+            /// study_protocol_study_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(StudyId), OtherKey = nameof(StudySchema.Study.Id))]
 			public StudySchema.Study Study { get; set; } = null!;
 			#endregion
 		}

@@ -10,6 +10,7 @@ using LinqToDB.Mapping;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -45,23 +46,26 @@ namespace DataModel
 			[Column("contact_phone_number", CanBeNull    = false)] public string         ContactPhoneNumber { get; set; } = null!; // character varying(15)
 			[Column("address"                                   )] public string?        Address            { get; set; } // text
 
-			#region Associations
-			/// <summary>
-			/// patient_race_fkey
-			/// </summary>
-			[Association(ThisKey = nameof(Race), OtherKey = nameof(PatientSchema.Race.Race1))]
+            #region Associations
+            /// <summary>
+            /// patient_race_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Race), OtherKey = nameof(PatientSchema.Race.Race1))]
 			public Race? Racefkey { get; set; }
 
-			/// <summary>
-			/// risk_factor_patient_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(RiskFactor.PatientId))]
+            /// <summary>
+            /// risk_factor_patient_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(RiskFactor.PatientId))]
 			public IEnumerable<RiskFactor> RiskFactors { get; set; } = null!;
 
-			/// <summary>
-			/// study_patient_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(StudySchema.Study.PatientId))]
+            /// <summary>
+            /// study_patient_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(StudySchema.Study.PatientId))]
 			public IEnumerable<StudySchema.Study> Studies { get; set; } = null!;
 			#endregion
 		}
@@ -71,11 +75,12 @@ namespace DataModel
 		{
 			[Column("race", CanBeNull = false, IsPrimaryKey = true)] public string Race1 { get; set; } = null!; // character varying(64)
 
-			#region Associations
-			/// <summary>
-			/// patient_race_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Race1), OtherKey = nameof(Patient.Race))]
+            #region Associations
+            /// <summary>
+            /// patient_race_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Race1), OtherKey = nameof(Patient.Race))]
 			public IEnumerable<Patient> Patients { get; set; } = null!;
 			#endregion
 		}
@@ -88,17 +93,19 @@ namespace DataModel
 			[Column("alcohol_consumption", CanBeNull    = false)] public string         AlcoholConsumption { get; set; } = null!; // text
 			[Column("report_date"                              )] public DateTimeOffset ReportDate         { get; set; } // timestamp (6) with time zone
 
-			#region Associations
-			/// <summary>
-			/// risk_factor_patient_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(PatientId), OtherKey = nameof(PatientSchema.Patient.Id))]
+            #region Associations
+            /// <summary>
+            /// risk_factor_patient_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(PatientId), OtherKey = nameof(PatientSchema.Patient.Id))]
 			public Patient Patient { get; set; } = null!;
 
-			/// <summary>
-			/// study_risk_factor_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(StudySchema.Study.RiskFactorId))]
+            /// <summary>
+            /// study_risk_factor_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(StudySchema.Study.RiskFactorId))]
 			public IEnumerable<StudySchema.Study> Studies { get; set; } = null!;
 			#endregion
 		}
@@ -108,11 +115,12 @@ namespace DataModel
 		{
 			[Column("sex", CanBeNull = false, IsPrimaryKey = true)] public string Sex1 { get; set; } = null!; // character varying(8)
 
-			#region Associations
-			/// <summary>
-			/// study_patient_sex_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Sex1), OtherKey = nameof(StudySchema.Study.PatientSex))]
+            #region Associations
+            /// <summary>
+            /// study_patient_sex_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Sex1), OtherKey = nameof(StudySchema.Study.PatientSex))]
 			public IEnumerable<StudySchema.Study> Studies { get; set; } = null!;
 			#endregion
 		}
