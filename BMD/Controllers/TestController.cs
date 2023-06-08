@@ -16,7 +16,8 @@ public class TestController
     }
 
     private DatabaseConnection db;
-    public TestController(DatabaseConnection db) {
+    public TestController(DatabaseConnection db)
+    {
         this.db = db;
     }
 
@@ -29,7 +30,7 @@ public class TestController
     [HttpPost("move-table-test")]
     public async Task ScanTableMoveTest()
     {
-        var r = await _client.MoveScanTableAsync(new MoveScanTableReq{Position = 8});
+        var r = await _client.MoveScanTableAsync(new MoveScanTableReq { Position = 8 });
         Console.WriteLine(r.Code);
     }
 

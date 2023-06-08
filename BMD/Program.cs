@@ -1,9 +1,5 @@
 using BMD.DeviceControl;
-
-using LinqToDB.AspNet;
 using static HQLHttpLibrary.DB;
-using System;
-using LinqToDB;
 
 var builder = WebApplication.CreateBuilder(args);
 
