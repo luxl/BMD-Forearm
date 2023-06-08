@@ -19,9 +19,15 @@ module IStorage =
     module Blob = 
         type BlobMeta = StorageSchema.Blob
 
+        type BlobParam = {
+            Id : Guid
+            BlobType : string
+            Description : string
+        }
+
         type SaverParameters = {
             DataStream : Stream
-            Meta : BlobMeta
+            Blob : BlobParam
         }
 
         type Saver = {
@@ -32,10 +38,15 @@ module IStorage =
             DeleteByBlobIdAsync : Guid * CancellationToken Nullable -> Task
         }
 
+        type BlobFinderReturn = {
+            Meta : BlobMeta 
+            Stream : Stream
+        }
+
         type Finder = {
             FindBlobMetaOnlyAsync : Guid * CancellationToken Nullable -> BlobMeta Task
-            FindBinaryDataOnlyAsync : Guid * (FileStream -> Task) * CancellationToken Nullable -> Task
-            FindBinaryByBlobIdAsync : Guid * (FileStream -> Task) * CancellationToken Nullable -> BlobMeta Task
+            FindBinaryDataOnlyAsync : Guid * CancellationToken Nullable -> Stream Task
+            FindBinaryByBlobIdAsync : Guid * CancellationToken Nullable -> BlobFinderReturn Task
         }
 
         type StorageManager = {
@@ -53,7 +64,7 @@ module IStorage =
 
         type Wrapper = {
             Image : ImageMeta
-            Blob : Blob.BlobMeta
+            Blob : Blob.BlobFinderReturn
         }
 
         type ImageSaverParameters = {
@@ -82,7 +93,7 @@ module IStorage =
         }
 
         type Finder = {
-            FindImageByIdAsync : Guid * (FileStream -> Task) * CancellationToken Nullable -> Wrapper Task
+            FindImageByIdAsync : Guid * CancellationToken Nullable -> Wrapper Task
             FindImageRoiByIdAsync : Guid * CancellationToken Nullable -> ImageSchema.ImageRoi Task
         }
 

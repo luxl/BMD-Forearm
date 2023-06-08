@@ -1,5 +1,6 @@
 using BMDControlClient;
 using Microsoft.AspNetCore.Mvc;
+using static HQLHttpLibrary.DB;
 
 namespace BMD.Controllers;
 
@@ -14,6 +15,12 @@ public class TestController
         _client = client;
     }
 
+    private DatabaseConnection db;
+    public TestController(DatabaseConnection db)
+    {
+        this.db = db;
+    }
+
     [HttpGet("get-count")]
     public async Task<int> Test()
     {
@@ -23,7 +30,25 @@ public class TestController
     [HttpPost("move-table-test")]
     public async Task ScanTableMoveTest()
     {
-        var r = await _client.MoveScanTableAsync(new MoveScanTableReq{Position = 8});
+        var r = await _client.MoveScanTableAsync(new MoveScanTableReq { Position = 8 });
         Console.WriteLine(r.Code);
+    }
+
+    [HttpPost("test")]
+    public async Task<IResult> TestDb()
+    {
+
+        var x = new StorageSchema.Blob
+        {
+            Id = Guid.Parse("b6c7f406-fd84-46e8-8372-b2fcdee2d2ac"),
+            StorageLocation = "abc",
+            BlobType = "Test",
+            CreatedAt = DateTime.UtcNow,
+            Description = "Test",
+        };
+
+        await x.InsertToDbAsync(db);
+
+        return Results.Ok();
     }
 }

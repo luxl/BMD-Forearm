@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+	  <FrameworkReference Include="Microsoft.AspNetCore.App" />
+	  <Compile Include="Stable\Prelude.fs" />
+	  <Compile Include="Stable\Parser.fs" />
+	  <Compile Include="Stable\HttpHandler.fs" />
+	  <Compile Include="Stable\DB.fs" />
+	  <Compile Include="Stable\UploadedFile.fs" />
+	  <Compile Include="Unstable\Raise.fs" />
+	  <Compile Include="Unstable\Routes.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FSharpPlus" Version="1.2.2" />
+    <PackageReference Include="linq2db" Version="5.2.1" />
+    <PackageReference Include="linq2db.AspNet" Version="5.2.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+    <PackageReference Include="STAN.Client" Version="0.3.0" />
+    <PackageReference Include="System.Reactive" Version="5.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HQLRxLibrary\HQLRxLibrary.fsproj" />
+  </ItemGroup>
+
+</Project>
