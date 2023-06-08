@@ -1,4 +1,5 @@
 using BMDControlClient;
+using DataModel;
 using Microsoft.AspNetCore.Mvc;
 using static HQLHttpLibrary.DB;
 
@@ -9,16 +10,13 @@ namespace BMD.Controllers;
 public class TestController
 {
     private readonly ScanTable.ScanTableClient _client;
-
-    public TestController(ScanTable.ScanTableClient client)
-    {
-        _client = client;
-    }
+    
 
     private DatabaseConnection db;
-    public TestController(DatabaseConnection db)
+    public TestController(DatabaseConnection db, ScanTable.ScanTableClient client)
     {
         this.db = db;
+        _client = client;
     }
 
     [HttpGet("get-count")]
@@ -35,7 +33,7 @@ public class TestController
     }
 
     [HttpPost("test")]
-    public async Task<IResult> TestDb()
+    public async Task<StorageSchema.Blob> TestDb()
     {
 
         var x = new StorageSchema.Blob
@@ -47,8 +45,8 @@ public class TestController
             Description = "Test",
         };
 
-        await x.InsertToDbAsync(db);
+        // await x.InsertToDbAsync(db);
 
-        return Results.Ok();
+        return x;
     }
 }

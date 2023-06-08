@@ -10,6 +10,7 @@ using LinqToDB.Mapping;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -47,12 +48,14 @@ namespace DataModel
 			/// blob_blob_type_fkey
 			/// </summary>
 			[Association(CanBeNull = false, ThisKey = nameof(BlobType), OtherKey = nameof(StorageSchema.BlobType.Type))]
+			[JsonIgnore]
 			public BlobType Typefkey { get; set; } = null!;
 
 			/// <summary>
 			/// image_id_fkey backreference
 			/// </summary>
 			[Association(ThisKey = nameof(Id), OtherKey = nameof(ImageSchema.Image.Id))]
+			[JsonIgnore]
 			public ImageSchema.Image? Image { get; set; }
 			#endregion
 		}
