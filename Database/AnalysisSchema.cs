@@ -10,6 +10,7 @@ using LinqToDB.Mapping;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -41,29 +42,35 @@ namespace DataModel
 			[Column("id"  , IsPrimaryKey = true )] public Guid   Id   { get; set; } // uuid
 			[Column("type", CanBeNull    = false)] public string Type { get; set; } = null!; // text
 
-			#region Associations
-			/// <summary>
-			/// analysis_process_analysis_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(ProcessSchema.AnalysisProcess.AnalysisId))]
+            #region Associations
+            /// <summary>
+            /// analysis_process_analysis_id_fkey backreference
+            /// </summary>
+            /// 
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(ProcessSchema.AnalysisProcess.AnalysisId))]
 			public IEnumerable<ProcessSchema.AnalysisProcess> AnalysisProcesses { get; set; } = null!;
 
-			/// <summary>
-			/// analysis_result_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(AnalysisResult.Id))]
+            /// <summary>
+            /// analysis_result_id_fkey backreference
+            /// </summary>
+            /// 
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(AnalysisResult.Id))]
 			public IEnumerable<AnalysisResult> AnalysisResults { get; set; } = null!;
 
-			/// <summary>
-			/// analysis_type_type_fk
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(Type), OtherKey = nameof(AnalysisSchema.Type.Type1))]
+            /// <summary>
+            /// analysis_type_type_fk
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(Type), OtherKey = nameof(AnalysisSchema.Type.Type1))]
 			public Type Typetypefk { get; set; } = null!;
 
-			/// <summary>
-			/// scan_analysis_analysis_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(AnalysisSchema.ScanAnalysis.AnalysisId))]
+            /// <summary>
+            /// scan_analysis_analysis_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(AnalysisSchema.ScanAnalysis.AnalysisId))]
 			public ScanAnalysis? ScanAnalysis { get; set; }
 			#endregion
 		}
@@ -74,11 +81,12 @@ namespace DataModel
 			[Column("id"                       )] public Guid   Id     { get; set; } // uuid
 			[Column("result", CanBeNull = false, DataType = DataType.BinaryJson)] public string Result { get; set; } = null!; // jsonb
 
-			#region Associations
-			/// <summary>
-			/// analysis_result_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Analysis.Id))]
+            #region Associations
+            /// <summary>
+            /// analysis_result_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Analysis.Id))]
 			public Analysis AnalysisResultIdFkey { get; set; } = null!;
 			#endregion
 		}
@@ -89,17 +97,19 @@ namespace DataModel
 			[Column("analysis_id", IsPrimaryKey = true)] public Guid AnalysisId { get; set; } // uuid
 			[Column("scan_id"                         )] public Guid ScanId     { get; set; } // uuid
 
-			#region Associations
-			/// <summary>
-			/// scan_analysis_analysis_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(AnalysisId), OtherKey = nameof(Analysis.Id))]
+            #region Associations
+            /// <summary>
+            /// scan_analysis_analysis_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(AnalysisId), OtherKey = nameof(Analysis.Id))]
 			public Analysis Scanidfkey { get; set; } = null!;
 
-			/// <summary>
-			/// scan_analysis_scan_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(ScanId), OtherKey = nameof(ScanSchema.Scan.Id))]
+            /// <summary>
+            /// scan_analysis_scan_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(ScanId), OtherKey = nameof(ScanSchema.Scan.Id))]
 			public ScanSchema.Scan Scan { get; set; } = null!;
 			#endregion
 		}
@@ -109,11 +119,12 @@ namespace DataModel
 		{
 			[Column("type", CanBeNull = false, IsPrimaryKey = true)] public string Type1 { get; set; } = null!; // text
 
-			#region Associations
-			/// <summary>
-			/// analysis_type_type_fk backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Type1), OtherKey = nameof(Analysis.Type))]
+            #region Associations
+            /// <summary>
+            /// analysis_type_type_fk backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Type1), OtherKey = nameof(Analysis.Type))]
 			public IEnumerable<Analysis> Analyses { get; set; } = null!;
 			#endregion
 		}

@@ -1,4 +1,5 @@
 using BMDControlClient;
+using DataModel;
 using Microsoft.AspNetCore.Mvc;
 using static HQLHttpLibrary.DB;
 
@@ -35,7 +36,7 @@ public class TestController
     }
 
     [HttpPost("test")]
-    public async Task<IResult> TestDb()
+    public async Task<StorageSchema.Blob> TestDb()
     {
 
         var x = new StorageSchema.Blob
@@ -49,6 +50,6 @@ public class TestController
 
         await x.InsertToDbAsync(db);
 
-        return Results.Ok();
+        return x;
     }
 }

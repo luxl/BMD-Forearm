@@ -10,6 +10,7 @@ using LinqToDB.Mapping;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -42,11 +43,12 @@ namespace DataModel
 		{
 			[Column("data_type", CanBeNull = false, IsPrimaryKey = true)] public string DataType1 { get; set; } = null!; // character varying(16)
 
-			#region Associations
-			/// <summary>
-			/// image_data_type_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(DataType1), OtherKey = nameof(Image.DataType))]
+            #region Associations
+            /// <summary>
+            /// image_data_type_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(DataType1), OtherKey = nameof(Image.DataType))]
 			public IEnumerable<Image> Images { get; set; } = null!;
 			#endregion
 		}
@@ -57,41 +59,47 @@ namespace DataModel
 			[Column("id"       , IsPrimaryKey = true )] public Guid   Id       { get; set; } // uuid
 			[Column("data_type", CanBeNull    = false)] public string DataType { get; set; } = null!; // character varying(16)
 
-			#region Associations
-			/// <summary>
-			/// image_affine_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(ImageSchema.ImageAffine.Id))]
+            #region Associations
+            /// <summary>
+            /// image_affine_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(ImageSchema.ImageAffine.Id))]
 			public ImageAffine? ImageAffine { get; set; }
 
-			/// <summary>
-			/// image_data_type_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(DataType), OtherKey = nameof(ImageSchema.DataType.DataType1))]
+            /// <summary>
+            /// image_data_type_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(DataType), OtherKey = nameof(ImageSchema.DataType.DataType1))]
 			public DataType Datatypefkey { get; set; } = null!;
 
-			/// <summary>
-			/// image_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(StorageSchema.Blob.Id))]
+            /// <summary>
+            /// image_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(StorageSchema.Blob.Id))]
 			public StorageSchema.Blob Idfkey { get; set; } = null!;
 
-			/// <summary>
-			/// image_roi_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(ImageSchema.ImageRoi.Id))]
+            /// <summary>
+            /// image_roi_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(ImageSchema.ImageRoi.Id))]
 			public ImageRoi? ImageRoi { get; set; }
 
-			/// <summary>
-			/// image_shape_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(ImageSchema.ImageShape.Id))]
+            /// <summary>
+            /// image_shape_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(ImageSchema.ImageShape.Id))]
 			public ImageShape? ImageShape { get; set; }
 
-			/// <summary>
-			/// scan_result_image3d_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(ScanSchema.ScanResult.Image3DId))]
+            /// <summary>
+            /// scan_result_image3d_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(ScanSchema.ScanResult.Image3DId))]
 			public IEnumerable<ScanSchema.ScanResult> ScanResults { get; set; } = null!;
 			#endregion
 		}
@@ -117,11 +125,12 @@ namespace DataModel
 			[Column("m43"                     )] public float M43 { get; set; } // real
 			[Column("m44"                     )] public float M44 { get; set; } // real
 
-			#region Associations
-			/// <summary>
-			/// image_affine_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Image.Id))]
+            #region Associations
+            /// <summary>
+            /// image_affine_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Image.Id))]
 			public Image Affineidfkey { get; set; } = null!;
 			#endregion
 		}
@@ -133,17 +142,19 @@ namespace DataModel
 			[Column("roi_type", CanBeNull    = false)] public string RoiType { get; set; } = null!; // text
 			[Column("roi"     , CanBeNull    = false)] public string Roi     { get; set; } = null!; // jsonb
 
-			#region Associations
-			/// <summary>
-			/// image_roi_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Image.Id))]
+            #region Associations
+            /// <summary>
+            /// image_roi_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Image.Id))]
 			public Image Roiidfkey { get; set; } = null!;
 
-			/// <summary>
-			/// image_roi_roi_type_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(RoiType), OtherKey = nameof(ImageSchema.RoiType.RoiType1))]
+            /// <summary>
+            /// image_roi_roi_type_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(RoiType), OtherKey = nameof(ImageSchema.RoiType.RoiType1))]
 			public RoiType Roiroitypefkey { get; set; } = null!;
 			#endregion
 		}
@@ -156,11 +167,12 @@ namespace DataModel
 			[Column("y"                      )] public int  Y  { get; set; } // integer
 			[Column("z"                      )] public int  Z  { get; set; } // integer
 
-			#region Associations
-			/// <summary>
-			/// image_shape_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Image.Id))]
+            #region Associations
+            /// <summary>
+            /// image_shape_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Image.Id))]
 			public Image Shapeidfkey { get; set; } = null!;
 			#endregion
 		}
@@ -170,11 +182,12 @@ namespace DataModel
 		{
 			[Column("roi_type", CanBeNull = false, IsPrimaryKey = true)] public string RoiType1 { get; set; } = null!; // text
 
-			#region Associations
-			/// <summary>
-			/// image_roi_roi_type_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(RoiType1), OtherKey = nameof(ImageRoi.RoiType))]
+            #region Associations
+            /// <summary>
+            /// image_roi_roi_type_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(RoiType1), OtherKey = nameof(ImageRoi.RoiType))]
 			public IEnumerable<ImageRoi> ImageRois { get; set; } = null!;
 			#endregion
 		}

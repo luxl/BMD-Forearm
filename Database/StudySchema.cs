@@ -10,6 +10,7 @@ using LinqToDB.Mapping;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -45,47 +46,54 @@ namespace DataModel
 			[Column("requesting_department_id"                      )] public Guid   RequestingDepartmentId { get; set; } // uuid
 			[Column("risk_factor_id"                                )] public Guid?  RiskFactorId           { get; set; } // uuid
 
-			#region Associations
-			/// <summary>
-			/// study_operator_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(OperatorId), OtherKey = nameof(UserSchema.Operator.Id))]
+            #region Associations
+            /// <summary>
+            /// study_operator_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(OperatorId), OtherKey = nameof(UserSchema.Operator.Id))]
 			public UserSchema.Operator Operator { get; set; } = null!;
 
-			/// <summary>
-			/// study_patient_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(PatientId), OtherKey = nameof(PatientSchema.Patient.Id))]
+            /// <summary>
+            /// study_patient_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(PatientId), OtherKey = nameof(PatientSchema.Patient.Id))]
 			public PatientSchema.Patient Patient { get; set; } = null!;
 
-			/// <summary>
-			/// study_patient_sex_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(PatientSex), OtherKey = nameof(PatientSchema.Sex.Sex1))]
+            /// <summary>
+            /// study_patient_sex_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(PatientSex), OtherKey = nameof(PatientSchema.Sex.Sex1))]
 			public PatientSchema.Sex Patientsexfkey { get; set; } = null!;
 
-			/// <summary>
-			/// study_protocol_study_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(ProtocolSchema.StudyProtocol.StudyId))]
+            /// <summary>
+            /// study_protocol_study_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(ProtocolSchema.StudyProtocol.StudyId))]
 			public IEnumerable<ProtocolSchema.StudyProtocol> StudyProtocols { get; set; } = null!;
 
-			/// <summary>
-			/// study_requesting_department_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(RequestingDepartmentId), OtherKey = nameof(UserSchema.Department.Id))]
+            /// <summary>
+            /// study_requesting_department_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(RequestingDepartmentId), OtherKey = nameof(UserSchema.Department.Id))]
 			public UserSchema.Department RequestingDepartment { get; set; } = null!;
 
-			/// <summary>
-			/// study_requesting_doctor_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(RequestingDoctorId), OtherKey = nameof(UserSchema.Doctor.Id))]
+            /// <summary>
+            /// study_requesting_doctor_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(RequestingDoctorId), OtherKey = nameof(UserSchema.Doctor.Id))]
 			public UserSchema.Doctor RequestingDoctor { get; set; } = null!;
 
-			/// <summary>
-			/// study_risk_factor_id_fkey
-			/// </summary>
-			[Association(ThisKey = nameof(RiskFactorId), OtherKey = nameof(PatientSchema.RiskFactor.Id))]
+            /// <summary>
+            /// study_risk_factor_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(RiskFactorId), OtherKey = nameof(PatientSchema.RiskFactor.Id))]
 			public PatientSchema.RiskFactor? RiskFactor { get; set; }
 			#endregion
 		}
