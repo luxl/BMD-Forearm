@@ -9,6 +9,7 @@ using LinqToDB;
 using LinqToDB.Mapping;
 using System;
 using System.Linq;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -39,17 +40,19 @@ namespace DataModel
 			[Column("id"         , IsPrimaryKey = true)] public Guid Id         { get; set; } // uuid
 			[Column("analysis_id"                     )] public Guid AnalysisId { get; set; } // uuid
 
-			#region Associations
-			/// <summary>
-			/// analysis_process_analysis_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(AnalysisId), OtherKey = nameof(AnalysisSchema.Analysis.Id))]
+            #region Associations
+            /// <summary>
+            /// analysis_process_analysis_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(AnalysisId), OtherKey = nameof(AnalysisSchema.Analysis.Id))]
 			public AnalysisSchema.Analysis Analysis { get; set; } = null!;
 
-			/// <summary>
-			/// analysis_process_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Process.Id))]
+            /// <summary>
+            /// analysis_process_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Process.Id))]
 			public Process Analysisidfkey { get; set; } = null!;
 			#endregion
 		}
@@ -65,17 +68,19 @@ namespace DataModel
 			[Column("status"                          )] public string?         Status      { get; set; } // text
 			[Column("description"                     )] public string?         Description { get; set; } // text
 
-			#region Associations
-			/// <summary>
-			/// analysis_process_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(ProcessSchema.AnalysisProcess.Id))]
+            #region Associations
+            /// <summary>
+            /// analysis_process_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(ProcessSchema.AnalysisProcess.Id))]
 			public AnalysisProcess? AnalysisProcess { get; set; }
 
-			/// <summary>
-			/// scan_process_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(ProcessSchema.ScanProcess.Id))]
+            /// <summary>
+            /// scan_process_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(ProcessSchema.ScanProcess.Id))]
 			public ScanProcess? ScanProcess { get; set; }
 			#endregion
 		}
@@ -89,17 +94,19 @@ namespace DataModel
 			[Column("actual_scan_length"                     )] public double? ActualScanLength { get; set; } // double precision
 			[Column("result_code"                            )] public int?    ResultCode       { get; set; } // integer
 
-			#region Associations
-			/// <summary>
-			/// scan_process_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Process.Id))]
+            #region Associations
+            /// <summary>
+            /// scan_process_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Process.Id))]
 			public Process Scanidfkey { get; set; } = null!;
 
-			/// <summary>
-			/// scan_process_scan_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(ScanId), OtherKey = nameof(ScanSchema.Scan.Id))]
+            /// <summary>
+            /// scan_process_scan_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(ScanId), OtherKey = nameof(ScanSchema.Scan.Id))]
 			public ScanSchema.Scan Scan { get; set; } = null!;
 			#endregion
 		}

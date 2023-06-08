@@ -43,19 +43,19 @@ namespace DataModel
 			[Column("created_at"                            )] public DateTimeOffset? CreatedAt       { get; set; } // timestamp (6) with time zone
 			[Column("description"                           )] public string?         Description     { get; set; } // text
 
-			#region Associations
-			/// <summary>
-			/// blob_blob_type_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(BlobType), OtherKey = nameof(StorageSchema.BlobType.Type))]
-			[JsonIgnore]
+            #region Associations
+            /// <summary>
+            /// blob_blob_type_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(BlobType), OtherKey = nameof(StorageSchema.BlobType.Type))]
 			public BlobType Typefkey { get; set; } = null!;
 
-			/// <summary>
-			/// image_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(ImageSchema.Image.Id))]
-			[JsonIgnore]
+            /// <summary>
+            /// image_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(ImageSchema.Image.Id))]
 			public ImageSchema.Image? Image { get; set; }
 			#endregion
 		}
@@ -65,11 +65,12 @@ namespace DataModel
 		{
 			[Column("type", CanBeNull = false, IsPrimaryKey = true)] public string Type { get; set; } = null!; // character varying(32)
 
-			#region Associations
-			/// <summary>
-			/// blob_blob_type_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Type), OtherKey = nameof(Blob.BlobType))]
+            #region Associations
+            /// <summary>
+            /// blob_blob_type_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Type), OtherKey = nameof(Blob.BlobType))]
 			public IEnumerable<Blob> Blobs { get; set; } = null!;
 			#endregion
 		}

@@ -1,92 +1,70 @@
-module HQLHttpLibrary.Routes
+module HQLHttpLibrary.Route
 
-
-open HQLHttpLibrary.HttpHandler
+open Microsoft.AspNetCore.Builder
 open Microsoft.AspNetCore.Http
- 
- 
- // route "/" <| int "id" <| "/data"
-type RouteType =
-    | Get = 0
-    | Post = 1
-    | Delete = 2
+open Microsoft.AspNetCore.Routing
+open HQLHttpLibrary.HttpHandler
 
-type RouteInjection = RouteType * HttpHandler<IResult> * string 
-type Route = RouteInjection * string 
-type RouteBuilder = RouteInjection -> Route
-                                
-let result
-    (url : string)
-    : RouteBuilder
-    =
-        fun t ->
-            (t,url)
+// TODO: 抽象掉 WebApplication -> unit， 给出endpoint的组合子，类似于route 和 choose 函数
 
-let bind
-    (f : string -> RouteBuilder)
-    (rb : RouteBuilder)
-    : RouteBuilder
-    =
-        fun t ->
-            let _,url = (rb t)
-            (f url) t
-            
-let route
-    (s : string)
-    (rb : RouteBuilder)
-    : RouteBuilder
-    =
-        fun t ->
-            let _,url = (rb t)
-            (t,(url + "" + s))
+let group<'a when 'a :> IEndpointRouteBuilder> (route: string) (app: 'a) : RouteGroupBuilder =
+    app.MapGroup(route)
 
-let idRoute
-    =
-    route
-        "/{id: string}"
+let get<'a when 'a :> IEndpointRouteBuilder> (route: string) (handler: HttpHandler<IResult>) (app: 'a) : RouteHandlerBuilder =
+    app
+        .MapGet(route, toRequestDelegate handler)
 
-let numberRoute
-    =
-    route
-        "/{number: int}"
-         
-let get
-    (h: HttpHandler<IResult>)
-    (name: string)
-    (rb: RouteBuilder)
-    = (RouteType.Get,h,name) |> rb
-    
-let post
-    (h: HttpHandler<IResult>)
-    (name: string)
-    (rb: RouteBuilder)
-    = (RouteType.Post,h,name) |> rb
-let delete
-    (h: HttpHandler<IResult>)
-    (name: string)
-    (rb: RouteBuilder)
-    = (RouteType.Delete,h,name) |> rb
+let post<'a when 'a :> IEndpointRouteBuilder> (route: string) (handler: HttpHandler<IResult>) (app: 'a) : RouteHandlerBuilder =
+    app
+        .MapPost(route, toRequestDelegate handler)
 
-type Routes = Route list
+let delete<'a when 'a :> IEndpointRouteBuilder> (route: string) (handler: HttpHandler<IResult>) (app: 'a) : RouteHandlerBuilder =
+    app
+        .MapDelete(route, toRequestDelegate handler)
 
+let withOpenApi<'a when 'a :> IEndpointConventionBuilder> (routeHandler: 'a) : 'a = routeHandler.WithOpenApi()
 
-//let choose (routes: Routes list) : Routes = List.concat routes
+let name<'a when 'a :> IEndpointConventionBuilder> (name: string) (routeHandler: 'a) : 'a = routeHandler.WithName(name)
 
-let getHome = handler {return Results.NoContent()}
-let getBlob = handler {return Results.NoContent()}
-let postBlob = handler {return Results.NoContent()}
+let tag<'a when 'a :> IEndpointConventionBuilder> (tag: string) (routeHandler: 'a) : 'a = routeHandler.WithTags(tag)
 
-let h = result ""
-let u = (route "/scan") <| (numberRoute <| (idRoute <| h))
-let z = h |> idRoute |> numberRoute |> (route "/scan")
-let homeUrl : RouteBuilder =
-     result ""
+let tags<'a when 'a :> IEndpointConventionBuilder> (tags: string[]) (routeHandler: 'a) : 'a = routeHandler.WithTags(tags)
 
-let x = get getBlob "getBlob" <| ((route "/scan") <| (idRoute <| h))
+let produces<'a> 
+    (statusCode : int) 
+    (contentType : string)
+    (additionalContentType : string array) 
+    (routeHandler: RouteHandlerBuilder)
+    : RouteHandlerBuilder = 
+        routeHandler.Produces<'a>(statusCode,contentType,additionalContentType)
 
-let blobRoutes =
-     [ get getBlob "getBlob" <| ((route "/scan") <| (idRoute <| h))
-        //             get "/{id: int}" getBlobById
-       post postBlob "postBlob" <| ((route "/scan") <| (idRoute <| h)) ]
+let ensureStartWithSlash (route : string) =
+    if route.StartsWith "/"
+    then route
+    else "/" + route
 
+let concatRoute (route1 : string) (route2 : string) = 
+    route1 + ensureStartWithSlash route2
 
+type RouteReader<'a when 'a :> IEndpointRouteBuilder> = 'a -> RouteHandlerBuilder
+
+type RouteReaders<'a when 'a :> IEndpointRouteBuilder> = 'a -> RouteHandlerBuilder list
+
+let groupLists<'a when 'a :> IEndpointRouteBuilder> (route: string) (rls: RouteReaders<IEndpointRouteBuilder> list) : RouteReaders<'a> =
+    fun a -> 
+        let groupA = (group route a) :> IEndpointRouteBuilder
+        rls
+        |> List.fold (fun last curr -> last |> List.append <| curr groupA) []
+
+let (>=>) = groupLists
+
+let route<'a when 'a :> IEndpointRouteBuilder> (rr : RouteReader<'a>) : RouteReaders<'a> = 
+    fun a -> [rr a]
+
+let applyRoutes<'a when 'a :> IEndpointRouteBuilder> (rls : RouteReaders<'a>) (app : 'a) : unit =
+    for rl in rls app do
+        rl |> ignore
+
+module RoutePath =
+    let param (typeName : string) (pname: string)  =  $"{{{pname}:{typeName}}}"
+    let guid = param "guid"

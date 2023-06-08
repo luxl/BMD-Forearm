@@ -8,7 +8,6 @@ open System.Threading.Tasks
 open System.Linq
 open System.Reactive.Linq
 open System.Reactive.Threading.Tasks
-open Microsoft.AspNetCore.Builder
 open Microsoft.AspNetCore.Http
 open Microsoft.AspNetCore.Routing
 open Microsoft.Extensions.Configuration
@@ -16,7 +15,6 @@ open Microsoft.Extensions.DependencyInjection
 open Microsoft.FSharp.Control
 open HQLHttpLibrary.Prelude
 open Microsoft.Extensions.Primitives
-open HQLRxLibrary
 
 type HttpHandlerInjection =
     { 
@@ -247,73 +245,3 @@ let readJson (s: string) = s |> Parser.json |> result
 
 let toTask (x: IObservable<'a>) : HttpHandler<Task<'a>> = cancellationToken |> map x.ToTask
 
-// TODO: 抽象掉 WebApplication -> unit， 给出endpoint的组合子，类似于route 和 choose 函数
-
-type SingleRouteParam = {
-    Handler : HttpHandler<IResult>
-    Name : string
-}
-
-let get (route: string) (handler: HttpHandler<IResult>) (name: string) (app: WebApplication) : unit =
-    app
-        .MapGet(route, toRequestDelegate handler)
-        .WithName(name)
-    |> ignore
-
-let post (route: string) (handler: HttpHandler<IResult>) (name: string) (app: WebApplication) : unit =
-    app
-        .MapPost(route, toRequestDelegate handler)
-        .WithName(name)
-    |> ignore
-
-let delete (route: string) (handler: HttpHandler<IResult>) (name: string) (app: WebApplication) : unit =
-    app
-        .MapDelete(route, toRequestDelegate handler)
-        .WithName(name)
-    |> ignore
-
-
-type SingleRouteBuilder = SingleRouteParam -> WebApplication -> unit
-
-type RouteLeaf = {
-    Route : string
-    Get : SingleRouteParam option
-    Post : SingleRouteParam option
-    Delete : SingleRouteParam option
-}
-
-let ensureStartWithSlash (route : string) =
-    if route.StartsWith "/"
-    then route
-    else "/" + route
-
-let defRouteLeaf (route : string) = 
-    {
-        Route = route |> ensureStartWithSlash
-        Get = None
-        Post = None
-        Delete = None
-    }
-
-
-let getRouteLeaf rh route= { defRouteLeaf route with Get = Some rh}
-let postRouteLeaf rh route = { defRouteLeaf route with Post = Some rh}
-let deleteRouteLeaf rh route = { defRouteLeaf route with Delete = Some rh}
-
-let doSomeOrIgnoreNone (f : 'a -> unit) (op : 'a option) =
-    match op with
-    | Some a -> f a
-    | None -> ()
-
-let applyRoute (rl : RouteLeaf) (app : WebApplication) : unit =
-    do rl.Get |> doSomeOrIgnoreNone (fun r -> get rl.Route r.Handler r.Name app)
-    do rl.Post |> doSomeOrIgnoreNone (fun r -> post rl.Route r.Handler r.Name app)
-    do rl.Delete |> doSomeOrIgnoreNone (fun r -> delete rl.Route r.Handler r.Name app)
-
-let applyRoutes (rls : RouteLeaf list) (app : WebApplication) : unit =
-    for rl in rls do
-        applyRoute rl app
-
-let choose (parentPath : string) (rls : RouteLeaf list) : RouteLeaf list =
-    rls
-    |> List.map (fun rl -> { rl with Route = (parentPath |> ensureStartWithSlash) + rl.Route} )

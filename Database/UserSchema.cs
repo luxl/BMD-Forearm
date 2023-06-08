@@ -10,6 +10,7 @@ using LinqToDB.Mapping;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -44,11 +45,12 @@ namespace DataModel
 			[Column("id"  , IsPrimaryKey = true )] public Guid   Id   { get; set; } // uuid
 			[Column("name", CanBeNull    = false)] public string Name { get; set; } = null!; // text
 
-			#region Associations
-			/// <summary>
-			/// study_requesting_department_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(StudySchema.Study.RequestingDepartmentId))]
+            #region Associations
+            /// <summary>
+            /// study_requesting_department_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(StudySchema.Study.RequestingDepartmentId))]
 			public IEnumerable<StudySchema.Study> Studies { get; set; } = null!;
 			#endregion
 		}
@@ -58,17 +60,19 @@ namespace DataModel
 		{
 			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
 
-			#region Associations
-			/// <summary>
-			/// doctor_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(User.Id))]
+            #region Associations
+            /// <summary>
+            /// doctor_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(User.Id))]
 			public User Idfkey { get; set; } = null!;
 
-			/// <summary>
-			/// study_requesting_doctor_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(StudySchema.Study.RequestingDoctorId))]
+            /// <summary>
+            /// study_requesting_doctor_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(StudySchema.Study.RequestingDoctorId))]
 			public IEnumerable<StudySchema.Study> Studies { get; set; } = null!;
 			#endregion
 		}
@@ -79,23 +83,26 @@ namespace DataModel
 			[Column("id"      , IsPrimaryKey = true )] public Guid   Id       { get; set; } // uuid
 			[Column("username", CanBeNull    = false)] public string Username { get; set; } = null!; // text
 
-			#region Associations
-			/// <summary>
-			/// login_user_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(User.Id))]
+            #region Associations
+            /// <summary>
+            /// login_user_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(User.Id))]
 			public User Loginidfkey { get; set; } = null!;
 
-			/// <summary>
-			/// login_user_password_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.LoginUserPassword.Id))]
+            /// <summary>
+            /// login_user_password_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.LoginUserPassword.Id))]
 			public LoginUserPassword? LoginUserPassword { get; set; }
 
-			/// <summary>
-			/// login_user_setting_user_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.LoginUserSetting.UserId))]
+            /// <summary>
+            /// login_user_setting_user_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.LoginUserSetting.UserId))]
 			public LoginUserSetting? LoginUserSetting { get; set; }
 			#endregion
 		}
@@ -107,11 +114,12 @@ namespace DataModel
 			[Column("password_hash", CanBeNull    = false)] public string PasswordHash { get; set; } = null!; // text
 			[Column("salt"         , CanBeNull    = false)] public string Salt         { get; set; } = null!; // text
 
-			#region Associations
-			/// <summary>
-			/// login_user_password_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(LoginUser.Id))]
+            #region Associations
+            /// <summary>
+            /// login_user_password_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(LoginUser.Id))]
 			public LoginUser Loginpasswordidfkey { get; set; } = null!;
 			#endregion
 		}
@@ -122,17 +130,19 @@ namespace DataModel
 			[Column("user_id"   , IsPrimaryKey = true)] public Guid UserId    { get; set; } // uuid
 			[Column("setting_id"                     )] public Guid SettingId { get; set; } // uuid
 
-			#region Associations
-			/// <summary>
-			/// login_user_setting_setting_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(SettingId), OtherKey = nameof(SystemSchema.Setting.Id))]
+            #region Associations
+            /// <summary>
+            /// login_user_setting_setting_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(SettingId), OtherKey = nameof(SystemSchema.Setting.Id))]
 			public SystemSchema.Setting Setting { get; set; } = null!;
 
-			/// <summary>
-			/// login_user_setting_user_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(UserId), OtherKey = nameof(LoginUser.Id))]
+            /// <summary>
+            /// login_user_setting_user_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(UserId), OtherKey = nameof(LoginUser.Id))]
 			public LoginUser Loginsettingidfkey { get; set; } = null!;
 			#endregion
 		}
@@ -142,17 +152,19 @@ namespace DataModel
 		{
 			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
 
-			#region Associations
-			/// <summary>
-			/// operator_id_fkey
-			/// </summary>
-			[Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(User.Id))]
+            #region Associations
+            /// <summary>
+            /// operator_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(User.Id))]
 			public User Idfkey { get; set; } = null!;
 
-			/// <summary>
-			/// study_operator_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(StudySchema.Study.OperatorId))]
+            /// <summary>
+            /// study_operator_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(StudySchema.Study.OperatorId))]
 			public IEnumerable<StudySchema.Study> Studies { get; set; } = null!;
 			#endregion
 		}
@@ -165,23 +177,26 @@ namespace DataModel
 			[Column("name"   , CanBeNull    = false)] public string  Name   { get; set; } = null!; // text
 			[Column("detail"                       )] public string? Detail { get; set; } // text
 
-			#region Associations
-			/// <summary>
-			/// doctor_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.Doctor.Id))]
+            #region Associations
+            /// <summary>
+            /// doctor_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.Doctor.Id))]
 			public Doctor? Doctor { get; set; }
 
-			/// <summary>
-			/// login_user_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.LoginUser.Id))]
+            /// <summary>
+            /// login_user_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.LoginUser.Id))]
 			public LoginUser? LoginUser { get; set; }
 
-			/// <summary>
-			/// operator_id_fkey backreference
-			/// </summary>
-			[Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.Operator.Id))]
+            /// <summary>
+            /// operator_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.Operator.Id))]
 			public Operator? Operator { get; set; }
 			#endregion
 		}
