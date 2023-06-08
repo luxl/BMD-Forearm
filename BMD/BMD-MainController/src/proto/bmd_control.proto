@@ -87,7 +87,8 @@ message ScanResult {
 }
 
 message StartExposureReq {
-
+    float tube_voltage = 1;
+    float tube_current = 2;
 }
 
 message StopExposureReq {

@@ -100,6 +100,19 @@ public class FullBodyDeviceControl
     {
         return await _scanningClient.CancelScanAsync(req);
     }
-    
-    
+
+    public async Task<CmdResp> StartExposure(StartExposureReq req)
+    {
+        return await _tubeClient.StartExposureAsync(req);
+    }
+
+    public async Task<CmdResp> StopExposure(StopExposureReq req)
+    {
+        return await _tubeClient.StopExposureAsync(req);
+    }
+
+    public async Task<DeviceStatus> GetDeviceStatus()
+    {
+        return await _statusClient.GetStatusAsync(new Empty());
+    }
 }

@@ -20,6 +20,7 @@ AddPostgresDatabaseConnection(connStr, builder);
         ((provider, options) => options.UsePostgreSQL(connStr));*/
 
 builder.Services.AddBmdGrpcClients(builder.Configuration);
+builder.Services.AddFullBodyControlService();
 
 var app = builder.Build();
 

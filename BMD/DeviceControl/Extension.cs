@@ -23,6 +23,12 @@ public static class Extension
 
         return services;
     }
+
+    public static IServiceCollection AddFullBodyControlService(this IServiceCollection services)
+    {
+        services.AddSingleton<FullBodyDeviceControl>();
+        return services;
+    }
 }
 
 public static class Helper
