@@ -8,11 +8,12 @@ open Storage.LocalStorage
 open Microsoft.AspNetCore.Http
 open Microsoft.AspNetCore.Routing
 open DataModel
+open Microsoft.AspNetCore.Builder
 
 module LocalStorage =
-    let registerLocalStorageEndpoints<'a when 'a :> IEndpointRouteBuilder> (app: 'a) =
+    let registerLocalStorageEndpoints<'a when 'a :> IEndpointRouteBuilder and 'a :> IEndpointConventionBuilder> (app: 'a) =
         let blobEnds = Blob.registerBlobEndpoints
-        //let imgEnds : RouteLeaf list list = []
+        let imgEnds = Image.registerImageEndpoints
 
         let api =
              "local-storage" >=> [
@@ -24,30 +25,23 @@ module LocalStorage =
                         "meta" >=> [ route blobEnds.GetBlobMeta ]
                     ]
                 ]
-                "image" >=> []
-             ]
+                "image" >=> [
+                    guid "id" >=> [
+                        route imgEnds.DeleteImage
+                        "data" >=> [
+                            route imgEnds.GetImageData
+                            route imgEnds.SaveImageData
+                        ]
+                        "meta" >=> [
+                            route imgEnds.GetImageMeta
+                            route imgEnds.SaveImageMeta
+                        ]
+                        "roi" >=> [
+                            route imgEnds.GetImageRoi
+                            string "roiType" >=> [ route imgEnds.SaveImageRoi ]
+                        ]
+                    ]
+                ]
+             ] <~ tag "Local Storage"
              
         do app |> applyRoutes api 
-
-
-(*        let localStorageApi = 
-            app
-            |> group "/local-storage" 
-            |> tag "Local Storage"
-
-        let blobApiGroup = 
-            localStorageApi
-            |> group "/blob"
-           
-        let blobIdApiGroup = 
-            blobApiGroup
-            |> group "/{id}"
-
-
-        blobIdApiGroup |> group "/data" |> blobEnds.GetBlobData |> ignore
-        blobIdApiGroup |> group "/meta" |> blobEnds.GetBlobMeta |> ignore
-        blobIdApiGroup |> blobEnds.SaveBlob |> ignore
-        blobIdApiGroup |> blobEnds.DeleteBlob |> ignore
-*)
-
-
