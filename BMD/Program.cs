@@ -1,4 +1,5 @@
 using BMD.DeviceControl;
+using BMD.Scan;
 using static HQLHttpLibrary.DB;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,6 +22,7 @@ AddPostgresDatabaseConnection(connStr, builder);
 
 builder.Services.AddBmdGrpcClients(builder.Configuration);
 builder.Services.AddFullBodyControlService();
+builder.Services.AddScanControlService();
 
 var app = builder.Build();
 

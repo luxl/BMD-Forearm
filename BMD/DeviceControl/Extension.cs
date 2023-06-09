@@ -15,11 +15,11 @@ public static class Extension
         }
 
         var grpcUri = new Uri(addr);
-        services.AddGrpcClient<ScanTable.ScanTableClient>(o => o.Address = grpcUri).EnableCallContextPropagation();
-        services.AddGrpcClient<ScanArm.ScanArmClient>(o => o.Address = grpcUri).EnableCallContextPropagation();
-        services.AddGrpcClient<Scanning.ScanningClient>(o => o.Address = grpcUri).EnableCallContextPropagation();
-        services.AddGrpcClient<Tube.TubeClient>(o => o.Address = grpcUri).EnableCallContextPropagation();
-        services.AddGrpcClient<Status.StatusClient>(o => o.Address = grpcUri).EnableCallContextPropagation();
+        services.AddGrpcClient<ScanTable.ScanTableClient>(o => o.Address = grpcUri);
+        services.AddGrpcClient<ScanArm.ScanArmClient>(o => o.Address = grpcUri);
+        services.AddGrpcClient<Scanning.ScanningClient>(o => o.Address = grpcUri);
+        services.AddGrpcClient<Tube.TubeClient>(o => o.Address = grpcUri);
+        services.AddGrpcClient<Status.StatusClient>(o => o.Address = grpcUri);
 
         return services;
     }
@@ -27,6 +27,8 @@ public static class Extension
     public static IServiceCollection AddFullBodyControlService(this IServiceCollection services)
     {
         services.AddSingleton<FullBodyDeviceControl>();
+        services.AddHostedService<FullBodyDeviceControl>(provider =>
+            provider.GetService<FullBodyDeviceControl>() ?? throw new InvalidOperationException());
         return services;
     }
 }

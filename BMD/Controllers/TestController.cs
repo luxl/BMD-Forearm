@@ -1,3 +1,4 @@
+using BMD.Scan;
 using BMDControlClient;
 using DataModel;
 using Microsoft.AspNetCore.Mvc;
@@ -10,13 +11,15 @@ namespace BMD.Controllers;
 public class TestController
 {
     private readonly ScanTable.ScanTableClient _client;
+    private readonly ScanControlService _controlService;
     
 
     private DatabaseConnection db;
-    public TestController(DatabaseConnection db, ScanTable.ScanTableClient client)
+    public TestController(DatabaseConnection db, ScanTable.ScanTableClient client, ScanControlService controlService)
     {
         this.db = db;
         _client = client;
+        _controlService = controlService;
     }
 
     [HttpGet("get-count")]
@@ -35,6 +38,7 @@ public class TestController
     [HttpPost("test")]
     public async Task<StorageSchema.Blob> TestDb()
     {
+        _controlService.Mock();
 
         var x = new StorageSchema.Blob
         {

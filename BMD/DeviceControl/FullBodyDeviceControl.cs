@@ -1,38 +1,77 @@
 using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using BMDControlClient;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
+using Polly;
 using Status = BMDControlClient.Status;
 
 namespace BMD.DeviceControl;
 
 
-public class FullBodyDeviceControl
+public class FullBodyDeviceControl: BackgroundService
 {
+    private readonly ILogger<FullBodyDeviceControl> _logger;
+
     private readonly ScanTable.ScanTableClient _scanTableClient;
     private readonly ScanArm.ScanArmClient _scanArmClient;
     private readonly Scanning.ScanningClient _scanningClient;
     private readonly Tube.TubeClient _tubeClient;
     private readonly Status.StatusClient _statusClient;
 
+    private readonly Subject<RawImageData> _imageDataSub = new();
+    private readonly Subject<RowScanFinished> _rowScanDoneSub = new();
+    private readonly Subject<ScanResult> _scanResultSub = new();
+
     public IObservable<RawImageData> ImageDataObservable { get; }
     public IObservable<RowScanFinished> RowScanFinishedObservable { get; }
     public IObservable<ScanResult> ScanResultObservable { get; }
 
-    public FullBodyDeviceControl(Scanning.ScanningClient scanningClient, ScanTable.ScanTableClient scanTableClient, ScanArm.ScanArmClient scanArmClient, Tube.TubeClient tubeClient, Status.StatusClient statusClient)
+    public FullBodyDeviceControl(Scanning.ScanningClient scanningClient, ScanTable.ScanTableClient scanTableClient, ScanArm.ScanArmClient scanArmClient, Tube.TubeClient tubeClient, Status.StatusClient statusClient, ILogger<FullBodyDeviceControl> logger)
     {
         _scanningClient = scanningClient;
         _scanTableClient = scanTableClient;
         _scanArmClient = scanArmClient;
         _tubeClient = tubeClient;
         _statusClient = statusClient;
+        _logger = logger;
         ImageDataObservable = InitImageDataObservable();
         RowScanFinishedObservable = InitRowScanFinished();
         ScanResultObservable = InitScanResult();
     }
 
+    private async Task ListenRawImageData(CancellationToken cancel)
+    {
+        var policy = Policy.Handle<Exception>()
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(2), (exception, timespan) =>
+            {
+                _logger.LogError("Disconnected from raw data stream. Reconnecting...");
+            });
+
+        await policy.ExecuteAsync(async () =>
+        {
+            var x = _scanningClient.ImageData(new Empty()).ResponseStream.ReadAllAsync(cancel);
+            
+            await foreach (var d in x.WithCancellation(cancel))
+            {
+                _imageDataSub.OnNext(d);
+            }
+        });
+    }
+    
+    // do auto reconnect
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        var t = Task.Run(() => ListenRawImageData(stoppingToken), stoppingToken);
+        var taskArray = new Task[] { t };
+        await Task.WhenAll(taskArray);
+    }
+
+    //TODO: we need to make server streaming auto reconnect!!
     private IObservable<RawImageData> InitImageDataObservable()
     {
+        return _imageDataSub;
+        
         var x = _scanningClient.ImageData(new Empty()).ResponseStream.ReadAllAsync();
         var t = x.ToObservable()
             .Retry()
@@ -43,12 +82,14 @@ public class FullBodyDeviceControl
 
     private IObservable<RowScanFinished> InitRowScanFinished()
     {
+        return _rowScanDoneSub;
         var x = _scanningClient.RowScanResult(new Empty()).ResponseStream.ReadAllAsync();
         return x.ToObservable().Retry().Publish().RefCount();
     }
 
     private IObservable<ScanResult> InitScanResult()
     {
+        return _scanResultSub;
         var x = _scanningClient.ScanFinishedMessages(new Empty()).ResponseStream.ReadAllAsync();
         return x.ToObservable().Retry().Publish().RefCount();
     }
