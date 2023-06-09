@@ -7,13 +7,21 @@ open Storage
 open Storage.IStorage
 open Storage.LocalStorage
 open System.IO
-open HQLHttpLibrary.Parser
-open Microsoft.AspNetCore.Http
-open System
-open Blob
-open Microsoft.AspNetCore.Builder
+open DataModel
 
 module Common =
+    let imageContext =        
+        handler {
+            let! db = databaseConnection
+            return new ImageSchema.DataContext(db)
+        }
+        
+    let storageContext =        
+        handler {
+            let! db = databaseConnection
+            return new StorageSchema.DataContext(db)
+        }
+
     let localStorage =
         handler {
             let! db = databaseConnection
@@ -29,3 +37,4 @@ module Common =
                     StorageDirectory = new DirectoryInfo(storageDefPath)
                 });
         }
+

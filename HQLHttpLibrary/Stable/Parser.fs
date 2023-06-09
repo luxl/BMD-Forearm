@@ -16,6 +16,15 @@ let json: Parser<string, JToken> =
         with
         | _ -> None
 
+
+let enum<'enum when 'enum :> Enum and 'enum : (new : unit -> 'enum) and 'enum : struct> : Parser<string, 'enum> =
+    fun s ->
+        try
+            Some(Enum.Parse<'enum>(s))
+        with
+        | e -> 
+            None
+
 let lift<'a, 'b> (x: Option<'a>) : Parser<'b, 'a> = fun _ -> x
 
 let empty<'a, 'b> () : Parser<'a, 'b> = lift None

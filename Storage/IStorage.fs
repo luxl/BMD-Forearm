@@ -62,6 +62,11 @@ module IStorage =
             Shape : ImageSchema.ImageShape
         }
 
+        type ImageBlobMeta = {
+            Image : ImageMeta
+            Blob : Blob.BlobMeta
+        }
+
         type Wrapper = {
             Image : ImageMeta
             Blob : Blob.BlobFinderReturn
@@ -71,7 +76,7 @@ module IStorage =
             ImageMeta : ImageMeta
             ImageBlobParameters : Blob.SaverParameters
         }
-
+        
         type ImageRoiSaverParameters = {
             ImageId : Guid
             JsonData : string
@@ -85,6 +90,8 @@ module IStorage =
 
         type Saver = {
             SaveImageAsync : ImageSaverParameters * CancellationToken Nullable -> ImageSaverReturn Task
+            SaveImageMetaAsync : ImageMeta * CancellationToken Nullable -> ImageMeta Task
+            SaveImageDataAsync : Blob.SaverParameters * CancellationToken Nullable ->  StorageSchema.Blob Task
             SaveImageRoiAsync : ImageRoiSaverParameters * CancellationToken Nullable -> ImageSchema.ImageRoi Task
         }
 
@@ -94,6 +101,8 @@ module IStorage =
 
         type Finder = {
             FindImageByIdAsync : Guid * CancellationToken Nullable -> Wrapper Task
+            FindImageDataByIdAsync : Guid * CancellationToken Nullable -> Stream Task
+            FindImageMetaAndBlobMetaByIdAsync : Guid * CancellationToken Nullable -> ImageBlobMeta Task
             FindImageRoiByIdAsync : Guid * CancellationToken Nullable -> ImageSchema.ImageRoi Task
         }
 
