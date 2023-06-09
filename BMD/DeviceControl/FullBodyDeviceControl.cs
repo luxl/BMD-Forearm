@@ -43,55 +43,86 @@ public class FullBodyDeviceControl: BackgroundService
     private async Task ListenRawImageData(CancellationToken cancel)
     {
         var policy = Policy.Handle<Exception>()
-            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(2), (exception, timespan) =>
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
             {
                 _logger.LogError("Disconnected from raw data stream. Reconnecting...");
             });
-
-        await policy.ExecuteAsync(async () =>
+        
+        
+        await policy.ExecuteAsync(async cancellationToken =>
         {
-            var x = _scanningClient.ImageData(new Empty()).ResponseStream.ReadAllAsync(cancel);
+            var x = _scanningClient.ImageData(new Empty()).ResponseStream.ReadAllAsync(cancellationToken);
             
-            await foreach (var d in x.WithCancellation(cancel))
+            await foreach (var d in x.WithCancellation(cancellationToken))
             {
                 _imageDataSub.OnNext(d);
             }
-        });
+        }, cancel);
+    }
+
+    private async Task ListenRowScanFinished(CancellationToken cancel)
+    {
+        var policy = Policy.Handle<Exception>()
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
+            {
+                _logger.LogError("Disconnected from row scan result stream. Reconnecting...");
+            });
+        
+        
+        await policy.ExecuteAsync(async cancellationToken =>
+        {
+            var x = _scanningClient.RowScanResult(new Empty()).ResponseStream.ReadAllAsync(cancellationToken);
+            
+            await foreach (var d in x.WithCancellation(cancellationToken))
+            {
+                _rowScanDoneSub.OnNext(d);
+            }
+        }, cancel);
+    }
+
+    private async Task ListenScanResult(CancellationToken cancel)
+    {
+        var policy = Policy.Handle<Exception>()
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
+            {
+                _logger.LogError("Disconnected from scan result stream. Reconnecting...");
+            });
+        
+        
+        await policy.ExecuteAsync(async cancellationToken =>
+        {
+            var x = _scanningClient.ScanFinishedMessages(new Empty()).ResponseStream.ReadAllAsync(cancellationToken);
+            
+            await foreach (var d in x.WithCancellation(cancellationToken))
+            {
+                _scanResultSub.OnNext(d);
+            }
+        }, cancel);
     }
     
     // do auto reconnect
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var t = Task.Run(() => ListenRawImageData(stoppingToken), stoppingToken);
-        var taskArray = new Task[] { t };
+        var rawData = Task.Run(() => ListenRawImageData(stoppingToken), stoppingToken);
+        var rowScanResult = Task.Run(() => ListenRowScanFinished(stoppingToken), stoppingToken);
+        var scanResult = Task.Run(() => ListenScanResult(stoppingToken), stoppingToken);
+        var taskArray = new Task[] { rawData, rowScanResult, scanResult };
         await Task.WhenAll(taskArray);
     }
-
-    //TODO: we need to make server streaming auto reconnect!!
+    
     private IObservable<RawImageData> InitImageDataObservable()
     {
         return _imageDataSub;
-        
-        var x = _scanningClient.ImageData(new Empty()).ResponseStream.ReadAllAsync();
-        var t = x.ToObservable()
-            .Retry()
-            .Publish()
-            .RefCount();
-        return t;
     }
 
     private IObservable<RowScanFinished> InitRowScanFinished()
     {
         return _rowScanDoneSub;
-        var x = _scanningClient.RowScanResult(new Empty()).ResponseStream.ReadAllAsync();
-        return x.ToObservable().Retry().Publish().RefCount();
     }
 
     private IObservable<ScanResult> InitScanResult()
     {
         return _scanResultSub;
-        var x = _scanningClient.ScanFinishedMessages(new Empty()).ResponseStream.ReadAllAsync();
-        return x.ToObservable().Retry().Publish().RefCount();
     }
 
     private void PanicIfNotOk(CmdResp resp)
