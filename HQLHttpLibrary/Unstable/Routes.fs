@@ -6,7 +6,7 @@ open Microsoft.AspNetCore.Routing
 open HQLHttpLibrary.HttpHandler
 open Microsoft.OpenApi.Models
 
-// TODO: ³éÏóµô WebApplication -> unit£¬ ¸ø³öendpointµÄ×éºÏ×Ó£¬ÀàËÆÓÚroute ºÍ choose º¯Êı
+// TODO: æŠ½è±¡æ‰ WebApplication -> unitï¼Œ ç»™å‡ºendpointçš„ç»„åˆå­ï¼Œç±»ä¼¼äºroute å’Œ choose å‡½æ•°
 
 let group<'a when 'a :> IEndpointRouteBuilder> (route: string) (app: 'a) : RouteGroupBuilder =
     app.MapGroup(route)
