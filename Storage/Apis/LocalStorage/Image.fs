@@ -13,7 +13,7 @@ open Microsoft.AspNetCore.Routing
 open DataModel.Types
 open DataModel
 open Microsoft.AspNetCore.Builder
-open Microsoft.OpenApi.Models
+open System.Linq
 open System.Net.Mime
 
 module Image =
@@ -29,6 +29,7 @@ module Image =
                 fromAsync(fun c -> 
                     (localStorage :> IStorage).Image.Find.FindImageMetaAndBlobMetaByIdAsync(imgId,Nullable c)
                 )
+                |> catch (fun () -> Results.NotFound())
 
             return Results.Json(meta)
         }
@@ -52,6 +53,7 @@ module Image =
                                 .FindImageDataByIdAsync(imgId,Nullable c)                        
                     }
                 )
+                |> catch (fun () -> Results.NotFound())
 
             return Results.Stream(stream)
         }
@@ -68,6 +70,7 @@ module Image =
                 fromAsync(fun c -> 
                     (localStorage :> IStorage).Image.Find.FindImageRoiByIdAsync(imgId,Nullable c)
                 )
+                |> catch (fun () -> Results.NotFound())
 
             return Results.Json(roi)
         }
@@ -107,6 +110,8 @@ module Image =
                                 .SaveImageMetaAsync(imageMeta,Nullable c)
                     }
                 )
+                |> catch (fun () -> Results.Problem("cannot save image meta"))
+
 
             let! commit = fromAsync(fun c -> task { return! transaction.CommitAsync(c) })
             return Results.Json(saveImageMeta)
@@ -156,6 +161,7 @@ module Image =
                                 ,Nullable c)
                     }
                 )
+                |> catch (fun () -> Results.Problem("cannot save image data"))
 
             let! commit = fromAsync(fun c -> task { return! transaction.CommitAsync(c) })
             return Results.Json(saveBlobResult)
@@ -203,6 +209,7 @@ module Image =
                                 },Nullable c)
                     }
                 )
+                |> catch (fun () -> Results.Problem("cannot save image roi"))
 
             let! commit = fromAsync(fun c -> task { return! transaction.CommitAsync(c) })
             return Results.Json(saveImageRoi)
@@ -216,6 +223,9 @@ module Image =
                 fromRoute "id" guid
                 |> required (fun () -> Results.BadRequest("Failed to parse blob id into guid"))
 
+            let! imageContext = imageContext
+            let! storageContext = storageContext
+
             let! deleteBlob = 
                 fromAsync(fun c -> 
                     task {
@@ -226,6 +236,7 @@ module Image =
                                 .DeleteByIdAsync(imgId ,Nullable c)                        
                     }
                 )
+                |> catch (fun () -> Results.Problem("cannot delete image blob"))
 
             return Results.Ok()
         }

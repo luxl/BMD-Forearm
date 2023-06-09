@@ -50,7 +50,7 @@ module LocalStorage =
             {
                 DeleteByBlobIdAsync = fun (bid,cancel) -> 
                     task {
-                        let! blob = storageContext.Blobs.FindAsync(bid,cancel.GetValueOrDefault())
+                        let! blob = storageContext.Blobs.FindSingleAsync((fun b -> b.Id = bid), cancel.GetValueOrDefault())
                         
                         do File.Delete(blob.StorageLocation)
             
@@ -64,19 +64,19 @@ module LocalStorage =
             {
                 FindBlobMetaOnlyAsync = fun (blobId,cancel) -> 
                     task {
-                        let! blob = storageContext.Blobs.FindAsync(blobId,cancel.GetValueOrDefault())
+                        let! blob = storageContext.Blobs.FindSingleAsync((fun b -> b.Id = blobId), cancel.GetValueOrDefault())
                         return blob
                     }
 
                 FindBinaryDataOnlyAsync = fun (blobId,cancel) -> 
                     task {
-                        let! blob = storageContext.Blobs.FindAsync(blobId,cancel.GetValueOrDefault())
+                        let! blob = storageContext.Blobs.FindSingleAsync((fun b -> b.Id = blobId), cancel.GetValueOrDefault())
                         return File.OpenRead(blob.StorageLocation) :> Stream
                     }
 
                 FindBinaryByBlobIdAsync = fun (blobId,cancel) -> 
                     task {
-                        let! blob = storageContext.Blobs.FindAsync(blobId,cancel.GetValueOrDefault())
+                        let! blob = storageContext.Blobs.FindSingleAsync((fun b -> b.Id = blobId), cancel.GetValueOrDefault())
                         let fileStream = File.OpenRead(blob.StorageLocation)
                         return {
                             Meta = blob
@@ -166,9 +166,9 @@ module LocalStorage =
                 FindImageByIdAsync = fun (imgId,cancel) -> 
                     task {
                         let! blob = blobStorage.Find.FindBinaryByBlobIdAsync(imgId,cancel)
-                        let! img = imageContext.Images.FindAsync(imgId)
-                        let! affine = imageContext.ImageAffines.FindAsync(imgId)
-                        let! shape = imageContext.ImageShapes.FindAsync(imgId)
+                        let! img = imageContext.Images.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
+                        let! affine = imageContext.ImageAffines.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
+                        let! shape = imageContext.ImageShapes.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
                         
                         let meta = 
                             {
@@ -190,9 +190,9 @@ module LocalStorage =
                 FindImageMetaAndBlobMetaByIdAsync = fun (imgId,cancel) -> 
                     task {
                         let! blob = blobStorage.Find.FindBlobMetaOnlyAsync(imgId,cancel)
-                        let! img = imageContext.Images.FindAsync(imgId)
-                        let! affine = imageContext.ImageAffines.FindAsync(imgId)
-                        let! shape = imageContext.ImageShapes.FindAsync(imgId)
+                        let! img = imageContext.Images.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
+                        let! affine = imageContext.ImageAffines.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
+                        let! shape = imageContext.ImageShapes.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
                         
                         let meta = 
                             {
@@ -211,7 +211,7 @@ module LocalStorage =
 
                 FindImageRoiByIdAsync = fun (imgId,cancel) -> 
                     task {
-                        let! roi = imageContext.ImageRois.FindAsync(imgId,cancel.GetValueOrDefault())
+                        let! roi = imageContext.ImageRois.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
                         return roi
                     }
             }

@@ -27,6 +27,7 @@ module Blob =
                 fromAsync(fun c -> 
                     (localStorage :> IStorage).Blob.Find.FindBlobMetaOnlyAsync(blobId,Nullable c)
                 )
+                |> catch (fun () -> Results.NotFound())
 
             return Results.Json(meta)
         }
@@ -50,6 +51,7 @@ module Blob =
                                 .FindBinaryDataOnlyAsync(blobId,Nullable c)                        
                     }
                 )
+                |> catch (fun () -> Results.NotFound())
 
             return Results.Stream(stream)
         }
@@ -98,6 +100,7 @@ module Blob =
                                 ,Nullable c)
                     }
                 )
+                |> catch (fun () -> Results.Problem("cannot save blob"))
 
             let! commit = fromAsync(fun c -> task { return! transaction.CommitAsync(c) })
             return Results.Json(saveBlobResult)
@@ -121,6 +124,7 @@ module Blob =
                                 .DeleteByBlobIdAsync(blobId ,Nullable c)                        
                     }
                 )
+                |> catch (fun () -> Results.Problem("cannot delete blob"))
 
             return Results.Ok()
         }
