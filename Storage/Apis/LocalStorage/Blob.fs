@@ -1,20 +1,18 @@
 ﻿namespace Storage.Apis.LocalStorage
 
-open Microsoft.Extensions.Configuration
-open HQLHttpLibrary.HttpHandler
+open System
+open Microsoft.AspNetCore.Http
+open Microsoft.AspNetCore.Routing
 open HQLHttpLibrary.DB
-open Storage
+open HQLHttpLibrary.Route
+open HQLHttpLibrary.Parser
+open HQLHttpLibrary.HttpHandler
 open Storage.IStorage
 open Storage.LocalStorage
-open System.IO
-open HQLHttpLibrary.Parser
-open Microsoft.AspNetCore.Http
-open System
 open Blob
 open Common
 open Microsoft.AspNetCore.Builder
-open Microsoft.AspNetCore.Routing
-open HQLHttpLibrary.Route
+open System.Net.Mime
 
 module Blob =
     let getBlobMeta =
@@ -23,7 +21,7 @@ module Blob =
 
             let! blobId =
                 fromRoute "id" guid
-                |> required (fun () -> Results.BadRequest("Failed to parse blob id header into guid"))
+                |> required (fun () -> Results.BadRequest("Failed to parse blob id into guid"))
 
             let! meta = 
                 fromAsync(fun c -> 
@@ -39,7 +37,7 @@ module Blob =
             
             let! blobId =
                 fromRoute "id" guid
-                |> required (fun () -> Results.BadRequest("Failed to parse blob id header into guid"))
+                |> required (fun () -> Results.BadRequest("Failed to parse blob id into guid"))
 
 
             let! stream = 
@@ -58,12 +56,11 @@ module Blob =
 
     let saveBlob =
         handler {
-            
             let! localStorage = localStorage
             
             let! blobId =
                 fromRoute "id" guid
-                |> required (fun () -> Results.BadRequest("Failed to parse blob id header into guid"))
+                |> required (fun () -> Results.BadRequest("Failed to parse blob id into guid"))
 
             let! cl =
                 contentLength
@@ -112,7 +109,7 @@ module Blob =
             
             let! blobId =
                 fromRoute "id" guid
-                |> required (fun () -> Results.BadRequest("Failed to parse blob id header into guid"))
+                |> required (fun () -> Results.BadRequest("Failed to parse blob id into guid"))
 
             let! deleteBlob = 
                 fromAsync(fun c -> 
@@ -129,7 +126,7 @@ module Blob =
         }
 
 
-    type BlobApi<'a when 'a :> IEndpointRouteBuilder> = {
+    type BlobApi<'a when 'a :> IEndpointRouteBuilder > = {
         GetBlobData : RouteReader<'a> // RouteLeaf
         GetBlobMeta : RouteReader<'a>
         SaveBlob : RouteReader<'a>
@@ -137,53 +134,30 @@ module Blob =
     }
 
     let registerBlobEndpoints<'a when 'a :> IEndpointRouteBuilder> : BlobApi<'a> =            
-(*        let getBlobData = 
-            getEmptyRouteLeaf {
-                Handler = getBlobData
-                Name = "getBlobData"
-            }
-
-        let getBlobMeta = 
-            getEmptyRouteLeaf {
-                Handler = getBlobMeta
-                Name = "getBlobMeta"
-            }
-
-        let blob = { 
-            emptyRouteLeaf with
-                Post = Some {
-                    Handler = saveBlob
-                    Name = "saveBlob"
-                }
-                Delete = Some {
-                    Handler = deleteBlob
-                    Name = "deleteBlob"
-                }
-        }
-*)
         let endPoints =
             { 
                 GetBlobData = 
                     fun app -> 
-                        get "/" getBlobData app 
-                        |> name "getBlobData" 
-                        |> produces<byte[]> StatusCodes.Status206PartialContent null Array.empty
+                        get |> routeHandler "/" getBlobData app 
+                        |> name "getBlobData"
+                        |> produces<byte[]> StatusCodes.Status206PartialContent
                 
                 GetBlobMeta =
                     fun app -> 
-                        get "/" getBlobMeta app 
+                        get |> routeHandler "/" getBlobMeta app 
                         |> name "getBlobMeta" 
-                        |> produces<Blob.BlobMeta> StatusCodes.Status200OK null Array.empty
+                        |> produces<Blob.BlobMeta> StatusCodes.Status200OK
                 
                 SaveBlob =
                     fun app -> 
-                        post "/" saveBlob app 
-                        |> name "saveBlob" 
-                        |> produces<Blob.BlobMeta> StatusCodes.Status200OK null Array.empty
+                        post |> routeHandler "/" saveBlob app 
+                        |> name "saveBlob"
+                        |> accepts<Blob.BlobMeta> MediaTypeNames.Application.Json
+                        |> produces<Blob.BlobMeta> StatusCodes.Status200OK
 
                 DeleteBlob = 
                     fun app -> 
-                        delete "/" deleteBlob app 
+                        delete |> routeHandler "/" deleteBlob app 
                         |> name "deleteBlob" 
             }
         

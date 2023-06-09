@@ -140,7 +140,7 @@ namespace DataModel
 		{
 			[Column("id"      , IsPrimaryKey = true )] public Guid   Id      { get; set; } // uuid
 			[Column("roi_type", CanBeNull    = false)] public string RoiType { get; set; } = null!; // text
-			[Column("roi"     , CanBeNull    = false)] public string Roi     { get; set; } = null!; // jsonb
+			[Column("roi"     , CanBeNull    = false, DataType = LinqToDB.DataType.BinaryJson)] public string Roi     { get; set; } = null!; // jsonb
 
             #region Associations
             /// <summary>

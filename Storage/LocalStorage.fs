@@ -116,6 +116,21 @@ module LocalStorage =
                             Blob = saveBlob
                         }
                     }
+                SaveImageMetaAsync = fun (param,cancel) -> 
+                    task {
+                        let img = param.Image
+                        let affine = param.Affine
+                        let shape = param.Shape
+
+                        do! img.InsertImageToDbAsync(affine,shape,readerEnv.DB,cancel.GetValueOrDefault())
+
+                        return param
+                    }
+
+                SaveImageDataAsync = fun (param,cancel) -> 
+                    task {
+                        return! blobStorage.Save.SaveAsync (param,cancel)
+                    }
 
                 SaveImageRoiAsync = fun (param,cancel) -> 
                     task {
@@ -168,6 +183,30 @@ module LocalStorage =
                         }
 
                         return wrap
+                    }
+
+                FindImageDataByIdAsync = fun (imgId,cancel) -> blobStorage.Find.FindBinaryDataOnlyAsync(imgId,cancel)
+
+                FindImageMetaAndBlobMetaByIdAsync = fun (imgId,cancel) -> 
+                    task {
+                        let! blob = blobStorage.Find.FindBlobMetaOnlyAsync(imgId,cancel)
+                        let! img = imageContext.Images.FindAsync(imgId)
+                        let! affine = imageContext.ImageAffines.FindAsync(imgId)
+                        let! shape = imageContext.ImageShapes.FindAsync(imgId)
+                        
+                        let meta = 
+                            {
+                                Image = img
+                                Affine = affine
+                                Shape = shape
+                            }
+
+                        let imgBlobMeta : ImageBlobMeta = {
+                            Image = meta
+                            Blob = blob
+                        }
+
+                        return imgBlobMeta
                     }
 
                 FindImageRoiByIdAsync = fun (imgId,cancel) -> 
