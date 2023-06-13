@@ -39,12 +39,12 @@ namespace DataModel
 		[Table("patient", Schema = "patient")]
 		public class Patient
 		{
-			[Column("id"                  , IsPrimaryKey = true )] public Guid           Id                 { get; set; } // uuid
-			[Column("name"                , CanBeNull    = false)] public string         Name               { get; set; } = null!; // text
-			[Column("birthday"                                  )] public DateTimeOffset Birthday           { get; set; } // timestamp (6) with time zone
-			[Column("race"                                      )] public string?        Race               { get; set; } // character varying(64)
-			[Column("contact_phone_number", CanBeNull    = false)] public string         ContactPhoneNumber { get; set; } = null!; // character varying(15)
-			[Column("address"                                   )] public string?        Address            { get; set; } // text
+			[Column("id"                  , IsPrimaryKey = true )] public required Guid				Id                 { get; set; } // uuid
+			[Column("name"                , CanBeNull    = false)] public required string			Name               { get; set; } = null!; // text
+			[Column("birthday"                                  )] public required DateTimeOffset	Birthday           { get; set; } // timestamp (6) with time zone
+			[Column("race"                                      )] public string?					Race               { get; set; } // character varying(64)
+			[Column("contact_phone_number", CanBeNull    = false)] public required string			ContactPhoneNumber { get; set; } = null!; // character varying(15)
+			[Column("address"                                   )] public string?					Address            { get; set; } // text
 
             #region Associations
             /// <summary>
@@ -88,10 +88,10 @@ namespace DataModel
 		[Table("risk_factor", Schema = "patient")]
 		public class RiskFactor
 		{
-			[Column("id"                 , IsPrimaryKey = true )] public Guid           Id                 { get; set; } // uuid
-			[Column("patient_id"                               )] public Guid           PatientId          { get; set; } // uuid
-			[Column("alcohol_consumption", CanBeNull    = false)] public string         AlcoholConsumption { get; set; } = null!; // text
-			[Column("report_date"                              )] public DateTimeOffset ReportDate         { get; set; } // timestamp (6) with time zone
+			[Column("id"                 , IsPrimaryKey = true )] public required Guid           Id                 { get; set; } // uuid
+			[Column("patient_id"                               )] public required Guid           PatientId          { get; set; } // uuid
+			[Column("alcohol_consumption", CanBeNull    = false)] public required string         AlcoholConsumption { get; set; } = null!; // text
+			[Column("report_date"                              )] public required DateTimeOffset ReportDate         { get; set; } // timestamp (6) with time zone
 
             #region Associations
             /// <summary>
@@ -113,7 +113,7 @@ namespace DataModel
 		[Table("sex", Schema = "patient")]
 		public class Sex
 		{
-			[Column("sex", CanBeNull = false, IsPrimaryKey = true)] public string Sex1 { get; set; } = null!; // character varying(8)
+			[Column("sex", CanBeNull = false, IsPrimaryKey = true)] public required string Sex1 { get; set; } = null!; // character varying(8)
 
             #region Associations
             /// <summary>

@@ -39,9 +39,9 @@ namespace DataModel
 		[Table("protocol_scan", Schema = "scan")]
 		public class ProtocolScan
 		{
-			[Column("scan_id"    , IsPrimaryKey = true)] public Guid ScanId     { get; set; } // uuid
-			[Column("protocol_id"                     )] public Guid ProtocolId { get; set; } // uuid
-			[Column("index"                           )] public int  Index      { get; set; } // integer
+			[Column("scan_id"    , IsPrimaryKey = true)] public required Guid ScanId     { get; set; } // uuid
+			[Column("protocol_id"                     )] public required Guid ProtocolId { get; set; } // uuid
+			[Column("index"                           )] public required int  Index      { get; set; } // integer
 
             #region Associations
             /// <summary>
@@ -63,14 +63,14 @@ namespace DataModel
 		[Table("scan", Schema = "scan")]
 		public class Scan
 		{
-			[Column("id"             , IsPrimaryKey = true )] public Guid    Id            { get; set; } // uuid
-			[Column("name"           , CanBeNull    = false)] public string  Name          { get; set; } = null!; // text
-			[Column("description"                          )] public string? Description   { get; set; } // text
-			[Column("scan_type"      , CanBeNull    = false)] public string  ScanType      { get; set; } = null!; // text
-			[Column("scan_length_mm"                       )] public double  ScanLengthMm  { get; set; } // double precision
-			[Column("scan_width_mm"                        )] public double  ScanWidthMm   { get; set; } // double precision
-			[Column("tube_voltage_kv"                      )] public double  TubeVoltageKv { get; set; } // double precision
-			[Column("tube_current_ma"                      )] public double  TubeCurrentMa { get; set; } // double precision
+			[Column("id"             , IsPrimaryKey = true )] public required Guid		Id            { get; set; } // uuid
+			[Column("name"           , CanBeNull    = false)] public required string	Name          { get; set; } = null!; // text
+			[Column("description"                          )] public string?			Description   { get; set; } // text
+			[Column("scan_type"      , CanBeNull    = false)] public required string	ScanType      { get; set; } = null!; // text
+			[Column("scan_length_mm"                       )] public required double	ScanLengthMm  { get; set; } // double precision
+			[Column("scan_width_mm"                        )] public required double	ScanWidthMm   { get; set; } // double precision
+			[Column("tube_voltage_kv"                      )] public required double	TubeVoltageKv { get; set; } // double precision
+			[Column("tube_current_ma"                      )] public required double	TubeCurrentMa { get; set; } // double precision
 
             #region Associations
             /// <summary>
@@ -113,9 +113,9 @@ namespace DataModel
 		[Table("scan_result", Schema = "scan")]
 		public class ScanResult
 		{
-			[Column("id"              )] public Guid Id            { get; set; } // uuid
-			[Column("raw_data_blob_id")] public Guid RawDataBlobId { get; set; } // uuid
-			[Column("image3d_id"      )] public Guid Image3DId     { get; set; } // uuid
+			[Column("id"              )] public required Guid Id            { get; set; } // uuid
+			[Column("raw_data_blob_id")] public required Guid RawDataBlobId { get; set; } // uuid
+			[Column("image3d_id"      )] public required Guid Image3DId     { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -137,8 +137,8 @@ namespace DataModel
 		[Table("type", Schema = "scan")]
 		public class Type
 		{
-			[Column("type"       , CanBeNull = false, IsPrimaryKey = true)] public string  Type1       { get; set; } = null!; // text
-			[Column("description"                                        )] public string? Description { get; set; } // text
+			[Column("type"       , CanBeNull = false, IsPrimaryKey = true)] public required string  Type1       { get; set; } = null!; // text
+			[Column("description"                                        )] public string?			Description { get; set; } // text
 
             #region Associations
             /// <summary>

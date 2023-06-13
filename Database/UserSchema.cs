@@ -42,8 +42,8 @@ namespace DataModel
 		[Table("department", Schema = "user")]
 		public class Department
 		{
-			[Column("id"  , IsPrimaryKey = true )] public Guid   Id   { get; set; } // uuid
-			[Column("name", CanBeNull    = false)] public string Name { get; set; } = null!; // text
+			[Column("id"  , IsPrimaryKey = true )] public required Guid   Id   { get; set; } // uuid
+			[Column("name", CanBeNull    = false)] public required string Name { get; set; } = null!; // text
 
             #region Associations
             /// <summary>
@@ -58,7 +58,7 @@ namespace DataModel
 		[Table("doctor", Schema = "user")]
 		public class Doctor
 		{
-			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -80,8 +80,8 @@ namespace DataModel
 		[Table("login_user", Schema = "user")]
 		public class LoginUser
 		{
-			[Column("id"      , IsPrimaryKey = true )] public Guid   Id       { get; set; } // uuid
-			[Column("username", CanBeNull    = false)] public string Username { get; set; } = null!; // text
+			[Column("id"      , IsPrimaryKey = true )] public required Guid   Id       { get; set; } // uuid
+			[Column("username", CanBeNull    = false)] public required string Username { get; set; } = null!; // text
 
             #region Associations
             /// <summary>
@@ -110,9 +110,9 @@ namespace DataModel
 		[Table("login_user_password", Schema = "user")]
 		public class LoginUserPassword
 		{
-			[Column("id"           , IsPrimaryKey = true )] public Guid   Id           { get; set; } // uuid
-			[Column("password_hash", CanBeNull    = false)] public string PasswordHash { get; set; } = null!; // text
-			[Column("salt"         , CanBeNull    = false)] public string Salt         { get; set; } = null!; // text
+			[Column("id"           , IsPrimaryKey = true )] public required Guid   Id           { get; set; } // uuid
+			[Column("password_hash", CanBeNull    = false)] public required string PasswordHash { get; set; } = null!; // text
+			[Column("salt"         , CanBeNull    = false)] public required string Salt         { get; set; } = null!; // text
 
             #region Associations
             /// <summary>
@@ -127,8 +127,8 @@ namespace DataModel
 		[Table("login_user_setting", Schema = "user")]
 		public class LoginUserSetting
 		{
-			[Column("user_id"   , IsPrimaryKey = true)] public Guid UserId    { get; set; } // uuid
-			[Column("setting_id"                     )] public Guid SettingId { get; set; } // uuid
+			[Column("user_id"   , IsPrimaryKey = true)] public required Guid UserId    { get; set; } // uuid
+			[Column("setting_id"                     )] public required Guid SettingId { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -150,7 +150,7 @@ namespace DataModel
 		[Table("operator", Schema = "user")]
 		public class Operator
 		{
-			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -172,10 +172,10 @@ namespace DataModel
 		[Table("user", Schema = "user")]
 		public class User
 		{
-			[Column("id"     , IsPrimaryKey = true )] public Guid    Id     { get; set; } // uuid
-			[Column("work_id", CanBeNull    = false)] public string  WorkId { get; set; } = null!; // text
-			[Column("name"   , CanBeNull    = false)] public string  Name   { get; set; } = null!; // text
-			[Column("detail"                       )] public string? Detail { get; set; } // text
+			[Column("id"     , IsPrimaryKey = true )] public required Guid		Id     { get; set; } // uuid
+			[Column("work_id", CanBeNull    = false)] public required string	WorkId { get; set; } = null!; // text
+			[Column("name"   , CanBeNull    = false)] public required string	Name   { get; set; } = null!; // text
+			[Column("detail"                       )] public string?			Detail { get; set; } // text
 
             #region Associations
             /// <summary>
