@@ -1,1 +1,31 @@
-@import "../global/footer.module.scss";
+@import "../../global/colors.scss";
+.main {
+  position: relative;
+  height: 4.8rem;
+  width: 100%;
+  background: $mainBgBlack;
+  color: rgba(255, 255, 255, 0.9);
+  padding: 0 1.6rem;
+  .logout {
+    cursor: pointer;
+  }
+  .list {
+    height: 4.8rem;
+    .item {
+      width: 2.4rem;
+      height: 2.4rem;
+      margin-right: 3.2rem;
+      color: $primary;
+      cursor: pointer;
+      &:last-child {
+        margin-right: 0;
+      }
+    }
+  }
+  .time {
+    font-size: 1.6rem;
+  }
+}
+:global(.footer-popover) {
+  color: $primary;
+}

@@ -1,0 +1,53 @@
+@import "../../global/colors.scss";
+.main {
+  .filter {
+    margin-bottom: 1.6rem;
+    padding: 1.6rem;
+    .filterLeft {
+      .item {
+        margin-right: 0.8rem;
+        border-radius: 0.3rem;
+        width: 50%;
+      }
+    }
+    .add {
+      .btn {
+        border-radius: 3px;
+      }
+    }
+  }
+  .table {
+    height: calc(100% - 80px);
+    padding: 0 1.6rem 1.6rem;
+    .tableBox {
+      height: 100%;
+    }
+  }
+  :global {
+    .ant-spin-nested-loading,
+    .ant-spin-nested-loading .ant-spin-containe,
+    .ant-spin-container {
+      height: 100%;
+    }
+    .ant-table {
+      height: 94%;
+    }
+    .ant-select-selector {
+      height: 4rem !important;
+    }
+    .ant-select-single .ant-select-selector .ant-select-selection-item {
+      line-height: 4rem !important;
+    }
+    .ant-table-wrapper .ant-table-thead > tr > th {
+      background: transparent;
+    }
+    .ant-table-wrapper
+      .ant-table-thead
+      > tr
+      > th:not(:last-child):not(.ant-table-selection-column):not(
+        .ant-table-row-expand-icon-cell
+      ):not([colspan])::before {
+      background: transparent;
+    }
+  }
+}

@@ -1,0 +1,137 @@
+import { FC } from "react"
+import style from "@styles/features/management/patient-table.module.scss"
+import csn from "classnames"
+import { Button, DatePicker, Input, Select, Table } from "antd";
+import { ColumnsType } from "antd/es/table";
+import {
+  UserAddOutlined,
+} from '@ant-design/icons';
+import { DateTime } from "luxon";
+import MaleIcon from "@assets/icons/management/male.svg"
+import FemaleIcon from "@assets/icons/management/female.svg"
+import OtherIcon from "@assets/icons/management/other.svg"
+import { match } from "ts-pattern";
+
+
+interface DataType {
+  key: string;
+  pid: string;
+  name: string;
+  sex: string;
+  birthday: DateTime
+  registerTime: DateTime
+}
+const data: DataType[] = [
+  {
+    key: '1',
+    name: '李菲',
+    pid: "20230235523",
+    sex: "male",
+    birthday: DateTime.now(),
+    registerTime: DateTime.now(),
+  },
+  {
+    key: '2',
+    name: '李菲',
+    pid: "20230235523",
+    sex: "other",
+    birthday: DateTime.now(),
+    registerTime: DateTime.now(),
+  },
+  {
+    key: '3',
+    name: '李菲',
+    pid: "20230235523",
+    sex: "male",
+    birthday: DateTime.now(),
+    registerTime: DateTime.now(),
+  },
+  {
+    key: '4',
+    name: '李菲',
+    pid: "20230235523",
+    sex: "female",
+    birthday: DateTime.now(),
+    registerTime: DateTime.now(),
+  },
+
+];
+
+export const PatientTable: FC<{}> = () => {
+  const { RangePicker } = DatePicker;
+  const { Option } = Select;
+  const { Search } = Input;
+
+  const selectBefore = (
+    <Select defaultValue="user" style={{ width: 80 }}>
+      <Option value="id">ID</Option>
+      <Option value="user">姓名</Option>
+      <Option value="sex">性别</Option>
+    </Select>
+  );
+  const onSearch = (value: string) => console.log(value);
+
+  return <div className={style.main}>
+    <div className={csn(style.filter, "flex a-center j-between")}>
+      <div className={csn(style.filterLeft, "flex")}>
+        <RangePicker className={style.item} size="large" />
+        <Search size="large" className={style.item} addonBefore={selectBefore} placeholder="请输入内容" allowClear onSearch={onSearch} />
+      </div>
+      <div className={style.add}>
+        <Button className={style.btn} type="primary" size="large"><UserAddOutlined />患者登记</Button>
+      </div>
+    </div>
+    <div className={style.table}>
+      <Table className={style.tableBox} columns={columns} dataSource={data} />
+    </div>
+  </div>
+}
+const columns: ColumnsType<DataType> = [
+  {
+    title: 'PID',
+    dataIndex: 'pid',
+    key: 'pid',
+  },
+  {
+    title: '姓名',
+    dataIndex: 'name',
+    key: 'name',
+  },
+  {
+    title: '性别',
+    dataIndex: 'sex',
+    key: 'sex',
+    render: (sex) => {
+      return <div>{
+        match(sex).with("male", () => <MaleIcon />).with("female", () => <FemaleIcon />).otherwise(() => <OtherIcon />)
+      }</div>
+    }
+  },
+  {
+    title: '出生日期',
+    dataIndex: 'birthday',
+    key: 'birthday',
+    render: (birthday) => {
+      return <div>{DateTime.fromISO(birthday).toFormat('yyyy/LL/dd')}</div>
+    }
+  },
+  {
+    title: '登记时间',
+    dataIndex: 'registerTime',
+    key: 'registerTime',
+    render: (registerTime) => {
+      return <div>{DateTime.fromISO(registerTime).toFormat('yyyy/LL/dd HH:mm:ss')}</div>
+    }
+  },
+  {
+    title: '操作',
+    key: 'control',
+    render: (_, record) => {
+      return <div>
+        <Button type="link">编辑</Button>
+        <Button type="link">删除</Button>
+        <Button type="link">锁定</Button>
+      </div>
+    }
+  },
+];
