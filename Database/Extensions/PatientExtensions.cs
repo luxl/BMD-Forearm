@@ -62,9 +62,9 @@ namespace DataModel
             await patient.DeleteDbAsync(db, cancel);
         }
 
-        public static async Task FullDeleteByAnalysisIdAsync(this ITable<Patient> table, Guid patientId, IDataContext db, CancellationToken cancel = default)
+        public static async Task FullDeleteByAnalysisIdAsync(this ITable<Patient> table, Guid patientId, CancellationToken cancel = default)
         {
-            await PatientDeleteRelatedAsync(patientId, db, cancel);
+            await PatientDeleteRelatedAsync(patientId, table.DataContext, cancel);
             await table.DeleteByIdAsync(patientId, cancel);
         }
         #endregion

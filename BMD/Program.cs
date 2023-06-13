@@ -1,4 +1,9 @@
 using BMD.DeviceControl;
+using DataModel;
+using LinqToDB;
+using LinqToDB.AspNet;
+using LinqToDB.Data;
+using System;
 using static HQLHttpLibrary.DB;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,7 +20,16 @@ builder.Services.AddSwaggerGen(options =>
 
 var connStr = builder.Configuration.GetConnectionString("BMD") ?? throw new Exception("connStr is empty, check config section");
 
-AddPostgresDatabaseConnection(connStr, builder);
+builder.Services.AddLinqToDBContext<BmdDb>
+    ((provider, options) =>
+    {
+        return options.UsePostgreSQL(connStr);
+    });
+
+builder.Services.AddTransient(typeof(DataConnection), typeof(BmdDb));
+
+
+//AddPostgresDatabaseConnection(connStr, builder);
 /*builder.Services.AddLinqToDBContext<DatabaseConnection>
         ((provider, options) => options.UsePostgreSQL(connStr));*/
 

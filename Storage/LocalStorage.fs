@@ -153,7 +153,7 @@ module LocalStorage =
             {
                 DeleteByIdAsync = fun (imgId,cancel) -> 
                     task {
-                        do! imageContext.Images.FullDeleteDbAsync(imgId,readerEnv.DB,cancel.GetValueOrDefault())
+                        do! imageContext.Images.FullDeleteDbAsync(imgId, cancel.GetValueOrDefault())
                         do! blobStorage.Delete.DeleteByBlobIdAsync(imgId,cancel)
                         return ()
                     }
