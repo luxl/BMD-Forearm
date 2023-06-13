@@ -2,30 +2,14 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@features/*": [
-        "src/features/*"
-      ],
-      "@atoms/*": [
-        "src/atoms/*"
-      ],
-      "@pages/*": [
-        "src/pages/*"
-      ],
-      "@api/*": [
-        "src/api/*"
-      ],
-      "@schema/*": [
-        "src/schema-types/*"
-      ],
-      "@styles/*": [
-        "src/styles/*"
-      ],
-      "@assets/*": [
-        "src/assets/*"
-      ],
-      "@util-types/*": [
-        "src/util-types/*"
-      ]
+      "@features/*": ["src/features/*"],
+      "@atoms/*": ["src/atoms/*"],
+      "@pages/*": ["src/pages/*"],
+      "@api/*": ["src/api/*"],
+      "@schema/*": ["src/schema-types/*"],
+      "@styles/*": ["src/styles/*"],
+      "@assets/*": ["src/assets/*"],
+      "@util-types/*": ["src/util-types/*"]
     },
     "target": "ESNext",
     "useDefineForClassFields": true,
@@ -48,7 +32,7 @@
     "jsx": "react-jsx",
     "allowImportingTsExtensions": true
   },
-  "include": ["src", "src/features/renal-analysis-result/.tsx"],
+  "include": ["src/**/*"],
   "references": [{ "path": "./tsconfig.node.json" }],
   "exclude": ["node_modules", "./**/dist/**/*"]
 }
