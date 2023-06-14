@@ -10,12 +10,24 @@
       flex-direction: column;
       align-items: start;
       justify-content: start;
-      &:hover {
-        opacity: 0.8;
+      .box {
+        &:hover:not(.disabled) {
+          .icon {
+            svg {
+              fill: $main;
+            }
+          }
+          .title {
+            color: $main;
+          }
+          .detail {
+            color: $main;
+          }
+        }
       }
-      &.disabled {
-        opacity: 0.4;
-        .box {
+      .box {
+        &.disabled {
+          opacity: 0.4;
           cursor: context-menu;
           .detail {
             color: rgba(0, 0, 0, 0.9);
@@ -102,6 +114,9 @@
         .icon {
           width: 5.6rem;
           height: 5.6rem;
+          svg {
+            transition: all 0.2s linear;
+          }
         }
         .title {
           font-weight: 500;
@@ -109,11 +124,13 @@
           line-height: 3.6rem;
           color: rgba(0, 0, 0, 0.9);
           margin: 2rem 0 2.4rem;
+          transition: all 0.2s linear;
         }
         .detail {
           font-size: 1.6rem;
           line-height: 2.4rem;
           color: rgba(0, 0, 0, 0.4);
+          transition: all 0.2s linear;
         }
       }
     }

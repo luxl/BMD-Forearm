@@ -74,12 +74,14 @@ export const PatientRecords: FC<{}> = () => {
       <Table className={style.tableBox}
         columns={columns}
         dataSource={data}
+        size="middle"
+        scroll={{ y: "calc(100vh - 420px)" }}
         pagination={{
           position: ["bottomRight"],
           size: "default",
           total: 100,
           current: 1,
-          pageSize: 10,
+          pageSize: 20,
           showTotal: (total, range) => `共 ${total} 项数据`,
           showSizeChanger: true,
           showQuickJumper: true,
@@ -93,6 +95,7 @@ const columns: ColumnsType<DataType> = [
     title: '检查项目',
     dataIndex: 'checks',
     key: 'checks',
+    width: 150,
     render: (checks: string[]) => {
       const content = pipe(
         checks,
@@ -140,6 +143,7 @@ const columns: ColumnsType<DataType> = [
   {
     title: '操作',
     key: 'control',
+    width: 200,
     render: (_, record) => {
       return <div>
         <Button type="link">编辑</Button>

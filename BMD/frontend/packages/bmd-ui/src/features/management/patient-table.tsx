@@ -1,17 +1,15 @@
-import { FC } from "react"
-import style from "@styles/features/management/patient-table.module.scss"
-import csn from "classnames"
+import FemaleIcon from "@assets/icons/management/female.svg";
+import MaleIcon from "@assets/icons/management/male.svg";
+import OtherIcon from "@assets/icons/management/other.svg";
+import style from "@styles/features/management/patient-table.module.scss";
 import { Button, DatePicker, Input, Select, Table } from "antd";
 import { ColumnsType } from "antd/es/table";
-import {
-  UserAddOutlined,
-} from '@ant-design/icons';
-import { DateTime } from "luxon";
-import MaleIcon from "@assets/icons/management/male.svg"
-import FemaleIcon from "@assets/icons/management/female.svg"
-import OtherIcon from "@assets/icons/management/other.svg"
-import { match } from "ts-pattern";
 import { PaginationProps } from "antd/lib/pagination";
+import csn from "classnames";
+import { DateTime } from "luxon";
+import { FC } from "react";
+import { match } from "ts-pattern";
+import { PatientRegistration } from "./patient-registration";
 
 
 interface DataType {
@@ -55,10 +53,17 @@ const data: DataType[] = [
     birthday: DateTime.now(),
     registerTime: DateTime.now(),
   },
+  {
+    key: '5',
+    name: '李菲',
+    pid: "20230235523",
+    sex: "female",
+    birthday: DateTime.now(),
+    registerTime: DateTime.now(),
+  },
+]
 
-];
-
-export const PatientTable: FC<{}> = () => {
+export const PatientTable: FC<{ onShowRecord: (show: boolean) => void }> = ({ onShowRecord }) => {
   const { RangePicker } = DatePicker;
   const { Option } = Select;
   const { Search } = Input;
@@ -74,6 +79,13 @@ export const PatientTable: FC<{}> = () => {
   const pageChange: PaginationProps['onChange'] = (page, pageSize) => {
     console.log(page, pageSize)
   };
+  const onClickRow = (record: DataType) => {
+    return {
+      onClick: () => {
+        onShowRecord(true)
+      },
+    };
+  }
 
   return <div className={style.main}>
     <div className={csn(style.filter, "flex a-center j-between")}>
@@ -82,7 +94,7 @@ export const PatientTable: FC<{}> = () => {
         <Search size="large" className={style.item} addonBefore={selectBefore} placeholder="请输入内容" allowClear onSearch={onSearch} />
       </div>
       <div className={style.add}>
-        <Button className={style.btn} type="primary" size="large"><UserAddOutlined />患者登记</Button>
+        <PatientRegistration />
       </div>
     </div>
     <div className={style.table}>
@@ -90,12 +102,15 @@ export const PatientTable: FC<{}> = () => {
         className={style.tableBox}
         columns={columns}
         dataSource={data}
+        size="middle"
+        onRow={onClickRow}
+        scroll={{ y: "calc(100vh - 380px)" }}
         pagination={{
           position: ["bottomRight"],
           size: "default",
           total: 100,
           current: 1,
-          pageSize: 10,
+          pageSize: 20,
           showTotal: (total, range) => `共 ${total} 项数据`,
           showSizeChanger: true,
           showQuickJumper: true,
@@ -144,6 +159,7 @@ const columns: ColumnsType<DataType> = [
   {
     title: '操作',
     key: 'control',
+    width: 200,
     render: (_, record) => {
       return <div>
         <Button type="link">编辑</Button>
