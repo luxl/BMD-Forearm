@@ -56,8 +56,8 @@ export const Home: FC<{}> = () => {
   return <div className={style.main}>
     <div className={csn(style.list, "flex a-center wrap")}>
       {list.map((v) => {
-        return (<div className={csn(style.item, v.disabled ? style.disabled : "")} key={v.key}>
-          <div className={style.box} onClick={() => setLocation(v.url)}>
+        return (<div className={csn(style.item)} key={v.key}>
+          <div className={csn(style.box, v.disabled ? style.disabled : "")} onClick={() => setLocation(v.url)}>
             <div className={style.icon}>{v.icon}</div>
             <div className={style.title}>{v.name}</div>
             <div className={style.detail}>{v.detail}</div>

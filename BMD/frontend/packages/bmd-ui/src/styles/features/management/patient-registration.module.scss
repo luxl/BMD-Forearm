@@ -1,0 +1,10 @@
+@import "../../global/colors.scss";
+.main {
+  .btn {
+    background: $main;
+  }
+  .modal {
+    width: 96rem;
+    height: 61.6rem;
+  }
+}

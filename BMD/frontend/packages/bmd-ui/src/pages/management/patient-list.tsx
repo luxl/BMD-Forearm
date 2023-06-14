@@ -14,8 +14,8 @@ export const PatientList: FC<{}> = () => {
       <Disk />
     </div>
     <div className={csn(style.content, "flex")}>
-      <div className={csn(style.item, !showRecord ? style.notShow : "")} onClick={() => setShowRecord(true)}>
-        <PatientTable />
+      <div className={csn(style.item, !showRecord ? style.notShow : "")} >
+        <PatientTable onShowRecord={() => setShowRecord(true)} />
       </div>
       <div className={showRecord ? style.item : "hidden"}>
         <PatientRecords />

@@ -32,6 +32,9 @@
       .icon {
         width: 4.2rem;
         margin-right: 1.9rem;
+        svg {
+          fill: $main;
+        }
       }
       .box {
         flex: 1;
