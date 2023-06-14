@@ -25,12 +25,12 @@ export const Disk: FC<{}> = () => {
       })}
 
       <div className={style.add}>
-        <div className={style.btn}>添加新的数据库</div>
+        <Button className={style.btn}>添加新的数据库</Button>
       </div>
     </div>
     <div className={csn(style.btns, "flex a-center j-between")}>
-      <div className={style.btn}>数据刷新</div>
-      <div className={style.btn}>数据导出</div>
+      <Button className={style.btn}>数据刷新</Button>
+      <Button className={style.btn}>数据导出</Button>
     </div>
   </div>
 }

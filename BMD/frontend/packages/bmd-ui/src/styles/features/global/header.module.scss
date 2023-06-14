@@ -4,8 +4,21 @@
   width: 100%;
   padding: 0 0.8rem;
   background: $mainBgBlack;
+  padding-left: 1.6rem;
   .home {
-    cursor: pointer;
+    .logo {
+      margin-right: 3.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 8.5rem;
+      img {
+        object-fit: contain;
+      }
+    }
+    .icon {
+      cursor: pointer;
+    }
   }
   .user {
     cursor: pointer;

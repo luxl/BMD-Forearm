@@ -1,6 +1,7 @@
 @import "../../global/colors.scss";
 .main {
   position: relative;
+  height: calc(100% - 4.8rem);
   background: #f3f3f3;
   margin: 2.4rem !important;
   padding: 1.6rem;
@@ -33,6 +34,15 @@
       height: 100%;
     }
   }
+  .checks {
+    .check {
+      width: 15rem;
+      display: inline-block;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
   :global {
     .ant-spin-nested-loading,
     .ant-spin-nested-loading .ant-spin-containe,
@@ -48,6 +58,11 @@
     }
     .ant-table-wrapper .ant-table-thead > tr > th {
       background: transparent;
+      color: rgba(0, 0, 0, 0.4);
+    }
+    .ant-table-wrapper .ant-table {
+      font-size: 1.4rem;
+      color: rgba(0, 0, 0, 0.9);
     }
     .ant-table-wrapper
       .ant-table-thead
@@ -56,6 +71,14 @@
         .ant-table-row-expand-icon-cell
       ):not([colspan])::before {
       background: transparent;
+    }
+    .ant-table-wrapper .ant-table-pagination.ant-pagination {
+      position: relative;
+    }
+    .ant-pagination .ant-pagination-total-text {
+      position: absolute;
+      left: 2.4rem;
+      top: 0;
     }
   }
 }

@@ -14,9 +14,16 @@
     background: white;
     overflow: hidden;
     border-radius: 6px;
-    & > div {
-      width: calc(calc(100% - 0.8rem) / 2);
+    .item {
+      width: calc(calc(100%) / 2);
       margin-right: 1.6rem;
+      transition: all 0.2s linear;
+      &.notShow {
+        width: 100%;
+      }
+      &:last-child {
+        margin-right: 0;
+      }
     }
   }
 }
