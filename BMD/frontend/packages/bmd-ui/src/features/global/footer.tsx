@@ -7,6 +7,7 @@ import NetworkIcon from "@assets/icons/global/network.svg"
 import { Popover } from "antd"
 import Logout from "@assets/icons/global/logout.svg"
 import { DateTime } from "luxon"
+import { Link } from "wouter"
 
 interface Item {
   key: string,
@@ -56,7 +57,9 @@ export const Footer: FC<{}> = () => {
 
   return <div className={csn(style.main, "flex a-center j-between")}>
     <div className={style.logout}>
-      <Logout />
+      <Link href="/login">
+        <Logout />
+      </Link>
     </div>
     <div className={csn(style.list, "flex a-center j-center")}>
       {list.map(v => {

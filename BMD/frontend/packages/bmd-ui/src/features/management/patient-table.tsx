@@ -11,6 +11,7 @@ import MaleIcon from "@assets/icons/management/male.svg"
 import FemaleIcon from "@assets/icons/management/female.svg"
 import OtherIcon from "@assets/icons/management/other.svg"
 import { match } from "ts-pattern";
+import { PaginationProps } from "antd/lib/pagination";
 
 
 interface DataType {
@@ -70,6 +71,9 @@ export const PatientTable: FC<{}> = () => {
     </Select>
   );
   const onSearch = (value: string) => console.log(value);
+  const pageChange: PaginationProps['onChange'] = (page, pageSize) => {
+    console.log(page, pageSize)
+  };
 
   return <div className={style.main}>
     <div className={csn(style.filter, "flex a-center j-between")}>
@@ -82,7 +86,21 @@ export const PatientTable: FC<{}> = () => {
       </div>
     </div>
     <div className={style.table}>
-      <Table className={style.tableBox} columns={columns} dataSource={data} />
+      <Table
+        className={style.tableBox}
+        columns={columns}
+        dataSource={data}
+        pagination={{
+          position: ["bottomRight"],
+          size: "default",
+          total: 100,
+          current: 1,
+          pageSize: 10,
+          showTotal: (total, range) => `共 ${total} 项数据`,
+          showSizeChanger: true,
+          showQuickJumper: true,
+          onChange: pageChange
+        }} />
     </div>
   </div>
 }
