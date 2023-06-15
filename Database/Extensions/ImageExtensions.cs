@@ -133,9 +133,9 @@ namespace DataModel
         /// </list>
         /// </summary>
         /// <returns>Task</returns>
-        public static async Task FullDeleteDbAsync(this ITable<Image> table, Guid imgId, IDataContext db, CancellationToken cancel = default)
+        public static async Task FullDeleteDbAsync(this ITable<Image> table, Guid imgId, CancellationToken cancel = default)
         {
-            var imgContext = new ImageSchema.DataContext(db);
+            var imgContext = new ImageSchema.DataContext(table.DataContext);
 
             await imgContext.ImageAffines.DeleteByIdAsync(imgId, cancel);
             await imgContext.ImageShapes.DeleteByIdAsync(imgId, cancel);

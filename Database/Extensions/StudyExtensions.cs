@@ -98,7 +98,7 @@ namespace DataModel
             //await protocolContext.StudyProtocols.DeleteByScanIdAsync(studyId, db, cancel);
             foreach(var pid in studyProtocols.Select(sp => sp.ProtocolId))
             {
-                await protocolContext.Protocols.FullDeleteByIdAsync(pid, db, cancel);
+                await protocolContext.Protocols.FullDeleteByIdAsync(pid, cancel);
             }
         }
 
@@ -108,9 +108,9 @@ namespace DataModel
             await study.DeleteDbAsync(db, cancel);
         }
 
-        public static async Task FullDeleteByIdAsync(this ITable<Study> table, Guid studyId, IDataContext db, CancellationToken cancel = default)
+        public static async Task FullDeleteByIdAsync(this ITable<Study> table, Guid studyId, CancellationToken cancel = default)
         {
-            await StudyDeleteRelatedAsync(studyId, db, cancel);
+            await StudyDeleteRelatedAsync(studyId, table.DataContext, cancel);
             await table.DeleteByIdAsync(studyId, cancel);
         }
         #endregion
