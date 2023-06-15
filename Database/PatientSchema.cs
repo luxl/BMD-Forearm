@@ -89,10 +89,20 @@ namespace DataModel
 		[Table("risk_factor", Schema = "patient")]
 		public class RiskFactor
 		{
-			[Column("id"                 , IsPrimaryKey = true )] public required Guid           Id                 { get; set; } // uuid
-			[Column("patient_id"                               )] public required Guid           PatientId          { get; set; } // uuid
-			[Column("alcohol_consumption", CanBeNull    = false)] public required string         AlcoholConsumption { get; set; } = null!; // text
-			[Column("report_date"                              )] public required DateTimeOffset ReportDate         { get; set; } // timestamp (6) with time zone
+			[Column("id"						 , IsPrimaryKey = true )] public required Guid				Id                 { get; set; } // uuid
+			[Column("patient_id"						               )] public required Guid				PatientId          { get; set; } // uuid
+			[Column("report_date"							           )] public required DateTimeOffset	ReportDate         { get; set; } // timestamp (6) with time zone
+            [Column("lumbar_spine_fracture"			, CanBeNull = false)] public required bool				LumbarSpineFracture { get; set; } // boolean
+            [Column("hip_joint_fracture"			, CanBeNull = false)] public required bool				HipJointFracture { get; set; } // boolean
+            [Column("forearm_fracture"				, CanBeNull = false)] public required bool				ForearmFracture { get; set; } // boolean
+            [Column("excessive_smoking"				, CanBeNull = false)] public required bool				ExcessiveSmoking { get; set; } // boolean
+            [Column("chronic_alcoholism"			, CanBeNull = false)] public required bool				ChronicAlcoholism { get; set; } // boolean
+            [Column("frequent_carbonated_drinks"	, CanBeNull = false)] public required bool				FrequentCarbonatedDrinks { get; set; } // boolean
+            [Column("often_stay_up_late"			, CanBeNull = false)] public required bool				OftenStayUpLate { get; set; } // boolean
+            [Column("menopausal_women"				, CanBeNull = false)] public required bool				MenopausalWomen { get; set; } // boolean
+            [Column("exercise_regularly"			, CanBeNull = false)] public required bool				ExerciseRegularly { get; set; } // boolean
+            [Column("long_term_coffee_intake"		, CanBeNull = false)] public required bool				LongTermCoffeeIntake { get; set; } // boolean
+            [Column("use_hormone_drugs"				, CanBeNull = false)] public required bool				UseHormoneDrugs { get; set; } // boolean
 
             #region Associations
             /// <summary>

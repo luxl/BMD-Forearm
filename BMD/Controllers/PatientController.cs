@@ -6,6 +6,7 @@ using Newtonsoft.Json;
 using Swashbuckle.AspNetCore.Annotations;
 using System.Linq.Dynamic.Core;
 using System.Text;
+using static BMD.Controllers.PatientController;
 using static DataModel.PatientSchema;
 
 
@@ -27,25 +28,55 @@ public class PatientController : ControllerBase
     {
         public required Guid Id { get; set; } // uuid
         public required Guid PatientId { get; set; } // uuid
-        public required string AlcoholConsumption { get; set; } = null!; // text
         public DateTimeOffset? ReportDate { get; set; }
+        public required bool LumbarSpineFracture { get; set; } 
+        public required bool HipJointFracture { get; set; } 
+        public required bool ForearmFracture { get; set; }
+        public required bool ExcessiveSmoking { get; set; } 
+        public required bool ChronicAlcoholism { get; set; }
+        public required bool FrequentCarbonatedDrinks { get; set; }
+        public required bool OftenStayUpLate { get; set; }
+        public required bool MenopausalWomen { get; set; }
+        public required bool ExerciseRegularly { get; set; }
+        public required bool LongTermCoffeeIntake { get; set; }
+        public required bool UseHormoneDrugs { get; set; }
     }
     private PatientSchema.RiskFactor ParseRiskFactor(HttpRiskFactor httpRiskFactor) =>
             new PatientSchema.RiskFactor
             {
                 Id = httpRiskFactor.Id,
                 PatientId = httpRiskFactor.PatientId,
-                AlcoholConsumption = httpRiskFactor.AlcoholConsumption,
                 ReportDate = httpRiskFactor.ReportDate ?? DateTimeOffset.Now,
-            };
+                LumbarSpineFracture = httpRiskFactor.LumbarSpineFracture,
+                HipJointFracture = httpRiskFactor.HipJointFracture,
+                ForearmFracture = httpRiskFactor.ForearmFracture,
+                ExcessiveSmoking = httpRiskFactor.ExcessiveSmoking,
+                ChronicAlcoholism = httpRiskFactor.ChronicAlcoholism,
+                FrequentCarbonatedDrinks = httpRiskFactor.FrequentCarbonatedDrinks,
+                OftenStayUpLate = httpRiskFactor.OftenStayUpLate,
+                MenopausalWomen = httpRiskFactor.MenopausalWomen,
+                ExerciseRegularly = httpRiskFactor.ExerciseRegularly,
+                LongTermCoffeeIntake = httpRiskFactor.LongTermCoffeeIntake,
+                UseHormoneDrugs = httpRiskFactor.UseHormoneDrugs
+                };
 
     private HttpRiskFactor ParseHttpRiskFactor(PatientSchema.RiskFactor riskFactor) =>
-            new HttpRiskFactor
+    new HttpRiskFactor
             {
                 Id = riskFactor.Id,
                 PatientId = riskFactor.PatientId,
-                AlcoholConsumption = riskFactor.AlcoholConsumption,
-                ReportDate = riskFactor.ReportDate 
+                ReportDate = riskFactor.ReportDate,
+                LumbarSpineFracture = riskFactor.LumbarSpineFracture,
+                HipJointFracture = riskFactor.HipJointFracture,
+                ForearmFracture = riskFactor.ForearmFracture,
+                ExcessiveSmoking = riskFactor.ExcessiveSmoking,
+                ChronicAlcoholism = riskFactor.ChronicAlcoholism,
+                FrequentCarbonatedDrinks = riskFactor.FrequentCarbonatedDrinks,
+                OftenStayUpLate = riskFactor.OftenStayUpLate,
+                MenopausalWomen = riskFactor.MenopausalWomen,
+                ExerciseRegularly = riskFactor.ExerciseRegularly,
+                LongTermCoffeeIntake = riskFactor.LongTermCoffeeIntake,
+                UseHormoneDrugs = riskFactor.UseHormoneDrugs
             };
 
     public record RegisterPatientEntity
