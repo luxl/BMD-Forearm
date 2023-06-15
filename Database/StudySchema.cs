@@ -36,15 +36,17 @@ namespace DataModel
 		[Table("study", Schema = "study")]
 		public class Study
 		{
-			[Column("id"                      , IsPrimaryKey = true )] public required Guid		Id                     { get; set; } // uuid
-			[Column("patient_id"                                    )] public required Guid		PatientId              { get; set; } // uuid
-			[Column("patient_sex"             , CanBeNull    = false)] public required string	PatientSex             { get; set; } = null!; // character varying(8)
-			[Column("patient_high"                                  )] public required float	PatientHigh            { get; set; } // real
-			[Column("patient_weight"                                )] public required float	PatientWeight          { get; set; } // real
-			[Column("operator_id"                                   )] public required Guid		OperatorId             { get; set; } // uuid
-			[Column("requesting_doctor_id"                          )] public required Guid		RequestingDoctorId     { get; set; } // uuid
-			[Column("requesting_department_id"                      )] public required Guid		RequestingDepartmentId { get; set; } // uuid
-			[Column("risk_factor_id"                                )] public required Guid?	RiskFactorId           { get; set; } // uuid
+			[Column("id"                      , IsPrimaryKey = true )] public required Guid				Id                     { get; set; } // uuid
+			[Column("patient_id"                                    )] public required Guid				PatientId              { get; set; } // uuid
+			[Column("patient_sex"             , CanBeNull    = false)] public required string			PatientSex             { get; set; } = null!; // character varying(8)
+			[Column("patient_high"                                  )] public required float			PatientHigh            { get; set; } // real
+			[Column("patient_weight"                                )] public required float			PatientWeight          { get; set; } // real
+			[Column("operator_id"                                   )] public required Guid				OperatorId             { get; set; } // uuid
+			[Column("requesting_doctor_id"                          )] public required Guid				RequestingDoctorId     { get; set; } // uuid
+			[Column("requesting_department_id"                      )] public required Guid				RequestingDepartmentId { get; set; } // uuid
+			[Column("risk_factor_id"                                )] public required Guid?			RiskFactorId           { get; set; } // uuid
+            [Column("created_at"				 , CanBeNull = false)] public required DateTimeOffset	CreatedAt			   { get; set; } // 
+
 
             #region Associations
             /// <summary>
