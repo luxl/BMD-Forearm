@@ -1,4 +1,5 @@
 using BMD.DeviceControl;
+using BMD.Initial;
 using BMD.Tools;
 using DataModel;
 using LinqToDB;
@@ -36,6 +37,7 @@ builder.Services.AddLinqToDBContext<BmdDb>
 
 builder.Services.AddTransient(typeof(DataConnection), typeof(BmdDb));
 
+builder.Services.AddSingleton<IniitialCheck>();
 
 //AddPostgresDatabaseConnection(connStr, builder);
 /*builder.Services.AddLinqToDBContext<DatabaseConnection>
@@ -87,5 +89,6 @@ var apiRoute =
         .WithOpenApi();
 
 Storage.Apis.LocalStorage.LocalStorage.registerLocalStorageEndpoints(apiRoute);
+app.Services.GetService<IniitialCheck>();
 
 app.Run();
