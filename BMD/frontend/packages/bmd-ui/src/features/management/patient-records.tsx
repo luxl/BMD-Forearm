@@ -23,7 +23,7 @@ interface DataType {
 const data: DataType[] = [
   {
     key: '1',
-    checks: ["左侧股骨", "正位脊柱"],
+    checks: ["左侧股骨", "正位脊柱" + "右侧位脊柱"],
     age: 50,
     height: 187,
     weight: 65,

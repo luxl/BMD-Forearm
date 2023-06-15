@@ -1,3 +1,5 @@
+import { object, z } from "zod";
+
 type DBPage = {
   PageSize: number
   PageIndex: number
@@ -8,6 +10,16 @@ type FuzzyMap<A> = {
   Value: string
 }
 
+export const dBFilterSchema = z.object({
+  Where: z.array(z.string()).nullable().optional(),
+  Fuzzy: z.array(z.object({ Key: z.string(), Value: z.string() })).nullable().optional(),
+  OrderBy: z.array(z.string()).nullable().optional(),
+  Page: z.object({
+    PageSize: z.number(),
+    PageIndex: z.number()
+  }).nullable().optional(),
+})
+export type dBFilter = z.infer<typeof dBFilterSchema>
 type DBFilter<A> = {
   Where?: string[]
   Fuzzy?: FuzzyMap<A>[]
@@ -114,7 +126,7 @@ const filterBulder$ = <A,>(last: DBFilter<A>): FilterBulder<A> => ({
   }) : last
 })
 
-const filterBulder = <A,>() => filterBulder$<A>({})
+export const filterBulder = <A,>() => filterBulder$<A>({})
 
 
 // filterBulder<Patient>()

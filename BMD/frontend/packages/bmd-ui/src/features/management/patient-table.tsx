@@ -2,14 +2,16 @@ import FemaleIcon from "@assets/icons/management/female.svg";
 import MaleIcon from "@assets/icons/management/male.svg";
 import OtherIcon from "@assets/icons/management/other.svg";
 import style from "@styles/features/management/patient-table.module.scss";
-import { Button, DatePicker, Input, Select, Table } from "antd";
+import { Button, DatePicker, Input, Select, SelectProps, Table } from "antd";
 import { ColumnsType } from "antd/es/table";
 import { PaginationProps } from "antd/lib/pagination";
 import csn from "classnames";
 import { DateTime } from "luxon";
-import { FC } from "react";
+import { FC, useEffect, useState } from "react";
 import { match } from "ts-pattern";
 import { PatientRegistration } from "./patient-registration";
+import { useAtomValue } from "jotai/react";
+import { PatientAtom } from "@atoms/management/patient-atom";
 
 
 interface DataType {
@@ -65,16 +67,13 @@ const data: DataType[] = [
 
 export const PatientTable: FC<{ onShowRecord: (show: boolean) => void }> = ({ onShowRecord }) => {
   const { RangePicker } = DatePicker;
-  const { Option } = Select;
   const { Search } = Input;
+  const [data, setData] = useState<DataType[]>([])
+  const patients = useAtomValue(PatientAtom)
 
-  const selectBefore = (
-    <Select defaultValue="user" style={{ width: 80 }}>
-      <Option value="id">ID</Option>
-      <Option value="user">姓名</Option>
-      <Option value="sex">性别</Option>
-    </Select>
-  );
+  useEffect(() => {
+    console.log(patients)
+  }, [patients])
   const onSearch = (value: string) => console.log(value);
   const pageChange: PaginationProps['onChange'] = (page, pageSize) => {
     console.log(page, pageSize)
@@ -91,7 +90,9 @@ export const PatientTable: FC<{ onShowRecord: (show: boolean) => void }> = ({ on
     <div className={csn(style.filter, "flex a-center j-between")}>
       <div className={csn(style.filterLeft, "flex")}>
         <RangePicker className={style.item} size="large" />
-        <Search size="large" className={style.item} addonBefore={selectBefore} placeholder="请输入内容" allowClear onSearch={onSearch} />
+        <Search size="large" className={style.item}
+          addonBefore={<Select defaultValue="name" style={{ width: 80 }} options={searchFilter} />}
+          placeholder="请输入内容" allowClear onSearch={onSearch} />
       </div>
       <div className={style.add}>
         <PatientRegistration />
@@ -168,4 +169,18 @@ const columns: ColumnsType<DataType> = [
       </div>
     }
   },
-];
+]
+const searchFilter: SelectProps['options'] = [
+  {
+    label: "ID",
+    value: "id"
+  },
+  {
+    label: "姓名",
+    value: "name"
+  },
+  {
+    label: "性别",
+    value: "sex"
+  },
+]
