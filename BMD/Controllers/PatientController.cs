@@ -128,6 +128,8 @@ public class PatientController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK,Type = typeof(RegisterPatientEntity))]
+    [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(void))]
     public async Task<IActionResult> GetPatient([FromRoute] Guid id, CancellationToken cancel)
     {
         var patient = await db.Patient.Patients.FindAsync(id, cancel);
@@ -140,6 +142,8 @@ public class PatientController : ControllerBase
     }
 
     [HttpGet("filter")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PostDbFilter))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
     public async Task<IActionResult> Filter(CancellationToken cancel)
     {
         using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
@@ -155,6 +159,7 @@ public class PatientController : ControllerBase
     }
 
     [HttpGet("fuzzy-name/{name}")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(string[]))]
     public async Task<IActionResult> GetPossibleName([FromRoute] string name,CancellationToken cancel)
     {
         var splitName = name.Trim().Split(' ');
@@ -167,6 +172,7 @@ public class PatientController : ControllerBase
     }
 
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(RegisterPatientEntity))]
     public async Task<IActionResult> AddPatient([FromForm] RegisterPatientEntity posPatient, CancellationToken cancel)
     {
         using var trans = await db.BeginTransactionAsync(cancel);

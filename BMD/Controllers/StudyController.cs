@@ -2,6 +2,7 @@
 using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Dynamic.Core;
+using static BMD.Controllers.PatientController;
 using static DataModel.PatientSchema;
 
 
@@ -65,6 +66,7 @@ public class StudyController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpStudy))]
     public async Task<IActionResult> GetStudy([FromRoute] Guid id, CancellationToken cancel)
     {
         var study = await db.Study.Studies.FindAsync(id, cancel);
@@ -76,6 +78,7 @@ public class StudyController : ControllerBase
     }
 
     [HttpGet("/patient/{patientId}")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpStudy[]))]
     public async Task<IActionResult> GetStudiesByPatient([FromRoute] Guid patientId, CancellationToken cancel)
     {
         var patient = await db.Patient.Patients.FindAsync(patientId, cancel);
@@ -91,10 +94,11 @@ public class StudyController : ControllerBase
                 select s
             ).ToArrayAsync(cancel);
 
-        return Ok(studies.Select(ParseHttpStudy));
+        return Ok(studies.Select(ParseHttpStudy).ToArray());
     }
 
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpStudy))]
     public async Task<IActionResult> AddStudy([FromForm] HttpStudy httpStudy, CancellationToken cancel)
     {
         var study = ParseStudy(httpStudy);
@@ -106,9 +110,9 @@ public class StudyController : ControllerBase
             study.RiskFactorId = riskFactorId;
 
             await study.InsertToDbAsync(db, cancel);
-            return Ok(study);
+            return Ok(ParseHttpStudy(study));
         }
-        return Ok(study);
+        return Ok(ParseHttpStudy(study));
     }
 
     [HttpPut]
