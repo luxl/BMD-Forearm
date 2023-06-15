@@ -46,7 +46,7 @@ namespace DataModel
 		[Table("calibration", Schema = "quality_assurance")]
 		public class Calibration
 		{
-			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -61,7 +61,7 @@ namespace DataModel
 		[Table("detector_test", Schema = "quality_assurance")]
 		public class DetectorTest
 		{
-			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -79,7 +79,7 @@ namespace DataModel
 		[Table("initial_test", Schema = "quality_assurance")]
 		public class InitialTest
 		{
-			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -94,7 +94,7 @@ namespace DataModel
 		[Table("mechanic_test", Schema = "quality_assurance")]
 		public class MechanicTest
 		{
-			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -109,7 +109,7 @@ namespace DataModel
 		[Table("model", Schema = "quality_assurance")]
 		public class Model
 		{
-			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -124,8 +124,8 @@ namespace DataModel
 		[Table("quality_assurance", Schema = "quality_assurance")]
 		public class QualityAssurance
 		{
-			[Column("id"   , IsPrimaryKey = true )] public Guid   Id    { get; set; } // uuid
-			[Column("state", CanBeNull    = false)] public string State { get; set; } = null!; // text
+			[Column("id"   , IsPrimaryKey = true )] public required Guid   Id    { get; set; } // uuid
+			[Column("state", CanBeNull    = false)] public required string State { get; set; } = null!; // text
 
             #region Associations
             /// <summary>
@@ -189,7 +189,7 @@ namespace DataModel
 		[Table("report", Schema = "quality_assurance")]
 		public class Report
 		{
-			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -204,7 +204,7 @@ namespace DataModel
 		[Table("result", Schema = "quality_assurance")]
 		public class Result
 		{
-			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -219,7 +219,7 @@ namespace DataModel
 		[Table("water_model_measurement", Schema = "quality_assurance")]
 		public class WaterModelMeasurement
 		{
-			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 
             #region Associations
             /// <summary>

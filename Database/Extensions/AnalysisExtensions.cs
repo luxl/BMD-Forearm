@@ -120,7 +120,7 @@ namespace DataModel
         private static async Task AnalysisDeleteRelatedAsync(Guid analysisId, IDataContext db, CancellationToken cancel = default)
         {
             var processContext = new ProcessSchema.DataContext(db);
-            await processContext.AnalysisProcesses.FullDeleteByAnalysisIdAsync(analysisId, db, cancel);
+            await processContext.AnalysisProcesses.FullDeleteByAnalysisIdAsync(analysisId, cancel);
             var analysisContext = new AnalysisSchema.DataContext(db);
             await analysisContext.AnalysisResults.DeleteByIdAsync(analysisId, cancel);
             await analysisContext.ScanAnalyses.DeleteByAnalysisIdAsync(analysisId, cancel);
@@ -132,9 +132,9 @@ namespace DataModel
             await analysis.DeleteDbAsync(db, cancel);
         }
 
-        public static async Task FullDeleteByAnalysisIdAsync(this ITable<Analysis> table, Guid analysisId, IDataContext db, CancellationToken cancel = default)
+        public static async Task FullDeleteByAnalysisIdAsync(this ITable<Analysis> table, Guid analysisId, CancellationToken cancel = default)
         {
-            await AnalysisDeleteRelatedAsync(analysisId, db, cancel);
+            await AnalysisDeleteRelatedAsync(analysisId, table.DataContext, cancel);
             await table.DeleteByIdAsync(analysisId, cancel);
         }
  

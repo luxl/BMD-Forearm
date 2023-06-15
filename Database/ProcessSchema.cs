@@ -37,8 +37,8 @@ namespace DataModel
 		[Table("analysis_process", Schema = "process")]
 		public class AnalysisProcess
 		{
-			[Column("id"         , IsPrimaryKey = true)] public Guid Id         { get; set; } // uuid
-			[Column("analysis_id"                     )] public Guid AnalysisId { get; set; } // uuid
+			[Column("id"         , IsPrimaryKey = true)] public required Guid Id         { get; set; } // uuid
+			[Column("analysis_id"                     )] public required Guid AnalysisId { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -60,13 +60,13 @@ namespace DataModel
 		[Table("process", Schema = "process")]
 		public class Process
 		{
-			[Column("id"         , IsPrimaryKey = true)] public Guid            Id          { get; set; } // uuid
-			[Column("created_at"                      )] public DateTimeOffset? CreatedAt   { get; set; } // timestamp (6) with time zone
-			[Column("start_time"                      )] public DateTimeOffset? StartTime   { get; set; } // timestamp (6) with time zone
-			[Column("end_time"                        )] public DateTimeOffset? EndTime     { get; set; } // timestamp (6) with time zone
-			[Column("update_time"                     )] public DateTimeOffset? UpdateTime  { get; set; } // timestamp (6) with time zone
-			[Column("status"                          )] public string?         Status      { get; set; } // text
-			[Column("description"                     )] public string?         Description { get; set; } // text
+			[Column("id"         , IsPrimaryKey = true)] public required Guid				Id          { get; set; } // uuid
+			[Column("created_at"                      )] public DateTimeOffset?				CreatedAt   { get; set; } // timestamp (6) with time zone
+			[Column("start_time"                      )] public DateTimeOffset?				StartTime   { get; set; } // timestamp (6) with time zone
+			[Column("end_time"                        )] public DateTimeOffset?				EndTime     { get; set; } // timestamp (6) with time zone
+			[Column("update_time"                     )] public DateTimeOffset?				UpdateTime  { get; set; } // timestamp (6) with time zone
+			[Column("status"                          )] public string?						Status      { get; set; } // text
+			[Column("description"                     )] public string?						Description { get; set; } // text
 
             #region Associations
             /// <summary>
@@ -88,11 +88,11 @@ namespace DataModel
 		[Table("scan_process", Schema = "process")]
 		public class ScanProcess
 		{
-			[Column("id"                , IsPrimaryKey = true)] public Guid    Id               { get; set; } // uuid
-			[Column("scan_id"                                )] public Guid    ScanId           { get; set; } // uuid
-			[Column("start_prosition"                        )] public double  StartProsition   { get; set; } // double precision
-			[Column("actual_scan_length"                     )] public double? ActualScanLength { get; set; } // double precision
-			[Column("result_code"                            )] public int?    ResultCode       { get; set; } // integer
+			[Column("id"                , IsPrimaryKey = true)] public required Guid    Id               { get; set; } // uuid
+			[Column("scan_id"                                )] public required Guid    ScanId           { get; set; } // uuid
+			[Column("start_prosition"                        )] public required double  StartProsition   { get; set; } // double precision
+			[Column("actual_scan_length"                     )] public double?			ActualScanLength { get; set; } // double precision
+			[Column("result_code"                            )] public int?				ResultCode       { get; set; } // integer
 
             #region Associations
             /// <summary>

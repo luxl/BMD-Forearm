@@ -1,25 +1,48 @@
 using BMD.DeviceControl;
-using static HQLHttpLibrary.DB;
+using BMD.Tools;
+using DataModel;
+using LinqToDB;
+using LinqToDB.AspNet;
+using LinqToDB.Data;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(
+        options =>
+        {
+           // options.JsonSerializerOptions.PropertyNamingPolicy = new SnakeCaseNamingPolicy();
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        });
+
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.CustomSchemaIds(type => type.ToString());
+    options.CustomSchemaIds(type => type.FullName?.Replace('+','.'));
 });
 
 var connStr = builder.Configuration.GetConnectionString("BMD") ?? throw new Exception("connStr is empty, check config section");
 
-AddPostgresDatabaseConnection(connStr, builder);
+builder.Services.AddLinqToDBContext<BmdDb>
+    ((provider, options) =>
+    {
+        return options.UsePostgreSQL(connStr);
+    });
+
+builder.Services.AddTransient(typeof(DataConnection), typeof(BmdDb));
+
+
+//AddPostgresDatabaseConnection(connStr, builder);
 /*builder.Services.AddLinqToDBContext<DatabaseConnection>
         ((provider, options) => options.UsePostgreSQL(connStr));*/
 
 builder.Services.AddBmdGrpcClients(builder.Configuration);
+
 
 var app = builder.Build();
 

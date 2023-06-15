@@ -37,11 +37,11 @@ namespace DataModel
 		[Table("blob", Schema = "storage")]
 		public class Blob
 		{
-			[Column("id"              , IsPrimaryKey = true )] public Guid            Id              { get; set; } // uuid
-			[Column("storage_location", CanBeNull    = false)] public string          StorageLocation { get; set; } = null!; // text
-			[Column("blob_type"       , CanBeNull    = false)] public string          BlobType        { get; set; } = null!; // character varying(32)
-			[Column("created_at"                            )] public DateTimeOffset? CreatedAt       { get; set; } // timestamp (6) with time zone
-			[Column("description"                           )] public string?         Description     { get; set; } // text
+			[Column("id"              , IsPrimaryKey = true )] public required Guid				Id              { get; set; } // uuid
+			[Column("storage_location", CanBeNull    = false)] public required string			StorageLocation { get; set; } = null!; // text
+			[Column("blob_type"       , CanBeNull    = false)] public required string			BlobType        { get; set; } = null!; // character varying(32)
+			[Column("created_at"                            )] public DateTimeOffset?			CreatedAt       { get; set; } // timestamp (6) with time zone
+			[Column("description"                           )] public string?					Description     { get; set; } // text
 
             #region Associations
             /// <summary>
@@ -63,7 +63,7 @@ namespace DataModel
 		[Table("blob_type", Schema = "storage")]
 		public class BlobType
 		{
-			[Column("type", CanBeNull = false, IsPrimaryKey = true)] public string Type { get; set; } = null!; // character varying(32)
+			[Column("type", CanBeNull = false, IsPrimaryKey = true)] public required string Type { get; set; } = null!; // character varying(32)
 
             #region Associations
             /// <summary>

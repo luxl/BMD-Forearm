@@ -10,16 +10,18 @@ open System.IO
 open DataModel
 
 module Common =
+    let storageDb = databaseConnection<BmdDb>
+
     let imageContext =        
         handler {
-            let! db = databaseConnection
-            return new ImageSchema.DataContext(db)
+            let! db = storageDb
+            return db.Image
         }
         
     let storageContext =        
         handler {
-            let! db = databaseConnection
-            return new StorageSchema.DataContext(db)
+            let! db = storageDb
+            return db.Storage
         }
 
     let localStorage =
@@ -37,4 +39,3 @@ module Common =
                     StorageDirectory = new DirectoryInfo(storageDefPath)
                 });
         }
-
