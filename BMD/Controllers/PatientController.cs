@@ -100,7 +100,7 @@ public class PatientController : ControllerBase
         public required string ContactPhoneNumber { get; init; }
         public string? Address { get; init; }
         public DateTimeOffset? RegisterTime { get; init; }
-        public required HttpRiskFactor RiskFactor { get; init; }
+        public HttpRiskFactor? RiskFactor { get; init; }
     }
 
     private PatientSchema.Patient ParsePatient(RegisterPatientEntity posPatient) =>
@@ -116,14 +116,15 @@ public class PatientController : ControllerBase
             RegisterTime = posPatient.RegisterTime ?? DateTimeOffset.UtcNow
         };
 
-    private IQueryable<RegisterPatientEntity> GetRegisterPatient() 
+    private IQueryable<RegisterPatientEntity> GetRegisterPatient()
     {
         // select the newest risk factor report for each patient
         var patientNewestRiskFactors = db.Patient.RiskFactors.PatientNewestRiskFactors();
 
         var result =
             from patient in db.Patient.Patients
-            join rf in patientNewestRiskFactors on patient.Id equals rf.PatientId
+            join rf in patientNewestRiskFactors on patient.Id equals rf.PatientId into rfj
+            from subrf in rfj.DefaultIfEmpty()
             select new RegisterPatientEntity
             {
                 Id = patient.Id,
@@ -134,20 +135,19 @@ public class PatientController : ControllerBase
                 ContactPhoneNumber = patient.ContactPhoneNumber,
                 Address = patient.Address,
                 RegisterTime = patient.RegisterTime,
-                RiskFactor = ParseHttpRiskFactor(rf)
+                RiskFactor = subrf == null ? null : ParseHttpRiskFactor(subrf)
             };
 
         return result;
     }
 
-    private IQueryable<RegisterPatientEntity> GetRegisterPatient(PatientSchema.Patient patient)
+    private async Task<RegisterPatientEntity> GetRegisterPatient(PatientSchema.Patient patient, CancellationToken token = default)
     {
         // select the newest risk factor report for each patient
-        var patientNewestRiskFactors = db.Patient.RiskFactors.PatientNewestRiskFactorsById(patient.Id);
+        var patientNewestRiskFactors = await db.Patient.RiskFactors.PatientNewestRiskFactorsById(patient.Id).SingleOrDefaultAsync(token);
 
         var result =
-            from rf in patientNewestRiskFactors
-            select new RegisterPatientEntity
+            new RegisterPatientEntity
             {
                 Id = patient.Id,
                 Name = patient.Name,
@@ -157,7 +157,7 @@ public class PatientController : ControllerBase
                 ContactPhoneNumber = patient.ContactPhoneNumber,
                 Address = patient.Address,
                 RegisterTime = patient.RegisterTime,
-                RiskFactor = ParseHttpRiskFactor(rf)
+                RiskFactor = patientNewestRiskFactors == null ? null : ParseHttpRiskFactor(patientNewestRiskFactors)
             };
 
         return result;
@@ -173,7 +173,7 @@ public class PatientController : ControllerBase
         {
             return NotFound();
         }
-        var res = await GetRegisterPatient(patient).SingleAsync(cancel);
+        var res = await GetRegisterPatient(patient,cancel);
         return Ok(res);
     }
 
