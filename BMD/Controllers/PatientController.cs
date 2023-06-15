@@ -151,9 +151,13 @@ public class PatientController : ControllerBase
             var filter = await reader.ReadToEndAsync(cancel);
             var postDbFilter = JsonConvert.DeserializeObject<PostDbFilter>(filter) ?? throw new BadHttpRequestException("invalid filter");
 
-            var filteredList = await DbFilter.StartFilter(GetRegisterPatient(), postDbFilter).ToArrayAsync(cancel);
+            var filteredList = DbFilter.StartFilter(GetRegisterPatient(), postDbFilter);
 
-            var targetPage = postDbFilter.Page == null ? filteredList : filteredList.Skip((postDbFilter.Page.PageIndex - 1) * postDbFilter.Page.PageSize).Take(postDbFilter.Page.PageSize);
+            var applyOrderIfNoOrder = postDbFilter.OrderBy == null ? filteredList.OrderByDescending(f => f.RegisterTime) : filteredList;
+
+            var filteredListArray = await filteredList.ToArrayAsync(cancel);
+
+            var targetPage = postDbFilter.Page == null ? filteredListArray : filteredListArray.Skip((postDbFilter.Page.PageIndex - 1) * postDbFilter.Page.PageSize).Take(postDbFilter.Page.PageSize);
             return Ok(targetPage);
         }
     }
