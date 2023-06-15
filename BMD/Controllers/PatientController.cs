@@ -1,0 +1,256 @@
+﻿using Database.Tools;
+using DataModel;
+using LinqToDB;
+using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
+using Swashbuckle.AspNetCore.Annotations;
+using System.Linq.Dynamic.Core;
+using System.Text;
+using static DataModel.PatientSchema;
+
+
+namespace BMD.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class PatientController : ControllerBase
+{
+
+
+    private BmdDb db;
+    public PatientController(BmdDb db)
+    {
+        this.db = db;
+    }
+
+    public record HttpRiskFactor
+    {
+        public required Guid Id { get; set; } // uuid
+        public required Guid PatientId { get; set; } // uuid
+        public required string AlcoholConsumption { get; set; } = null!; // text
+        public DateTimeOffset? ReportDate { get; set; }
+    }
+    private PatientSchema.RiskFactor ParseRiskFactor(HttpRiskFactor httpRiskFactor) =>
+            new PatientSchema.RiskFactor
+            {
+                Id = httpRiskFactor.Id,
+                PatientId = httpRiskFactor.PatientId,
+                AlcoholConsumption = httpRiskFactor.AlcoholConsumption,
+                ReportDate = httpRiskFactor.ReportDate ?? DateTimeOffset.Now,
+            };
+
+    private HttpRiskFactor ParseHttpRiskFactor(PatientSchema.RiskFactor riskFactor) =>
+            new HttpRiskFactor
+            {
+                Id = riskFactor.Id,
+                PatientId = riskFactor.PatientId,
+                AlcoholConsumption = riskFactor.AlcoholConsumption,
+                ReportDate = riskFactor.ReportDate 
+            };
+
+    public record RegisterPatientEntity
+    {
+        public required Guid Id { get; init; }
+        public required string Name { get; init; }
+        private DateTimeOffset _birthday;
+        public required DateTimeOffset Birthday
+        {
+            get => _birthday;
+            init
+            {
+                if (value > DateTimeOffset.UtcNow)
+                    throw new BadHttpRequestException("Birthday cannot be a date in future!");
+                _birthday = value;
+            }
+        }
+        public required DataModel.Types.Patient.Race Race { get; init; }
+        public required string ContactPhoneNumber { get; init; }
+        public string? Address { get; init; }
+        public DateTimeOffset? RegisterTime { get; init; }
+        public required HttpRiskFactor RiskFactor { get; init; }
+    }
+
+    private PatientSchema.Patient ParsePatient(RegisterPatientEntity posPatient) =>
+        new PatientSchema.Patient
+        {
+            Id = posPatient.Id,
+            Name = posPatient.Name,
+            Birthday = posPatient.Birthday,
+            Race = posPatient.Race.ToString(),
+            ContactPhoneNumber = posPatient.ContactPhoneNumber,
+            Address = posPatient.Address,
+            RegisterTime = posPatient.RegisterTime ?? DateTimeOffset.UtcNow
+        };
+
+    private IQueryable<RegisterPatientEntity> GetRegisterPatient() 
+    {
+        // select the newest risk factor report for each patient
+        var patientNewestRiskFactors = db.Patient.RiskFactors.PatientNewestRiskFactors();
+
+        var result =
+            from patient in db.Patient.Patients
+            join rf in patientNewestRiskFactors on patient.Id equals rf.PatientId
+            select new RegisterPatientEntity
+            {
+                Id = patient.Id,
+                Name = patient.Name,
+                Birthday = patient.Birthday,
+                Race = Enum.Parse<DataModel.Types.Patient.Race>(patient.Race),
+                ContactPhoneNumber = patient.ContactPhoneNumber,
+                Address = patient.Address,
+                RegisterTime = patient.RegisterTime,
+                RiskFactor = ParseHttpRiskFactor(rf)
+            };
+
+        return result;
+    }
+
+    private IQueryable<RegisterPatientEntity> GetRegisterPatient(PatientSchema.Patient patient)
+    {
+        // select the newest risk factor report for each patient
+        var patientNewestRiskFactors = db.Patient.RiskFactors.PatientNewestRiskFactorsById(patient.Id);
+
+        var result =
+            from rf in patientNewestRiskFactors
+            select new RegisterPatientEntity
+            {
+                Id = patient.Id,
+                Name = patient.Name,
+                Birthday = patient.Birthday,
+                Race = Enum.Parse<DataModel.Types.Patient.Race>(patient.Race),
+                ContactPhoneNumber = patient.ContactPhoneNumber,
+                Address = patient.Address,
+                RegisterTime = patient.RegisterTime,
+                RiskFactor = ParseHttpRiskFactor(rf)
+            };
+
+        return result;
+    }
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetPatient([FromRoute] Guid id, CancellationToken cancel)
+    {
+        var patient = await db.Patient.Patients.FindAsync(id, cancel);
+        if (patient == null)
+        {
+            return NotFound();
+        }
+        var res = await GetRegisterPatient(patient).SingleAsync(cancel);
+        return Ok(res);
+    }
+
+    [HttpGet("filter")]
+    public async Task<IActionResult> Filter(CancellationToken cancel)
+    {
+        using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
+        {
+            var filter = await reader.ReadToEndAsync(cancel);
+            var postDbFilter = JsonConvert.DeserializeObject<PostDbFilter>(filter) ?? throw new BadHttpRequestException("invalid filter");
+
+            var filteredList = await DbFilter.StartFilter(GetRegisterPatient(), postDbFilter).ToArrayAsync(cancel);
+
+            var targetPage = postDbFilter.Page == null ? filteredList : filteredList.Skip((postDbFilter.Page.PageIndex - 1) * postDbFilter.Page.PageSize).Take(postDbFilter.Page.PageSize);
+            return Ok(targetPage);
+        }
+    }
+
+    [HttpGet("fuzzy-name/{name}")]
+    public async Task<IActionResult> GetPossibleName([FromRoute] string name,CancellationToken cancel)
+    {
+        var splitName = name.Trim().Split(' ');
+        var fuzzyNames =
+            db.Patient.Patients
+                .Where(p =>
+                    splitName.All(f => p.Name.Contains(f))
+                ).Select(p => p.Name).ToArrayAsync(cancel);
+        return Ok(await fuzzyNames);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> AddPatient([FromForm] RegisterPatientEntity posPatient, CancellationToken cancel)
+    {
+        using var trans = await db.BeginTransactionAsync(cancel);
+        
+        try
+        {
+            var patient = ParsePatient(posPatient);
+            await patient.InsertToDbAsync(db, cancel);
+            var riskFactor = ParseRiskFactor(posPatient.RiskFactor);
+            await riskFactor.InsertToDbAsync(db, cancel);
+            await trans.CommitAsync(cancel);
+            return Ok(patient);
+        }
+        catch
+        {
+            await trans.RollbackAsync(cancel);
+            throw;
+        }
+    }
+    public record UpdatePatientEntity
+    {
+        public required Guid Id { get; init; }
+        public required string Name { get; init; }
+        private DateTimeOffset _birthday;
+        public required DateTimeOffset Birthday
+        {
+            get => _birthday;
+            init
+            {
+                if (value > DateTimeOffset.UtcNow)
+                    throw new BadHttpRequestException("Birthday cannot be a date in future!");
+                _birthday = value;
+            }
+        }
+        public required DataModel.Types.Patient.Race Race { get; init; }
+        public required string ContactPhoneNumber { get; init; }
+        public string? Address { get; init; }
+        public required PatientSchema.RiskFactor? RiskFactor { get; init; }
+    }
+
+    [HttpPut]
+    public async Task<IActionResult> UpdatePatient([FromForm] UpdatePatientEntity upPatient, CancellationToken cancel)
+    {
+        using var trans = await db.BeginTransactionAsync(cancel);
+        try
+        {
+            await
+                db.Patient.Patients
+                .Where(p => p.Id == upPatient.Id)
+                .Set(p => p.Name, upPatient.Name)
+                .Set(p => p.Birthday, upPatient.Birthday)
+                .Set(p => p.Race, upPatient.Race.ToString())
+                .Set(p => p.ContactPhoneNumber, upPatient.ContactPhoneNumber)
+                .Set(p => p.Address, upPatient.Address)
+                .UpdateAsync(cancel);
+
+            if(upPatient.RiskFactor != null)
+            {
+                await upPatient.RiskFactor.InsertToDbAsync(db,cancel);
+            }
+            await trans.CommitAsync(cancel);
+
+            return Ok();
+        }
+        catch
+        {
+            await trans.RollbackAsync(cancel);
+            throw;
+        }
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeletePatient([FromRoute] Guid id, CancellationToken cancel)
+    {
+        var patient = await db.Patient.Patients.FindAsync(id, cancel);
+        if (patient == null)
+        {
+            return NotFound();
+        }
+        else
+        {
+            await patient.FullDeleteDbAsync(db, cancel);
+            return Ok();
+        }
+    }
+}
+

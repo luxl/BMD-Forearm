@@ -42,9 +42,10 @@ namespace DataModel
 			[Column("id"                  , IsPrimaryKey = true )] public required Guid				Id                 { get; set; } // uuid
 			[Column("name"                , CanBeNull    = false)] public required string			Name               { get; set; } = null!; // text
 			[Column("birthday"                                  )] public required DateTimeOffset	Birthday           { get; set; } // timestamp (6) with time zone
-			[Column("race"                                      )] public string?					Race               { get; set; } // character varying(64)
-			[Column("contact_phone_number", CanBeNull    = false)] public required string			ContactPhoneNumber { get; set; } = null!; // character varying(15)
+			[Column("race"				  , CanBeNull	 = false)] public required string			Race			   { get; set; } = null!; // character varying(64)
+            [Column("contact_phone_number", CanBeNull    = false)] public required string			ContactPhoneNumber { get; set; } = null!; // character varying(15)
 			[Column("address"                                   )] public string?					Address            { get; set; } // text
+            [Column("register_time"								)] public required DateTimeOffset	RegisterTime	   { get; set; } // timestamp (6) with time zone
 
             #region Associations
             /// <summary>

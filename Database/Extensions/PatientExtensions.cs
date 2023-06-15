@@ -1,4 +1,5 @@
 ﻿using LinqToDB;
+using static DataModel.PatientSchema;
 
 namespace DataModel
 {
@@ -23,6 +24,33 @@ namespace DataModel
                 {
                     db.InsertAsync(patient, null, null, null, null, TableOptions.NotSet, cancel)
                 }*/
+        #endregion
+
+        #region Patient RiskFactor
+
+        public static IQueryable<RiskFactor> PatientNewestRiskFactorsById(this ITable<RiskFactor> table, Guid patientId)
+        {
+            return
+                from rf in table
+                where rf.PatientId == patientId
+                group rf by rf.PatientId into rfGroup
+                from rfg in rfGroup
+                where rfg.ReportDate == rfGroup.Max(v => v.ReportDate)
+                select rfg;
+        }
+
+        public static IQueryable<RiskFactor> PatientNewestRiskFactors(this ITable<RiskFactor> table)
+        {
+            var patientContext = new PatientSchema.DataContext(table.DataContext);
+
+            return
+                from rf in patientContext.RiskFactors
+                group rf by rf.PatientId into rfGroup
+                from rfg in rfGroup
+                where rfg.ReportDate == rfGroup.Max(v => v.ReportDate)
+                select rfg;
+        }
+
         #endregion
 
         #region Delete

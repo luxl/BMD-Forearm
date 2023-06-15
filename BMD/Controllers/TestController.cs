@@ -1,7 +1,6 @@
 using BMDControlClient;
 using DataModel;
 using Microsoft.AspNetCore.Mvc;
-using static HQLHttpLibrary.DB;
 
 namespace BMD.Controllers;
 
@@ -10,7 +9,7 @@ namespace BMD.Controllers;
 public class TestController
 {
     private readonly ScanTable.ScanTableClient _client;
-    
+
 
     private BmdDb db;
     public TestController(BmdDb db, ScanTable.ScanTableClient client)
