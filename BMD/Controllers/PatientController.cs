@@ -142,7 +142,7 @@ public class PatientController : ControllerBase
     }
 
     [HttpGet("filter")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PostDbFilter))]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(RegisterPatientEntity[]))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
     public async Task<IActionResult> Filter(CancellationToken cancel)
     {
