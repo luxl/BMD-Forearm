@@ -27,7 +27,7 @@ public class StudyController : ControllerBase
     {
         public required Guid Id { get; set; }
         public required Guid PatientId { get; set; }
-        public required DataModel.Types.Patient.Sex PatientSex { get; set; }
+        public required DataModel.Types.Patient.Sex? PatientSex { get; set; }
         public required float PatientHigh { get; set; }
         public required float PatientWeight { get; set; }
         public required Guid OperatorId { get; set; }
@@ -38,13 +38,15 @@ public class StudyController : ControllerBase
 
     }
 
-    private StudySchema.Study ParseStudy(HttpStudy study)
+    private async Task<StudySchema.Study> ParseStudy(HttpStudy study, CancellationToken cancel = default)
     {
+        var patientCurrentSex = await db.Patient.Patients.Where(p => p.Id == study.PatientId).Select(p => p.CurrentSex).SingleAsync(cancel);
+
         return new StudySchema.Study
         {
             Id = study.Id,
             PatientId = study.PatientId,
-            PatientSex = study.PatientSex.ToString(),
+            PatientSex = study.PatientSex.ToString() ?? patientCurrentSex.ToString(),
             PatientHigh = study.PatientHigh,
             PatientWeight = study.PatientWeight,
             OperatorId = study.OperatorId,
@@ -130,7 +132,7 @@ public class StudyController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpStudy))]
     public async Task<IActionResult> AddStudy([FromForm] HttpStudy httpStudy, CancellationToken cancel)
     {
-        var study = ParseStudy(httpStudy);
+        var study = await ParseStudy(httpStudy);
 
         if (study.RiskFactorId == null)
         {
@@ -147,7 +149,7 @@ public class StudyController : ControllerBase
     [HttpPut]
     public async Task<IActionResult> UpdateStudy([FromForm] HttpStudy httpStudy, CancellationToken cancel)
     {
-        var study = ParseStudy(httpStudy);
+        var study = await ParseStudy(httpStudy);
         await study.UpdateDbAsync(db, cancel);
         return Ok();
     }
