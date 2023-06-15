@@ -11,7 +11,7 @@ namespace BMD.Controllers;
 [Route("api/[controller]")]
 public class AnalyzeController : ControllerBase
 {
-    private BmdDb db;
+    private readonly BmdDb db;
 
     public AnalyzeController(BmdDb db)
     {
