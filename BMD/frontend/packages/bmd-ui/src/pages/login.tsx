@@ -5,10 +5,13 @@ import {
   PoweroffOutlined,
   UserOutlined,
 } from "@ant-design/icons"
+import { userApiClient } from "@api/user-api"
 import loginImg from "@assets/imgs/login/login.jpg"
+import { userInfoAtom } from "@atoms/user-atom"
 import style from "@styles/pages/login.module.scss"
-import { Button, Input } from "antd"
+import { Button, Input, message } from "antd"
 import csn from "classnames"
+import { useSetAtom } from "jotai/react"
 import { FC, useState } from "react"
 import { match } from 'ts-pattern'
 
@@ -16,15 +19,25 @@ export const Login: FC<{}> = () => {
   const [visible, setVisible] = useState(false)
   const [loadings, setLoadings] = useState<boolean>(false)
   const [name, setName] = useState("")
-  const [psd, setPsd] = useState("")
-  const [status, setStatus] = useState<"init" | "not-login" | "login">("init")
+  const [pwd, setPwd] = useState("")
+  const setUserInfo = useSetAtom(userInfoAtom)
 
   const enterLoading = (loading: boolean) => {
+    if (!name) return message.info("请输入用户名")
+    if (!pwd) return message.info("请输入密码")
     setLoadings(loading)
-    match(status).with("not-login", () => { setLoadings(!loading) }).otherwise(() => { })
-    setTimeout(() => {
-      setLoadings(!loading)
-    }, 5000)
+    const login = async () => {
+      return await userApiClient.login({ name, pwd })
+    }
+    login().then(data => {
+      setUserInfo(data)
+      message.success("登录成功")
+    }).catch(err => {
+      setTimeout(() => {
+        message.error("登录失败： " + err.message)
+        setLoadings(!loading)
+      }, 2000)
+    })
   }
 
   return (
@@ -54,8 +67,8 @@ export const Login: FC<{}> = () => {
                 visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
               }
               onClick={() => setVisible(!visible)}
-              value={psd}
-              onChange={e => setPsd(e.target.value)}
+              value={pwd}
+              onChange={e => setPwd(e.target.value)}
             />
           </div>
           <div className={style.item}>

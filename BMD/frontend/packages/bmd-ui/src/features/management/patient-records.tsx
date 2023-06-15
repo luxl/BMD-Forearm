@@ -10,6 +10,7 @@ import FemaleIcon from "@assets/icons/management/female.svg"
 import OtherIcon from "@assets/icons/management/other.svg"
 import { PaginationProps } from "antd/lib/pagination";
 import { pipe, A, S } from "@mobily/ts-belt"
+import { useLocation } from "wouter";
 
 interface DataType {
   key: string
@@ -56,6 +57,7 @@ const data: DataType[] = [
 ];
 
 export const PatientRecords: FC<{}> = () => {
+  const [location, setLocation] = useLocation();
 
   const pageChange: PaginationProps['onChange'] = (page, pageSize) => {
     console.log(page, pageSize)
@@ -65,9 +67,13 @@ export const PatientRecords: FC<{}> = () => {
     <div className={csn(style.theme, "flex a-center j-between ")}>
       <div className={style.title}>检查记录</div>
       <div className={csn(style.btns, "flex a-center")}>
-        <Button className={style.btn} size="large">新建检查</Button>
-        <Button className={style.btn} size="large">查看分析</Button>
-        <Button className={style.btn} size="large">创建报告</Button>
+        {btnList.map((v, i) => {
+          return (<Button className={style.btn} key={i}
+            size="large"
+            disabled={v.disabled}
+            onClick={() => v.url ? setLocation(v.url) : ""}
+          >{v.label}</Button>)
+        })}
       </div>
     </div>
     <div className={style.table}>
@@ -153,3 +159,24 @@ const columns: ColumnsType<DataType> = [
     }
   },
 ];
+const btnList: {
+  label: string,
+  disabled: boolean
+  url: string
+}[] = [
+    {
+      label: "新建检查",
+      disabled: false,
+      url: "/inspect"
+    },
+    {
+      label: "查看分析",
+      disabled: false,
+      url: "/analysis"
+    },
+    {
+      label: "创建报告",
+      disabled: false,
+      url: "/report"
+    },
+  ]
