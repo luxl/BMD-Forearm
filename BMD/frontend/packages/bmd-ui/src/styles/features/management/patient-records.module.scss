@@ -1,0 +1,84 @@
+@import "../../global/colors.scss";
+.main {
+  position: relative;
+  height: calc(100% - 4.8rem);
+  background: #f3f3f3;
+  margin: 2.4rem !important;
+  padding: 1.6rem;
+  box-shadow: 0px 1px 10px rgba(0, 0, 0, 0.05), 0px 4px 5px rgba(0, 0, 0, 0.08),
+    0px 2px 4px -1px rgba(0, 0, 0, 0.12);
+  border-radius: 6px;
+  .theme {
+    margin-bottom: 3.2rem;
+    .title {
+      font-weight: 600;
+      font-size: 1.6rem;
+      line-height: 2.4rem;
+      display: flex;
+      align-items: center;
+      color: rgba(0, 0, 0, 0.9);
+    }
+    .btns {
+      .btn {
+        margin-right: 1.6rem;
+        border-radius: 0.3rem;
+        &:last-child {
+          margin-right: 0;
+        }
+      }
+    }
+  }
+  .table {
+    height: calc(100% - 80px);
+    .tableBox {
+      height: 100%;
+    }
+  }
+  .checks {
+    .check {
+      width: 15rem;
+      display: inline-block;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+  :global {
+    .ant-spin-nested-loading,
+    .ant-spin-nested-loading .ant-spin-containe,
+    .ant-spin-container {
+      height: 100%;
+    }
+    .ant-table {
+      height: 95%;
+      background: transparent;
+      .ant-table-container {
+        background: white;
+      }
+    }
+    .ant-table-wrapper .ant-table-thead > tr > th {
+      background: transparent;
+      color: rgba(0, 0, 0, 0.4);
+    }
+    .ant-table-wrapper .ant-table {
+      font-size: 1.4rem;
+      color: rgba(0, 0, 0, 0.9);
+    }
+    .ant-table-wrapper
+      .ant-table-thead
+      > tr
+      > th:not(:last-child):not(.ant-table-selection-column):not(
+        .ant-table-row-expand-icon-cell
+      ):not([colspan])::before {
+      background: transparent;
+    }
+    .ant-table-wrapper .ant-table-pagination.ant-pagination {
+      position: relative;
+    }
+    .ant-pagination .ant-pagination-total-text {
+      position: absolute;
+      left: 2.4rem;
+      top: 0;
+    }
+  }
+}

@@ -1,35 +1,70 @@
-import { useState } from 'react'
-import ReactLogo from './assets/react.svg'
-import ViteLogo from './assets/vite.svg'
-import './App.css'
+import zhCN from "antd/locale/zh_CN";
+import dayjs from "dayjs";
+import "dayjs/locale/zh-cn";
+import { useState } from "react";
+import "./app.css";
+import "./styles/global/app.scss";
+import { ConfigProvider } from "antd";
+import { Provider } from "jotai/react";
+import { Redirect, Route, Switch } from "wouter";
+import { Login } from "@pages/login";
+import { Locale } from "antd/es/locale";
+import { Footer } from "@features/global/footer";
+import { Header } from "@features/global/header";
+import { Home } from "@pages/home";
+import { PatientList } from "@pages/management/patient-list";
 
+dayjs.locale("zh");
 function App() {
-  const [count, setCount] = useState(0)
+  const [locale, setLocal] = useState<Locale>(zhCN);
 
   return (
-    <>
-      <div>
-        <a href="https://vitejs.dev" target="_blank">
-          <ReactLogo/>
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <ViteLogo/>
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <ConfigProvider locale={locale} theme={{
+      token: {
+        borderRadius: 3,
+        colorPrimaryBg: "#d8e6d8",
+        colorPrimaryBgHover: "#ccd9cc",
+        colorPrimaryBorder: "#b6ccb7",
+        colorPrimaryBorderHover: "#8cbf91",
+        colorPrimaryHover: "#66b370",
+        colorPrimary: "#44a755",
+        colorPrimaryActive: "#2e803e",
+        colorPrimaryTextHover: "#66b370",
+        colorPrimaryText: "#44a755",
+        colorPrimaryTextActive: "#2e803e",
+        colorInfoBg: "#d8e6d8",
+        colorInfoBgHover: "#ccd9cc",
+        colorInfoBorder: "#b6ccb7",
+        colorInfoBorderHover: "#8cbf91",
+        colorInfoHover: "#8cbf91",
+        colorInfo: "#44a755",
+        colorInfoActive: "#2e803e",
+        colorInfoTextHover: "#66b370",
+        colorInfoText: "#44a755",
+        colorInfoTextActive: "#2e803e",
+      }
+    }}>
+      <Provider>
+        <Switch>
+          <Route path={"/login"}>
+            <Login />
+          </Route>
+          <Route path={"/"}>
+            <Home />
+          </Route>
+          <Route path={"/patient-list"}>
+            <Header />
+            <PatientList />
+          </Route>
+          <Header />
+          <Route path={"/"}>
+            <Redirect to={"/"}></Redirect>
+          </Route>
+        </Switch>
+        <Footer />
+      </Provider>
+    </ConfigProvider>
+  );
 }
 
-export default App
+export default App;
