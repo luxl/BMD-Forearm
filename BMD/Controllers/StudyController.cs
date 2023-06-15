@@ -1,7 +1,10 @@
-﻿using DataModel;
+﻿using Database.Tools;
+using DataModel;
 using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using System.Linq.Dynamic.Core;
+using System.Text;
 using static BMD.Controllers.PatientController;
 using static DataModel.PatientSchema;
 
@@ -31,6 +34,8 @@ public class StudyController : ControllerBase
         public required Guid RequestingDoctorId { get; set; }
         public required Guid RequestingDepartmentId { get; set; }
         public required Guid? RiskFactorId { get; set; }
+        public required DateTimeOffset? CreatedAt { get; set; }
+
     }
 
     private StudySchema.Study ParseStudy(HttpStudy study)
@@ -46,6 +51,7 @@ public class StudyController : ControllerBase
             RequestingDoctorId = study.RequestingDoctorId,
             RequestingDepartmentId = study.RequestingDepartmentId,
             RiskFactorId = study.RiskFactorId,
+            CreatedAt = study.CreatedAt ?? DateTimeOffset.UtcNow,
         };
     }
 
@@ -62,6 +68,7 @@ public class StudyController : ControllerBase
             RequestingDoctorId = study.RequestingDoctorId,
             RequestingDepartmentId = study.RequestingDepartmentId,
             RiskFactorId = study.RiskFactorId,
+            CreatedAt = study.CreatedAt
         };
     }
 
@@ -77,7 +84,28 @@ public class StudyController : ControllerBase
         return Ok(ParseHttpStudy(study));
     }
 
-    [HttpGet("/patient/{patientId}")]
+    [HttpGet("filter")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpStudy[]))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
+    public async Task<IActionResult> Filter(CancellationToken cancel)
+    {
+        using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
+        {
+            var filter = await reader.ReadToEndAsync(cancel);
+            var postDbFilter = JsonConvert.DeserializeObject<PostDbFilter>(filter) ?? throw new BadHttpRequestException("invalid filter");
+
+            var filteredList = DbFilter.StartFilter(db.Study.Studies.Select(s => ParseHttpStudy(s)), postDbFilter);
+
+            var applyOrderIfNoOrder = postDbFilter.OrderBy == null ? filteredList.OrderByDescending(f => f.CreatedAt) : filteredList;
+
+            var filteredListArray = await filteredList.ToArrayAsync(cancel);
+
+            var targetPage = postDbFilter.Page == null ? filteredListArray : filteredListArray.Skip((postDbFilter.Page.PageIndex - 1) * postDbFilter.Page.PageSize).Take(postDbFilter.Page.PageSize);
+            return Ok(targetPage);
+        }
+    }
+
+    [HttpGet("patient/{patientId}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpStudy[]))]
     public async Task<IActionResult> GetStudiesByPatient([FromRoute] Guid patientId, CancellationToken cancel)
     {
@@ -91,6 +119,7 @@ public class StudyController : ControllerBase
             await (
                 from s in db.Study.Studies
                 where s.PatientId == patientId
+                orderby s.CreatedAt descending
                 select s
             ).ToArrayAsync(cancel);
 
