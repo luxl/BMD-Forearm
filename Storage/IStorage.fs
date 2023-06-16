@@ -112,7 +112,24 @@ module IStorage =
             Find : Finder
         }
 
+    module Disk =
+        type Info = {
+            AvailableFreeSpace : int64
+            DriveFormat : string
+            DriveType : string
+            IsReady : bool
+            Name : string
+            RootDirectory : string
+            TotalFreeSpace : int64
+            TotalSize : int64
+            VolumeLabel : string
+        }
+        type StorageManager = {
+            Info : unit -> Info
+        }
+
     type IStorage = 
+        abstract member Disk : Disk.StorageManager
         abstract member Blob : Blob.StorageManager
         abstract member Image : Image.StorageManager
     

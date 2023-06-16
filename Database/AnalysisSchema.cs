@@ -140,7 +140,17 @@ namespace DataModel
 			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 		}
 
-		public static ScanAnalysis? Find(this ITable<ScanAnalysis> table, Guid analysisId)
+        public static AnalysisResult? Find(this ITable<AnalysisResult> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
+
+        public static Task<AnalysisResult?> FindAsync(this ITable<AnalysisResult> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
+
+        public static ScanAnalysis? Find(this ITable<ScanAnalysis> table, Guid analysisId)
 		{
 			return table.FirstOrDefault(e => e.AnalysisId == analysisId);
 		}

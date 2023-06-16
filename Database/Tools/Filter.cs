@@ -32,11 +32,16 @@ namespace Database.Tools
 
     public static class DbFilter
     {
-        public static async Task<DbPage<T[]>> ApplyFilter<T>(IQueryable<T> listToFilter, PostDbFilter postDbFilter, Func<IQueryable<T>, IOrderedQueryable<T>> defaultOrder, CancellationToken cancel = default)
+        public static async Task<DbPage<T[]>> ApplyFilter<T>(IQueryable<T> listToFilter, PostDbFilter postDbFilter, Func<IQueryable<T>, IOrderedQueryable<T>>? defaultOrder, CancellationToken cancel = default)
         {
             var filteredList = DbFilter.StartFilter(listToFilter, postDbFilter);
 
-            var applyOrderIfNoOrder = postDbFilter.OrderBy == null ? defaultOrder(filteredList) : filteredList;
+            var applyOrderIfNoOrder = 
+                postDbFilter.OrderBy == null
+                    ? defaultOrder == null
+                        ? filteredList    
+                        : defaultOrder(filteredList) 
+                    : filteredList;
 
             var filteredListArray = await filteredList.ToArrayAsync(cancel);
 
