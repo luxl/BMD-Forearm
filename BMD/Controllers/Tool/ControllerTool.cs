@@ -6,7 +6,7 @@ namespace BMD.Controllers.Tool
 {
     public static class ControllerTool
     {
-        public static async Task<IActionResult> FilterMethod<T>(StreamReader reader, IQueryable<T> listToFilter, Func<IQueryable<T>, IOrderedQueryable<T>> defaultOrder, CancellationToken cancel = default)
+        public static async Task<IActionResult> FilterMethod<T>(StreamReader reader, IQueryable<T> listToFilter, Func<IQueryable<T>, IOrderedQueryable<T>>? defaultOrder, CancellationToken cancel = default)
         {
             var filter = await reader.ReadToEndAsync(cancel);
             var postDbFilter = JsonConvert.DeserializeObject<PostDbFilter>(filter) ?? throw new BadHttpRequestException("invalid filter");

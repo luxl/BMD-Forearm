@@ -3,11 +3,8 @@ using Database.Tools;
 using DataModel;
 using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
-using Swashbuckle.AspNetCore.Annotations;
 using System.Linq.Dynamic.Core;
 using System.Text;
-using static BMD.Controllers.PatientController;
 using static DataModel.PatientSchema;
 
 
@@ -30,10 +27,10 @@ public class PatientController : ControllerBase
         public required Guid Id { get; set; } // uuid
         public required Guid PatientId { get; set; } // uuid
         public DateTimeOffset? ReportDate { get; set; }
-        public required bool LumbarSpineFracture { get; set; } 
-        public required bool HipJointFracture { get; set; } 
+        public required bool LumbarSpineFracture { get; set; }
+        public required bool HipJointFracture { get; set; }
         public required bool ForearmFracture { get; set; }
-        public required bool ExcessiveSmoking { get; set; } 
+        public required bool ExcessiveSmoking { get; set; }
         public required bool ChronicAlcoholism { get; set; }
         public required bool FrequentCarbonatedDrinks { get; set; }
         public required bool OftenStayUpLate { get; set; }
@@ -59,26 +56,26 @@ public class PatientController : ControllerBase
                 ExerciseRegularly = httpRiskFactor.ExerciseRegularly,
                 LongTermCoffeeIntake = httpRiskFactor.LongTermCoffeeIntake,
                 UseHormoneDrugs = httpRiskFactor.UseHormoneDrugs
-                };
+            };
 
     private HttpRiskFactor ParseHttpRiskFactor(PatientSchema.RiskFactor riskFactor) =>
     new HttpRiskFactor
-            {
-                Id = riskFactor.Id,
-                PatientId = riskFactor.PatientId,
-                ReportDate = riskFactor.ReportDate,
-                LumbarSpineFracture = riskFactor.LumbarSpineFracture,
-                HipJointFracture = riskFactor.HipJointFracture,
-                ForearmFracture = riskFactor.ForearmFracture,
-                ExcessiveSmoking = riskFactor.ExcessiveSmoking,
-                ChronicAlcoholism = riskFactor.ChronicAlcoholism,
-                FrequentCarbonatedDrinks = riskFactor.FrequentCarbonatedDrinks,
-                OftenStayUpLate = riskFactor.OftenStayUpLate,
-                MenopausalWomen = riskFactor.MenopausalWomen,
-                ExerciseRegularly = riskFactor.ExerciseRegularly,
-                LongTermCoffeeIntake = riskFactor.LongTermCoffeeIntake,
-                UseHormoneDrugs = riskFactor.UseHormoneDrugs
-            };
+    {
+        Id = riskFactor.Id,
+        PatientId = riskFactor.PatientId,
+        ReportDate = riskFactor.ReportDate,
+        LumbarSpineFracture = riskFactor.LumbarSpineFracture,
+        HipJointFracture = riskFactor.HipJointFracture,
+        ForearmFracture = riskFactor.ForearmFracture,
+        ExcessiveSmoking = riskFactor.ExcessiveSmoking,
+        ChronicAlcoholism = riskFactor.ChronicAlcoholism,
+        FrequentCarbonatedDrinks = riskFactor.FrequentCarbonatedDrinks,
+        OftenStayUpLate = riskFactor.OftenStayUpLate,
+        MenopausalWomen = riskFactor.MenopausalWomen,
+        ExerciseRegularly = riskFactor.ExerciseRegularly,
+        LongTermCoffeeIntake = riskFactor.LongTermCoffeeIntake,
+        UseHormoneDrugs = riskFactor.UseHormoneDrugs
+    };
 
     public record RegisterPatientEntity
     {
@@ -165,7 +162,7 @@ public class PatientController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    [ProducesResponseType(StatusCodes.Status200OK,Type = typeof(RegisterPatientEntity))]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(RegisterPatientEntity))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(void))]
     public async Task<IActionResult> GetPatient([FromRoute] Guid id, CancellationToken cancel)
     {
@@ -174,7 +171,7 @@ public class PatientController : ControllerBase
         {
             return NotFound();
         }
-        var res = await GetRegisterPatient(patient,cancel);
+        var res = await GetRegisterPatient(patient, cancel);
         return Ok(res);
     }
 
@@ -193,7 +190,7 @@ public class PatientController : ControllerBase
     // TODO
     [HttpGet("fuzzy-name/{name}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(string[]))]
-    public async Task<IActionResult> GetPossibleName([FromRoute] string name,CancellationToken cancel)
+    public async Task<IActionResult> GetPossibleName([FromRoute] string name, CancellationToken cancel)
     {
         var splitName = name.Trim().Split(' ');
         var fuzzyNames =
@@ -209,7 +206,7 @@ public class PatientController : ControllerBase
     public async Task<IActionResult> AddPatient([FromForm] RegisterPatientEntity posPatient, CancellationToken cancel)
     {
         using var trans = await db.BeginTransactionAsync(cancel);
-        
+
         try
         {
             var patient = ParsePatient(posPatient);
@@ -262,9 +259,9 @@ public class PatientController : ControllerBase
                 .Set(p => p.Address, upPatient.Address)
                 .UpdateAsync(cancel);
 
-            if(upPatient.RiskFactor != null)
+            if (upPatient.RiskFactor != null)
             {
-                await upPatient.RiskFactor.InsertToDbAsync(db,cancel);
+                await upPatient.RiskFactor.InsertToDbAsync(db, cancel);
             }
             await trans.CommitAsync(cancel);
 

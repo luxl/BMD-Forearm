@@ -12,11 +12,15 @@ open Microsoft.AspNetCore.Builder
 
 module LocalStorage =
     let registerLocalStorageEndpoints<'a when 'a :> IEndpointRouteBuilder and 'a :> IEndpointConventionBuilder> (app: 'a) =
+        let diskEnds = Disk.registerDiskEndpoints
         let blobEnds = Blob.registerBlobEndpoints
         let imgEnds = Image.registerImageEndpoints
 
         let api =
              "local-storage" >=> [
+                "disk" >=> [ 
+                    "info" >=> [ route diskEnds.GetDiskInfo ]
+                ]
                 "blob" >=> [
                     guid "id" >=> [
                         route blobEnds.SaveBlob

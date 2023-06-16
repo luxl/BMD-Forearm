@@ -85,6 +85,7 @@ module LocalStorage =
                     }
             }
 
+
         let storageManager : StorageManager ManagerReader = fun readerEnv -> {
             Save = saver readerEnv
             Delete = deleter readerEnv
@@ -222,6 +223,29 @@ module LocalStorage =
             Find = finder readerEnv
         }
 
+    module Disk =
+        open Disk
+        let private diskManager : StorageManager ManagerReader = fun readerEnv ->
+            {
+                Info = fun () ->  
+                    printfn $"{readerEnv.StorageDirectory.FullName}"
+                    let rootDir = Directory.GetDirectoryRoot(readerEnv.StorageDirectory.FullName)
+                    let drive = new DriveInfo(rootDir)
+                    {
+                        AvailableFreeSpace = drive.AvailableFreeSpace
+                        DriveFormat = drive.DriveFormat
+                        DriveType = drive.DriveType.ToString()
+                        IsReady = drive.IsReady
+                        Name = drive.Name
+                        RootDirectory = drive.RootDirectory.FullName
+                        TotalFreeSpace = drive.TotalFreeSpace
+                        TotalSize = drive.TotalSize
+                        VolumeLabel = drive.VolumeLabel
+                    }
+            }
+
+        let storageManager : StorageManager ManagerReader = fun readerEnv -> diskManager readerEnv
+
     type LocalStorage(env : StorageManagerEnvironment) =
         member _.SubDirectory (dirName : string) =
             new LocalStorage({
@@ -242,5 +266,6 @@ module LocalStorage =
             this.SubDirectory(dateString)
 
         interface IStorage with
+            member _.Disk = Disk.storageManager env
             member _.Blob = Blob.storageManager env
             member _.Image = Image.storageManager env
