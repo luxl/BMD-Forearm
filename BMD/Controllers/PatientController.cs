@@ -198,6 +198,7 @@ public class PatientController : ControllerBase
         }
     }
 
+    // TODO
     [HttpGet("fuzzy-name/{name}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(string[]))]
     public async Task<IActionResult> GetPossibleName([FromRoute] string name,CancellationToken cancel)
