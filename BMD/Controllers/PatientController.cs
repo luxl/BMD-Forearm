@@ -1,4 +1,5 @@
-﻿using Database.Tools;
+﻿using BMD.Controllers.Tool;
+using Database.Tools;
 using DataModel;
 using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
@@ -177,27 +178,19 @@ public class PatientController : ControllerBase
         return Ok(res);
     }
 
-    [HttpGet("filter")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(RegisterPatientEntity[]))]
+    [HttpPost("filter")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(DbPage<RegisterPatientEntity[]>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
     public async Task<IActionResult> Filter(CancellationToken cancel)
     {
         using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
         {
-            var filter = await reader.ReadToEndAsync(cancel);
-            var postDbFilter = JsonConvert.DeserializeObject<PostDbFilter>(filter) ?? throw new BadHttpRequestException("invalid filter");
-
-            var filteredList = DbFilter.StartFilter(GetRegisterPatient(), postDbFilter);
-
-            var applyOrderIfNoOrder = postDbFilter.OrderBy == null ? filteredList.OrderByDescending(f => f.RegisterTime) : filteredList;
-
-            var filteredListArray = await filteredList.ToArrayAsync(cancel);
-
-            var targetPage = postDbFilter.Page == null ? filteredListArray : filteredListArray.Skip((postDbFilter.Page.PageIndex - 1) * postDbFilter.Page.PageSize).Take(postDbFilter.Page.PageSize);
-            return Ok(targetPage);
+            var listToFilter = GetRegisterPatient();
+            return await ControllerTool.FilterMethod(reader, listToFilter, fl => fl.OrderByDescending(f => f.RegisterTime), cancel);
         }
     }
 
+    // TODO
     [HttpGet("fuzzy-name/{name}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(string[]))]
     public async Task<IActionResult> GetPossibleName([FromRoute] string name,CancellationToken cancel)
