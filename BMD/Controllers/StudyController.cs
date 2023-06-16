@@ -2,6 +2,7 @@
 using Database.Tools;
 using DataModel;
 using LinqToDB;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Dynamic.Core;
 using System.Text;
@@ -27,6 +28,7 @@ public class StudyController : ControllerBase
     {
         public required Guid Id { get; set; }
         public required Guid PatientId { get; set; }
+        public required byte? PatientAge { get; set; }
         public required DataModel.Types.Patient.Sex? PatientSex { get; set; }
         public required float PatientHigh { get; set; }
         public required float PatientWeight { get; set; }
@@ -40,20 +42,23 @@ public class StudyController : ControllerBase
 
     private async Task<StudySchema.Study> ParseStudy(HttpStudy study, CancellationToken cancel = default)
     {
-        var patientCurrentSex = await db.Patient.Patients.Where(p => p.Id == study.PatientId).Select(p => p.CurrentSex).SingleAsync(cancel);
+        var patient = await db.Patient.Patients.Where(p => p.Id == study.PatientId).SingleAsync(cancel);
+
+        var createAt = study.CreatedAt ?? DateTimeOffset.UtcNow;
 
         return new StudySchema.Study
         {
             Id = study.Id,
             PatientId = study.PatientId,
-            PatientSex = study.PatientSex.ToString() ?? patientCurrentSex.ToString(),
+            PatientAge = study.PatientAge ?? (byte)(createAt.UtcDateTime.Year -  patient.Birthday.UtcDateTime.Year),
+            PatientSex = study.PatientSex.ToString() ?? patient.CurrentSex.ToString(),
             PatientHigh = study.PatientHigh,
             PatientWeight = study.PatientWeight,
             OperatorId = study.OperatorId,
             RequestingDoctorId = study.RequestingDoctorId,
             RequestingDepartmentId = study.RequestingDepartmentId,
             RiskFactorId = study.RiskFactorId,
-            CreatedAt = study.CreatedAt ?? DateTimeOffset.UtcNow,
+            CreatedAt = createAt,
         };
     }
     
@@ -63,6 +68,7 @@ public class StudyController : ControllerBase
         {
             Id = study.Id,
             PatientId = study.PatientId,
+            PatientAge = study.PatientAge,
             PatientSex = Enum.Parse<DataModel.Types.Patient.Sex>(study.PatientSex),
             PatientHigh = study.PatientHigh,
             PatientWeight = study.PatientWeight,
