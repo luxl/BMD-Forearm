@@ -1,9 +1,11 @@
 import { z } from "zod";
 import { luxonDate } from "../custom-schema";
 
+export type Sex = "Male" | "Female" | "other"
 const riskFactorSchema = z.array(z.object({
   id: z.string().uuid(),
   patientId: z.string().uuid(),
+  currentSex: z.string(),
   reportDate: luxonDate.nullable(),
   lumbarSpineFracture: z.boolean(),
   hipJointFracture: z.boolean(),

@@ -3,8 +3,11 @@ import style from "@styles/features/management/disk.module.scss"
 import csn from "classnames"
 import { Button, Progress } from "antd"
 import DiskIcon from "@assets/icons/management/disk.svg"
+import { useSetAtom } from "jotai/react"
+import { RefreshImageManagementPageAtom } from "@atoms/management/patient-filter-atoms"
 
 export const Disk: FC<{}> = () => {
+  const refresh = useSetAtom(RefreshImageManagementPageAtom);
 
   return <div className={csn(style.main, "flex column")}>
     <div className={style.theme}>选择数据库</div>
@@ -29,7 +32,7 @@ export const Disk: FC<{}> = () => {
       </div>
     </div>
     <div className={csn(style.btns, "flex a-center j-between")}>
-      <Button className={style.btn}>数据刷新</Button>
+      <Button className={style.btn} onClick={() => refresh()}>数据刷新</Button>
       <Button className={style.btn}>数据导出</Button>
     </div>
   </div>

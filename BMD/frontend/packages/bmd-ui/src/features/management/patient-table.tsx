@@ -10,7 +10,7 @@ import { DateTime } from "luxon";
 import { FC, useEffect, useState } from "react";
 import { match } from "ts-pattern";
 import { PatientRegistration } from "./patient-registration";
-import { useAtomValue } from "jotai/react";
+import { useAtom, useAtomValue } from "jotai/react";
 import { PatientAtom } from "@atoms/management/patient-atom";
 
 
