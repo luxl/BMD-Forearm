@@ -1,68 +1,165 @@
-import { FC } from "react"
-import style from "@styles/features/management/patient-records.module.scss"
-import csn from "classnames"
-import { Button, Table, Tooltip } from "antd";
+import { dBFilter, filterBulder } from "@api/db-filter";
+import { studyApiClient } from "@api/study-api";
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom";
+import { A, F, pipe } from "@mobily/ts-belt";
+import { PatientStudyItem } from "@schema/patient/patient-item-schema";
+import { StudyItem, StudyResponse, studyItemSchema } from "@schema/study/study-item-schema";
+import style from "@styles/features/management/patient-records.module.scss";
+import { Button, Popconfirm, Table, Tooltip, message } from "antd";
 import { ColumnsType } from "antd/es/table";
-import { DateTime } from "luxon";
-import { match } from "ts-pattern";
-import MaleIcon from "@assets/icons/management/male.svg"
-import FemaleIcon from "@assets/icons/management/female.svg"
-import OtherIcon from "@assets/icons/management/other.svg"
 import { PaginationProps } from "antd/lib/pagination";
-import { pipe, A, S } from "@mobily/ts-belt"
+import csn from "classnames";
+import { useAtom } from "jotai/react";
+import { DateTime } from "luxon";
+import { FC, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 
-interface DataType {
+type DataType = StudyItem & {
   key: string
-  checks: string[]
-  age: number
-  height: number
-  weight: number
-  checkTime: DateTime
 }
-const data: DataType[] = [
-  {
-    key: '1',
-    checks: ["左侧股骨", "正位脊柱" + "右侧位脊柱"],
-    age: 50,
-    height: 187,
-    weight: 65,
-    checkTime: DateTime.now(),
-  },
-  {
-    key: '2',
-    checks: ["左侧股骨", "正位脊柱"],
-    age: 50,
-    height: 187,
-    weight: 65,
-    checkTime: DateTime.now(),
-  },
-  {
-    key: '3',
-    checks: ["左侧股骨", "正位脊柱"],
-    age: 50,
-    height: 187,
-    weight: 65,
-    checkTime: DateTime.now(),
-  },
-  {
-    key: '4',
-    checks: ["左侧股骨", "正位脊柱"],
-    age: 50,
-    height: 187,
-    weight: 65,
-    checkTime: DateTime.now(),
-  },
-
-];
 
 export const PatientRecords: FC<{}> = () => {
   const [location, setLocation] = useLocation();
+  const [selectedPatientIds, setSelectedPatientIds] = useAtom(SelectedPatientStudyAtom)
+  const [data, setData] = useState<DataType[]>([])
+  const [pageSize, setPageSize] = useState(10)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [totalPage, setTotalPage] = useState(1)
 
+  useEffect(() => {
+    const result = async () => {
+      if (selectedPatientIds && selectedPatientIds.patient_id) {
+        const id = selectedPatientIds?.patient_id
+        const data = filterBulder<StudyItem>()
+          .Where(p => id ? p("id", "==", id) : p(true))
+          .Done({
+            PageSize: pageSize,
+            PageIndex: currentPage
+          })
+
+        return await studyApiClient.getStudyList(data)
+      } else {
+        return { totalPage: 1, value: [] }
+      }
+    }
+    result().then((data) => {
+      const x = pipe(
+        data.value,
+        A.map((s) => {
+          return {
+            key: s.id,
+            ...s
+          }
+        }),
+        F.toMutable
+      )
+      setData(x)
+      setTotalPage(data.totalPage)
+    }).catch(err => console.log(err.message))
+  }, [selectedPatientIds])
+
+  const setRowClassName = (record: DataType) => {
+    return selectedPatientIds?.study_id === record.id ? 'selectedRow' : '';
+  }
+  const onClickRow = (record: DataType) => {
+    return {
+      onClick: () => {
+        let select = selectedPatientIds
+        if (select) {
+          select.study_id = record.id
+        }
+        setSelectedPatientIds(Object.assign({}, select))
+      },
+    };
+  }
   const pageChange: PaginationProps['onChange'] = (page, pageSize) => {
     console.log(page, pageSize)
   };
-
+  const columns: ColumnsType<DataType> = [
+    {
+      title: '检查项目',
+      dataIndex: 'checks',
+      key: 'checks',
+      width: 200,
+      render: (checks: string[]) => {
+        const content = pipe(
+          checks,
+          A.join(" + "),
+        )
+        return <div className={style.checks}>
+          <Tooltip title={content} >
+            <div className={style.check}>{content}</div>
+          </Tooltip>
+        </div>
+      }
+    },
+    {
+      title: '受检时间',
+      dataIndex: 'createdAt',
+      key: 'createdAt',
+      render: (createdAt) => {
+        return <div>{DateTime.fromISO(createdAt).toFormat('yyyy/LL/dd')}</div>
+      }
+    },
+    {
+      title: '受检年龄',
+      dataIndex: 'age',
+      key: 'age',
+      render: (age) => {
+        return <div>{age + "Y"}</div>
+      }
+    },
+    {
+      title: '身高',
+      dataIndex: 'patientHigh',
+      key: 'patientHigh',
+      render: (patientHigh) => {
+        return <div>{patientHigh + "cm"}</div>
+      }
+    },
+    {
+      title: '体重',
+      dataIndex: 'patientWeight',
+      key: 'patientWeight',
+      render: (patientWeight) => {
+        return <div>{patientWeight + "kg"}</div>
+      }
+    },
+    {
+      title: '操作',
+      key: 'control',
+      width: 200,
+      render: (_, record) => {
+        return <div>
+          <Button type="link">编辑</Button>
+          <Popconfirm
+            title={"确认删除该检查吗？"}
+            okText="确认"
+            onConfirm={async () => {
+              try {
+                await studyApiClient.deleteStudy(
+                  undefined,
+                  { params: { id: record.id } }
+                )
+                message.success('删除成功');
+                let select = selectedPatientIds
+                if (select) {
+                  select.study_id = null
+                }
+                setSelectedPatientIds(Object.assign({}, select))
+              } catch (err: any) {
+                message.error('删除失败，' + err.message);
+              }
+            }}
+            cancelText="取消"
+          >
+            <Button type="link">删除</Button>
+          </Popconfirm>
+          <Button type="link">锁定</Button>
+        </div>
+      }
+    },
+  ];
   return <div className={style.main}>
     <div className={csn(style.theme, "flex a-center j-between ")}>
       <div className={style.title}>检查记录</div>
@@ -82,12 +179,14 @@ export const PatientRecords: FC<{}> = () => {
         dataSource={data}
         size="middle"
         scroll={{ y: "calc(100vh - 420px)" }}
+        onRow={onClickRow}
+        rowClassName={setRowClassName}
         pagination={{
           position: ["bottomRight"],
           size: "default",
-          total: 100,
-          current: 1,
-          pageSize: 20,
+          total: totalPage,
+          current: currentPage,
+          pageSize: pageSize,
           showTotal: (total, range) => `共 ${total} 项数据`,
           showSizeChanger: true,
           showQuickJumper: true,
@@ -96,69 +195,6 @@ export const PatientRecords: FC<{}> = () => {
     </div>
   </div>
 }
-const columns: ColumnsType<DataType> = [
-  {
-    title: '检查项目',
-    dataIndex: 'checks',
-    key: 'checks',
-    width: 150,
-    render: (checks: string[]) => {
-      const content = pipe(
-        checks,
-        A.join(" + "),
-      )
-      return <div className={style.checks}>
-        <Tooltip title={content} >
-          <div className={style.check}>{content}</div>
-        </Tooltip>
-      </div>
-    }
-  },
-  {
-    title: '受检时间',
-    dataIndex: 'checkTime',
-    key: 'checkTime',
-    render: (checkTime) => {
-      return <div>{DateTime.fromISO(checkTime).toFormat('yyyy/LL/dd')}</div>
-    }
-  },
-  {
-    title: '受检年龄',
-    dataIndex: 'age',
-    key: 'age',
-    render: (age) => {
-      return <div>{age + "Y"}</div>
-    }
-  },
-  {
-    title: '身高',
-    dataIndex: 'height',
-    key: 'height',
-    render: (height) => {
-      return <div>{height + "cm"}</div>
-    }
-  },
-  {
-    title: '体重',
-    dataIndex: 'weight',
-    key: 'weight',
-    render: (weight) => {
-      return <div>{weight + "kg"}</div>
-    }
-  },
-  {
-    title: '操作',
-    key: 'control',
-    width: 200,
-    render: (_, record) => {
-      return <div>
-        <Button type="link">编辑</Button>
-        <Button type="link">删除</Button>
-        <Button type="link">锁定</Button>
-      </div>
-    }
-  },
-];
 const btnList: {
   label: string,
   disabled: boolean

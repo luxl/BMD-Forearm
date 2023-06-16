@@ -16,7 +16,7 @@
     }
   }
   .table {
-    height: calc(100% - 80px);
+    height: calc(100% - 88.14px);
     padding: 0 1.6rem 1.6rem;
     .tableBox {
       height: 100%;
@@ -29,7 +29,7 @@
       height: 100%;
     }
     .ant-table {
-      height: 94%;
+      height: calc(100% - 6.4rem);
     }
     .ant-input-search .ant-select-selector {
       height: 4rem !important;
@@ -64,6 +64,9 @@
       position: absolute;
       left: 2.4rem;
       top: 0;
+    }
+    .selectedRow {
+      background: $lightMain;
     }
   }
 }

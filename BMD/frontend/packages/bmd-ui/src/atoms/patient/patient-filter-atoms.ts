@@ -1,9 +1,12 @@
 import { atom } from "jotai/vanilla"
 import { RefreshAtom } from "./patient-atom"
-import { PatientStudyFilter, PatientTablePaginationInfo } from "@schema/management/filter-schema"
+import { PatientStudyFilter, PatientTablePaginationInfo } from "@schema/patient/filter-schema"
+import { DateTime } from "luxon"
 
 export function emptyFilter(): PatientStudyFilter {
-  return { key_word: null, key_type: null, advanced_filter: null, current_page: 1, page_size: 10 }
+  return {
+    key_word: null, key_type: "name", advanced_filter: null, current_page: 1, page_size: 10
+  }
 }
 export const PatientFilterAtom = atom<PatientStudyFilter>(
   emptyFilter()

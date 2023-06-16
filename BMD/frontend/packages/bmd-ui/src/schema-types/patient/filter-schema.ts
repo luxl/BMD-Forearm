@@ -5,8 +5,8 @@ export const PatientStudyFilterSchema = z.object({
   key_word: z.string().nullable(),
   key_type: z.string().nullable(),
   advanced_filter: z.object({
-    start_date: luxonDate.nullable().optional(),
-    end_date: luxonDate.nullable().optional(),
+    start_date: z.string().optional(),
+    end_date: z.string().optional(),
   }).nullable().optional(),
   current_page: z.number().positive().int(),
   page_size: z.number().positive().int(),

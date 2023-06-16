@@ -1,34 +1,25 @@
-import { FC, Suspense, useState } from "react"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
+import { Disk } from "@features/management/disk"
+import { PatientRecords } from "@features/management/patient-records"
+import { PatientTable } from "@features/management/patient-table"
 import style from "@styles/pages/management/patient-list.module.scss"
 import csn from "classnames"
-import { Disk } from "@features/management/disk"
-import { PatientTable } from "@features/management/patient-table"
-import { PatientRecords } from "@features/management/patient-records"
-import { Skeleton } from "antd"
+import { useAtom } from "jotai/react"
+import { FC } from "react"
 
 
 export const PatientList: FC<{}> = () => {
-  const [showRecord, setShowRecord] = useState(false)
+  const [selectedPatientIds, setSelectedPatientIds] = useAtom(SelectedPatientStudyAtom)
 
   return <div className={csn(style.main, "flex")}>
     <div className={csn(style.left)}>
       <Disk />
     </div>
     <div className={csn(style.content, "flex")}>
-      <div className={csn(style.item, !showRecord ? style.notShow : "")} >
-        <Suspense fallback={
-          <div style={{ padding: "2.4rem" }}>
-            <Skeleton.Input active style={{ marginRight: "1.6rem" }} />
-            <Skeleton.Input active style={{ marginBottom: "1.6rem" }} />
-            {[1, 2, 3, 4, 5, 6, 7,].map((v, k) => {
-              return <Skeleton.Input block active key={k} style={{ marginBottom: "1.6rem" }} />
-            })}
-          </div>
-        }>
-          <PatientTable onShowRecord={() => setShowRecord(true)} />
-        </Suspense>
+      <div className={csn(style.item, !selectedPatientIds?.patient_id ? style.notShow : "")} >
+        <PatientTable />
       </div>
-      <div className={showRecord ? style.item : "hidden"}>
+      <div className={selectedPatientIds?.patient_id ? style.item : "hidden"}>
         <PatientRecords />
       </div>
     </div>
