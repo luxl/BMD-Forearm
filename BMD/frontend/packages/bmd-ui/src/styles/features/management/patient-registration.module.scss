@@ -3,8 +3,95 @@
   .btn {
     background: $main;
   }
-  .modal {
-    width: 96rem;
-    height: 61.6rem;
+}
+:global {
+  .patient-registration {
+    padding: 2.4rem;
+    font-size: 1.4rem;
+    color: rgba(0, 0, 0, 0.9);
+    .list {
+      width: 100%;
+      .item {
+        width: 50%;
+        margin-bottom: 0.8rem;
+        align-items: center;
+        &.radio {
+          margin-top: 1.3rem;
+        }
+        .title {
+          width: 4.8rem;
+          .tips {
+            color: $error;
+            margin-left: 0.4rem;
+            position: relative;
+            top: 0.2rem;
+          }
+        }
+        .detail {
+          .input {
+            width: 24rem;
+            .ant-input-number,
+            .ant-picker {
+              width: 100%;
+            }
+          }
+        }
+        .unit {
+          margin-left: 0.4rem;
+        }
+        &.line {
+          width: 100%;
+          .input {
+            width: 100%;
+          }
+          .title {
+            color: rgba(0, 0, 0, 0.26);
+          }
+          .detail {
+            width: 100%;
+          }
+        }
+      }
+    }
+    .risk {
+      margin-top: 2.4rem;
+      border: 1px solid #dcdcdc;
+      border-radius: 3px;
+      .theme {
+        border-bottom: 1px solid #dcdcdc;
+        padding: 1.2rem 2.4rem;
+      }
+      .riskList {
+        padding: 2.4rem;
+        column-count: 2;
+        .item {
+          margin-bottom: 1.6rem;
+          break-inside: avoid;
+          &:nth-child(4),
+          &:nth-last-child(1) {
+            margin-bottom: 0;
+          }
+          .group {
+            margin-left: 2.4rem;
+            margin-top: 2.2rem;
+            .title {
+              position: relative;
+              padding-left: 1.6rem;
+              margin-right: 1.6rem;
+              &::before {
+                position: absolute;
+                left: 0;
+                top: 0.8rem;
+                content: "";
+                width: 0.625rem;
+                height: 0.625rem;
+                border-radius: 50%;
+                background: rgba(0, 0, 0, 0.26);
+              }
+            }
+          }
+        }
+      }
+    }
   }
 }
