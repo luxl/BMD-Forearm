@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Linq.Dynamic.Core;
 using System.Text;
 using static DataModel.PatientSchema;
+using static DataModel.StudySchema;
 
 
 namespace BMD.Controllers;
@@ -34,7 +35,7 @@ public class StudyController : ControllerBase
         public required Guid RequestingDepartmentId { get; set; }
         public required Guid? RiskFactorId { get; set; }
         public required DateTimeOffset? CreatedAt { get; set; }
-
+        public string[]? ScanNames { get; set; }
     }
 
     private async Task<StudySchema.Study> ParseStudy(HttpStudy study, CancellationToken cancel = default)
@@ -55,8 +56,8 @@ public class StudyController : ControllerBase
             CreatedAt = study.CreatedAt ?? DateTimeOffset.UtcNow,
         };
     }
-
-    private HttpStudy ParseHttpStudy(StudySchema.Study study)
+    
+    private HttpStudy ParseHttpStudy(StudySchema.Study study, string[]? scanNames)
     {
         return new HttpStudy
         {
@@ -69,9 +70,41 @@ public class StudyController : ControllerBase
             RequestingDoctorId = study.RequestingDoctorId,
             RequestingDepartmentId = study.RequestingDepartmentId,
             RiskFactorId = study.RiskFactorId,
-            CreatedAt = study.CreatedAt
+            CreatedAt = study.CreatedAt,
+            ScanNames = scanNames
         };
     }
+
+    private IQueryable<HttpStudy> GetHttpStudys(IQueryable<StudySchema.Study> studyQuery)
+    {
+        var fullInfo =
+            from study in studyQuery
+            join sp_ in db.Protocol.StudyProtocols on study.Id equals sp_.StudyId into sps
+            from sp in sps.DefaultIfEmpty()
+            join protocol_ in db.Protocol.Protocols on sp.ProtocolId equals protocol_.Id into protocolList
+            from protocol in protocolList.DefaultIfEmpty()
+            join ps_ in db.Scan.ProtocolScans on protocol.Id equals ps_.ProtocolId into pss
+            from ps in pss.DefaultIfEmpty()
+            join scan_ in db.Scan.Scans on ps.ScanId equals scan_.Id into scanList
+            from scan in scanList.DefaultIfEmpty()
+            select new { study, ScanName = scan.Name };
+
+        var groupInfo =
+            (from s in fullInfo.AsEnumerable()
+             group s by s.study.Id into sg
+             select sg.DefaultIfEmpty()).AsQueryable();
+
+        var result =
+            groupInfo
+                .Select(g => 
+                    ParseHttpStudy(g.First().study, g.Aggregate((new List<string>()).AsEnumerable(), (prev, curr) => prev.Append(curr.ScanName)).ToArray())
+                );
+        return result;
+    }
+    private IQueryable<HttpStudy> GetHttpStudys() => GetHttpStudys(db.Study.Studies);
+
+    private Task<HttpStudy> GetHttpStudyById(Guid id, CancellationToken cancel = default) => GetHttpStudys(db.Study.Studies.Where(s => s.Id == id)).SingleAsync(cancel);
+
 
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpStudy))]
@@ -82,7 +115,7 @@ public class StudyController : ControllerBase
         {
             return NotFound();
         }
-        return Ok(ParseHttpStudy(study));
+        return Ok(await GetHttpStudyById(study.Id,cancel));
     }
 
     [HttpPost("filter")]
@@ -92,12 +125,14 @@ public class StudyController : ControllerBase
     {
         using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
         {
-            var listToFilter = db.Study.Studies.Select(s => ParseHttpStudy(s));
-            return await ControllerTool.FilterMethod(reader, listToFilter, fl => fl.OrderByDescending(f => f.CreatedAt), cancel);
+            var listToFilter = await GetHttpStudys().ToArrayAsync();
+
+            
+            return await ControllerTool.FilterMethod(reader, listToFilter.AsQueryable(), fl => fl.OrderByDescending(f => f.CreatedAt), cancel);
         }
     }
 
-    [HttpGet("patient/{patientId}")]
+/*    [HttpGet("patient/{patientId}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpStudy[]))]
     public async Task<IActionResult> GetStudiesByPatient([FromRoute] Guid patientId, CancellationToken cancel)
     {
@@ -117,7 +152,7 @@ public class StudyController : ControllerBase
 
         return Ok(studies.Select(ParseHttpStudy).ToArray());
     }
-
+*/
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpStudy))]
     public async Task<IActionResult> AddStudy([FromForm] HttpStudy httpStudy, CancellationToken cancel)
@@ -131,9 +166,11 @@ public class StudyController : ControllerBase
             study.RiskFactorId = riskFactorId;
 
             await study.InsertToDbAsync(db, cancel);
-            return Ok(ParseHttpStudy(study));
+            return Ok(ParseHttpStudy(study,null));
         }
-        return Ok(ParseHttpStudy(study));
+        await study.InsertToDbAsync(db, cancel);
+
+        return Ok(ParseHttpStudy(study, null));
     }
 
     [HttpPut]

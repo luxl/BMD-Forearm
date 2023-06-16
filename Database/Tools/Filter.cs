@@ -43,7 +43,7 @@ namespace Database.Tools
                         : defaultOrder(filteredList) 
                     : filteredList;
 
-            var filteredListArray = await filteredList.ToArrayAsync(cancel);
+            var filteredListArray = await applyOrderIfNoOrder.ToArrayAsync(cancel);
 
             var totalPage = postDbFilter.Page == null ? 1 : (filteredListArray.Length / postDbFilter.Page.PageSize) + (filteredListArray.Length % postDbFilter.Page.PageSize > 0 ? 1 : 0);
 
