@@ -8,7 +8,9 @@ namespace DataModel.Types.Patient
 {
     public enum Race
     {
-        Test
+        White,
+        Yellow,
+        Black
     }
     public enum Sex
     {
