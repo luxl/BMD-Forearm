@@ -95,7 +95,7 @@ public class StudyController : ControllerBase
         using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
         {
             var listToFilter = db.Study.Studies.Select(s => ParseHttpStudy(s));
-            return await ControllerTool.FilterMethod(reader, listToFilter, fl => fl.OrderByDescending(f => f.CreatedAt));
+            return await ControllerTool.FilterMethod(reader, listToFilter, fl => fl.OrderByDescending(f => f.CreatedAt),cancel);
         }
     }
 

@@ -186,7 +186,7 @@ public class PatientController : ControllerBase
         using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
         {
             var listToFilter = GetRegisterPatient();
-            return await ControllerTool.FilterMethod(reader, listToFilter, fl => fl.OrderByDescending(f => f.RegisterTime));
+            return await ControllerTool.FilterMethod(reader, listToFilter, fl => fl.OrderByDescending(f => f.RegisterTime), cancel);
         }
     }
 
