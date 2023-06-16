@@ -47,6 +47,12 @@ namespace BMD.Initial
                 var blobType = new StorageSchema.BlobType { Type = b.ToString() };
                 await db.InsertAsync(blobType);
             }).Wait();
+
+            CheckEnum<DataModel.Types.AnalyzeType>(db.Analysis.Types.Select(a => a.Type1), async (a, cancel) =>
+            {
+                var analyzeType = new AnalysisSchema.Type { Type1 = a.ToString() };
+                await db.InsertAsync(analyzeType);
+            }).Wait();
         }
         private async Task CheckEnum<TEnum>(IQueryable<string> table, Func<TEnum,CancellationToken,Task> lostValueHandler,CancellationToken cancel = default) where TEnum : struct , Enum 
         {

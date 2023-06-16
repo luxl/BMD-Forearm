@@ -3,10 +3,8 @@ using Database.Tools;
 using DataModel;
 using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
 using System.Linq.Dynamic.Core;
 using System.Text;
-using static BMD.Controllers.PatientController;
 using static DataModel.PatientSchema;
 
 
@@ -95,7 +93,7 @@ public class StudyController : ControllerBase
         using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
         {
             var listToFilter = db.Study.Studies.Select(s => ParseHttpStudy(s));
-            return await ControllerTool.FilterMethod(reader, listToFilter, fl => fl.OrderByDescending(f => f.CreatedAt),cancel);
+            return await ControllerTool.FilterMethod(reader, listToFilter, fl => fl.OrderByDescending(f => f.CreatedAt), cancel);
         }
     }
 
