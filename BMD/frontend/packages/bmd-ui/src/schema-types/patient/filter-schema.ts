@@ -1,12 +1,13 @@
 import { luxonDate } from "@schema/custom-schema";
+import { DateTime } from "luxon";
 import { z } from "zod";
 
 export const PatientStudyFilterSchema = z.object({
   key_word: z.string().nullable(),
   key_type: z.string().nullable(),
   advanced_filter: z.object({
-    start_date: z.string().optional(),
-    end_date: z.string().optional(),
+    start_date: luxonDate.optional(),
+    end_date: luxonDate.optional(),
   }).nullable().optional(),
   current_page: z.number().positive().int(),
   page_size: z.number().positive().int(),

@@ -44,6 +44,14 @@
       background: transparent;
       font-size: 1.4rem;
       color: rgba(0, 0, 0, 0.4);
+      &:nth-child(1) {
+        padding-left: 2.4rem;
+      }
+    }
+    .ant-table-wrapper .ant-table-tbody > tr > td {
+      &:nth-child(1) {
+        padding-left: 2.4rem;
+      }
     }
     .ant-table-wrapper .ant-table {
       font-size: 1.4rem;

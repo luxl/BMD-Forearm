@@ -8,6 +8,7 @@ import { PatientRegistration } from "./patient-registration";
 import { PatientTableComponent } from "./patient-table-component";
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
+import { DateTime } from "luxon";
 
 
 const { RangePicker } = DatePicker;
@@ -25,8 +26,8 @@ export const PatientTable: FC<{}> = () => {
           onChange={(dates: null | (Dayjs | null)[], dateStrings: string[]) => {
             if (dateStrings) {
               filter.advanced_filter = {
-                start_date: dateStrings[0],
-                end_date: dateStrings[1]
+                start_date: dateStrings[0] ? DateTime.fromISO(dateStrings[0]) : undefined,
+                end_date: dateStrings[1] ? DateTime.fromISO(dateStrings[1]) : undefined
               }
               setFilter({ ...filter })
             }
