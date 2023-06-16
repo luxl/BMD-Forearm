@@ -29,7 +29,7 @@
     }
   }
   .table {
-    height: calc(100% - 80px);
+    height: calc(100% - 86px);
     .tableBox {
       height: 100%;
     }
@@ -50,7 +50,7 @@
       height: 100%;
     }
     .ant-table {
-      height: 95%;
+      height: calc(100% - 4.8rem);
       background: transparent;
       .ant-table-container {
         background: white;
@@ -79,6 +79,9 @@
       position: absolute;
       left: 2.4rem;
       top: 0;
+    }
+    .selectedRow {
+      background: $lightMain;
     }
   }
 }

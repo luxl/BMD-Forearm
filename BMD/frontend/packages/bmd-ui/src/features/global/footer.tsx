@@ -44,6 +44,7 @@ const initList: Item[] = [
 export const Footer: FC<{}> = () => {
   const [list, setList] = useState<Item[]>(initList)
   const [dateTime, setDateTime] = useState(DateTime.now())
+
   useEffect(() => {
     const timer = setInterval(() => {
       setDateTime(DateTime.now())

@@ -21,5 +21,6 @@ module.exports = {
     ],
     "@typescript-eslint/no-empty-function": ["off"], // 关闭空函数警告
     "@typescript-eslint/ban-ts-ignore": ["off"], // 允许使用ts-ignore
+    "prefer-const": "off",
   },
 }
