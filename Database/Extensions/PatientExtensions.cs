@@ -11,6 +11,9 @@ namespace DataModel
 
         public static Task<int> InsertToDbAsync(this RiskFactor riskFactor, IDataContext db, CancellationToken cancel = default)
             => db.InsertAsync(riskFactor, null, null, null, null, TableOptions.NotSet, cancel);
+
+        public static Task<int> InsertOrReplaceToDbAsync(this RiskFactor riskFactor, IDataContext db, CancellationToken cancel = default)
+            => db.InsertOrReplaceAsync(riskFactor, null, null, null, null, TableOptions.NotSet, cancel);
         #endregion
 
         #region Update

@@ -25,7 +25,6 @@ public class PatientController : ControllerBase
     public record HttpRiskFactor
     {
         public required Guid Id { get; set; } // uuid
-        public required Guid PatientId { get; set; } // uuid
         public DateTimeOffset? ReportDate { get; set; }
         public required bool LumbarSpineFracture { get; set; }
         public required bool HipJointFracture { get; set; }
@@ -39,11 +38,11 @@ public class PatientController : ControllerBase
         public required bool LongTermCoffeeIntake { get; set; }
         public required bool UseHormoneDrugs { get; set; }
     }
-    private PatientSchema.RiskFactor ParseRiskFactor(HttpRiskFactor httpRiskFactor) =>
+    private PatientSchema.RiskFactor ParseRiskFactor(HttpRiskFactor httpRiskFactor, Guid patientId) =>
             new PatientSchema.RiskFactor
             {
                 Id = httpRiskFactor.Id,
-                PatientId = httpRiskFactor.PatientId,
+                PatientId = patientId,
                 ReportDate = httpRiskFactor.ReportDate ?? DateTimeOffset.Now,
                 LumbarSpineFracture = httpRiskFactor.LumbarSpineFracture,
                 HipJointFracture = httpRiskFactor.HipJointFracture,
@@ -62,7 +61,6 @@ public class PatientController : ControllerBase
     new HttpRiskFactor
     {
         Id = riskFactor.Id,
-        PatientId = riskFactor.PatientId,
         ReportDate = riskFactor.ReportDate,
         LumbarSpineFracture = riskFactor.LumbarSpineFracture,
         HipJointFracture = riskFactor.HipJointFracture,
@@ -211,8 +209,11 @@ public class PatientController : ControllerBase
         {
             var patient = ParsePatient(posPatient);
             await patient.InsertToDbAsync(db, cancel);
-            var riskFactor = ParseRiskFactor(posPatient.RiskFactor);
-            await riskFactor.InsertToDbAsync(db, cancel);
+            if(posPatient.RiskFactor != null)
+            {
+                var riskFactor = ParseRiskFactor(posPatient.RiskFactor, posPatient.Id);
+                await riskFactor.InsertToDbAsync(db, cancel);
+            }
             await trans.CommitAsync(cancel);
             return Ok(patient);
         }
@@ -240,7 +241,7 @@ public class PatientController : ControllerBase
         public required DataModel.Types.Patient.Race Race { get; init; }
         public required string ContactPhoneNumber { get; init; }
         public string? Address { get; init; }
-        public required PatientSchema.RiskFactor? RiskFactor { get; init; }
+        public required HttpRiskFactor? RiskFactor { get; init; }
     }
 
     [HttpPut]
@@ -261,7 +262,7 @@ public class PatientController : ControllerBase
 
             if (upPatient.RiskFactor != null)
             {
-                await upPatient.RiskFactor.InsertToDbAsync(db, cancel);
+                await ParseRiskFactor(upPatient.RiskFactor, upPatient.Id).InsertToDbAsync(db, cancel);
             }
             await trans.CommitAsync(cancel);
 
