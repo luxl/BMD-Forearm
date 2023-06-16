@@ -59,7 +59,7 @@ export const PatientTableComponent: FC<{}> = () => {
       title: 'PID',
       dataIndex: 'id',
       key: 'id',
-      width: 280
+      width: 300
     },
     {
       title: '姓名',

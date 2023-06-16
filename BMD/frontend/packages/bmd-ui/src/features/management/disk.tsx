@@ -32,9 +32,9 @@ export const Disk: FC<{}> = () => {
             <Progress strokeLinecap="butt" percent={50} format={() => ""} />
           </div>
           <div className={style.detail}>
-            {disk ? (disk.totalFreeSpace / 1024 / 1024 / 1024).toFixed(0) : "0"}
+            {disk ? Math.floor(disk.totalFreeSpace / 1024 / 1024 / 1024) : "0"}
             G/
-            {disk ? (disk.totalSize / 1024 / 1024 / 1024).toFixed(0) : "0"}
+            {disk ? Math.floor(disk.totalSize / 1024 / 1024 / 1024) : "0"}
             G</div>
         </div>
       </div>
