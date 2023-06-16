@@ -18,7 +18,7 @@ public class PatientController : ControllerBase
 {
 
 
-    private BmdDb db;
+    private readonly BmdDb db;
     public PatientController(BmdDb db)
     {
         this.db = db;

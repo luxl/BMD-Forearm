@@ -16,7 +16,7 @@ namespace BMD.Controllers;
 
 public class StudyController : ControllerBase
 {
-    private BmdDb db;
+    private readonly BmdDb db;
 
     public StudyController(BmdDb db)
     {
