@@ -1,4 +1,5 @@
-﻿using Database.Tools;
+﻿using BMD.Controllers.Tool;
+using Database.Tools;
 using DataModel;
 using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
@@ -86,24 +87,15 @@ public class StudyController : ControllerBase
         return Ok(ParseHttpStudy(study));
     }
 
-    [HttpGet("filter")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpStudy[]))]
+    [HttpPost("filter")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(DbPage<HttpStudy[]>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
     public async Task<IActionResult> Filter(CancellationToken cancel)
     {
         using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
         {
-            var filter = await reader.ReadToEndAsync(cancel);
-            var postDbFilter = JsonConvert.DeserializeObject<PostDbFilter>(filter) ?? throw new BadHttpRequestException("invalid filter");
-
-            var filteredList = DbFilter.StartFilter(db.Study.Studies.Select(s => ParseHttpStudy(s)), postDbFilter);
-
-            var applyOrderIfNoOrder = postDbFilter.OrderBy == null ? filteredList.OrderByDescending(f => f.CreatedAt) : filteredList;
-
-            var filteredListArray = await filteredList.ToArrayAsync(cancel);
-
-            var targetPage = postDbFilter.Page == null ? filteredListArray : filteredListArray.Skip((postDbFilter.Page.PageIndex - 1) * postDbFilter.Page.PageSize).Take(postDbFilter.Page.PageSize);
-            return Ok(targetPage);
+            var listToFilter = db.Study.Studies.Select(s => ParseHttpStudy(s));
+            return await ControllerTool.FilterMethod(reader, listToFilter, fl => fl.OrderByDescending(f => f.CreatedAt));
         }
     }
 

@@ -1,5 +1,9 @@
-﻿using LinqToDB;
+﻿using DataModel;
+using LinqToDB;
 using System.Linq.Dynamic.Core;
+using System.Reflection.PortableExecutable;
+using System.Threading.Channels;
+
 namespace Database.Tools
 {
     public record PostDbFilterPage
@@ -20,9 +24,33 @@ namespace Database.Tools
         public PostDbFilterPage? Page { get; init; }
 
     }
+    public record DbPage<T>
+    {
+        public required int TotalPage { get; init; }
+        public required T Value { get; init; }
+    }
 
     public static class DbFilter
     {
+        public static async Task<DbPage<T[]>> ApplyFilter<T>(IQueryable<T> listToFilter, PostDbFilter postDbFilter, Func<IQueryable<T>, IOrderedQueryable<T>> defaultOrder, CancellationToken cancel = default)
+        {
+            var filteredList = DbFilter.StartFilter(listToFilter, postDbFilter);
+
+            var applyOrderIfNoOrder = postDbFilter.OrderBy == null ? defaultOrder(filteredList) : filteredList;
+
+            var filteredListArray = await filteredList.ToArrayAsync(cancel);
+
+            var totalPage = postDbFilter.Page == null ? 1 : (filteredListArray.Length / postDbFilter.Page.PageSize) + (filteredListArray.Length % postDbFilter.Page.PageSize > 0 ? 1 : 0);
+
+            var targetPage = postDbFilter.Page == null ? filteredListArray : filteredListArray.Skip((postDbFilter.Page.PageIndex - 1) * postDbFilter.Page.PageSize).Take(postDbFilter.Page.PageSize).ToArray();
+            return new DbPage<T[]>
+            {
+                TotalPage = totalPage,
+                Value = targetPage
+            };
+        }
+
+
         public static IQueryable<A> StartFilter<A>(IQueryable<A> last, PostDbFilter postDbFilter)
         {
 
