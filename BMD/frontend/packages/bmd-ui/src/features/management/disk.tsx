@@ -4,12 +4,13 @@ import csn from "classnames"
 import { Button, Progress } from "antd"
 import DiskIcon from "@assets/icons/management/disk.svg"
 import { useSetAtom } from "jotai/react"
-import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
+import { PatientFilterAtom, RefreshImageManagementPageAtom, emptyFilter } from "@atoms/patient/patient-filter-atoms"
 import { diskApiClient } from "@api/disk-api"
 import { DiskInfo } from "@schema/disk-schema"
 
 export const Disk: FC<{}> = () => {
   const refresh = useSetAtom(RefreshImageManagementPageAtom);
+  const setFilter = useSetAtom(PatientFilterAtom)
   const [disk, setDisk] = useState<DiskInfo | null>(null)
 
   useEffect(() => {
@@ -32,9 +33,9 @@ export const Disk: FC<{}> = () => {
             <Progress strokeLinecap="butt" percent={50} format={() => ""} />
           </div>
           <div className={style.detail}>
-            {disk ? (disk.totalFreeSpace / 1024 / 1024 / 1024).toFixed(0) : "0"}
+            {disk ? Math.floor(disk.totalFreeSpace / 1024 / 1024 / 1024) : "0"}
             G/
-            {disk ? (disk.totalSize / 1024 / 1024 / 1024).toFixed(0) : "0"}
+            {disk ? Math.floor(disk.totalSize / 1024 / 1024 / 1024) : "0"}
             G</div>
         </div>
       </div>
@@ -43,7 +44,10 @@ export const Disk: FC<{}> = () => {
       </div>
     </div>
     <div className={csn(style.btns, "flex a-center j-between")}>
-      <Button className={style.btn} onClick={() => refresh()}>数据刷新</Button>
+      <Button className={style.btn} onClick={() => {
+        setFilter(emptyFilter())
+        refresh()
+      }}>数据刷新</Button>
       <Button className={style.btn}>数据导出</Button>
     </div>
   </div>

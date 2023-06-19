@@ -6,9 +6,8 @@ export type Sex = z.infer<typeof Sex>
 export const Race = z.enum(["White", "Yellow", "Black"])
 export type Race = z.infer<typeof Race>
 
-const riskFactorSchema = z.array(z.object({
+const riskFactorSchema = z.object({
   id: z.string().uuid(),
-  patientId: z.string().uuid(),
   reportDate: luxonDate.nullable(),
   lumbarSpineFracture: z.boolean(),
   hipJointFracture: z.boolean(),
@@ -21,7 +20,7 @@ const riskFactorSchema = z.array(z.object({
   exerciseRegularly: z.boolean(),
   longTermCoffeeIntake: z.boolean(),
   useHormoneDrugs: z.boolean(),
-})).nullable()
+}).nullable()
 export const patientItemSchema = z.object({
   id: z.string().uuid(),
   name: z.string().nullable(),

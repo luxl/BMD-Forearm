@@ -1,7 +1,7 @@
 import { dBFilter, filterBulder } from "@api/db-filter";
 import { studyApiClient } from "@api/study-api";
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom";
-import { A, F, pipe } from "@mobily/ts-belt";
+import { A, F, O, pipe } from "@mobily/ts-belt";
 import { PatientStudyItem } from "@schema/patient/patient-item-schema";
 import { StudyItem, StudyResponse, studyItemSchema } from "@schema/study/study-item-schema";
 import style from "@styles/features/management/patient-records.module.scss";
@@ -31,7 +31,7 @@ export const PatientRecords: FC<{}> = () => {
       if (selectedPatientIds && selectedPatientIds.patient_id) {
         const id = selectedPatientIds?.patient_id
         const data = filterBulder<StudyItem>()
-          .Where(p => id ? p("id", "==", id) : p(true))
+          .Where(p => id ? p("patientId", "==", id) : p(true))
           .Done({
             PageSize: pageSize,
             PageIndex: currentPage
@@ -78,17 +78,17 @@ export const PatientRecords: FC<{}> = () => {
   const columns: ColumnsType<DataType> = [
     {
       title: '检查项目',
-      dataIndex: 'checks',
-      key: 'checks',
+      dataIndex: 'scanNames',
+      key: 'scanNames',
       width: 200,
-      render: (checks: string[]) => {
+      render: (scanNames: string[]) => {
         const content = pipe(
-          checks,
+          scanNames,
           A.join(" + "),
         )
         return <div className={style.checks}>
           <Tooltip title={content} >
-            <div className={style.check}>{content}</div>
+            <div className={style.check}>{content || "暂无"}</div>
           </Tooltip>
         </div>
       }
@@ -103,8 +103,8 @@ export const PatientRecords: FC<{}> = () => {
     },
     {
       title: '受检年龄',
-      dataIndex: 'age',
-      key: 'age',
+      dataIndex: 'patientAge',
+      key: 'patientAge',
       render: (age) => {
         return <div>{age + "Y"}</div>
       }

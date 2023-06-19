@@ -7,6 +7,7 @@ export const studyItemSchema = z.object({
   id: z.string().uuid(),
   patientId: z.string().uuid(),
   patientSex: Sex,
+  patientAge: z.number().nullable(),
   patientHigh: z.number(),
   patientWeight: z.number(),
   operatorId: z.string().uuid(),
@@ -14,6 +15,7 @@ export const studyItemSchema = z.object({
   requestingDepartmentId: z.string().uuid(),
   riskFactorId: z.string().uuid().nullable(),
   createdAt: luxonDate.nullable(),
+  scanNames: z.array(z.string().nullable())
 })
 
 export type StudyItem = z.infer<typeof studyItemSchema>

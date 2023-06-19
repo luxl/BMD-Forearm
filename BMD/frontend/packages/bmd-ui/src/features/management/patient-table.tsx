@@ -1,6 +1,6 @@
 import { PatientFilterAtom } from "@atoms/patient/patient-filter-atoms";
 import style from "@styles/features/management/patient-table.module.scss";
-import { DatePicker, Input, Select, SelectProps, Skeleton, Spin } from "antd";
+import { Button, DatePicker, Input, Select, SelectProps, Skeleton, Spin } from "antd";
 import csn from "classnames";
 import { useAtom } from "jotai/react";
 import { FC, Suspense, useState } from "react";
@@ -8,6 +8,9 @@ import { PatientRegistration } from "./patient-registration";
 import { PatientTableComponent } from "./patient-table-component";
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
+import { DateTime } from "luxon";
+import { SearchOutlined } from "@ant-design/icons"
+import { O, pipe } from "@mobily/ts-belt";
 
 
 const { RangePicker } = DatePicker;
@@ -17,16 +20,29 @@ export const PatientTable: FC<{}> = () => {
   const [filter, setFilter] = useAtom(PatientFilterAtom)
   const [type, setType] = useState("name")
   const [search, setSearch] = useState("")
+  const options: SelectProps['options'] = [];
 
+  for (let i = 10; i < 36; i++) {
+    options.push({
+      value: i.toString(36) + i,
+      label: i.toString(36) + i,
+    });
+  }
   return (<div className={style.main}>
     <div className={csn(style.filter, "flex a-center j-between")}>
       <div className={csn(style.filterLeft, "flex")}>
         <RangePicker className={style.item} size="large"
+          value={
+            filter.advanced_filter && filter.advanced_filter.start_date && filter.advanced_filter.end_date ?
+              [
+                dayjs(filter.advanced_filter.start_date.toJSDate()),
+                dayjs(filter.advanced_filter.end_date.toJSDate())
+              ] : null}
           onChange={(dates: null | (Dayjs | null)[], dateStrings: string[]) => {
             if (dateStrings) {
               filter.advanced_filter = {
-                start_date: dateStrings[0],
-                end_date: dateStrings[1]
+                start_date: dateStrings[0] ? DateTime.fromISO(dateStrings[0]) : undefined,
+                end_date: dateStrings[1] ? DateTime.fromISO(dateStrings[1]) : undefined
               }
               setFilter({ ...filter })
             }
@@ -56,18 +72,18 @@ export const PatientTable: FC<{}> = () => {
         <PatientRegistration />
       </div>
     </div>
-    <div className={style.table}>
-      <Suspense fallback={
-        <div style={{ padding: "2.4rem", position: "relative" }}>
-          <Spin size="large" style={{ position: "absolute", left: "50%", top: "40%" }} />
-          {[1, 2, 3, 4, 5, 6, 7,].map((v, k) => {
-            return <Skeleton.Input block active key={k} style={{ marginBottom: "1.6rem" }} />
-          })}
-        </div>
-      }>
+    <Suspense fallback={
+      <div style={{ padding: "2.4rem", position: "relative", width: "100%" }}>
+        <Spin size="default" style={{ position: "absolute", left: "50%", top: "40%" }} />
+        {[1, 2, 3, 4, 5, 6, 7,].map((v, k) => {
+          return <Skeleton.Input block active key={k} style={{ marginBottom: "1.6rem" }} />
+        })}
+      </div>
+    }>
+      <div className={style.table}>
         <PatientTableComponent />
-      </Suspense>
-    </div>
+      </div>
+    </Suspense>
   </div>)
 
 }
