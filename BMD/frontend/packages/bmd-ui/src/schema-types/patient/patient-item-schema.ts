@@ -47,3 +47,18 @@ export const SelectedPatientStudySchema = z.object({
 })
 export type SelectedPatientStudy = z.infer<typeof SelectedPatientStudySchema>
 
+export const registerPatientItemSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string().nullable(),
+  currentSex: Sex,
+  currentHeight: z.number().nullable(),
+  currentWeight: z.number().nullable(),
+  birthday: luxonDate.nullable(),
+  race: Race,
+  contactPhoneNumber: z.number().nullable(),
+  address: z.string().nullable(),
+  registerTime: luxonDate.nullable(),
+  riskFactor: riskFactorSchema
+})
+export type RegisterPatientItem = z.infer<typeof registerPatientItemSchema>
+

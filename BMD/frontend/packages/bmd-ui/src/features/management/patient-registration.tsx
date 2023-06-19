@@ -1,12 +1,15 @@
-import { FC, useState } from "react";
-import style from "@styles/features/management/patient-registration.module.scss"
-import csn from "classnames"
 import {
   UserAddOutlined,
 } from '@ant-design/icons';
+import { RegisterPatientItem } from "@schema/patient/patient-item-schema";
+import style from "@styles/features/management/patient-registration.module.scss";
 import { Button, Checkbox, DatePicker, Input, InputNumber, Modal, Radio } from "antd";
-import { CheckboxValueType } from "antd/lib/checkbox/Group";
 import { CheckboxChangeEvent } from "antd/lib/checkbox";
+import { CheckboxValueType } from "antd/lib/checkbox/Group";
+import csn from "classnames";
+import { DateTime } from "luxon";
+import { FC, useState } from "react";
+import { v4 as uuidv4 } from 'uuid';
 
 const CheckboxGroup = Checkbox.Group;
 
@@ -15,14 +18,8 @@ export const PatientRegistration: FC<{}> = () => {
   const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([])
   const [indeterminate, setIndeterminate] = useState(false) //半选
   const [checkAll, setCheckAll] = useState(false)
+  const [formData, setFormData] = useState<RegisterPatientItem | null>(null)
 
-  const handleOk = (e: React.MouseEvent<HTMLElement>) => {
-    setOpen(false);
-  };
-
-  const handleCancel = (e: React.MouseEvent<HTMLElement>) => {
-    setOpen(false);
-  };
   const onChange = (list: CheckboxValueType[]) => {
     setCheckedList(list);
     setIndeterminate(!!list.length && list.length < fragilityFractures.length);
@@ -39,7 +36,13 @@ export const PatientRegistration: FC<{}> = () => {
     setCheckedList(list);
     setIndeterminate(false);
     setCheckAll(e.target.checked);
-  };
+  }
+  const handleOk = (e: React.MouseEvent<HTMLElement>) => {
+    console.log(e)
+  }
+  const handleCancel = (e: React.MouseEvent<HTMLElement>) => {
+    setOpen(false);
+  }
   return <div className={style.main}>
     <Button className={style.btn} type="primary" size="large" onClick={() => setOpen(true)}><UserAddOutlined />患者登记</Button>
     <Modal
@@ -55,7 +58,7 @@ export const PatientRegistration: FC<{}> = () => {
           <div className={csn("item line flex")}>
             <div className={"title"}>PID</div>
             <div className={"detail"}>
-              <Input disabled className={"input"} value={"20230625652"} />
+              <Input disabled className={"input"} value={formData?.id} />
             </div>
           </div>
           <div className={csn("item flex")}>
@@ -63,16 +66,22 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"name"}>姓名</div>
               <div className={"tips"}>*</div></div>
             <div className={"detail"}>
-              <Input className={"input"} placeholder="请输入姓名" />
+              <Input className={"input"} placeholder="请输入姓名"
+                onChange={e => {
+
+                }}
+              />
             </div>
           </div>
           <div className={csn("item flex")}>
             <div className={csn("title flex a-center")}>
-              <div className={"name"}>日期</div>
+              <div className={"name"}>出生日期</div>
               <div className={"tips"}>*</div>
             </div>
             <div className={"detail"}>
-              <DatePicker className={"input"} />
+              <DatePicker className={"input"} showTime onChange={e => {
+
+              }} />
             </div>
           </div>
           <div className={csn("item flex")}>
@@ -80,7 +89,11 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"name"}>身高</div>
               <div className={"tips"}>*</div></div>
             <div className={"detail"}>
-              <InputNumber className={"input"} placeholder="请输入身高" />
+              <InputNumber className={"input"} placeholder="请输入身高"
+                onChange={e => {
+
+                }}
+              />
             </div>
             <div className={"unit"}>cm</div>
           </div>
@@ -99,9 +112,9 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"tips"}>*</div></div>
             <div className={"detail"}>
               <Radio.Group >
-                <Radio value={"male"}>男</Radio>
-                <Radio value={"female"}>女</Radio>
-                <Radio value={"other"}>其他</Radio>
+                <Radio value={"Male"}>男</Radio>
+                <Radio value={"Female"}>女</Radio>
+                <Radio value={"Other"}>其他</Radio>
               </Radio.Group>
             </div>
           </div>
@@ -111,9 +124,9 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"tips"}>*</div></div>
             <div className={"detail"}>
               <Radio.Group >
-                <Radio value={"asia"}>黄种人</Radio>
-                <Radio value={"europe"}>白种人</Radio>
-                <Radio value={"africa"}>黑种人</Radio>
+                <Radio value={"Yellow"}>黄种人</Radio>
+                <Radio value={"White"}>白种人</Radio>
+                <Radio value={"Black"}>黑种人</Radio>
               </Radio.Group>
             </div>
           </div>
@@ -145,49 +158,49 @@ export const PatientRegistration: FC<{}> = () => {
 }
 const fragilityFractures: { value: string, label: string }[] = [
   {
-    value: "lumbar-vertebra",
+    value: "lumbarSpineFracture",
     label: "腰椎"
   },
   {
-    value: "hip-joint",
+    value: "hipJointFracture",
     label: "髋关节"
   },
   {
-    value: "forearm",
+    value: "forearmFracture",
     label: "前臂"
   },
 ]
 const risk: { value: string, label: string }[] = [
   {
-    value: "smoking",
+    value: "excessiveSmoking",
     label: "超量吸烟（超过20支/天）"
   },
   {
-    value: "drank",
+    value: "chronicAlcoholism",
     label: "长期酗酒"
   },
   {
-    value: "carbonated-beverages",
+    value: "frequentCarbonatedDrinks",
     label: "经常喝碳酸饮料"
   },
   {
-    value: "stay-to-late",
+    value: "oftenStayUpLate",
     label: "经常熬夜"
   },
   {
-    value: "menopause",
+    value: "menopausalWomen",
     label: "绝经期女性"
   },
   {
-    value: "exercise",
+    value: "exerciseRegularly",
     label: "经常锻炼身体"
   },
   {
-    value: "cafe",
+    value: "longTermCoffeeIntake",
     label: "长期大量摄入咖啡"
   },
   {
-    value: "hormonal-drugs",
+    value: "useHormoneDrugs",
     label: "使用激素类药物"
   },
 ]
