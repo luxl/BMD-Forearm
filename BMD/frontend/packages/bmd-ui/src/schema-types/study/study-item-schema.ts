@@ -7,6 +7,7 @@ export const studyItemSchema = z.object({
   id: z.string().uuid(),
   patientId: z.string().uuid(),
   patientSex: Sex,
+  patientAge: z.number().nullable(),
   patientHigh: z.number(),
   patientWeight: z.number(),
   operatorId: z.string().uuid(),

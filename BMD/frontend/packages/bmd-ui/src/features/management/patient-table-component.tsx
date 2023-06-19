@@ -59,7 +59,6 @@ export const PatientTableComponent: FC<{}> = () => {
       title: 'PID',
       dataIndex: 'id',
       key: 'id',
-      width: 300
     },
     {
       title: '姓名',
@@ -98,7 +97,7 @@ export const PatientTableComponent: FC<{}> = () => {
       width: 200,
       render: (_, record) => {
         return <div>
-          <Button type="link">编辑</Button>
+          <Button style={{ width: "60px" }} type="link">编辑</Button>
           <Popconfirm
             title={"确认删除该检查吗？"}
             okText="确认"
@@ -116,9 +115,9 @@ export const PatientTableComponent: FC<{}> = () => {
             }}
             cancelText="取消"
           >
-            <Button type="link">删除</Button>
+            <Button style={{ width: "60px" }} type="link">删除</Button>
           </Popconfirm>
-          <Button type="link">锁定</Button>
+          <Button style={{ width: "60px" }} type="link">锁定</Button>
         </div>
       }
     },
