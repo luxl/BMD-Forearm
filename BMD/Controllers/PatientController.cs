@@ -24,7 +24,7 @@ public class PatientController : ControllerBase
 
     public record HttpRiskFactor
     {
-        public required Guid Id { get; set; } // uuid
+        public required Guid? Id { get; set; } // uuid
         public DateTimeOffset? ReportDate { get; set; }
         public required bool LumbarSpineFracture { get; set; }
         public required bool HipJointFracture { get; set; }
@@ -41,7 +41,7 @@ public class PatientController : ControllerBase
     private PatientSchema.RiskFactor ParseRiskFactor(HttpRiskFactor httpRiskFactor, Guid patientId) =>
             new PatientSchema.RiskFactor
             {
-                Id = httpRiskFactor.Id,
+                Id = httpRiskFactor.Id ?? Guid.NewGuid(),
                 PatientId = patientId,
                 ReportDate = httpRiskFactor.ReportDate ?? DateTimeOffset.Now,
                 LumbarSpineFracture = httpRiskFactor.LumbarSpineFracture,
@@ -209,7 +209,7 @@ public class PatientController : ControllerBase
 
     [HttpPost("register")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(RegisterPatientEntity))]
-    public async Task<IActionResult> AddPatient([FromForm] RegisterPatientEntity posPatient, CancellationToken cancel)
+    public async Task<IActionResult> AddPatient([FromBody] RegisterPatientEntity posPatient, CancellationToken cancel)
     {
         using var trans = await db.BeginTransactionAsync(cancel);
 
@@ -253,7 +253,7 @@ public class PatientController : ControllerBase
     }
 
     [HttpPut]
-    public async Task<IActionResult> UpdatePatient([FromForm] UpdatePatientEntity upPatient, CancellationToken cancel)
+    public async Task<IActionResult> UpdatePatient([FromBody] UpdatePatientEntity upPatient, CancellationToken cancel)
     {
         using var trans = await db.BeginTransactionAsync(cancel);
         try

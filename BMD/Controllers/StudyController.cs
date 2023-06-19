@@ -160,7 +160,7 @@ public class StudyController : ControllerBase
     */
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpStudy))]
-    public async Task<IActionResult> AddStudy([FromForm] HttpStudy httpStudy, CancellationToken cancel)
+    public async Task<IActionResult> AddStudy([FromBody] HttpStudy httpStudy, CancellationToken cancel)
     {
         var study = await ParseStudy(httpStudy);
 
@@ -179,7 +179,7 @@ public class StudyController : ControllerBase
     }
 
     [HttpPut]
-    public async Task<IActionResult> UpdateStudy([FromForm] HttpStudy httpStudy, CancellationToken cancel)
+    public async Task<IActionResult> UpdateStudy([FromBody] HttpStudy httpStudy, CancellationToken cancel)
     {
         var study = await ParseStudy(httpStudy);
         await study.UpdateDbAsync(db, cancel);
