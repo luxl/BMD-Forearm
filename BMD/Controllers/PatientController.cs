@@ -80,6 +80,8 @@ public class PatientController : ControllerBase
         public required Guid Id { get; init; }
         public required string Name { get; init; }
         public required DataModel.Types.Patient.Sex CurrentSex { get; init; }
+        public required byte CurrentHeight { get; init; }
+        public required byte CurrentWeight { get; init; }
 
         private DateTimeOffset _birthday;
         public required DateTimeOffset Birthday
@@ -105,6 +107,8 @@ public class PatientController : ControllerBase
             Id = posPatient.Id,
             Name = posPatient.Name,
             CurrentSex = posPatient.CurrentSex.ToString(),
+            CurrentHeight = posPatient.CurrentHeight,
+            CurrentWeight = posPatient.CurrentWeight,
             Birthday = posPatient.Birthday,
             Race = posPatient.Race.ToString(),
             ContactPhoneNumber = posPatient.ContactPhoneNumber,
@@ -126,6 +130,8 @@ public class PatientController : ControllerBase
                 Id = patient.Id,
                 Name = patient.Name,
                 CurrentSex = Enum.Parse<DataModel.Types.Patient.Sex>(patient.CurrentSex),
+                CurrentHeight = patient.CurrentHeight,
+                CurrentWeight = patient.CurrentWeight,
                 Birthday = patient.Birthday,
                 Race = Enum.Parse<DataModel.Types.Patient.Race>(patient.Race),
                 ContactPhoneNumber = patient.ContactPhoneNumber,
@@ -148,6 +154,8 @@ public class PatientController : ControllerBase
                 Id = patient.Id,
                 Name = patient.Name,
                 CurrentSex = Enum.Parse<DataModel.Types.Patient.Sex>(patient.CurrentSex),
+                CurrentHeight = patient.CurrentHeight,
+                CurrentWeight = patient.CurrentWeight,
                 Birthday = patient.Birthday,
                 Race = Enum.Parse<DataModel.Types.Patient.Race>(patient.Race),
                 ContactPhoneNumber = patient.ContactPhoneNumber,
@@ -199,7 +207,7 @@ public class PatientController : ControllerBase
         return Ok(await fuzzyNames);
     }
 
-    [HttpPost]
+    [HttpPost("register")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(RegisterPatientEntity))]
     public async Task<IActionResult> AddPatient([FromForm] RegisterPatientEntity posPatient, CancellationToken cancel)
     {
