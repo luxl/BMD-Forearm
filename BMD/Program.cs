@@ -5,6 +5,7 @@ using DataModel;
 using LinqToDB;
 using LinqToDB.AspNet;
 using LinqToDB.Data;
+using Microsoft.AspNetCore.Authorization;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -34,6 +35,13 @@ builder.Services.AddLinqToDBContext<BmdDb>
     {
         return options.UsePostgreSQL(connStr);
     });
+
+/*builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+});*/
 
 builder.Services.AddTransient(typeof(DataConnection), typeof(BmdDb));
 
