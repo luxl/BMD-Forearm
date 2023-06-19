@@ -29,7 +29,7 @@ public class StudyController : ControllerBase
         public required Guid PatientId { get; set; }
         public required byte? PatientAge { get; set; }
         public required DataModel.Types.Patient.Sex? PatientSex { get; set; }
-        public required float? PatientHigh { get; set; }
+        public required float? PatientHight { get; set; }
         public required float? PatientWeight { get; set; }
         public required Guid OperatorId { get; set; }
         public required Guid RequestingDoctorId { get; set; }
@@ -51,7 +51,7 @@ public class StudyController : ControllerBase
             PatientId = study.PatientId,
             PatientAge = study.PatientAge ?? (byte)(createAt.UtcDateTime.Year - patient.Birthday.UtcDateTime.Year),
             PatientSex = study.PatientSex.ToString() ?? patient.CurrentSex.ToString(),
-            PatientHigh = study.PatientHigh ?? patient.CurrentHeight,
+            PatientHigh = study.PatientHight ?? patient.CurrentHeight,
             PatientWeight = study.PatientWeight ?? patient.CurrentWeight,
             OperatorId = study.OperatorId,
             RequestingDoctorId = study.RequestingDoctorId,
@@ -69,7 +69,7 @@ public class StudyController : ControllerBase
             PatientId = study.PatientId,
             PatientAge = study.PatientAge,
             PatientSex = Enum.Parse<DataModel.Types.Patient.Sex>(study.PatientSex),
-            PatientHigh = study.PatientHigh,
+            PatientHight = study.PatientHigh,
             PatientWeight = study.PatientWeight,
             OperatorId = study.OperatorId,
             RequestingDoctorId = study.RequestingDoctorId,
