@@ -6,7 +6,7 @@ import {
   UserOutlined,
 } from "@ant-design/icons"
 import { userApiClient } from "@api/user-api"
-import loginImg from "@assets/imgs/login/login.jpg"
+import loginImg from "@assets/imgs/login/login.png"
 import { userInfoAtom } from "@atoms/user-atom"
 import style from "@styles/pages/login.module.scss"
 import { Button, Input, message } from "antd"

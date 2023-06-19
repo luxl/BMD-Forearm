@@ -43,7 +43,6 @@ export const PatientRecords: FC<{}> = () => {
       }
     }
     result().then((data) => {
-      console.log(data)
       const x = pipe(
         data.value,
         A.map((s) => {
@@ -104,8 +103,8 @@ export const PatientRecords: FC<{}> = () => {
     },
     {
       title: '受检年龄',
-      dataIndex: 'age',
-      key: 'age',
+      dataIndex: 'patientAge',
+      key: 'patientAge',
       render: (age) => {
         return <div>{age + "Y"}</div>
       }
