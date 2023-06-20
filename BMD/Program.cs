@@ -53,6 +53,7 @@ builder.Services.AddSingleton<IniitialCheck>();
         ((provider, options) => options.UsePostgreSQL(connStr));*/
 
 builder.Services.AddBmdGrpcClients(builder.Configuration);
+builder.Services.AddFullBodyControlService();
 builder.Services.AddScanControlService();
 
 

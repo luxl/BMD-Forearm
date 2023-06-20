@@ -27,6 +27,14 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
     },
+    "DevAllen": {
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=allen;Password=1221;Database=bmd",
+        "Storage_LocalStoragePath": "/home/allen/xx"
+      },
+      "commandName": "Project"
+    },
     "DevJuice": {
       "commandName": "Project",
       "dotnetRunMessages": true,
