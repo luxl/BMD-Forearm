@@ -56,4 +56,9 @@ public static class Helper
             });
         });
     }
+
+    public static bool IsSucceed(this CmdResp source)
+    {
+        return source.Code == 0;
+    }
 }

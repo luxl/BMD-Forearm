@@ -1,19 +1,166 @@
+using System.Reactive;
+using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using BMD.DeviceControl;
+using BMDControlClient;
 
 namespace BMD.Scan;
 
-public class ScanControlService
+public class ScanControlService: IScanFlow
 {
     private readonly FullBodyDeviceControl _deviceControl;
+    private readonly ILogger<ScanControlService> _logger;
+    private readonly BehaviorSubject<ScanState> _scanState = new(new ScanState
+    {
+        ScanId = Guid.Empty,
+        CurrentScanState = CurrentScanState.Idle
+    });
 
-    public ScanControlService(FullBodyDeviceControl deviceControl)
+    private readonly Subject<(Guid, StartScanReq)> _startScanEvents = new();
+    private readonly Subject<Guid> _pauseScanEvents = new();
+    private readonly Subject<Guid> _resumeScanEvents = new ();
+    private readonly Subject<Guid> _stopEvents = new();
+    
+
+    public ScanControlService(FullBodyDeviceControl deviceControl, ILogger<ScanControlService> logger)
     {
         _deviceControl = deviceControl;
+        _logger = logger;
         _deviceControl.ImageDataObservable.Subscribe(d => { Console.WriteLine("get image data");});
+        ScanFlow().Subscribe(s =>
+        {
+            _scanState.OnNext(s);
+        });
+
+        RawImageData().Subscribe(d =>
+        {
+            _logger.LogInformation("row size: {ObjCount}", d.Count);
+        });
     }
 
     public void Mock()
     {
         
+    }
+
+    public void StartScan(Guid scanId, StartScanReq scanParams)
+    {
+        if (_scanState.Value.CurrentScanState != CurrentScanState.Idle)
+        {
+            throw new Exception("scan state is not idle, can't start new scan");
+        }
+
+        _startScanEvents.OnNext((scanId, scanParams));
+    }
+
+    public void PauseCurrentScan(Guid scanId)
+    {
+        _pauseScanEvents.OnNext(scanId);
+    }
+
+    public void ResumeCurrentScan(Guid scanId)
+    {
+        _resumeScanEvents.OnNext(scanId);
+    }
+
+    public void StopCurrentScan(Guid scanId)
+    {
+        _stopEvents.OnNext(scanId);
+    }
+
+    public IObservable<RawImageData> RawImageDataStream()
+    {
+        throw new NotImplementedException();
+    }
+
+    public IObservable<RowScanFinished> RowScanFinishedEvents()
+    {
+        throw new NotImplementedException();
+    }
+
+    public IObservable<ScanResult> ScanResultEvents()
+    {
+        throw new NotImplementedException();
+    }
+
+    private IObservable<List<RawImageData>> RawImageData()
+    {
+        var x = _deviceControl.ImageDataObservable
+            .Window(_deviceControl.RowScanFinishedObservable)
+            .Select(s => 
+                s.Aggregate(new List<RawImageData>(), (acc, curr) => 
+                {
+                     acc.Add(curr);
+                     return acc;
+                 }).Do(async d => {_logger.LogInformation("get one row");}))
+            .Concat()
+            .Window(_deviceControl.ScanResultObservable)
+            .Do(_ => _logger.LogInformation("one scan finished"))
+            .Switch();
+        return x;
+    }
+
+    private IObservable<ScanState> ScanFlow()
+    {
+        var start =
+            _startScanEvents.Select(s =>
+            {
+                var (scanId, scanReq) = s;
+                var s1 = Observable.FromAsync(async () =>
+                {
+                    var resp = await _deviceControl.StartScan(scanReq);
+                    return resp.IsSucceed() switch
+                    {
+                        true => new ScanState { ScanId = scanId, CurrentScanState = CurrentScanState.Scanning },
+                        _ => new ScanState { ScanId = scanId, CurrentScanState = CurrentScanState.Idle }
+                    };
+                }).Publish().RefCount();
+
+                var s2 = s1.Where(state => state.CurrentScanState == CurrentScanState.Scanning);
+                var pause = s2.SelectMany(state =>
+                {
+                    return _pauseScanEvents.Select(_ => Observable.FromAsync(async () =>
+                    {
+                        var resp = await _deviceControl.PauseScan(new PauseScanReq());
+                        return resp.IsSucceed() switch
+                        {
+                            true => new ScanState { ScanId = scanId, CurrentScanState = CurrentScanState.Paused },
+                            _ => state
+                        };
+                    })).Switch();
+                });
+
+                var resume = pause.Where(state => state.CurrentScanState == CurrentScanState.Paused).SelectMany(state =>
+                {
+                    return _resumeScanEvents.Select(_ => new ScanState{ScanId = scanId, CurrentScanState = CurrentScanState.Resuming} )
+                        .Select(_ => Observable.FromAsync(async () =>
+                        {
+                            var resp = await _deviceControl.PauseScan(new PauseScanReq());
+                            return resp.IsSucceed() switch
+                            {
+                                true => state with{CurrentScanState = CurrentScanState.Scanning},
+                                _ => state
+                            };
+                        })).Switch();
+                });
+
+                return resume;
+            });
+        
+        var stop = _stopEvents.Select(scanId => Observable.FromAsync(async () =>
+            {
+                var resp = await _deviceControl.CancelScan(new CancelScanReq());
+                return resp.IsSucceed() switch
+                {
+                    true => new ScanState{ScanId = scanId, CurrentScanState = CurrentScanState.Stopping},
+                    _ => new ScanState{ScanId = scanId, CurrentScanState = CurrentScanState.Scanning}
+                };
+            }));
+
+        var finish = _deviceControl.ScanResultObservable
+                .Take(1)
+                .Select(r => Observable.Return(new ScanState { ScanId = Guid.Parse(r.ScanId), CurrentScanState = CurrentScanState.Idle }));
+
+        return start.Merge(stop).Merge(finish).Switch();
     }
 }

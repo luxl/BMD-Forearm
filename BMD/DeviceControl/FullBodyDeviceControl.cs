@@ -112,17 +112,17 @@ public class FullBodyDeviceControl: BackgroundService
     
     private IObservable<RawImageData> InitImageDataObservable()
     {
-        return _imageDataSub;
+        return _imageDataSub.Publish().RefCount();
     }
 
     private IObservable<RowScanFinished> InitRowScanFinished()
     {
-        return _rowScanDoneSub;
+        return _rowScanDoneSub.Publish().RefCount();
     }
 
     private IObservable<ScanResult> InitScanResult()
     {
-        return _scanResultSub;
+        return _scanResultSub.Publish().RefCount();
     }
 
     private void PanicIfNotOk(CmdResp resp)
