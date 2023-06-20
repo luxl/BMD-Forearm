@@ -7,6 +7,7 @@ using LinqToDB.AspNet;
 using LinqToDB.Data;
 using Microsoft.AspNetCore.Authorization;
 using System.Text.Json.Serialization;
+using BMD.Scan;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -52,6 +53,7 @@ builder.Services.AddSingleton<IniitialCheck>();
         ((provider, options) => options.UsePostgreSQL(connStr));*/
 
 builder.Services.AddBmdGrpcClients(builder.Configuration);
+builder.Services.AddScanControlService();
 
 
 var app = builder.Build();
