@@ -111,10 +111,10 @@ export const PatientRecords: FC<{}> = () => {
     },
     {
       title: '身高',
-      dataIndex: 'patientHigh',
-      key: 'patientHigh',
-      render: (patientHigh) => {
-        return <div>{patientHigh + "cm"}</div>
+      dataIndex: 'patientHight',
+      key: 'patientHight',
+      render: (patientHight) => {
+        return <div>{patientHight + "cm"}</div>
       }
     },
     {

@@ -15,8 +15,18 @@
         width: 50%;
         margin-bottom: 0.8rem;
         align-items: center;
+        padding-left: 2.4rem;
         &.radio {
           margin-top: 1.3rem;
+        }
+        &:nth-child(3),
+        &:nth-child(5),
+        &:nth-child(7) {
+          .title {
+            width: 6.8rem;
+            justify-content: flex-end;
+            margin-right: 1.2rem;
+          }
         }
         .title {
           width: 4.8rem;

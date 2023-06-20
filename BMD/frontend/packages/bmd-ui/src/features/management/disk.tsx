@@ -30,10 +30,12 @@ export const Disk: FC<{}> = () => {
         <div className={csn(style.box)}>
           <div className={style.title}>磁盘：{disk ? disk.rootDirectory?.slice(0, 1) : "锐伽医疗库"}</div>
           <div className={style.slider} >
-            <Progress strokeLinecap="butt" percent={50} format={() => ""} />
+            <Progress strokeLinecap="butt"
+              percent={disk ? Math.floor(((disk.totalSize - disk.totalFreeSpace) / disk.totalSize * 100)) : 20}
+              format={() => ""} />
           </div>
           <div className={style.detail}>
-            {disk ? Math.floor(disk.totalFreeSpace / 1024 / 1024 / 1024) : "0"}
+            {disk ? Math.floor((disk.totalSize - disk.totalFreeSpace) / 1024 / 1024 / 1024) : "0"}
             G/
             {disk ? Math.floor(disk.totalSize / 1024 / 1024 / 1024) : "0"}
             G</div>

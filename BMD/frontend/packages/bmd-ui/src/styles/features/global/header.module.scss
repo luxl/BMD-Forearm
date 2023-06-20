@@ -18,6 +18,14 @@
     }
     .icon {
       cursor: pointer;
+      svg {
+        transition: all 0.2s linear;
+      }
+      &:hover {
+        svg {
+          fill: $main;
+        }
+      }
     }
   }
   .user {
