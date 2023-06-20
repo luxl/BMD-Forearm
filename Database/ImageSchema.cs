@@ -41,7 +41,7 @@ namespace DataModel
 		[Table("data_type", Schema = "image")]
 		public class DataType
 		{
-			[Column("data_type", CanBeNull = false, IsPrimaryKey = true)] public string DataType1 { get; set; } = null!; // character varying(16)
+			[Column("data_type", CanBeNull = false, IsPrimaryKey = true)] public required string DataType1 { get; set; } = null!; // character varying(16)
 
             #region Associations
             /// <summary>
@@ -56,8 +56,8 @@ namespace DataModel
 		[Table("image", Schema = "image")]
 		public class Image
 		{
-			[Column("id"       , IsPrimaryKey = true )] public Guid   Id       { get; set; } // uuid
-			[Column("data_type", CanBeNull    = false)] public string DataType { get; set; } = null!; // character varying(16)
+			[Column("id"       , IsPrimaryKey = true )] public required Guid   Id       { get; set; } // uuid
+			[Column("data_type", CanBeNull    = false)] public required string DataType { get; set; } = null!; // character varying(16)
 
             #region Associations
             /// <summary>
@@ -107,23 +107,23 @@ namespace DataModel
 		[Table("image_affine", Schema = "image")]
 		public class ImageAffine
 		{
-			[Column("id" , IsPrimaryKey = true)] public Guid  Id  { get; set; } // uuid
-			[Column("m11"                     )] public float M11 { get; set; } // real
-			[Column("m12"                     )] public float M12 { get; set; } // real
-			[Column("m13"                     )] public float M13 { get; set; } // real
-			[Column("m14"                     )] public float M14 { get; set; } // real
-			[Column("m21"                     )] public float M21 { get; set; } // real
-			[Column("m22"                     )] public float M22 { get; set; } // real
-			[Column("m23"                     )] public float M23 { get; set; } // real
-			[Column("m24"                     )] public float M24 { get; set; } // real
-			[Column("m31"                     )] public float M31 { get; set; } // real
-			[Column("m32"                     )] public float M32 { get; set; } // real
-			[Column("m33"                     )] public float M33 { get; set; } // real
-			[Column("m34"                     )] public float M34 { get; set; } // real
-			[Column("m41"                     )] public float M41 { get; set; } // real
-			[Column("m42"                     )] public float M42 { get; set; } // real
-			[Column("m43"                     )] public float M43 { get; set; } // real
-			[Column("m44"                     )] public float M44 { get; set; } // real
+			[Column("id" , IsPrimaryKey = true)] public required Guid  Id  { get; set; } // uuid
+			[Column("m11"                     )] public required float M11 { get; set; } // real
+			[Column("m12"                     )] public required float M12 { get; set; } // real
+			[Column("m13"                     )] public required float M13 { get; set; } // real
+			[Column("m14"                     )] public required float M14 { get; set; } // real
+			[Column("m21"                     )] public required float M21 { get; set; } // real
+			[Column("m22"                     )] public required float M22 { get; set; } // real
+			[Column("m23"                     )] public required float M23 { get; set; } // real
+			[Column("m24"                     )] public required float M24 { get; set; } // real
+			[Column("m31"                     )] public required float M31 { get; set; } // real
+			[Column("m32"                     )] public required float M32 { get; set; } // real
+			[Column("m33"                     )] public required float M33 { get; set; } // real
+			[Column("m34"                     )] public required float M34 { get; set; } // real
+			[Column("m41"                     )] public required float M41 { get; set; } // real
+			[Column("m42"                     )] public required float M42 { get; set; } // real
+			[Column("m43"                     )] public required float M43 { get; set; } // real
+			[Column("m44"                     )] public required float M44 { get; set; } // real
 
             #region Associations
             /// <summary>
@@ -138,9 +138,9 @@ namespace DataModel
 		[Table("image_roi", Schema = "image")]
 		public class ImageRoi
 		{
-			[Column("id"      , IsPrimaryKey = true )] public Guid   Id      { get; set; } // uuid
-			[Column("roi_type", CanBeNull    = false)] public string RoiType { get; set; } = null!; // text
-			[Column("roi"     , CanBeNull    = false, DataType = LinqToDB.DataType.BinaryJson)] public string Roi     { get; set; } = null!; // jsonb
+			[Column("id"      , IsPrimaryKey = true )] public required Guid   Id      { get; set; } // uuid
+			[Column("roi_type", CanBeNull    = false)] public required string RoiType { get; set; } = null!; // text
+			[Column("roi"     , CanBeNull    = false, DataType = LinqToDB.DataType.BinaryJson)] public required string Roi     { get; set; } = null!; // jsonb
 
             #region Associations
             /// <summary>
@@ -162,10 +162,10 @@ namespace DataModel
 		[Table("image_shape", Schema = "image")]
 		public class ImageShape
 		{
-			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
-			[Column("x"                      )] public int  X  { get; set; } // integer
-			[Column("y"                      )] public int  Y  { get; set; } // integer
-			[Column("z"                      )] public int  Z  { get; set; } // integer
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+			[Column("x"                      )] public required int  X  { get; set; } // integer
+			[Column("y"                      )] public required int  Y  { get; set; } // integer
+			[Column("z"                      )] public required int  Z  { get; set; } // integer
 
             #region Associations
             /// <summary>
@@ -180,7 +180,7 @@ namespace DataModel
 		[Table("roi_type", Schema = "image")]
 		public class RoiType
 		{
-			[Column("roi_type", CanBeNull = false, IsPrimaryKey = true)] public string RoiType1 { get; set; } = null!; // text
+			[Column("roi_type", CanBeNull = false, IsPrimaryKey = true)] public required string RoiType1 { get; set; } = null!; // text
 
             #region Associations
             /// <summary>

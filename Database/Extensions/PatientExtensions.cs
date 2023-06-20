@@ -1,4 +1,5 @@
 ﻿using LinqToDB;
+using static DataModel.PatientSchema;
 
 namespace DataModel
 {
@@ -10,6 +11,9 @@ namespace DataModel
 
         public static Task<int> InsertToDbAsync(this RiskFactor riskFactor, IDataContext db, CancellationToken cancel = default)
             => db.InsertAsync(riskFactor, null, null, null, null, TableOptions.NotSet, cancel);
+
+        public static Task<int> InsertOrReplaceToDbAsync(this RiskFactor riskFactor, IDataContext db, CancellationToken cancel = default)
+            => db.InsertOrReplaceAsync(riskFactor, null, null, null, null, TableOptions.NotSet, cancel);
         #endregion
 
         #region Update
@@ -23,6 +27,33 @@ namespace DataModel
                 {
                     db.InsertAsync(patient, null, null, null, null, TableOptions.NotSet, cancel)
                 }*/
+        #endregion
+
+        #region Patient RiskFactor
+
+        public static IQueryable<RiskFactor> PatientNewestRiskFactorsById(this ITable<RiskFactor> table, Guid patientId)
+        {
+            return
+                from rf in table
+                where rf.PatientId == patientId
+                group rf by rf.PatientId into rfGroup
+                from rfg in rfGroup
+                where rfg.ReportDate == rfGroup.Max(v => v.ReportDate)
+                select rfg;
+        }
+
+        public static IQueryable<RiskFactor> PatientNewestRiskFactors(this ITable<RiskFactor> table)
+        {
+            var patientContext = new PatientSchema.DataContext(table.DataContext);
+
+            return
+                from rf in patientContext.RiskFactors
+                group rf by rf.PatientId into rfGroup
+                from rfg in rfGroup
+                where rfg.ReportDate == rfGroup.Max(v => v.ReportDate)
+                select rfg;
+        }
+
         #endregion
 
         #region Delete
@@ -62,9 +93,9 @@ namespace DataModel
             await patient.DeleteDbAsync(db, cancel);
         }
 
-        public static async Task FullDeleteByAnalysisIdAsync(this ITable<Patient> table, Guid patientId, IDataContext db, CancellationToken cancel = default)
+        public static async Task FullDeleteByAnalysisIdAsync(this ITable<Patient> table, Guid patientId, CancellationToken cancel = default)
         {
-            await PatientDeleteRelatedAsync(patientId, db, cancel);
+            await PatientDeleteRelatedAsync(patientId, table.DataContext, cancel);
             await table.DeleteByIdAsync(patientId, cancel);
         }
         #endregion

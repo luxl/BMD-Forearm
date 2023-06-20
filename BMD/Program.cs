@@ -1,28 +1,58 @@
 using BMD.DeviceControl;
-using BMD.Scan;
-using static HQLHttpLibrary.DB;
+using BMD.Initial;
+using BMD.Tools;
+using DataModel;
+using LinqToDB;
+using LinqToDB.AspNet;
+using LinqToDB.Data;
+using Microsoft.AspNetCore.Authorization;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(
+        options =>
+        {
+           // options.JsonSerializerOptions.PropertyNamingPolicy = new SnakeCaseNamingPolicy();
+            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        });
+
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.CustomSchemaIds(s => s.FullName?.Replace("+", "."));
+    options.CustomSchemaIds(type => type.FullName?.Replace('+','.'));
 });
 
 var connStr = builder.Configuration.GetConnectionString("BMD") ?? throw new Exception("connStr is empty, check config section");
 
-AddPostgresDatabaseConnection(connStr, builder);
+builder.Services.AddLinqToDBContext<BmdDb>
+    ((provider, options) =>
+    {
+        return options.UsePostgreSQL(connStr);
+    });
+
+/*builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+});*/
+
+builder.Services.AddTransient(typeof(DataConnection), typeof(BmdDb));
+
+builder.Services.AddSingleton<IniitialCheck>();
+
+//AddPostgresDatabaseConnection(connStr, builder);
 /*builder.Services.AddLinqToDBContext<DatabaseConnection>
         ((provider, options) => options.UsePostgreSQL(connStr));*/
 
 builder.Services.AddBmdGrpcClients(builder.Configuration);
-builder.Services.AddFullBodyControlService();
-builder.Services.AddScanControlService();
+
 
 var app = builder.Build();
 
@@ -67,5 +97,6 @@ var apiRoute =
         .WithOpenApi();
 
 Storage.Apis.LocalStorage.LocalStorage.registerLocalStorageEndpoints(apiRoute);
+app.Services.GetService<IniitialCheck>();
 
 app.Run();

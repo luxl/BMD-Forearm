@@ -39,8 +39,8 @@ namespace DataModel
 		[Table("analysis", Schema = "analysis")]
 		public class Analysis
 		{
-			[Column("id"  , IsPrimaryKey = true )] public Guid   Id   { get; set; } // uuid
-			[Column("type", CanBeNull    = false)] public string Type { get; set; } = null!; // text
+			[Column("id"  , IsPrimaryKey = true )] public required Guid   Id   { get; set; } // uuid
+			[Column("type", CanBeNull    = false)] public required string Type { get; set; } = null!; // text
 
             #region Associations
             /// <summary>
@@ -78,8 +78,8 @@ namespace DataModel
 		[Table("analysis_result", Schema = "analysis")]
 		public class AnalysisResult
 		{
-			[Column("id"                       )] public Guid   Id     { get; set; } // uuid
-			[Column("result", CanBeNull = false, DataType = DataType.BinaryJson)] public string Result { get; set; } = null!; // jsonb
+			[Column("id"                       )] public required Guid Id     { get; set; } // uuid
+			[Column("result", CanBeNull = false, DataType = DataType.BinaryJson)] public required string Result { get; set; } = null!; // jsonb
 
             #region Associations
             /// <summary>
@@ -94,8 +94,8 @@ namespace DataModel
 		[Table("scan_analysis", Schema = "analysis")]
 		public class ScanAnalysis
 		{
-			[Column("analysis_id", IsPrimaryKey = true)] public Guid AnalysisId { get; set; } // uuid
-			[Column("scan_id"                         )] public Guid ScanId     { get; set; } // uuid
+			[Column("analysis_id", IsPrimaryKey = true)] public required Guid AnalysisId { get; set; } // uuid
+			[Column("scan_id"                         )] public required Guid ScanId     { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -117,7 +117,7 @@ namespace DataModel
 		[Table("type", Schema = "analysis")]
 		public class Type
 		{
-			[Column("type", CanBeNull = false, IsPrimaryKey = true)] public string Type1 { get; set; } = null!; // text
+			[Column("type", CanBeNull = false, IsPrimaryKey = true)] public required string Type1 { get; set; } = null!; // text
 
             #region Associations
             /// <summary>
@@ -140,7 +140,17 @@ namespace DataModel
 			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 		}
 
-		public static ScanAnalysis? Find(this ITable<ScanAnalysis> table, Guid analysisId)
+        public static AnalysisResult? Find(this ITable<AnalysisResult> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
+
+        public static Task<AnalysisResult?> FindAsync(this ITable<AnalysisResult> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
+
+        public static ScanAnalysis? Find(this ITable<ScanAnalysis> table, Guid analysisId)
 		{
 			return table.FirstOrDefault(e => e.AnalysisId == analysisId);
 		}

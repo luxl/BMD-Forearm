@@ -41,8 +41,8 @@ namespace DataModel
 		[Table("protocol", Schema = "protocol")]
 		public class Protocol
 		{
-			[Column("id"         , IsPrimaryKey = true )] public Guid    Id          { get; set; } // uuid
-			[Column("name"       , CanBeNull    = false)] public string  Name        { get; set; } = null!; // text
+			[Column("id"         , IsPrimaryKey = true )] public required Guid    Id          { get; set; } // uuid
+			[Column("name"       , CanBeNull    = false)] public required string  Name        { get; set; } = null!; // text
 			[Column("description"                      )] public string? Description { get; set; } // text
 
             #region Associations
@@ -65,7 +65,7 @@ namespace DataModel
 		[Table("protocol_template", Schema = "protocol")]
 		public class ProtocolTemplate
 		{
-			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -86,12 +86,12 @@ namespace DataModel
 			/// <summary>
 			/// ProtocolId
 			/// </summary>
-			[Column("protocol_id", IsPrimaryKey = true)] public Guid ProtocolId { get; set; } // uuid
+			[Column("protocol_id", IsPrimaryKey = true)] public required Guid ProtocolId { get; set; } // uuid
 			/// <summary>
 			/// StudyId
 			/// </summary>
-			[Column("study_id"                        )] public Guid StudyId    { get; set; } // uuid
-			[Column("index"                           )] public int  Index      { get; set; } // integer
+			[Column("study_id"                        )] public required Guid StudyId    { get; set; } // uuid
+			[Column("index"                           )] public required int  Index      { get; set; } // integer
 
             #region Associations
             /// <summary>

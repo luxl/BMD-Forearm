@@ -43,7 +43,7 @@ namespace DataModel
 		[Table("analyse_result_setting", Schema = "system")]
 		public class AnalyseResultSetting
 		{
-			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -58,7 +58,7 @@ namespace DataModel
 		[Table("available_language", Schema = "system")]
 		public class AvailableLanguage
 		{
-			[Column("language", CanBeNull = false, IsPrimaryKey = true)] public string Language { get; set; } = null!; // text
+			[Column("language", CanBeNull = false, IsPrimaryKey = true)] public required string Language { get; set; } = null!; // text
 
             #region Associations
             /// <summary>
@@ -73,8 +73,8 @@ namespace DataModel
 		[Table("default_setting", Schema = "system")]
 		public class DefaultSetting
 		{
-			[Column("id"      , IsPrimaryKey = true )] public Guid   Id       { get; set; } // uuid
-			[Column("language", CanBeNull    = false)] public string Language { get; set; } = null!; // text
+			[Column("id"      , IsPrimaryKey = true )] public required Guid   Id       { get; set; } // uuid
+			[Column("language", CanBeNull    = false)] public required string Language { get; set; } = null!; // text
 
             #region Associations
             /// <summary>
@@ -96,7 +96,7 @@ namespace DataModel
 		[Table("dicom_setting", Schema = "system")]
 		public class DicomSetting
 		{
-			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -111,7 +111,7 @@ namespace DataModel
 		[Table("his_setting", Schema = "system")]
 		public class HisSetting
 		{
-			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -126,15 +126,15 @@ namespace DataModel
 		[Table("info", Schema = "system")]
 		public class Info
 		{
-			[Column("device_name"        , CanBeNull = false, IsPrimaryKey = true)] public string DeviceName        { get; set; } = null!; // text
-			[Column("device_model_number", CanBeNull = false                     )] public string DeviceModelNumber { get; set; } = null!; // text
-			[Column("system_version"     , CanBeNull = false                     )] public string SystemVersion     { get; set; } = null!; // text
+			[Column("device_name"        , CanBeNull = false, IsPrimaryKey = true)] public required string DeviceName        { get; set; } = null!; // text
+			[Column("device_model_number", CanBeNull = false                     )] public required string DeviceModelNumber { get; set; } = null!; // text
+			[Column("system_version"     , CanBeNull = false                     )] public required string SystemVersion     { get; set; } = null!; // text
 		}
 
 		[Table("report_template_setting", Schema = "system")]
 		public class ReportTemplateSetting
 		{
-			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 
             #region Associations
             /// <summary>
@@ -149,7 +149,7 @@ namespace DataModel
 		[Table("setting", Schema = "system")]
 		public class Setting
 		{
-			[Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 
             #region Associations
             /// <summary>

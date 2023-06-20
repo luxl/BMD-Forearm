@@ -18,26 +18,27 @@ open HQLRxLibrary
   /////////////////////////////////////////
  // DB and Table connection and fetches //
 ////////////////////////////////////////
-type DatabaseConnection(options: DataOptions) =
-    inherit DataConnection(options)
+(*type DatabaseConnection(options: DataOptions) =
+    inherit DataConnection(options)*)
 
-let AddPostgresDatabaseConnectionWithExtraConf
+let AddPostgresDatabaseConnectionWithExtraConf<'DB when 'DB :> DataConnection>
     (connectionString: string)
     (optionConf: DataOptions -> DataOptions)
     (builder: WebApplicationBuilder) 
     =
-    builder.Services.AddLinqToDBContext<DatabaseConnection>
+    builder.Services.AddLinqToDBContext<'DB>
         (fun provider options -> (optionConf options).UsePostgreSQL(connectionString))
 
-let AddPostgresDatabaseConnection 
+let AddPostgresDatabaseConnection<'DB when 'DB :> DataConnection>
     (connectionString: string)
     (builder: WebApplicationBuilder) 
     =
-    AddPostgresDatabaseConnectionWithExtraConf connectionString id builder
+    AddPostgresDatabaseConnectionWithExtraConf<'DB> connectionString id builder
 
-let fetchDBConnection<'Target>
+
+let fetchDBConnection<'DB,'Target when 'DB :> DataConnection>
     (serviceScopeFactory: IServiceScopeFactory)
-    (f: DatabaseConnection -> CancellationToken -> Task<'Target>)
+    (f: 'DB -> CancellationToken -> Task<'Target>)
     =
     Rx.using
         (fun () -> serviceScopeFactory.CreateScope())
@@ -45,24 +46,24 @@ let fetchDBConnection<'Target>
             Rx.fromAsync
                 (fun (cancel: CancellationToken) ->
                     let dbConnection =
-                        scope.ServiceProvider.GetRequiredService<DatabaseConnection>()
+                        scope.ServiceProvider.GetRequiredService<'DB>()
 
                     f dbConnection cancel))
 
-let fetchTable<'Table, 'Target when 'Table: not struct>
+let fetchTable<'DB, 'Table, 'Target when 'Table: not struct and 'DB :> DataConnection>
     (serviceScopeFactory: IServiceScopeFactory)
     (f: ITable<'Table> -> CancellationToken -> Task<'Target>)
     =
-    let doFetchTable (dbConnection: DatabaseConnection) (cancel: CancellationToken) =
+    let doFetchTable (dbConnection: 'DB) (cancel: CancellationToken) =
         let t = dbConnection.GetTable<'Table>()
         f t cancel
 
     doFetchTable
     |> fetchDBConnection serviceScopeFactory
 
-let fetchAppDBConnection<'Target>
+let fetchAppDBConnection<'DB, 'Target when 'DB :> DataConnection>
     (app: WebApplication)
-    (f: DatabaseConnection -> CancellationToken -> Task<'Target>)
+    (f: 'DB -> CancellationToken -> Task<'Target>)
     =
     Rx.using
         (fun () -> app.Services.CreateScope())
@@ -70,24 +71,24 @@ let fetchAppDBConnection<'Target>
             Rx.fromAsync
                 (fun (cancel: CancellationToken) ->
                     let dbConnection =
-                        scope.ServiceProvider.GetRequiredService<DatabaseConnection>()
+                        scope.ServiceProvider.GetRequiredService<'DB>()
 
                     f dbConnection cancel))
 
-let fetchAppTable<'Table, 'Target when 'Table: not struct>
+let fetchAppTable<'DB, 'Table, 'Target when 'Table: not struct and 'DB :> DataConnection>
     (app: WebApplication)
     (f: ITable<'Table> -> CancellationToken -> Task<'Target>)
     =
-    let doFetchTable (dbConnection: DatabaseConnection) (cancel: CancellationToken) =
+    let doFetchTable (dbConnection: 'DB) (cancel: CancellationToken) =
         let t = dbConnection.GetTable<'Table>()
         f t cancel
 
     doFetchTable
     |> fetchAppDBConnection app
 
-let databaseConnection: HttpHandler<DatabaseConnection> =
+let databaseConnection<'DB when 'DB :> DataConnection> : HttpHandler<'DB> =
     service
-    |> map (fun s -> s.GetRequiredService<DatabaseConnection>())
+    |> map (fun s -> s.GetRequiredService<'DB>())
 
 (*let withDBTransaction<'a> (db : DatabaseConnection) (h: HttpHandler<'a>) : HttpHandler<'a> =
     handler {

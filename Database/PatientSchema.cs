@@ -39,12 +39,17 @@ namespace DataModel
 		[Table("patient", Schema = "patient")]
 		public class Patient
 		{
-			[Column("id"                  , IsPrimaryKey = true )] public Guid           Id                 { get; set; } // uuid
-			[Column("name"                , CanBeNull    = false)] public string         Name               { get; set; } = null!; // text
-			[Column("birthday"                                  )] public DateTimeOffset Birthday           { get; set; } // timestamp (6) with time zone
-			[Column("race"                                      )] public string?        Race               { get; set; } // character varying(64)
-			[Column("contact_phone_number", CanBeNull    = false)] public string         ContactPhoneNumber { get; set; } = null!; // character varying(15)
-			[Column("address"                                   )] public string?        Address            { get; set; } // text
+			[Column("id"                  , IsPrimaryKey = true )] public required Guid				Id                 { get; set; } // uuid
+			[Column("name"                , CanBeNull    = false)] public required string			Name               { get; set; } = null!; // text
+            [Column("current_sex"		  , CanBeNull	 = false)] public required string			CurrentSex		   { get; set; } = null!; // text
+            [Column("current_height"	  , CanBeNull	 = false)] public required byte				CurrentHeight	   { get; set; } // smallint
+            [Column("current_weight"	  , CanBeNull	 = false)] public required byte				CurrentWeight	   { get; set; } // smallint
+
+            [Column("birthday"                                  )] public required DateTimeOffset	Birthday           { get; set; } // timestamp (6) with time zone
+			[Column("race"				  , CanBeNull	 = false)] public required string			Race			   { get; set; } = null!; // character varying(64)
+            [Column("contact_phone_number", CanBeNull    = false)] public required string			ContactPhoneNumber { get; set; } = null!; // character varying(15)
+			[Column("address"                                   )] public string?					Address            { get; set; } // text
+            [Column("register_time"								)] public required DateTimeOffset	RegisterTime	   { get; set; } // timestamp (6) with time zone
 
             #region Associations
             /// <summary>
@@ -88,10 +93,20 @@ namespace DataModel
 		[Table("risk_factor", Schema = "patient")]
 		public class RiskFactor
 		{
-			[Column("id"                 , IsPrimaryKey = true )] public Guid           Id                 { get; set; } // uuid
-			[Column("patient_id"                               )] public Guid           PatientId          { get; set; } // uuid
-			[Column("alcohol_consumption", CanBeNull    = false)] public string         AlcoholConsumption { get; set; } = null!; // text
-			[Column("report_date"                              )] public DateTimeOffset ReportDate         { get; set; } // timestamp (6) with time zone
+			[Column("id"						 , IsPrimaryKey = true )] public required Guid				Id                 { get; set; } // uuid
+			[Column("patient_id"						               )] public required Guid				PatientId          { get; set; } // uuid
+			[Column("report_date"							           )] public required DateTimeOffset	ReportDate         { get; set; } // timestamp (6) with time zone
+            [Column("lumbar_spine_fracture"			, CanBeNull = false)] public required bool				LumbarSpineFracture { get; set; } // boolean
+            [Column("hip_joint_fracture"			, CanBeNull = false)] public required bool				HipJointFracture { get; set; } // boolean
+            [Column("forearm_fracture"				, CanBeNull = false)] public required bool				ForearmFracture { get; set; } // boolean
+            [Column("excessive_smoking"				, CanBeNull = false)] public required bool				ExcessiveSmoking { get; set; } // boolean
+            [Column("chronic_alcoholism"			, CanBeNull = false)] public required bool				ChronicAlcoholism { get; set; } // boolean
+            [Column("frequent_carbonated_drinks"	, CanBeNull = false)] public required bool				FrequentCarbonatedDrinks { get; set; } // boolean
+            [Column("often_stay_up_late"			, CanBeNull = false)] public required bool				OftenStayUpLate { get; set; } // boolean
+            [Column("menopausal_women"				, CanBeNull = false)] public required bool				MenopausalWomen { get; set; } // boolean
+            [Column("exercise_regularly"			, CanBeNull = false)] public required bool				ExerciseRegularly { get; set; } // boolean
+            [Column("long_term_coffee_intake"		, CanBeNull = false)] public required bool				LongTermCoffeeIntake { get; set; } // boolean
+            [Column("use_hormone_drugs"				, CanBeNull = false)] public required bool				UseHormoneDrugs { get; set; } // boolean
 
             #region Associations
             /// <summary>
@@ -113,7 +128,7 @@ namespace DataModel
 		[Table("sex", Schema = "patient")]
 		public class Sex
 		{
-			[Column("sex", CanBeNull = false, IsPrimaryKey = true)] public string Sex1 { get; set; } = null!; // character varying(8)
+			[Column("sex", CanBeNull = false, IsPrimaryKey = true)] public required string Sex1 { get; set; } = null!; // character varying(8)
 
             #region Associations
             /// <summary>
