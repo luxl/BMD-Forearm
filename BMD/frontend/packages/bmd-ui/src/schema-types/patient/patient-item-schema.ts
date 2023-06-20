@@ -25,7 +25,9 @@ export const patientItemSchema = z.object({
   id: z.string().uuid(),
   name: z.string().nullable(),
   currentSex: Sex,
-  birthday: luxonDate,
+  currentHeight: z.number(),
+  currentWeight: z.number(),
+  birthday: luxonDate.nullable(),
   race: Race,
   contactPhoneNumber: z.string().nullable(),
   address: z.string().nullable(),
@@ -34,6 +36,8 @@ export const patientItemSchema = z.object({
 })
 
 export type PatientStudyItem = z.infer<typeof patientItemSchema>
+const riskFactorItemSchema = z.enum(["lumbarSpineFracture", "hipJointFracture", "forearmFracture", "excessiveSmoking", "chronicAlcoholism", "frequentCarbonatedDrinks", "oftenStayUpLate", "menopausalWomen", "exerciseRegularly", "longTermCoffeeIntake", "useHormoneDrugs"])
+export type RiskFactorItem = z.infer<typeof riskFactorItemSchema>
 
 export const PatientFilterResponseSchema = z.object({
   totalPage: z.number(),
@@ -46,19 +50,4 @@ export const SelectedPatientStudySchema = z.object({
   study_id: z.string().uuid().nullable(),
 })
 export type SelectedPatientStudy = z.infer<typeof SelectedPatientStudySchema>
-
-export const registerPatientItemSchema = z.object({
-  id: z.string().uuid(),
-  name: z.string().nullable(),
-  currentSex: Sex,
-  currentHeight: z.number().nullable(),
-  currentWeight: z.number().nullable(),
-  birthday: luxonDate.nullable(),
-  race: Race,
-  contactPhoneNumber: z.number().nullable(),
-  address: z.string().nullable(),
-  registerTime: luxonDate.nullable(),
-  riskFactor: riskFactorSchema
-})
-export type RegisterPatientItem = z.infer<typeof registerPatientItemSchema>
 

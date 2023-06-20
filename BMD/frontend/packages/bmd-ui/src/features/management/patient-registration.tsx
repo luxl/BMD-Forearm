@@ -1,24 +1,55 @@
 import {
   UserAddOutlined,
 } from '@ant-design/icons';
-import { RegisterPatientItem } from "@schema/patient/patient-item-schema";
+import { patientApiClient } from '@api/patient-api';
+import { RefreshImageManagementPageAtom } from '@atoms/patient/patient-filter-atoms';
+import { PatientStudyItem, RiskFactorItem } from '@schema/patient/patient-item-schema';
 import style from "@styles/features/management/patient-registration.module.scss";
-import { Button, Checkbox, DatePicker, Input, InputNumber, Modal, Radio } from "antd";
+import { Button, Checkbox, DatePicker, Input, InputNumber, Modal, Radio, message } from "antd";
 import { CheckboxChangeEvent } from "antd/lib/checkbox";
 import { CheckboxValueType } from "antd/lib/checkbox/Group";
 import csn from "classnames";
-import { DateTime } from "luxon";
+import dayjs from 'dayjs';
+import { useSetAtom } from 'jotai/react';
+import { DateTime } from 'luxon';
 import { FC, useState } from "react";
 import { v4 as uuidv4 } from 'uuid';
 
 const CheckboxGroup = Checkbox.Group;
-
+const defaultPatientItem: PatientStudyItem = {
+  id: uuidv4(),
+  name: null,
+  address: null,
+  birthday: null,
+  registerTime: null,
+  currentSex: "Male",
+  race: "Yellow",
+  currentWeight: 0,
+  currentHeight: 0,
+  contactPhoneNumber: "",
+  riskFactor: {
+    id: uuidv4(),
+    reportDate: null,
+    lumbarSpineFracture: false,
+    hipJointFracture: false,
+    forearmFracture: false,
+    excessiveSmoking: false,
+    chronicAlcoholism: false,
+    frequentCarbonatedDrinks: false,
+    oftenStayUpLate: false,
+    menopausalWomen: false,
+    exerciseRegularly: false,
+    longTermCoffeeIntake: false,
+    useHormoneDrugs: false,
+  },
+}
 export const PatientRegistration: FC<{}> = () => {
   const [open, setOpen] = useState(false);
   const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([])
   const [indeterminate, setIndeterminate] = useState(false) //半选
   const [checkAll, setCheckAll] = useState(false)
-  const [formData, setFormData] = useState<RegisterPatientItem | null>(null)
+  const [formData, setFormData] = useState<PatientStudyItem>(defaultPatientItem)
+  const refresh = useSetAtom(RefreshImageManagementPageAtom)
 
   const onChange = (list: CheckboxValueType[]) => {
     setCheckedList(list);
@@ -32,13 +63,35 @@ export const PatientRegistration: FC<{}> = () => {
       fragilityFractures.map(v => {
         list.push(v.value)
       })
+      formData.riskFactor!.lumbarSpineFracture = true
+      formData.riskFactor!.hipJointFracture = true
+      formData.riskFactor!.forearmFracture = true
+    } else {
+      formData.riskFactor!.lumbarSpineFracture = false
+      formData.riskFactor!.hipJointFracture = false
+      formData.riskFactor!.forearmFracture = false
     }
+    setFormData({ ...formData })
     setCheckedList(list);
     setIndeterminate(false);
     setCheckAll(e.target.checked);
   }
-  const handleOk = (e: React.MouseEvent<HTMLElement>) => {
-    console.log(e)
+  const handleOk = () => {
+    if (!formData.name) return message.info("请输入姓名！")
+    if (!formData.birthday) return message.info("请选择出生日期！")
+    if (!formData.currentHeight) return message.info("请输入身高！")
+    if (!formData.currentWeight) return message.info("请输入体重！")
+    const register = async () => {
+      return await patientApiClient.registerPatient(formData)
+    }
+    register().then(e => {
+      message.success("登记成功！")
+      refresh()
+      setOpen(false)
+    }).catch(err => {
+      console.log(err)
+      message.error(err.message)
+    })
   }
   const handleCancel = (e: React.MouseEvent<HTMLElement>) => {
     setOpen(false);
@@ -68,7 +121,8 @@ export const PatientRegistration: FC<{}> = () => {
             <div className={"detail"}>
               <Input className={"input"} placeholder="请输入姓名"
                 onChange={e => {
-
+                  formData.name = e.target.value
+                  setFormData({ ...formData })
                 }}
               />
             </div>
@@ -79,8 +133,11 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"tips"}>*</div>
             </div>
             <div className={"detail"}>
-              <DatePicker className={"input"} showTime onChange={e => {
-
+              <DatePicker className={"input"} format="YYYY-MM-DD" onChange={e => {
+                if (e) {
+                  formData.birthday = DateTime.fromISO(dayjs(e).format("YYYY-MM-DD"))
+                  setFormData({ ...formData })
+                }
               }} />
             </div>
           </div>
@@ -89,9 +146,11 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"name"}>身高</div>
               <div className={"tips"}>*</div></div>
             <div className={"detail"}>
-              <InputNumber className={"input"} placeholder="请输入身高"
+              <InputNumber className={"input"} min={0} placeholder="请输入身高"
                 onChange={e => {
-
+                  if (!e) return
+                  formData.currentHeight = e
+                  setFormData({ ...formData })
                 }}
               />
             </div>
@@ -102,7 +161,15 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"name"}>体重</div>
               <div className={"tips"}>*</div></div>
             <div className={"detail"}>
-              <InputNumber className={"input"} placeholder="请输入身高" />
+              <InputNumber className={"input"}
+                min={0}
+                placeholder="请输入身高"
+                onChange={e => {
+                  if (!e) return
+                  formData.currentWeight = e
+                  setFormData({ ...formData })
+                }}
+              />
             </div>
             <div className={"unit"}>kg</div>
           </div>
@@ -111,7 +178,10 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"name"}>性别</div>
               <div className={"tips"}>*</div></div>
             <div className={"detail"}>
-              <Radio.Group >
+              <Radio.Group defaultValue={"Male"} onChange={e => {
+                formData.currentSex = e.target.value
+                setFormData({ ...formData })
+              }}>
                 <Radio value={"Male"}>男</Radio>
                 <Radio value={"Female"}>女</Radio>
                 <Radio value={"Other"}>其他</Radio>
@@ -123,7 +193,10 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"name"}>族裔</div>
               <div className={"tips"}>*</div></div>
             <div className={"detail"}>
-              <Radio.Group >
+              <Radio.Group defaultValue={"Yellow"} onChange={e => {
+                formData.race = e.target.value
+                setFormData({ ...formData })
+              }}>
                 <Radio value={"Yellow"}>黄种人</Radio>
                 <Radio value={"White"}>白种人</Radio>
                 <Radio value={"Black"}>黑种人</Radio>
@@ -147,7 +220,18 @@ export const PatientRegistration: FC<{}> = () => {
             </div>
             {risk.map((v, k) => {
               return <div className={"item"} key={k}>
-                <Checkbox> {v.label} </Checkbox>
+                <Checkbox onChange={e => {
+                  if (e.target.checked) {
+                    if (formData.riskFactor) {
+                      formData.riskFactor[v.value] = true
+                    }
+                  } else {
+                    if (formData.riskFactor) {
+                      formData.riskFactor[v.value] = false
+                    }
+                  }
+                  setFormData({ ...formData })
+                }}> {v.label} </Checkbox>
               </div>
             })}
           </div>
@@ -156,7 +240,7 @@ export const PatientRegistration: FC<{}> = () => {
     </Modal>
   </div>
 }
-const fragilityFractures: { value: string, label: string }[] = [
+const fragilityFractures: { value: RiskFactorItem, label: string }[] = [
   {
     value: "lumbarSpineFracture",
     label: "腰椎"
@@ -170,7 +254,7 @@ const fragilityFractures: { value: string, label: string }[] = [
     label: "前臂"
   },
 ]
-const risk: { value: string, label: string }[] = [
+const risk: { value: RiskFactorItem, label: string }[] = [
   {
     value: "excessiveSmoking",
     label: "超量吸烟（超过20支/天）"
