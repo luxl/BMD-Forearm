@@ -1,0 +1,69 @@
+@import "../../global/colors.scss";
+.information {
+  color: rgba(0, 0, 0, 0.9);
+  font-size: 1.6rem;
+  padding: 0.8rem;
+  border-bottom: 1px solid #e7e7e7;
+  .theme {
+    font-weight: 600;
+    margin-bottom: 1.6rem;
+  }
+  .info {
+    .item {
+      width: 50%;
+      margin-bottom: 1.2rem;
+      .title {
+        color: rgba(0, 0, 0, 0.4);
+        width: 7rem;
+        margin-right: 1.6rem;
+      }
+      .desc {
+        flex: 1;
+      }
+      &:nth-child(2n) {
+        padding-left: 3.5rem;
+      }
+    }
+    &.check {
+      margin-top: 1.2rem;
+      .item {
+        &:nth-last-child(1),
+        &:nth-last-child(2) {
+          margin-bottom: 0;
+        }
+      }
+    }
+  }
+  .risk {
+    .title {
+      color: rgba(0, 0, 0, 0.4);
+      width: 13rem;
+      margin-right: 1.6rem;
+    }
+    .list {
+      height: 5.6rem;
+      overflow-y: auto;
+      background: #eeeeee;
+      border-radius: 3px;
+      padding-left: 2.6rem;
+      .item {
+        position: relative;
+        width: 50%;
+        margin-bottom: 1.2rem;
+        line-height: 2.2rem;
+        font-size: 1.4rem;
+        &::before {
+          position: absolute;
+          content: "";
+          left: -1.6rem;
+          top: 50%;
+          transform: translateY(-0.31rem);
+          width: 0.625rem;
+          height: 0.625rem;
+          background: rgba(0, 0, 0, 0.26);
+          border-radius: 50%;
+        }
+      }
+    }
+  }
+}

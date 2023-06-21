@@ -13,7 +13,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
   return <div className={csn(style.main, "flex")}>
     <div className={style.protocol}>
       <div className={style.theme}>检查项目</div>
-      <div className="flex">
+      <div className={csn(style.bodyContent, "flex")}>
         <div className={csn(style.body, "flex a-center j-center")}>
           <img src={FullBodyImg} />
         </div>
@@ -71,9 +71,9 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
         <div className={style.dateLine}>
           <StepLine stepList={
             [
-              { title: "左侧股骨", status: "created" },
-              { title: "左侧股骨", status: "success" },
-              { title: "左侧股骨", status: "pending" },
+              { title: "左侧股骨", status: "created", isLine: false, isCurrent: false },
+              { title: "左侧股骨", status: "success", isLine: false, isCurrent: false },
+              { title: "左侧股骨", status: "pending", isLine: false, isCurrent: false },
             ]
           } />
         </div>

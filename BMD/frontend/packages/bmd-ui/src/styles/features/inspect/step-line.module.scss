@@ -41,9 +41,13 @@
     }
     .title {
       position: relative;
-      margin-bottom: 1.6rem;
+      margin-bottom: 0.8rem;
       .titleDesc {
         margin-right: 1rem;
+      }
+      &.line {
+        line-height: 4rem;
+        border-bottom: 1px dashed #e7e7e7;
       }
     }
     .children {

@@ -4,4 +4,47 @@
   color: rgba(0, 0, 0, 0.9);
   background: #e7e7e7;
   font-size: 1.6rem;
+  .left {
+    width: 44rem;
+    background: white;
+    .scan {
+      margin-top: 1rem;
+      padding: 0.8rem;
+      border-bottom: 1px solid #e7e7e7;
+      .theme {
+        font-weight: 600;
+        margin-bottom: 1.6rem;
+      }
+      .dateLine {
+        height: 26.4rem;
+        overflow-y: auto;
+      }
+    }
+    .params {
+      margin-top: 1rem;
+    }
+  }
+  .content {
+    flex: 1;
+    padding: 1.6rem;
+    .top {
+      width: 100%;
+      height: calc(100% - 17.6rem);
+      margin-bottom: 1.6rem;
+      .auxiliary,
+      .followUp {
+        width: 50%;
+        background: #ffffff;
+        border-radius: 6px;
+      }
+      .auxiliary {
+        margin-right: 1.6rem;
+      }
+    }
+    .control {
+      background: white;
+      height: 16rem;
+      border-radius: 6px;
+    }
+  }
 }

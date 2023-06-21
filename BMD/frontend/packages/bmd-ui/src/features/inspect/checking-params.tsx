@@ -1,0 +1,83 @@
+import { FC } from "react"
+import style from "@styles/features/inspect/checking-params.module.scss"
+import csn from "classnames"
+import { Input, InputNumber, Select, TimePicker } from "antd"
+
+export const CheckingParams: FC<{}> = () => {
+  return <div className={style.main}>
+    <div className={style.theme}>扫描参数</div>
+    <div className={csn(style.group)}>
+      <div className={style.groupTitle}>类别</div>
+      <div className={csn(style.box, "flex a-center j-center")}>
+        <div className={csn(style.item, "flex a-center")}>
+          <div className={style.title}>部位</div>
+          <div className={style.input}>
+            <Input size="large" disabled value="默认标签" />
+          </div>
+        </div>
+        <div className={csn(style.item, "flex a-center")}>
+          <div className={style.title}>模式</div>
+          <div className={style.input}>
+            <Select size="large" options={
+              [
+                { label: "标准", value: "default" },
+              ]
+            } />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div className={csn(style.group)}>
+      <div className={style.groupTitle}>范围</div>
+      <div className={csn(style.box, "flex a-center j-center")}>
+        <div className={csn(style.item, "flex a-center")}>
+          <div className={style.title}>长度</div>
+          <div className={style.input}>
+            <InputNumber size="large" value={888} />
+          </div>
+          <div className={style.unit}>(cm)</div>
+        </div>
+        <div className={csn(style.item, "flex a-center")}>
+          <div className={style.title}>模式</div>
+          <div className={style.input}>
+            <InputNumber size="large" value={888} />
+          </div>
+          <div className={style.unit}>(cm)</div>
+        </div>
+      </div>
+    </div>
+    <div className={csn(style.group)}>
+      <div className={style.groupTitle}>球管</div>
+      <div className={csn(style.box, "flex a-center j-center wrap")}>
+        <div className={csn(style.item, "flex a-center")}>
+          <div className={style.title}>电压</div>
+          <div className={style.input}>
+            <Input size="large" value={100} />
+          </div>
+          <div className={style.unit}>(kV)</div>
+        </div>
+        <div className={csn(style.item, "flex a-center")}>
+          <div className={style.title}>时间</div>
+          <div className={style.input}>
+            <TimePicker size="large" />
+          </div>
+          <div className={style.unit}>(min:sec)</div>
+        </div>
+        <div className={csn(style.item, style.marginTop24, "flex a-center")}>
+          <div className={style.title}>电流</div>
+          <div className={style.input}>
+            <InputNumber size="large" value={2.500} />
+          </div>
+          <div className={style.unit}>(mA)</div>
+        </div>
+        <div className={csn(style.item, style.marginTop24, "flex a-center")}>
+          <div className={style.title}>剂量</div>
+          <div className={style.input}>
+            <InputNumber size="large" value={888} />
+          </div>
+          <div className={style.unit}>(μGy)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+}
