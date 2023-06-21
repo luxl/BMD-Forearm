@@ -1,7 +1,8 @@
-import { makeApi, makeEndpoint, Zodios } from "@zodios/core";
-import { dBFilter, dBFilterSchema } from "./db-filter";
-import { z } from "zod";
+import { addStudyInspectRequestBodySchema } from "@schema/study/protocol-scan-schema";
 import { StudyResponseSchema } from "@schema/study/study-item-schema";
+import { makeApi, makeEndpoint, Zodios } from "@zodios/core";
+import { z } from "zod";
+import { dBFilterSchema } from "./db-filter";
 
 
 const getStudyByPatientEndPoint = makeEndpoint({
@@ -9,7 +10,7 @@ const getStudyByPatientEndPoint = makeEndpoint({
   alias: "getStudyList",
   path: "/api/Study/filter",
   response: StudyResponseSchema,
-  parameters: [{ name: "filter-patient-list", type: "Body", schema: dBFilterSchema }]
+  parameters: [{ name: "study-patient", type: "Body", schema: dBFilterSchema }]
 })
 const deleteStudyEndPoint = makeEndpoint({
   method: "delete",
@@ -17,10 +18,19 @@ const deleteStudyEndPoint = makeEndpoint({
   path: "/api/Study/:id",
   response: z.any(),
 })
+const addStudyInspectEndPoint = makeEndpoint({
+  method: "post",
+  alias: "addStudyInspect",
+  path: "/api/Study",
+  parameters: [{ name: "add-study-inspect", type: "Body", schema: addStudyInspectRequestBodySchema }],
+  response: z.any(),
+})
+
 
 const StudyApi = makeApi([
   getStudyByPatientEndPoint,
   deleteStudyEndPoint,
+  addStudyInspectEndPoint,
 ])
 
 export const studyApiClient = new Zodios(StudyApi)

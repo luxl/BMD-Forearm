@@ -15,7 +15,16 @@
   .item {
     position: relative;
     padding: 0 1.6rem;
-    margin-bottom: 1.6rem;
+    padding-bottom: 1.6rem;
+    cursor: pointer;
+    transition: all 0.2s linear;
+    background: transparent;
+    &.active {
+      background: $lightMain;
+    }
+    &:hover:not(.active) {
+      background: #f3f3f3;
+    }
     &::before {
       position: absolute;
       content: "";

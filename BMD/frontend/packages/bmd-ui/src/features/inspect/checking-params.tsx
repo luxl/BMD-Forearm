@@ -14,6 +14,7 @@ export const CheckingParams: FC<{}> = () => {
           <div className={style.input}>
             <Input size="large" disabled value="默认标签" />
           </div>
+          <div className={style.unit}></div>
         </div>
         <div className={csn(style.item, "flex a-center")}>
           <div className={style.title}>模式</div>
@@ -38,7 +39,7 @@ export const CheckingParams: FC<{}> = () => {
           <div className={style.unit}>(cm)</div>
         </div>
         <div className={csn(style.item, "flex a-center")}>
-          <div className={style.title}>模式</div>
+          <div className={style.title}>宽度</div>
           <div className={style.input}>
             <InputNumber size="large" value={888} />
           </div>
@@ -59,7 +60,7 @@ export const CheckingParams: FC<{}> = () => {
         <div className={csn(style.item, "flex a-center")}>
           <div className={style.title}>时间</div>
           <div className={style.input}>
-            <TimePicker size="large" />
+            <TimePicker size="large" format={"mm:ss"} />
           </div>
           <div className={style.unit}>(min:sec)</div>
         </div>

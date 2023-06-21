@@ -14,7 +14,7 @@ interface StepItem {
 export const StepLine: FC<{ stepList: StepItem[] }> = ({ stepList }) => {
   return <div className={style.main}>
     {stepList.map((v, i) => {
-      return (<div className={style.item} key={i}>
+      return (<div className={csn(style.item, v.isCurrent ? style.active : "")} key={i}>
         <div className={style.icon}></div>
         <div className={csn(style.title, v.isLine ? style.line : "", "flex a-center")}>
           <div className={style.titleDesc}>{v.title}</div>

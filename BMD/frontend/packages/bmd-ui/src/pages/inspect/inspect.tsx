@@ -1,16 +1,13 @@
-import VectorIcon from "@assets/icons/inspect/vector.svg"
-import FullBodyImg from "@assets/imgs/inspect/body/full-body.png"
+import { CheckIngControl } from "@features/inspect/checking-control"
 import { CheckingInformation } from "@features/inspect/checking-information"
 import { CheckingParams } from "@features/inspect/checking-params"
+import { PositionAssistance } from "@features/inspect/position-assistance"
 import { StepLine } from "@features/inspect/step-line"
 import style from "@styles/pages/inspect/inspect.module.scss"
-import { Button } from "antd"
 import csn from "classnames"
 import { FC } from "react"
 import { useLocation } from "wouter"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
-import { PositionAssistance } from "@features/inspect/position-assistance"
-import { CheckControl } from "@features/inspect/check-control"
 
 export const Inspect: FC<{
   protocolId: string
@@ -26,7 +23,7 @@ export const Inspect: FC<{
         <div className={style.dateLine}>
           <StepLine stepList={
             [
-              { title: "左侧股骨", status: "success", isLine: true, isCurrent: false },
+              { title: "左侧股骨", status: "success", isLine: true, isCurrent: true },
               { title: "左侧股骨", status: "success", isLine: true, isCurrent: false },
               { title: "左侧股骨", status: "pending", isLine: true, isCurrent: false },
             ]
@@ -47,7 +44,7 @@ export const Inspect: FC<{
         </div>
       </div>
       <div className={csn(style.control, "flex a-center")}>
-        <CheckControl />
+        <CheckIngControl />
       </div>
     </div>
   </div>
