@@ -1,16 +1,14 @@
 import { PatientFilterAtom } from "@atoms/patient/patient-filter-atoms";
 import style from "@styles/features/management/patient-table.module.scss";
-import { Button, DatePicker, Input, Select, SelectProps, Skeleton, Spin } from "antd";
+import { DatePicker, Input, Select, SelectProps, Skeleton, Spin } from "antd";
 import csn from "classnames";
+import type { Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
 import { useAtom } from "jotai/react";
+import { DateTime } from "luxon";
 import { FC, Suspense, useState } from "react";
 import { PatientRegistration } from "./patient-registration";
 import { PatientTableComponent } from "./patient-table-component";
-import dayjs from 'dayjs';
-import type { Dayjs } from 'dayjs';
-import { DateTime } from "luxon";
-import { SearchOutlined } from "@ant-design/icons"
-import { O, pipe } from "@mobily/ts-belt";
 
 
 const { RangePicker } = DatePicker;
@@ -20,14 +18,7 @@ export const PatientTable: FC<{}> = () => {
   const [filter, setFilter] = useAtom(PatientFilterAtom)
   const [type, setType] = useState("name")
   const [search, setSearch] = useState("")
-  const options: SelectProps['options'] = [];
 
-  for (let i = 10; i < 36; i++) {
-    options.push({
-      value: i.toString(36) + i,
-      label: i.toString(36) + i,
-    });
-  }
   return (<div className={style.main}>
     <div className={csn(style.filter, "flex a-center j-between")}>
       <div className={csn(style.filterLeft, "flex")}>

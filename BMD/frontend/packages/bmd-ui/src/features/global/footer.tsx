@@ -58,9 +58,9 @@ export const Footer: FC<{}> = () => {
 
   return <div className={csn(style.main, "flex a-center j-between")}>
     <div className={style.logout}>
-      <Link href="/login">
-        <Logout />
-      </Link>
+      {/* <Link href="/login"> */}
+      <Logout />
+      {/* </Link> */}
     </div>
     <div className={csn(style.list, "flex a-center j-center")}>
       {list.map(v => {

@@ -12,6 +12,7 @@
   "dependencies": {
     "@mobily/ts-belt": "^4.0.0-rc.5",
     "@types/luxon": "^3.3.0",
+    "@types/uuid": "^9.0.2",
     "@zodios/core": "^10.9.0",
     "ahooks": "^3.7.7",
     "antd": "^5.5.1",
@@ -31,6 +32,7 @@
     "rxjs": "^7.8.1",
     "sass": "^1.62.1",
     "ts-pattern": "^4.3.0",
+    "uuid": "^9.0.0",
     "wouter": "^2.11.0",
     "zod": "^3.21.4"
   },

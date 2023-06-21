@@ -14,6 +14,7 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai/react";
 import { DateTime } from "luxon";
 import { FC, Suspense, useEffect, useState } from "react";
 import { match } from "ts-pattern";
+import { PatientChange } from "./patient-change";
 
 type DataType = PatientStudyItem & {
   key: React.Key
@@ -25,6 +26,8 @@ export const PatientTableComponent: FC<{}> = () => {
   const refresh = useSetAtom(RefreshImageManagementPageAtom)
   const [selectedPatientIds, setSelectedPatientIds] = useAtom(SelectedPatientStudyAtom)
   const [filter, setFilter] = useAtom(PatientFilterAtom)
+  const [isChangePatient, setChangePatient] = useState(false)
+  const [changeId, setChangeId] = useState<string>("")
 
   useEffect(() => {
     const x = pipe(
@@ -50,6 +53,7 @@ export const PatientTableComponent: FC<{}> = () => {
   const onClickRow = (record: DataType) => {
     return {
       onClick: () => {
+        if (record.id === selectedPatientIds?.patient_id) return
         setSelectedPatientIds({ patient_id: record.id, study_id: null })
       },
     };
@@ -97,9 +101,14 @@ export const PatientTableComponent: FC<{}> = () => {
       width: 200,
       render: (_, record) => {
         return <div>
-          <Button style={{ width: "60px" }} type="link">编辑</Button>
+          <Button style={{ width: "60px" }} type="link"
+            onClick={() => {
+              setChangeId(record.id)
+              setChangePatient(true)
+            }}
+          >编辑</Button>
           <Popconfirm
-            title={"确认删除该检查吗？"}
+            title={"确认删除该患者吗？"}
             okText="确认"
             onConfirm={async () => {
               try {
@@ -123,25 +132,28 @@ export const PatientTableComponent: FC<{}> = () => {
     },
   ]
   return (
-    <Table
-      className={style.tableBox}
-      columns={columns}
-      dataSource={data}
-      size="middle"
-      onRow={onClickRow}
-      rowClassName={setRowClassName}
-      scroll={{ y: "calc(100vh - 380px)" }}
-      pagination={{
-        position: ["bottomRight"],
-        size: "default",
-        total: patients.totalPage,
-        current: filter.current_page,
-        pageSize: filter.page_size,
-        showTotal: (total, range) => `共 ${total} 项数据`,
-        showSizeChanger: true,
-        showQuickJumper: true,
-        onChange: pageChange
-      }} />
+    <>
+      <Table
+        className={style.tableBox}
+        columns={columns}
+        dataSource={data}
+        size="middle"
+        onRow={onClickRow}
+        rowClassName={setRowClassName}
+        scroll={{ y: "calc(100vh - 380px)" }}
+        pagination={{
+          position: ["bottomRight"],
+          size: "default",
+          total: patients.totalPage,
+          current: filter.current_page,
+          pageSize: filter.page_size,
+          showTotal: (total, range) => `共 ${total} 项数据`,
+          showSizeChanger: true,
+          showQuickJumper: true,
+          onChange: pageChange
+        }} />
+      <PatientChange id={changeId} open={isChangePatient} setOpen={setChangePatient} />
+    </>
   )
 }
 
