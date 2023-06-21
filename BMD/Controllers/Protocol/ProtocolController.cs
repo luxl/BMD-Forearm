@@ -94,7 +94,7 @@ public class ProtocolController : ControllerBase
         select protocol;
 
     [HttpGet("template")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(DbPage<HttpHQLProtocol[]>))]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpHQLProtocol[]))]
     public async Task<IActionResult> GetTemplates(CancellationToken cancel)
     {
         var templateQuery = ProtocolTemplateQuery();
@@ -144,6 +144,16 @@ public class ProtocolController : ControllerBase
         var scan = httpScan.ToScan();
 
         await scan.InsertAndBindProtocolToDbAsync(id, index, db, cancel);
+
+        return Ok();
+    }
+    [HttpPost("{id}/add/scan/last")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
+    public async Task<IActionResult> AddScanToProtocolLast([FromRoute] Guid id, [FromBody] HttpScan httpScan, CancellationToken cancel)
+    {
+        var scan = httpScan.ToScan();
+
+        await scan.InsertAndBindProtocolAsLastToDbAsync(id, db, cancel);
 
         return Ok();
     }
