@@ -1,0 +1,123 @@
+﻿using DataModel;
+using static DataModel.PatientSchema;
+
+namespace BMD.Controllers.Patient
+{
+    public record HttpRiskFactor
+    {
+        public required Guid? Id { get; init; } // uuid
+        public DateTimeOffset? ReportDate { get; init; }
+        public required bool LumbarSpineFracture { get; init; }
+        public required bool HipJointFracture { get; init; }
+        public required bool ForearmFracture { get; init; }
+        public required bool ExcessiveSmoking { get; init; }
+        public required bool ChronicAlcoholism { get; init; }
+        public required bool FrequentCarbonatedDrinks { get; init; }
+        public required bool OftenStayUpLate { get; init; }
+        public required bool MenopausalWomen { get; init; }
+        public required bool ExerciseRegularly { get; init; }
+        public required bool LongTermCoffeeIntake { get; init; }
+        public required bool UseHormoneDrugs { get; init; }
+    }
+
+    public record RegisterPatientEntity
+    {
+        public required Guid Id { get; init; }
+        public required string Name { get; init; }
+        public required DataModel.Types.Patient.Sex CurrentSex { get; init; }
+        public required byte CurrentHeight { get; init; }
+        public required byte CurrentWeight { get; init; }
+
+        private DateTimeOffset _birthday;
+        public required DateTimeOffset Birthday
+        {
+            get => _birthday;
+            init
+            {
+                if (value > DateTimeOffset.UtcNow)
+                    throw new BadHttpRequestException("Birthday cannot be a date in future!");
+                _birthday = value;
+            }
+        }
+        public required DataModel.Types.Patient.Race Race { get; init; }
+        public required string ContactPhoneNumber { get; init; }
+        public string? Address { get; init; }
+        public DateTimeOffset? RegisterTime { get; init; }
+        public HttpRiskFactor? RiskFactor { get; init; }
+    }
+    public record UpdatePatientEntity
+    {
+        public required Guid Id { get; init; }
+        public required string Name { get; init; }
+        private DateTimeOffset _birthday;
+        public required DateTimeOffset Birthday
+        {
+            get => _birthday;
+            init
+            {
+                if (value > DateTimeOffset.UtcNow)
+                    throw new BadHttpRequestException("Birthday cannot be a date in future!");
+                _birthday = value;
+            }
+        }
+        public required DataModel.Types.Patient.Race Race { get; init; }
+        public required string ContactPhoneNumber { get; init; }
+        public string? Address { get; init; }
+        public required HttpRiskFactor? RiskFactor { get; init; }
+    }
+
+    public static class Types
+    {
+        public static RiskFactor ToRiskFactor(this HttpRiskFactor httpRiskFactor, Guid patientId) =>
+                new RiskFactor
+                {
+                    Id = httpRiskFactor.Id ?? Guid.NewGuid(),
+                    PatientId = patientId,
+                    ReportDate = httpRiskFactor.ReportDate ?? DateTimeOffset.Now,
+                    LumbarSpineFracture = httpRiskFactor.LumbarSpineFracture,
+                    HipJointFracture = httpRiskFactor.HipJointFracture,
+                    ForearmFracture = httpRiskFactor.ForearmFracture,
+                    ExcessiveSmoking = httpRiskFactor.ExcessiveSmoking,
+                    ChronicAlcoholism = httpRiskFactor.ChronicAlcoholism,
+                    FrequentCarbonatedDrinks = httpRiskFactor.FrequentCarbonatedDrinks,
+                    OftenStayUpLate = httpRiskFactor.OftenStayUpLate,
+                    MenopausalWomen = httpRiskFactor.MenopausalWomen,
+                    ExerciseRegularly = httpRiskFactor.ExerciseRegularly,
+                    LongTermCoffeeIntake = httpRiskFactor.LongTermCoffeeIntake,
+                    UseHormoneDrugs = httpRiskFactor.UseHormoneDrugs
+                };
+
+        public static HttpRiskFactor ToHttpRiskFactor(this RiskFactor riskFactor) =>
+            new HttpRiskFactor
+            {
+                Id = riskFactor.Id,
+                ReportDate = riskFactor.ReportDate,
+                LumbarSpineFracture = riskFactor.LumbarSpineFracture,
+                HipJointFracture = riskFactor.HipJointFracture,
+                ForearmFracture = riskFactor.ForearmFracture,
+                ExcessiveSmoking = riskFactor.ExcessiveSmoking,
+                ChronicAlcoholism = riskFactor.ChronicAlcoholism,
+                FrequentCarbonatedDrinks = riskFactor.FrequentCarbonatedDrinks,
+                OftenStayUpLate = riskFactor.OftenStayUpLate,
+                MenopausalWomen = riskFactor.MenopausalWomen,
+                ExerciseRegularly = riskFactor.ExerciseRegularly,
+                LongTermCoffeeIntake = riskFactor.LongTermCoffeeIntake,
+                UseHormoneDrugs = riskFactor.UseHormoneDrugs
+            };
+
+        public static PatientSchema.Patient ToPatient(this RegisterPatientEntity posPatient) =>
+            new PatientSchema.Patient
+            {
+                Id = posPatient.Id,
+                Name = posPatient.Name,
+                CurrentSex = posPatient.CurrentSex.ToString(),
+                CurrentHeight = posPatient.CurrentHeight,
+                CurrentWeight = posPatient.CurrentWeight,
+                Birthday = posPatient.Birthday,
+                Race = posPatient.Race.ToString(),
+                ContactPhoneNumber = posPatient.ContactPhoneNumber,
+                Address = posPatient.Address,
+                RegisterTime = posPatient.RegisterTime ?? DateTimeOffset.UtcNow
+            };
+    }
+}

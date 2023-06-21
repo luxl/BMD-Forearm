@@ -9,7 +9,7 @@ using static DataModel.PatientSchema;
 using static DataModel.StudySchema;
 
 
-namespace BMD.Controllers;
+namespace BMD.Controllers.Analyze;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -21,21 +21,6 @@ public class AnalyzeController : ControllerBase
     {
         this.db = db;
     }
-
-    public record HttpAnalyze
-    {
-        public required Guid Id { get; init; }
-        public required DataModel.Types.AnalyzeType Type { get; init; }
-        public string? Result { get; set; }
-    }
-
-    private HttpAnalyze ParseAnalyze(AnalysisSchema.Analysis analysis, AnalysisSchema.AnalysisResult? analysisResult)
-        => new HttpAnalyze
-        {
-            Id = analysis.Id,
-            Type = Enum.Parse<DataModel.Types.AnalyzeType>(analysis.Type),
-            Result = analysisResult == null ? null : analysisResult.Result
-        };
 
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpAnalyze))]
@@ -50,7 +35,7 @@ public class AnalyzeController : ControllerBase
         }
         var result = await db.Analysis.AnalysisResults.FindAsync(id, cancel);
 
-        return Ok(ParseAnalyze(analyze, result));
+        return Ok(analyze.ToHttpAnalyze(result));
     }
 
     [HttpPost("filter")]
@@ -63,7 +48,7 @@ public class AnalyzeController : ControllerBase
                 from analysis in db.Analysis.Analyses
                 join res in db.Analysis.AnalysisResults on analysis.Id equals res.Id into r
                 from optionalRes in r.DefaultIfEmpty()
-                select ParseAnalyze(analysis, optionalRes);
+                select analysis.ToHttpAnalyze(optionalRes);
 
             return await ControllerTool.FilterMethod(reader, listToFilter, null, cancel);
         }
@@ -79,7 +64,7 @@ public class AnalyzeController : ControllerBase
             Type = analyzeType.ToString()
         };
         await analyze.InsertToDbAsync(db, cancel);
-        return Ok(ParseAnalyze(analyze, null));
+        return Ok(analyze.ToHttpAnalyze(null));
     }
 
     [HttpPut("{id}/{analyzeType}")]
