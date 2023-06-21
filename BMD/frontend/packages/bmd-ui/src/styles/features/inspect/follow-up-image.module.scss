@@ -3,4 +3,30 @@
   position: relative;
   font-size: 1.6rem;
   color: rgba(0, 0, 0, 0.9);
+  .theme {
+  }
+  .content {
+    .left {
+      position: relative;
+      height: 5.4rem;
+      overflow: hidden;
+      .tableBox {
+        position: absolute;
+        width: 100%;
+        left: 0;
+        top: 0;
+        border-bottom: 1px solid #f3f3f3;
+        &.showTable {
+          height: auto;
+          border-bottom: none;
+        }
+        .table {
+          flex: 1;
+        }
+      }
+      .btn {
+        height: 5.4rem;
+      }
+    }
+  }
 }
