@@ -228,6 +228,20 @@ namespace DataModel
 
             return newProtocol;
         }
+
+        public static async Task<Protocol> CopyAndBindStudyAsLastAsync(this Protocol protocol, Guid newId, Guid studyId, IDataContext db, CancellationToken cancel = default)
+        {
+            var newProtocol = protocol.Clone(newId);
+            var protocolContext = new ProtocolSchema.DataContext(db);
+
+            var index = await protocolContext.StudyProtocols.GetLastIndexAsync(studyId, cancel);
+
+            await newProtocol.InsertAndBindStudyToDbAsync(studyId, index + 1, db, cancel);
+
+            await protocol.CopyScansAndBindNewProtocol(newId, db, cancel);
+
+            return newProtocol;
+        }
         #endregion
 
         #region GetScans

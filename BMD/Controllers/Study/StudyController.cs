@@ -124,6 +124,22 @@ public class StudyController : ControllerBase
 
         return Ok(copy);
     }
+
+    [HttpPost("{id}/copy/protocol/{protocolId}/last")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
+    public async Task<IActionResult> CopyProtocolToStudyLast([FromRoute] Guid id, [FromRoute] Guid protocolId, CancellationToken cancel)
+    {
+        var protocol = await db.Protocol.Protocols.FindAsync(protocolId, cancel);
+
+        if (protocol == null)
+        {
+            return NotFound();
+        }
+       
+        var copy = await protocol.CopyAndBindStudyAsLastAsync(Guid.NewGuid(), id, db, cancel);
+
+        return Ok(copy);
+    }
     [HttpPut]
     public async Task<IActionResult> UpdateStudy([FromBody] HttpStudy httpStudy, CancellationToken cancel)
     {
