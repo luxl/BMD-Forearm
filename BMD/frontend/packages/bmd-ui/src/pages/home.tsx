@@ -22,7 +22,7 @@ const initList: Item[] = [
     name: "设备控制",
     detail: "机械测试、X射线检测、模体校准",
     disabled: false,
-    url: ""
+    url: "/control"
   },
   {
     key: "maintenance",
@@ -38,7 +38,7 @@ const initList: Item[] = [
     name: "维护检查",
     detail: "事件日志、设备维护、故障维修",
     disabled: true,
-    url: ""
+    url: "/maintenance"
   },
   {
     key: "system",
@@ -46,7 +46,7 @@ const initList: Item[] = [
     name: "系统设置",
     detail: "用户管理、功能选项、偏好设置",
     disabled: false,
-    url: ""
+    url: "/system"
   },
 ]
 export const Home: FC<{}> = () => {
@@ -57,7 +57,10 @@ export const Home: FC<{}> = () => {
     <div className={csn(style.list, "flex a-center wrap")}>
       {list.map((v) => {
         return (<div className={csn(style.item)} key={v.key}>
-          <div className={csn(style.box, v.disabled ? style.disabled : "")} onClick={() => setLocation(v.url)}>
+          <div className={csn(style.box, v.disabled ? style.disabled : "")} onClick={() => {
+            if (v.disabled) return
+            setLocation(v.url)
+          }}>
             <div className={style.icon}>{v.icon}</div>
             <div className={style.title}>{v.name}</div>
             <div className={style.detail}>{v.detail}</div>
