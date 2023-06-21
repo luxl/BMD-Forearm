@@ -167,8 +167,10 @@ export const PatientRecords: FC<{}> = () => {
         {btnList.map((v, i) => {
           return (<Button className={style.btn} key={i}
             size="large"
-            disabled={v.disabled}
-            onClick={() => v.url ? setLocation(v.url) : ""}
+            disabled={v.need === "patientId" ? selectedPatientIds?.patient_id === null : selectedPatientIds?.study_id === null}
+            onClick={() => v.url ? setLocation(
+              v.need === "patientId" ? v.url + "/" + selectedPatientIds?.patient_id + "/create-patient" :
+                v.url + "/" + selectedPatientIds?.study_id) : ""}
           >{v.label}</Button>)
         })}
       </div>
@@ -197,22 +199,22 @@ export const PatientRecords: FC<{}> = () => {
 }
 const btnList: {
   label: string,
-  disabled: boolean
+  need: "studyId" | "patientId"
   url: string
 }[] = [
     {
       label: "新建检查",
-      disabled: false,
+      need: "patientId",
       url: "/inspect"
     },
     {
       label: "查看分析",
-      disabled: false,
+      need: "studyId",
       url: "/analysis"
     },
     {
       label: "创建报告",
-      disabled: false,
+      need: "studyId",
       url: "/report"
     },
   ]

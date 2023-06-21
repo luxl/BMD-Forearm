@@ -1,0 +1,154 @@
+@import "../../global/colors.scss";
+.main {
+  height: calc(100vh - 9.6rem);
+  color: rgba(0, 0, 0, 0.9);
+  background: #e7e7e7;
+  font-size: 1.6rem;
+  .protocol,
+  .preview {
+    width: 50%;
+  }
+  .protocol {
+    padding: 2.4rem;
+    background: #ffffff;
+    box-shadow: 10px 0px 20px rgba(0, 0, 0, 0.05);
+    .theme {
+      font-weight: 600;
+      font-size: 2rem;
+      margin-bottom: 3.2rem;
+    }
+    .bodyContent {
+      height: calc(100% - 5.6rem);
+    }
+    .body {
+      position: relative;
+      flex: 1;
+      border: 1px solid #e7e7e7;
+      border-radius: 6px;
+    }
+    .list {
+      width: 40rem;
+      border: 1px solid #e7e7e7;
+      border-radius: 6px;
+      margin-left: 1.6rem;
+      padding: 2.4rem;
+      overflow-y: auto;
+      .item {
+        height: 5.4rem;
+        padding: 0 2.4rem;
+        border-bottom: 1px solid #e7e7e7;
+        cursor: pointer;
+        transition: all 0.2s linear;
+        .icon {
+          width: 1.65rem;
+          height: 1.8rem;
+          margin-right: 1rem;
+        }
+        &.active {
+          background: $lightMain;
+        }
+        &:hover {
+          background: $lightMain;
+        }
+      }
+    }
+  }
+  .preview {
+    padding: 2.4rem;
+    .previewList {
+      background: #ffffff;
+      border-radius: 6px;
+      margin-bottom: 1.6rem;
+      .theme {
+        font-weight: 600;
+        font-size: 2rem;
+        margin-bottom: 4rem;
+        line-height: 2.8rem;
+        padding: 1.6rem;
+        padding-bottom: 0;
+      }
+      .previewItem {
+        padding: 0.6rem 2.4rem 2.4rem;
+      }
+      .info,
+      .risk {
+        border-bottom: 1px solid #e7e7e7;
+        .item {
+          margin-bottom: 2.4rem;
+          width: 50%;
+          .title {
+            width: 15rem;
+            line-height: 2.4rem;
+            color: rgba(0, 0, 0, 0.4);
+          }
+          .desc {
+            flex: 1;
+          }
+        }
+      }
+      .risk {
+        .title {
+          width: 15rem;
+          height: 5.4rem;
+          line-height: 5.4rem;
+          padding-top: 1.6rem;
+          color: rgba(0, 0, 0, 0.4);
+        }
+        .list {
+          padding: 1.6rem 0;
+          height: 13.6rem;
+          overflow-y: auto;
+          .item {
+            padding-left: 1.8rem;
+            position: relative;
+            height: 5.4rem;
+            line-height: 5.4rem;
+            margin-bottom: 0;
+            &::before {
+              position: absolute;
+              left: 0;
+              top: 50%;
+              transform: translateY(-3.1px);
+              content: "";
+              width: 6.25px;
+              height: 6.25px;
+              border-radius: 50%;
+              background: rgba(0, 0, 0, 0.26);
+            }
+          }
+        }
+      }
+      .doctor {
+        margin-top: 3.2rem;
+        border-bottom: 0;
+        .item {
+          &:nth-last-child(1),
+          &:nth-last-child(2) {
+            margin-bottom: 0;
+          }
+        }
+      }
+    }
+    .scan {
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 1.6rem;
+      .theme {
+        font-weight: 600;
+        font-size: 2rem;
+        margin-bottom: 3.2rem;
+      }
+      .dateLine {
+        height: 22.8rem;
+        overflow-y: auto;
+      }
+    }
+    .btns {
+      margin-top: 3.6rem;
+      padding: 1.2rem 1.6rem;
+      .btn {
+        margin-right: 1.6rem;
+      }
+    }
+  }
+}
