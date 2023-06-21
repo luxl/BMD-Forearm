@@ -7,13 +7,15 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BMD", "BMD\BMD.csproj", "{F
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Database", "Database\Database.csproj", "{EC5F1478-8BEB-4313-8F91-3E108CF6A469}"
 EndProject
-Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "Storage", "Storage\Storage.fsproj", "{3902F398-2763-421F-BBC4-F60BF6858849}"
+Project("{6EC3EE1D-3C4E-46DD-8F32-0CC8E7565705}") = "Storage", "Storage\Storage.fsproj", "{3902F398-2763-421F-BBC4-F60BF6858849}"
 EndProject
 Project("{6EC3EE1D-3C4E-46DD-8F32-0CC8E7565705}") = "HQLRxLibrary", "HQLRxLibrary\HQLRxLibrary.fsproj", "{C5F1D191-F669-43A2-AF8C-B861D8F12D6E}"
 EndProject
 Project("{6EC3EE1D-3C4E-46DD-8F32-0CC8E7565705}") = "HQLHttpLibrary", "HQLHttpLibrary\HQLHttpLibrary.fsproj", "{9063D2E7-582D-4BFE-8269-4F11EF90101F}"
 EndProject
 Project("{6EC3EE1D-3C4E-46DD-8F32-0CC8E7565705}") = "HQLHKTLibrary", "HQLHKTLibrary\HQLHKTLibrary.fsproj", "{73FFAC6C-3330-4DB1-B5C3-CF2C2029E8D2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserManager", "UserManager\UserManager.csproj", "{0CC742CD-C7D6-470D-A80E-766182ADCDB5}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -45,6 +47,10 @@ Global
 		{73FFAC6C-3330-4DB1-B5C3-CF2C2029E8D2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{73FFAC6C-3330-4DB1-B5C3-CF2C2029E8D2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{73FFAC6C-3330-4DB1-B5C3-CF2C2029E8D2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0CC742CD-C7D6-470D-A80E-766182ADCDB5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0CC742CD-C7D6-470D-A80E-766182ADCDB5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0CC742CD-C7D6-470D-A80E-766182ADCDB5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0CC742CD-C7D6-470D-A80E-766182ADCDB5}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
