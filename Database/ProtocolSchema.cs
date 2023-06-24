@@ -43,7 +43,7 @@ namespace DataModel
 		{
 			[Column("id"         , IsPrimaryKey = true )] public required Guid    Id          { get; set; } // uuid
 			[Column("name"       , CanBeNull    = false)] public required string  Name        { get; set; } = null!; // text
-			[Column("description"                      )] public string? Description { get; set; } // text
+			[Column("description"                      )] public string? Description		  { get; set; } // text
 
             #region Associations
             /// <summary>
