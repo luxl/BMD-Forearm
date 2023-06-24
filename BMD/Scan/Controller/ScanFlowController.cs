@@ -32,18 +32,21 @@ public class ScanFlowController: ControllerBase
     [HttpPost("pause")]
     public async Task PauseScan()
     {
-        
+        var scanId = Guid.Parse("7ce2d8c6-671e-41f1-9987-711c50abf711");
+        _scanControlService.PauseCurrentScan(scanId);
     }
 
     [HttpPost("resume")]
     public async Task ResumeScan()
     {
-        
+        var scanId = Guid.Parse("7ce2d8c6-671e-41f1-9987-711c50abf711");
+        _scanControlService.ResumeCurrentScan(scanId);
     }
 
     [HttpPost("stop")]
     public async Task StopScan()
     {
-        
+        var scanId = Guid.Parse("7ce2d8c6-671e-41f1-9987-711c50abf711");
+        _scanControlService.StopCurrentScan(scanId);
     }
 }

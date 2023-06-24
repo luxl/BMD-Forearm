@@ -24,7 +24,7 @@ impl MockTable {
         Self{
             position: 0.0,
             speed: 0.0,
-            is_stop: false,
+            is_stop: true,
             target_pos: 0.0,
             tx,
         }
@@ -58,7 +58,6 @@ impl MockTable {
                         t1.lock().await.speed = speed;
                         let mut new_target = t1.lock().await.target_pos;
                         while t1.lock().await.position != new_target{
-                            println!("table position: {}", t1.lock().await.position);
                             if (t1.lock().await.position - new_target).abs() < TABLE_SPEED {
                                 t1.lock().await.position = new_target;
                                 break;
@@ -71,7 +70,6 @@ impl MockTable {
                             new_target = t1.lock().await.target_pos;
                         }
                         t1.lock().await.speed = 0.0;
-                        println!("last table position: {}", t1.lock().await.position);
 
                     });
                 },

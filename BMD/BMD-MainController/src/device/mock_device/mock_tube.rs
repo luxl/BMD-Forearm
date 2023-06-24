@@ -20,6 +20,10 @@ impl MockTube {
         }
     }
 
+    pub async fn voltage_and_current(&self) -> (f32, f32){
+        (self.voltage, self.current)
+    }
+
     pub fn start_exp(&mut self, voltage: f32, current: f32) -> i32 {
         self.voltage = voltage;
         self.current = current;

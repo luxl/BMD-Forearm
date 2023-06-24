@@ -26,10 +26,11 @@ public class ScanControlService: IScanFlow
     {
         _deviceControl = deviceControl;
         _logger = logger;
-        _deviceControl.ImageDataObservable.Subscribe(d => { Console.WriteLine("get image data");});
+        // _deviceControl.ImageDataObservable.Subscribe(d => { Console.WriteLine("get image data");});
         ScanFlow().Subscribe(s =>
         {
             _scanState.OnNext(s);
+            _logger.LogInformation("current scan state is {ScanState}", s.CurrentScanState);
         });
 
         RawImageData().Subscribe(d =>
@@ -85,18 +86,22 @@ public class ScanControlService: IScanFlow
 
     private IObservable<List<RawImageData>> RawImageData()
     {
-        var x = _deviceControl.ImageDataObservable
-            .Window(_deviceControl.RowScanFinishedObservable)
-            .Select(s => 
-                s.Aggregate(new List<RawImageData>(), (acc, curr) => 
-                {
-                     acc.Add(curr);
-                     return acc;
-                 }).Do(async d => {_logger.LogInformation("get one row");}))
-            .Concat()
-            .Window(_deviceControl.ScanResultObservable)
-            .Do(_ => _logger.LogInformation("one scan finished"))
-            .Switch();
+
+        var x = _startScanEvents.SelectMany(p =>
+        {
+            var (scanId, _) = p;
+            return _deviceControl.ImageDataObservable
+                .Window(_deviceControl.RowScanFinishedObservable)
+                .Select(s =>
+                    s.Aggregate(new List<RawImageData>(), (acc, curr) =>
+                    {
+                        acc.Add(curr);
+                        return acc;
+                    }).Do(async d => { _logger.LogInformation("get one row data"); }))
+                .Concat()
+                .Window(_deviceControl.ScanResultObservable)
+                .Do(_ => _logger.LogInformation("all scan row data is received"));
+        }).Switch();
         return x;
     }
 
@@ -117,7 +122,7 @@ public class ScanControlService: IScanFlow
                 }).Publish().RefCount();
 
                 var s2 = s1.Where(state => state.CurrentScanState == CurrentScanState.Scanning);
-                var pause = s2.SelectMany(state =>
+                var pause = s2.Select(state =>
                 {
                     return _pauseScanEvents.Select(_ => Observable.FromAsync(async () =>
                     {
@@ -128,23 +133,23 @@ public class ScanControlService: IScanFlow
                             _ => state
                         };
                     })).Switch();
-                });
-
-                var resume = pause.Where(state => state.CurrentScanState == CurrentScanState.Paused).SelectMany(state =>
+                }).Switch().Publish().RefCount();
+                
+                var resume = pause.Where(state => state.CurrentScanState == CurrentScanState.Paused).Select(state =>
                 {
                     return _resumeScanEvents.Select(_ => new ScanState{ScanId = scanId, CurrentScanState = CurrentScanState.Resuming} )
                         .Select(_ => Observable.FromAsync(async () =>
                         {
-                            var resp = await _deviceControl.PauseScan(new PauseScanReq());
+                            var resp = await _deviceControl.ResumeScan(new ResumeScanReq());
                             return resp.IsSucceed() switch
                             {
                                 true => state with{CurrentScanState = CurrentScanState.Scanning},
                                 _ => state
                             };
                         })).Switch();
-                });
-
-                return resume;
+                }).Switch().Publish().RefCount();
+                
+                return s1.Merge(pause).Merge(resume);
             });
         
         var stop = _stopEvents.Select(scanId => Observable.FromAsync(async () =>

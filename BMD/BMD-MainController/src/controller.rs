@@ -1,6 +1,7 @@
 use std::net::SocketAddr;
 use std::sync::Arc;
 use bytes::Bytes;
+use tokio::join;
 use tokio::sync::Mutex;
 use tonic::transport::Server;
 use crate::controller::bmd_control::scan_arm_server::ScanArmServer;
@@ -31,9 +32,9 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
         let (cmd_tx, cmd_rx) = tokio::sync::mpsc::channel(8);
         let (image_data_tx, image_data_rx)  = tokio::sync::mpsc::channel(8);
         let (row_scan_result_tx, row_scan_result_rx) = tokio::sync::mpsc::channel(1);
-        let (scan_result_tx, scan_result_rx) = tokio::sync::broadcast::channel(1);
-        let (image_out_tx, image_out_rx) = tokio::sync::broadcast::channel(8);
-        let (row_scan_result_out_tx, row_scan_result_out_rx) = tokio::sync::broadcast::channel(8);
+        let (scan_result_tx, mut scan_result_rx) = tokio::sync::broadcast::channel(1);
+        let (image_out_tx, mut image_out_rx) = tokio::sync::broadcast::channel(8);
+        let (row_scan_result_out_tx, mut row_scan_result_out_rx) = tokio::sync::broadcast::channel(8);
         let mut device = MockDevice::new(image_data_tx, row_scan_result_tx, scan_result_tx.clone());
         let tx_arm = cmd_tx.clone();
         let tx_table = cmd_tx.clone();
@@ -46,9 +47,25 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
         let dev_arc = Arc::new(Mutex::new(device));
         tokio::spawn(async move {
             {
-                drop(image_out_rx);
-                drop(row_scan_result_out_rx);
-                drop(scan_result_rx)
+                tokio::spawn(async move {
+                   join!(
+                       async move {
+                           loop {
+                               let _ = image_out_rx.recv().await;
+                           }
+                       },
+                       async move {
+                          loop {
+                               let _ = row_scan_result_out_rx.recv().await;
+                           }
+                       },
+                       async move {
+                         loop {
+                               let _ = scan_result_rx.recv().await;
+                           }
+                       }
+                   )
+                });
             }
             MockDevice::serve(dev_arc, cmd_rx,
                               image_data_rx,

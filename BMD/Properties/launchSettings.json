@@ -28,6 +28,7 @@
       }
     },
     "DevAllen": {
+      "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=allen;Password=1221;Database=bmd",

@@ -9,6 +9,10 @@ impl MockBeam {
         }
     }
 
+    pub async fn is_open(&self) -> bool {
+        self.is_open
+    }
+
     pub async fn open_beam(&mut self) -> i32 {
         self.is_open = true;
         0

@@ -46,21 +46,25 @@ impl ScanController {
 #[async_trait]
 impl Scanning for ScanController {
     async fn start_scan(&self, request: Request<StartScanReq>) -> Result<Response<CmdResp>, Status> {
+        info!("get start scan request");
         let resp = self.scan_exec.start_scan(request.into_inner()).await;
         Ok(Response::new(resp))
     }
 
     async fn pause_scan(&self, request: Request<PauseScanReq>) -> Result<Response<CmdResp>, Status> {
+        info!("get pause scan request");
         let resp = self.scan_exec.pause_scan().await;
         Ok(Response::new(resp))
     }
 
     async fn resume_scan(&self, request: Request<ResumeScanReq>) -> Result<Response<CmdResp>, Status> {
+        info!("get resume scan request");
         let resp = self.scan_exec.resume_scan().await;
         Ok(Response::new(resp))
     }
 
     async fn cancel_scan(&self, request: Request<CancelScanReq>) -> Result<Response<CmdResp>, Status> {
+        info!("get stop scan request");
         let resp = self.scan_exec.stop_scan().await;
         Ok(Response::new(resp))
     }

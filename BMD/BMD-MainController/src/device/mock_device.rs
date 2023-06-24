@@ -34,7 +34,9 @@ pub struct MockDevice {
     detector_bin_threshold: [u16; 5],
     detector_bin_enable: [bool; 5],
     scan_id: Option<String>,
+    is_pause: bool,
     is_scanning: bool,
+    is_emergency_stop: bool,
     scan_result_tx: tokio::sync::broadcast::Sender<ScanResult>
     // sender: Sender<CmdMsg>,
     // recv: Receiver<CmdMsg>,
@@ -88,7 +90,9 @@ impl MockDevice {
             row_scan: mock_row_scan,
             detector_bin_threshold: [0,0,0,0,0],
             detector_bin_enable: [true, true, true, true, true],
+            is_pause: false,
             is_scanning: false,
+            is_emergency_stop: false,
             scan_id: Option::None,
             scan_result_tx,
             // sender,
@@ -111,12 +115,12 @@ impl MockDevice {
         tokio::join!(
             async move {
                 while let Some(msg) = cmd_rx.recv().await {
+                    let dd = device.clone();
                     let table = device.lock().await.mock_table.clone();
                     let arm = device.lock().await.mock_arm.clone();
                     let tube = device.lock().await.mock_tube.clone();
                     let beam = device.lock().await.mock_beam.clone();
                     let row_scan = device.lock().await.row_scan.clone();
-                    let dd = device.clone();
                     let _inner_row_scan_result = row_scan_result_inner_tx.clone();
                     let _inner_scan_result_tx = device.lock().await.scan_result_tx.clone();
                     match msg {
@@ -155,28 +159,49 @@ impl MockDevice {
                         CmdMsg::StartScan { width, length, scan_id, voltage, current, resp_tx } => {
                             if device.lock().await.is_scanning {
                                 resp_tx.send(CmdResp{code: -1, desc: "device is scanning already".to_string()}).unwrap();
+                                continue;
                             }else {
                                 resp_tx.send(CmdResp{code: 0, desc: "".to_string()}).unwrap();
                             }
 
+                            info!("About to start a new scan: {}", scan_id);
+
                             device.lock().await.is_scanning = true;
                             device.lock().await.scan_id = Option::Some(scan_id.clone());
+                            let _inner_device = device.clone();
 
                             let mut rr = _inner_row_scan_result.subscribe();
                             tokio::spawn(async move {
                                 let plans = create_scan_plan(length, width, voltage, current, table.lock().await.current_position());
                                 let mut scan_result = ScanResult{scan_id, code: 0};
                                 for plan in plans {
+                                    info!("Start one row scan");
                                     // move to position
                                     table.lock().await.move_to(plan.table_position).await;
                                     // todo: wait table to the position
-
+                                    info!("table moved to target position");
                                     // start row scan
                                     let code = row_scan.lock().await.start(plan.width, plan.voltage, plan.current).await;
+                                    info!("row scan started with code {}", code);
 
                                     // wait for row scan finish
                                     let row_result = rr.recv().await;
+
+                                    info!("One row scan finished");
+                                    // check if paused or stopped after every row scan
+                                    while dd.lock().await.is_pause {
+                                        tokio::time::sleep(Duration::from_millis(10)).await;
+                                    }
+                                    if !dd.lock().await.is_scanning {
+                                        // break loop, if stopped
+                                        break;
+                                    }
                                 }
+                                info!("Scan finished");
+                                _inner_device.lock().await.is_scanning = false;
+                                _inner_device.lock().await.scan_id = Option::None;
+
+                                tokio::time::sleep(Duration::from_millis(50)).await;
                                 // send scan result
                                 _inner_scan_result_tx.send(scan_result).expect("send scan result failed");
                             });
@@ -196,7 +221,8 @@ impl MockDevice {
                             resp_tx.send(CmdResp{code, desc: "".to_string()}).unwrap();
                         }
                         CmdMsg::GetStatus {resp_tx} => {
-                            resp_tx.send(dd.lock().await.get_status().await).unwrap();
+                            let status = device.lock().await.get_status().await;
+                            resp_tx.send(status).unwrap();
                         }
                     }
                 }
@@ -218,14 +244,16 @@ impl MockDevice {
 
     pub async fn get_status(&self) -> DeviceStatus{
         DeviceStatus{
-            table_position: 0.0,
+            table_position: self.mock_table.lock().await.current_position(),
             table_speed: 0.0,
             arm_position: 0.0,
             arm_speed: 0.0,
             is_tube_on: false,
-            is_beam_limiter_on: false,
-            is_scanning: false,
-            is_emergency_stop: false,
+            tube_voltage: 0.0,
+            tube_current: 0.0,
+            is_beam_limiter_on: self.mock_beam.lock().await.is_open().await,
+            is_scanning: self.is_scanning,
+            is_emergency_stop: self.is_emergency_stop,
         }
     }
 }
@@ -237,7 +265,7 @@ struct RowScanPlan{
     table_position: f32
 }
 
-const DETECTOR_LENGTH: f32 = 6.4;
+const DETECTOR_LENGTH: f32 = 64.0;
 
 fn create_scan_plan(scan_length: f32, scan_width: f32, voltage: f32, current: f32, initial_table_position: f32) -> Vec<RowScanPlan> {
     let mut plan = Vec::new();
