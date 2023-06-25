@@ -18,7 +18,7 @@ pub struct ScanController {
     // image_rx: broadcast::Receiver<Bytes>,
     image_tx: broadcast::Sender<Bytes>,
     // row_result_rx: broadcast::Receiver<i32>,
-    row_result_tx: broadcast::Sender<i32>,
+    row_result_tx: broadcast::Sender<RowScanFinished>,
     scan_result_tx: broadcast::Sender<ScanResult>
 }
 
@@ -27,7 +27,7 @@ impl ScanController {
                // image_rx: broadcast::Receiver<Bytes>,
                image_tx: broadcast::Sender<Bytes>,
                // row_result_rx: broadcast::Receiver<i32>,
-               row_result_tx: broadcast::Sender<i32>,
+               row_result_tx: broadcast::Sender<RowScanFinished>,
                scan_result_tx: broadcast::Sender<ScanResult>
     ) -> Self {
         let scan_exec = ScanExecutor::new(cmd_tx.clone());
@@ -138,7 +138,7 @@ impl Scanning for ScanController {
         tokio::spawn(async move {
             loop {
                 let r = row_result_rx.recv().await.unwrap();
-                match out_row_tx.send(Result::<_, Status>::Ok(RowScanFinished{code: r, scan_id: "".to_string(), desc: "".to_string() })).await {
+                match out_row_tx.send(Result::<_, Status>::Ok(r)).await {
                     Ok(_) => {}
                     Err(_) => {
                         break;

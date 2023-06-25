@@ -79,20 +79,25 @@ impl MockRowScan {
                         ss.lock().await.is_stop = false;
                         ss.lock().await.is_pause = false;
                         let count = (width / DETECTOR_WIDTH).ceil() as i32;
+                        let mut row_scan_code: i32 = 0;
                         for i in 0..count {
-                            info!("row data cout {}", i);
                             while ss.lock().await.is_pause {
                                 if ss.lock().await.is_stop {
                                     break;
                                 }
-                                sleep(Duration::from_millis(50)).await;
+                                sleep(Duration::from_millis(10)).await;
                             }
-                            if ss.lock().await.is_stop { break; }
+                            if ss.lock().await.is_stop {
+                                row_scan_code = -1;
+                                break;
+                            }
 
-                            let data = Bytes::from(vec![1,2,3,4,5]);
+                            let data = Bytes::from(vec![i as u8;2000]);
                             let r = image_tx.send(data).await;
                             match r {
-                                Ok(_) => {}
+                                Ok(_) => {
+                                    info!("sent row data cout {}", i+1);
+                                }
                                 Err(e) => {
                                     error!("send image error: {}", e);
                                 }
@@ -103,8 +108,8 @@ impl MockRowScan {
                         // row scan done, change state and send result
                         ss.lock().await.is_stop = true;
                         ss.lock().await.is_pause = false;
-                        tokio::time::sleep(Duration::from_millis(50)).await;
-                        ss.lock().await.row_scan_result.send(0).await.unwrap();
+                        tokio::time::sleep(Duration::from_millis(10)).await;
+                        ss.lock().await.row_scan_result.send(row_scan_code).await.unwrap();
                         info!("bbb");
                     });
                 }

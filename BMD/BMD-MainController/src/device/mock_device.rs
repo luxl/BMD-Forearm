@@ -16,7 +16,7 @@ use tokio::select;
 use tokio::sync::{Mutex, MutexGuard};
 use tokio::sync::mpsc::{Sender, Receiver};
 use tokio_stream::wrappers::ReceiverStream;
-use crate::controller::bmd_control::{CancelScanReq, CmdResp, DeviceStatus, PauseScanReq, RawImageData, ScanResult, StartScanReq};
+use crate::controller::bmd_control::{CancelScanReq, CmdResp, DeviceStatus, PauseScanReq, RawImageData, RowScanFinished, ScanResult, StartScanReq};
 use crate::device::{CmdMsg};
 use crate::device::mock_device::mock_arm::MockArm;
 use crate::device::mock_device::mock_beam::MockBeam;
@@ -107,7 +107,7 @@ impl MockDevice {
                        mut image_rx: Receiver<Bytes>,
                        mut row_scan_result_rx: Receiver<i32>,
                         image_out_tx: tokio::sync::broadcast::Sender<Bytes>,
-                        row_scan_result_out_tx: tokio::sync::broadcast::Sender<i32>,
+                        row_scan_result_out_tx: tokio::sync::broadcast::Sender<RowScanFinished>,
     ) {
         let device2 = device.clone();
         let device3 = device.clone();
@@ -165,6 +165,7 @@ impl MockDevice {
                             }
 
                             info!("About to start a new scan: {}", scan_id);
+                            tokio::time::sleep(Duration::from_millis(50)).await;
 
                             device.lock().await.is_scanning = true;
                             device.lock().await.scan_id = Option::Some(scan_id.clone());
@@ -181,6 +182,7 @@ impl MockDevice {
                                     // todo: wait table to the position
                                     info!("table moved to target position");
                                     // start row scan
+                                    tokio::time::sleep(Duration::from_millis(10)).await;  //can't start too fast, wait some time
                                     let code = row_scan.lock().await.start(plan.width, plan.voltage, plan.current).await;
                                     info!("row scan started with code {}", code);
 
@@ -194,6 +196,7 @@ impl MockDevice {
                                     }
                                     if !dd.lock().await.is_scanning {
                                         // break loop, if stopped
+                                        scan_result.code = -1;
                                         break;
                                     }
                                 }
@@ -201,7 +204,7 @@ impl MockDevice {
                                 _inner_device.lock().await.is_scanning = false;
                                 _inner_device.lock().await.scan_id = Option::None;
 
-                                tokio::time::sleep(Duration::from_millis(50)).await;
+                                tokio::time::sleep(Duration::from_millis(10)).await;
                                 // send scan result
                                 _inner_scan_result_tx.send(scan_result).expect("send scan result failed");
                             });
@@ -234,7 +237,8 @@ impl MockDevice {
             },
             async move {
                 while let Some(result) = row_scan_result_rx.recv().await {
-                    row_scan_result_out_tx.send(result).expect("send row scan result error");
+                    let scan_id = device2.lock().await.scan_id.clone().unwrap_or("".to_string());
+                    row_scan_result_out_tx.send(RowScanFinished{scan_id, code: result, desc: "".to_string()}).expect("send row scan result error");
                 }
             },
         );
@@ -243,6 +247,8 @@ impl MockDevice {
     }
 
     pub async fn get_status(&self) -> DeviceStatus{
+
+
         DeviceStatus{
             table_position: self.mock_table.lock().await.current_position(),
             table_speed: 0.0,

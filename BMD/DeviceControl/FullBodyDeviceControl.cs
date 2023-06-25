@@ -47,7 +47,7 @@ public class FullBodyDeviceControl: BackgroundService
             {
                 _logger.LogError("Disconnected from raw data stream. Reconnecting...");
             });
-        
+
         
         await policy.ExecuteAsync(async cancellationToken =>
         {

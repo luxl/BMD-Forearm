@@ -35,7 +35,7 @@ public class ScanControlService: IScanFlow
 
         RawImageData().Subscribe(d =>
         {
-            _logger.LogInformation("row size: {ObjCount}", d.Count);
+            _logger.LogInformation("row size: {ObjCount}, result: {XX}, scanId: {Id}", d.Item1.Count, d.Item2.Code, d.Item2.ScanId);
         });
     }
 
@@ -84,23 +84,24 @@ public class ScanControlService: IScanFlow
         throw new NotImplementedException();
     }
 
-    private IObservable<List<RawImageData>> RawImageData()
+    private IObservable<(List<RawImageData>, RowScanFinished)> RawImageData()
     {
-
-        var x = _startScanEvents.SelectMany(p =>
+        var x = _startScanEvents.Select(p =>
         {
             var (scanId, _) = p;
             return _deviceControl.ImageDataObservable
                 .Window(_deviceControl.RowScanFinishedObservable)
                 .Select(s =>
                     s.Aggregate(new List<RawImageData>(), (acc, curr) =>
-                    {
-                        acc.Add(curr);
-                        return acc;
-                    }).Do(async d => { _logger.LogInformation("get one row data"); }))
+                        {
+                            acc.Add(curr);
+                            return acc;
+                        })
+                        .Zip(_deviceControl.RowScanFinishedObservable.Take(1))
+                    )
                 .Concat()
-                .Window(_deviceControl.ScanResultObservable)
-                .Do(_ => _logger.LogInformation("all scan row data is received"));
+                .TakeUntil(_deviceControl.ScanResultObservable)
+                ;
         }).Switch();
         return x;
     }
@@ -163,7 +164,6 @@ public class ScanControlService: IScanFlow
             }));
 
         var finish = _deviceControl.ScanResultObservable
-                .Take(1)
                 .Select(r => Observable.Return(new ScanState { ScanId = Guid.Parse(r.ScanId), CurrentScanState = CurrentScanState.Idle }));
 
         return start.Merge(stop).Merge(finish).Switch();
