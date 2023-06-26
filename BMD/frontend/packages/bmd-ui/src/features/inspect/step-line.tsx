@@ -8,6 +8,7 @@ import { match } from "ts-pattern";
 interface StepItem {
   title: string,
   status: "success" | "pending" | "created",
+  isShowStatus?: boolean
   isLine: boolean
   isCurrent: boolean
 }
@@ -18,7 +19,11 @@ export const StepLine: FC<{ stepList: StepItem[] }> = ({ stepList }) => {
         <div className={style.icon}></div>
         <div className={csn(style.title, v.isLine ? style.line : "", "flex a-center")}>
           <div className={style.titleDesc}>{v.title}</div>
-          {match(v.status).with("success", () => <SuccessIcon />).with("pending", () => <PendingIcon />).otherwise(() => "")}
+          {!v.isShowStatus ?
+            match(v.status)
+              .with("success", () => <SuccessIcon />)
+              .with("pending", () => <PendingIcon />)
+              .otherwise(() => "") : ""}
         </div>
         <div className={style.children}>
           <div className={style.desc}>定位</div>
