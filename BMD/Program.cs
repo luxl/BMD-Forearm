@@ -8,6 +8,8 @@ using LinqToDB.Data;
 using Microsoft.AspNetCore.Authorization;
 using System.Text.Json.Serialization;
 using BMD.Scan;
+using BMD.SignalRHub;
+using MessagePack;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -56,6 +58,13 @@ builder.Services.AddBmdGrpcClients(builder.Configuration);
 builder.Services.AddFullBodyControlService();
 builder.Services.AddScanControlService();
 
+// signalR
+builder.Services.AddSignalR().AddMessagePackProtocol(options =>
+{
+    options.SerializerOptions = MessagePackSerializerOptions.Standard
+        .WithSecurity(MessagePackSecurity.UntrustedData);
+});
+
 
 var app = builder.Build();
 
@@ -70,6 +79,7 @@ if (app.Environment.IsProduction())
 app.UseRouting();
 app.UseAuthorization();
 
+app.MapHub<ServerEventsHub>("/events");
 
 // 'UseEndpoints' should be put before 'UseSpa' 
 app.UseEndpoints(endpoints =>
