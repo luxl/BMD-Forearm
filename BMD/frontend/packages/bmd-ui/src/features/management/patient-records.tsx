@@ -1,9 +1,8 @@
-import { dBFilter, filterBulder } from "@api/db-filter";
+import { filterBulder } from "@api/db-filter";
 import { studyApiClient } from "@api/study-api";
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom";
-import { A, F, O, pipe } from "@mobily/ts-belt";
-import { PatientStudyItem } from "@schema/patient/patient-item-schema";
-import { StudyItem, StudyResponse, studyItemSchema } from "@schema/study/study-item-schema";
+import { A, F, pipe } from "@mobily/ts-belt";
+import { StudyItem } from "@schema/study/study-item-schema";
 import style from "@styles/features/management/patient-records.module.scss";
 import { Button, Popconfirm, Table, Tooltip, message } from "antd";
 import { ColumnsType } from "antd/es/table";
@@ -80,7 +79,7 @@ export const PatientRecords: FC<{}> = () => {
       title: '检查项目',
       dataIndex: 'scanNames',
       key: 'scanNames',
-      width: 200,
+      width: 150,
       render: (scanNames: string[]) => {
         const content = pipe(
           scanNames,
