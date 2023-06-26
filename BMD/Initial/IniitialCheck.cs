@@ -19,7 +19,7 @@ namespace BMD.Initial
             CheckEnum<DataModel.Types.Patient.Sex>(db.Patient.Sexes.Select(s => s.Sex1), async (s, cancel) =>
             {
                 var sex = new PatientSchema.Sex { Sex1 = s.ToString() };
-                await db.InsertAsync(s);
+                await db.InsertAsync(sex);
             }).Wait();
 
             CheckEnum<DataModel.Types.Patient.Race>(db.Patient.Races.Select(r => r.Race1), async (r, cancel) =>

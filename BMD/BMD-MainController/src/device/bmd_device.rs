@@ -1,8 +1,10 @@
 use std::fmt::{Display, Formatter};
+use std::pin::Pin;
 use async_trait::async_trait;
+use futures_core::Stream;
 use crate::controller::bmd_control::{CancelScanReq, PauseScanReq, RawImageData, StartScanReq};
 use crate::hw_comm::rpmsg_comm::RpMsgCommunicator;
-use crate::hw_comm::{DetectorControl, ReturnCode, ScanArmControl, ScanControl, ScanTableControl, TubeControl};
+use crate::hw_comm::{DetectorControl, ReturnCode, ScanArmControl, RowScanControl, ScanTableControl, TubeControl, RowScanParam};
 
 enum ScanStatus {
     Idle,
@@ -43,16 +45,16 @@ impl ScanTableControl for BmdDevice {
     }
 }
 
-#[async_trait]
-impl ScanArmControl for BmdDevice {
-    async fn move_to(&mut self, position: f32) -> ReturnCode {
-        todo!()
-    }
-
-    async fn stop(&mut self) -> ReturnCode {
-        todo!()
-    }
-}
+// #[async_trait]
+// impl ScanArmControl for BmdDevice {
+//     async fn move_to(&mut self, position: f32) -> ReturnCode {
+//         todo!()
+//     }
+//
+//     async fn stop(&mut self) -> ReturnCode {
+//         todo!()
+//     }
+// }
 
 #[async_trait]
 impl TubeControl for BmdDevice {
@@ -77,24 +79,28 @@ impl DetectorControl for BmdDevice {
 }
 
 #[async_trait]
-impl ScanControl for BmdDevice {
-    async fn start_scan(&mut self, scan: StartScanReq) -> ReturnCode {
+impl RowScanControl for BmdDevice {
+    async fn start_row_scan(&mut self, scan: RowScanParam) -> ReturnCode {
         todo!()
     }
 
-    async fn pause_scan(&mut self, param: PauseScanReq) -> ReturnCode {
+    async fn pause_row_scan(&mut self) -> ReturnCode {
         todo!()
     }
 
-    async fn resume_scan(&mut self, param: PauseScanReq) -> ReturnCode {
+    async fn resume_row_scan(&mut self) -> ReturnCode {
         todo!()
     }
 
-    async fn cancel_scan(&mut self, param: CancelScanReq) -> ReturnCode {
+    async fn cancel_row_scan(&mut self) -> ReturnCode {
         todo!()
     }
 
-    async fn image_data(&self) -> RawImageData {
+    async fn image_data(&self) -> Pin<Box<dyn Stream<Item=RawImageData>>> {
+        todo!()
+    }
+
+    async fn row_scan_finished(&self) -> ReturnCode {
         todo!()
     }
 }

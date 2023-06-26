@@ -1,157 +1,291 @@
-use std::sync::{Arc, Mutex};
+mod mock_table;
+mod mock_arm;
+mod mock_tube;
+mod mock_beam;
+mod mock_row_scan;
+
+use std::pin::Pin;
+use std::sync::{Arc};
 use std::time::Duration;
+use async_stream::stream;
 use async_trait::async_trait;
-use crate::controller::bmd_control::{CancelScanReq, PauseScanReq, RawImageData, StartScanReq};
-use crate::hw_comm::{DetectorControl, ReturnCode, ScanArmControl, ScanControl, ScanTableControl, TubeControl};
-
-const TABLE_SPEED: f32 = 10.0;
-const ARM_SPEED: f32 = 5.0;
-
-enum InternalMsg {
-    Table{position: f32, speed: f32},
-    Arm{position: f32, speed: f32},
-}
+use bytes::Bytes;
+use futures_core::Stream;
+use futures_util::pin_mut;
+use tokio::select;
+use tokio::sync::{Mutex, MutexGuard};
+use tokio::sync::mpsc::{Sender, Receiver};
+use tokio_stream::wrappers::ReceiverStream;
+use crate::controller::bmd_control::{CancelScanReq, CmdResp, DeviceStatus, PauseScanReq, RawImageData, RowScanFinished, ScanResult, StartScanReq};
+use crate::device::{CmdMsg};
+use crate::device::mock_device::mock_arm::MockArm;
+use crate::device::mock_device::mock_beam::MockBeam;
+use crate::device::mock_device::mock_row_scan::MockRowScan;
+use crate::device::mock_device::mock_table::MockTable;
+use crate::device::mock_device::mock_tube::MockTube;
+use crate::hw_comm::{DetectorControl, ReturnCode, ScanArmControl, RowScanControl, ScanTableControl, TubeControl, RowScanParam, BeamControl};
 
 pub struct MockDevice {
-    table_position: f32,
-    table_speed: f32,
-    arm_position: f32,
-    arm_speed: f32,
-    is_tube_exp: bool,
+    mock_table: Arc<Mutex<MockTable>>,
+    mock_arm: Arc<Mutex<MockArm>>,
+    mock_tube: Arc<Mutex<MockTube>>,
+    mock_beam: Arc<Mutex<MockBeam>>,
+    row_scan: Arc<Mutex<MockRowScan>>,
     detector_bin_threshold: [u16; 5],
     detector_bin_enable: [bool; 5],
-    sender: tokio::sync::mpsc::Sender<InternalMsg>,
-    recv: tokio::sync::mpsc::Receiver<InternalMsg>
+    scan_id: Option<String>,
+    is_pause: bool,
+    is_scanning: bool,
+    is_emergency_stop: bool,
+    scan_result_tx: tokio::sync::broadcast::Sender<ScanResult>
+    // sender: Sender<CmdMsg>,
+    // recv: Receiver<CmdMsg>,
+    // image_data_rx: Receiver<Bytes>,
+    // row_scan_result_rx: Receiver<i32>,
 }
 
+
 impl MockDevice {
-    pub fn new() -> Self {
-        let (sender, recv) = tokio::sync::mpsc::channel(16);
+    pub fn new(image_data_tx: Sender<Bytes>, row_scan_result_tx: Sender<i32>, scan_result_tx: tokio::sync::broadcast::Sender<ScanResult>) -> Self {
+        // let (sender, recv) = tokio::sync::mpsc::channel(16);
+
+        let (table_tx, table_rx) = tokio::sync::mpsc::channel(2);
+        let mock_table = Arc::new(Mutex::new(MockTable::new(table_tx)));
+        let table_clone = mock_table.clone();
+        tokio::spawn(async move {
+           MockTable::serve(table_clone, table_rx).await;
+        });
+
+        let (arm_tx, arm_rx) = tokio::sync::mpsc::channel(2);
+        let mock_arm = Arc::new(Mutex::new(MockArm::new(arm_tx)));
+        let arm_clone = mock_arm.clone();
+        tokio::spawn(async move {
+            MockArm::serve(arm_clone, arm_rx).await;
+        });
+
+        let mock_tube = Arc::new(Mutex::new(MockTube::new()));
+        let mock_beam = Arc::new(Mutex::new(MockBeam::new()));
+
+        let (mock_scan_tx, mock_scan_rx) = tokio::sync::mpsc::channel(4);
+        // let (image_data_tx, image_data_rx) = tokio::sync::mpsc::channel(16);
+        // let (row_scan_result_tx, row_scan_result_rx) = tokio::sync::mpsc::channel(4);
+        let mock_row_scan = Arc::new(Mutex::new(MockRowScan::new(
+            mock_arm.clone(),
+            mock_tube.clone(),
+            mock_beam.clone(),
+            mock_scan_tx,
+            image_data_tx,
+            row_scan_result_tx
+        )));
+        let row_scan_clone = mock_row_scan.clone();
+        tokio::spawn(async move {
+           MockRowScan::serve(row_scan_clone, mock_scan_rx).await;
+        });
+
         Self{
-            table_position: 0.0,
+            mock_table,
+            mock_arm,
+            mock_tube,
+            mock_beam,
+            row_scan: mock_row_scan,
+            detector_bin_threshold: [0,0,0,0,0],
+            detector_bin_enable: [true, true, true, true, true],
+            is_pause: false,
+            is_scanning: false,
+            is_emergency_stop: false,
+            scan_id: Option::None,
+            scan_result_tx,
+            // sender,
+            // recv,
+            // image_data_rx,
+            // row_scan_result_rx
+        }
+    }
+
+    pub async fn serve(device: Arc<Mutex<MockDevice>>,
+                       mut cmd_rx: Receiver<CmdMsg>,
+                       mut image_rx: Receiver<Bytes>,
+                       mut row_scan_result_rx: Receiver<i32>,
+                        image_out_tx: tokio::sync::broadcast::Sender<Bytes>,
+                        row_scan_result_out_tx: tokio::sync::broadcast::Sender<RowScanFinished>,
+    ) {
+        let device2 = device.clone();
+        let device3 = device.clone();
+        let row_scan_result_inner_tx = row_scan_result_out_tx.clone();
+        tokio::join!(
+            async move {
+                while let Some(msg) = cmd_rx.recv().await {
+                    let dd = device.clone();
+                    let table = device.lock().await.mock_table.clone();
+                    let arm = device.lock().await.mock_arm.clone();
+                    let tube = device.lock().await.mock_tube.clone();
+                    let beam = device.lock().await.mock_beam.clone();
+                    let row_scan = device.lock().await.row_scan.clone();
+                    let _inner_row_scan_result = row_scan_result_inner_tx.clone();
+                    let _inner_scan_result_tx = device.lock().await.scan_result_tx.clone();
+                    match msg {
+                        CmdMsg::TableMove {position, speed, resp_tx} => {
+                            let code = table.lock().await.move_to(position).await;
+                            resp_tx.send(CmdResp{code, desc: "".to_string()}).unwrap();
+                        },
+                        CmdMsg::TableStop{resp_tx} => {
+                            let code = table.lock().await.stop().await;
+                            resp_tx.send(CmdResp{code, desc: "".to_string()}).unwrap();
+                        },
+                        CmdMsg::ArmMove {position, speed, resp_tx} => {
+                            let code = arm.lock().await.move_to(position).await;
+                            resp_tx.send(CmdResp { code, desc: "".to_string() }).unwrap();
+                        },
+                        CmdMsg::ArmStop{resp_tx} => {
+                            let code = arm.lock().await.stop().await;
+                            resp_tx.send(CmdResp { code, desc: "".to_string() }).unwrap();
+                        },
+                        CmdMsg::TubeStartExp {voltage, current, resp_tx} => {
+                            let code = tube.lock().await.start_exp(voltage, current);
+                            resp_tx.send(CmdResp { code, desc: "".to_string() }).unwrap();
+                        },
+                        CmdMsg::TubeStopExp {resp_tx} => {
+                            let code = tube.lock().await.stop_exp();
+                            resp_tx.send(CmdResp { code, desc: "".to_string() }).unwrap();
+                        },
+                        CmdMsg::BeamOpen { resp_tx } => {
+                            let code = beam.lock().await.open_beam().await;
+                            resp_tx.send(CmdResp{code, desc: "".to_string()}).unwrap()
+                        }
+                        CmdMsg::BeamClose { resp_tx } => {
+                            let code = beam.lock().await.close_beam().await;
+                            resp_tx.send(CmdResp{code, desc: "".to_string()}).unwrap()
+                        }
+                        CmdMsg::StartScan { width, length, scan_id, voltage, current, resp_tx } => {
+                            if device.lock().await.is_scanning {
+                                resp_tx.send(CmdResp{code: -1, desc: "device is scanning already".to_string()}).unwrap();
+                                continue;
+                            }else {
+                                resp_tx.send(CmdResp{code: 0, desc: "".to_string()}).unwrap();
+                            }
+
+                            info!("About to start a new scan: {}", scan_id);
+                            tokio::time::sleep(Duration::from_millis(50)).await;
+
+                            device.lock().await.is_scanning = true;
+                            device.lock().await.scan_id = Option::Some(scan_id.clone());
+                            let _inner_device = device.clone();
+
+                            let mut rr = _inner_row_scan_result.subscribe();
+                            tokio::spawn(async move {
+                                let plans = create_scan_plan(length, width, voltage, current, table.lock().await.current_position());
+                                let mut scan_result = ScanResult{scan_id, code: 0};
+                                for plan in plans {
+                                    info!("Start one row scan");
+                                    // move to position
+                                    table.lock().await.move_to(plan.table_position).await;
+                                    // todo: wait table to the position
+                                    info!("table moved to target position");
+                                    // start row scan
+                                    tokio::time::sleep(Duration::from_millis(10)).await;  //can't start too fast, wait some time
+                                    let code = row_scan.lock().await.start(plan.width, plan.voltage, plan.current).await;
+                                    info!("row scan started with code {}", code);
+
+                                    // wait for row scan finish
+                                    let row_result = rr.recv().await;
+
+                                    info!("One row scan finished");
+                                    // check if paused or stopped after every row scan
+                                    while dd.lock().await.is_pause {
+                                        tokio::time::sleep(Duration::from_millis(10)).await;
+                                    }
+                                    if !dd.lock().await.is_scanning {
+                                        // break loop, if stopped
+                                        scan_result.code = -1;
+                                        break;
+                                    }
+                                }
+                                info!("Scan finished");
+                                _inner_device.lock().await.is_scanning = false;
+                                _inner_device.lock().await.scan_id = Option::None;
+
+                                tokio::time::sleep(Duration::from_millis(10)).await;
+                                // send scan result
+                                _inner_scan_result_tx.send(scan_result).expect("send scan result failed");
+                            });
+                        }
+                        CmdMsg::PauseScan { resp_tx } => {
+                            let code = row_scan.lock().await.pause().await;
+                            resp_tx.send(CmdResp{code, desc: "".to_string()}).unwrap();
+                        }
+                        CmdMsg::ResumeScan { resp_tx } => {
+                            let code = row_scan.lock().await.resume().await;
+                            resp_tx.send(CmdResp{code, desc: "".to_string()}).unwrap();
+                        }
+                        CmdMsg::StopScan { resp_tx } => {
+                            let code = row_scan.lock().await.stop().await;
+                            device.lock().await.is_scanning = false;
+                            device.lock().await.scan_id = Option::None;
+                            resp_tx.send(CmdResp{code, desc: "".to_string()}).unwrap();
+                        }
+                        CmdMsg::GetStatus {resp_tx} => {
+                            let status = device.lock().await.get_status().await;
+                            resp_tx.send(status).unwrap();
+                        }
+                    }
+                }
+            },
+            async move {
+                while let Some(img) = image_rx.recv().await {
+                    image_out_tx.send(img).expect("send img error");
+                }
+            },
+            async move {
+                while let Some(result) = row_scan_result_rx.recv().await {
+                    let scan_id = device2.lock().await.scan_id.clone().unwrap_or("".to_string());
+                    row_scan_result_out_tx.send(RowScanFinished{scan_id, code: result, desc: "".to_string()}).expect("send row scan result error");
+                }
+            },
+        );
+
+
+    }
+
+    pub async fn get_status(&self) -> DeviceStatus{
+
+
+        DeviceStatus{
+            table_position: self.mock_table.lock().await.current_position(),
             table_speed: 0.0,
             arm_position: 0.0,
             arm_speed: 0.0,
-            is_tube_exp: false,
-            detector_bin_threshold: [0,0,0,0,0],
-            detector_bin_enable: [true, true, true, true, true],
-            sender,
-            recv
-        }
-    }
-
-    pub async fn serve(&mut self) {
-        while let Some(msg) = self.recv.recv().await {
-            match msg {
-                InternalMsg::Table {position, speed} => {
-                    if self.table_speed == 0.0 {
-                        return;
-                    }
-                    self.table_position = position;
-                } ,
-                InternalMsg::Arm {position, speed} =>  self.arm_position = position
-            }
+            is_tube_on: false,
+            tube_voltage: 0.0,
+            tube_current: 0.0,
+            is_beam_limiter_on: self.mock_beam.lock().await.is_open().await,
+            is_scanning: self.is_scanning,
+            is_emergency_stop: self.is_emergency_stop,
         }
     }
 }
 
-#[async_trait]
-impl ScanTableControl for MockDevice {
-    async fn move_to(&mut self, position: f32) -> ReturnCode {
-        self.table_speed = TABLE_SPEED;
-        let sender = self.sender.clone();
-        let mut current_position = self.table_position;
-
-        tokio::spawn(async move {
-            while current_position < position {
-                current_position += TABLE_SPEED;
-                if current_position > position {
-                    current_position = position;
-                }
-                let _ = sender.send(InternalMsg::Table { position: current_position, speed: TABLE_SPEED }).await;
-                tokio::time::sleep(Duration::from_millis(10)).await;
-                ()
-            }
-        });
-
-        return 0
-    }
-
-    async fn stop(&mut self) -> ReturnCode {
-        self.table_speed = 0.0;
-        return  0
-    }
+struct RowScanPlan{
+    width: f32,
+    voltage: f32,
+    current: f32,
+    table_position: f32
 }
 
-#[async_trait]
-impl ScanArmControl for MockDevice {
-    async fn move_to(&mut self, position: f32) -> ReturnCode {
-        self.arm_speed = ARM_SPEED;
-        let tx = self.sender.clone();
-        let mut current_pos = self.arm_position;
+const DETECTOR_LENGTH: f32 = 64.0;
 
-        tokio::spawn(async move {
-            while current_pos < position {
-                current_pos += TABLE_SPEED;
-                if current_pos > position {
-                    current_pos = position;
-                }
-                let _ = tx.send(InternalMsg::Arm { position: current_pos, speed: TABLE_SPEED }).await;
-                tokio::time::sleep(Duration::from_millis(10)).await;
-                ()
-            }
-        });
-
-        return 0
+fn create_scan_plan(scan_length: f32, scan_width: f32, voltage: f32, current: f32, initial_table_position: f32) -> Vec<RowScanPlan> {
+    let mut plan = Vec::new();
+    let mut left_scan_length = scan_length;
+    let mut table_position = initial_table_position;
+    while left_scan_length > 0.0 {
+        plan.push(RowScanPlan{width: scan_width, voltage, current, table_position});
+        left_scan_length -= DETECTOR_LENGTH;
+        let step = match left_scan_length > DETECTOR_LENGTH {
+            true => {DETECTOR_LENGTH}
+            false => {left_scan_length}
+        };
+        table_position += step;
     }
 
-    async fn stop(&mut self) -> ReturnCode {
-        self.arm_speed = 0.0;
-        return 0
-    }
-}
-
-#[async_trait]
-impl TubeControl for MockDevice {
-    async fn exposure(&mut self, voltage: f32, current: f32) -> ReturnCode {
-        todo!()
-    }
-
-    async fn stop_exp(&mut self) -> ReturnCode {
-        todo!()
-    }
-}
-
-#[async_trait]
-impl DetectorControl for MockDevice {
-    async fn set_bin_threshold(&mut self, index: u8, threshold: u16) -> ReturnCode {
-        todo!()
-    }
-
-    async fn set_bin_enable(&mut self, index: u8, enabled: bool) -> ReturnCode {
-        todo!()
-    }
-}
-
-#[async_trait]
-impl ScanControl for MockDevice {
-    async fn start_scan(&mut self, scan: StartScanReq) -> ReturnCode {
-        todo!()
-    }
-
-    async fn pause_scan(&mut self, param: PauseScanReq) -> ReturnCode {
-        todo!()
-    }
-
-    async fn resume_scan(&mut self, param: PauseScanReq) -> ReturnCode {
-        todo!()
-    }
-
-    async fn cancel_scan(&mut self, param: CancelScanReq) -> ReturnCode {
-        todo!()
-    }
-
-    async fn image_data(&self) -> RawImageData {
-        todo!()
-    }
+    plan
 }

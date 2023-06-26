@@ -14,13 +14,26 @@ public static class Extension
             throw new ArgumentException("BMD Grpc address can not be null.");
         }
 
-        var grpcUri = new Uri(addr);
-        services.AddGrpcClient<ScanTable.ScanTableClient>(o => o.Address = grpcUri).EnableCallContextPropagation();
-        services.AddGrpcClient<ScanArm.ScanArmClient>(o => o.Address = grpcUri).EnableCallContextPropagation();
-        services.AddGrpcClient<Scanning.ScanningClient>(o => o.Address = grpcUri).EnableCallContextPropagation();
-        services.AddGrpcClient<Tube.TubeClient>(o => o.Address = grpcUri).EnableCallContextPropagation();
-        services.AddGrpcClient<Status.StatusClient>(o => o.Address = grpcUri).EnableCallContextPropagation();
+        var logFactory = LoggerFactory.Create(x =>
+            x.AddConsole().AddFilter(l => l >=LogLevel.Error));
 
+        var grpcUri = new Uri(addr);
+        services.AddGrpcClient<ScanTable.ScanTableClient>(o => o.Address = grpcUri)
+            .ConfigureChannel(o => 
+                o.LoggerFactory = logFactory);
+        services.AddGrpcClient<ScanArm.ScanArmClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
+        services.AddGrpcClient<Scanning.ScanningClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
+        services.AddGrpcClient<Tube.TubeClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
+        services.AddGrpcClient<Status.StatusClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
+
+        return services;
+    }
+
+    public static IServiceCollection AddFullBodyControlService(this IServiceCollection services)
+    {
+        services.AddSingleton<FullBodyDeviceControl>();
+        services.AddHostedService<FullBodyDeviceControl>(provider =>
+            provider.GetService<FullBodyDeviceControl>() ?? throw new InvalidOperationException());
         return services;
     }
 }
@@ -47,5 +60,10 @@ public static class Helper
                 return Observable.Empty<TResult>();
             });
         });
+    }
+
+    public static bool IsSucceed(this CmdResp source)
+    {
+        return source.Code == 0;
     }
 }

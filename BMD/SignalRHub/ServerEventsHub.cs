@@ -1,0 +1,48 @@
+using Microsoft.AspNetCore.SignalR;
+
+namespace BMD.SignalRHub;
+
+public interface INotifyEvent
+{
+    public Task Notify<T>(T e);
+}
+
+public class ServerEventsHub: Hub
+{
+}
+
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
+public class SignalRSubjectAttribute : Attribute
+{
+    public string Subject { get; }
+
+    public SignalRSubjectAttribute(string subject)
+    {
+        Subject = subject;
+    }
+}
+
+public class EventNotificator: INotifyEvent
+{
+    private readonly IHubContext<ServerEventsHub> _hubContext;
+
+    public EventNotificator(IHubContext<ServerEventsHub> hubContext)
+    {
+        _hubContext = hubContext;
+    }
+
+    public async Task Notify<T>(T e)
+    {
+        var attr = Attribute.GetCustomAttributes(typeof(T)).Single(t => t is SignalRSubjectAttribute);
+        var subject = attr switch
+        {
+            SignalRSubjectAttribute a => a.Subject,
+            _ => throw new ArgumentException("Missing SignalRSubjectAttribute")
+        };
+
+        await _hubContext.Clients.All.SendAsync(subject, e);
+        
+
+        throw new NotImplementedException();
+    }
+}
