@@ -86,6 +86,7 @@ public class StudyController : ControllerBase
     public async Task<IActionResult> AddStudy([FromBody] HttpStudy httpStudy, CancellationToken cancel)
     {
         var study = await httpStudy.ToStudy(db, cancel);
+        // TODO : Check Operator ID for User
 
         if (study.RiskFactorId == null)
         {
@@ -110,7 +111,7 @@ public class StudyController : ControllerBase
     }
 
     [HttpPost("{id}/copy/protocol/{protocolId}/{index}")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ProtocolSchema.Protocol))]
     public async Task<IActionResult> CopyProtocolToStudy([FromRoute] Guid id, [FromRoute] int index, [FromRoute] Guid protocolId, CancellationToken cancel)
     {
         var protocol = await db.Protocol.Protocols.FindAsync(protocolId, cancel);
@@ -126,7 +127,7 @@ public class StudyController : ControllerBase
     }
 
     [HttpPost("{id}/copy/protocol/{protocolId}/last")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ProtocolSchema.Protocol))]
     public async Task<IActionResult> CopyProtocolToStudyLast([FromRoute] Guid id, [FromRoute] Guid protocolId, CancellationToken cancel)
     {
         var protocol = await db.Protocol.Protocols.FindAsync(protocolId, cancel);
