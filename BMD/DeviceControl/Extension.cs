@@ -14,12 +14,17 @@ public static class Extension
             throw new ArgumentException("BMD Grpc address can not be null.");
         }
 
+        var logFactory = LoggerFactory.Create(x =>
+            x.AddConsole().AddFilter(l => l >=LogLevel.Error));
+
         var grpcUri = new Uri(addr);
-        services.AddGrpcClient<ScanTable.ScanTableClient>(o => o.Address = grpcUri);
-        services.AddGrpcClient<ScanArm.ScanArmClient>(o => o.Address = grpcUri);
-        services.AddGrpcClient<Scanning.ScanningClient>(o => o.Address = grpcUri);
-        services.AddGrpcClient<Tube.TubeClient>(o => o.Address = grpcUri);
-        services.AddGrpcClient<Status.StatusClient>(o => o.Address = grpcUri);
+        services.AddGrpcClient<ScanTable.ScanTableClient>(o => o.Address = grpcUri)
+            .ConfigureChannel(o => 
+                o.LoggerFactory = logFactory);
+        services.AddGrpcClient<ScanArm.ScanArmClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
+        services.AddGrpcClient<Scanning.ScanningClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
+        services.AddGrpcClient<Tube.TubeClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
+        services.AddGrpcClient<Status.StatusClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
 
         return services;
     }

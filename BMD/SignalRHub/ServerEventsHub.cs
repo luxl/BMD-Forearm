@@ -9,16 +9,12 @@ public interface INotifyEvent
 
 public class ServerEventsHub: Hub
 {
-    public async Task SendEvent(string subject, IEnumerable<byte> payload)
-    {
-        await Clients.All.SendAsync(subject, payload);
-    }
 }
 
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
 public class SignalRSubjectAttribute : Attribute
 {
-    private string Subject;
+    public string Subject { get; }
 
     public SignalRSubjectAttribute(string subject)
     {
@@ -37,7 +33,15 @@ public class EventNotificator: INotifyEvent
 
     public async Task Notify<T>(T e)
     {
-        var atrs = Attribute.GetCustomAttributes(typeof(T)).Where(t => t is SignalRSubjectAttribute);
+        var attr = Attribute.GetCustomAttributes(typeof(T)).Single(t => t is SignalRSubjectAttribute);
+        var subject = attr switch
+        {
+            SignalRSubjectAttribute a => a.Subject,
+            _ => throw new ArgumentException("Missing SignalRSubjectAttribute")
+        };
+
+        await _hubContext.Clients.All.SendAsync(subject, e);
+        
 
         throw new NotImplementedException();
     }

@@ -64,6 +64,7 @@ builder.Services.AddSignalR().AddMessagePackProtocol(options =>
     options.SerializerOptions = MessagePackSerializerOptions.Standard
         .WithSecurity(MessagePackSecurity.UntrustedData);
 });
+builder.Services.AddEventNotificatorService();
 
 
 var app = builder.Build();
