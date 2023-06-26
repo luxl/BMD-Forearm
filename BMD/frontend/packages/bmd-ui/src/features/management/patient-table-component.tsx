@@ -7,10 +7,11 @@ import { PatientFilterAtom, RefreshImageManagementPageAtom } from "@atoms/patien
 import { A, F, pipe } from "@mobily/ts-belt";
 import { PatientStudyItem } from "@schema/patient/patient-item-schema";
 import style from "@styles/features/management/patient-table.module.scss";
-import { Button, Popconfirm, Table, message } from "antd";
+import { Button, Popconfirm, Skeleton, Spin, Table, message } from "antd";
 import { ColumnsType } from "antd/es/table";
 import { PaginationProps } from "antd/lib/pagination";
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react";
+import { loadable } from "jotai/utils";
 import { DateTime } from "luxon";
 import { FC, useEffect, useState } from "react";
 import { match } from "ts-pattern";
@@ -22,13 +23,15 @@ type DataType = PatientStudyItem & {
 
 export const PatientTableComponent: FC<{}> = () => {
   const [data, setData] = useState<DataType[]>([])
-  const patients = useAtomValue(PatientAsyncAtom)
+  const loadableAtom = loadable(PatientAsyncAtom)
+  const [patientsLoadable] = useAtom(loadableAtom)
   const setPatients = useSetAtom(PatientAtom)
   const refresh = useSetAtom(RefreshImageManagementPageAtom)
   const [selectedPatientIds, setSelectedPatientIds] = useAtom(SelectedPatientStudyAtom)
   const [filter, setFilter] = useAtom(PatientFilterAtom)
   const [isChangePatient, setChangePatient] = useState(false)
   const [changeId, setChangeId] = useState<string>("")
+  const patients = patientsLoadable.state === "hasData" ? patientsLoadable.data : { value: [], totalPage: 0 }
 
   useEffect(() => {
     const x = pipe(
@@ -133,6 +136,14 @@ export const PatientTableComponent: FC<{}> = () => {
       }
     },
   ]
+  if (patientsLoadable.state === 'loading') {
+    return <div style={{ padding: "2.4rem", position: "relative", width: "100%" }}>
+      <Spin size="default" style={{ position: "absolute", left: "50%", top: "40%" }} />
+      {[1, 2, 3, 4, 5, 6, 7,].map((v, k) => {
+        return <Skeleton.Input block active key={k} style={{ marginBottom: "1.6rem" }} />
+      })}
+    </div>
+  }
   return (
     <>
       <Table
@@ -154,7 +165,12 @@ export const PatientTableComponent: FC<{}> = () => {
           showQuickJumper: true,
           onChange: pageChange
         }} />
-      <PatientChange id={changeId} open={isChangePatient} setOpen={setChangePatient} />
+      <PatientChange
+        id={changeId}
+        open={isChangePatient}
+        setOpen={setChangePatient}
+        setChangeId={setChangeId}
+      />
     </>
   )
 }

@@ -4,7 +4,7 @@ import { makeApi, makeEndpoint, Zodios } from "@zodios/core";
 const loginEndPoint = makeEndpoint({
   method: "post",
   alias: "login",
-  path: "/api/login",
+  path: "/api/User/login",
   parameters: [{ name: "filter-patient-study", type: "Body", schema: loginSchema }],
   response: userInfoSchema,
 })

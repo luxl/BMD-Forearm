@@ -1,7 +1,7 @@
 import { FC, useState } from "react";
 import style from "@styles/features/inspect/follow-up-image.module.scss"
 import csn from "classnames"
-import { Button, Table } from "antd";
+import { Button, Table, Tooltip } from "antd";
 import { ColumnsType } from "antd/es/table";
 import { StudyItem } from "@schema/study/study-item-schema";
 import { DateTime } from "luxon";
@@ -25,7 +25,7 @@ export const FollowUpImage: FC<{}> = () => {
       requestingDepartmentId: "",
       riskFactorId: null,
       createdAt: null,
-      scanNames: ["左侧股骨", "正位脊柱"]
+      scanNames: ["左侧股骨", "正位脊柱", "正位脊柱", "正位脊柱"]
     },
     {
       key: '2',
@@ -73,8 +73,11 @@ const columns: ColumnsType<DataType> = [
     title: '检查项目',
     dataIndex: 'scanNames',
     key: 'scanNames',
+    width: 180,
     render: (scanNames: string[]) => <div>
-      {scanNames.join("+")}
+      <Tooltip title={scanNames.join("+")}>
+        <div className={style.scanName}>{scanNames.join("+")}</div>
+      </Tooltip>
     </div>,
   },
   {
@@ -82,7 +85,7 @@ const columns: ColumnsType<DataType> = [
     dataIndex: 'createdAt',
     key: 'createdAt',
     render: (createdAt) => {
-      return <div>{DateTime.fromISO(createdAt).toFormat('yyyy/LL/dd')}</div>
+      return <div>{createdAt ? DateTime.fromISO(createdAt).toFormat('yyyy/LL/dd') : "_"}</div>
     }
   },
   {
