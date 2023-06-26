@@ -116,13 +116,14 @@ builder.Services.ConfigureApplicationCookie(options =>
             context.Response.StatusCode = 403;
             return Task.FromResult(0);
         },
-        OnRedirectToLogin = context =>
+/*        OnRedirectToLogin = context =>
         {
             context.Response.StatusCode = 401;
             return Task.FromResult(0);
-        }
+        }*/
     };
 
+    options.LoginPath = "/login";
     options.SlidingExpiration = true;
 });
 
@@ -160,19 +161,34 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+/*app.UseWhen(context =>
+    context.Request.Path.StartsWithSegments("/api"),
+    appBuilder =>
+    {
+        appBuilder.UseAuthentication();
+        appBuilder.UseAuthorization();
+    }
+);*/
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 
 // 'UseEndpoints' should be put before 'UseSpa' 
-app.UseEndpoints(e => e.MapControllers());
+app.UseEndpoints(e =>
+{
+    e.MapControllers();
+});
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
+
     app.UseSpa(spa =>
     {
+
         spa.UseProxyToSpaDevelopmentServer("http://localhost:6600");
+        
     });
 }
 else
