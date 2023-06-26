@@ -31,6 +31,9 @@ public class ScanControlService: IScanFlow
         {
             _scanState.OnNext(s);
             _logger.LogInformation("current scan state is {ScanState}", s.CurrentScanState);
+        }, exception =>
+        {
+            _logger.LogCritical("scan control observable error: {Exp}!", exception);
         });
 
         RawImageData().Subscribe(d =>
@@ -150,7 +153,7 @@ public class ScanControlService: IScanFlow
                         })).Switch();
                 }).Switch().Publish().RefCount();
                 
-                return s1.Merge(pause).Merge(resume);
+                return s1.Merge(pause).Merge(resume).Catch((Exception e) => Observable.Empty<ScanState>());
             });
         
         var stop = _stopEvents.Select(scanId => Observable.FromAsync(async () =>
