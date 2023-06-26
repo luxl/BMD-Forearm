@@ -47,7 +47,7 @@ export const FollowUpImage: FC<{}> = () => {
   return <div className={style.main}>
     <div className={style.theme}>随访影像</div>
     <div className={style.content}>
-      <div className={csn(style.left, data.length === 0 ? "hidden" : "")}>
+      <div className={csn(style.left, showStudyList ? style.show : "", data.length === 0 ? "hidden" : "")}>
         <div className={csn(style.tableBox, showStudyList ? style.showTable : "", "flex ")}>
           <div className={style.table}>
             <Table
@@ -58,12 +58,13 @@ export const FollowUpImage: FC<{}> = () => {
               size="large"
             />
           </div>
-          <Button className={style.btn} type="text" onClick={() => setStudyList(!showStudyList)}>
+          <Button className={style.btn} type="text"
+            onClick={() => setStudyList(!showStudyList)}>
             {!showStudyList ? <DownOutlined /> : <UpOutlined />}
           </Button>
         </div>
       </div>
-      <div className={style.image}>image</div>
+      <div className={style.image}>图像</div>
     </div>
   </div>
 }

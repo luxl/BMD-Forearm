@@ -8,6 +8,7 @@ import csn from "classnames"
 import { FC } from "react"
 import { useLocation } from "wouter"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
+import { CurrentImage } from "@features/inspect/current-image"
 
 export const Inspect: FC<{
   protocolId: string
@@ -38,6 +39,8 @@ export const Inspect: FC<{
       <div className={csn(style.top, "flex")}>
         <div className={style.auxiliary}>
           <PositionAssistance />
+          {/* 当前影像 */}
+          {/* <CurrentImage /> */}
         </div>
         <div className={style.followUp}>
           <FollowUpImage />
