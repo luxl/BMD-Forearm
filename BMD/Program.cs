@@ -6,6 +6,8 @@ using DataModel;
 using LinqToDB;
 using LinqToDB.AspNet;
 using LinqToDB.Data;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi.Models;
@@ -65,15 +67,7 @@ Func<DataOptions, DataOptions> dbConfig = new((options) =>
 
 builder.Services.AddLinqToDBContext<BmdDb>((provicer, option) => dbConfig(option));
 
-builder.Services.AddAuthorization(options =>
-{
-    options.FallbackPolicy = new AuthorizationPolicyBuilder()
-        .RequireAuthenticatedUser()
-        .Build();
-});
-
 builder.Services.AddTransient(typeof(DataConnection), typeof(BmdDb));
-
 
 //builder.Services.AddSingleton<BmdConnectionFactory>();
 
@@ -115,9 +109,28 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.HttpOnly = true;
     options.ExpireTimeSpan = TimeSpan.FromHours(12);
 
-    options.LoginPath = "/login";
-    options.AccessDeniedPath = "/access-denied";
+    options.Events = new CookieAuthenticationEvents
+    {
+        OnRedirectToAccessDenied = context =>
+        {
+            context.Response.StatusCode = 403;
+            return Task.FromResult(0);
+        },
+        OnRedirectToLogin = context =>
+        {
+            context.Response.StatusCode = 401;
+            return Task.FromResult(0);
+        }
+    };
+
     options.SlidingExpiration = true;
+});
+
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
 });
 
 builder.Services.AddSingleton<IniitialCheck>();
@@ -152,7 +165,7 @@ app.UseAuthorization();
 
 
 // 'UseEndpoints' should be put before 'UseSpa' 
-app.MapControllers();
+app.UseEndpoints(e => e.MapControllers());
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

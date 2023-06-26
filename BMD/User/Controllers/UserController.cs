@@ -25,7 +25,6 @@ public class UserController : ControllerBase
 
 
     [HttpPost("check")]
-    [Authorize]
     public IActionResult Check()
     {
         return Ok();
@@ -105,7 +104,6 @@ public class UserController : ControllerBase
     }
 
     [HttpPost("logout")]
-    [Authorize]
     public async Task<IActionResult> Logout()
     {
         await _signInManager.SignOutAsync();
