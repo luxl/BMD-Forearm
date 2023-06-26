@@ -24,7 +24,8 @@ namespace BMD.Controllers.Patient
     {
         public required Guid Id { get; init; }
         public required string Name { get; init; }
-        public required DataModel.Types.Patient.Sex CurrentSex { get; init; }
+        public required string CurrentSex { get; init; }
+        //public required DataModel.Types.Patient.Sex CurrentSex { get; init; }
         public required byte CurrentHeight { get; init; }
         public required byte CurrentWeight { get; init; }
 
@@ -39,7 +40,9 @@ namespace BMD.Controllers.Patient
                 _birthday = value;
             }
         }
-        public required DataModel.Types.Patient.Race Race { get; init; }
+        public required string Race { get; init; }
+
+        //public required DataModel.Types.Patient.Race Race { get; init; }
         public required string ContactPhoneNumber { get; init; }
         public string? Address { get; init; }
         public DateTimeOffset? RegisterTime { get; init; }
