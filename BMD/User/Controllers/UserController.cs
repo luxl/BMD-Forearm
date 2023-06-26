@@ -90,7 +90,10 @@ public class UserController : ControllerBase
                            input.Password, input.RememberMe, lockoutOnFailure: true);
         if (result.Succeeded)
         {
-            return Ok();
+            var user = (await _userManager.FindByNameAsync(input.UserName)) ?? throw new Exception("_userManager.FindByNameAsync is null");
+
+            var role = await _userManager.GetRolesAsync(user);
+            return Ok(role);
         }
         if (result.IsLockedOut)
         {
