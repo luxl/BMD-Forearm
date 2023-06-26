@@ -12,8 +12,8 @@ namespace BMD.Controllers.Study
         public required float? PatientHight { get; init; }
         public required float? PatientWeight { get; init; }
         public required Guid OperatorId { get; init; }
-        public required Guid RequestingDoctorId { get; init; }
-        public required Guid RequestingDepartmentId { get; init; }
+        public required Guid? RequestingDoctorId { get; init; }
+        public required Guid? RequestingDepartmentId { get; init; }
         public required Guid? RiskFactorId { get; init; }
         public required DateTimeOffset? CreatedAt { get; init; }
         public string[]? ScanNames { get; init; }

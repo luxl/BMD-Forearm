@@ -155,7 +155,7 @@ public class PatientController : ControllerBase
 
             if (upPatient.RiskFactor != null)
             {
-                await upPatient.RiskFactor.ToRiskFactor(upPatient.Id).InsertToDbAsync(db, cancel);
+                await upPatient.RiskFactor.ToRiskFactor(upPatient.Id).UpdateDbAsync(db, cancel);
             }
             await trans.CommitAsync(cancel);
 

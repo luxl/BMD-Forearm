@@ -43,8 +43,8 @@ namespace DataModel
 			[Column("patient_high"                                  )] public required float			PatientHigh            { get; set; } // real
 			[Column("patient_weight"                                )] public required float			PatientWeight          { get; set; } // real
 			[Column("operator_id"                                   )] public required Guid				OperatorId             { get; set; } // uuid
-			[Column("requesting_doctor_id"                          )] public required Guid				RequestingDoctorId     { get; set; } // uuid
-			[Column("requesting_department_id"                      )] public required Guid				RequestingDepartmentId { get; set; } // uuid
+			[Column("requesting_doctor_id"                          )] public required Guid?			RequestingDoctorId     { get; set; } // uuid
+			[Column("requesting_department_id"                      )] public required Guid?			RequestingDepartmentId { get; set; } // uuid
 			[Column("risk_factor_id"                                )] public required Guid?			RiskFactorId           { get; set; } // uuid
             [Column("created_at"				 , CanBeNull = false)] public required DateTimeOffset	CreatedAt			   { get; set; } // 
 
@@ -54,7 +54,7 @@ namespace DataModel
             /// study_operator_id_fkey
             /// </summary>
             [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(OperatorId), OtherKey = nameof(UserSchema.Operator.Id))]
+            [Association(CanBeNull = false, ThisKey = nameof(OperatorId), OtherKey = nameof(UserSchema.Operator.OperatorId))]
 			public UserSchema.Operator Operator { get; set; } = null!;
 
             /// <summary>
@@ -83,14 +83,14 @@ namespace DataModel
             /// </summary>
             [JsonIgnore]
             [Association(CanBeNull = false, ThisKey = nameof(RequestingDepartmentId), OtherKey = nameof(UserSchema.Department.Id))]
-			public UserSchema.Department RequestingDepartment { get; set; } = null!;
+			public UserSchema.Department? RequestingDepartment { get; set; }
 
             /// <summary>
             /// study_requesting_doctor_id_fkey
             /// </summary>
             [JsonIgnore]
             [Association(CanBeNull = false, ThisKey = nameof(RequestingDoctorId), OtherKey = nameof(UserSchema.Doctor.Id))]
-			public UserSchema.Doctor RequestingDoctor { get; set; } = null!;
+			public UserSchema.Doctor? RequestingDoctor { get; set; }
 
             /// <summary>
             /// study_risk_factor_id_fkey

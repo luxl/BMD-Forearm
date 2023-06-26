@@ -1,5 +1,7 @@
 ﻿using DataModel;
 using LinqToDB;
+using Microsoft.AspNetCore.Identity;
+using Newtonsoft.Json;
 
 namespace BMD.Initial
 {
@@ -11,6 +13,8 @@ namespace BMD.Initial
         {
             _scope = services.CreateScope();
             db = _scope.ServiceProvider.GetService<BmdDb>() ?? throw new Exception("BmdDb is null");
+
+            CreateRoles(services).Wait();
 
             CheckEnum<DataModel.Types.Patient.Sex>(db.Patient.Sexes.Select(s => s.Sex1), async (s, cancel) =>
             {
@@ -62,6 +66,58 @@ namespace BMD.Initial
             foreach (var val in lostVal)
             {
                 await lostValueHandler(val,cancel);
+            }
+        }
+
+        private async Task CreateRoles(IServiceProvider serviceProvider)
+        {
+            //initializing custom roles 
+            var RoleManager = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<RoleManager<UserSchema.IdentityRole>>();
+            var UserManager = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<UserManager<UserSchema.IdentityUser>>();
+            string[] roleNames = { "Admin", "Manager", "Member" };
+            IdentityResult roleResult;
+
+            foreach (var roleName in roleNames)
+            {
+                var roleExist = await RoleManager.RoleExistsAsync(roleName);
+                if (!roleExist)
+                {
+                    //create the roles and seed them to the database: Question 1
+                    roleResult = await RoleManager.CreateAsync(new UserSchema.IdentityRole
+                    {
+                        Id = Guid.NewGuid(),
+                        Name = roleName,
+                        NormalizedName = roleName,
+                    });
+                }
+            }
+
+            //TODO
+            //Here you could create a super user who will maintain the web app
+            var poweruser = new UserSchema.IdentityUser
+            {
+                Id = Guid.NewGuid(),
+                UserName = "Admin",
+                ConcurrencyStamp = Guid.NewGuid().ToString(),
+            };
+            //Ensure you have these values in your appsettings.json file
+            string userPWD = "Admin123!";
+            var _user = await UserManager.FindByNameAsync("Admin");
+
+            if (_user == null)
+            {
+                var createPowerUser = await UserManager.CreateAsync(poweruser, userPWD);
+                if (createPowerUser.Succeeded)
+                {
+                    //here we tie the new user to the role
+                    await UserManager.AddToRoleAsync(poweruser, "Admin");
+
+                }
+                else
+                {
+                    Console.WriteLine(JsonConvert.SerializeObject(createPowerUser.Errors));
+                    throw new Exception("cannot init user");
+                }
             }
         }
 

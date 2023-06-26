@@ -1,0 +1,117 @@
+﻿using DataModel;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
+
+namespace BMD.User.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class UserController : ControllerBase
+{
+    private readonly SignInManager<UserSchema.IdentityUser> _signInManager;
+    private readonly UserManager<UserSchema.IdentityUser> _userManager;
+
+
+    public UserController(SignInManager<UserSchema.IdentityUser> signInManager, UserManager<UserSchema.IdentityUser> userManager)
+    {
+        _signInManager = signInManager;
+        _userManager = userManager;
+        ExternalLogins = _signInManager.GetExternalAuthenticationSchemesAsync().Result.ToList();
+    }
+    public List<AuthenticationScheme> ExternalLogins { get; set; }
+
+
+    [HttpPost("check")]
+    [Authorize]
+    public IActionResult Check()
+    {
+        return Ok();
+    }
+
+    public record RegisterUser
+    {
+        public required string UserName { get; init; }
+        public required string Password { get; init; }
+    }
+
+    [HttpPost("register")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Register([FromBody] RegisterUser input)
+    {
+        ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+
+        var user = new UserSchema.IdentityUser
+        {
+            Id = Guid.NewGuid(),
+            UserName = input.UserName,
+            ConcurrencyStamp = Guid.NewGuid().ToString(),
+        };
+
+        var result = await _userManager.CreateAsync(user, input.Password);
+
+        if (result.Succeeded)
+        {
+
+            if (_userManager.Options.SignIn.RequireConfirmedAccount)
+            {
+                return Content("RequireConfirmedAccount");
+            }
+            else
+            {
+                await _signInManager.SignInAsync(user, isPersistent: false);
+                return Ok();
+            }
+        }
+        else
+        {
+            return Problem(JsonConvert.SerializeObject(result.Errors));
+        }
+    }
+
+    public record LoginUser
+    {
+        public required string UserName { get; init; }
+        public required string Password { get; init; }
+        public required bool RememberMe { get; init; }
+
+    }
+
+    [HttpPost("login")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Login([FromForm] LoginUser input)
+    {
+
+        // This doesn't count login failures towards account lockout
+        // To enable password failures to trigger account lockout, 
+        // set lockoutOnFailure: true
+        var result = await _signInManager.PasswordSignInAsync(input.UserName,
+                           input.Password, input.RememberMe, lockoutOnFailure: true);
+        if (result.Succeeded)
+        {
+            return Ok();
+        }
+        if (result.IsLockedOut)
+        {
+            return Problem("Account locked1");
+        }
+        else
+        {
+            return BadRequest("Invalid login attempt.");
+        }
+
+    }
+
+    [HttpPost("logout")]
+    [Authorize]
+    public async Task<IActionResult> Logout()
+    {
+        await _signInManager.SignOutAsync();
+
+        return Ok();
+
+    }
+}
+
