@@ -129,12 +129,12 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
-builder.Services.AddAuthorization(options =>
-{
-    options.FallbackPolicy = new AuthorizationPolicyBuilder()
-        .RequireAuthenticatedUser()
-        .Build();
-});
+// builder.Services.AddAuthorization(options =>
+// {
+//     options.FallbackPolicy = new AuthorizationPolicyBuilder()
+//         .RequireAuthenticatedUser()
+//         .Build();
+// });
 
 builder.Services.AddSingleton<IniitialCheck>();
 
@@ -173,13 +173,38 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseAuthentication();
-app.UseAuthorization();
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
+    appBuilder =>
+    {
+        appBuilder.UseAuthentication();
+        appBuilder.UseAuthorization();
+    }
+);
 
-app.MapHub<ServerEventsHub>("/events");
+
+// app.UseAuthentication();
+// app.UseAuthorization();
+
+app.MapHub<ServerEventsHub>("/events").AllowAnonymous();
 
 // 'UseEndpoints' should be put before 'UseSpa' 
-app.UseEndpoints(e => e.MapControllers());
+app.UseEndpoints(e =>
+{
+    e.MapControllers();
+});
+
+app.UseHttpsRedirection();
+
+app.MapControllers().RequireAuthorization();
+
+
+var apiRoute =
+    app
+        .MapGroup("api")
+        .WithOpenApi();
+
+Storage.Apis.LocalStorage.LocalStorage.registerLocalStorageEndpoints(apiRoute);
+app.Services.GetService<IniitialCheck>();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -193,18 +218,5 @@ else
 {
     app.UseHsts();
 }
-
-app.UseHttpsRedirection();
-
-
-app.MapControllers();
-
-var apiRoute =
-    app
-        .MapGroup("api")
-        .WithOpenApi();
-
-Storage.Apis.LocalStorage.LocalStorage.registerLocalStorageEndpoints(apiRoute);
-app.Services.GetService<IniitialCheck>();
 
 app.Run();
