@@ -1,0 +1,16 @@
+@import "../../global/colors.scss";
+.main {
+  position: relative;
+  font-size: 1.6rem;
+  color: rgba(0, 0, 0, 0.9);
+  .theme {
+    font-weight: 600;
+    padding: 1.6rem;
+  }
+  .image {
+    border: 1px solid #dcdcdc;
+    border-radius: 6px;
+    margin: 1.6rem;
+    height: calc(100vh - 38.9rem);
+  }
+}

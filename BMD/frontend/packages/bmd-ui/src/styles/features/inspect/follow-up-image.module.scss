@@ -1,0 +1,59 @@
+@import "../../global/colors.scss";
+.main {
+  position: relative;
+  font-size: 1.6rem;
+  color: rgba(0, 0, 0, 0.9);
+  .theme {
+    font-weight: 600;
+    padding: 1.6rem;
+  }
+  .content {
+    border: 1px solid #dcdcdc;
+    border-radius: 6px;
+    background: #f3f3f3;
+    margin: 1.6rem;
+    height: calc(100vh - 38.9rem);
+    overflow: hidden;
+    .left {
+      position: relative;
+      height: 5.4rem;
+      overflow: hidden;
+      transition: all 0.2s linear;
+      border-bottom: 1px solid #e7e7e7;
+      &.show {
+        overflow: visible;
+        border-bottom-color: transparent;
+      }
+      .tableBox {
+        position: absolute;
+        width: 100%;
+        left: 0;
+        top: 0;
+        background-color: white;
+        border-bottom: 1px solid #e7e7e7;
+        &.showTable {
+          height: auto;
+        }
+        .table {
+          flex: 1;
+        }
+      }
+      .btn {
+        height: 5.4rem;
+        width: 5.4rem;
+      }
+    }
+    .image {
+      height: calc(100% - 5.4rem);
+    }
+  }
+  :global {
+    .ant-table-wrapper .ant-table-tbody > tr {
+      &:last-child {
+        & > td {
+          border-bottom: none;
+        }
+      }
+    }
+  }
+}

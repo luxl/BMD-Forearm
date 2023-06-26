@@ -1,23 +1,25 @@
+import { Footer } from "@features/global/footer";
+import { Header } from "@features/global/header";
+import { Analysis } from "@pages/analysis/create-analysis";
+import { Control } from "@pages/control";
+import { Home } from "@pages/home";
+import { CreateInspect, } from "@pages/inspect/create-inspect";
+import { Inspect } from "@pages/inspect/inspect";
+import { Login } from "@pages/login";
+import { Maintenance } from "@pages/maintenance";
+import { PatientList } from "@pages/management/patient-list";
+import { Report } from "@pages/report/create-report";
+import { System } from "@pages/system";
+import { ConfigProvider } from "antd";
+import { Locale } from "antd/es/locale";
 import zhCN from "antd/locale/zh_CN";
 import dayjs from "dayjs";
 import "dayjs/locale/zh-cn";
-import { ReactNode, useState } from "react";
+import { Provider } from "jotai/react";
+import { ReactElement, ReactNode, useState } from "react";
+import { Redirect, Route, Switch } from "wouter";
 import "./app.css";
 import "./styles/global/app.scss";
-import { ConfigProvider } from "antd";
-import { Provider } from "jotai/react";
-import { Redirect, Route, Switch } from "wouter";
-import { Login } from "@pages/login";
-import { Locale } from "antd/es/locale";
-import { Footer } from "@features/global/footer";
-import { Header } from "@features/global/header";
-import { Home } from "@pages/home";
-import { PatientList } from "@pages/management/patient-list";
-import { Report } from "@pages/report/create-report";
-import { Analysis } from "@pages/analysis/create-analysis";
-import { Inspect } from "@pages/inspect/create-inspect";
-import { boolean } from "zod";
-import { A } from "@mobily/ts-belt";
 
 dayjs.locale("zh");
 function App() {
@@ -26,74 +28,120 @@ function App() {
     title: string,
     url: string
     isHeader: boolean
-    useParam: boolean
     component: ReactNode
   }[] = [
       {
         title: "首页",
         url: "/",
         isHeader: true,
-        useParam: false,
         component: <Home />
       },
       {
         title: "登录",
         url: "/login",
         isHeader: false,
-        useParam: false,
         component: <Login />
       },
       {
         title: "数据管理",
         url: "/patient-list",
         isHeader: true,
-        useParam: false,
         component: <PatientList />
       },
       {
-        title: "分析",
-        url: "/analysis",
+        title: "设备控制",
+        url: "/control",
         isHeader: true,
-        useParam: false,
-        component: <Analysis />
+        component: <Control />
       },
       {
-        title: "报告",
-        url: "/report",
+        title: "系统设置",
+        url: "/system",
         isHeader: true,
-        useParam: false,
-        component: <Report />
+        component: <System />
       },
       {
-        title: "检查",
-        url: "/inspect",
+        title: "维护检查",
+        url: "/maintenance",
         isHeader: true,
-        useParam: false,
-        component: <Inspect />
+        component: <Maintenance />
       },
     ]
-
+  const list: {
+    title: string,
+    url: string,
+    component: (params: any) => ReactElement
+  }[] = [
+      {
+        title: "新建检查",
+        url: "/inspect/:patientId/create-patient",
+        component: (params) => (
+          <div className="app-content">
+            <Header />
+            <CreateInspect
+              patientId={params.patientId}
+            />
+          </div>
+        )
+      },
+      {
+        title: "开始检查",
+        url: "/inspect/:patientId/patient/:protocolId/protocol",
+        component: (params) => (
+          <div className="app-content">
+            <Header />
+            <Inspect
+              patientId={params.patientId}
+              protocolId={params.protocolId}
+            />
+          </div>
+        )
+      },
+      {
+        title: "查看分析",
+        url: "/analysis/:studyId",
+        component: (params) => (
+          <div className="app-content">
+            <Header />
+            <Analysis
+              studyId={params.studyId}
+            />
+          </div>
+        )
+      },
+      {
+        title: "创建报告",
+        url: "/report/:studyId",
+        component: (params) => (
+          <div className="app-content">
+            <Header />
+            <Report
+              studyId={params.studyId}
+            />
+          </div>
+        )
+      },
+    ]
   return (
     <ConfigProvider locale={locale} theme={{ token }}>
       <Provider>
         <Switch>
           {routes.map((v, k) => {
             return (<Route path={v.url} key={k}>
-              {v.isHeader ? <div className="app-content">
-                <Header />
-                {v.component}
-              </div> : v.component}
+              {v.isHeader ?
+                (<div className="app-content">
+                  <Header />
+                  {v.component}
+                </div>)
+                : v.component}
             </Route>)
           })}
-          {/* <Route path={"/analysis/:analysisId/study/:studyId/renal/:scanId"}>
-              {(params) => (
-                <RenalAnalysis
-                  analysisId={params.analysisId!}
-                  studyId={params.studyId!}
-                  scanId={params.scanId!}
-                />
-              )}
-            </Route> */}
+          {list.map((v, i) => {
+            return <Route path={v.url} key={i}>
+              {v.component}
+            </Route>
+          })}
+
           <Route path={"/"}>
             <Redirect to={"/"}></Redirect>
           </Route>

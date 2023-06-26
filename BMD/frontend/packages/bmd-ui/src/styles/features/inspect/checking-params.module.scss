@@ -1,0 +1,48 @@
+@import "../../global/colors.scss";
+.main {
+  position: relative;
+  font-size: 1.6rem;
+  color: rgba(0, 0, 0, 0.9);
+  padding: 0.8rem;
+  .theme {
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+    line-height: 4rem;
+  }
+  .group {
+    margin-bottom: 0.8rem;
+    .groupTitle {
+      margin-bottom: 0.8rem;
+    }
+    .box {
+      color: rgba(0, 0, 0, 0.4);
+      .item {
+        padding-right: 2.4rem;
+        width: 50%;
+        justify-content: end;
+        &:nth-child(2n) {
+          padding-right: 0;
+          justify-content: start;
+        }
+        .title {
+          margin-right: 0.8rem;
+        }
+        .input {
+          width: 8.8rem;
+        }
+        .unit {
+          margin-left: 0.8rem;
+          min-width: 3.5rem;
+        }
+        &.marginTop24 {
+          margin-top: 1.6rem;
+        }
+      }
+    }
+    :global {
+      .ant-select {
+        width: 8.8rem;
+      }
+    }
+  }
+}

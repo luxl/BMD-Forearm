@@ -5,6 +5,7 @@ html {
   padding: 0;
   font-size: 10px;
   box-sizing: border-box;
+  line-height: 24px;
 }
 div,
 p {
@@ -12,4 +13,22 @@ p {
 }
 .app-content {
   height: calc(100vh - 4.8rem);
+}
+::-webkit-scrollbar {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+::-webkit-scrollbar-track {
+  background: #e7e7e7;
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb {
+  border-radius: 0;
+  background: #cfcfcf;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #cfcfcf;
+}
+::-webkit-scrollbar-corner {
+  background: #e7e7e7;
 }

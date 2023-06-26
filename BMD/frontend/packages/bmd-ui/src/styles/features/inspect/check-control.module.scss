@@ -1,0 +1,201 @@
+@import "../../global/colors.scss";
+.main {
+  position: relative;
+  font-size: 1.6rem;
+  color: rgba(0, 0, 0, 0.9);
+  height: 100%;
+  width: 100%;
+  .scanProcess {
+    padding: 2.4rem;
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid #e7e7e7;
+    .steps {
+      .step {
+        position: relative;
+        width: 18rem;
+        color: rgba(0, 0, 0, 0.4);
+        font-size: 1.6rem;
+        &::before {
+          position: absolute;
+          content: "";
+          top: 50%;
+          right: 0.8rem;
+          transform: translateY(-1px);
+          width: 10rem;
+          height: 2px;
+          background: #dcdcdc;
+        }
+        &:last-child {
+          width: 8rem;
+          &::before {
+            width: 0;
+            height: 0;
+          }
+        }
+        &.process,
+        &.finish {
+          .icon {
+            svg {
+              fill: $main;
+              fill-opacity: 1;
+            }
+          }
+          .title {
+            color: $main;
+          }
+        }
+        &.finish {
+          &::before {
+            background: $main;
+          }
+        }
+        &.error {
+          .icon {
+            svg {
+              fill-opacity: 1;
+              fill: $error;
+            }
+          }
+          .title {
+            color: $error;
+          }
+          &::before {
+            background: $error;
+          }
+        }
+        .icon {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .title {
+          margin-left: 0.8rem;
+        }
+      }
+    }
+  }
+  .bulb {
+    width: 24rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid #e7e7e7;
+    padding: 1.6rem 0;
+    .item {
+      border-bottom: 1px solid #e7e7e7;
+      color: rgba(0, 0, 0, 0.4);
+      font-size: 1.6rem;
+      flex: 1;
+      width: 100%;
+      &:last-child {
+        border-bottom: none;
+      }
+      &.active {
+        color: #e37318;
+        .icon {
+          svg {
+            fill: #e37318;
+            fill-opacity: 1;
+          }
+        }
+      }
+      .icon {
+        margin-right: 1.6rem;
+        margin-left: 5rem;
+        width: 3.2rem;
+        height: 3.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+  }
+  .bedArm {
+    height: 100%;
+    border-right: 1px solid #e7e7e7;
+    width: 24rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    color: rgba(0, 0, 0, 0.9);
+    font-size: 1.6rem;
+    .title {
+      margin-bottom: 1.6rem;
+    }
+    .btns {
+      .btn {
+        margin-right: 0.8rem;
+        background: #e7e7e7;
+        color: rgba(0, 0, 0, 0.9);
+        &:last-child {
+          margin-right: 0;
+        }
+        &:disabled {
+          background: #eeeeee;
+          color: rgba(0, 0, 0, 0.26);
+        }
+        &:hover:not(:disabled) {
+          background: #d9d9d9;
+        }
+      }
+    }
+  }
+  .controlBtns {
+    color: rgba(0, 0, 0, 0.9);
+    width: 24rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid #e7e7e7;
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.8rem;
+      &:last-child {
+        margin-bottom: 0;
+      }
+      &.default {
+        svg {
+          fill: rgba(0, 0, 0, 0.9);
+          fill-opacity: 1;
+          transition: all 0.2s linear;
+        }
+        &:hover {
+          svg {
+            fill: $main;
+          }
+        }
+      }
+    }
+  }
+  .studyBtns {
+    flex: 1;
+    height: 100%;
+    color: rgba(0, 0, 0, 0.9);
+    .btn {
+      font-size: 1.6rem;
+      background: #e7e7e7;
+      margin-bottom: 0.8rem;
+      &:last-child {
+        margin-bottom: 0;
+      }
+      &:hover:not(:disabled) {
+        background: #d9d9d9;
+      }
+    }
+    .btn:disabled {
+      background-color: #eeeeee;
+      color: rgba(0, 0, 0, 0.26);
+    }
+  }
+}
