@@ -147,8 +147,11 @@ public class PatientController : ControllerBase
                 db.Patient.Patients
                 .Where(p => p.Id == upPatient.Id)
                 .Set(p => p.Name, upPatient.Name)
+                .Set(p => p.CurrentSex, upPatient.CurrentSex)
+                .Set(p => p.CurrentHeight, upPatient.CurrentHeight)
+                .Set(p => p.CurrentWeight, upPatient.CurrentWeight)
                 .Set(p => p.Birthday, upPatient.Birthday)
-                .Set(p => p.Race, upPatient.Race.ToString())
+                .Set(p => p.Race, upPatient.Race)
                 .Set(p => p.ContactPhoneNumber, upPatient.ContactPhoneNumber)
                 .Set(p => p.Address, upPatient.Address)
                 .UpdateAsync(cancel);
