@@ -15,6 +15,9 @@ import { useSetAtom } from "jotai/react"
 import { FC, useState } from "react"
 import { match } from 'ts-pattern'
 
+// default use info
+// user: Admin
+// pwd: Admin123!
 export const Login: FC<{}> = () => {
   const [visible, setVisible] = useState(false)
   const [loadings, setLoadings] = useState<boolean>(false)

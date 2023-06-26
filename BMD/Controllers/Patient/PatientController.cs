@@ -34,11 +34,11 @@ public class PatientController : ControllerBase
             {
                 Id = patient.Id,
                 Name = patient.Name,
-                CurrentSex = Enum.Parse<DataModel.Types.Patient.Sex>(patient.CurrentSex),
+                CurrentSex = patient.CurrentSex,
                 CurrentHeight = patient.CurrentHeight,
                 CurrentWeight = patient.CurrentWeight,
                 Birthday = patient.Birthday,
-                Race = Enum.Parse<DataModel.Types.Patient.Race>(patient.Race),
+                Race = patient.Race,
                 ContactPhoneNumber = patient.ContactPhoneNumber,
                 Address = patient.Address,
                 RegisterTime = patient.RegisterTime,
@@ -58,11 +58,11 @@ public class PatientController : ControllerBase
             {
                 Id = patient.Id,
                 Name = patient.Name,
-                CurrentSex = Enum.Parse<DataModel.Types.Patient.Sex>(patient.CurrentSex),
+                CurrentSex = patient.CurrentSex,
                 CurrentHeight = patient.CurrentHeight,
                 CurrentWeight = patient.CurrentWeight,
                 Birthday = patient.Birthday,
-                Race = Enum.Parse<DataModel.Types.Patient.Race>(patient.Race),
+                Race = patient.Race,
                 ContactPhoneNumber = patient.ContactPhoneNumber,
                 Address = patient.Address,
                 RegisterTime = patient.RegisterTime,
@@ -147,15 +147,18 @@ public class PatientController : ControllerBase
                 db.Patient.Patients
                 .Where(p => p.Id == upPatient.Id)
                 .Set(p => p.Name, upPatient.Name)
+                .Set(p => p.CurrentSex, upPatient.CurrentSex)
+                .Set(p => p.CurrentHeight, upPatient.CurrentHeight)
+                .Set(p => p.CurrentWeight, upPatient.CurrentWeight)
                 .Set(p => p.Birthday, upPatient.Birthday)
-                .Set(p => p.Race, upPatient.Race.ToString())
+                .Set(p => p.Race, upPatient.Race)
                 .Set(p => p.ContactPhoneNumber, upPatient.ContactPhoneNumber)
                 .Set(p => p.Address, upPatient.Address)
                 .UpdateAsync(cancel);
 
             if (upPatient.RiskFactor != null)
             {
-                await upPatient.RiskFactor.ToRiskFactor(upPatient.Id).InsertToDbAsync(db, cancel);
+                await upPatient.RiskFactor.ToRiskFactor(upPatient.Id).UpdateDbAsync(db, cancel);
             }
             await trans.CommitAsync(cancel);
 

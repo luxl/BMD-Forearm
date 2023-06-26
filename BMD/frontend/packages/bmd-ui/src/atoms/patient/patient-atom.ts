@@ -1,12 +1,11 @@
 import { dBFilter, filterBulder } from "@api/db-filter";
 import { patientApiClient } from "@api/patient-api";
-import { PatientStudyFilter } from "@schema/patient/filter-schema";
+import { O } from "@mobily/ts-belt";
 import { PatientFilterResponse, PatientStudyItem, SelectedPatientStudy } from "@schema/patient/patient-item-schema";
 import { message } from "antd";
 import { atom } from "jotai/vanilla";
+import { match } from "ts-pattern";
 import { PatientFilterAtom } from "./patient-filter-atoms";
-import { DateTime } from "luxon";
-import { O } from "@mobily/ts-belt";
 
 export const RefreshAtom = atom(0)
 export const IsFreshAtom = atom(false)
@@ -19,8 +18,23 @@ export const PatientAsyncAtom = atom(
     const data: dBFilter = {
       Page: { PageIndex: filter.current_page, PageSize: filter.page_size },
     }
-    if (filter.key_word && filter.key_type) {
+    if (filter.key_word && (filter.key_type === "name" || filter.key_type === "id")) {
       data.Fuzzy = [{ Key: filter.key_type, Value: filter.key_word }]
+    }
+    if (filter.key_word && filter.key_type === "currentSex") {
+      let sex = "Other" as "Male" | "Female" | "Other"
+      match(filter.key_word.search("男") !== -1).with(true, () => sex = "Male").otherwise(() => "")
+      match(filter.key_word.search("女") !== -1).with(true, () => sex = "Female").otherwise(() => "")
+      match(filter.key_word.search("其他") !== -1).with(true, () => sex = "Other").otherwise(() => "")
+      const sexData = filterBulder<PatientStudyItem>()
+        .Where(p => filter.key_word ? p("currentSex", "==", sex) : p(true)).Done()
+      if (sexData.Where) {
+        if (data.Where) {
+          data.Where = data.Where?.concat(...sexData.Where)
+        } else {
+          data.Where = sexData.Where
+        }
+      }
     }
     if (filter.advanced_filter?.start_date && filter.advanced_filter.end_date) {
       const start = filter.advanced_filter.start_date
@@ -28,7 +42,13 @@ export const PatientAsyncAtom = atom(
       const date = filterBulder<PatientStudyItem>()
         .Where(p => start ? p("registerTime", ">=", start) : p(true))
         .Where(p => end ? p("registerTime", "<=", end) : p(true)).Done()
-      data.Where = date.Where
+      if (date.Where) {
+        if (data.Where) {
+          data.Where = data.Where?.concat(...date.Where)
+        } else {
+          data.Where = date.Where
+        }
+      }
     }
     try {
       await sleep(0.15)

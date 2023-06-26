@@ -155,49 +155,37 @@ namespace DataModel
             /// <summary>
             /// analyse_result_setting_id_fkey backreference
             /// </summary>
-            [JsonIgnore]
             [Association(ThisKey = nameof(Id), OtherKey = nameof(SystemSchema.AnalyseResultSetting.Id))]
-			public AnalyseResultSetting? AnalyseResultSetting { get; set; }
+            public AnalyseResultSetting? AnalyseResultSetting { get; set; }
 
             /// <summary>
             /// default_setting_id_fkey backreference
             /// </summary>
-            [JsonIgnore]
             [Association(ThisKey = nameof(Id), OtherKey = nameof(SystemSchema.DefaultSetting.Id))]
-			public DefaultSetting? DefaultSetting { get; set; }
+            public DefaultSetting? DefaultSetting { get; set; }
 
             /// <summary>
             /// dicom_setting_id_fkey backreference
             /// </summary>
-            [JsonIgnore]
             [Association(ThisKey = nameof(Id), OtherKey = nameof(SystemSchema.DicomSetting.Id))]
-			public DicomSetting? DicomSetting { get; set; }
+            public DicomSetting? DicomSetting { get; set; }
 
             /// <summary>
             /// his_setting_id_fkey backreference
             /// </summary>
-            [JsonIgnore]
             [Association(ThisKey = nameof(Id), OtherKey = nameof(SystemSchema.HisSetting.Id))]
-			public HisSetting? HisSetting { get; set; }
-
-            /// <summary>
-            /// login_user_setting_setting_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.LoginUserSetting.SettingId))]
-			public IEnumerable<UserSchema.LoginUserSetting> LoginUserSettings { get; set; } = null!;
+            public HisSetting? HisSetting { get; set; }
 
             /// <summary>
             /// report_template_setting_id_fkey backreference
             /// </summary>
-            [JsonIgnore]
             [Association(ThisKey = nameof(Id), OtherKey = nameof(SystemSchema.ReportTemplateSetting.Id))]
-			public ReportTemplateSetting? ReportTemplateSetting { get; set; }
-			#endregion
-		}
+            public ReportTemplateSetting? ReportTemplateSetting { get; set; }
+            #endregion
+        }
 
-		#region Table Extensions
-		public static AnalyseResultSetting? Find(this ITable<AnalyseResultSetting> table, Guid id)
+        #region Table Extensions
+        public static AnalyseResultSetting? Find(this ITable<AnalyseResultSetting> table, Guid id)
 		{
 			return table.FirstOrDefault(e => e.Id == id);
 		}

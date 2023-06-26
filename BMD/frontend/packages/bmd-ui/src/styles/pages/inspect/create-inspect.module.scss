@@ -139,7 +139,7 @@
         margin-bottom: 3.2rem;
       }
       .dateLine {
-        height: 22.8rem;
+        height: calc(100vh - 84.6rem);
         overflow-y: auto;
       }
     }

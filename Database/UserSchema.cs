@@ -25,15 +25,40 @@ namespace DataModel
 		{
 			private readonly IDataContext _dataContext;
 
-			public ITable<Department>        Departments        => _dataContext.GetTable<Department>();
-			public ITable<Doctor>            Doctors            => _dataContext.GetTable<Doctor>();
-			public ITable<LoginUser>         LoginUsers         => _dataContext.GetTable<LoginUser>();
-			public ITable<LoginUserPassword> LoginUserPasswords => _dataContext.GetTable<LoginUserPassword>();
-			public ITable<LoginUserSetting>  LoginUserSettings  => _dataContext.GetTable<LoginUserSetting>();
-			public ITable<Operator>          Operators          => _dataContext.GetTable<Operator>();
-			public ITable<User>              Users              => _dataContext.GetTable<User>();
+            public ITable<Department> Departments => _dataContext.GetTable<Department>();
+            public ITable<Doctor> Doctors => _dataContext.GetTable<Doctor>();
+            /// <summary>
+            /// ID
+            /// </summary>
+            public ITable<IdentityRole> IdentityRoles => _dataContext.GetTable<IdentityRole>();
+            /// <summary>
+            /// ID
+            /// </summary>
+            public ITable<IdentityRoleClaim> IdentityRoleClaims => _dataContext.GetTable<IdentityRoleClaim>();
+            /// <summary>
+            /// ID
+            /// </summary>
+            public ITable<IdentityUser> IdentityUsers => _dataContext.GetTable<IdentityUser>();
+            /// <summary>
+            /// ID
+            /// </summary>
+            public ITable<IdentityUserClaim> IdentityUserClaims => _dataContext.GetTable<IdentityUserClaim>();
+            /// <summary>
+            /// ID
+            /// </summary>
+            public ITable<IdentityUserLogin> IdentityUserLogins => _dataContext.GetTable<IdentityUserLogin>();
+            /// <summary>
+            /// ID
+            /// </summary>
+            public ITable<IdentityUserRole> IdentityUserRoles => _dataContext.GetTable<IdentityUserRole>();
+            /// <summary>
+            /// ID
+            /// </summary>
+            public ITable<IdentityUserToken> IdentityUserTokens => _dataContext.GetTable<IdentityUserToken>();
+            public ITable<Operator> Operators => _dataContext.GetTable<Operator>();
+            public ITable<Worker> Workers => _dataContext.GetTable<Worker>();
 
-			public DataContext(IDataContext dataContext)
+            public DataContext(IDataContext dataContext)
 			{
 				_dataContext = dataContext;
 			}
@@ -65,8 +90,8 @@ namespace DataModel
             /// doctor_id_fkey
             /// </summary>
             [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(User.Id))]
-			public User Idfkey { get; set; } = null!;
+            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Worker.Id))]
+			public Worker Idfkey { get; set; } = null!;
 
             /// <summary>
             /// study_requesting_doctor_id_fkey backreference
@@ -77,100 +102,264 @@ namespace DataModel
 			#endregion
 		}
 
-		[Table("login_user", Schema = "user")]
-		public class LoginUser
-		{
-			[Column("id"      , IsPrimaryKey = true )] public required Guid   Id       { get; set; } // uuid
-			[Column("username", CanBeNull    = false)] public required string Username { get; set; } = null!; // text
+        /// <summary>
+        /// ID
+        /// </summary>
+        [Table("identity_role", Schema = "user")]
+        public class IdentityRole : LinqToDB.Identity.IdentityRole<Guid>
+        {
+            /// <summary>
+            /// ID
+            /// </summary>
+            [Column("id", IsPrimaryKey = true)] public override required Guid Id { get; set; } // uuid
+            /// <summary>
+            /// Name
+            /// </summary>
+            [Column("name", CanBeNull = false)] public override required string Name { get; set; } = null!; // text
+            /// <summary>
+            /// NormalizedName 
+            /// </summary>
+            [Column("normalized_name ", CanBeNull = false)] public override string NormalizedName { get; set; } = null!; // text
 
             #region Associations
             /// <summary>
-            /// login_user_id_fkey
+            /// identity_role_claim_role_id_fkey backreference
             /// </summary>
             [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(User.Id))]
-			public User Loginidfkey { get; set; } = null!;
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(IdentityRoleClaim.RoleId))]
+            public IEnumerable<IdentityRoleClaim> IdentityRoleClaims { get; set; } = null!;
 
             /// <summary>
-            /// login_user_password_id_fkey backreference
+            /// identity_user_role_role_id_fkey backreference
             /// </summary>
             [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.LoginUserPassword.Id))]
-			public LoginUserPassword? LoginUserPassword { get; set; }
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(IdentityUserRole.RoleId))]
+            public IEnumerable<IdentityUserRole> IdentityUserRoles { get; set; } = null!;
+            #endregion
+        }
 
+        /// <summary>
+        /// ID
+        /// </summary>
+        [Table("identity_role_claim", Schema = "user")]
+        public class IdentityRoleClaim : LinqToDB.Identity.IdentityRoleClaim<Guid>
+        {
             /// <summary>
-            /// login_user_setting_user_id_fkey backreference
+            /// ID
             /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.LoginUserSetting.UserId))]
-			public LoginUserSetting? LoginUserSetting { get; set; }
-			#endregion
-		}
-
-		[Table("login_user_password", Schema = "user")]
-		public class LoginUserPassword
-		{
-			[Column("id"           , IsPrimaryKey = true )] public required Guid   Id           { get; set; } // uuid
-			[Column("password_hash", CanBeNull    = false)] public required string PasswordHash { get; set; } = null!; // text
-			[Column("salt"         , CanBeNull    = false)] public required string Salt         { get; set; } = null!; // text
+            [Column("id", IsPrimaryKey = true)] public override required int Id { get; set; } // integer
+            /// <summary>
+            /// RoleId
+            /// </summary>
+            [Column("role_id")] public override required Guid RoleId { get; set; } // uuid
+            /// <summary>
+            /// ClaimType
+            /// </summary>
+            [Column("claim_type", CanBeNull = false)] public override required string ClaimType { get; set; } = null!; // text
+            /// <summary>
+            /// ClaimValue
+            /// </summary>
+            [Column("claim_value", CanBeNull = false)] public override required string ClaimValue { get; set; } = null!; // text
 
             #region Associations
             /// <summary>
-            /// login_user_password_id_fkey
+            /// identity_role_claim_role_id_fkey
             /// </summary>
             [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(LoginUser.Id))]
-			public LoginUser Loginpasswordidfkey { get; set; } = null!;
-			#endregion
-		}
+            [Association(CanBeNull = false, ThisKey = nameof(RoleId), OtherKey = nameof(IdentityRole.Id))]
+            public IdentityRole Role { get; set; } = null!;
+            #endregion
+        }
 
-		[Table("login_user_setting", Schema = "user")]
-		public class LoginUserSetting
-		{
-			[Column("user_id"   , IsPrimaryKey = true)] public required Guid UserId    { get; set; } // uuid
-			[Column("setting_id"                     )] public required Guid SettingId { get; set; } // uuid
+        /// <summary>
+        /// ID
+        /// </summary>
+        [Table("identity_user", Schema = "user")]
+        public class IdentityUser : LinqToDB.Identity.IdentityUser<Guid>
+        {
+            /// <summary>
+            /// ID
+            /// </summary>
+            [Column("id", IsPrimaryKey = true)] public override required Guid Id { get; set; } // uuid
+            [Column("user_name", CanBeNull = false)] public override required string UserName { get; set; } = null!; // text
+            [Column("normalized_user_name", CanBeNull = false)] public override string NormalizedUserName { get; set; } = null!; // text
+            //[Column("email", CanBeNull = false)] public override required string Email { get; set; } = null!; // text
+            //[Column("normalized_email", CanBeNull = false)] public override required string NormalizedEmail { get; set; } = null!; // text
+            //[Column("email_confirmed")] public override required bool EmailConfirmed { get; set; } // boolean
+            [Column("password_hash", CanBeNull = false)] public override string PasswordHash { get; set; } = null!; // text
+            [Column("security_stamp", CanBeNull = false)] public override string SecurityStamp { get; set; } = null!; // text
+            [Column("concurrency_stamp", CanBeNull = false)] public override required string ConcurrencyStamp { get; set; } = null!; // text
+            //[Column("phone_number", CanBeNull = false)] public override required string PhoneNumber { get; set; } = null!; // text
+            //[Column("phone_number_confirmed")] public override required bool PhoneNumberConfirmed { get; set; } // boolean
+            //[Column("two_factor_enabled")] public override required bool TwoFactorEnabled { get; set; } // boolean
+            [Column("lockout_end")] public override DateTimeOffset? LockoutEnd { get; set; } // timestamp (6) with time zone
+            [Column("lockout_enabled")] public override bool LockoutEnabled { get; set; } // boolean
+            [Column("access_failed_count")] public override int AccessFailedCount { get; set; } // smallint
 
             #region Associations
             /// <summary>
-            /// login_user_setting_setting_id_fkey
+            /// identity_user_claim_user_id_fkey backreference
             /// </summary>
             [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(SettingId), OtherKey = nameof(SystemSchema.Setting.Id))]
-			public SystemSchema.Setting Setting { get; set; } = null!;
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(IdentityUserClaim.UserId))]
+            public IEnumerable<IdentityUserClaim> IdentityUserClaims { get; set; } = null!;
 
             /// <summary>
-            /// login_user_setting_user_id_fkey
+            /// identity_user_login_user_id_fkey backreference
             /// </summary>
             [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(UserId), OtherKey = nameof(LoginUser.Id))]
-			public LoginUser Loginsettingidfkey { get; set; } = null!;
-			#endregion
-		}
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(IdentityUserLogin.UserId))]
+            public IEnumerable<IdentityUserLogin> IdentityUserLogins { get; set; } = null!;
 
-		[Table("operator", Schema = "user")]
-		public class Operator
-		{
-			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+            /// <summary>
+            /// identity_user_role_user_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.IdentityUserRole.UserId))]
+            public IdentityUserRole? IdentityUserRole { get; set; }
+
+            /// <summary>
+            /// identity_user_token_user_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.IdentityUserToken.UserId))]
+            public IdentityUserToken? IdentityUserToken { get; set; }
+
+            /// <summary>
+            /// operator_user_id_fkey backreference
+            /// </summary>
+            [JsonIgnore]
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(Operator.UserId))]
+            public IEnumerable<Operator> Operators { get; set; } = null!;
+            #endregion
+        }
+
+        /// <summary>
+        /// ID
+        /// </summary>
+        [Table("identity_user_claim", Schema = "user")]
+        public class IdentityUserClaim : LinqToDB.Identity.IdentityUserClaim<Guid>
+        {
+            /// <summary>
+            /// ID
+            /// </summary>
+            [Column("id", IsPrimaryKey = true)] public override required int Id { get; set; } // integer
+            [Column("user_id")] public override required Guid UserId { get; set; } // uuid
+            [Column("claim_type", CanBeNull = false)] public override required string ClaimType { get; set; } = null!; // text
+            [Column("claim_value", CanBeNull = false)] public override required string ClaimValue { get; set; } = null!; // text
+
+            #region Associations
+            /// <summary>
+            /// identity_user_claim_user_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(UserId), OtherKey = nameof(IdentityUser.Id))]
+            public IdentityUser User { get; set; } = null!;
+            #endregion
+        }
+
+        /// <summary>
+        /// ID
+        /// </summary>
+        [Table("identity_user_login", Schema = "user")]
+        public class IdentityUserLogin : LinqToDB.Identity.IdentityUserLogin<Guid>
+        {
+            /// <summary>
+            /// ID
+            /// </summary>
+            [Column("user_id")] public override required Guid UserId { get; set; } // uuid
+            [Column("login_provider", CanBeNull = false)] public override required string LoginProvider { get; set; } = null!; // text
+            [Column("provider_key", CanBeNull = false)] public override required string ProviderKey { get; set; } = null!; // text
+            [Column("provider_display_name", CanBeNull = false)] public override required string ProviderDisplayName { get; set; } = null!; // text
+
+            #region Associations
+            /// <summary>
+            /// identity_user_login_user_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(UserId), OtherKey = nameof(IdentityUser.Id))]
+            public IdentityUser User { get; set; } = null!;
+            #endregion
+        }
+
+        /// <summary>
+        /// ID
+        /// </summary>
+        [Table("identity_user_role", Schema = "user")]
+        public class IdentityUserRole : LinqToDB.Identity.IdentityUserRole<Guid>
+        {
+            /// <summary>
+            /// ID
+            /// </summary>
+            [Column("user_id", IsPrimaryKey = true)] public override required Guid UserId { get; set; } // uuid
+            [Column("role_id")] public override required Guid RoleId { get; set; } // uuid
+
+            #region Associations
+            /// <summary>
+            /// identity_user_role_role_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(RoleId), OtherKey = nameof(IdentityRole.Id))]
+            public IdentityRole Role { get; set; } = null!;
+
+            /// <summary>
+            /// identity_user_role_user_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(UserId), OtherKey = nameof(IdentityUser.Id))]
+            public IdentityUser Identityroleidfkey { get; set; } = null!;
+            #endregion
+        }
+
+        /// <summary>
+        /// ID
+        /// </summary>
+        [Table("identity_user_token", Schema = "user")]
+        public class IdentityUserToken : LinqToDB.Identity.IdentityUserToken<Guid>
+        {
+            /// <summary>
+            /// ID
+            /// </summary>
+            [Column("user_id", IsPrimaryKey = true)] public override required Guid UserId { get; set; } // uuid
+            [Column("login_provider", CanBeNull = false)] public override required string LoginProvider { get; set; } = null!; // text
+            [Column("name", CanBeNull = false)] public override required string Name { get; set; } = null!; // text
+            [Column("value", CanBeNull = false)] public override required string Value { get; set; } = null!; // text
+
+            #region Associations
+            /// <summary>
+            /// identity_user_token_user_id_fkey
+            /// </summary>
+            [JsonIgnore]
+            [Association(CanBeNull = false, ThisKey = nameof(UserId), OtherKey = nameof(IdentityUser.Id))]
+            public IdentityUser Identitytokenidfkey { get; set; } = null!;
+            #endregion
+        }
+
+        [Table("operator", Schema = "user")]
+        public class Operator
+        {
+            [Column("operator_id")] public Guid OperatorId { get; set; } // uuid
+            [Column("user_id")] public Guid? UserId { get; set; } // uuid
 
             #region Associations
             /// <summary>
             /// operator_id_fkey
             /// </summary>
             [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(User.Id))]
-			public User Idfkey { get; set; } = null!;
+            [Association(CanBeNull = false, ThisKey = nameof(OperatorId), OtherKey = nameof(Worker.Id))]
+            public Worker Operator1 { get; set; } = null!;
 
             /// <summary>
-            /// study_operator_id_fkey backreference
+            /// operator_user_id_fkey
             /// </summary>
             [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(StudySchema.Study.OperatorId))]
-			public IEnumerable<StudySchema.Study> Studies { get; set; } = null!;
-			#endregion
-		}
+            [Association(ThisKey = nameof(UserId), OtherKey = nameof(IdentityUser.Id))]
+            public IdentityUser? User { get; set; }
+            #endregion
+        }
 
-		[Table("user", Schema = "user")]
-		public class User
+        [Table("worker", Schema = "user")]
+		public class Worker
 		{
 			[Column("id"     , IsPrimaryKey = true )] public required Guid		Id     { get; set; } // uuid
 			[Column("work_id", CanBeNull    = false)] public required string	WorkId { get; set; } = null!; // text
@@ -181,96 +370,107 @@ namespace DataModel
             /// <summary>
             /// doctor_id_fkey backreference
             /// </summary>
-            [JsonIgnore]
             [Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.Doctor.Id))]
-			public Doctor? Doctor { get; set; }
-
-            /// <summary>
-            /// login_user_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.LoginUser.Id))]
-			public LoginUser? LoginUser { get; set; }
+            public Doctor? Doctor { get; set; }
 
             /// <summary>
             /// operator_id_fkey backreference
             /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.Operator.Id))]
-			public Operator? Operator { get; set; }
-			#endregion
-		}
+            [Association(ThisKey = nameof(Id), OtherKey = nameof(Operator.OperatorId))]
+            public IEnumerable<Operator> Operators { get; set; } = null!;
+            #endregion
+        }
 
-		#region Table Extensions
-		public static Department? Find(this ITable<Department> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
+        #region Table Extensions
+        public static Department? Find(this ITable<Department> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
 
-		public static Task<Department?> FindAsync(this ITable<Department> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
+        public static Task<Department?> FindAsync(this ITable<Department> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
 
-		public static Doctor? Find(this ITable<Doctor> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
+        public static Doctor? Find(this ITable<Doctor> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
 
-		public static Task<Doctor?> FindAsync(this ITable<Doctor> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
+        public static Task<Doctor?> FindAsync(this ITable<Doctor> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
 
-		public static LoginUser? Find(this ITable<LoginUser> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
+        public static IdentityRole? Find(this ITable<IdentityRole> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
 
-		public static Task<LoginUser?> FindAsync(this ITable<LoginUser> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
+        public static Task<IdentityRole?> FindAsync(this ITable<IdentityRole> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
 
-		public static LoginUserPassword? Find(this ITable<LoginUserPassword> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
+        public static IdentityRoleClaim? Find(this ITable<IdentityRoleClaim> table, int id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
 
-		public static Task<LoginUserPassword?> FindAsync(this ITable<LoginUserPassword> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
+        public static Task<IdentityRoleClaim?> FindAsync(this ITable<IdentityRoleClaim> table, int id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
 
-		public static LoginUserSetting? Find(this ITable<LoginUserSetting> table, Guid userId)
-		{
-			return table.FirstOrDefault(e => e.UserId == userId);
-		}
+        public static IdentityUser? Find(this ITable<IdentityUser> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
 
-		public static Task<LoginUserSetting?> FindAsync(this ITable<LoginUserSetting> table, Guid userId, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.UserId == userId, cancellationToken);
-		}
+        public static Task<IdentityUser?> FindAsync(this ITable<IdentityUser> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
 
-		public static Operator? Find(this ITable<Operator> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
+        public static IdentityUserClaim? Find(this ITable<IdentityUserClaim> table, int id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
 
-		public static Task<Operator?> FindAsync(this ITable<Operator> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
+        public static Task<IdentityUserClaim?> FindAsync(this ITable<IdentityUserClaim> table, int id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
 
-		public static User? Find(this ITable<User> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
+        public static IdentityUserRole? Find(this ITable<IdentityUserRole> table, Guid userId)
+        {
+            return table.FirstOrDefault(e => e.UserId == userId);
+        }
 
-		public static Task<User?> FindAsync(this ITable<User> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
-		#endregion
-	}
+        public static Task<IdentityUserRole?> FindAsync(this ITable<IdentityUserRole> table, Guid userId, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.UserId == userId, cancellationToken);
+        }
+
+        public static IdentityUserToken? Find(this ITable<IdentityUserToken> table, Guid userId)
+        {
+            return table.FirstOrDefault(e => e.UserId == userId);
+        }
+
+        public static Task<IdentityUserToken?> FindAsync(this ITable<IdentityUserToken> table, Guid userId, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.UserId == userId, cancellationToken);
+        }
+
+        public static Worker? Find(this ITable<Worker> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
+
+        public static Task<Worker?> FindAsync(this ITable<Worker> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
+        #endregion
+    }
 }

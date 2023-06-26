@@ -8,12 +8,14 @@ namespace BMD.Controllers.Study
         public required Guid Id { get; init; }
         public required Guid PatientId { get; init; }
         public required byte? PatientAge { get; init; }
-        public required DataModel.Types.Patient.Sex? PatientSex { get; init; }
+        public required string? PatientSex { get; init; }
+
+        //public required DataModel.Types.Patient.Sex? PatientSex { get; init; }
         public required float? PatientHight { get; init; }
         public required float? PatientWeight { get; init; }
         public required Guid OperatorId { get; init; }
-        public required Guid RequestingDoctorId { get; init; }
-        public required Guid RequestingDepartmentId { get; init; }
+        public required Guid? RequestingDoctorId { get; init; }
+        public required Guid? RequestingDepartmentId { get; init; }
         public required Guid? RiskFactorId { get; init; }
         public required DateTimeOffset? CreatedAt { get; init; }
         public string[]? ScanNames { get; init; }
@@ -31,7 +33,7 @@ namespace BMD.Controllers.Study
                 Id = study.Id,
                 PatientId = study.PatientId,
                 PatientAge = study.PatientAge ?? (byte)(createAt.UtcDateTime.Year - patient.Birthday.UtcDateTime.Year),
-                PatientSex = study.PatientSex.ToString() ?? patient.CurrentSex.ToString(),
+                PatientSex = study.PatientSex ?? patient.CurrentSex,
                 PatientHigh = study.PatientHight ?? patient.CurrentHeight,
                 PatientWeight = study.PatientWeight ?? patient.CurrentWeight,
                 OperatorId = study.OperatorId,
@@ -49,7 +51,7 @@ namespace BMD.Controllers.Study
                 Id = study.Id,
                 PatientId = study.PatientId,
                 PatientAge = study.PatientAge,
-                PatientSex = Enum.Parse<DataModel.Types.Patient.Sex>(study.PatientSex),
+                PatientSex = study.PatientSex,
                 PatientHight = study.PatientHigh,
                 PatientWeight = study.PatientWeight,
                 OperatorId = study.OperatorId,
