@@ -5,6 +5,7 @@ using BMDControlClient;
 using Database.Tools;
 using DataModel;
 using LinqToDB;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System.Linq.Dynamic.Core;
@@ -21,10 +22,12 @@ namespace BMD.Controllers.Study;
 public class StudyController : ControllerBase
 {
     private readonly BmdDb db;
+    private readonly UserManager<UserSchema.IdentityUser> _userManager;
 
-    public StudyController(BmdDb db)
+    public StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> userManager)
     {
         this.db = db;
+        this._userManager = userManager;
     }
 
     private IQueryable<HttpStudy> GetHttpStudys(IQueryable<StudySchema.Study> studyQuery)
@@ -130,7 +133,14 @@ public class StudyController : ControllerBase
     public async Task<IActionResult> AddStudy([FromBody] HttpStudy httpStudy, CancellationToken cancel)
     {
         var study = await httpStudy.ToStudy(db, cancel);
-        // TODO : Check Operator ID for User
+        //Check Operator ID for User
+        var user = (await _userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
+        var opValid = await user.CheckOperatorValid(httpStudy.OperatorId, db, cancel);
+
+        if (!opValid)
+        {
+            return BadRequest("invalid operator");
+        }
 
         if (study.RiskFactorId == null)
         {
@@ -141,6 +151,7 @@ public class StudyController : ControllerBase
             await study.InsertToDbAsync(db, cancel);
             return Ok(study.ToHttpStudy(null));
         }
+
         await study.InsertToDbAsync(db, cancel);
 
         return Ok(study.ToHttpStudy(null));

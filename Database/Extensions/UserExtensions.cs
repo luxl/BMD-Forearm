@@ -34,7 +34,13 @@ namespace DataModel
         public static Task<int> UpdateDbAsyncc(this Operator @operator, IDataContext db, CancellationToken cancel = default)
             => db.UpdateAsync(@operator, null, null, null, null, TableOptions.NotSet, cancel);
         #endregion
-
+        #region Check Operator Valid
+        public static async Task<bool> CheckOperatorValid(this IdentityUser user, Guid operatorId, IDataContext db, CancellationToken cancel = default)
+        {
+            var userContext = new UserSchema.DataContext(db);
+            return await userContext.Operators.Where(o => o.UserId == user.Id).AnyAsync(cancel);
+        }
+        #endregion
         #region Add to Operator
         public static async Task<int> AddToOperator(this Worker worker, Guid userId, IDataContext db, CancellationToken cancel = default)
         {
@@ -52,6 +58,7 @@ namespace DataModel
             return await worker.AddToOperator(user.Id, db, cancel);
         }
         #endregion
+
         // TODO: GetSetting, UpdateSetting
         #region Login User Setting
 
