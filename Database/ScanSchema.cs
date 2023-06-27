@@ -72,7 +72,7 @@ namespace DataModel
 			[Column("scan_width_mm"                        )] public required double	ScanWidthMm   { get; set; } // double precision
 			[Column("tube_voltage_kv"                      )] public required double	TubeVoltageKv { get; set; } // double precision
 			[Column("tube_current_ma"                      )] public required double	TubeCurrentMa { get; set; } // double precision
-            [Column("scan_param_template_id")] public required Guid ScanParamTemplateId { get; set; } // double precision
+            [Column("scan_param_template_name")] public required string ScanParamTemplateName { get; set; } // text
             #region Associations
             /// <summary>
             /// protocol_scan_scan_id_fkey backreference

@@ -26,7 +26,7 @@ namespace BMD.Controllers.Scan
         public required double ScanWidthMm { get; init; }
         public required double TubeVoltageKv { get; init; }
         public required double TubeCurrentMa { get; init; }
-        public required Guid ScanParamTemplateId { get; init; }
+        public required string ScanParamTemplateName { get; init; }
         public HttpScanResult? Result { get; init; }
     }
 
@@ -50,7 +50,7 @@ namespace BMD.Controllers.Scan
                 ScanWidthMm = scan.ScanWidthMm,
                 TubeVoltageKv = scan.TubeVoltageKv,
                 TubeCurrentMa = scan.TubeCurrentMa,
-                ScanParamTemplateId = scan.ScanParamTemplateId,
+                ScanParamTemplateName = scan.ScanParamTemplateName,
                 Result = sr == null? scan.ScanResults?.SingleOrDefault()?.ToHttpScanResult() : sr.ToHttpScanResult()
             };
         public static ScanSchema.Scan ToScan(this HttpScan scan) =>
@@ -64,7 +64,7 @@ namespace BMD.Controllers.Scan
                 ScanWidthMm = scan.ScanWidthMm,
                 TubeVoltageKv = scan.TubeVoltageKv,
                 TubeCurrentMa = scan.TubeCurrentMa,
-                ScanParamTemplateId = scan.ScanParamTemplateId,
+                ScanParamTemplateName = scan.ScanParamTemplateName,
             };
     }
 }

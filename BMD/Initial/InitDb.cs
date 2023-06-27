@@ -81,7 +81,7 @@ namespace BMD.Initial
                         ScanWidthMm = 0,
                         TubeVoltageKv = 0,
                         TubeCurrentMa = 0,
-                        ScanParamTemplateId = scanParamTemplateList.Where(s => s.Name == "Normal").Single().Id
+                        ScanParamTemplateName = "Normal"
                     },
                     new ScanSchema.Scan
                     {
@@ -92,7 +92,7 @@ namespace BMD.Initial
                         ScanWidthMm = 0,
                         TubeVoltageKv = 0,
                         TubeCurrentMa = 0,
-                        ScanParamTemplateId = scanParamTemplateList.Where(s => s.Name == "Normal").Single().Id
+                        ScanParamTemplateName = "Normal"
                     }
                 }
             },
@@ -114,7 +114,7 @@ namespace BMD.Initial
                         ScanWidthMm = 0,
                         TubeVoltageKv = 0,
                         TubeCurrentMa = 0,
-                        ScanParamTemplateId = scanParamTemplateList.Where(s => s.Name == "Normal").Single().Id
+                        ScanParamTemplateName = "Normal"
                     }
                 }
             },
