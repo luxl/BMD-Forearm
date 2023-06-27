@@ -186,6 +186,7 @@ app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
 // app.UseAuthorization();
 
 app.MapHub<ServerEventsHub>("/events").AllowAnonymous();
+app.MapHub<DeviceStatusStreamHub>("/device-status").AllowAnonymous();
 
 // 'UseEndpoints' should be put before 'UseSpa' 
 app.UseEndpoints(e =>
