@@ -18,18 +18,8 @@ namespace BMD.Controllers.Scan
         public required double ScanWidthMm { get; init; }
         public required double TubeVoltageKv { get; init; }
         public required double TubeCurrentMa { get; init; }
-        public HttpScanResult? Result { get; init; }
-    }
-
-    public record HttpCreateScan
-    {
-        public required Guid Id { get; init; }
-        public required string Name { get; init; } = null!;
-        public string? Description { get; init; }
-        public required string ScanType { get; init; } = null!;
-        public required double ScanLengthMm { get; init; }
-        public required double ScanWidthMm { get; init; }
         public required Guid ScanParamTemplateId { get; init; }
+        public HttpScanResult? Result { get; init; }
     }
 
     public static class Types
@@ -41,7 +31,7 @@ namespace BMD.Controllers.Scan
                 Image3DId = result.Image3DId,
             };
 
-        public static HttpScan ToHttpScan(this ScanSchema.Scan scan) =>
+        public static HttpScan ToHttpScan(this ScanSchema.Scan scan, ScanSchema.ScanResult? sr = null) =>
             new HttpScan
             {
                 Id = scan.Id,
@@ -52,7 +42,8 @@ namespace BMD.Controllers.Scan
                 ScanWidthMm = scan.ScanWidthMm,
                 TubeVoltageKv = scan.TubeVoltageKv,
                 TubeCurrentMa = scan.TubeCurrentMa,
-                Result = scan.ScanResults?.SingleOrDefault()?.ToHttpScanResult()
+                ScanParamTemplateId = scan.ScanParamTemplateId,
+                Result = sr == null? scan.ScanResults?.SingleOrDefault()?.ToHttpScanResult() : sr.ToHttpScanResult()
             };
         public static ScanSchema.Scan ToScan(this HttpScan scan) =>
             new ScanSchema.Scan
@@ -65,6 +56,7 @@ namespace BMD.Controllers.Scan
                 ScanWidthMm = scan.ScanWidthMm,
                 TubeVoltageKv = scan.TubeVoltageKv,
                 TubeCurrentMa = scan.TubeCurrentMa,
+                ScanParamTemplateId = scan.ScanParamTemplateId,
             };
     }
 }

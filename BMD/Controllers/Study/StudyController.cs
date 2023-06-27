@@ -1,4 +1,5 @@
 ﻿using BMD.Controllers.Protocol;
+using BMD.Controllers.Scan;
 using BMD.Controllers.Tool;
 using Database.Tools;
 using DataModel;
@@ -144,6 +145,11 @@ public class StudyController : ControllerBase
     [HttpPut]
     public async Task<IActionResult> UpdateStudy([FromBody] HttpStudy httpStudy, CancellationToken cancel)
     {
+        if ((await db.Study.Studies.FindAsync(httpStudy.Id, cancel)) == null)
+        {
+            return NotFound();
+        }
+
         var study = await httpStudy.ToStudy(db, cancel);
         await study.UpdateDbAsync(db, cancel);
         return Ok();

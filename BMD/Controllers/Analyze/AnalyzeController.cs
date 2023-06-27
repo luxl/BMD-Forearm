@@ -71,6 +71,11 @@ public class AnalyzeController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> UpdateAnalyze([FromRoute] Guid id, [FromRoute] AnalyzeType analyzeType, CancellationToken cancel)
     {
+        if ((await db.Analysis.Analyses.FindAsync(id, cancel)) == null)
+        {
+            return NotFound();
+        }
+
         var analyze = new AnalysisSchema.Analysis
         {
             Id = id,
@@ -111,6 +116,11 @@ public class AnalyzeController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> UpdateAnalyzeResult([FromRoute] Guid id, [FromBody] string resultJson, CancellationToken cancel)
     {
+        if ((await db.Analysis.AnalysisResults.FindAsync(id, cancel)) == null)
+        {
+            return NotFound();
+        }
+
         var analyzeResult = new AnalysisSchema.AnalysisResult
         {
             Id = id,

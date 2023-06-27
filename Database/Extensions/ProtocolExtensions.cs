@@ -1,9 +1,7 @@
 ﻿using DataModel;
 using LinqToDB;
-using static DataModel.ProtocolSchema;
-using static DataModel.ScanSchema;
 
-namespace ScanWithIndex
+namespace DataModel.ScanWithIndex
 {
     public record ScanWithIndex
     {
@@ -41,7 +39,7 @@ namespace DataModel
         {
             var protocolContext = new ProtocolSchema.DataContext(db);
             await protocolContext.StudyProtocols.AppendIndexAsync(studyId, index, cancel);
-            await protocol.BindStudyAsync(studyId,index, db, cancel);
+            await protocol.BindStudyAsync(studyId, index, db, cancel);
         }
         public static async Task BindStudyAsLastProtocolToDbAsync(this Protocol protocol, Guid studyId, IDataContext db, CancellationToken cancel = default)
         {
@@ -79,6 +77,19 @@ namespace DataModel
             await template.InsertToDbAsync(db, cancel);
             return template;
         }
+        public static async Task<ProtocolTemplate> AddToTemplateAsync(this Protocol protocol, Guid newTmpId,IDataContext db, CancellationToken cancel = default)
+        {
+            var copyProtocol = await protocol.CopyAsync(newTmpId, db, cancel);
+
+            var template = new ProtocolTemplate
+            {
+                Id = copyProtocol.Id,
+            };
+
+            await template.InsertToDbAsync(db, cancel);
+            return template;
+        }
+
         #endregion
 
         #region AddScan
@@ -114,7 +125,7 @@ namespace DataModel
                     .OrderDescending()
                     .FirstOrDefault();
 
-            return i == null ? 0: i.Value;
+            return i == null ? 0 : i.Value;
         }
 
         public static async Task<int> GetFirstIndexAsync(this ITable<StudyProtocol> table, Guid targetStudy, CancellationToken cancel = default)
@@ -136,7 +147,7 @@ namespace DataModel
 
             int i = 1;
 
-            foreach(var item in orderTable)
+            foreach (var item in orderTable)
             {
                 item.Index = i++;
                 await item.UpdateDbAsync(table.DataContext, cancel);
@@ -202,7 +213,7 @@ namespace DataModel
         public static async Task CopyScansAndBindNewProtocol(this Protocol protocol, Guid newId, IDataContext db, CancellationToken cancel = default)
         {
             var scans = await protocol.GetScans(db, cancel);
-            if(scans != null)
+            if (scans != null)
             {
                 foreach (var sc in scans)
                 {
@@ -212,7 +223,7 @@ namespace DataModel
         }
         public static async Task<Protocol> CopyAsync(this Protocol protocol, Guid newId, IDataContext db, CancellationToken cancel = default)
         {
-            
+
             var newProtocol = protocol.Clone(newId);
             await newProtocol.InsertToDbAsync(db, cancel);
             await protocol.CopyScansAndBindNewProtocol(newId, db, cancel);
@@ -282,7 +293,7 @@ namespace DataModel
         {
             var targetTable = table.Where(ps => ps.ProtocolId == protocolId);
             var sp = await targetTable.SingleOrDefaultAsync(cancel);
-            if(sp != null)
+            if (sp != null)
             {
                 var i = await targetTable.DeleteAsync(cancel);
                 await table.DeleteOneIndexAsync(sp.StudyId, sp.Index, cancel);
@@ -330,13 +341,13 @@ namespace DataModel
         private static async Task ProtocolDeleteRelatedAsync(Guid protocolId, IDataContext db, CancellationToken cancel = default)
         {
             var protocolContext = new ProtocolSchema.DataContext(db);
-            await protocolContext.StudyProtocols.DeleteByProtocolIdAsync(protocolId,cancel);
+            await protocolContext.StudyProtocols.DeleteByProtocolIdAsync(protocolId, cancel);
 
             var scanContext = new ScanSchema.DataContext(db);
             var protocolScans = await scanContext.ProtocolScans.FindByProtocolIdAsync(protocolId, cancel);
             await scanContext.ProtocolScans.DeleteByProtocolIdAsync(protocolId, cancel);
 
-            foreach(var sid in protocolScans.Select(ps => ps.ScanId)) 
+            foreach (var sid in protocolScans.Select(ps => ps.ScanId))
             {
                 await scanContext.Scans.FullDeleteByIdAsync(sid, cancel);
             }

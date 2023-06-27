@@ -370,12 +370,14 @@ namespace DataModel
             /// <summary>
             /// doctor_id_fkey backreference
             /// </summary>
+            [JsonIgnore]
             [Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.Doctor.Id))]
             public Doctor? Doctor { get; set; }
 
             /// <summary>
             /// operator_id_fkey backreference
             /// </summary>
+            [JsonIgnore]
             [Association(ThisKey = nameof(Id), OtherKey = nameof(Operator.OperatorId))]
             public IEnumerable<Operator> Operators { get; set; } = null!;
             #endregion

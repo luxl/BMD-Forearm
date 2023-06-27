@@ -72,7 +72,7 @@ namespace DataModel
 			[Column("scan_width_mm"                        )] public required double	ScanWidthMm   { get; set; } // double precision
 			[Column("tube_voltage_kv"                      )] public required double	TubeVoltageKv { get; set; } // double precision
 			[Column("tube_current_ma"                      )] public required double	TubeCurrentMa { get; set; } // double precision
-
+            [Column("scan_param_template_id")] public required Guid ScanParamTemplateId { get; set; } // double precision
             #region Associations
             /// <summary>
             /// protocol_scan_scan_id_fkey backreference
@@ -120,11 +120,13 @@ namespace DataModel
             /// <summary>
             /// ID
             /// </summary>
-            [Column("id", IsPrimaryKey = true)] public Guid Id { get; set; } // uuid
-            [Column("scan_length_mm")] public double ScanLengthMm { get; set; } // double precision
-            [Column("scan_width_mm")] public double ScanWidthMm { get; set; } // double precision
-            [Column("tube_voltage_kv")] public double TubeVoltageKv { get; set; } // double precision
-            [Column("tube_current_ma")] public double TubeCurrentMa { get; set; } // double precision
+            [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+            [Column("scan_length_mm")] public required double ScanLengthMm { get; set; } // double precision
+            [Column("scan_width_mm")] public required double ScanWidthMm { get; set; } // double precision
+            [Column("tube_voltage_kv")] public required double TubeVoltageKv { get; set; } // double precision
+            [Column("tube_current_ma")] public required double TubeCurrentMa { get; set; } // double precision
+            [Column("name")] public required string Name { get; set; } // double precision
+            [Column("description")] public string? Description { get; set; } // double precision
         }
 
         [Table("scan_result", Schema = "scan")]
