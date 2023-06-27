@@ -20,6 +20,18 @@ namespace BMD.Controllers.Scan
         public required double TubeCurrentMa { get; init; }
         public HttpScanResult? Result { get; init; }
     }
+
+    public record HttpCreateScan
+    {
+        public required Guid Id { get; init; }
+        public required string Name { get; init; } = null!;
+        public string? Description { get; init; }
+        public required string ScanType { get; init; } = null!;
+        public required double ScanLengthMm { get; init; }
+        public required double ScanWidthMm { get; init; }
+        public required Guid ScanParamTemplateId { get; init; }
+    }
+
     public static class Types
     {
         public static HttpScanResult ToHttpScanResult(this ScanSchema.ScanResult result) =>

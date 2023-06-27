@@ -72,8 +72,6 @@ builder.Services.AddLinqToDBContext<BmdDb>((provicer, option) => dbConfig(option
 
 builder.Services.AddTransient(typeof(DataConnection), typeof(BmdDb));
 
-//builder.Services.AddSingleton<BmdConnectionFactory>();
-
 builder.Services.AddIdentity<UserSchema.IdentityUser, UserSchema.IdentityRole>(options =>
 {
     // Password settings.
@@ -119,13 +117,14 @@ builder.Services.ConfigureApplicationCookie(options =>
             context.Response.StatusCode = 403;
             return Task.FromResult(0);
         },
-        OnRedirectToLogin = context =>
+/*        OnRedirectToLogin = context =>
         {
             context.Response.StatusCode = 401;
             return Task.FromResult(0);
-        }
+        }*/
     };
 
+    options.LoginPath = "/login";
     options.SlidingExpiration = true;
 });
 
@@ -137,10 +136,6 @@ builder.Services.ConfigureApplicationCookie(options =>
 // });
 
 builder.Services.AddSingleton<IniitialCheck>();
-
-//AddPostgresDatabaseConnection(connStr, builder);
-/*builder.Services.AddLinqToDBContext<DatabaseConnection>
-        ((provider, options) => options.UsePostgreSQL(connStr));*/
 
 builder.Services.AddBmdGrpcClients(builder.Configuration);
 builder.Services.AddFullBodyControlService();
@@ -172,6 +167,15 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+/*app.UseWhen(context =>
+    context.Request.Path.StartsWithSegments("/api"),
+    appBuilder =>
+    {
+        appBuilder.UseAuthentication();
+        appBuilder.UseAuthorization();
+    }
+);*/
 
 app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
     appBuilder =>
