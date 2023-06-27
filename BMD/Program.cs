@@ -15,6 +15,7 @@ using System.Text.Json.Serialization;
 using BMD.Scan;
 using BMD.SignalRHub;
 using MessagePack;
+using LinqToDB.Tools;
 
 var builder = WebApplication.CreateBuilder(args);
 

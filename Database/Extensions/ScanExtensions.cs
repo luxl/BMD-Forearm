@@ -109,7 +109,7 @@ namespace DataModel
                 ScanWidthMm = scan.ScanWidthMm,
                 TubeVoltageKv = scan.TubeVoltageKv,
                 TubeCurrentMa = scan.TubeCurrentMa,
-                ScanParamTemplateId = scan.ScanParamTemplateId
+                ScanParamTemplateName = scan.ScanParamTemplateName
             };
 
             return newScan;
