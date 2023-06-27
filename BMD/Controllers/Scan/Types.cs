@@ -2,6 +2,14 @@
 
 namespace BMD.Controllers.Scan
 {
+    public record HttpScanImageResult
+    {
+        public required Guid Id { get; init; }
+        public required string Name { get; init; } = null!;
+        public required string ScanType { get; init; } = null!;
+        public HttpScanResult? Result { get; init; }
+    }
+
     public record HttpScanResult
     {
         public required Guid RawDataBlobId { get; init; }

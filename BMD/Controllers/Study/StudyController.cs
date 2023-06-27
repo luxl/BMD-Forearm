@@ -1,6 +1,7 @@
 ﻿using BMD.Controllers.Protocol;
 using BMD.Controllers.Scan;
 using BMD.Controllers.Tool;
+using BMDControlClient;
 using Database.Tools;
 using DataModel;
 using LinqToDB;
@@ -66,6 +67,47 @@ public class StudyController : ControllerBase
             return NotFound();
         }
         return Ok(await GetHttpStudyById(study.Id, cancel));
+    }
+
+    private IQueryable<HttpScanImageResult> GetStudyFullResultImagesByStudy(IQueryable<StudySchema.Study> studyQuery)
+    {
+        var result =
+            from study in studyQuery
+            join sp_ in db.Protocol.StudyProtocols on study.Id equals sp_.StudyId into sps
+            from sp in sps.DefaultIfEmpty()
+            join protocol_ in db.Protocol.Protocols on sp.ProtocolId equals protocol_.Id into protocolList
+            from protocol in protocolList.DefaultIfEmpty()
+            join ps_ in db.Scan.ProtocolScans on protocol.Id equals ps_.ProtocolId into pss
+            from ps in pss.DefaultIfEmpty()
+            join scan in db.Scan.Scans on ps.ScanId equals scan.Id //into scanList
+            //from scan in scanList.DefaultIfEmpty()
+            join sr_ in db.Scan.ScanResults on scan.Id equals sr_.Id into srList
+            from scanResult in srList.DefaultIfEmpty()
+
+            select new HttpScanImageResult
+            { 
+                Id = scan.Id,
+                Name = scan.Name,
+                ScanType = scan.ScanType,
+                Result = scanResult == null ? null : scanResult.ToHttpScanResult()
+            };
+
+        return result;
+    }
+
+    [HttpGet("{id}/result-images")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpScanImageResult[]))]
+    public async Task<IActionResult> GetStudyFullResultImages([FromRoute] Guid id, CancellationToken cancel)
+    {
+        var study = await db.Study.Studies.FindAsync(id, cancel);
+        if (study == null)
+        {
+            return NotFound();
+        }
+
+        var imgs = await GetStudyFullResultImagesByStudy(db.Study.Studies.Where(s => s.Id == id)).ToArrayAsync(cancel);
+
+        return Ok(imgs);
     }
 
     [HttpPost("filter")]
