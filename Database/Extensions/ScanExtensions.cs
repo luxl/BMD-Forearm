@@ -70,7 +70,8 @@ namespace DataModel
         public static Task<int> InsertToDbAsync(this ScanResult scanResult, IDataContext db, CancellationToken cancel = default)
             => db.InsertAsync(scanResult, null, null, null, null, TableOptions.NotSet, cancel);
 
-
+        public static Task<int> InsertToDbAsync(this ScanParamTemplate scanParamTemplate, IDataContext db, CancellationToken cancel = default)
+            => db.InsertAsync(scanParamTemplate, null, null, null, null, TableOptions.NotSet, cancel);
         #endregion
 
         #region AddAnalysis
@@ -90,6 +91,8 @@ namespace DataModel
         public static Task<int> UpdateDbAsync(this ScanResult scanResult, IDataContext db, CancellationToken cancel = default)
             => db.UpdateAsync(scanResult, null, null, null, null, TableOptions.NotSet, cancel);
 
+        public static Task<int> UpdateDbAsync(this ScanParamTemplate scanParamTemplate, IDataContext db, CancellationToken cancel = default)
+            => db.UpdateAsync(scanParamTemplate, null, null, null, null, TableOptions.NotSet, cancel);
         #endregion
 
         #region Copy
@@ -106,6 +109,7 @@ namespace DataModel
                 ScanWidthMm = scan.ScanWidthMm,
                 TubeVoltageKv = scan.TubeVoltageKv,
                 TubeCurrentMa = scan.TubeCurrentMa,
+                ScanParamTemplateId = scan.ScanParamTemplateId
             };
 
             return newScan;
@@ -211,6 +215,9 @@ namespace DataModel
         #endregion
 
         #region Delete
+        public static Task<int> DeleteDbAsync(this ScanParamTemplate scanParamTemplate, IDataContext db, CancellationToken cancel = default)
+            => db.DeleteAsync(scanParamTemplate, null, null, null, null, TableOptions.NotSet, cancel);
+
         #region ProtocolScan
         public static async Task<int> DeleteDbAsync(this ProtocolScan protocolScan, IDataContext db, CancellationToken cancel = default)
         {

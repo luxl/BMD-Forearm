@@ -1,8 +1,10 @@
-﻿using BMD.Controllers.Tool;
+﻿using BMD.Controllers.Protocol;
+using BMD.Controllers.Tool;
 using Database.Tools;
 using DataModel;
 using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using System.Linq.Dynamic.Core;
 using System.Text;
 using static DataModel.PatientSchema;
@@ -140,6 +142,11 @@ public class PatientController : ControllerBase
     [HttpPut]
     public async Task<IActionResult> UpdatePatient([FromBody] UpdatePatientEntity upPatient, CancellationToken cancel)
     {
+        if ((await db.Patient.Patients.FindAsync(upPatient.Id, cancel)) == null)
+        {
+            return NotFound();
+        }
+
         using var trans = await db.BeginTransactionAsync(cancel);
         try
         {
@@ -158,7 +165,17 @@ public class PatientController : ControllerBase
 
             if (upPatient.RiskFactor != null)
             {
-                await upPatient.RiskFactor.ToRiskFactor(upPatient.Id).UpdateDbAsync(db, cancel);
+                var currentRisk = await db.Patient.RiskFactors.PatientNewestRiskFactorsById(upPatient.Id).SingleOrDefaultAsync(cancel);
+                var upRisk = upPatient.RiskFactor.ToRiskFactor(upPatient.Id);
+
+                if (currentRisk == null || JsonConvert.SerializeObject(currentRisk) != JsonConvert.SerializeObject(upRisk))
+                {
+                    await (upPatient.RiskFactor with 
+                    { 
+                        Id = Guid.NewGuid() ,
+                        ReportDate = DateTimeOffset.UtcNow
+                    }).ToRiskFactor(upPatient.Id).InsertToDbAsync(db, cancel);
+                }
             }
             await trans.CommitAsync(cancel);
 

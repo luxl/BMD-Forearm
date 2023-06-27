@@ -1,5 +1,5 @@
-﻿using BMD.Controllers.Protocol;
-using BMD.Controllers.Scan;
+﻿using BMD.Controllers.Scan;
+using BMD.Controllers.Study;
 using BMD.Controllers.Tool;
 using Database.Tools;
 using DataModel;
@@ -12,7 +12,7 @@ using static DataModel.ProtocolSchema;
 using static DataModel.StudySchema;
 
 
-namespace BMD.Controllers.Study;
+namespace BMD.Controllers.Protocol;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -162,20 +162,24 @@ public class ProtocolController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpHQLProtocol))]
     public async Task<IActionResult> CopyProtocol([FromRoute] Guid id, CancellationToken cancel)
     {
-        var protocol = await db.Protocol.Protocols.FindAsync(id,cancel);
+        var protocol = await db.Protocol.Protocols.FindAsync(id, cancel);
 
         if (protocol == null)
         {
             return NotFound();
         }
-        
-        var copy = await protocol.CopyAsync(Guid.NewGuid(),db,cancel);
+
+        var copy = await protocol.CopyAsync(Guid.NewGuid(), db, cancel);
 
         return Ok(copy);
     }
     [HttpPut]
     public async Task<IActionResult> UpdateProtocol([FromBody] HttpHQLProtocol httpHqlProtocol, CancellationToken cancel)
     {
+        if ((await db.Protocol.Protocols.FindAsync(httpHqlProtocol.Id, cancel)) == null)
+        {
+            return NotFound();
+        }
         var protocol = httpHqlProtocol.ToProtocol();
         await protocol.UpdateDbAsync(db, cancel);
         return Ok();
