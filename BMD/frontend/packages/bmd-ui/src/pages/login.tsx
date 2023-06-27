@@ -7,34 +7,50 @@ import {
 } from "@ant-design/icons"
 import { userApiClient } from "@api/user-api"
 import loginImg from "@assets/imgs/login/login.png"
+import { sleep } from "@atoms/patient/patient-atom"
 import { userInfoAtom } from "@atoms/user-atom"
+import { A, pipe } from "@mobily/ts-belt"
 import style from "@styles/pages/login.module.scss"
 import { Button, Input, message } from "antd"
 import csn from "classnames"
-import { useSetAtom } from "jotai/react"
-import { FC, useState } from "react"
+import { useAtom } from "jotai/react"
+import { FC, useEffect, useState } from "react"
 import { match } from 'ts-pattern'
+import { useLocation } from "wouter"
 
-// default use info
-// user: Admin
-// pwd: Admin123!
+
 export const Login: FC<{}> = () => {
   const [visible, setVisible] = useState(false)
   const [loadings, setLoadings] = useState<boolean>(false)
-  const [name, setName] = useState("")
-  const [pwd, setPwd] = useState("")
-  const setUserInfo = useSetAtom(userInfoAtom)
+  // TODO default
+  const [name, setName] = useState("Admin")
+  const [pwd, setPwd] = useState("Admin123!")
+  const [location, setLocation] = useLocation()
+  const [userInfo, setUserInfo] = useAtom(userInfoAtom)
+
+  useEffect(() => {
+    const isExit = pipe(
+      userInfo,
+      A.isNotEmpty,
+    )
+    match(isExit).with(true, () => {
+      setLocation("/")
+    }).otherwise(() => "")
+  }, [userInfo])
 
   const enterLoading = (loading: boolean) => {
     if (!name) return message.info("请输入用户名")
     if (!pwd) return message.info("请输入密码")
     setLoadings(loading)
     const login = async () => {
-      return await userApiClient.login({ name, pwd })
+      await sleep(1.5)
+      return await userApiClient.login({ userName: name, password: pwd, rememberMe: false })
     }
     login().then(data => {
       setUserInfo(data)
       message.success("登录成功")
+      setLocation("/")
+      setLoadings(!loading)
     }).catch(err => {
       setTimeout(() => {
         message.error("登录失败： " + err.message)

@@ -1,16 +1,25 @@
 import { loginSchema, userInfoSchema } from "@schema/user-schema";
 import { makeApi, makeEndpoint, Zodios } from "@zodios/core";
+import { z } from "zod";
 
 const loginEndPoint = makeEndpoint({
   method: "post",
   alias: "login",
   path: "/api/User/login",
-  parameters: [{ name: "filter-patient-study", type: "Body", schema: loginSchema }],
+  requestFormat: "form-data",
+  parameters: [{ name: "login", type: "Body", schema: loginSchema }],
   response: userInfoSchema,
+})
+const logoutEndPoint = makeEndpoint({
+  method: "post",
+  alias: "logout",
+  path: "/api/User/logout",
+  response: z.any(),
 })
 
 const userApi = makeApi([
-  loginEndPoint
+  loginEndPoint,
+  logoutEndPoint,
 ])
 
 export const userApiClient = new Zodios(userApi)

@@ -17,7 +17,7 @@ export const Inspect: FC<{
 
   return <div className={csn(style.main, "flex")}>
     <div className={style.left}>
-      <CheckingInformation />
+      <CheckingInformation patientId={patientId} />
       <div className={style.scan}>
         <div className={style.theme}>扫描队列</div>
         <div className={style.dateLine}>
