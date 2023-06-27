@@ -168,7 +168,7 @@ export const PatientRecords: FC<{}> = () => {
             size="large"
             disabled={v.need === "patientId" ? selectedPatientIds?.patient_id === null : selectedPatientIds?.study_id === null}
             onClick={() => v.url ? setLocation(
-              v.need === "patientId" ? v.url + "/" + selectedPatientIds?.patient_id + "/create-patient" :
+              v.need === "patientId" ? v.url + "/create-patient/" + selectedPatientIds?.patient_id :
                 v.url + "/" + selectedPatientIds?.study_id) : ""}
           >{v.label}</Button>)
         })}

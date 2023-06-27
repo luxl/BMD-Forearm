@@ -7,7 +7,7 @@ import { FC, useState } from "react";
 import ControlPositionIcon from "@assets/icons/inspect/control-position.svg"
 import ScanFinishIcon from "@assets/icons/inspect/scan-finish.svg"
 import { PlayCircleOutlined, PauseCircleOutlined, DoubleRightOutlined } from "@ant-design/icons"
-import { scanStatus } from "@schema/study/protocol-scan-schema";
+import { scanStatus } from "@schema/protocol/protocol-scan-schema";
 
 
 export const ControlBtns: FC<{}> = () => {
