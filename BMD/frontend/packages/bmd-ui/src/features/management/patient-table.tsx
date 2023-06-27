@@ -1,12 +1,12 @@
 import { PatientFilterAtom } from "@atoms/patient/patient-filter-atoms";
 import style from "@styles/features/management/patient-table.module.scss";
-import { DatePicker, Input, Select, SelectProps, Skeleton, Spin } from "antd";
+import { DatePicker, Input, Select, SelectProps } from "antd";
 import csn from "classnames";
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 import { useAtom } from "jotai/react";
 import { DateTime } from "luxon";
-import { FC, Suspense, useState } from "react";
+import { FC, useState } from "react";
 import { PatientRegistration } from "./patient-registration";
 import { PatientTableComponent } from "./patient-table-component";
 
@@ -16,7 +16,7 @@ const { Search } = Input;
 
 export const PatientTable: FC<{}> = () => {
   const [filter, setFilter] = useAtom(PatientFilterAtom)
-  const [type, setType] = useState("name")
+  const [type, setType] = useState<"id" | "name" | "currentSex">("name")
   const [search, setSearch] = useState("")
 
   return (<div className={style.main}>
@@ -63,18 +63,9 @@ export const PatientTable: FC<{}> = () => {
         <PatientRegistration />
       </div>
     </div>
-    <Suspense fallback={
-      <div style={{ padding: "2.4rem", position: "relative", width: "100%" }}>
-        <Spin size="default" style={{ position: "absolute", left: "50%", top: "40%" }} />
-        {[1, 2, 3, 4, 5, 6, 7,].map((v, k) => {
-          return <Skeleton.Input block active key={k} style={{ marginBottom: "1.6rem" }} />
-        })}
-      </div>
-    }>
-      <div className={style.table}>
-        <PatientTableComponent />
-      </div>
-    </Suspense>
+    <div className={style.table}>
+      <PatientTableComponent />
+    </div>
   </div>)
 
 }

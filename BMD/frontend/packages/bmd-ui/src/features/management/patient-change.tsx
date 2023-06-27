@@ -46,10 +46,11 @@ const defaultPatientItem: PatientStudyItem = {
 }
 // 患者修改
 export const PatientChange: FC<{
+  id: string
   open: boolean,
   setOpen: (isShow: boolean) => void,
-  id: string
-}> = ({ id, open, setOpen }) => {
+  setChangeId: (id: string) => void,
+}> = ({ id, open, setOpen, setChangeId }) => {
   const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([])
   const [indeterminate, setIndeterminate] = useState(false) //半选
   const [checkAll, setCheckAll] = useState(false)
@@ -102,7 +103,6 @@ export const PatientChange: FC<{
       setCheckedList([])
     }
   }, [id])
-
   const onChange = (list: CheckboxValueType[]) => {
     setCheckedList(list);
     setIndeterminate(!!list.length && list.length < fragilityFractures.length);
@@ -139,7 +139,7 @@ export const PatientChange: FC<{
     register().then(e => {
       message.success("修改成功！")
       refresh()
-      setOpen(false)
+      setOpen(false);
     }).catch(err => {
       console.log(err)
       message.error(err.message)
@@ -147,6 +147,7 @@ export const PatientChange: FC<{
   }
   const handleCancel = (e: React.MouseEvent<HTMLElement>) => {
     setOpen(false);
+    setChangeId("")
   }
   return <div className={style.main}>
     <Modal

@@ -55,10 +55,11 @@ message StopMoveScanArmReq {
 }
 
 message StartScanReq {
-    float scan_length = 1;
-    float scan_width = 2;
-    float tube_voltage = 3;
-    float tube_current = 4;
+    string scan_id = 1;
+    float scan_length = 2;
+    float scan_width = 3;
+    float tube_voltage = 4;
+    float tube_current = 5;
 }
 
 message PauseScanReq {
@@ -78,16 +79,19 @@ message RawImageData {
 }
 
 message RowScanFinished {
-    int32 code = 1;
-    string desc = 2;
+    string scan_id = 1;
+    int32 code = 2;
+    string desc = 3;
 }
 
 message ScanResult {
-
+    string scan_id = 1;
+    int32 code = 2;
 }
 
 message StartExposureReq {
-
+    float tube_voltage = 1;
+    float tube_current = 2;
 }
 
 message StopExposureReq {
@@ -99,9 +103,12 @@ message DeviceStatus {
     float table_speed = 2;
     float arm_position = 3;
     float arm_speed = 4;
-    bool is_exposure = 5;
-    bool is_scanning = 6;
-    bool is_emergency_stop = 7;
+    bool is_tube_on = 5;
+    float tube_voltage = 6;
+    float tube_current = 7;
+    bool is_beam_limiter_on = 8;
+    bool is_scanning = 9;
+    bool is_emergency_stop = 10;
 }
 
 message Event {

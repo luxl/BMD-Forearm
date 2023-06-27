@@ -1,56 +1,128 @@
 using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using BMDControlClient;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
+using Polly;
 using Status = BMDControlClient.Status;
 
 namespace BMD.DeviceControl;
 
 
-public class FullBodyDeviceControl
+public class FullBodyDeviceControl: BackgroundService
 {
+    private readonly ILogger<FullBodyDeviceControl> _logger;
+
     private readonly ScanTable.ScanTableClient _scanTableClient;
     private readonly ScanArm.ScanArmClient _scanArmClient;
     private readonly Scanning.ScanningClient _scanningClient;
     private readonly Tube.TubeClient _tubeClient;
     private readonly Status.StatusClient _statusClient;
 
+    private readonly Subject<RawImageData> _imageDataSub = new();
+    private readonly Subject<RowScanFinished> _rowScanDoneSub = new();
+    private readonly Subject<ScanResult> _scanResultSub = new();
+
     public IObservable<RawImageData> ImageDataObservable { get; }
     public IObservable<RowScanFinished> RowScanFinishedObservable { get; }
     public IObservable<ScanResult> ScanResultObservable { get; }
 
-    public FullBodyDeviceControl(Scanning.ScanningClient scanningClient, ScanTable.ScanTableClient scanTableClient, ScanArm.ScanArmClient scanArmClient, Tube.TubeClient tubeClient, Status.StatusClient statusClient)
+    public FullBodyDeviceControl(Scanning.ScanningClient scanningClient, ScanTable.ScanTableClient scanTableClient, ScanArm.ScanArmClient scanArmClient, Tube.TubeClient tubeClient, Status.StatusClient statusClient, ILogger<FullBodyDeviceControl> logger)
     {
         _scanningClient = scanningClient;
         _scanTableClient = scanTableClient;
         _scanArmClient = scanArmClient;
         _tubeClient = tubeClient;
         _statusClient = statusClient;
+        _logger = logger;
         ImageDataObservable = InitImageDataObservable();
         RowScanFinishedObservable = InitRowScanFinished();
         ScanResultObservable = InitScanResult();
     }
 
+    private async Task ListenRawImageData(CancellationToken cancel)
+    {
+        var policy = Policy.Handle<Exception>()
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
+            {
+                _logger.LogError("Disconnected from raw data stream. Reconnecting...");
+            });
+
+        
+        await policy.ExecuteAsync(async cancellationToken =>
+        {
+            var x = _scanningClient.ImageData(new Empty()).ResponseStream.ReadAllAsync(cancellationToken);
+            
+            await foreach (var d in x.WithCancellation(cancellationToken))
+            {
+                _imageDataSub.OnNext(d);
+            }
+        }, cancel);
+    }
+
+    private async Task ListenRowScanFinished(CancellationToken cancel)
+    {
+        var policy = Policy.Handle<Exception>()
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
+            {
+                _logger.LogError("Disconnected from row scan result stream. Reconnecting...");
+            });
+        
+        
+        await policy.ExecuteAsync(async cancellationToken =>
+        {
+            var x = _scanningClient.RowScanResult(new Empty()).ResponseStream.ReadAllAsync(cancellationToken);
+            
+            await foreach (var d in x.WithCancellation(cancellationToken))
+            {
+                _rowScanDoneSub.OnNext(d);
+            }
+        }, cancel);
+    }
+
+    private async Task ListenScanResult(CancellationToken cancel)
+    {
+        var policy = Policy.Handle<Exception>()
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
+            {
+                _logger.LogError("Disconnected from scan result stream. Reconnecting...");
+            });
+        
+        
+        await policy.ExecuteAsync(async cancellationToken =>
+        {
+            var x = _scanningClient.ScanFinishedMessages(new Empty()).ResponseStream.ReadAllAsync(cancellationToken);
+            
+            await foreach (var d in x.WithCancellation(cancellationToken))
+            {
+                _scanResultSub.OnNext(d);
+            }
+        }, cancel);
+    }
+    
+    // do auto reconnect
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        var rawData = Task.Run(() => ListenRawImageData(stoppingToken), stoppingToken);
+        var rowScanResult = Task.Run(() => ListenRowScanFinished(stoppingToken), stoppingToken);
+        var scanResult = Task.Run(() => ListenScanResult(stoppingToken), stoppingToken);
+        var taskArray = new Task[] { rawData, rowScanResult, scanResult };
+        await Task.WhenAll(taskArray);
+    }
+    
     private IObservable<RawImageData> InitImageDataObservable()
     {
-        var x = _scanningClient.ImageData(new Empty()).ResponseStream.ReadAllAsync();
-        var t = x.ToObservable()
-            .Retry()
-            .Publish()
-            .RefCount();
-        return t;
+        return _imageDataSub.Publish().RefCount();
     }
 
     private IObservable<RowScanFinished> InitRowScanFinished()
     {
-        var x = _scanningClient.RowScanResult(new Empty()).ResponseStream.ReadAllAsync();
-        return x.ToObservable().Retry().Publish().RefCount();
+        return _rowScanDoneSub.Publish().RefCount();
     }
 
     private IObservable<ScanResult> InitScanResult()
     {
-        var x = _scanningClient.ScanFinishedMessages(new Empty()).ResponseStream.ReadAllAsync();
-        return x.ToObservable().Retry().Publish().RefCount();
+        return _scanResultSub.Publish().RefCount();
     }
 
     private void PanicIfNotOk(CmdResp resp)
@@ -100,6 +172,19 @@ public class FullBodyDeviceControl
     {
         return await _scanningClient.CancelScanAsync(req);
     }
-    
-    
+
+    public async Task<CmdResp> StartExposure(StartExposureReq req)
+    {
+        return await _tubeClient.StartExposureAsync(req);
+    }
+
+    public async Task<CmdResp> StopExposure(StopExposureReq req)
+    {
+        return await _tubeClient.StopExposureAsync(req);
+    }
+
+    public async Task<DeviceStatus> GetDeviceStatus()
+    {
+        return await _statusClient.GetStatusAsync(new Empty());
+    }
 }

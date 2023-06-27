@@ -8,7 +8,6 @@ import csn from "classnames"
 import { FC } from "react"
 import { useLocation } from "wouter"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
-import { CurrentImage } from "@features/inspect/current-image"
 
 export const Inspect: FC<{
   protocolId: string
@@ -22,13 +21,15 @@ export const Inspect: FC<{
       <div className={style.scan}>
         <div className={style.theme}>扫描队列</div>
         <div className={style.dateLine}>
-          <StepLine stepList={
-            [
-              { title: "左侧股骨", status: "success", isLine: true, isCurrent: true },
-              { title: "左侧股骨", status: "success", isLine: true, isCurrent: false },
-              { title: "左侧股骨", status: "pending", isLine: true, isCurrent: false },
-            ]
-          } />
+          <StepLine
+            stepList={
+              [
+                { title: "左侧股骨", status: "success", isLine: true, isCurrent: true },
+                { title: "左侧股骨", status: "success", isLine: true, isCurrent: false },
+                { title: "左侧股骨", status: "pending", isLine: true, isCurrent: false },
+              ]
+            } isShowStatus={true}
+          />
         </div>
       </div>
       <div className={style.params}>

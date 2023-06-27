@@ -8,18 +8,17 @@ import { match } from "ts-pattern";
 interface StepItem {
   title: string,
   status: "success" | "pending" | "created",
-  isShowStatus?: boolean
   isLine: boolean
   isCurrent: boolean
 }
-export const StepLine: FC<{ stepList: StepItem[] }> = ({ stepList }) => {
+export const StepLine: FC<{ stepList: StepItem[], isShowStatus?: boolean }> = ({ stepList, isShowStatus }) => {
   return <div className={style.main}>
     {stepList.map((v, i) => {
       return (<div className={csn(style.item, v.isCurrent ? style.active : "")} key={i}>
         <div className={style.icon}></div>
         <div className={csn(style.title, v.isLine ? style.line : "", "flex a-center")}>
           <div className={style.titleDesc}>{v.title}</div>
-          {!v.isShowStatus ?
+          {isShowStatus ?
             match(v.status)
               .with("success", () => <SuccessIcon />)
               .with("pending", () => <PendingIcon />)

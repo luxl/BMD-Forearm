@@ -1,0 +1,38 @@
+use async_trait::async_trait;
+use tokio::sync::mpsc::Sender;
+use tonic::{Request, Response, Status};
+use crate::controller::bmd_control::{CmdResp, MoveScanArmReq, StopMoveScanTableReq};
+use crate::controller::bmd_control::scan_arm_server::ScanArm;
+use crate::device::CmdMsg;
+use crate::hw_comm::{ReturnCode, ScanArmControl};
+
+pub struct ScanArmController{
+    tx: Sender<CmdMsg>
+}
+
+impl ScanArmController {
+    pub fn new(tx: Sender<CmdMsg>) -> Self {
+        Self{
+            tx
+        }
+    }
+}
+
+#[async_trait]
+impl ScanArm for ScanArmController {
+    async fn move_scan_arm(&self, request: Request<MoveScanArmReq>) -> Result<Response<CmdResp>, Status> {
+        let (resp_tx, resp_rx) = tokio::sync::oneshot::channel();
+        self.tx.send(CmdMsg::ArmMove {position: request.get_ref().position, speed: 1.0, resp_tx }).await.unwrap();
+        let resp = resp_rx.await.unwrap();
+
+        Ok(Response::new(resp))
+    }
+
+    async fn stop_move_scan_arm(&self, request: Request<StopMoveScanTableReq>) -> Result<Response<CmdResp>, Status> {
+        let (resp_tx, resp_rx) = tokio::sync::oneshot::channel();
+        self.tx.send(CmdMsg::ArmStop {resp_tx}).await.unwrap();
+        let resp = resp_rx.await.unwrap();
+
+        Ok(Response::new(resp))
+    }
+}

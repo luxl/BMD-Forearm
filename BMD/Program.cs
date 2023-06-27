@@ -12,6 +12,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
+using BMD.Scan;
+using BMD.SignalRHub;
+using MessagePack;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -127,12 +130,12 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
-builder.Services.AddAuthorization(options =>
-{
-    options.FallbackPolicy = new AuthorizationPolicyBuilder()
-        .RequireAuthenticatedUser()
-        .Build();
-});
+// builder.Services.AddAuthorization(options =>
+// {
+//     options.FallbackPolicy = new AuthorizationPolicyBuilder()
+//         .RequireAuthenticatedUser()
+//         .Build();
+// });
 
 builder.Services.AddSingleton<IniitialCheck>();
 
@@ -141,6 +144,16 @@ builder.Services.AddSingleton<IniitialCheck>();
         ((provider, options) => options.UsePostgreSQL(connStr));*/
 
 builder.Services.AddBmdGrpcClients(builder.Configuration);
+builder.Services.AddFullBodyControlService();
+builder.Services.AddScanControlService();
+
+// signalR
+builder.Services.AddSignalR().AddMessagePackProtocol(options =>
+{
+    options.SerializerOptions = MessagePackSerializerOptions.Standard
+        .WithSecurity(MessagePackSecurity.UntrustedData);
+});
+builder.Services.AddEventNotificatorService();
 
 
 var app = builder.Build();
@@ -170,9 +183,19 @@ if (app.Environment.IsDevelopment())
     }
 );*/
 
-app.UseAuthentication();
-app.UseAuthorization();
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
+    appBuilder =>
+    {
+        appBuilder.UseAuthentication();
+        appBuilder.UseAuthorization();
+    }
+);
 
+
+// app.UseAuthentication();
+// app.UseAuthorization();
+
+app.MapHub<ServerEventsHub>("/events").AllowAnonymous();
 
 // 'UseEndpoints' should be put before 'UseSpa' 
 app.UseEndpoints(e =>
@@ -180,26 +203,10 @@ app.UseEndpoints(e =>
     e.MapControllers();
 });
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-
-    app.UseSpa(spa =>
-    {
-
-        spa.UseProxyToSpaDevelopmentServer("http://localhost:6600");
-        
-    });
-}
-else
-{
-    app.UseHsts();
-}
-
 app.UseHttpsRedirection();
 
+app.MapControllers().RequireAuthorization();
 
-app.MapControllers();
 
 var apiRoute =
     app
@@ -208,5 +215,18 @@ var apiRoute =
 
 Storage.Apis.LocalStorage.LocalStorage.registerLocalStorageEndpoints(apiRoute);
 app.Services.GetService<IniitialCheck>();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.UseSpa(spa =>
+    {
+        spa.UseProxyToSpaDevelopmentServer("http://localhost:6600");
+    });
+}
+else
+{
+    app.UseHsts();
+}
 
 app.Run();

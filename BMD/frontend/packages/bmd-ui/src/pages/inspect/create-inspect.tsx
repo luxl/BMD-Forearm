@@ -75,7 +75,8 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
               { title: "左侧股骨", status: "success", isLine: false, isCurrent: false },
               { title: "左侧股骨", status: "pending", isLine: false, isCurrent: false },
             ]
-          } />
+          }
+          />
         </div>
       </div>
       <div className={csn(style.btns, "flex a-center j-center")}>
