@@ -72,8 +72,6 @@ builder.Services.AddLinqToDBContext<BmdDb>((provicer, option) => dbConfig(option
 
 builder.Services.AddTransient(typeof(DataConnection), typeof(BmdDb));
 
-//builder.Services.AddSingleton<BmdConnectionFactory>();
-
 builder.Services.AddIdentity<UserSchema.IdentityUser, UserSchema.IdentityRole>(options =>
 {
     // Password settings.
@@ -138,10 +136,6 @@ builder.Services.ConfigureApplicationCookie(options =>
 // });
 
 builder.Services.AddSingleton<IniitialCheck>();
-
-//AddPostgresDatabaseConnection(connStr, builder);
-/*builder.Services.AddLinqToDBContext<DatabaseConnection>
-        ((provider, options) => options.UsePostgreSQL(connStr));*/
 
 builder.Services.AddBmdGrpcClients(builder.Configuration);
 builder.Services.AddFullBodyControlService();

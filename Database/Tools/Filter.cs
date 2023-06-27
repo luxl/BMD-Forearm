@@ -67,7 +67,7 @@ namespace Database.Tools
             var fuzzyExp =
                 postDbFilter.Fuzzy == null || postDbFilter.Fuzzy.Length == 0 ? null : postDbFilter.Fuzzy.Aggregate("false", (prev, curr) =>
                 {
-                    var expSentence = $"{curr.Key}.Contains(\"{curr.Value}\")";
+                    var expSentence = $"{curr.Key}.toString().Contains(\"{curr.Value}\")";
                     //var exp = getLambda(expSentence);
                     return $"{prev} || {expSentence}";
                 });
