@@ -39,6 +39,29 @@ public class OperatorController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpWorker))]
+    public async Task<IActionResult> GetUserOperator([FromBody] Guid id, CancellationToken cancellation)
+    {
+        var user = (await _userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
+
+        var opList =
+            from op in _db.User.Operators
+            where op.UserId == user.Id
+            where op.OperatorId == id
+            join worker in _db.User.Workers on op.OperatorId equals worker.Id
+            select worker.ToHttpWorker();
+
+        var result = await opList.SingleOrDefaultAsync(cancellation);
+
+        if(result == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(result);
+    }
+
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> AddOperator([FromBody] HttpWorker worker , CancellationToken cancellation)
