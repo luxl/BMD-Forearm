@@ -1,5 +1,5 @@
 import { addStudyInspectRequestBodySchema, scanItemSchema } from "@schema/protocol/protocol-scan-schema";
-import { StudyResponseSchema } from "@schema/study/study-item-schema";
+import { StudyResponseSchema, studyImagesSchema, studyItemSchema } from "@schema/study/study-item-schema";
 import { makeApi, makeEndpoint, Zodios } from "@zodios/core";
 import { z } from "zod";
 import { dBFilterSchema } from "./db-filter";
@@ -29,7 +29,13 @@ const getStudyItemEndPoint = makeEndpoint({
   method: "get",
   alias: "getStudyItem",
   path: "/api/Study/:id",
-  response: scanItemSchema,
+  response: studyItemSchema,
+})
+const getStudyImageEndPoint = makeEndpoint({
+  method: "get",
+  alias: "getStudyImage",
+  path: "/api/Study/:id/result-images",
+  response: studyImagesSchema,
 })
 
 
@@ -38,6 +44,7 @@ const StudyApi = makeApi([
   deleteStudyEndPoint,
   addStudyInspectEndPoint,
   getStudyItemEndPoint,
+  getStudyImageEndPoint,
 ])
 
 export const studyApiClient = new Zodios(StudyApi)

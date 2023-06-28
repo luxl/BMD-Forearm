@@ -7,10 +7,10 @@ import SystemIcon from "@assets/icons/home/system.svg"
 import InspectIcon from "@assets/icons/home/inspect.svg"
 import { useLocation } from "wouter";
 import { useAtom, useAtomValue } from "jotai/react";
-import { userInfoAtom } from "@atoms/user-atom";
 import { match } from "ts-pattern";
 import { A, pipe } from "@mobily/ts-belt";
 import { Popover } from "antd";
+import { userApiClient } from "@api/user-api";
 
 interface Item {
   key: string
@@ -57,20 +57,18 @@ const initList: Item[] = [
 export const Home: FC<{}> = () => {
   const [list, setList] = useState(initList)
   const [location, setLocation] = useLocation();
-  const userInfo = useAtomValue(userInfoAtom)
 
   useEffect(() => {
-    match(
-      pipe(
-        userInfo,
-        A.filter(s => s === "Admin"),
-        A.isNotEmpty
-      )
-    ).with(true, () => {
+
+    // 判断是否为管理员，设置权限
+    const checkAdmin = async () => {
+      return userApiClient.checkAdmin(undefined)
+    }
+    checkAdmin().then(() => {
       list[2]!.disabled = false
       setList([...list])
-    }).otherwise(() => { })
-  }, [userInfo])
+    }).catch(err => console.log("您不是管理员"))
+  }, [])
 
   return <div className={style.main}>
     <div className={csn(style.list, "flex a-center wrap")}>

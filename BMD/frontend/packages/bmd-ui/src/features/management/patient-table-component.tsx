@@ -2,7 +2,7 @@ import { patientApiClient } from "@api/patient-api";
 import FemaleIcon from "@assets/icons/management/female.svg";
 import MaleIcon from "@assets/icons/management/male.svg";
 import OtherIcon from "@assets/icons/management/other.svg";
-import { PatientAsyncAtom, PatientAtom, SelectedPatientStudyAtom } from "@atoms/patient/patient-atom";
+import { PatientAsyncAtom, PatientAtom, SelectedPatientStudyAtom, } from "@atoms/patient/patient-atom";
 import { PatientFilterAtom, RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms";
 import { A, F, pipe } from "@mobily/ts-belt";
 import { PatientStudyItem } from "@schema/patient/patient-item-schema";
@@ -10,12 +10,12 @@ import style from "@styles/features/management/patient-table.module.scss";
 import { Button, Popconfirm, Skeleton, Spin, Table, message } from "antd";
 import { ColumnsType } from "antd/es/table";
 import { PaginationProps } from "antd/lib/pagination";
-import { useAtom, useAtomValue, useSetAtom } from "jotai/react";
-import { loadable } from "jotai/utils";
+import { useAtom, useSetAtom } from "jotai/react";
 import { DateTime } from "luxon";
 import { FC, useEffect, useMemo, useState } from "react";
 import { match } from "ts-pattern";
 import { PatientChange } from "./patient-change";
+import { loadable } from "jotai/utils";
 
 type DataType = PatientStudyItem & {
   key: React.Key
@@ -34,7 +34,6 @@ export const PatientTableComponent: FC<{}> = () => {
   const patients = useMemo(() => {
     return patientsLoadable.state === "hasData" ? patientsLoadable.data : { value: [], totalPage: 0 }
   }, [patientsLoadable])
-
   useEffect(() => {
     const x = pipe(
       patients.value,
