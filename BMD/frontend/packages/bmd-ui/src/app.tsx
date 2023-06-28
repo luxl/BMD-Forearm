@@ -32,7 +32,7 @@ function App() {
   }[] = [
       {
         title: "首页",
-        url: "/",
+        url: "/home",
         isHeader: true,
         component: <Home />
       },
@@ -143,7 +143,7 @@ function App() {
           })}
 
           <Route path={"/"}>
-            <Redirect to={"/"}></Redirect>
+            <Redirect to={"/home"}></Redirect>
           </Route>
         </Switch>
         <Footer />

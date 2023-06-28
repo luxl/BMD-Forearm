@@ -48,4 +48,4 @@ const patientStudyApi = makeApi([
 ])
 
 export const patientApiClient = new Zodios(patientStudyApi)
-patientApiClient.use(RedirectToLoginPlugin())
+patientApiClient.use(RedirectToLoginPlugin("/login"))
