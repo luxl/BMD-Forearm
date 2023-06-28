@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace BMD.Scan.Controller;
 
 [ApiController]
-[Route("/api/scan-flow")]
+[Route("/api/scan")]
 public class ScanFlowController: ControllerBase
 {
     private readonly ScanControlService _scanControlService;
@@ -14,10 +14,9 @@ public class ScanFlowController: ControllerBase
         _scanControlService = scanControlService;
     }
 
-    [HttpPost("start")]
-    public void StartScan()
+    [HttpPost("{scanId:guid}/start")]
+    public void StartScan(Guid scanId)
     {
-        var scanId = Guid.Parse("7ce2d8c6-671e-41f1-9987-711c50abf711");
         var scanReq = new StartScanReq
         {
             ScanId = scanId.ToString(),
@@ -29,24 +28,21 @@ public class ScanFlowController: ControllerBase
         _scanControlService.StartScan(scanId, scanReq);
     }
 
-    [HttpPost("pause")]
-    public void PauseScan()
+    [HttpPost("{scanId:guid}/pause")]
+    public void PauseScan(Guid scanId)
     {
-        var scanId = Guid.Parse("7ce2d8c6-671e-41f1-9987-711c50abf711");
         _scanControlService.PauseCurrentScan(scanId);
     }
 
-    [HttpPost("resume")]
-    public void ResumeScan()
+    [HttpPost("{scanId:guid}/resume")]
+    public void ResumeScan(Guid scanId)
     {
-        var scanId = Guid.Parse("7ce2d8c6-671e-41f1-9987-711c50abf711");
         _scanControlService.ResumeCurrentScan(scanId);
     }
 
-    [HttpPost("stop")]
-    public void StopScan()
+    [HttpPost("{scanId:guid}/stop")]
+    public void StopScan(Guid scanId)
     {
-        var scanId = Guid.Parse("7ce2d8c6-671e-41f1-9987-711c50abf711");
         _scanControlService.StopCurrentScan(scanId);
     }
 }
