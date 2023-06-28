@@ -27,7 +27,8 @@ namespace DataModel
 
 			public ITable<ProtocolScan> ProtocolScans => _dataContext.GetTable<ProtocolScan>();
 			public ITable<Scan>         Scans         => _dataContext.GetTable<Scan>();
-			public ITable<ScanResult>   ScanResults   => _dataContext.GetTable<ScanResult>();
+            public ITable<ScanParamTemplate> ScanParamTemplates => _dataContext.GetTable<ScanParamTemplate>();
+            public ITable<ScanResult>   ScanResults   => _dataContext.GetTable<ScanResult>();
 			public ITable<Type>         Types         => _dataContext.GetTable<Type>();
 
 			public DataContext(IDataContext dataContext)
@@ -71,7 +72,7 @@ namespace DataModel
 			[Column("scan_width_mm"                        )] public required double	ScanWidthMm   { get; set; } // double precision
 			[Column("tube_voltage_kv"                      )] public required double	TubeVoltageKv { get; set; } // double precision
 			[Column("tube_current_ma"                      )] public required double	TubeCurrentMa { get; set; } // double precision
-
+            [Column("scan_param_template_name")] public required string ScanParamTemplateName { get; set; } // text
             #region Associations
             /// <summary>
             /// protocol_scan_scan_id_fkey backreference
@@ -110,7 +111,25 @@ namespace DataModel
 			#endregion
 		}
 
-		[Table("scan_result", Schema = "scan")]
+        /// <summary>
+        /// ID
+        /// </summary>
+        [Table("scan_param_template", Schema = "scan")]
+        public class ScanParamTemplate
+        {
+            /// <summary>
+            /// ID
+            /// </summary>
+            [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+            [Column("scan_length_mm")] public required double ScanLengthMm { get; set; } // double precision
+            [Column("scan_width_mm")] public required double ScanWidthMm { get; set; } // double precision
+            [Column("tube_voltage_kv")] public required double TubeVoltageKv { get; set; } // double precision
+            [Column("tube_current_ma")] public required double TubeCurrentMa { get; set; } // double precision
+            [Column("name")] public required string Name { get; set; } // double precision
+            [Column("description")] public string? Description { get; set; } // double precision
+        }
+
+        [Table("scan_result", Schema = "scan")]
 		public class ScanResult
 		{
 			[Column("id"              )] public required Guid Id            { get; set; } // uuid
@@ -171,7 +190,17 @@ namespace DataModel
 			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 		}
 
-		public static Type? Find(this ITable<Type> table, string type)
+        public static ScanParamTemplate? Find(this ITable<ScanParamTemplate> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
+
+        public static Task<ScanParamTemplate?> FindAsync(this ITable<ScanParamTemplate> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
+
+        public static Type? Find(this ITable<Type> table, string type)
 		{
 			return table.FirstOrDefault(e => e.Type1 == type);
 		}

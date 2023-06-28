@@ -8,6 +8,8 @@ namespace DataModel
         #region Inserts
         public static Task<int> InsertToDbAsync(this Worker user, IDataContext db, CancellationToken cancel = default)
             => db.InsertAsync(user, null, null, null, null, TableOptions.NotSet, cancel);
+        public static Task<int> InsertOrReplaceToDbAsync(this Worker user, IDataContext db, CancellationToken cancel = default)
+            => db.InsertOrReplaceAsync(user, null, null, null, null, TableOptions.NotSet, cancel);
 
         public static Task<int> InsertToDbAsync(this Department department, IDataContext db, CancellationToken cancel = default)
             => db.InsertAsync(department, null, null, null, null, TableOptions.NotSet, cancel);
@@ -32,24 +34,29 @@ namespace DataModel
         public static Task<int> UpdateDbAsyncc(this Operator @operator, IDataContext db, CancellationToken cancel = default)
             => db.UpdateAsync(@operator, null, null, null, null, TableOptions.NotSet, cancel);
         #endregion
+        #region Check Operator Valid
+        public static async Task<bool> CheckOperatorValid(this IdentityUser user, Guid operatorId, IDataContext db, CancellationToken cancel = default)
+        {
+            var userContext = new UserSchema.DataContext(db);
+            return await userContext.Operators.Where(o => o.UserId == user.Id).AnyAsync(cancel);
+        }
+        #endregion
+        #region Add to Operator
+        public static async Task<int> AddToOperator(this Worker worker, Guid userId, IDataContext db, CancellationToken cancel = default)
+        {
+            var op = new Operator
+            {
+                UserId = userId,
+                OperatorId = worker.Id
+            };
+            return await op.InsertToDbAsync(db, cancel);
+        }
+        public static async Task<int> AddOperator(this IdentityUser user, Worker worker, IDataContext db, CancellationToken cancel = default)
+        {
+            await worker.InsertOrReplaceToDbAsync(db, cancel);
 
-        // TODO : use Argon2 开新项目
-        #region Login User Password
-        /*        public static byte[] GenerateSalt()
-                {
-                    return RandomNumberGenerator.GetBytes(64);
-                }
-
-                public static Task GetPasswordHash(this User user, string newPassword)
-                {
-                    var h = SHA
-                }
-
-                public static Task ChangePassword(this User user, string newPassword)
-                {
-
-                }*/
-
+            return await worker.AddToOperator(user.Id, db, cancel);
+        }
         #endregion
 
         // TODO: GetSetting, UpdateSetting

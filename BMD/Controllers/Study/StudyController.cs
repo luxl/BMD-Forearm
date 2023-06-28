@@ -1,9 +1,13 @@
 ﻿using BMD.Controllers.Protocol;
+using BMD.Controllers.Scan;
 using BMD.Controllers.Tool;
+using BMDControlClient;
 using Database.Tools;
 using DataModel;
 using LinqToDB;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System.Linq.Dynamic.Core;
 using System.Text;
 using static DataModel.PatientSchema;
@@ -18,10 +22,12 @@ namespace BMD.Controllers.Study;
 public class StudyController : ControllerBase
 {
     private readonly BmdDb db;
+    private readonly UserManager<UserSchema.IdentityUser> _userManager;
 
-    public StudyController(BmdDb db)
+    public StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> userManager)
     {
         this.db = db;
+        this._userManager = userManager;
     }
 
     private IQueryable<HttpStudy> GetHttpStudys(IQueryable<StudySchema.Study> studyQuery)
@@ -67,6 +73,47 @@ public class StudyController : ControllerBase
         return Ok(await GetHttpStudyById(study.Id, cancel));
     }
 
+    private IQueryable<HttpScanImageResult> GetStudyFullResultImagesByStudy(IQueryable<StudySchema.Study> studyQuery)
+    {
+        var result =
+            from study in studyQuery
+            join sp_ in db.Protocol.StudyProtocols on study.Id equals sp_.StudyId into sps
+            from sp in sps.DefaultIfEmpty()
+            join protocol_ in db.Protocol.Protocols on sp.ProtocolId equals protocol_.Id into protocolList
+            from protocol in protocolList.DefaultIfEmpty()
+            join ps_ in db.Scan.ProtocolScans on protocol.Id equals ps_.ProtocolId into pss
+            from ps in pss.DefaultIfEmpty()
+            join scan in db.Scan.Scans on ps.ScanId equals scan.Id //into scanList
+            //from scan in scanList.DefaultIfEmpty()
+            join sr_ in db.Scan.ScanResults on scan.Id equals sr_.Id into srList
+            from scanResult in srList.DefaultIfEmpty()
+
+            select new HttpScanImageResult
+            { 
+                Id = scan.Id,
+                Name = scan.Name,
+                ScanType = scan.ScanType,
+                Result = scanResult == null ? null : scanResult.ToHttpScanResult()
+            };
+
+        return result;
+    }
+
+    [HttpGet("{id}/result-images")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpScanImageResult[]))]
+    public async Task<IActionResult> GetStudyFullResultImages([FromRoute] Guid id, CancellationToken cancel)
+    {
+        var study = await db.Study.Studies.FindAsync(id, cancel);
+        if (study == null)
+        {
+            return NotFound();
+        }
+
+        var imgs = await GetStudyFullResultImagesByStudy(db.Study.Studies.Where(s => s.Id == id)).ToArrayAsync(cancel);
+
+        return Ok(imgs);
+    }
+
     [HttpPost("filter")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(DbPage<HttpStudy[]>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
@@ -86,7 +133,14 @@ public class StudyController : ControllerBase
     public async Task<IActionResult> AddStudy([FromBody] HttpStudy httpStudy, CancellationToken cancel)
     {
         var study = await httpStudy.ToStudy(db, cancel);
-        // TODO : Check Operator ID for User
+        //Check Operator ID for User
+        var user = (await _userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
+        var opValid = await user.CheckOperatorValid(httpStudy.OperatorId, db, cancel);
+
+        if (!opValid)
+        {
+            return BadRequest("invalid operator");
+        }
 
         if (study.RiskFactorId == null)
         {
@@ -97,6 +151,7 @@ public class StudyController : ControllerBase
             await study.InsertToDbAsync(db, cancel);
             return Ok(study.ToHttpStudy(null));
         }
+
         await study.InsertToDbAsync(db, cancel);
 
         return Ok(study.ToHttpStudy(null));
@@ -144,6 +199,11 @@ public class StudyController : ControllerBase
     [HttpPut]
     public async Task<IActionResult> UpdateStudy([FromBody] HttpStudy httpStudy, CancellationToken cancel)
     {
+        if ((await db.Study.Studies.FindAsync(httpStudy.Id, cancel)) == null)
+        {
+            return NotFound();
+        }
+
         var study = await httpStudy.ToStudy(db, cancel);
         await study.UpdateDbAsync(db, cancel);
         return Ok();

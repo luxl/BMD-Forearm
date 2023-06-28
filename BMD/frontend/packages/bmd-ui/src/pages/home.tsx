@@ -1,4 +1,4 @@
-import { FC, ReactNode, useState } from "react";
+import { FC, ReactNode, useEffect, useState } from "react";
 import style from "@styles/pages/home.module.scss"
 import csn from "classnames"
 import DeviceIcon from "@assets/icons/home/device.svg"
@@ -6,6 +6,11 @@ import MaintenanceIcon from "@assets/icons/home/maintenance.svg"
 import SystemIcon from "@assets/icons/home/system.svg"
 import InspectIcon from "@assets/icons/home/inspect.svg"
 import { useLocation } from "wouter";
+import { useAtom, useAtomValue } from "jotai/react";
+import { userInfoAtom } from "@atoms/user-atom";
+import { match } from "ts-pattern";
+import { A, pipe } from "@mobily/ts-belt";
+import { Popover } from "antd";
 
 interface Item {
   key: string
@@ -52,11 +57,28 @@ const initList: Item[] = [
 export const Home: FC<{}> = () => {
   const [list, setList] = useState(initList)
   const [location, setLocation] = useLocation();
+  const userInfo = useAtomValue(userInfoAtom)
+
+  useEffect(() => {
+    match(
+      pipe(
+        userInfo,
+        A.filter(s => s === "Admin"),
+        A.isNotEmpty
+      )
+    ).with(true, () => {
+      list[2]!.disabled = false
+      setList([...list])
+    }).otherwise(() => { })
+  }, [userInfo])
 
   return <div className={style.main}>
     <div className={csn(style.list, "flex a-center wrap")}>
       {list.map((v) => {
         return (<div className={csn(style.item)} key={v.key}>
+          <Popover title={v.disabled ? "您没有权限" : ""} >
+            <div className={v.disabled ? style.mask : "hidden"}></div>
+          </Popover>
           <div className={csn(style.box, v.disabled ? style.disabled : "")} onClick={() => {
             if (v.disabled) return
             setLocation(v.url)

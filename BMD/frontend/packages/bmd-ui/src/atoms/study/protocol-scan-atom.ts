@@ -1,4 +1,4 @@
-import { ProtocolItem, scanStatus } from "@schema/study/protocol-scan-schema";
+import { ProtocolItem, scanStatus } from "@schema/protocol/protocol-scan-schema";
 import { RESET, atomWithReset } from "jotai/utils";
 import { atom } from "jotai/vanilla";
 

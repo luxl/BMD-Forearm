@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 
-namespace BMD.User.Controllers;
+namespace BMD.Controllers.User.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -90,7 +90,7 @@ public class UserController : ControllerBase
                            input.Password, input.RememberMe, lockoutOnFailure: true);
         if (result.Succeeded)
         {
-            var user = (await _userManager.FindByNameAsync(input.UserName)) ?? throw new Exception("_userManager.FindByNameAsync is null");
+            var user = await _userManager.FindByNameAsync(input.UserName) ?? throw new Exception("_userManager.FindByNameAsync is null");
 
             var role = await _userManager.GetRolesAsync(user);
             return Ok(role);

@@ -1,5 +1,6 @@
 ﻿using DataModel;
 using LinqToDB;
+using Newtonsoft.Json;
 
 namespace BMD.Controllers.Study
 {
@@ -7,17 +8,19 @@ namespace BMD.Controllers.Study
     {
         public required Guid Id { get; init; }
         public required Guid PatientId { get; init; }
-        public required byte? PatientAge { get; init; }
-        public required string? PatientSex { get; init; }
+
+        public byte? PatientAge { get; init; }
+
+        public string? PatientSex { get; init; }
 
         //public required DataModel.Types.Patient.Sex? PatientSex { get; init; }
-        public required float? PatientHight { get; init; }
-        public required float? PatientWeight { get; init; }
+        public float? PatientHight { get; init; }
+        public float? PatientWeight { get; init; }
         public required Guid OperatorId { get; init; }
-        public required Guid? RequestingDoctorId { get; init; }
-        public required Guid? RequestingDepartmentId { get; init; }
-        public required Guid? RiskFactorId { get; init; }
-        public required DateTimeOffset? CreatedAt { get; init; }
+        public Guid? RequestingDoctorId { get; init; }
+        public Guid? RequestingDepartmentId { get; init; }
+        public Guid? RiskFactorId { get; init; }
+        public DateTimeOffset? CreatedAt { get; init; }
         public string[]? ScanNames { get; init; }
     }
     public static class Types

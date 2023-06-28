@@ -13,7 +13,7 @@ import { PaginationProps } from "antd/lib/pagination";
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react";
 import { loadable } from "jotai/utils";
 import { DateTime } from "luxon";
-import { FC, useEffect, useState } from "react";
+import { FC, useEffect, useMemo, useState } from "react";
 import { match } from "ts-pattern";
 import { PatientChange } from "./patient-change";
 
@@ -31,7 +31,9 @@ export const PatientTableComponent: FC<{}> = () => {
   const [filter, setFilter] = useAtom(PatientFilterAtom)
   const [isChangePatient, setChangePatient] = useState(false)
   const [changeId, setChangeId] = useState<string>("")
-  const patients = patientsLoadable.state === "hasData" ? patientsLoadable.data : { value: [], totalPage: 0 }
+  const patients = useMemo(() => {
+    return patientsLoadable.state === "hasData" ? patientsLoadable.data : { value: [], totalPage: 0 }
+  }, [patientsLoadable])
 
   useEffect(() => {
     const x = pipe(
