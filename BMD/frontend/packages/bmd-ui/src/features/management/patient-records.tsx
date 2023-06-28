@@ -26,9 +26,10 @@ export const PatientRecords: FC<{}> = () => {
   const [totalPage, setTotalPage] = useState(1)
 
   useEffect(() => {
+    if (selectedPatientIds?.study_id !== null) return
     const result = async () => {
       if (selectedPatientIds && selectedPatientIds.patient_id) {
-        const id = selectedPatientIds?.patient_id
+        const id = selectedPatientIds.patient_id
         const data = filterBulder<StudyItem>()
           .Where(p => id ? p("patientId", "==", id) : p(true))
           .Done({
@@ -55,6 +56,10 @@ export const PatientRecords: FC<{}> = () => {
       setData(x)
       setTotalPage(data.totalPage)
     }).catch(err => console.log(err.message))
+    return () => {
+      selectedPatientIds.study_id = null
+      setSelectedPatientIds(Object.assign({}, selectedPatientIds))
+    }
   }, [selectedPatientIds])
 
   const setRowClassName = (record: DataType) => {
@@ -85,7 +90,7 @@ export const PatientRecords: FC<{}> = () => {
           scanNames,
           A.join(" + "),
         )
-        return <div className={style.checks}>
+        return <div className={csn(style.checks, "flex")}>
           <Tooltip title={content} >
             <div className={style.check}>{content || "暂无"}</div>
           </Tooltip>

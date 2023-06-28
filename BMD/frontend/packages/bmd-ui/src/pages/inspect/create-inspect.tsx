@@ -14,7 +14,7 @@ import { useLocation } from "wouter"
 import { v4 as uuidv4 } from 'uuid';
 import { studyApiClient } from "@api/study-api"
 import { OperatorItem } from "@schema/operator/operator-schema"
-import { operatorApiClient } from "@api/operator"
+import { operatorApiClient } from "@api/operator-api"
 import { protocolTemplate } from "@schema/protocol/protocol-scan-schema"
 import { useAtom } from "jotai/react"
 import { AllProtocolTemplateAtom } from "@atoms/study/protocol-scan-atom"
@@ -231,7 +231,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
             addStudy().then(async () => {
               await protocolApiClient.bindProtocolAndStudy(undefined, { params: { id: studyId, protocolId } })
                 .then(() => {
-                  setLocation("/inspect/patient/" + patientId + "/protocol" + protocolId)
+                  setLocation("/inspect/study/" + studyId + "/protocol/" + protocolId)
                 }).catch(err => {
                   console.log(err.message)
                   message.error("绑定失败：" + err.message)

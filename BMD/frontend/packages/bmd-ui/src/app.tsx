@@ -86,12 +86,12 @@ function App() {
       },
       {
         title: "开始检查",
-        url: "/inspect/patient/:patientId/protocol/:protocolId",
+        url: "/inspect/study/:studyId/protocol/:protocolId",
         component: (params) => (
           <div className="app-content">
             <Header />
             <Inspect
-              patientId={params.patientId}
+              studyId={params.studyId}
               protocolId={params.protocolId}
             />
           </div>

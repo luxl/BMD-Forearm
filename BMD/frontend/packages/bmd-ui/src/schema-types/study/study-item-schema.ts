@@ -11,8 +11,8 @@ export const studyItemSchema = z.object({
   patientHight: z.number(),
   patientWeight: z.number().nullable(),
   operatorId: z.string().uuid(),
-  requestingDoctorId: z.string().uuid(),
-  requestingDepartmentId: z.string().uuid(),
+  requestingDoctorId: z.string().uuid().nullable(),
+  requestingDepartmentId: z.string().uuid().nullable(),
   riskFactorId: z.string().uuid().nullable(),
   createdAt: luxonDate.nullable(),
   scanNames: z.array(z.string().nullable())

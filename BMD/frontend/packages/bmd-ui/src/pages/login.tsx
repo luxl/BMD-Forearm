@@ -28,16 +28,6 @@ export const Login: FC<{}> = () => {
   const [location, setLocation] = useLocation()
   const [userInfo, setUserInfo] = useAtom(userInfoAtom)
 
-  useEffect(() => {
-    const isExit = pipe(
-      userInfo,
-      A.isNotEmpty,
-    )
-    match(isExit).with(true, () => {
-      setLocation("/")
-    }).otherwise(() => "")
-  }, [userInfo])
-
   const enterLoading = (loading: boolean) => {
     if (!name) return message.info("请输入用户名")
     if (!pwd) return message.info("请输入密码")

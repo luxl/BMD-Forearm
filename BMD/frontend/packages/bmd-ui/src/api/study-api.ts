@@ -1,5 +1,5 @@
 import { addStudyInspectRequestBodySchema, scanItemSchema } from "@schema/protocol/protocol-scan-schema";
-import { StudyResponseSchema } from "@schema/study/study-item-schema";
+import { StudyResponseSchema, studyItemSchema } from "@schema/study/study-item-schema";
 import { makeApi, makeEndpoint, Zodios } from "@zodios/core";
 import { z } from "zod";
 import { dBFilterSchema } from "./db-filter";
@@ -29,7 +29,7 @@ const getStudyItemEndPoint = makeEndpoint({
   method: "get",
   alias: "getStudyItem",
   path: "/api/Study/:id",
-  response: scanItemSchema,
+  response: studyItemSchema,
 })
 
 
