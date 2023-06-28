@@ -24,7 +24,7 @@ public interface IScanFlow
     public void PauseCurrentScan(Guid scanId);
     public void ResumeCurrentScan(Guid scanId);
     public void StopCurrentScan(Guid scanId);
-    public IObservable<RawImageData> RawImageDataStream();
+    public IObservable<(List<RawImageData>, RowScanFinished)> RawImageDataStream();
     public IObservable<RowScanFinished> RowScanFinishedEvents();
     public IObservable<ScanResult> ScanResultEvents();
 }

@@ -15,6 +15,7 @@ using System.Text.Json.Serialization;
 using BMD.Scan;
 using BMD.SignalRHub;
 using MessagePack;
+using MessagePack.Resolvers;
 using LinqToDB.Tools;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -146,6 +147,7 @@ builder.Services.AddScanControlService();
 builder.Services.AddSignalR().AddMessagePackProtocol(options =>
 {
     options.SerializerOptions = MessagePackSerializerOptions.Standard
+        .WithResolver(ContractlessStandardResolver.Instance)
         .WithSecurity(MessagePackSecurity.UntrustedData);
 });
 builder.Services.AddEventNotificatorService();
@@ -169,15 +171,6 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-/*app.UseWhen(context =>
-    context.Request.Path.StartsWithSegments("/api"),
-    appBuilder =>
-    {
-        appBuilder.UseAuthentication();
-        appBuilder.UseAuthorization();
-    }
-);*/
-
 app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
     appBuilder =>
     {
@@ -191,6 +184,7 @@ app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
 // app.UseAuthorization();
 
 app.MapHub<ServerEventsHub>("/events").AllowAnonymous();
+app.MapHub<DeviceStatusStreamHub>("/device-status").AllowAnonymous();
 
 // 'UseEndpoints' should be put before 'UseSpa' 
 app.UseEndpoints(e =>
