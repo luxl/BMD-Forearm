@@ -41,7 +41,7 @@ public class OperatorController : ControllerBase
 
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpWorker))]
-    public async Task<IActionResult> GetUserOperator([FromBody] Guid id, CancellationToken cancellation)
+    public async Task<IActionResult> GetUserOperator([FromRoute] Guid id, CancellationToken cancellation)
     {
         var user = (await _userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
 
