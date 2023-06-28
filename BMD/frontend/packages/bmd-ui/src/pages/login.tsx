@@ -28,6 +28,24 @@ export const Login: FC<{}> = () => {
   const [location, setLocation] = useLocation()
   const [userInfo, setUserInfo] = useAtom(userInfoAtom)
 
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search)
+    if (query.has("auth-failed")) {
+      message.error("登陆过期，请重新登陆")
+    }
+
+  }, [])
+
+  useEffect(() => {
+    const isExit = pipe(
+      userInfo,
+      A.isNotEmpty,
+    )
+    match(isExit).with(true, () => {
+      setLocation("/")
+    }).otherwise(() => "")
+  }, [userInfo])
+
   const enterLoading = (loading: boolean) => {
     if (!name) return message.info("请输入用户名")
     if (!pwd) return message.info("请输入密码")
@@ -39,7 +57,7 @@ export const Login: FC<{}> = () => {
     login().then(data => {
       setUserInfo(data)
       message.success("登录成功")
-      setLocation("/")
+      setLocation(document.referrer.includes("login") ? "/" : document.referrer)
       setLoadings(!loading)
     }).catch(err => {
       setTimeout(() => {
