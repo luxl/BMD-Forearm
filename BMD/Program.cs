@@ -15,6 +15,7 @@ using System.Text.Json.Serialization;
 using BMD.Scan;
 using BMD.SignalRHub;
 using MessagePack;
+using MessagePack.Resolvers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -150,6 +151,7 @@ builder.Services.AddScanControlService();
 builder.Services.AddSignalR().AddMessagePackProtocol(options =>
 {
     options.SerializerOptions = MessagePackSerializerOptions.Standard
+        .WithResolver(ContractlessStandardResolver.Instance)
         .WithSecurity(MessagePackSecurity.UntrustedData);
 });
 builder.Services.AddEventNotificatorService();
