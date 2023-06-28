@@ -60,6 +60,16 @@ export const Home: FC<{}> = () => {
   const userInfo = useAtomValue(userInfoAtom)
 
   useEffect(() => {
+    // 是否登录
+    // const isExit = pipe(
+    //   userInfo,
+    //   A.isNotEmpty,
+    // )
+    // match(isExit).with(false, () => {
+    //   setLocation("/login")
+    // }).otherwise(() => "")
+
+    // 判断是否为管理员，设置权限
     match(
       pipe(
         userInfo,
@@ -71,6 +81,7 @@ export const Home: FC<{}> = () => {
       setList([...list])
     }).otherwise(() => { })
   }, [userInfo])
+
 
   return <div className={style.main}>
     <div className={csn(style.list, "flex a-center wrap")}>
