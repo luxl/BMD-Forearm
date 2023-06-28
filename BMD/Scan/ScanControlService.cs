@@ -2,13 +2,21 @@ using System.Reactive;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using BMD.DeviceControl;
+using BMD.SignalRHub;
 using BMDControlClient;
 
 namespace BMD.Scan;
 
+[SignalRSubject("test")]
+public record TestEvent
+{
+    public int Test { get; set; }
+}
+
 public class ScanControlService: IScanFlow
 {
     private readonly FullBodyDeviceControl _deviceControl;
+    private readonly EventNotificator _eventNotificator;
     private readonly ILogger<ScanControlService> _logger;
     private readonly BehaviorSubject<ScanState> _scanState = new(new ScanState
     {
@@ -22,10 +30,11 @@ public class ScanControlService: IScanFlow
     private readonly Subject<Guid> _stopEvents = new();
     
 
-    public ScanControlService(FullBodyDeviceControl deviceControl, ILogger<ScanControlService> logger)
+    public ScanControlService(FullBodyDeviceControl deviceControl, ILogger<ScanControlService> logger, EventNotificator eventNotificator)
     {
         _deviceControl = deviceControl;
         _logger = logger;
+        _eventNotificator = eventNotificator;
         // _deviceControl.ImageDataObservable.Subscribe(d => { Console.WriteLine("get image data");});
         ScanFlow().Subscribe(s =>
         {
@@ -42,9 +51,9 @@ public class ScanControlService: IScanFlow
         });
     }
 
-    public void Mock()
+    public async Task  Mock()
     {
-        
+        await _eventNotificator.Notify(new TestEvent { Test = 8 });
     }
 
     public void StartScan(Guid scanId, StartScanReq scanParams)

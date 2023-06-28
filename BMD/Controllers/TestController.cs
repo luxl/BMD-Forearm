@@ -1,5 +1,7 @@
+using BMD.Scan;
 using BMDControlClient;
 using DataModel;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BMD.Controllers;
@@ -9,18 +11,22 @@ namespace BMD.Controllers;
 public class TestController
 {
     private readonly ScanTable.ScanTableClient _client;
+    private readonly ScanControlService _scanControlService;
 
 
     private BmdDb db;
-    public TestController(BmdDb db, ScanTable.ScanTableClient client)
+    public TestController(BmdDb db, ScanTable.ScanTableClient client, ScanControlService scanControlService)
     {
         this.db = db;
         _client = client;
+        _scanControlService = scanControlService;
     }
 
     [HttpGet("get-count")]
+    [AllowAnonymous]
     public async Task<int> Test()
     {
+        await _scanControlService.Mock();
         return 0;
     }
 
