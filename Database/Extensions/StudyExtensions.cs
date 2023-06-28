@@ -46,7 +46,7 @@ namespace DataModel
         {
             var protocolContext = new ProtocolSchema.DataContext(db);
             var protocols =
-                from stu in study.StudyProtocols
+                from stu in protocolContext.StudyProtocols.FindByStudyId(study.Id)
                 join pro in protocolContext.Protocols on stu.ProtocolId equals pro.Id
                 select new ProtocolWithIndex.ProtocolWithIndex { 
                     Protocol = pro,

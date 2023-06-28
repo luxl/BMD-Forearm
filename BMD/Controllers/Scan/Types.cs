@@ -39,7 +39,7 @@ namespace BMD.Controllers.Scan
                 Image3DId = result.Image3DId,
             };
 
-        public static HttpScan ToHttpScan(this ScanSchema.Scan scan, ScanSchema.ScanResult? sr = null) =>
+        public static HttpScan ToHttpScan(this ScanSchema.Scan scan, ScanSchema.ScanResult? sr) =>
             new HttpScan
             {
                 Id = scan.Id,
@@ -51,7 +51,7 @@ namespace BMD.Controllers.Scan
                 TubeVoltageKv = scan.TubeVoltageKv,
                 TubeCurrentMa = scan.TubeCurrentMa,
                 ScanParamTemplateName = scan.ScanParamTemplateName,
-                Result = sr == null? scan.ScanResults?.SingleOrDefault()?.ToHttpScanResult() : sr.ToHttpScanResult()
+                Result = sr?.ToHttpScanResult()
             };
         public static ScanSchema.Scan ToScan(this HttpScan scan) =>
             new ScanSchema.Scan

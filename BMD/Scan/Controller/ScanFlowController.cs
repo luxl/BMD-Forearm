@@ -15,7 +15,7 @@ public class ScanFlowController: ControllerBase
     }
 
     [HttpPost("start")]
-    public async Task StartScan()
+    public void StartScan()
     {
         var scanId = Guid.Parse("7ce2d8c6-671e-41f1-9987-711c50abf711");
         var scanReq = new StartScanReq
@@ -30,21 +30,21 @@ public class ScanFlowController: ControllerBase
     }
 
     [HttpPost("pause")]
-    public async Task PauseScan()
+    public void PauseScan()
     {
         var scanId = Guid.Parse("7ce2d8c6-671e-41f1-9987-711c50abf711");
         _scanControlService.PauseCurrentScan(scanId);
     }
 
     [HttpPost("resume")]
-    public async Task ResumeScan()
+    public void ResumeScan()
     {
         var scanId = Guid.Parse("7ce2d8c6-671e-41f1-9987-711c50abf711");
         _scanControlService.ResumeCurrentScan(scanId);
     }
 
     [HttpPost("stop")]
-    public async Task StopScan()
+    public void StopScan()
     {
         var scanId = Guid.Parse("7ce2d8c6-671e-41f1-9987-711c50abf711");
         _scanControlService.StopCurrentScan(scanId);

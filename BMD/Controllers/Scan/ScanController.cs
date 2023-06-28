@@ -84,7 +84,7 @@ public class ScanController : ControllerBase
         var upscan = httpScan.ToScan();
         await upscan.UpdateDbAsync(db, cancel);
 
-        return Ok(upscan.ToHttpScan());
+        return Ok(upscan.ToHttpScan(null));
     }
 
     [HttpDelete("{id}")]
@@ -148,6 +148,22 @@ public class ScanController : ControllerBase
         await scanParamTemplate.DeleteDbAsync(db, cancel);
 
         return Ok();
+    }
+
+    [HttpGet("{id}/result")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
+    public void GetScanResult([FromRoute] Guid id, CancellationToken cancel)
+    {
+        // TODO
+        throw new NotImplementedException();
+    }
+
+    [HttpPost("{id}/result")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
+    public void AddScanResult([FromRoute] Guid id,[FromBody] string result, CancellationToken cancel)
+    {
+        // TODO
+        throw new NotImplementedException();
     }
 }
 

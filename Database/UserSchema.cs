@@ -69,37 +69,12 @@ namespace DataModel
 		{
 			[Column("id"  , IsPrimaryKey = true )] public required Guid   Id   { get; set; } // uuid
 			[Column("name", CanBeNull    = false)] public required string Name { get; set; } = null!; // text
-
-            #region Associations
-            /// <summary>
-            /// study_requesting_department_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(StudySchema.Study.RequestingDepartmentId))]
-			public IEnumerable<StudySchema.Study> Studies { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("doctor", Schema = "user")]
 		public class Doctor
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// doctor_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Worker.Id))]
-			public Worker Idfkey { get; set; } = null!;
-
-            /// <summary>
-            /// study_requesting_doctor_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(StudySchema.Study.RequestingDoctorId))]
-			public IEnumerable<StudySchema.Study> Studies { get; set; } = null!;
-			#endregion
 		}
 
         /// <summary>
@@ -120,22 +95,6 @@ namespace DataModel
             /// NormalizedName 
             /// </summary>
             [Column("normalized_name ", CanBeNull = false)] public override string NormalizedName { get; set; } = null!; // text
-
-            #region Associations
-            /// <summary>
-            /// identity_role_claim_role_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(IdentityRoleClaim.RoleId))]
-            public IEnumerable<IdentityRoleClaim> IdentityRoleClaims { get; set; } = null!;
-
-            /// <summary>
-            /// identity_user_role_role_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(IdentityUserRole.RoleId))]
-            public IEnumerable<IdentityUserRole> IdentityUserRoles { get; set; } = null!;
-            #endregion
         }
 
         /// <summary>
@@ -160,15 +119,6 @@ namespace DataModel
             /// ClaimValue
             /// </summary>
             [Column("claim_value", CanBeNull = false)] public override required string ClaimValue { get; set; } = null!; // text
-
-            #region Associations
-            /// <summary>
-            /// identity_role_claim_role_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(RoleId), OtherKey = nameof(IdentityRole.Id))]
-            public IdentityRole Role { get; set; } = null!;
-            #endregion
         }
 
         /// <summary>
@@ -195,43 +145,6 @@ namespace DataModel
             [Column("lockout_end")] public override DateTimeOffset? LockoutEnd { get; set; } // timestamp (6) with time zone
             [Column("lockout_enabled")] public override bool LockoutEnabled { get; set; } // boolean
             [Column("access_failed_count")] public override int AccessFailedCount { get; set; } // smallint
-
-            #region Associations
-            /// <summary>
-            /// identity_user_claim_user_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(IdentityUserClaim.UserId))]
-            public IEnumerable<IdentityUserClaim> IdentityUserClaims { get; set; } = null!;
-
-            /// <summary>
-            /// identity_user_login_user_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(IdentityUserLogin.UserId))]
-            public IEnumerable<IdentityUserLogin> IdentityUserLogins { get; set; } = null!;
-
-            /// <summary>
-            /// identity_user_role_user_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.IdentityUserRole.UserId))]
-            public IdentityUserRole? IdentityUserRole { get; set; }
-
-            /// <summary>
-            /// identity_user_token_user_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.IdentityUserToken.UserId))]
-            public IdentityUserToken? IdentityUserToken { get; set; }
-
-            /// <summary>
-            /// operator_user_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(Operator.UserId))]
-            public IEnumerable<Operator> Operators { get; set; } = null!;
-            #endregion
         }
 
         /// <summary>
@@ -247,15 +160,6 @@ namespace DataModel
             [Column("user_id")] public override required Guid UserId { get; set; } // uuid
             [Column("claim_type", CanBeNull = false)] public override required string ClaimType { get; set; } = null!; // text
             [Column("claim_value", CanBeNull = false)] public override required string ClaimValue { get; set; } = null!; // text
-
-            #region Associations
-            /// <summary>
-            /// identity_user_claim_user_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(UserId), OtherKey = nameof(IdentityUser.Id))]
-            public IdentityUser User { get; set; } = null!;
-            #endregion
         }
 
         /// <summary>
@@ -271,15 +175,6 @@ namespace DataModel
             [Column("login_provider", CanBeNull = false)] public override required string LoginProvider { get; set; } = null!; // text
             [Column("provider_key", CanBeNull = false)] public override required string ProviderKey { get; set; } = null!; // text
             [Column("provider_display_name", CanBeNull = false)] public override required string ProviderDisplayName { get; set; } = null!; // text
-
-            #region Associations
-            /// <summary>
-            /// identity_user_login_user_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(UserId), OtherKey = nameof(IdentityUser.Id))]
-            public IdentityUser User { get; set; } = null!;
-            #endregion
         }
 
         /// <summary>
@@ -293,22 +188,6 @@ namespace DataModel
             /// </summary>
             [Column("user_id", IsPrimaryKey = true)] public override required Guid UserId { get; set; } // uuid
             [Column("role_id")] public override required Guid RoleId { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// identity_user_role_role_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(RoleId), OtherKey = nameof(IdentityRole.Id))]
-            public IdentityRole Role { get; set; } = null!;
-
-            /// <summary>
-            /// identity_user_role_user_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(UserId), OtherKey = nameof(IdentityUser.Id))]
-            public IdentityUser Identityroleidfkey { get; set; } = null!;
-            #endregion
         }
 
         /// <summary>
@@ -324,15 +203,6 @@ namespace DataModel
             [Column("login_provider", CanBeNull = false)] public override required string LoginProvider { get; set; } = null!; // text
             [Column("name", CanBeNull = false)] public override required string Name { get; set; } = null!; // text
             [Column("value", CanBeNull = false)] public override required string Value { get; set; } = null!; // text
-
-            #region Associations
-            /// <summary>
-            /// identity_user_token_user_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(UserId), OtherKey = nameof(IdentityUser.Id))]
-            public IdentityUser Identitytokenidfkey { get; set; } = null!;
-            #endregion
         }
 
         [Table("operator", Schema = "user")]
@@ -340,22 +210,6 @@ namespace DataModel
         {
             [Column("operator_id")] public Guid OperatorId { get; set; } // uuid
             [Column("user_id")] public Guid? UserId { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// operator_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(OperatorId), OtherKey = nameof(Worker.Id))]
-            public Worker Operator1 { get; set; } = null!;
-
-            /// <summary>
-            /// operator_user_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(UserId), OtherKey = nameof(IdentityUser.Id))]
-            public IdentityUser? User { get; set; }
-            #endregion
         }
 
         [Table("worker", Schema = "user")]
@@ -365,22 +219,6 @@ namespace DataModel
 			[Column("work_id", CanBeNull    = false)] public required string	WorkId { get; set; } = null!; // text
 			[Column("name"   , CanBeNull    = false)] public required string	Name   { get; set; } = null!; // text
 			[Column("detail"                       )] public string?			Detail { get; set; } // text
-
-            #region Associations
-            /// <summary>
-            /// doctor_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(UserSchema.Doctor.Id))]
-            public Doctor? Doctor { get; set; }
-
-            /// <summary>
-            /// operator_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(Operator.OperatorId))]
-            public IEnumerable<Operator> Operators { get; set; } = null!;
-            #endregion
         }
 
         #region Table Extensions
