@@ -41,8 +41,5 @@ public class EventNotificator: INotifyEvent
         };
 
         await _hubContext.Clients.All.SendAsync(subject, e);
-        
-
-        throw new NotImplementedException();
     }
 }
