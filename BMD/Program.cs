@@ -121,12 +121,12 @@ builder.Services.ConfigureApplicationCookie(options =>
         },
         OnRedirectToLogin = context =>
         {
-            context.Response.StatusCode = StatusCodes.Status307TemporaryRedirect;
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
             return Task.FromResult(0);
         }
     };
 
-    options.LoginPath = "/login";
+    //options.LoginPath = "/login";
     options.SlidingExpiration = true;
 });
 
