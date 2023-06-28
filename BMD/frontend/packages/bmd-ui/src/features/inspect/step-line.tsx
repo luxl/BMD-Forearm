@@ -5,13 +5,13 @@ import PendingIcon from "@assets/icons/inspect/pending.svg"
 import csn from "classnames"
 import { match } from "ts-pattern";
 
-interface StepItem {
+export interface ScanStepItem {
   title: string,
   status: "success" | "pending" | "created",
   isLine: boolean
   isCurrent: boolean
 }
-export const StepLine: FC<{ stepList: StepItem[], isShowStatus?: boolean }> = ({ stepList, isShowStatus }) => {
+export const StepLine: FC<{ stepList: ScanStepItem[], isShowStatus?: boolean }> = ({ stepList, isShowStatus }) => {
   return <div className={style.main}>
     {stepList.map((v, i) => {
       return (<div className={csn(style.item, v.isCurrent ? style.active : "")} key={i}>

@@ -53,3 +53,9 @@
   background: rgba(0, 0, 0, 0.6);
   color: rgba(0, 0, 0, 0.26);
 }
+.ellipsis {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

@@ -74,7 +74,7 @@ function App() {
   }[] = [
       {
         title: "新建检查",
-        url: "/inspect/:patientId/create-patient",
+        url: "/inspect/create-patient/:patientId",
         component: (params) => (
           <div className="app-content">
             <Header />
@@ -86,7 +86,7 @@ function App() {
       },
       {
         title: "开始检查",
-        url: "/inspect/:patientId/patient/:protocolId/protocol",
+        url: "/inspect/patient/:patientId/protocol/:protocolId",
         component: (params) => (
           <div className="app-content">
             <Header />

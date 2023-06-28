@@ -1,4 +1,4 @@
-import { addStudyInspectRequestBodySchema } from "@schema/study/protocol-scan-schema";
+import { addStudyInspectRequestBodySchema, scanItemSchema } from "@schema/protocol/protocol-scan-schema";
 import { StudyResponseSchema } from "@schema/study/study-item-schema";
 import { makeApi, makeEndpoint, Zodios } from "@zodios/core";
 import { z } from "zod";
@@ -25,12 +25,19 @@ const addStudyInspectEndPoint = makeEndpoint({
   parameters: [{ name: "add-study-inspect", type: "Body", schema: addStudyInspectRequestBodySchema }],
   response: z.any(),
 })
+const getStudyItemEndPoint = makeEndpoint({
+  method: "get",
+  alias: "getStudyItem",
+  path: "/api/Study/:id",
+  response: scanItemSchema,
+})
 
 
 const StudyApi = makeApi([
   getStudyByPatientEndPoint,
   deleteStudyEndPoint,
   addStudyInspectEndPoint,
+  getStudyItemEndPoint,
 ])
 
 export const studyApiClient = new Zodios(StudyApi)
