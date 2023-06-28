@@ -1,9 +1,27 @@
-import { FC } from "react"
+import { FC, useState, useEffect } from "react"
 import style from "@styles/features/inspect/checking-params.module.scss"
 import csn from "classnames"
-import { Input, InputNumber, Select, TimePicker } from "antd"
+import { Input, InputNumber, Select, TimePicker, } from "antd"
+import { AllProtocolTemplateAtom, CurrentScanId } from "@atoms/study/protocol-scan-atom"
+import { useAtom, useAtomValue } from "jotai"
+import { ScanItem } from "@schema/protocol/protocol-scan-schema"
+import { O, pipe } from "@mobily/ts-belt"
 
-export const CheckingParams: FC<{}> = () => {
+export const CheckingParams: FC<{ protocolId: string }> = ({ protocolId }) => {
+  const [currentScanId, setCurrentScanId] = useAtom(CurrentScanId)
+  const protocolList = useAtomValue(AllProtocolTemplateAtom)
+  const [scan, setScan] = useState<ScanItem>(null)
+
+  useEffect(() => {
+    const scan = pipe(
+      protocolList,
+      O.fromNullable,
+      O.map(s => s.filter(v => v.id === protocolId)),
+      O.map(s => s.map(v => v.scans?.filter(scan => scan.scan?.id === currentScanId)))
+    )
+    console.log(scan)
+  }, [])
+
   return <div className={style.main}>
     <div className={style.theme}>扫描参数</div>
     <div className={csn(style.group)}>
@@ -21,7 +39,9 @@ export const CheckingParams: FC<{}> = () => {
           <div className={style.input}>
             <Select size="large" options={
               [
-                { label: "标准", value: "default" },
+                { label: "标准", value: "Normal" },
+                { label: "厚", value: "Fat" },
+                { label: "薄", value: "Thin" },
               ]
             } />
           </div>

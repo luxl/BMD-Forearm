@@ -111,6 +111,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       O.map(s =>
         s.map(v =>
           v.scans?.map(scan => ({
+            id: v.id,
             title: scan.scan?.name + "",
             status: "created" as "success" | "pending" | "created",
             isLine: false,
@@ -120,6 +121,16 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       ),
       O.getWithDefault([] as any),
       A.deepFlat,
+      F.toMutable,
+    )
+  }, [protocolId])
+  const scanNames = useMemo(() => {
+    return pipe(
+      protocolList,
+      O.fromNullable,
+      O.map(s => s.filter(v => v.id === protocolId)),
+      O.map(s => s.flatMap(v => v.name) + ""),
+      O.getWithDefault("-"),
       F.toMutable,
     )
   }, [protocolId])
@@ -186,7 +197,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
           <div className={csn(style.doctor, "flex a-center wrap")}>
             <div className={csn(style.item, "flex a-center j-between")}>
               <div className={style.title}>检查项目</div>
-              <div className={style.desc}>常规骨密度检查</div>
+              <div className={csn(style.desc, "ellipsis")} title={scanNames}>{scanNames}</div>
             </div>
             <div className={csn(style.item, "flex a-center j-between")}>
               <div className={style.title}>检查ID</div>
@@ -212,8 +223,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       <div className={style.scan}>
         <div className={style.theme}>扫描队列</div>
         <div className={style.dateLine}>
-          <StepLine stepList={stepList as ScanStepItem[]}
-          />
+          <StepLine stepList={stepList as ScanStepItem[]} isShowStatus={false} />
         </div>
       </div>
       <div className={csn(style.btns, "flex a-center j-center")}>

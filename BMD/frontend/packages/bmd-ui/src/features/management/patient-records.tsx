@@ -56,10 +56,6 @@ export const PatientRecords: FC<{}> = () => {
       setData(x)
       setTotalPage(data.totalPage)
     }).catch(err => console.log(err.message))
-    return () => {
-      selectedPatientIds.study_id = null
-      setSelectedPatientIds(Object.assign({}, selectedPatientIds))
-    }
   }, [selectedPatientIds])
 
   const setRowClassName = (record: DataType) => {

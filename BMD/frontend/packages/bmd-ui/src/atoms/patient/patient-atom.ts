@@ -11,6 +11,7 @@ export const RefreshAtom = atom(0)
 export const IsFreshAtom = atom(false)
 export const IsOnline = atom(true)
 
+
 export const PatientAsyncAtom = atom(
   async (get) => {
     get(RefreshAtom)
