@@ -38,7 +38,7 @@ public class TestController
     }
 
     [HttpPost("test")]
-    public async Task<StorageSchema.Blob> TestDb()
+    public StorageSchema.Blob TestDb()
     {
 
         var x = new StorageSchema.Blob

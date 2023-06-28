@@ -44,30 +44,12 @@ namespace DataModel
 		public class AnalyseResultSetting
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// analyse_result_setting_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Setting.Id))]
-			public Setting Analyseresultsettingidfkey { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("available_language", Schema = "system")]
 		public class AvailableLanguage
 		{
 			[Column("language", CanBeNull = false, IsPrimaryKey = true)] public required string Language { get; set; } = null!; // text
-
-            #region Associations
-            /// <summary>
-            /// default_setting_language_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Language), OtherKey = nameof(DefaultSetting.Language))]
-			public IEnumerable<DefaultSetting> DefaultSettings { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("default_setting", Schema = "system")]
@@ -75,52 +57,18 @@ namespace DataModel
 		{
 			[Column("id"      , IsPrimaryKey = true )] public required Guid   Id       { get; set; } // uuid
 			[Column("language", CanBeNull    = false)] public required string Language { get; set; } = null!; // text
-
-            #region Associations
-            /// <summary>
-            /// default_setting_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Setting.Id))]
-			public Setting Defaultsettingidfkey { get; set; } = null!;
-
-            /// <summary>
-            /// default_setting_language_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Language), OtherKey = nameof(AvailableLanguage.Language))]
-			public AvailableLanguage Defaultsettinglanguagefkey { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("dicom_setting", Schema = "system")]
 		public class DicomSetting
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// dicom_setting_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Setting.Id))]
-			public Setting Dicomsettingidfkey { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("his_setting", Schema = "system")]
 		public class HisSetting
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// his_setting_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Setting.Id))]
-			public Setting Hissettingidfkey { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("info", Schema = "system")]
@@ -135,53 +83,12 @@ namespace DataModel
 		public class ReportTemplateSetting
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// report_template_setting_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Setting.Id))]
-			public Setting Reporttemplatesettingidfkey { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("setting", Schema = "system")]
 		public class Setting
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// analyse_result_setting_id_fkey backreference
-            /// </summary>
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(SystemSchema.AnalyseResultSetting.Id))]
-            public AnalyseResultSetting? AnalyseResultSetting { get; set; }
-
-            /// <summary>
-            /// default_setting_id_fkey backreference
-            /// </summary>
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(SystemSchema.DefaultSetting.Id))]
-            public DefaultSetting? DefaultSetting { get; set; }
-
-            /// <summary>
-            /// dicom_setting_id_fkey backreference
-            /// </summary>
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(SystemSchema.DicomSetting.Id))]
-            public DicomSetting? DicomSetting { get; set; }
-
-            /// <summary>
-            /// his_setting_id_fkey backreference
-            /// </summary>
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(SystemSchema.HisSetting.Id))]
-            public HisSetting? HisSetting { get; set; }
-
-            /// <summary>
-            /// report_template_setting_id_fkey backreference
-            /// </summary>
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(SystemSchema.ReportTemplateSetting.Id))]
-            public ReportTemplateSetting? ReportTemplateSetting { get; set; }
-            #endregion
         }
 
         #region Table Extensions

@@ -215,6 +215,7 @@ namespace DataModel
             var scans = await protocol.GetScans(db, cancel);
             if (scans != null)
             {
+
                 foreach (var sc in scans)
                 {
                     await sc.Scan.CopyAndBindProtocolAsync(Guid.NewGuid(), newId, sc.Index, db, cancel);
@@ -258,14 +259,17 @@ namespace DataModel
         #region GetScans
         public static async Task<ScanWithIndex.ScanWithIndex[]> GetScans(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
         {
-            if (protocol.ProtocolScans == null)
+            var scanContext = new ScanSchema.DataContext(db);
+
+            var ps = await scanContext.ProtocolScans.FindByProtocolIdAsync(protocol.Id);
+
+            if (ps == null)
             {
                 return new ScanWithIndex.ScanWithIndex[0];
             }
 
-            var scanContext = new ScanSchema.DataContext(db);
             var scans =
-                from os in protocol.ProtocolScans
+                from os in ps
                 join s in scanContext.Scans on os.ScanId equals s.Id
                 select new ScanWithIndex.ScanWithIndex { Index = os.Index, Scan = s };
 
@@ -275,6 +279,8 @@ namespace DataModel
         #endregion
 
         #region Find
+        public static IQueryable<StudyProtocol> FindByStudyId(this ITable<StudyProtocol> table, Guid studyId)
+            => table.Where(ps => ps.StudyId == studyId);
         public static Task<StudyProtocol[]> FindByStudyIdAsync(this ITable<StudyProtocol> table, Guid studyId, CancellationToken cancel = default)
             => table.Where(ps => ps.StudyId == studyId).ToArrayAsync(cancel);
         #endregion

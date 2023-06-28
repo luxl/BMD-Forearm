@@ -50,44 +50,12 @@ namespace DataModel
             [Column("contact_phone_number", CanBeNull    = false)] public required string			ContactPhoneNumber { get; set; } = null!; // character varying(15)
 			[Column("address"                                   )] public string?					Address            { get; set; } // text
             [Column("register_time"								)] public required DateTimeOffset	RegisterTime	   { get; set; } // timestamp (6) with time zone
-
-            #region Associations
-            /// <summary>
-            /// patient_race_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Race), OtherKey = nameof(PatientSchema.Race.Race1))]
-			public Race? Racefkey { get; set; }
-
-            /// <summary>
-            /// risk_factor_patient_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(RiskFactor.PatientId))]
-			public IEnumerable<RiskFactor> RiskFactors { get; set; } = null!;
-
-            /// <summary>
-            /// study_patient_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(StudySchema.Study.PatientId))]
-			public IEnumerable<StudySchema.Study> Studies { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("race", Schema = "patient")]
 		public class Race
 		{
 			[Column("race", CanBeNull = false, IsPrimaryKey = true)] public string Race1 { get; set; } = null!; // character varying(64)
-
-            #region Associations
-            /// <summary>
-            /// patient_race_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Race1), OtherKey = nameof(Patient.Race))]
-			public IEnumerable<Patient> Patients { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("risk_factor", Schema = "patient")]
@@ -107,37 +75,12 @@ namespace DataModel
             [Column("exercise_regularly"			, CanBeNull = false)] public required bool				ExerciseRegularly { get; set; } // boolean
             [Column("long_term_coffee_intake"		, CanBeNull = false)] public required bool				LongTermCoffeeIntake { get; set; } // boolean
             [Column("use_hormone_drugs"				, CanBeNull = false)] public required bool				UseHormoneDrugs { get; set; } // boolean
-
-            #region Associations
-            /// <summary>
-            /// risk_factor_patient_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(PatientId), OtherKey = nameof(PatientSchema.Patient.Id))]
-			public Patient Patient { get; set; } = null!;
-
-            /// <summary>
-            /// study_risk_factor_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(StudySchema.Study.RiskFactorId))]
-			public IEnumerable<StudySchema.Study> Studies { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("sex", Schema = "patient")]
 		public class Sex
 		{
 			[Column("sex", CanBeNull = false, IsPrimaryKey = true)] public required string Sex1 { get; set; } = null!; // character varying(8)
-
-            #region Associations
-            /// <summary>
-            /// study_patient_sex_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Sex1), OtherKey = nameof(StudySchema.Study.PatientSex))]
-			public IEnumerable<StudySchema.Study> Studies { get; set; } = null!;
-			#endregion
 		}
 
 		#region Table Extensions

@@ -81,6 +81,17 @@ namespace DataModel
             => AnalysisSchema.BindScanAsync(analysisId, scan.Id, db, cancel);
         #endregion
 
+        #region AddResult
+/*        public static Task AddResultAsync(this Scan scan, Guid, IDataContext db, CancellationToken cancel = default)
+        {
+            var res = new ScanResult
+            {
+                Id = scan.Id,
+                I
+            }
+        }*/
+        #endregion
+        
         #region Update
         public static Task<int> UpdateDbAsync(this Scan scan, IDataContext db, CancellationToken cancel = default)
             => db.UpdateAsync(scan, null, null, null, null, TableOptions.NotSet, cancel);

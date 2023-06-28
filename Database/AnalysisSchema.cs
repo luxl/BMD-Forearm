@@ -41,38 +41,6 @@ namespace DataModel
 		{
 			[Column("id"  , IsPrimaryKey = true )] public required Guid   Id   { get; set; } // uuid
 			[Column("type", CanBeNull    = false)] public required string Type { get; set; } = null!; // text
-
-            #region Associations
-            /// <summary>
-            /// analysis_process_analysis_id_fkey backreference
-            /// </summary>
-            /// 
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(ProcessSchema.AnalysisProcess.AnalysisId))]
-			public IEnumerable<ProcessSchema.AnalysisProcess> AnalysisProcesses { get; set; } = null!;
-
-            /// <summary>
-            /// analysis_result_id_fkey backreference
-            /// </summary>
-            /// 
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(AnalysisResult.Id))]
-			public IEnumerable<AnalysisResult> AnalysisResults { get; set; } = null!;
-
-            /// <summary>
-            /// analysis_type_type_fk
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Type), OtherKey = nameof(AnalysisSchema.Type.Type1))]
-			public Type Typetypefk { get; set; } = null!;
-
-            /// <summary>
-            /// scan_analysis_analysis_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(AnalysisSchema.ScanAnalysis.AnalysisId))]
-			public ScanAnalysis? ScanAnalysis { get; set; }
-			#endregion
 		}
 
 		[Table("analysis_result", Schema = "analysis")]
@@ -80,15 +48,6 @@ namespace DataModel
 		{
 			[Column("id"                       )] public required Guid Id     { get; set; } // uuid
 			[Column("result", CanBeNull = false, DataType = DataType.BinaryJson)] public required string Result { get; set; } = null!; // jsonb
-
-            #region Associations
-            /// <summary>
-            /// analysis_result_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Analysis.Id))]
-			public Analysis AnalysisResultIdFkey { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("scan_analysis", Schema = "analysis")]
@@ -118,15 +77,6 @@ namespace DataModel
 		public class Type
 		{
 			[Column("type", CanBeNull = false, IsPrimaryKey = true)] public required string Type1 { get; set; } = null!; // text
-
-            #region Associations
-            /// <summary>
-            /// analysis_type_type_fk backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Type1), OtherKey = nameof(Analysis.Type))]
-			public IEnumerable<Analysis> Analyses { get; set; } = null!;
-			#endregion
 		}
 
 		#region Table Extensions

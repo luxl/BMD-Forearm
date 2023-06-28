@@ -39,22 +39,6 @@ namespace DataModel
 		{
 			[Column("id"         , IsPrimaryKey = true)] public required Guid Id         { get; set; } // uuid
 			[Column("analysis_id"                     )] public required Guid AnalysisId { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// analysis_process_analysis_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(AnalysisId), OtherKey = nameof(AnalysisSchema.Analysis.Id))]
-			public AnalysisSchema.Analysis Analysis { get; set; } = null!;
-
-            /// <summary>
-            /// analysis_process_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Process.Id))]
-			public Process Analysisidfkey { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("process", Schema = "process")]
@@ -67,22 +51,6 @@ namespace DataModel
 			[Column("update_time"                     )] public DateTimeOffset?				UpdateTime  { get; set; } // timestamp (6) with time zone
 			[Column("status"                          )] public string?						Status      { get; set; } // text
 			[Column("description"                     )] public string?						Description { get; set; } // text
-
-            #region Associations
-            /// <summary>
-            /// analysis_process_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(ProcessSchema.AnalysisProcess.Id))]
-			public AnalysisProcess? AnalysisProcess { get; set; }
-
-            /// <summary>
-            /// scan_process_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(ProcessSchema.ScanProcess.Id))]
-			public ScanProcess? ScanProcess { get; set; }
-			#endregion
 		}
 
 		[Table("scan_process", Schema = "process")]
@@ -93,22 +61,6 @@ namespace DataModel
 			[Column("start_prosition"                        )] public required double  StartProsition   { get; set; } // double precision
 			[Column("actual_scan_length"                     )] public double?			ActualScanLength { get; set; } // double precision
 			[Column("result_code"                            )] public int?				ResultCode       { get; set; } // integer
-
-            #region Associations
-            /// <summary>
-            /// scan_process_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Process.Id))]
-			public Process Scanidfkey { get; set; } = null!;
-
-            /// <summary>
-            /// scan_process_scan_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(ScanId), OtherKey = nameof(ScanSchema.Scan.Id))]
-			public ScanSchema.Scan Scan { get; set; } = null!;
-			#endregion
 		}
 
 		#region Table Extensions

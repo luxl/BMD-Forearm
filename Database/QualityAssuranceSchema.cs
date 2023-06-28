@@ -47,30 +47,12 @@ namespace DataModel
 		public class Calibration
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// calibration_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(QualityAssurance.Id))]
-			public QualityAssurance Idfkey { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("detector_test", Schema = "quality_assurance")]
 		public class DetectorTest
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// detector_test_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(QualityAssurance.Id))]
-			public QualityAssurance Detectortestidfkey { get; set; } = null!;
-			#endregion
 		}
 
 		/// <summary>
@@ -80,45 +62,18 @@ namespace DataModel
 		public class InitialTest
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// initial_test_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(QualityAssurance.Id))]
-			public QualityAssurance Initialtestidfkey { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("mechanic_test", Schema = "quality_assurance")]
 		public class MechanicTest
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// mechanic_test_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(QualityAssurance.Id))]
-			public QualityAssurance Mechanictestidfkey { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("model", Schema = "quality_assurance")]
 		public class Model
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// model_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(QualityAssurance.Id))]
-			public QualityAssurance Idfkey { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("quality_assurance", Schema = "quality_assurance")]
@@ -126,109 +81,24 @@ namespace DataModel
 		{
 			[Column("id"   , IsPrimaryKey = true )] public required Guid   Id    { get; set; } // uuid
 			[Column("state", CanBeNull    = false)] public required string State { get; set; } = null!; // text
-
-            #region Associations
-            /// <summary>
-            /// calibration_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(QualityAssuranceSchema.Calibration.Id))]
-			public Calibration? Calibration { get; set; }
-
-            /// <summary>
-            /// detector_test_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(QualityAssuranceSchema.DetectorTest.Id))]
-			public DetectorTest? DetectorTest { get; set; }
-
-            /// <summary>
-            /// initial_test_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(QualityAssuranceSchema.InitialTest.Id))]
-			public InitialTest? InitialTest { get; set; }
-
-            /// <summary>
-            /// mechanic_test_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(QualityAssuranceSchema.MechanicTest.Id))]
-			public MechanicTest? MechanicTest { get; set; }
-
-            /// <summary>
-            /// model_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(QualityAssuranceSchema.Model.Id))]
-			public Model? Model { get; set; }
-
-            /// <summary>
-            /// report_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(QualityAssuranceSchema.Report.Id))]
-			public Report? Report { get; set; }
-
-            /// <summary>
-            /// result_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(QualityAssuranceSchema.Result.Id))]
-			public Result? Result { get; set; }
-
-            /// <summary>
-            /// water_model_measurement_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(QualityAssuranceSchema.WaterModelMeasurement.Id))]
-			public WaterModelMeasurement? WaterModelMeasurement { get; set; }
-			#endregion
 		}
 
 		[Table("report", Schema = "quality_assurance")]
 		public class Report
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// report_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(QualityAssurance.Id))]
-			public QualityAssurance Idfkey { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("result", Schema = "quality_assurance")]
 		public class Result
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// result_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(QualityAssurance.Id))]
-			public QualityAssurance Idfkey { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("water_model_measurement", Schema = "quality_assurance")]
 		public class WaterModelMeasurement
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// water_model_measurement_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(QualityAssurance.Id))]
-			public QualityAssurance Watermodelmeasurementidfkey { get; set; } = null!;
-			#endregion
 		}
 
 		#region Table Extensions

@@ -44,37 +44,12 @@ namespace DataModel
 			[Column("id"         , IsPrimaryKey = true )] public required Guid    Id          { get; set; } // uuid
 			[Column("name"       , CanBeNull    = false)] public required string  Name        { get; set; } = null!; // text
 			[Column("description"                      )] public string? Description		  { get; set; } // text
-
-            #region Associations
-            /// <summary>
-            /// protocol_scan_protocol_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(ScanSchema.ProtocolScan.ProtocolId))]
-			public IEnumerable<ScanSchema.ProtocolScan> ProtocolScans { get; set; } = null!;
-
-            /// <summary>
-            /// protocol_template_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(ProtocolSchema.ProtocolTemplate.Id))]
-			public ProtocolTemplate? ProtocolTemplate { get; set; }
-			#endregion
 		}
 
 		[Table("protocol_template", Schema = "protocol")]
 		public class ProtocolTemplate
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// protocol_template_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Protocol.Id))]
-			public Protocol Templateidfkey { get; set; } = null!;
-			#endregion
 		}
 
 		/// <summary>
@@ -92,15 +67,6 @@ namespace DataModel
 			/// </summary>
 			[Column("study_id"                        )] public required Guid StudyId    { get; set; } // uuid
 			[Column("index"                           )] public required int  Index      { get; set; } // integer
-
-            #region Associations
-            /// <summary>
-            /// study_protocol_study_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(StudyId), OtherKey = nameof(StudySchema.Study.Id))]
-			public StudySchema.Study Study { get; set; } = null!;
-			#endregion
 		}
 
 		#region Table Extensions

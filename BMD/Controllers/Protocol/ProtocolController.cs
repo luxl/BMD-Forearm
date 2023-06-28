@@ -34,7 +34,10 @@ public class ProtocolController : ControllerBase
             from ps in pss.DefaultIfEmpty()
             join scan_ in db.Scan.Scans on ps.ScanId equals scan_.Id into scans
             from scan in scans.DefaultIfEmpty()
-            select new { protocol, ps.Index, scan };
+            join sr_ in db.Scan.ScanResults on scan.Id equals sr_.Id into srs
+            from scanResult in srs.DefaultIfEmpty()
+
+            select new { protocol, ps.Index, scan, scanResult };
 
         var result =
             from protocolWithScan in fullInfo.AsEnumerable()
@@ -53,7 +56,7 @@ public class ProtocolController : ControllerBase
                                 : prev.Append(new HttpProtocolScan
                                 {
                                     Index = curr.Index,
-                                    Scan = curr.scan.ToHttpScan()
+                                    Scan = curr.scan.ToHttpScan(curr.scanResult)
                                 })).ToArray()
                     );
         return result.AsQueryable();
