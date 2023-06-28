@@ -47,58 +47,6 @@ namespace DataModel
 			[Column("requesting_department_id"                      )] public required Guid?			RequestingDepartmentId { get; set; } // uuid
 			[Column("risk_factor_id"                                )] public required Guid?			RiskFactorId           { get; set; } // uuid
             [Column("created_at"				 , CanBeNull = false)] public required DateTimeOffset	CreatedAt			   { get; set; } // 
-
-
-            #region Associations
-            /// <summary>
-            /// study_operator_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(OperatorId), OtherKey = nameof(UserSchema.Operator.OperatorId))]
-			public UserSchema.Operator Operator { get; set; } = null!;
-
-            /// <summary>
-            /// study_patient_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(PatientId), OtherKey = nameof(PatientSchema.Patient.Id))]
-			public PatientSchema.Patient Patient { get; set; } = null!;
-
-            /// <summary>
-            /// study_patient_sex_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(PatientSex), OtherKey = nameof(PatientSchema.Sex.Sex1))]
-			public PatientSchema.Sex Patientsexfkey { get; set; } = null!;
-
-            /// <summary>
-            /// study_protocol_study_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(ProtocolSchema.StudyProtocol.StudyId))]
-			public IEnumerable<ProtocolSchema.StudyProtocol> StudyProtocols { get; set; } = null!;
-
-            /// <summary>
-            /// study_requesting_department_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(RequestingDepartmentId), OtherKey = nameof(UserSchema.Department.Id))]
-			public UserSchema.Department? RequestingDepartment { get; set; }
-
-            /// <summary>
-            /// study_requesting_doctor_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(RequestingDoctorId), OtherKey = nameof(UserSchema.Doctor.Id))]
-			public UserSchema.Doctor? RequestingDoctor { get; set; }
-
-            /// <summary>
-            /// study_risk_factor_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(RiskFactorId), OtherKey = nameof(PatientSchema.RiskFactor.Id))]
-			public PatientSchema.RiskFactor? RiskFactor { get; set; }
-			#endregion
 		}
 
 		#region Table Extensions

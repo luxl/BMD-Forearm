@@ -59,25 +59,31 @@ namespace DataModel
 
         public static async Task DeleteAffineAsync(this Image image, IDataContext db, CancellationToken cancel = default)
         {
-            if (image.ImageAffine != null)
+            var imgContext = new ImageSchema.DataContext(db);
+            var affine = await imgContext.ImageAffines.FindAsync(image.Id, cancel);
+            if (affine != null)
             {
-                await image.ImageAffine.DeleteDbAsync(db, cancel);
+                await affine.DeleteDbAsync(db, cancel);
             }
         }
 
         public static async Task DeleteShapeAsync(this Image image, IDataContext db, CancellationToken cancel = default)
         {
-            if (image.ImageShape != null)
+            var imgContext = new ImageSchema.DataContext(db);
+            var shape = await imgContext.ImageShapes.FindAsync(image.Id, cancel);
+            if (shape != null)
             {
-                await image.ImageShape.DeleteDbAsync(db, cancel);
+                await shape.DeleteDbAsync(db, cancel);
             }
         }
 
         public static async Task DeleteRoiAsync(this Image image, IDataContext db, CancellationToken cancel = default)
         {
-            if (image.ImageRoi != null)
+            var imgContext = new ImageSchema.DataContext(db);
+            var rois = await imgContext.ImageRois.FindAsync(image.Id, cancel);
+            if (rois != null)
             {
-                await image.ImageRoi.DeleteDbAsync(db, cancel);
+                await rois.DeleteDbAsync(db, cancel);
             }
         }
 

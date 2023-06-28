@@ -43,22 +43,6 @@ namespace DataModel
 			[Column("scan_id"    , IsPrimaryKey = true)] public required Guid ScanId     { get; set; } // uuid
 			[Column("protocol_id"                     )] public required Guid ProtocolId { get; set; } // uuid
 			[Column("index"                           )] public required int  Index      { get; set; } // integer
-
-            #region Associations
-            /// <summary>
-            /// protocol_scan_protocol_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(ProtocolId), OtherKey = nameof(ProtocolSchema.Protocol.Id))]
-			public ProtocolSchema.Protocol Protocol { get; set; } = null!;
-
-            /// <summary>
-            /// protocol_scan_scan_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(ScanId), OtherKey = nameof(Scan.Id))]
-			public Scan Protocolidfkey { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("scan", Schema = "scan")]
@@ -73,42 +57,6 @@ namespace DataModel
 			[Column("tube_voltage_kv"                      )] public required double	TubeVoltageKv { get; set; } // double precision
 			[Column("tube_current_ma"                      )] public required double	TubeCurrentMa { get; set; } // double precision
             [Column("scan_param_template_name")] public required string ScanParamTemplateName { get; set; } // text
-            #region Associations
-            /// <summary>
-            /// protocol_scan_scan_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(ScanSchema.ProtocolScan.ScanId))]
-			public ProtocolScan? ProtocolScan { get; set; }
-
-            /// <summary>
-            /// scan_analysis_scan_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(AnalysisSchema.ScanAnalysis.ScanId))]
-			public IEnumerable<AnalysisSchema.ScanAnalysis> ScanAnalyses { get; set; } = null!;
-
-            /// <summary>
-            /// scan_process_scan_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(ProcessSchema.ScanProcess.ScanId))]
-			public IEnumerable<ProcessSchema.ScanProcess> ScanProcesses { get; set; } = null!;
-
-            /// <summary>
-            /// scan_result_id_fkey backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Id), OtherKey = nameof(ScanResult.Id))]
-			public IEnumerable<ScanResult> ScanResults { get; set; } = null!;
-
-            /// <summary>
-            /// scan_type_type_fk
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(ScanType), OtherKey = nameof(Type.Type1))]
-			public Type Typetypefk { get; set; } = null!;
-			#endregion
 		}
 
         /// <summary>
@@ -135,22 +83,6 @@ namespace DataModel
 			[Column("id"              )] public required Guid Id            { get; set; } // uuid
 			[Column("raw_data_blob_id")] public required Guid RawDataBlobId { get; set; } // uuid
 			[Column("image3d_id"      )] public required Guid Image3DId     { get; set; } // uuid
-
-            #region Associations
-            /// <summary>
-            /// scan_result_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Id), OtherKey = nameof(Scan.Id))]
-			public Scan ScanResultIdFkey { get; set; } = null!;
-
-            /// <summary>
-            /// scan_result_image3d_id_fkey
-            /// </summary>
-            [JsonIgnore]
-            [Association(CanBeNull = false, ThisKey = nameof(Image3DId), OtherKey = nameof(ImageSchema.Image.Id))]
-			public ImageSchema.Image Image3D { get; set; } = null!;
-			#endregion
 		}
 
 		[Table("type", Schema = "scan")]
@@ -158,15 +90,6 @@ namespace DataModel
 		{
 			[Column("type"       , CanBeNull = false, IsPrimaryKey = true)] public required string  Type1       { get; set; } = null!; // text
 			[Column("description"                                        )] public string?			Description { get; set; } // text
-
-            #region Associations
-            /// <summary>
-            /// scan_type_type_fk backreference
-            /// </summary>
-            [JsonIgnore]
-            [Association(ThisKey = nameof(Type1), OtherKey = nameof(Scan.ScanType))]
-			public IEnumerable<Scan> Scans { get; set; } = null!;
-			#endregion
 		}
 
 		#region Table Extensions

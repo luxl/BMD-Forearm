@@ -18,11 +18,6 @@ public class TestController
         _client = client;
     }
 
-    [HttpGet("get-count")]
-    public async Task<int> Test()
-    {
-        return 0;
-    }
 
     [HttpPost("move-table-test")]
     public async Task ScanTableMoveTest()
@@ -32,7 +27,7 @@ public class TestController
     }
 
     [HttpPost("test")]
-    public async Task<StorageSchema.Blob> TestDb()
+    public StorageSchema.Blob TestDb()
     {
 
         var x = new StorageSchema.Blob
