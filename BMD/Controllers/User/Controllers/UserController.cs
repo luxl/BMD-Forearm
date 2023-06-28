@@ -30,6 +30,13 @@ public class UserController : ControllerBase
         return Ok();
     }
 
+    [HttpPost("check-admin")]
+    [Authorize(Roles = "Admin")]
+    public IActionResult CheckAdmin()
+    {
+        return Ok();
+    }
+
     public record RegisterUser
     {
         public required string UserName { get; init; }
