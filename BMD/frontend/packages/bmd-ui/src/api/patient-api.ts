@@ -2,6 +2,7 @@ import { PatientFilterResponseSchema, patientItemSchema } from "@schema/patient/
 import { makeApi, makeEndpoint, Zodios } from "@zodios/core";
 import { dBFilter, dBFilterSchema } from "./db-filter";
 import { z } from "zod";
+import {RedirectToLoginPlugin} from "@api/redirect-to-login-plugin.ts";
 
 
 const filterPatientEndPoint = makeEndpoint({
@@ -47,3 +48,4 @@ const patientStudyApi = makeApi([
 ])
 
 export const patientApiClient = new Zodios(patientStudyApi)
+patientApiClient.use(RedirectToLoginPlugin())
