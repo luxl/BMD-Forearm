@@ -115,14 +115,14 @@ builder.Services.ConfigureApplicationCookie(options =>
     {
         OnRedirectToAccessDenied = context =>
         {
-            context.Response.StatusCode = 403;
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return Task.FromResult(0);
         },
-/*        OnRedirectToLogin = context =>
+        OnRedirectToLogin = context =>
         {
-            context.Response.StatusCode = 401;
+            context.Response.StatusCode = StatusCodes.Status307TemporaryRedirect;
             return Task.FromResult(0);
-        }*/
+        }
     };
 
     options.LoginPath = "/login";
