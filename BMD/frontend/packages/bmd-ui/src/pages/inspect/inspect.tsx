@@ -4,13 +4,14 @@ import { CheckingInformation } from "@features/inspect/checking-information"
 import { CheckingParams } from "@features/inspect/checking-params"
 import { PositionAssistance } from "@features/inspect/position-assistance"
 import { ScanStepItem, StepLine } from "@features/inspect/step-line"
-import { A, F, O, pipe } from "@mobily/ts-belt"
+import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import style from "@styles/pages/inspect/inspect.module.scss"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { FC, useEffect, useState } from "react"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
 import { scanStatus } from "@schema/protocol/protocol-scan-schema"
+import { match } from "ts-pattern"
 
 export const Inspect: FC<{
   protocolId: string
@@ -18,21 +19,9 @@ export const Inspect: FC<{
 }> = ({ protocolId, studyId }) => {
   const [scanStatus, setScanStatus] = useAtom(ScanStatusAtom)
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanId)
+  const [selectViewScanId, setSelectViewScanId] = useState("")
   const protocolList = useAtomValue(AllProtocolTemplateAtom)
   const [stepList, setStepList] = useState<ScanStepItem[]>([])
-
-  useEffect(() => {
-    // const list: string[] = pipe(
-    //   protocolList,
-    //   O.fromNullable,
-    //   O.map(s => s.filter(v => v.id === protocolId)),
-    //   // O.flatMap(A.get(0)),
-    //   // O.map(s => s.scans ? s.scans.map(v => v.scan?.id) : []),
-    //   // O.getWithDefault([])
-    //   // O.toNullable
-    // )
-    // console.log(list)
-  }, [])
 
   useEffect(() => {
     const list = pipe(
@@ -46,7 +35,7 @@ export const Inspect: FC<{
             title: scan.scan?.name + "",
             status: "created" as "success" | "pending" | "created",
             isLine: true,
-            isCurrent: scan.scan?.id === currentScanId ? true : false
+            isCurrent: scan.scan?.id === selectViewScanId ? true : false
           }))
         )
       ),
@@ -55,7 +44,7 @@ export const Inspect: FC<{
       F.toMutable,
     )
     setStepList(list as ScanStepItem[])
-  }, [protocolList, currentScanId])
+  }, [protocolList, selectViewScanId])
 
   useEffect(() => {
     const list = pipe(
@@ -80,7 +69,20 @@ export const Inspect: FC<{
       F.toMutable,
     )
     setScanStatus(list)
+    const id = pipe(
+      protocolList,
+      A.filter(s => s.id === protocolId),
+      O.flatMap(A.get(0)),
+      O.flatMap(s => s.scans?.map(s => s.scan)),
+      O.flatMap(A.get(0)),
+      s => s ? s.id : null,
+      F.toMutable
+    )
+    if (id) {
+      setCurrentScanId(id)
+    }
   }, [protocolList])
+
 
   const reset = useSetAtom(resetScanAtom);
   useEffect(() => {
@@ -94,11 +96,11 @@ export const Inspect: FC<{
         <div className={style.theme}>扫描队列</div>
         <div className={style.dateLine}>
           <StepLine stepList={stepList} isShowStatus={true}
-            onSelect={(id) => setCurrentScanId(id)} />
+            onSelect={(id) => setSelectViewScanId(id)} />
         </div>
       </div>
       <div className={style.params}>
-        <CheckingParams protocolId={protocolId} />
+        <CheckingParams protocolId={protocolId} selectViewScanId={selectViewScanId} />
       </div>
     </div>
     <div className={style.content}>

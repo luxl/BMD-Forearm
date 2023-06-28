@@ -8,14 +8,10 @@ import {
 import { userApiClient } from "@api/user-api"
 import loginImg from "@assets/imgs/login/login.png"
 import { sleep } from "@atoms/patient/patient-atom"
-import { userInfoAtom } from "@atoms/user-atom"
-import { A, pipe } from "@mobily/ts-belt"
 import style from "@styles/pages/login.module.scss"
 import { Button, Input, message } from "antd"
 import csn from "classnames"
-import { useAtom } from "jotai/react"
 import { FC, useEffect, useState } from "react"
-import { match } from 'ts-pattern'
 import { useLocation } from "wouter"
 
 
@@ -26,7 +22,6 @@ export const Login: FC<{}> = () => {
   const [name, setName] = useState("Admin")
   const [pwd, setPwd] = useState("Admin123!")
   const [location, setLocation] = useLocation()
-  const [userInfo, setUserInfo] = useAtom(userInfoAtom)
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search)
@@ -35,16 +30,6 @@ export const Login: FC<{}> = () => {
     }
 
   }, [])
-
-  useEffect(() => {
-    const isExit = pipe(
-      userInfo,
-      A.isNotEmpty,
-    )
-    match(isExit).with(true, () => {
-      setLocation("/")
-    }).otherwise(() => "")
-  }, [userInfo])
 
   const enterLoading = (loading: boolean) => {
     if (!name) return message.info("请输入用户名")
@@ -55,9 +40,8 @@ export const Login: FC<{}> = () => {
       return await userApiClient.login({ userName: name, password: pwd, rememberMe: false })
     }
     login().then(data => {
-      setUserInfo(data)
       message.success("登录成功")
-      setLocation(document.referrer.includes("login") ? "/" : document.referrer)
+      setLocation(document.referrer.includes("login") || document.referrer === "" ? "/" : document.referrer)
       setLoadings(!loading)
     }).catch(err => {
       setTimeout(() => {

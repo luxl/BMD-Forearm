@@ -7,7 +7,9 @@ import { useAtom, useAtomValue } from "jotai"
 import { ScanItem } from "@schema/protocol/protocol-scan-schema"
 import { O, pipe } from "@mobily/ts-belt"
 
-export const CheckingParams: FC<{ protocolId: string }> = ({ protocolId }) => {
+export const CheckingParams: FC<{
+  protocolId: string, selectViewScanId: string
+}> = ({ protocolId, selectViewScanId }) => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanId)
   const protocolList = useAtomValue(AllProtocolTemplateAtom)
   const [scan, setScan] = useState<ScanItem>(null)
@@ -17,7 +19,7 @@ export const CheckingParams: FC<{ protocolId: string }> = ({ protocolId }) => {
       protocolList,
       O.fromNullable,
       O.map(s => s.filter(v => v.id === protocolId)),
-      O.map(s => s.map(v => v.scans?.filter(scan => scan.scan?.id === currentScanId)))
+      O.map(s => s.map(v => v.scans?.filter(scan => scan.scan?.id === currentScanId))),
     )
     console.log(scan)
   }, [])
@@ -37,7 +39,7 @@ export const CheckingParams: FC<{ protocolId: string }> = ({ protocolId }) => {
         <div className={csn(style.item, "flex a-center")}>
           <div className={style.title}>模式</div>
           <div className={style.input}>
-            <Select size="large" options={
+            <Select size="large" defaultValue={"Normal"} options={
               [
                 { label: "标准", value: "Normal" },
                 { label: "厚", value: "Fat" },
