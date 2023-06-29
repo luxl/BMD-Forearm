@@ -1,6 +1,7 @@
 import { operatorItemSchema, operatorListSchema } from "@schema/operator/operator-schema";
 import { Zodios, makeApi, makeEndpoint } from "@zodios/core";
 import { z } from "zod";
+import { RedirectToLoginPlugin } from "./redirect-to-login-plugin";
 
 const getOperatorListEndPoint = makeEndpoint({
   method: "get",
@@ -23,3 +24,4 @@ const operatorApi = makeApi([
 ])
 
 export const operatorApiClient = new Zodios(operatorApi)
+operatorApiClient.use(RedirectToLoginPlugin("/login"))

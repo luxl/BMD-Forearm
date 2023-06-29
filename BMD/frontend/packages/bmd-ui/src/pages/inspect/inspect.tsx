@@ -10,7 +10,7 @@ import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { FC, useEffect, useState } from "react"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
-import { scanStatus } from "@schema/protocol/protocol-scan-schema"
+import { scanStatus } from "@schema/protocol/protocol-schema"
 import { match } from "ts-pattern"
 
 export const Inspect: FC<{
@@ -19,6 +19,7 @@ export const Inspect: FC<{
 }> = ({ protocolId, studyId }) => {
   const [scanStatus, setScanStatus] = useAtom(ScanStatusAtom)
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanId)
+  const [currentPatientId, setPatientId] = useState("")
   const [selectViewScanId, setSelectViewScanId] = useState("")
   const protocolList = useAtomValue(AllProtocolTemplateAtom)
   const [stepList, setStepList] = useState<ScanStepItem[]>([])
@@ -111,7 +112,7 @@ export const Inspect: FC<{
           {/* <CurrentImage /> */}
         </div>
         <div className={style.followUp}>
-          <FollowUpImage />
+          <FollowUpImage studyId={studyId} />
         </div>
       </div>
       <div className={csn(style.control, "flex a-center")}>

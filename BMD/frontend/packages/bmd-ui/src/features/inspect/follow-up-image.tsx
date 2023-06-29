@@ -1,4 +1,4 @@
-import { FC, useState } from "react";
+import { FC, useState, useEffect } from "react";
 import style from "@styles/features/inspect/follow-up-image.module.scss"
 import csn from "classnames"
 import { Button, Table, Tooltip } from "antd";
@@ -6,61 +6,78 @@ import { ColumnsType } from "antd/es/table";
 import { StudyItem } from "@schema/study/study-item-schema";
 import { DateTime } from "luxon";
 import { DownOutlined, UpOutlined } from "@ant-design/icons"
+import { A, F, pipe } from "@mobily/ts-belt";
+import { studyApiClient } from "@api/study-api";
+import { patientApiClient } from "@api/patient-api";
+import { filterBulder } from "@api/db-filter";
 
 type DataType = { key: string } & StudyItem
 
-export const FollowUpImage: FC<{}> = () => {
-  const [showStudyList, setStudyList] = useState(false)
-  const data: DataType[] = [
-    {
-      key: '1',
-      id: "asdfasddfasdf",
-      patientId: "asdfasdfd",
-      patientSex: "Female",
-      patientAge: 12,
-      patientHight: 34,
-      patientWeight: 34,
-      operatorId: "",
-      requestingDoctorId: "",
-      requestingDepartmentId: "",
-      riskFactorId: null,
-      createdAt: null,
-      scanNames: ["左侧股骨", "正位脊柱", "正位脊柱", "正位脊柱"]
-    },
-    {
-      key: '2',
-      id: "asdfasddfasdf",
-      patientId: "asdfasdfd",
-      patientSex: "Female",
-      patientAge: 12,
-      patientHight: 34,
-      patientWeight: 34,
-      operatorId: "",
-      requestingDoctorId: "",
-      requestingDepartmentId: "",
-      riskFactorId: null,
-      createdAt: null,
-      scanNames: ["左侧股骨", "正位脊柱"]
-    },
-  ];
+export const FollowUpImage: FC<{ studyId: string }> = ({ studyId }) => {
+  const [showStudyListStatus, setStudyListStatus] = useState(false)
+  const [patientId, setPatientId] = useState("")
+  const [studyList, setStudyList] = useState<DataType[]>([])
+  const [selectedStudyId, setSelectedStudyId] = useState("") // 根据studyId获取随访影像
 
+  useEffect(() => {
+    const getStudyItem = async () => {
+      return await studyApiClient.getStudyItem({ params: { id: studyId } })
+    }
+    getStudyItem().then(data => {
+      setPatientId(data.patientId)
+    }).catch(err => console.log(err.message))
+  }, [])
+  useEffect(() => {
+    const getStudyList = async () => {
+      const data = filterBulder<StudyItem>()
+        .Where(p => patientId ? p("patientId", "==", patientId) : p(true))
+        .Done()
+      return await studyApiClient.getStudyList(data)
+    }
+    getStudyList().then(data => {
+      const x = pipe(
+        data.value,
+        A.map((s) => {
+          return {
+            key: s.id,
+            ...s
+          }
+        }),
+        F.toMutable
+      )
+      setStudyList(x)
+    }).catch(err => console.log(err.message))
+  }, [patientId])
+
+  const setRowClassName = (record: DataType) => {
+    return selectedStudyId === record.id ? 'selectedRow' : '';
+  }
+  const onClickRow = (record: DataType) => {
+    return {
+      onClick: () => {
+        setSelectedStudyId(record.id)
+      },
+    };
+  }
   return <div className={style.main}>
     <div className={style.theme}>随访影像</div>
     <div className={style.content}>
-      <div className={csn(style.left, showStudyList ? style.show : "", data.length === 0 ? "hidden" : "")}>
-        <div className={csn(style.tableBox, showStudyList ? style.showTable : "", "flex ")}>
+      <div className={csn(style.left, showStudyListStatus ? style.show : "", studyList.length === 0 ? "hidden" : "")}>
+        <div className={csn(style.tableBox, showStudyListStatus ? style.showTable : "", "flex ")}>
           <div className={style.table}>
             <Table
               columns={columns}
-              dataSource={data}
+              dataSource={studyList}
               showHeader={false}
               pagination={false}
               size="large"
+              onRow={onClickRow}
+              rowClassName={setRowClassName}
             />
           </div>
           <Button className={style.btn} type="text"
-            onClick={() => setStudyList(!showStudyList)}>
-            {!showStudyList ? <DownOutlined /> : <UpOutlined />}
+            onClick={() => setStudyListStatus(!showStudyListStatus)}>
+            {!showStudyListStatus ? <DownOutlined /> : <UpOutlined />}
           </Button>
         </div>
       </div>
