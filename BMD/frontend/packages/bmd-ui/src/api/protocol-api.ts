@@ -1,4 +1,4 @@
-import { bindProtocolAndStudyRequestBodySchema, protocolTemplateSchema } from "@schema/protocol/protocol-scan-schema";
+import { protocolTemplateSchema } from "@schema/protocol/protocol-schema";
 import { Zodios, makeApi, makeEndpoint } from "@zodios/core";
 import { z } from "zod";
 

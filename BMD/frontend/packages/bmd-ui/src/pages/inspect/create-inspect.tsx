@@ -1,24 +1,24 @@
+import { operatorApiClient } from "@api/operator-api"
 import { patientApiClient } from "@api/patient-api"
 import { protocolApiClient } from "@api/protocol-api"
+import { studyApiClient } from "@api/study-api"
 import VectorIcon from "@assets/icons/inspect/vector.svg"
 import FullBodyImg from "@assets/imgs/inspect/body/full-body.png"
+import { AllProtocolTemplateAtom } from "@atoms/study/protocol-scan-atom"
+import { ScanStepItem, StepLine } from "@features/inspect/step-line"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
+import { OperatorItem } from "@schema/operator/operator-schema"
 import { PatientStudyItem, RiskFactorItem, riskFactorItemMap } from "@schema/patient/patient-item-schema"
+import { protocolTemplate } from "@schema/protocol/protocol-schema"
 import style from "@styles/pages/inspect/create-inspect.module.scss"
-import { Button, Select, message } from "antd"
+import { Button, Empty, Select, message } from "antd"
 import csn from "classnames"
+import { useAtom } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
+import { v4 as uuidv4 } from 'uuid'
 import { useLocation } from "wouter"
-import { v4 as uuidv4 } from 'uuid';
-import { studyApiClient } from "@api/study-api"
-import { OperatorItem } from "@schema/operator/operator-schema"
-import { operatorApiClient } from "@api/operator-api"
-import { protocolTemplate } from "@schema/protocol/protocol-scan-schema"
-import { useAtom } from "jotai/react"
-import { AllProtocolTemplateAtom } from "@atoms/study/protocol-scan-atom"
-import { ScanStepItem, StepLine } from "@features/inspect/step-line"
 
 export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
   const [location, setLocation] = useLocation()
@@ -192,6 +192,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
               {riskFactorList ? riskFactorList.map((v, i) => {
                 return <div className={style.item} key={i}>{v}</div>
               }) : ""}
+              {riskFactorList?.length === 0 ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> : ""}
             </div>
           </div>
           <div className={csn(style.doctor, "flex a-center wrap")}>

@@ -1,8 +1,9 @@
-import { addStudyInspectRequestBodySchema, scanItemSchema } from "@schema/protocol/protocol-scan-schema";
+import { addStudyInspectRequestBodySchema } from "@schema/protocol/protocol-schema";
 import { StudyResponseSchema, studyImagesSchema, studyItemSchema } from "@schema/study/study-item-schema";
-import { makeApi, makeEndpoint, Zodios } from "@zodios/core";
+import { Zodios, makeApi, makeEndpoint } from "@zodios/core";
 import { z } from "zod";
 import { dBFilterSchema } from "./db-filter";
+import { RedirectToLoginPlugin } from "./redirect-to-login-plugin";
 
 
 const getStudyByPatientEndPoint = makeEndpoint({
@@ -48,3 +49,4 @@ const StudyApi = makeApi([
 ])
 
 export const studyApiClient = new Zodios(StudyApi)
+studyApiClient.use(RedirectToLoginPlugin("/login"))
