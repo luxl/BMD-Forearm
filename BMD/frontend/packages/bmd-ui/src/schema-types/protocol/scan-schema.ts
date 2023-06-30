@@ -1,5 +1,14 @@
 import { z } from "zod"
 
+export const scanModeSchema = z.object({
+  id: z.string().uuid(),
+  tubeVoltageKv: z.number(),
+  tubeCurrentMa: z.number(),
+  name: z.string().nullable(),
+  description: z.string().nullable()
+})
+export type ScanMode = z.infer<typeof scanModeSchema>
+
 export const scanItemSchema = z.object({
   id: z.string().uuid(),
   name: z.string().nullable(),
@@ -7,9 +16,7 @@ export const scanItemSchema = z.object({
   scanType: z.string().nullable(),
   scanLengthMm: z.number(),
   scanWidthMm: z.number(),
-  tubeVoltageKv: z.number(),
-  tubeCurrentMa: z.number(),
-  scanParamTemplateName: z.string().nullable(),
+  scanMode: scanModeSchema,
   result: z.object({
     rawDataBlobId: z.string().uuid(),
     image3DId: z.string().uuid(),
@@ -17,4 +24,12 @@ export const scanItemSchema = z.object({
 })
 export type ScanItem = z.infer<typeof scanItemSchema>
 
-export const setScanItemSchema = scanItemSchema.omit({ result: true })
+export const setScanItemSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string().nullable(),
+  description: z.string().nullable(),
+  scanType: z.string().nullable(),
+  scanLengthMm: z.number(),
+  scanWidthMm: z.number(),
+  finalScanModeId: z.string().uuid()
+})

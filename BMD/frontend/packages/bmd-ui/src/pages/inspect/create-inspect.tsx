@@ -36,6 +36,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       return await protocolApiClient.getAllProtocolTemplate()
     }
     getAllProtocol().then(data => {
+      console.log(data)
       setProtocolList(data)
       setAllProtocol(data)
     }).catch(err => console.log(err.message))
@@ -242,7 +243,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
             addStudy().then(async () => {
               await protocolApiClient.bindProtocolAndStudy(undefined, { params: { id: studyId, protocolId } })
                 .then(() => {
-                  setLocation("/inspect/study/" + studyId + "/protocol/" + protocolId)
+                  setLocation("/inspect/patient/" + patientId + "/study/" + studyId + "/protocol/" + protocolId)
                 }).catch(err => {
                   console.log(err.message)
                   message.error("绑定失败：" + err.message)

@@ -114,8 +114,9 @@ export const CheckingInformation: FC<{ studyId: string, }> = ({
     <div className={csn(style.info, style.check, "flex wrap")}>
       <div className={csn(style.item, "flex")} >
         <div className={style.title}>检查项目</div>
-        <div className={csn(style.desc, "ellipsis")} title={study?.scanNames.join("+")}>
-          {study?.scanNames.join("+")}</div>
+        <div className={csn(style.desc, "ellipsis")}
+          title={study?.scanNameWithType?.map(v => v.name).join("+")}>
+          {study?.scanNameWithType?.map(v => v.name).join("+")}</div>
       </div>
       <div className={csn(style.item, "flex")}>
         <div className={style.title}>检查ID</div>

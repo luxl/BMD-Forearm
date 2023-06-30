@@ -1,5 +1,5 @@
 import { protocolTemplateSchema, } from "@schema/protocol/protocol-schema";
-import { scanItemSchema, setScanItemSchema } from "@schema/protocol/scan-schema";
+import { scanItemSchema, scanModeSchema, setScanItemSchema } from "@schema/protocol/scan-schema";
 import { Zodios, makeApi, makeEndpoint } from "@zodios/core";
 import { z } from "zod";
 
@@ -11,18 +11,27 @@ const getScanEndPoint = makeEndpoint({
 })
 
 const setScanEndPoint = makeEndpoint({
-  method: "post",
+  method: "put",
   alias: "setScan",
   path: "/api/Scan",
   parameters: [
-    { name: "data", type: "Body", schema: setScanItemSchema }
+    { name: "set-scan", type: "Body", schema: setScanItemSchema }
   ],
   response: scanItemSchema,
 })
 
+const getScanModeEndPoint = makeEndpoint({
+  method: "get",
+  alias: "getScanMode",
+  path: "/api/Scan/:scanId/mode",
+  response: z.array(scanModeSchema),
+})
+
+
 const ScanApi = makeApi([
   getScanEndPoint,
   setScanEndPoint,
+  getScanModeEndPoint,
 ])
 
 export const scanApiClient = new Zodios(ScanApi)

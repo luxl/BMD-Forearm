@@ -1,4 +1,12 @@
 {
-  "cSpell.words": ["antd", "btns", "imgs", "luxon", "wouter", "Zodios"],
+  "cSpell.words": [
+    "antd",
+    "btns",
+    "imgs",
+    "luxon",
+    "Popconfirm",
+    "wouter",
+    "Zodios"
+  ],
   "typescript.tsdk": "node_modules\\typescript\\lib"
 }

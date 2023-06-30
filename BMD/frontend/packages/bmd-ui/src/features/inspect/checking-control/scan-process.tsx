@@ -1,33 +1,68 @@
-import { LoadingOutlined } from '@ant-design/icons';
-import PositionIcon from "@assets/icons/inspect/position.svg";
+import { CloseCircleOutlined } from '@ant-design/icons';
 import FinishIcon from "@assets/icons/inspect/finish.svg";
+import PositionIcon from "@assets/icons/inspect/position.svg";
 import ScanIcon from "@assets/icons/inspect/scan.svg";
+import { CurrentScanIdAtom, ScanStatusAtom } from '@atoms/study/protocol-scan-atom';
 import style from "@styles/features/inspect/check-control.module.scss";
 import csn from "classnames";
-import { FC, ReactNode } from "react";
+import { useAtom } from "jotai";
+import { FC, ReactNode, useEffect, useState } from "react";
+import { match } from 'ts-pattern';
 
-const steps: {
+interface Step {
   title: string,
   status: "finish" | "wait" | "process" | "error",
   icon: ReactNode,
-}[] = [
-    {
-      title: '定位',
-      status: "finish",
-      icon: <PositionIcon />,
-    },
-    {
-      title: '扫描',
-      status: "process",
-      icon: <ScanIcon />,
-    },
-    {
-      title: '完成',
-      status: "wait",
-      icon: <FinishIcon />,
-    },
-  ]
+}
+const defaultSteps: Step[] = [
+  {
+    title: '定位',
+    status: "process",
+    icon: <PositionIcon />,
+  },
+  {
+    title: '扫描',
+    status: "wait",
+    icon: <ScanIcon />,
+  },
+  {
+    title: '完成',
+    status: "wait",
+    icon: <FinishIcon />,
+  },
+]
 export const ScanProcess: FC<{}> = () => {
+  const [steps, setSteps] = useState<Step[]>(defaultSteps)
+  const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
+  const [scanStatus, setScanStatus] = useAtom(ScanStatusAtom)
+
+  useEffect(() => {
+    match(scanStatus[currentScanId])
+      .with("locating", () => {
+        defaultSteps[0]?.status === "process"
+      })
+      .with("scanning", () => {
+        steps[0]?.status === "finish"
+        steps[1]?.status === "process"
+      })
+      .with("scan-paused", () => {
+        steps[0]?.status === "finish"
+        steps[1]?.status === "process"
+      })
+      .with("succeed", () => {
+        steps[0]?.status === "finish"
+        steps[1]?.status === "finish"
+        steps[2]?.status === "finish"
+      })
+      .with("failed", () => {
+        steps[0]?.status === "finish"
+        steps[1]?.status === "finish"
+        steps[2]?.status === "error"
+      })
+      .otherwise(() => { })
+    setSteps([...steps])
+  }, [scanStatus, currentScanId])
+
   return <div className={style.scanProcess}>
     <div className={csn(style.steps, "flex a-center")}>
       {steps.map((v, i) => {
@@ -39,7 +74,8 @@ export const ScanProcess: FC<{}> = () => {
             v.status === "error" ? style.error : "",
             "flex a-center")}
           key={i}>
-          <div className={style.icon}>{v.status === "process" ? <LoadingOutlined /> : v.icon}</div>
+          <div className={style.icon}>{v.status === "error" ?
+            <CloseCircleOutlined /> : v.icon}</div>
           <div className={style.title}>{v.title}</div>
         </div>)
       })}
