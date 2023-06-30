@@ -13,7 +13,7 @@ export const AuthRoute: FC<{path: string, authMethod: () => Promise<any>, childr
         setHasAuth(true)
       })
       .catch(() => {
-        setLocation("/login", {replace: false})
+        setLocation("/login?auth-failed", {replace: false})
       })
   }, [authMethod, children, setLocation])
 
