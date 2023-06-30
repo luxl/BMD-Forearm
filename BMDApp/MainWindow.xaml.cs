@@ -17,6 +17,11 @@ using Windows.Foundation.Collections;
 using System.Configuration;
 using System.Collections.Specialized;
 using System.Transactions;
+using Microsoft.UI.Windowing;
+using Microsoft.UI;
+using WinRT.Interop;
+using Windows.UI.WindowManagement;
+using Windows.ApplicationModel.Core;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -29,23 +34,42 @@ namespace BMDApp
     public sealed partial class MainWindow : Window
     {
         private readonly Process bmdProcess;
+        private Microsoft.UI.Windowing.AppWindow _appWindow;
 
         public MainWindow()
         {
             var bmdProcessPath = ConfigurationManager.AppSettings.Get("BmdExePath");
-
-
-            bmdProcess = InitBmd(bmdProcessPath);
-
             var uriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("BmdUri"));
 
-            this.InitializeComponent();
-            BmdWeb.Source = uriBuilder.Uri;
-        }
+            bmdProcess = InitBmd(bmdProcessPath, uriBuilder.Uri);
 
-        private Process InitBmd(string bmdPath) 
+            this.InitializeComponent();
+            _appWindow = GetAppWindowForCurrentWindow();
+            _appWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
+           // ExtendsContentIntoTitleBar = true;
+            this._appWindow.MoveInZOrderAtTop();
+            BmdWeb.Source = uriBuilder.Uri;
+            
+        }
+        private Microsoft.UI.Windowing.AppWindow GetAppWindowForCurrentWindow()
         {
-            return Process.Start(bmdPath);
+            IntPtr hWnd = WindowNative.GetWindowHandle(this);
+            WindowId myWndId = Win32Interop.GetWindowIdFromWindow(hWnd);
+            return Microsoft.UI.Windowing.AppWindow.GetFromWindowId(myWndId);
+        }
+        private Process InitBmd(string bmdPath, System.Uri uri) 
+        {
+            var process = new Process 
+            {
+                StartInfo =
+                {
+                    FileName = bmdPath,
+                    Arguments = $"--urls {uri.ToString()}"
+                }
+            };
+
+            process.Start();
+            return process;
         }
 
         public void Window_Closed(object sender, WindowEventArgs args)
