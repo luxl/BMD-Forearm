@@ -1,24 +1,24 @@
+import { operatorApiClient } from "@api/operator-api"
 import { patientApiClient } from "@api/patient-api"
 import { protocolApiClient } from "@api/protocol-api"
+import { studyApiClient } from "@api/study-api"
 import VectorIcon from "@assets/icons/inspect/vector.svg"
 import FullBodyImg from "@assets/imgs/inspect/body/full-body.png"
+import { AllProtocolTemplateAtom } from "@atoms/study/protocol-scan-atom"
+import { ScanStepItem, StepLine } from "@features/inspect/step-line"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
+import { OperatorItem } from "@schema/operator/operator-schema"
 import { PatientStudyItem, RiskFactorItem, riskFactorItemMap } from "@schema/patient/patient-item-schema"
+import { protocolTemplate } from "@schema/protocol/protocol-schema"
 import style from "@styles/pages/inspect/create-inspect.module.scss"
-import { Button, Select, message } from "antd"
+import { Button, Empty, Select, message } from "antd"
 import csn from "classnames"
+import { useAtom } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
+import { v4 as uuidv4 } from 'uuid'
 import { useLocation } from "wouter"
-import { v4 as uuidv4 } from 'uuid';
-import { studyApiClient } from "@api/study-api"
-import { OperatorItem } from "@schema/operator/operator-schema"
-import { operatorApiClient } from "@api/operator"
-import { protocolTemplate } from "@schema/protocol/protocol-scan-schema"
-import { useAtom } from "jotai/react"
-import { AllProtocolTemplateAtom } from "@atoms/study/protocol-scan-atom"
-import { ScanStepItem, StepLine } from "@features/inspect/step-line"
 
 export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
   const [location, setLocation] = useLocation()
@@ -111,6 +111,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       O.map(s =>
         s.map(v =>
           v.scans?.map(scan => ({
+            id: v.id,
             title: scan.scan?.name + "",
             status: "created" as "success" | "pending" | "created",
             isLine: false,
@@ -120,6 +121,16 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       ),
       O.getWithDefault([] as any),
       A.deepFlat,
+      F.toMutable,
+    )
+  }, [protocolId])
+  const scanNames = useMemo(() => {
+    return pipe(
+      protocolList,
+      O.fromNullable,
+      O.map(s => s.filter(v => v.id === protocolId)),
+      O.map(s => s.flatMap(v => v.name) + ""),
+      O.getWithDefault("-"),
       F.toMutable,
     )
   }, [protocolId])
@@ -181,12 +192,13 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
               {riskFactorList ? riskFactorList.map((v, i) => {
                 return <div className={style.item} key={i}>{v}</div>
               }) : ""}
+              {riskFactorList?.length === 0 ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> : ""}
             </div>
           </div>
           <div className={csn(style.doctor, "flex a-center wrap")}>
             <div className={csn(style.item, "flex a-center j-between")}>
               <div className={style.title}>检查项目</div>
-              <div className={style.desc}>常规骨密度检查</div>
+              <div className={csn(style.desc, "ellipsis")} title={scanNames}>{scanNames}</div>
             </div>
             <div className={csn(style.item, "flex a-center j-between")}>
               <div className={style.title}>检查ID</div>
@@ -212,8 +224,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       <div className={style.scan}>
         <div className={style.theme}>扫描队列</div>
         <div className={style.dateLine}>
-          <StepLine stepList={stepList as ScanStepItem[]}
-          />
+          <StepLine stepList={stepList as ScanStepItem[]} isShowStatus={false} />
         </div>
       </div>
       <div className={csn(style.btns, "flex a-center j-center")}>
@@ -231,7 +242,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
             addStudy().then(async () => {
               await protocolApiClient.bindProtocolAndStudy(undefined, { params: { id: studyId, protocolId } })
                 .then(() => {
-                  setLocation("/inspect/patient/" + patientId + "/protocol" + protocolId)
+                  setLocation("/inspect/study/" + studyId + "/protocol/" + protocolId)
                 }).catch(err => {
                   console.log(err.message)
                   message.error("绑定失败：" + err.message)

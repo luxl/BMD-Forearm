@@ -37,7 +37,7 @@
   .risk {
     .title {
       color: rgba(0, 0, 0, 0.4);
-      width: 13rem;
+      width: 9rem;
       margin-right: 1.6rem;
     }
     .list {
@@ -46,6 +46,7 @@
       background: #eeeeee;
       border-radius: 3px;
       padding-left: 2.6rem;
+      width: 100%;
       .item {
         position: relative;
         width: 50%;

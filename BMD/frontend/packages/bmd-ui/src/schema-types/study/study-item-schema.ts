@@ -11,8 +11,8 @@ export const studyItemSchema = z.object({
   patientHight: z.number(),
   patientWeight: z.number().nullable(),
   operatorId: z.string().uuid(),
-  requestingDoctorId: z.string().uuid(),
-  requestingDepartmentId: z.string().uuid(),
+  requestingDoctorId: z.string().uuid().nullable(),
+  requestingDepartmentId: z.string().uuid().nullable(),
   riskFactorId: z.string().uuid().nullable(),
   createdAt: luxonDate.nullable(),
   scanNames: z.array(z.string().nullable())
@@ -25,3 +25,17 @@ export const StudyResponseSchema = z.object({
   value: z.array(studyItemSchema)
 })
 export type StudyResponse = z.infer<typeof StudyResponseSchema>
+
+export const studyImageSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string().nullable(),
+  scanType: z.string().nullable(),
+  result: z.object({
+    rawDataBlobId: z.string().uuid(),
+    image3DId: z.string().uuid(),
+  })
+})
+export type StudyImage = z.infer<typeof studyImageSchema>
+
+export const studyImagesSchema = z.array(studyImageSchema)
+export type StudyImages = z.infer<typeof studyImagesSchema>
