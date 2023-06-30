@@ -36,7 +36,6 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       return await protocolApiClient.getAllProtocolTemplate()
     }
     getAllProtocol().then(data => {
-      console.log(data)
       setProtocolList(data)
       setAllProtocol(data)
     }).catch(err => console.log(err.message))

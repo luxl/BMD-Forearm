@@ -69,7 +69,7 @@ export const Inspect: FC<{
       O.getWithDefault({}),
       F.toMutable,
     )
-    setScanStatus(list)
+    setScanStatus(Object.assign({}, list))
     const id = pipe(
       protocolList,
       A.filter(s => s.id === protocolId),

@@ -39,25 +39,34 @@ export const ScanProcess: FC<{}> = () => {
   useEffect(() => {
     match(scanStatus[currentScanId])
       .with("locating", () => {
-        defaultSteps[0]?.status === "process"
+        if (steps[0])
+          steps[0].status = "process"
       })
       .with("scanning", () => {
-        steps[0]?.status === "finish"
-        steps[1]?.status === "process"
+        if (steps[0] && steps[1]) {
+          steps[0].status = "finish"
+          steps[1].status = "process"
+        }
       })
       .with("scan-paused", () => {
-        steps[0]?.status === "finish"
-        steps[1]?.status === "process"
+        if (steps[0] && steps[1]) {
+          steps[0].status = "finish"
+          steps[1].status = "process"
+        }
       })
       .with("succeed", () => {
-        steps[0]?.status === "finish"
-        steps[1]?.status === "finish"
-        steps[2]?.status === "finish"
+        if (steps[0] && steps[1] && steps[2]) {
+          steps[0].status = "finish"
+          steps[1].status = "finish"
+          steps[2].status = "finish"
+        }
       })
       .with("failed", () => {
-        steps[0]?.status === "finish"
-        steps[1]?.status === "finish"
-        steps[2]?.status === "error"
+        if (steps[0] && steps[1] && steps[2]) {
+          steps[0].status = "finish"
+          steps[1].status = "finish"
+          steps[2].status = "error"
+        }
       })
       .otherwise(() => { })
     setSteps([...steps])

@@ -17,11 +17,11 @@ import dayjs from "dayjs";
 import "dayjs/locale/zh-cn";
 import { Provider } from "jotai/react";
 import { ReactElement, ReactNode, useState } from "react";
-import {Redirect, Route, Switch, useRoute} from "wouter";
+import { Redirect, Route, Switch, useRoute } from "wouter";
 import "./app.css";
 import "./styles/global/app.scss";
-import {AuthRoute} from "@features/auth-route/auth-route.tsx";
-import {userApiClient} from "@api/user-api.ts";
+import { AuthRoute } from "@features/auth-route/auth-route.tsx";
+import { userApiClient } from "@api/user-api.ts";
 
 dayjs.locale("zh");
 
@@ -72,7 +72,6 @@ function App() {
         url: "/inspect/create-patient/:patientId",
         component: (params) => (
           <div className="app-content">
-            <Header />
             <CreateInspect
               patientId={params.patientId}
             />
@@ -84,7 +83,6 @@ function App() {
         url: "/inspect/patient/:patientId/study/:studyId/protocol/:protocolId",
         component: (params) => (
           <div className="app-content">
-            <Header />
             <Inspect
               patientId={params.patientId}
               studyId={params.studyId}
@@ -98,7 +96,6 @@ function App() {
         url: "/analysis/:studyId",
         component: (params) => (
           <div className="app-content">
-            <Header />
             <Analysis
               studyId={params.studyId}
             />
@@ -110,7 +107,6 @@ function App() {
         url: "/report/:studyId",
         component: (params) => (
           <div className="app-content">
-            <Header />
             <Report
               studyId={params.studyId}
             />
@@ -121,13 +117,13 @@ function App() {
   return (
     <ConfigProvider locale={locale} theme={{ token }}>
       <Provider>
-        {isLoginPage ? null : <Header/>}
+        {isLoginPage ? null : <Header />}
         <Switch>
           <Route path={"/login"}>
-            <Login/>
+            <Login />
           </Route>
           <AuthRoute path={"/maintenance"} authMethod={checkAdminAuth}>
-            <Maintenance/>
+            <Maintenance />
           </AuthRoute>
           {routes.map((v, k) => {
             return (<AuthRoute path={v.url} key={k} authMethod={checkAuth}>
