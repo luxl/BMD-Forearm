@@ -43,12 +43,6 @@ function App() {
         isHeader: true,
         component: <Home />
       },
-      // {
-      //   title: "登录",
-      //   url: "/login",
-      //   isHeader: false,
-      //   component: <Login />
-      // },
       {
         title: "数据管理",
         url: "/patient-list",
@@ -67,12 +61,6 @@ function App() {
         isHeader: true,
         component: <System />
       },
-      // {
-      //   title: "维护检查",
-      //   url: "/maintenance",
-      //   isHeader: true,
-      //   component: <Maintenance />
-      // },
     ]
   const list: {
     title: string,
@@ -147,14 +135,11 @@ function App() {
           })}
 
           {list.map((v, i) => {
-            return <Route path={v.url} key={i}>
+            return <AuthRoute path={v.url} key={i} authMethod={checkAuth}>
               {v.component}
-            </Route>
+            </AuthRoute>
           })}
 
-          {/*<Route path={"/"}>*/}
-          {/*  <Redirect to={"/home"}></Redirect>*/}
-          {/*</Route>*/}
           <Route>
             <Redirect to={"/home"}></Redirect>
           </Route>

@@ -24,6 +24,15 @@ export const Login: FC<{}> = () => {
   const [location, setLocation] = useLocation()
 
   useEffect(() => {
+    userApiClient.checkAuth(undefined).then(
+      () => {
+        message.info("已登录，需要使用其他用户，请先注销")
+        setLocation("/home")
+      }
+    ).catch()
+  }, [setLocation])
+
+  useEffect(() => {
     const query = new URLSearchParams(window.location.search)
     if (query.has("auth-failed")) {
       message.error("登陆过期，请重新登陆")
@@ -42,7 +51,7 @@ export const Login: FC<{}> = () => {
     login().then(data => {
       message.success("登录成功")
       console.log(document.referrer)
-      setLocation(document.referrer.includes("login") || document.referrer === "" ? "/" : document.referrer)
+      setLocation(document.referrer.includes("login") || document.referrer === "" ? "/home" : document.referrer)
       setLoadings(!loading)
     }).catch(err => {
       setTimeout(() => {
