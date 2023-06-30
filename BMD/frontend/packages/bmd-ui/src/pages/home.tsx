@@ -60,6 +60,8 @@ export const Home: FC<{}> = () => {
 
   useEffect(() => {
 
+    console.log("you are now at home page")
+
     // 判断是否为管理员，设置权限
     const checkAdmin = async () => {
       return userApiClient.checkAdmin(undefined)

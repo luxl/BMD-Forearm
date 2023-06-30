@@ -4,26 +4,35 @@ import {userApiClient} from "@api/user-api.ts";
 import {match} from "ts-pattern";
 import {message} from "antd";
 
-export const AuthRoute: FC<{path: string, authMethod: Promise<unknown>, children?: ReactNode}> = ({path, authMethod, children}) => {
+export const AuthRoute: FC<{path: string, authMethod: () => Promise<any>, children?: ReactNode | ((params: any) => ReactNode) }> = ({path, authMethod, children}) => {
   const [location, setLocation] = useLocation()
   const [matchRoute, params] = useRoute(path)
+  const [nodes, setNodes] = useState<typeof children>(null)
+
+  // useEffect(() => {
+  //   setLocation(path)
+  // }, [])
 
   useEffect(() => {
-    console.log("checking...")
-    authMethod
-      .then(() => {
-        console.log("auth ok, redirecting....")
+    console.log("auth checking...")
+    authMethod()
+      .then(s => {
+        setNodes(children)
+        console.log("auth ok")
       })
       .catch(() => {
-        setLocation("/login")
+        console.log("auth check failed..., redirect to login page")
+        setLocation("/login", {replace: false})
       })
-  })
+  }, [authMethod, children, setLocation])
 
   return <>
     {
       match(matchRoute)
         .with(true, () => <>
-          {children}
+          {
+            typeof nodes === "function" ? nodes(params) : nodes
+          }
         </>)
         .otherwise(() => null)
     }

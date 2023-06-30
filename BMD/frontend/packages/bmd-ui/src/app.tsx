@@ -17,7 +17,7 @@ import dayjs from "dayjs";
 import "dayjs/locale/zh-cn";
 import { Provider } from "jotai/react";
 import { ReactElement, ReactNode, useState } from "react";
-import { Redirect, Route, Switch } from "wouter";
+import {Redirect, Route, Switch, useRoute} from "wouter";
 import "./app.css";
 import "./styles/global/app.scss";
 import {AuthRoute} from "@features/auth-route/auth-route.tsx";
@@ -25,11 +25,12 @@ import {userApiClient} from "@api/user-api.ts";
 
 dayjs.locale("zh");
 
-const checkAuth = userApiClient.checkAuth(undefined)
-const checkAdminAuth = userApiClient.checkAdmin(undefined)
+const checkAuth = () => userApiClient.checkAuth(undefined)
+const checkAdminAuth = () => userApiClient.checkAdmin(undefined)
 
 function App() {
   const [locale, setLocal] = useState<Locale>(zhCN);
+  const [isLoginPage,] = useRoute("/login")
   const routes: {
     title: string,
     url: string
@@ -131,35 +132,20 @@ function App() {
   return (
     <ConfigProvider locale={locale} theme={{ token }}>
       <Provider>
+        {isLoginPage ? null : <Header/>}
         <Switch>
           <Route path={"/login"}>
             <Login/>
           </Route>
-          <AuthRoute path={"/home"} authMethod={checkAuth}>
-            <Home/>
-          </AuthRoute>
-          <AuthRoute path={"/patient-list"} authMethod={checkAuth}>
-            <Home/>
-          </AuthRoute>
-          <AuthRoute path={"/control"} authMethod={checkAuth}>
-            <Home/>
-          </AuthRoute>
-          <AuthRoute path={"/maintenance"} authMethod={userApiClient.checkAdmin(undefined)}>
+          <AuthRoute path={"/maintenance"} authMethod={checkAdminAuth}>
             <Maintenance/>
           </AuthRoute>
-          <AuthRoute path={"system"} authMethod={checkAuth}>
-            <System/>
-          </AuthRoute>
-          {/*{routes.map((v, k) => {*/}
-          {/*  return (<AuthRoute path={v.url} key={k} authMethod={userApiClient.checkAuth(undefined)}>*/}
-          {/*    {v.isHeader ?*/}
-          {/*      (<div className="app-content">*/}
-          {/*        <Header />*/}
-          {/*        {v.component}*/}
-          {/*      </div>)*/}
-          {/*      : v.component}*/}
-          {/*  </AuthRoute>)*/}
-          {/*})}*/}
+          {routes.map((v, k) => {
+            return (<AuthRoute path={v.url} key={k} authMethod={checkAuth}>
+              {v.component}
+            </AuthRoute>)
+          })}
+
           {list.map((v, i) => {
             return <Route path={v.url} key={i}>
               {v.component}

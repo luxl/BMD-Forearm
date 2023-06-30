@@ -36,18 +36,19 @@ export const Login: FC<{}> = () => {
     if (!pwd) return message.info("请输入密码")
     setLoadings(loading)
     const login = async () => {
-      await sleep(1.5)
+      await sleep(0.2)
       return await userApiClient.login({ userName: name, password: pwd, rememberMe: false })
     }
     login().then(data => {
       message.success("登录成功")
+      console.log(document.referrer)
       setLocation(document.referrer.includes("login") || document.referrer === "" ? "/" : document.referrer)
       setLoadings(!loading)
     }).catch(err => {
       setTimeout(() => {
-        message.error("登录失败： " + err.message)
+        message.error("登录失败：请检查用户名或密码是否正确")
         setLoadings(!loading)
-      }, 2000)
+      }, 0.3)
     })
   }
 

@@ -11,6 +11,9 @@ div,
 p {
   box-sizing: border-box;
 }
+#root{
+  height: 100vh;
+}
 .app-content {
   height: calc(100vh - 4.8rem);
 }
