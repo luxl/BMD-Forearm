@@ -17,13 +17,20 @@ import dayjs from "dayjs";
 import "dayjs/locale/zh-cn";
 import { Provider } from "jotai/react";
 import { ReactElement, ReactNode, useState } from "react";
-import { Redirect, Route, Switch } from "wouter";
+import {Redirect, Route, Switch, useRoute} from "wouter";
 import "./app.css";
 import "./styles/global/app.scss";
+import {AuthRoute} from "@features/auth-route/auth-route.tsx";
+import {userApiClient} from "@api/user-api.ts";
 
 dayjs.locale("zh");
+
+const checkAuth = () => userApiClient.checkAuth(undefined)
+const checkAdminAuth = () => userApiClient.checkAdmin(undefined)
+
 function App() {
   const [locale, setLocal] = useState<Locale>(zhCN);
+  const [isLoginPage,] = useRoute("/login")
   const routes: {
     title: string,
     url: string
@@ -35,12 +42,6 @@ function App() {
         url: "/home",
         isHeader: true,
         component: <Home />
-      },
-      {
-        title: "登录",
-        url: "/login",
-        isHeader: false,
-        component: <Login />
       },
       {
         title: "数据管理",
@@ -59,12 +60,6 @@ function App() {
         url: "/system",
         isHeader: true,
         component: <System />
-      },
-      {
-        title: "维护检查",
-        url: "/maintenance",
-        isHeader: true,
-        component: <Maintenance />
       },
     ]
   const list: {
@@ -125,24 +120,27 @@ function App() {
   return (
     <ConfigProvider locale={locale} theme={{ token }}>
       <Provider>
+        {isLoginPage ? null : <Header/>}
         <Switch>
+          <Route path={"/login"}>
+            <Login/>
+          </Route>
+          <AuthRoute path={"/maintenance"} authMethod={checkAdminAuth}>
+            <Maintenance/>
+          </AuthRoute>
           {routes.map((v, k) => {
-            return (<Route path={v.url} key={k}>
-              {v.isHeader ?
-                (<div className="app-content">
-                  <Header />
-                  {v.component}
-                </div>)
-                : v.component}
-            </Route>)
-          })}
-          {list.map((v, i) => {
-            return <Route path={v.url} key={i}>
+            return (<AuthRoute path={v.url} key={k} authMethod={checkAuth}>
               {v.component}
-            </Route>
+            </AuthRoute>)
           })}
 
-          <Route path={"/"}>
+          {list.map((v, i) => {
+            return <AuthRoute path={v.url} key={i} authMethod={checkAuth}>
+              {v.component}
+            </AuthRoute>
+          })}
+
+          <Route>
             <Redirect to={"/home"}></Redirect>
           </Route>
         </Switch>
