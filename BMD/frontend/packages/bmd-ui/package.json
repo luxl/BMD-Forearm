@@ -10,7 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@microsoft/signalr": "^7.0.7",
+    "@microsoft/signalr": "^8.0.0-preview.5.23302.2",
     "@microsoft/signalr-protocol-msgpack": "^7.0.7",
     "@mobily/ts-belt": "^4.0.0-rc.5",
     "@types/luxon": "^3.3.0",
