@@ -25,8 +25,6 @@ namespace BMD.Controllers.Scan
         public required double ScanLengthMm { get; init; }
         public required double ScanWidthMm { get; init; }
         public ScanSchema.ScanMode? ScanMode { get; init; }
-        //public required Guid? FinalScanModeId { get; init; }
-        //public ScanSchema.ScanMode[]? ScanModes { get; init; }
         public HttpScanResult? Result { get; init; }
     }
 
