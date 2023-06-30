@@ -5,6 +5,7 @@ using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Dynamic.Core;
 using System.Text;
+using static DataModel.ScanSchema;
 using static DataModel.PatientSchema;
 using static DataModel.StudySchema;
 
@@ -29,7 +30,11 @@ public class ScanController : ControllerBase
             from scan in scanQuery
             join sr in db.Scan.ScanResults on scan.Id equals sr.Id into srg
             from scanResult in srg.DefaultIfEmpty()
-            select scan.ToHttpScan(scanResult);
+            join ssm in db.Scan.ScanScanModes on scan.Id equals ssm.ScanId into ssms
+            from scanScanMode in ssms.DefaultIfEmpty()
+            join sm in db.Scan.ScanModes on scanScanMode.ScanModeId equals sm.Id into sms
+            from scanMode in sms.DefaultIfEmpty()
+            select scan.ToHttpScan(scanMode,scanResult);
 
         return fullInfo;
     }
@@ -64,27 +69,27 @@ public class ScanController : ControllerBase
 
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpScan))]
-    public async Task<IActionResult> AddScan([FromBody] HttpScan httpScan, CancellationToken cancel)
+    public async Task<IActionResult> AddScan([FromBody] ScanSchema.Scan scan, CancellationToken cancel)
     {
-        var scan = httpScan.ToScan();
         await scan.InsertToDbAsync(db, cancel);
+        var mode = scan.FinalScanModeId == null ? null : await db.Scan.ScanModes.FindAsync(scan.FinalScanModeId.Value, cancel);
 
-        return Ok(scan.ToHttpScan(null));
+        return Ok(scan.ToHttpScan(mode,null));
     }
 
     [HttpPut]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpScan))]
-    public async Task<IActionResult> UpdateScan([FromBody] HttpScan httpScan, CancellationToken cancel)
+    public async Task<IActionResult> UpdateScan([FromBody] ScanSchema.Scan scan, CancellationToken cancel)
     {
-        if ((await db.Scan.Scans.FindAsync(httpScan.Id, cancel)) == null)
+        if ((await db.Scan.Scans.FindAsync(scan.Id, cancel)) == null)
         {
             return NotFound();
         }
 
-        var upscan = httpScan.ToScan();
-        await upscan.UpdateDbAsync(db, cancel);
+        await scan.UpdateDbAsync(db, cancel);
+        var mode = scan.FinalScanModeId == null ? null : await db.Scan.ScanModes.FindAsync(scan.FinalScanModeId.Value, cancel);
 
-        return Ok(upscan.ToHttpScan(null));
+        return Ok(scan.ToHttpScan(mode,null));
     }
 
     [HttpDelete("{id}")]
@@ -103,49 +108,59 @@ public class ScanController : ControllerBase
         return Ok();
     }
 
-    [HttpGet("/param/template")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ScanSchema.ScanParamTemplate[]))]
-    public async Task<IActionResult> GetScanParamTemplates(CancellationToken cancel)
+    [HttpGet("{scanId}/mode")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ScanSchema.ScanMode[]))]
+    public async Task<IActionResult> GetScanParamTemplates([FromRoute] Guid scanId, CancellationToken cancel)
     {
-        var tems = await db.Scan.ScanParamTemplates.ToArrayAsync(cancel);
-        return Ok(tems);
-    }
+        var scan = await db.Scan.Scans.FindAsync(scanId, cancel);
 
-    [HttpPost("/param/template")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ScanSchema.ScanParamTemplate))]
-    public async Task<IActionResult> AddScanParamTemplate([FromBody] ScanSchema.ScanParamTemplate scanParamTemplate, CancellationToken cancel)
-    {
-        await scanParamTemplate.InsertToDbAsync(db, cancel);
-
-        return Ok(scanParamTemplate);
-    }
-
-    [HttpPut("/param/template")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ScanSchema.ScanParamTemplate))]
-    public async Task<IActionResult> UpdateScanParamTemplate([FromBody] ScanSchema.ScanParamTemplate scanParamTemplate, CancellationToken cancel)
-    {
-        if ((await db.Scan.ScanParamTemplates.FindAsync(scanParamTemplate.Id, cancel)) == null)
+        if(scan == null)
         {
             return NotFound();
         }
 
-        await scanParamTemplate.UpdateDbAsync(db, cancel);
+        var modes = await scan.ModesAsync(db, cancel);
 
-        return Ok(scanParamTemplate);
+        return Ok(modes);
     }
 
-    [HttpDelete("/param/template/{id}")]
+    [HttpPost("{scanId}/mode")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ScanSchema.ScanMode))]
+    public async Task<IActionResult> AddScanParamTemplate([FromRoute] Guid scanId, [FromBody] ScanSchema.ScanMode scanMode, CancellationToken cancel)
+    {
+        await scanMode.InsertToAndBindToScanDbAsync(scanId, db, cancel);
+
+        return Ok(scanMode);
+    }
+
+    [HttpPut("{scanId}/mode")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ScanSchema.ScanMode))]
+    public async Task<IActionResult> UpdateScanParamTemplate([FromRoute] Guid scanId, [FromBody] ScanSchema.ScanMode scanMode, CancellationToken cancel)
+    {
+        var scan = await db.Scan.Scans.FindAsync(scanId, cancel);
+        var checkMode = await db.Scan.ScanScanModes.FindAsync(scanMode.Id, scanId, cancel);
+        if (scan == null || checkMode == null)
+        {
+            return NotFound();
+        }
+
+        await scanMode.UpdateDbAsync(db, cancel);
+
+        return Ok(scanMode);
+    }
+
+    [HttpDelete("{scanId}/mode/{modeId}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
-    public async Task<IActionResult> DeleteScanParamTemplate([FromRoute] Guid id, CancellationToken cancel)
+    public async Task<IActionResult> DeleteScanParamTemplate([FromRoute] Guid scanId, [FromRoute] Guid modeId, CancellationToken cancel)
     {
-        var scanParamTemplate = await db.Scan.ScanParamTemplates.FindAsync(id, cancel);
-
-        if (scanParamTemplate == null)
+        var scan = await db.Scan.Scans.FindAsync(scanId, cancel);
+        var checkMode = await db.Scan.ScanScanModes.FindAsync(modeId, scanId, cancel);
+        if (scan == null || checkMode == null)
         {
             return NotFound();
         }
 
-        await scanParamTemplate.DeleteDbAsync(db, cancel);
+        await scan.DeleteScanModeAsync(modeId, db, cancel);
 
         return Ok();
     }

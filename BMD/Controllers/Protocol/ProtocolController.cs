@@ -36,8 +36,11 @@ public class ProtocolController : ControllerBase
             from scan in scans.DefaultIfEmpty()
             join sr_ in db.Scan.ScanResults on scan.Id equals sr_.Id into srs
             from scanResult in srs.DefaultIfEmpty()
-
-            select new { protocol, ps.Index, scan, scanResult };
+            join ssm in db.Scan.ScanScanModes on scan.Id equals ssm.ScanId into ssms
+            from scanScanMode in ssms.DefaultIfEmpty()
+            join sm in db.Scan.ScanModes on scanScanMode.ScanModeId equals sm.Id into sms
+            from scanMode in sms.DefaultIfEmpty()
+            select new { protocol, ps.Index, scan, scanResult, scanMode };
 
         var result =
             from protocolWithScan in fullInfo.AsEnumerable()
@@ -56,7 +59,7 @@ public class ProtocolController : ControllerBase
                                 : prev.Append(new HttpProtocolScan
                                 {
                                     Index = curr.Index,
-                                    Scan = curr.scan.ToHttpScan(curr.scanResult)
+                                    Scan = curr.scan.ToHttpScan(curr.scanMode,curr.scanResult)
                                 })).ToArray()
                     );
         return result.AsQueryable();
@@ -142,20 +145,16 @@ public class ProtocolController : ControllerBase
 
     [HttpPost("{id}/add/scan/{index}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
-    public async Task<IActionResult> AddScanToProtocol([FromRoute] Guid id, [FromRoute] int index, [FromBody] HttpScan httpScan, CancellationToken cancel)
+    public async Task<IActionResult> AddScanToProtocol([FromRoute] Guid id, [FromRoute] int index, [FromBody] ScanSchema.Scan scan, CancellationToken cancel)
     {
-        var scan = httpScan.ToScan();
-
         await scan.InsertAndBindProtocolToDbAsync(id, index, db, cancel);
 
         return Ok();
     }
     [HttpPost("{id}/add/scan/last")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
-    public async Task<IActionResult> AddScanToProtocolLast([FromRoute] Guid id, [FromBody] HttpScan httpScan, CancellationToken cancel)
+    public async Task<IActionResult> AddScanToProtocolLast([FromRoute] Guid id, [FromBody] ScanSchema.Scan scan, CancellationToken cancel)
     {
-        var scan = httpScan.ToScan();
-
         await scan.InsertAndBindProtocolAsLastToDbAsync(id, db, cancel);
 
         return Ok();

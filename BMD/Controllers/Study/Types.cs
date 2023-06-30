@@ -4,6 +4,12 @@ using Newtonsoft.Json;
 
 namespace BMD.Controllers.Study
 {
+    public record ScanNameWithType
+    {
+        public required string Name { get; set; } 
+        public required string Type { get; set; }
+    }
+
     public record HttpStudy
     {
         public required Guid Id { get; init; }
@@ -21,7 +27,7 @@ namespace BMD.Controllers.Study
         public Guid? RequestingDepartmentId { get; init; }
         public Guid? RiskFactorId { get; init; }
         public DateTimeOffset? CreatedAt { get; init; }
-        public string[]? ScanNames { get; init; }
+        public ScanNameWithType[]? ScanNameWithType { get; init; }
     }
     public static class Types
     {
@@ -47,7 +53,7 @@ namespace BMD.Controllers.Study
             };
         }
 
-        public static HttpStudy ToHttpStudy(this StudySchema.Study study, string[]? scanNames)
+        public static HttpStudy ToHttpStudy(this StudySchema.Study study, ScanNameWithType[]? scanNameWithTypes)
         {
             return new HttpStudy
             {
@@ -62,7 +68,7 @@ namespace BMD.Controllers.Study
                 RequestingDepartmentId = study.RequestingDepartmentId,
                 RiskFactorId = study.RiskFactorId,
                 CreatedAt = study.CreatedAt,
-                ScanNames = scanNames
+                ScanNameWithType = scanNameWithTypes
             };
         }
     }

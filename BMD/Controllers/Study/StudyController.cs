@@ -42,7 +42,7 @@ public class StudyController : ControllerBase
             from ps in pss.DefaultIfEmpty()
             join scan_ in db.Scan.Scans on ps.ScanId equals scan_.Id into scanList
             from scan in scanList.DefaultIfEmpty()
-            select new { study, ScanName = scan.Name };
+            select new { study, ScanName = scan.Name, ScanType = scan.ScanType };
 
         var result =
              from s in fullInfo.AsEnumerable()
@@ -50,9 +50,12 @@ public class StudyController : ControllerBase
              select sg.DefaultIfEmpty() into g
              select g.First().study.ToHttpStudy(
                  g.Aggregate(
-                     new List<string>().AsEnumerable(), 
-                     (prev, curr) => prev.Append(curr.ScanName)
-                 ).ToArray());
+                     new List<ScanNameWithType>().AsEnumerable(), 
+                     (prev, curr) => curr.ScanType == null || curr.ScanName == null ? prev : prev.Append(new ScanNameWithType {
+                         Name = curr.ScanName,
+                         Type = curr.ScanType
+                     })
+                 ).ToArray());;
         
         return result.AsQueryable();
     }

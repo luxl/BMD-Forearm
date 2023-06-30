@@ -27,9 +27,11 @@ namespace DataModel
 
 			public ITable<ProtocolScan> ProtocolScans => _dataContext.GetTable<ProtocolScan>();
 			public ITable<Scan>         Scans         => _dataContext.GetTable<Scan>();
-            public ITable<ScanParamTemplate> ScanParamTemplates => _dataContext.GetTable<ScanParamTemplate>();
+            public ITable<ScanMode> ScanModes => _dataContext.GetTable<ScanMode>();
             public ITable<ScanResult>   ScanResults   => _dataContext.GetTable<ScanResult>();
-			public ITable<Type>         Types         => _dataContext.GetTable<Type>();
+            public ITable<ScanScanMode> ScanScanModes => _dataContext.GetTable<ScanScanMode>();
+
+            public ITable<Type>         Types         => _dataContext.GetTable<Type>();
 
 			public DataContext(IDataContext dataContext)
 			{
@@ -48,33 +50,36 @@ namespace DataModel
 		[Table("scan", Schema = "scan")]
 		public class Scan
 		{
-			[Column("id"             , IsPrimaryKey = true )] public required Guid		Id            { get; set; } // uuid
-			[Column("name"           , CanBeNull    = false)] public required string	Name          { get; set; } = null!; // text
-			[Column("description"                          )] public string?			Description   { get; set; } // text
-			[Column("scan_type"      , CanBeNull    = false)] public required string	ScanType      { get; set; } = null!; // text
-			[Column("scan_length_mm"                       )] public required double	ScanLengthMm  { get; set; } // double precision
-			[Column("scan_width_mm"                        )] public required double	ScanWidthMm   { get; set; } // double precision
-			[Column("tube_voltage_kv"                      )] public required double	TubeVoltageKv { get; set; } // double precision
-			[Column("tube_current_ma"                      )] public required double	TubeCurrentMa { get; set; } // double precision
-            [Column("scan_param_template_name")] public required string ScanParamTemplateName { get; set; } // text
-		}
+            [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+            [Column("name", CanBeNull = false)] public required string Name { get; set; } = null!; // text
+            [Column("description")] public string? Description { get; set; } // text
+            [Column("scan_type", CanBeNull = false)] public required string ScanType { get; set; } = null!; // text
+            [Column("scan_length_mm")] public required double ScanLengthMm { get; set; } // double precision
+            [Column("scan_width_mm")] public required double ScanWidthMm { get; set; } // double precision
+            [Column("final_scan_mode_id")] public Guid? FinalScanModeId { get; set; } // uuid
+        }
 
         /// <summary>
         /// ID
         /// </summary>
-        [Table("scan_param_template", Schema = "scan")]
-        public class ScanParamTemplate
+        [Table("scan_mode", Schema = "scan")]
+        public class ScanMode
         {
             /// <summary>
             /// ID
             /// </summary>
             [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-            [Column("scan_length_mm")] public required double ScanLengthMm { get; set; } // double precision
-            [Column("scan_width_mm")] public required double ScanWidthMm { get; set; } // double precision
             [Column("tube_voltage_kv")] public required double TubeVoltageKv { get; set; } // double precision
             [Column("tube_current_ma")] public required double TubeCurrentMa { get; set; } // double precision
-            [Column("name")] public required string Name { get; set; } // double precision
-            [Column("description")] public string? Description { get; set; } // double precision
+            [Column("name", CanBeNull = false)] public required string Name { get; set; } = null!; // text
+            [Column("description")] public string? Description { get; set; } // text
+        }
+
+        [Table("scan_type_scan_param", Schema = "scan")]
+        public class ScanTypeScanParam
+        {
+            [Column("scan_type", CanBeNull = false, IsPrimaryKey = true, PrimaryKeyOrder = 0)] public required string ScanType { get; set; } = null!; // text
+            [Column("scan_param_id", IsPrimaryKey = true, PrimaryKeyOrder = 1)] public required Guid ScanParamId { get; set; } // uuid
         }
 
         [Table("scan_result", Schema = "scan")]
@@ -85,7 +90,14 @@ namespace DataModel
 			[Column("image3d_id"      )] public required Guid Image3DId     { get; set; } // uuid
 		}
 
-		[Table("type", Schema = "scan")]
+        [Table("scan_scan_mode", Schema = "scan")]
+        public class ScanScanMode
+        {
+            [Column("scan_mode_id", IsPrimaryKey = true, PrimaryKeyOrder = 0)] public required Guid ScanModeId { get; set; } // uuid
+            [Column("scan_id", IsPrimaryKey = true, PrimaryKeyOrder = 1)] public required Guid ScanId { get; set; } // uuid
+        }
+
+        [Table("type", Schema = "scan")]
 		public class Type
 		{
 			[Column("type"       , CanBeNull = false, IsPrimaryKey = true)] public required string  Type1       { get; set; } = null!; // text
@@ -113,14 +125,24 @@ namespace DataModel
 			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 		}
 
-        public static ScanParamTemplate? Find(this ITable<ScanParamTemplate> table, Guid id)
+        public static ScanMode? Find(this ITable<ScanMode> table, Guid id)
         {
             return table.FirstOrDefault(e => e.Id == id);
         }
 
-        public static Task<ScanParamTemplate?> FindAsync(this ITable<ScanParamTemplate> table, Guid id, CancellationToken cancellationToken = default)
+        public static Task<ScanMode?> FindAsync(this ITable<ScanMode> table, Guid id, CancellationToken cancellationToken = default)
         {
             return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
+
+        public static ScanScanMode? Find(this ITable<ScanScanMode> table, Guid scanModeId, Guid scanId)
+        {
+            return table.FirstOrDefault(e => e.ScanModeId == scanModeId && e.ScanId == scanId);
+        }
+
+        public static Task<ScanScanMode?> FindAsync(this ITable<ScanScanMode> table, Guid scanModeId, Guid scanId, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.ScanModeId == scanModeId && e.ScanId == scanId, cancellationToken);
         }
 
         public static Type? Find(this ITable<Type> table, string type)
