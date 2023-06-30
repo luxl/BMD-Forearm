@@ -20,8 +20,14 @@ import { ReactElement, ReactNode, useState } from "react";
 import { Redirect, Route, Switch } from "wouter";
 import "./app.css";
 import "./styles/global/app.scss";
+import {AuthRoute} from "@features/auth-route/auth-route.tsx";
+import {userApiClient} from "@api/user-api.ts";
 
 dayjs.locale("zh");
+
+const checkAuth = userApiClient.checkAuth(undefined)
+const checkAdminAuth = userApiClient.checkAdmin(undefined)
+
 function App() {
   const [locale, setLocal] = useState<Locale>(zhCN);
   const routes: {
@@ -36,12 +42,12 @@ function App() {
         isHeader: true,
         component: <Home />
       },
-      {
-        title: "登录",
-        url: "/login",
-        isHeader: false,
-        component: <Login />
-      },
+      // {
+      //   title: "登录",
+      //   url: "/login",
+      //   isHeader: false,
+      //   component: <Login />
+      // },
       {
         title: "数据管理",
         url: "/patient-list",
@@ -60,12 +66,12 @@ function App() {
         isHeader: true,
         component: <System />
       },
-      {
-        title: "维护检查",
-        url: "/maintenance",
-        isHeader: true,
-        component: <Maintenance />
-      },
+      // {
+      //   title: "维护检查",
+      //   url: "/maintenance",
+      //   isHeader: true,
+      //   component: <Maintenance />
+      // },
     ]
   const list: {
     title: string,
@@ -126,23 +132,44 @@ function App() {
     <ConfigProvider locale={locale} theme={{ token }}>
       <Provider>
         <Switch>
-          {routes.map((v, k) => {
-            return (<Route path={v.url} key={k}>
-              {v.isHeader ?
-                (<div className="app-content">
-                  <Header />
-                  {v.component}
-                </div>)
-                : v.component}
-            </Route>)
-          })}
+          <Route path={"/login"}>
+            <Login/>
+          </Route>
+          <AuthRoute path={"/home"} authMethod={checkAuth}>
+            <Home/>
+          </AuthRoute>
+          <AuthRoute path={"/patient-list"} authMethod={checkAuth}>
+            <Home/>
+          </AuthRoute>
+          <AuthRoute path={"/control"} authMethod={checkAuth}>
+            <Home/>
+          </AuthRoute>
+          <AuthRoute path={"/maintenance"} authMethod={userApiClient.checkAdmin(undefined)}>
+            <Maintenance/>
+          </AuthRoute>
+          <AuthRoute path={"system"} authMethod={checkAuth}>
+            <System/>
+          </AuthRoute>
+          {/*{routes.map((v, k) => {*/}
+          {/*  return (<AuthRoute path={v.url} key={k} authMethod={userApiClient.checkAuth(undefined)}>*/}
+          {/*    {v.isHeader ?*/}
+          {/*      (<div className="app-content">*/}
+          {/*        <Header />*/}
+          {/*        {v.component}*/}
+          {/*      </div>)*/}
+          {/*      : v.component}*/}
+          {/*  </AuthRoute>)*/}
+          {/*})}*/}
           {list.map((v, i) => {
             return <Route path={v.url} key={i}>
               {v.component}
             </Route>
           })}
 
-          <Route path={"/"}>
+          {/*<Route path={"/"}>*/}
+          {/*  <Redirect to={"/home"}></Redirect>*/}
+          {/*</Route>*/}
+          <Route>
             <Redirect to={"/home"}></Redirect>
           </Route>
         </Switch>
