@@ -1,4 +1,4 @@
-import { AllProtocolTemplateAtom, CurrentScanId, ScanStatusAtom, resetScanAtom } from "@atoms/study/protocol-scan-atom"
+import { AllProtocolTemplateAtom, CurrentScanIdAtom, ScanStatusAtom, resetScanAtom } from "@atoms/study/protocol-scan-atom"
 import { CheckIngControl } from "@features/inspect/checking-control"
 import { CheckingInformation } from "@features/inspect/checking-information"
 import { CheckingParams } from "@features/inspect/checking-params"
@@ -16,10 +16,10 @@ import { match } from "ts-pattern"
 export const Inspect: FC<{
   protocolId: string
   studyId: string
-}> = ({ protocolId, studyId }) => {
+  patientId: string
+}> = ({ protocolId, studyId, patientId }) => {
   const [scanStatus, setScanStatus] = useAtom(ScanStatusAtom)
-  const [currentScanId, setCurrentScanId] = useAtom(CurrentScanId)
-  const [currentPatientId, setPatientId] = useState("")
+  const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
   const [selectViewScanId, setSelectViewScanId] = useState("")
   const protocolList = useAtomValue(AllProtocolTemplateAtom)
   const [stepList, setStepList] = useState<ScanStepItem[]>([])
@@ -52,7 +52,7 @@ export const Inspect: FC<{
       protocolList,
       O.fromNullable,
       O.map(s => s.filter(v => v.id === protocolId)),
-      O.map(s => s.flatMap(v => pipe(
+      O.flatMap(s => s.flatMap(v => pipe(
         v.scans,
         O.fromNullable,
         O.map(v => v.map(s => {
@@ -69,7 +69,7 @@ export const Inspect: FC<{
       O.getWithDefault({}),
       F.toMutable,
     )
-    setScanStatus(list)
+    setScanStatus(Object.assign({}, list))
     const id = pipe(
       protocolList,
       A.filter(s => s.id === protocolId),
@@ -112,11 +112,11 @@ export const Inspect: FC<{
           {/* <CurrentImage /> */}
         </div>
         <div className={style.followUp}>
-          <FollowUpImage studyId={studyId} />
+          <FollowUpImage patientId={patientId} studyId={studyId} />
         </div>
       </div>
       <div className={csn(style.control, "flex a-center")}>
-        <CheckIngControl />
+        <CheckIngControl patientId={patientId} studyId={studyId} />
       </div>
     </div>
   </div>
