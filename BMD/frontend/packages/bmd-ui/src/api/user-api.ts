@@ -22,11 +22,18 @@ const checkAdminEndPoint = makeEndpoint({
   path: "/api/User/check-admin",
   response: z.any(),
 })
+const checkLogin = makeEndpoint({
+  method: "post",
+  alias: "checkAuth",
+  path: "/api/user/check",
+  response: z.any()
+})
 
 const userApi = makeApi([
   loginEndPoint,
   logoutEndPoint,
   checkAdminEndPoint,
+  checkLogin
 ])
 
 export const userApiClient = new Zodios(userApi)

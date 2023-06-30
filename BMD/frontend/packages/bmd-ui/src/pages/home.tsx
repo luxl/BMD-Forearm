@@ -59,7 +59,6 @@ export const Home: FC<{}> = () => {
   const [location, setLocation] = useLocation();
 
   useEffect(() => {
-
     // 判断是否为管理员，设置权限
     const checkAdmin = async () => {
       return userApiClient.checkAdmin(undefined)

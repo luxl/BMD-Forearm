@@ -29,7 +29,8 @@ export const Header: FC<{}> = () => {
               try {
                 await userApiClient.logout(undefined).then(() => {
                   message.success("退出登录成功")
-                  setLocation("/login")
+                  setLocation("/login", {replace: true})
+
                 }).catch((err: any) => {
                   console.log(err.message)
                   message.error("退出登录失败： " + err.message)
@@ -51,13 +52,13 @@ export const Header: FC<{}> = () => {
         <img src={LogoImg} />
       </div>
       <div className={style.icon}>
-        <div onClick={() => {
+        <div onClick={e => {
           match(location.search("/inspect/study/") > -1)
             .with(true, () => {
               message.error("禁止跳转，请按照扫描步骤结束检查")
             })
             .otherwise(() => {
-              setLocation("/")
+              setLocation("/home")
             })
         }}>
           <HomeIcon />
