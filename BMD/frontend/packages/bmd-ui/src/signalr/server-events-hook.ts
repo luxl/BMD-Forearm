@@ -5,7 +5,6 @@ import {ZodSchema} from "zod";
 import {useAtomValue} from "jotai/react";
 import {useEffect, useState} from "react";
 import {concatWith, defer, delay, EMPTY, fromEvent, map, mergeMap, Observable, retry, startWith, tap} from "rxjs";
-import {HubConnectionState} from "@microsoft/signalr/src/HubConnection.ts";
 import {pipe} from "@mobily/ts-belt";
 import {retryPolicy} from "./signalr.ts";
 
@@ -25,7 +24,7 @@ export function useServerEventsR<T> (subject: string, schema: ZodSchema<T>) {
 
   useEffect(() => {
     const openConn = defer(() => {
-      if (conn.state === HubConnectionState.Disconnected ) {
+      if (conn.state === "Disconnected" ) {
         return conn.start()
       }
       return Promise.resolve()
