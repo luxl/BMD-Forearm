@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "BMDApp (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "BMDApp (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

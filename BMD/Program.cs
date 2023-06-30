@@ -1,22 +1,18 @@
 using BMD.DeviceControl;
 using BMD.Initial;
-using BMD.Tools;
+using BMD.Scan;
+using BMD.SignalRHub;
 using Database;
 using DataModel;
 using LinqToDB;
 using LinqToDB.AspNet;
 using LinqToDB.Data;
-using Microsoft.AspNetCore.Authentication;
+using MessagePack;
+using MessagePack.Resolvers;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
-using BMD.Scan;
-using BMD.SignalRHub;
-using MessagePack;
-using MessagePack.Resolvers;
-using LinqToDB.Tools;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,7 +23,7 @@ builder.Services
     .AddJsonOptions(
         options =>
         {
-           // options.JsonSerializerOptions.PropertyNamingPolicy = new SnakeCaseNamingPolicy();
+            // options.JsonSerializerOptions.PropertyNamingPolicy = new SnakeCaseNamingPolicy();
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         });
 
@@ -35,7 +31,7 @@ builder.Services
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.CustomSchemaIds(type => type.FullName?.Replace('+','.'));
+    options.CustomSchemaIds(type => type.FullName?.Replace('+', '.'));
     options.SwaggerDoc("v1", new OpenApiInfo { Title = "BMD API", Version = "v1" });
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
