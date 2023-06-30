@@ -16,7 +16,7 @@ export const scanItemSchema = z.object({
   scanType: z.string().nullable(),
   scanLengthMm: z.number(),
   scanWidthMm: z.number(),
-  scanMode: scanModeSchema,
+  scanMode: scanModeSchema.nullable(),
   result: z.object({
     rawDataBlobId: z.string().uuid(),
     image3DId: z.string().uuid(),

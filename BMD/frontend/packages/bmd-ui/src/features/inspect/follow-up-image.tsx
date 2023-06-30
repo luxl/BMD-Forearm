@@ -9,6 +9,7 @@ import { ColumnsType } from "antd/es/table";
 import csn from "classnames";
 import { DateTime } from "luxon";
 import { FC, useEffect, useState } from "react";
+import { match } from "ts-pattern";
 
 type DataType = { key: string } & StudyItem
 
@@ -38,9 +39,17 @@ export const FollowUpImage: FC<{ patientId: string, studyId: string }> = ({ pati
       )
     }).catch(err => console.log(err.message))
     getStudyList().then(data => {
-      // console.log(scanNameWithType)
-      const x = pipe(
+      const list = pipe(
         data.value,
+        A.filter(s => {
+          const scanModes = s.scanNameWithType?.map(v => v.type)
+          if (!scanModes) return false
+          return match(pipe(scanNameWithType, A.intersection(scanModes), A.isNotEmpty))
+            .with(true, () => true).otherwise(() => false)
+        }),
+      )
+      const x = pipe(
+        list,
         A.map((s) => {
           return {
             key: s.id,

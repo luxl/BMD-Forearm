@@ -24,7 +24,11 @@ export const CheckingParams: FC<{
     const getScanModes = async () => {
       return await scanApiClient.getScanMode({ params: { scanId: currentScanId } })
     }
-    getScanModes().then(setScanModes).catch(err => console.log(err.message))
+    let scanModesData: ScanMode[] = []
+    getScanModes().then(data => {
+      setScanModes(data)
+      scanModesData = data
+    }).catch(err => console.log(err.message))
     const scan = pipe(
       protocolList,
       O.fromNullable,
@@ -35,9 +39,13 @@ export const CheckingParams: FC<{
       F.toMutable
     )
     if (scan) {
-      setScanModeId(scan.scanMode.id)
-      setMode(scan.scanMode.name || "Normal")
       setScan(scan)
+    }
+    setMode(scan?.scanMode?.name || "Normal")
+    if (scan && scan.scanMode) {
+      setScanModeId(scan.scanMode.id)
+    } else if (scan && scanModesData[0]) {
+      setScanModeId(scanModesData[0].id)
     }
   }, [currentScanId])
 
@@ -51,7 +59,7 @@ export const CheckingParams: FC<{
 
   useEffect(() => {
     if (!scan) return
-    const modeId = scanModes.filter(s => s.name === scan.scanMode.name)[0]?.id
+    const modeId = scanModes.filter(s => s.name === scan.scanMode?.name)[0]?.id
     if (modeId && scan) {
       const setScan = async () => {
         return await scanApiClient.setScan({
@@ -66,7 +74,7 @@ export const CheckingParams: FC<{
       }
       setScan().then().catch(err => console.log(err))
     }
-  }, [scan?.scanLengthMm, scan?.scanWidthMm, scan?.scanMode.name])
+  }, [scan?.scanLengthMm, scan?.scanWidthMm, scan?.scanMode?.name])
 
   const getTime = useCallback((height = 0, width = 0) => {
     return height + width + 11;
@@ -100,7 +108,7 @@ export const CheckingParams: FC<{
                 ]
               }
               onChange={e => {
-                if (scan && e) {
+                if (scan && scan.scanMode && e) {
                   setMode(e)
                   scan.scanMode.name = e
                   setScan(Object.assign({}, scan))

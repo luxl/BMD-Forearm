@@ -39,8 +39,11 @@ export const ScanProcess: FC<{}> = () => {
   useEffect(() => {
     match(scanStatus[currentScanId])
       .with("locating", () => {
-        if (steps[0])
+        if (steps[0] && steps[1] && steps[2]) {
           steps[0].status = "process"
+          steps[1].status = "wait"
+          steps[2].status = "wait"
+        }
       })
       .with("scanning", () => {
         if (steps[0] && steps[1]) {
