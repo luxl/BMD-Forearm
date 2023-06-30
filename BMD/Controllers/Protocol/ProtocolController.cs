@@ -26,7 +26,7 @@ public class ProtocolController : ControllerBase
         this.db = db;
     }
 
-    private IQueryable<HttpHQLProtocol> GetHttpProtocols(IQueryable<ProtocolSchema.Protocol> protocolQuery)
+    private IQueryable<HttpHQLProtocol > GetHttpProtocols(IQueryable<ProtocolSchema.Protocol> protocolQuery)
     {
         var fullInfo =
             from protocol in protocolQuery
@@ -36,9 +36,7 @@ public class ProtocolController : ControllerBase
             from scan in scans.DefaultIfEmpty()
             join sr_ in db.Scan.ScanResults on scan.Id equals sr_.Id into srs
             from scanResult in srs.DefaultIfEmpty()
-            join ssm in db.Scan.ScanScanModes on scan.Id equals ssm.ScanId into ssms
-            from scanScanMode in ssms.DefaultIfEmpty()
-            join sm in db.Scan.ScanModes on scanScanMode.ScanModeId equals sm.Id into sms
+            join sm in db.Scan.ScanModes on scan.FinalScanModeId equals sm.Id into sms
             from scanMode in sms.DefaultIfEmpty()
             select new { protocol, ps.Index, scan, scanResult, scanMode };
 

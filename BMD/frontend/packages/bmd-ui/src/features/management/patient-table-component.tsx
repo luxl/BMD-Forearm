@@ -34,6 +34,7 @@ export const PatientTableComponent: FC<{}> = () => {
   const patients = useMemo(() => {
     return patientsLoadable.state === "hasData" ? patientsLoadable.data : { value: [], totalPage: 0 }
   }, [patientsLoadable])
+
   useEffect(() => {
     const x = pipe(
       patients.value,
@@ -48,14 +49,17 @@ export const PatientTableComponent: FC<{}> = () => {
     setData(x)
     setPatients(patients.value)
   }, [patients])
+
   const pageChange: PaginationProps['onChange'] = (page, pageSize) => {
     filter.current_page = page
     filter.page_size = pageSize
     setFilter({ ...filter })
   };
+
   const setRowClassName = (record: DataType) => {
     return selectedPatientIds?.patient_id === record.id ? 'selectedRow' : '';
   }
+
   const onClickRow = (record: DataType) => {
     return {
       onClick: () => {

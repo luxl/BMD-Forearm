@@ -42,6 +42,9 @@
     </ItemGroup>
 
     <ItemGroup>
+      <None Update="innoary.pfx">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </None>
       <None Update="vplus-medical.pfx">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       </None>
@@ -60,11 +63,22 @@
     </ItemGroup>
 
     <ItemGroup>
+      <None Remove="App.xaml" />
+    </ItemGroup>
+
+    <ItemGroup>
       <_ContentIncludedByDefault Remove="frontend\package.json" />
       <_ContentIncludedByDefault Remove="frontend\packages\bmd-ui\package.json" />
       <_ContentIncludedByDefault Remove="frontend\packages\bmd-ui\tsconfig.json" />
       <_ContentIncludedByDefault Remove="frontend\packages\bmd-ui\tsconfig.node.json" />
       <_ContentIncludedByDefault Remove="frontend\tsconfig.json" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ApplicationDefinition Include="App.xaml">
+        <XamlRuntime>$(DefaultXamlRuntime)</XamlRuntime>
+        <Generator>MSBuild:Compile</Generator>
+      </ApplicationDefinition>
     </ItemGroup>
 
     <ItemGroup>

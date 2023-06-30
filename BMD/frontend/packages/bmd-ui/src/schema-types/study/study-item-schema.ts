@@ -15,7 +15,12 @@ export const studyItemSchema = z.object({
   requestingDepartmentId: z.string().uuid().nullable(),
   riskFactorId: z.string().uuid().nullable(),
   createdAt: luxonDate.nullable(),
-  scanNames: z.array(z.string().nullable())
+  scanNameWithType: z.array(
+    z.object({
+      name: z.string().nullable(),
+      type: z.string().nullable(),
+    })
+  ).nullable()
 })
 
 export type StudyItem = z.infer<typeof studyItemSchema>

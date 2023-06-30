@@ -78,14 +78,11 @@ export const PatientRecords: FC<{}> = () => {
   const columns: ColumnsType<DataType> = [
     {
       title: '检查项目',
-      dataIndex: 'scanNames',
-      key: 'scanNames',
+      dataIndex: 'scanNameWithType',
+      key: 'scanNameWithType',
       width: 150,
-      render: (scanNames: string[]) => {
-        const content = pipe(
-          scanNames,
-          A.join(" + "),
-        )
+      render: (scanNameWithType: { name: string, type: string }[]) => {
+        const content = scanNameWithType.map(v => v.name).join("+")
         return <div className={csn(style.checks, "flex")}>
           <Tooltip title={content} >
             <div className={style.check}>{content || "暂无"}</div>
