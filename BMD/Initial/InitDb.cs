@@ -9,58 +9,21 @@ namespace BMD.Initial
     {
         public static async Task Run(BmdDb db, CancellationToken cancellation)
         {
-            await InitScanParamTemplate(db, cancellation);
             await InitProtocolTemplate(db, cancellation);
+            //await InitScanModes(db, cancellation);
         }
 
-        private static readonly ScanSchema.ScanParamTemplate[] scanParamTemplateList = {
-            new ScanSchema.ScanParamTemplate
-            {
-                Id = Guid.Parse("d6397731-431a-4465-a0dc-e7fb386cefab"),
-                Name = "Thin",
-                ScanLengthMm = 0,
-                ScanWidthMm = 0,
-                TubeCurrentMa = 0,
-                TubeVoltageKv = 0,
-            },
-            new ScanSchema.ScanParamTemplate
-            {
-                Id = Guid.Parse("8cb8a9ab-33f6-433c-a727-041e9f2967b6"),
-                Name = "Normal",
-                ScanLengthMm = 0,
-                ScanWidthMm = 0,
-                TubeCurrentMa = 0,
-                TubeVoltageKv = 0,
-            },
-            new ScanSchema.ScanParamTemplate
-            {
-                Id = Guid.Parse("051e8a83-ddba-499f-9a8c-7b6de266a0bd"),
-                Name = "Fat",
-                ScanLengthMm = 0,
-                ScanWidthMm = 0,
-                TubeCurrentMa = 0,
-                TubeVoltageKv = 0,
-            },
-        };
-
-        private static async Task InitScanParamTemplate(BmdDb db, CancellationToken cancellation)
+        private record ScanScanMode
         {
-            var scanParamTemplatesInDb = await db.Scan.ScanParamTemplates.Select(s => s.Name).ToArrayAsync(cancellation);
-            var lostValues = scanParamTemplateList.Where(s => !scanParamTemplatesInDb.Contains(s.Name));
-
-            foreach (var val in lostValues)
-            {
-                await val.InsertToDbAsync(db, cancellation);
-            }
+            public required ScanSchema.Scan Scan { get; set; }
+            public required ScanSchema.ScanMode[]? ScanMode { get; set; }
         }
 
         private record ProtocolScans
         {
             public required ProtocolSchema.Protocol Protocol { get; set; }
-            public required ScanSchema.Scan[]? Scans { get; set; }
-
+            public required ScanScanMode[]? Scans { get; set; }
         }
-
 
         private static readonly ProtocolScans[] protocolTemplateList = {
             new ProtocolScans
@@ -72,27 +35,77 @@ namespace BMD.Initial
                 },
                 Scans = new[]
                 {
-                    new ScanSchema.Scan
+                    new ScanScanMode
                     {
-                        Id = Guid.NewGuid(),
-                        Name = "左侧股骨",
-                        ScanType = DataModel.Types.ScanType.LeftFemur.ToString(),
-                        ScanLengthMm = 0,
-                        ScanWidthMm = 0,
-                        TubeVoltageKv = 0,
-                        TubeCurrentMa = 0,
-                        ScanParamTemplateName = "Normal"
+                        Scan = new ScanSchema.Scan
+                        {
+                            Id =  Guid.NewGuid(),
+                            Name = "左侧股骨",
+                            ScanType = DataModel.Types.ScanType.LeftFemur.ToString(),
+                            ScanLengthMm = 0,
+                            ScanWidthMm = 0,
+                            FinalScanModeId = null
+                        },
+                        ScanMode = new []
+                        {
+                            new ScanSchema.ScanMode
+                            {
+                                Id = Guid.NewGuid(),
+                                Name = "Thin",
+                                TubeCurrentMa = 0,
+                                TubeVoltageKv = 0,
+                            },
+                            new ScanSchema.ScanMode
+                            {
+                                Id = Guid.NewGuid(),
+                                Name = "Normal",
+                                TubeCurrentMa = 0,
+                                TubeVoltageKv = 0,
+                            },
+                            new ScanSchema.ScanMode
+                            {
+                                Id = Guid.NewGuid(),
+                                Name = "Fat",
+                                TubeCurrentMa = 0,
+                                TubeVoltageKv = 0,
+                            },
+                        }
                     },
-                    new ScanSchema.Scan
+                    new ScanScanMode
                     {
-                        Id = Guid.NewGuid(),
-                        Name = "正位脊柱",
-                        ScanType = DataModel.Types.ScanType.OrthostaticSpine.ToString(),
-                        ScanLengthMm = 0,
-                        ScanWidthMm = 0,
-                        TubeVoltageKv = 0,
-                        TubeCurrentMa = 0,
-                        ScanParamTemplateName = "Normal"
+                        Scan = new ScanSchema.Scan
+                        {
+                            Id = Guid.NewGuid(),
+                            Name = "正位脊柱",
+                            ScanType = DataModel.Types.ScanType.OrthostaticSpine.ToString(),
+                            ScanLengthMm = 0,
+                            ScanWidthMm = 0,
+                            FinalScanModeId = null
+                        },
+                        ScanMode = new []
+                        {
+                            new ScanSchema.ScanMode
+                            {
+                                Id = Guid.NewGuid(),
+                                Name = "Thin",
+                                TubeCurrentMa = 0,
+                                TubeVoltageKv = 0,
+                            },
+                            new ScanSchema.ScanMode
+                            {
+                                Id = Guid.NewGuid(),
+                                Name = "Normal",
+                                TubeCurrentMa = 0,
+                                TubeVoltageKv = 0,
+                            },
+                            new ScanSchema.ScanMode
+                            {
+                                Id = Guid.NewGuid(),
+                                Name = "Fat",
+                                TubeCurrentMa = 0,
+                                TubeVoltageKv = 0,
+                            },
+                        }
                     }
                 }
             },
@@ -105,16 +118,40 @@ namespace BMD.Initial
                 },
                 Scans = new[]
                 {
-                    new ScanSchema.Scan
+                    new ScanScanMode
                     {
-                        Id = Guid.NewGuid(),
-                        Name = "全身",
-                        ScanType = DataModel.Types.ScanType.FullBody.ToString(),
-                        ScanLengthMm = 0,
-                        ScanWidthMm = 0,
-                        TubeVoltageKv = 0,
-                        TubeCurrentMa = 0,
-                        ScanParamTemplateName = "Normal"
+                        Scan = new ScanSchema.Scan
+                        {
+                            Id = Guid.NewGuid(),
+                            Name = "全身",
+                            ScanType = DataModel.Types.ScanType.FullBody.ToString(),
+                            ScanLengthMm = 0,
+                            ScanWidthMm = 0,
+                            FinalScanModeId = null
+                        },
+                        ScanMode = new[] {
+                            new ScanSchema.ScanMode
+                            {
+                                Id = Guid.NewGuid(),
+                                Name = "Thin",
+                                TubeCurrentMa = 0,
+                                TubeVoltageKv = 0,
+                            },
+                            new ScanSchema.ScanMode
+                            {
+                                Id = Guid.NewGuid(),
+                                Name = "Normal",
+                                TubeCurrentMa = 0,
+                                TubeVoltageKv = 0,
+                            },
+                            new ScanSchema.ScanMode
+                            {
+                                Id = Guid.NewGuid(),
+                                Name = "Fat",
+                                TubeCurrentMa = 0,
+                                TubeVoltageKv = 0,
+                            },
+                        }
                     }
                 }
             },
@@ -131,23 +168,43 @@ namespace BMD.Initial
             }
 
             var protocolTemplatesInDb = await db.Protocol.ProtocolTemplates.Select(s => s.Id).ToArrayAsync(cancellation);
-            var lostValues = protocolTemplateList.Where(s => !protocolTemplatesInDb.Contains(s.Protocol.Id));
+            var lostTmps = protocolTemplateList.Where(s => !protocolTemplatesInDb.Contains(s.Protocol.Id));
 
-            foreach (var val in lostValues)
+            //添加 template
+
+            foreach (var val in lostTmps)
             {
                 var tmp = await val.Protocol.AddToTemplateAsync(val.Protocol.Id,db, cancellation);
+            }
 
-                foreach (var scan in val.Scans ?? Array.Empty<ScanSchema.Scan>())
+            //检查scan
+            foreach (var val in protocolTemplateList)
+            {
+                //重置scan
+                var dbScans =
+                    from ps in db.Scan.ProtocolScans.FindByProtocolId(val.Protocol.Id)
+                    join s in db.Scan.Scans on ps.ScanId equals s.Id
+                    select s;
+
+                foreach (var scan in await dbScans.ToArrayAsync(cancellation)) 
                 {
-                    Console.WriteLine($"n : {scan.Name}");
-                    await scan.InsertAndBindProtocolAsLastToDbAsync(tmp.Id, db, cancellation);
+                    await db.Scan.ProtocolScans.DeleteByScanIdAsync(scan.Id);
+                    await scan.FullDeleteDbAsync(db,cancellation);
+                }
+                //添加 scan
+                foreach (var scan in val.Scans ?? Array.Empty<ScanScanMode>())
+                {
+                    await scan.Scan.InsertAndBindProtocolAsLastToDbAsync(val.Protocol.Id, db, cancellation);
+                    foreach (var mode in scan.ScanMode ?? Array.Empty<ScanSchema.ScanMode>())
+                    {
+                        await mode.InsertToAndBindToScanDbAsync(scan.Scan.Id, db, cancellation);
+                    }
                 }
             }
+
 
             await trans.CommitAsync(cancellation);
             await trans.DisposeAsync();
         }
-
-
     }
 }
