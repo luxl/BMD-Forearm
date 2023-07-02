@@ -16,6 +16,7 @@
     "lib": ["DOM", "DOM.Iterable", "ESNext"],
     "allowJs": false,
     "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "strict": true,
@@ -34,5 +35,5 @@
   },
   "include": ["src/**/*"],
   "references": [{ "path": "./tsconfig.node.json" }],
-  "exclude": ["node_modules", "./**/dist/**/*"]
+  "exclude": ["node_modules", "./**/dist/**/*", "../../node_modules"]
 }

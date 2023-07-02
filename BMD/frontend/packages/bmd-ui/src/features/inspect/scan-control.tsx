@@ -1,8 +1,8 @@
 import { FC, useMemo } from "react";
 import style from "@styles/features/inspect/check-control.module.scss"
 import csn from "classnames"
-import { ScanProcess } from "./checking-control/scan-process";
-import { Bulb } from "./checking-control/bulb";
+import { ScanStatusIndicator } from "./checking-control/scan-status-indicator.tsx";
+import { ExposureStatusWatcher } from "./checking-control/exposure-status-watcher.tsx";
 import { BedArm } from "./checking-control/bed-arm";
 import { ControlBtns } from "./checking-control/control-btns";
 import { Button, Popconfirm, message } from "antd";
@@ -16,7 +16,7 @@ import { useSetAtom } from "jotai"
 import { studyApiClient } from "@api/study-api";
 import { scanFlowApiClient } from "@api/scan-flow";
 
-export const CheckIngControl: FC<{ patientId: string, studyId: string }> = ({ patientId, studyId }) => {
+export const ScanControl: FC<{ patientId: string, studyId: string }> = ({ patientId, studyId }) => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
   const [scanStatus, setScanStatus] = useAtom(ScanStatusAtom)
   const [location, setLocation] = useLocation()
@@ -32,8 +32,8 @@ export const CheckIngControl: FC<{ patientId: string, studyId: string }> = ({ pa
   }, [scanStatus, currentScanId
   ])
   return <div className={csn(style.main, "flex a-center j-center")}>
-    <ScanProcess />
-    <Bulb />
+    <ScanStatusIndicator />
+    <ExposureStatusWatcher />
     <BedArm />
     <ControlBtns />
     <div className={csn(style.studyBtns, "flex a-center j-center column")}>

@@ -11,7 +11,7 @@ import { DateTime } from "luxon";
 import { FC, useEffect, useMemo, useState } from "react";
 import { match } from "ts-pattern";
 
-export const CheckingInformation: FC<{ studyId: string, }> = ({
+export const StudyInformation: FC<{ studyId: string, }> = ({
   studyId,
 }) => {
   const [patient, setPatient] = useState<PatientStudyItem>()

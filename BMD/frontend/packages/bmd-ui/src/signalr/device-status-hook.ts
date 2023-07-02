@@ -5,7 +5,6 @@ import {concatWith, defer, delay, EMPTY, map, mergeMap, Observable, retry, start
 import {z} from "zod";
 import {useAtomValue} from "jotai/react";
 import {useEffect, useState} from "react";
-import {HubConnectionState} from "@microsoft/signalr/src/HubConnection.ts";
 import {fromSubscribable} from "rxjs/internal/observable/fromSubscribable";
 import {pipe} from "@mobily/ts-belt";
 import {retryPolicy} from "./signalr.ts";
@@ -56,7 +55,7 @@ export const useDeviceStatusR = () => {
       }
     }
     const y = defer(() => {
-      if (conn.state === HubConnectionState.Disconnected ) {
+      if (conn.state === "Disconnected" ) {
         return conn.start()
       }
       return Promise.resolve()

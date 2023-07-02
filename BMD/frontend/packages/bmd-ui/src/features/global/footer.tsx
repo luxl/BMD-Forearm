@@ -8,6 +8,7 @@ import { Popover } from "antd"
 import Logout from "@assets/icons/global/logout.svg"
 import { DateTime } from "luxon"
 import { Link } from "wouter"
+import {DeviceStatus, useDeviceStatusR} from "../../signalr/device-status-hook.ts";
 
 interface Item {
   key: string,
@@ -78,4 +79,35 @@ export const Footer: FC<{}> = () => {
       {date + " " + week}
     </div>
   </div>
+}
+
+const StatusWatcher: FC = () => {
+  const [status, setStatus] = useState<DeviceStatus>()
+  const status$ = useDeviceStatusR()
+
+  useEffect(() => {
+    const s = status$.subscribe({
+      next(v){
+        setStatus(v)
+      }
+    })
+
+    return () => s.unsubscribe()
+  }, [])
+
+  return <>
+    <div className={csn(style.list, "flex a-center j-center")}>
+      <Popover>
+        <div className={style.item}>
+          <BulbIcon/>
+        </div>
+      </Popover>
+
+
+      <SickbedIcon/>
+      <NetworkIcon/>
+
+    </div>
+
+  </>
 }

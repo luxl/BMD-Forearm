@@ -5,7 +5,7 @@ import { studyApiClient } from "@api/study-api"
 import VectorIcon from "@assets/icons/inspect/vector.svg"
 import FullBodyImg from "@assets/imgs/inspect/body/full-body.png"
 import { AllProtocolTemplateAtom } from "@atoms/study/protocol-scan-atom"
-import { ScanStepItem, StepLine } from "@features/inspect/step-line"
+import {ScanStepItem, ScanQueue, StepLine} from "@features/inspect/scan-queue.tsx"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import { OperatorItem } from "@schema/operator/operator-schema"
 import { PatientStudyItem, RiskFactorItem, riskFactorItemMap } from "@schema/patient/patient-item-schema"
@@ -241,8 +241,8 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
             }
             addStudy().then(async () => {
               await protocolApiClient.bindProtocolAndStudy(undefined, { params: { id: studyId, protocolId } })
-                .then(() => {
-                  setLocation("/inspect/patient/" + patientId + "/study/" + studyId + "/protocol/" + protocolId)
+                .then(p => {
+                  setLocation("/inspect/patient/" + patientId + "/study/" + studyId + "/protocol/" + p.id)
                 }).catch(err => {
                   console.log(err.message)
                   message.error("绑定失败：" + err.message)

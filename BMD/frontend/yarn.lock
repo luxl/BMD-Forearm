@@ -499,10 +499,21 @@
     "@microsoft/signalr" ">=7.0.7"
     "@msgpack/msgpack" "^2.7.0"
 
-"@microsoft/signalr@>=7.0.7", "@microsoft/signalr@^7.0.7":
+"@microsoft/signalr@>=7.0.7":
   version "7.0.7"
   resolved "https://registry.yarnpkg.com/@microsoft/signalr/-/signalr-7.0.7.tgz#4d89bb4f0a0902c05d9dc434375c669b9d183bc8"
   integrity sha512-RMWZLTxnjWPSaS9PYZxXAttql2JDM/+IsSJk0nACFhpLjnSw8UWfvUxOv/QjZSqLxhuksXxzBJ/91xUP6Y7Nvg==
+  dependencies:
+    abort-controller "^3.0.0"
+    eventsource "^2.0.2"
+    fetch-cookie "^2.0.3"
+    node-fetch "^2.6.7"
+    ws "^7.4.5"
+
+"@microsoft/signalr@^8.0.0-preview.5.23302.2":
+  version "8.0.0-preview.5.23302.2"
+  resolved "https://registry.yarnpkg.com/@microsoft/signalr/-/signalr-8.0.0-preview.5.23302.2.tgz#1dec0768826a7f0f94f5d261b3af4a8c2f6f5adc"
+  integrity sha512-mKGyImU1Sjtf14K6ris8JOe0Sdf2yYyumWkWtuNzlcztDp72A9EnKxEp5dYJemt13+miBSs/rx7uAkl4eH5q5Q==
   dependencies:
     abort-controller "^3.0.0"
     eventsource "^2.0.2"
