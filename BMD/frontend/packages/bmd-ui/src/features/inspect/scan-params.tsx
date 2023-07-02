@@ -1,23 +1,38 @@
 import { scanApiClient } from "@api/scan-api"
-import { AllProtocolTemplateAtom, CurrentScanIdAtom } from "@atoms/study/protocol-scan-atom"
+import {
+  AllProtocolTemplateAtom,
+  CurrentScanIdAtom,
+  getProtocolDetailFromResult,
+  ProtocolDetailsAtom, UpdateProtocolByScanAtom
+} from "@atoms/study/protocol-scan-atom"
 import { A, F, O, pipe } from "@mobily/ts-belt"
 import { ScanItem, ScanMode } from "@schema/protocol/scan-schema"
 import style from "@styles/features/inspect/checking-params.module.scss"
 import { useClickAway } from "ahooks"
 import { Input, InputNumber, Select } from "antd"
 import csn from "classnames"
-import { useAtom, useAtomValue } from "jotai"
+import {useAtom, useAtomValue, useSetAtom} from "jotai"
 import { FC, useCallback, useEffect, useState, useMemo } from "react"
 
 export const ScanParams: FC<{
-  protocolId: string, selectViewScanId: string
-}> = ({ protocolId, selectViewScanId }) => {
-  const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
-  const protocolList = useAtomValue(AllProtocolTemplateAtom)
-  const [scan, setScan] = useState<ScanItem | null>(null)
+}> = () => {
+  const currentScanId = useAtomValue(CurrentScanIdAtom)
+  const protocolDetails = useAtomValue(ProtocolDetailsAtom)
+  const updateProtocolByScan = useSetAtom(UpdateProtocolByScanAtom)
   const [scanModes, setScanModes] = useState<ScanMode[]>([])
   const [scanModeId, setScanModeId] = useState("")
   const [mode, setMode] = useState("Normal")
+
+  const scan = useMemo(() => {
+    return pipe(
+      getProtocolDetailFromResult(protocolDetails),
+      O.flatMap(p => pipe(
+        p.scans,
+        A.find(s => s.scan.id === currentScanId),
+        O.map(s => s.scan)
+      ))
+    )
+  }, [currentScanId, protocolDetails])
 
   useEffect(() => {
     if (!currentScanId) return
@@ -29,18 +44,7 @@ export const ScanParams: FC<{
       setScanModes(data)
       scanModesData = data
     }).catch(err => console.log(err.message))
-    const scan = pipe(
-      protocolList,
-      O.fromNullable,
-      O.map(s => s.filter(v => v.id === protocolId)),
-      O.flatMap(s => s.map(v => v.scans?.filter(scan => scan.scan?.id === currentScanId))),
-      O.flatMap(A.head),
-      O.match(s => s && s[0] ? s[0].scan : null, () => null),
-      F.toMutable
-    )
-    if (scan) {
-      setScan(scan)
-    }
+
     setMode(scan?.scanMode?.name || "Normal")
     if (scan && scan.scanMode) {
       setScanModeId(scan.scanMode.id)
@@ -55,7 +59,7 @@ export const ScanParams: FC<{
       A.filter(v => v.id === scanModeId),
       A.head
     )
-  }, [scanModeId, currentScanId, selectViewScanId, scanModes])
+  }, [scanModeId, currentScanId, scanModes])
 
   useEffect(() => {
     if (!scan) return
@@ -109,9 +113,7 @@ export const ScanParams: FC<{
               }
               onChange={e => {
                 if (scan && scan.scanMode && e) {
-                  setMode(e)
-                  scan.scanMode.name = e
-                  setScan(Object.assign({}, scan))
+                  updateProtocolByScan({...scan, scanMode: {...scan.scanMode, name: e}})
                 }
               }}
             />
@@ -128,8 +130,9 @@ export const ScanParams: FC<{
             <InputNumber size="large" value={scan?.scanLengthMm}
               onChange={e => {
                 if (scan && e) {
-                  scan.scanLengthMm = e
-                  setScan(Object.assign({}, scan))
+                  updateProtocolByScan({...scan, scanLengthMm: e})
+                  // scan.scanLengthMm = e
+                  // setScan(Object.assign({}, scan))
                 }
               }} />
           </div>
@@ -141,8 +144,7 @@ export const ScanParams: FC<{
             <InputNumber size="large" value={scan?.scanWidthMm}
               onChange={e => {
                 if (scan && e) {
-                  scan.scanWidthMm = e
-                  setScan(Object.assign({}, scan))
+                  updateProtocolByScan({...scan, scanWidthMm: e})
                 }
               }} />
           </div>

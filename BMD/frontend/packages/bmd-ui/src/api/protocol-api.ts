@@ -1,4 +1,4 @@
-import { protocolTemplateSchema } from "@schema/protocol/protocol-schema";
+import {protocolItemSchema, protocolTemplateSchema} from "@schema/protocol/protocol-schema";
 import { Zodios, makeApi, makeEndpoint } from "@zodios/core";
 import { z } from "zod";
 
@@ -20,9 +20,17 @@ const bindProtocolAndStudyEndPoint = makeEndpoint({
   }),
 })
 
+const getProtocolDetailsEndpoint = makeEndpoint({
+  method: "get",
+  alias: "getProtocolDetail",
+  path: "/api/Protocol/:id",
+  response: protocolItemSchema
+})
+
 const ProtocolApi = makeApi([
   getAllProtocolTemplateEndPoint,
   bindProtocolAndStudyEndPoint,
+  getProtocolDetailsEndpoint,
 ])
 
 export const protocolApiClient = new Zodios(ProtocolApi)

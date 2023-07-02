@@ -18,73 +18,6 @@ export const Inspect: FC<{
   studyId: string
   patientId: string
 }> = ({ protocolId, studyId, patientId }) => {
-  const [scanStatus, setScanStatus] = useAtom(ScanStatusAtom)
-  const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
-  const [selectViewScanId, setSelectViewScanId] = useState("")
-  const protocolList = useAtomValue(AllProtocolTemplateAtom)
-  const [stepList, setStepList] = useState<ScanStepItem[]>([])
-
-  useEffect(() => {
-    const list = pipe(
-      protocolList,
-      O.fromNullable,
-      O.map(s => s.filter(v => v.id === protocolId)),
-      O.map(s =>
-        s.map(v =>
-          v.scans?.map(scan => ({
-            id: scan.scan?.id,
-            title: scan.scan?.name + "",
-            status: "created" as "success" | "pending" | "created",
-            isLine: true,
-            isCurrent: scan.scan?.id === selectViewScanId ? true : false
-          }))
-        )
-      ),
-      O.getWithDefault([] as any),
-      A.deepFlat,
-      F.toMutable,
-    )
-    setStepList(list as ScanStepItem[])
-  }, [protocolList, selectViewScanId])
-
-  useEffect(() => {
-    const list = pipe(
-      protocolList,
-      O.fromNullable,
-      O.map(s => s.filter(v => v.id === protocolId)),
-      O.flatMap(s => s.flatMap(v => pipe(
-        v.scans,
-        O.fromNullable,
-        O.map(v => v.map(s => {
-          {
-            if (s.scan?.id) {
-              return { [s.scan.id]: "locating" }
-            } else {
-              return {}
-            }
-          }
-        })),
-        O.getWithDefault({})
-      ))),
-      O.getWithDefault({}),
-      F.toMutable,
-    )
-    setScanStatus(Object.assign({}, list))
-    const id = pipe(
-      protocolList,
-      A.filter(s => s.id === protocolId),
-      O.flatMap(A.get(0)),
-      O.flatMap(s => s.scans?.map(s => s.scan)),
-      O.flatMap(A.get(0)),
-      s => s ? s.id : null,
-      F.toMutable
-    )
-    if (id) {
-      setCurrentScanId(id)
-    }
-  }, [protocolList])
-
-
   const reset = useSetAtom(resetScanAtom);
   useEffect(() => {
     return () => reset();
@@ -96,12 +29,11 @@ export const Inspect: FC<{
       <div className={style.scan}>
         <div className={style.theme}>扫描队列</div>
         <div className={style.dateLine}>
-          <ScanQueue stepList={stepList} isShowStatus={true}
-                     onSelect={(id) => setSelectViewScanId(id)} />
+          <ScanQueue protocolId={protocolId}/>
         </div>
       </div>
       <div className={style.params}>
-        <ScanParams protocolId={protocolId} selectViewScanId={selectViewScanId} />
+        <ScanParams/>
       </div>
     </div>
     <div className={style.content}>

@@ -10,8 +10,8 @@ export const protocolItemSchema = z.object({
   description: z.string().nullable(),
   scans: z.array(z.object({
     index: z.number(),
-    scan: scanItemSchema.nullable()
-  })).nullable()
+    scan: scanItemSchema
+  }))
 })
 export type ProtocolItem = z.infer<typeof protocolItemSchema>
 

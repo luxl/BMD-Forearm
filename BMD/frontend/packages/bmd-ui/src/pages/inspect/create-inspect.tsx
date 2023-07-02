@@ -5,7 +5,7 @@ import { studyApiClient } from "@api/study-api"
 import VectorIcon from "@assets/icons/inspect/vector.svg"
 import FullBodyImg from "@assets/imgs/inspect/body/full-body.png"
 import { AllProtocolTemplateAtom } from "@atoms/study/protocol-scan-atom"
-import { ScanStepItem, ScanQueue } from "@features/inspect/scan-queue.tsx"
+import {ScanStepItem, ScanQueue, StepLine} from "@features/inspect/scan-queue.tsx"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import { OperatorItem } from "@schema/operator/operator-schema"
 import { PatientStudyItem, RiskFactorItem, riskFactorItemMap } from "@schema/patient/patient-item-schema"
@@ -224,7 +224,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       <div className={style.scan}>
         <div className={style.theme}>扫描队列</div>
         <div className={style.dateLine}>
-          <ScanQueue stepList={stepList as ScanStepItem[]} isShowStatus={false} />
+          <StepLine stepList={stepList as ScanStepItem[]} isShowStatus={false} />
         </div>
       </div>
       <div className={csn(style.btns, "flex a-center j-center")}>
