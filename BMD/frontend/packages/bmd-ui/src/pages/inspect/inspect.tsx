@@ -1,17 +1,14 @@
-import { AllProtocolTemplateAtom, CurrentScanIdAtom, ScanStatusAtom, resetScanAtom } from "@atoms/study/protocol-scan-atom"
+import { resetScanAtom } from "@atoms/study/protocol-scan-atom"
 import { ScanControl } from "@features/inspect/scan-control.tsx"
 import { StudyInformation } from "@features/inspect/study-information.tsx"
 import { ScanParams } from "@features/inspect/scan-params.tsx"
 import { PositionAssistance } from "@features/inspect/position-assistance"
-import { ScanStepItem, ScanQueue } from "@features/inspect/scan-queue.tsx"
-import { A, D, F, O, pipe } from "@mobily/ts-belt"
+import { ScanQueue } from "@features/inspect/scan-queue.tsx"
 import style from "@styles/pages/inspect/inspect.module.scss"
 import csn from "classnames"
-import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
+import { useSetAtom } from "jotai/react"
 import { FC, useEffect, useState } from "react"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
-import { scanStatus } from "@schema/protocol/protocol-schema"
-import { match } from "ts-pattern"
 
 export const Inspect: FC<{
   protocolId: string

@@ -10,14 +10,31 @@ export type ScanStatus =
   | "locating"
   | "scanning"
   | "paused"
-  | "resuming"
+  // | "resuming"
   | "stopping"
   | "succeed"
   | "failed"
 
+export const SelectedScanIdAtom = atomWithReset("")
+
 export const CurrentScanIdAtom = atomWithReset("")
 
 export const ScanStatusAtom = atomWithReset<Record<string, ScanStatus>>(D.makeEmpty())
+
+export const CurrentScanStatusAtom = atom(get => {
+  return pipe(
+    get(ScanStatusAtom),
+    D.get(get(CurrentScanIdAtom)),
+    O.getWithDefault<ScanStatus>("locating")
+  )
+}, (get, set, status: ScanStatus) => {
+  const scanId = get(CurrentScanIdAtom)
+  const s = pipe(
+    get(ScanStatusAtom),
+    D.set(scanId, status)
+  )
+  set(ScanStatusAtom, s)
+})
 
 export const ProtocolDetailsAtom = atomWithReset<ADR.AsyncDataResult<ProtocolItem, Error>>(ADR.Init)
 

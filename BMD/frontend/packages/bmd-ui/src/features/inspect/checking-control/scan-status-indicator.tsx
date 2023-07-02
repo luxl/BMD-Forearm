@@ -2,10 +2,10 @@ import { CloseCircleOutlined } from '@ant-design/icons';
 import FinishIcon from "@assets/icons/inspect/finish.svg";
 import PositionIcon from "@assets/icons/inspect/position.svg";
 import ScanIcon from "@assets/icons/inspect/scan.svg";
-import { CurrentScanIdAtom, ScanStatusAtom } from '@atoms/study/protocol-scan-atom';
+import {CurrentScanStatusAtom} from '@atoms/study/protocol-scan-atom';
 import style from "@styles/features/inspect/check-control.module.scss";
 import csn from "classnames";
-import { useAtom } from "jotai";
+import {useAtom, useAtomValue} from "jotai/react";
 import { FC, ReactNode, useEffect, useState } from "react";
 import { match } from 'ts-pattern';
 
@@ -31,13 +31,12 @@ const defaultSteps: Step[] = [
     icon: <FinishIcon />,
   },
 ]
-export const ScanProcess: FC<{}> = () => {
+export const ScanStatusIndicator: FC<{}> = () => {
   const [steps, setSteps] = useState<Step[]>(defaultSteps)
-  const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
-  const [scanStatus, setScanStatus] = useAtom(ScanStatusAtom)
+  const scanStatus = useAtomValue(CurrentScanStatusAtom)
 
   useEffect(() => {
-    match(scanStatus[currentScanId])
+    match(scanStatus)
       .with("locating", () => {
         if (steps[0] && steps[1] && steps[2]) {
           steps[0].status = "process"
@@ -51,12 +50,13 @@ export const ScanProcess: FC<{}> = () => {
           steps[1].status = "process"
         }
       })
-      .with("scan-paused", () => {
+      .with("paused", () => {
         if (steps[0] && steps[1]) {
           steps[0].status = "finish"
           steps[1].status = "process"
         }
       })
+      .with("stopping", () => {})
       .with("succeed", () => {
         if (steps[0] && steps[1] && steps[2]) {
           steps[0].status = "finish"
@@ -71,9 +71,9 @@ export const ScanProcess: FC<{}> = () => {
           steps[2].status = "error"
         }
       })
-      .otherwise(() => { })
+      .exhaustive()
     setSteps([...steps])
-  }, [scanStatus, currentScanId])
+  }, [scanStatus])
 
   return <div className={style.scanProcess}>
     <div className={csn(style.steps, "flex a-center")}>

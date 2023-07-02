@@ -1,9 +1,7 @@
 import { scanApiClient } from "@api/scan-api"
 import {
-  AllProtocolTemplateAtom,
-  CurrentScanIdAtom,
   getProtocolDetailFromResult,
-  ProtocolDetailsAtom, UpdateProtocolByScanAtom
+  ProtocolDetailsAtom, SelectedScanIdAtom, UpdateProtocolByScanAtom
 } from "@atoms/study/protocol-scan-atom"
 import { A, F, O, pipe } from "@mobily/ts-belt"
 import { ScanItem, ScanMode } from "@schema/protocol/scan-schema"
@@ -16,7 +14,7 @@ import { FC, useCallback, useEffect, useState, useMemo } from "react"
 
 export const ScanParams: FC<{
 }> = () => {
-  const currentScanId = useAtomValue(CurrentScanIdAtom)
+  const currentScanId = useAtomValue(SelectedScanIdAtom)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
   const updateProtocolByScan = useSetAtom(UpdateProtocolByScanAtom)
   const [scanModes, setScanModes] = useState<ScanMode[]>([])
