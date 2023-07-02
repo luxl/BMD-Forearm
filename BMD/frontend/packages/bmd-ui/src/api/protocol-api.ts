@@ -13,7 +13,11 @@ const bindProtocolAndStudyEndPoint = makeEndpoint({
   method: "post",
   alias: "bindProtocolAndStudy",
   path: "/api/Study/:id/copy/protocol/:protocolId/last",
-  response: z.any(),
+  response: z.object({
+    id: z.string().uuid(),
+    description: z.string().nullable(),
+    name: z.string().nullable()
+  }),
 })
 
 const ProtocolApi = makeApi([

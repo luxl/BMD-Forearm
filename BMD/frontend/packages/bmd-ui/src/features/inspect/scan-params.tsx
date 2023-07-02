@@ -9,7 +9,7 @@ import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { FC, useCallback, useEffect, useState, useMemo } from "react"
 
-export const CheckingParams: FC<{
+export const ScanParams: FC<{
   protocolId: string, selectViewScanId: string
 }> = ({ protocolId, selectViewScanId }) => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)

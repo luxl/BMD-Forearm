@@ -13,7 +13,9 @@ export interface ScanStepItem {
   isLine: boolean
   isCurrent: boolean
 }
-export const StepLine: FC<{
+
+// 扫描队列
+export const ScanQueue: FC<{
   stepList: ScanStepItem[],
   isShowStatus: boolean,
   onSelect?: (id: string) => void

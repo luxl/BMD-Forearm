@@ -1,9 +1,9 @@
 import { AllProtocolTemplateAtom, CurrentScanIdAtom, ScanStatusAtom, resetScanAtom } from "@atoms/study/protocol-scan-atom"
-import { CheckIngControl } from "@features/inspect/checking-control"
-import { CheckingInformation } from "@features/inspect/checking-information"
-import { CheckingParams } from "@features/inspect/checking-params"
+import { ScanControl } from "@features/inspect/scan-control.tsx"
+import { StudyInformation } from "@features/inspect/study-information.tsx"
+import { ScanParams } from "@features/inspect/scan-params.tsx"
 import { PositionAssistance } from "@features/inspect/position-assistance"
-import { ScanStepItem, StepLine } from "@features/inspect/step-line"
+import { ScanStepItem, ScanQueue } from "@features/inspect/scan-queue.tsx"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import style from "@styles/pages/inspect/inspect.module.scss"
 import csn from "classnames"
@@ -92,16 +92,16 @@ export const Inspect: FC<{
 
   return <div className={csn(style.main, "flex")}>
     <div className={style.left}>
-      <CheckingInformation studyId={studyId} />
+      <StudyInformation studyId={studyId} />
       <div className={style.scan}>
         <div className={style.theme}>扫描队列</div>
         <div className={style.dateLine}>
-          <StepLine stepList={stepList} isShowStatus={true}
-            onSelect={(id) => setSelectViewScanId(id)} />
+          <ScanQueue stepList={stepList} isShowStatus={true}
+                     onSelect={(id) => setSelectViewScanId(id)} />
         </div>
       </div>
       <div className={style.params}>
-        <CheckingParams protocolId={protocolId} selectViewScanId={selectViewScanId} />
+        <ScanParams protocolId={protocolId} selectViewScanId={selectViewScanId} />
       </div>
     </div>
     <div className={style.content}>
@@ -116,7 +116,7 @@ export const Inspect: FC<{
         </div>
       </div>
       <div className={csn(style.control, "flex a-center")}>
-        <CheckIngControl patientId={patientId} studyId={studyId} />
+        <ScanControl patientId={patientId} studyId={studyId} />
       </div>
     </div>
   </div>

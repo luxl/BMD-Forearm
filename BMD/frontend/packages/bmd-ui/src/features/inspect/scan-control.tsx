@@ -16,7 +16,7 @@ import { useSetAtom } from "jotai"
 import { studyApiClient } from "@api/study-api";
 import { scanFlowApiClient } from "@api/scan-flow";
 
-export const CheckIngControl: FC<{ patientId: string, studyId: string }> = ({ patientId, studyId }) => {
+export const ScanControl: FC<{ patientId: string, studyId: string }> = ({ patientId, studyId }) => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
   const [scanStatus, setScanStatus] = useAtom(ScanStatusAtom)
   const [location, setLocation] = useLocation()
