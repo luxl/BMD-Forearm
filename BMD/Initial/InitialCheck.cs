@@ -5,11 +5,11 @@ using Newtonsoft.Json;
 
 namespace BMD.Initial
 {
-    public class IniitialCheck : IDisposable
+    public class InitialCheck : IDisposable
     {
         private readonly IServiceScope _scope;
         private readonly BmdDb db;
-        public IniitialCheck(IServiceProvider services, CancellationToken cancel = default)
+        public InitialCheck(IServiceProvider services, CancellationToken cancel = default)
         {
             _scope = services.CreateScope();
             db = _scope.ServiceProvider.GetService<BmdDb>() ?? throw new Exception("BmdDb is null");
