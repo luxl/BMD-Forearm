@@ -75,7 +75,7 @@ export const ScanQueue: FC<{
   const scanItems = useMemo(() => {
     return match(protocolDetails)
       .with(ADR.CompleteOk(P.select()), p => {
-        // console.log(p)
+        console.log(p)
         return p.scans.map(s => ({
           scanId: s.scan.id,
           title: s.scan.name ? s.scan.name : "未命名扫描名称"
