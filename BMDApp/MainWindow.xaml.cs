@@ -17,7 +17,7 @@ namespace BMDApp
     public sealed partial class MainWindow : Window
     {
         private readonly Process bmdProcess;
-        private Microsoft.UI.Windowing.AppWindow _appWindow;
+        private AppWindow _appWindow;
 
         public MainWindow()
         {
@@ -26,7 +26,7 @@ namespace BMDApp
 
             bmdProcess = InitBmd(bmdProcessPath, uriBuilder.Uri);
 
-            this.InitializeComponent();
+            InitializeComponent();
 
             ConfigureWindow();
             ConfigureBmdWeb(uriBuilder.Uri);
@@ -36,11 +36,10 @@ namespace BMDApp
         {
             _appWindow = GetAppWindowForCurrentWindow();
             _appWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
-            // ExtendsContentIntoTitleBar = true;
             _appWindow.MoveInZOrderAtTop();
         }
 
-        private async void ConfigureBmdWeb(System.Uri uri)
+        private async void ConfigureBmdWeb(Uri uri)
         {
             BmdWeb.Source = uri;
             await BmdWeb.EnsureCoreWebView2Async();
@@ -48,20 +47,20 @@ namespace BMDApp
             BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
         }
 
-        private Microsoft.UI.Windowing.AppWindow GetAppWindowForCurrentWindow()
+        private AppWindow GetAppWindowForCurrentWindow()
         {
             IntPtr hWnd = WindowNative.GetWindowHandle(this);
             WindowId myWndId = Win32Interop.GetWindowIdFromWindow(hWnd);
-            return Microsoft.UI.Windowing.AppWindow.GetFromWindowId(myWndId);
+            return AppWindow.GetFromWindowId(myWndId);
         }
-        private Process InitBmd(string bmdPath, System.Uri uri)
+        private Process InitBmd(string bmdPath, Uri uri)
         {
             var process = new Process
             {
                 StartInfo =
                 {
                     FileName = bmdPath,
-                    Arguments = $"--urls {uri.ToString()}",
+                    Arguments = $"--urls {uri}",
                     UseShellExecute = false,
                     CreateNoWindow = true,
                     RedirectStandardError = true,
