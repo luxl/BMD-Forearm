@@ -61,7 +61,11 @@ namespace BMDApp
                 StartInfo =
                 {
                     FileName = bmdPath,
-                    Arguments = $"--urls {uri.ToString()}"
+                    Arguments = $"--urls {uri.ToString()}",
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardError = true,
+                    RedirectStandardOutput = true,
                 }
             };
 
