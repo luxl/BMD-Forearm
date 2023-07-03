@@ -22,6 +22,7 @@ using Microsoft.UI;
 using WinRT.Interop;
 using Windows.UI.WindowManagement;
 using Windows.ApplicationModel.Core;
+using System.Threading.Tasks;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -44,13 +45,37 @@ namespace BMDApp
             bmdProcess = InitBmd(bmdProcessPath, uriBuilder.Uri);
 
             this.InitializeComponent();
+
+            ConfigureWindow();
+            ConfigureBmdWeb(uriBuilder.Uri);
+        }
+
+        private void ConfigureWindow()
+        {
             _appWindow = GetAppWindowForCurrentWindow();
             _appWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
-           // ExtendsContentIntoTitleBar = true;
-            this._appWindow.MoveInZOrderAtTop();
-            BmdWeb.Source = uriBuilder.Uri;
+            // ExtendsContentIntoTitleBar = true;
+            _appWindow.MoveInZOrderAtTop();
+        }
+
+        private async void ConfigureBmdWeb(System.Uri uri)
+        {
+            BmdWeb.Source = uri;
+            await BmdWeb.EnsureCoreWebView2Async();
+            BmdWeb.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
+            BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
+        }
+
+
+        private void BmdWeb_PreviewKeyDown(object sender, KeyRoutedEventArgs e)  
+        {
+            if(e.Key == Windows.System.VirtualKey.F12)
+            {
+                e.Handled = true;
+            }
             
         }
+
         private Microsoft.UI.Windowing.AppWindow GetAppWindowForCurrentWindow()
         {
             IntPtr hWnd = WindowNative.GetWindowHandle(this);
