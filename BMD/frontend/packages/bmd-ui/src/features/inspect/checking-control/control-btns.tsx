@@ -12,20 +12,20 @@ import { scanStatus } from "@schema/protocol/protocol-schema";
 import style from "@styles/features/inspect/check-control.module.scss";
 import { Button } from "antd";
 import csn from "classnames";
-import {useAtom, useAtomValue} from "jotai";
-import {FC, useEffect, useMemo, useState} from "react";
+import { useAtom, useAtomValue } from "jotai";
+import { FC, useEffect, useMemo, useState } from "react";
 import { match } from "ts-pattern";
-import {A, D, O, pipe} from "@mobily/ts-belt";
+import { A, D, O, pipe } from "@mobily/ts-belt";
 
-const PreScanGroup:FC = () => {
+const PreScanGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
   const [scanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
 
   return <>
     <Button className={csn(style.btn, style.primary)} type="primary" size="large" icon={<PlayCircleOutlined />}
-            onClick={async () => {
-              setScanStatus("scanning")
-            }}
+      onClick={async () => {
+        setScanStatus("scanning")
+      }}
     >开始扫描</Button>
   </>
 }
@@ -36,9 +36,9 @@ const ScanningGroup: FC = () => {
 
   return <>
     <Button className={csn(style.btn, style.primary)} type="primary" size="large" icon={<PauseCircleOutlined />}
-            onClick={async () => {
-              setScanStatus("paused")
-            }}
+      onClick={async () => {
+        setScanStatus("paused")
+      }}
     >暂停扫描</Button>
   </>
 }
@@ -49,21 +49,21 @@ const ScanPausedGroup: FC = () => {
 
   return <>
     <Button className={csn(style.btn, style.default)} type="default" size="large" icon={<PlayCircleOutlined />}
-            onClick={async () => {
-              setScanStatus("scanning")
-            }}
+      onClick={async () => {
+        setScanStatus("scanning")
+      }}
     >继续扫描</Button>
 
     <Button className={csn(style.btn, style.default)} type="default" size="large" icon={<ControlPositionIcon />}
-            onClick={async () => {
-              setScanStatus("locating")
-            }}
+      onClick={async () => {
+        setScanStatus("locating")
+      }}
     >重新定位</Button>
 
     <Button className={csn(style.btn, style.default)} type="default" size="large" icon={<ScanFinishIcon />}
-            onClick={async () => {
-              setScanStatus("succeed")
-            }}
+      onClick={async () => {
+        setScanStatus("succeed")
+      }}
     >完成扫描</Button>
   </>
 }
@@ -84,7 +84,7 @@ const ScanFinishedGroup: FC = () => {
             allScanStatus,
             D.get(s.scan.id),
             O.getWithDefault<ScanStatus>("succeed"),
-              x => x ==="locating")),
+            x => x === "locating")),
       )),
       O.map(s => s.scan.id)
     )
@@ -92,18 +92,18 @@ const ScanFinishedGroup: FC = () => {
 
   return <>
     <Button className={csn(style.btn, style.default)} type="default" size="large" icon={<ControlPositionIcon />}
-            onClick={async () => {
-              setScanStatus("locating")
-            }}
+      onClick={async () => {
+        setScanStatus("locating")
+      }}
     >重新定位</Button>
 
     <Button className={csn(style.btn, style.default)} type="default" size="large" icon={<DoubleRightOutlined />}
-            disabled={O.isNone(nextScanId)}
-            onClick={() => {
-              if (O.isSome(nextScanId)) {
-                setCurrentScanId(nextScanId)
-              }
-            }}
+      disabled={O.isNone(nextScanId)}
+      onClick={() => {
+        if (O.isSome(nextScanId)) {
+          setCurrentScanId(nextScanId)
+        }
+      }}
     >下个扫描</Button>
   </>
 }
@@ -114,11 +114,11 @@ export const ControlBtns: FC<{}> = () => {
   return <div className={style.controlBtns}>
     {
       match(currentScanStatus)
-        .with("locating", () => <PreScanGroup/>)
-        .with("scanning", () => <ScanningGroup/>)
-        .with("stopping", () => <ScanPausedGroup/>)
-        .with("paused", () => <ScanPausedGroup/>)
-        .with("succeed", "failed", () => <ScanFinishedGroup/>)
+        .with("locating", () => <PreScanGroup />)
+        .with("scanning", () => <ScanningGroup />)
+        .with("stopping", () => <ScanPausedGroup />)
+        .with("paused", () => <ScanPausedGroup />)
+        .with("succeed", "failed", () => <ScanFinishedGroup />)
         .exhaustive()
     }
   </div>

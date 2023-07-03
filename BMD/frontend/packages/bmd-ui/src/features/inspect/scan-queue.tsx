@@ -1,11 +1,11 @@
-import {FC, useEffect, useMemo, useState} from "react";
+import { FC, useEffect, useMemo, useState } from "react";
 import style from "@styles/features/inspect/step-line.module.scss"
 import SuccessIcon from "@assets/icons/inspect/success.svg"
 import PendingIcon from "@assets/icons/inspect/pending.svg"
 import csn from "classnames"
-import {match, P} from "ts-pattern";
-import {Empty, message} from "antd";
-import {useAtom} from "jotai/react";
+import { match, P } from "ts-pattern";
+import { Empty, message } from "antd";
+import { useAtom } from "jotai/react";
 import {
   CurrentScanIdAtom,
   ProtocolDetailsAtom,
@@ -13,9 +13,9 @@ import {
   ScanStatusAtom,
   SelectedScanIdAtom
 } from "@atoms/study/protocol-scan-atom.ts";
-import {A, AD, ADR, AR, D, O, pipe} from "@mobily/ts-belt";
-import {protocolApiClient} from "@api/protocol-api.ts";
-import {useAtomValue, useSetAtom} from "jotai";
+import { A, AD, ADR, AR, D, O, pipe } from "@mobily/ts-belt";
+import { protocolApiClient } from "@api/protocol-api.ts";
+import { useAtomValue, useSetAtom } from "jotai";
 
 type ScanQueueItem = {
   scanId: string,
@@ -25,7 +25,7 @@ type ScanQueueItem = {
 // 扫描队列
 export const ScanQueue: FC<{
   protocolId: string,
-}> = ({ protocolId}) => {
+}> = ({ protocolId }) => {
   const [protocolDetails, setProtocolDetails] = useAtom(ProtocolDetailsAtom)
   const [selectedScanId, setSelectedScanId] = useAtom(SelectedScanIdAtom)
   const [allScanStatus, setAllScanStatus] = useAtom(ScanStatusAtom)
@@ -34,7 +34,7 @@ export const ScanQueue: FC<{
 
   useEffect(() => {
     setProtocolDetails(ADR.makeLoading)
-    const q = AR.make(protocolApiClient.getProtocolDetail({params: {id: protocolId}}))
+    const q = AR.make(protocolApiClient.getProtocolDetail({ params: { id: protocolId } }))
     q.then(r => {
       setProtocolDetails(AD.Complete(r))
     })
@@ -69,13 +69,13 @@ export const ScanQueue: FC<{
         setCurrentScanId(firstNotStartOrScanningId)
         setSelectedScanId(firstNotStartOrScanningId)
       })
-      .otherwise(() => {})
+      .otherwise(() => { })
   }, [protocolDetails, protocolDetailsInit, setAllScanStatus])
 
   const scanItems = useMemo(() => {
     return match(protocolDetails)
       .with(ADR.CompleteOk(P.select()), p => {
-        console.log(p)
+        // console.log(p)
         return p.scans.map(s => ({
           scanId: s.scan.id,
           title: s.scan.name ? s.scan.name : "未命名扫描名称"
@@ -102,10 +102,10 @@ export const ScanQueue: FC<{
                 D.get(v.scanId),
                 O.map(status =>
                   match(status)
-                    .with("succeed", "failed",() => <SuccessIcon/>)
-                    .otherwise(() => <PendingIcon/>)
+                    .with("succeed", "failed", () => <SuccessIcon />)
+                    .otherwise(() => <PendingIcon />)
                 ),
-                O.getWithDefault(<PendingIcon/>)
+                O.getWithDefault(<PendingIcon />)
               )
             }
           </div>
@@ -135,7 +135,7 @@ export const StepLine: FC<{
     <div className={style.main}>
       {stepList.map((v, i) => {
         return (<div className={csn(style.item, v.isCurrent ? style.active : "")} key={i}
-                     onClick={() => onSelect ? onSelect(v.id) : ""}>
+          onClick={() => onSelect ? onSelect(v.id) : ""}>
           <div className={style.icon}></div>
           <div className={csn(style.title, v.isLine ? style.line : "", "flex a-center")}>
             <div className={style.titleDesc}>{v.title}</div>
