@@ -1,13 +1,10 @@
 ﻿namespace Storage.Apis.LocalStorage
 
-open HQLHttpLibrary.HttpHandler
 open HQLHttpLibrary.Route
 open HQLHttpLibrary.Route.RoutePath
 open Storage.IStorage
 open Storage.LocalStorage
-open Microsoft.AspNetCore.Http
 open Microsoft.AspNetCore.Routing
-open DataModel
 open Microsoft.AspNetCore.Builder
 
 module LocalStorage =

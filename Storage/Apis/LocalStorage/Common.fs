@@ -3,7 +3,6 @@
 open Microsoft.Extensions.Configuration
 open HQLHttpLibrary.HttpHandler
 open HQLHttpLibrary.DB
-open Storage
 open Storage.IStorage
 open Storage.LocalStorage
 open System.IO

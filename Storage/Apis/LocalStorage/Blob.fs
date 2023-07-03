@@ -11,7 +11,6 @@ open Storage.IStorage
 open Storage.LocalStorage
 open Blob
 open Common
-open Microsoft.AspNetCore.Builder
 open System.Net.Mime
 
 module Blob =
