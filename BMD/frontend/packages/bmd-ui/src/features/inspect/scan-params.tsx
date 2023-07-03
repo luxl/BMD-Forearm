@@ -3,18 +3,17 @@ import {
   getProtocolDetailFromResult,
   ProtocolDetailsAtom, SelectedScanIdAtom, UpdateProtocolByScanAtom
 } from "@atoms/study/protocol-scan-atom"
-import { A, F, O, pipe } from "@mobily/ts-belt"
-import { ScanItem, ScanMode } from "@schema/protocol/scan-schema"
+import { A, O, pipe } from "@mobily/ts-belt"
+import { ScanMode } from "@schema/protocol/scan-schema"
 import style from "@styles/features/inspect/checking-params.module.scss"
-import { useClickAway } from "ahooks"
 import { Input, InputNumber, Select } from "antd"
 import csn from "classnames"
-import {useAtom, useAtomValue, useSetAtom} from "jotai"
-import { FC, useCallback, useEffect, useState, useMemo } from "react"
+import { useAtomValue, useSetAtom } from "jotai"
+import { FC, useCallback, useEffect, useMemo, useState } from "react"
 
 export const ScanParams: FC<{
 }> = () => {
-  const currentScanId = useAtomValue(SelectedScanIdAtom)
+  const selectedScanId = useAtomValue(SelectedScanIdAtom)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
   const updateProtocolByScan = useSetAtom(UpdateProtocolByScanAtom)
   const [scanModes, setScanModes] = useState<ScanMode[]>([])
@@ -26,30 +25,26 @@ export const ScanParams: FC<{
       getProtocolDetailFromResult(protocolDetails),
       O.flatMap(p => pipe(
         p.scans,
-        A.find(s => s.scan.id === currentScanId),
+        A.find(s => s.scan.id === selectedScanId),
         O.map(s => s.scan)
       ))
     )
-  }, [currentScanId, protocolDetails])
+  }, [selectedScanId, protocolDetails])
 
   useEffect(() => {
-    if (!currentScanId) return
+    if (!selectedScanId) return
     const getScanModes = async () => {
-      return await scanApiClient.getScanMode({ params: { scanId: currentScanId } })
+      return await scanApiClient.getScanMode({ params: { scanId: selectedScanId } })
     }
-    let scanModesData: ScanMode[] = []
     getScanModes().then(data => {
       setScanModes(data)
-      scanModesData = data
+      if (data[0] && scan) {
+        setScanModeId(data[0].id)
+        setMode(data[0].name || "Normal")
+        scan.scanMode = data[0]
+      }
     }).catch(err => console.log(err.message))
-
-    setMode(scan?.scanMode?.name || "Normal")
-    if (scan && scan.scanMode) {
-      setScanModeId(scan.scanMode.id)
-    } else if (scan && scanModesData[0]) {
-      setScanModeId(scanModesData[0].id)
-    }
-  }, [currentScanId])
+  }, [selectedScanId])
 
   const currentMode = useMemo(() => {
     return pipe(
@@ -57,26 +52,7 @@ export const ScanParams: FC<{
       A.filter(v => v.id === scanModeId),
       A.head
     )
-  }, [scanModeId, currentScanId, scanModes])
-
-  useEffect(() => {
-    if (!scan) return
-    const modeId = scanModes.filter(s => s.name === scan.scanMode?.name)[0]?.id
-    if (modeId && scan) {
-      const setScan = async () => {
-        return await scanApiClient.setScan({
-          id: scan.id,
-          description: scan.description,
-          name: scan.name,
-          scanType: scan.scanType,
-          scanLengthMm: scan.scanLengthMm,
-          scanWidthMm: scan.scanWidthMm,
-          finalScanModeId: modeId
-        })
-      }
-      setScan().then().catch(err => console.log(err))
-    }
-  }, [scan?.scanLengthMm, scan?.scanWidthMm, scan?.scanMode?.name])
+  }, [scanModeId, selectedScanId, scanModes, scan])
 
   const getTime = useCallback((height = 0, width = 0) => {
     return height + width + 11;
@@ -111,7 +87,8 @@ export const ScanParams: FC<{
               }
               onChange={e => {
                 if (scan && scan.scanMode && e) {
-                  updateProtocolByScan({...scan, scanMode: {...scan.scanMode, name: e}})
+                  setMode(e)
+                  updateProtocolByScan({ ...scan, scanMode: { ...scan.scanMode, name: e } })
                 }
               }}
             />
@@ -128,9 +105,7 @@ export const ScanParams: FC<{
             <InputNumber size="large" value={scan?.scanLengthMm}
               onChange={e => {
                 if (scan && e) {
-                  updateProtocolByScan({...scan, scanLengthMm: e})
-                  // scan.scanLengthMm = e
-                  // setScan(Object.assign({}, scan))
+                  updateProtocolByScan({ ...scan, scanLengthMm: e })
                 }
               }} />
           </div>
@@ -142,7 +117,7 @@ export const ScanParams: FC<{
             <InputNumber size="large" value={scan?.scanWidthMm}
               onChange={e => {
                 if (scan && e) {
-                  updateProtocolByScan({...scan, scanWidthMm: e})
+                  updateProtocolByScan({ ...scan, scanWidthMm: e })
                 }
               }} />
           </div>
