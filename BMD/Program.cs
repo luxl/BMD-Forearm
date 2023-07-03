@@ -122,18 +122,10 @@ builder.Services.ConfigureApplicationCookie(options =>
         }
     };
 
-    //options.LoginPath = "/login";
     options.SlidingExpiration = true;
 });
 
-// builder.Services.AddAuthorization(options =>
-// {
-//     options.FallbackPolicy = new AuthorizationPolicyBuilder()
-//         .RequireAuthenticatedUser()
-//         .Build();
-// });
-
-builder.Services.AddSingleton<IniitialCheck>();
+builder.Services.AddSingleton<InitialCheck>();
 
 builder.Services.AddBmdGrpcClients(builder.Configuration);
 builder.Services.AddFullBodyControlService();
@@ -199,7 +191,7 @@ var apiRoute =
         .WithOpenApi();
 
 Storage.Apis.LocalStorage.LocalStorage.registerLocalStorageEndpoints(apiRoute);
-app.Services.GetService<IniitialCheck>();
+app.Services.GetService<InitialCheck>();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
