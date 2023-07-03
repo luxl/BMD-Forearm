@@ -2,16 +2,15 @@
 .main {
   height: 4.8rem;
   width: 100%;
-  padding: 0 0.8rem;
   background: $mainBgBlack;
-  padding-left: 1.6rem;
+  padding-right: 0.8rem;
   .home {
     .logo {
       margin-right: 3.75rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 8.5rem;
+      width: 14.8rem;
       img {
         object-fit: contain;
       }
