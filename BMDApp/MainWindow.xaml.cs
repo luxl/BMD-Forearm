@@ -69,6 +69,7 @@ namespace BMDApp
             };
 
             process.Start();
+            ChildProcessTracker.AddProcess(process);
             return process;
         }
 
