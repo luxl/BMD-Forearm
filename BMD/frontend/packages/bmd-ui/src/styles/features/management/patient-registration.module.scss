@@ -45,6 +45,9 @@
               width: 100%;
             }
           }
+          .validation-error {
+            border-color: $error;
+          }
         }
         .unit {
           margin-left: 0.4rem;

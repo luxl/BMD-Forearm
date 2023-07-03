@@ -77,7 +77,7 @@ export const FollowUpImage: FC<{ patientId: string, studyId: string }> = ({ pati
     <div className={style.content}>
       <div className={csn(style.left, showStudyListStatus ? style.show : "", studyList.length === 0 ? "hidden" : "")}>
         <div className={csn(style.tableBox, showStudyListStatus ? style.showTable : "", "flex ")}>
-          <div className={style.table}>
+          <div className={csn(style.table, showStudyListStatus ? "" : style.hiddenScrollbar)}>
             <Table
               columns={columns}
               dataSource={studyList}

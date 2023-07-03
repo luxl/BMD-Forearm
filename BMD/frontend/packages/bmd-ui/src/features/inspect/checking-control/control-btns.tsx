@@ -4,27 +4,36 @@ import ControlPositionIcon from "@assets/icons/inspect/control-position.svg";
 import ScanFinishIcon from "@assets/icons/inspect/scan-finish.svg";
 import {
   CurrentScanIdAtom,
-  CurrentScanStatusAtom, getProtocolDetailFromResult,
+  CurrentScanStatusAtom,
   ProtocolDetailsAtom, ScanStatus,
-  ScanStatusAtom
+  ScanStatusAtom,
+  getProtocolDetailFromResult
 } from "@atoms/study/protocol-scan-atom";
-import { scanStatus } from "@schema/protocol/protocol-schema";
+import { A, D, O, pipe } from "@mobily/ts-belt";
 import style from "@styles/features/inspect/check-control.module.scss";
-import { Button } from "antd";
+import { Button, message } from "antd";
 import csn from "classnames";
 import { useAtom, useAtomValue } from "jotai";
-import { FC, useEffect, useMemo, useState } from "react";
+import { FC, useMemo, useState } from "react";
 import { match } from "ts-pattern";
-import { A, D, O, pipe } from "@mobily/ts-belt";
 
 const PreScanGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
   const [scanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const [isRequestStatus, setRequestStatus] = useState(false)
 
   return <>
-    <Button className={csn(style.btn, style.primary)} type="primary" size="large" icon={<PlayCircleOutlined />}
+    <Button disabled={isRequestStatus} className={csn(style.btn, style.primary)} type="primary" size="large" icon={<PlayCircleOutlined />}
       onClick={async () => {
         setScanStatus("scanning")
+        setRequestStatus(true)
+        await scanFlowApiClient.scanFlowStart(undefined, { params: { scanId: currentScanId } })
+          .then(() => {
+            setRequestStatus(false)
+          }).catch(err => {
+            setRequestStatus(false)
+            message.error("开始扫描错误：", err.message)
+          })
       }}
     >开始扫描</Button>
   </>
@@ -38,6 +47,10 @@ const ScanningGroup: FC = () => {
     <Button className={csn(style.btn, style.primary)} type="primary" size="large" icon={<PauseCircleOutlined />}
       onClick={async () => {
         setScanStatus("paused")
+        await scanFlowApiClient.scanFlowPause(undefined, { params: { scanId: currentScanId } })
+          .catch(err => {
+            message.error("暂停扫描错误", err.message)
+          })
       }}
     >暂停扫描</Button>
   </>
@@ -51,18 +64,30 @@ const ScanPausedGroup: FC = () => {
     <Button className={csn(style.btn, style.default)} type="default" size="large" icon={<PlayCircleOutlined />}
       onClick={async () => {
         setScanStatus("scanning")
+        await scanFlowApiClient.scanFlowResume(undefined, { params: { scanId: currentScanId } })
+          .catch(err => {
+            message.error("继续扫描错误", err.message)
+          })
       }}
     >继续扫描</Button>
 
     <Button className={csn(style.btn, style.default)} type="default" size="large" icon={<ControlPositionIcon />}
       onClick={async () => {
         setScanStatus("locating")
+        await scanFlowApiClient.scanFlowStop(undefined, { params: { scanId: currentScanId } })
+          .catch(err => {
+            message.error("重新定位错误", err.message)
+          })
       }}
     >重新定位</Button>
 
     <Button className={csn(style.btn, style.default)} type="default" size="large" icon={<ScanFinishIcon />}
       onClick={async () => {
         setScanStatus("succeed")
+        await scanFlowApiClient.scanFlowStop(undefined, { params: { scanId: currentScanId } })
+          .catch(err => {
+            message.error("完成扫描错误", err.message)
+          })
       }}
     >完成扫描</Button>
   </>
