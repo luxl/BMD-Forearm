@@ -26,6 +26,8 @@ namespace Database.Tools
     }
     public record DbPage<T>
     {
+        public required int TotalCount  { get; init; }
+
         public required int TotalPage { get; init; }
         public required T Value { get; init; }
     }
@@ -34,7 +36,7 @@ namespace Database.Tools
     {
         public static async Task<DbPage<T[]>> ApplyFilter<T>(IQueryable<T> listToFilter, PostDbFilter postDbFilter, Func<IQueryable<T>, IOrderedQueryable<T>>? defaultOrder, CancellationToken cancel = default)
         {
-            var filteredList = DbFilter.StartFilter(listToFilter, postDbFilter);
+            var filteredList = StartFilter(listToFilter, postDbFilter);
 
             var applyOrderIfNoOrder = 
                 postDbFilter.OrderBy == null
@@ -43,15 +45,27 @@ namespace Database.Tools
                         : defaultOrder(filteredList) 
                     : filteredList;
 
-            var filteredListArray = await applyOrderIfNoOrder.ToArrayAsync(cancel);
+            var totalLen = await applyOrderIfNoOrder.CountAsync(cancel);
 
-            var totalPage = postDbFilter.Page == null ? 1 : (filteredListArray.Length / postDbFilter.Page.PageSize) + (filteredListArray.Length % postDbFilter.Page.PageSize > 0 ? 1 : 0);
+            var filteredListArray = applyOrderIfNoOrder;
 
-            var targetPage = postDbFilter.Page == null ? filteredListArray : filteredListArray.Skip((postDbFilter.Page.PageIndex - 1) * postDbFilter.Page.PageSize).Take(postDbFilter.Page.PageSize).ToArray();
+            var totalPage = 
+                postDbFilter.Page == null 
+                ? 1 
+                : (totalLen / postDbFilter.Page.PageSize) + (totalLen % postDbFilter.Page.PageSize > 0 ? 1 : 0);
+
+            var targetPage = 
+                postDbFilter.Page == null 
+                ? filteredListArray 
+                : filteredListArray.Skip((postDbFilter.Page.PageIndex - 1) * postDbFilter.Page.PageSize).Take(postDbFilter.Page.PageSize);
+
+            var targetPageArray = await targetPage.ToArrayAsync(cancel);
+
             return new DbPage<T[]>
             {
+                TotalCount = totalLen,
                 TotalPage = totalPage,
-                Value = targetPage
+                Value = targetPageArray
             };
         }
 
@@ -80,7 +94,6 @@ namespace Database.Tools
             }
             else
             {
-                Console.WriteLine($"do f {postDbFilter.OrderBy.First()}");
                 var doFirstOrder = doFuzzy.OrderBy(postDbFilter.OrderBy.First());
                 var thenOrder = postDbFilter.OrderBy.Skip(1).Aggregate(doFirstOrder, (prev, curr) => prev.ThenBy(curr));
                 return thenOrder;
