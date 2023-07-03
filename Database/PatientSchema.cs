@@ -42,8 +42,8 @@ namespace DataModel
 			[Column("id"                  , IsPrimaryKey = true )] public required Guid				Id                 { get; set; } // uuid
 			[Column("name"                , CanBeNull    = false)] public required string			Name               { get; set; } = null!; // text
             [Column("current_sex"		  , CanBeNull	 = false)] public required string			CurrentSex		   { get; set; } = null!; // text
-            [Column("current_height"	  , CanBeNull	 = false)] public required byte				CurrentHeight	   { get; set; } // smallint
-            [Column("current_weight"	  , CanBeNull	 = false)] public required byte				CurrentWeight	   { get; set; } // smallint
+            [Column("current_height"	  , CanBeNull	 = false)] public required float			CurrentHeight	   { get; set; } // real
+            [Column("current_weight"	  , CanBeNull	 = false)] public required float			CurrentWeight	   { get; set; } // real
 
             [Column("birthday"                                  )] public required DateTimeOffset	Birthday           { get; set; } // timestamp (6) with time zone
 			[Column("race"				  , CanBeNull	 = false)] public required string			Race			   { get; set; } = null!; // character varying(64)
