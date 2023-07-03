@@ -18,7 +18,6 @@ export const ScanParams: FC<{
   const updateProtocolByScan = useSetAtom(UpdateProtocolByScanAtom)
   const [scanModes, setScanModes] = useState<ScanMode[]>([])
   const [scanModeId, setScanModeId] = useState("")
-  const [mode, setMode] = useState("Normal")
 
   const scan = useMemo(() => {
     return pipe(
@@ -38,21 +37,16 @@ export const ScanParams: FC<{
     }
     getScanModes().then(data => {
       setScanModes(data)
-      if (data[0] && scan) {
-        setScanModeId(data[0].id)
-        setMode(data[0].name || "Normal")
-        scan.scanMode = data[0]
-      }
     }).catch(err => console.log(err.message))
   }, [selectedScanId])
 
-  const currentMode = useMemo(() => {
-    return pipe(
-      scanModes,
-      A.filter(v => v.id === scanModeId),
-      A.head
-    )
-  }, [scanModeId, selectedScanId, scanModes, scan])
+  useEffect(() => {
+    if (scan && scan.scanMode === null && scanModes[0]) {
+      setScanModeId(scanModes[0].id)
+      scan.scanMode = scanModes[0]
+      updateProtocolByScan({ ...scan })
+    }
+  }, [scanModes, selectedScanId])
 
   const getTime = useCallback((height = 0, width = 0) => {
     return height + width + 11;
@@ -77,7 +71,7 @@ export const ScanParams: FC<{
         <div className={csn(style.item, "flex a-center")}>
           <div className={style.title}>模式</div>
           <div className={style.input}>
-            <Select size="large" value={mode}
+            <Select size="large" value={scan?.scanMode?.name}
               options={
                 [
                   { label: "标准", value: "Normal" },
@@ -87,7 +81,6 @@ export const ScanParams: FC<{
               }
               onChange={e => {
                 if (scan && scan.scanMode && e) {
-                  setMode(e)
                   updateProtocolByScan({ ...scan, scanMode: { ...scan.scanMode, name: e } })
                 }
               }}
@@ -131,7 +124,7 @@ export const ScanParams: FC<{
         <div className={csn(style.item, "flex a-center")}>
           <div className={style.title}>电压</div>
           <div className={style.input}>
-            <InputNumber size="large" disabled value={currentMode?.tubeVoltageKv} />
+            <InputNumber size="large" disabled value={scan?.scanMode?.tubeVoltageKv} />
           </div>
           <div className={style.unit}>(kV)</div>
         </div>
@@ -145,14 +138,15 @@ export const ScanParams: FC<{
         <div className={csn(style.item, style.marginTop24, "flex a-center")}>
           <div className={style.title}>电流</div>
           <div className={style.input}>
-            <InputNumber size="large" disabled value={currentMode?.tubeCurrentMa} />
+            <InputNumber size="large" disabled value={scan?.scanMode?.tubeCurrentMa} />
           </div>
           <div className={style.unit}>(mA)</div>
         </div>
         <div className={csn(style.item, style.marginTop24, "flex a-center")}>
           <div className={style.title}>剂量</div>
           <div className={style.input}>
-            <InputNumber disabled size="large" value={getDose(currentMode?.tubeVoltageKv, currentMode?.tubeCurrentMa)} />
+            <InputNumber disabled size="large"
+              value={getDose(scan?.scanMode?.tubeVoltageKv, scan?.scanMode?.tubeCurrentMa)} />
           </div>
           <div className={style.unit}>(μGy)</div>
         </div>
