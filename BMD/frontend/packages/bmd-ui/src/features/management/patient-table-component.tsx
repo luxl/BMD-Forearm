@@ -5,7 +5,7 @@ import OtherIcon from "@assets/icons/management/other.svg";
 import { PatientAsyncAtom, PatientAtom, SelectedPatientStudyAtom, } from "@atoms/patient/patient-atom";
 import { PatientFilterAtom, RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms";
 import { A, F, pipe } from "@mobily/ts-belt";
-import { PatientStudyItem } from "@schema/patient/patient-item-schema";
+import { PatientFilterResponse, PatientStudyItem } from "@schema/patient/patient-item-schema";
 import style from "@styles/features/management/patient-table.module.scss";
 import { Button, Popconfirm, Skeleton, Spin, Table, message } from "antd";
 import { ColumnsType } from "antd/es/table";
@@ -31,8 +31,11 @@ export const PatientTableComponent: FC<{}> = () => {
   const [filter, setFilter] = useAtom(PatientFilterAtom)
   const [isChangePatient, setChangePatient] = useState(false)
   const [changeId, setChangeId] = useState<string>("")
+  const [totalCount, setTotalCount] = useState(0)
+
   const patients = useMemo(() => {
-    return patientsLoadable.state === "hasData" ? patientsLoadable.data : { value: [], totalPage: 0 }
+    return patientsLoadable.state === "hasData" ? patientsLoadable.data as PatientFilterResponse :
+      { value: [], totalCount: 0, totalPage: 0 }
   }, [patientsLoadable])
 
   useEffect(() => {
@@ -47,6 +50,7 @@ export const PatientTableComponent: FC<{}> = () => {
       F.toMutable
     )
     setData(x)
+    setTotalCount(patients.totalCount)
     setPatients(patients.value)
   }, [patients])
 
@@ -162,10 +166,10 @@ export const PatientTableComponent: FC<{}> = () => {
         pagination={{
           position: ["bottomRight"],
           size: "default",
-          total: patients.totalPage,
+          total: patients.totalPage * filter.page_size,
           current: filter.current_page,
           pageSize: filter.page_size,
-          showTotal: (total, range) => `共 ${total} 项数据`,
+          showTotal: (total, range) => `共 ${totalCount} 项数据`,
           showSizeChanger: true,
           showQuickJumper: true,
           onChange: pageChange

@@ -170,7 +170,12 @@
           fill-opacity: 1;
           transition: all 0.2s linear;
         }
-        &:hover {
+        &:disabled {
+          svg {
+            fill: rgba(0, 0, 0, 0.26);
+          }
+        }
+        &:hover:not(:disabled) {
           svg {
             fill: $main;
           }

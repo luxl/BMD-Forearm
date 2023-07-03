@@ -24,25 +24,26 @@ export const PatientRecords: FC<{}> = () => {
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
   const [totalPage, setTotalPage] = useState(1)
+  const [totalCount, setTotalCount] = useState(0)
 
+  const getStudyList = async (page = 1, size = 10) => {
+    if (selectedPatientIds && selectedPatientIds.patient_id) {
+      const id = selectedPatientIds.patient_id
+      const data = filterBulder<StudyItem>()
+        .Where(p => id ? p("patientId", "==", id) : p(true))
+        .Done({
+          PageSize: size,
+          PageIndex: page
+        })
+
+      return await studyApiClient.getStudyList(data)
+    } else {
+      return { totalPage: 1, totalCount: 0, value: [] }
+    }
+  }
   useEffect(() => {
     if (selectedPatientIds?.study_id !== null) return
-    const result = async () => {
-      if (selectedPatientIds && selectedPatientIds.patient_id) {
-        const id = selectedPatientIds.patient_id
-        const data = filterBulder<StudyItem>()
-          .Where(p => id ? p("patientId", "==", id) : p(true))
-          .Done({
-            PageSize: pageSize,
-            PageIndex: currentPage
-          })
-
-        return await studyApiClient.getStudyList(data)
-      } else {
-        return { totalPage: 1, value: [] }
-      }
-    }
-    result().then((data) => {
+    getStudyList(1, 10).then((data) => {
       const x = pipe(
         data.value,
         A.map((s) => {
@@ -54,6 +55,7 @@ export const PatientRecords: FC<{}> = () => {
         F.toMutable
       )
       setData(x)
+      setTotalCount(data.totalCount)
       setTotalPage(data.totalPage)
     }).catch(err => console.log(err.message))
   }, [selectedPatientIds])
@@ -73,7 +75,22 @@ export const PatientRecords: FC<{}> = () => {
     };
   }
   const pageChange: PaginationProps['onChange'] = (page, pageSize) => {
-    console.log(page, pageSize)
+    setCurrentPage(page)
+    setPageSize(pageSize)
+    getStudyList(page, pageSize).then((data) => {
+      const x = pipe(
+        data.value,
+        A.map((s) => {
+          return {
+            key: s.id,
+            ...s
+          }
+        }),
+        F.toMutable
+      )
+      setData(x)
+      setTotalPage(data.totalPage)
+    }).catch(err => console.log(err.message))
   };
   const columns: ColumnsType<DataType> = [
     {
@@ -143,6 +160,7 @@ export const PatientRecords: FC<{}> = () => {
                 if (select) {
                   select.study_id = null
                 }
+                setCurrentPage(1)
                 setSelectedPatientIds(Object.assign({}, select))
               } catch (err: any) {
                 message.error('删除失败，' + err.message);
@@ -183,10 +201,10 @@ export const PatientRecords: FC<{}> = () => {
         pagination={{
           position: ["bottomRight"],
           size: "default",
-          total: totalPage,
+          total: totalPage * pageSize,
           current: currentPage,
           pageSize: pageSize,
-          showTotal: (total, range) => `共 ${total} 项数据`,
+          showTotal: (total, range) => `共 ${totalCount} 项数据`,
           showSizeChanger: true,
           showQuickJumper: true,
           onChange: pageChange

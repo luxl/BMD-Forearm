@@ -46,6 +46,9 @@
             text-overflow: ellipsis;
           }
         }
+        .hiddenScrollbar {
+          overflow: hidden;
+        }
       }
       .btn {
         height: 5.4rem;
