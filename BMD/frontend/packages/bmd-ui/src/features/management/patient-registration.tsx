@@ -5,7 +5,8 @@ import { patientApiClient } from '@api/patient-api';
 import { RefreshImageManagementPageAtom } from '@atoms/patient/patient-filter-atoms';
 import { PatientStudyItem, RiskFactorItem } from '@schema/patient/patient-item-schema';
 import style from "@styles/features/management/patient-registration.module.scss";
-import { Button, Checkbox, DatePicker, Input, InputNumber, Modal, Radio, message } from "antd";
+import { Button, Checkbox, DatePicker, Form, Input, InputNumber, Modal, Radio, message } from "antd";
+import { RangePickerProps } from 'antd/es/date-picker';
 import { CheckboxChangeEvent } from "antd/lib/checkbox";
 import { CheckboxValueType } from "antd/lib/checkbox/Group";
 import csn from "classnames";
@@ -81,21 +82,34 @@ export const PatientRegistration: FC<{}> = () => {
     if (!formData.birthday) return message.info("请选择出生日期！")
     if (!formData.currentHeight) return message.info("请输入身高！")
     if (!formData.currentWeight) return message.info("请输入体重！")
+    if (formData.currentHeight > 300) return message.error("身高限制300cm以下！")
+    if (formData.currentWeight > 500) return message.error("体重限制500kg以下！")
     const register = async () => {
       return await patientApiClient.registerPatient(formData)
     }
     register().then(e => {
       message.success("登记成功！")
       refresh()
-      setOpen(false)
+      handleCancel(e)
     }).catch(err => {
       console.log(err)
-      message.error(err.message)
+      message.error("", err.message)
     })
   }
   const handleCancel = (e: React.MouseEvent<HTMLElement>) => {
     setOpen(false);
+    defaultPatientItem.id = uuidv4()
+    if (defaultPatientItem.riskFactor)
+      defaultPatientItem.riskFactor.id = uuidv4()
+    setCheckAll(false)
+    setIndeterminate(false)
+    setCheckedList([])
+    setFormData({ ...defaultPatientItem })
   }
+  const disabledDate: RangePickerProps['disabledDate'] = (current) => {
+    // Can not select days before today and today
+    return current && current > dayjs().endOf('day');
+  };
   return <div className={style.main}>
     <Button className={style.btn} type="primary" size="large" onClick={() => setOpen(true)}><UserAddOutlined />患者登记</Button>
     <Modal
@@ -119,7 +133,8 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"name"}>姓名</div>
               <div className={"tips"}>*</div></div>
             <div className={"detail"}>
-              <Input className={"input"} placeholder="请输入姓名"
+              <Input className={"input"}
+                placeholder="请输入姓名" value={formData.name ? formData.name : ""}
                 onChange={e => {
                   formData.name = e.target.value
                   setFormData({ ...formData })
@@ -133,12 +148,14 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"tips"}>*</div>
             </div>
             <div className={"detail"}>
-              <DatePicker className={"input"} format="YYYY-MM-DD" onChange={e => {
-                if (e) {
-                  formData.birthday = DateTime.fromISO(dayjs(e).format("YYYY-MM-DD"))
-                  setFormData({ ...formData })
-                }
-              }} />
+              <DatePicker className={"input"} format="YYYY-MM-DD" disabledDate={disabledDate}
+                value={formData.birthday ? dayjs(formData.birthday?.toFormat("yyyy-LL-dd")) : null}
+                onChange={e => {
+                  if (e) {
+                    formData.birthday = DateTime.fromISO(dayjs(e).format("YYYY-MM-DD"))
+                    setFormData({ ...formData })
+                  }
+                }} />
             </div>
           </div>
           <div className={csn("item flex")}>
@@ -146,7 +163,9 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"name"}>身高</div>
               <div className={"tips"}>*</div></div>
             <div className={"detail"}>
-              <InputNumber className={"input"} min={0} placeholder="请输入身高"
+              <InputNumber className={csn(formData.currentHeight > 300 ? "validation-error" : "", "input")} min={0}
+                placeholder="请输入身高 （300cm以下）"
+                value={formData.currentHeight || null}
                 onChange={e => {
                   if (!e) return
                   formData.currentHeight = e
@@ -161,9 +180,10 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"name"}>体重</div>
               <div className={"tips"}>*</div></div>
             <div className={"detail"}>
-              <InputNumber className={"input"}
+              <InputNumber className={csn(formData.currentWeight > 500 ? "validation-error" : "", "input")}
                 min={0}
-                placeholder="请输入身高"
+                value={formData.currentWeight || null}
+                placeholder="请输入体重 （500kg以下）"
                 onChange={e => {
                   if (!e) return
                   formData.currentWeight = e
@@ -178,10 +198,12 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"name"}>性别</div>
               <div className={"tips"}>*</div></div>
             <div className={"detail"}>
-              <Radio.Group defaultValue={"Male"} onChange={e => {
-                formData.currentSex = e.target.value
-                setFormData({ ...formData })
-              }}>
+              <Radio.Group defaultValue={"Male"}
+                value={formData.currentSex}
+                onChange={e => {
+                  formData.currentSex = e.target.value
+                  setFormData({ ...formData })
+                }}>
                 <Radio value={"Male"}>男</Radio>
                 <Radio value={"Female"}>女</Radio>
                 <Radio value={"Other"}>其他</Radio>
@@ -193,10 +215,12 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"name"}>族裔</div>
               <div className={"tips"}>*</div></div>
             <div className={"detail"}>
-              <Radio.Group defaultValue={"Yellow"} onChange={e => {
-                formData.race = e.target.value
-                setFormData({ ...formData })
-              }}>
+              <Radio.Group defaultValue={"Yellow"}
+                value={formData.race}
+                onChange={e => {
+                  formData.race = e.target.value
+                  setFormData({ ...formData })
+                }}>
                 <Radio value={"Yellow"}>黄种人</Radio>
                 <Radio value={"White"}>白种人</Radio>
                 <Radio value={"Black"}>黑种人</Radio>
@@ -220,18 +244,20 @@ export const PatientRegistration: FC<{}> = () => {
             </div>
             {risk.map((v, k) => {
               return <div className={"item"} key={k}>
-                <Checkbox onChange={e => {
-                  if (e.target.checked) {
-                    if (formData.riskFactor) {
-                      formData.riskFactor[v.value] = true
+                <Checkbox
+                  checked={formData.riskFactor ? formData.riskFactor[v.value] : false}
+                  onChange={e => {
+                    if (e.target.checked) {
+                      if (formData.riskFactor) {
+                        formData.riskFactor[v.value] = true
+                      }
+                    } else {
+                      if (formData.riskFactor) {
+                        formData.riskFactor[v.value] = false
+                      }
                     }
-                  } else {
-                    if (formData.riskFactor) {
-                      formData.riskFactor[v.value] = false
-                    }
-                  }
-                  setFormData({ ...formData })
-                }}> {v.label} </Checkbox>
+                    setFormData({ ...formData })
+                  }}> {v.label} </Checkbox>
               </div>
             })}
           </div>

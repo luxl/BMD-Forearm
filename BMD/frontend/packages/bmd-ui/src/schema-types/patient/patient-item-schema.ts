@@ -55,6 +55,7 @@ export const riskFactorItemMap: Record<RiskFactorItem, string> = {
 
 export const PatientFilterResponseSchema = z.object({
   totalPage: z.number(),
+  totalCount: z.number(),
   value: z.array(patientItemSchema)
 })
 export type PatientFilterResponse = z.infer<typeof PatientFilterResponseSchema>

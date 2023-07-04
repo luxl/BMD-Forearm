@@ -148,6 +148,8 @@ if (app.Environment.IsProduction())
     // 'UseDefaultFiles' will default to use 'index.html', should before 'UseStaticFiles'
     app.UseDefaultFiles();
     app.UseStaticFiles();
+    // this line is important, or the page will be 404 if you refresh pages when serving static files in wwwroot
+    app.MapFallbackToFile("index.html");
 }
 
 

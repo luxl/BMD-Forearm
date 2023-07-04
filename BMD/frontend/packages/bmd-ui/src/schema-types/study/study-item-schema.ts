@@ -27,6 +27,7 @@ export type StudyItem = z.infer<typeof studyItemSchema>
 
 export const StudyResponseSchema = z.object({
   totalPage: z.number(),
+  totalCount: z.number(),
   value: z.array(studyItemSchema)
 })
 export type StudyResponse = z.infer<typeof StudyResponseSchema>
