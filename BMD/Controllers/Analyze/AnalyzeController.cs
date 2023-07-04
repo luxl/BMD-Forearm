@@ -2,6 +2,7 @@
 using Database.Tools;
 using DataModel;
 using DataModel.Types;
+using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Dynamic.Core;
 using System.Text;
@@ -33,9 +34,10 @@ public class AnalyzeController : ControllerBase
         {
             return NotFound();
         }
-        var result = await db.Analysis.AnalysisResults.FindAsync(id, cancel);
 
-        return Ok(analyze.ToHttpAnalyze(result));
+        var result = await db.Analysis.Analyses.Where(a => a.Id == id).GetHttpAnalyze(db).SingleAsync(cancel);
+
+        return Ok(result);
     }
 
     [HttpPost("filter")]
@@ -44,11 +46,7 @@ public class AnalyzeController : ControllerBase
     {
         using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
         {
-            var listToFilter =
-                from analysis in db.Analysis.Analyses
-                join res in db.Analysis.AnalysisResults on analysis.Id equals res.Id into r
-                from optionalRes in r.DefaultIfEmpty()
-                select analysis.ToHttpAnalyze(optionalRes);
+            var listToFilter = db.Analysis.Analyses.GetHttpAnalyze(db);
 
             return await ControllerTool.FilterMethod(reader, listToFilter, null, cancel);
         }
@@ -64,7 +62,7 @@ public class AnalyzeController : ControllerBase
             Type = analyzeType.ToString()
         };
         await analyze.InsertToDbAsync(db, cancel);
-        return Ok(analyze.ToHttpAnalyze(null));
+        return Ok(analyze.ToHttpAnalyze(null,null));
     }
 
     [HttpPut("{id}/{analyzeType}")]

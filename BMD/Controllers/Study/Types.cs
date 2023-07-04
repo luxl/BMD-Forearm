@@ -1,15 +1,11 @@
-﻿using DataModel;
+﻿using BMD.Controllers.Scan;
+using DataModel;
+using HQLHttpLibrary;
 using LinqToDB;
 using Newtonsoft.Json;
 
 namespace BMD.Controllers.Study
 {
-    public record ScanNameWithType
-    {
-        public required string Name { get; set; } 
-        public required string Type { get; set; }
-    }
-
     public record HttpStudy
     {
         public required Guid Id { get; init; }
@@ -27,10 +23,76 @@ namespace BMD.Controllers.Study
         public Guid? RequestingDepartmentId { get; init; }
         public Guid? RiskFactorId { get; init; }
         public DateTimeOffset? CreatedAt { get; init; }
-        public ScanNameWithType[]? ScanNameWithType { get; init; }
+        public HttpScanImageResult[]? ScanNameWithType { get; init; }
     }
     public static class Types
     {
+        public static IQueryable<HttpStudy> GetHttpStudys(this IQueryable<StudySchema.Study> studyQuery, BmdDb db, bool containScanResult)
+        {
+            var scanResultQuery = containScanResult == true ? db.Scan.ScanResults : db.Scan.ScanResults.IgnoreElements();
+
+            var fullInfo =
+                from study in studyQuery
+                join sp_ in db.Protocol.StudyProtocols on study.Id equals sp_.StudyId into sps
+                from sp in sps.DefaultIfEmpty()
+                join protocol_ in db.Protocol.Protocols on sp.ProtocolId equals protocol_.Id into protocolList
+                from protocol in protocolList.DefaultIfEmpty()
+                join ps_ in db.Scan.ProtocolScans on protocol.Id equals ps_.ProtocolId into pss
+                from ps in pss.DefaultIfEmpty()
+                join scan_ in db.Scan.Scans on ps.ScanId equals scan_.Id into scanList
+                from scan in scanList.DefaultIfEmpty()
+                join sr_ in scanResultQuery on scan.Id equals sr_.Id into srList
+                from scanResult in srList.DefaultIfEmpty()
+                select new { study, ScanId = scan.Id, ScanName = scan.Name, scan.ScanType , scanResult };
+
+
+
+            var result =
+                 from s in fullInfo.AsEnumerable()
+                 group s by s.study.Id into sg
+                 select sg.DefaultIfEmpty() into g
+                 select g.First().study.ToHttpStudy(
+                     g.Aggregate(
+                         new List<HttpScanImageResult>().AsEnumerable(),
+                         (prev, curr) => curr.ScanType == null || curr.ScanName == null ? prev : prev.Append(new HttpScanImageResult
+                         {
+                             Id = curr.ScanId,
+                             Name = curr.ScanName,
+                             Type = curr.ScanType,
+                             Result = curr.scanResult?.ToHttpScanResult()
+                         })
+                     ).ToArray()); ;
+
+            return result.AsQueryable();
+        }
+
+        public static IQueryable<HttpScanImageResult> GetStudyFullResultImagesByStudy(this IQueryable<StudySchema.Study> studyQuery, BmdDb db)
+        {
+            var result =
+                from study in studyQuery
+                join sp_ in db.Protocol.StudyProtocols on study.Id equals sp_.StudyId into sps
+                from sp in sps.DefaultIfEmpty()
+                join protocol_ in db.Protocol.Protocols on sp.ProtocolId equals protocol_.Id into protocolList
+                from protocol in protocolList.DefaultIfEmpty()
+                join ps_ in db.Scan.ProtocolScans on protocol.Id equals ps_.ProtocolId into pss
+                from ps in pss.DefaultIfEmpty()
+                join scan in db.Scan.Scans on ps.ScanId equals scan.Id //into scanList
+                                                                       //from scan in scanList.DefaultIfEmpty()
+                join sr_ in db.Scan.ScanResults on scan.Id equals sr_.Id into srList
+                from scanResult in srList.DefaultIfEmpty()
+
+                select new HttpScanImageResult
+                {
+                    Id = scan.Id,
+                    Name = scan.Name,
+                    Type = scan.ScanType,
+                    Result = scanResult == null ? null : scanResult.ToHttpScanResult()
+                };
+
+            return result;
+        }
+
+
         public static async Task<StudySchema.Study> ToStudy(this HttpStudy study, BmdDb db, CancellationToken cancel = default)
         {
             var patient = await db.Patient.Patients.Where(p => p.Id == study.PatientId).SingleAsync(cancel);
@@ -53,7 +115,7 @@ namespace BMD.Controllers.Study
             };
         }
 
-        public static HttpStudy ToHttpStudy(this StudySchema.Study study, ScanNameWithType[]? scanNameWithTypes)
+        public static HttpStudy ToHttpStudy(this StudySchema.Study study, HttpScanImageResult[]? scanNameWithTypes)
         {
             return new HttpStudy
             {
