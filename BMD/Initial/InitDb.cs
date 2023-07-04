@@ -52,22 +52,22 @@ namespace BMD.Initial
                             {
                                 Id = Guid.NewGuid(),
                                 Name = "Thin",
-                                TubeCurrentMa = 0,
-                                TubeVoltageKv = 0,
+                                TubeCurrentMa = 12,
+                                TubeVoltageKv = 312,
                             },
                             new ScanSchema.ScanMode
                             {
                                 Id = Guid.NewGuid(),
                                 Name = "Normal",
-                                TubeCurrentMa = 0,
-                                TubeVoltageKv = 0,
+                                TubeCurrentMa = 423,
+                                TubeVoltageKv = 435,
                             },
                             new ScanSchema.ScanMode
                             {
                                 Id = Guid.NewGuid(),
                                 Name = "Fat",
-                                TubeCurrentMa = 0,
-                                TubeVoltageKv = 0,
+                                TubeCurrentMa = 728,
+                                TubeVoltageKv = 2029,
                             },
                         }
                     },
@@ -88,22 +88,22 @@ namespace BMD.Initial
                             {
                                 Id = Guid.NewGuid(),
                                 Name = "Thin",
-                                TubeCurrentMa = 0,
-                                TubeVoltageKv = 0,
+                                TubeCurrentMa = 189,
+                                TubeVoltageKv = 83,
                             },
                             new ScanSchema.ScanMode
                             {
                                 Id = Guid.NewGuid(),
                                 Name = "Normal",
-                                TubeCurrentMa = 0,
-                                TubeVoltageKv = 0,
+                                TubeCurrentMa = 8382,
+                                TubeVoltageKv = 6453,
                             },
                             new ScanSchema.ScanMode
                             {
                                 Id = Guid.NewGuid(),
                                 Name = "Fat",
-                                TubeCurrentMa = 0,
-                                TubeVoltageKv = 0,
+                                TubeCurrentMa = 121,
+                                TubeVoltageKv = 7435,
                             },
                         }
                     }
@@ -134,22 +134,22 @@ namespace BMD.Initial
                             {
                                 Id = Guid.NewGuid(),
                                 Name = "Thin",
-                                TubeCurrentMa = 0,
-                                TubeVoltageKv = 0,
+                                TubeCurrentMa = 8456,
+                                TubeVoltageKv = 956,
                             },
                             new ScanSchema.ScanMode
                             {
                                 Id = Guid.NewGuid(),
                                 Name = "Normal",
-                                TubeCurrentMa = 0,
-                                TubeVoltageKv = 0,
+                                TubeCurrentMa = 41,
+                                TubeVoltageKv = 67324,
                             },
                             new ScanSchema.ScanMode
                             {
                                 Id = Guid.NewGuid(),
                                 Name = "Fat",
-                                TubeCurrentMa = 0,
-                                TubeVoltageKv = 0,
+                                TubeCurrentMa = 43052,
+                                TubeVoltageKv = 53623,
                             },
                         }
                     }
