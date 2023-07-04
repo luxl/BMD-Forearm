@@ -81,7 +81,11 @@ export const ScanParams: FC<{
               }
               onChange={e => {
                 if (scan && scan.scanMode && e) {
-                  updateProtocolByScan({ ...scan, scanMode: { ...scan.scanMode, name: e } })
+                  let scanMode = scanModes.filter(v => v.name === e)
+                  if (scanMode[0]) {
+                    scan.scanMode = scanMode[0]
+                  }
+                  updateProtocolByScan({ ...scan, scanMode: { ...scan.scanMode } })
                 }
               }}
             />

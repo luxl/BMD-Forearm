@@ -1,22 +1,31 @@
 import { DownOutlined, UpOutlined } from "@ant-design/icons";
 import { filterBulder } from "@api/db-filter";
 import { studyApiClient } from "@api/study-api";
-import { A, F, O, pipe } from "@mobily/ts-belt";
+import { CurrentScanIdAtom, ProtocolDetailsAtom, SelectedScanIdAtom } from "@atoms/study/protocol-scan-atom";
+import { A, ADR, F, O, pipe } from "@mobily/ts-belt";
 import { StudyItem } from "@schema/study/study-item-schema";
 import style from "@styles/features/inspect/follow-up-image.module.scss";
-import { Button, Table, Tooltip } from "antd";
+import { Button, Empty, Table, Tooltip, message } from "antd";
 import { ColumnsType } from "antd/es/table";
 import csn from "classnames";
+import { useAtom } from "jotai";
 import { DateTime } from "luxon";
-import { FC, useEffect, useState } from "react";
-import { match } from "ts-pattern";
+import { FC, useEffect, useState, useMemo } from "react";
+import { P, match } from "ts-pattern";
 
 type DataType = { key: string } & StudyItem
+type ScanQueueItem = {
+  scanId: string,
+  type: string
+}
 
 export const FollowUpImage: FC<{ patientId: string, studyId: string }> = ({ patientId, studyId }) => {
+  const [protocolDetails, setProtocolDetails] = useAtom(ProtocolDetailsAtom)
+  const [selectedScanId, setSelectedScanId] = useAtom(SelectedScanIdAtom)
   const [showStudyListStatus, setStudyListStatus] = useState(false)
   const [studyList, setStudyList] = useState<DataType[]>([])
-  const [selectedStudyId, setSelectedStudyId] = useState("") // 根据列表选择的studyId获取随访影像
+  const [selectedStudyId, setSelectedStudyId] = useState("")
+  const [selectedStudyScanImageId, setSelectedStudyScanImageId] = useState("")
   const [scanTypes, setScanTypes] = useState<string[]>([])
 
   useEffect(() => {
@@ -45,17 +54,17 @@ export const FollowUpImage: FC<{ patientId: string, studyId: string }> = ({ pati
       return await studyApiClient.getStudyList(data, { queries: { containScanResult: true } })
     }
     getStudyList().then(data => {
-      // const list = pipe(
-      //   data.value,
-      //   A.filter(s => {
-      //     const scanModes = s.scanNameWithType?.map(v => v.type)
-      //     if (!scanModes) return false
-      //     return match(pipe(scanTypes, A.intersection(scanModes), A.isNotEmpty))
-      //       .with(true, () => true).otherwise(() => false)
-      //   }),
-      // )
-      const x = pipe(
+      const list = pipe(
         data.value,
+        A.filter(s => {
+          const scanModes = s.scanNameWithType?.map(v => v.type)
+          if (!scanModes) return false
+          return match(pipe(scanTypes, A.intersection(scanModes), A.isNotEmpty))
+            .with(true, () => true).otherwise(() => false)
+        }),
+      )
+      const x = pipe(
+        list,
         A.map((s) => {
           return {
             key: s.id,
@@ -68,6 +77,21 @@ export const FollowUpImage: FC<{ patientId: string, studyId: string }> = ({ pati
     }).catch(err => console.log(err.message))
   }, [patientId, scanTypes])
 
+  const scanItems = useMemo(() => {
+    return match(protocolDetails)
+      .with(ADR.CompleteOk(P.select()), p => {
+        return p.scans.filter(s => s.scan.id === selectedScanId).map(s => ({
+          scanId: s.scan.id,
+          type: s.scan.scanType
+        }))
+      })
+      .with(ADR.CompleteError(P.select()), e => {
+        message.error("获取扫描信息失败")
+        return A.makeEmpty<ScanQueueItem>()
+      })
+      .otherwise(() => A.makeEmpty<ScanQueueItem>())
+  }, [protocolDetails])
+
   const setRowClassName = (record: DataType) => {
     return selectedStudyId === record.id ? 'selectedRow' : '';
   }
@@ -75,6 +99,13 @@ export const FollowUpImage: FC<{ patientId: string, studyId: string }> = ({ pati
     return {
       onClick: () => {
         setSelectedStudyId(record.id)
+        if (scanItems && scanItems[0] && scanItems[0].type) {
+          const scan = record.scanNameWithType?.filter(s => s.type === scanItems[0]!.type)
+          if (scan && scan[0] && scan[0].result?.image3DId) {
+            setSelectedStudyScanImageId(scan[0].result.image3DId)
+            console.log("image3DId", scan[0].result.image3DId)
+          }
+        }
       },
     };
   }
@@ -83,7 +114,7 @@ export const FollowUpImage: FC<{ patientId: string, studyId: string }> = ({ pati
     <div className={style.content}>
       <div className={csn(style.left, showStudyListStatus ? style.show : "", studyList.length === 0 ? "hidden" : "")}>
         <div className={csn(style.tableBox, showStudyListStatus ? style.showTable : "", "flex ")}>
-          <div className={csn(style.table, showStudyListStatus ? "" : style.hiddenScrollbar)}>
+          <div className={csn(style.table, !showStudyListStatus ? style.hiddenScrollbar : "",)}>
             <Table
               columns={columns}
               dataSource={studyList}
@@ -100,7 +131,10 @@ export const FollowUpImage: FC<{ patientId: string, studyId: string }> = ({ pati
           </Button>
         </div>
       </div>
-      <div className={style.image}>图像</div>
+      <div className={style.image}>
+        图像
+        {/* <Empty image={Empty.PRESENTED_IMAGE_SIMPLE}></Empty> */}
+      </div>
     </div>
   </div>
 }

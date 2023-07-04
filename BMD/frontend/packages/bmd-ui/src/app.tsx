@@ -10,7 +10,7 @@ import { Maintenance } from "@pages/maintenance";
 import { PatientList } from "@pages/management/patient-list";
 import { Report } from "@pages/report/create-report";
 import { System } from "@pages/system";
-import { ConfigProvider } from "antd";
+import { ConfigProvider, message } from "antd";
 import { Locale } from "antd/es/locale";
 import zhCN from "antd/locale/zh_CN";
 import dayjs from "dayjs";
@@ -146,6 +146,13 @@ function App() {
     </ConfigProvider>
   );
 }
+message.config({
+  top: 100,
+  duration: 2,
+  maxCount: 3,
+  rtl: true,
+  prefixCls: 'my-message',
+});
 const token = {
   borderRadius: 3,
   colorPrimaryBg: "#d8e6d8",
