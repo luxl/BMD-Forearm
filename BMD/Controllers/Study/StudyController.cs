@@ -30,77 +30,24 @@ public class StudyController : ControllerBase
         this._userManager = userManager;
     }
 
-    private IQueryable<HttpStudy> GetHttpStudys(IQueryable<StudySchema.Study> studyQuery)
-    {
-        var fullInfo =
-            from study in studyQuery
-            join sp_ in db.Protocol.StudyProtocols on study.Id equals sp_.StudyId into sps
-            from sp in sps.DefaultIfEmpty()
-            join protocol_ in db.Protocol.Protocols on sp.ProtocolId equals protocol_.Id into protocolList
-            from protocol in protocolList.DefaultIfEmpty()
-            join ps_ in db.Scan.ProtocolScans on protocol.Id equals ps_.ProtocolId into pss
-            from ps in pss.DefaultIfEmpty()
-            join scan_ in db.Scan.Scans on ps.ScanId equals scan_.Id into scanList
-            from scan in scanList.DefaultIfEmpty()
-            select new { study, ScanName = scan.Name, ScanType = scan.ScanType };
 
-        var result =
-             from s in fullInfo.AsEnumerable()
-             group s by s.study.Id into sg
-             select sg.DefaultIfEmpty() into g
-             select g.First().study.ToHttpStudy(
-                 g.Aggregate(
-                     new List<ScanNameWithType>().AsEnumerable(), 
-                     (prev, curr) => curr.ScanType == null || curr.ScanName == null ? prev : prev.Append(new ScanNameWithType {
-                         Name = curr.ScanName,
-                         Type = curr.ScanType
-                     })
-                 ).ToArray());;
-        
-        return result.AsQueryable();
-    }
-    private IQueryable<HttpStudy> GetHttpStudys() => GetHttpStudys(db.Study.Studies);
+    private IQueryable<HttpStudy> GetHttpStudys(bool containScanResult) => db.Study.Studies.GetHttpStudys(db, containScanResult);
 
-    private Task<HttpStudy> GetHttpStudyById(Guid id, CancellationToken cancel = default) => GetHttpStudys(db.Study.Studies.Where(s => s.Id == id)).SingleAsync(cancel);
+    private Task<HttpStudy> GetHttpStudyByIdAsync(Guid id, bool containScanResult, CancellationToken cancel = default) => db.Study.Studies.Where(s => s.Id == id).GetHttpStudys(db, containScanResult).SingleAsync(cancel);
 
 
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpStudy))]
-    public async Task<IActionResult> GetStudy([FromRoute] Guid id, CancellationToken cancel)
+    public async Task<IActionResult> GetStudy([FromRoute] Guid id,  CancellationToken cancel, [FromQuery] bool? containScanResult = true)
     {
         var study = await db.Study.Studies.FindAsync(id, cancel);
         if (study == null)
         {
             return NotFound();
         }
-        return Ok(await GetHttpStudyById(study.Id, cancel));
+        return Ok(await GetHttpStudyByIdAsync(study.Id, containScanResult ?? true, cancel));
     }
 
-    private IQueryable<HttpScanImageResult> GetStudyFullResultImagesByStudy(IQueryable<StudySchema.Study> studyQuery)
-    {
-        var result =
-            from study in studyQuery
-            join sp_ in db.Protocol.StudyProtocols on study.Id equals sp_.StudyId into sps
-            from sp in sps.DefaultIfEmpty()
-            join protocol_ in db.Protocol.Protocols on sp.ProtocolId equals protocol_.Id into protocolList
-            from protocol in protocolList.DefaultIfEmpty()
-            join ps_ in db.Scan.ProtocolScans on protocol.Id equals ps_.ProtocolId into pss
-            from ps in pss.DefaultIfEmpty()
-            join scan in db.Scan.Scans on ps.ScanId equals scan.Id //into scanList
-            //from scan in scanList.DefaultIfEmpty()
-            join sr_ in db.Scan.ScanResults on scan.Id equals sr_.Id into srList
-            from scanResult in srList.DefaultIfEmpty()
-
-            select new HttpScanImageResult
-            { 
-                Id = scan.Id,
-                Name = scan.Name,
-                ScanType = scan.ScanType,
-                Result = scanResult == null ? null : scanResult.ToHttpScanResult()
-            };
-
-        return result;
-    }
 
     [HttpGet("{id}/result-images")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpScanImageResult[]))]
@@ -112,7 +59,7 @@ public class StudyController : ControllerBase
             return NotFound();
         }
 
-        var imgs = await GetStudyFullResultImagesByStudy(db.Study.Studies.Where(s => s.Id == id)).ToArrayAsync(cancel);
+        var imgs = await db.Study.Studies.Where(s => s.Id == id).GetStudyFullResultImagesByStudy(db).ToArrayAsync(cancel);
 
         return Ok(imgs);
     }
@@ -120,11 +67,11 @@ public class StudyController : ControllerBase
     [HttpPost("filter")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(DbPage<HttpStudy[]>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
-    public async Task<IActionResult> Filter(CancellationToken cancel)
+    public async Task<IActionResult> Filter(CancellationToken cancel, [FromQuery] bool? containScanResult = false)
     {
         using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
         {
-            var listToFilter = await GetHttpStudys().ToArrayAsync();
+            var listToFilter = await GetHttpStudys(containScanResult ?? false).ToArrayAsync();
 
 
             return await ControllerTool.FilterMethod(reader, listToFilter.AsQueryable(), fl => fl.OrderByDescending(f => f.CreatedAt), cancel);

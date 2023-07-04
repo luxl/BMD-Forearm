@@ -3,6 +3,7 @@ using BMD.Controllers.Study;
 using BMD.Controllers.Tool;
 using Database.Tools;
 using DataModel;
+using HQLHttpLibrary;
 using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Dynamic.Core;
@@ -26,45 +27,9 @@ public class ProtocolController : ControllerBase
         this.db = db;
     }
 
-    private IQueryable<HttpHQLProtocol > GetHttpProtocols(IQueryable<ProtocolSchema.Protocol> protocolQuery)
-    {
-        var fullInfo =
-            from protocol in protocolQuery
-            join ps_ in db.Scan.ProtocolScans on protocol.Id equals ps_.ProtocolId into pss
-            from ps in pss.DefaultIfEmpty()
-            join scan_ in db.Scan.Scans on ps.ScanId equals scan_.Id into scans
-            from scan in scans.DefaultIfEmpty()
-            join sr_ in db.Scan.ScanResults on scan.Id equals sr_.Id into srs
-            from scanResult in srs.DefaultIfEmpty()
-            join sm in db.Scan.ScanModes on scan.FinalScanModeId equals sm.Id into sms
-            from scanMode in sms.DefaultIfEmpty()
-            select new { protocol, ps.Index, scan, scanResult, scanMode };
+    private IQueryable<HttpHQLProtocol> GetHttpProtocols() => db.Protocol.Protocols.GetHttpProtocols(db);
 
-        var result =
-            from protocolWithScan in fullInfo.AsEnumerable()
-            group protocolWithScan by protocolWithScan.protocol.Id into psg
-            select psg.DefaultIfEmpty() into g
-            select
-                g
-                    .First()
-                    .protocol
-                    .ToHttpProtocol(
-                        g.Aggregate(
-                            Array.Empty<HttpProtocolScan>().AsEnumerable(),
-                            (prev, curr) =>
-                                curr.scan == null
-                                ? prev
-                                : prev.Append(new HttpProtocolScan
-                                {
-                                    Index = curr.Index,
-                                    Scan = curr.scan.ToHttpScan(curr.scanMode,curr.scanResult)
-                                })).ToArray()
-                    );
-        return result.AsQueryable();
-    }
-    private IQueryable<HttpHQLProtocol> GetHttpProtocols() => GetHttpProtocols(db.Protocol.Protocols);
-
-    private Task<HttpHQLProtocol> GetHttpProtocolById(Guid id, CancellationToken cancel = default) => GetHttpProtocols(db.Protocol.Protocols.Where(p => p.Id == id)).SingleAsync(cancel);
+    private Task<HttpHQLProtocol> GetHttpProtocolByIdAsync(Guid id, CancellationToken cancel = default) => db.Protocol.Protocols.Where(p => p.Id == id).GetHttpProtocols(db).SingleAsync(cancel);
 
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpHQLProtocol))]
@@ -75,7 +40,7 @@ public class ProtocolController : ControllerBase
         {
             return NotFound();
         }
-        return Ok(await GetHttpProtocolById(p.Id, cancel));
+        return Ok(await GetHttpProtocolByIdAsync(p.Id, cancel));
     }
 
     [HttpPost("filter")]
@@ -102,7 +67,7 @@ public class ProtocolController : ControllerBase
     public async Task<IActionResult> GetTemplates(CancellationToken cancel)
     {
         var templateQuery = ProtocolTemplateQuery();
-        var result = await GetHttpProtocols(templateQuery).ToArrayAsync(cancel);
+        var result = await templateQuery.GetHttpProtocols(db).ToArrayAsync(cancel);
         return Ok(result);
     }
 
@@ -114,7 +79,7 @@ public class ProtocolController : ControllerBase
         using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
         {
             var templateQuery = ProtocolTemplateQuery();
-            var listToFilter = await GetHttpProtocols(templateQuery).ToArrayAsync();
+            var listToFilter = await templateQuery.GetHttpProtocols(db).ToArrayAsync();
             return await ControllerTool.FilterMethod(reader, listToFilter.AsQueryable(), null, cancel);
         }
     }

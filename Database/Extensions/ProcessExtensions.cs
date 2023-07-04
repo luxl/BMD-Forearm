@@ -152,6 +152,8 @@ namespace DataModel
         #endregion
 
         #region Find
+        public static IQueryable<AnalysisProcess> FindByAnalysisId(this ITable<AnalysisProcess> table, Guid analysisId, CancellationToken cancel = default)
+            => table.Where(ap => ap.AnalysisId == analysisId);
         public static Task<AnalysisProcess[]> FindByAnalysisIdAsync(this ITable<AnalysisProcess> table, Guid analysisId, CancellationToken cancel = default)
             => table.Where(ap => ap.AnalysisId == analysisId).ToArrayAsync(cancel);
 
