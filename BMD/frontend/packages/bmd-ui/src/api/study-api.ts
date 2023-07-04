@@ -9,9 +9,12 @@ import { RedirectToLoginPlugin } from "./redirect-to-login-plugin";
 const getStudyByPatientEndPoint = makeEndpoint({
   method: "post",
   alias: "getStudyList",
-  path: "/api/Study/filter",
+  path: "/api/Study/filter?containScanResult",
   response: StudyResponseSchema,
-  parameters: [{ name: "study-patient", type: "Body", schema: dBFilterSchema }]
+  parameters: [
+    { name: "study-patient", type: "Body", schema: dBFilterSchema },
+    { name: "containScanResult", type: "Query", schema: z.boolean() },
+  ]
 })
 const deleteStudyEndPoint = makeEndpoint({
   method: "delete",
