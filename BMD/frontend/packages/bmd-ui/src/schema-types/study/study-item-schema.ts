@@ -17,8 +17,13 @@ export const studyItemSchema = z.object({
   createdAt: luxonDate.nullable(),
   scanNameWithType: z.array(
     z.object({
+      id: z.string().uuid(),
       name: z.string().nullable(),
       type: z.string().nullable(),
+      result: z.object({
+        rawDataBlobId: z.string().uuid(),
+        image3DId: z.string().uuid()
+      })
     })
   ).nullable()
 })

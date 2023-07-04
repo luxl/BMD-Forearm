@@ -6,6 +6,7 @@ import { OperatorItem } from "@schema/operator/operator-schema";
 import { PatientStudyItem, RiskFactorItem, riskFactorItemMap } from "@schema/patient/patient-item-schema";
 import { StudyItem } from "@schema/study/study-item-schema";
 import style from "@styles/features/inspect/checking-information.module.scss";
+import { Empty } from "antd";
 import csn from "classnames";
 import { DateTime } from "luxon";
 import { FC, useEffect, useMemo, useState } from "react";
@@ -109,6 +110,8 @@ export const StudyInformation: FC<{ studyId: string, }> = ({
         {riskFactorList ? riskFactorList.map((v, i) => {
           return <div className={style.item} key={i}>{v}</div>
         }) : ""}
+        {riskFactorList && riskFactorList.length === 0 ?
+          <Empty className={style.empty} image={Empty.PRESENTED_IMAGE_SIMPLE} /> : ""}
       </div>
     </div>
     <div className={csn(style.info, style.check, "flex wrap")}>

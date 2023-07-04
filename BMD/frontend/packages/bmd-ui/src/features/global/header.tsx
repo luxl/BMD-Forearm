@@ -29,7 +29,7 @@ export const Header: FC<{}> = () => {
               try {
                 await userApiClient.logout(undefined).then(() => {
                   message.success("退出登录成功")
-                  setLocation("/login", {replace: true})
+                  setLocation("/login", { replace: true })
 
                 }).catch((err: any) => {
                   console.log(err.message)
@@ -48,22 +48,22 @@ export const Header: FC<{}> = () => {
   ];
   return <div className={csn(style.main, "flex a-center j-between")}>
     <div className={csn(style.home, "flex a-center j-center")}>
-      <div className={style.logo}>
+      <div className={style.logo} onClick={e => {
+        match(location.search("/inspect/study/") > -1)
+          .with(true, () => {
+            message.error("禁止跳转，请按照扫描步骤结束检查")
+          })
+          .otherwise(() => {
+            setLocation("/home")
+          })
+      }}>
         <img src={LogoImg} />
       </div>
-      <div className={style.icon}>
-        <div onClick={e => {
-          match(location.search("/inspect/study/") > -1)
-            .with(true, () => {
-              message.error("禁止跳转，请按照扫描步骤结束检查")
-            })
-            .otherwise(() => {
-              setLocation("/home")
-            })
-        }}>
+      {/* <div className={style.icon}>
+        <div>
           <HomeIcon />
         </div>
-      </div>
+      </div> */}
     </div>
     <div className={style.user}>
       <Dropdown menu={{ items }} >

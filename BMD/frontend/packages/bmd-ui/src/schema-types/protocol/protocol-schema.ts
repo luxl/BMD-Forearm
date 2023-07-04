@@ -54,7 +54,7 @@ export const ScanTypeZh = {
   [ScanType.LeftFemur]: "左侧股骨",
   [ScanType.BiFemur]: "双股骨",
   [ScanType.Hand]: "手",
-  [ScanType.OrthopedicHip]: "矫形髓",
+  [ScanType.OrthopedicHip]: "矫形髋",
   [ScanType.OrthostaticSpine]: "正位脊柱",
   [ScanType.AtypicalFemurFracture]: "非典型股骨骨折",
 }
