@@ -56,7 +56,7 @@ namespace BMD.Controllers.Protocol
                                     : prev.Append(new HttpProtocolScan
                                     {
                                         Index = curr.Index,
-                                        Scan = curr.scan.ToHttpScan(curr.scanMode,curr.scanProcess.ToHttpScanProcess(curr.process), curr.scanResult)
+                                        Scan = curr.scan.ToHttpScan(curr.scanMode,curr.scanProcess?.ToHttpScanProcess(curr.process), curr.scanResult)
                                     })).ToArray()
                         );
             return result.AsQueryable();
