@@ -23,7 +23,7 @@ export const studyItemSchema = z.object({
       result: z.object({
         rawDataBlobId: z.string().uuid(),
         image3DId: z.string().uuid()
-      })
+      }).nullable()
     })
   ).nullable()
 })

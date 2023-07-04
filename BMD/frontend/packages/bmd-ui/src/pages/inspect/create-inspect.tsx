@@ -26,7 +26,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
   const [dateTime, setDateTime] = useState(DateTime.now())
   const [studyId, setStudyId] = useState(uuidv4())
   const [protocolId, setProtocolId] = useState("")
-  const [protocolType, setProtocolType] = useState<string[]>([])
+  const [protocolType, setProtocolType] = useState("")
   const [protocolList, setProtocolList] = useState<protocolTemplate>([])
   const [operatorId, setOperatorId] = useState("")
   const [operatorList, setOperatorList] = useState<OperatorItem[]>([])
@@ -136,11 +136,23 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
     )
   }, [protocolId])
 
+  const selectProtocol = (types: string) => {
+    setProtocolType(types)
+    let protocol = pipe(
+      protocolList,
+      A.filter(v => v.scans.flatMap(s => s.scan.scanType).join("With") === types)
+    )
+    if (protocol[0]) {
+      setProtocolId(protocol[0].id)
+    } else {
+      setProtocolId("")
+    }
+  }
   return <div className={csn(style.main, "flex")}>
     <div className={style.protocol}>
       <div className={style.theme}>检查项目</div>
       <div className={csn(style.bodyContent, "flex")}>
-        <ProtocolSelect />
+        <ProtocolSelect types={protocolType} onChange={selectProtocol} />
         <div className={csn(style.list)}>
           {protocolList.map((v, i) => {
             return <div className={csn(style.item, protocolId === v.id ? style.active : "", "flex a-center")} key={i}
@@ -151,7 +163,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                   A.filter(s => s !== null),
                   F.toMutable
                 )
-                setProtocolType(list)
+                setProtocolType(list.join("With"))
                 setProtocolId(v.id)
               }}>
               <div className={style.icon}><VectorIcon /></div>

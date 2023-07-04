@@ -45,17 +45,17 @@ export const FollowUpImage: FC<{ patientId: string, studyId: string }> = ({ pati
       return await studyApiClient.getStudyList(data, { queries: { containScanResult: true } })
     }
     getStudyList().then(data => {
-      const list = pipe(
-        data.value,
-        A.filter(s => {
-          const scanModes = s.scanNameWithType?.map(v => v.type)
-          if (!scanModes) return false
-          return match(pipe(scanTypes, A.intersection(scanModes), A.isNotEmpty))
-            .with(true, () => true).otherwise(() => false)
-        }),
-      )
+      // const list = pipe(
+      //   data.value,
+      //   A.filter(s => {
+      //     const scanModes = s.scanNameWithType?.map(v => v.type)
+      //     if (!scanModes) return false
+      //     return match(pipe(scanTypes, A.intersection(scanModes), A.isNotEmpty))
+      //       .with(true, () => true).otherwise(() => false)
+      //   }),
+      // )
       const x = pipe(
-        list,
+        data.value,
         A.map((s) => {
           return {
             key: s.id,
