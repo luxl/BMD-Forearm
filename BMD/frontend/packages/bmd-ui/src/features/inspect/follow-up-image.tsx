@@ -3,7 +3,7 @@ import { filterBulder } from "@api/db-filter";
 import { studyApiClient } from "@api/study-api";
 import { CurrentScanIdAtom, ProtocolDetailsAtom, SelectedScanIdAtom } from "@atoms/study/protocol-scan-atom";
 import { A, ADR, F, O, pipe } from "@mobily/ts-belt";
-import { StudyItem } from "@schema/study/study-item-schema";
+import { StudyItem, StudyProtocolItem } from "@schema/study/study-item-schema";
 import style from "@styles/features/inspect/follow-up-image.module.scss";
 import { Button, Empty, Table, Tooltip, message } from "antd";
 import { ColumnsType } from "antd/es/table";
@@ -34,9 +34,10 @@ export const FollowUpImage: FC<{ patientId: string, studyId: string }> = ({ pati
     }
     getStudyItem().then(data => {
       const scanTypes = pipe(
-        data.scanNameWithType,
+        data.protocols,
         O.fromNullable,
-        O.flatMap(s => s.map(v => v.type ? v.type : "")),
+        O.flatMap(A.head),
+        O.flatMap(s => s.scans?.flatMap(v => v.type ? v.type : "")),
         O.getWithDefault([] as string[]),
         F.toMutable
       )
@@ -57,7 +58,7 @@ export const FollowUpImage: FC<{ patientId: string, studyId: string }> = ({ pati
       const list = pipe(
         data.value,
         A.filter(s => {
-          const scanModes = s.scanNameWithType?.map(v => v.type)
+          const scanModes = s.protocols?.flatMap(v => v.scans?.flatMap(s => s.type))
           if (!scanModes) return false
           return match(pipe(scanTypes, A.intersection(scanModes), A.isNotEmpty))
             .with(true, () => true).otherwise(() => false)
@@ -100,7 +101,7 @@ export const FollowUpImage: FC<{ patientId: string, studyId: string }> = ({ pati
       onClick: () => {
         setSelectedStudyId(record.id)
         if (scanItems && scanItems[0] && scanItems[0].type) {
-          const scan = record.scanNameWithType?.filter(s => s.type === scanItems[0]!.type)
+          const scan = record.protocols?.flatMap(s => s.scans?.filter(v => v.type === scanItems[0]!.type))
           if (scan && scan[0] && scan[0].result?.image3DId) {
             setSelectedStudyScanImageId(scan[0].result.image3DId)
             console.log("image3DId", scan[0].result.image3DId)
@@ -141,12 +142,12 @@ export const FollowUpImage: FC<{ patientId: string, studyId: string }> = ({ pati
 const columns: ColumnsType<DataType> = [
   {
     title: '检查项目',
-    dataIndex: 'scanNameWithType',
-    key: 'scanNameWithType',
+    dataIndex: 'protocols',
+    key: 'protocols',
     width: 180,
-    render: (scanNameWithType: { name: string, type: string }[]) => <div>
-      <Tooltip title={scanNameWithType.map(v => v.name).join("+")}>
-        <div className={style.scanName}>{scanNameWithType.map(v => v.name).join("+")}</div>
+    render: (protocols: StudyProtocolItem[]) => <div>
+      <Tooltip title={protocols.flatMap(v => v.scans?.flatMap(v => v.name)).join("+")}>
+        <div className={style.scanName}>{protocols.flatMap(v => v.scans?.flatMap(v => v.name)).join("+")}</div>
       </Tooltip>
     </div>,
   },

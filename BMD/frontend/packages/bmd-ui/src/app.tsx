@@ -1,6 +1,6 @@
 import { Footer } from "@features/global/footer";
 import { Header } from "@features/global/header";
-import { Analysis } from "@pages/analysis/create-analysis";
+import { Analysis } from "@pages/analysis/analysis";
 import { Control } from "@pages/control";
 import { Home } from "@pages/home";
 import { CreateInspect, } from "@pages/inspect/create-inspect";
@@ -93,11 +93,12 @@ function App() {
       },
       {
         title: "查看分析",
-        url: "/analysis/:studyId",
+        url: "/analysis/study/:studyId/protocol/:protocolId",
         component: (params) => (
           <div className="app-content">
             <Analysis
               studyId={params.studyId}
+              protocolId={params.protocolId}
             />
           </div>
         )

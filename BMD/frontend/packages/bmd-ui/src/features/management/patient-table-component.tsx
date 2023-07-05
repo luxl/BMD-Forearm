@@ -74,7 +74,11 @@ export const PatientTableComponent: FC<{}> = () => {
     return {
       onClick: () => {
         if (record.id === selectedPatientIds?.patient_id) return
-        setSelectedPatientIds({ patient_id: record.id, study_id: null })
+        setSelectedPatientIds({
+          patient_id: record.id,
+          study_id: null,
+          protocol_id: null,
+        })
       },
     };
   }

@@ -1,4 +1,5 @@
 import { DoubleRightOutlined, PauseCircleOutlined, PlayCircleOutlined } from "@ant-design/icons";
+import { scanApiClient } from "@api/scan-api";
 import { scanFlowApiClient } from "@api/scan-flow";
 import ControlPositionIcon from "@assets/icons/inspect/control-position.svg";
 import ScanFinishIcon from "@assets/icons/inspect/scan-finish.svg";
@@ -9,7 +10,7 @@ import {
   ScanStatusAtom,
   getProtocolDetailFromResult
 } from "@atoms/study/protocol-scan-atom";
-import { A, D, O, pipe } from "@mobily/ts-belt";
+import { A, D, F, O, pipe } from "@mobily/ts-belt";
 import style from "@styles/features/inspect/check-control.module.scss";
 import { Button, message } from "antd";
 import csn from "classnames";
@@ -21,6 +22,7 @@ const PreScanGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
   const [scanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
   const [isRequestStatus, setRequestStatus] = useState(false)
+  const protocolDetails = useAtomValue(ProtocolDetailsAtom)
 
   return <>
     <Button disabled={isRequestStatus} className={csn(style.btn, style.primary)} type="primary" size="large" icon={<PlayCircleOutlined />}
@@ -34,6 +36,25 @@ const PreScanGroup: FC = () => {
             setRequestStatus(false)
             message.error("开始扫描错误：", err.message)
           })
+        const scan = pipe(
+          getProtocolDetailFromResult(protocolDetails),
+          O.flatMap(p => pipe(
+            p.scans,
+            A.find(s => s.scan.id === currentScanId),
+            O.map(s => s.scan)
+          )),
+          F.toMutable
+        )
+        if (scan && scan.scanMode)
+          await scanApiClient.setScan({
+            id: scan.id,
+            name: scan.name,
+            description: scan.description,
+            scanType: scan.scanType,
+            scanLengthMm: scan.scanLengthMm,
+            scanWidthMm: scan.scanWidthMm,
+            finalScanModeId: scan.scanMode.id
+          }).catch(err => message.error("保存扫描参数失败"))
       }}
     >开始扫描</Button>
   </>

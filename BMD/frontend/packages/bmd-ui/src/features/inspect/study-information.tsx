@@ -118,8 +118,8 @@ export const StudyInformation: FC<{ studyId: string, }> = ({
       <div className={csn(style.item, "flex")} >
         <div className={style.title}>检查项目</div>
         <div className={csn(style.desc, "ellipsis")}
-          title={study?.scanNameWithType?.map(v => v.name).join("+")}>
-          {study?.scanNameWithType?.map(v => v.name).join("+")}</div>
+          title={study?.protocols?.flatMap(v => v.scans ? v.scans.flatMap(s => s.name) : "").join("+")}>
+          {study?.protocols?.flatMap(v => v.scans ? v.scans.flatMap(s => s.name) : "").join("+")}</div>
       </div>
       <div className={csn(style.item, "flex")}>
         <div className={style.title}>检查ID</div>
