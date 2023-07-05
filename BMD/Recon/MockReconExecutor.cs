@@ -1,0 +1,124 @@
+using BMDControlClient;
+using DataModel;
+using Storage;
+
+namespace BMD.Recon;
+
+public class MockReconExecutor: IReconExecutor
+{
+    private byte _idx = 20;
+    
+    public async Task<DoubleEnergyImage> DoRecon(IEnumerable<RawImageData> rowData, ScanContext scanContext)
+    {
+        _idx++;
+        if (_idx > 30)
+        {
+            _idx = 20;
+        }
+        
+        var highImageId = Guid.NewGuid();
+        var shape = CalcShape(scanContext, highImageId);
+        var affine = CalcAffine(scanContext, highImageId);
+        var highEnergyMeta = new IStorage.Image.ImageMeta(
+            new ImageSchema.Image
+            {
+                Id = highImageId,
+                DataType = "<i2"
+            },
+            affine,
+            shape
+        );
+        var highEnergyData = new short[shape.X * shape.Z];
+        for (int i = 0; i < shape.Z; i++)
+        {
+            for (int j = 0; j < shape.X; j++)
+            {
+                highEnergyData[i * shape.X + j] = (short)(_idx * _idx);
+            }
+        }
+
+        var highImage = new BmdImage
+        {
+            ImageMeta = highEnergyMeta,
+            ImageData = highEnergyData
+        };
+        var lowImageId = Guid.NewGuid();
+        var lowEnergyMeta = new IStorage.Image.ImageMeta(
+            new ImageSchema.Image
+            {
+                Id = lowImageId,
+                DataType = "<i2"
+            },
+            affine, 
+            shape
+        );
+        var lowEnergyData = new short[shape.X * shape.Z];
+        for (int i = 0; i < shape.Z; i++)
+        {
+            var x = _idx - 9;
+            for (int j = 0; j < shape.X; j++)
+            {
+                lowEnergyData[i * shape.X + j] = (short)(x * x);
+            }
+        }
+
+        var lowImage = new BmdImage
+        {
+            ImageMeta = lowEnergyMeta,
+            ImageData = lowEnergyData
+        };
+
+        return new DoubleEnergyImage
+        {
+            ScanId = Guid.Parse(scanContext.ScanParam.ScanId),
+            HighEnergyImage = highImage,
+            LowEnergyImage = lowImage
+        };
+    }
+
+    private ImageSchema.ImageAffine CalcAffine(ScanContext scanContext, Guid imgId)
+    {
+        var affine = new ImageSchema.ImageAffine
+        {
+            Id = imgId,
+            M11 = 0,
+            M12 = 0,
+            M13 = 0,
+            M14 = 0,
+            M21 = 0,
+            M22 = 0,
+            M23 = 0,
+            M24 = 0,
+            M31 = 0,
+            M32 = 0,
+            M33 = 0,
+            M34 = 0,
+            M41 = 0,
+            M42 = 0,
+            M43 = 0,
+            M44 = 1
+        };
+        affine.M11 = scanContext.ScanParam.ScanWidth;
+        affine.M22 = 1;
+        affine.M33 = DetectorFactors.Length;
+
+        affine.M14 = (scanContext.RowScanResult.ArmStartPos + scanContext.RowScanResult.ArmEndPos) / 2;
+        affine.M24 = 800;
+        affine.M34 = scanContext.RowScanResult.TablePos;
+
+        return affine;
+    }
+
+    private ImageSchema.ImageShape CalcShape(ScanContext scanContext, Guid imgId)
+    {
+        var shape = new ImageSchema.ImageShape
+        {
+            Id = imgId,
+            X = (int)Math.Floor(Math.Abs((scanContext.RowScanResult.ArmEndPos - scanContext.RowScanResult.ArmStartPos)) / DetectorFactors.Width) + 1 ,
+            Y = 1,
+            Z = 64
+        };
+        
+        return shape;
+    }
+}

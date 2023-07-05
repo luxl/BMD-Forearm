@@ -81,7 +81,10 @@ message RawImageData {
 message RowScanFinished {
     string scan_id = 1;
     int32 code = 2;
-    string desc = 3;
+    float arm_start_pos = 3;
+    float arm_end_pos = 4;
+    float table_pos = 5;
+    string desc = 6;
 }
 
 message ScanResult {

@@ -3,15 +3,43 @@ using Storage;
 
 namespace BMD.Recon;
 
+public static class DetectorFactors
+{
+    public const float Width = (float)4.070;
+    public const float Length = (float)63.464;
+}
+
 public record BmdImage
 {
     public IStorage.Image.ImageMeta ImageMeta { get; init; }
     public short[] ImageData { get; init; }
 }
 
+public record DoubleEnergyImage
+{
+    public Guid ScanId { get; init; }
+    public BmdImage HighEnergyImage { get; init; }
+    public BmdImage LowEnergyImage { get; init; }
+}
+
+public record ScanContext
+{
+    public StartScanReq ScanParam { get; init; }
+    public RowScanFinished RowScanResult { get; init; }
+}
+
+public interface IReconExecutor
+{
+    public Task<DoubleEnergyImage> DoRecon(IEnumerable<RawImageData> rowData, ScanContext scanContext);
+}
+
 public interface IReconFlow
 {
-    public Task<BmdImage> DoRecon(IEnumerable<RawImageData> rowData, float scanWidth);
     public Task StopRecon();
-    public IObservable<BmdImage> BmdImageStream();
+    /// image of one row scan data
+    public IObservable<DoubleEnergyImage> OneRowBmdImageStream();
+    /// one row by one row appended images
+    public IObservable<DoubleEnergyImage> AccumulatedBmdImageStream();
+    /// final image of a scan
+    public IObservable<DoubleEnergyImage> BmdImageStream();
 }
