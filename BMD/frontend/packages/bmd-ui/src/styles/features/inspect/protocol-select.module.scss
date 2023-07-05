@@ -1,0 +1,190 @@
+@import "../../global/colors.scss";
+.body {
+  position: relative;
+  flex: 1;
+  border: 1px solid #e7e7e7;
+  border-radius: 6px;
+  padding: 2.4rem;
+  .left,
+  .right {
+    height: 100%;
+    .item {
+      position: relative;
+      width: 14.8rem;
+      height: 24rem;
+      background: #eeeeee;
+      border: 1px solid #dcdcdc;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  .left,
+  .right {
+    .item {
+      transition: all 0.2s linear;
+      .desc {
+        position: absolute;
+        padding: 0.8rem 0;
+        background: #eee;
+        border-radius: 3px;
+        font-size: 1.6rem;
+        color: rgba(0, 0, 0, 0.9);
+        opacity: 0;
+        transition: all 0.2s linear;
+        text-align: center;
+        z-index: 1;
+      }
+      &:hover {
+        cursor: pointer;
+        .desc {
+          opacity: 1;
+        }
+      }
+      &.active {
+        background: $protocolActive;
+        border-color: $main;
+        cursor: pointer;
+        .desc {
+          background: $tintMain;
+          opacity: 1;
+        }
+      }
+    }
+  }
+  .left {
+    .item {
+      .desc {
+        left: 15.6rem;
+        top: 1rem;
+        width: 11.2rem;
+      }
+    }
+  }
+  .right {
+    .item {
+      .desc {
+        right: 15.6rem;
+        top: 1rem;
+        width: 11.2rem;
+      }
+      .lateralSpineOrthostaticSpineImg {
+        width: 20.2rem;
+      }
+    }
+  }
+  .center {
+    position: relative;
+    padding: 0 4.4rem;
+    .bodyImg {
+      width: 29.6rem;
+    }
+    .item {
+      position: absolute;
+      background: rgba(231, 232, 235, 0.6);
+      border: 1px solid #dcdcdc;
+      border-radius: 3px;
+      cursor: pointer;
+      .desc {
+        position: absolute;
+        padding: 0.8rem 0;
+        background: #eee;
+        border-radius: 3px;
+        font-size: 1.6rem;
+        color: rgba(0, 0, 0, 0.9);
+        opacity: 0;
+        transition: all 0.2s linear;
+        text-align: center;
+        z-index: 1;
+      }
+      &:hover {
+        .desc {
+          opacity: 1;
+        }
+      }
+      &.active {
+        background: rgba(227, 249, 233, 0.6);
+        border-color: $main;
+        cursor: pointer;
+        .desc {
+          background: $tintMain;
+          opacity: 1;
+        }
+      }
+      &.orthostaticSpine {
+        top: 23.9rem;
+        left: 17.2rem;
+        width: 4.4rem;
+        height: 6rem;
+        .desc {
+          top: -5.2rem;
+          left: -3.5rem;
+          width: 11.2rem;
+        }
+      }
+      &.hand {
+        top: 33.3rem;
+        left: 4.8rem;
+        width: 6rem;
+        height: 9rem;
+        .desc {
+          top: 10.4rem;
+          width: 6.4rem;
+        }
+      }
+      &.leftFemur {
+        top: 31.7rem;
+        left: 12.8rem;
+        width: 4.4rem;
+        height: 7.2rem;
+        .desc {
+          top: 8rem;
+          left: -2rem;
+          width: 11.2rem;
+        }
+      }
+      &.rightFemur {
+        top: 31.7rem;
+        left: 21.3rem;
+        width: 4.4rem;
+        height: 7.2rem;
+        .desc {
+          top: 8rem;
+          right: -2rem;
+          width: 11.2rem;
+        }
+      }
+      &.forearm {
+        top: 29.3rem;
+        left: 28.6rem;
+        width: 6rem;
+        height: 14.6rem;
+        .desc {
+          top: 15.4rem;
+          left: -1.2rem;
+          width: 8rem;
+        }
+      }
+      &.orthopedicKnee {
+        top: 47rem;
+        left: 9.9rem;
+        width: 18.8rem;
+        height: 7.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 5.3rem;
+        .img {
+          opacity: 0.45;
+        }
+        .desc {
+          top: 8.4rem;
+          left: 6.4rem;
+          width: 8rem;
+        }
+      }
+    }
+  }
+}

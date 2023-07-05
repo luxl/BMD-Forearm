@@ -1,10 +1,10 @@
 import { DownOutlined, UpOutlined } from "@ant-design/icons";
 import { filterBulder } from "@api/db-filter";
 import { studyApiClient } from "@api/study-api";
-import { A, D, F, O, pipe } from "@mobily/ts-belt";
+import { A, F, O, pipe } from "@mobily/ts-belt";
 import { StudyItem } from "@schema/study/study-item-schema";
 import style from "@styles/features/inspect/follow-up-image.module.scss";
-import { Button, Table, Tooltip, message } from "antd";
+import { Button, Table, Tooltip } from "antd";
 import { ColumnsType } from "antd/es/table";
 import csn from "classnames";
 import { DateTime } from "luxon";
@@ -17,39 +17,45 @@ export const FollowUpImage: FC<{ patientId: string, studyId: string }> = ({ pati
   const [showStudyListStatus, setStudyListStatus] = useState(false)
   const [studyList, setStudyList] = useState<DataType[]>([])
   const [selectedStudyId, setSelectedStudyId] = useState("") // 根据列表选择的studyId获取随访影像
+  const [scanTypes, setScanTypes] = useState<string[]>([])
 
   useEffect(() => {
     const getStudyItem = async () => {
       return await studyApiClient.getStudyItem({ params: { id: studyId } })
     }
-    const getStudyList = async () => {
-      const data = filterBulder<StudyItem>()
-        .Where(p => patientId ? p("patientId", "==", patientId) : p(true))
-        .Done()
-      return await studyApiClient.getStudyList(data)
-    }
-    let scanNameWithType: string[] = []
     getStudyItem().then(data => {
-      scanNameWithType = pipe(
+      const scanTypes = pipe(
         data.scanNameWithType,
         O.fromNullable,
         O.flatMap(s => s.map(v => v.type ? v.type : "")),
         O.getWithDefault([] as string[]),
         F.toMutable
       )
+      setScanTypes(scanTypes)
     }).catch(err => console.log(err.message))
+
+  }, [studyId])
+
+  useEffect(() => {
+    const getStudyList = async () => {
+      const data = filterBulder<StudyItem>()
+        .Where(p => patientId ? p("patientId", "==", patientId) : p(true))
+        .Where(p => studyId ? p("id", "!=", studyId) : p(true))
+        .Done()
+      return await studyApiClient.getStudyList(data, { queries: { containScanResult: true } })
+    }
     getStudyList().then(data => {
-      const list = pipe(
-        data.value,
-        A.filter(s => {
-          const scanModes = s.scanNameWithType?.map(v => v.type)
-          if (!scanModes) return false
-          return match(pipe(scanNameWithType, A.intersection(scanModes), A.isNotEmpty))
-            .with(true, () => true).otherwise(() => false)
-        }),
-      )
+      // const list = pipe(
+      //   data.value,
+      //   A.filter(s => {
+      //     const scanModes = s.scanNameWithType?.map(v => v.type)
+      //     if (!scanModes) return false
+      //     return match(pipe(scanTypes, A.intersection(scanModes), A.isNotEmpty))
+      //       .with(true, () => true).otherwise(() => false)
+      //   }),
+      // )
       const x = pipe(
-        list,
+        data.value,
         A.map((s) => {
           return {
             key: s.id,
@@ -60,7 +66,7 @@ export const FollowUpImage: FC<{ patientId: string, studyId: string }> = ({ pati
       )
       setStudyList(x)
     }).catch(err => console.log(err.message))
-  }, [patientId])
+  }, [patientId, scanTypes])
 
   const setRowClassName = (record: DataType) => {
     return selectedStudyId === record.id ? 'selectedRow' : '';

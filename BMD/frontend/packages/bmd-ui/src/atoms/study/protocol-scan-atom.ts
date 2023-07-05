@@ -1,10 +1,32 @@
 import { ProtocolItem, scanStatus } from "@schema/protocol/protocol-schema";
 import { RESET, atomWithReset } from "jotai/utils";
 import { atom } from "jotai/vanilla";
-import {A, ADR, D, O, pipe} from "@mobily/ts-belt";
-import {match, P} from "ts-pattern";
-import {useAtom} from "jotai/react";
-import {ScanItem} from "@schema/protocol/scan-schema.ts";
+import { A, ADR, D, O, pipe } from "@mobily/ts-belt";
+import { match, P } from "ts-pattern";
+import { useAtom } from "jotai/react";
+import { ScanItem } from "@schema/protocol/scan-schema.ts";
+
+export type ProtocolType =
+  "LateralSpine" | "OrthopedicKnee" | "RightFemur" | "FullBody" | "SmallAnimal" | "Forearm" | "Kid" | "LeftFemur" | "BiFemur" | "Hand" | "OrthopedicHip" | "OrthostaticSpine" | "AtypicalFemurFracture" | "LeftFemurWithOrthostaticSpine"
+
+
+export const ProtocolTypeZh: Record<ProtocolType, string> = {
+  LateralSpine: "侧位脊柱",
+  OrthopedicKnee: "矫形膝",
+  RightFemur: "右侧股骨",
+  FullBody: "全身",
+  SmallAnimal: "小动物",
+  Forearm: "前臂",
+  Kid: "儿童",
+  LeftFemur: "左侧股骨",
+  BiFemur: "双股骨",
+  Hand: "手",
+  OrthopedicHip: "矫形髋",
+  OrthostaticSpine: "正位脊柱",
+  AtypicalFemurFracture: "非典型股骨骨折",
+  LeftFemurWithOrthostaticSpine: "左侧股骨+正位脊柱",
+
+}
 
 export type ScanStatus =
   | "locating"
@@ -61,7 +83,7 @@ export const UpdateProtocolByScanAtom = atom(null,
         .with(ADR.CompleteOk(P.select()), p => {
           const newP = {
             ...p,
-            scans: p.scans.map(s => s.scan.id === scanItem.id ? ({index: s.index, scan: scanItem}) : s)
+            scans: p.scans.map(s => s.scan.id === scanItem.id ? ({ index: s.index, scan: scanItem }) : s)
           }
           return ADR.makeCompleteOk<ProtocolItem, Error>(<ProtocolItem>newP)
         })

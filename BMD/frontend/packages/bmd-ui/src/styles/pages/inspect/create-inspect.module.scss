@@ -4,9 +4,11 @@
   color: rgba(0, 0, 0, 0.9);
   background: #e7e7e7;
   font-size: 1.6rem;
-  .protocol,
+  .protocol {
+    width: 108rem;
+  }
   .preview {
-    width: 50%;
+    flex: 1;
   }
   .protocol {
     padding: 2.4rem;
@@ -20,14 +22,9 @@
     .bodyContent {
       height: calc(100% - 5.6rem);
     }
-    .body {
-      position: relative;
-      flex: 1;
-      border: 1px solid #e7e7e7;
-      border-radius: 6px;
-    }
+
     .list {
-      width: 40rem;
+      width: 28.8rem;
       border: 1px solid #e7e7e7;
       border-radius: 6px;
       margin-left: 1.6rem;
