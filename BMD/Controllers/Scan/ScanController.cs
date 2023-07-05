@@ -8,6 +8,8 @@ using System.Text;
 using static DataModel.ScanSchema;
 using static DataModel.PatientSchema;
 using static DataModel.StudySchema;
+using FSharpPlus.Control;
+using static DataModel.ProtocolSchema;
 
 
 namespace BMD.Controllers.Scan;
@@ -24,23 +26,9 @@ public class ScanController : ControllerBase
         this.db = db;
     }
 
-    private IQueryable<HttpScan> GetHttpScans(IQueryable<ScanSchema.Scan> scanQuery)
-    {
-        var fullInfo =
-            from scan in scanQuery
-            join sr in db.Scan.ScanResults on scan.Id equals sr.Id into srg
-            from scanResult in srg.DefaultIfEmpty()
-            join ssm in db.Scan.ScanScanModes on scan.Id equals ssm.ScanId into ssms
-            from scanScanMode in ssms.DefaultIfEmpty()
-            join sm in db.Scan.ScanModes on scanScanMode.ScanModeId equals sm.Id into sms
-            from scanMode in sms.DefaultIfEmpty()
-            select scan.ToHttpScan(scanMode,scanResult);
+    private IQueryable<HttpScan> GetHttpScans() => db.Scan.Scans.GetHttpScans(db);
 
-        return fullInfo;
-    }
-    private IQueryable<HttpScan> GetHttpScans() => GetHttpScans(db.Scan.Scans);
-
-    private Task<HttpScan> GetHttpScanById(Guid id, CancellationToken cancel = default) => GetHttpScans(db.Scan.Scans.Where(s => s.Id == id)).SingleAsync(cancel);
+    private Task<HttpScan> GetHttpScanByIdAsync(Guid id, CancellationToken cancel = default) => db.Scan.Scans.Where(s => s.Id == id).GetHttpScans(db).SingleAsync(cancel); 
 
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpScan))]
@@ -51,7 +39,7 @@ public class ScanController : ControllerBase
         {
             return NotFound();
         }
-        return Ok(await GetHttpScanById(scan.Id, cancel));
+        return Ok(await GetHttpScanByIdAsync(scan.Id, cancel));
     }
 
     [HttpPost("filter")]
@@ -74,7 +62,7 @@ public class ScanController : ControllerBase
         await scan.InsertToDbAsync(db, cancel);
         var mode = scan.FinalScanModeId == null ? null : await db.Scan.ScanModes.FindAsync(scan.FinalScanModeId.Value, cancel);
 
-        return Ok(scan.ToHttpScan(mode,null));
+        return Ok(scan.ToHttpScan(mode,null,null));
     }
 
     [HttpPut]
@@ -89,7 +77,7 @@ public class ScanController : ControllerBase
         await scan.UpdateDbAsync(db, cancel);
         var mode = scan.FinalScanModeId == null ? null : await db.Scan.ScanModes.FindAsync(scan.FinalScanModeId.Value, cancel);
 
-        return Ok(scan.ToHttpScan(mode,null));
+        return Ok(scan.ToHttpScan(mode,null, null));
     }
 
     [HttpDelete("{id}")]

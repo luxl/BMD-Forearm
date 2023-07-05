@@ -47,7 +47,7 @@ const AsParam = <A,>(a: A) => {
 
 }
 
-type WhereBuilderOperations = ">" | ">=" | "==" | "<" | "<="
+type WhereBuilderOperations = ">" | ">=" | "==" | "<" | "<=" | "!="
 
 const whereBuilder$ = <T,>(): WhereBuilderMaker<T> => <A extends keyof T>(a: A | boolean, op?: WhereBuilderOperations, b?: T[A]): WhereNextBuilder<T> => {
   if (typeof (a) == "boolean") {

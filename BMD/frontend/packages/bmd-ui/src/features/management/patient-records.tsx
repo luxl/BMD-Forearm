@@ -1,7 +1,7 @@
 import { filterBulder } from "@api/db-filter";
 import { studyApiClient } from "@api/study-api";
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom";
-import { A, F, pipe } from "@mobily/ts-belt";
+import { A, F, S, pipe } from "@mobily/ts-belt";
 import { StudyItem } from "@schema/study/study-item-schema";
 import style from "@styles/features/management/patient-records.module.scss";
 import { Button, Popconfirm, Table, Tooltip, message } from "antd";
@@ -11,6 +11,7 @@ import csn from "classnames";
 import { useAtom } from "jotai/react";
 import { DateTime } from "luxon";
 import { FC, useEffect, useState } from "react";
+import { FALSE } from "sass";
 import { useLocation } from "wouter";
 
 type DataType = StudyItem & {
@@ -36,7 +37,7 @@ export const PatientRecords: FC<{}> = () => {
           PageIndex: page
         })
 
-      return await studyApiClient.getStudyList(data)
+      return await studyApiClient.getStudyList(data, { queries: { containScanResult: false } })
     } else {
       return { totalPage: 1, totalCount: 0, value: [] }
     }
@@ -174,7 +175,7 @@ export const PatientRecords: FC<{}> = () => {
         </div>
       }
     },
-  ];
+  ]
   return <div className={style.main}>
     <div className={csn(style.theme, "flex a-center j-between ")}>
       <div className={style.title}>检查记录</div>
@@ -182,7 +183,7 @@ export const PatientRecords: FC<{}> = () => {
         {btnList.map((v, i) => {
           return (<Button className={style.btn} key={i}
             size="large"
-            disabled={v.need === "patientId" ? selectedPatientIds?.patient_id === null : selectedPatientIds?.study_id === null}
+            disabled={v.need === "patientId" ? selectedPatientIds?.patient_id === undefined : selectedPatientIds === undefined || selectedPatientIds?.study_id === null}
             onClick={() => v.url ? setLocation(
               v.need === "patientId" ? v.url + "/create-patient/" + selectedPatientIds?.patient_id :
                 v.url + "/" + selectedPatientIds?.study_id) : ""}

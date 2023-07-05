@@ -2,6 +2,7 @@
 using BMD.Controllers.Scan;
 using DataModel.Types;
 using DataModel;
+using HQLHttpLibrary;
 
 namespace BMD.Controllers.Protocol
 {
@@ -20,6 +21,47 @@ namespace BMD.Controllers.Protocol
     }
     public static class Types
     {
+        public static IQueryable<HttpHQLProtocol> GetHttpProtocols(this IQueryable<ProtocolSchema.Protocol> protocolQuery, BmdDb db)
+        {
+            var fullInfo =
+                from protocol in protocolQuery
+                join ps_ in db.Scan.ProtocolScans on protocol.Id equals ps_.ProtocolId into pss
+                from ps in pss.DefaultIfEmpty()
+                join scan_ in db.Scan.Scans on ps.ScanId equals scan_.Id into scans
+                from scan in scans.DefaultIfEmpty()
+                join sr_ in db.Scan.ScanResults on scan.Id equals sr_.Id into srs
+                from scanResult in srs.DefaultIfEmpty()
+                join sm in db.Scan.ScanModes on scan.FinalScanModeId equals sm.Id into sms
+                from scanMode in sms.DefaultIfEmpty()
+                join procScan_ in db.Process.ScanProcesses on scan.Id equals procScan_.ScanId into procScans
+                from scanProcess in procScans.DefaultIfEmpty()
+                join proc_ in db.Process.Processes on scanProcess.Id equals proc_.Id into processes
+                from process in processes.DefaultIfEmpty()
+                select new { protocol, ps.Index, scan, scanResult, scanMode, scanProcess, process };
+
+            var result =
+                from protocolWithScan in fullInfo.AsEnumerable()
+                group protocolWithScan by protocolWithScan.protocol.Id into psg
+                select psg.DefaultIfEmpty() into g
+                select
+                    g
+                        .First()
+                        .protocol
+                        .ToHttpProtocol(
+                            g.Aggregate(
+                                Array.Empty<HttpProtocolScan>().AsEnumerable(),
+                                (prev, curr) =>
+                                    curr.scan == null
+                                    ? prev
+                                    : prev.Append(new HttpProtocolScan
+                                    {
+                                        Index = curr.Index,
+                                        Scan = curr.scan.ToHttpScan(curr.scanMode,curr.scanProcess?.ToHttpScanProcess(curr.process), curr.scanResult)
+                                    })).ToArray()
+                        );
+            return result.AsQueryable();
+        }
+
         public static HttpHQLProtocol ToHttpProtocol(this ProtocolSchema.Protocol protocols, HttpProtocolScan[]? Scans) =>
             new HttpHQLProtocol
             {
