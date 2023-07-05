@@ -48,7 +48,11 @@ export const Inspect: FC<{
     <div className={style.content}>
       <div className={csn(style.top, "flex")}>
         <div className={style.auxiliary}>
-          {!isLocating ? <CurrentImage /> : <PositionAssistance />}
+          {!isLocating ?
+            // 当前图像
+            <CurrentImage /> :
+            // 定位辅助
+            <PositionAssistance />}
         </div>
         <div className={style.followUp}>
           <FollowUpImage patientId={patientId} studyId={studyId} />

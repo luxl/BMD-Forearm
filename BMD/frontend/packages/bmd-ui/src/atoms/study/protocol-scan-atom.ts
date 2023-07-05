@@ -5,6 +5,7 @@ import { A, ADR, D, O, pipe } from "@mobily/ts-belt";
 import { match, P } from "ts-pattern";
 import { useAtom } from "jotai/react";
 import { ScanItem } from "@schema/protocol/scan-schema.ts";
+import { NodeElement } from "rc-tree/lib/interface";
 
 export type ProtocolType =
   "LateralSpine" | "OrthopedicKnee" | "RightFemur" | "FullBody" | "SmallAnimal" | "Forearm" | "Kid" | "LeftFemur" | "BiFemur" | "Hand" | "OrthopedicHip" | "OrthostaticSpine" | "AtypicalFemurFracture" | "LeftFemurWithOrthostaticSpine"
@@ -25,7 +26,6 @@ export const ProtocolTypeZh: Record<ProtocolType, string> = {
   OrthostaticSpine: "正位脊柱",
   AtypicalFemurFracture: "非典型股骨骨折",
   LeftFemurWithOrthostaticSpine: "左侧股骨+正位脊柱",
-
 }
 
 export type ScanStatus =

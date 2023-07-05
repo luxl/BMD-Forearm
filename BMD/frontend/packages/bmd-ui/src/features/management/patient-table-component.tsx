@@ -4,8 +4,8 @@ import MaleIcon from "@assets/icons/management/male.svg";
 import OtherIcon from "@assets/icons/management/other.svg";
 import { PatientAsyncAtom, PatientAtom, SelectedPatientStudyAtom, } from "@atoms/patient/patient-atom";
 import { PatientFilterAtom, RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms";
-import { A, F, pipe } from "@mobily/ts-belt";
-import { PatientFilterResponse, PatientStudyItem } from "@schema/patient/patient-item-schema";
+import { A, F, O, pipe } from "@mobily/ts-belt";
+import { PatientFilterResponse, PatientStudyItem, SelectedPatientStudy } from "@schema/patient/patient-item-schema";
 import style from "@styles/features/management/patient-table.module.scss";
 import { Button, Popconfirm, Skeleton, Spin, Table, message } from "antd";
 import { ColumnsType } from "antd/es/table";
@@ -54,6 +54,12 @@ export const PatientTableComponent: FC<{}> = () => {
     setPatients(patients.value)
   }, [patients])
 
+  useEffect(() => {
+    return () => {
+      setSelectedPatientIds(O.makeNone<SelectedPatientStudy>())
+    }
+  }, [])
+
   const pageChange: PaginationProps['onChange'] = (page, pageSize) => {
     filter.current_page = page
     filter.page_size = pageSize
@@ -68,7 +74,11 @@ export const PatientTableComponent: FC<{}> = () => {
     return {
       onClick: () => {
         if (record.id === selectedPatientIds?.patient_id) return
-        setSelectedPatientIds({ patient_id: record.id, study_id: null })
+        setSelectedPatientIds({
+          patient_id: record.id,
+          study_id: null,
+          protocol_id: null,
+        })
       },
     };
   }

@@ -1,15 +1,17 @@
 import { scanApiClient } from "@api/scan-api"
 import {
+  CurrentScanIdAtom,
   getProtocolDetailFromResult,
-  ProtocolDetailsAtom, SelectedScanIdAtom, UpdateProtocolByScanAtom
+  ProtocolDetailsAtom, ScanStatusAtom, SelectedScanIdAtom, UpdateProtocolByScanAtom
 } from "@atoms/study/protocol-scan-atom"
 import { A, O, pipe } from "@mobily/ts-belt"
 import { ScanMode } from "@schema/protocol/scan-schema"
 import style from "@styles/features/inspect/checking-params.module.scss"
 import { Input, InputNumber, Select } from "antd"
 import csn from "classnames"
-import { useAtomValue, useSetAtom } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useCallback, useEffect, useMemo, useState } from "react"
+import { match } from "ts-pattern"
 
 export const ScanParams: FC<{
 }> = () => {
@@ -18,6 +20,8 @@ export const ScanParams: FC<{
   const updateProtocolByScan = useSetAtom(UpdateProtocolByScanAtom)
   const [scanModes, setScanModes] = useState<ScanMode[]>([])
   const [scanModeId, setScanModeId] = useState("")
+  const scanStatus = useAtomValue(ScanStatusAtom)
+  const currentScanId = useAtomValue(CurrentScanIdAtom)
 
   const scan = useMemo(() => {
     return pipe(
@@ -56,6 +60,15 @@ export const ScanParams: FC<{
     return voltage + current + 1;
   }, [scanModeId])
 
+  const isLocating = useMemo(() => {
+    return match([scanStatus[currentScanId]]).with(
+      ["locating"],
+      () => {
+        return true
+      }
+    ).otherwise(() => false)
+  }, [scanStatus, currentScanId])
+
   return <div className={style.main}>
     <div className={style.theme}>扫描参数</div>
     <div className={csn(style.group)}>
@@ -72,6 +85,7 @@ export const ScanParams: FC<{
           <div className={style.title}>模式</div>
           <div className={style.input}>
             <Select size="large" value={scan?.scanMode?.name}
+              disabled={!isLocating}
               options={
                 [
                   { label: "标准", value: "Normal" },
@@ -81,7 +95,11 @@ export const ScanParams: FC<{
               }
               onChange={e => {
                 if (scan && scan.scanMode && e) {
-                  updateProtocolByScan({ ...scan, scanMode: { ...scan.scanMode, name: e } })
+                  let scanMode = scanModes.filter(v => v.name === e)
+                  if (scanMode[0]) {
+                    scan.scanMode = scanMode[0]
+                  }
+                  updateProtocolByScan({ ...scan, scanMode: { ...scan.scanMode } })
                 }
               }}
             />
@@ -96,6 +114,7 @@ export const ScanParams: FC<{
           <div className={style.title}>长度</div>
           <div className={style.input}>
             <InputNumber size="large" value={scan?.scanLengthMm}
+              disabled={!isLocating}
               onChange={e => {
                 if (scan && e) {
                   updateProtocolByScan({ ...scan, scanLengthMm: e })
@@ -108,6 +127,7 @@ export const ScanParams: FC<{
           <div className={style.title}>宽度</div>
           <div className={style.input}>
             <InputNumber size="large" value={scan?.scanWidthMm}
+              disabled={!isLocating}
               onChange={e => {
                 if (scan && e) {
                   updateProtocolByScan({ ...scan, scanWidthMm: e })

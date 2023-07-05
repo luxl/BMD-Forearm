@@ -114,6 +114,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
           v.scans?.map(scan => ({
             id: v.id,
             title: scan.scan?.name + "",
+            type: scan.scan.scanType,
             status: "created" as "success" | "pending" | "created",
             isLine: false,
             isCurrent: false
