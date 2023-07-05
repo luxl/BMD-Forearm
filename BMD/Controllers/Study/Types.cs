@@ -6,6 +6,12 @@ using Newtonsoft.Json;
 
 namespace BMD.Controllers.Study
 {
+    public record HttpProtocolScan
+    {
+        public required Guid ProtocolId { get; set; }
+        public HttpScanImageResult[]? Scans { get; init; }
+
+    }
     public record HttpStudy
     {
         public required Guid Id { get; init; }
@@ -23,7 +29,7 @@ namespace BMD.Controllers.Study
         public Guid? RequestingDepartmentId { get; init; }
         public Guid? RiskFactorId { get; init; }
         public DateTimeOffset? CreatedAt { get; init; }
-        public HttpScanImageResult[]? ScanNameWithType { get; init; }
+        public HttpProtocolScan[]? Protocols { get; init; }
     }
     public static class Types
     {
@@ -43,25 +49,47 @@ namespace BMD.Controllers.Study
                 from scan in scanList.DefaultIfEmpty()
                 join sr_ in scanResultQuery on scan.Id equals sr_.Id into srList
                 from scanResult in srList.DefaultIfEmpty()
-                select new { study, ScanId = scan.Id, ScanName = scan.Name, scan.ScanType , scanResult };
-
-
+                select new { study, ProtocolId = protocol.Id, ScanId = scan.Id, ScanName = scan.Name, scan.ScanType , scanResult };
 
             var result =
-                 from s in fullInfo.AsEnumerable()
-                 group s by s.study.Id into sg
-                 select sg.DefaultIfEmpty() into g
-                 select g.First().study.ToHttpStudy(
-                     g.Aggregate(
-                         new List<HttpScanImageResult>().AsEnumerable(),
-                         (prev, curr) => curr.ScanType == null || curr.ScanName == null ? prev : prev.Append(new HttpScanImageResult
-                         {
-                             Id = curr.ScanId,
-                             Name = curr.ScanName,
-                             Type = curr.ScanType,
-                             Result = curr.scanResult?.ToHttpScanResult()
-                         })
-                     ).ToArray()); ;
+                 from f in fullInfo.AsEnumerable()
+                 group f by f.ProtocolId into protocolGroup
+                 select protocolGroup.DefaultIfEmpty() into nullableProtocolGroup
+                 group nullableProtocolGroup by nullableProtocolGroup.First().study.Id into studyProtocolGroup
+                 select studyProtocolGroup.DefaultIfEmpty() into nullableStudyProtocolGroup
+                 select
+                    nullableStudyProtocolGroup
+                        .First()
+                        .First()
+                        .study
+                        .ToHttpStudy(
+                            nullableStudyProtocolGroup.Aggregate(
+                                Array.Empty<HttpProtocolScan>().AsEnumerable(),
+                                (prev,curr) =>
+                                {
+                                    if(curr.First()?.ProtocolId == Guid.Empty)
+                                    {
+                                        return prev;
+                                    }
+
+                                    var scans = !containScanResult ? null :
+                                        curr.Aggregate(
+                                            Array.Empty<HttpScanImageResult>().AsEnumerable(),
+                                            (prev, curr) => curr.ScanType == null || curr.ScanName == null ? prev : prev.Append(new HttpScanImageResult
+                                            {
+                                                Id = curr.ScanId,
+                                                Name = curr.ScanName,
+                                                Type = curr.ScanType,
+                                                Result = curr.scanResult?.ToHttpScanResult()
+                                            }));
+                                    var protocolScan = new HttpProtocolScan {
+                                        ProtocolId = curr.First().ProtocolId,
+                                        Scans = scans?.ToArray()
+                                    };
+                                    return prev.Append(protocolScan);
+
+                                }).ToArray()
+                     );
 
             return result.AsQueryable();
         }
@@ -115,7 +143,7 @@ namespace BMD.Controllers.Study
             };
         }
 
-        public static HttpStudy ToHttpStudy(this StudySchema.Study study, HttpScanImageResult[]? scanNameWithTypes)
+        public static HttpStudy ToHttpStudy(this StudySchema.Study study, HttpProtocolScan[]? protocolScans)
         {
             return new HttpStudy
             {
@@ -130,7 +158,7 @@ namespace BMD.Controllers.Study
                 RequestingDepartmentId = study.RequestingDepartmentId,
                 RiskFactorId = study.RiskFactorId,
                 CreatedAt = study.CreatedAt,
-                ScanNameWithType = scanNameWithTypes
+                Protocols = protocolScans
             };
         }
     }
