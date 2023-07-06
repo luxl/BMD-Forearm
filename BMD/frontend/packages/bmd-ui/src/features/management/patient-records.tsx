@@ -1,16 +1,18 @@
 import { filterBulder } from "@api/db-filter";
 import { studyApiClient } from "@api/study-api";
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom";
-import { A, F, S, pipe } from "@mobily/ts-belt";
+import { ScanStepItem, StepLine } from "@features/inspect/scan-queue";
+import { StudyInformation } from "@features/inspect/study-information";
+import { A, F, O, pipe } from "@mobily/ts-belt";
 import { StudyItem, StudyProtocolItem } from "@schema/study/study-item-schema";
 import style from "@styles/features/management/patient-records.module.scss";
-import { Button, Popconfirm, Table, Tooltip, message } from "antd";
+import { Button, Modal, Popconfirm, Table, Tooltip, message } from "antd";
 import { ColumnsType } from "antd/es/table";
 import { PaginationProps } from "antd/lib/pagination";
 import csn from "classnames";
 import { useAtom } from "jotai/react";
 import { DateTime } from "luxon";
-import { FC, useEffect, useState } from "react";
+import { FC, useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 
 type DataType = StudyItem & {
@@ -25,6 +27,8 @@ export const PatientRecords: FC<{}> = () => {
   const [currentPage, setCurrentPage] = useState(1)
   const [totalPage, setTotalPage] = useState(1)
   const [totalCount, setTotalCount] = useState(0)
+  const [openDetail, setOpenDetail] = useState(false)
+  const [studyIds, setStudyIds] = useState({ studyId: "", protocolId: "" })
 
   const getStudyList = async (page = 1, size = 10) => {
     if (selectedPatientIds && selectedPatientIds.patient_id) {
@@ -114,8 +118,9 @@ export const PatientRecords: FC<{}> = () => {
       title: '受检时间',
       dataIndex: 'createdAt',
       key: 'createdAt',
+      width: 160,
       render: (createdAt) => {
-        return <div>{DateTime.fromISO(createdAt).toFormat('yyyy/LL/dd')}</div>
+        return <div>{DateTime.fromISO(createdAt).toFormat('yyyy/LL/dd hh:mm:ss')}</div>
       }
     },
     {
@@ -145,10 +150,16 @@ export const PatientRecords: FC<{}> = () => {
     {
       title: '操作',
       key: 'control',
-      width: 200,
+      width: 140,
       render: (_, record) => {
         return <div>
-          <Button type="link">编辑</Button>
+          <Button type="link" onClick={() => {
+            setOpenDetail(true)
+            setStudyIds({
+              studyId: record.id,
+              protocolId: record.protocols ? record.protocols[0]?.protocolId || "" : ""
+            })
+          }}>详情</Button>
           <Popconfirm
             title={"确认删除该检查吗？"}
             okText="确认"
@@ -173,11 +184,28 @@ export const PatientRecords: FC<{}> = () => {
           >
             <Button type="link">删除</Button>
           </Popconfirm>
-          <Button type="link">锁定</Button>
         </div>
       }
     },
   ]
+  const stepList = useMemo(() => {
+    return pipe(
+      data,
+      O.fromNullable,
+      O.flatMap(s => s.flatMap(v => v.protocols?.filter(s => s.protocolId === studyIds.protocolId))),
+      O.flatMap(v => v.flatMap(s => s?.scans?.flatMap(scan => ({
+        id: scan.id,
+        title: scan.name + "",
+        type: scan.type,
+        status: "created" as "success" | "pending" | "created",
+        isLine: false,
+        isCurrent: false
+      })))),
+      O.getWithDefault([] as any),
+      A.deepFlat,
+      F.toMutable,
+    )
+  }, [studyIds.protocolId])
   return <div className={style.main}>
     <div className={csn(style.theme, "flex a-center j-between ")}>
       <div className={style.title}>检查记录</div>
@@ -215,6 +243,24 @@ export const PatientRecords: FC<{}> = () => {
           onChange: pageChange
         }} />
     </div>
+    <Modal className={"study-detail"}
+      width={"47.2rem"}
+      title={"详情"}
+      open={openDetail}
+      centered
+      onOk={() => setOpenDetail(false)}
+      onCancel={() => setOpenDetail(false)}
+      maskClosable={true}
+      footer={null}
+    >
+      <StudyInformation studyId={studyIds.studyId} />
+      <div className={style.scan}>
+        <div className={style.theme}>扫描队列</div>
+        <div className={style.dateLine}>
+          <StepLine stepList={stepList as ScanStepItem[]} isShowStatus={false} />
+        </div>
+      </div>
+    </Modal>
   </div>
 }
 const btnList: {

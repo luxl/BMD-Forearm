@@ -7,7 +7,7 @@ import { PatientFilterAtom, RefreshImageManagementPageAtom } from "@atoms/patien
 import { A, F, O, pipe } from "@mobily/ts-belt";
 import { PatientFilterResponse, PatientStudyItem, SelectedPatientStudy } from "@schema/patient/patient-item-schema";
 import style from "@styles/features/management/patient-table.module.scss";
-import { Button, Popconfirm, Skeleton, Spin, Table, message } from "antd";
+import { Button, Popconfirm, Skeleton, Spin, Table, Tooltip, message } from "antd";
 import { ColumnsType } from "antd/es/table";
 import { PaginationProps } from "antd/lib/pagination";
 import { useAtom, useSetAtom } from "jotai/react";
@@ -87,6 +87,12 @@ export const PatientTableComponent: FC<{}> = () => {
       title: 'PID',
       dataIndex: 'id',
       key: 'id',
+      width: "20%",
+      render: (id) => {
+        return <Tooltip title={id} >
+          <div className={"ellipsis"} style={{ width: "100%" }}>{id || "-"}</div>
+        </Tooltip>
+      }
     },
     {
       title: '姓名',
@@ -115,6 +121,7 @@ export const PatientTableComponent: FC<{}> = () => {
       title: '登记时间',
       dataIndex: 'registerTime',
       key: 'registerTime',
+      width: "20%",
       render: (registerTime) => {
         return <div>{DateTime.fromISO(registerTime).toFormat('yyyy/LL/dd HH:mm:ss')}</div>
       }
@@ -122,7 +129,7 @@ export const PatientTableComponent: FC<{}> = () => {
     {
       title: '操作',
       key: 'control',
-      width: 200,
+      width: 140,
       render: (_, record) => {
         return <div>
           <Button style={{ width: "60px" }} type="link"
@@ -150,19 +157,10 @@ export const PatientTableComponent: FC<{}> = () => {
           >
             <Button style={{ width: "60px" }} type="link">删除</Button>
           </Popconfirm>
-          <Button style={{ width: "60px" }} type="link">锁定</Button>
         </div>
       }
     },
   ]
-  if (patientsLoadable.state === 'loading') {
-    return <div style={{ padding: "2.4rem", position: "relative", width: "100%" }}>
-      <Spin size="default" style={{ position: "absolute", left: "50%", top: "40%" }} />
-      {[1, 2, 3, 4, 5, 6, 7,].map((v, k) => {
-        return <Skeleton.Input block active key={k} style={{ marginBottom: "1.6rem" }} />
-      })}
-    </div>
-  }
   return (
     <>
       <Table
