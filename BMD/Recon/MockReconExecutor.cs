@@ -10,6 +10,7 @@ public class MockReconExecutor: IReconExecutor
     
     public async Task<DoubleEnergyImage> DoRecon(IEnumerable<RawImageData> rowData, ScanContext scanContext)
     {
+        
         _idx++;
         if (_idx > 30)
         {
@@ -42,15 +43,18 @@ public class MockReconExecutor: IReconExecutor
             ImageMeta = highEnergyMeta,
             ImageData = highEnergyData
         };
+        
         var lowImageId = Guid.NewGuid();
+        var lowAffine = affine with { Id = lowImageId };
+        var lowShape = shape with { Id = lowImageId };
         var lowEnergyMeta = new IStorage.Image.ImageMeta(
             new ImageSchema.Image
             {
                 Id = lowImageId,
                 DataType = "<i2"
             },
-            affine, 
-            shape
+            lowAffine, 
+            lowShape
         );
         var lowEnergyData = new short[shape.X * shape.Z];
         for (int i = 0; i < shape.Z; i++)

@@ -9,15 +9,11 @@ public static class Extension
     {
         services.AddSingleton<IReconExecutor, MockReconExecutor>();
         
-        services.AddSingleton<IReconFlow, ReconService>(r =>
-        {
-            var scan = r.GetService<IScanFlow>() ?? throw new InvalidOperationException();
-            var recon = r.GetService<IReconExecutor>() ?? throw new InvalidOperationException();
-            return new ReconService(scan, recon);
-        });
+        services.AddSingleton<IReconFlow, ReconService>();
+        
+        // var push = new ImagePusher(services.BuildServiceProvider().GetService<IReconFlow>(), services.BuildServiceProvider().GetService<EventNotificator>());
 
-        services.AddSingleton<ImagePusher>(r =>
-            new ImagePusher(r.GetService<IReconFlow>(), r.GetService<EventNotificator>()));
+        services.AddSingleton<ImagePusher>();
         return services;
     }
 }

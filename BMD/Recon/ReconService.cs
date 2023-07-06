@@ -67,13 +67,7 @@ public class ReconService: IReconFlow
                 M43 = 0,
                 M44 = 1
             },
-            new ImageSchema.ImageShape
-            {
-                Id = curr.ImageMeta.Shape.Id,
-                X = 0,
-                Y = 0,
-                Z = 0
-            }
+            curr.ImageMeta.Shape
         );
 
         var newData = new short[pre.ImageData.Length + curr.ImageData.Length];

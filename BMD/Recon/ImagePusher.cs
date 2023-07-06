@@ -14,8 +14,10 @@ public class ImagePusher
 
         async void OnImage(DoubleEnergyImage img)
         {
+            Console.WriteLine($"high image length: {img.HighEnergyImage.ImageData.Length}, low image length: {img.LowEnergyImage.ImageData.Length}");
             await _notificator.Notify(img);
         }
+        Console.WriteLine("image pusher init");
 
         _reconService.AccumulatedBmdImageStream().Subscribe( OnImage);
     }

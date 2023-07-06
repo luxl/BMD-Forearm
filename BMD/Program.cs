@@ -210,5 +210,9 @@ else
     app.UseHsts();
 }
 
+// warm up services
+app.Services.GetService <ImagePusher>();
+app.Services.GetService<ScanEventPusher>();
+
 app.Run();
 

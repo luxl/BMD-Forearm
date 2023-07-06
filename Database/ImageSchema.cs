@@ -52,7 +52,7 @@ namespace DataModel
 		}
 
 		[Table("image_affine", Schema = "image")]
-		public class ImageAffine
+		public record ImageAffine
 		{
 			[Column("id" , IsPrimaryKey = true)] public required Guid  Id  { get; set; } // uuid
 			[Column("m11"                     )] public required float M11 { get; set; } // real
@@ -82,7 +82,7 @@ namespace DataModel
 		}
 
 		[Table("image_shape", Schema = "image")]
-		public class ImageShape
+		public record ImageShape
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 			[Column("x"                      )] public required int  X  { get; set; } // integer
