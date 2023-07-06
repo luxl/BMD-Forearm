@@ -1,5 +1,5 @@
 import { protocolApiClient } from "@api/protocol-api"
-import { CurrentScanIdAtom } from "@atoms/analysis/analysis-atom"
+import { CurrentAnalysisScanIdAtom, CurrentAnalysisScanTypeAtom } from "@atoms/analysis/analysis-atom"
 import { CurrentAnalysis } from "@features/analysis/current-analysis"
 import { CurrentImage } from "@features/analysis/current-image"
 import { Params } from "@features/analysis/params"
@@ -16,7 +16,8 @@ import { FC, useEffect, useMemo, useState } from "react"
 
 export const Analysis: FC<{ studyId: string, protocolId: string }> = ({ studyId, protocolId }) => {
   const [protocolDetail, setProtocolDetail] = useState<ProtocolItem>()
-  const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
+  const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
+  const [currentScanType, setCurrentScanType] = useAtom(CurrentAnalysisScanTypeAtom)
 
   useEffect(() => {
     const getProtocolDetail = async () => {
@@ -33,7 +34,17 @@ export const Analysis: FC<{ studyId: string, protocolId: string }> = ({ studyId,
         O.getWithDefault(""),
         F.toMutable
       )
+      const currentScanType = pipe(
+        data,
+        O.fromNullable,
+        O.flatMap(s => s.scans),
+        O.flatMap(A.head),
+        O.map(s => s.scan.scanType || ""),
+        O.getWithDefault(""),
+        F.toMutable
+      )
       setCurrentScanId(currentScanId)
+      setCurrentScanType(currentScanType)
     }).catch(err => console.log(err.message))
   }, [])
 
@@ -78,7 +89,7 @@ export const Analysis: FC<{ studyId: string, protocolId: string }> = ({ studyId,
         <div className={style.theme}>影像列表</div>
         <div className={style.step}>
           <StepLine stepList={stepList as ScanStepItem[]} isShowStatus={false}
-            onSelect={(id) => setCurrentScanId(id)} />
+            onSelect={(id) => setCurrentScanId(id)} onSelectType={(type) => setCurrentScanType(type)} />
         </div>
       </div>
       <div className={style.params}>
@@ -91,11 +102,11 @@ export const Analysis: FC<{ studyId: string, protocolId: string }> = ({ studyId,
           <CurrentImage />
         </div>
         <div className={style.followUp}>
-          <CurrentAnalysis />
+          <CurrentAnalysis studyId={studyId} protocolId={protocolId} />
         </div>
       </div>
       <div className={style.control}>
-        <RoiTools />
+        <RoiTools studyId={studyId} />
       </div>
     </div>
   </div>

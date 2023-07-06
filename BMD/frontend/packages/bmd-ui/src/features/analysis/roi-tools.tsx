@@ -1,7 +1,7 @@
 import { FC } from "react"
 import style from "@styles/features/analysis/roi-tools.module.scss"
 import csn from "classnames"
-import { Button, Radio, Slider } from "antd"
+import { Button, Radio, Slider, message } from "antd"
 import DefaultIcon from "@assets/icons/analysis/default.svg"
 import MoveIcon from "@assets/icons/analysis/move.svg"
 import PointerIcon from "@assets/icons/analysis/pointer.svg"
@@ -13,8 +13,17 @@ import RoiMoveIcon from "@assets/icons/analysis/roi-move.svg"
 import RoiNotAllowedIcon from "@assets/icons/analysis/roi-not-allowed.svg"
 import RoiRelodingIcon from "@assets/icons/analysis/roi-reloding.svg"
 import RoiTextIcon from "@assets/icons/analysis/roi-text.svg"
+import SaveIcon from "@assets/icons/analysis/save.svg"
+import ReportIcon from "@assets/icons/analysis/report.svg"
+import EndIcon from "@assets/icons/analysis/end.svg"
+import RevokeIcon from "@assets/icons/analysis/revoke.svg"
+import ReductionIcon from "@assets/icons/analysis/reduction.svg"
+import CompleteIcon from "@assets/icons/analysis/complete.svg"
+import { useLocation } from "wouter"
 
-export const RoiTools: FC<{}> = () => {
+export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
+  const [location, setLocation] = useLocation()
+
   return <div className={csn(style.main, "flex a-center")}>
     <div className={style.left}>
       <div className={csn(style.top, "flex a-center")}>
@@ -23,15 +32,19 @@ export const RoiTools: FC<{}> = () => {
         <InterestSetting />
       </div>
       <div className={csn(style.bottom, "flex a-center j-center")}>
-        <Button className={style.btn}>撤销</Button>
-        <Button className={style.btn}>还原</Button>
-        <Button className={style.btn}>完成</Button>
+        <Button className={style.btn}><RevokeIcon />撤销</Button>
+        <Button className={style.btn}><ReductionIcon />还原</Button>
+        <Button className={style.btn}><CompleteIcon />完成</Button>
       </div>
     </div>
     <div className={csn(style.right, "flex a-center column j-center")}>
-      <Button className={style.btn}>保存结果</Button>
-      <Button className={style.btn} >打印报告</Button>
-      <Button className={style.btn} >结束分析</Button>
+      <Button className={style.btn}
+        onClick={() => {
+          message.success("保存成功")
+        }}><SaveIcon />保存结果</Button>
+      <Button className={style.btn}
+        onClick={() => setLocation("/report/" + studyId)}><ReportIcon />打印报告</Button>
+      <Button className={style.btn} onClick={() => setLocation("/patient-list")}><EndIcon />结束分析</Button>
     </div>
   </div>
 }
@@ -82,7 +95,7 @@ const InterestSetting = () => {
   return <div className={csn(style.interest, style.topItem, "flex a-center column j-between")}>
     <div className={style.theme}>感兴趣区调整</div>
     <div className={csn(style.btns, "flex a-center wrap j-between")}>
-      <Button className={style.btn}><RoiCrosshairIcon /></Button>
+      <Button className={csn(style.btn, style.active)}><RoiCrosshairIcon /></Button>
       <Button className={style.btn}><RoiRideIcon /></Button>
       <Button className={style.btn}><RoiMoveIcon /></Button>
       <Button className={csn(style.btn, style.btnHiddenBottom)}><RoiRelodingIcon /></Button>
