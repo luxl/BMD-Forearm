@@ -1,19 +1,19 @@
 import { IsDrawRoiAtom } from "@atoms/analysis/analysis-atom"
 import style from "@styles/features/analysis/current-image.module.scss"
+import { Empty } from "antd"
 import csn from "classnames"
 import { useAtomValue } from "jotai"
 import { FC, useState } from "react"
-import { BoneDensityAnalysis } from "./bone-density-analysis"
 import { match } from "ts-pattern"
-import { Empty } from "antd"
-import { FollowUpComparison } from "./follow-up-comparison"
+import { BoneDensityAnalysis } from "./bone-density-analysis"
+import { CompositionDistribution } from "./composition-distribution"
 import { CompositionRatio } from "./composition-ratio"
+import { FollowUpComparison } from "./follow-up-comparison"
 import { GrowthTrends } from "./growth-trends"
 import { HistoryImages } from "./history-images"
-import { CompositionDistribution } from "./composition-distribution"
 
-export const CurrentAnalysis: FC<{}> = () => {
-  const [currentType, setCurrentType] = useState<string>("bone-density-analysis")
+export const CurrentAnalysis: FC<{ studyId: string, protocolId: string }> = ({ studyId, protocolId }) => {
+  const [currentType, setCurrentType] = useState<string>("history-images")
   const isDrawRoi = useAtomValue(IsDrawRoiAtom)
 
   return <div className={style.main}>
@@ -23,13 +23,13 @@ export const CurrentAnalysis: FC<{}> = () => {
           key={i} onClick={() => setCurrentType(v.type)}>{v.label}</div>
       })}
     </div>
-    <div className={style.image}>
+    <div className={style.image} style={currentType === "history-images" ? { margin: 0 } : {}}>
       {match(currentType)
         .with("bone-density-analysis", () => <BoneDensityAnalysis />)
         .with("follow-up-comparison", () => <FollowUpComparison />)
         .with("compositionRatio-ratio", () => <CompositionRatio />)
         .with("growth-trends", () => <GrowthTrends />)
-        .with("history-images", () => <HistoryImages />)
+        .with("history-images", () => <HistoryImages studyId={studyId} />)
         .with("composition-distribution", () => <CompositionDistribution />)
         .otherwise(() => <div className={style.empty}>
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />

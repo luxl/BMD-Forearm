@@ -145,12 +145,16 @@ export const StepLine: FC<{
   isShowStatus: boolean,
   isShowFlow?: boolean,
   onSelect?: (id: string) => void
-}> = ({ stepList, isShowStatus, onSelect }) => {
+  onSelectType?: (type: string) => void
+}> = ({ stepList, isShowStatus, onSelect, onSelectType }) => {
   return <>
     <div className={style.main}>
       {stepList.map((v, i) => {
         return (<div className={csn(style.item, v.isCurrent ? style.active : "")} key={i}
-          onClick={() => onSelect ? onSelect(v.id) : ""}>
+          onClick={() => {
+            onSelect ? onSelect(v.id) : ""
+            onSelectType ? onSelectType(v.type) : ""
+          }}>
           <div className={style.icon}>
             {match(v.type)
               .with("LeftFemur", () => <LeftFemurIcon />)
