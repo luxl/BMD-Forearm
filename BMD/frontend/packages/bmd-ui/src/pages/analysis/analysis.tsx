@@ -95,7 +95,7 @@ export const Analysis: FC<{ studyId: string, protocolId: string }> = ({ studyId,
         </div>
       </div>
       <div className={style.control}>
-        <RoiTools />
+        <RoiTools studyId={studyId} />
       </div>
     </div>
   </div>

@@ -134,8 +134,8 @@ const list: {
       descClass: csn(style.desc)
     },
     {
-      type: "LeftFemurWithOrthostaticSpine",
-      name: ProtocolTypeZh["LeftFemurWithOrthostaticSpine"],
+      type: "OrthostaticSpineWithLeftFemur",
+      name: ProtocolTypeZh["OrthostaticSpineWithLeftFemur"],
       position: "right",
       img: LateralSpineOrthostaticSpineImg,
       class: csn(style.item),

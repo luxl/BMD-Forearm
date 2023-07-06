@@ -105,6 +105,8 @@ export const FollowUpImage: FC<{ patientId: string, studyId: string }> = ({ pati
           if (scan && scan[0] && scan[0].result?.image3DId) {
             setSelectedStudyScanImageId(scan[0].result.image3DId)
             console.log("image3DId", scan[0].result.image3DId)
+          } else {
+            message.info("该检查暂无图像")
           }
         }
       },
@@ -133,8 +135,10 @@ export const FollowUpImage: FC<{ patientId: string, studyId: string }> = ({ pati
         </div>
       </div>
       <div className={style.image}>
-        图像
-        {/* <Empty image={Empty.PRESENTED_IMAGE_SIMPLE}></Empty> */}
+        {selectedStudyScanImageId ?
+          <div>图像</div> :
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE}></Empty>
+        }
       </div>
     </div>
   </div>
