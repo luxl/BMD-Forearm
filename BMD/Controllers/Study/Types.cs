@@ -36,6 +36,7 @@ namespace BMD.Controllers.Study
         public static IQueryable<HttpStudy> GetHttpStudys(this IQueryable<StudySchema.Study> studyQuery, BmdDb db, bool containScanResult)
         {
             var scanResultQuery = containScanResult == true ? db.Scan.ScanResults : db.Scan.ScanResults.IgnoreElements();
+            var resultEnergyImageQuery = containScanResult == true ? db.Scan.ResultEnergyImages : db.Scan.ResultEnergyImages.IgnoreElements();
 
             var fullInfo =
                 from study in studyQuery
@@ -49,7 +50,9 @@ namespace BMD.Controllers.Study
                 from scan in scanList.DefaultIfEmpty()
                 join sr_ in scanResultQuery on scan.Id equals sr_.Id into srList
                 from scanResult in srList.DefaultIfEmpty()
-                select new { study, ProtocolId = protocol.Id, ScanId = scan.Id, ScanName = scan.Name, scan.ScanType , scanResult };
+                join rei in resultEnergyImageQuery on scanResult.ResultEnergyImageId equals rei.Id into reis
+                from resultEnergyImage in reis.DefaultIfEmpty()
+                select new { study, ProtocolId = protocol.Id, ScanId = scan.Id, ScanName = scan.Name, scan.ScanType , scanResult, resultEnergyImage };
 
             var result =
                  from f in fullInfo.AsEnumerable()
@@ -80,7 +83,7 @@ namespace BMD.Controllers.Study
                                                 Id = curr.ScanId,
                                                 Name = curr.ScanName,
                                                 Type = curr.ScanType,
-                                                Result = curr.scanResult?.ToHttpScanResult()
+                                                Result = curr.scanResult?.ToHttpScanResult(curr.resultEnergyImage)
                                             }));
                                     var protocolScan = new HttpProtocolScan {
                                         ProtocolId = curr.First().ProtocolId,
@@ -108,13 +111,15 @@ namespace BMD.Controllers.Study
                                                                        //from scan in scanList.DefaultIfEmpty()
                 join sr_ in db.Scan.ScanResults on scan.Id equals sr_.Id into srList
                 from scanResult in srList.DefaultIfEmpty()
+                join rei in db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals rei.Id into reis
+                from resultEnergyImage in reis.DefaultIfEmpty()
 
                 select new HttpScanImageResult
                 {
                     Id = scan.Id,
                     Name = scan.Name,
                     Type = scan.ScanType,
-                    Result = scanResult == null ? null : scanResult.ToHttpScanResult()
+                    Result = scanResult == null ? null : scanResult.ToHttpScanResult(resultEnergyImage)
                 };
 
             return result;

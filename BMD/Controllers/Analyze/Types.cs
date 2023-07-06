@@ -9,7 +9,7 @@ namespace BMD.Controllers.Analyze
         
         public required string Type { get; init; }
 
-        //public required AnalyzeType Type { get; init; }
+        public required Guid OperatorId { get; init; }
         public string? Result { get; init; }
         public HttpAnalyzeProcess? Process { get; init; }
     }
@@ -55,8 +55,17 @@ namespace BMD.Controllers.Analyze
         {
             Id = analysis.Id,
             Type = analysis.Type,
+            OperatorId = analysis.OperatorId,
             Process = analyzeProcess,
             Result = analysisResult == null ? null : analysisResult.Result
         };
+
+        public static AnalysisSchema.Analysis ToAnalyze(this HttpAnalyze analysis, HttpAnalyzeProcess? analyzeProcess, AnalysisSchema.AnalysisResult? analysisResult)
+            => new AnalysisSchema.Analysis
+            {
+                Id = analysis.Id,
+                Type = analysis.Type,
+                OperatorId = analysis.OperatorId,
+            };
     }
 }
