@@ -9,6 +9,9 @@ import Logout from "@assets/icons/global/logout.svg"
 import { DateTime } from "luxon"
 import { Link } from "wouter"
 import {DeviceStatus, useDeviceStatusR} from "../../signalr/device-status-hook.ts";
+import {useEventListener} from "ahooks";
+import {useServerEventsR} from "../../signalr/server-events-hook.ts";
+import {DoubleEnergyImageSchema} from "@schema/protocol/scan-schema.ts";
 
 interface Item {
   key: string,
@@ -84,6 +87,7 @@ export const Footer: FC<{}> = () => {
 const StatusWatcher: FC = () => {
   const [status, setStatus] = useState<DeviceStatus>()
   const status$ = useDeviceStatusR()
+  const event$ = useServerEventsR("double-energy-image", DoubleEnergyImageSchema)
 
   useEffect(() => {
     const s = status$.subscribe({
@@ -93,6 +97,14 @@ const StatusWatcher: FC = () => {
     })
 
     return () => s.unsubscribe()
+  }, [])
+
+  useEffect(() => {
+    const s = event$.subscribe({
+      next(v) {
+        console.log("image ", v)
+      }
+    })
   }, [])
 
   return <>

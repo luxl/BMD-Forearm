@@ -1,3 +1,4 @@
+using BMD.SignalRHub;
 using BMDControlClient;
 using Storage;
 
@@ -15,6 +16,7 @@ public record BmdImage
     public short[] ImageData { get; init; }
 }
 
+[SignalRSubject("double-energy-image")]
 public record DoubleEnergyImage
 {
     public Guid ScanId { get; init; }

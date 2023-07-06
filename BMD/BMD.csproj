@@ -87,5 +87,9 @@
       <ProjectReference Include="..\Storage\Storage.fsproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Recon\Controller\" />
+    </ItemGroup>
+
 
 </Project>
