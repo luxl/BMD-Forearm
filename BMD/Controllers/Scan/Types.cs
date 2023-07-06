@@ -14,8 +14,10 @@ namespace BMD.Controllers.Scan
     public record HttpScanResult
     {
         public required Guid RawDataBlobId { get; init; }
-        public required Guid Image3DId { get; init; }
+        public Guid? HighEnergyImage { get; init; }
+        public Guid? LowEnergyImage { get; init; }
     }
+
     public record HttpScanProcess
     {
         public required double StartProsition { get; set; }
@@ -51,6 +53,8 @@ namespace BMD.Controllers.Scan
                 from scan in scanQuery
                 join sr in db.Scan.ScanResults on scan.Id equals sr.Id into srg
                 from scanResult in srg.DefaultIfEmpty()
+                join rei in db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals rei.Id into reis
+                from resultEnergyImage in reis.DefaultIfEmpty()
                 join ssm in db.Scan.ScanScanModes on scan.Id equals ssm.ScanId into ssms
                 from scanScanMode in ssms.DefaultIfEmpty()
                 join sm in db.Scan.ScanModes on scanScanMode.ScanModeId equals sm.Id into sms
@@ -59,16 +63,17 @@ namespace BMD.Controllers.Scan
                 from scanProcess in procScans.DefaultIfEmpty()
                 join proc_ in db.Process.Processes on scanProcess.Id equals proc_.Id into processes
                 from process in processes.DefaultIfEmpty()
-                select scan.ToHttpScan(scanMode, scanProcess == null ? null : scanProcess.ToHttpScanProcess(process), scanResult);
+                select scan.ToHttpScan(scanMode, scanProcess == null ? null : scanProcess.ToHttpScanProcess(process), scanResult, resultEnergyImage);
 
             return fullInfo;
         }
 
-        public static HttpScanResult ToHttpScanResult(this ScanSchema.ScanResult result) =>
+        public static HttpScanResult ToHttpScanResult(this ScanSchema.ScanResult result, ScanSchema.ResultEnergyImage? resultEnergyImage) =>
             new HttpScanResult
             {
                 RawDataBlobId = result.RawDataBlobId,
-                Image3DId = result.Image3DId,
+                HighEnergyImage = resultEnergyImage?.HighEnergyImageId,
+                LowEnergyImage = resultEnergyImage?.LowEnergyImageId,
             };
 
 
@@ -92,7 +97,8 @@ namespace BMD.Controllers.Scan
             this ScanSchema.Scan scan, 
             ScanSchema.ScanMode? mode,
             HttpScanProcess? process,
-            ScanSchema.ScanResult? sr) =>
+            ScanSchema.ScanResult? sr,
+            ScanSchema.ResultEnergyImage? resultEnergyImage) =>
             new HttpScan
             {
                 Id = scan.Id,
@@ -103,7 +109,7 @@ namespace BMD.Controllers.Scan
                 ScanWidthMm = scan.ScanWidthMm,
                 ScanMode = mode,
                 Process = process,
-                Result = sr?.ToHttpScanResult()
+                Result = sr?.ToHttpScanResult(resultEnergyImage)
             };
 /*        public static ScanSchema.Scan ToScan(this HttpScan scan) =>
             new ScanSchema.Scan

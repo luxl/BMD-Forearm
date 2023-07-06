@@ -21,7 +21,7 @@ export const Header: FC<{}> = () => {
       key: '1',
       label: (
         <div onClick={async () => {
-          match(location.search("/inspect/study/") > -1)
+          match(location.search("/inspect/patient/") > -1)
             .with(true, () => {
               message.error("禁止跳转，请按照扫描步骤结束检查", 2000)
             })
@@ -49,7 +49,7 @@ export const Header: FC<{}> = () => {
   return <div className={csn(style.main, "flex a-center j-between")}>
     <div className={csn(style.home, "flex a-center j-center")}>
       <div className={style.logo} onClick={e => {
-        match(location.search("/inspect/study/") > -1)
+        match(location.search("/inspect/patient/") > -1)
           .with(true, () => {
             message.error("禁止跳转，请按照扫描步骤结束检查")
           })

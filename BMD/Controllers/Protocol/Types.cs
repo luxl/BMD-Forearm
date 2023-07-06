@@ -31,14 +31,16 @@ namespace BMD.Controllers.Protocol
                 from scan in scans.DefaultIfEmpty()
                 join sr_ in db.Scan.ScanResults on scan.Id equals sr_.Id into srs
                 from scanResult in srs.DefaultIfEmpty()
+                join rei in db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals rei.Id into reis
+                from resultEnergyImage in reis.DefaultIfEmpty()
                 join sm in db.Scan.ScanModes on scan.FinalScanModeId equals sm.Id into sms
                 from scanMode in sms.DefaultIfEmpty()
                 join procScan_ in db.Process.ScanProcesses on scan.Id equals procScan_.ScanId into procScans
                 from scanProcess in procScans.DefaultIfEmpty()
                 join proc_ in db.Process.Processes on scanProcess.Id equals proc_.Id into processes
                 from process in processes.DefaultIfEmpty()
-                select new { protocol, ps.Index, scan, scanResult, scanMode, scanProcess, process };
-
+                select new { protocol, ps.Index, scan, scanResult, scanMode, scanProcess, process, resultEnergyImage };
+                
             var result =
                 from protocolWithScan in fullInfo.AsEnumerable()
                 group protocolWithScan by protocolWithScan.protocol.Id into psg
@@ -56,7 +58,7 @@ namespace BMD.Controllers.Protocol
                                     : prev.Append(new HttpProtocolScan
                                     {
                                         Index = curr.Index,
-                                        Scan = curr.scan.ToHttpScan(curr.scanMode,curr.scanProcess?.ToHttpScanProcess(curr.process), curr.scanResult)
+                                        Scan = curr.scan.ToHttpScan(curr.scanMode,curr.scanProcess?.ToHttpScanProcess(curr.process), curr.scanResult, curr.resultEnergyImage)
                                     })).ToArray()
                         );
             return result.AsQueryable();

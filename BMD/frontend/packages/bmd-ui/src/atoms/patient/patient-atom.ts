@@ -76,7 +76,7 @@ export const PatientAsyncAtom = atom(
 export const PatientAtom = atom<PatientStudyItem[]>([])
 
 export const CurrentPatientStudyAtom = atom<PatientFilterResponse>({
-  totalPage: 1, value: []
+  totalPage: 1, totalCount: 0, value: []
 })
 
 export async function sleep(seconds: number) {

@@ -30,7 +30,7 @@ namespace DataModel
             public ITable<ScanMode> ScanModes => _dataContext.GetTable<ScanMode>();
             public ITable<ScanResult>   ScanResults   => _dataContext.GetTable<ScanResult>();
             public ITable<ScanScanMode> ScanScanModes => _dataContext.GetTable<ScanScanMode>();
-
+            public ITable<ResultEnergyImage> ResultEnergyImages => _dataContext.GetTable<ResultEnergyImage>();
             public ITable<Type>         Types         => _dataContext.GetTable<Type>();
 
 			public DataContext(IDataContext dataContext)
@@ -87,8 +87,17 @@ namespace DataModel
 		{
 			[Column("id"              )] public required Guid Id            { get; set; } // uuid
 			[Column("raw_data_blob_id")] public required Guid RawDataBlobId { get; set; } // uuid
-			[Column("image3d_id"      )] public required Guid Image3DId     { get; set; } // uuid
+			[Column("result_energy_image_id")] public Guid? ResultEnergyImageId { get; set; } // uuid
 		}
+
+        [Table("result_energy_image", Schema = "scan")]
+        public class ResultEnergyImage
+        {
+            [Column("id")] public required Guid Id { get; set; } // uuid
+            [Column("high_energy_image_id")] public required Guid HighEnergyImageId { get; set; } // uuid
+            [Column("low_energy_image_id")] public required Guid LowEnergyImageId { get; set; } // uuid
+        }
+
 
         [Table("scan_scan_mode", Schema = "scan")]
         public class ScanScanMode
@@ -144,6 +153,27 @@ namespace DataModel
         {
             return table.FirstOrDefaultAsync(e => e.ScanModeId == scanModeId && e.ScanId == scanId, cancellationToken);
         }
+
+        public static ScanResult? Find(this ITable<ScanResult> table, Guid scanId)
+        {
+            return table.FirstOrDefault(e => e.Id == scanId);
+        }
+
+        public static Task<ScanResult?> FindAsync(this ITable<ScanResult> table, Guid scanId, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == scanId, cancellationToken);
+        }
+
+        public static ResultEnergyImage? Find(this ITable<ResultEnergyImage> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
+
+        public static Task<ResultEnergyImage?> FindAsync(this ITable<ResultEnergyImage> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
+
 
         public static Type? Find(this ITable<Type> table, string type)
 		{

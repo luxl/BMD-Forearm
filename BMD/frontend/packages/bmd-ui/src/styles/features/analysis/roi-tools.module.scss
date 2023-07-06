@@ -1,0 +1,163 @@
+@import "../../global/colors.scss";
+.main {
+  height: 100%;
+  .left {
+    flex: 1;
+    background: white;
+    height: 100%;
+    border-radius: 6px;
+    .top {
+      height: calc(100% - 7.2rem);
+      padding: 1.6rem;
+      padding-bottom: 0;
+      .topItem {
+        border: 1px solid #dcdcdc;
+        border-radius: 6px;
+        margin-right: 1.6rem;
+        height: 100%;
+        padding: 1.6rem;
+        text-align: center;
+        &:last-child {
+          margin-right: 0;
+        }
+        .theme {
+          font-weight: 600;
+          font-size: 1.6rem;
+        }
+      }
+      .image {
+        width: 30.2rem;
+        .btn {
+          margin-right: 2.4rem;
+          height: 4rem;
+          width: 7.4rem;
+          &:last-child {
+            margin-right: 0;
+          }
+          &:hover {
+            svg {
+              fill: $main;
+            }
+          }
+          &.active {
+            border-color: $main;
+            svg {
+              fill: $main;
+            }
+          }
+        }
+        .settings {
+          height: 4rem;
+          width: 11.2rem;
+          background: #e7e7e7;
+        }
+      }
+      .bones {
+        flex: 1;
+        .btns {
+          .btn {
+            width: 7.2rem;
+            height: 4rem;
+            margin-right: 2.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            &:last-child {
+              margin-right: 0;
+            }
+          }
+        }
+        .brush {
+          padding: 0.8rem;
+          background: #f3f3f3;
+          height: 12rem;
+          .brushItem {
+            width: 50%;
+            border-right: 1px solid #dcdcdc;
+            &:last-child {
+              border-right: none;
+            }
+            .title {
+              margin-bottom: 1.6rem;
+              font-size: 1.4rem;
+              line-height: 2.2rem;
+            }
+            .radio {
+              font-size: 1.4rem;
+              text-align: left;
+              & > label {
+                margin: 0;
+                width: 30%;
+                &:nth-child(3n) {
+                  width: 40%;
+                }
+                margin-bottom: 1.6rem;
+              }
+            }
+            .slider {
+              width: 18rem;
+              height: 3.8rem;
+              margin: 0 auto;
+            }
+            .btn {
+              width: 5.2rem;
+              height: 2.4rem;
+              background: #dcdcdc;
+              font-size: 1.2rem;
+              line-height: 2rem;
+              padding: 0;
+            }
+          }
+        }
+      }
+      .interest {
+        width: 30.2rem;
+        .btns {
+          width: 100%;
+          .btn {
+            width: calc(calc(100% - 4.8rem) / 3);
+            height: 4rem;
+            margin-right: 2.4rem;
+            margin-bottom: 2.4rem;
+            &:nth-child(3n) {
+              margin-right: 0;
+            }
+            &.btnHiddenBottom {
+              margin-bottom: 0;
+            }
+          }
+        }
+        .roi {
+          width: 13.9rem;
+          height: 4rem;
+          background: #e7e7e7;
+        }
+      }
+    }
+    .bottom {
+      .btn {
+        height: 4rem;
+        margin: 1.6rem;
+        margin-left: 6.4rem;
+      }
+      &:last-child .btn {
+        margin-left: 0;
+      }
+    }
+  }
+  .right {
+    height: 100%;
+    margin-left: 1.6rem;
+    width: 22.4rem;
+    background: white;
+    border-radius: 6px;
+    .btn {
+      height: 4.2rem;
+      width: 15rem;
+      margin-bottom: 2.4rem;
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+}

@@ -52,34 +52,24 @@ public class AnalyzeController : ControllerBase
         }
     }
 
-    [HttpPost("{id}/{analyzeType}")]
+    [HttpPost]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpAnalyze))]
-    public async Task<IActionResult> AddAnalyze([FromRoute] Guid id, [FromRoute] AnalyzeType analyzeType, CancellationToken cancel)
+    public async Task<IActionResult> AddAnalyze([FromBody] AnalysisSchema.Analysis analysis, CancellationToken cancel)
     {
-        var analyze = new AnalysisSchema.Analysis
-        {
-            Id = id,
-            Type = analyzeType.ToString()
-        };
-        await analyze.InsertToDbAsync(db, cancel);
-        return Ok(analyze.ToHttpAnalyze(null,null));
+        await analysis.InsertToDbAsync(db, cancel);
+        return Ok(analysis.ToHttpAnalyze(null,null));
     }
 
-    [HttpPut("{id}/{analyzeType}")]
+    [HttpPut]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
-    public async Task<IActionResult> UpdateAnalyze([FromRoute] Guid id, [FromRoute] AnalyzeType analyzeType, CancellationToken cancel)
+    public async Task<IActionResult> UpdateAnalyze([FromBody] AnalysisSchema.Analysis analysis, CancellationToken cancel)
     {
-        if ((await db.Analysis.Analyses.FindAsync(id, cancel)) == null)
+        if ((await db.Analysis.Analyses.FindAsync(analysis.Id, cancel)) == null)
         {
             return NotFound();
         }
 
-        var analyze = new AnalysisSchema.Analysis
-        {
-            Id = id,
-            Type = analyzeType.ToString()
-        };
-        await analyze.UpdateDbAsync(db, cancel);
+        await analysis.UpdateDbAsync(db, cancel);
         return Ok();
     }
 
