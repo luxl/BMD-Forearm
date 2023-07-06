@@ -75,6 +75,11 @@
     }
     .selectedRow {
       background: $lightMain;
+      &:hover {
+        & > td {
+          background-color: transparent !important;
+        }
+      }
     }
   }
 }

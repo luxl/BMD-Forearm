@@ -2,7 +2,7 @@ import { filterBulder } from "@api/db-filter";
 import { studyApiClient } from "@api/study-api";
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom";
 import { A, F, S, pipe } from "@mobily/ts-belt";
-import { StudyItem } from "@schema/study/study-item-schema";
+import { StudyItem, StudyProtocolItem } from "@schema/study/study-item-schema";
 import style from "@styles/features/management/patient-records.module.scss";
 import { Button, Popconfirm, Table, Tooltip, message } from "antd";
 import { ColumnsType } from "antd/es/table";
@@ -11,7 +11,6 @@ import csn from "classnames";
 import { useAtom } from "jotai/react";
 import { DateTime } from "luxon";
 import { FC, useEffect, useState } from "react";
-import { FALSE } from "sass";
 import { useLocation } from "wouter";
 
 type DataType = StudyItem & {
@@ -70,6 +69,9 @@ export const PatientRecords: FC<{}> = () => {
         let select = selectedPatientIds
         if (select) {
           select.study_id = record.id
+          if (record.protocols && record.protocols[0]) {
+            select.protocol_id = record.protocols[0].protocolId
+          }
         }
         setSelectedPatientIds(Object.assign({}, select))
       },
@@ -96,11 +98,11 @@ export const PatientRecords: FC<{}> = () => {
   const columns: ColumnsType<DataType> = [
     {
       title: '检查项目',
-      dataIndex: 'scanNameWithType',
-      key: 'scanNameWithType',
+      dataIndex: 'protocols',
+      key: 'protocols',
       width: 150,
-      render: (scanNameWithType: { name: string, type: string }[]) => {
-        const content = scanNameWithType.map(v => v.name).join("+")
+      render: (protocols: StudyProtocolItem[]) => {
+        const content = protocols.flatMap(v => v.scans ? v.scans.flatMap(s => s.name) : "").join("+")
         return <div className={csn(style.checks, "flex")}>
           <Tooltip title={content} >
             <div className={style.check}>{content || "暂无"}</div>
@@ -183,10 +185,12 @@ export const PatientRecords: FC<{}> = () => {
         {btnList.map((v, i) => {
           return (<Button className={style.btn} key={i}
             size="large"
-            disabled={v.need === "patientId" ? selectedPatientIds?.patient_id === undefined : selectedPatientIds === undefined || selectedPatientIds?.study_id === null}
-            onClick={() => v.url ? setLocation(
-              v.need === "patientId" ? v.url + "/create-patient/" + selectedPatientIds?.patient_id :
-                v.url + "/" + selectedPatientIds?.study_id) : ""}
+            disabled={v.need === "patientId" ? selectedPatientIds?.patient_id === undefined : selectedPatientIds === undefined || (selectedPatientIds?.study_id === null || selectedPatientIds?.protocol_id === null)}
+            onClick={() => {
+              v.url ? setLocation(
+                v.need === "patientId" ? v.url + "/create-patient/" + selectedPatientIds?.patient_id :
+                  v.url + "/study/" + selectedPatientIds?.study_id + "/protocol/" + selectedPatientIds?.protocol_id) : ""
+            }}
           >{v.label}</Button>)
         })}
       </div>

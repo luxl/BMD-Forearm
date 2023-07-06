@@ -1,6 +1,6 @@
 import { Footer } from "@features/global/footer";
 import { Header } from "@features/global/header";
-import { Analysis } from "@pages/analysis/create-analysis";
+import { Analysis } from "@pages/analysis/analysis";
 import { Control } from "@pages/control";
 import { Home } from "@pages/home";
 import { CreateInspect, } from "@pages/inspect/create-inspect";
@@ -10,7 +10,7 @@ import { Maintenance } from "@pages/maintenance";
 import { PatientList } from "@pages/management/patient-list";
 import { Report } from "@pages/report/create-report";
 import { System } from "@pages/system";
-import { ConfigProvider } from "antd";
+import { ConfigProvider, message } from "antd";
 import { Locale } from "antd/es/locale";
 import zhCN from "antd/locale/zh_CN";
 import dayjs from "dayjs";
@@ -93,11 +93,12 @@ function App() {
       },
       {
         title: "查看分析",
-        url: "/analysis/:studyId",
+        url: "/analysis/study/:studyId/protocol/:protocolId",
         component: (params) => (
           <div className="app-content">
             <Analysis
               studyId={params.studyId}
+              protocolId={params.protocolId}
             />
           </div>
         )
@@ -146,6 +147,13 @@ function App() {
     </ConfigProvider>
   );
 }
+message.config({
+  top: 100,
+  duration: 2,
+  maxCount: 3,
+  rtl: true,
+  prefixCls: 'my-message',
+});
 const token = {
   borderRadius: 3,
   colorPrimaryBg: "#d8e6d8",

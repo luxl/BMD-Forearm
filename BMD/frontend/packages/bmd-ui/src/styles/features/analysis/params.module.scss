@@ -1,0 +1,36 @@
+@import "../../global/colors.scss";
+.main {
+  .theme {
+    height: 4rem;
+    line-height: 4rem;
+    padding: 0 0.8rem;
+    margin-bottom: 0.8rem;
+    font-weight: 600;
+  }
+  .params {
+    padding: 0.8rem;
+    .group {
+      margin-bottom: 2.4rem;
+      &:last-child {
+        margin-bottom: 0;
+      }
+      .title {
+        font-size: 1.6rem;
+        margin-bottom: 1.6rem;
+      }
+      .list {
+        padding: 0 2.4rem;
+        .item {
+          margin-bottom: 1.6rem;
+          &:last-child {
+            margin-bottom: 0;
+          }
+          .name {
+            width: 50%;
+            color: rgba(0, 0, 0, 0.4);
+          }
+        }
+      }
+    }
+  }
+}

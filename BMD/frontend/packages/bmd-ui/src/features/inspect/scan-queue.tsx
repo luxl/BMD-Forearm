@@ -9,6 +9,7 @@ import { useAtom } from "jotai/react";
 import {
   CurrentScanIdAtom,
   ProtocolDetailsAtom,
+  ProtocolType,
   ScanStatus,
   ScanStatusAtom,
   SelectedScanIdAtom
@@ -16,6 +17,10 @@ import {
 import { A, AD, ADR, AR, D, O, pipe } from "@mobily/ts-belt";
 import { protocolApiClient } from "@api/protocol-api.ts";
 import { useAtomValue, useSetAtom } from "jotai";
+import OrthostaticSpineIcon from "@assets/icons/inspect/body-parts/OrthostaticSpine.svg"
+import LeftFemurIcon from "@assets/icons/inspect/body-parts/LeftFemur.svg"
+import RightFemurIcon from "@assets/icons/inspect/body-parts/RightFemur.svg"
+
 
 type ScanQueueItem = {
   scanId: string,
@@ -88,9 +93,9 @@ export const ScanQueue: FC<{
   }, [protocolDetails])
 
   return <>
-    <div className={style.main}>
+    <div className={csn(style.main, "step")}>
       {scanItems.map((v, i) => {
-        return (<div className={csn(style.item, selectedScanId === v.scanId ? style.active : "")} key={i}
+        return (<div className={csn(style.item, "step-item", selectedScanId === v.scanId ? style.active : "")} key={i}
           onClick={() => setSelectedScanId(v.scanId)}>
           <div className={style.icon}></div>
           <div className={csn(style.title, style.line, "flex a-center")}>
@@ -121,6 +126,7 @@ export const ScanQueue: FC<{
 export interface ScanStepItem {
   title: string,
   id: string,
+  type: ProtocolType,
   status: "success" | "pending" | "created",
   isLine: boolean
   isCurrent: boolean
@@ -128,6 +134,7 @@ export interface ScanStepItem {
 export const StepLine: FC<{
   stepList: ScanStepItem[],
   isShowStatus: boolean,
+  isShowFlow?: boolean,
   onSelect?: (id: string) => void
 }> = ({ stepList, isShowStatus, onSelect }) => {
   return <>
@@ -135,7 +142,9 @@ export const StepLine: FC<{
       {stepList.map((v, i) => {
         return (<div className={csn(style.item, v.isCurrent ? style.active : "")} key={i}
           onClick={() => onSelect ? onSelect(v.id) : ""}>
-          <div className={style.icon}></div>
+          <div className={style.icon}>
+            {/* <OrthostaticSpineIcon /> */}
+          </div>
           <div className={csn(style.title, v.isLine ? style.line : "", "flex a-center")}>
             <div className={style.titleDesc}>{v.title}</div>
             {isShowStatus ?
@@ -144,7 +153,7 @@ export const StepLine: FC<{
                 .with("pending", () => <PendingIcon />)
                 .otherwise(() => <PendingIcon />) : ""}
           </div>
-          <div className={style.children}>
+          <div className={csn(style.children, "step-children")}>
             <div className={style.desc}>定位</div>
             <div className={style.desc}>扫描</div>
           </div>
