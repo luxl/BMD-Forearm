@@ -43,7 +43,12 @@
   .image {
     height: calc(100% - 8.6rem);
     margin: 1.6rem;
-    border: 1px solid #dcdcdc;
     border-radius: 6px;
+    .empty {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
   }
 }

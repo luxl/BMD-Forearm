@@ -30,23 +30,19 @@
       position: absolute;
       content: "";
       left: -8.5px;
-      top: 5px;
+      top: -4px;
       transform: translateY(-0.5rem);
       width: 1.6rem;
-      height: 2rem;
+      height: 3rem;
       z-index: 1;
+      background: white;
     }
     .icon {
       position: absolute;
-      left: -4.2px;
-      top: 1rem;
-      transform: translateY(-0.5rem);
-      width: 1rem;
-      height: 1rem;
-      border-radius: 50%;
-      border: 1px solid rgba(0, 0, 0, 0.9);
-      background: white;
+      left: -7.2px;
+      top: 2px;
       z-index: 1;
+      background: white;
     }
     .title {
       position: relative;
@@ -61,26 +57,17 @@
     }
     .children {
       position: relative;
-      padding-left: 1.6rem;
       .desc {
         color: rgba(0, 0, 0, 0.6);
         position: relative;
         margin-bottom: 2.2rem;
+        display: flex;
+        align-items: center;
+        svg {
+          margin-right: 0.5rem;
+        }
         &:last-child {
           margin-bottom: 0;
-        }
-        &::before {
-          content: "";
-          left: -1.6rem;
-          top: 1rem;
-          transform: translateY(-0.4rem);
-          position: absolute;
-          width: 0.8rem;
-          height: 0.8rem;
-          border-radius: 50%;
-          border: 1px solid rgba(0, 0, 0, 0.6);
-          background: white;
-          z-index: 1;
         }
       }
     }
