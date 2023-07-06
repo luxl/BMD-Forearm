@@ -62,7 +62,7 @@ public class ScanController : ControllerBase
         await scan.InsertToDbAsync(db, cancel);
         var mode = scan.FinalScanModeId == null ? null : await db.Scan.ScanModes.FindAsync(scan.FinalScanModeId.Value, cancel);
 
-        return Ok(scan.ToHttpScan(mode,null,null));
+        return Ok(scan.ToHttpScan(mode,null,null, null));
     }
 
     [HttpPut]
@@ -77,7 +77,7 @@ public class ScanController : ControllerBase
         await scan.UpdateDbAsync(db, cancel);
         var mode = scan.FinalScanModeId == null ? null : await db.Scan.ScanModes.FindAsync(scan.FinalScanModeId.Value, cancel);
 
-        return Ok(scan.ToHttpScan(mode,null, null));
+        return Ok(scan.ToHttpScan(mode,null, null, null));
     }
 
     [HttpDelete("{id}")]
