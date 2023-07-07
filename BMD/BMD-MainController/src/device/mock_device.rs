@@ -253,16 +253,18 @@ impl MockDevice {
     }
 
     pub async fn get_status(&self) -> DeviceStatus{
-
+        let (voltage, current) = self.mock_tube.lock().await.voltage_and_current().await;
+        let table = self.mock_table.lock().await;
+        let arm = self.mock_arm.lock().await;
 
         DeviceStatus{
-            table_position: self.mock_table.lock().await.current_position(),
-            table_speed: 0.0,
-            arm_position: 0.0,
-            arm_speed: 0.0,
-            is_tube_on: false,
-            tube_voltage: 0.0,
-            tube_current: 0.0,
+            table_position: table.current_position(),
+            table_speed: table.current_speed(),
+            arm_position: arm.current_position(),
+            arm_speed: arm.current_speed(),
+            is_tube_on: self.mock_tube.lock().await.is_exp().await,
+            tube_voltage: voltage,
+            tube_current: current,
             is_beam_limiter_on: self.mock_beam.lock().await.is_open().await,
             is_scanning: self.is_scanning,
             is_emergency_stop: self.is_emergency_stop,

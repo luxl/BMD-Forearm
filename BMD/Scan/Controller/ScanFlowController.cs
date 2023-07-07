@@ -20,8 +20,8 @@ public class ScanFlowController: ControllerBase
         var scanReq = new StartScanReq
         {
             ScanId = scanId.ToString(),
-            ScanWidth = 180,
-            ScanLength = 180,
+            ScanWidth = 800,
+            ScanLength = 800,
             TubeVoltage = 100,
             TubeCurrent = 4
         };

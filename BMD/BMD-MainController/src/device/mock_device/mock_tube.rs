@@ -20,6 +20,10 @@ impl MockTube {
         }
     }
 
+    pub async fn is_exp(&self) -> bool {
+        self.is_exposure
+    }
+
     pub async fn voltage_and_current(&self) -> (f32, f32){
         (self.voltage, self.current)
     }
