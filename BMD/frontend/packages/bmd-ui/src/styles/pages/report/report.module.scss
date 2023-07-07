@@ -1,0 +1,77 @@
+@import "../../global/colors.scss";
+.main {
+  position: relative;
+  height: calc(100vh - 9.6rem);
+  background: #f3f3f3;
+  color: rgba(0, 0, 0, 0.9);
+  font-size: 1.6rem;
+  .left {
+    width: 28rem;
+    height: 100%;
+    background: white;
+  }
+  .content {
+    flex: 1;
+    height: 100%;
+    padding: 2.4rem;
+    .container {
+      flex: 1;
+      height: 100%;
+      margin-right: 2.4rem;
+      .info {
+        background: white;
+        border-radius: 6px;
+      }
+      .preview {
+        flex: 1;
+        background: white;
+        margin-top: 2.4rem;
+        border-radius: 6px;
+      }
+    }
+    .right {
+      width: 36rem;
+      height: 100%;
+      background: white;
+      border-radius: 6px;
+    }
+  }
+}
+.template {
+  .search {
+    margin: 1.6rem 0.8rem;
+    box-sizing: border-box;
+  }
+  :global {
+    .ant-input-search
+      > .ant-input-group
+      > .ant-input-group-addon:last-child
+      .ant-input-search-button {
+      border-left: 0;
+    }
+  }
+}
+.information {
+  padding: 2.4rem;
+  .theme {
+    font-size: 20px;
+    line-height: 2.8rem;
+    margin-bottom: 3.2rem;
+    font-weight: 600;
+  }
+  .list {
+    .item {
+      width: 50%;
+      margin-bottom: 2.4rem;
+      &:last-child {
+        margin-bottom: 0;
+      }
+      .title {
+        width: 20rem;
+        color: rgba(0, 0, 0, 0.4);
+      }
+      .desc {
+      }
+    }
+  }
+}
