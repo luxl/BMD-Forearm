@@ -20,6 +20,11 @@ namespace BMD.Controllers.Patient
         public required bool UseHormoneDrugs { get; init; }
     }
 
+    public record PatientStudyInfo
+    {
+        public required DateTimeOffset CreatedAt { get; init; }
+    }
+
     public record RegisterPatientEntity
     {
         public required Guid Id { get; init; }
@@ -47,6 +52,7 @@ namespace BMD.Controllers.Patient
         public string? Address { get; init; }
         public DateTimeOffset? RegisterTime { get; init; }
         public HttpRiskFactor? RiskFactor { get; init; }
+        public PatientStudyInfo[]? Studies { get; init; }
     }
     public record UpdatePatientEntity
     {
@@ -126,5 +132,22 @@ namespace BMD.Controllers.Patient
                 Address = posPatient.Address,
                 RegisterTime = posPatient.RegisterTime ?? DateTimeOffset.UtcNow
             };
+
+        public static RegisterPatientEntity ToRegisterPatient(this PatientSchema.Patient patient, HttpRiskFactor? riskFactor, PatientStudyInfo[]? patientStudyInfo) =>
+              new RegisterPatientEntity
+              {
+                  Id = patient.Id,
+                  Name = patient.Name,
+                  CurrentSex = patient.CurrentSex.ToString(),
+                  CurrentHeight = patient.CurrentHeight,
+                  CurrentWeight = patient.CurrentWeight,
+                  Birthday = patient.Birthday,
+                  Race = patient.Race.ToString(),
+                  ContactPhoneNumber = patient.ContactPhoneNumber,
+                  Address = patient.Address,
+                  RegisterTime = patient.RegisterTime,
+                  RiskFactor = riskFactor,
+                  Studies = patientStudyInfo
+              };
     }
 }

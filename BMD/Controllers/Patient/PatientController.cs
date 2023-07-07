@@ -26,26 +26,24 @@ public class PatientController : ControllerBase
         // select the newest risk factor report for each patient
         var patientNewestRiskFactors = db.Patient.RiskFactors.PatientNewestRiskFactors();
 
-        var result =
+        var tmp =
             from patient in db.Patient.Patients
             join rf in patientNewestRiskFactors on patient.Id equals rf.PatientId into rfj
-            from subrf in rfj.DefaultIfEmpty()
-            select new RegisterPatientEntity
-            {
-                Id = patient.Id,
-                Name = patient.Name,
-                CurrentSex = patient.CurrentSex,
-                CurrentHeight = patient.CurrentHeight,
-                CurrentWeight = patient.CurrentWeight,
-                Birthday = patient.Birthday,
-                Race = patient.Race,
-                ContactPhoneNumber = patient.ContactPhoneNumber,
-                Address = patient.Address,
-                RegisterTime = patient.RegisterTime,
-                RiskFactor = subrf == null ? null : subrf.ToHttpRiskFactor()
-            };
+            from patientRiskFactor in rfj.DefaultIfEmpty()
+            join study_ in db.Study.Studies on patient.Id equals study_.PatientId into studies
+            from study in studies.DefaultIfEmpty()
+            select new { patient, patientRiskFactor, study };
 
-        return result;
+        var result =
+            from t in tmp.AsEnumerable()
+            group t by t.patient.Id into ts
+            select
+                ts.First().patient.ToRegisterPatient(
+                    ts.First().patientRiskFactor == null ? null : ts.First().patientRiskFactor.ToHttpRiskFactor(),
+                    ts.Aggregate(Array.Empty<PatientStudyInfo>().AsEnumerable() , (prev, curr) =>
+                        curr.study == null ? prev : prev.Append(new PatientStudyInfo { CreatedAt = curr.study.CreatedAt })   
+                    ).ToArray());
+        return result.AsQueryable();
     }
 
     private async Task<RegisterPatientEntity> GetRegisterPatient(PatientSchema.Patient patient, CancellationToken token = default)
@@ -98,7 +96,7 @@ public class PatientController : ControllerBase
         }
     }
 
-    [HttpGet("filter/study-time")]
+/*    [HttpGet("filter/study-time")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(DbPage<RegisterPatientEntity[]>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
     public async Task<IActionResult> FilterByStudyTime(
@@ -149,7 +147,7 @@ public class PatientController : ControllerBase
             };
             return Ok(dbPage);
         }
-    }
+    }*/
 
     // TODO
     [HttpGet("fuzzy-name/{name}")]
