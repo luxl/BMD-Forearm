@@ -1,9 +1,9 @@
 import { DownOutlined, UpOutlined } from "@ant-design/icons"
-import { filterBulder } from "@api/db-filter"
+import { filter as doFilter } from "@api/db-filter"
 import { studyApiClient } from "@api/study-api"
 import { CurrentAnalysisScanTypeAtom } from "@atoms/analysis/analysis-atom"
 import { A, F, O, pipe } from "@mobily/ts-belt"
-import { StudyItem, StudyProtocolItem } from "@schema/study/study-item-schema"
+import { StudyItem, StudyProtocolItem, studyItemSchema } from "@schema/study/study-item-schema"
 import style from "@styles/features/analysis/history-images.module.scss"
 import { Button, Empty, Table, Tooltip, message } from "antd"
 import { ColumnsType } from "antd/es/table"
@@ -45,9 +45,9 @@ export const HistoryImages: FC<{ studyId: string, }> = ({ studyId, }) => {
 
   useEffect(() => {
     const getStudyList = async () => {
-      const data = filterBulder<StudyItem>()
-        .Where(p => patientId ? p("patientId", "==", patientId) : p(true))
-        .Where(p => studyId ? p("id", "!=", studyId) : p(true))
+      const data = doFilter(studyItemSchema)
+        .Where((p,$) => patientId ? $(p.patientId, "==", patientId) : $(true))
+        .Where((p,$) => studyId ? $(p.id, "!=", studyId) : $(true))
         .Done()
       return await studyApiClient.getStudyList(data, { queries: { containScanResult: true } })
     }

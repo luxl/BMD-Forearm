@@ -1,16 +1,7 @@
-import { object, z } from "zod";
-
-type DBPage = {
-  PageSize: number
-  PageIndex: number
-}
-
-type FuzzyMap<A> = {
-  Key: keyof A
-  Value: string
-}
+import z from "zod";
 
 export const dBFilterSchema = z.object({
+  Pname: z.string(),
   Where: z.array(z.string()).nullable().optional(),
   Fuzzy: z.array(z.object({ Key: z.string(), Value: z.string() })).nullable().optional(),
   OrderBy: z.array(z.string()).nullable().optional(),
@@ -20,132 +11,163 @@ export const dBFilterSchema = z.object({
   }).nullable().optional(),
 })
 export type dBFilter = z.infer<typeof dBFilterSchema>
-type DBFilter<A> = {
-  Where?: string[]
-  Fuzzy?: FuzzyMap<A>[]
-  OrderBy?: string[]
-  Page?: DBPage
+
+function isZodObject(val : z.Schema) : val is z.AnyZodObject {
+    return "keyof" in val
 }
 
-type WhereNextBuilder<T> = {
-  "||": (a: WhereNextBuilder<T>) => WhereNextBuilder<T>
-  "&&": (a: WhereNextBuilder<T>) => WhereNextBuilder<T>
-
-  done: string
+function isZodArray(val : z.Schema) : val is z.ZodArray<any,any> {
+  return "element" in val
 }
 
-type WhereBuilderMaker<T,> = <A extends keyof T>(a: A | boolean, op?: WhereBuilderOperations, b?: T[A]) => WhereNextBuilder<T>
+type DBPage = {
+    PageSize : number
+    PageIndex : number
+}
 
-const AsParam = <A,>(a: A) => {
-  const t = typeof (a)
-  if (t == "string" || t == "object" || t == "symbol" || t == "function") {
-    return `"${a}"`
+type FuzzyMap = {
+  Key : string
+  Value : string
+}
+
+type DBFilter$ = {
+    Pname : string
+    Where? : string [] | undefined
+    Fuzzy? : FuzzyMap[] | undefined
+    OrderBy? : string [] | undefined
+    Page? : DBPage | undefined
+}
+
+const KeyGetterTag = Symbol(" ")
+
+type SimpleKeyGetter<T> = { 
+  [KeyGetterTag] : string } & {
+  [k in keyof T] : KeyGetter<T[k]>
+}
+  
+type KeyGetter<T> =
+  T extends (infer L)[] 
+  ? {
+    [KeyGetterTag] : string 
+    Where : (f : (k : KeyGetter<L>, $ : WhereMaker) => WhereNextMaker) => KeyGetter<T>
+    //Contains : (l : L) 
+    Any : () => KeyGetter<boolean>
   }
-  else {
-    return `${a}`
+  : SimpleKeyGetter<T>
+  
+const keyGetter = <T>(t:z.ZodType<T>) => (pnameIndex : number) => (last : string) : KeyGetter<T> => {
+  if (isZodArray(t)) {
+    return {
+      Where : f => {
+        var pname = `v${pnameIndex + 1}`
+        var k = f(keyGetter(t.element)(pnameIndex + 1)(pname),whereMaker$(pname))
+        return keyGetter(t)(pnameIndex)(`${last}.Where(${k.done})`)
+      },
+      Any : () => keyGetter(z.boolean())(pnameIndex)(`${last}.Any()`) 
+    } as KeyGetter<T>
   }
 
-}
-
-type WhereBuilderOperations = ">" | ">=" | "==" | "<" | "<=" | "!="
-
-const whereBuilder$ = <T,>(): WhereBuilderMaker<T> => <A extends keyof T>(a: A | boolean, op?: WhereBuilderOperations, b?: T[A]): WhereNextBuilder<T> => {
-  if (typeof (a) == "boolean") {
-    return whereNextBuilder$(`${a}`)
+  else if(isZodObject(t)) {
+      const subs = 
+          (t
+              .keyof()
+              .options as string[])
+              .map(k => {
+                  const tk = k as keyof T
+                  return [tk, keyGetter<T[keyof T]>(t.shape[tk])(pnameIndex)(`${last}.${k}`)] as const
+              })  
+      const subMaker = Object.fromEntries(subs) as { [k in keyof T] : KeyGetter<T[k]>}  
+      return {
+          ...subMaker,
+          [KeyGetterTag] : last
+      } as KeyGetter<T>
   }
-  else {
-    return whereNextBuilder$(`${a.toString()} ${op} ${AsParam(b)}`)
+
+  else { return { [KeyGetterTag] : last } as KeyGetter<T> }
+}
+
+const simpleKeyGetter = <T>(t:z.ZodType<T>) => (pnameIndex : number) => (last : string) : SimpleKeyGetter<T> => keyGetter<T>(t)(pnameIndex)(last) as SimpleKeyGetter<T>
+
+
+type WhereMakerOp<T> = ">" | ">=" | "<" | "<=" | "==" | "!=" 
+
+type WhereMaker = <T>(k : KeyGetter<T> | boolean, op? : WhereMakerOp<T>, val? : T) => WhereNextMaker
+ 
+type WhereNextMaker = {
+    "||" : <T>(k : KeyGetter<T>, op : WhereMakerOp<T>, val : T) => WhereNextMaker
+    "&&" : <T>(k : KeyGetter<T>, op : WhereMakerOp<T>, val : T) => WhereNextMaker
+    done : string
+}
+
+const whereNextMaker$ = (pname : string) => (last : string): WhereNextMaker => ({
+    "||" : (k,op,val) => whereNextMaker$(pname)(`${last} || ${whereMaker$(pname)(k,op,val).done}`),
+    "&&" : (k,op,val) => whereNextMaker$(pname)(`${last} && ${whereMaker$(pname)(k,op,val).done}`),
+    done : `${pname} => ${last}`
+ })
+
+
+const whereMaker$ = (pname : string) : WhereMaker => <T>(k : KeyGetter<T> | boolean, op? : WhereMakerOp<T>, val? : T) => {
+  if(typeof(k) == "boolean") {
+    return whereNextMaker$(pname)(`${k}`)
+  }
+  else if(typeof(val) == "bigint" || typeof(val) == "boolean" || typeof(val) == "number") {
+    return whereNextMaker$(pname)(`${k[KeyGetterTag]} ${op} ${val}`)
+  }
+  else  {
+    return whereNextMaker$(pname)(`${k[KeyGetterTag]} ${op} \"${val}\"`)
   }
 }
-
-
-// const whereBuilder$ = <T,> (last : string) : WhereBuilderMaker<T> => <A extends keyof T>(a : A) : WhereBuilder<T,A> => ({
-//   ">" : (b : T[A]) => whereNextBuilder$(`${last} ${a.toString()} > ${AsParam(b)}`),
-//   ">=" : (b : T[A]) => whereNextBuilder$(`${last} ${a.toString()} >= ${AsParam(b)}`),
-
-//   "<" : (b : T[A]) => whereNextBuilder$(`${last} ${a.toString()} < ${AsParam(b)}`),
-//   "<=" : (b : T[A]) => whereNextBuilder$(`${last} ${a.toString()} <= ${AsParam(b)}`),
-
-//   "==" : (b : T[A]) => whereNextBuilder$(`${last} ${a.toString()} == ${AsParam(b)}`),
-
-//   then : last
-// })
-
-const whereNextBuilder$ = <T,>(last: string): WhereNextBuilder<T> => ({
-  "&&": (a: WhereNextBuilder<T>) => {
-    return whereNextBuilder$<T>(`( ${last} ) && ( ${a.done} )`)
-  },
-  "||": (a: WhereNextBuilder<T>) => {
-    return whereNextBuilder$<T>(`( ${last} ) || ( ${a.done} )`)
-  },
-
-  done: last
-})
-
-const whereBuilder = <T,>() => whereBuilder$<T>()
-type FilterBulder<A> = {
-  Where: (f: (builder: WhereBuilderMaker<A>) => WhereNextBuilder<A>) => FilterBulder<A>
-  Fuzzy: (key: keyof A) => (val: string) => FilterBulder<A>
-  OrderBy: (key: keyof A) => FilterBulder<A>
-  OrderByDesc: (key: keyof A) => FilterBulder<A>
-  Done: (page?: DBPage) => DBFilter<A>
+type Filter$<T> = {
+    Where : (f : (k : KeyGetter<T>, $ : WhereMaker) => WhereNextMaker) => Filter$<T>
+    Fuzzy : <K>(f : (k : SimpleKeyGetter<T>) => SimpleKeyGetter<K>, val : string) =>  Filter$<T>
+    OrderBy : <K>(f : (k : SimpleKeyGetter<T>) => SimpleKeyGetter<K>) => Filter$<T>
+    OrderByDesc : <K>(f : (k : SimpleKeyGetter<T>) => SimpleKeyGetter<K>) => Filter$<T>
+    Done : (page? : DBPage) => DBFilter$
 }
 
-const filterBulder$ = <A,>(last: DBFilter<A>): FilterBulder<A> => ({
-  Where: f => {
-    const newWhere = last.Where ? [...last.Where, f(whereBuilder()).done] : [f(whereBuilder()).done]
-    return filterBulder$<A>({
-      ...last,
-      Where: newWhere
-    })
-  },
-  Fuzzy: key => val => {
-    const newFuzzy = last.Fuzzy ? [...last.Fuzzy, { Key: key, Value: val }] : [{ Key: key, Value: val }]
-    return filterBulder$<A>({
-      ...last,
-      Fuzzy: newFuzzy
-    })
-  },
-  OrderBy: key => {
-    const newOrder: string[] = last.OrderBy ? [...last.OrderBy, key.toString()] : [key.toString()]
-    return filterBulder$<A>({
-      ...last,
-      OrderBy: newOrder
-    })
-  },
-  OrderByDesc: key => {
-    const newOrder = last.OrderBy ? [...last.OrderBy, `${key.toString()} desc`] : [`${key.toString()} desc`]
-    return filterBulder$<A>({
-      ...last,
-      OrderBy: newOrder
-    })
-  },
-  Done: page => page ? ({
-    ...last,
-    Page: page
-  }) : last
-})
+export const filter$ = <A>(t:z.ZodType<A>) => (last : DBFilter$): Filter$<A> =>{
+    return {
+        Where : f => {
+            const thisWhere = f(keyGetter(t)(0)(last.Pname) ,whereMaker$(last.Pname)).done
+            const newWhere = last.Where ? [...last.Where,thisWhere] : [thisWhere]
+            return filter$<A>(t)({
+              ...last,
+              Where : newWhere
+            })
+        },
+        Fuzzy : (f,val) => {
+            const thisFuzzy : FuzzyMap = {
+                Key : `${last.Pname} => ${f(simpleKeyGetter(t)(0)(last.Pname))[KeyGetterTag]}` ,
+                Value : val
+            }
+            const newFuzzy = last.Fuzzy ? [...last.Fuzzy, thisFuzzy] : [ thisFuzzy ]
+            return filter$<A>(t)({
+              ...last,
+              Fuzzy : newFuzzy
+            })
+          },
+          OrderBy : f => {
+            const thisOrder = f(simpleKeyGetter(t)(0)(last.Pname))[KeyGetterTag]
 
-export const filterBulder = <A,>() => filterBulder$<A>({})
+            const newOrder : string[] = last.OrderBy ? [...last.OrderBy, `${last.Pname} => ${thisOrder}`] : [ `${last.Pname} => ${thisOrder}` ] 
+            return filter$<A>(t)({
+              ...last,
+              OrderBy : newOrder
+            })
+          },
+          OrderByDesc: f => {
+            const thisOrder = f(simpleKeyGetter(t)(0)(last.Pname))[KeyGetterTag]
+            const newOrder = last.OrderBy ? [...last.OrderBy, `${last.Pname} => ${thisOrder} desc`] : [`${last.Pname} => ${thisOrder} desc`] 
+            return filter$<A>(t)({
+              ...last,
+              OrderBy : newOrder
+            })
+          },
+          Done : page => page ? ({
+            ...last,
+            Page : page
+          }) : last
+    }
+}
 
-
-// filterBulder<Patient>()
-// // .Where(p => {
-// //   const greater = birthG ? p("Birthday",">=",birthG) : p(true)
-// //   const lower = birthL ? p("Birthday","<=",birthL) : p(true)
-// //   return greater['&&'](lower)
-// // })
-// .Where(p => birthG ? p("Birthday", ">=", birthG) : p(true))
-// .Where(p => birthL ? p("Birthday", "<=", birthL) : p(true))
-// .Where(p => ids ? p("Id", "==", ids) : p(true))
-// .Fuzzy("Name")("里")
-// .OrderBy("Address")
-// .OrderByDesc("Birthday")
-// .Done({
-//   PageSize: 10,
-//   PageIndex: 3
-// })
-
-
-// console.log("posturl")
-// console.log(JSON.stringify(test2))
+export const filter = <A>(t:z.ZodType<A>, pname? : string) => filter$<A>(t)({Pname: pname ? pname : "v"})
