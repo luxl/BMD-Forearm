@@ -102,16 +102,16 @@ const list: {
       descClass: csn(style.desc)
     },
     {
-      type: "LeftFemur",
-      name: ProtocolTypeZh["LeftFemur"],
+      type: "RightFemur",
+      name: ProtocolTypeZh["RightFemur"],
       position: "center",
       img: null,
       class: csn(style.item, style.leftFemur),
       descClass: csn(style.desc)
     },
     {
-      type: "RightFemur",
-      name: ProtocolTypeZh["RightFemur"],
+      type: "LeftFemur",
+      name: ProtocolTypeZh["LeftFemur"],
       position: "center",
       img: null,
       class: csn(style.item, style.rightFemur),
