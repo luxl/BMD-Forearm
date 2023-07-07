@@ -25,7 +25,7 @@ export const ExposureStatusWatcher: FC<{}> = () => {
     })
 
     return () => s.unsubscribe()
-  }, [])
+  }, [deviceStatus])
 
   return <div className={style.bulb}>
     <div className={csn(style.item, status.tubeExposing ? style.active : "", "flex a-center")}>

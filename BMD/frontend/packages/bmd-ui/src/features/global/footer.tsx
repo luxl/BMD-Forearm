@@ -60,21 +60,21 @@ export const Footer: FC<{}> = () => {
     <div className={style.logout}>
       {/* <Link href="/login"> */}
       <Logout />
-      <StatusWatcher/>
       {/* </Link> */}
     </div>
-    <div className={csn(style.list, "flex a-center j-center")}>
-      {list.map(v => {
-        const content = v.msg ? v.msg.map((m, i) => {
-          return <div key={i} className={"footer-popover"}>{m.title}：{m.detail}</div>
-        }) : ""
-        return (<Popover content={v.msg ? <div>{content}</div> : ""} trigger="hover" key={v.key}>
-          <div className={style.item}>
-            {v.node}
-          </div>
-        </Popover>)
-      })}
-    </div>
+    <StatusWatcher/>
+    {/*<div className={csn(style.list, "flex a-center j-center")}>*/}
+    {/*  {list.map(v => {*/}
+    {/*    const content = v.msg ? v.msg.map((m, i) => {*/}
+    {/*      return <div key={i} className={"footer-popover"}>{m.title}：{m.detail}</div>*/}
+    {/*    }) : ""*/}
+    {/*    return (<Popover content={v.msg ? <div>{content}</div> : ""} trigger="hover" key={v.key}>*/}
+    {/*      <div className={style.item}>*/}
+    {/*        {v.node}*/}
+    {/*      </div>*/}
+    {/*    </Popover>)*/}
+    {/*  })}*/}
+    {/*</div>*/}
     <div className={style.time}>
       {date + " " + week}
     </div>
@@ -97,16 +97,29 @@ export const StatusWatcher: FC = () => {
 
   return <>
     <div className={csn(style.list, "flex a-center j-center")}>
-      <Popover>
+      <Popover content={
+        <div>
+          <div className={"footer-popover"}>电压:{status?.TubeVoltage}kV</div>
+          <div className={"footer-popover"}>电流:{status?.TubeCurrent}mA</div>
+        </div>
+      }>
         <div className={style.item}>
           <BulbIcon/>
         </div>
       </Popover>
 
 
-      <SickbedIcon/>
-      <NetworkIcon/>
+      <Popover>
+        <div className={style.item}>
+          <SickbedIcon/>
+        </div>
+      </Popover>
 
+      <Popover>
+        <div className={style.item}>
+          <NetworkIcon/>
+        </div>
+      </Popover>
     </div>
 
   </>
