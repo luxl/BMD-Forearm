@@ -43,6 +43,7 @@
       text-overflow: ellipsis;
     }
   }
+
   :global {
     .ant-spin-nested-loading,
     .ant-spin-nested-loading .ant-spin-containe,
@@ -96,5 +97,23 @@
         }
       }
     }
+  }
+}
+:global {
+  .study-detail .ant-modal-content {
+    padding: 1.6rem;
+  }
+}
+.scan {
+  font-size: 1.6rem;
+  color: rgba(0, 0, 0, 0.9);
+  margin-top: 1.8rem;
+  .theme {
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+  }
+  .dateLine {
+    max-height: 28rem;
+    overflow: auto;
   }
 }

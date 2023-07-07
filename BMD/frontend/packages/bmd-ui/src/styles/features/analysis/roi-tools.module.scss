@@ -65,6 +65,12 @@
             &:last-child {
               margin-right: 0;
             }
+            &.active {
+              border-color: $main;
+              svg {
+                fill: $main;
+              }
+            }
           }
         }
         .brush {
@@ -74,6 +80,7 @@
           .brushItem {
             width: 50%;
             border-right: 1px solid #dcdcdc;
+            height: 100%;
             &:last-child {
               border-right: none;
             }
@@ -125,6 +132,12 @@
             &.btnHiddenBottom {
               margin-bottom: 0;
             }
+            &.active {
+              border-color: $main;
+              svg {
+                fill: $main;
+              }
+            }
           }
         }
         .roi {
@@ -139,6 +152,19 @@
         height: 4rem;
         margin: 1.6rem;
         margin-left: 6.4rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 10.6rem;
+        svg {
+          margin-right: 1rem;
+          transition: all 0.2s linear;
+        }
+        &:hover {
+          svg {
+            fill: $main;
+          }
+        }
       }
       &:last-child .btn {
         margin-left: 0;
@@ -155,6 +181,18 @@
       height: 4.2rem;
       width: 15rem;
       margin-bottom: 2.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      svg {
+        margin-right: 1rem;
+        transition: all 0.2s linear;
+      }
+      &:hover:not(:disabled) {
+        svg {
+          fill: $main;
+        }
+      }
       &:last-child {
         margin-bottom: 0;
       }

@@ -23,6 +23,7 @@ const defaultPatientItem: PatientStudyItem = {
   address: null,
   birthday: null,
   registerTime: null,
+  inspectTime: null,
   currentSex: "Male",
   race: "Yellow",
   currentWeight: 0,

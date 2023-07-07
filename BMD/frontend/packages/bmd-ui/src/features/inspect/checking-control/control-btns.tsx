@@ -15,8 +15,10 @@ import style from "@styles/features/inspect/check-control.module.scss";
 import { Button, message } from "antd";
 import csn from "classnames";
 import { useAtom, useAtomValue } from "jotai";
-import { FC, useMemo, useState } from "react";
+import {FC, useEffect, useMemo, useState} from "react";
 import { match } from "ts-pattern";
+import {useServerEventsR} from "../../../signalr/server-events-hook.ts";
+import {ScanResultSchema} from "@schema/protocol/scan-schema.ts";
 
 const PreScanGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
@@ -155,7 +157,18 @@ const ScanFinishedGroup: FC = () => {
 }
 
 export const ControlBtns: FC<{}> = () => {
-  const currentScanStatus = useAtomValue(CurrentScanStatusAtom)
+  const [currentScanStatus, setCurrentStatus] = useAtom(CurrentScanStatusAtom)
+  const scanResultEvent$ = useServerEventsR("scan-result", ScanResultSchema)
+  useEffect(() => {
+    const s = scanResultEvent$.subscribe({
+      next(r) {
+        match(r.Code)
+          .with(0, () => setCurrentStatus("succeed"))
+          .otherwise(() => setCurrentStatus("failed"))
+      }
+    })
+    return () => s.unsubscribe()
+  }, [scanResultEvent$, setCurrentStatus])
 
   return <div className={style.controlBtns}>
     {

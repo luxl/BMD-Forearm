@@ -23,6 +23,7 @@ const defaultPatientItem: PatientStudyItem = {
   address: null,
   birthday: null,
   registerTime: null,
+  inspectTime: null,
   currentSex: "Male",
   race: "Yellow",
   currentWeight: 0,
@@ -137,7 +138,7 @@ export const PatientChange: FC<{
       return await patientApiClient.changePatient(formData)
     }
     register().then(e => {
-      message.success("修改成功！")
+      message.success("修改成功")
       refresh()
       setOpen(false);
     }).catch(err => {

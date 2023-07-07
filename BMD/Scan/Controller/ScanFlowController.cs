@@ -7,9 +7,9 @@ namespace BMD.Scan.Controller;
 [Route("/api/scan")]
 public class ScanFlowController: ControllerBase
 {
-    private readonly ScanControlService _scanControlService;
+    private readonly IScanFlow _scanControlService;
 
-    public ScanFlowController(ScanControlService scanControlService)
+    public ScanFlowController(IScanFlow scanControlService)
     {
         _scanControlService = scanControlService;
     }
@@ -20,8 +20,8 @@ public class ScanFlowController: ControllerBase
         var scanReq = new StartScanReq
         {
             ScanId = scanId.ToString(),
-            ScanWidth = 180,
-            ScanLength = 180,
+            ScanWidth = 800,
+            ScanLength = 800,
             TubeVoltage = 100,
             TubeCurrent = 4
         };

@@ -1,11 +1,8 @@
-import { FC, useEffect, useMemo, useState } from "react";
-import style from "@styles/features/inspect/step-line.module.scss"
-import SuccessIcon from "@assets/icons/inspect/success.svg"
-import PendingIcon from "@assets/icons/inspect/pending.svg"
-import csn from "classnames"
-import { match, P } from "ts-pattern";
-import { Empty, message } from "antd";
-import { useAtom } from "jotai/react";
+import { protocolApiClient } from "@api/protocol-api.ts";
+import PendingIcon from "@assets/icons/inspect/pending.svg";
+import PositionIcon from "@assets/icons/inspect/scan-flow-position.svg";
+import ScanIcon from "@assets/icons/inspect/scan-flow-scan.svg";
+import SuccessIcon from "@assets/icons/inspect/success.svg";
 import {
   CurrentScanIdAtom,
   ProtocolDetailsAtom,
@@ -15,16 +12,21 @@ import {
   SelectedScanIdAtom
 } from "@atoms/study/protocol-scan-atom.ts";
 import { A, AD, ADR, AR, D, O, pipe } from "@mobily/ts-belt";
-import { protocolApiClient } from "@api/protocol-api.ts";
-import { useAtomValue, useSetAtom } from "jotai";
-import OrthostaticSpineIcon from "@assets/icons/inspect/body-parts/OrthostaticSpine.svg"
-import LeftFemurIcon from "@assets/icons/inspect/body-parts/LeftFemur.svg"
-import RightFemurIcon from "@assets/icons/inspect/body-parts/RightFemur.svg"
+import style from "@styles/features/inspect/step-line.module.scss";
+import { Empty, message } from "antd";
+import csn from "classnames";
+import { useSetAtom } from "jotai";
+import { useAtom } from "jotai/react";
+import { FC, useEffect, useMemo, useState } from "react";
+import { P, match } from "ts-pattern";
+import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
+import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
 
 
-type ScanQueueItem = {
+export type ScanQueueItem = {
   scanId: string,
   title: string
+  type: string
 }
 
 // 扫描队列
@@ -82,7 +84,8 @@ export const ScanQueue: FC<{
       .with(ADR.CompleteOk(P.select()), p => {
         return p.scans.map(s => ({
           scanId: s.scan.id,
-          title: s.scan.name ? s.scan.name : "未命名扫描名称"
+          title: s.scan.name ? s.scan.name : "未命名扫描名称",
+          type: s.scan.scanType
         }))
       })
       .with(ADR.CompleteError(P.select()), e => {
@@ -97,7 +100,13 @@ export const ScanQueue: FC<{
       {scanItems.map((v, i) => {
         return (<div className={csn(style.item, "step-item", selectedScanId === v.scanId ? style.active : "")} key={i}
           onClick={() => setSelectedScanId(v.scanId)}>
-          <div className={style.icon}></div>
+          <div className={style.icon}>
+            {match(v.type)
+              .with("LeftFemur", () => <LeftFemurIcon />)
+              .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
+              .otherwise(() => <OrthostaticSpineIcon />
+              )}
+          </div>
           <div className={csn(style.title, style.line, "flex a-center")}>
             <div className={style.titleDesc}>{v.title}</div>
             {
@@ -114,8 +123,8 @@ export const ScanQueue: FC<{
             }
           </div>
           <div className={style.children}>
-            <div className={style.desc}>定位</div>
-            <div className={style.desc}>扫描</div>
+            <div className={style.desc}><PositionIcon />定位</div>
+            <div className={style.desc}><ScanIcon />扫描</div>
           </div>
         </div>)
       })}
@@ -136,16 +145,24 @@ export const StepLine: FC<{
   isShowStatus: boolean,
   isShowFlow?: boolean,
   onSelect?: (id: string) => void
-}> = ({ stepList, isShowStatus, onSelect }) => {
+  onSelectType?: (type: string) => void
+}> = ({ stepList, isShowStatus, onSelect, onSelectType }) => {
   return <>
     <div className={style.main}>
       {stepList.map((v, i) => {
-        return (<div className={csn(style.item, v.isCurrent ? style.active : "")} key={i}
-          onClick={() => onSelect ? onSelect(v.id) : ""}>
+        return (<div className={csn("step-item", style.item, v.isCurrent ? style.active : "")} key={i}
+          onClick={() => {
+            onSelect ? onSelect(v.id) : ""
+            onSelectType ? onSelectType(v.type) : ""
+          }}>
           <div className={style.icon}>
-            {/* <OrthostaticSpineIcon /> */}
+            {match(v.type)
+              .with("LeftFemur", () => <LeftFemurIcon />)
+              .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
+              .otherwise(() => <OrthostaticSpineIcon />
+              )}
           </div>
-          <div className={csn(style.title, v.isLine ? style.line : "", "flex a-center")}>
+          <div className={csn(style.title, v.isLine ? style.line : "", "step-title flex a-center")}>
             <div className={style.titleDesc}>{v.title}</div>
             {isShowStatus ?
               match(v.status)
@@ -154,8 +171,8 @@ export const StepLine: FC<{
                 .otherwise(() => <PendingIcon />) : ""}
           </div>
           <div className={csn(style.children, "step-children")}>
-            <div className={style.desc}>定位</div>
-            <div className={style.desc}>扫描</div>
+            <div className={style.desc}><PositionIcon />定位</div>
+            <div className={style.desc}><ScanIcon />扫描</div>
           </div>
         </div>)
       })}

@@ -16,7 +16,7 @@ const DETECTOR_WIDTH: f32 = 4.0;
 
 #[derive(Debug)]
 pub enum MockRowScanMsg{
-    Start{width: f32, voltage: f32, current: f32},
+    Start{width: f32, voltage: f32, current: f32, result_tx: MsgResp},
     Pause{},
     Resume{},
     Stop{}
@@ -56,7 +56,7 @@ impl MockRowScan {
     pub async fn serve(scan: Arc<Mutex<MockRowScan>>, mut rx: Receiver<MockRowScanMsg>) {
         while let Some(msg) = rx.recv().await {
             match msg {
-                MockRowScanMsg::Start { width, voltage, current } => {
+                MockRowScanMsg::Start { width, voltage, current , result_tx} => {
                     let tube = scan.lock().await.mock_tube.clone();
                     let arm = scan.lock().await.mock_arm.clone();
                     let beam = scan.lock().await.mock_beam.clone();
@@ -109,7 +109,8 @@ impl MockRowScan {
                         ss.lock().await.is_stop = true;
                         ss.lock().await.is_pause = false;
                         tokio::time::sleep(Duration::from_millis(10)).await;
-                        ss.lock().await.row_scan_result.send(row_scan_code).await.unwrap();
+                        result_tx.send(row_scan_code).unwrap();
+                        // ss.lock().await.row_scan_result.send(row_scan_code).await.unwrap();
                         info!("bbb");
                     });
                 }
@@ -130,11 +131,11 @@ impl MockRowScan {
         !self.is_stop
     }
 
-    pub async fn start(&self, width: f32, voltage: f32, current: f32) -> i32 {
+    pub async fn start(&self, width: f32, voltage: f32, current: f32, result_tx: MsgResp) -> i32 {
         if self.is_scanning().await {
             return -1;
         }
-        self.tx.send(MockRowScanMsg::Start {width, voltage, current}).await.unwrap();
+        self.tx.send(MockRowScanMsg::Start {width, voltage, current, result_tx}).await.unwrap();
         0
     }
 

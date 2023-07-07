@@ -174,7 +174,8 @@ impl MockDevice {
                             let mut rr = _inner_row_scan_result.subscribe();
                             tokio::spawn(async move {
                                 let plans = create_scan_plan(length, width, voltage, current, table.lock().await.current_position());
-                                let mut scan_result = ScanResult{scan_id, code: 0};
+                                let mut scan_result = ScanResult{scan_id: scan_id.clone(), code: 0};
+                                let tt = & _inner_row_scan_result;
                                 for plan in plans {
                                     info!("Start one row scan");
                                     // move to position
@@ -183,11 +184,16 @@ impl MockDevice {
                                     info!("table moved to target position");
                                     // start row scan
                                     tokio::time::sleep(Duration::from_millis(10)).await;  //can't start too fast, wait some time
-                                    let code = row_scan.lock().await.start(plan.width, plan.voltage, plan.current).await;
+                                    let (tx, rx) = tokio::sync::oneshot::channel();
+                                    let code = row_scan.lock().await.start(plan.width, plan.voltage, plan.current, tx).await;
                                     info!("row scan started with code {}", code);
 
                                     // wait for row scan finish
-                                    let row_result = rr.recv().await;
+                                    // let row_result = rr.recv().await;
+                                    let row_result = rx.await.unwrap();
+
+                                    // send row scan result to clients
+                                    tt.send(RowScanFinished{scan_id: scan_id.clone(), code: row_result, desc: "".to_string(), arm_start_pos: 0.0, arm_end_pos: width, table_pos: table.lock().await.current_position()}).unwrap();
 
                                     info!("One row scan finished");
                                     // check if paused or stopped after every row scan
@@ -235,28 +241,30 @@ impl MockDevice {
                     image_out_tx.send(img).expect("send img error");
                 }
             },
-            async move {
-                while let Some(result) = row_scan_result_rx.recv().await {
-                    let scan_id = device2.lock().await.scan_id.clone().unwrap_or("".to_string());
-                    row_scan_result_out_tx.send(RowScanFinished{scan_id, code: result, desc: "".to_string()}).expect("send row scan result error");
-                }
-            },
+            // async move {
+            //     while let Some(result) = row_scan_result_rx.recv().await {
+            //         let scan_id = device2.lock().await.scan_id.clone().unwrap_or("".to_string());
+            //         // row_scan_result_out_tx.send(RowScanFinished{scan_id, code: result, desc: "".to_string()}).expect("send row scan result error");
+            //     }
+            // },
         );
 
 
     }
 
     pub async fn get_status(&self) -> DeviceStatus{
-
+        let (voltage, current) = self.mock_tube.lock().await.voltage_and_current().await;
+        let table = self.mock_table.lock().await;
+        let arm = self.mock_arm.lock().await;
 
         DeviceStatus{
-            table_position: self.mock_table.lock().await.current_position(),
-            table_speed: 0.0,
-            arm_position: 0.0,
-            arm_speed: 0.0,
-            is_tube_on: false,
-            tube_voltage: 0.0,
-            tube_current: 0.0,
+            table_position: table.current_position(),
+            table_speed: table.current_speed(),
+            arm_position: arm.current_position(),
+            arm_speed: arm.current_speed(),
+            is_tube_on: self.mock_tube.lock().await.is_exp().await,
+            tube_voltage: voltage,
+            tube_current: current,
             is_beam_limiter_on: self.mock_beam.lock().await.is_open().await,
             is_scanning: self.is_scanning,
             is_emergency_stop: self.is_emergency_stop,

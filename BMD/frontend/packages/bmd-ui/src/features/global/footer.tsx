@@ -7,7 +7,6 @@ import NetworkIcon from "@assets/icons/global/network.svg"
 import { Popover } from "antd"
 import Logout from "@assets/icons/global/logout.svg"
 import { DateTime } from "luxon"
-import { Link } from "wouter"
 import {DeviceStatus, useDeviceStatusR} from "../../signalr/device-status-hook.ts";
 
 interface Item {
@@ -63,25 +62,26 @@ export const Footer: FC<{}> = () => {
       <Logout />
       {/* </Link> */}
     </div>
-    <div className={csn(style.list, "flex a-center j-center")}>
-      {list.map(v => {
-        const content = v.msg ? v.msg.map((m, i) => {
-          return <div key={i} className={"footer-popover"}>{m.title}：{m.detail}</div>
-        }) : ""
-        return (<Popover content={v.msg ? <div>{content}</div> : ""} trigger="hover" key={v.key}>
-          <div className={style.item}>
-            {v.node}
-          </div>
-        </Popover>)
-      })}
-    </div>
+    <StatusWatcher/>
+    {/*<div className={csn(style.list, "flex a-center j-center")}>*/}
+    {/*  {list.map(v => {*/}
+    {/*    const content = v.msg ? v.msg.map((m, i) => {*/}
+    {/*      return <div key={i} className={"footer-popover"}>{m.title}：{m.detail}</div>*/}
+    {/*    }) : ""*/}
+    {/*    return (<Popover content={v.msg ? <div>{content}</div> : ""} trigger="hover" key={v.key}>*/}
+    {/*      <div className={style.item}>*/}
+    {/*        {v.node}*/}
+    {/*      </div>*/}
+    {/*    </Popover>)*/}
+    {/*  })}*/}
+    {/*</div>*/}
     <div className={style.time}>
       {date + " " + week}
     </div>
   </div>
 }
 
-const StatusWatcher: FC = () => {
+export const StatusWatcher: FC = () => {
   const [status, setStatus] = useState<DeviceStatus>()
   const status$ = useDeviceStatusR()
 
@@ -93,20 +93,33 @@ const StatusWatcher: FC = () => {
     })
 
     return () => s.unsubscribe()
-  }, [])
+  }, [status$])
 
   return <>
     <div className={csn(style.list, "flex a-center j-center")}>
-      <Popover>
+      <Popover content={
+        <div>
+          <div className={"footer-popover"}>电压:{status?.TubeVoltage}kV</div>
+          <div className={"footer-popover"}>电流:{status?.TubeCurrent}mA</div>
+        </div>
+      }>
         <div className={style.item}>
           <BulbIcon/>
         </div>
       </Popover>
 
 
-      <SickbedIcon/>
-      <NetworkIcon/>
+      <Popover>
+        <div className={style.item}>
+          <SickbedIcon/>
+        </div>
+      </Popover>
 
+      <Popover>
+        <div className={style.item}>
+          <NetworkIcon/>
+        </div>
+      </Popover>
     </div>
 
   </>

@@ -40,9 +40,21 @@ export const PatientAsyncAtom = atom(
     if (filter.advanced_filter?.start_date && filter.advanced_filter.end_date) {
       const start = filter.advanced_filter.start_date
       const end = filter.advanced_filter.end_date
-      const date = filterBulder<PatientStudyItem>()
+      let date = filterBulder<PatientStudyItem>()
         .Where(p => start ? p("registerTime", ">=", start) : p(true))
         .Where(p => end ? p("registerTime", "<=", end) : p(true)).Done()
+      match(filter.advanced_filter.type)
+        .with("birthday", () => {
+          date = filterBulder<PatientStudyItem>()
+            .Where(p => start ? p("birthday", ">=", start) : p(true))
+            .Where(p => end ? p("birthday", "<=", end) : p(true)).Done()
+        })
+        .with("inspectTime", () => {
+          date = filterBulder<PatientStudyItem>()
+            .Where(p => start ? p("inspectTime", ">=", start) : p(true))
+            .Where(p => end ? p("inspectTime", "<=", end) : p(true)).Done()
+        })
+        .otherwise(() => { })
       if (date.Where) {
         if (data.Where) {
           data.Where = data.Where?.concat(...date.Where)

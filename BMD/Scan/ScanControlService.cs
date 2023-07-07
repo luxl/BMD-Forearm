@@ -47,7 +47,7 @@ public class ScanControlService: IScanFlow
 
         RawImageData().Subscribe(d =>
         {
-            _logger.LogInformation("row size: {ObjCount}, result: {XX}, scanId: {Id}", d.Item1.Count, d.Item2.Code, d.Item2.ScanId);
+            _logger.LogInformation("row size: {ObjCount}, result: {XX}, scanId: {Id}", d.Item1.Count, d.Item2.Item1.Code, d.Item2.Item1.ScanId);
         });
     }
 
@@ -81,35 +81,36 @@ public class ScanControlService: IScanFlow
         _stopEvents.OnNext(scanId);
     }
 
-    public IObservable<(List<RawImageData>, RowScanFinished)> RawImageDataStream()
+    public IObservable<(List<RawImageData>, (RowScanFinished, StartScanReq))> RawImageDataStream()
     {
         return RawImageData();
     }
 
     public IObservable<RowScanFinished> RowScanFinishedEvents()
     {
-        throw new NotImplementedException();
+        return _deviceControl.RowScanFinishedObservable;
     }
 
     public IObservable<ScanResult> ScanResultEvents()
     {
-        throw new NotImplementedException();
+        return _deviceControl.ScanResultObservable;
     }
 
-    private IObservable<(List<RawImageData>, RowScanFinished)> RawImageData()
+    private IObservable<(List<RawImageData>, (RowScanFinished, StartScanReq))> RawImageData()
     {
         var x = _startScanEvents.Select(p =>
         {
-            var (scanId, _) = p;
+            var (scanId, scanParams) = p;
             return _deviceControl.ImageDataObservable
                 .Window(_deviceControl.RowScanFinishedObservable)
                 .Select(s =>
+                    // todo: need to reverse array if the arm move direction is positive(right to left)
                     s.Aggregate(new List<RawImageData>(), (acc, curr) =>
                         {
                             acc.Add(curr);
                             return acc;
                         })
-                        .Zip(_deviceControl.RowScanFinishedObservable.Take(1))
+                        .Zip(_deviceControl.RowScanFinishedObservable.Take(1).Zip(Observable.Return(scanParams)))
                     )
                 .Concat()
                 .TakeUntil(_deviceControl.ScanResultObservable)
@@ -120,6 +121,7 @@ public class ScanControlService: IScanFlow
 
     private IObservable<ScanState> ScanFlow()
     {
+        // when scan exception happened, we need to stop the scan
         var start =
             _startScanEvents.Select(s =>
             {

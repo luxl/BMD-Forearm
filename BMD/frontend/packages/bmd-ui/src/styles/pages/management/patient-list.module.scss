@@ -1,11 +1,19 @@
 @import "../../global/colors.scss";
 .main {
+  position: relative;
   height: calc(100vh - 9.6rem);
   background: #f3f3f3;
   .left {
     width: 28rem;
     height: 100%;
     background: white;
+    transition: all 0.2s linear;
+    overflow: hidden;
+    opacity: 1;
+    &.hidden {
+      width: 0;
+      opacity: 0;
+    }
   }
   .content {
     flex: 1;
@@ -18,12 +26,29 @@
       width: calc(calc(100%) / 2);
       padding-right: 1.6rem;
       transition: all 0.2s linear;
+      transition: all 0.2s linear;
       &.notShow {
         width: 100%;
       }
       &:last-child {
         padding-right: 0;
       }
+    }
+  }
+  .btn {
+    position: fixed;
+    z-index: 1;
+    height: 7.2rem;
+    width: 3.2rem;
+    border-radius: 3rem;
+    text-align: center;
+    padding: 0;
+    top: 12.6rem;
+    &.open {
+      left: 28.8rem;
+    }
+    &.close {
+      left: 0.8rem;
     }
   }
 }
