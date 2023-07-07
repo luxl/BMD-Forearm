@@ -11,6 +11,7 @@
     .imageList {
       border-bottom: 1px solid #e7e7e7;
       margin-top: 0.8rem;
+      padding-bottom: 0.8rem;
       .theme {
         height: 4rem;
         line-height: 4rem;
@@ -21,7 +22,6 @@
       .step {
         max-height: 12.8rem;
         overflow-y: auto;
-        margin-bottom: 0.8rem;
       }
     }
     .params {
@@ -54,7 +54,7 @@
   }
   :global {
     .step-item {
-      margin-bottom: 2.8rem;
+      margin-bottom: 0.4rem;
     }
     .step-children {
       display: none;

@@ -150,7 +150,7 @@ export const StepLine: FC<{
   return <>
     <div className={style.main}>
       {stepList.map((v, i) => {
-        return (<div className={csn(style.item, v.isCurrent ? style.active : "")} key={i}
+        return (<div className={csn("step-item", style.item, v.isCurrent ? style.active : "")} key={i}
           onClick={() => {
             onSelect ? onSelect(v.id) : ""
             onSelectType ? onSelectType(v.type) : ""
@@ -162,7 +162,7 @@ export const StepLine: FC<{
               .otherwise(() => <OrthostaticSpineIcon />
               )}
           </div>
-          <div className={csn(style.title, v.isLine ? style.line : "", "flex a-center")}>
+          <div className={csn(style.title, v.isLine ? style.line : "", "step-title flex a-center")}>
             <div className={style.titleDesc}>{v.title}</div>
             {isShowStatus ?
               match(v.status)

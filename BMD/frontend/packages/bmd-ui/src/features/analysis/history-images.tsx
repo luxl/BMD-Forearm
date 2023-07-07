@@ -5,7 +5,7 @@ import { CurrentAnalysisScanTypeAtom } from "@atoms/analysis/analysis-atom"
 import { A, F, O, pipe } from "@mobily/ts-belt"
 import { StudyItem, StudyProtocolItem } from "@schema/study/study-item-schema"
 import style from "@styles/features/analysis/history-images.module.scss"
-import { Button, Empty, Table, Tooltip } from "antd"
+import { Button, Empty, Table, Tooltip, message } from "antd"
 import { ColumnsType } from "antd/es/table"
 import csn from "classnames"
 import { useAtomValue } from "jotai"
@@ -82,8 +82,17 @@ export const HistoryImages: FC<{ studyId: string, }> = ({ studyId, }) => {
     return {
       onClick: () => {
         setSelectedStudyId(record.id)
-        console.log(record.protocols)
-        console.log(currentScanType)
+        const scan = pipe(
+          record.protocols,
+          O.fromNullable,
+          O.flatMap(A.flatMap(s => s.scans?.filter(v => v.type === currentScanType))),
+          O.flatMap(A.head),
+        )
+        if (scan && scan.result) {
+          setSelectedStudyScanImageId(scan.result.image3DId)
+        } else {
+          message.info("暂无图像")
+        }
       },
     }
   }
