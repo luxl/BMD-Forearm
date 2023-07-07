@@ -7,9 +7,9 @@ namespace BMD.Scan.Controller;
 [Route("/api/scan")]
 public class ScanFlowController: ControllerBase
 {
-    private readonly ScanControlService _scanControlService;
+    private readonly IScanFlow _scanControlService;
 
-    public ScanFlowController(ScanControlService scanControlService)
+    public ScanFlowController(IScanFlow scanControlService)
     {
         _scanControlService = scanControlService;
     }

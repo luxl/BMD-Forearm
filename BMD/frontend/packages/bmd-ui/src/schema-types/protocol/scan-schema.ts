@@ -48,3 +48,52 @@ export const setScanItemSchema = z.object({
   scanWidthMm: z.number(),
   finalScanModeId: z.string().uuid()
 })
+
+export const BmdImageSchema = z.object({
+  ImageMeta: z.object({
+    Image: z.object({
+      Id: z.string().uuid(),
+      DataType: z.string()
+    }),
+    Affine: z.object({
+      Id: z.string().uuid(),
+      M11: z.number(),
+      M12: z.number(),
+      M13: z.number(),
+      M14: z.number(),
+      M21: z.number(),
+      M22: z.number(),
+      M23: z.number(),
+      M24: z.number(),
+      M31: z.number(),
+      M32: z.number(),
+      M33: z.number(),
+      M34: z.number(),
+      M41: z.number(),
+      M42: z.number(),
+      M43: z.number(),
+      M44: z.number()
+    }),
+    Shape: z.object({
+      Id: z.string().uuid(),
+      X: z.number(),
+      Y: z.number(),
+      Z: z.number()
+    })
+  }),
+  ImageData: z.array(z.number())
+})
+
+export const DoubleEnergyImageSchema = z.object({
+  ScanId: z.string().uuid(),
+  HighEnergyImage: BmdImageSchema,
+  LowEnergyImage: BmdImageSchema
+})
+
+export type DoubleEnergyImage = z.infer<typeof DoubleEnergyImageSchema>
+
+export const ScanResultSchema = z.object({
+  ScanId: z.string().uuid(),
+  Code: z.number(),
+  Description: z.string()
+})

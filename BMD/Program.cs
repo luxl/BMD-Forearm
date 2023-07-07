@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
+using BMD.Recon;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -130,6 +131,7 @@ builder.Services.AddSingleton<InitialCheck>();
 builder.Services.AddBmdGrpcClients(builder.Configuration);
 builder.Services.AddFullBodyControlService();
 builder.Services.AddScanControlService();
+builder.Services.AddReconService();
 
 // signalR
 builder.Services.AddSignalR().AddMessagePackProtocol(options =>
@@ -207,6 +209,10 @@ else
 {
     app.UseHsts();
 }
+
+// warm up services
+app.Services.GetService <ImagePusher>();
+app.Services.GetService<ScanEventPusher>();
 
 app.Run();
 

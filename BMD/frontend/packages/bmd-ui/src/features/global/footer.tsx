@@ -7,7 +7,6 @@ import NetworkIcon from "@assets/icons/global/network.svg"
 import { Popover } from "antd"
 import Logout from "@assets/icons/global/logout.svg"
 import { DateTime } from "luxon"
-import { Link } from "wouter"
 import {DeviceStatus, useDeviceStatusR} from "../../signalr/device-status-hook.ts";
 
 interface Item {
@@ -61,6 +60,7 @@ export const Footer: FC<{}> = () => {
     <div className={style.logout}>
       {/* <Link href="/login"> */}
       <Logout />
+      <StatusWatcher/>
       {/* </Link> */}
     </div>
     <div className={csn(style.list, "flex a-center j-center")}>
@@ -81,7 +81,7 @@ export const Footer: FC<{}> = () => {
   </div>
 }
 
-const StatusWatcher: FC = () => {
+export const StatusWatcher: FC = () => {
   const [status, setStatus] = useState<DeviceStatus>()
   const status$ = useDeviceStatusR()
 
@@ -93,7 +93,7 @@ const StatusWatcher: FC = () => {
     })
 
     return () => s.unsubscribe()
-  }, [])
+  }, [status$])
 
   return <>
     <div className={csn(style.list, "flex a-center j-center")}>
