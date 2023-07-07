@@ -37,6 +37,11 @@ export const PatientAsyncAtom = atom(
         }
       }
     }
+    // 怎么根据study 时间筛选patient =>
+    // filter(patient)
+    // .Where((p,$) => $(p.Studies.Where((s,s$) => s$(s.CreatedAt,"<=", DateTime.now())).Any(),"==", true))
+    // .Done()
+
     if (filter.advanced_filter?.start_date && filter.advanced_filter.end_date) {
       const start = filter.advanced_filter.start_date
       const end = filter.advanced_filter.end_date
