@@ -96,7 +96,7 @@ export const ScanQueue: FC<{
   }, [protocolDetails])
 
   return <>
-    <div className={csn(style.main, "step")}>
+    <div className={csn(scanItems.length === 0 ? "hidden" : "", style.main, "step")}>
       {scanItems.map((v, i) => {
         return (<div className={csn(style.item, "step-item", selectedScanId === v.scanId ? style.active : "")} key={i}
           onClick={() => setSelectedScanId(v.scanId)}>
@@ -128,6 +128,7 @@ export const ScanQueue: FC<{
           </div>
         </div>)
       })}
+      {scanItems.length === 0 ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> : ""}
     </div>
   </>
 }
@@ -148,7 +149,7 @@ export const StepLine: FC<{
   onSelectType?: (type: string) => void
 }> = ({ stepList, isShowStatus, onSelect, onSelectType }) => {
   return <>
-    <div className={style.main}>
+    <div className={stepList.length === 0 ? "hidden" : style.main}>
       {stepList.map((v, i) => {
         return (<div className={csn("step-item", style.item, v.isCurrent ? style.active : "")} key={i}
           onClick={() => {

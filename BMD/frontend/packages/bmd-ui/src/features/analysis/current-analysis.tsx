@@ -3,7 +3,7 @@ import style from "@styles/features/analysis/current-image.module.scss"
 import { Empty } from "antd"
 import csn from "classnames"
 import { useAtomValue } from "jotai"
-import { FC, useState } from "react"
+import { FC, useState, useEffect } from "react"
 import { match } from "ts-pattern"
 import { BoneDensityAnalysis } from "./bone-density-analysis"
 import { CompositionDistribution } from "./composition-distribution"
@@ -13,8 +13,14 @@ import { GrowthTrends } from "./growth-trends"
 import { HistoryImages } from "./history-images"
 
 export const CurrentAnalysis: FC<{ studyId: string, protocolId: string }> = ({ studyId, protocolId }) => {
-  const [currentType, setCurrentType] = useState<string>("history-images")
+  const [currentType, setCurrentType] = useState<string>("bone-density-analysis")
   const isDrawRoi = useAtomValue(IsDrawRoiAtom)
+
+  useEffect(() => {
+    match(isDrawRoi)
+      .with(true, () => setCurrentType("history-images"))
+      .otherwise(() => setCurrentType("bone-density-analysis"))
+  }, [isDrawRoi])
 
   return <div className={style.main}>
     <div className={csn(style.theme, "flex a-center")}>
