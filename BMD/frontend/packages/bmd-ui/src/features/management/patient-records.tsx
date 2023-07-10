@@ -13,6 +13,7 @@ import csn from "classnames";
 import { useAtom } from "jotai/react";
 import { DateTime } from "luxon";
 import { FC, useEffect, useMemo, useState } from "react";
+import { match } from "ts-pattern";
 import { useLocation } from "wouter";
 
 type DataType = StudyItem & {
@@ -34,7 +35,7 @@ export const PatientRecords: FC<{}> = () => {
     if (selectedPatientIds && selectedPatientIds.patient_id) {
       const id = selectedPatientIds.patient_id
       const data = doFilter(studyItemSchema)
-        .Where((study,$) => id ? $(study.patientId, "==", id) : $(true))
+        .Where((study, $) => id ? $(study.patientId, "==", id) : $(true))
         .Done({
           PageSize: size,
           PageIndex: page
@@ -215,9 +216,21 @@ export const PatientRecords: FC<{}> = () => {
             size="large"
             disabled={v.need === "patientId" ? selectedPatientIds?.patient_id === undefined : selectedPatientIds === undefined || (selectedPatientIds?.study_id === null || selectedPatientIds?.protocol_id === null)}
             onClick={() => {
-              v.url ? setLocation(
-                v.need === "patientId" ? v.url + "/create-patient/" + selectedPatientIds?.patient_id :
-                  v.url + "/study/" + selectedPatientIds?.study_id + "/protocol/" + selectedPatientIds?.protocol_id) : ""
+              if (v.url) {
+                match(v.url)
+                  .with("/inspect", () => {
+                    const path = v.url + "/create-patient/" + selectedPatientIds?.patient_id
+                    setLocation(path)
+                  })
+                  .with("/analysis", () => {
+                    const path = v.url + "/study/" + selectedPatientIds?.study_id + "/protocol/" + selectedPatientIds?.protocol_id
+                    setLocation(path)
+                  })
+                  .otherwise(() => {
+                    const path = v.url + "/" + selectedPatientIds?.study_id
+                    setLocation(path)
+                  })
+              }
             }}
           >{v.label}</Button>)
         })}
