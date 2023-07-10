@@ -22,10 +22,12 @@ public class FullBodyDeviceControl: BackgroundService
     private readonly Subject<RawImageData> _imageDataSub = new();
     private readonly Subject<RowScanFinished> _rowScanDoneSub = new();
     private readonly Subject<ScanResult> _scanResultSub = new();
+    private readonly Subject<DeviceStatus> _deviceStatusSub = new();
 
     public IObservable<RawImageData> ImageDataObservable { get; }
     public IObservable<RowScanFinished> RowScanFinishedObservable { get; }
     public IObservable<ScanResult> ScanResultObservable { get; }
+    public IObservable<DeviceStatus> DeviceStatusObservable { get; }
 
     public FullBodyDeviceControl(Scanning.ScanningClient scanningClient, ScanTable.ScanTableClient scanTableClient, ScanArm.ScanArmClient scanArmClient, Tube.TubeClient tubeClient, Status.StatusClient statusClient, ILogger<FullBodyDeviceControl> logger)
     {
@@ -38,6 +40,7 @@ public class FullBodyDeviceControl: BackgroundService
         ImageDataObservable = InitImageDataObservable();
         RowScanFinishedObservable = InitRowScanFinished();
         ScanResultObservable = InitScanResult();
+        DeviceStatusObservable = InitDeviceStatus();
     }
 
     private async Task ListenRawImageData(CancellationToken cancel)
@@ -99,6 +102,24 @@ public class FullBodyDeviceControl: BackgroundService
             }
         }, cancel);
     }
+
+    private async Task ListenDeviceStatus(CancellationToken token)
+    {
+        var policy = Policy.Handle<Exception>()
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
+            {
+                _logger.LogError("Disconnected from device status stream. Reconnecting...");
+            });
+
+        await policy.ExecuteAsync(async cancellationToken =>
+        {
+            var x = _statusClient.ListenStatus(new Empty()).ResponseStream.ReadAllAsync(token);
+            await foreach (var d in x.WithCancellation(token))
+            {
+                _deviceStatusSub.OnNext(d);
+            }
+        }, token);
+    }
     
     // do auto reconnect
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -106,7 +127,8 @@ public class FullBodyDeviceControl: BackgroundService
         var rawData = Task.Run(() => ListenRawImageData(stoppingToken), stoppingToken);
         var rowScanResult = Task.Run(() => ListenRowScanFinished(stoppingToken), stoppingToken);
         var scanResult = Task.Run(() => ListenScanResult(stoppingToken), stoppingToken);
-        var taskArray = new Task[] { rawData, rowScanResult, scanResult };
+        var statusResult = Task.Run(() => ListenDeviceStatus(stoppingToken), stoppingToken);
+        var taskArray = new Task[] { rawData, rowScanResult, scanResult, statusResult };
         await Task.WhenAll(taskArray);
     }
     
@@ -123,6 +145,11 @@ public class FullBodyDeviceControl: BackgroundService
     private IObservable<ScanResult> InitScanResult()
     {
         return _scanResultSub.Publish().RefCount();
+    }
+
+    private IObservable<DeviceStatus> InitDeviceStatus()
+    {
+        return _deviceStatusSub.AsObservable().Window(TimeSpan.FromSeconds(1)).Switch().Publish().RefCount();
     }
 
     private void PanicIfNotOk(CmdResp resp)
@@ -183,8 +210,8 @@ public class FullBodyDeviceControl: BackgroundService
         return await _tubeClient.StopExposureAsync(req);
     }
 
-    public async Task<DeviceStatus> GetDeviceStatus()
+    public async Task<DeviceStatus> GetDeviceStatus(CancellationToken token)
     {
-        return await _statusClient.GetStatusAsync(new Empty());
+        return await _statusClient.GetStatusAsync(new Empty(), cancellationToken:token);
     }
 }

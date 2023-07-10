@@ -18,6 +18,14 @@ using BMD.Recon;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddMemoryCache();
+
+builder.WebHost.ConfigureKestrel(options =>
+{
+    var http2 = options.Limits.Http2;
+    http2.InitialConnectionWindowSize = 1024 * 1024 * 16; // 16 MB
+    http2.InitialStreamWindowSize = 1024 * 1024 * 8; // 8 MB
+});
 
 builder.Services
     .AddControllers()
@@ -213,6 +221,7 @@ else
 // warm up services
 app.Services.GetService <ImagePusher>();
 app.Services.GetService<ScanEventPusher>();
+app.Services.GetService<ScanDataHandler>();
 
 app.Run();
 

@@ -6,6 +6,7 @@ public static class Extension
     {
         services.AddSingleton<IScanFlow,ScanControlService>();
         services.AddSingleton<ScanEventPusher>();
+        services.AddSingleton<ScanDataHandler>();
         return services;
     }
 }

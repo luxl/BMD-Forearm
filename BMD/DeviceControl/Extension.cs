@@ -1,4 +1,5 @@
 using System.Reactive.Linq;
+using Grpc.Net.Client;
 
 namespace BMD.DeviceControl;
 using BMDControlClient;
@@ -18,13 +19,25 @@ public static class Extension
             x.AddConsole().AddFilter(l => l >=LogLevel.Error));
 
         var grpcUri = new Uri(addr);
-        services.AddGrpcClient<ScanTable.ScanTableClient>(o => o.Address = grpcUri)
-            .ConfigureChannel(o => 
-                o.LoggerFactory = logFactory);
-        services.AddGrpcClient<ScanArm.ScanArmClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
-        services.AddGrpcClient<Scanning.ScanningClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
-        services.AddGrpcClient<Tube.TubeClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
-        services.AddGrpcClient<Status.StatusClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
+
+        services.AddGrpc(options =>
+        {
+            options.MaxReceiveMessageSize = 16 * 1024 * 1024;
+        });
+        var channel = GrpcChannel.ForAddress(grpcUri);
+        services.AddSingleton(new ScanArm.ScanArmClient(channel));
+        services.AddSingleton(new ScanTable.ScanTableClient(channel));
+        services.AddSingleton(new Scanning.ScanningClient(channel));
+        services.AddSingleton(new Tube.TubeClient(channel));
+        services.AddSingleton(new Status.StatusClient(channel));
+        
+        // services.AddGrpcClient<ScanTable.ScanTableClient>(o => o.Address = grpcUri)
+        //     .ConfigureChannel(o => 
+        //         o.LoggerFactory = logFactory);
+        // services.AddGrpcClient<ScanArm.ScanArmClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
+        // services.AddGrpcClient<Scanning.ScanningClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
+        // services.AddGrpcClient<Tube.TubeClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
+        // services.AddGrpcClient<Status.StatusClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
 
         return services;
     }
