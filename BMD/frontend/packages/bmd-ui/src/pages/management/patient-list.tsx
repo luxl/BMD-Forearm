@@ -17,7 +17,7 @@ export const PatientList: FC<{}> = () => {
     </div>
     <div className={csn(style.content, "flex")}>
       <div className={csn(style.item,)} >
-        <PatientTable />
+        <PatientTable open={open} />
       </div>
       <div className={style.item}>
         <PatientRecords />

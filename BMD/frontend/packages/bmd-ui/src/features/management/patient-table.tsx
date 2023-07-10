@@ -14,35 +14,52 @@ import { PatientTableComponent } from "./patient-table-component";
 const { RangePicker } = DatePicker;
 const { Search } = Input;
 
-export const PatientTable: FC<{}> = () => {
+export const PatientTable: FC<{ open: boolean }> = ({ open }) => {
   const [filter, setFilter] = useAtom(PatientFilterAtom)
   const [type, setType] = useState<"id" | "name" | "currentSex">("name")
+  const [timeType, setTimeType] = useState<"birthday" | "registerTime" | "inspectTime">("birthday")
   const [search, setSearch] = useState("")
 
   return (<div className={style.main}>
     <div className={csn(style.filter, "flex a-center j-between")}>
       <div className={csn(style.filterLeft, "flex")}>
-        <RangePicker className={style.item} size="large"
-          value={
-            filter.advanced_filter && filter.advanced_filter.start_date && filter.advanced_filter.end_date ?
-              [
-                dayjs(filter.advanced_filter.start_date.toJSDate()),
-                dayjs(filter.advanced_filter.end_date.toJSDate())
-              ] : null}
-          onChange={(dates: null | (Dayjs | null)[], dateStrings: string[]) => {
-            if (dateStrings) {
-              filter.advanced_filter = {
-                start_date: dateStrings[0] ? DateTime.fromISO(dateStrings[0]) : undefined,
-                end_date: dateStrings[1] ? DateTime.fromISO(dateStrings[1]) : undefined
+        <div className={csn(style.filterTimeBox, "flex a-center")}>
+          <Select size="large" bordered={false}
+            style={{ width: 108 }} className={style.time}
+            options={dateFilter}
+            value={timeType}
+            onChange={e => {
+              setTimeType(e)
+              if (filter.advanced_filter && filter.advanced_filter.end_date
+                && filter.advanced_filter.start_date) {
+                filter.advanced_filter.type = e
+                setFilter({ ...filter })
               }
-              setFilter({ ...filter })
-            }
-          }} />
-        <Search size="large" className={style.item}
+            }}
+          />
+          <RangePicker className={csn(style.item, !open ? style.timeTime : style.openTimeTime)} size="large"
+            value={
+              filter.advanced_filter && filter.advanced_filter.start_date && filter.advanced_filter.end_date ?
+                [
+                  dayjs(filter.advanced_filter.start_date.toJSDate()),
+                  dayjs(filter.advanced_filter.end_date.toJSDate())
+                ] : null}
+            onChange={(dates: null | (Dayjs | null)[], dateStrings: string[]) => {
+              if (dateStrings) {
+                filter.advanced_filter = {
+                  type: timeType,
+                  start_date: dateStrings[0] ? DateTime.fromISO(dateStrings[0]) : undefined,
+                  end_date: dateStrings[1] ? DateTime.fromISO(dateStrings[1]) : undefined
+                }
+                setFilter({ ...filter })
+              }
+            }} />
+        </div>
+        <Search size="large" className={csn(style.searchBox, !open ? style.item : style.searchItem)}
           value={search}
           addonBefore={
             <Select defaultValue="name"
-              style={{ width: 80 }}
+              style={{ width: 80, background: "#F3F3F3" }}
               options={searchFilter}
               value={type}
               onChange={setType}
@@ -82,5 +99,19 @@ const searchFilter: SelectProps['options'] = [
   {
     label: "性别",
     value: "currentSex"
+  },
+]
+const dateFilter: SelectProps['options'] = [
+  {
+    label: "出生日期",
+    value: "birthday"
+  },
+  {
+    label: "登记日期",
+    value: "registerTime"
+  },
+  {
+    label: "检查日期",
+    value: "inspectTime"
   },
 ]

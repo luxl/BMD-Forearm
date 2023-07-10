@@ -1,10 +1,10 @@
-import { filterBulder } from "@api/db-filter";
+import { filter as doFilter } from "@api/db-filter";
 import { studyApiClient } from "@api/study-api";
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom";
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue";
 import { StudyInformation } from "@features/inspect/study-information";
 import { A, F, O, pipe } from "@mobily/ts-belt";
-import { StudyItem, StudyProtocolItem } from "@schema/study/study-item-schema";
+import { StudyItem, StudyProtocolItem, studyItemSchema } from "@schema/study/study-item-schema";
 import style from "@styles/features/management/patient-records.module.scss";
 import { Button, Modal, Popconfirm, Table, Tooltip, message } from "antd";
 import { ColumnsType } from "antd/es/table";
@@ -33,8 +33,8 @@ export const PatientRecords: FC<{}> = () => {
   const getStudyList = async (page = 1, size = 10) => {
     if (selectedPatientIds && selectedPatientIds.patient_id) {
       const id = selectedPatientIds.patient_id
-      const data = filterBulder<StudyItem>()
-        .Where(p => id ? p("patientId", "==", id) : p(true))
+      const data = doFilter(studyItemSchema)
+        .Where((study,$) => id ? $(study.patientId, "==", id) : $(true))
         .Done({
           PageSize: size,
           PageIndex: page
