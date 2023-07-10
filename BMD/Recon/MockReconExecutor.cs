@@ -10,7 +10,7 @@ public class MockReconExecutor: IReconExecutor
     
     public async Task<DoubleEnergyImage> DoRecon(IEnumerable<RawImageData> rowData, ScanContext scanContext)
     {
-        
+
         _idx++;
         if (_idx > 30)
         {

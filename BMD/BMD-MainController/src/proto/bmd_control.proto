@@ -31,6 +31,7 @@ service Tube {
 
 service Status {
     rpc GetStatus(google.protobuf.Empty) returns (DeviceStatus);
+    rpc ListenStatus(google.protobuf.Empty) returns (stream DeviceStatus);
 }
 
 message CmdResp {

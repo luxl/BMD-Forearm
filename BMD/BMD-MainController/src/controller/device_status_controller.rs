@@ -1,20 +1,26 @@
+use std::pin::Pin;
 use std::sync::Arc;
 use async_trait::async_trait;
+use futures_core::Stream;
 use tokio::sync::mpsc::Sender;
+use tokio_stream::wrappers::ReceiverStream;
 use tonic::{Request, Response};
 use crate::controller::bmd_control::DeviceStatus;
 use crate::controller::bmd_control::status_server::Status;
 use crate::device::CmdMsg;
 
+type StatusBroadcastSender = tokio::sync::broadcast::Sender<DeviceStatus>;
 
 pub struct DeviceStatusController {
-    tx: Sender<CmdMsg>
+    tx: Sender<CmdMsg>,
+    status_tx: StatusBroadcastSender
 }
 
 impl DeviceStatusController {
-    pub fn new(tx: Sender<CmdMsg>) -> Self {
+    pub fn new(tx: Sender<CmdMsg>, status_tx: StatusBroadcastSender) -> Self {
         Self{
-            tx
+            tx,
+            status_tx
         }
     }
 }
@@ -27,6 +33,25 @@ impl Status for DeviceStatusController {
         let r = resp_rx.await.unwrap();
 
         Ok(Response::new(r))
+    }
+
+    type ListenStatusStream = Pin<Box<dyn Stream<Item = Result<DeviceStatus, tonic::Status>> + Send>>;
+
+    async fn listen_status(&self, request: Request<()>) -> Result<Response<Self::ListenStatusStream>, tonic::Status> {
+        let mut device_status_rx = self.status_tx.subscribe();
+        let (tx, rx) = tokio::sync::mpsc::channel(1);
+        tokio::spawn(async move {
+            loop {
+                let r = device_status_rx.recv().await.unwrap();
+                match tx.send(Result::Ok(r)).await {
+                    Ok(_) => {}
+                    Err(_) => {break;}
+                }
+            }
+        });
+
+        let out_stream = ReceiverStream::new(rx);
+        Ok(Response::new(Box::pin(out_stream)))
     }
 }
 
