@@ -92,7 +92,7 @@ impl MockRowScan {
                                 break;
                             }
 
-                            let data = Bytes::from(vec![i as u8;2000]);
+                            let data = Bytes::from(vec![i as u8;1284]);
                             let r = image_tx.send(data).await;
                             match r {
                                 Ok(_) => {

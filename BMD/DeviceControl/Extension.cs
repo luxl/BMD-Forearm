@@ -1,4 +1,7 @@
 using System.Reactive.Linq;
+using Grpc.Core;
+using Grpc.Net.Client;
+using Grpc.Net.Client.Configuration;
 
 namespace BMD.DeviceControl;
 using BMDControlClient;
@@ -18,13 +21,42 @@ public static class Extension
             x.AddConsole().AddFilter(l => l >=LogLevel.Error));
 
         var grpcUri = new Uri(addr);
-        services.AddGrpcClient<ScanTable.ScanTableClient>(o => o.Address = grpcUri)
-            .ConfigureChannel(o => 
-                o.LoggerFactory = logFactory);
-        services.AddGrpcClient<ScanArm.ScanArmClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
-        services.AddGrpcClient<Scanning.ScanningClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
-        services.AddGrpcClient<Tube.TubeClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
-        services.AddGrpcClient<Status.StatusClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
+
+        services.AddGrpc(options =>
+        {
+            options.MaxReceiveMessageSize = 16 * 1024 * 1024;
+        });
+        
+        var defaultMethodConfig = new MethodConfig
+        {
+            Names = { MethodName.Default },
+            RetryPolicy = new RetryPolicy
+            {
+                MaxAttempts = 3,
+                InitialBackoff = TimeSpan.FromMilliseconds(200),
+                MaxBackoff = TimeSpan.FromSeconds(1),
+                BackoffMultiplier = 1.5,
+                RetryableStatusCodes = { StatusCode.Unavailable }
+            }
+        };
+        
+        var channel = GrpcChannel.ForAddress(grpcUri, new GrpcChannelOptions
+        {
+            ServiceConfig = new ServiceConfig{MethodConfigs = { defaultMethodConfig }}
+        });
+        services.AddSingleton(new ScanArm.ScanArmClient(channel));
+        services.AddSingleton(new ScanTable.ScanTableClient(channel));
+        services.AddSingleton(new Scanning.ScanningClient(channel));
+        services.AddSingleton(new Tube.TubeClient(channel));
+        services.AddSingleton(new Status.StatusClient(channel));
+        
+        // services.AddGrpcClient<ScanTable.ScanTableClient>(o => o.Address = grpcUri)
+        //     .ConfigureChannel(o => 
+        //         o.LoggerFactory = logFactory);
+        // services.AddGrpcClient<ScanArm.ScanArmClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
+        // services.AddGrpcClient<Scanning.ScanningClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
+        // services.AddGrpcClient<Tube.TubeClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
+        // services.AddGrpcClient<Status.StatusClient>(o => o.Address = grpcUri).ConfigureChannel(o => o.LoggerFactory = logFactory);
 
         return services;
     }

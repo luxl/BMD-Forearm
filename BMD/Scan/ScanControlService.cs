@@ -45,7 +45,7 @@ public class ScanControlService: IScanFlow
             _logger.LogCritical("scan control observable error: {Exp}!", exception);
         });
 
-        RawImageData().Subscribe(d =>
+        RawImageDataStream().Subscribe(d =>
         {
             _logger.LogInformation("row size: {ObjCount}, result: {XX}, scanId: {Id}", d.Item1.Count, d.Item2.Item1.Code, d.Item2.Item1.ScanId);
         });
