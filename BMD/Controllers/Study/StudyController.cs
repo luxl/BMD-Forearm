@@ -8,6 +8,7 @@ using LinqToDB;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using System;
 using System.Linq.Dynamic.Core;
 using System.Text;
 using static DataModel.PatientSchema;
@@ -103,7 +104,8 @@ public class StudyController : ControllerBase
         }
 
         await study.InsertToDbAsync(db, cancel);
-
+        await study.InitProcess(db, cancel);
+        
         return Ok(study.ToHttpStudy(null));
     }
 
@@ -112,6 +114,8 @@ public class StudyController : ControllerBase
     {
         var protocol = httpHqlProtocol.ToProtocol();
         await protocol.InsertAndBindStudyToDbAsync(id, index, db, cancel);
+        var p = await db.Process.StudyProcesses.FindByStudyId(id).SingleAsync(cancel);
+        await p.UpdateStatusAsync($"AddProtocolToStudy {index} {httpHqlProtocol.Id}", db,cancel);
         return Ok();
     }
 
@@ -127,7 +131,9 @@ public class StudyController : ControllerBase
         }
 
         var copy = await protocol.CopyAndBindStudyAsync(Guid.NewGuid(), id, index, db, cancel);
-
+        await protocol.InsertAndBindStudyToDbAsync(id, index, db, cancel);
+        var p = await db.Process.StudyProcesses.FindByStudyId(id).SingleAsync(cancel);
+        await p.UpdateStatusAsync($"CopyProtocolToStudy {index} {copy.Id}", db, cancel);
         return Ok(copy);
     }
 
@@ -144,6 +150,9 @@ public class StudyController : ControllerBase
        
         var copy = await protocol.CopyAndBindStudyAsLastAsync(Guid.NewGuid(), id, db, cancel);
 
+        var p = await db.Process.StudyProcesses.FindByStudyId(id).SingleAsync(cancel);
+        await p.UpdateStatusAsync($"CopyProtocolToStudyLast {copy.Id}", db, cancel);
+
         return Ok(copy);
     }
     [HttpPut]
@@ -156,6 +165,37 @@ public class StudyController : ControllerBase
 
         var study = await httpStudy.ToStudy(db, cancel);
         await study.UpdateDbAsync(db, cancel);
+
+        var p = await db.Process.StudyProcesses.FindByStudyId(httpStudy.Id).SingleAsync(cancel);
+        await p.UpdateStatusAsync($"UpdateStudy", db, cancel);
+        return Ok();
+    }
+
+    [HttpPut("{id}/cancel")]
+    public async Task<IActionResult> CancelStudy([FromRoute] Guid id, CancellationToken cancel)
+    {
+        var study = await db.Study.Studies.FindAsync(id, cancel);
+        if (study == null)
+        {
+            return NotFound();
+        }
+
+        var p = await study.GetStudyProcess(db, cancel);
+        await p.SetCancelAsync(db, cancel);
+        return Ok();
+    }
+
+    [HttpPut("{id}/end")]
+    public async Task<IActionResult> EndStudy([FromRoute] Guid id, CancellationToken cancel)
+    {
+        var study = await db.Study.Studies.FindAsync(id, cancel);
+        if (study == null)
+        {
+            return NotFound();
+        }
+
+        var p = await study.GetStudyProcess(db, cancel);
+        await p.SetFinishedAsync(db, cancel);
         return Ok();
     }
 
