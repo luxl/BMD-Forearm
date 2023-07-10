@@ -4,7 +4,7 @@ import csn from "classnames"
 
 export const Print: FC<{}> = () => {
 
-  return <div className={style.info}>
-
+  return <div className={style.print}>
+    A4
   </div>
 }
