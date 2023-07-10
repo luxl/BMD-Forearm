@@ -68,16 +68,31 @@ public class ScanControlService: IScanFlow
 
     public void PauseCurrentScan(Guid scanId)
     {
+        if (_scanState.Value.CurrentScanState == CurrentScanState.Idle)
+        {
+            // return if not scanning
+            return;
+        }
         _pauseScanEvents.OnNext(scanId);
     }
 
     public void ResumeCurrentScan(Guid scanId)
     {
+        if (_scanState.Value.CurrentScanState == CurrentScanState.Idle)
+        {
+            // return if not scanning
+            return;
+        }
         _resumeScanEvents.OnNext(scanId);
     }
 
     public void StopCurrentScan(Guid scanId)
     {
+        if (_scanState.Value.CurrentScanState == CurrentScanState.Idle)
+        {
+            // return if not scanning
+            return;
+        }
         _stopEvents.OnNext(scanId);
     }
 
