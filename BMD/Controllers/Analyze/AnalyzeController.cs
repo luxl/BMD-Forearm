@@ -6,7 +6,9 @@ using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Dynamic.Core;
 using System.Text;
+using static DataModel.AnalysisSchema;
 using static DataModel.PatientSchema;
+using static DataModel.ProcessSchema;
 using static DataModel.StudySchema;
 
 
@@ -57,7 +59,9 @@ public class AnalyzeController : ControllerBase
     public async Task<IActionResult> AddAnalyze([FromBody] AnalysisSchema.Analysis analysis, CancellationToken cancel)
     {
         await analysis.InsertToDbAsync(db, cancel);
-        return Ok(analysis.ToHttpAnalyze(null,null));
+        var ap = await analysis.InitProcess(db, cancel);
+        var p = await ap.GetProcess(db, cancel);
+        return Ok(analysis.ToHttpAnalyze(ap.ToHttpAnalyzeProcess(p),null));
     }
 
     [HttpPut]
@@ -70,7 +74,59 @@ public class AnalyzeController : ControllerBase
         }
 
         await analysis.UpdateDbAsync(db, cancel);
+        var ap = await analysis.GetAnalisisProcess(db, cancel);
+        await ap.UpdateStatusAsync("Update", db, cancel);
+
         return Ok();
+    }
+    [HttpPut("{id}/cancel")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
+    public async Task<IActionResult> CancelAnalyze([FromRoute] Guid id, CancellationToken cancel)
+    {
+        var analisis = await db.Analysis.Analyses.FindAsync(id, cancel);
+
+        if (analisis == null)
+        {
+            return NotFound();
+        }
+
+        var proc = await db.Process.AnalysisProcesses.FindByAnalysisId(id).SingleAsync(cancel);
+        if (proc == null)
+        {
+            var analysisProcesses = await analisis.InitProcess(db, cancel);
+            await analysisProcesses.SetCancelAsync(db, cancel);
+            return Ok();
+        }
+        else
+        {
+            var p = await proc.GetProcess(db, cancel);
+            await p.SetCancelAsync(db, cancel);
+            return Ok();
+        }
+    }
+    [HttpPut("{id}/end")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
+    public async Task<IActionResult> EndAnalyze([FromRoute] Guid id, CancellationToken cancel)
+    {
+        var analisis = await db.Analysis.Analyses.FindAsync(id, cancel);
+
+        if (analisis == null)
+        {
+            return NotFound();
+        }
+
+        var proc = await db.Process.AnalysisProcesses.FindByAnalysisId(id).SingleAsync(cancel);
+        if(proc == null)
+        {
+            var analysisProcesses = await analisis.InitProcess(db, cancel);
+            await analysisProcesses.SetFinishedAsync(db,cancel);
+            return Ok();
+        }
+        else 
+        {
+            await proc.SetFinishedAsync(db, cancel);
+            return Ok();
+        }
     }
 
     [HttpDelete("{id}")]
@@ -97,6 +153,9 @@ public class AnalyzeController : ControllerBase
             Result = resultJson
         };
         await analyzeResult.InsertToDbAsync(db, cancel);
+
+        var ap = await db.Process.AnalysisProcesses.FindByAnalysisId(id).SingleAsync(cancel);
+        await ap.UpdateStatusAsync("Submit Result", db, cancel);
         return Ok();
     }
 
@@ -115,6 +174,9 @@ public class AnalyzeController : ControllerBase
             Result = resultJson
         };
         await analyzeResult.UpdateDbAsync(db, cancel);
+
+        var ap = await db.Process.AnalysisProcesses.FindByAnalysisId(id).SingleAsync(cancel);
+        await ap.UpdateStatusAsync("Update Result", db, cancel);
         return Ok();
     }
 
