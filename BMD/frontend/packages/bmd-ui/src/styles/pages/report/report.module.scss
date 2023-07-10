@@ -38,6 +38,10 @@
   }
 }
 .template {
+  li {
+    font-size: 1.6rem;
+    margin-bottom: 0.8rem;
+  }
   .search {
     margin: 1.6rem 0.8rem;
     box-sizing: border-box;
@@ -48,6 +52,11 @@
       > .ant-input-group-addon:last-child
       .ant-input-search-button {
       border-left: 0;
+    }
+    .ant-menu-light .ant-menu-submenu-selected > .ant-menu-submenu-title {
+      svg {
+        fill: $main;
+      }
     }
   }
 }
@@ -71,6 +80,159 @@
         color: rgba(0, 0, 0, 0.4);
       }
       .desc {
+      }
+    }
+  }
+}
+.previewComponent {
+  padding: 2.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  .page {
+    width: 19.6vw;
+    height: 100%;
+    background: #f3f3f3;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.6rem;
+    margin: 2.4rem;
+    .pageContent {
+      flex: 1;
+    }
+    .part {
+      background: white;
+      padding: 0.8rem;
+      .partItem {
+        height: 4rem;
+        .title {
+          width: 6rem;
+        }
+        .input {
+          border: none;
+        }
+      }
+    }
+  }
+  .btns {
+    width: 100%;
+    padding: 1.6rem 0 0;
+    .btn {
+      margin-left: 1.6rem;
+      font-size: 1.6rem;
+      width: 8rem;
+      &.previewBtn {
+        background: #e7e7e7;
+        color: rgba(0, 0, 0, 0.9);
+      }
+    }
+  }
+}
+.print {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.printParams {
+  width: 100%;
+  height: 100%;
+  .theme {
+    height: 5.6rem;
+    line-height: 5.6rem;
+    padding: 0 1.6rem;
+    font-size: 1.6rem;
+    color: rgba(0, 0, 0, 0.9);
+    font-weight: 600;
+    border-bottom: 1px solid #e7e7e7;
+  }
+  .list {
+    flex: 1;
+    padding: 3.2rem 1.6rem;
+    .item {
+      margin-bottom: 2.4rem;
+      .title {
+        color: rgba(0, 0, 0, 0.6);
+        margin-bottom: 0.8rem;
+      }
+      .select {
+        width: 100%;
+      }
+      .input {
+        width: 100%;
+      }
+      .desc {
+        width: 100%;
+        border: 1px solid #dcdcdc;
+        border-radius: 3px;
+        height: 4rem;
+        line-height: 4rem;
+        padding: 0 1.2rem;
+      }
+    }
+  }
+  .btns {
+    padding: 2.4rem;
+    .btn {
+      margin-left: 1.6rem;
+      &.cancel {
+        background: #e7e7e7;
+        color: rgba(0, 0, 0, 0.9);
+      }
+    }
+  }
+}
+.printBack {
+  padding: 1.2rem;
+  .title {
+    margin: 2.8rem 0 4rem;
+    color: rgba(0, 0, 0, 0.9);
+    font-weight: 600;
+    font-size: 2rem;
+  }
+  .btns {
+    .btn {
+      width: 8rem;
+      margin-left: 1.6rem;
+      &.cancel {
+        margin-left: 0;
+        background: #e7e7e7;
+        color: rgba(0, 0, 0, 0.9);
+      }
+    }
+  }
+}
+.printing {
+  position: absolute;
+  bottom: 4.5rem;
+  right: 4.5rem;
+  padding: 2.4rem;
+  background: #f3f3f3;
+  border-radius: 3px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  min-width: 24.8rem;
+  box-shadow: 0px 3px 14px 2px rgba(0, 0, 0, 0.05),
+    0px 8px 10px 1px rgba(0, 0, 0, 0.06), 0px 5px 5px -3px rgba(0, 0, 0, 0.1);
+  .title {
+    margin: 2rem 0;
+  }
+  .btns {
+    padding: 0;
+    .btn {
+      max-width: 8.8rem;
+      margin-left: 1.6rem;
+      &.cancel {
+        margin-left: 0;
+        background: #e7e7e7;
+        color: rgba(0, 0, 0, 0.9);
       }
     }
   }

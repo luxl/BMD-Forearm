@@ -1,10 +1,10 @@
-import { FC } from "react"
+import { Info } from "@features/report/info"
+import { PrintParams } from "@features/report/params"
+import { Preview } from "@features/report/preview"
+import { Template } from "@features/report/template"
 import style from "@styles/pages/report/report.module.scss"
 import csn from "classnames"
-import { Template } from "@features/report/template"
-import { Info } from "@features/report/info"
-import { Preview } from "@features/report/preview"
-import { Print } from "@features/report/print"
+import { FC } from "react"
 
 export const Report: FC<{ studyId: string }> = ({ studyId }) => {
   return <div className={csn(style.main, "flex a-center")}>
@@ -21,7 +21,7 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
         </div>
       </div>
       <div className={style.right}>
-        <Print />
+        <PrintParams />
       </div>
     </div>
   </div>
