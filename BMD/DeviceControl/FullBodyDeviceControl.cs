@@ -113,7 +113,7 @@ public class FullBodyDeviceControl: BackgroundService
 
         await policy.ExecuteAsync(async cancellationToken =>
         {
-            var x = _statusClient.ListenStatus(new Empty()).ResponseStream.ReadAllAsync(token);
+            var x = _statusClient.ListenStatus(new Empty()).ResponseStream.ReadAllAsync(cancellationToken);
             await foreach (var d in x.WithCancellation(token))
             {
                 _deviceStatusSub.OnNext(d);

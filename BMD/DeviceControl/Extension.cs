@@ -1,5 +1,7 @@
 using System.Reactive.Linq;
+using Grpc.Core;
 using Grpc.Net.Client;
+using Grpc.Net.Client.Configuration;
 
 namespace BMD.DeviceControl;
 using BMDControlClient;
@@ -24,7 +26,24 @@ public static class Extension
         {
             options.MaxReceiveMessageSize = 16 * 1024 * 1024;
         });
-        var channel = GrpcChannel.ForAddress(grpcUri);
+        
+        var defaultMethodConfig = new MethodConfig
+        {
+            Names = { MethodName.Default },
+            RetryPolicy = new RetryPolicy
+            {
+                MaxAttempts = 3,
+                InitialBackoff = TimeSpan.FromMilliseconds(200),
+                MaxBackoff = TimeSpan.FromSeconds(1),
+                BackoffMultiplier = 1.5,
+                RetryableStatusCodes = { StatusCode.Unavailable }
+            }
+        };
+        
+        var channel = GrpcChannel.ForAddress(grpcUri, new GrpcChannelOptions
+        {
+            ServiceConfig = new ServiceConfig{MethodConfigs = { defaultMethodConfig }}
+        });
         services.AddSingleton(new ScanArm.ScanArmClient(channel));
         services.AddSingleton(new ScanTable.ScanTableClient(channel));
         services.AddSingleton(new Scanning.ScanningClient(channel));
