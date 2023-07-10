@@ -8,11 +8,12 @@ export const Preview: FC<{}> = () => {
   const [remarks, setRemarks] = useState("")
   const [signature, setSignature] = useState("")
   const inputRef = useRef<InputRef>(null)
+  const [open, setOpen] = useState(false)
 
   return <div className={style.previewComponent}>
     <div className={style.page}>
       <div className={style.pageContent}>
-        <Print />
+        <Print open={open} onCancel={() => setOpen(false)} params={{ remarks, signature }} />
       </div>
       <div className={csn(style.part)}>
         <div className={csn(style.partItem, "flex a-center")}>
@@ -29,7 +30,7 @@ export const Preview: FC<{}> = () => {
     </div>
     <div className={csn(style.btns, "flex a-center j-end")}>
       <Button type="primary" size="large" className={csn(style.btn, style.previewBtn)}
-        onClick={() => { }}
+        onClick={() => setOpen(true)}
       >预览</Button>
       <Button type="primary" size="large" className={style.btn}
         onClick={() => {
