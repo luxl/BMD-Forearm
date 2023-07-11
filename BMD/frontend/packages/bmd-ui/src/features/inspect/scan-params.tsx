@@ -21,7 +21,6 @@ export const ScanParams: FC<{
   const [scanModes, setScanModes] = useState<ScanMode[]>([])
   const [scanModeId, setScanModeId] = useState("")
   const scanStatus = useAtomValue(ScanStatusAtom)
-  const currentScanId = useAtomValue(CurrentScanIdAtom)
 
   const scan = useMemo(() => {
     return pipe(

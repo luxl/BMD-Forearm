@@ -210,6 +210,8 @@ impl MockDevice {
                                 info!("Scan finished");
                                 _inner_device.lock().await.is_scanning = false;
                                 _inner_device.lock().await.scan_id = Option::None;
+                                tube.lock().await.stop_exp();
+                                beam.lock().await.close_beam().await;
 
                                 tokio::time::sleep(Duration::from_millis(10)).await;
                                 // send scan result

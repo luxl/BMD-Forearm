@@ -21,7 +21,7 @@ public class ScanFlowController: ControllerBase
         {
             ScanId = scanId.ToString(),
             ScanWidth = 180,
-            ScanLength = 180,
+            ScanLength = 380,
             TubeVoltage = 100,
             TubeCurrent = 4
         };
