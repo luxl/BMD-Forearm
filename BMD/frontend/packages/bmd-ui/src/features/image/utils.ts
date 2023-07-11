@@ -308,3 +308,83 @@ export function parseImageMeta(response: ImageMetaResponse): ImageMeta {
   };
   return result;
 }
+
+export const makeArray = (
+  x: number = 10,
+  y: number = 10,
+  z: number = 100,
+  filter: "linear" | "random" | "customize" = "linear",
+  arrayConstructor: (n: number) => Float32Array | Int16Array | Uint16Array
+) => {
+  const n = x * y * z;
+  let array = arrayConstructor(n);
+
+  for (let i = 0; i < x; i++) {
+    for (let j = 0; j < y; j++) {
+      for (let k = 0; k < z; k++) {
+        switch (filter) {
+          case "linear":
+            array[i + j * x + k * x * y] =
+              ((Math.floor(i / 20) * 20) / x) * 400 +
+              ((Math.floor(j / 20) * 20) / y) * 300 +
+              (k / z) * 300;
+            break;
+          case "random":
+            array[x * y * k + j * x + i] = Math.random() * 1000;
+            break;
+          case "customize":
+            break;
+        }
+      }
+    }
+  }
+  return array;
+};
+
+export const getArrayConstructorFromArrayType = (type: DataType) => {
+  // just 3 types work
+  switch (type) {
+    case "<f4":
+      return (n: number) => new Float32Array(n);
+    case "<i2":
+      return (n: number) => new Int16Array(n);
+    case "<u2":
+      return (n: number) => new Uint16Array(n);
+    default:
+      return (n: number) => new Float32Array(n);
+  }
+};
+export const mockAffineM4 = (size: vec3, center: vec3) => {
+  const r = mat4.create();
+  mat4.fromTranslation(r, center);
+  mat4.scale(r, r, size);
+  return r;
+};
+export function tempImage(dataType: DataType = "<f4"): {
+  imageMeta: ImageMeta;
+  data: Int16Array | Uint16Array | Float32Array;
+} {
+  const shape = vec3.fromValues(300, 1, 300);
+  const pixelSize = vec3.fromValues(1, 1, 1);
+  const affine = mockAffineM4(
+    vec3.fromValues(300, 1, 300),
+    vec3.fromValues(0, 150, 0)
+  );
+
+  const data = makeArray(
+    300,
+    300,
+    1,
+    "linear",
+    getArrayConstructorFromArrayType(dataType)
+  );
+  return { imageMeta: { pixelSize, shape, affine, dataType }, data };
+}
+
+export function repeatN<T>(n: number, f: () => T): T[] {
+  const r: T[] = [];
+  for (let i = 0; i < n; i++) {
+    r.push(f());
+  }
+  return r;
+}

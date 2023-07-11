@@ -19,9 +19,9 @@ in vec4 local_coord;
 out vec4 color;
 
 void main(){
-  // color = vec4(local_coord.x + 0.5,local_coord.y + 0.5,0.5,1.0);
+  color = vec4(local_coord.x + 0.5,local_coord.y + 0.5,0.5,1.0);
   // color = vec4(gl_FragCoord.x / 1000.0,gl_FragCoord.y/ 1000.0,0.5,1.0);
-  color = vec4(0.0, 1.0, 0.0, 1.0);
+  // color = vec4(0.0, 1.0, 0.0, 1.0);
 }
 `;
 
@@ -321,16 +321,19 @@ export class MPRImage {
       gl.uniform2f(windowUniform, window.min, window.max);
       gl.uniform1f(stepLengthUniform, image.pixelSize[2]);
 
-      gl.uniform1i(imageUniform, 0);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_3D, texture);
-      gl.uniform1i(colormapUniform, 1);
-      // gl.uniform1ui(colormapUniform, 1);
+      gl.uniform1i(imageUniform, 0);
+
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, colormap);
+      gl.uniform1i(colormapUniform, 1);
+      
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       // gl.bindVertexArray(null);
       gl.bindBuffer(gl.ARRAY_BUFFER, null);
+      gl.bindTexture(gl.TEXTURE_3D, null);
+      gl.bindTexture(gl.TEXTURE_2D, null);
       gl.useProgram(null);
     };
 

@@ -7,6 +7,7 @@ import {
   ImageMeta,
   ImageOrder,
   Modality,
+  makeArray,
   orderNumberToOther,
   parseImageOrder,
 } from "./utils";
@@ -79,7 +80,15 @@ export function int16ToData2D(
     throw Error("failed to create texutre");
     // return;
   }
+
   console.log(data, shape);
+  const buffer = makeArray(
+    shape[0],
+    shape[1],
+    2,
+    "linear",
+    (n: number) => new Int16Array(n)
+  );
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_BASE_LEVEL, 0);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
@@ -89,16 +98,50 @@ export function int16ToData2D(
     gl.TEXTURE_2D,
     0,
     gl.R16I,
+    // 10,
+    // 10,
     shape[0],
     shape[1],
     0,
     gl.RED_INTEGER,
     gl.SHORT,
-    data
+    buffer
   );
   gl.bindTexture(gl.TEXTURE_2D, null);
   return texture;
 }
+
+export function int16ToData3D(
+  gl: WebGL2RenderingContext,
+  data: Int16Array,
+  shape: vec3
+) {
+  const texture = gl.createTexture();
+  if (!texture) {
+    throw Error("failed to create texutre");
+    // return;
+  }
+  gl.bindTexture(gl.TEXTURE_3D, texture);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_BASE_LEVEL, 0);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage3D(
+    gl.TEXTURE_3D,
+    0,
+    gl.R16I,
+    shape[0],
+    shape[1],
+    shape[2],
+    0,
+    gl.RED_INTEGER,
+    gl.SHORT,
+    data
+  );
+  gl.bindTexture(gl.TEXTURE_3D, null);
+  return texture;
+}
+
 const texture = (
   gl: WebGL2RenderingContext,
   image: [ImageMeta, ArrayBuffer],
@@ -108,7 +151,7 @@ const texture = (
   console.log("order", order, o, image);
   return match([image[0].dataType, order.orderType])
     .with(["<i2", P.union("multi", "tomo")], () =>
-      texture$.int16ToData3D(
+      int16ToData3D(
         gl,
         new Int16Array(image[1]),
         vec3.fromValues(image[0].shape[0], image[0].shape[1], image[0].shape[2])
@@ -128,11 +171,18 @@ const texture = (
         vec3.fromValues(image[0].shape[0], image[0].shape[1], image[0].shape[2])
       )
     )
-    .with(["<i2", "single"], () =>
-      int16ToData2D(
+    .with(
+      ["<i2", "single"],
+      () =>
+        // int16ToData2D(
+        //   gl,
+        //   new Int16Array(image[1]),
+        //   vec2.fromValues(image[0].shape[o[0]!], image[0].shape[o[1]!])
+        // )
+      int16ToData3D(
         gl,
         new Int16Array(image[1]),
-        vec2.fromValues(image[0].shape[o[0]!], image[0].shape[o[1]!])
+        vec3.fromValues(image[0].shape[0], image[0].shape[1], image[0].shape[2])
       )
     )
     .with(["<u2", "single"], () =>
@@ -183,7 +233,7 @@ export class TileClass {
     const MPRU2CT = useDrawable(gl, MPRImageU2DrawableCT);
     const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT);
 
-    const drawMPR2d = useDrawable(gl, MPRImageI2Drawable2D);
+    // const drawMPR2d = useDrawable(gl, MPRImageI2Drawable2D);
 
     const [viewWindowColorize, setViewWindowColorize] = useAtom(
       ViewWindowColorizeAtom
@@ -226,7 +276,7 @@ export class TileClass {
             return;
           }
           const texture = texture$.uint8RGBAImageToTexture2D(gl, image);
-          // setColormap(texture);
+          setColormap(texture);
         });
       }
     }, [windowColorize?.color, gl]);
@@ -289,7 +339,7 @@ export class TileClass {
           p,
           imageTexture[0].order
         );
-
+        console.log("camera", camera);
         setCameras((cs) => {
           return cs.upsert(this.tileKey, camera);
         });
@@ -342,7 +392,7 @@ export class TileClass {
       const currentTileWindow = pipe(
         tileWindowLevel,
         D.get(this.tileKey),
-        O.getWithDefault({ min: 0, max: 65536 })
+        O.getWithDefault({ min: 0, max: 1000 })
       );
       return currentTileWindow;
     }, [tileWindowLevel]);
@@ -443,6 +493,14 @@ export class TileClass {
 
         const ic = { i: imageTexture, c: sampleCamera };
         for (const i of ic.i) {
+          // drawMPR2d?.draw(
+          //   t,
+          //   ic.c as SampleCamera,
+          //   i.imageTexture[0],
+          //   Imagewindow,
+          //   i.imageTexture[1],
+          //   colorMap
+          // );
           if (i.imageTexture[0].dataType === "<i2") {
             if (i.type === "spect" || i.type === "pet") {
               if (colorMap) {
@@ -544,17 +602,14 @@ export class TileClass {
         }}
       >
         6666
-        {/* {infosElement(infoCollection.bottomLeft)}
-        {infosElement(
-          infoCollection.bottomRight
-        )}
+        {infosElement(infoCollection.bottomLeft)}
+        {infosElement(infoCollection.bottomRight)}
         {infosElement(infoCollection.topLeft)}
         {infosElement(infoCollection.topRight)}
-
         {infosElement(infoCollection.top)}
         {infosElement(infoCollection.left)}
         {infosElement(infoCollection.right)}
-        {infosElement(infoCollection.bottom)} */}
+        {infosElement(infoCollection.bottom)}
       </div>
     );
   };

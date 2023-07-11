@@ -1,34 +1,25 @@
-import { FC, useCallback, useEffect, useMemo, useState } from "react";
-import { kmap } from "@chongming/builtins";
+import { FC, useCallback, useEffect, useMemo } from "react";
 import csn from "classnames";
-import {
-  LayeredCanvas,
-  useStateObservable,
-  useWebGL2RenderingContext,
-} from "@chongming/ui";
+import { LayeredCanvas, useWebGL2RenderingContext } from "@chongming/ui";
 import style from "@styles/features/image-viewer/image-viewer.module.scss";
 import { useElementSize } from "usehooks-ts";
-import { pipe, F, O as option, A, D } from "@mobily/ts-belt";
 import { useAtom, useAtomValue } from "jotai/react";
 import { ImageDataAtom } from "@atoms/viewing/image-data-atoms";
 import {
-  AvailableViewTemplatesAtom,
-  ColorMapAtom,
   CurrentTemplateInfoAtom,
   InitialDirection,
-  SelectedViewTemplateAtom,
-  SelectedViewWindows,
   ViewTemplateImageDataAtom,
   ViewWindowRebuildAtom,
 } from "@atoms/viewing/view-template-atoms";
-import { ReplaySubject, Subject } from "rxjs";
+import { ReplaySubject } from "rxjs";
 import { TileCamerasAtom } from "@atoms/viewing/image-tile-atoms";
 import { Cameras } from "./common";
 import { ImageState, TileClass } from "./tile";
 import { useRealtimeImage } from "src/signalr/realtime-image-hook";
 import { DoubleEnergyImage } from "@schema/protocol/scan-schema";
 import { mat4, vec3 } from "gl-matrix";
-import { DataType, ImageMeta, dataTypeToArray, initialMeta } from "./utils";
+import { DataType, ImageMeta, dataTypeToArray, tempImage } from "./utils";
+import { css } from "emotion";
 
 const GLInit = (gl: WebGL2RenderingContext) => {
   gl.enable(gl.SCISSOR_TEST);
@@ -57,6 +48,7 @@ const parseToImageMeta = (d: DoubleEnergyImage): ImageMeta => {
     response.Affine.M13,
     response.Affine.M23,
     response.Affine.M33,
+    // 320,
     response.Affine.M43,
     response.Affine.M14,
     response.Affine.M24,
@@ -90,8 +82,36 @@ export function Layout(
   const singleImageRadio = imagesRadio / xCounts;
 
   const yborderRadio = border / divHeight;
-}
 
+  const TileClassName = css`
+    height: 100%;
+    width: 100%;
+    position: relative;
+    top: 0;
+    left: 0;
+    display: flex;
+    background: transparent;
+    margin-left: ${singleGapRadio * 100}%;
+    padding-top: ${singleGapRadio * 100}%;
+    padding-bottom: ${singleGapRadio * 100}%;
+    flex-wrap: wrap;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    align-content: flex-start;
+    flex: auto;
+    row-gap: 16px;
+    column-gap: 16px;
+    box-sizing: border-box;
+    & > div {
+      width: ${singleImageRadio * 100}%;
+      height: ${heightRadio * 100}%;
+      padding: 0.8rem;
+      box-sizing: border-box;
+      position: relative;
+    }
+  `;
+  return TileClassName;
+}
 export interface Tile {
   key: string;
   defaultDirection: InitialDirection;
@@ -118,10 +138,12 @@ export const ViewingArea: FC<{}> = ({}) => {
 
   const tileImage: { state: ImageState; tile: TileClass } | undefined =
     useMemo(() => {
-      const tile = new TileClass(tileKey, "Z");
+      const tile = new TileClass(tileKey, "Y");
       const type = "ct";
       if (!image) {
-        return undefined;
+        const i = tempImage("<i2");
+        // return undefined;
+        return { state: { img: [i.imageMeta, i.data], type }, tile };
       }
       const buffer = new (dataTypeToArray(
         image.HighEnergyImage.ImageMeta.Image.DataType as DataType
@@ -157,35 +179,6 @@ export const ViewingArea: FC<{}> = ({}) => {
   useEffect(() => {
     return () => cameras$.unsubscribe();
   }, []);
-
-  // const tilesWithImage = useMemo(() => {
-  //   return pipe(
-  //     selectedTemplate,
-  //     option.map((s) => {
-  //       return s.viewWindows.map((v) => ({
-  //         tileClass: new TileClass(v.key, v.initialDirection),
-  //         imageData: pipe(
-  //           templateImageData,
-  //           D.get(s.id),
-  //           option.flatMap(D.get(v.key)),
-  //           option.map((imageIds) =>
-  //             pipe(
-  //               imageIds,
-  //               A.flatMap((id) => images[id]),
-  //               A.filter((img) => img !== null && img !== undefined),
-  //               A.map((x) => x as NonNullable<ImageState>),
-  //               F.toMutable
-  //             )
-  //           ),
-  //           option.getWithDefault<ImageState[]>([])
-  //         ),
-  //       }));
-  //     }),
-  //     option.getWithDefault<
-  //       { tileClass: TileClass; imageData: ImageState[] }[]
-  //     >([])
-  //   );
-  // }, [selectedTemplate, templateImageData]);
 
   const clear = useCallback(() => {
     if (!gl) return;
@@ -226,7 +219,10 @@ export const ViewingArea: FC<{}> = ({}) => {
         style={{ height: "859px" }}
       >
         <LayeredCanvas setCanvas={setCanvas}>
-          <div ref={tileAreaRef}>
+          <div
+            ref={tileAreaRef}
+            className={csn("item", Layout(1, width, height, 1))}
+          >
             {tileImage ? (
               <div
                 key={tileImage.tile.tileKey.concat("_wrapper")}
@@ -243,8 +239,6 @@ export const ViewingArea: FC<{}> = ({}) => {
             ) : (
               <></>
             )}
-
-            <div className={"overflow-hidden"}></div>
           </div>
         </LayeredCanvas>
       </div>
