@@ -1,0 +1,310 @@
+import { AR, pipe } from "@mobily/ts-belt";
+import { rxfetch } from "@chongming/rxweb/dist/http";
+import { mat4, vec3 } from "gl-matrix";
+import { catchError, map, Observable, switchMap, tap } from "rxjs";
+import { match } from "ts-pattern";
+
+// 目前的图像类型
+// 1. CT:
+//   a. 平片1x850x（扫描长度/步长）
+//   b. 断层 n*n*层数
+// 2. PET:
+//   a. 断层 n*n*层数
+// 3. SPECT:
+//   a. 平片64x1x64
+//   b. 多张64x1x64
+
+export type DataType = "<f4" | "<i2" | "<u2";
+export type Modality = "ct" | "spect" | "pet";
+export type OrderType = "single" | "tomo" | "multi";
+export type OrderNumber = 1 | 2 | 0;
+export interface ImageOrder {
+  modality: Modality;
+  orderType: OrderType;
+  orderNumber: OrderNumber;
+}
+
+const order3DNumbers: [0, 1, 2] = [0, 1, 2];
+export const orderNumberToOther = (orderNumber: OrderNumber) =>
+  order3DNumbers.filter((x) => x != orderNumber);
+
+export type ImageDimension = "2d" | "3d";
+
+export interface ImageWindow {
+  min: number;
+  max: number;
+}
+export enum OutsideBodyValue {
+  OutSideBodyCtvalue = "1000.0",
+  OutSideBodyPetvalue = "0.0",
+}
+export interface ImageMeta {
+  shape: vec3;
+  pixelSize: vec3;
+  affine: mat4;
+  dataType: DataType;
+}
+
+export const initialMeta: ImageMeta = {
+  shape: vec3.create(),
+  pixelSize: vec3.create(),
+  affine: mat4.create(),
+  dataType: "<i2",
+};
+export const unitBytesLength = (type: DataType) => {
+  switch (type) {
+    case "<f4":
+      return 4;
+    case "<i2":
+    case "<u2":
+      return 2;
+    default:
+      return 2;
+  }
+};
+export const dataTypeToArray = (type: DataType) => {
+  return match(type)
+    .with("<f4", () => Float32Array)
+    .with("<i2", () => Int16Array)
+    .with("<u2", () => Uint16Array)
+    .exhaustive();
+};
+const bufferToArray = (type: DataType) => (buffer: ArrayBuffer) => {
+  switch (type) {
+    case "<f4":
+      return new Float32Array(buffer);
+    case "<i2":
+      return new Int16Array(buffer);
+    case "<u2":
+      return new Uint16Array(buffer);
+  }
+};
+
+export const bufferToImageData = (
+  meta: ImageMeta,
+  buffer: ArrayBuffer,
+  modality: Modality,
+  window: { width: number; level: number }
+) => {
+  // const o = tomoOrSingle(meta);
+  const o = parseImageOrder(meta, modality, buffer.byteLength);
+  const size = meta.shape[0] * meta.shape[2];
+  // const size = o.orderNumber === 2 ? meta.shape[0] * meta.shape[1] : o.orderNumber === 1 ? meta.shape[0] * meta.shape[2] : meta.shape[1] * meta.shape[2];
+  if (size * unitBytesLength(meta.dataType) !== buffer.byteLength) {
+    console.error("wrong size: " + meta.shape.values());
+    return new ImageData(200, 200);
+  }
+  const array = bufferToArray(meta.dataType)(buffer);
+
+  const a = new Uint8ClampedArray(size * 4);
+  for (let i = 0; i < size; i++) {
+    const value = (((array[i]! - window.level) * 2) / window.width + 0.5) * 255;
+    a[i * 4] = value;
+    a[i * 4 + 1] = value;
+    a[i * 4 + 2] = value;
+    a[i * 4 + 3] = value;
+  }
+  return new ImageData(a, meta.shape[0], meta.shape[2]);
+};
+
+export const parseImageOrder = (
+  meta: ImageMeta,
+  modality: Modality,
+  bufferBytesLength: number
+): ImageOrder => {
+  const one = order3DNumbers.find((x) => meta.shape[x] === 1);
+
+  switch (modality) {
+    case "ct":
+      return one
+        ? { modality, orderType: "single", orderNumber: one }
+        : { modality, orderType: "tomo", orderNumber: 2 };
+    case "pet":
+      return { modality, orderType: "tomo", orderNumber: 2 };
+    case "spect":
+      const l = bufferBytesLength / unitBytesLength(meta.dataType);
+      const n = l / (meta.shape[0] * meta.shape[1] * meta.shape[2]);
+
+      return {
+        modality,
+        orderType: n >= 2 ? "multi" : "single",
+        orderNumber: 1,
+      };
+    default:
+      return { modality, orderType: "tomo", orderNumber: 0 };
+  }
+};
+
+export const tomoOrSingle = (m: ImageMeta): ImageOrder => {
+  const one = order3DNumbers.find((x) => m.shape[x] === 1);
+  return one
+    ? { orderType: "single", orderNumber: one, modality: "spect" }
+    : {
+        orderType: "tomo",
+        modality: "spect",
+        orderNumber:
+          m.shape[0] === m.shape[1] ? 2 : m.shape[0] === m.shape[2] ? 1 : 0,
+      };
+};
+const parseThumbDataBytes = (m: ImageMeta) => {
+  const perPageBytes = m.shape[0] * m.shape[2] * unitBytesLength(m.dataType);
+  const pageNumber = Math.floor(m.shape[1] / 2);
+  return {
+    start: perPageBytes * pageNumber,
+    end: perPageBytes * (pageNumber + 1) - 1,
+  };
+};
+
+export const parseThumbDataBytes2 = (
+  m: ImageMeta,
+  b: ArrayBuffer,
+  modality: Modality
+) => {
+  // const o = tomoOrSingle(m);
+  const o = parseImageOrder(m, modality, b.byteLength);
+  if (o.orderType === "tomo") {
+    const perPageBytes =
+      order3DNumbers
+        .filter((x) => x !== o.orderNumber)
+        .reduce((pre: number, cur: 0 | 2 | 1) => pre * m.shape[cur], 1) *
+      unitBytesLength(m.dataType);
+    const pageNumber = Math.floor(m.shape[1] / 2);
+    return {
+      start: perPageBytes * pageNumber,
+      end: perPageBytes * (pageNumber + 1),
+    };
+  } else {
+    const perPageBytes =
+      m.shape[0] * m.shape[1] * m.shape[2] * unitBytesLength(m.dataType);
+    const pageNumber = Math.floor(b.byteLength / perPageBytes / 2);
+    return {
+      start: perPageBytes * pageNumber,
+      end: perPageBytes * (pageNumber + 1),
+    };
+  }
+};
+
+// export const parseThumbDataBytesStartEnd = (
+//   meta: ImageMeta,
+//   modality: Modality,
+//   bufferBytesLength: number
+// ) => {
+//   const order = parseImageOrder(meta, modality, bufferBytesLength);
+//   return match([order?.orderType])
+//     .with(["tomo"], () => {
+//       const perPageBytes =
+//         order3DNumbers
+//           .filter((x) => x !== order.orderNumber)
+//           .reduce((pre: number, cur: 0 | 2 | 1) => pre * meta.shape[cur], 1) *
+//         unitBytesLength(meta.dataType);
+//       const pageNumber = Math.floor(meta.shape[1] / 2);
+//       return {
+//         start: perPageBytes * pageNumber,
+//         end: perPageBytes * (pageNumber + 1),
+//       };
+//     })
+//     .with(["multi"], () => {})
+//     .otherwise(() => ({}));
+// };
+export interface ImageMetaResponse {
+  // completeThisInterface: unknown;
+  data_type: DataType;
+  m11: number;
+  m12: number;
+  m13: number;
+  m14: number;
+  m21: number;
+  m22: number;
+  m23: number;
+  m24: number;
+  m31: number;
+  m32: number;
+  m33: number;
+  m34: number;
+  m41: number;
+  m42: number;
+  m43: number;
+  m44: number;
+  shape_x: number;
+  shape_y: number;
+  shape_z: number;
+  pixel_size_x: number | null | undefined;
+  pixel_size_y: number | null | undefined;
+  pixel_size_z: number | null | undefined;
+}
+export const tempImageMetaResponse = (): ImageMetaResponse => ({
+  // completeThisInterface: unknown;
+  data_type: "<i2",
+  m11: 1,
+  m12: 0,
+  m13: 0,
+  m14: 1,
+  m21: 0,
+  m22: 1,
+  m23: 0,
+  m24: 1,
+  m31: 0,
+  m32: 0,
+  m33: 1,
+  m34: 1,
+  m41: 0,
+  m42: 0,
+  m43: 0,
+  m44: 1,
+  shape_x: 1,
+  shape_y: 1,
+  shape_z: 1,
+  pixel_size_y: 1,
+  pixel_size_z: 1,
+  pixel_size_x: 1,
+});
+export function parseImageMeta(response: ImageMetaResponse): ImageMeta {
+  const affine = mat4.fromValues(
+    response.m11,
+    response.m21,
+    response.m31,
+    response.m41,
+    response.m12,
+    response.m22,
+    response.m32,
+    response.m42,
+    response.m13,
+    response.m23,
+    response.m33,
+    response.m43,
+    response.m14,
+    response.m24,
+    response.m34,
+    response.m44
+  );
+
+  const shape = vec3.fromValues(
+    response.shape_x,
+    response.shape_y,
+    response.shape_z
+  );
+  const sizeMin = vec3.fromValues(0.5, 0.5, 0.5);
+  vec3.transformMat4(sizeMin, sizeMin, affine);
+  const sizeMax = vec3.fromValues(-0.5, -0.5, -0.5);
+  vec3.transformMat4(sizeMax, sizeMax, affine);
+  const size = vec3.create();
+  vec3.sub(size, sizeMax, sizeMin);
+  const pixelSize = vec3.create();
+  vec3.divide(pixelSize, size, shape);
+  if (response.pixel_size_x && response.pixel_size_y && response.pixel_size_z) {
+    vec3.set(
+      pixelSize,
+      response.pixel_size_x,
+      response.pixel_size_y,
+      response.pixel_size_z
+    );
+  }
+
+  const result: ImageMeta = {
+    shape,
+    pixelSize,
+    affine,
+    dataType: response.data_type,
+  };
+  return result;
+}

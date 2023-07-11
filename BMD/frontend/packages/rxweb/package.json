@@ -1,0 +1,23 @@
+{
+  "name": "@chongming/rxweb",
+  "version": "0.0.1",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "private": true,
+  "devDependencies": {
+    "@types/uuid": "^8.3.4",
+    "typescript": "^4.5.4"
+  },
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@microsoft/signalr-protocol-msgpack": "^6.0.3",
+    "@msgpack/msgpack": "^2.7.2",
+    "@chongming/fp": "0.0.1",
+    "@chongming/schemable": "0.0.1",
+    "graphql": "^16.3.0",
+    "rxjs": "^7.5.2",
+    "uuid": "^8.3.2"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@chongming/hasura",
+  "version": "0.0.1",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build": "tsc"
+  },
+  "devDependencies": {
+    "typescript": "^4.5.4",
+    "@types/uuid": "^8.3.4"
+  },
+  "peerDependencies": {
+    "@chongming/fp": "^0.0.1",
+    "@chongming/builtins": "^0.0.1",
+    "@chongming/schemable": "^0.0.1",
+    "@chongming/rxweb": "^0.0.1",
+    "rxjs": "^7.5.2",
+    "graphql": "^16.2.0",
+    "uuid": "^8.3.2"
+  }
+}
