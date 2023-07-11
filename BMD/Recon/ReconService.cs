@@ -44,6 +44,9 @@ public class ReconService: IReconFlow
     {
         var preAffine = pre.ImageMeta.Affine;
         var currAffine = curr.ImageMeta.Affine;
+
+        var preShape = pre.ImageMeta.Shape;
+        var currShape = curr.ImageMeta.Shape;
         
         var newMeta = new IStorage.Image.ImageMeta(
             curr.ImageMeta.Image,
@@ -60,14 +63,20 @@ public class ReconService: IReconFlow
                 M24 = currAffine.M24,
                 M31 = currAffine.M31,
                 M32 = currAffine.M32,
-                M33 = 0,
+                M33 = preAffine.M33 + currAffine.M33,
                 M34 = preAffine.M34 + currAffine.M34 / 2,
                 M41 = 0,
                 M42 = 0,
                 M43 = 0,
                 M44 = 1
             },
-            curr.ImageMeta.Shape
+            new ImageSchema.ImageShape
+            {
+                Id = curr.ImageMeta.Image.Id,
+                X = currShape.X,
+                Y = currShape.Y,
+                Z = preShape.Z + currShape.Z
+            }
         );
 
         var newData = new short[pre.ImageData.Length + curr.ImageData.Length];
