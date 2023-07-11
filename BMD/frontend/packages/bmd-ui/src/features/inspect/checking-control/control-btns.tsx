@@ -44,7 +44,7 @@ const PreScanGroup: FC = () => {
             name: scan.name,
             description: scan.description,
             scanType: scan.scanType,
-            scanLengthMm: scan.scanLengthMm,
+            scanLengthMm: scan.scanLengthMm,  //todo: UI unit is cm, while backend is mm, need to do transformation
             scanWidthMm: scan.scanWidthMm,
             finalScanModeId: scan.scanMode.id
           }))
