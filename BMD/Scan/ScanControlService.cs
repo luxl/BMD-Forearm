@@ -136,6 +136,20 @@ public class ScanControlService: IScanFlow
 
     private IObservable<ScanState> ScanFlow()
     {
+        var heartbeat = _deviceControl.DeviceStatusObservable
+            .Window(TimeSpan.FromMilliseconds(500))
+            .Select(w => w.Count())
+            .Merge()
+            .Select(i =>
+            {
+                if (i == 0)
+                {
+                    throw new Exception("Lost connection to device");
+                }
+
+                return i;
+            }).Publish().RefCount();
+        
         // when scan exception happened, we need to stop the scan
         var start =
             _startScanEvents.Select(s =>
@@ -179,7 +193,19 @@ public class ScanControlService: IScanFlow
                         })).Switch();
                 }).Switch().Publish().RefCount();
                 
-                return s1.Merge(pause).Merge(resume).Catch((Exception e) => Observable.Empty<ScanState>());
+                return s1.Merge(pause).Merge(resume)
+                    .CombineLatest(heartbeat)
+                    .Select(tuple => tuple.First)
+                    .Catch((Exception e) =>
+                    {
+                        _logger.LogError("Error when scanning({ScanId}): {E}", scanId, e.Message);
+                        
+                        return Observable.Return(new ScanState
+                        {
+                            ScanId = Guid.Empty,
+                            CurrentScanState = CurrentScanState.Idle
+                        });
+                    });
             });
         
         var stop = _stopEvents.Select(scanId => Observable.FromAsync(async () =>
@@ -193,7 +219,12 @@ public class ScanControlService: IScanFlow
             }).Catch((Exception e) =>
             {
                 _logger.LogError( "Stop scan error: {Msg}, {Trace}", e.Message, e.StackTrace);
-                return Observable.Empty<ScanState>();
+                
+                return Observable.Return(new ScanState
+                {
+                    ScanId = Guid.Empty,
+                    CurrentScanState = CurrentScanState.Idle
+                });
             })
         );
 
