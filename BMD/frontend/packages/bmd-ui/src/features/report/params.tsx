@@ -94,7 +94,7 @@ const Printing: FC<{ printStatus: PrintStatus, finish: () => void }> = ({ printS
           setSlider(0)
           finish()
         }
-      }, 100)
+      }, 50)
     })
       .otherwise(() => { })
   }, [printStatus])

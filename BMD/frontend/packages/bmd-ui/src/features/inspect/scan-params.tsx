@@ -61,13 +61,14 @@ export const ScanParams: FC<{
   }, [scanModeId])
 
   const isLocating = useMemo(() => {
-    return match([scanStatus[currentScanId]]).with(
+    return match([scanStatus[selectedScanId]]).with(
       ["locating"],
       () => {
         return true
       }
     ).otherwise(() => false)
-  }, [scanStatus, currentScanId])
+
+  }, [scanStatus, selectedScanId])
 
   return <div className={style.main}>
     <div className={style.theme}>扫描参数</div>
