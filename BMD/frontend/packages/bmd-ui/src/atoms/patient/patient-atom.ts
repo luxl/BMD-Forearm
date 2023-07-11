@@ -1,7 +1,7 @@
-import { dBFilter, filterBulder } from "@api/db-filter";
+import { dBFilter, filter as doFilter } from "@api/db-filter";
 import { patientApiClient } from "@api/patient-api";
 import { O } from "@mobily/ts-belt";
-import { PatientFilterResponse, PatientStudyItem, SelectedPatientStudy } from "@schema/patient/patient-item-schema";
+import { PatientFilterResponse, PatientStudyItem, SelectedPatientStudy, patientItemSchema } from "@schema/patient/patient-item-schema";
 import { message } from "antd";
 import { atom } from "jotai/vanilla";
 import { match } from "ts-pattern";
@@ -17,7 +17,7 @@ export const PatientAsyncAtom = atom(
     get(RefreshAtom)
     const filter = get(PatientFilterAtom)
     const data: dBFilter = {
-      Page: { PageIndex: filter.current_page, PageSize: filter.page_size },
+      Pname: "patient", Page: { PageIndex: filter.current_page, PageSize: filter.page_size },
     }
     if (filter.key_word && (filter.key_type === "name" || filter.key_type === "id")) {
       data.Fuzzy = [{ Key: filter.key_type, Value: filter.key_word }]
@@ -27,8 +27,8 @@ export const PatientAsyncAtom = atom(
       match(filter.key_word.search("男") !== -1).with(true, () => sex = "Male").otherwise(() => "")
       match(filter.key_word.search("女") !== -1).with(true, () => sex = "Female").otherwise(() => "")
       match(filter.key_word.search("其他") !== -1).with(true, () => sex = "Other").otherwise(() => "")
-      const sexData = filterBulder<PatientStudyItem>()
-        .Where(p => filter.key_word ? p("currentSex", "==", sex) : p(true)).Done()
+      const sexData = doFilter(patientItemSchema)
+        .Where((p, $) => filter.key_word ? $(p.currentSex, "==", sex) : $(true)).Done()
       if (sexData.Where) {
         if (data.Where) {
           data.Where = data.Where?.concat(...sexData.Where)
@@ -40,19 +40,21 @@ export const PatientAsyncAtom = atom(
     if (filter.advanced_filter?.start_date && filter.advanced_filter.end_date) {
       const start = filter.advanced_filter.start_date
       const end = filter.advanced_filter.end_date
-      let date = filterBulder<PatientStudyItem>()
-        .Where(p => start ? p("registerTime", ">=", start) : p(true))
-        .Where(p => end ? p("registerTime", "<=", end) : p(true)).Done()
+      let date = doFilter(patientItemSchema)
+        .Where((p, $) => start ? $(p.registerTime, ">=", start) : $(true))
+        .Where((p, $) => end ? $(p.registerTime, "<=", end) : $(true)).Done()
       match(filter.advanced_filter.type)
         .with("birthday", () => {
-          date = filterBulder<PatientStudyItem>()
-            .Where(p => start ? p("birthday", ">=", start) : p(true))
-            .Where(p => end ? p("birthday", "<=", end) : p(true)).Done()
+          date = doFilter(patientItemSchema)
+            .Where((p, $) => start ? $(p.birthday, ">=", start) : $(true))
+            .Where((p, $) => end ? $(p.birthday, "<=", end) : $(true)).Done()
         })
         .with("inspectTime", () => {
-          date = filterBulder<PatientStudyItem>()
-            .Where(p => start ? p("inspectTime", ">=", start) : p(true))
-            .Where(p => end ? p("inspectTime", "<=", end) : p(true)).Done()
+          date = doFilter(patientItemSchema)
+            .Where((p, $) => start ? $(p.studies.Where((ps, ps$) => ps$(ps.createdAt, ">=", start)).Any(), "==", true) : $(true))
+            .Where((p, $) => end ? $(p.studies.Where((ps, ps$) => ps$(ps.createdAt, "<=", end)).Any(),
+              "==", true) : $(true))
+            .Done()
         })
         .otherwise(() => { })
       if (date.Where) {

@@ -21,7 +21,6 @@ export const ScanParams: FC<{
   const [scanModes, setScanModes] = useState<ScanMode[]>([])
   const [scanModeId, setScanModeId] = useState("")
   const scanStatus = useAtomValue(ScanStatusAtom)
-  const currentScanId = useAtomValue(CurrentScanIdAtom)
 
   const scan = useMemo(() => {
     return pipe(
@@ -61,13 +60,14 @@ export const ScanParams: FC<{
   }, [scanModeId])
 
   const isLocating = useMemo(() => {
-    return match([scanStatus[currentScanId]]).with(
+    return match([scanStatus[selectedScanId]]).with(
       ["locating"],
       () => {
         return true
       }
     ).otherwise(() => false)
-  }, [scanStatus, currentScanId])
+
+  }, [scanStatus, selectedScanId])
 
   return <div className={style.main}>
     <div className={style.theme}>扫描参数</div>

@@ -35,6 +35,8 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
         let (scan_result_tx, mut scan_result_rx) = tokio::sync::broadcast::channel(1);
         let (image_out_tx, mut image_out_rx) = tokio::sync::broadcast::channel(8);
         let (row_scan_result_out_tx, mut row_scan_result_out_rx) = tokio::sync::broadcast::channel(8);
+        let (device_status_tx, mut device_status_rx) = tokio::sync::broadcast::channel(8);
+        let device_status_tx2 = device_status_tx.clone();
         let mut device = MockDevice::new(image_data_tx, row_scan_result_tx, scan_result_tx.clone());
         let tx_arm = cmd_tx.clone();
         let tx_table = cmd_tx.clone();
@@ -63,6 +65,11 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
                          loop {
                                let _ = scan_result_rx.recv().await;
                            }
+                       },
+                       async move {
+                           loop {
+                               let _ = device_status_rx.recv().await;
+                           }
                        }
                    )
                 });
@@ -71,10 +78,12 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
                               image_data_rx,
                               row_scan_result_rx,
                               image_out_tx,
-                              row_scan_result_out_tx).await;
+                              row_scan_result_out_tx,
+                              device_status_tx2
+            ).await;
         });
 
-        let status = DeviceStatusController::new(tx_status);
+        let status = DeviceStatusController::new(tx_status, device_status_tx);
         let table = ScanTableController::new(tx_table);
         let arm = ScanArmController::new(tx_arm);
         let scan = ScanController::new(tx_scan, scan_image_out_tx, scan_row_result_out_tx, scan_result_tx);

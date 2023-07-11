@@ -108,6 +108,7 @@ impl MockDevice {
                        mut row_scan_result_rx: Receiver<i32>,
                         image_out_tx: tokio::sync::broadcast::Sender<Bytes>,
                         row_scan_result_out_tx: tokio::sync::broadcast::Sender<RowScanFinished>,
+                        device_status_tx: tokio::sync::broadcast::Sender<DeviceStatus>,
     ) {
         let device2 = device.clone();
         let device3 = device.clone();
@@ -209,6 +210,8 @@ impl MockDevice {
                                 info!("Scan finished");
                                 _inner_device.lock().await.is_scanning = false;
                                 _inner_device.lock().await.scan_id = Option::None;
+                                tube.lock().await.stop_exp();
+                                beam.lock().await.close_beam().await;
 
                                 tokio::time::sleep(Duration::from_millis(10)).await;
                                 // send scan result
@@ -241,6 +244,13 @@ impl MockDevice {
                     image_out_tx.send(img).expect("send img error");
                 }
             },
+            async move {
+                loop {
+                    let s = device2.lock().await.get_status().await;
+                    device_status_tx.send(s).unwrap();
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                }
+            }
             // async move {
             //     while let Some(result) = row_scan_result_rx.recv().await {
             //         let scan_id = device2.lock().await.scan_id.clone().unwrap_or("".to_string());

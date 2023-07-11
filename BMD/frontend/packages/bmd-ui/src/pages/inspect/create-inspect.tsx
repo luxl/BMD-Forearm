@@ -49,7 +49,10 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
     const getOperatorList = async () => {
       return await operatorApiClient.getOperatorList()
     }
-    getOperatorList().then(setOperatorList).catch(err => {
+    getOperatorList().then((data) => {
+      setOperatorList(data)
+      // if(!operatorId && data[0])setOperatorId(data[0].id)
+    }).catch(err => {
       console.log(err)
     })
   }, [])
@@ -141,7 +144,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
     setProtocolType(types)
     let protocol = pipe(
       protocolList,
-      A.filter(v => v.scans.flatMap(s => s.scan.scanType).join("With") === types)
+      A.filter(v => v.scans.flatMap(s => s.scan.scanType).join("With") === types || v.scans.flatMap(s => s.scan.scanType).reverse().join("With") === types)
     )
     if (protocol[0]) {
       setProtocolId(protocol[0].id)
@@ -164,7 +167,14 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                   A.filter(s => s !== null),
                   F.toMutable
                 )
-                setProtocolType(list.join("With"))
+                match([list.join("With")]).with(
+                  ["OrthostaticSpineWithLeftFemur"],
+                  ["LeftFemurWithOrthostaticSpine"], () => {
+                    setProtocolType("LeftFemurWithOrthostaticSpine")
+                  }
+                ).otherwise(() => {
+                  setProtocolType(list.join("With"))
+                })
                 setProtocolId(v.id)
               }}>
               <div className={style.icon}><VectorIcon /></div>
@@ -234,6 +244,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
               <div className={style.desc}>
                 <Select placeholder="请选择医生"
                   style={{ width: 120 }}
+                  value={operatorId}
                   onChange={e => setOperatorId(e)}
                   options={operatorListOptions}
                 />

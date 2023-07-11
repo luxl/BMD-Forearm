@@ -32,8 +32,11 @@ export const patientItemSchema = z.object({
   contactPhoneNumber: z.string().nullable(),
   address: z.string().nullable(),
   registerTime: luxonDate.nullable(),
-  inspectTime: luxonDate.nullable(),
-  riskFactor: riskFactorSchema
+  riskFactor: riskFactorSchema,
+  studies: z.array(z.object({
+    createdAt: luxonDate
+  })).nullable(),
+
 })
 export type PatientStudyItem = z.infer<typeof patientItemSchema>
 

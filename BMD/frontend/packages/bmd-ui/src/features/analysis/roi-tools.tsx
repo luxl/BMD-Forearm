@@ -20,9 +20,12 @@ import RevokeIcon from "@assets/icons/analysis/revoke.svg"
 import ReductionIcon from "@assets/icons/analysis/reduction.svg"
 import CompleteIcon from "@assets/icons/analysis/complete.svg"
 import { useLocation } from "wouter"
+import { useAtom } from "jotai"
+import { IsDrawRoiAtom } from "@atoms/analysis/analysis-atom"
 
 export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
   const [location, setLocation] = useLocation()
+  const [isDrawRoi, setDrawRoiStatus] = useAtom(IsDrawRoiAtom)
 
   return <div className={csn(style.main, "flex a-center")}>
     <div className={style.left}>
@@ -34,7 +37,10 @@ export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
       <div className={csn(style.bottom, "flex a-center j-center")}>
         <Button className={style.btn}><RevokeIcon />撤销</Button>
         <Button className={style.btn}><ReductionIcon />还原</Button>
-        <Button className={style.btn}><CompleteIcon />完成</Button>
+        <Button className={style.btn}
+          // todo test
+          onClick={() => setDrawRoiStatus(!isDrawRoi)}
+        ><CompleteIcon />完成</Button>
       </div>
     </div>
     <div className={csn(style.right, "flex a-center column j-center")}>

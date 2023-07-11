@@ -27,8 +27,9 @@ namespace DataModel
 			public ITable<AnalysisProcess> AnalysisProcesses => _dataContext.GetTable<AnalysisProcess>();
 			public ITable<Process>         Processes         => _dataContext.GetTable<Process>();
 			public ITable<ScanProcess>     ScanProcesses     => _dataContext.GetTable<ScanProcess>();
-
-			public DataContext(IDataContext dataContext)
+            public ITable<StudyProcess>	   StudyProcesses => _dataContext.GetTable<StudyProcess>();
+            
+            public DataContext(IDataContext dataContext)
 			{
 				_dataContext = dataContext;
 			}
@@ -41,6 +42,13 @@ namespace DataModel
 			[Column("analysis_id"                     )] public required Guid AnalysisId { get; set; } // uuid
 		}
 
+        [Table("study_process", Schema = "process")]
+        public class StudyProcess
+        {
+            [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+            [Column("study_id")] public required Guid StudyId { get; set; } // uuid
+        }
+        
 		[Table("process", Schema = "process")]
 		public class Process
 		{
@@ -93,6 +101,17 @@ namespace DataModel
 		{
 			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 		}
-		#endregion
-	}
+
+        public static StudyProcess? Find(this ITable<StudyProcess> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
+
+        public static Task<StudyProcess?> FindAsync(this ITable<StudyProcess> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
+
+        #endregion
+    }
 }

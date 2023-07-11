@@ -1,10 +1,10 @@
-import { filterBulder } from "@api/db-filter";
+import { filter as doFilter } from "@api/db-filter";
 import { studyApiClient } from "@api/study-api";
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom";
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue";
 import { StudyInformation } from "@features/inspect/study-information";
 import { A, F, O, pipe } from "@mobily/ts-belt";
-import { StudyItem, StudyProtocolItem } from "@schema/study/study-item-schema";
+import { StudyItem, StudyProtocolItem, studyItemSchema } from "@schema/study/study-item-schema";
 import style from "@styles/features/management/patient-records.module.scss";
 import { Button, Modal, Popconfirm, Table, Tooltip, message } from "antd";
 import { ColumnsType } from "antd/es/table";
@@ -13,6 +13,7 @@ import csn from "classnames";
 import { useAtom } from "jotai/react";
 import { DateTime } from "luxon";
 import { FC, useEffect, useMemo, useState } from "react";
+import { match } from "ts-pattern";
 import { useLocation } from "wouter";
 
 type DataType = StudyItem & {
@@ -33,8 +34,8 @@ export const PatientRecords: FC<{}> = () => {
   const getStudyList = async (page = 1, size = 10) => {
     if (selectedPatientIds && selectedPatientIds.patient_id) {
       const id = selectedPatientIds.patient_id
-      const data = filterBulder<StudyItem>()
-        .Where(p => id ? p("patientId", "==", id) : p(true))
+      const data = doFilter(studyItemSchema)
+        .Where((study, $) => id ? $(study.patientId, "==", id) : $(true))
         .Done({
           PageSize: size,
           PageIndex: page
@@ -215,9 +216,21 @@ export const PatientRecords: FC<{}> = () => {
             size="large"
             disabled={v.need === "patientId" ? selectedPatientIds?.patient_id === undefined : selectedPatientIds === undefined || (selectedPatientIds?.study_id === null || selectedPatientIds?.protocol_id === null)}
             onClick={() => {
-              v.url ? setLocation(
-                v.need === "patientId" ? v.url + "/create-patient/" + selectedPatientIds?.patient_id :
-                  v.url + "/study/" + selectedPatientIds?.study_id + "/protocol/" + selectedPatientIds?.protocol_id) : ""
+              if (v.url) {
+                match(v.url)
+                  .with("/inspect", () => {
+                    const path = v.url + "/create-patient/" + selectedPatientIds?.patient_id
+                    setLocation(path)
+                  })
+                  .with("/analysis", () => {
+                    const path = v.url + "/study/" + selectedPatientIds?.study_id + "/protocol/" + selectedPatientIds?.protocol_id
+                    setLocation(path)
+                  })
+                  .otherwise(() => {
+                    const path = v.url + "/" + selectedPatientIds?.study_id
+                    setLocation(path)
+                  })
+              }
             }}
           >{v.label}</Button>)
         })}

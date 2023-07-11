@@ -8,8 +8,6 @@ using Newtonsoft.Json;
 using System.Linq.Dynamic.Core;
 using System.Text;
 using static DataModel.PatientSchema;
-
-
 namespace BMD.Controllers.Patient;
 
 [ApiController]
@@ -28,26 +26,24 @@ public class PatientController : ControllerBase
         // select the newest risk factor report for each patient
         var patientNewestRiskFactors = db.Patient.RiskFactors.PatientNewestRiskFactors();
 
-        var result =
+        var tmp =
             from patient in db.Patient.Patients
             join rf in patientNewestRiskFactors on patient.Id equals rf.PatientId into rfj
-            from subrf in rfj.DefaultIfEmpty()
-            select new RegisterPatientEntity
-            {
-                Id = patient.Id,
-                Name = patient.Name,
-                CurrentSex = patient.CurrentSex,
-                CurrentHeight = patient.CurrentHeight,
-                CurrentWeight = patient.CurrentWeight,
-                Birthday = patient.Birthday,
-                Race = patient.Race,
-                ContactPhoneNumber = patient.ContactPhoneNumber,
-                Address = patient.Address,
-                RegisterTime = patient.RegisterTime,
-                RiskFactor = subrf == null ? null : subrf.ToHttpRiskFactor()
-            };
+            from patientRiskFactor in rfj.DefaultIfEmpty()
+            join study_ in db.Study.Studies on patient.Id equals study_.PatientId into studies
+            from study in studies.DefaultIfEmpty()
+            select new { patient, patientRiskFactor, study };
 
-        return result;
+        var result =
+            from t in tmp.AsEnumerable()
+            group t by t.patient.Id into ts
+            select
+                ts.First().patient.ToRegisterPatient(
+                    ts.First().patientRiskFactor == null ? null : ts.First().patientRiskFactor.ToHttpRiskFactor(),
+                    ts.Aggregate(Array.Empty<PatientStudyInfo>().AsEnumerable() , (prev, curr) =>
+                        curr.study == null ? prev : prev.Append(new PatientStudyInfo { CreatedAt = curr.study.CreatedAt })   
+                    ).ToArray());
+        return result.AsQueryable();
     }
 
     private async Task<RegisterPatientEntity> GetRegisterPatient(PatientSchema.Patient patient, CancellationToken token = default)
@@ -99,6 +95,59 @@ public class PatientController : ControllerBase
             return await ControllerTool.FilterMethod(reader, listToFilter, fl => fl.OrderByDescending(f => f.RegisterTime), cancel);
         }
     }
+
+/*    [HttpGet("filter/study-time")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(DbPage<RegisterPatientEntity[]>))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
+    public async Task<IActionResult> FilterByStudyTime(
+        [FromQuery] DateTimeOffset? earlistTime, 
+        [FromQuery] DateTimeOffset? latestTime,
+        [FromQuery] int? pageSize,
+        [FromQuery] int? pageIndex,
+        CancellationToken cancel)
+    {
+        var listToFilter = GetRegisterPatient();
+        var filter = 
+            earlistTime == null && latestTime == null 
+            ?   listToFilter
+            :   from patient in listToFilter
+                join study in db.Study.Studies on patient.Id equals study.PatientId
+                where (earlistTime == null ? true : study.CreatedAt >= earlistTime) && (latestTime == null ? true : study.CreatedAt <= latestTime)
+                group patient by patient.Id into patients
+                select patients.First();
+
+        var totalLen = await filter.CountAsync();
+
+        if (pageSize != null) 
+        {
+            var size = (int)pageSize;
+            var index = pageIndex ?? 1;
+
+            var totalPage = (totalLen / size) + (totalLen % size > 0 ? 1 : 0);
+
+            var targetPage = filter.Skip((index - 1) * size).Take(size);
+
+            var targetPageArray = await targetPage.ToArrayAsync(cancel);
+
+            var dbPage = new DbPage<RegisterPatientEntity[]>
+            {
+                TotalCount = totalLen,
+                TotalPage = totalPage,
+                Value = targetPageArray
+            };
+            return Ok(dbPage);
+        }
+        else
+        {
+            var dbPage = new DbPage<RegisterPatientEntity[]>
+            {
+                TotalCount = totalLen,
+                TotalPage = 1,
+                Value = await filter.ToArrayAsync(cancel)
+            };
+            return Ok(dbPage);
+        }
+    }*/
 
     // TODO
     [HttpGet("fuzzy-name/{name}")]
