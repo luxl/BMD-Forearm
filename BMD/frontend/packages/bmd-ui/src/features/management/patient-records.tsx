@@ -1,4 +1,4 @@
-import { filter as doFilter } from "@api/db-filter";
+import { filter as doFilter, F as f$ } from "@api/db-filter";
 import { studyApiClient } from "@api/study-api";
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom";
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue";
@@ -35,7 +35,7 @@ export const PatientRecords: FC<{}> = () => {
     if (selectedPatientIds && selectedPatientIds.patient_id) {
       const id = selectedPatientIds.patient_id
       const data = doFilter(studyItemSchema)
-        .Where((study, $) => id ? $(study.patientId, "==", id) : $(true))
+        .Where((study, $) => id ? $(study.patientId, "==", id) : $(f$.true))
         .Done({
           PageSize: size,
           PageIndex: page
