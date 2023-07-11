@@ -10,7 +10,7 @@ import {
   ScanStatusAtom,
   getProtocolDetailFromResult
 } from "@atoms/study/protocol-scan-atom";
-import { A, D, F, O, pipe } from "@mobily/ts-belt";
+import {A, AO, D, O, pipe} from "@mobily/ts-belt";
 import style from "@styles/features/inspect/check-control.module.scss";
 import { Button, message } from "antd";
 import csn from "classnames";
@@ -22,22 +22,14 @@ import {ScanResultSchema} from "@schema/protocol/scan-schema.ts";
 
 const PreScanGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
-  const [scanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
   const [isRequestStatus, setRequestStatus] = useState(false)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
 
   return <>
     <Button disabled={isRequestStatus} className={csn(style.btn, style.primary)} type="primary" size="large" icon={<PlayCircleOutlined />}
       onClick={async () => {
-        setScanStatus("scanning")
         setRequestStatus(true)
-        await scanFlowApiClient.scanFlowStart(undefined, { params: { scanId: currentScanId } })
-          .then(() => {
-            setRequestStatus(false)
-          }).catch(err => {
-            setRequestStatus(false)
-            message.error("开始扫描错误：", err.message)
-          })
         const scan = pipe(
           getProtocolDetailFromResult(protocolDetails),
           O.flatMap(p => pipe(
@@ -45,10 +37,9 @@ const PreScanGroup: FC = () => {
             A.find(s => s.scan.id === currentScanId),
             O.map(s => s.scan)
           )),
-          F.toMutable
         )
-        if (scan && scan.scanMode)
-          await scanApiClient.setScan({
+        if (scan && scan.scanMode) {
+          const updateScan = AO.make(scanApiClient.setScan({
             id: scan.id,
             name: scan.name,
             description: scan.description,
@@ -56,7 +47,19 @@ const PreScanGroup: FC = () => {
             scanLengthMm: scan.scanLengthMm,
             scanWidthMm: scan.scanWidthMm,
             finalScanModeId: scan.scanMode.id
-          }).catch(err => message.error("保存扫描参数失败"))
+          }))
+
+          const s = pipe(
+            updateScan,
+            AO.flatMap(() => AO.make(scanFlowApiClient.scanFlowStart(undefined, { params: { scanId: currentScanId } }))),
+          )
+          if (AO.isSome(s)) {
+            setScanStatus("scanning")
+          }else {
+            message.error("开始扫描失败")
+            setRequestStatus(false)
+          }
+        }
       }}
     >开始扫描</Button>
   </>
@@ -64,7 +67,7 @@ const PreScanGroup: FC = () => {
 
 const ScanningGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
-  const [scanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
 
   return <>
     <Button className={csn(style.btn, style.primary)} type="primary" size="large" icon={<PauseCircleOutlined />}
@@ -81,7 +84,7 @@ const ScanningGroup: FC = () => {
 
 const ScanPausedGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
-  const [scanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
 
   return <>
     <Button className={csn(style.btn, style.default)} type="default" size="large" icon={<PlayCircleOutlined />}
@@ -117,8 +120,8 @@ const ScanPausedGroup: FC = () => {
 }
 
 const ScanFinishedGroup: FC = () => {
-  const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
-  const [scanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const [, setCurrentScanId] = useAtom(CurrentScanIdAtom)
+  const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
   const allScanStatus = useAtomValue(ScanStatusAtom)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
 
