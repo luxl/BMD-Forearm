@@ -29,48 +29,87 @@ const InfoComponent: FC<{}> = () => {
   </div>
 }
 const FiringComponent: FC<{}> = () => {
-  const [list, setList] = useAtom(CurrentControlListAtom)
+  const [controlList, setControlList] = useAtom(CurrentControlListAtom)
   const [currentItem, setCurrentItem] = useAtom(CurrentControlItemAtom)
   const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
-  const [dataSource, setDataSource] = useState(machinerySource)
+  const [dataSource, setDataSource] = useState(firingSource)
   const [timerList, setTimerList] = useAtom(TimerListAtom)
+  const [projectItemIndex, setProjectItemIndex] = useState(0)
 
   useEffect(() => {
     if (controlStatus === "finished") return
     match(currentItem)
       .with("启动", () => {
-        if (list[0]) {
-          changeList({ item: list[0], index: 0, title: "机械" })
-          setDataSource(machinerySource)
+        if (controlList[0]) {
+          controlItemChange({ item: controlList[0], index: 0, title: "机械" })
         }
       })
       .with("机械", () => {
-        if (list[1]) {
-          changeList({ item: list[1], index: 1, title: "X射线/探测器" })
-          setDataSource(XRaySource)
+        if (controlList[1]) {
+          controlItemChange({ item: controlList[1], index: 1, title: "X射线/探测器" })
         }
       })
       .with("X射线/探测器", () => {
-        if (list[2]) {
-          changeList({ item: list[2], index: 2, title: "校准" })
-          setDataSource(calibrationSource)
+        if (controlList[2]) {
+          controlItemChange({ item: controlList[2], index: 2, title: "校准" })
         }
       })
       .with("校准", () => {
-        if (list[3]) {
-          changeList({ item: list[3], index: 3, title: "模型" })
-          setDataSource(modalSource)
+        if (controlList[3]) {
+          controlItemChange({ item: controlList[3], index: 3, title: "模型" })
         }
       })
       .with("模型", () => {
-        if (list[4]) {
-          changeList({ item: list[4], index: 4, title: "完成" })
+        if (controlList[4]) {
+          controlItemChange({ item: controlList[4], index: 4, title: "完成" })
         }
       })
       .otherwise(() => { })
   }, [currentItem, controlStatus])
 
-  const changeList = (
+  useEffect(() => {
+    let item = dataSource[projectItemIndex]
+    match(projectItemIndex)
+      .with(0, () => {
+        if (item) projectItemChange(item, 0, (50 / dataSource.length))
+      })
+      .with(1, () => {
+        if (item) projectItemChange(item, 1, (50 / dataSource.length))
+      })
+      .with(2, () => {
+        if (item) projectItemChange(item, 2, (50 / dataSource.length))
+      })
+      .with(3, () => {
+        if (item) projectItemChange(item, 3, (50 / dataSource.length))
+      })
+      .otherwise(() => { })
+  }, [currentItem, projectItemIndex])
+
+  const projectItemChange = (
+    item: {
+      key: string;
+      name: string;
+      percent: number;
+      desc: string;
+    },
+    index: number,
+    date: number) => {
+    let num = item.percent
+    let timer1 = setInterval(() => {
+      num += 1
+      dataSource[index]!.percent = num
+      if (num >= 100) {
+        clearInterval(timer1)
+        setProjectItemIndex(index + 1)
+        dataSource[index]!.percent = 100
+      }
+      setDataSource([...dataSource])
+    }, date)
+    timerList.push(timer1)
+    setTimerList(timerList)
+  }
+
+  const controlItemChange = (
     { item, index, title }:
       { item: ControlItem, index: number, title: CurrentTitle }
   ) => {
@@ -82,13 +121,20 @@ const FiringComponent: FC<{}> = () => {
         item.status = "success"
         item.percent = 100
         setCurrentItem(title)
+        setProjectItemIndex(0)
+        match(title)
+          .with("机械", () => setDataSource(machinerySource))
+          .with("X射线/探测器", () => setDataSource(XRaySource))
+          .with("校准", () => setDataSource(calibrationSource))
+          .with("模型", () => setDataSource(modalSource))
+          .otherwise(() => { })
         if (title === "完成") {
           setControlStatus("finished")
           setTimerList([])
         }
       }
-      list[index] = item
-      setList([...list])
+      controlList[index] = item
+      setControlList([...controlList])
     }, 50)
     timerList.push(timer)
     setTimerList(timerList)
@@ -96,7 +142,7 @@ const FiringComponent: FC<{}> = () => {
 
   return <div className={csn(style.controlFiring, "flex a-center column")}>
     <div className={csn(style.top, "flex a-center")}>
-      {list.map((v, i) => {
+      {controlList.map((v, i) => {
         return <div className={csn(style.item, v.status === "active" ?
           style.active : v.status === "success" ? style.finished : ""
         )} key={i}>
@@ -112,6 +158,94 @@ const FiringComponent: FC<{}> = () => {
       <Table size="middle" dataSource={dataSource} columns={columns} pagination={false} />
     </div>
   </div>
+}
+
+const firingSource = (() => {
+  return [
+    {
+      key: '1',
+      name: 'X线束停止',
+      percent: 0,
+      desc: '用于表示详细信息的说明提示，通常信息较长',
+    },
+    {
+      key: '2',
+      name: '横向距离',
+      percent: 0,
+      desc: '用于表示详细信息的说明提示，通常信息较长',
+    },
+    {
+      key: '3',
+      name: '纵向距离',
+      percent: 0,
+      desc: '用于表示详细信息的说明提示，通常信息较长',
+    },
+    {
+      key: '4',
+      name: '内容填充',
+      percent: 0,
+      desc: '用于表示详细信息的说明提示，通常信息较长',
+    },
+  ]
+})
+const machinerySource = () => {
+  return [
+    {
+      key: '1',
+      name: '机械调整位置',
+      percent: 0,
+      desc: '用于表示详细信息的说明提示，通常信息较长',
+    },
+    {
+      key: '2',
+      name: '机械摆动',
+      percent: 0,
+      desc: '用于表示详细信息的说明提示，通常信息较长',
+    },
+  ]
+}
+
+const XRaySource = () => {
+  return [
+    {
+      key: '1',
+      name: 'X线束开始',
+      percent: 0,
+      desc: '用于表示详细信息的说明提示，通常信息较长',
+    },
+    {
+      key: '2',
+      name: 'X线束结束',
+      percent: 0,
+      desc: '用于表示详细信息的说明提示，通常信息较长',
+    },
+  ]
+}
+const calibrationSource = () => {
+  return [
+    {
+      key: '1',
+      name: '校准开始',
+      percent: 0,
+      desc: '用于表示详细信息的说明提示，通常信息较长',
+    },
+    {
+      key: '2',
+      name: '校准停止',
+      percent: 0,
+      desc: '用于表示详细信息的说明提示，通常信息较长',
+    },
+  ]
+}
+const modalSource = () => {
+  return [
+    {
+      key: '1',
+      name: '发送命令',
+      percent: 0,
+      desc: '命令回复/主动消息',
+    },
+  ]
 }
 const columns = [
   {
@@ -131,68 +265,6 @@ const columns = [
     title: '详细信息',
     dataIndex: 'desc',
     key: 'desc',
-  },
-]
-const machinerySource = [
-  {
-    key: '1',
-    name: 'X线束停止',
-    percent: 100,
-    desc: '用于表示详细信息的说明提示，通常信息较长',
-  },
-  {
-    key: '2',
-    name: '横向距离',
-    percent: 30,
-    desc: '用于表示详细信息的说明提示，通常信息较长',
-  },
-  {
-    key: '3',
-    name: '纵向距离',
-    percent: 0,
-    desc: '用于表示详细信息的说明提示，通常信息较长',
-  },
-  {
-    key: '4',
-    name: '内容填充',
-    percent: 0,
-    desc: '用于表示详细信息的说明提示，通常信息较长',
-  },
-]
-const XRaySource = [
-  {
-    key: '1',
-    name: 'X线束开始',
-    percent: 100,
-    desc: '用于表示详细信息的说明提示，通常信息较长',
-  },
-  {
-    key: '2',
-    name: 'X线束结束',
-    percent: 2,
-    desc: '用于表示详细信息的说明提示，通常信息较长',
-  },
-]
-const calibrationSource = [
-  {
-    key: '1',
-    name: '校准开始',
-    percent: 20,
-    desc: '用于表示详细信息的说明提示，通常信息较长',
-  },
-  {
-    key: '2',
-    name: '校准停止',
-    percent: 0,
-    desc: '用于表示详细信息的说明提示，通常信息较长',
-  },
-]
-const modalSource = [
-  {
-    key: '1',
-    name: '发送命令',
-    percent: 80,
-    desc: '命令回复/主动消息',
   },
 ]
 

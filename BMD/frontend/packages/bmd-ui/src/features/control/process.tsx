@@ -61,7 +61,7 @@ export const ControlProcess: FC<{}> = () => {
 const InfoComponent: FC<{ onStart: () => void, onBack: () => void }> = ({ onStart, onBack }) => {
   return <div className={csn("flex  column")}>
     <div className={csn(style.systemDesc, "flex a-center")}>
-      <Progress type="circle" percent={75} className={style.processIcon} />
+      <Progress type="circle" percent={100} className={style.processIcon} />
       <div className={style.title}>系统状态：System is ready to measure patients（系统已准备好测量患者） </div>
     </div>
     <div className={csn(style.btns, "flex a-center j-end")}>
