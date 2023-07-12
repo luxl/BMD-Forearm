@@ -16,31 +16,32 @@ export const Header: FC<{}> = () => {
   const [location, setLocation] = useLocation()
   const [api, contextHolder] = notification.useNotification();
 
+  const logout = async () => {
+    match(location.search("/inspect/patient/") > -1)
+      .with(true, () => {
+        message.error("禁止跳转，请按照扫描步骤结束检查", 2000)
+      })
+      .otherwise(async () => {
+        try {
+          await userApiClient.logout(undefined).then(() => {
+            message.success("退出登录成功")
+            setLocation("/login", { replace: true })
+
+          }).catch((err: any) => {
+            console.log(err.message)
+            message.error("退出登录失败： " + err.message)
+          })
+        } catch (err: any) {
+          console.log(err.message)
+        }
+      })
+  }
+
   const items: MenuProps['items'] = [
     {
       key: '1',
       label: (
-        <div onClick={async () => {
-          match(location.search("/inspect/patient/") > -1)
-            .with(true, () => {
-              message.error("禁止跳转，请按照扫描步骤结束检查", 2000)
-            })
-            .otherwise(async () => {
-              try {
-                await userApiClient.logout(undefined).then(() => {
-                  message.success("退出登录成功")
-                  setLocation("/login", { replace: true })
-
-                }).catch((err: any) => {
-                  console.log(err.message)
-                  message.error("退出登录失败： " + err.message)
-                })
-              } catch (err: any) {
-                console.log(err.message)
-              }
-            })
-
-        }}>
+        <div onClick={async () => logout()}>
           退出登录
         </div>
       ),
@@ -59,11 +60,6 @@ export const Header: FC<{}> = () => {
       }}>
         <img src={LogoImg} />
       </div>
-      {/* <div className={style.icon}>
-        <div>
-          <HomeIcon />
-        </div>
-      </div> */}
     </div>
     <div className={style.user}>
       <Dropdown menu={{ items }} >
