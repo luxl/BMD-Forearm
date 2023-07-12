@@ -21,7 +21,8 @@ export const PrintParams: FC<{}> = () => {
     setPrintStatus("finished")
   }
   const onPrint = () => {
-    setPrintStatus("printing")
+    // setPrintStatus("printing")
+    window.print()
   }
 
   return <div className={csn(style.printParams, "flex column j-between")}>
