@@ -40,7 +40,6 @@ export const PositionAssistance: FC<{}> = () => {
     if (realTimeImage) {
       const realTimeImageTransform =
         doubleEnergyImageToImageState(realTimeImage);
-      console.log("48", realTimeImageTransform);
       setImages((is) => ({
         ...is,
         [realTimeImage.ScanId]: realTimeImageTransform,
@@ -117,7 +116,6 @@ const PositionAssistanceItem: FC<{
   const image = useMemo(() => images[scanItem.scanId], [scanItem, images]);
 
   const tileAffine = useMemo(() => {
-    console.log(scanItem, image);
     if (!!image && !!scanItem) {
       return tileAffineByScanLength(image.meta, scanItem.scanLength);
     } else {
