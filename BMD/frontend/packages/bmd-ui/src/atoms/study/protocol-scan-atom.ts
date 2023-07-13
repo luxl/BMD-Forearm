@@ -63,7 +63,7 @@ export const CurrentScanStatusAtom = atom(
     return pipe(
       get(ScanStatusAtom),
       D.get(get(CurrentScanIdAtom)),
-      O.getWithDefault<ScanStatus>("locating",
+      O.getWithDefault<ScanStatus>("locating"),
     )
   },
   (get, set, status: ScanStatus) => {
@@ -81,7 +81,7 @@ export const CurrentScanStatusAtom = atom(
       .otherwise(() => status)
     const s = pipe(get(ScanStatusAtom), D.set(scanId, newStatus))
     set(ScanStatusAtom, s)
-  ,
+  },
 )
 
 export const ProtocolDetailsAtom = atomWithReset<
@@ -89,7 +89,7 @@ export const ProtocolDetailsAtom = atomWithReset<
 >(ADR.Init)
 
 export function getProtocolDetailFromResult(
-  protocol: ADR.AsyncDataResult<ProtocolItem, Error>
+  protocol: ADR.AsyncDataResult<ProtocolItem, Error>,
 ): O.Option<ProtocolItem> {
   return match(protocol)
     .with(ADR.CompleteOk(P.select()), (p) => O.makeSome(p))
@@ -106,9 +106,9 @@ export const UpdateProtocolByScanAtom = atom(
         pipe(
           p.scans,
           A.find((s) => s.scan.id === scanItem.id),
-          O.map((s) => s.scan)
-        )
-      )
+          O.map((s) => s.scan,
+        ,
+      ,
     )
     if (O.isSome(previousScan)) {
       const prev = get(ProtocolDetailsAtom)
@@ -126,7 +126,7 @@ export const UpdateProtocolByScanAtom = atom(
             }
             return ADR.makeCompleteOk<ProtocolItem, Error>(<ProtocolItem>newP)
           })
-          .otherwise(() => prev)
+          .otherwise(() => prev),
       )
     }
   },
