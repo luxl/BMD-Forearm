@@ -42,8 +42,8 @@ namespace BMD.Initial
                             Id =  Guid.NewGuid(),
                             Name = "左侧股骨",
                             ScanType = DataModel.Types.ScanType.LeftFemur.ToString(),
-                            ScanLengthMm = 0,
-                            ScanWidthMm = 0,
+                            ScanLengthMm = 525,
+                            ScanWidthMm = 634,
                             FinalScanModeId = null
                         },
                         ScanMode = new []
@@ -78,8 +78,8 @@ namespace BMD.Initial
                             Id = Guid.NewGuid(),
                             Name = "正位脊柱",
                             ScanType = DataModel.Types.ScanType.OrthostaticSpine.ToString(),
-                            ScanLengthMm = 0,
-                            ScanWidthMm = 0,
+                            ScanLengthMm = 634,
+                            ScanWidthMm = 675,
                             FinalScanModeId = null
                         },
                         ScanMode = new []
@@ -125,8 +125,8 @@ namespace BMD.Initial
                             Id = Guid.NewGuid(),
                             Name = "全身",
                             ScanType = DataModel.Types.ScanType.FullBody.ToString(),
-                            ScanLengthMm = 0,
-                            ScanWidthMm = 0,
+                            ScanLengthMm = 745,
+                            ScanWidthMm = 312,
                             FinalScanModeId = null
                         },
                         ScanMode = new[] {
