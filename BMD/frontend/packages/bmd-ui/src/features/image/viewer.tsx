@@ -2,7 +2,7 @@ import { FC, useCallback, useEffect, useMemo } from "react";
 import csn from "classnames";
 import style from "@styles/features/image-viewer/image-viewer.module.scss";
 import { useElementSize } from "usehooks-ts";
-import { useAtom } from "jotai/react";
+import { useAtom, useAtomValue } from "jotai/react";
 import {
   InitialDirection,
   ViewWindowRebuildAtom,
@@ -16,8 +16,8 @@ import {
   CameraRecord,
   CameraRecordAtom,
 } from "@atoms/study/protocol-scan-atom";
-import { useWebGL2RenderingContext } from "./rxhook";
-import { LayeredCanvas } from "./LayeredCanvas";
+import { useWebGL2RenderingContext } from "./rx-hook";
+import { LayeredCanvas } from "./layered-canvas";
 
 const GLInit = (gl: WebGL2RenderingContext) => {
   gl.enable(gl.SCISSOR_TEST);
@@ -88,7 +88,7 @@ export const Viewer: FC<{
   // const [cameras, setCameras] = useAtom(TileCamerasAtom);
 
   const [cameras, setCameras] = useAtom(CameraRecordAtom);
-  const [windowRebuild, setWindowRebuild] = useAtom(ViewWindowRebuildAtom);
+  const windowRebuild = useAtomValue(ViewWindowRebuildAtom);
 
   const [tileAreaRef, { width, height }] = useElementSize();
 
@@ -105,10 +105,6 @@ export const Viewer: FC<{
       }
       return { state: image, tile };
     }, [image]);
-
-  useEffect(() => {
-    console.log("tileImage: ", tileImage);
-  }, [tileImage]);
 
   const cameras$ = useMemo(() => {
     return new ReplaySubject<CameraRecord>();
@@ -128,15 +124,6 @@ export const Viewer: FC<{
       });
       return x;
     });
-    // setCameras((cs) => {
-    //   cs = cs.mapWithKey((v, k) => {
-    //     return !windowRebuild[k] || windowRebuild[k]?.thickness === v.thickness
-    //       ? v
-    //       : v.updateThickness(windowRebuild[k]!.thickness);
-    //   });
-
-    //   return cs;
-    // });
   }, [windowRebuild]);
   useEffect(() => {
     cameras$.next(cameras);
@@ -161,12 +148,7 @@ export const Viewer: FC<{
       clear();
       if (gl) {
         tileImage?.tile.draw(gl);
-        // for (const t of tilesWithImage) {
-        //   t.tileClass.draw(gl);
-        //   t.tileClass.drawLine(gl);
-        // }
       }
-      // $.mprImageI2()
       f = requestAnimationFrame(loop);
     };
     f = requestAnimationFrame(loop);

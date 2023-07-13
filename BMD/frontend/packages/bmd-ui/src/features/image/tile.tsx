@@ -1,5 +1,5 @@
 import { DrawTargetTile, texture$ } from "@chongming/imagew";
-import { MPRImage } from "./MPRImage";
+import { MPRImage } from "./mpr-image";
 import { ColorMapType, colorize } from "./colormap";
 import {
   DataType,
@@ -29,8 +29,8 @@ import { CornerInfo, initCornerInfoSPECT } from "./corner-info/cornor-info";
 import { getInfoCollection } from "./corner-info/utils";
 import moment from "moment";
 import { infosElement } from "./corner-info/info-position";
-import { ScoutImage2DCorrectGetValue } from "./ScoutImage2DCorrectGetValue";
-import { useDrawable } from "./rxhook";
+import { ScoutImage2DCorrectGetValue } from "./scout-image2D-corrected-get-value";
+import { useDrawable } from "./rx-hook";
 import { CameraRecordAtom } from "@atoms/study/protocol-scan-atom";
 
 export enum OutsideBodyValue {
