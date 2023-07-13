@@ -3,23 +3,18 @@ import csn from "classnames";
 import { LayeredCanvas, useWebGL2RenderingContext } from "@chongming/ui";
 import style from "@styles/features/image-viewer/image-viewer.module.scss";
 import { useElementSize } from "usehooks-ts";
-import { useAtom, useAtomValue } from "jotai/react";
+import { useAtom } from "jotai/react";
 import {
-  CurrentTemplateInfoAtom,
   InitialDirection,
-  ViewTemplateImageDataAtom,
   ViewWindowRebuildAtom,
 } from "@atoms/viewing/view-template-atoms";
 import { ReplaySubject } from "rxjs";
 import { TileCamerasAtom } from "@atoms/viewing/image-tile-atoms";
 import { Cameras } from "./common";
 import { ImageState, TileClass } from "./tile";
-import { useRealtimeImage } from "src/signalr/realtime-image-hook";
-import { DoubleEnergyImage } from "@schema/protocol/scan-schema";
-import { mat4, vec3 } from "gl-matrix";
-import { DataType, ImageMeta, dataTypeToArray, tempImage } from "./utils";
+import { mat4 } from "gl-matrix";
+import { tempImage } from "./utils";
 import { css } from "emotion";
-import { SelectedScanIdAtom } from "@atoms/study/protocol-scan-atom";
 
 const GLInit = (gl: WebGL2RenderingContext) => {
   gl.enable(gl.SCISSOR_TEST);

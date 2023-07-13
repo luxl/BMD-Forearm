@@ -328,7 +328,6 @@ export class TileClass {
           },
         }));
       }
-
     }, [imageTexture, tileAffine]);
 
     const camera = useMemo(() => cameras.lookup(this.tileId), [cameras]);
@@ -362,6 +361,9 @@ export class TileClass {
       () => getInfoCollection(infoState),
       [infoState]
     );
+    useEffect(() => {
+      setInfoState((s) => ({ ...s, instance: "影像不用于诊断" }));
+    }, []);
     useEffect(() => {
       const w = Imagewindow.max - Imagewindow.min;
       const l = (Imagewindow.max + Imagewindow.min) * 0.5;
@@ -542,12 +544,12 @@ export class TileClass {
       >
         {infosElement(infoCollection.bottomLeft)}
         {infosElement(infoCollection.bottomRight)}
-        {infosElement(infoCollection.topLeft)}
+        {/* {infosElement(infoCollection.topLeft)}
         {infosElement(infoCollection.topRight)}
         {infosElement(infoCollection.top)}
         {infosElement(infoCollection.left)}
         {infosElement(infoCollection.right)}
-        {infosElement(infoCollection.bottom)}
+        {infosElement(infoCollection.bottom)} */}
       </div>
     );
   };

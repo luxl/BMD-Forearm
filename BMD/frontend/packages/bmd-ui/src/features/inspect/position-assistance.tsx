@@ -10,7 +10,7 @@ import {
   doubleEnergyImageToImageState,
   tileAffineByScanLength,
 } from "@features/image/utils";
-import { Viewer as Viewing } from "@features/image/viewer";
+import { Viewer } from "@features/image/viewer";
 import { A, ADR } from "@mobily/ts-belt";
 import { DoubleEnergyImage, ScanItem } from "@schema/protocol/scan-schema";
 import style from "@styles/features/inspect/position-assistance.module.scss";
@@ -155,7 +155,7 @@ const PositionAssistanceItem: FC<{
         </div>
         <div className={style.img}>
           <div style={{ display: tabKey === "sketchMap" ? "none" : "" }}>
-            <Viewing
+            <Viewer
               tileId={scanItem.scanId}
               image={image}
               tileAffine={tileAffine}
