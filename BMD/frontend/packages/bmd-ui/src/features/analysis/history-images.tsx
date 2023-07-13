@@ -1,5 +1,5 @@
 import { DownOutlined, UpOutlined } from "@ant-design/icons"
-import { filter as doFilter } from "@api/db-filter"
+import { filter as doFilter, F as f$ } from "@api/db-filter"
 import { studyApiClient } from "@api/study-api"
 import { CurrentAnalysisScanTypeAtom } from "@atoms/analysis/analysis-atom"
 import { A, F, O, pipe } from "@mobily/ts-belt"
@@ -46,8 +46,8 @@ export const HistoryImages: FC<{ studyId: string, }> = ({ studyId, }) => {
   useEffect(() => {
     const getStudyList = async () => {
       const data = doFilter(studyItemSchema)
-        .Where((p,$) => patientId ? $(p.patientId, "==", patientId) : $(true))
-        .Where((p,$) => studyId ? $(p.id, "!=", studyId) : $(true))
+        .Where((p,$) => patientId ? $(p.patientId, "==", patientId) : $(f$.true))
+        .Where((p,$) => studyId ? $(p.id, "!=", studyId) : $(f$.true))
         .Done()
       return await studyApiClient.getStudyList(data, { queries: { containScanResult: true } })
     }

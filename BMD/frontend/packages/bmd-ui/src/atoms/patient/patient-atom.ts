@@ -1,4 +1,4 @@
-import { dBFilter, filter as doFilter } from "@api/db-filter";
+import { dBFilter, filter as doFilter, F } from "@api/db-filter";
 import { patientApiClient } from "@api/patient-api";
 import { O } from "@mobily/ts-belt";
 import { PatientFilterResponse, PatientStudyItem, SelectedPatientStudy, patientItemSchema } from "@schema/patient/patient-item-schema";
@@ -28,7 +28,7 @@ export const PatientAsyncAtom = atom(
       match(filter.key_word.search("女") !== -1).with(true, () => sex = "Female").otherwise(() => "")
       match(filter.key_word.search("其他") !== -1).with(true, () => sex = "Other").otherwise(() => "")
       const sexData = doFilter(patientItemSchema)
-        .Where((p, $) => filter.key_word ? $(p.currentSex, "==", sex) : $(true)).Done()
+        .Where((p, $) => filter.key_word ? $(p.currentSex, "==", sex) : $(F.true)).Done()
       if (sexData.Where) {
         if (data.Where) {
           data.Where = data.Where?.concat(...sexData.Where)
@@ -41,19 +41,18 @@ export const PatientAsyncAtom = atom(
       const start = filter.advanced_filter.start_date
       const end = filter.advanced_filter.end_date
       let date = doFilter(patientItemSchema)
-        .Where((p, $) => start ? $(p.registerTime, ">=", start) : $(true))
-        .Where((p, $) => end ? $(p.registerTime, "<=", end) : $(true)).Done()
+        .Where((p, $) => start ? $(p.registerTime, ">=", start) : $(F.true))
+        .Where((p, $) => end ? $(p.registerTime, "<=", end) : $(F.true)).Done()
       match(filter.advanced_filter.type)
         .with("birthday", () => {
           date = doFilter(patientItemSchema)
-            .Where((p, $) => start ? $(p.birthday, ">=", start) : $(true))
-            .Where((p, $) => end ? $(p.birthday, "<=", end) : $(true)).Done()
+            .Where((p, $) => start ? $(p.birthday, ">=", start) : $(F.true))
+            .Where((p, $) => end ? $(p.birthday, "<=", end) : $(F.true)).Done()
         })
         .with("inspectTime", () => {
           date = doFilter(patientItemSchema)
-            .Where((p, $) => start ? $(p.studies.Where((ps, ps$) => ps$(ps.createdAt, ">=", start)).Any(), "==", true) : $(true))
-            .Where((p, $) => end ? $(p.studies.Where((ps, ps$) => ps$(ps.createdAt, "<=", end)).Any(),
-              "==", true) : $(true))
+            .Where((p, $) => start ? $(p.studies.Where((ps, ps$) => ps$(ps.createdAt, ">=", start)).Any()) : $(F.true))
+            .Where((p, $) => end ? $(p.studies.Where((ps, ps$) => ps$(ps.createdAt, "<=", end)).Any()) : $(F.true))
             .Done()
         })
         .otherwise(() => { })

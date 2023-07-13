@@ -1,88 +1,184 @@
 import LeftFemurImg from "@assets/imgs/inspect/sketch-map/LeftFemur.jpg";
 import OrthostaticSpineImg from "@assets/imgs/inspect/sketch-map/OrthostaticSpine.jpg";
-import { CurrentScanIdAtom, ProtocolDetailsAtom, ScanStatusAtom, SelectedScanIdAtom } from "@atoms/study/protocol-scan-atom";
+import {
+  ImageDataAtom,
+  ProtocolDetailsAtom,
+  ScanStatusAtom,
+  SelectedScanIdAtom,
+} from "@atoms/study/protocol-scan-atom";
+import {
+  doubleEnergyImageToImageState,
+  tileAffineByScanLength,
+} from "@features/image/utils";
+import { Viewer } from "@features/image/viewer";
 import { A, ADR } from "@mobily/ts-belt";
+import { DoubleEnergyImage, ScanItem } from "@schema/protocol/scan-schema";
 import style from "@styles/features/inspect/position-assistance.module.scss";
 import { Empty, message } from "antd";
 import csn from "classnames";
-import { useAtomValue } from "jotai";
+import { mat4 } from "gl-matrix";
+import { useAtomValue, useAtom, useSetAtom } from "jotai";
 import { FC, useEffect, useMemo, useState } from "react";
+import { useRealtimeImage } from "src/signalr/realtime-image-hook";
 import { P, match } from "ts-pattern";
 
 type ScanQueueItem = {
-  scanId: string,
-  type: string
-}
+  scanId: string;
+  type: string;
+  scanLength: number;
+};
 
 export const PositionAssistance: FC<{}> = () => {
-  const scanStatus = useAtomValue(ScanStatusAtom)
-  const currentScanId = useAtomValue(CurrentScanIdAtom)
-  const protocolDetails = useAtomValue(ProtocolDetailsAtom)
-  const selectedScanId = useAtomValue(SelectedScanIdAtom)
+  const scanStatus = useAtomValue(ScanStatusAtom);
+  const protocolDetails = useAtomValue(ProtocolDetailsAtom);
+  const selectedScanId = useAtomValue(SelectedScanIdAtom);
+
+  const setImages = useSetAtom(ImageDataAtom);
+  const realTimeImage: DoubleEnergyImage | undefined = useRealtimeImage();
+
+  useEffect(() => {
+    if (realTimeImage) {
+      const realTimeImageTransform =
+        doubleEnergyImageToImageState(realTimeImage);
+      setImages((is) => ({
+        ...is,
+        [realTimeImage.ScanId]: realTimeImageTransform,
+      }));
+    }
+  }, [realTimeImage]);
+
+  useEffect(() => {
+    // scanApiClient
+    //   .getScanImage({ params: { scanId: selectedScanId } })
+    //   .then((d) => {
+    //     const i = doubleEnergyImageToImageState(d);
+    //     setImages((is) => ({
+    //       [selectedScanId]: i,
+    //       ...is,
+    //     }));
+    //   })
+    //   .catch((e) => console.error(e));
+    console.log("selectedScanId: ", selectedScanId);
+  }, [selectedScanId]);
 
   const scanItems = useMemo(() => {
     return match(protocolDetails)
-      .with(ADR.CompleteOk(P.select()), p => {
-        return p.scans.map(s => ({
-          scanId: s.scan.id,
-          type: s.scan.scanType
-        }))
+      .with(ADR.CompleteOk(P.select()), (p) => {
+        return p.scans.map(
+          (s) =>
+            ({
+              scanId: s.scan.id,
+              type: s.scan.scanType,
+              scanLength:
+                s.scan.scanLengthMm === 0 ? 1000 : s.scan.scanLengthMm,
+            }) as ScanQueueItem
+        );
       })
-      .with(ADR.CompleteError(P.select()), e => {
-        message.error("获取扫描信息失败")
-        return A.makeEmpty<ScanQueueItem>()
+      .with(ADR.CompleteError(P.select()), (e) => {
+        message.error("获取扫描信息失败");
+        return A.makeEmpty<ScanQueueItem>();
       })
-      .otherwise(() => A.makeEmpty<ScanQueueItem>())
-  }, [protocolDetails])
+      .otherwise(() => A.makeEmpty<ScanQueueItem>());
+  }, [protocolDetails]);
 
-  return <>
-    {scanItems.map((v, i) => {
-      if (!scanItems) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-      const isLocating = match([scanStatus[v.scanId]])
-        .with(["locating"], () => { return true }).otherwise(() => false)
-      return <div key={i} className={v.scanId === selectedScanId ? "" : "hidden"}>
-        <PositionAssistanceItem isLocating={isLocating}
-          type={v.type} />
-      </div>
-    })}
-  </>
-}
+  return (
+    <>
+      {scanItems.map((v, i) => {
+        if (!scanItems) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />;
+        const isLocating = match([scanStatus[v.scanId]])
+          .with(["locating"], () => {
+            return true;
+          })
+          .otherwise(() => false);
+        return (
+          <div key={i} className={v.scanId === selectedScanId ? "" : "hidden"}>
+            <PositionAssistanceItem
+              isLocating={isLocating}
+              type={v.type}
+              scanItem={v}
+            />
+          </div>
+        );
+      })}
+    </>
+  );
+};
 const PositionAssistanceItem: FC<{
-  isLocating: boolean,
-  type: string | null
-}> = ({ isLocating, type }) => {
-  const [tabKey, setTabKey] = useState<"image" | "sketchMap">("sketchMap")
+  isLocating: boolean;
+  type: string | null;
+  scanItem: ScanQueueItem;
+}> = ({ isLocating, type, scanItem }) => {
+  const [tabKey, setTabKey] = useState<"image" | "sketchMap">("sketchMap");
+
+  // TODO: distinctUntilChanged
+  const images = useAtomValue(ImageDataAtom);
+
+  const image = useMemo(() => images[scanItem.scanId], [scanItem, images]);
+
+  const tileAffine = useMemo(() => {
+    if (!!image && !!scanItem) {
+      return tileAffineByScanLength(image.meta, scanItem.scanLength);
+    } else {
+      return mat4.create();
+    }
+  }, [scanItem, image]);
 
   useEffect(() => {
-    match(isLocating).with(false, () => setTabKey("image")).otherwise(() => setTabKey("sketchMap"))
-  }, [isLocating])
+    match(isLocating)
+      .with(false, () => setTabKey("image"))
+      .otherwise(() => setTabKey("sketchMap"));
+  }, [isLocating]);
 
-  return <div className={style.main}>
-    <div className={style.theme}>{isLocating ? "定位辅助" : "当前影像"}</div>
-    <div className={csn(style.tabs)}>
-      <div className={csn(style.title, "flex a-center")}>
-        <div className={csn(style.tab, tabKey === "sketchMap" ? style.active : "")}
-          onClick={() => setTabKey("sketchMap")}>示意图</div>
-        <div className={csn(style.tab, tabKey === "image" ? style.active : "")}
-          onClick={() => setTabKey("image")}>图像</div>
-      </div>
-      <div className={style.img}>
-        {tabKey === "sketchMap" ? <SketchMap type={type} /> : <Image />}
+  return (
+    <div className={style.main}>
+      <div className={style.theme}>{isLocating ? "定位辅助" : "当前影像"}</div>
+      <div className={csn(style.tabs)}>
+        <div className={csn(style.title, "flex a-center")}>
+          <div
+            className={csn(
+              style.tab,
+              tabKey === "sketchMap" ? style.active : ""
+            )}
+            onClick={() => setTabKey("sketchMap")}
+          >
+            示意图
+          </div>
+          <div
+            className={csn(style.tab, tabKey === "image" ? style.active : "")}
+            onClick={() => setTabKey("image")}
+          >
+            图像
+          </div>
+        </div>
+        <div className={style.img}>
+          <div style={{ display: tabKey === "sketchMap" ? "none" : "" }}>
+            <Viewer
+              tileId={scanItem.scanId}
+              image={image}
+              tileAffine={tileAffine}
+            />
+          </div>
+          <div style={{ display: tabKey === "sketchMap" ? "" : "none" }}>
+            <SketchMap type={type} />
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-}
-const SketchMap: FC<{ type: string | null }> = ({ type }) => {
+  );
+};
 
-  return <div className={style.sketchMap}>
-    {match(type)
-      .with("OrthostaticSpine", () => <img src={OrthostaticSpineImg} />)
-      .with("LeftFemur", () => <img src={LeftFemurImg} />)
-      .otherwise(() => <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />)}
-  </div>
-}
+const SketchMap: FC<{ type: string | null }> = ({ type }) => {
+  return (
+    <div className={style.sketchMap}>
+      {match(type)
+        .with("OrthostaticSpine", () => <img src={OrthostaticSpineImg} />)
+        .with("LeftFemur", () => <img src={LeftFemurImg} />)
+        .otherwise(() => (
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        ))}
+    </div>
+  );
+};
 const Image: FC<{}> = () => {
-  return <div className={style.image}>
-    图像
-  </div>
-}
+  return <div className={style.image}>图像</div>;
+};

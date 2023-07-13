@@ -23,7 +23,7 @@ const defaultPatientItem: PatientStudyItem = {
   address: null,
   birthday: null,
   registerTime: null,
-  inspectTime: null,
+  //inspectTime: null,
   currentSex: "Male",
   race: "Yellow",
   currentWeight: 0,
@@ -44,6 +44,7 @@ const defaultPatientItem: PatientStudyItem = {
     longTermCoffeeIntake: false,
     useHormoneDrugs: false,
   },
+  studies: null
 }
 export const PatientRegistration: FC<{}> = () => {
   const [open, setOpen] = useState(false);
