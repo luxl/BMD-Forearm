@@ -1,7 +1,7 @@
 import { Footer } from "@features/global/footer";
 import { Header } from "@features/global/header";
 import { Analysis } from "@pages/analysis/analysis";
-import { Control } from "@pages/control";
+import { Control } from "@pages/control/control";
 import { Home } from "@pages/home";
 import { CreateInspect, } from "@pages/inspect/create-inspect";
 import { Inspect } from "@pages/inspect/inspect";

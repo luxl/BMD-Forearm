@@ -12,6 +12,10 @@ export const dBFilterSchema = z.object({
 })
 export type dBFilter = z.infer<typeof dBFilterSchema>
 
+function isZodEmptyAble(val: z.Schema): val is z.ZodOptional<z.ZodTypeAny> | z.ZodNullable<z.ZodTypeAny> {
+  return "unwrap" in val
+}
+
 function isZodObject(val: z.Schema): val is z.AnyZodObject {
   return "keyof" in val
 }
@@ -19,6 +23,7 @@ function isZodObject(val: z.Schema): val is z.AnyZodObject {
 function isZodArray(val: z.Schema): val is z.ZodArray<any, any> {
   return "element" in val
 }
+
 
 type DBPage = {
   PageSize: number
@@ -56,12 +61,21 @@ type KeyGetter<T> =
   }
   : SimpleKeyGetter<T>
 
-const keyGetter = <T>(t: z.ZodType<T>) => (pnameIndex: number) => (last: string): KeyGetter<T> => {
+export const F = {
+  true: ({ [KeyGetterTag]: "true" }) as SimpleKeyGetter<true>,
+  false: ({ [KeyGetterTag]: "false" }) as SimpleKeyGetter<false>,
+}
+
+const keyGetter = <T>(ti: z.ZodType<T>) => (pnameIndex: number) => (last: string): KeyGetter<T> => {
+  const t = filterOp(ti)
   if (isZodArray(t)) {
+    // console.log(`isZodArray >> ${last}`)
+
     return {
       Where: f => {
         let pname = `v${pnameIndex + 1}`
         let k = f(keyGetter(t.element)(pnameIndex + 1)(pname), whereMaker$(pname))
+        // console.log(`last:>> ${last}  k:>> ${k}`)
         return keyGetter(t)(pnameIndex)(`${last}.Where(${k.done})`)
       },
       Any: () => keyGetter(z.boolean())(pnameIndex)(`${last}.Any()`)
@@ -83,29 +97,28 @@ const keyGetter = <T>(t: z.ZodType<T>) => (pnameIndex: number) => (last: string)
       [KeyGetterTag]: last
     } as KeyGetter<T>
   }
-
-  else { return { [KeyGetterTag]: last } as KeyGetter<T> }
+  else {
+    return { [KeyGetterTag]: last } as KeyGetter<T>
+  }
 }
 
 const simpleKeyGetter = <T>(t: z.ZodType<T>) => (pnameIndex: number) => (last: string): SimpleKeyGetter<T> => keyGetter<T>(t)(pnameIndex)(last) as SimpleKeyGetter<T>
 
-
 type WhereMakerOp<T> = ">" | ">=" | "<" | "<=" | "==" | "!="
 
-type WhereMaker = <T>(k: KeyGetter<T> | boolean, op?: WhereMakerOp<T>, val?: T) => WhereNextMaker
+type WhereMaker = <T, K extends KeyGetter<T>>(k: K, ...args: K extends SimpleKeyGetter<boolean> | SimpleKeyGetter<true> | SimpleKeyGetter<false> ? [WhereMakerOp<T>?, T?] : [WhereMakerOp<T>, T]) => WhereNextMaker
 
 type WhereNextMaker = {
-  "||": <T>(k: KeyGetter<T>, op: WhereMakerOp<T>, val: T) => WhereNextMaker
-  "&&": <T>(k: KeyGetter<T>, op: WhereMakerOp<T>, val: T) => WhereNextMaker
+  "||": <T, K extends KeyGetter<T>>(k: K, ...args: K extends SimpleKeyGetter<boolean> | SimpleKeyGetter<true> | SimpleKeyGetter<false> ? [WhereMakerOp<T>?, T?] : [WhereMakerOp<T>, T]) => WhereNextMaker
+  "&&": <T, K extends KeyGetter<T>>(k: K, ...args: K extends SimpleKeyGetter<boolean> | SimpleKeyGetter<true> | SimpleKeyGetter<false> ? [WhereMakerOp<T>?, T?] : [WhereMakerOp<T>, T]) => WhereNextMaker
   done: string
 }
 
 const whereNextMaker$ = (pname: string) => (last: string): WhereNextMaker => ({
-  "||": (k, op, val) => whereNextMaker$(pname)(`${last} || ${whereMaker$(pname)(k, op, val).done}`),
-  "&&": (k, op, val) => whereNextMaker$(pname)(`${last} && ${whereMaker$(pname)(k, op, val).done}`),
+  "||": <T, K extends KeyGetter<T>>(k: K, ...args: K extends SimpleKeyGetter<boolean> | SimpleKeyGetter<true> | SimpleKeyGetter<false> ? [WhereMakerOp<T>?, T?] : [WhereMakerOp<T>, T]) => whereNextMaker$(pname)(`${last} || ${whereMaker$(pname)(k, args[0] as any, args[1] as any).done}`),
+  "&&": <T, K extends KeyGetter<T>>(k: K, ...args: K extends SimpleKeyGetter<boolean> | SimpleKeyGetter<true> | SimpleKeyGetter<false> ? [WhereMakerOp<T>?, T?] : [WhereMakerOp<T>, T]) => whereNextMaker$(pname)(`${last} && ${whereMaker$(pname)(k, args[0] as any, args[1] as any).done}`),
   done: `${pname} => ${last}`
 })
-
 
 const whereMaker$ = (pname: string): WhereMaker => <T>(k: KeyGetter<T> | boolean, op?: WhereMakerOp<T>, val?: T) => {
   if (typeof (k) == "boolean") {
@@ -115,9 +128,10 @@ const whereMaker$ = (pname: string): WhereMaker => <T>(k: KeyGetter<T> | boolean
     return whereNextMaker$(pname)(`${k[KeyGetterTag]} ${op} ${val}`)
   }
   else {
-    return whereNextMaker$(pname)(`${k[KeyGetterTag]} ${op} \"${val}\"`)
+    return op ? whereNextMaker$(pname)(`${k[KeyGetterTag]} ${op} \"${val}\"`) : whereNextMaker$(pname)(`${k[KeyGetterTag]}`)
   }
 }
+
 type Filter$<T> = {
   Where: (f: (k: KeyGetter<T>, $: WhereMaker) => WhereNextMaker) => Filter$<T>
   Fuzzy: <K>(f: (k: SimpleKeyGetter<T>) => SimpleKeyGetter<K>, val: string) => Filter$<T>
@@ -126,7 +140,17 @@ type Filter$<T> = {
   Done: (page?: DBPage) => DBFilter$
 }
 
-export const filter$ = <A>(t: z.ZodType<A>) => (last: DBFilter$): Filter$<A> => {
+const filterOp = <A>(t: z.ZodType<A>): z.ZodType<Exclude<A, null | undefined>> => {
+  if (isZodEmptyAble(t)) {
+    return t.unwrap()
+  }
+  else {
+    return t as z.ZodType<Exclude<A, null | undefined>>
+  }
+}
+
+export const filter$ = <A>(ti: z.ZodType<A>) => (last: DBFilter$): Filter$<A> => {
+  const t = filterOp(ti)
   return {
     Where: f => {
       const thisWhere = f(keyGetter(t)(0)(last.Pname), whereMaker$(last.Pname)).done
