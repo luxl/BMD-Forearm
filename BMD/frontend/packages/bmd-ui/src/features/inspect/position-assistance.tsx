@@ -42,8 +42,8 @@ export const PositionAssistance: FC<{}> = () => {
         doubleEnergyImageToImageState(realTimeImage);
       console.log("48", realTimeImageTransform);
       setImages((is) => ({
-        [realTimeImage.ScanId]: realTimeImageTransform,
         ...is,
+        [realTimeImage.ScanId]: realTimeImageTransform,
       }));
     }
   }, [realTimeImage]);
@@ -110,7 +110,6 @@ const PositionAssistanceItem: FC<{
   scanItem: ScanQueueItem;
 }> = ({ isLocating, type, scanItem }) => {
   const [tabKey, setTabKey] = useState<"image" | "sketchMap">("sketchMap");
-  // const image = useAtomValue(SelectedScanImageAtom);
 
   // TODO: distinctUntilChanged
   const images = useAtomValue(ImageDataAtom);

@@ -1,7 +1,6 @@
 // 三维长方体几何，主要representation为mat4
 
 import { force } from "@chongming/fp";
-import { get, lens, modify, set } from "@chongming/optics";
 import { mat4, quat, vec2, vec3 } from "gl-matrix";
 
 export function fromCenterRadius(center: vec3, radius: vec3) {

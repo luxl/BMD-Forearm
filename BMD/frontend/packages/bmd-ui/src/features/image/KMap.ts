@@ -1,20 +1,10 @@
 // Map<string, *>
-import { foldable$, traversable$ } from "@chongming/foldable";
 import {
-  apply$,
-  curry2,
-  functor$,
   HKT1,
   Natural,
-  NaturalTransformation11,
   option,
-  ord$,
-  pipe,
-  pointed$,
-  Predicate,
   zero$,
 } from "@chongming/fp";
-import { array, smap } from ".";
 
 export type Key = string | number | symbol;
 

@@ -7,6 +7,7 @@ import { useAtom } from "jotai/react";
 import { ScanItem } from "@schema/protocol/scan-schema.ts";
 import { NodeElement } from "rc-tree/lib/interface";
 import { ImageState } from "@features/image/tile";
+import { CameraState } from "@features/image/common";
 
 export type ProtocolType =
   | "LateralSpine"
@@ -139,3 +140,6 @@ export const SelectedScanImageAtom = atom((get) => {
   return images[scanId];
 });
 
+export type CameraRecord = Record<string, CameraState>;
+
+export const CameraRecordAtom = atomWithReset<CameraRecord>({});

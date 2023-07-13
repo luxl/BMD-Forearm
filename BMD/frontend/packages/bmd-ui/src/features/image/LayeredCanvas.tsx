@@ -1,8 +1,7 @@
 import { css } from "@emotion/css";
 import { tuple2 } from "@chongming/fp";
-import { useCallback, useEffect, useRef } from "react";
+import { ReactNode, useCallback, useEffect } from "react";
 import { FC, useState } from "react";
-import { useElementSize } from "usehooks-ts";
 
 const LayeredCanvasClassName = css`
   flex: 1 0 0;
@@ -30,12 +29,10 @@ export const useElementSizeObserver = () => {
     width: 0,
     height: 0,
   });
-  
-  const [divRef,setDivRef] = useState<HTMLDivElement | null>(null);
 
-  useEffect(()=>{
-    
-  },[divRef])
+  const [divRef, setDivRef] = useState<HTMLDivElement | null>(null);
+
+  useEffect(() => {}, [divRef]);
   const setRef = useCallback(
     (divRef: HTMLDivElement | null) => {
       if (!divRef) {
@@ -60,6 +57,7 @@ export const useElementSizeObserver = () => {
 
 export const LayeredCanvas: FC<{
   setCanvas?: (u: HTMLCanvasElement | null) => void;
+  children: ReactNode
 }> = ({ children, setCanvas }) => {
   // const [tileAreaRef, { width, height }] = useElementSize();
   // const divRef = useRef<HTMLDivElement>(null);

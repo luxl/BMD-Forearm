@@ -1,6 +1,5 @@
 import { FC, useCallback, useEffect, useMemo } from "react";
 import csn from "classnames";
-import { LayeredCanvas, useWebGL2RenderingContext } from "@chongming/ui";
 import style from "@styles/features/image-viewer/image-viewer.module.scss";
 import { useElementSize } from "usehooks-ts";
 import { useAtom } from "jotai/react";
@@ -9,12 +8,16 @@ import {
   ViewWindowRebuildAtom,
 } from "@atoms/viewing/view-template-atoms";
 import { ReplaySubject } from "rxjs";
-import { TileCamerasAtom } from "@atoms/viewing/image-tile-atoms";
-import { Cameras } from "./common";
 import { ImageState, TileClass } from "./tile";
 import { mat4 } from "gl-matrix";
 import { tempImage } from "./utils";
 import { css } from "emotion";
+import {
+  CameraRecord,
+  CameraRecordAtom,
+} from "@atoms/study/protocol-scan-atom";
+import { useWebGL2RenderingContext } from "./rxhook";
+import { LayeredCanvas } from "./LayeredCanvas";
 
 const GLInit = (gl: WebGL2RenderingContext) => {
   gl.enable(gl.SCISSOR_TEST);
@@ -82,7 +85,9 @@ export const Viewer: FC<{
 }> = ({ tileId = "scanning", image, tileAffine }) => {
   const [gl, setCanvas] = useWebGL2RenderingContext(GLInit);
 
-  const [cameras, setCameras] = useAtom(TileCamerasAtom);
+  // const [cameras, setCameras] = useAtom(TileCamerasAtom);
+
+  const [cameras, setCameras] = useAtom(CameraRecordAtom);
   const [windowRebuild, setWindowRebuild] = useAtom(ViewWindowRebuildAtom);
 
   const [tileAreaRef, { width, height }] = useElementSize();
@@ -106,19 +111,32 @@ export const Viewer: FC<{
   }, [tileImage]);
 
   const cameras$ = useMemo(() => {
-    return new ReplaySubject<Cameras>();
+    return new ReplaySubject<CameraRecord>();
   }, []);
 
   useEffect(() => {
     setCameras((cs) => {
-      cs = cs.mapWithKey((v, k) => {
-        return !windowRebuild[k] || windowRebuild[k]?.thickness === v.thickness
-          ? v
-          : v.updateThickness(windowRebuild[k]!.thickness);
-      });
+      let x = cs;
+      Object.keys(cs).forEach((k) => {
+        const c = cs[k]!;
 
-      return cs;
+        const n =
+          !windowRebuild[k] || windowRebuild[k]?.thickness === c.thickness
+            ? c
+            : c?.updateThickness(windowRebuild[k]!.thickness);
+        x = { ...cs, [k]: n };
+      });
+      return x;
     });
+    // setCameras((cs) => {
+    //   cs = cs.mapWithKey((v, k) => {
+    //     return !windowRebuild[k] || windowRebuild[k]?.thickness === v.thickness
+    //       ? v
+    //       : v.updateThickness(windowRebuild[k]!.thickness);
+    //   });
+
+    //   return cs;
+    // });
   }, [windowRebuild]);
   useEffect(() => {
     cameras$.next(cameras);
@@ -179,8 +197,6 @@ export const Viewer: FC<{
                 <tileImage.tile.Tile
                   key={tileImage.tile.tileId}
                   gl={gl}
-                  cameras={cameras}
-                  setCameras={setCameras}
                   image={tileImage.state}
                   tileAffine={tileAffine}
                 ></tileImage.tile.Tile>

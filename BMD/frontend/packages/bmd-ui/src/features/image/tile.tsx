@@ -19,9 +19,6 @@ import {
   ViewWindowWindowLevenAtom,
 } from "@atoms/viewing/view-template-atoms";
 import { SampleCamera } from "@chongming/imagew/dist/camera";
-import { Cameras } from "./common";
-import { Endo, option } from "@chongming/fp";
-import { useDrawable } from "@chongming/ui";
 import { useAtom, useAtomValue } from "jotai/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { D, O, pipe } from "@mobily/ts-belt";
@@ -33,6 +30,8 @@ import { getInfoCollection } from "./corner-info/utils";
 import moment from "moment";
 import { infosElement } from "./corner-info/info-position";
 import { ScoutImage2DCorrectGetValue } from "./ScoutImage2DCorrectGetValue";
+import { useDrawable } from "./rxhook";
+import { CameraRecordAtom } from "@atoms/study/protocol-scan-atom";
 
 export enum OutsideBodyValue {
   OutSideBodyCtvalue = "1000.0",
@@ -56,16 +55,6 @@ const MPRImageI2Drawable2D = (gl: WebGL2RenderingContext) =>
 const colormapUrl = (name: ColorMapType) => {
   const u = colorize.find((c) => c.name === name)!.url;
   return u!;
-};
-
-const precisionNumber = 2;
-
-const bufferToArray = (type: DataType) => (buffer: ArrayBuffer) => {
-  return match(type)
-    .with("<i2", () => new Int16Array(buffer))
-    .with("<u2", () => new Uint16Array(buffer))
-    .with("<f4", () => new Float32Array(buffer))
-    .exhaustive();
 };
 
 export function int16ToData2D(
@@ -212,14 +201,12 @@ export class TileClass {
 
   Tile = ({
     gl,
-    cameras,
-    setCameras,
+
     image,
     tileAffine,
   }: {
     gl: WebGL2RenderingContext | null;
-    cameras: Cameras;
-    setCameras: (u: Endo<Cameras>) => void;
+
     image: ImageState;
     tileAffine: mat4;
   }) => {
@@ -232,6 +219,9 @@ export class TileClass {
       ViewWindowColorizeAtom
     );
     const [windowRebuild, setWindowRebuild] = useAtom(ViewWindowRebuildAtom);
+
+    const [cameras, setCameras] = useAtom(CameraRecordAtom);
+
     const studyInfo = useAtomValue(ViewingStudyInfoAtom);
     const windowColorize = useMemo(() => {
       return pipe(
@@ -315,9 +305,7 @@ export class TileClass {
         );
         console.log("camera", camera);
 
-        setCameras((cs) => {
-          return cs.upsert(this.tileId, camera);
-        });
+        setCameras((cs) => ({ ...cs, [this.tileId]: camera }));
 
         setWindowRebuild((s) => ({
           ...s,
@@ -330,16 +318,14 @@ export class TileClass {
       }
     }, [imageTexture, tileAffine]);
 
-    const camera = useMemo(() => cameras.lookup(this.tileId), [cameras]);
+    const camera = useMemo(() => cameras[this.tileId], [cameras]);
 
     const cameraSubject = useMemo(() => new Subject<SampleCamera>(), []);
 
     useEffect(() => {
-      const sampleCamera = option.toUndefined(camera);
-      if (!sampleCamera) {
-        // cameraSubject.next(undefined);
+      if (!camera) {
       } else {
-        cameraSubject.next(sampleCamera);
+        cameraSubject.next(camera);
       }
     }, [camera]);
 
@@ -438,7 +424,7 @@ export class TileClass {
         }
         // t.clear();
 
-        const sampleCamera = option.toUndefined(camera);
+        const sampleCamera = camera;
         if (!sampleCamera) {
           return;
         }
@@ -514,7 +500,7 @@ export class TileClass {
         if (!t) {
           return vec2.fromValues(0, 0);
         }
-        const sampleCamera = option.toUndefined(camera);
+        const sampleCamera = camera;
         if (!sampleCamera) {
           return vec2.fromValues(0, 0);
         }

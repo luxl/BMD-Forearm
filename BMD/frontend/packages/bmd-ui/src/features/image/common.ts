@@ -1,11 +1,7 @@
-import { kmap } from "@chongming/builtins";
 import { SampleCamera } from "@chongming/imagew/dist/camera";
-import { string$ } from "@chongming/schemable";
 import { vec3 } from "gl-matrix";
 
-
 export type CameraState = SampleCamera;
-export type Cameras = kmap.KMap<string, CameraState>;
 
 export function getCameraDirection(camera: SampleCamera) {
   const cameraMatrix = camera.camera;
@@ -36,11 +32,11 @@ export function getCameraDirection(camera: SampleCamera) {
   );
 
   if (Math.abs(cosX - 1) < 0.01) {
-    return 'X';
+    return "X";
   } else if (Math.abs(cosY - 1) < 0.01) {
-    return 'Y';
+    return "Y";
   } else if (Math.abs(cosZ - 1) < 0.01) {
-    return 'Z';
+    return "Z";
   } else {
     return "other";
   }
