@@ -43,17 +43,16 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
   const [selectedStudyScanImageId, setSelectedStudyScanImageId] = useState("");
   const [scanTypes, setScanTypes] = useState<string[]>([]);
 
-  const scanLength = 1000; // selectedScanLength;
   const images = useAtomValue(ImageDataAtom);
   const image = useMemo(() => images[selectedScanId], [images]);
 
   const tileAffine = useMemo(() => {
-    if (!!image && !!scanLength) {
-      return tileAffineByScanLength(image.meta, scanLength);
+    if (!!image) {
+      return image.meta.affine;
     } else {
       return mat4.create();
     }
-  }, [scanLength, image]);
+  }, [image]);
 
   useEffect(() => {
     const getStudyItem = async () => {
