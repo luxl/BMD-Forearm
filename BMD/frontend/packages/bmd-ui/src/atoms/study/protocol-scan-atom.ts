@@ -76,7 +76,7 @@ export const CurrentScanStatusAtom = atom(
       .with(
         ["relocating", "failed"],
         ["relocating", "succeed"],
-        () => "locating" as ScanStatu,
+        () => "locating" as ScanStatus,
       )
       .otherwise(() => status)
     const s = pipe(get(ScanStatusAtom), D.set(scanId, newStatus))
@@ -106,9 +106,9 @@ export const UpdateProtocolByScanAtom = atom(
         pipe(
           p.scans,
           A.find((s) => s.scan.id === scanItem.id),
-          O.map((s) => s.scan,
-        ,
-      ,
+          O.map((s) => s.scan),
+        ),
+      ),
     )
     if (O.isSome(previousScan)) {
       const prev = get(ProtocolDetailsAtom)
@@ -121,8 +121,8 @@ export const UpdateProtocolByScanAtom = atom(
               scans: p.scans.map((s) =>
                 s.scan.id === scanItem.id
                   ? { index: s.index, scan: scanItem }
-                  : s
-              )
+                  : s,
+              ),
             }
             return ADR.makeCompleteOk<ProtocolItem, Error>(<ProtocolItem>newP)
           })
