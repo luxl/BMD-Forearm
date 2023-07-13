@@ -1,4 +1,4 @@
-import { css } from "@emotion/css";
+import { css } from "emotion";
 import { tuple2 } from "@chongming/fp";
 import { ReactNode, useCallback, useEffect } from "react";
 import { FC, useState } from "react";
@@ -57,7 +57,7 @@ export const useElementSizeObserver = () => {
 
 export const LayeredCanvas: FC<{
   setCanvas?: (u: HTMLCanvasElement | null) => void;
-  children: ReactNode
+  children: ReactNode;
 }> = ({ children, setCanvas }) => {
   // const [tileAreaRef, { width, height }] = useElementSize();
   // const divRef = useRef<HTMLDivElement>(null);
