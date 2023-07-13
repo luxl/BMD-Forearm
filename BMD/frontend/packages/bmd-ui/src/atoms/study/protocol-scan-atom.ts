@@ -1,13 +1,11 @@
-import { ProtocolItem, scanStatus } from "@schema/protocol/protocol-schema";
-import { RESET, atomWithReset } from "jotai/utils";
-import { atom } from "jotai/vanilla";
-import { A, ADR, D, O, pipe } from "@mobily/ts-belt";
-import { match, P } from "ts-pattern";
-import { useAtom } from "jotai/react";
-import { ScanItem } from "@schema/protocol/scan-schema.ts";
-import { NodeElement } from "rc-tree/lib/interface";
-import { ImageState } from "@features/image/tile";
-import { CameraState } from "@features/image/common";
+import { ProtocolItem } from "@schema/protocol/protocol-schema"
+import { RESET, atomWithReset } from "jotai/utils"
+import { atom } from "jotai/vanilla"
+import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
+import { match, P } from "ts-pattern"
+import { ScanItem } from "@schema/protocol/scan-schema.ts"
+import { ImageState } from "@features/image/tile"
+import { CameraState } from "@features/image/common"
 
 export type ProtocolType =
   | "LateralSpine"
@@ -23,7 +21,7 @@ export type ProtocolType =
   | "OrthopedicHip"
   | "OrthostaticSpine"
   | "AtypicalFemurFracture"
-  | "LeftFemurWithOrthostaticSpine";
+  | "LeftFemurWithOrthostaticSpine"
 
 export const ProtocolTypeZh: Record<ProtocolType, string> = {
   LateralSpine: "侧位脊柱",
@@ -40,7 +38,7 @@ export const ProtocolTypeZh: Record<ProtocolType, string> = {
   OrthostaticSpine: "正位脊柱",
   AtypicalFemurFracture: "非典型股骨骨折",
   LeftFemurWithOrthostaticSpine: "左侧股骨+正位脊柱",
-};
+}
 
 export type ScanStatus =
   | "locating"
@@ -56,40 +54,46 @@ export const SelectedScanIdAtom = atomWithReset("")
 
 export const CurrentScanIdAtom = atomWithReset("")
 
-export const ScanStatusAtom = atomWithReset<Record<string, ScanStatus>>(D.makeEmpty())
+export const ScanStatusAtom = atomWithReset<Record<string, ScanStatus>>(
+  D.makeEmpty(),
+)
 
-export const CurrentScanStatusAtom = atom(get => {
-  return pipe(
-    get(ScanStatusAtom),
-    D.get(get(CurrentScanIdAtom)),
-    O.getWithDefault<ScanStatus>("locating")
-  )
-}, (get, set, status: ScanStatus) => {
-  const scanId = get(CurrentScanIdAtom)
-  const prev = get(CurrentScanStatusAtom)
-  const newStatus = match([prev, status])
-    .with(["relocating", "stopping"], () => {
-      return  "relocating" as ScanStatus
-    })
-    .with(["relocating", "failed"], ["relocating", "succeed"], () => "locating" as ScanStatus)
-    .otherwise(() => status)
-  const s = pipe(
-    get(ScanStatusAtom),
-    D.set(scanId, newStatus)
-  )
-  set(ScanStatusAtom, s)
-})
+export const CurrentScanStatusAtom = atom(
+  (get) => {
+    return pipe(
+      get(ScanStatusAtom),
+      D.get(get(CurrentScanIdAtom)),
+      O.getWithDefault<ScanStatus>("locating",
+    )
+  },
+  (get, set, status: ScanStatus) => {
+    const scanId = get(CurrentScanIdAtom)
+    const prev = get(CurrentScanStatusAtom)
+    const newStatus = match([prev, status])
+      .with(["relocating", "stopping"], () => {
+        return "relocating" as ScanStatus
+      })
+      .with(
+        ["relocating", "failed"],
+        ["relocating", "succeed"],
+        () => "locating" as ScanStatu,
+      )
+      .otherwise(() => status)
+    const s = pipe(get(ScanStatusAtom), D.set(scanId, newStatus))
+    set(ScanStatusAtom, s)
+  ,
+)
 
 export const ProtocolDetailsAtom = atomWithReset<
   ADR.AsyncDataResult<ProtocolItem, Error>
->(ADR.Init);
+>(ADR.Init)
 
 export function getProtocolDetailFromResult(
   protocol: ADR.AsyncDataResult<ProtocolItem, Error>
 ): O.Option<ProtocolItem> {
   return match(protocol)
     .with(ADR.CompleteOk(P.select()), (p) => O.makeSome(p))
-    .otherwise(() => O.makeNone<ProtocolItem>());
+    .otherwise(() => O.makeNone<ProtocolItem>())
 }
 
 export const UpdateProtocolByScanAtom = atom(
@@ -105,9 +109,9 @@ export const UpdateProtocolByScanAtom = atom(
           O.map((s) => s.scan)
         )
       )
-    );
+    )
     if (O.isSome(previousScan)) {
-      const prev = get(ProtocolDetailsAtom);
+      const prev = get(ProtocolDetailsAtom)
       set(
         ProtocolDetailsAtom,
         match(prev)
@@ -118,34 +122,34 @@ export const UpdateProtocolByScanAtom = atom(
                 s.scan.id === scanItem.id
                   ? { index: s.index, scan: scanItem }
                   : s
-              ),
-            };
-            return ADR.makeCompleteOk<ProtocolItem, Error>(<ProtocolItem>newP);
+              )
+            }
+            return ADR.makeCompleteOk<ProtocolItem, Error>(<ProtocolItem>newP)
           })
           .otherwise(() => prev)
-      );
+      )
     }
-  }
-);
+  },
+)
 
-export const AllProtocolTemplateAtom = atom<ProtocolItem[]>([]);
+export const AllProtocolTemplateAtom = atom<ProtocolItem[]>([])
 
 export const resetScanAtom = atom(null, (get, set) => {
-  set(CurrentScanIdAtom, RESET);
-  set(ScanStatusAtom, RESET);
-  set(ProtocolDetailsAtom, RESET);
-});
+  set(CurrentScanIdAtom, RESET)
+  set(ScanStatusAtom, RESET)
+  set(ProtocolDetailsAtom, RESET)
+})
 
-export type ImageData = Record<string, ImageState>;
+export type ImageData = Record<string, ImageState>
 
-export const ImageDataAtom = atomWithReset<ImageData>({});
+export const ImageDataAtom = atomWithReset<ImageData>({})
 
 export const SelectedScanImageAtom = atom((get) => {
-  const images = get(ImageDataAtom);
-  const scanId = get(SelectedScanIdAtom);
-  return images[scanId];
-});
+  const images = get(ImageDataAtom)
+  const scanId = get(SelectedScanIdAtom)
+  return images[scanId]
+})
 
-export type CameraRecord = Record<string, CameraState>;
+export type CameraRecord = Record<string, CameraState>
 
-export const CameraRecordAtom = atomWithReset<CameraRecord>({});
+export const CameraRecordAtom = atomWithReset<CameraRecord>({})
