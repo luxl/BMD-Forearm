@@ -41,6 +41,7 @@ export class SampleCamera implements Camera {
     public readonly size: vec2,
     public readonly thickness: number
   ) {
+
     this.view = mat4.create();
     mat4.invert(this.view, camera);
 
@@ -49,6 +50,7 @@ export class SampleCamera implements Camera {
       this.projection,
       vec3.fromValues(2.0 / size[0], 2.0 / size[1], 2.0 / thickness)
     );
+    
   }
 
   worldClip(tile: DrawTargetTile): mat4 {

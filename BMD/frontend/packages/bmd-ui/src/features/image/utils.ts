@@ -3,6 +3,8 @@ import { rxfetch } from "@chongming/rxweb/dist/http";
 import { mat4, vec3 } from "gl-matrix";
 import { catchError, map, Observable, switchMap, tap } from "rxjs";
 import { match } from "ts-pattern";
+import { DoubleEnergyImage } from "@schema/protocol/scan-schema";
+import { ImageState } from "./tile";
 
 // 目前的图像类型
 // 1. CT:
@@ -388,3 +390,75 @@ export function repeatN<T>(n: number, f: () => T): T[] {
   }
   return r;
 }
+
+export const tileAffineByScanLength = (meta: ImageMeta, scanLength: number) => {
+  const m = meta;
+
+  const center = mat4.getTranslation(vec3.create(), m.affine);
+  const size = mat4.getScaling(vec3.create(), m.affine);
+
+  const centerZ = center[2] - size[2] * 0.5 + scanLength * 0.5;
+  // const centerZ = center[2];
+  const sizeZ = scanLength;
+  const translation = vec3.fromValues(center[0], center[1], centerZ);
+  const scale = vec3.fromValues(size[0], size[1], sizeZ);
+
+  const affine = mat4.fromRotationTranslationScale(
+    mat4.create(),
+    mat4.create(),
+    translation,
+    scale
+  );
+  return affine;
+};
+
+const parseToImageMeta = (d: DoubleEnergyImage): ImageMeta => {
+  const response = d.HighEnergyImage.ImageMeta;
+  const shape = vec3.fromValues(
+    response.Shape.X,
+    response.Shape.Y,
+    response.Shape.Z
+  );
+
+  const affine = mat4.fromValues(
+    response.Affine.M11,
+    response.Affine.M21,
+    response.Affine.M31,
+    response.Affine.M41,
+    response.Affine.M12,
+    response.Affine.M22,
+    response.Affine.M32,
+    response.Affine.M42,
+    response.Affine.M13,
+    response.Affine.M23,
+    response.Affine.M33,
+    // 320,
+    response.Affine.M43,
+    response.Affine.M14,
+    response.Affine.M24,
+    response.Affine.M34,
+    response.Affine.M44
+  );
+  const sizeMin = vec3.fromValues(0.5, 0.5, 0.5);
+  vec3.transformMat4(sizeMin, sizeMin, affine);
+  const sizeMax = vec3.fromValues(-0.5, -0.5, -0.5);
+  vec3.transformMat4(sizeMax, sizeMax, affine);
+  const size = vec3.create();
+  vec3.sub(size, sizeMax, sizeMin);
+  const pixelSize = vec3.create();
+  vec3.divide(pixelSize, size, shape);
+
+  const dataType = response.Image.DataType as DataType;
+  return { shape, affine, pixelSize, dataType };
+};
+
+export const doubleEnergyImageToImageState = (
+  d: DoubleEnergyImage
+): ImageState => {
+  const buffer = new (dataTypeToArray(
+    d.HighEnergyImage.ImageMeta.Image.DataType as DataType
+  ))(d.HighEnergyImage.ImageData).buffer;
+  const meta = parseToImageMeta(d);
+  const modality = "ct";
+  return { meta, buffer, modality };
+};

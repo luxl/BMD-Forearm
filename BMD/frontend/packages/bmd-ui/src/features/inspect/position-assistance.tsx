@@ -1,17 +1,23 @@
 import LeftFemurImg from "@assets/imgs/inspect/sketch-map/LeftFemur.jpg";
 import OrthostaticSpineImg from "@assets/imgs/inspect/sketch-map/OrthostaticSpine.jpg";
 import {
-  CurrentScanIdAtom,
+  ImageDataAtom,
   ProtocolDetailsAtom,
   ScanStatusAtom,
   SelectedScanIdAtom,
 } from "@atoms/study/protocol-scan-atom";
-import { ViewingArea } from "@features/image/imageViewing";
+import {
+  doubleEnergyImageToImageState,
+  tileAffineByScanLength,
+} from "@features/image/utils";
+import { Viewer as Viewing } from "@features/image/viewer";
 import { A, ADR } from "@mobily/ts-belt";
+import { DoubleEnergyImage, ScanItem } from "@schema/protocol/scan-schema";
 import style from "@styles/features/inspect/position-assistance.module.scss";
 import { Empty, message } from "antd";
 import csn from "classnames";
-import { useAtomValue } from "jotai";
+import { mat4 } from "gl-matrix";
+import { useAtomValue, useAtom, useSetAtom } from "jotai";
 import { FC, useEffect, useMemo, useState } from "react";
 import { useRealtimeImage } from "src/signalr/realtime-image-hook";
 import { P, match } from "ts-pattern";
@@ -19,21 +25,55 @@ import { P, match } from "ts-pattern";
 type ScanQueueItem = {
   scanId: string;
   type: string;
+  scanLength: number;
 };
 
 export const PositionAssistance: FC<{}> = () => {
   const scanStatus = useAtomValue(ScanStatusAtom);
-  const currentScanId = useAtomValue(CurrentScanIdAtom);
   const protocolDetails = useAtomValue(ProtocolDetailsAtom);
   const selectedScanId = useAtomValue(SelectedScanIdAtom);
+
+  const setImages = useSetAtom(ImageDataAtom);
+  const realTimeImage: DoubleEnergyImage | undefined = useRealtimeImage();
+
+  useEffect(() => {
+    if (realTimeImage) {
+      const realTimeImageTransform =
+        doubleEnergyImageToImageState(realTimeImage);
+      console.log("48", realTimeImageTransform);
+      setImages((is) => ({
+        [realTimeImage.ScanId]: realTimeImageTransform,
+        ...is,
+      }));
+    }
+  }, [realTimeImage]);
+
+  useEffect(() => {
+    // scanApiClient
+    //   .getScanImage({ params: { scanId: selectedScanId } })
+    //   .then((d) => {
+    //     const i = doubleEnergyImageToImageState(d);
+    //     setImages((is) => ({
+    //       [selectedScanId]: i,
+    //       ...is,
+    //     }));
+    //   })
+    //   .catch((e) => console.error(e));
+    console.log("selectedScanId: ", selectedScanId);
+  }, [selectedScanId]);
 
   const scanItems = useMemo(() => {
     return match(protocolDetails)
       .with(ADR.CompleteOk(P.select()), (p) => {
-        return p.scans.map((s) => ({
-          scanId: s.scan.id,
-          type: s.scan.scanType,
-        }));
+        return p.scans.map(
+          (s) =>
+            ({
+              scanId: s.scan.id,
+              type: s.scan.scanType,
+              // scanLength: s.scan.scanLengthMm,
+              scanLength: 1000,
+            }) as ScanQueueItem
+        );
       })
       .with(ADR.CompleteError(P.select()), (e) => {
         message.error("获取扫描信息失败");
@@ -53,7 +93,11 @@ export const PositionAssistance: FC<{}> = () => {
           .otherwise(() => false);
         return (
           <div key={i} className={v.scanId === selectedScanId ? "" : "hidden"}>
-            <PositionAssistanceItem isLocating={isLocating} type={v.type} />
+            <PositionAssistanceItem
+              isLocating={isLocating}
+              type={v.type}
+              scanItem={v}
+            />
           </div>
         );
       })}
@@ -63,14 +107,24 @@ export const PositionAssistance: FC<{}> = () => {
 const PositionAssistanceItem: FC<{
   isLocating: boolean;
   type: string | null;
-}> = ({ isLocating, type }) => {
+  scanItem: ScanQueueItem;
+}> = ({ isLocating, type, scanItem }) => {
   const [tabKey, setTabKey] = useState<"image" | "sketchMap">("sketchMap");
+  // const image = useAtomValue(SelectedScanImageAtom);
 
-  const image = useRealtimeImage();
+  // TODO: distinctUntilChanged
+  const images = useAtomValue(ImageDataAtom);
 
-  useEffect(() => {
-    console.log("image", image);
-  }, [image]);
+  const image = useMemo(() => images[scanItem.scanId], [scanItem, images]);
+
+  const tileAffine = useMemo(() => {
+    console.log(scanItem, image);
+    if (!!image && !!scanItem) {
+      return tileAffineByScanLength(image.meta, scanItem.scanLength);
+    } else {
+      return mat4.create();
+    }
+  }, [scanItem, image]);
 
   useEffect(() => {
     match(isLocating)
@@ -78,9 +132,6 @@ const PositionAssistanceItem: FC<{
       .otherwise(() => setTabKey("sketchMap"));
   }, [isLocating]);
 
-  const view = useMemo(() => {
-    return <ViewingArea />;
-  }, []);
   return (
     <div className={style.main}>
       <div className={style.theme}>{isLocating ? "定位辅助" : "当前影像"}</div>
@@ -103,8 +154,16 @@ const PositionAssistanceItem: FC<{
           </div>
         </div>
         <div className={style.img}>
-          {/* {tabKey === "sketchMap" ? <SketchMap type={type} /> : <Image />} */}
-          {tabKey === "sketchMap" ? <SketchMap type={type} /> : view }
+          <div style={{ display: tabKey === "sketchMap" ? "none" : "" }}>
+            <Viewing
+              tileId={scanItem.scanId}
+              image={image}
+              tileAffine={tileAffine}
+            />
+          </div>
+          <div style={{ display: tabKey === "sketchMap" ? "" : "none" }}>
+            <SketchMap type={type} />
+          </div>
         </div>
       </div>
     </div>

@@ -46,6 +46,7 @@ uniform float stepLength;
 float sample1(vec3 p) {
   vec3 wordCoord = (clip_world * vec4(p,1.0)).xyz;
   vec3 texcoords = (inverse(image_affine) * vec4(wordCoord,1.0)).xyz + 0.5;
+
   if(texcoords.x>=0.0 && texcoords.y>=0.0 &&texcoords.z>=0.0
     && texcoords.x<=1.0 && texcoords.y<=1.0 &&texcoords.z<=1.0)
     {
@@ -93,8 +94,6 @@ float cast_mip(vec3 start_loc, vec3 step, int nsteps) {
     if(step_counts<1.0){
       step_counts = 1.0;
     }
-
-
  
     vec3 step_Vector = vec3(0.0,0.0,step_Relative*2.0);
     vec3 start_LocalCoord = local_coord.xyz -  step_Vector * ((step_counts-1.0) / 2.0);
@@ -103,12 +102,13 @@ float cast_mip(vec3 start_loc, vec3 step, int nsteps) {
     vec3 worldCoord = (clip_world * vec4(local_coord.xyz,1.0)).xyz;
     vec3 texcoords = (inverse(image_affine) * vec4(worldCoord,1.0)).xyz + 0.5;
 
-    
+
     float rValue = 0.0;
     if(texcoords.x>=0.0 && texcoords.y>=0.0 &&texcoords.z>=0.0
       && texcoords.x<=1.0 && texcoords.y<=1.0 &&texcoords.z<=1.0)
       {
         rValue= cast_mip(start_LocalCoord,step_Vector,int(step_counts));
+        // rValue = 800.0;
       }
     else
       {
@@ -123,13 +123,13 @@ float cast_mip(vec3 start_loc, vec3 step, int nsteps) {
 
     float r_throughWindow = (rValue-window.x) / (window.y-window.x);
     float val = max(min(r_throughWindow,0.999),0.0);
-     color = vec4(texture(colormap,vec2(val,0.5)).xyz,1.0);
+    color = vec4(texture(colormap,vec2(val,0.5)).xyz,1.0);
 
     //  color = vec4(texture(colormap,vec2(1.0,0.5)).xyz,1.0);
     //  color = vec4(texture(colormap,vec2(local_coord.x,0.5)).xyz,1.0);
     // color = vec4(val,val,val,1.0);
     // color = vec4(local_coord.x,local_coord.y,0.5,1.0);
-    // color = vec4(0.0, 1.0, 0.0,1.0);
+    // // color = vec4(0.0, 1.0, 0.0,1.0);
   }
 `;
 
@@ -328,7 +328,7 @@ export class MPRImage {
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, colormap);
       gl.uniform1i(colormapUniform, 1);
-      
+
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       // gl.bindVertexArray(null);
       gl.bindBuffer(gl.ARRAY_BUFFER, null);

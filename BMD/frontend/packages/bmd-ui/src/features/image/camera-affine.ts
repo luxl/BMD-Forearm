@@ -1,8 +1,6 @@
 import { camera$, DrawTargetTile } from "@chongming/imagew";
-import { pipe } from "@mobily/ts-belt";
 import { mat4, ReadonlyVec3, vec2, vec3 } from "gl-matrix";
 import { MouseEvent, PointerEvent, WheelEvent } from "react";
-import { fromEvent, map, scan, takeUntil } from "rxjs";
 import { InitialDirection } from "@atoms/viewing/view-template-atoms";
 import { match } from "ts-pattern";
 import { ImageMeta, ImageOrder } from "./utils";
@@ -126,17 +124,18 @@ const cameraParametersFromOrder = (
 };
 
 export function initialSampleCamera(
-  image: ImageMeta,
   cameraScale: number,
   defaultDirection: InitialDirection,
   thinckness: number,
-  imageOrder: ImageOrder
+  imageOrder: ImageOrder,
+  tileAffine: mat4,
+  pixelSize: vec3
 ): camera$.SampleCamera {
   // const cameraScale = 1.2;
   const paras = cameraParametersFromOrder(imageOrder, defaultDirection);
   const cameraSize = vec2.create();
   const imageSize = vec3.create();
-  mat4.getScaling(imageSize, image.affine);
+  mat4.getScaling(imageSize, tileAffine);
   vec2.mul(
     cameraSize,
     vec2.fromValues(
@@ -146,16 +145,19 @@ export function initialSampleCamera(
     vec2.fromValues(cameraScale, cameraScale)
   );
   const center = vec3.create();
-  vec3.transformMat4(center, center, image.affine);
+  vec3.transformMat4(center, center, tileAffine);
   const camera = mat4.create();
   // spect [0,0,1],[0,1,0]
   const target = vec3.add(vec3.create(), center, paras.camera.target);
+
   mat4.targetTo(camera, center, target, paras.camera.up);
+
   const sampleCamera = new camera$.SampleCamera(
     camera,
     cameraSize,
-    image.pixelSize[paras.size.pixelSize] * thinckness
+    pixelSize[paras.size.pixelSize] * thinckness
   );
+
   return sampleCamera;
 }
 

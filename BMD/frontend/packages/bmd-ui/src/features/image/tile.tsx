@@ -3,7 +3,6 @@ import { MPRImage } from "./MPRImage";
 import { ColorMapType, colorize } from "./colormap";
 import {
   DataType,
-  ImageDimension,
   ImageMeta,
   ImageOrder,
   Modality,
@@ -15,7 +14,6 @@ import { P, match } from "ts-pattern";
 import { mat4, vec2, vec3 } from "gl-matrix";
 import {
   InitialDirection,
-  SelectedViewWindows,
   ViewWindowColorizeAtom,
   ViewWindowRebuildAtom,
   ViewWindowWindowLevenAtom,
@@ -80,8 +78,6 @@ export function int16ToData2D(
     throw Error("failed to create texutre");
     // return;
   }
-
-  console.log(data, shape);
   const buffer = makeArray(
     shape[0],
     shape[1],
@@ -144,75 +140,73 @@ export function int16ToData3D(
 
 const texture = (
   gl: WebGL2RenderingContext,
-  image: [ImageMeta, ArrayBuffer],
+  meta: ImageMeta,
+  buffer: ArrayBuffer,
   order: ImageOrder
 ) => {
   const o = orderNumberToOther(order.orderNumber);
-  console.log("order", order, o, image);
-  return match([image[0].dataType, order.orderType])
+  return match([meta.dataType, order.orderType])
     .with(["<i2", P.union("multi", "tomo")], () =>
       int16ToData3D(
         gl,
-        new Int16Array(image[1]),
-        vec3.fromValues(image[0].shape[0], image[0].shape[1], image[0].shape[2])
+        new Int16Array(buffer),
+        vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2])
       )
     )
     .with(["<u2", P.union("multi", "tomo")], () =>
       texture$.uint16ToData3D(
         gl,
-        new Uint16Array(image[1]),
-        vec3.fromValues(image[0].shape[0], image[0].shape[1], image[0].shape[2])
+        new Uint16Array(buffer),
+        vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2])
       )
     )
     .with(["<f4", P.union("multi", "tomo")], () =>
       texture$.float32ToData3D(
         gl,
-        new Float32Array(image[1]),
-        vec3.fromValues(image[0].shape[0], image[0].shape[1], image[0].shape[2])
+        new Float32Array(buffer),
+        vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2])
       )
     )
-    .with(
-      ["<i2", "single"],
-      () =>
-        // int16ToData2D(
-        //   gl,
-        //   new Int16Array(image[1]),
-        //   vec2.fromValues(image[0].shape[o[0]!], image[0].shape[o[1]!])
-        // )
+    .with(["<i2", "single"], () =>
+      // int16ToData2D(
+      //   gl,
+      //   new Int16Array(image[1]),
+      //   vec2.fromValues(image[0].shape[o[0]!], image[0].shape[o[1]!])
+      // )
       int16ToData3D(
         gl,
-        new Int16Array(image[1]),
-        vec3.fromValues(image[0].shape[0], image[0].shape[1], image[0].shape[2])
+        new Int16Array(buffer),
+        vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2])
       )
     )
     .with(["<u2", "single"], () =>
       texture$.uint16ToData2D(
         gl,
-        new Uint16Array(image[1]),
-        vec2.fromValues(image[0].shape[o[0]!], image[0].shape[o[1]!])
+        new Uint16Array(buffer),
+        vec2.fromValues(meta.shape[o[0]!], meta.shape[o[1]!])
       )
     )
     .with(["<f4", "single"], () =>
       texture$.float32ToData2D(
         gl,
-        new Float32Array(image[1]),
-        vec2.fromValues(image[0].shape[o[0]!], image[0].shape[o[1]!])
+        new Float32Array(buffer),
+        vec2.fromValues(meta.shape[o[0]!], meta.shape[o[1]!])
       )
     )
     .exhaustive();
 };
 export interface ImageState {
-  img: [ImageMeta, ArrayBuffer];
-  // imageId: string$.UUID;
-  type: Modality;
+  meta: ImageMeta;
+  buffer: ArrayBuffer;
+  modality: Modality;
 }
 const cameraToTransform = () => {};
 
 export class TileClass {
-  tileKey: string;
+  tileId: string;
   defaultDirection: InitialDirection;
-  constructor(tileKey: string, defaultDirection: InitialDirection) {
-    this.tileKey = tileKey;
+  constructor(tileId: string, defaultDirection: InitialDirection) {
+    this.tileId = tileId;
     this.defaultDirection = defaultDirection;
   }
 
@@ -221,48 +215,34 @@ export class TileClass {
     cameras,
     setCameras,
     image,
+    tileAffine,
   }: {
     gl: WebGL2RenderingContext | null;
     cameras: Cameras;
     setCameras: (u: Endo<Cameras>) => void;
     image: ImageState;
+    tileAffine: mat4;
   }) => {
-    const image0 = useMemo(() => [image], [image]);
     const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect);
     const MPRI2SPECT = useDrawable(gl, MPRImageI2DrawableSpect);
     const MPRU2CT = useDrawable(gl, MPRImageU2DrawableCT);
     const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT);
 
-    // const drawMPR2d = useDrawable(gl, MPRImageI2Drawable2D);
-
     const [viewWindowColorize, setViewWindowColorize] = useAtom(
       ViewWindowColorizeAtom
     );
-    const [selectedTile, setSelectedTile] = useAtom(SelectedViewWindows);
     const [windowRebuild, setWindowRebuild] = useAtom(ViewWindowRebuildAtom);
     const studyInfo = useAtomValue(ViewingStudyInfoAtom);
-
-    const rebuild = useMemo(() => {
-      return pipe(
-        this.tileKey,
-        O.fromNullable,
-        O.match(
-          (id) => windowRebuild[id],
-          () => null
-        )
-      );
-    }, [windowRebuild]);
-
     const windowColorize = useMemo(() => {
       return pipe(
-        this.tileKey,
+        this.tileId,
         O.fromNullable,
         O.match(
           (id) => viewWindowColorize[id],
           () => null
         )
       );
-    }, [viewWindowColorize, this.tileKey]);
+    }, [viewWindowColorize, this.tileId]);
 
     const [colorMap, setColormap] = useState<WebGLTexture>();
 
@@ -284,48 +264,41 @@ export class TileClass {
     useEffect(() => {
       setViewWindowColorize((s) => ({
         ...s,
-        [this.tileKey]: {
-          color: s[this.tileKey]?.color
-            ? s[this.tileKey]!.color
-            : this.tileKey.includes("_volume")
+        [this.tileId]: {
+          color: s[this.tileId]?.color
+            ? s[this.tileId]!.color
+            : this.tileId.includes("_volume")
             ? "jet"
             : "gray",
           opacity: 1,
         },
       }));
-    }, [this.tileKey]);
-
-    const currentTile = useRef(selectedTile);
-    useEffect(() => {
-      currentTile.current = selectedTile;
-    }, [selectedTile]);
+    }, [this.tileId]);
 
     const imageTexture = useMemo(() => {
-      if (gl && image0.length > 0) {
-        // console.log(image);
-
-        return image0.map((img, i) => ({
-          imageTexture: [
-            img.img[0],
-            texture(
-              gl,
-              img.img,
-              parseImageOrder(img.img[0], img.type, img.img[1].byteLength)
-            ),
-          ] as [ImageMeta, WebGLTexture],
-          type: img.type,
-          order: parseImageOrder(img.img[0], img.type, img.img[1].byteLength),
-        }));
+      if (gl && image) {
+        return {
+          meta: image.meta,
+          texture: texture(
+            gl,
+            image.meta,
+            image.buffer,
+            parseImageOrder(image.meta, image.modality, image.buffer.byteLength)
+          ),
+          type: image.modality,
+          order: parseImageOrder(
+            image.meta,
+            image.modality,
+            image.buffer.byteLength
+          ),
+        };
       }
-      return [];
-    }, [gl, image0]);
+      return undefined;
+    }, [gl, image]);
 
     useEffect(() => {
-      console.log(image0);
-    }, [image0]);
-    useEffect(() => {
-      if (imageTexture.length > 0 && imageTexture[0]) {
-        const pixelsize = imageTexture[0].imageTexture[0].pixelSize;
+      if (imageTexture) {
+        const pixelsize = imageTexture.meta.pixelSize;
         const p = match(this.defaultDirection)
           .with("X", () => pixelsize[0])
           .with("Y", () => pixelsize[1])
@@ -333,47 +306,32 @@ export class TileClass {
           .with("volume", () => 1000)
           .exhaustive();
         const camera = initialSampleCamera(
-          imageTexture[0].imageTexture[0],
-          1.5,
+          1.0,
           this.defaultDirection,
           p,
-          imageTexture[0].order
+          imageTexture.order,
+          tileAffine,
+          imageTexture.meta.pixelSize
         );
         console.log("camera", camera);
+
         setCameras((cs) => {
-          return cs.upsert(this.tileKey, camera);
+          return cs.upsert(this.tileId, camera);
         });
+
         setWindowRebuild((s) => ({
           ...s,
-          [this.tileKey]: {
-            count: s[this.tileKey]?.count || 1,
+          [this.tileId]: {
+            count: s[this.tileId]?.count || 1,
             thickness: camera.thickness,
-            type: s[this.tileKey]?.type || "MPR",
+            type: s[this.tileId]?.type || "MPR",
           },
         }));
       }
-    }, [imageTexture]);
 
-    const camera = useMemo(
-      // () =>
-      //   this.tileKey.includes("_volume")
-      //     ? pipe(
-      //         cameras.lookup(this.tileKey.split("_")[0] + "_x"),
-      //         option.map((a) => a.updateThickness(1000))
-      //       )
-      //     : cameras.lookup(this.tileKey),
-      () => cameras.lookup(this.tileKey),
-      // () =>
-      //   option.of(
-      //     new SampleCamera(
-      //       mat4.fromTranslation(mat4.create(), vec3.fromValues(0, 0, 1000)),
-      //       vec2.fromValues(500, 500),
-      //       1
-      //     )
-      //   ),
+    }, [imageTexture, tileAffine]);
 
-      [cameras]
-    );
+    const camera = useMemo(() => cameras.lookup(this.tileId), [cameras]);
 
     const cameraSubject = useMemo(() => new Subject<SampleCamera>(), []);
 
@@ -391,7 +349,7 @@ export class TileClass {
     const Imagewindow = useMemo(() => {
       const currentTileWindow = pipe(
         tileWindowLevel,
-        D.get(this.tileKey),
+        D.get(this.tileId),
         O.getWithDefault({ min: 0, max: 1000 })
       );
       return currentTileWindow;
@@ -414,25 +372,17 @@ export class TileClass {
     }, [Imagewindow]);
 
     useEffect(() => {
-      if (image0[0]) {
-        // const o = tomoOrSingle(image[0].img[0]);
-
-        const modality = image0[0].type;
-        const o = parseImageOrder(
-          image0[0].img[0],
-          modality,
-          image0[0].img[1].byteLength
-        );
-        const s = image0[0].img[0].shape;
-        const shape =
-          o.orderNumber === 2
-            ? `Size: ${s[0]} * ${s[1]}`
-            : o.orderNumber === 1
-            ? `Size: ${s[0]} * ${s[2]}`
-            : `Size: ${s[1]} * ${s[2]}`;
-        setInfoState((s) => ({ ...s, modality, shape }));
-      }
-    }, [image0]);
+      const modality = image.modality;
+      const o = parseImageOrder(image.meta, modality, image.buffer.byteLength);
+      const s = image.meta.shape;
+      const shape =
+        o.orderNumber === 2
+          ? `Size: ${s[0]} * ${s[1]}`
+          : o.orderNumber === 1
+          ? `Size: ${s[0]} * ${s[2]}`
+          : `Size: ${s[1]} * ${s[2]}`;
+      setInfoState((s) => ({ ...s, modality, shape }));
+    }, [image]);
 
     useEffect(() => {
       if (studyInfo) {
@@ -472,7 +422,7 @@ export class TileClass {
         return;
       }
       this.draw = (gl) => {
-        const t = DrawTargetTile.fromId(gl, this.tileKey);
+        const t = DrawTargetTile.fromId(gl, this.tileId);
         if (!t) {
           return;
         }
@@ -491,63 +441,52 @@ export class TileClass {
           return;
         }
 
-        const ic = { i: imageTexture, c: sampleCamera };
-        for (const i of ic.i) {
-          // drawMPR2d?.draw(
-          //   t,
-          //   ic.c as SampleCamera,
-          //   i.imageTexture[0],
-          //   Imagewindow,
-          //   i.imageTexture[1],
-          //   colorMap
-          // );
-          if (i.imageTexture[0].dataType === "<i2") {
-            if (i.type === "spect" || i.type === "pet") {
-              if (colorMap) {
-                MPRI2SPECT.draw(
-                  t,
-                  ic.c,
-                  i.imageTexture[0],
-                  Imagewindow,
-                  i.imageTexture[1],
-                  colorMap
-                );
-              }
-            } else {
-              if (colorMap) {
-                MPRI2CT.draw(
-                  t,
-                  ic.c,
-                  i.imageTexture[0],
-                  Imagewindow,
-                  i.imageTexture[1],
-                  colorMap
-                );
-              }
+        if (imageTexture.meta.dataType === "<i2") {
+          if (imageTexture.type === "spect" || imageTexture.type === "pet") {
+            if (colorMap) {
+              MPRI2SPECT.draw(
+                t,
+                sampleCamera,
+                imageTexture.meta,
+                Imagewindow,
+                imageTexture.texture,
+                colorMap
+              );
             }
-          } else if (i.imageTexture[0].dataType === "<u2") {
-            if (i.type === "spect" || i.type === "pet") {
-              if (colorMap) {
-                MPRU2SPECT.draw(
-                  t,
-                  ic.c,
-                  i.imageTexture[0],
-                  Imagewindow,
-                  i.imageTexture[1],
-                  colorMap
-                );
-              }
-            } else {
-              if (colorMap) {
-                MPRU2CT.draw(
-                  t,
-                  ic.c,
-                  i.imageTexture[0],
-                  Imagewindow,
-                  i.imageTexture[1],
-                  colorMap
-                );
-              }
+          } else {
+            if (colorMap) {
+              MPRI2CT.draw(
+                t,
+                sampleCamera,
+                imageTexture.meta,
+                Imagewindow,
+                imageTexture.texture,
+                colorMap
+              );
+            }
+          }
+        } else if (imageTexture.meta.dataType === "<u2") {
+          if (imageTexture.type === "spect" || imageTexture.type === "pet") {
+            if (colorMap) {
+              MPRU2SPECT.draw(
+                t,
+                sampleCamera,
+                imageTexture.meta,
+                Imagewindow,
+                imageTexture.texture,
+                colorMap
+              );
+            }
+          } else {
+            if (colorMap) {
+              MPRU2CT.draw(
+                t,
+                sampleCamera,
+                imageTexture.meta,
+                Imagewindow,
+                imageTexture.texture,
+                colorMap
+              );
             }
           }
         }
@@ -569,7 +508,7 @@ export class TileClass {
         if (!gl) {
           return vec2.fromValues(0, 0);
         }
-        const t = DrawTargetTile.fromId(gl, this.tileKey);
+        const t = DrawTargetTile.fromId(gl, this.tileId);
         if (!t) {
           return vec2.fromValues(0, 0);
         }
@@ -595,13 +534,12 @@ export class TileClass {
 
     return (
       <div
-        data-tile-id={this.tileKey}
+        data-tile-id={this.tileId}
         style={{ position: "relative", height: "100%" }}
         onClick={() => {
-          setSelectedTile(this.tileKey);
+          // setSelectedTile(this.tileId);
         }}
       >
-        6666
         {infosElement(infoCollection.bottomLeft)}
         {infosElement(infoCollection.bottomRight)}
         {infosElement(infoCollection.topLeft)}

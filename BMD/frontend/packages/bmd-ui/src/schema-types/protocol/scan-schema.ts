@@ -23,7 +23,7 @@ export const ProcessSchema = z.object({
   description: z.string().nullable(),
 })
 
-export const scanItemSchema = z.object({
+export const  scanItemSchema = z.object({
   id: z.string().uuid(),
   name: z.string().nullable(),
   description: z.string().nullable(),
