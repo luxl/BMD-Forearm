@@ -20,11 +20,14 @@ public record ScanState
 
 public record BmdScanState
 {
+    public Guid ReconId { get; init; }
+    public Guid ScanId { get; init; }
+
     public bool IsBusy()
     {
         return this switch
         {
-            IdleState or ScanSucceedState or ScanFailedState  => false,
+            IdleState or StartingState or StartFailed or ScanSucceedState or ScanFailedState  => false,
             _ => true
         };
     }
@@ -48,41 +51,22 @@ public record BmdScanState
     }
 }
 
-public record IdleState : BmdScanState{}
+public record IdleState : BmdScanState { }
 
-public record StartingState : BmdScanState
-{
-    public Guid ScanId { get; init; }
-}
+public record StartingState : BmdScanState { }
 
-public record StartFailed
-{
-    public Guid ScanId { get; init; }
-}
+public record StartFailed: BmdScanState { }
 
-public record ScanningState : BmdScanState
-{
-    public Guid ScanId { get; init; }
-}
+public record ScanningState : BmdScanState { }
 
-public record PausedState : BmdScanState
-{
-    public Guid ScanId { get; init; }
-}
+public record PausedState : BmdScanState { }
 
-public record WaitingMachineStopState : BmdScanState
-{
-    public Guid ScanId { get; init; }
-}
+public record WaitingMachineStopState : BmdScanState { }
 
-public record ScanSucceedState : BmdScanState
-{
-    public Guid ScanId { get; init; }
-}
+public record ScanSucceedState : BmdScanState { }
 
 public record ScanFailedState : BmdScanState
 {
-    public Guid ScanId { get; init; }
     public int Code { get; init; }
     public string? ErrMsg { get; init; }
 }
@@ -90,11 +74,12 @@ public record ScanFailedState : BmdScanState
 
 public interface IScanFlow
 {
-    public void StartScan(Guid scanId, StartScanReq scanReq);
+    public void StartScan(Guid scanId, Guid reconId, StartScanReq scanReq);
     public void PauseCurrentScan(Guid scanId);
     public void ResumeCurrentScan(Guid scanId);
     public void StopCurrentScan(Guid scanId);
-    public IObservable<(List<RawImageData>, (RowScanFinished, StartScanReq))> RawImageDataStream();
+    public IObservable<(List<RawImageData>, ((Guid, RowScanFinished), StartScanReq))> RawImageDataStream();
     public IObservable<RowScanFinished> RowScanFinishedEvents();
     public IObservable<ScanResult> ScanResultEvents();
+    public IObservable<BmdScanState> ScanStateStream();
 }

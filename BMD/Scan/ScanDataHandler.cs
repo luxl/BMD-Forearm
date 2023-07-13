@@ -71,12 +71,13 @@ public class ScanDataHandler: IDisposable
         });
     }
 
-    private void CacheRawData((List<RawImageData>, (RowScanFinished, StartScanReq)) data)
+    private void CacheRawData((List<RawImageData>, ((Guid, RowScanFinished), StartScanReq)) data)
     {
-        _logger.LogInformation("cache data");
+        // _logger.LogInformation("cache data");
+        var (oneRowData, ((reconId, result), scanParam)) = data;
         try
         {
-            var key = data.Item2.Item1.ScanId;
+            var key = result.ScanId;
             if (_innerCache.ContainsKey(key))
             {
                 _innerCache[key].Data = _innerCache[key].Data.Append(data.Item1);

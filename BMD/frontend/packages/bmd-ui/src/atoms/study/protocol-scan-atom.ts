@@ -30,6 +30,7 @@ export const ProtocolTypeZh: Record<ProtocolType, string> = {
 
 export type ScanStatus =
   | "locating"
+  | "relocating"
   | "scanning"
   | "paused"
   // | "resuming"
@@ -51,9 +52,16 @@ export const CurrentScanStatusAtom = atom(get => {
   )
 }, (get, set, status: ScanStatus) => {
   const scanId = get(CurrentScanIdAtom)
+  const prev = get(CurrentScanStatusAtom)
+  const newStatus = match([prev, status])
+    .with(["relocating", "stopping"], () => {
+      return  "relocating" as ScanStatus
+    })
+    .with(["relocating", "failed"], ["relocating", "succeed"], () => "locating" as ScanStatus)
+    .otherwise(() => status)
   const s = pipe(
     get(ScanStatusAtom),
-    D.set(scanId, status)
+    D.set(scanId, newStatus)
   )
   set(ScanStatusAtom, s)
 })

@@ -39,7 +39,7 @@ public interface IReconFlow
 {
     public Task StopRecon();
     /// image of one row scan data
-    public IObservable<DoubleEnergyImage> OneRowBmdImageStream();
+    public IObservable<(Guid, DoubleEnergyImage)> OneRowBmdImageStream();
     /// one row by one row appended images
     public IObservable<DoubleEnergyImage> AccumulatedBmdImageStream();
     /// final image of a scan
