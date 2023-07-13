@@ -70,8 +70,8 @@ export const PositionAssistance: FC<{}> = () => {
             ({
               scanId: s.scan.id,
               type: s.scan.scanType,
-              // scanLength: s.scan.scanLengthMm,
-              scanLength: 1000,
+              scanLength:
+                s.scan.scanLengthMm === 0 ? 1000 : s.scan.scanLengthMm,
             }) as ScanQueueItem
         );
       })
