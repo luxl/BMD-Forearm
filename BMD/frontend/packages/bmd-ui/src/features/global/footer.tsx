@@ -7,7 +7,7 @@ import NetworkIcon from "@assets/icons/global/network.svg"
 import { Popover } from "antd"
 import Logout from "@assets/icons/global/logout.svg"
 import { DateTime } from "luxon"
-import {DeviceStatus, useDeviceStatusR} from "../../signalr/device-status-hook.ts";
+import { DeviceStatus, useDeviceStatusR } from "../../signalr/device-status-hook.ts";
 
 interface Item {
   key: string,
@@ -62,19 +62,7 @@ export const Footer: FC<{}> = () => {
       <Logout />
       {/* </Link> */}
     </div>
-    <StatusWatcher/>
-    {/*<div className={csn(style.list, "flex a-center j-center")}>*/}
-    {/*  {list.map(v => {*/}
-    {/*    const content = v.msg ? v.msg.map((m, i) => {*/}
-    {/*      return <div key={i} className={"footer-popover"}>{m.title}：{m.detail}</div>*/}
-    {/*    }) : ""*/}
-    {/*    return (<Popover content={v.msg ? <div>{content}</div> : ""} trigger="hover" key={v.key}>*/}
-    {/*      <div className={style.item}>*/}
-    {/*        {v.node}*/}
-    {/*      </div>*/}
-    {/*    </Popover>)*/}
-    {/*  })}*/}
-    {/*</div>*/}
+    <StatusWatcher />
     <div className={style.time}>
       {date + " " + week}
     </div>
@@ -87,7 +75,7 @@ export const StatusWatcher: FC = () => {
 
   useEffect(() => {
     const s = status$.subscribe({
-      next(v){
+      next(v) {
         setStatus(v)
       }
     })
@@ -104,20 +92,21 @@ export const StatusWatcher: FC = () => {
         </div>
       }>
         <div className={style.item}>
-          <BulbIcon/>
+          <BulbIcon />
         </div>
       </Popover>
-
-
-      <Popover>
+      <Popover content={
+        <div>
+          <div className={"footer-popover"}>{status ? "运动中" : "静止"}</div>
+        </div>
+      }>
         <div className={style.item}>
-          <SickbedIcon/>
+          <SickbedIcon />
         </div>
       </Popover>
-
       <Popover>
         <div className={style.item}>
-          <NetworkIcon/>
+          <NetworkIcon />
         </div>
       </Popover>
     </div>

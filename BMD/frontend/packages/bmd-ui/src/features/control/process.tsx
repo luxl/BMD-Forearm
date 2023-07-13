@@ -1,0 +1,120 @@
+import { QuestionCircleOutlined } from "@ant-design/icons"
+import { ControlStatusAtom, CurrentControlItemAtom, TimerListAtom, resetControlAtom, } from "@atoms/control/control-atom"
+import style from "@styles/pages/control/control.module.scss"
+import { Button, Modal, Progress } from "antd"
+import csn from "classnames"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { FC, useEffect, useState } from "react"
+import { match } from "ts-pattern"
+import { useLocation } from "wouter"
+
+export const ControlProcess: FC<{}> = () => {
+  const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
+  const [location, setLocation] = useLocation()
+  const [open, setOpen] = useState(false)
+  const [currentItem, setCurrentItem] = useAtom(CurrentControlItemAtom)
+  const reset = useSetAtom(resetControlAtom)
+  const [timerList, setTimerList] = useAtom(TimerListAtom)
+
+  const onStart = () => {
+    setControlStatus("firing")
+    setCurrentItem("启动")
+  }
+  const onBack = () => {
+    setLocation("/")
+  }
+  const onEnd = () => {
+    setOpen(true)
+  }
+  const onFinish = () => {
+    setControlStatus("init")
+    setCurrentItem("")
+    reset()
+  }
+
+  return <div className={csn(style.controlProcess, "flex  column")}>
+    {controlStatus === "init" ?
+      <InfoComponent onBack={onBack} onStart={onStart} />
+      : <FiringComponent onEnd={onEnd} onFinish={onFinish} />}
+    <Modal title="" className={style.modal} open={open}
+      onCancel={() => setOpen(false)}
+      onOk={() => {
+        setControlStatus("init")
+        setCurrentItem("")
+        setOpen(false)
+        timerList.map(v => clearInterval(v))
+        setTimeout(() => {
+          reset()
+          setTimerList([])
+        }, 500)
+      }}
+    >
+      <div className={csn(style.modalBox, "flex a-center column")}>
+        <div className={style.icon}>
+          <QuestionCircleOutlined />
+        </div>
+        <div className={style.title}>本次QA未执行完成，是否退出</div>
+      </div>
+    </Modal>
+  </div>
+}
+const InfoComponent: FC<{ onStart: () => void, onBack: () => void }> = ({ onStart, onBack }) => {
+  return <div className={csn("flex  column")}>
+    <div className={csn(style.systemDesc, "flex a-center")}>
+      <Progress type="circle" percent={100} className={style.processIcon} />
+      <div className={style.title}>系统状态：System is ready to measure patients（系统已准备好测量患者） </div>
+    </div>
+    <div className={csn(style.btns, "flex a-center j-end")}>
+      <Button className={csn(style.btn, style.cancel)} type="primary" size="large" onClick={onBack}>退出</Button>
+      <Button className={style.btn} type="primary" size="large" onClick={onStart}>开始</Button>
+    </div>
+  </div>
+}
+const FiringComponent: FC<
+  { onEnd: () => void, onFinish: () => void }
+> = ({ onEnd, onFinish }) => {
+  const currentControlItem = useAtomValue(CurrentControlItemAtom)
+  const controlStatus = useAtomValue(ControlStatusAtom)
+  const [percent, setPercent] = useState(0)
+
+  useEffect(() => {
+    if (controlStatus === "finished") return
+    match(currentControlItem)
+      .with("启动", () => changePercent(100 / 5))
+      .with("机械", () => changePercent(percent + (100 / 5)))
+      .with("X射线/探测器", () => changePercent(percent + (100 / 5)))
+      .with("校准", () => changePercent(percent + (100 / 5)))
+      .with("模型", () => changePercent(100))
+      .with("完成", () => () => { })
+      .otherwise(() => { })
+  }, [currentControlItem, controlStatus])
+
+  const changePercent = (total: number) => {
+    let num = percent
+    let timer = setInterval(() => {
+      num += 1
+      setPercent(num)
+      if (num >= total) {
+        clearInterval(timer)
+      }
+    }, 250)
+  }
+
+  return <div className={csn("flex  column")}>
+    <div className={csn(style.process, "")}>
+      <Progress percent={percent} size={20} status={percent === 100 ? "success" : "active"} />
+    </div>
+    {controlStatus === "finished" ?
+      <div className={csn(style.btns, "flex a-center j-end")}>
+        <Button className={csn(style.btn, style.cancel)} type="primary" size="large"
+          onClick={() => {
+
+          }}>取消</Button>
+        <Button className={style.btn} type="primary" size="large"
+          onClick={onFinish}>完成</Button>
+      </div> :
+      <div className={csn(style.btns, "flex a-center j-end")}>
+        <Button className={style.btn} type="primary" size="large" onClick={onEnd}>终止</Button>
+      </div>}
+  </div>
+}
