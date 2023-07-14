@@ -20,9 +20,9 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
           <Preview />
         </div>
       </div>
-      <div className={style.right}>
+      {/* <div className={style.right}>
         <PrintParams />
-      </div>
+      </div> */}
     </div>
   </div>
 }

@@ -6,12 +6,13 @@ html {
   font-size: 10px;
   box-sizing: border-box;
   line-height: 24px;
+  -webkit-print-color-adjust: exact;
 }
 div,
 p {
   box-sizing: border-box;
 }
-#root{
+#root {
   height: 100vh;
 }
 .app-content {
