@@ -27,7 +27,7 @@ module Image =
 
             let! meta = 
                 fromAsync(fun c -> 
-                    (localStorage :> IStorage).Image.Find.FindImageMetaAndBlobMetaByIdAsync(imgId,Nullable c)
+                    localStorage.Storage.Image.Find.FindImageMetaAndBlobMetaByIdAsync(imgId,Nullable c)
                 )
                 |> catch (fun () -> Results.NotFound())
 
@@ -47,7 +47,8 @@ module Image =
                 fromAsync(fun c -> 
                     task {
                         return! 
-                            (localStorage :> IStorage)
+                            localStorage
+                                .Storage
                                 .Image
                                 .Find
                                 .FindImageDataByIdAsync(imgId,Nullable c)                        
@@ -68,7 +69,7 @@ module Image =
 
             let! roi = 
                 fromAsync(fun c -> 
-                    (localStorage :> IStorage).Image.Find.FindImageRoiByIdAsync(imgId,Nullable c)
+                    localStorage.Storage.Image.Find.FindImageRoiByIdAsync(imgId,Nullable c)
                 )
                 |> catch (fun () -> Results.NotFound())
 
@@ -104,7 +105,8 @@ module Image =
                 fromAsync(fun c -> 
                     task {
                         return! 
-                            (localStorage.SubTodayDateDirectory() :> IStorage)
+                            localStorage.SubTodayDateDirectory()
+                                .Storage
                                 .Image
                                 .Save
                                 .SaveImageMetaAsync(imageMeta,Nullable c)
@@ -146,7 +148,8 @@ module Image =
                 fromAsync(fun c -> 
                     task {
                         return! 
-                            (localStorage.SubTodayDateDirectory() :> IStorage)
+                            localStorage.SubTodayDateDirectory()
+                                .Storage
                                 .Image
                                 .Save
                                 .SaveImageDataAsync(
@@ -154,7 +157,7 @@ module Image =
                                     DataStream = body
                                     Blob = {
                                         Id = imgId
-                                        BlobType = "Test"
+                                        BlobType = BlobType.HQLImage
                                         Description = null
                                     }
                                 }                                    
@@ -199,7 +202,8 @@ module Image =
                 fromAsync(fun c -> 
                     task {
                         return! 
-                            (localStorage.SubTodayDateDirectory() :> IStorage)
+                            localStorage.SubTodayDateDirectory()
+                                .Storage
                                 .Image
                                 .Save
                                 .SaveImageRoiAsync({
@@ -230,7 +234,8 @@ module Image =
                 fromAsync(fun c -> 
                     task {
                         return! 
-                            (localStorage :> IStorage)
+                            localStorage
+                                .Storage
                                 .Image
                                 .Delete
                                 .DeleteByIdAsync(imgId ,Nullable c)                        

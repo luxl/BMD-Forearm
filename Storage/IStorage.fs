@@ -21,7 +21,7 @@ module IStorage =
 
         type BlobParam = {
             Id : Guid
-            BlobType : string
+            BlobType : DataModel.Types.BlobType
             Description : string
         }
 
@@ -30,30 +30,30 @@ module IStorage =
             Blob : BlobParam
         }
 
-        type Saver = {
-            SaveAsync : SaverParameters * CancellationToken Nullable -> StorageSchema.Blob Task
-        }
+        type Saver = 
+            abstract member SaveAsync : SaverParameters * CancellationToken Nullable -> StorageSchema.Blob Task
 
-        type Deleter = {
-            DeleteByBlobIdAsync : Guid * CancellationToken Nullable -> Task
-        }
+
+        type Deleter = 
+            abstract member DeleteByBlobIdAsync : Guid * CancellationToken Nullable -> Task
+        
 
         type BlobFinderReturn = {
             Meta : BlobMeta 
             Stream : Stream
         }
 
-        type Finder = {
-            FindBlobMetaOnlyAsync : Guid * CancellationToken Nullable -> BlobMeta Task
-            FindBinaryDataOnlyAsync : Guid * CancellationToken Nullable -> Stream Task
-            FindBinaryByBlobIdAsync : Guid * CancellationToken Nullable -> BlobFinderReturn Task
-        }
+        type Finder = 
+            abstract member FindBlobMetaOnlyAsync : Guid * CancellationToken Nullable -> BlobMeta Task
+            abstract member FindBinaryDataOnlyAsync : Guid * CancellationToken Nullable -> Stream Task
+            abstract member FindBinaryByBlobIdAsync : Guid * CancellationToken Nullable -> BlobFinderReturn Task
+        
 
-        type StorageManager = {
-            Save : Saver
-            Delete : Deleter
-            Find : Finder
-        }
+        type StorageManager =
+            abstract member Save : Saver
+            abstract member Delete : Deleter
+            abstract member Find : Finder
+        
 
     module Image = 
         type ImageMeta = {
@@ -88,29 +88,29 @@ module IStorage =
             Blob : Blob.BlobMeta
         }
 
-        type Saver = {
-            SaveImageAsync : ImageSaverParameters * CancellationToken Nullable -> ImageSaverReturn Task
-            SaveImageMetaAsync : ImageMeta * CancellationToken Nullable -> ImageMeta Task
-            SaveImageDataAsync : Blob.SaverParameters * CancellationToken Nullable ->  StorageSchema.Blob Task
-            SaveImageRoiAsync : ImageRoiSaverParameters * CancellationToken Nullable -> ImageSchema.ImageRoi Task
-        }
+        type Saver = 
+            abstract member SaveImageAsync : ImageSaverParameters * CancellationToken Nullable -> ImageSaverReturn Task
+            abstract member SaveImageMetaAsync : ImageMeta * CancellationToken Nullable -> ImageMeta Task
+            abstract member SaveImageDataAsync : Blob.SaverParameters * CancellationToken Nullable ->  StorageSchema.Blob Task
+            abstract member SaveImageRoiAsync : ImageRoiSaverParameters * CancellationToken Nullable -> ImageSchema.ImageRoi Task
+        
 
-        type Deleter = {
-            DeleteByIdAsync : Guid * CancellationToken Nullable -> Task
-        }
+        type Deleter = 
+            abstract member DeleteByIdAsync : Guid * CancellationToken Nullable -> Task
+        
 
-        type Finder = {
-            FindImageByIdAsync : Guid * CancellationToken Nullable -> Wrapper Task
-            FindImageDataByIdAsync : Guid * CancellationToken Nullable -> Stream Task
-            FindImageMetaAndBlobMetaByIdAsync : Guid * CancellationToken Nullable -> ImageBlobMeta Task
-            FindImageRoiByIdAsync : Guid * CancellationToken Nullable -> ImageSchema.ImageRoi Task
-        }
+        type Finder = 
+            abstract member FindImageByIdAsync : Guid * CancellationToken Nullable -> Wrapper Task
+            abstract member FindImageDataByIdAsync : Guid * CancellationToken Nullable -> Stream Task
+            abstract member FindImageMetaAndBlobMetaByIdAsync : Guid * CancellationToken Nullable -> ImageBlobMeta Task
+            abstract member FindImageRoiByIdAsync : Guid * CancellationToken Nullable -> ImageSchema.ImageRoi Task
+        
 
-        type StorageManager = {
-            Save : Saver
-            Delete : Deleter
-            Find : Finder
-        }
+        type StorageManager = 
+            abstract member Save : Saver
+            abstract member Delete : Deleter
+            abstract member Find : Finder
+        
 
     module Disk =
         type Info = {
@@ -124,9 +124,9 @@ module IStorage =
             TotalSize : int64
             VolumeLabel : string
         }
-        type StorageManager = {
-            Info : unit -> Info
-        }
+        type StorageManager = 
+            abstract member Info : unit -> Info
+        
 
     type IStorage = 
         abstract member Disk : Disk.StorageManager

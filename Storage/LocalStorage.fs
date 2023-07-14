@@ -13,8 +13,9 @@ module LocalStorage =
         open DataModel.Types
         let private saver : Saver ManagerReader = fun readerEnv -> 
             //let storageContext = new StorageSchema.DataContext(readerEnv.DB)
-            {
-                SaveAsync = fun (param,cancel) -> 
+            { 
+                new Saver with
+                member _.SaveAsync (param,cancel) =
                     task {
                         let blob = param.Blob 
                         let id = blob.Id
@@ -25,7 +26,7 @@ module LocalStorage =
                         try
                             let blobMeta = new BlobMeta(
                                 Id = blob.Id,
-                                BlobType = blob.BlobType,
+                                BlobType = blob.BlobType.ToString(),
                                 Description = blob.Description,
                                 StorageLocation = fileToWriteTo,
                                 CreatedAt = DateTimeOffset.UtcNow
@@ -48,7 +49,8 @@ module LocalStorage =
         let private deleter : Deleter ManagerReader = fun readerEnv -> 
             let storageContext = new StorageSchema.DataContext(readerEnv.DB)
             {
-                DeleteByBlobIdAsync = fun (bid,cancel) -> 
+                new Deleter with
+                member _.DeleteByBlobIdAsync (bid,cancel) =
                     task {
                         let! blob = storageContext.Blobs.FindSingleAsync((fun b -> b.Id = bid), cancel.GetValueOrDefault())
                         
@@ -62,19 +64,21 @@ module LocalStorage =
         let private finder : Finder ManagerReader = fun readerEnv -> 
             let storageContext = new StorageSchema.DataContext(readerEnv.DB)
             {
-                FindBlobMetaOnlyAsync = fun (blobId,cancel) -> 
+                new Finder with
+
+                member _.FindBlobMetaOnlyAsync (blobId,cancel) =
                     task {
                         let! blob = storageContext.Blobs.FindSingleAsync((fun b -> b.Id = blobId), cancel.GetValueOrDefault())
                         return blob
                     }
 
-                FindBinaryDataOnlyAsync = fun (blobId,cancel) -> 
+                member _.FindBinaryDataOnlyAsync (blobId,cancel) =
                     task {
                         let! blob = storageContext.Blobs.FindSingleAsync((fun b -> b.Id = blobId), cancel.GetValueOrDefault())
                         return File.OpenRead(blob.StorageLocation) :> Stream
                     }
 
-                FindBinaryByBlobIdAsync = fun (blobId,cancel) -> 
+                member _.FindBinaryByBlobIdAsync (blobId,cancel) =
                     task {
                         let! blob = storageContext.Blobs.FindSingleAsync((fun b -> b.Id = blobId), cancel.GetValueOrDefault())
                         let fileStream = File.OpenRead(blob.StorageLocation)
@@ -87,9 +91,10 @@ module LocalStorage =
 
 
         let storageManager : StorageManager ManagerReader = fun readerEnv -> {
-            Save = saver readerEnv
-            Delete = deleter readerEnv
-            Find = finder readerEnv
+            new StorageManager with
+            member _.Save = saver readerEnv
+            member _.Delete = deleter readerEnv
+            member _.Find = finder readerEnv
         }
         
     module Image = 
@@ -100,7 +105,8 @@ module LocalStorage =
             //let storageContext = new StorageSchema.DataContext(readerEnv.DB)
             let blobStorage = Blob.storageManager readerEnv
             {
-                SaveImageAsync = fun (param,cancel) -> 
+                new Saver with
+                member _.SaveImageAsync (param,cancel) =
                     task {
                         let! saveBlob = blobStorage.Save.SaveAsync (param.ImageBlobParameters,cancel)
                         let imgId = saveBlob.Id
@@ -117,7 +123,7 @@ module LocalStorage =
                             Blob = saveBlob
                         }
                     }
-                SaveImageMetaAsync = fun (param,cancel) -> 
+                member _.SaveImageMetaAsync (param,cancel) =
                     task {
                         let img = param.Image
                         let affine = param.Affine
@@ -128,12 +134,12 @@ module LocalStorage =
                         return param
                     }
 
-                SaveImageDataAsync = fun (param,cancel) -> 
+                member _.SaveImageDataAsync (param,cancel) =
                     task {
                         return! blobStorage.Save.SaveAsync (param,cancel)
                     }
 
-                SaveImageRoiAsync = fun (param,cancel) -> 
+                member _.SaveImageRoiAsync (param,cancel) =
                     task {
 
                         let imgRoi = new ImageSchema.ImageRoi (
@@ -152,7 +158,8 @@ module LocalStorage =
             let blobStorage = Blob.storageManager readerEnv
             let imageContext = new ImageSchema.DataContext(readerEnv.DB)
             {
-                DeleteByIdAsync = fun (imgId,cancel) -> 
+                new Deleter with
+                member _.DeleteByIdAsync (imgId,cancel) =
                     task {
                         do! imageContext.Images.FullDeleteDbAsync(imgId, cancel.GetValueOrDefault())
                         do! blobStorage.Delete.DeleteByBlobIdAsync(imgId,cancel)
@@ -164,7 +171,8 @@ module LocalStorage =
             let blobStorage = Blob.storageManager readerEnv
             let imageContext = new ImageSchema.DataContext(readerEnv.DB)
             {
-                FindImageByIdAsync = fun (imgId,cancel) -> 
+                new Finder with
+                member _.FindImageByIdAsync (imgId,cancel) =
                     task {
                         let! blob = blobStorage.Find.FindBinaryByBlobIdAsync(imgId,cancel)
                         let! img = imageContext.Images.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
@@ -186,9 +194,9 @@ module LocalStorage =
                         return wrap
                     }
 
-                FindImageDataByIdAsync = fun (imgId,cancel) -> blobStorage.Find.FindBinaryDataOnlyAsync(imgId,cancel)
+                member _.FindImageDataByIdAsync (imgId,cancel) = blobStorage.Find.FindBinaryDataOnlyAsync(imgId,cancel)
 
-                FindImageMetaAndBlobMetaByIdAsync = fun (imgId,cancel) -> 
+                member _.FindImageMetaAndBlobMetaByIdAsync (imgId,cancel) =
                     task {
                         let! blob = blobStorage.Find.FindBlobMetaOnlyAsync(imgId,cancel)
                         let! img = imageContext.Images.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
@@ -210,7 +218,7 @@ module LocalStorage =
                         return imgBlobMeta
                     }
 
-                FindImageRoiByIdAsync = fun (imgId,cancel) -> 
+                member _.FindImageRoiByIdAsync (imgId,cancel) =
                     task {
                         let! roi = imageContext.ImageRois.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
                         return roi
@@ -218,16 +226,18 @@ module LocalStorage =
             }
 
         let storageManager : StorageManager ManagerReader = fun readerEnv -> {
-            Save = saver readerEnv
-            Delete = deleter readerEnv
-            Find = finder readerEnv
+            new StorageManager with
+            member _.Save = saver readerEnv
+            member _.Delete = deleter readerEnv
+            member _.Find = finder readerEnv
         }
 
     module Disk =
         open Disk
         let private diskManager : StorageManager ManagerReader = fun readerEnv ->
             {
-                Info = fun () ->  
+                new StorageManager with
+                member _.Info () =  
                     printfn $"{readerEnv.StorageDirectory.FullName}"
                     let rootDir = Directory.GetDirectoryRoot(readerEnv.StorageDirectory.FullName)
                     let drive = new DriveInfo(rootDir)
@@ -265,7 +275,10 @@ module LocalStorage =
             let dateString = today.ToString(dateFormat)
             this.SubDirectory(dateString)
 
-        interface IStorage with
+        member this.Storage = {
+            new IStorage with
             member _.Disk = Disk.storageManager env
             member _.Blob = Blob.storageManager env
             member _.Image = Image.storageManager env
+        }
+    

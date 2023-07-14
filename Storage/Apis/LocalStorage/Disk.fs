@@ -15,7 +15,7 @@ module Disk =
     let getDiskInfo =
         handler {
             let! localStorage = localStorage
-            return Results.Ok((localStorage :> IStorage).Disk.Info())
+            return Results.Ok(localStorage.Storage.Disk.Info())
         }
 
     type DiskApi<'a when 'a :> IEndpointRouteBuilder > = {
