@@ -113,7 +113,7 @@ export const ScanQueue: FC<{
               key={i}
               onClick={() => setSelectedScanId(v.scanId)}
             >
-              <div className={style.icon}>
+              <div className={csn(style.icon, "step-icon")}>
                 {match(v.type)
                   .with("LeftFemur", () => <LeftFemurIcon />)
                   .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
@@ -189,7 +189,7 @@ export const StepLine: FC<{
                 onSelectType ? onSelectType(v.type) : ""
               }}
             >
-              <div className={style.icon}>
+              <div className={csn(style.icon, "step-icon")}>
                 {match(v.type)
                   .with("LeftFemur", () => <LeftFemurIcon />)
                   .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
