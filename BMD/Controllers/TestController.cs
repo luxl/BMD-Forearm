@@ -1,27 +1,40 @@
 using BMD.Scan;
 using BMDControlClient;
 using DataModel;
+using DataModel.Types;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Storage;
 
 namespace BMD.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class TestController
+public class TestController : ControllerBase
 {
-    private readonly ScanTable.ScanTableClient _client;
-    private readonly ScanControlService _scanControlService;
-
+/*    private readonly ScanTable.ScanTableClient _client;
+    private readonly ScanControlService _scanControlService;*/
+    private readonly LocalStorage.LocalStorage localStorage;
 
     private BmdDb db;
-    public TestController(BmdDb db, ScanTable.ScanTableClient client, ScanControlService scanControlService)
+    public TestController(BmdDb db, /*ScanTable.ScanTableClient client, ScanControlService scanControlService,*/ IConfiguration config)
     {
         this.db = db;
-        _client = client;
-        _scanControlService = scanControlService;
-    }
+/*        _client = client;
+        _scanControlService = scanControlService;*/
+        var storePath = config
+            .GetSection("Storage")
+            .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
+        var storeDir = new DirectoryInfo(storePath);
 
+        localStorage = new LocalStorage.LocalStorage(
+        new(
+            dB: db,
+            storageDirectory: storeDir
+        ));
+
+    }
+/*
     [HttpGet("get-count")]
     [AllowAnonymous]
     public async Task<int> Test()
@@ -36,22 +49,25 @@ public class TestController
         var r = await _client.MoveScanTableAsync(new MoveScanTableReq { Position = 8 });
         Console.WriteLine(r.Code);
     }
-
+*/
     [HttpPost("test")]
-    public StorageSchema.Blob TestDb()
+    public async Task<IActionResult> TestDb(CancellationToken cancel)
     {
+        using var stream = Request.Body;
 
-        var x = new StorageSchema.Blob
-        {
-            Id = Guid.Parse("b6c7f406-fd84-46e8-8372-b2fcdee2d2ac"),
-            StorageLocation = "abc",
-            BlobType = "Test",
-            CreatedAt = DateTime.UtcNow,
-            Description = "Test",
-        };
+        var b = await localStorage.SubTodayDateDirectory().Storage.Blob.Save.SaveAsync(
+            new(
+                dataStream: stream,
+                blob: new(
+                    id: Guid.NewGuid(),
+                    blobType: BlobType.Unknown,
+                    description: null
+                )
+            ), cancel);
 
+        return Ok(b);
         // await x.InsertToDbAsync(db);
 
-        return x;
+        //return x;
     }
 }
