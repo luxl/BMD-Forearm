@@ -28,6 +28,7 @@ import {
 } from "react"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
 import { P, match } from "ts-pattern"
+import { useDebounceEffect } from "ahooks"
 
 type ScanQueueItem = {
   scanId: string
@@ -123,20 +124,24 @@ const PositionAssistanceItem: FC<{
   const images = useAtomValue(ImageDataAtom)
   const image = useMemo(() => images[scanItem.scanId], [scanItem, images])
 
-  useEffect(() => {
-    setTimeout(() => {
+  useDebounceEffect(
+    () => {
       if (tabKey === "image") {
         setRefreshConcern((r) => r + 1)
       }
-    }, 16)
-  }, [tabKey])
-  useEffect(() => {
-    setTimeout(() => {
+    },
+    [tabKey],
+    { wait: 16 },
+  )
+  useDebounceEffect(
+    () => {
       if (selectedScanId === scanItem.scanId) {
         setRefreshConcern((r) => r + 1)
       }
-    }, 16)
-  }, [selectedScanId])
+    },
+    [selectedScanId],
+    { wait: 16 },
+  )
   const tileAffine = useMemo(() => {
     if (!!image && !!scanItem) {
       return tileAffineByScanLength(image.meta, scanItem.scanLength)

@@ -10,7 +10,6 @@ import {
 import { ReplaySubject } from "rxjs"
 import { ImageState, TileComponent } from "./tile"
 import { mat4 } from "gl-matrix"
-import { tempImage } from "./utils"
 import { css } from "emotion"
 import { CameraRecord, CameraRecordAtom } from "@atoms/study/protocol-scan-atom"
 import { useWebGL2RenderingContext } from "./rx-hook"

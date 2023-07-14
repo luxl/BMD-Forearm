@@ -29,6 +29,7 @@ import { infosElement } from "./corner-info/info-position"
 import { ScoutImage2DCorrectGetValue } from "./scout-image2D-corrected-get-value"
 import { useDrawable } from "./rx-hook"
 import { CameraRecordAtom } from "@atoms/study/protocol-scan-atom"
+import { useDebounceEffect } from "ahooks"
 
 export enum OutsideBodyValue {
   OutSideBodyCtvalue = "1000.0",
@@ -318,101 +319,105 @@ export const TileComponent = ({
     }
   }, [studyInfo])
 
-  useEffect(() => {
-    if (!gl) {
-      return
-    }
-    const draw = (gl: WebGL2RenderingContext) => {
+  useDebounceEffect(
+    () => {
+      if (!gl) {
+        return
+      }
+      const draw = (gl: WebGL2RenderingContext) => {
+        const t = DrawTargetTile.fromId(gl, tileId)
+        if (!t) {
+          return
+        }
+
+        if (!MPRU2SPECT || !MPRI2SPECT || !MPRI2CT || !MPRU2CT) {
+          return
+        }
+
+        if (!imageTexture) {
+          return
+        }
+        // t.clear();
+
+        const sampleCamera = camera
+        if (!sampleCamera) {
+          return
+        }
+
+        if (imageTexture.meta.dataType === "<i2") {
+          if (imageTexture.type === "spect" || imageTexture.type === "pet") {
+            if (colorMap) {
+              MPRI2SPECT.draw(
+                t,
+                sampleCamera,
+                imageTexture.meta,
+                Imagewindow,
+                imageTexture.texture,
+                colorMap,
+              )
+            }
+          } else {
+            if (colorMap) {
+              MPRI2CT.draw(
+                t,
+                sampleCamera,
+                imageTexture.meta,
+                Imagewindow,
+                imageTexture.texture,
+                colorMap,
+              )
+            }
+          }
+        } else if (imageTexture.meta.dataType === "<u2") {
+          if (imageTexture.type === "spect" || imageTexture.type === "pet") {
+            if (colorMap) {
+              MPRU2SPECT.draw(
+                t,
+                sampleCamera,
+                imageTexture.meta,
+                Imagewindow,
+                imageTexture.texture,
+                colorMap,
+              )
+            }
+          } else {
+            if (colorMap) {
+              MPRU2CT.draw(
+                t,
+                sampleCamera,
+                imageTexture.meta,
+                Imagewindow,
+                imageTexture.texture,
+                colorMap,
+              )
+            }
+          }
+        }
+      }
       const t = DrawTargetTile.fromId(gl, tileId)
       if (!t) {
         return
       }
 
-      if (!MPRU2SPECT || !MPRI2SPECT || !MPRI2CT || !MPRU2CT) {
-        return
-      }
-
-      if (!imageTexture) {
-        return
-      }
-      // t.clear();
-
-      const sampleCamera = camera
-      if (!sampleCamera) {
-        return
-      }
-
-      if (imageTexture.meta.dataType === "<i2") {
-        if (imageTexture.type === "spect" || imageTexture.type === "pet") {
-          if (colorMap) {
-            MPRI2SPECT.draw(
-              t,
-              sampleCamera,
-              imageTexture.meta,
-              Imagewindow,
-              imageTexture.texture,
-              colorMap,
-            )
-          }
-        } else {
-          if (colorMap) {
-            MPRI2CT.draw(
-              t,
-              sampleCamera,
-              imageTexture.meta,
-              Imagewindow,
-              imageTexture.texture,
-              colorMap,
-            )
-          }
-        }
-      } else if (imageTexture.meta.dataType === "<u2") {
-        if (imageTexture.type === "spect" || imageTexture.type === "pet") {
-          if (colorMap) {
-            MPRU2SPECT.draw(
-              t,
-              sampleCamera,
-              imageTexture.meta,
-              Imagewindow,
-              imageTexture.texture,
-              colorMap,
-            )
-          }
-        } else {
-          if (colorMap) {
-            MPRU2CT.draw(
-              t,
-              sampleCamera,
-              imageTexture.meta,
-              Imagewindow,
-              imageTexture.texture,
-              colorMap,
-            )
-          }
-        }
-      }
-    }
-    const t = DrawTargetTile.fromId(gl, tileId)
-    if (!t) {
-      return
-    }
-
-    t.asDrawTarget()
-    // gl.clearColor(0, 0, 0, 0)
-    // gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-    draw(gl)
-  }, [
-    gl,
-    camera,
-    imageTexture,
-    MPRI2SPECT,
-    MPRI2CT,
-    MPRU2SPECT,
-    MPRU2CT,
-    Imagewindow,
-    colorMap,
-    refreshConcern,
-  ])
+      t.asDrawTarget()
+      // gl.clearColor(0, 0, 0, 0)
+      // gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+      draw(gl)
+    },
+    [
+      gl,
+      camera,
+      imageTexture,
+      MPRI2SPECT,
+      MPRI2CT,
+      MPRU2SPECT,
+      MPRU2CT,
+      Imagewindow,
+      colorMap,
+      refreshConcern,
+    ],
+    { wait: 16 },
+  )
 
   useEffect(() => {
     console.log("initial")
