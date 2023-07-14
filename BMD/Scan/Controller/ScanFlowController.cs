@@ -25,7 +25,10 @@ public class ScanFlowController: ControllerBase
             TubeVoltage = 100,
             TubeCurrent = 4
         };
-        _scanControlService.StartScan(scanId, scanReq);
+        // because one scan can be re-scan for any times, to identify each scan, using a uuid, and call it reconId
+        // the 'reconId' can also be used as the actual recon id if necessary
+        var reconId = Guid.NewGuid();
+        _scanControlService.StartScan(scanId, reconId, scanReq);
     }
 
     [HttpPost("{scanId:guid}/pause")]
