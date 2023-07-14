@@ -64,7 +64,7 @@ const ReportTemplate: FC<{
         <div className={csn(style.item)}> 出生日期：1991-01-02</div>
         <div className={csn(style.item)}> 检查部位：左前臂尺桡骨远端</div>
       </div>
-      <div className={csn(style.base, "flex a-center j-between")}>
+      <div className={csn(style.base, style.half, "flex a-center")}>
         <div className={csn(style.item)}> 族裔：</div>
         <div className={csn(style.item)}> 风险因素：</div>
       </div>
@@ -163,7 +163,8 @@ const TableISCD: FC<{}> = ({ }) => {
           <div className={style.td}>1.050</div>
           <div className={style.td}>-3.4</div>
           <div className={style.td}>1.0</div>
-          <div className={style.td}>若z值{">"}-2.0;则骨密度在同龄人范围</div>
+          {/* <div className={style.td}>若z值{">"}-2.0;则骨密度在同龄人范围</div> */}
+          <div className={style.td}>若z值{"<"}=-2.0;则骨密度低于同龄人</div>
         </div>
       })}
     </div>
