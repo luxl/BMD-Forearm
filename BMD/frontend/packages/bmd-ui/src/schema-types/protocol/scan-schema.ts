@@ -97,3 +97,17 @@ export const ScanResultSchema = z.object({
   Code: z.number(),
   Description: z.string()
 })
+
+export const ServerScanStateSchema = z.object({
+  ScanId: z.string().uuid(),
+  State: z.enum([
+    "idle",
+    "starting",
+    "start-failed",
+    "scanning",
+    "paused",
+    "waiting-stop",
+    "succeed",
+    "failed"
+  ])
+})

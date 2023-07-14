@@ -1,14 +1,11 @@
 ﻿using BMD.Controllers.Protocol;
 using BMD.Controllers.Scan;
 using BMD.Controllers.Tool;
-using BMDControlClient;
 using Database.Tools;
 using DataModel;
 using LinqToDB;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
-using System;
 using System.Linq.Dynamic.Core;
 using System.Text;
 using static DataModel.PatientSchema;
@@ -39,7 +36,7 @@ public class StudyController : ControllerBase
 
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpStudy))]
-    public async Task<IActionResult> GetStudy([FromRoute] Guid id,  CancellationToken cancel, [FromQuery] bool? containScanResult = true)
+    public async Task<IActionResult> GetStudy([FromRoute] Guid id, CancellationToken cancel, [FromQuery] bool? containScanResult = true)
     {
         var study = await db.Study.Studies.FindAsync(id, cancel);
         if (study == null)
@@ -83,6 +80,7 @@ public class StudyController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpStudy))]
     public async Task<IActionResult> AddStudy([FromBody] HttpStudy httpStudy, CancellationToken cancel)
     {
+        using var transaction = await db.BeginTransactionAsync(cancel);
         var study = await httpStudy.ToStudy(db, cancel);
         //Check Operator ID for User
         var user = (await _userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
@@ -99,23 +97,32 @@ public class StudyController : ControllerBase
 
             study.RiskFactorId = riskFactorId;
 
-            await study.InsertToDbAsync(db, cancel);
-            return Ok(study.ToHttpStudy(null));
+            /*            await study.InsertToDbAsync(db, cancel);
+                        return Ok(study.ToHttpStudy(null));*/
         }
 
         await study.InsertToDbAsync(db, cancel);
         await study.InitProcess(db, cancel);
-        
-        return Ok(study.ToHttpStudy(null));
+
+        var result = study.ToHttpStudy(null);
+        await transaction.CommitAsync(cancel);
+
+        return Ok(result);
     }
 
     [HttpPost("{id}/add/protocol/{index}")]
     public async Task<IActionResult> AddProtocolToStudy([FromRoute] Guid id, [FromRoute] int index, [FromBody] HttpHQLProtocol httpHqlProtocol, CancellationToken cancel)
     {
+
         var protocol = httpHqlProtocol.ToProtocol();
+
+        using var transaction = await db.BeginTransactionAsync(cancel);
+
         await protocol.InsertAndBindStudyToDbAsync(id, index, db, cancel);
         var p = await db.Process.StudyProcesses.FindByStudyId(id).SingleAsync(cancel);
-        await p.UpdateStatusAsync($"AddProtocolToStudy {index} {httpHqlProtocol.Id}", db,cancel);
+        await p.UpdateStatusAsync($"AddProtocolToStudy {index} {httpHqlProtocol.Id}", db, cancel);
+
+        await transaction.CommitAsync(cancel);
         return Ok();
     }
 
@@ -129,11 +136,13 @@ public class StudyController : ControllerBase
         {
             return NotFound();
         }
+        using var transaction = await db.BeginTransactionAsync(cancel);
 
         var copy = await protocol.CopyAndBindStudyAsync(Guid.NewGuid(), id, index, db, cancel);
         await protocol.InsertAndBindStudyToDbAsync(id, index, db, cancel);
         var p = await db.Process.StudyProcesses.FindByStudyId(id).SingleAsync(cancel);
         await p.UpdateStatusAsync($"CopyProtocolToStudy {index} {copy.Id}", db, cancel);
+        await transaction.CommitAsync(cancel);
         return Ok(copy);
     }
 
@@ -147,12 +156,13 @@ public class StudyController : ControllerBase
         {
             return NotFound();
         }
-       
+        using var transaction = await db.BeginTransactionAsync(cancel);
+
         var copy = await protocol.CopyAndBindStudyAsLastAsync(Guid.NewGuid(), id, db, cancel);
 
         var p = await db.Process.StudyProcesses.FindByStudyId(id).SingleAsync(cancel);
         await p.UpdateStatusAsync($"CopyProtocolToStudyLast {copy.Id}", db, cancel);
-
+        await transaction.CommitAsync(cancel);
         return Ok(copy);
     }
     [HttpPut]
@@ -164,10 +174,15 @@ public class StudyController : ControllerBase
         }
 
         var study = await httpStudy.ToStudy(db, cancel);
+
+        using var transaction = await db.BeginTransactionAsync(cancel);
+
         await study.UpdateDbAsync(db, cancel);
 
         var p = await db.Process.StudyProcesses.FindByStudyId(httpStudy.Id).SingleAsync(cancel);
         await p.UpdateStatusAsync($"UpdateStudy", db, cancel);
+
+        await transaction.CommitAsync(cancel);
         return Ok();
     }
 
@@ -179,9 +194,12 @@ public class StudyController : ControllerBase
         {
             return NotFound();
         }
-
         var p = await study.GetStudyProcess(db, cancel);
+
+        using var transaction = await db.BeginTransactionAsync(cancel);
+
         await p.SetCancelAsync(db, cancel);
+        await transaction.CommitAsync(cancel);
         return Ok();
     }
 
@@ -195,7 +213,12 @@ public class StudyController : ControllerBase
         }
 
         var p = await study.GetStudyProcess(db, cancel);
+
+        using var transaction = await db.BeginTransactionAsync(cancel);
+
         await p.SetFinishedAsync(db, cancel);
+
+        await transaction.CommitAsync(cancel);
         return Ok();
     }
 
@@ -209,8 +232,11 @@ public class StudyController : ControllerBase
             return NotFound();
         }
 
+        using var transaction = await db.BeginTransactionAsync(cancel);
+
         await study.FullDeleteDbAsync(db, cancel);
 
+        await transaction.CommitAsync(cancel);
         return Ok();
     }
 }

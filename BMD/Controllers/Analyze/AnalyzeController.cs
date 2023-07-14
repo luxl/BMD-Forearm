@@ -1,7 +1,6 @@
 ﻿using BMD.Controllers.Tool;
 using Database.Tools;
 using DataModel;
-using DataModel.Types;
 using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Dynamic.Core;
@@ -58,10 +57,13 @@ public class AnalyzeController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpAnalyze))]
     public async Task<IActionResult> AddAnalyze([FromBody] AnalysisSchema.Analysis analysis, CancellationToken cancel)
     {
+        using var transaction = await db.BeginTransactionAsync(cancel);
+
         await analysis.InsertToDbAsync(db, cancel);
         var ap = await analysis.InitProcess(db, cancel);
         var p = await ap.GetProcess(db, cancel);
-        return Ok(analysis.ToHttpAnalyze(ap.ToHttpAnalyzeProcess(p),null));
+        await transaction.CommitAsync(cancel);
+        return Ok(analysis.ToHttpAnalyze(ap.ToHttpAnalyzeProcess(p), null));
     }
 
     [HttpPut]
@@ -73,10 +75,12 @@ public class AnalyzeController : ControllerBase
             return NotFound();
         }
 
+        using var transaction = await db.BeginTransactionAsync(cancel);
+
         await analysis.UpdateDbAsync(db, cancel);
         var ap = await analysis.GetAnalisisProcess(db, cancel);
         await ap.UpdateStatusAsync("Update", db, cancel);
-
+        await transaction.CommitAsync(cancel);
         return Ok();
     }
     [HttpPut("{id}/cancel")]
@@ -91,19 +95,21 @@ public class AnalyzeController : ControllerBase
         }
 
         var proc = await db.Process.AnalysisProcesses.FindByAnalysisId(id).SingleAsync(cancel);
+        using var transaction = await db.BeginTransactionAsync(cancel);
         if (proc == null)
         {
             var analysisProcesses = await analisis.InitProcess(db, cancel);
             await analysisProcesses.SetCancelAsync(db, cancel);
-            return Ok();
         }
         else
         {
             var p = await proc.GetProcess(db, cancel);
             await p.SetCancelAsync(db, cancel);
-            return Ok();
         }
+        await transaction.CommitAsync(cancel);
+        return Ok();
     }
+
     [HttpPut("{id}/end")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> EndAnalyze([FromRoute] Guid id, CancellationToken cancel)
@@ -116,17 +122,18 @@ public class AnalyzeController : ControllerBase
         }
 
         var proc = await db.Process.AnalysisProcesses.FindByAnalysisId(id).SingleAsync(cancel);
-        if(proc == null)
+        using var transaction = await db.BeginTransactionAsync(cancel);
+        if (proc == null)
         {
             var analysisProcesses = await analisis.InitProcess(db, cancel);
-            await analysisProcesses.SetFinishedAsync(db,cancel);
-            return Ok();
+            await analysisProcesses.SetFinishedAsync(db, cancel);
         }
-        else 
+        else
         {
             await proc.SetFinishedAsync(db, cancel);
-            return Ok();
         }
+        await transaction.CommitAsync(cancel);
+        return Ok();
     }
 
     [HttpDelete("{id}")]
@@ -139,7 +146,11 @@ public class AnalyzeController : ControllerBase
         {
             return NotFound();
         }
+        using var transaction = await db.BeginTransactionAsync(cancel);
+
         await res.FullDeleteDbAsync(db, cancel);
+        await transaction.CommitAsync(cancel);
+
         return Ok();
     }
 
@@ -152,10 +163,14 @@ public class AnalyzeController : ControllerBase
             Id = id,
             Result = resultJson
         };
+        using var transaction = await db.BeginTransactionAsync(cancel);
+
         await analyzeResult.InsertToDbAsync(db, cancel);
 
         var ap = await db.Process.AnalysisProcesses.FindByAnalysisId(id).SingleAsync(cancel);
         await ap.UpdateStatusAsync("Submit Result", db, cancel);
+        await transaction.CommitAsync(cancel);
+
         return Ok();
     }
 
@@ -173,10 +188,14 @@ public class AnalyzeController : ControllerBase
             Id = id,
             Result = resultJson
         };
+        using var transaction = await db.BeginTransactionAsync(cancel);
+
         await analyzeResult.UpdateDbAsync(db, cancel);
 
         var ap = await db.Process.AnalysisProcesses.FindByAnalysisId(id).SingleAsync(cancel);
         await ap.UpdateStatusAsync("Update Result", db, cancel);
+        await transaction.CommitAsync(cancel);
+
         return Ok();
     }
 
@@ -190,7 +209,11 @@ public class AnalyzeController : ControllerBase
         {
             return NotFound();
         }
+        using var transaction = await db.BeginTransactionAsync(cancel);
+
         await res.DeleteDbAsync(db, cancel);
+        await transaction.CommitAsync(cancel);
+
         return Ok();
     }
 }

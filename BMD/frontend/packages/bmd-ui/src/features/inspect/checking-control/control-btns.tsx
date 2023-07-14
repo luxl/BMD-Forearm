@@ -11,7 +11,7 @@ import {
   SelectedScanIdAtom,
   getProtocolDetailFromResult
 } from "@atoms/study/protocol-scan-atom";
-import {A, AO, D, O, pipe} from "@mobily/ts-belt";
+import {A, AR, D, O, pipe, R} from "@mobily/ts-belt";
 import style from "@styles/features/inspect/check-control.module.scss";
 import { Button, message } from "antd";
 import csn from "classnames";
@@ -19,11 +19,13 @@ import { useAtom, useAtomValue,useSetAtom } from "jotai";
 import {FC, useEffect, useMemo, useState} from "react";
 import { match } from "ts-pattern";
 import {useServerEventsR} from "../../../signalr/server-events-hook.ts";
-import {ScanResultSchema} from "@schema/protocol/scan-schema.ts";
+import {ServerScanStateSchema} from "@schema/protocol/scan-schema.ts";
+import {distinctUntilChanged} from "rxjs"
+import {deepEqual} from "fast-equals";
 
 const PreScanGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
-  const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  // const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
   const [isRequestStatus, setRequestStatus] = useState(false)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
 
@@ -40,7 +42,7 @@ const PreScanGroup: FC = () => {
           )),
         )
         if (scan && scan.scanMode) {
-          const updateScan = AO.make(scanApiClient.setScan({
+          const updateScan = AR.make(scanApiClient.setScan({
             id: scan.id,
             name: scan.name,
             description: scan.description,
@@ -52,14 +54,16 @@ const PreScanGroup: FC = () => {
 
           const s = pipe(
             updateScan,
-            AO.flatMap(() => AO.make(scanFlowApiClient.scanFlowStart(undefined, { params: { scanId: currentScanId } }))),
+            AR.flatMap(() => AR.make(scanFlowApiClient.scanFlowStart(undefined, { params: { scanId: currentScanId } }))),
           )
-          if (AO.isSome(s)) {
-            setScanStatus("scanning")
-          }else {
+
+          const x = await s;
+          if (R.isError(x)) {
             message.error("开始扫描失败")
-            setRequestStatus(false)
           }
+          setRequestStatus(false)
+        }else {
+          message.error("扫描模式为空")
         }
       }}
     >开始扫描</Button>
@@ -68,12 +72,12 @@ const PreScanGroup: FC = () => {
 
 const ScanningGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
-  const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  // const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
 
   return <>
     <Button className={csn(style.btn, style.primary)} type="primary" size="large" icon={<PauseCircleOutlined />}
       onClick={async () => {
-        setScanStatus("paused")
+        // setScanStatus("paused")
         await scanFlowApiClient.scanFlowPause(undefined, { params: { scanId: currentScanId } })
           .catch(err => {
             message.error("暂停扫描错误", err.message)
@@ -90,7 +94,7 @@ const ScanPausedGroup: FC = () => {
   return <>
     <Button className={csn(style.btn, style.default)} type="default" size="large" icon={<PlayCircleOutlined />}
       onClick={async () => {
-        setScanStatus("scanning")
+        // setScanStatus("scanning")
         await scanFlowApiClient.scanFlowResume(undefined, { params: { scanId: currentScanId } })
           .catch(err => {
             message.error("继续扫描错误", err.message)
@@ -100,8 +104,8 @@ const ScanPausedGroup: FC = () => {
 
     <Button className={csn(style.btn, style.default)} type="default" size="large" icon={<ControlPositionIcon />}
       onClick={async () => {
-        setScanStatus("locating")
         await scanFlowApiClient.scanFlowStop(undefined, { params: { scanId: currentScanId } })
+          .then(() => setScanStatus("relocating"))
           .catch(err => {
             message.error("重新定位错误", err.message)
           })
@@ -110,7 +114,7 @@ const ScanPausedGroup: FC = () => {
 
     <Button className={csn(style.btn, style.default)} type="default" size="large" icon={<ScanFinishIcon />}
       onClick={async () => {
-        setScanStatus("succeed")
+        // setScanStatus("succeed")
         await scanFlowApiClient.scanFlowStop(undefined, { params: { scanId: currentScanId } })
           .catch(err => {
             message.error("完成扫描错误", err.message)
@@ -164,22 +168,34 @@ const ScanFinishedGroup: FC = () => {
 
 export const ControlBtns: FC<{}> = () => {
   const [currentScanStatus, setCurrentStatus] = useAtom(CurrentScanStatusAtom)
-  const scanResultEvent$ = useServerEventsR("scan-result", ScanResultSchema)
+
+  // use backend scan state as our ui state, to make sure they are the same
+  const serverStateEvent$ = useServerEventsR("server-scan-state", ServerScanStateSchema)
   useEffect(() => {
-    const s = scanResultEvent$.subscribe({
-      next(r) {
-        match(r.Code)
-          .with(0, () => setCurrentStatus("succeed"))
-          .otherwise(() => setCurrentStatus("failed"))
+    const s = serverStateEvent$
+      .pipe(
+        distinctUntilChanged((prev, curr) => deepEqual(prev, curr))
+      )
+      .subscribe({
+      next(v){
+        // console.log("server scan state", v.State)
+        match(v.State)
+          .with("idle", "starting", "start-failed", () => setCurrentStatus("locating"))
+          .with("scanning", () => setCurrentStatus("scanning"))
+          .with("paused", () => setCurrentStatus("paused"))
+          .with("waiting-stop", () => setCurrentStatus("stopping"))
+          .with("succeed", () => setCurrentStatus("succeed"))
+          .with("failed", () => setCurrentStatus("failed"))
+          .exhaustive()
       }
     })
     return () => s.unsubscribe()
-  }, [scanResultEvent$, setCurrentStatus])
+  }, [serverStateEvent$, setCurrentStatus])
 
   return <div className={style.controlBtns}>
     {
       match(currentScanStatus)
-        .with("locating", () => <PreScanGroup />)
+        .with("locating", "relocating", () => <PreScanGroup />)
         .with("scanning", () => <ScanningGroup />)
         .with("stopping", () => <ScanPausedGroup />)
         .with("paused", () => <ScanPausedGroup />)

@@ -29,6 +29,7 @@ const defaultPatientItem: PatientStudyItem = {
   currentWeight: 0,
   currentHeight: 0,
   contactPhoneNumber: "",
+  studies: null,
   riskFactor: {
     id: "",
     reportDate: null,

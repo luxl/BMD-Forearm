@@ -22,21 +22,22 @@ public class ReconService: IReconFlow
         throw new NotImplementedException();
     }
 
-    public IObservable<DoubleEnergyImage> OneRowBmdImageStream()
+    public IObservable<(Guid, DoubleEnergyImage)> OneRowBmdImageStream()
     {
         return _scanService.RawImageDataStream().SelectMany(rowData =>
         {
+            var (oneRowData, ((reconId, result), scanParam)) = rowData;
             // if this row data result is not successful, then do not do recon
-            if (rowData.Item2.Item1.Code != 0)
+            if (result.Code != 0)
             {
-                return Observable.Empty<DoubleEnergyImage>();
+                return Observable.Empty< (Guid, DoubleEnergyImage)>();
             }
             
             return Observable.FromAsync(async () => await _reconExecutor.DoRecon(rowData.Item1, new ScanContext
             {
-                ScanParam = rowData.Item2.Item2,
-                RowScanResult = rowData.Item2.Item1
-            }));
+                ScanParam = scanParam,
+                RowScanResult = result
+            })).Select(img => (reconId, img));
         }).Publish().RefCount();
     }
 
@@ -158,11 +159,11 @@ public class ReconService: IReconFlow
     public IObservable<DoubleEnergyImage> AccumulatedBmdImageStream()
     {
         return OneRowBmdImageStream()
-            .GroupBy(img => img.ScanId)
+            .GroupBy(tuple =>  tuple.Item1)
             .Select(imgs =>
             {
                 // todo: append new row image to make new image
-                return imgs.Scan(MakeEmptyDoubleEnergyImage(), MergeDoubleEnergyImage);
+                return imgs.Select((tuple => tuple.Item2)).Scan(MakeEmptyDoubleEnergyImage(), MergeDoubleEnergyImage);
             })
             .Switch().Publish().RefCount();
     }
