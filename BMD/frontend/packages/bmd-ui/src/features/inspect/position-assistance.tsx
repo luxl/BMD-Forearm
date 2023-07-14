@@ -54,20 +54,6 @@ export const PositionAssistance: FC<{}> = () => {
     }
   }, [realTimeImage])
 
-  useEffect(() => {
-    // scanApiClient
-    //   .getScanImage({ params: { scanId: selectedScanId } })
-    //   .then((d) => {
-    //     const i = doubleEnergyImageToImageState(d);
-    //     setImages((is) => ({
-    //       [selectedScanId]: i,
-    //       ...is,
-    //     }));
-    //   })
-    //   .catch((e) => console.error(e));
-    console.log("selectedScanId: ", selectedScanId)
-  }, [selectedScanId])
-
   const scanItems = useMemo(() => {
     return match(protocolDetails)
       .with(ADR.CompleteOk(P.select()), (p) => {

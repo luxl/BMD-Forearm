@@ -34,7 +34,7 @@ public class ScanFlowController: ControllerBase
         }
         catch (Exception e)
         {
-            throw new Exception("Failed to get scan mode, not exit");
+            throw new Exception("Failed to get scan mode, not exit", e);
         }
         
         var scanReq = new StartScanReq

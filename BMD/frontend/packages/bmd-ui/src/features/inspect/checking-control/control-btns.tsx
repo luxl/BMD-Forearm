@@ -29,7 +29,7 @@ import { distinctUntilChanged } from "rxjs"
 import { deepEqual } from "fast-equals"
 
 const PreScanGroup: FC = () => {
-  const currentScanId = useAtomValue(CurrentScanIdAtom)
+  const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
   // const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
   const [isRequestStatus, setRequestStatus] = useState(false)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
@@ -241,7 +241,7 @@ const ScanFinishedGroup: FC = () => {
 }
 
 export const ControlBtns: FC<{}> = () => {
-  const [currentScanId] = useAtomValue(CurrentScanIdAtom)
+  const currentScanId = useAtomValue(CurrentScanIdAtom)
   const [currentScanStatus, setCurrentStatus] = useAtom(CurrentScanStatusAtom)
 
   // use backend scan state as our ui state, to make sure they are the same
@@ -254,20 +254,19 @@ export const ControlBtns: FC<{}> = () => {
       .pipe(distinctUntilChanged((prev, curr) => deepEqual(prev, curr)))
       .subscribe({
         next(v) {
-          if (v.ScanId !== currentScanId) {
-            return
+          if (currentScanId === v.ScanId) {
+            // console.log("server scan state", v.State)
+            match(v.State)
+              .with("idle", "starting", "start-failed", () =>
+                setCurrentStatus("locating"),
+              )
+              .with("scanning", () => setCurrentStatus("scanning"))
+              .with("paused", () => setCurrentStatus("paused"))
+              .with("waiting-stop", () => setCurrentStatus("stopping"))
+              .with("succeed", () => setCurrentStatus("succeed"))
+              .with("failed", () => setCurrentStatus("failed"))
+              .exhaustive()
           }
-          // console.log("server scan state", v.State)
-          match(v.State)
-            .with("idle", "starting", "start-failed", () =>
-              setCurrentStatus("locating"),
-            )
-            .with("scanning", () => setCurrentStatus("scanning"))
-            .with("paused", () => setCurrentStatus("paused"))
-            .with("waiting-stop", () => setCurrentStatus("stopping"))
-            .with("succeed", () => setCurrentStatus("succeed"))
-            .with("failed", () => setCurrentStatus("failed"))
-            .exhaustive()
         },
       })
     return () => s.unsubscribe()
