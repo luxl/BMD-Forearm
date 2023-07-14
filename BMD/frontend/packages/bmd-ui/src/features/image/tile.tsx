@@ -2,11 +2,9 @@ import { DrawTargetTile, texture$ } from "@chongming/imagew";
 import { MPRImage } from "./mpr-image";
 import { ColorMapType, colorize } from "./colormap";
 import {
-  DataType,
   ImageMeta,
   ImageOrder,
   Modality,
-  makeArray,
   orderNumberToOther,
   parseImageOrder,
 } from "./utils";
