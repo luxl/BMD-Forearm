@@ -135,6 +135,7 @@ export const UpdateProtocolByScanAtom = atom(
 export const AllProtocolTemplateAtom = atom<ProtocolItem[]>([])
 
 export const resetScanAtom = atom(null, (get, set) => {
+  set(SelectedScanIdAtom, RESET)
   set(CurrentScanIdAtom, RESET)
   set(ScanStatusAtom, RESET)
   set(ProtocolDetailsAtom, RESET)

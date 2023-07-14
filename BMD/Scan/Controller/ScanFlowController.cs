@@ -1,4 +1,6 @@
 using BMDControlClient;
+using DataModel;
+using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BMD.Scan.Controller;
@@ -8,22 +10,40 @@ namespace BMD.Scan.Controller;
 public class ScanFlowController: ControllerBase
 {
     private readonly IScanFlow _scanControlService;
+    private readonly BmdDb _db;
 
-    public ScanFlowController(IScanFlow scanControlService)
+    public ScanFlowController(IScanFlow scanControlService, BmdDb db)
     {
         _scanControlService = scanControlService;
+        _db = db;
     }
 
     [HttpPost("{scanId:guid}/start")]
-    public void StartScan(Guid scanId)
+    public async Task StartScan(Guid scanId, CancellationToken cancellationToken)
     {
+        var scan = await _db.Scan.Scans.FindAsync(scanId, cancellationToken);
+        if (scan is null)
+        {
+            throw new Exception($"Scan not found for id: {scanId}");
+        }
+
+        ScanSchema.ScanMode mode;
+        try
+        {
+            mode = await scan.Modes(_db).Where(s => s.Id == scan.FinalScanModeId).SingleAsync(cancellationToken);
+        }
+        catch (Exception e)
+        {
+            throw new Exception("Failed to get scan mode, not exit", e);
+        }
+        
         var scanReq = new StartScanReq
         {
             ScanId = scanId.ToString(),
-            ScanWidth = 180,
-            ScanLength = 380,
-            TubeVoltage = 100,
-            TubeCurrent = 4
+            ScanWidth = (float)scan.ScanWidthMm,
+            ScanLength = (float)scan.ScanLengthMm,
+            TubeVoltage = (float)mode.TubeVoltageKv,
+            TubeCurrent = (float)mode.TubeCurrentMa
         };
         // because one scan can be re-scan for any times, to identify each scan, using a uuid, and call it reconId
         // the 'reconId' can also be used as the actual recon id if necessary
