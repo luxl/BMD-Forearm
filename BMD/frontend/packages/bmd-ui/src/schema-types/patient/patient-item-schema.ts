@@ -28,6 +28,7 @@ export const patientItemSchema = z.object({
   currentHeight: z.number(),
   currentWeight: z.number(),
   birthday: luxonDate.nullable(),
+  inspectTime: luxonDate.nullable(),
   race: Race,
   contactPhoneNumber: z.string().nullable(),
   address: z.string().nullable(),
