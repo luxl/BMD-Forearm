@@ -1,19 +1,17 @@
 import { scanApiClient } from "@api/scan-api"
 import {
-  CurrentScanIdAtom,
   getProtocolDetailFromResult,
   ProtocolDetailsAtom,
   ScanStatusAtom,
   SelectedScanIdAtom,
   UpdateProtocolByScanAtom,
 } from "@atoms/study/protocol-scan-atom"
-import { A, O, pipe } from "@mobily/ts-belt"
+import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import { ScanMode } from "@schema/protocol/scan-schema"
 import style from "@styles/features/inspect/checking-params.module.scss"
 import { Input, InputNumber, Select, TimePicker } from "antd"
 import csn from "classnames"
-import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import { DateTime } from "luxon"
+import { useAtomValue, useSetAtom } from "jotai"
 import { FC, useCallback, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import dayjs from "dayjs"
@@ -22,26 +20,30 @@ export const ScanParams: FC<{}> = () => {
   const selectedScanId = useAtomValue(SelectedScanIdAtom)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
   const updateProtocolByScan = useSetAtom(UpdateProtocolByScanAtom)
-  const [scanModes, setScanModes] = useState<ScanMode[]>([])
+  const [scanModes, setScanModes] = useState<Record<string, ScanMode[]>>(
+    D.makeEmpty,
+  )
   const [scanModeId, setScanModeId] = useState("")
   const scanStatus = useAtomValue(ScanStatusAtom)
 
-  const scan = useMemo(() => {
-    return pipe(
-      getProtocolDetailFromResult(protocolDetails),
-      O.flatMap((p) =>
-        pipe(
-          p.scans,
-          A.find((s) => s.scan.id === selectedScanId),
-          O.map((s) => s.scan),
-        ),
+  const scan = pipe(
+    getProtocolDetailFromResult(protocolDetails),
+    O.flatMap((p) =>
+      pipe(
+        p.scans,
+        A.find((s) => s.scan.id === selectedScanId),
+        O.map((s) => s.scan),
       ),
-    )
-  }, [selectedScanId, protocolDetails])
+    ),
+  )
 
   useEffect(() => {
     // do not query mode if selectedScanId is empty
     if (!selectedScanId || selectedScanId === "") return
+    const modeExist = pipe(scanModes, D.get(selectedScanId), O.isSome)
+    if (modeExist) {
+      return
+    }
     const getScanModes = async () => {
       return await scanApiClient.getScanMode({
         params: { scanId: selectedScanId },
@@ -49,17 +51,28 @@ export const ScanParams: FC<{}> = () => {
     }
     getScanModes()
       .then((data) => {
-        setScanModes(data)
+        setScanModes(D.set(selectedScanId, data))
       })
       .catch((err) => console.log(err.message))
-  }, [selectedScanId])
+  }, [selectedScanId, scanModes])
 
   useEffect(() => {
-    if (scan && scan.scanMode === null && scanModes[0]) {
-      setScanModeId(scanModes[0].id)
-      scan.scanMode = scanModes[0]
-      updateProtocolByScan({ ...scan })
-    }
+    pipe(
+      scan,
+      O.match((s) => {
+        const defaultMode = pipe(
+          scanModes,
+          D.get(selectedScanId),
+          O.flatMap(A.at(1)),
+        )
+        s.scanMode = pipe(
+          O.fromNullable(s.scanMode),
+          O.getWithDefault(O.toNullable(defaultMode)),
+        )
+        updateProtocolByScan({ ...s })
+        return s
+      }, F.ignore),
+    )
   }, [scanModes, selectedScanId])
 
   const getTime = useCallback(
@@ -112,15 +125,15 @@ export const ScanParams: FC<{}> = () => {
                   { label: "薄", value: "Thin" },
                 ]}
                 onChange={(e) => {
-                  if (scan && scan.scanMode && e) {
-                    let scanMode = scanModes.filter((v) => v.name === e)
-                    if (scanMode[0]) {
-                      scan.scanMode = scanMode[0]
-                    }
-                    updateProtocolByScan({
-                      ...scan,
-                      scanMode: { ...scan.scanMode },
-                    })
+                  const mode = pipe(
+                    scanModes,
+                    D.get(selectedScanId),
+                    O.flatMap(A.find((m) => m.name === e)),
+                    O.toNullable,
+                  )
+                  if (scan) {
+                    scan.scanMode = mode
+                    updateProtocolByScan({ ...scan })
                   }
                 }}
               />
