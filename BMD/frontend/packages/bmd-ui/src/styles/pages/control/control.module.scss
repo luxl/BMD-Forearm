@@ -98,14 +98,14 @@
       &.finished {
         color: rgba(0, 0, 0, 0.9);
         .icon {
-          background: $main;
+          background: $green;
           svg {
-            fill: $main;
+            fill: $green;
           }
         }
       }
       &.active {
-        color: $main;
+        color: $green;
         .icon {
           svg {
             color: #dcdcdc;
@@ -136,6 +136,14 @@
         .ant-table-row-expand-icon-cell
       ):not([colspan])::before {
       background: transparent;
+    }
+    .ant-progress.ant-progress-status-success
+      .ant-progress-inner:not(.ant-progress-circle-gradient)
+      .ant-progress-circle-path {
+      stroke: $green !important;
+    }
+    .ant-progress-status-success .ant-progress-text {
+      color: $green;
     }
   }
 }
@@ -180,6 +188,14 @@
         box-shadow: 0 2px 0 #e7e7e7;
         color: rgba(0, 0, 0, 0.9);
       }
+    }
+  }
+  :global {
+    .ant-progress.ant-progress-status-success .ant-progress-bg {
+      background: $green !important;
+    }
+    .ant-progress.ant-progress-status-success .ant-progress-text {
+      color: $green;
     }
   }
 }

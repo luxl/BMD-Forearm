@@ -13,17 +13,20 @@ export const Preview: FC<{}> = () => {
   return <div className={style.previewComponent}>
     <div className={style.page}>
       <div className={style.pageContent}>
-        <Print open={open} onCancel={() => setOpen(false)} params={{ remarks, signature }} />
+        <Print open={open}
+          onCancel={() => setOpen(false)}
+          params={{ remarks, signature }}
+        />
       </div>
       <div className={csn(style.part)}>
         <div className={csn(style.partItem, "flex a-center")}>
           <div className={style.title}>备注：</div>
-          <Input className={style.input} ref={inputRef} value={remarks}
+          <Input className={style.input} ref={!remarks ? inputRef : null} value={remarks}
             onChange={e => setRemarks(e.target.value)} />
         </div>
         <div className={csn(style.partItem, "flex a-center")}>
           <div className={style.title}>签名：</div>
-          <Input className={style.input} value={signature}
+          <Input className={style.input} ref={remarks ? inputRef : null} value={signature}
             onChange={e => setSignature(e.target.value)} />
         </div>
       </div>
