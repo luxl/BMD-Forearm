@@ -59,10 +59,13 @@ public class ScanController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpScan))]
     public async Task<IActionResult> AddScan([FromBody] ScanSchema.Scan scan, CancellationToken cancel)
     {
+        using var transaction = await db.BeginTransactionAsync(cancel);
+
         await scan.InsertToDbAsync(db, cancel);
         var mode = scan.FinalScanModeId == null ? null : await db.Scan.ScanModes.FindAsync(scan.FinalScanModeId.Value, cancel);
-
-        return Ok(scan.ToHttpScan(mode,null,null, null));
+        var result = scan.ToHttpScan(mode, null, null, null);
+        await transaction.CommitAsync(cancel);
+        return Ok(result);
     }
 
     [HttpPut]
@@ -74,10 +77,14 @@ public class ScanController : ControllerBase
             return NotFound();
         }
 
+        using var transaction = await db.BeginTransactionAsync(cancel);
+
         await scan.UpdateDbAsync(db, cancel);
         var mode = scan.FinalScanModeId == null ? null : await db.Scan.ScanModes.FindAsync(scan.FinalScanModeId.Value, cancel);
 
-        return Ok(scan.ToHttpScan(mode,null, null, null));
+        var result = scan.ToHttpScan(mode, null, null, null);
+        await transaction.CommitAsync(cancel);
+        return Ok(result);
     }
 
     [HttpDelete("{id}")]
@@ -90,8 +97,10 @@ public class ScanController : ControllerBase
         {
             return NotFound();
         }
+        using var transaction = await db.BeginTransactionAsync(cancel);
 
         await scan.FullDeleteDbAsync(db, cancel);
+        await transaction.CommitAsync(cancel);
 
         return Ok();
     }
@@ -116,7 +125,10 @@ public class ScanController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ScanSchema.ScanMode))]
     public async Task<IActionResult> AddScanParamTemplate([FromRoute] Guid scanId, [FromBody] ScanSchema.ScanMode scanMode, CancellationToken cancel)
     {
+        using var transaction = await db.BeginTransactionAsync(cancel);
+
         await scanMode.InsertToAndBindToScanDbAsync(scanId, db, cancel);
+        await transaction.CommitAsync(cancel);
 
         return Ok(scanMode);
     }
@@ -131,8 +143,10 @@ public class ScanController : ControllerBase
         {
             return NotFound();
         }
+        using var transaction = await db.BeginTransactionAsync(cancel);
 
         await scanMode.UpdateDbAsync(db, cancel);
+        await transaction.CommitAsync(cancel);
 
         return Ok(scanMode);
     }
@@ -147,8 +161,10 @@ public class ScanController : ControllerBase
         {
             return NotFound();
         }
+        using var transaction = await db.BeginTransactionAsync(cancel);
 
         await scan.DeleteScanModeAsync(modeId, db, cancel);
+        await transaction.CommitAsync(cancel);
 
         return Ok();
     }

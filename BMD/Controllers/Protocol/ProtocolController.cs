@@ -1,6 +1,4 @@
-﻿using BMD.Controllers.Scan;
-using BMD.Controllers.Study;
-using BMD.Controllers.Tool;
+﻿using BMD.Controllers.Tool;
 using Database.Tools;
 using DataModel;
 using HQLHttpLibrary;
@@ -67,7 +65,7 @@ public class ProtocolController : ControllerBase
     public async Task<IActionResult> GetTemplates(CancellationToken cancel)
     {
         var templateQuery = ProtocolTemplateQuery();
-        var result = await templateQuery.GetHttpProtocols(db).ToArrayAsync(cancel);
+        var result = await templateQuery.OrderBy(p => p.Name).GetHttpProtocols(db).ToArrayAsync(cancel);
         return Ok(result);
     }
 
@@ -80,7 +78,7 @@ public class ProtocolController : ControllerBase
         {
             var templateQuery = ProtocolTemplateQuery();
             var listToFilter = await templateQuery.GetHttpProtocols(db).ToArrayAsync();
-            return await ControllerTool.FilterMethod(reader, listToFilter.AsQueryable(), null, cancel);
+            return await ControllerTool.FilterMethod(reader, listToFilter.AsQueryable(), q => q.OrderBy(p => p.Name), cancel);
         }
     }
 
@@ -90,8 +88,10 @@ public class ProtocolController : ControllerBase
     {
         var protocol = httpHqlProtocol.ToProtocol();
 
-        await protocol.InsertToDbAsync(db, cancel);
+        using var transaction = await db.BeginTransactionAsync(cancel);
 
+        await protocol.InsertToDbAsync(db, cancel);
+        await transaction.CommitAsync(cancel);
         return Ok(protocol.ToHttpProtocol(null));
     }
 
@@ -100,9 +100,10 @@ public class ProtocolController : ControllerBase
     public async Task<IActionResult> AddProtocolTemplate([FromBody] HttpHQLProtocol httpHqlProtocol, CancellationToken cancel)
     {
         var protocol = httpHqlProtocol.ToProtocol();
+        using var transaction = await db.BeginTransactionAsync(cancel);
 
         var templateId = await protocol.AddToTemplateAsync(db, cancel);
-
+        await transaction.CommitAsync(cancel);
         return Ok(templateId);
     }
 
@@ -110,16 +111,20 @@ public class ProtocolController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> AddScanToProtocol([FromRoute] Guid id, [FromRoute] int index, [FromBody] ScanSchema.Scan scan, CancellationToken cancel)
     {
-        await scan.InsertAndBindProtocolToDbAsync(id, index, db, cancel);
+        using var transaction = await db.BeginTransactionAsync(cancel);
 
+        await scan.InsertAndBindProtocolToDbAsync(id, index, db, cancel);
+        await transaction.CommitAsync(cancel);
         return Ok();
     }
     [HttpPost("{id}/add/scan/last")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> AddScanToProtocolLast([FromRoute] Guid id, [FromBody] ScanSchema.Scan scan, CancellationToken cancel)
     {
-        await scan.InsertAndBindProtocolAsLastToDbAsync(id, db, cancel);
+        using var transaction = await db.BeginTransactionAsync(cancel);
 
+        await scan.InsertAndBindProtocolAsLastToDbAsync(id, db, cancel);
+        await transaction.CommitAsync(cancel);
         return Ok();
     }
 
@@ -133,9 +138,10 @@ public class ProtocolController : ControllerBase
         {
             return NotFound();
         }
+        using var transaction = await db.BeginTransactionAsync(cancel);
 
         var copy = await protocol.CopyAsync(Guid.NewGuid(), db, cancel);
-
+        await transaction.CommitAsync(cancel);
         return Ok(copy);
     }
     [HttpPut]
@@ -146,7 +152,10 @@ public class ProtocolController : ControllerBase
             return NotFound();
         }
         var protocol = httpHqlProtocol.ToProtocol();
+        using var transaction = await db.BeginTransactionAsync(cancel);
+
         await protocol.UpdateDbAsync(db, cancel);
+        await transaction.CommitAsync(cancel);
         return Ok();
     }
 
@@ -159,9 +168,10 @@ public class ProtocolController : ControllerBase
         {
             return NotFound();
         }
+        using var transaction = await db.BeginTransactionAsync(cancel);
 
         await protocol.FullDeleteDbAsync(db, cancel);
-
+        await transaction.CommitAsync(cancel);
         return Ok();
     }
 
@@ -174,9 +184,10 @@ public class ProtocolController : ControllerBase
         {
             return NotFound();
         }
+        using var transaction = await db.BeginTransactionAsync(cancel);
 
         await protocol.FullDeleteAsync(db, cancel);
-
+        await transaction.CommitAsync(cancel);
         return Ok();
     }
 }
