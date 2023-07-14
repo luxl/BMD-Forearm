@@ -1,45 +1,42 @@
-import { FC, useCallback, useEffect, useMemo, useState } from "react";
-import csn from "classnames";
-import style from "@styles/features/image-viewer/image-viewer.module.scss";
-import { useElementSize } from "usehooks-ts";
-import { useAtom, useAtomValue } from "jotai/react";
+import { FC, useCallback, useEffect, useMemo, useState } from "react"
+import csn from "classnames"
+import style from "@styles/features/image-viewer/image-viewer.module.scss"
+import { useElementSize } from "usehooks-ts"
+import { useAtom, useAtomValue } from "jotai/react"
 import {
   InitialDirection,
   ViewWindowRebuildAtom,
-} from "@atoms/viewing/view-template-atoms";
-import { ReplaySubject } from "rxjs";
-import { ImageState, TileComponent } from "./tile";
-import { mat4 } from "gl-matrix";
-import { tempImage } from "./utils";
-import { css } from "emotion";
-import {
-  CameraRecord,
-  CameraRecordAtom,
-} from "@atoms/study/protocol-scan-atom";
-import { useWebGL2RenderingContext } from "./rx-hook";
-import { LayeredCanvas } from "./layered-canvas";
+} from "@atoms/viewing/view-template-atoms"
+import { ReplaySubject } from "rxjs"
+import { ImageState, TileComponent } from "./tile"
+import { mat4 } from "gl-matrix"
+import { tempImage } from "./utils"
+import { css } from "emotion"
+import { CameraRecord, CameraRecordAtom } from "@atoms/study/protocol-scan-atom"
+import { useWebGL2RenderingContext } from "./rx-hook"
+import { LayeredCanvas } from "./layered-canvas"
 
 const GLInit = (gl: WebGL2RenderingContext) => {
-  gl.enable(gl.SCISSOR_TEST);
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-  gl.clearColor(0, 0, 0, 0);
-};
+  gl.enable(gl.SCISSOR_TEST)
+  gl.enable(gl.BLEND)
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+  gl.clearColor(0, 0, 0, 0)
+}
 
 export function Layout(
   xCounts: number,
   divWidth: number,
   divHeight: number,
-  heightRadio: number
+  heightRadio: number,
 ) {
-  const border = 2 * xCounts * 2;
-  const xborderRadio = border / divWidth;
+  const border = 2 * xCounts * 2
+  const xborderRadio = border / divWidth
 
-  const singleGapRadio = 0.01;
-  const imagesRadio = 1 - xborderRadio - xCounts * singleGapRadio;
+  const singleGapRadio = 0.01
+  const imagesRadio = 1 - xborderRadio - xCounts * singleGapRadio
   // const singleImageRadio = imagesRadio / xCounts;
-  const singleImageRadio = 1 / xCounts;
-  const yborderRadio = border / divHeight;
+  const singleImageRadio = 1 / xCounts
+  const yborderRadio = border / divHeight
 
   const TileClassName = css`
     height: 100%;
@@ -67,55 +64,56 @@ export function Layout(
       box-sizing: border-box;
       position: relative;
     }
-  `;
-  return TileClassName;
+  `
+  return TileClassName
 }
 export interface Tile {
-  key: string;
-  defaultDirection: InitialDirection;
+  key: string
+  defaultDirection: InitialDirection
 }
 
-const ViewerKey = "viewer";
-const tileId = "scanning";
+const ViewerKey = "viewer"
+const tileId = "scanning"
 
 export const Viewer: FC<{
-  tileId: string;
-  image: ImageState | undefined;
-  tileAffine: mat4;
-}> = ({ tileId = "scanning", image, tileAffine }) => {
-  const [gl, setCanvas] = useWebGL2RenderingContext(GLInit);
+  tileId: string
+  image: ImageState | undefined
+  tileAffine: mat4
+  refreshConcern: number
+}> = ({ tileId = "scanning", image, tileAffine, refreshConcern }) => {
+  const [gl, setCanvas] = useWebGL2RenderingContext(GLInit)
 
-  const [cameras, setCameras] = useAtom(CameraRecordAtom);
-  const windowRebuild = useAtomValue(ViewWindowRebuildAtom);
+  const [cameras, setCameras] = useAtom(CameraRecordAtom)
+  const windowRebuild = useAtomValue(ViewWindowRebuildAtom)
 
-  const [tileAreaRef, { width, height }] = useElementSize();
+  const [tileAreaRef, { width, height }] = useElementSize()
 
   const cameras$ = useMemo(() => {
-    return new ReplaySubject<CameraRecord>();
-  }, []);
+    return new ReplaySubject<CameraRecord>()
+  }, [])
 
   useEffect(() => {
     setCameras((cs) => {
-      let x = cs;
+      let x = cs
       Object.keys(cs).forEach((k) => {
-        const c = cs[k]!;
+        const c = cs[k]!
         const n =
           !windowRebuild[k] || windowRebuild[k]?.thickness === c.thickness
             ? c
-            : c?.updateThickness(windowRebuild[k]!.thickness);
-        x = { ...cs, [k]: n };
-      });
-      return x;
-    });
-  }, [windowRebuild]);
+            : c?.updateThickness(windowRebuild[k]!.thickness)
+        x = { ...cs, [k]: n }
+      })
+      return x
+    })
+  }, [windowRebuild])
 
   useEffect(() => {
-    cameras$.next(cameras);
-  }, [cameras]);
+    cameras$.next(cameras)
+  }, [cameras])
 
   useEffect(() => {
-    return () => cameras$.unsubscribe();
-  }, []);
+    return () => cameras$.unsubscribe()
+  }, [])
 
   return (
     <>
@@ -140,6 +138,7 @@ export const Viewer: FC<{
                   image={image}
                   tileAffine={tileAffine}
                   defaultDirection={"Y"}
+                  refreshConcern={refreshConcern}
                 ></TileComponent>
               </div>
             ) : (
@@ -149,5 +148,5 @@ export const Viewer: FC<{
         </LayeredCanvas>
       </div>
     </>
-  );
-};
+  )
+}
