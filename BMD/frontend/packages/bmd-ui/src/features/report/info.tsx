@@ -1,6 +1,7 @@
-import { FC, useState } from "react";
+import { FC, useState, useEffect } from "react";
 import style from "@styles/pages/report/report.module.scss"
 import csn from "classnames"
+import { useAtom } from "jotai"
 
 export const Info: FC<{}> = () => {
 

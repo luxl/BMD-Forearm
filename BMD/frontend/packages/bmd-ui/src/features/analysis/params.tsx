@@ -49,11 +49,11 @@ export const Params: FC<{ scan: ScanItem }> = ({ scan }) => {
       },
       {
         label: "宽度",
-        value: scan?.scanWidthMm + "（cm）"
+        value: scan?.scanWidthMm / 10 + "（cm）"
       },
       {
         label: "长度",
-        value: scan?.scanLengthMm + "（cm）"
+        value: scan?.scanLengthMm / 10 + "（cm）"
       },
     ]
   }, [scan])

@@ -268,6 +268,44 @@ namespace DataModel
             => table.Where(p => p.Id == processId).DeleteAsync(cancel);
         #endregion
 
+        #region StudyProcess
+        public static Task<int> DeleteDbAsync(this StudyProcess studyProcess, IDataContext db, CancellationToken cancel = default)
+            => db.DeleteAsync(studyProcess, null, null, null, null, TableOptions.NotSet, cancel);
+
+        public static Task<int> DeleteByProcessIdAsync(this ITable<StudyProcess> table, Guid processId, CancellationToken cancel = default)
+            => table.Where(p => p.Id == processId).DeleteAsync(cancel);
+
+        public static Task<int> DeleteByStudyIdAsync(this ITable<StudyProcess> table, Guid studyId, CancellationToken cancel = default)
+            => table.Where(p => p.StudyId == studyId).DeleteAsync(cancel);
+
+        public static async Task FullDeleteDbAsync(this StudyProcess scanProcess, IDataContext db, CancellationToken cancel = default)
+        {
+            var processContext = new ProcessSchema.DataContext(db);
+            await scanProcess.DeleteDbAsync(db, cancel);
+            await processContext.Processes.DeleteByIdAsync(scanProcess.Id, cancel);
+        }
+
+        public static async Task FullDeleteByProcessIdAsync(this ITable<StudyProcess> table, Guid processId, IDataContext db, CancellationToken cancel = default)
+        {
+            var processContext = new ProcessSchema.DataContext(db);
+            await table.DeleteByProcessIdAsync(processId, cancel);
+            await processContext.Processes.DeleteByIdAsync(processId, cancel);
+        }
+
+        public static async Task FullDeleteByStudyIdAsync(this ITable<StudyProcess> table, Guid studyId, IDataContext db, CancellationToken cancel = default)
+        {
+            Guid? trySid = await table.Where(sp => sp.StudyId == studyId).Select(ap => ap.Id).SingleOrDefaultAsync(cancel);
+
+            if (trySid != null)
+            {
+                var processContext = new ProcessSchema.DataContext(db);
+                var sid = trySid.Value;
+                await table.DeleteByStudyIdAsync(studyId, cancel);
+                await processContext.Processes.DeleteByIdAsync(sid, cancel);
+            }
+        }
+        #endregion
+
         #region AnalysisProcess
         public static Task<int> DeleteDbAsync(this AnalysisProcess analysisProcess, IDataContext db, CancellationToken cancel = default)
             => db.DeleteAsync(analysisProcess, null, null, null, null, TableOptions.NotSet, cancel);
@@ -280,15 +318,15 @@ namespace DataModel
         public static async Task FullDeleteDbAsync(this AnalysisProcess analysisProcess, IDataContext db, CancellationToken cancel = default)
         {
             var processContext = new ProcessSchema.DataContext(db);
-            await processContext.Processes.DeleteByIdAsync(analysisProcess.Id, cancel);
             await analysisProcess.DeleteDbAsync(db, cancel);
+            await processContext.Processes.DeleteByIdAsync(analysisProcess.Id, cancel);
         }
 
         public static async Task FullDeleteByProcessIdAsync(this ITable<AnalysisProcess> table, Guid processId, CancellationToken cancel = default)
         {
             var processContext = new ProcessSchema.DataContext(table.DataContext);
-            await processContext.Processes.DeleteByIdAsync(processId, cancel);
             await table.DeleteByProcessIdAsync(processId, cancel);
+            await processContext.Processes.DeleteByIdAsync(processId, cancel);
         }
 
         public static async Task FullDeleteByAnalysisIdAsync(this ITable<AnalysisProcess> table, Guid analysisId, CancellationToken cancel = default)
@@ -298,8 +336,8 @@ namespace DataModel
             {
                 var processContext = new ProcessSchema.DataContext(table.DataContext);
                 var pid = trypid.Value;
-                await processContext.Processes.DeleteByIdAsync(pid, cancel);
                 await table.DeleteByAnalysisIdAsync(analysisId, cancel);
+                await processContext.Processes.DeleteByIdAsync(pid, cancel);
             }
 
         }
@@ -318,15 +356,15 @@ namespace DataModel
         public static async Task FullDeleteDbAsync(this ScanProcess scanProcess, IDataContext db, CancellationToken cancel = default)
         {
             var processContext = new ProcessSchema.DataContext(db);
-            await processContext.Processes.DeleteByIdAsync(scanProcess.Id, cancel);
             await scanProcess.DeleteDbAsync(db, cancel);
+            await processContext.Processes.DeleteByIdAsync(scanProcess.Id, cancel);
         }
 
         public static async Task FullDeleteByProcessIdAsync(this ITable<ScanProcess> table, Guid processId, IDataContext db, CancellationToken cancel = default)
         {
             var processContext = new ProcessSchema.DataContext(db);
-            await processContext.Processes.DeleteByIdAsync(processId, cancel);
             await table.DeleteByProcessIdAsync(processId, cancel);
+            await processContext.Processes.DeleteByIdAsync(processId, cancel);
         }
 
         public static async Task FullDeleteByScanIdAsync(this ITable<ScanProcess> table, Guid scanId, IDataContext db, CancellationToken cancel = default)
@@ -337,8 +375,8 @@ namespace DataModel
             {
                 var processContext = new ProcessSchema.DataContext(db);
                 var sid = trySid.Value;
-                await processContext.Processes.DeleteByIdAsync(sid, cancel);
                 await table.DeleteByScanIdAsync(scanId, cancel);
+                await processContext.Processes.DeleteByIdAsync(sid, cancel);
             }
 
 

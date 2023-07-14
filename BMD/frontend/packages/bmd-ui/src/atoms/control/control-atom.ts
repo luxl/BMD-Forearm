@@ -1,12 +1,20 @@
+import { StudyItem } from "@schema/study/study-item-schema";
 import { atom, } from "jotai"
 import { RESET, atomWithReset } from "jotai/utils";
 
 export type ControlStatus = "init" | "firing" | "finished"
 
+export type SystemState = "normal" | "warning" | "error"
+
+// 系统状态
+export const SystemStateAtom = atom<SystemState>("normal")
+
+// 质控流程
 export const ControlStatusAtom = atom<ControlStatus>("init")
 
 export type CurrentTitle = "启动" | "机械" | "X射线/探测器" | "校准" | "模型" | "完成"
 
+// 当前执行质控
 export const CurrentControlItemAtom = atom<CurrentTitle | "">("")
 
 export type ControlItem = {
@@ -47,6 +55,7 @@ function makeDefaultControlList(): ControlItem[] {
   ]
 }
 
+// 质控流程列表
 export const CurrentControlListAtom = atomWithReset<ControlItem[]>(makeDefaultControlList())
 
 export const resetControlAtom = atom(null, (get, set) => {
