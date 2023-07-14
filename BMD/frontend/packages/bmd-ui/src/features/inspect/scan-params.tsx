@@ -7,11 +7,13 @@ import {
 import { A, O, pipe } from "@mobily/ts-belt"
 import { ScanMode } from "@schema/protocol/scan-schema"
 import style from "@styles/features/inspect/checking-params.module.scss"
-import { Input, InputNumber, Select } from "antd"
+import { Input, InputNumber, Select, TimePicker } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { DateTime } from "luxon"
 import { FC, useCallback, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
+import dayjs from "dayjs";
 
 export const ScanParams: FC<{
 }> = () => {
@@ -52,7 +54,9 @@ export const ScanParams: FC<{
   }, [scanModes, selectedScanId])
 
   const getTime = useCallback((height = 0, width = 0) => {
-    return height + width + 11;
+    let date = (height + width);
+    let time = date == 0 ? dayjs(0) : dayjs().second(date)
+    return time
   }, [scan?.scanLengthMm, scan?.scanWidthMm])
 
   const getDose = useCallback((voltage = 0, current = 0) => {
@@ -113,11 +117,11 @@ export const ScanParams: FC<{
         <div className={csn(style.item, "flex a-center")}>
           <div className={style.title}>长度</div>
           <div className={style.input}>
-            <InputNumber size="large" value={scan?.scanLengthMm}
+            <InputNumber size="large" value={scan && scan.scanLengthMm ? scan.scanLengthMm / 10 : 0}
               disabled={!isLocating}
               onChange={e => {
                 if (scan && e) {
-                  updateProtocolByScan({ ...scan, scanLengthMm: e })
+                  updateProtocolByScan({ ...scan, scanLengthMm: e * 10 })
                 }
               }} />
           </div>
@@ -126,11 +130,11 @@ export const ScanParams: FC<{
         <div className={csn(style.item, "flex a-center")}>
           <div className={style.title}>宽度</div>
           <div className={style.input}>
-            <InputNumber size="large" value={scan?.scanWidthMm}
+            <InputNumber size="large" value={scan && scan.scanWidthMm ? scan.scanWidthMm / 10 : 0}
               disabled={!isLocating}
               onChange={e => {
                 if (scan && e) {
-                  updateProtocolByScan({ ...scan, scanWidthMm: e })
+                  updateProtocolByScan({ ...scan, scanWidthMm: e * 10 })
                 }
               }} />
           </div>
@@ -151,7 +155,7 @@ export const ScanParams: FC<{
         <div className={csn(style.item, "flex a-center")}>
           <div className={style.title}>时间</div>
           <div className={style.input}>
-            <InputNumber size="large" disabled value={getTime(scan?.scanLengthMm, scan?.scanWidthMm)} />
+            <TimePicker format={"mm:ss"} disabled value={getTime(scan?.scanLengthMm, scan?.scanWidthMm)} size="large" />
           </div>
           <div className={style.unit}>(min:sec)</div>
         </div>

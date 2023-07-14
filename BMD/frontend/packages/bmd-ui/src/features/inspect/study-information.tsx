@@ -73,7 +73,8 @@ export const StudyInformation: FC<{ studyId: string, }> = ({
       ),
       F.toMutable
     )
-  }, [patient])
+  }, [patient, study])
+
   return <div className={style.information}>
     <div className={style.theme}>检查信息</div>
     <div className={csn(style.info, "flex a-center wrap")}>
