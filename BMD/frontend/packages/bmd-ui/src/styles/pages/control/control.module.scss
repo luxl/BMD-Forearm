@@ -153,9 +153,18 @@
   .systemDesc {
     height: 10.4rem;
     .processIcon {
-      width: 10.4rem;
-      height: 10.4rem;
+      svg {
+        width: 10.4rem;
+        height: 10.4rem;
+      }
       margin-right: 3.2rem;
+      color: $green;
+      &.question {
+        color: $error;
+      }
+      &.warning {
+        color: $warning;
+      }
     }
     .title {
       font-weight: 600;

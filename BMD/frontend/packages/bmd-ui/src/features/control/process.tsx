@@ -1,5 +1,5 @@
-import { QuestionCircleOutlined } from "@ant-design/icons"
-import { ControlStatusAtom, CurrentControlItemAtom, TimerListAtom, resetControlAtom, } from "@atoms/control/control-atom"
+import { CheckCircleOutlined, CloseCircleOutlined, ExclamationCircleOutlined, QuestionCircleOutlined } from "@ant-design/icons"
+import { ControlStatusAtom, CurrentControlItemAtom, SystemStateAtom, TimerListAtom, resetControlAtom, } from "@atoms/control/control-atom"
 import style from "@styles/pages/control/control.module.scss"
 import { Button, Modal, Progress } from "antd"
 import csn from "classnames"
@@ -59,17 +59,34 @@ export const ControlProcess: FC<{}> = () => {
   </div>
 }
 const InfoComponent: FC<{ onStart: () => void, onBack: () => void }> = ({ onStart, onBack }) => {
+  const [systemState, setSystemState] = useAtom(SystemStateAtom)
+
   return <div className={csn("flex  column")}>
-    <div className={csn(style.systemDesc, "flex a-center")}>
-      <Progress type="circle" percent={100} className={style.processIcon} />
-      <div className={style.title}>系统状态：System is ready to measure patients（系统已准备好测量患者） </div>
-    </div>
+    {systemState === "normal" ?
+      <div className={csn(style.systemDesc, "flex a-center")}>
+        <CheckCircleOutlined className={style.processIcon} />
+        <div className={style.title}>系统状态：System is ready to measure patients（系统已准备好测量患者） </div>
+      </div>
+      : ""}
+    {systemState === "warning" ?
+      <div className={csn(style.systemDesc, "flex a-center")}>
+        <CloseCircleOutlined className={csn(style.processIcon, style.question)} />
+        <div className={style.title}>系统状态：There are some problems that need to be checked（系统存在问题需要查看） </div>
+      </div>
+      : ""}
+    {systemState === "error" ?
+      <div className={csn(style.systemDesc, "flex a-center ")}>
+        <ExclamationCircleOutlined className={csn(style.processIcon, style.warning)} />
+        <div className={style.title}>There are some problems in the system that may affect the program（系统可能存在影响程序进行的问题）  </div>
+      </div>
+      : ""}
     <div className={csn(style.btns, "flex a-center j-end")}>
       <Button className={csn(style.btn, style.cancel)} type="primary" size="large" onClick={onBack}>退出</Button>
       <Button className={style.btn} type="primary" size="large" onClick={onStart}>开始</Button>
     </div>
   </div>
 }
+
 const FiringComponent: FC<
   { onEnd: () => void, onFinish: () => void }
 > = ({ onEnd, onFinish }) => {

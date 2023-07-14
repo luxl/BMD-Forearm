@@ -57,7 +57,6 @@ export const ScanQueue: FC<{
 
     match(protocolDetails)
       .with(ADR.CompleteOk(P.select()), (p) => {
-        console.log(p);
         const scanStatusArray = pipe(
           p.scans,
           A.map((s) => [s.scan.id, "locating"] as [string, ScanStatus])
@@ -75,7 +74,7 @@ export const ScanQueue: FC<{
         setCurrentScanId(firstNotStartOrScanningId);
         setSelectedScanId(firstNotStartOrScanningId);
       })
-      .otherwise(() => {});
+      .otherwise(() => { });
   }, [protocolDetails, protocolDetailsInit, setAllScanStatus]);
 
   const scanItems = useMemo(() => {
@@ -208,9 +207,9 @@ export const StepLine: FC<{
                 <div className={style.titleDesc}>{v.title}</div>
                 {isShowStatus
                   ? match(v.status)
-                      .with("success", () => <SuccessIcon />)
-                      .with("pending", () => <PendingIcon />)
-                      .otherwise(() => <PendingIcon />)
+                    .with("success", () => <SuccessIcon />)
+                    .with("pending", () => <PendingIcon />)
+                    .otherwise(() => <PendingIcon />)
                   : ""}
               </div>
               <div className={csn(style.children, "step-children")}>
