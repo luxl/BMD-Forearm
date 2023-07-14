@@ -11,7 +11,6 @@ import {
 import { P, match } from "ts-pattern"
 import { mat4, vec2, vec3 } from "gl-matrix"
 import {
-  InitialDirection,
   ViewWindowColorizeAtom,
   ViewWindowRebuildAtom,
   ViewWindowWindowLevenAtom,
@@ -124,12 +123,14 @@ export const TileComponent = ({
   image,
   tileAffine,
   defaultDirection,
+  refreshConcern,
 }: {
   gl: WebGL2RenderingContext | null
   tileId: string
   image: ImageState
   tileAffine: mat4
   defaultDirection: "X" | "Y" | "Z" | "volume"
+  refreshConcern: number
 }) => {
   const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect)
   const MPRI2SPECT = useDrawable(gl, MPRImageI2DrawableSpect)
@@ -395,10 +396,10 @@ export const TileComponent = ({
     if (!t) {
       return
     }
-    gl.viewport(0, 0, t.width, t.height)
-    gl.scissor(0, 0, t.width, t.height)
-    gl.clearColor(0, 0, 0, 0)
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+
+    t.asDrawTarget()
+    // gl.clearColor(0, 0, 0, 0)
+    // gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     draw(gl)
   }, [
     gl,
@@ -410,6 +411,7 @@ export const TileComponent = ({
     MPRU2CT,
     Imagewindow,
     colorMap,
+    refreshConcern,
   ])
 
   useEffect(() => {

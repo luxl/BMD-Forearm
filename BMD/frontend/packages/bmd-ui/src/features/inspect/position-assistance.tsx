@@ -1,51 +1,58 @@
-import LeftFemurImg from "@assets/imgs/inspect/sketch-map/LeftFemur.jpg";
-import OrthostaticSpineImg from "@assets/imgs/inspect/sketch-map/OrthostaticSpine.jpg";
+import LeftFemurImg from "@assets/imgs/inspect/sketch-map/LeftFemur.jpg"
+import OrthostaticSpineImg from "@assets/imgs/inspect/sketch-map/OrthostaticSpine.jpg"
 import {
   ImageDataAtom,
   ProtocolDetailsAtom,
   ScanStatusAtom,
   SelectedScanIdAtom,
-} from "@atoms/study/protocol-scan-atom";
+} from "@atoms/study/protocol-scan-atom"
 import {
   doubleEnergyImageToImageState,
   tileAffineByScanLength,
-} from "@features/image/utils";
-import { Viewer } from "@features/image/viewer";
-import { A, ADR } from "@mobily/ts-belt";
-import { DoubleEnergyImage, ScanItem } from "@schema/protocol/scan-schema";
-import style from "@styles/features/inspect/position-assistance.module.scss";
-import { Empty, message } from "antd";
-import csn from "classnames";
-import { mat4 } from "gl-matrix";
-import { useAtomValue, useAtom, useSetAtom } from "jotai";
-import { FC, useEffect, useMemo, useState } from "react";
-import { useRealtimeImage } from "src/signalr/realtime-image-hook";
-import { P, match } from "ts-pattern";
+} from "@features/image/utils"
+import { Viewer } from "@features/image/viewer"
+import { A, ADR } from "@mobily/ts-belt"
+import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
+import style from "@styles/features/inspect/position-assistance.module.scss"
+import { Empty, message } from "antd"
+import csn from "classnames"
+import { mat4 } from "gl-matrix"
+import { useAtomValue, useAtom, useSetAtom } from "jotai"
+import {
+  FC,
+  useEffect,
+  useMemo,
+  useState,
+  useRef,
+  useLayoutEffect,
+} from "react"
+import { useRealtimeImage } from "src/signalr/realtime-image-hook"
+import { P, match } from "ts-pattern"
 
 type ScanQueueItem = {
-  scanId: string;
-  type: string;
-  scanLength: number;
-};
+  scanId: string
+  type: string
+  scanLength: number
+}
 
 export const PositionAssistance: FC<{}> = () => {
-  const scanStatus = useAtomValue(ScanStatusAtom);
-  const protocolDetails = useAtomValue(ProtocolDetailsAtom);
-  const selectedScanId = useAtomValue(SelectedScanIdAtom);
+  const scanStatus = useAtomValue(ScanStatusAtom)
+  const protocolDetails = useAtomValue(ProtocolDetailsAtom)
+  const selectedScanId = useAtomValue(SelectedScanIdAtom)
 
-  const setImages = useSetAtom(ImageDataAtom);
-  const realTimeImage: DoubleEnergyImage | undefined = useRealtimeImage();
+  const setImages = useSetAtom(ImageDataAtom)
+  const realTimeImage: DoubleEnergyImage | undefined = useRealtimeImage()
 
   useEffect(() => {
     if (realTimeImage) {
       const realTimeImageTransform =
-        doubleEnergyImageToImageState(realTimeImage);
+        doubleEnergyImageToImageState(realTimeImage)
       setImages((is) => ({
         ...is,
         [realTimeImage.ScanId]: realTimeImageTransform,
-      }));
+      }))
     }
-  }, [realTimeImage]);
+  }, [realTimeImage])
 
   useEffect(() => {
     // scanApiClient
@@ -58,8 +65,8 @@ export const PositionAssistance: FC<{}> = () => {
     //     }));
     //   })
     //   .catch((e) => console.error(e));
-    console.log("selectedScanId: ", selectedScanId);
-  }, [selectedScanId]);
+    console.log("selectedScanId: ", selectedScanId)
+  }, [selectedScanId])
 
   const scanItems = useMemo(() => {
     return match(protocolDetails)
@@ -71,25 +78,25 @@ export const PositionAssistance: FC<{}> = () => {
               type: s.scan.scanType,
               scanLength:
                 s.scan.scanLengthMm === 0 ? 1000 : s.scan.scanLengthMm,
-            }) as ScanQueueItem
-        );
+            }) as ScanQueueItem,
+        )
       })
       .with(ADR.CompleteError(P.select()), (e) => {
-        message.error("获取扫描信息失败");
-        return A.makeEmpty<ScanQueueItem>();
+        message.error("获取扫描信息失败")
+        return A.makeEmpty<ScanQueueItem>()
       })
-      .otherwise(() => A.makeEmpty<ScanQueueItem>());
-  }, [protocolDetails]);
+      .otherwise(() => A.makeEmpty<ScanQueueItem>())
+  }, [protocolDetails])
 
   return (
     <>
       {scanItems.map((v, i) => {
-        if (!scanItems) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />;
+        if (!scanItems) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
         const isLocating = match([scanStatus[v.scanId]])
           .with(["locating"], () => {
-            return true;
+            return true
           })
-          .otherwise(() => false);
+          .otherwise(() => false)
         return (
           <div key={i} className={v.scanId === selectedScanId ? "" : "hidden"}>
             <PositionAssistanceItem
@@ -98,36 +105,51 @@ export const PositionAssistance: FC<{}> = () => {
               scanItem={v}
             />
           </div>
-        );
+        )
       })}
     </>
-  );
-};
+  )
+}
 const PositionAssistanceItem: FC<{
-  isLocating: boolean;
-  type: string | null;
-  scanItem: ScanQueueItem;
+  isLocating: boolean
+  type: string | null
+  scanItem: ScanQueueItem
 }> = ({ isLocating, type, scanItem }) => {
-  const [tabKey, setTabKey] = useState<"image" | "sketchMap">("sketchMap");
+  const [tabKey, setTabKey] = useState<"image" | "sketchMap">("sketchMap")
+  const selectedScanId = useAtomValue(SelectedScanIdAtom)
+  const [refreshConcern, setRefreshConcern] = useState(0)
 
   // TODO: distinctUntilChanged
-  const images = useAtomValue(ImageDataAtom);
+  const images = useAtomValue(ImageDataAtom)
+  const image = useMemo(() => images[scanItem.scanId], [scanItem, images])
 
-  const image = useMemo(() => images[scanItem.scanId], [scanItem, images]);
-
+  useEffect(() => {
+    setTimeout(() => {
+      if (tabKey === "image") {
+        setRefreshConcern((r) => r + 1)
+      }
+    }, 16)
+  }, [tabKey])
+  useEffect(() => {
+    setTimeout(() => {
+      if (selectedScanId === scanItem.scanId) {
+        setRefreshConcern((r) => r + 1)
+      }
+    }, 16)
+  }, [selectedScanId])
   const tileAffine = useMemo(() => {
     if (!!image && !!scanItem) {
-      return tileAffineByScanLength(image.meta, scanItem.scanLength);
+      return tileAffineByScanLength(image.meta, scanItem.scanLength)
     } else {
-      return mat4.create();
+      return mat4.create()
     }
-  }, [scanItem, image]);
+  }, [scanItem, image])
 
   useEffect(() => {
     match(isLocating)
       .with(false, () => setTabKey("image"))
-      .otherwise(() => setTabKey("sketchMap"));
-  }, [isLocating]);
+      .otherwise(() => setTabKey("sketchMap"))
+  }, [isLocating])
 
   return (
     <div className={style.main}>
@@ -137,7 +159,7 @@ const PositionAssistanceItem: FC<{
           <div
             className={csn(
               style.tab,
-              tabKey === "sketchMap" ? style.active : ""
+              tabKey === "sketchMap" ? style.active : "",
             )}
             onClick={() => setTabKey("sketchMap")}
           >
@@ -151,11 +173,12 @@ const PositionAssistanceItem: FC<{
           </div>
         </div>
         <div className={style.img}>
-          <div style={{ display: tabKey === "sketchMap" ? "none" : "" }}>
+          <div style={{ display: tabKey === "image" ? "" : "none" }}>
             <Viewer
               tileId={scanItem.scanId}
               image={image}
               tileAffine={tileAffine}
+              refreshConcern={refreshConcern}
             />
           </div>
           <div style={{ display: tabKey === "sketchMap" ? "" : "none" }}>
@@ -164,8 +187,8 @@ const PositionAssistanceItem: FC<{
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
 const SketchMap: FC<{ type: string | null }> = ({ type }) => {
   return (
@@ -177,8 +200,8 @@ const SketchMap: FC<{ type: string | null }> = ({ type }) => {
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
         ))}
     </div>
-  );
-};
+  )
+}
 const Image: FC<{}> = () => {
-  return <div className={style.image}>图像</div>;
-};
+  return <div className={style.image}>图像</div>
+}

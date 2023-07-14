@@ -1,7 +1,7 @@
-import { mat4, vec3 } from "gl-matrix";
-import { match } from "ts-pattern";
-import { DoubleEnergyImage } from "@schema/protocol/scan-schema";
-import { ImageState } from "./tile";
+import { mat4, vec3 } from "gl-matrix"
+import { match } from "ts-pattern"
+import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
+import { ImageState } from "./tile"
 
 // 目前的图像类型
 // 1. CT:
@@ -13,35 +13,35 @@ import { ImageState } from "./tile";
 //   a. 平片64x1x64
 //   b. 多张64x1x64
 
-export type DataType = "<f4" | "<i2" | "<u2";
-export type Modality = "ct" | "spect" | "pet";
-export type OrderType = "single" | "tomo" | "multi";
-export type OrderNumber = 1 | 2 | 0;
+export type DataType = "<f4" | "<i2" | "<u2"
+export type Modality = "ct" | "spect" | "pet"
+export type OrderType = "single" | "tomo" | "multi"
+export type OrderNumber = 1 | 2 | 0
 export interface ImageOrder {
-  modality: Modality;
-  orderType: OrderType;
-  orderNumber: OrderNumber;
+  modality: Modality
+  orderType: OrderType
+  orderNumber: OrderNumber
 }
 
-const order3DNumbers: [0, 1, 2] = [0, 1, 2];
+const order3DNumbers: [0, 1, 2] = [0, 1, 2]
 export const orderNumberToOther = (orderNumber: OrderNumber) =>
-  order3DNumbers.filter((x) => x != orderNumber);
+  order3DNumbers.filter((x) => x != orderNumber)
 
-export type ImageDimension = "2d" | "3d";
+export type ImageDimension = "2d" | "3d"
 
 export interface ImageWindow {
-  min: number;
-  max: number;
+  min: number
+  max: number
 }
 export enum OutsideBodyValue {
   OutSideBodyCtvalue = "1000.0",
   OutSideBodyPetvalue = "0.0",
 }
 export interface ImageMeta {
-  shape: vec3;
-  pixelSize: vec3;
-  affine: mat4;
-  dataType: DataType;
+  shape: vec3
+  pixelSize: vec3
+  affine: mat4
+  dataType: DataType
 }
 
 export const initialMeta: ImageMeta = {
@@ -49,93 +49,93 @@ export const initialMeta: ImageMeta = {
   pixelSize: vec3.create(),
   affine: mat4.create(),
   dataType: "<i2",
-};
+}
 export const unitBytesLength = (type: DataType) => {
   switch (type) {
     case "<f4":
-      return 4;
+      return 4
     case "<i2":
     case "<u2":
-      return 2;
+      return 2
     default:
-      return 2;
+      return 2
   }
-};
+}
 export const dataTypeToArray = (type: DataType) => {
   return match(type)
     .with("<f4", () => Float32Array)
     .with("<i2", () => Int16Array)
     .with("<u2", () => Uint16Array)
-    .exhaustive();
-};
+    .exhaustive()
+}
 const bufferToArray = (type: DataType) => (buffer: ArrayBuffer) => {
   switch (type) {
     case "<f4":
-      return new Float32Array(buffer);
+      return new Float32Array(buffer)
     case "<i2":
-      return new Int16Array(buffer);
+      return new Int16Array(buffer)
     case "<u2":
-      return new Uint16Array(buffer);
+      return new Uint16Array(buffer)
   }
-};
+}
 
 export const bufferToImageData = (
   meta: ImageMeta,
   buffer: ArrayBuffer,
   modality: Modality,
-  window: { width: number; level: number }
+  window: { width: number; level: number },
 ) => {
   // const o = tomoOrSingle(meta);
-  const o = parseImageOrder(meta, modality, buffer.byteLength);
-  const size = meta.shape[0] * meta.shape[2];
+  const o = parseImageOrder(meta, modality, buffer.byteLength)
+  const size = meta.shape[0] * meta.shape[2]
   // const size = o.orderNumber === 2 ? meta.shape[0] * meta.shape[1] : o.orderNumber === 1 ? meta.shape[0] * meta.shape[2] : meta.shape[1] * meta.shape[2];
   if (size * unitBytesLength(meta.dataType) !== buffer.byteLength) {
-    console.error("wrong size: " + meta.shape.values());
-    return new ImageData(200, 200);
+    console.error("wrong size: " + meta.shape.values())
+    return new ImageData(200, 200)
   }
-  const array = bufferToArray(meta.dataType)(buffer);
+  const array = bufferToArray(meta.dataType)(buffer)
 
-  const a = new Uint8ClampedArray(size * 4);
+  const a = new Uint8ClampedArray(size * 4)
   for (let i = 0; i < size; i++) {
-    const value = (((array[i]! - window.level) * 2) / window.width + 0.5) * 255;
-    a[i * 4] = value;
-    a[i * 4 + 1] = value;
-    a[i * 4 + 2] = value;
-    a[i * 4 + 3] = value;
+    const value = (((array[i]! - window.level) * 2) / window.width + 0.5) * 255
+    a[i * 4] = value
+    a[i * 4 + 1] = value
+    a[i * 4 + 2] = value
+    a[i * 4 + 3] = value
   }
-  return new ImageData(a, meta.shape[0], meta.shape[2]);
-};
+  return new ImageData(a, meta.shape[0], meta.shape[2])
+}
 
 export const parseImageOrder = (
   meta: ImageMeta,
   modality: Modality,
-  bufferBytesLength: number
+  bufferBytesLength: number,
 ): ImageOrder => {
-  const one = order3DNumbers.find((x) => meta.shape[x] === 1);
+  const one = order3DNumbers.find((x) => meta.shape[x] === 1)
 
   switch (modality) {
     case "ct":
       return one
         ? { modality, orderType: "single", orderNumber: one }
-        : { modality, orderType: "tomo", orderNumber: 2 };
+        : { modality, orderType: "tomo", orderNumber: 2 }
     case "pet":
-      return { modality, orderType: "tomo", orderNumber: 2 };
+      return { modality, orderType: "tomo", orderNumber: 2 }
     case "spect":
-      const l = bufferBytesLength / unitBytesLength(meta.dataType);
-      const n = l / (meta.shape[0] * meta.shape[1] * meta.shape[2]);
+      const l = bufferBytesLength / unitBytesLength(meta.dataType)
+      const n = l / (meta.shape[0] * meta.shape[1] * meta.shape[2])
 
       return {
         modality,
         orderType: n >= 2 ? "multi" : "single",
         orderNumber: 1,
-      };
+      }
     default:
-      return { modality, orderType: "tomo", orderNumber: 0 };
+      return { modality, orderType: "tomo", orderNumber: 0 }
   }
-};
+}
 
 export const tomoOrSingle = (m: ImageMeta): ImageOrder => {
-  const one = order3DNumbers.find((x) => m.shape[x] === 1);
+  const one = order3DNumbers.find((x) => m.shape[x] === 1)
   return one
     ? { orderType: "single", orderNumber: one, modality: "spect" }
     : {
@@ -143,45 +143,45 @@ export const tomoOrSingle = (m: ImageMeta): ImageOrder => {
         modality: "spect",
         orderNumber:
           m.shape[0] === m.shape[1] ? 2 : m.shape[0] === m.shape[2] ? 1 : 0,
-      };
-};
+      }
+}
 const parseThumbDataBytes = (m: ImageMeta) => {
-  const perPageBytes = m.shape[0] * m.shape[2] * unitBytesLength(m.dataType);
-  const pageNumber = Math.floor(m.shape[1] / 2);
+  const perPageBytes = m.shape[0] * m.shape[2] * unitBytesLength(m.dataType)
+  const pageNumber = Math.floor(m.shape[1] / 2)
   return {
     start: perPageBytes * pageNumber,
     end: perPageBytes * (pageNumber + 1) - 1,
-  };
-};
+  }
+}
 
 export const parseThumbDataBytes2 = (
   m: ImageMeta,
   b: ArrayBuffer,
-  modality: Modality
+  modality: Modality,
 ) => {
   // const o = tomoOrSingle(m);
-  const o = parseImageOrder(m, modality, b.byteLength);
+  const o = parseImageOrder(m, modality, b.byteLength)
   if (o.orderType === "tomo") {
     const perPageBytes =
       order3DNumbers
         .filter((x) => x !== o.orderNumber)
         .reduce((pre: number, cur: 0 | 2 | 1) => pre * m.shape[cur], 1) *
-      unitBytesLength(m.dataType);
-    const pageNumber = Math.floor(m.shape[1] / 2);
+      unitBytesLength(m.dataType)
+    const pageNumber = Math.floor(m.shape[1] / 2)
     return {
       start: perPageBytes * pageNumber,
       end: perPageBytes * (pageNumber + 1),
-    };
+    }
   } else {
     const perPageBytes =
-      m.shape[0] * m.shape[1] * m.shape[2] * unitBytesLength(m.dataType);
-    const pageNumber = Math.floor(b.byteLength / perPageBytes / 2);
+      m.shape[0] * m.shape[1] * m.shape[2] * unitBytesLength(m.dataType)
+    const pageNumber = Math.floor(b.byteLength / perPageBytes / 2)
     return {
       start: perPageBytes * pageNumber,
       end: perPageBytes * (pageNumber + 1),
-    };
+    }
   }
-};
+}
 
 // export const parseThumbDataBytesStartEnd = (
 //   meta: ImageMeta,
@@ -207,29 +207,29 @@ export const parseThumbDataBytes2 = (
 // };
 export interface ImageMetaResponse {
   // completeThisInterface: unknown;
-  data_type: DataType;
-  m11: number;
-  m12: number;
-  m13: number;
-  m14: number;
-  m21: number;
-  m22: number;
-  m23: number;
-  m24: number;
-  m31: number;
-  m32: number;
-  m33: number;
-  m34: number;
-  m41: number;
-  m42: number;
-  m43: number;
-  m44: number;
-  shape_x: number;
-  shape_y: number;
-  shape_z: number;
-  pixel_size_x: number | null | undefined;
-  pixel_size_y: number | null | undefined;
-  pixel_size_z: number | null | undefined;
+  data_type: DataType
+  m11: number
+  m12: number
+  m13: number
+  m14: number
+  m21: number
+  m22: number
+  m23: number
+  m24: number
+  m31: number
+  m32: number
+  m33: number
+  m34: number
+  m41: number
+  m42: number
+  m43: number
+  m44: number
+  shape_x: number
+  shape_y: number
+  shape_z: number
+  pixel_size_x: number | null | undefined
+  pixel_size_y: number | null | undefined
+  pixel_size_z: number | null | undefined
 }
 export const tempImageMetaResponse = (): ImageMetaResponse => ({
   // completeThisInterface: unknown;
@@ -256,7 +256,7 @@ export const tempImageMetaResponse = (): ImageMetaResponse => ({
   pixel_size_y: 1,
   pixel_size_z: 1,
   pixel_size_x: 1,
-});
+})
 export function parseImageMeta(response: ImageMetaResponse): ImageMeta {
   const affine = mat4.fromValues(
     response.m11,
@@ -274,29 +274,29 @@ export function parseImageMeta(response: ImageMetaResponse): ImageMeta {
     response.m14,
     response.m24,
     response.m34,
-    response.m44
-  );
+    response.m44,
+  )
 
   const shape = vec3.fromValues(
     response.shape_x,
     response.shape_y,
-    response.shape_z
-  );
-  const sizeMin = vec3.fromValues(0.5, 0.5, 0.5);
-  vec3.transformMat4(sizeMin, sizeMin, affine);
-  const sizeMax = vec3.fromValues(-0.5, -0.5, -0.5);
-  vec3.transformMat4(sizeMax, sizeMax, affine);
-  const size = vec3.create();
-  vec3.sub(size, sizeMax, sizeMin);
-  const pixelSize = vec3.create();
-  vec3.divide(pixelSize, size, shape);
+    response.shape_z,
+  )
+  const sizeMin = vec3.fromValues(0.5, 0.5, 0.5)
+  vec3.transformMat4(sizeMin, sizeMin, affine)
+  const sizeMax = vec3.fromValues(-0.5, -0.5, -0.5)
+  vec3.transformMat4(sizeMax, sizeMax, affine)
+  const size = vec3.create()
+  vec3.sub(size, sizeMax, sizeMin)
+  const pixelSize = vec3.create()
+  vec3.divide(pixelSize, size, shape)
   if (response.pixel_size_x && response.pixel_size_y && response.pixel_size_z) {
     vec3.set(
       pixelSize,
       response.pixel_size_x,
       response.pixel_size_y,
-      response.pixel_size_z
-    );
+      response.pixel_size_z,
+    )
   }
 
   const result: ImageMeta = {
@@ -304,8 +304,8 @@ export function parseImageMeta(response: ImageMetaResponse): ImageMeta {
     pixelSize,
     affine,
     dataType: response.data_type,
-  };
-  return result;
+  }
+  return result
 }
 
 export const makeArray = (
@@ -313,10 +313,10 @@ export const makeArray = (
   y: number = 10,
   z: number = 100,
   filter: "linear" | "random" | "customize" = "linear",
-  arrayConstructor: (n: number) => Float32Array | Int16Array | Uint16Array
+  arrayConstructor: (n: number) => Float32Array | Int16Array | Uint16Array,
 ) => {
-  const n = x * y * z;
-  let array = arrayConstructor(n);
+  const n = x * y * z
+  let array = arrayConstructor(n)
 
   for (let i = 0; i < x; i++) {
     for (let j = 0; j < y; j++) {
@@ -326,96 +326,96 @@ export const makeArray = (
             array[i + j * x + k * x * y] =
               ((Math.floor(i / 20) * 20) / x) * 400 +
               ((Math.floor(j / 20) * 20) / y) * 300 +
-              (k / z) * 300;
-            break;
+              (k / z) * 300
+            break
           case "random":
-            array[x * y * k + j * x + i] = Math.random() * 1000;
-            break;
+            array[x * y * k + j * x + i] = Math.random() * 1000
+            break
           case "customize":
-            break;
+            break
         }
       }
     }
   }
-  return array;
-};
+  return array
+}
 
 export const getArrayConstructorFromArrayType = (type: DataType) => {
   // just 3 types work
   switch (type) {
     case "<f4":
-      return (n: number) => new Float32Array(n);
+      return (n: number) => new Float32Array(n)
     case "<i2":
-      return (n: number) => new Int16Array(n);
+      return (n: number) => new Int16Array(n)
     case "<u2":
-      return (n: number) => new Uint16Array(n);
+      return (n: number) => new Uint16Array(n)
     default:
-      return (n: number) => new Float32Array(n);
+      return (n: number) => new Float32Array(n)
   }
-};
+}
 export const mockAffineM4 = (size: vec3, center: vec3) => {
-  const r = mat4.create();
-  mat4.fromTranslation(r, center);
-  mat4.scale(r, r, size);
-  return r;
-};
+  const r = mat4.create()
+  mat4.fromTranslation(r, center)
+  mat4.scale(r, r, size)
+  return r
+}
 export function tempImage(dataType: DataType = "<f4"): {
-  imageMeta: ImageMeta;
-  data: Int16Array | Uint16Array | Float32Array;
+  imageMeta: ImageMeta
+  data: Int16Array | Uint16Array | Float32Array
 } {
-  const shape = vec3.fromValues(300, 1, 300);
-  const pixelSize = vec3.fromValues(1, 1, 1);
+  const shape = vec3.fromValues(300, 1, 300)
+  const pixelSize = vec3.fromValues(1, 1, 1)
   const affine = mockAffineM4(
     vec3.fromValues(300, 1, 300),
-    vec3.fromValues(0, 150, 0)
-  );
+    vec3.fromValues(0, 150, 0),
+  )
 
   const data = makeArray(
     300,
     300,
     1,
     "linear",
-    getArrayConstructorFromArrayType(dataType)
-  );
-  return { imageMeta: { pixelSize, shape, affine, dataType }, data };
+    getArrayConstructorFromArrayType(dataType),
+  )
+  return { imageMeta: { pixelSize, shape, affine, dataType }, data }
 }
 
 export function repeatN<T>(n: number, f: () => T): T[] {
-  const r: T[] = [];
+  const r: T[] = []
   for (let i = 0; i < n; i++) {
-    r.push(f());
+    r.push(f())
   }
-  return r;
+  return r
 }
 
 export const tileAffineByScanLength = (meta: ImageMeta, scanLength: number) => {
-  const m = meta;
+  const m = meta
 
-  const center = mat4.getTranslation(vec3.create(), m.affine);
-  const size = mat4.getScaling(vec3.create(), m.affine);
+  const center = mat4.getTranslation(vec3.create(), m.affine)
+  const size = mat4.getScaling(vec3.create(), m.affine)
 
-  const centerZ = center[2] - size[2] * 0.5 + scanLength * 0.5;
+  const centerZ = center[2] - size[2] * 0.5 + scanLength * 0.5
   // const centerZ = center[2];
-  const sizeZ = scanLength;
-  const translation = vec3.fromValues(center[0], center[1], centerZ);
-  const scale = vec3.fromValues(size[0], size[1], sizeZ);
+  const sizeZ = scanLength
+  const translation = vec3.fromValues(center[0], center[1], centerZ)
+  const scale = vec3.fromValues(size[0], size[1], sizeZ)
 
   const affine = mat4.fromRotationTranslationScale(
     mat4.create(),
     mat4.create(),
     translation,
-    scale
-  );
-  return affine;
-};
+    scale,
+  )
+  return affine
+}
 
 const parseToImageMeta = (d: DoubleEnergyImage): ImageMeta => {
-  const response = d.HighEnergyImage.ImageMeta;
+  const response = d.HighEnergyImage.ImageMeta
   const shape = vec3.fromValues(
     response.Shape.X,
     response.Shape.Y,
-    response.Shape.Z
-  );
+    response.Shape.Z,
+  )
 
   const affine = mat4.fromValues(
     response.Affine.M11,
@@ -434,31 +434,31 @@ const parseToImageMeta = (d: DoubleEnergyImage): ImageMeta => {
     response.Affine.M14,
     response.Affine.M24,
     response.Affine.M34,
-    response.Affine.M44
-  );
-  const sizeMin = vec3.fromValues(0.5, 0.5, 0.5);
-  vec3.transformMat4(sizeMin, sizeMin, affine);
-  const sizeMax = vec3.fromValues(-0.5, -0.5, -0.5);
-  vec3.transformMat4(sizeMax, sizeMax, affine);
-  const size = vec3.create();
-  vec3.sub(size, sizeMax, sizeMin);
-  const pixelSize = vec3.create();
-  vec3.divide(pixelSize, size, shape);
+    response.Affine.M44,
+  )
+  const sizeMin = vec3.fromValues(0.5, 0.5, 0.5)
+  vec3.transformMat4(sizeMin, sizeMin, affine)
+  const sizeMax = vec3.fromValues(-0.5, -0.5, -0.5)
+  vec3.transformMat4(sizeMax, sizeMax, affine)
+  const size = vec3.create()
+  vec3.sub(size, sizeMax, sizeMin)
+  const pixelSize = vec3.create()
+  vec3.divide(pixelSize, size, shape)
 
-  const dataType = response.Image.DataType as DataType;
-  return { shape, affine, pixelSize, dataType };
-};
+  const dataType = response.Image.DataType as DataType
+  return { shape, affine, pixelSize, dataType }
+}
 
 export const doubleEnergyImageToImageState = (
-  d: DoubleEnergyImage
+  d: DoubleEnergyImage,
 ): ImageState => {
   const buffer = new (dataTypeToArray(
-    d.HighEnergyImage.ImageMeta.Image.DataType as DataType
-  ))(d.HighEnergyImage.ImageData).buffer;
-  const meta = parseToImageMeta(d);
-  const modality = "ct";
-  return { meta, buffer, modality };
-};
+    d.HighEnergyImage.ImageMeta.Image.DataType as DataType,
+  ))(d.HighEnergyImage.ImageData).buffer
+  const meta = parseToImageMeta(d)
+  const modality = "ct"
+  return { meta, buffer, modality }
+}
 
 export function isPowerOfTwo(num: number): boolean {
   // 使用位运算符 & 判断是否只有一个位是1
@@ -466,9 +466,9 @@ export function isPowerOfTwo(num: number): boolean {
   // 例如：2的幂次方：2^0 = 1, 2^1 = 2, 2^2 = 4, 2^3 = 8, ...
   // 二进制表示：1, 10, 100, 1000, ...
   // 如果 num & (num - 1) 等于0，则表示 num 是2的幂次方
-  return (num & (num - 1)) === 0;
+  return (num & (num - 1)) === 0
 }
 
 export function isMultipleOfFour(num: number): boolean {
-  return num % 4 === 0;
+  return num % 4 === 0
 }
