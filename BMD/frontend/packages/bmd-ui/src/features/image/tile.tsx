@@ -57,76 +57,6 @@ const colormapUrl = (name: ColorMapType) => {
   return u!;
 };
 
-export function int16ToData2D(
-  gl: WebGL2RenderingContext,
-  data: Int16Array,
-  shape: vec2
-) {
-  const texture = gl.createTexture();
-  if (!texture) {
-    throw Error("failed to create texutre");
-    // return;
-  }
-  const buffer = makeArray(
-    shape[0],
-    shape[1],
-    2,
-    "linear",
-    (n: number) => new Int16Array(n)
-  );
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_BASE_LEVEL, 0);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-
-  gl.texImage2D(
-    gl.TEXTURE_2D,
-    0,
-    gl.R16I,
-    // 10,
-    // 10,
-    shape[0],
-    shape[1],
-    0,
-    gl.RED_INTEGER,
-    gl.SHORT,
-    buffer
-  );
-  gl.bindTexture(gl.TEXTURE_2D, null);
-  return texture;
-}
-
-export function int16ToData3D(
-  gl: WebGL2RenderingContext,
-  data: Int16Array,
-  shape: vec3
-) {
-  const texture = gl.createTexture();
-  if (!texture) {
-    throw Error("failed to create texutre");
-    // return;
-  }
-  gl.bindTexture(gl.TEXTURE_3D, texture);
-  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_BASE_LEVEL, 0);
-  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  gl.texImage3D(
-    gl.TEXTURE_3D,
-    0,
-    gl.R16I,
-    shape[0],
-    shape[1],
-    shape[2],
-    0,
-    gl.RED_INTEGER,
-    gl.SHORT,
-    data
-  );
-  gl.bindTexture(gl.TEXTURE_3D, null);
-  return texture;
-}
-
 const texture = (
   gl: WebGL2RenderingContext,
   meta: ImageMeta,
@@ -136,7 +66,7 @@ const texture = (
   const o = orderNumberToOther(order.orderNumber);
   return match([meta.dataType, order.orderType])
     .with(["<i2", P.union("multi", "tomo")], () =>
-      int16ToData3D(
+      texture$.int16ToData3D(
         gl,
         new Int16Array(buffer),
         vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2])
@@ -162,7 +92,7 @@ const texture = (
       //   new Int16Array(image[1]),
       //   vec2.fromValues(image[0].shape[o[0]!], image[0].shape[o[1]!])
       // )
-      int16ToData3D(
+      texture$.int16ToData3D(
         gl,
         new Int16Array(buffer),
         vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2])
@@ -299,15 +229,6 @@ export const TileComponent = ({
       console.log("camera", camera);
 
       setCameras((cs) => ({ ...cs, [tileId]: camera }));
-
-      setWindowRebuild((s) => ({
-        ...s,
-        [tileId]: {
-          count: s[tileId]?.count || 1,
-          thickness: camera.thickness,
-          type: s[tileId]?.type || "MPR",
-        },
-      }));
     }
   }, [imageTexture, tileAffine]);
 
@@ -535,6 +456,7 @@ export const TileComponent = ({
     >
       {infosElement(infoCollection.bottomLeft)}
       {infosElement(infoCollection.bottomRight)}
+
       {/* {infosElement(infoCollection.topLeft)}
       {infosElement(infoCollection.topRight)}
       {infosElement(infoCollection.top)}

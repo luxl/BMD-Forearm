@@ -459,3 +459,16 @@ export const doubleEnergyImageToImageState = (
   const modality = "ct";
   return { meta, buffer, modality };
 };
+
+export function isPowerOfTwo(num: number): boolean {
+  // 使用位运算符 & 判断是否只有一个位是1
+  // 例如，2的幂次方的二进制表示只有一个位是1，其余位都是0
+  // 例如：2的幂次方：2^0 = 1, 2^1 = 2, 2^2 = 4, 2^3 = 8, ...
+  // 二进制表示：1, 10, 100, 1000, ...
+  // 如果 num & (num - 1) 等于0，则表示 num 是2的幂次方
+  return (num & (num - 1)) === 0;
+}
+
+export function isMultipleOfFour(num: number): boolean {
+  return num % 4 === 0;
+}

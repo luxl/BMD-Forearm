@@ -8,13 +8,14 @@ import {
   CurrentScanStatusAtom,
   ProtocolDetailsAtom, ScanStatus,
   ScanStatusAtom,
+  SelectedScanIdAtom,
   getProtocolDetailFromResult
 } from "@atoms/study/protocol-scan-atom";
 import {A, AO, D, O, pipe} from "@mobily/ts-belt";
 import style from "@styles/features/inspect/check-control.module.scss";
 import { Button, message } from "antd";
 import csn from "classnames";
-import { useAtom, useAtomValue } from "jotai";
+import { useAtom, useAtomValue,useSetAtom } from "jotai";
 import {FC, useEffect, useMemo, useState} from "react";
 import { match } from "ts-pattern";
 import {useServerEventsR} from "../../../signalr/server-events-hook.ts";
@@ -122,6 +123,7 @@ const ScanPausedGroup: FC = () => {
 const ScanFinishedGroup: FC = () => {
   const [, setCurrentScanId] = useAtom(CurrentScanIdAtom)
   const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const setSelectedScanId = useSetAtom(SelectedScanIdAtom)
   const allScanStatus = useAtomValue(ScanStatusAtom)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
 
@@ -153,6 +155,7 @@ const ScanFinishedGroup: FC = () => {
       onClick={() => {
         if (O.isSome(nextScanId)) {
           setCurrentScanId(nextScanId)
+          setSelectedScanId(nextScanId)
         }
       }}
     >下个扫描</Button>

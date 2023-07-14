@@ -1,5 +1,9 @@
 import { vec2, vec3, vec4 } from "gl-matrix";
 
+export function isMultipleOfFour(num: number): boolean {
+  return num % 4 === 0;
+}
+
 export function uint16ToData3D(
   gl: WebGL2RenderingContext,
   data: Uint16Array,
@@ -15,6 +19,10 @@ export function uint16ToData3D(
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_BASE_LEVEL, 0);
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  const length = shape[0] * shape[1] * shape[2];
+  if (!isMultipleOfFour(length)) {
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  }
   gl.texImage3D(
     gl.TEXTURE_3D,
     0,
@@ -61,6 +69,10 @@ export function uint16ToData3DWithMipmap(
     gl.LINEAR_MIPMAP_LINEAR
   );
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  const length = shape[0] * shape[1] * shape[2];
+  if (!isMultipleOfFour(length)) {
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  }
   gl.texImage3D(
     gl.TEXTURE_3D,
     0,
@@ -107,6 +119,10 @@ export function int16ToData3DWithMipmap(
     gl.LINEAR_MIPMAP_LINEAR
   );
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  const length = shape[0] * shape[1] * shape[2];
+  if (!isMultipleOfFour(length)) {
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  }
   gl.texImage3D(
     gl.TEXTURE_3D,
     0,
@@ -139,6 +155,10 @@ export function uint16ToData2D(
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_BASE_LEVEL, 0);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  const length = shape[0] * shape[1];
+  if (!isMultipleOfFour(length)) {
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  }
   gl.texImage2D(
     gl.TEXTURE_2D,
     0,
@@ -183,6 +203,10 @@ export function uint16ToData2DWithMipmap(
     gl.LINEAR_MIPMAP_LINEAR
   );
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  const length = shape[0] * shape[1];
+  if (!isMultipleOfFour(length)) {
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  }
   gl.texImage2D(
     gl.TEXTURE_2D,
     0,
@@ -225,6 +249,10 @@ export function int16ToData2DWithMipmap(
     gl.LINEAR_MIPMAP_LINEAR
   );
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  const length = shape[0] * shape[1];
+  if (!isMultipleOfFour(length)) {
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  }
   gl.texImage2D(
     gl.TEXTURE_2D,
     0,
@@ -251,6 +279,10 @@ export function uint8RGBAToTexture2D(
     throw Error("failed to create texutre");
   }
   gl.bindTexture(gl.TEXTURE_2D, texture);
+  const length = shape[0] * shape[1];
+  if (!isMultipleOfFour(length)) {
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  }
   gl.texImage2D(
     gl.TEXTURE_2D,
     0,
@@ -301,7 +333,10 @@ export function int16ToData3D(
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_BASE_LEVEL, 0);
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  const length = shape[0] * shape[1] * shape[2];
+  if (!isMultipleOfFour(length)) {
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  }
   gl.texImage3D(
     gl.TEXTURE_3D,
     0,
@@ -332,7 +367,10 @@ export function int16ToData2D(
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_BASE_LEVEL, 0);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  const length = shape[0] * shape[1];
+  if (!isMultipleOfFour(length)) {
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  }
   gl.texImage2D(
     gl.TEXTURE_2D,
     0,
@@ -373,6 +411,10 @@ export function float32ToData3D(
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_BASE_LEVEL, 0);
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  const length = shape[0] * shape[1] * shape[2];
+  if (!isMultipleOfFour(length)) {
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  }
   gl.texImage3D(
     gl.TEXTURE_3D,
     0,
@@ -404,6 +446,10 @@ export function float32ToData2D(
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_BASE_LEVEL, 0);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  const length = shape[0] * shape[1];
+  if (!isMultipleOfFour(length)) {
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  }
   gl.texImage2D(
     gl.TEXTURE_2D,
     0,
