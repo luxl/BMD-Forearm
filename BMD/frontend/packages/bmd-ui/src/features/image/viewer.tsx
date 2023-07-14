@@ -1,4 +1,4 @@
-import { FC, useCallback, useEffect, useMemo } from "react";
+import { FC, useCallback, useEffect, useMemo, useState } from "react";
 import csn from "classnames";
 import style from "@styles/features/image-viewer/image-viewer.module.scss";
 import { useElementSize } from "usehooks-ts";
@@ -8,7 +8,7 @@ import {
   ViewWindowRebuildAtom,
 } from "@atoms/viewing/view-template-atoms";
 import { ReplaySubject } from "rxjs";
-import { ImageState, TileClass } from "./tile";
+import { ImageState, TileComponent } from "./tile";
 import { mat4 } from "gl-matrix";
 import { tempImage } from "./utils";
 import { css } from "emotion";
@@ -85,26 +85,10 @@ export const Viewer: FC<{
 }> = ({ tileId = "scanning", image, tileAffine }) => {
   const [gl, setCanvas] = useWebGL2RenderingContext(GLInit);
 
-  // const [cameras, setCameras] = useAtom(TileCamerasAtom);
-
   const [cameras, setCameras] = useAtom(CameraRecordAtom);
   const windowRebuild = useAtomValue(ViewWindowRebuildAtom);
 
   const [tileAreaRef, { width, height }] = useElementSize();
-
-  const tileImage: { state: ImageState; tile: TileClass } | undefined =
-    useMemo(() => {
-      const tile = new TileClass(tileId, "Y");
-      const modality = "ct";
-      if (!image) {
-        const i = tempImage("<i2");
-        return {
-          state: { meta: i.imageMeta, buffer: i.data.buffer, modality },
-          tile,
-        };
-      }
-      return { state: image, tile };
-    }, [image]);
 
   const cameras$ = useMemo(() => {
     return new ReplaySubject<CameraRecord>();
@@ -115,7 +99,6 @@ export const Viewer: FC<{
       let x = cs;
       Object.keys(cs).forEach((k) => {
         const c = cs[k]!;
-
         const n =
           !windowRebuild[k] || windowRebuild[k]?.thickness === c.thickness
             ? c
@@ -125,6 +108,7 @@ export const Viewer: FC<{
       return x;
     });
   }, [windowRebuild]);
+
   useEffect(() => {
     cameras$.next(cameras);
   }, [cameras]);
@@ -132,32 +116,6 @@ export const Viewer: FC<{
   useEffect(() => {
     return () => cameras$.unsubscribe();
   }, []);
-
-  const clear = useCallback(() => {
-    if (!gl) return;
-    const t = (gl.canvas as HTMLCanvasElement).getBoundingClientRect();
-    if (!t) return;
-    gl.viewport(0, 0, t.width, t.height);
-    gl.scissor(0, 0, t.width, t.height);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  }, [gl]);
-  useEffect(() => {
-    let f: number | null = null;
-    const loop = () => {
-      clear();
-      if (gl) {
-        tileImage?.tile.draw(gl);
-      }
-      f = requestAnimationFrame(loop);
-    };
-    f = requestAnimationFrame(loop);
-    return () => {
-      if (f) {
-        cancelAnimationFrame(f);
-      }
-    };
-  }, [gl, tileImage]);
 
   return (
     <>
@@ -171,17 +129,18 @@ export const Viewer: FC<{
             ref={tileAreaRef}
             className={csn("item", Layout(1, width, height, 1))}
           >
-            {tileImage ? (
+            {image ? (
               <div
-                key={tileImage.tile.tileId.concat("_wrapper")}
+                key={tileId.concat("_wrapper")}
                 className={"overflow-hidden"}
               >
-                <tileImage.tile.Tile
-                  key={tileImage.tile.tileId}
+                <TileComponent
+                  tileId={tileId}
                   gl={gl}
-                  image={tileImage.state}
+                  image={image}
                   tileAffine={tileAffine}
-                ></tileImage.tile.Tile>
+                  defaultDirection={"Y"}
+                ></TileComponent>
               </div>
             ) : (
               <></>

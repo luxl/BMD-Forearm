@@ -189,356 +189,358 @@ export interface ImageState {
   buffer: ArrayBuffer;
   modality: Modality;
 }
-const cameraToTransform = () => {};
 
-export class TileClass {
+export const TileComponent = ({
+  gl,
+  tileId,
+  image,
+  tileAffine,
+  defaultDirection,
+}: {
+  gl: WebGL2RenderingContext | null;
   tileId: string;
-  defaultDirection: InitialDirection;
-  constructor(tileId: string, defaultDirection: InitialDirection) {
-    this.tileId = tileId;
-    this.defaultDirection = defaultDirection;
-  }
+  image: ImageState;
+  tileAffine: mat4;
+  defaultDirection: "X" | "Y" | "Z" | "volume";
+}) => {
+  const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect);
+  const MPRI2SPECT = useDrawable(gl, MPRImageI2DrawableSpect);
+  const MPRU2CT = useDrawable(gl, MPRImageU2DrawableCT);
+  const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT);
 
-  Tile = ({
-    gl,
+  const [viewWindowColorize, setViewWindowColorize] = useAtom(
+    ViewWindowColorizeAtom
+  );
+  const [windowRebuild, setWindowRebuild] = useAtom(ViewWindowRebuildAtom);
 
-    image,
-    tileAffine,
-  }: {
-    gl: WebGL2RenderingContext | null;
+  const [cameras, setCameras] = useAtom(CameraRecordAtom);
 
-    image: ImageState;
-    tileAffine: mat4;
-  }) => {
-    const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect);
-    const MPRI2SPECT = useDrawable(gl, MPRImageI2DrawableSpect);
-    const MPRU2CT = useDrawable(gl, MPRImageU2DrawableCT);
-    const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT);
-
-    const [viewWindowColorize, setViewWindowColorize] = useAtom(
-      ViewWindowColorizeAtom
+  const studyInfo = useAtomValue(ViewingStudyInfoAtom);
+  const windowColorize = useMemo(() => {
+    return pipe(
+      tileId,
+      O.fromNullable,
+      O.match(
+        (id) => viewWindowColorize[id],
+        () => null
+      )
     );
-    const [windowRebuild, setWindowRebuild] = useAtom(ViewWindowRebuildAtom);
+  }, [viewWindowColorize, tileId]);
 
-    const [cameras, setCameras] = useAtom(CameraRecordAtom);
+  const [colorMap, setColormap] = useState<WebGLTexture>();
 
-    const studyInfo = useAtomValue(ViewingStudyInfoAtom);
-    const windowColorize = useMemo(() => {
-      return pipe(
-        this.tileId,
-        O.fromNullable,
-        O.match(
-          (id) => viewWindowColorize[id],
-          () => null
-        )
+  useEffect(() => {
+    if (windowColorize?.color && gl) {
+      const url = colormapUrl(windowColorize.color);
+      const image = new Image();
+      image.src = new URL(url, import.meta.url).href;
+      image.addEventListener("load", function (x) {
+        if (!gl) {
+          return;
+        }
+        const texture = texture$.uint8RGBAImageToTexture2D(gl, image);
+        setColormap(texture);
+      });
+    }
+  }, [windowColorize?.color, gl]);
+
+  useEffect(() => {
+    setViewWindowColorize((s) => ({
+      ...s,
+      [tileId]: {
+        color: s[tileId]?.color
+          ? s[tileId]!.color
+          : tileId.includes("_volume")
+          ? "jet"
+          : "gray",
+        opacity: 1,
+      },
+    }));
+  }, [tileId]);
+
+  const imageTexture = useMemo(() => {
+    if (gl && image) {
+      return {
+        meta: image.meta,
+        texture: texture(
+          gl,
+          image.meta,
+          image.buffer,
+          parseImageOrder(image.meta, image.modality, image.buffer.byteLength)
+        ),
+        type: image.modality,
+        order: parseImageOrder(
+          image.meta,
+          image.modality,
+          image.buffer.byteLength
+        ),
+      };
+    }
+    return undefined;
+  }, [gl, image]);
+
+  useEffect(() => {
+    if (imageTexture) {
+      const pixelsize = imageTexture.meta.pixelSize;
+      const p = match(defaultDirection)
+        .with("X", () => pixelsize[0])
+        .with("Y", () => pixelsize[1])
+        .with("Z", () => pixelsize[2])
+        .with("volume", () => 1000)
+        .exhaustive();
+      const camera = initialSampleCamera(
+        1.0,
+        defaultDirection,
+        p,
+        imageTexture.order,
+        tileAffine,
+        imageTexture.meta.pixelSize
       );
-    }, [viewWindowColorize, this.tileId]);
+      console.log("camera", camera);
 
-    const [colorMap, setColormap] = useState<WebGLTexture>();
+      setCameras((cs) => ({ ...cs, [tileId]: camera }));
 
-    useEffect(() => {
-      if (windowColorize?.color && gl) {
-        const url = colormapUrl(windowColorize.color);
-        const image = new Image();
-        image.src = new URL(url, import.meta.url).href;
-        image.addEventListener("load", function (x) {
-          if (!gl) {
-            return;
-          }
-          const texture = texture$.uint8RGBAImageToTexture2D(gl, image);
-          setColormap(texture);
-        });
-      }
-    }, [windowColorize?.color, gl]);
-
-    useEffect(() => {
-      setViewWindowColorize((s) => ({
+      setWindowRebuild((s) => ({
         ...s,
-        [this.tileId]: {
-          color: s[this.tileId]?.color
-            ? s[this.tileId]!.color
-            : this.tileId.includes("_volume")
-            ? "jet"
-            : "gray",
-          opacity: 1,
+        [tileId]: {
+          count: s[tileId]?.count || 1,
+          thickness: camera.thickness,
+          type: s[tileId]?.type || "MPR",
         },
       }));
-    }, [this.tileId]);
+    }
+  }, [imageTexture, tileAffine]);
 
-    const imageTexture = useMemo(() => {
-      if (gl && image) {
-        return {
-          meta: image.meta,
-          texture: texture(
-            gl,
-            image.meta,
-            image.buffer,
-            parseImageOrder(image.meta, image.modality, image.buffer.byteLength)
-          ),
-          type: image.modality,
-          order: parseImageOrder(
-            image.meta,
-            image.modality,
-            image.buffer.byteLength
-          ),
-        };
-      }
-      return undefined;
-    }, [gl, image]);
+  const camera = useMemo(() => cameras[tileId], [cameras]);
 
-    useEffect(() => {
-      if (imageTexture) {
-        const pixelsize = imageTexture.meta.pixelSize;
-        const p = match(this.defaultDirection)
-          .with("X", () => pixelsize[0])
-          .with("Y", () => pixelsize[1])
-          .with("Z", () => pixelsize[2])
-          .with("volume", () => 1000)
-          .exhaustive();
-        const camera = initialSampleCamera(
-          1.0,
-          this.defaultDirection,
-          p,
-          imageTexture.order,
-          tileAffine,
-          imageTexture.meta.pixelSize
+  const cameraSubject = useMemo(() => new Subject<SampleCamera>(), []);
+
+  useEffect(() => {
+    if (!camera) {
+    } else {
+      cameraSubject.next(camera);
+    }
+  }, [camera]);
+
+  const tileWindowLevel = useAtomValue(ViewWindowWindowLevenAtom);
+
+  const Imagewindow = useMemo(() => {
+    const currentTileWindow = pipe(
+      tileWindowLevel,
+      D.get(tileId),
+      O.getWithDefault({ min: 0, max: 1000 })
+    );
+    return currentTileWindow;
+  }, [tileWindowLevel]);
+
+  const [infoState, setInfoState] = useState<Partial<CornerInfo>>(
+    initCornerInfoSPECT()
+  );
+  const infoCollection = useMemo(
+    () => getInfoCollection(infoState),
+    [infoState]
+  );
+  useEffect(() => {
+    setInfoState((s) => ({ ...s, instance: "影像不用于诊断" }));
+  }, []);
+  useEffect(() => {
+    const w = Imagewindow.max - Imagewindow.min;
+    const l = (Imagewindow.max + Imagewindow.min) * 0.5;
+    const windowWidth = `width:${w}`;
+    const windowLevel = `level:${l}`;
+    const newInfos = { windowWidth, windowLevel };
+    setInfoState((s) => ({ ...s, ...newInfos }));
+  }, [Imagewindow]);
+
+  useEffect(() => {
+    const modality = image.modality;
+    const o = parseImageOrder(image.meta, modality, image.buffer.byteLength);
+    const s = image.meta.shape;
+    const shape =
+      o.orderNumber === 2
+        ? `Size: ${s[0]} * ${s[1]}`
+        : o.orderNumber === 1
+        ? `Size: ${s[0]} * ${s[2]}`
+        : `Size: ${s[1]} * ${s[2]}`;
+    setInfoState((s) => ({ ...s, modality, shape }));
+  }, [image]);
+
+  useEffect(() => {
+    if (studyInfo) {
+      function calculateAge(birthday: Date | string): string {
+        return (
+          Math.ceil(
+            moment.duration(moment().diff(birthday)).asYears()
+          ).toString() + "Y"
         );
-        console.log("camera", camera);
-
-        setCameras((cs) => ({ ...cs, [this.tileId]: camera }));
-
-        setWindowRebuild((s) => ({
-          ...s,
-          [this.tileId]: {
-            count: s[this.tileId]?.count || 1,
-            thickness: camera.thickness,
-            type: s[this.tileId]?.type || "MPR",
-          },
-        }));
       }
-    }, [imageTexture, tileAffine]);
-
-    const camera = useMemo(() => cameras[this.tileId], [cameras]);
-
-    const cameraSubject = useMemo(() => new Subject<SampleCamera>(), []);
-
-    useEffect(() => {
-      if (!camera) {
-      } else {
-        cameraSubject.next(camera);
+      function toUndefiend<T>(x: T | null) {
+        return x ? x : undefined;
       }
-    }, [camera]);
-
-    const tileWindowLevel = useAtomValue(ViewWindowWindowLevenAtom);
-
-    const Imagewindow = useMemo(() => {
-      const currentTileWindow = pipe(
-        tileWindowLevel,
-        D.get(this.tileId),
-        O.getWithDefault({ min: 0, max: 1000 })
+      const patientName = toUndefiend(studyInfo.patient_info.name);
+      const patientId = toUndefiend(studyInfo.patient_info.patient_id);
+      const patientBirthday = toUndefiend(
+        studyInfo.patient_info.birthday?.toString()
       );
-      return currentTileWindow;
-    }, [tileWindowLevel]);
+      const patientAge = studyInfo.patient_info.birthday
+        ? calculateAge(studyInfo.patient_info.birthday.toString())
+        : "";
+      const patientSex = toUndefiend(studyInfo.study_info.patient_sex);
 
-    const [infoState, setInfoState] = useState<Partial<CornerInfo>>(
-      initCornerInfoSPECT()
-    );
-    const infoCollection = useMemo(
-      () => getInfoCollection(infoState),
-      [infoState]
-    );
-    useEffect(() => {
-      setInfoState((s) => ({ ...s, instance: "影像不用于诊断" }));
-    }, []);
-    useEffect(() => {
-      const w = Imagewindow.max - Imagewindow.min;
-      const l = (Imagewindow.max + Imagewindow.min) * 0.5;
-      const windowWidth = `width:${w}`;
-      const windowLevel = `level:${l}`;
-      const newInfos = { windowWidth, windowLevel };
-      setInfoState((s) => ({ ...s, ...newInfos }));
-    }, [Imagewindow]);
+      setInfoState((s) => ({
+        ...s,
+        patientName,
+        patientId,
+        patientBirthday,
+        patientAge,
+        patientSex,
+      }));
+    }
+  }, [studyInfo]);
 
-    useEffect(() => {
-      const modality = image.modality;
-      const o = parseImageOrder(image.meta, modality, image.buffer.byteLength);
-      const s = image.meta.shape;
-      const shape =
-        o.orderNumber === 2
-          ? `Size: ${s[0]} * ${s[1]}`
-          : o.orderNumber === 1
-          ? `Size: ${s[0]} * ${s[2]}`
-          : `Size: ${s[1]} * ${s[2]}`;
-      setInfoState((s) => ({ ...s, modality, shape }));
-    }, [image]);
-
-    useEffect(() => {
-      if (studyInfo) {
-        function calculateAge(birthday: Date | string): string {
-          return (
-            Math.ceil(
-              moment.duration(moment().diff(birthday)).asYears()
-            ).toString() + "Y"
-          );
-        }
-        function toUndefiend<T>(x: T | null) {
-          return x ? x : undefined;
-        }
-        const patientName = toUndefiend(studyInfo.patient_info.name);
-        const patientId = toUndefiend(studyInfo.patient_info.patient_id);
-        const patientBirthday = toUndefiend(
-          studyInfo.patient_info.birthday?.toString()
-        );
-        const patientAge = studyInfo.patient_info.birthday
-          ? calculateAge(studyInfo.patient_info.birthday.toString())
-          : "";
-        const patientSex = toUndefiend(studyInfo.study_info.patient_sex);
-
-        setInfoState((s) => ({
-          ...s,
-          patientName,
-          patientId,
-          patientBirthday,
-          patientAge,
-          patientSex,
-        }));
-      }
-    }, [studyInfo]);
-
-    useEffect(() => {
-      if (!gl) {
+  useEffect(() => {
+    if (!gl) {
+      return;
+    }
+    const draw = (gl: WebGL2RenderingContext) => {
+      const t = DrawTargetTile.fromId(gl, tileId);
+      if (!t) {
         return;
       }
-      this.draw = (gl) => {
-        const t = DrawTargetTile.fromId(gl, this.tileId);
-        if (!t) {
-          return;
-        }
 
-        if (!MPRU2SPECT || !MPRI2SPECT || !MPRI2CT || !MPRU2CT) {
-          return;
-        }
+      if (!MPRU2SPECT || !MPRI2SPECT || !MPRI2CT || !MPRU2CT) {
+        return;
+      }
 
-        if (!imageTexture) {
-          return;
-        }
-        // t.clear();
+      if (!imageTexture) {
+        return;
+      }
+      // t.clear();
 
-        const sampleCamera = camera;
-        if (!sampleCamera) {
-          return;
-        }
+      const sampleCamera = camera;
+      if (!sampleCamera) {
+        return;
+      }
 
-        if (imageTexture.meta.dataType === "<i2") {
-          if (imageTexture.type === "spect" || imageTexture.type === "pet") {
-            if (colorMap) {
-              MPRI2SPECT.draw(
-                t,
-                sampleCamera,
-                imageTexture.meta,
-                Imagewindow,
-                imageTexture.texture,
-                colorMap
-              );
-            }
-          } else {
-            if (colorMap) {
-              MPRI2CT.draw(
-                t,
-                sampleCamera,
-                imageTexture.meta,
-                Imagewindow,
-                imageTexture.texture,
-                colorMap
-              );
-            }
+      if (imageTexture.meta.dataType === "<i2") {
+        if (imageTexture.type === "spect" || imageTexture.type === "pet") {
+          if (colorMap) {
+            MPRI2SPECT.draw(
+              t,
+              sampleCamera,
+              imageTexture.meta,
+              Imagewindow,
+              imageTexture.texture,
+              colorMap
+            );
           }
-        } else if (imageTexture.meta.dataType === "<u2") {
-          if (imageTexture.type === "spect" || imageTexture.type === "pet") {
-            if (colorMap) {
-              MPRU2SPECT.draw(
-                t,
-                sampleCamera,
-                imageTexture.meta,
-                Imagewindow,
-                imageTexture.texture,
-                colorMap
-              );
-            }
-          } else {
-            if (colorMap) {
-              MPRU2CT.draw(
-                t,
-                sampleCamera,
-                imageTexture.meta,
-                Imagewindow,
-                imageTexture.texture,
-                colorMap
-              );
-            }
+        } else {
+          if (colorMap) {
+            MPRI2CT.draw(
+              t,
+              sampleCamera,
+              imageTexture.meta,
+              Imagewindow,
+              imageTexture.texture,
+              colorMap
+            );
           }
         }
-      };
-    }, [
-      gl,
-      camera,
-      imageTexture,
-      MPRI2SPECT,
-      MPRI2CT,
-      MPRU2SPECT,
-      MPRU2CT,
-      Imagewindow,
-      colorMap,
-    ]);
-
-    const worldLayer = useCallback(
-      (p: vec3) => {
-        if (!gl) {
-          return vec2.fromValues(0, 0);
+      } else if (imageTexture.meta.dataType === "<u2") {
+        if (imageTexture.type === "spect" || imageTexture.type === "pet") {
+          if (colorMap) {
+            MPRU2SPECT.draw(
+              t,
+              sampleCamera,
+              imageTexture.meta,
+              Imagewindow,
+              imageTexture.texture,
+              colorMap
+            );
+          }
+        } else {
+          if (colorMap) {
+            MPRU2CT.draw(
+              t,
+              sampleCamera,
+              imageTexture.meta,
+              Imagewindow,
+              imageTexture.texture,
+              colorMap
+            );
+          }
         }
-        const t = DrawTargetTile.fromId(gl, this.tileId);
-        if (!t) {
-          return vec2.fromValues(0, 0);
-        }
-        const sampleCamera = camera;
-        if (!sampleCamera) {
-          return vec2.fromValues(0, 0);
-        }
-        const clipClient = t.clipClientMatrix();
-        const clipWorld = sampleCamera.clipWorld(t);
-        const worldClip = mat4.invert(mat4.create(), clipWorld);
-        const worldClient = mat4.mul(mat4.create(), clipClient, worldClip);
+      }
+    };
+    const t = DrawTargetTile.fromId(gl, tileId);
+    if (!t) {
+      return;
+    }
+    gl.viewport(0, 0, t.width, t.height);
+    gl.scissor(0, 0, t.width, t.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    draw(gl);
+  }, [
+    gl,
+    camera,
+    imageTexture,
+    MPRI2SPECT,
+    MPRI2CT,
+    MPRU2SPECT,
+    MPRU2CT,
+    Imagewindow,
+    colorMap,
+  ]);
 
-        const c = vec3.transformMat4(vec3.create(), p, worldClient);
+  useEffect(() => {
+    console.log("initial");
+  }, []);
+  const worldLayer = useCallback(
+    (p: vec3) => {
+      if (!gl) {
+        return vec2.fromValues(0, 0);
+      }
+      const t = DrawTargetTile.fromId(gl, tileId);
+      if (!t) {
+        return vec2.fromValues(0, 0);
+      }
+      const sampleCamera = camera;
+      if (!sampleCamera) {
+        return vec2.fromValues(0, 0);
+      }
+      const clipClient = t.clipClientMatrix();
+      const clipWorld = sampleCamera.clipWorld(t);
+      const worldClip = mat4.invert(mat4.create(), clipWorld);
+      const worldClient = mat4.mul(mat4.create(), clipClient, worldClip);
 
-        return vec2.sub(
-          vec2.create(),
-          vec2.fromValues(c[0], c[1]),
-          vec2.fromValues(t.rect.left, t.rect.top)
-        );
-      },
-      [gl, camera]
-    );
+      const c = vec3.transformMat4(vec3.create(), p, worldClient);
 
-    return (
-      <div
-        data-tile-id={this.tileId}
-        style={{ position: "relative", height: "100%" }}
-        onClick={() => {
-          // setSelectedTile(this.tileId);
-        }}
-      >
-        {infosElement(infoCollection.bottomLeft)}
-        {infosElement(infoCollection.bottomRight)}
-        {/* {infosElement(infoCollection.topLeft)}
-        {infosElement(infoCollection.topRight)}
-        {infosElement(infoCollection.top)}
-        {infosElement(infoCollection.left)}
-        {infosElement(infoCollection.right)}
-        {infosElement(infoCollection.bottom)} */}
-      </div>
-    );
-  };
-  draw(gl: WebGL2RenderingContext) {}
-  drawLine(gl: WebGL2RenderingContext) {}
-}
+      return vec2.sub(
+        vec2.create(),
+        vec2.fromValues(c[0], c[1]),
+        vec2.fromValues(t.rect.left, t.rect.top)
+      );
+    },
+    [gl, camera]
+  );
+
+  return (
+    <div
+      data-tile-id={tileId}
+      style={{ position: "relative", height: "100%" }}
+      onClick={() => {
+        // setSelectedTile(this.tileId);
+      }}
+    >
+      {infosElement(infoCollection.bottomLeft)}
+      {infosElement(infoCollection.bottomRight)}
+      {/* {infosElement(infoCollection.topLeft)}
+      {infosElement(infoCollection.topRight)}
+      {infosElement(infoCollection.top)}
+      {infosElement(infoCollection.left)}
+      {infosElement(infoCollection.right)}
+      {infosElement(infoCollection.bottom)} */}
+    </div>
+  );
+};
