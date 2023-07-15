@@ -74,10 +74,10 @@ public record ScanFailedState : BmdScanState
 
 public interface IScanFlow
 {
-    public void StartScan(Guid scanId, Guid reconId, StartScanReq scanReq);
-    public void PauseCurrentScan(Guid scanId);
-    public void ResumeCurrentScan(Guid scanId);
-    public void StopCurrentScan(Guid scanId);
+    public Task StartScan(Guid scanId, Guid reconId, StartScanReq scanReq, CancellationToken token);
+    public Task PauseCurrentScan(Guid scanId);
+    public Task ResumeCurrentScan(Guid scanId);
+    public Task StopCurrentScan(Guid scanId);
     public IObservable<(List<RawImageData>, ((Guid, RowScanFinished), StartScanReq))> RawImageDataStream();
     public IObservable<RowScanFinished> RowScanFinishedEvents();
     public IObservable<ScanResult> ScanResultEvents();

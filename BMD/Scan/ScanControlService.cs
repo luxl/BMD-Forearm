@@ -4,6 +4,8 @@ using System.Reactive.Subjects;
 using BMD.DeviceControl;
 using BMD.SignalRHub;
 using BMDControlClient;
+using DataModel;
+using LinqToDB;
 
 namespace BMD.Scan;
 
@@ -13,44 +15,98 @@ public record TestEvent
     public int Test { get; set; }
 }
 
-public class ScanControlService: IScanFlow
+public class ScanControlService : IScanFlow
 {
     private readonly FullBodyDeviceControl _deviceControl;
     private readonly EventNotificator _eventNotificator;
     private readonly ILogger<ScanControlService> _logger;
+    private readonly IServiceProvider _serviceProvider;
     private readonly BehaviorSubject<BmdScanState> _scanState = new(new IdleState());
 
     private readonly Subject<((Guid, Guid), StartScanReq)> _startScanEvents = new();
     private readonly Subject<Guid> _pauseScanEvents = new();
-    private readonly Subject<Guid> _resumeScanEvents = new ();
+    private readonly Subject<Guid> _resumeScanEvents = new();
     private readonly Subject<Guid> _stopEvents = new();
-    
 
-    public ScanControlService(FullBodyDeviceControl deviceControl, ILogger<ScanControlService> logger, EventNotificator eventNotificator)
+
+    public ScanControlService(FullBodyDeviceControl deviceControl, ILogger<ScanControlService> logger,
+        EventNotificator eventNotificator, IServiceProvider serviceProvider)
     {
-        Console.WriteLine("scan control service created");
         _deviceControl = deviceControl;
         _logger = logger;
         _eventNotificator = eventNotificator;
-        
+        _serviceProvider = serviceProvider;
+
         _ScanStateStream().Subscribe(s =>
         {
-            _scanState.OnNext(s); 
-            _logger.LogInformation("current scan state is {ScanState}",s);
+            _scanState.OnNext(s);
+            _logger.LogInformation("current scan state is {ScanState}", s);
         });
-        
+
         RawImageDataStream().Subscribe(d =>
         {
             // _logger.LogInformation("row size: {ObjCount}, result: {XX}, scanId: {Id}", d.Item1.Count, d.Item2.Item1.Code, d.Item2.Item1.ScanId);
         });
     }
 
-    public async Task  Mock()
+    private async Task UpsertScanProcess(BmdDb db, Guid scanId, double startPosition, CancellationToken token)
     {
-        await _eventNotificator.Notify(new TestEvent { Test = 8 });
+        try
+        {
+            var hasProcess = await db.Process.ScanProcesses.AnyAsync(process => process.ScanId == scanId, token: token);
+            await db.BeginTransactionAsync(token);
+            if (hasProcess)
+            {
+                await db.Process.ScanProcesses
+                    .Where(p => p.ScanId == scanId)
+                    .SelectMany(p => db.Process.Processes.Where(pp => pp.Id == p.Id))
+                    .Set(p => p.StartTime, DateTimeOffset.Now)
+                    .Set(p => p.EndTime, value: null)
+                    .Set(p => p.Status, value: null)
+                    .UpdateAsync(token);
+                
+                await db.Process.ScanProcesses.Where(process => process.ScanId == scanId)
+                    .Set(p => p.StartProsition, startPosition)
+                    .Set(p => p.ResultCode, value: null)
+                    .Set(p => p.ActualScanLength, value: null)
+                    .UpdateAsync(token);
+                
+                return;
+            }
+
+            var processId = Guid.NewGuid();
+            await db.InsertAsync(new ProcessSchema.Process
+            {
+                Id = processId,
+                CreatedAt = DateTimeOffset.Now,
+                StartTime = DateTimeOffset.Now,
+                EndTime = null,
+                Status = null,
+                UpdateTime = DateTimeOffset.Now,
+                Description = "ScanProcess"
+            }, token: token);
+
+            await db.InsertAsync(new ProcessSchema.ScanProcess
+            {
+                Id = processId,
+                ScanId = scanId,
+                StartProsition = startPosition,
+                ActualScanLength = null,
+                ResultCode = null
+            }, token: token);
+
+            await db.CommitTransactionAsync(token);
+
+        }
+        catch (Exception e)
+        {
+            await db.DisposeTransactionAsync();
+            var ex = new Exception($"Failed to insert or update scan-process to db when starting scan({scanId})", e);
+            throw ex;
+        }
     }
 
-    public void StartScan(Guid scanId, Guid reconId, StartScanReq scanParams)
+    public async Task StartScan(Guid scanId, Guid reconId, StartScanReq scanParams, CancellationToken token)
     {
         if (_scanState.Value.IsBusy())
         {
@@ -58,36 +114,45 @@ public class ScanControlService: IScanFlow
             throw new Exception("scan state is not idle, can't start new scan");
         }
 
+        // insert or update scan-process to db
+        var s = await _deviceControl.GetDeviceStatus(token);
+        using var scope = _serviceProvider.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+        await UpsertScanProcess(db, scanId, s.TablePosition, token);
+
         _startScanEvents.OnNext(((scanId, reconId), scanParams));
     }
 
-    public void PauseCurrentScan(Guid scanId)
+    public async Task PauseCurrentScan(Guid scanId)
     {
         if (!_scanState.Value.IsScanning())
         {
             _logger.LogWarning("Ignore pause event, current state is {S}", _scanState.Value.ToString());
             return;
         }
+
         _pauseScanEvents.OnNext(scanId);
     }
 
-    public void ResumeCurrentScan(Guid scanId)
+    public async Task ResumeCurrentScan(Guid scanId)
     {
         if (!_scanState.Value.IsPaused())
         {
             _logger.LogWarning("Ignore resume scan event, current state is {S}", _scanState.Value.ToString());
             return;
         }
+
         _resumeScanEvents.OnNext(scanId);
     }
 
-    public void StopCurrentScan(Guid scanId)
+    public async Task StopCurrentScan(Guid scanId)
     {
         if (!_scanState.Value.IsBusy())
         {
             _logger.LogWarning("Ignore stop scan event, current state is {S}", _scanState.Value.ToString());
             return;
         }
+
         _stopEvents.OnNext(scanId);
     }
 
@@ -155,7 +220,7 @@ public class ScanControlService: IScanFlow
                         // todo: notify the start result to the caller(subject.onNext)
                         return resp.IsSucceed() switch
                         {
-                            true => new ScanningState { ReconId = reconId, ScanId = scanId } ,
+                            true => new ScanningState { ReconId = reconId, ScanId = scanId },
                             _ => new StartFailed { ReconId = reconId, ScanId = scanId } as BmdScanState
                         };
                     })
@@ -182,7 +247,7 @@ public class ScanControlService: IScanFlow
                         };
                     })).Switch();
                 }).Merge().Publish().RefCount();
-                
+
                 var resume = pause.Where(state => state.IsPaused()).Select(state =>
                 {
                     return _resumeScanEvents
@@ -196,9 +261,8 @@ public class ScanControlService: IScanFlow
                             };
                         })).Switch();
                 }).Switch().Publish().RefCount();
-                
-                
-                
+
+
                 var stop = s1
                     .Where(state => state.IsBusy())
                     .Select(state => _stopEvents.Select(_ => Observable.FromAsync(async () =>
@@ -206,13 +270,13 @@ public class ScanControlService: IScanFlow
                             var resp = await _deviceControl.CancelScan(new CancelScanReq());
                             return resp.IsSucceed() switch
                             {
-                                true => new WaitingMachineStopState{ScanId = state.ScanId, ReconId = state.ReconId},
+                                true => new WaitingMachineStopState { ScanId = state.ScanId, ReconId = state.ReconId },
                                 _ => state
                             };
                         })).Switch()
                     )
                     .Switch();
-                
+
                 var finish = _deviceControl.ScanResultObservable
                     .Take(1)
                     //todo: need timeout when waiting for finished events
@@ -224,7 +288,7 @@ public class ScanControlService: IScanFlow
                         {
                             return new ScanSucceedState { ReconId = reconId, ScanId = scanId } as BmdScanState;
                         }
-                
+
                         return new ScanFailedState
                         {
                             ReconId = reconId,
@@ -236,12 +300,13 @@ public class ScanControlService: IScanFlow
 
                 return s1
                     .Merge(pause).Merge(resume).Merge(stop).Merge(finish)
-                    .WithLatestFrom(heartbeat.Select(i => i == 0 ? throw new Exception("Lost connection to device") : i))
+                    .WithLatestFrom(
+                        heartbeat.Select(i => i == 0 ? throw new Exception("Lost connection to device") : i))
                     .Select(tuple => tuple.First)
                     .Catch((Exception e) =>
                     {
                         _logger.LogError("Error while scanning({ScanId}): {E}", scanId, e.Message);
-                        
+
                         return Observable.Return(new ScanFailedState
                         {
                             ReconId = reconId,
@@ -305,28 +370,29 @@ public class ScanControlService: IScanFlow
                         };
                     })).Switch();
                 }).Switch().Publish().RefCount();
-                
+
                 var resume = pause.Where(state => state.CurrentScanState == CurrentScanState.Paused).Select(state =>
                 {
-                    return _resumeScanEvents.Select(_ => new ScanState{ScanId = scanId, CurrentScanState = CurrentScanState.Resuming} )
+                    return _resumeScanEvents.Select(_ => new ScanState
+                            { ScanId = scanId, CurrentScanState = CurrentScanState.Resuming })
                         .Select(_ => Observable.FromAsync(async () =>
                         {
                             var resp = await _deviceControl.ResumeScan(new ResumeScanReq());
                             return resp.IsSucceed() switch
                             {
-                                true => state with{CurrentScanState = CurrentScanState.Scanning},
+                                true => state with { CurrentScanState = CurrentScanState.Scanning },
                                 _ => state
                             };
                         })).Switch();
                 }).Switch().Publish().RefCount();
-                
+
                 return s1.Merge(pause).Merge(resume)
                     .CombineLatest(heartbeat)
                     .Select(tuple => tuple.First)
                     .Catch((Exception e) =>
                     {
                         _logger.LogError("Error when scanning({ScanId}): {E}", scanId, e.Message);
-                        
+
                         return Observable.Return(new ScanState
                         {
                             ScanId = Guid.Empty,
@@ -334,19 +400,19 @@ public class ScanControlService: IScanFlow
                         });
                     });
             });
-        
+
         var stop = _stopEvents.Select(scanId => Observable.FromAsync(async () =>
             {
                 var resp = await _deviceControl.CancelScan(new CancelScanReq());
                 return resp.IsSucceed() switch
                 {
-                    true => new ScanState{ScanId = scanId, CurrentScanState = CurrentScanState.Stopping},
-                    _ => new ScanState{ScanId = scanId, CurrentScanState = CurrentScanState.Scanning}
+                    true => new ScanState { ScanId = scanId, CurrentScanState = CurrentScanState.Stopping },
+                    _ => new ScanState { ScanId = scanId, CurrentScanState = CurrentScanState.Scanning }
                 };
             }).Catch((Exception e) =>
             {
-                _logger.LogError( "Stop scan error: {Msg}, {Trace}", e.Message, e.StackTrace);
-                
+                _logger.LogError("Stop scan error: {Msg}, {Trace}", e.Message, e.StackTrace);
+
                 return Observable.Return(new ScanState
                 {
                     ScanId = Guid.Empty,
@@ -356,7 +422,8 @@ public class ScanControlService: IScanFlow
         );
 
         var finish = _deviceControl.ScanResultObservable
-                .Select(r => Observable.Return(new ScanState { ScanId = Guid.Parse(r.ScanId), CurrentScanState = CurrentScanState.Idle }));
+            .Select(r => Observable.Return(new ScanState
+                { ScanId = Guid.Parse(r.ScanId), CurrentScanState = CurrentScanState.Idle }));
 
         return start.Merge(stop).Merge(finish).Switch();
     }

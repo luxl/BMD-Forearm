@@ -1,7 +1,11 @@
+using System.Linq.Dynamic.Core;
 using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using BMD.Recon;
 using BMD.SignalRHub;
+using BMDControlClient;
+using DataModel;
+using LinqToDB;
 
 namespace BMD.Scan;
 
@@ -25,15 +29,23 @@ public class ScanEventPusher
     private readonly EventNotificator _notificator;
     private readonly IScanFlow _scanService;
     private readonly ILogger<ScanEventPusher> _logger;
+    private readonly IServiceProvider _serviceProvider;
 
-    public ScanEventPusher(EventNotificator notificator, IScanFlow scanService, ILogger<ScanEventPusher> logger)
+    public ScanEventPusher(EventNotificator notificator, IScanFlow scanService, ILogger<ScanEventPusher> logger,
+        IServiceProvider serviceProvider)
     {
         _notificator = notificator;
         _scanService = scanService;
         _logger = logger;
+        _serviceProvider = serviceProvider;
 
         _scanService.ScanResultEvents().Subscribe(async result =>
         {
+            //todo: update database
+            using var scope = _serviceProvider.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+            await UpdateScanProcess(db, result);
+
             await _notificator.Notify(new ScanResultEvent
             {
                 ScanId = Guid.Parse(result.ScanId),
@@ -41,7 +53,8 @@ public class ScanEventPusher
                 Description = ""
             });
         });
-        
+
+        // server scan state pusher, state will be pushed every 500ms or when changed
         var x = Observable
             .Interval(TimeSpan.FromMilliseconds(500))
             .CombineLatest(_scanService.ScanStateStream())
@@ -78,5 +91,31 @@ public class ScanEventPusher
             ScanFailedState => "failed",
             _ => throw new ArgumentOutOfRangeException()
         };
+    }
+
+    private async Task UpdateScanProcess(BmdDb db, ScanResult scanResult)
+    {
+        try
+        {
+            await db.BeginTransactionAsync();
+            await db.Process.ScanProcesses
+                .Where(p => p.ScanId.ToString() == scanResult.ScanId)
+                .Set(process => process.ResultCode, scanResult.Code)
+                .UpdateAsync();
+
+            await db.Process.ScanProcesses
+                .Where(p => p.ScanId.ToString() == scanResult.ScanId)
+                .SelectMany(p => db.Process.Processes.Where(pp => pp.Id == p.Id))
+                .Set(process => process.EndTime, DateTimeOffset.Now)
+                .Set(process => process.Status, "Scan Completed")
+                .UpdateAsync();
+            await db.CommitTransactionAsync();
+        }
+        catch (Exception e)
+        {
+            await db.DisposeTransactionAsync();
+            _logger.LogError("Error when updating scan-process table when scan({Id}) finished: {E}", scanResult.ScanId,
+                e.ToString());
+        }
     }
 }
