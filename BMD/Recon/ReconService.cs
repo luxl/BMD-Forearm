@@ -1,4 +1,6 @@
+using System.Reactive;
 using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using BMD.Scan;
 using BMDControlClient;
 using DataModel;
@@ -10,11 +12,17 @@ public class ReconService: IReconFlow
 {
     private readonly IScanFlow _scanService;
     private readonly IReconExecutor _reconExecutor;
+    private readonly ILogger<ReconService> _logger;
+    private readonly IObservable<IObservable<(Guid, DoubleEnergyImage)>> _highOrderImage;
+    private readonly IObservable<IObservable<DoubleEnergyImage>> _highOrderAccuImages;
 
-    public ReconService(IScanFlow scanService, IReconExecutor reconExecutor)
+    public ReconService(IScanFlow scanService, IReconExecutor reconExecutor, ILogger<ReconService> logger)
     {
         _scanService = scanService;
         _reconExecutor = reconExecutor;
+        _logger = logger;
+        _highOrderImage = _HighOrderImageStream();
+        _highOrderAccuImages = _HighOrderAccuImages();
     }
 
     public async Task StopRecon()
@@ -22,23 +30,39 @@ public class ReconService: IReconFlow
         throw new NotImplementedException();
     }
 
+    private IObservable<IObservable<(Guid, DoubleEnergyImage)>> _HighOrderImageStream()
+    {
+        return _scanService.RawImageDataStream()
+            .Window(_scanService.ScanResultEvents())
+            .Select(rowDatas =>
+            {
+                return rowDatas.SelectMany(rowData =>
+                {
+                    var (oneRowData, ((reconId, result), scanParam)) = rowData;
+                    // if this row data result is not successful, then do not do recon
+                    if (result.Code != 0)
+                    {
+                        return Observable.Empty<(Guid, DoubleEnergyImage)>();
+                    }
+
+                    return Observable.FromAsync(async () => await _reconExecutor.DoRecon(rowData.Item1, new ScanContext
+                        {
+                            ScanParam = scanParam,
+                            RowScanResult = result
+                        }))
+                        .Select(img => (reconId, img))
+                        .Catch((Exception e) =>
+                        {
+                            _logger.LogError("Recon failed with exception: {E}", e.ToString());
+                            return Observable.Empty<(Guid, DoubleEnergyImage)>();
+                        });
+                });
+            });
+    }
+
     public IObservable<(Guid, DoubleEnergyImage)> OneRowBmdImageStream()
     {
-        return _scanService.RawImageDataStream().SelectMany(rowData =>
-        {
-            var (oneRowData, ((reconId, result), scanParam)) = rowData;
-            // if this row data result is not successful, then do not do recon
-            if (result.Code != 0)
-            {
-                return Observable.Empty< (Guid, DoubleEnergyImage)>();
-            }
-            
-            return Observable.FromAsync(async () => await _reconExecutor.DoRecon(rowData.Item1, new ScanContext
-            {
-                ScanParam = scanParam,
-                RowScanResult = result
-            })).Select(img => (reconId, img));
-        }).Publish().RefCount();
+        return _highOrderImage.Merge();
     }
 
     private BmdImage MergeBmdImage(BmdImage pre, BmdImage curr)
@@ -156,23 +180,28 @@ public class ReconService: IReconFlow
         };
     }
 
-    public IObservable<DoubleEnergyImage> AccumulatedBmdImageStream()
+    private IObservable<IObservable<DoubleEnergyImage>> _HighOrderAccuImages()
     {
-        return OneRowBmdImageStream()
-            .GroupBy(tuple =>  tuple.Item1)
+        return _highOrderImage
             .Select(imgs =>
             {
-                // todo: append new row image to make new image
-                return imgs.Select((tuple => tuple.Item2)).Scan(MakeEmptyDoubleEnergyImage(), MergeDoubleEnergyImage);
-            })
+                // append new row image to make new image
+                return imgs
+                    .Select((tuple => tuple.Item2))
+                    .Scan(MakeEmptyDoubleEnergyImage(), MergeDoubleEnergyImage);
+            });
+    }
+
+    public IObservable<DoubleEnergyImage> AccumulatedBmdImageStream()
+    {
+        return _highOrderAccuImages
             .Switch().Publish().RefCount();
     }
 
     public IObservable<DoubleEnergyImage> BmdImageStream()
     {
-        return AccumulatedBmdImageStream()
-            .GroupBy(image => image.ScanId)
-            .Select(images => images.TakeLast(1))
+        return _highOrderAccuImages
+            .Select(images => images.LastAsync())
             .Switch().Publish().RefCount();
     }
 }

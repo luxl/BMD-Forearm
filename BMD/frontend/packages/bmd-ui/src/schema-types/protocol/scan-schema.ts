@@ -7,7 +7,7 @@ export const scanModeSchema = z.object({
   tubeVoltageKv: z.number(),
   tubeCurrentMa: z.number(),
   name: z.string().nullable(),
-  description: z.string().nullable()
+  description: z.string().nullable(),
 })
 export type ScanMode = z.infer<typeof scanModeSchema>
 
@@ -23,7 +23,7 @@ export const ProcessSchema = z.object({
   description: z.string().nullable(),
 })
 
-export const  scanItemSchema = z.object({
+export const scanItemSchema = z.object({
   id: z.string().uuid(),
   name: z.string().nullable(),
   description: z.string().nullable(),
@@ -31,11 +31,14 @@ export const  scanItemSchema = z.object({
   scanLengthMm: z.number(),
   scanWidthMm: z.number(),
   scanMode: scanModeSchema.nullable(),
-  result: z.object({
-    rawDataBlobId: z.string().uuid(),
-    image3DId: z.string().uuid(),
-  }).nullable(),
-  process: ProcessSchema.nullable()
+  result: z
+    .object({
+      rawDataBlobId: z.string().uuid(),
+      highEnergyImage: z.string().uuid().nullable(),
+      lowEnergyImage: z.string().uuid().nullable(),
+    })
+    .nullable(),
+  process: ProcessSchema.nullable(),
 })
 export type ScanItem = z.infer<typeof scanItemSchema>
 
@@ -46,14 +49,14 @@ export const setScanItemSchema = z.object({
   scanType: z.string().nullable(),
   scanLengthMm: z.number(),
   scanWidthMm: z.number(),
-  finalScanModeId: z.string().uuid()
+  finalScanModeId: z.string().uuid(),
 })
 
 export const BmdImageSchema = z.object({
   ImageMeta: z.object({
     Image: z.object({
       Id: z.string().uuid(),
-      DataType: z.string()
+      DataType: z.string(),
     }),
     Affine: z.object({
       Id: z.string().uuid(),
@@ -72,22 +75,22 @@ export const BmdImageSchema = z.object({
       M41: z.number(),
       M42: z.number(),
       M43: z.number(),
-      M44: z.number()
+      M44: z.number(),
     }),
     Shape: z.object({
       Id: z.string().uuid(),
       X: z.number(),
       Y: z.number(),
-      Z: z.number()
-    })
+      Z: z.number(),
+    }),
   }),
-  ImageData: z.array(z.number())
+  ImageData: z.array(z.number()),
 })
 
 export const DoubleEnergyImageSchema = z.object({
   ScanId: z.string().uuid(),
   HighEnergyImage: BmdImageSchema,
-  LowEnergyImage: BmdImageSchema
+  LowEnergyImage: BmdImageSchema,
 })
 
 export type DoubleEnergyImage = z.infer<typeof DoubleEnergyImageSchema>
@@ -95,7 +98,7 @@ export type DoubleEnergyImage = z.infer<typeof DoubleEnergyImageSchema>
 export const ScanResultSchema = z.object({
   ScanId: z.string().uuid(),
   Code: z.number(),
-  Description: z.string()
+  Description: z.string(),
 })
 
 export const ServerScanStateSchema = z.object({
@@ -108,6 +111,6 @@ export const ServerScanStateSchema = z.object({
     "paused",
     "waiting-stop",
     "succeed",
-    "failed"
-  ])
+    "failed",
+  ]),
 })

@@ -48,24 +48,24 @@ public class ScanFlowController: ControllerBase
         // because one scan can be re-scan for any times, to identify each scan, using a uuid, and call it reconId
         // the 'reconId' can also be used as the actual recon id if necessary
         var reconId = Guid.NewGuid();
-        _scanControlService.StartScan(scanId, reconId, scanReq);
+        await _scanControlService.StartScan(scanId, reconId, scanReq, cancellationToken);
     }
 
     [HttpPost("{scanId:guid}/pause")]
-    public void PauseScan(Guid scanId)
+    public async Task PauseScan(Guid scanId)
     {
-        _scanControlService.PauseCurrentScan(scanId);
+        await _scanControlService.PauseCurrentScan(scanId);
     }
 
     [HttpPost("{scanId:guid}/resume")]
-    public void ResumeScan(Guid scanId)
+    public async Task ResumeScan(Guid scanId)
     {
-        _scanControlService.ResumeCurrentScan(scanId);
+        await _scanControlService.ResumeCurrentScan(scanId);
     }
 
     [HttpPost("{scanId:guid}/stop")]
-    public void StopScan(Guid scanId)
+    public async Task StopScan(Guid scanId)
     {
-        _scanControlService.StopCurrentScan(scanId);
+        await _scanControlService.StopCurrentScan(scanId);
     }
 }

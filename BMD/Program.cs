@@ -219,7 +219,7 @@ else
 }
 
 // warm up services
-app.Services.GetService <ImagePusher>();
+app.Services.GetService<ImagePusher>();
 app.Services.GetService<ScanEventPusher>();
 app.Services.GetService<ScanDataHandler>();
 

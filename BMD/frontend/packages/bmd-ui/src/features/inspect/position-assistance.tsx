@@ -11,7 +11,7 @@ import {
   tileAffineByScanLength,
 } from "@features/image/utils"
 import { Viewer } from "@features/image/viewer"
-import { A, ADR } from "@mobily/ts-belt"
+import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
 import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
 import style from "@styles/features/inspect/position-assistance.module.scss"
 import { Empty, message } from "antd"
@@ -48,32 +48,27 @@ export const PositionAssistance: FC<{}> = () => {
     if (realTimeImage) {
       const realTimeImageTransform =
         doubleEnergyImageToImageState(realTimeImage)
-      setImages((is) => ({
-        ...is,
-        [realTimeImage.ScanId]: realTimeImageTransform,
-      }))
+      setImages((prev) =>
+        pipe(prev, D.set(realTimeImage.ScanId, realTimeImageTransform)),
+      )
     }
   }, [realTimeImage])
 
-  const scanItems = useMemo(() => {
-    return match(protocolDetails)
-      .with(ADR.CompleteOk(P.select()), (p) => {
-        return p.scans.map(
-          (s) =>
-            ({
-              scanId: s.scan.id,
-              type: s.scan.scanType,
-              scanLength:
-                s.scan.scanLengthMm === 0 ? 1000 : s.scan.scanLengthMm,
-            }) as ScanQueueItem,
-        )
-      })
-      .with(ADR.CompleteError(P.select()), (e) => {
-        message.error("获取扫描信息失败")
-        return A.makeEmpty<ScanQueueItem>()
-      })
-      .otherwise(() => A.makeEmpty<ScanQueueItem>())
-  }, [protocolDetails])
+  const scanItems = match(protocolDetails)
+    .with(ADR.CompleteOk(P.select()), (p) => {
+      return p.scans.map(
+        (s) =>
+          ({
+            scanId: s.scan.id,
+            type: s.scan.scanType,
+            scanLength: s.scan.scanLengthMm === 0 ? 1000 : s.scan.scanLengthMm,
+          }) as ScanQueueItem,
+      )
+    })
+    .with(ADR.CompleteError(P.select()), (e) => {
+      return A.makeEmpty<ScanQueueItem>()
+    })
+    .otherwise(() => A.makeEmpty<ScanQueueItem>())
 
   return (
     <>
@@ -108,7 +103,7 @@ const PositionAssistanceItem: FC<{
 
   // TODO: distinctUntilChanged
   const images = useAtomValue(ImageDataAtom)
-  const image = useMemo(() => images[scanItem.scanId], [scanItem, images])
+  const image = pipe(images, D.get(scanItem.scanId), O.toUndefined)
 
   useDebounceEffect(
     () => {

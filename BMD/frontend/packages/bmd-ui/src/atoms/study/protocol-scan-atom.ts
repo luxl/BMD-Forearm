@@ -139,11 +139,12 @@ export const resetScanAtom = atom(null, (get, set) => {
   set(CurrentScanIdAtom, RESET)
   set(ScanStatusAtom, RESET)
   set(ProtocolDetailsAtom, RESET)
+  set(ImageDataAtom, RESET)
 })
 
 export type ImageData = Record<string, ImageState>
 
-export const ImageDataAtom = atomWithReset<ImageData>({})
+export const ImageDataAtom = atomWithReset<ImageData>(D.makeEmpty())
 
 export const SelectedScanImageAtom = atom((get) => {
   const images = get(ImageDataAtom)

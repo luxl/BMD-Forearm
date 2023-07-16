@@ -11,7 +11,7 @@ import {
   ScanStatusAtom,
   SelectedScanIdAtom,
 } from "@atoms/study/protocol-scan-atom.ts"
-import { A, AD, ADR, AR, D, O, pipe } from "@mobily/ts-belt"
+import { A, AD, ADR, AR, D, F, O, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/inspect/step-line.module.scss"
 import { Empty, message } from "antd"
 import csn from "classnames"
@@ -77,20 +77,29 @@ export const ScanQueue: FC<{
       .otherwise(() => {})
   }, [protocolDetails, protocolDetailsInit, setAllScanStatus])
 
-  const scanItems = useMemo(() => {
-    return match(protocolDetails)
-      .with(ADR.CompleteOk(P.select()), (p) => {
-        return p.scans.map((s) => ({
+  const scanItems = match(protocolDetails)
+    .with(ADR.CompleteOk(P.select()), (p) => {
+      return p.scans
+        .sort((a, b) => a.index - b.index) // make sure the order is right
+        .map((s) => ({
           scanId: s.scan.id,
           title: s.scan.name ? s.scan.name : "未命名扫描名称",
-          type: s.scan.scanType,
+          type: s.scan.scanType ? s.scan.scanType : "unknown",
         }))
-      })
+    })
+    .with(ADR.CompleteError(P.select()), (e) => {
+      // message.error("获取扫描信息失败")
+      return A.makeEmpty<ScanQueueItem>()
+    })
+    .otherwise(() => A.makeEmpty<ScanQueueItem>())
+
+  useEffect(() => {
+    match(protocolDetails)
       .with(ADR.CompleteError(P.select()), (e) => {
         message.error("获取扫描信息失败")
-        return A.makeEmpty<ScanQueueItem>()
+        console.error("error when get protocol-details", e)
       })
-      .otherwise(() => A.makeEmpty<ScanQueueItem>())
+      .otherwise(F.ignore)
   }, [protocolDetails])
 
   return (
