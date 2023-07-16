@@ -15,6 +15,7 @@ import {
   ScanStatusAtom,
   SelectedScanIdAtom,
   getProtocolDetailFromResult,
+  ImageDataAtom,
 } from "@atoms/study/protocol-scan-atom"
 import { A, AR, D, O, pipe, R } from "@mobily/ts-belt"
 import style from "@styles/features/inspect/check-control.module.scss"
@@ -181,11 +182,12 @@ const ScanPausedGroup: FC = () => {
 }
 
 const ScanFinishedGroup: FC = () => {
-  const [, setCurrentScanId] = useAtom(CurrentScanIdAtom)
+  const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
   const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
   const setSelectedScanId = useSetAtom(SelectedScanIdAtom)
   const allScanStatus = useAtomValue(ScanStatusAtom)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
+  const [images, setImages] = useAtom(ImageDataAtom)
 
   const nextScanId = useMemo(() => {
     return pipe(
@@ -215,6 +217,10 @@ const ScanFinishedGroup: FC = () => {
         size="large"
         icon={<ControlPositionIcon />}
         onClick={async () => {
+          // clear current scan image
+          setImages((prev) => {
+            return pipe(prev, D.deleteKey(currentScanId))
+          })
           setScanStatus("locating")
         }}
       >

@@ -1,18 +1,25 @@
-import { z } from "zod";
-import { luxonDate } from "../custom-schema";
-import { Sex } from "@schema/patient/patient-item-schema";
+import { z } from "zod"
+import { luxonDate } from "../custom-schema"
+import { Sex } from "@schema/patient/patient-item-schema"
 
 export const StudyProtocolItemSchema = z.object({
   protocolId: z.string().uuid(),
-  scans: z.array(z.object({
-    id: z.string().uuid(),
-    name: z.string().nullable(),
-    type: z.string().nullable(),
-    result: z.object({
-      rawDataBlobId: z.string().uuid(),
-      image3DId: z.string().uuid(),
-    }).nullable()
-  })).nullable()
+  scans: z
+    .array(
+      z.object({
+        id: z.string().uuid(),
+        name: z.string().nullable(),
+        type: z.string().nullable(),
+        result: z
+          .object({
+            rawDataBlobId: z.string().uuid(),
+            highEnergyImage: z.string().uuid().nullable(),
+            lowEnergyImage: z.string().uuid().nullable(),
+          })
+          .nullable(),
+      }),
+    )
+    .nullable(),
 })
 export type StudyProtocolItem = z.infer<typeof StudyProtocolItemSchema>
 
@@ -28,7 +35,7 @@ export const studyItemSchema = z.object({
   requestingDepartmentId: z.string().uuid().nullable(),
   riskFactorId: z.string().uuid().nullable(),
   createdAt: luxonDate.nullable(),
-  protocols: z.array(StudyProtocolItemSchema).nullable()
+  protocols: z.array(StudyProtocolItemSchema).nullable(),
 })
 
 export type StudyItem = z.infer<typeof studyItemSchema>
@@ -36,7 +43,7 @@ export type StudyItem = z.infer<typeof studyItemSchema>
 export const StudyResponseSchema = z.object({
   totalPage: z.number(),
   totalCount: z.number(),
-  value: z.array(studyItemSchema)
+  value: z.array(studyItemSchema),
 })
 export type StudyResponse = z.infer<typeof StudyResponseSchema>
 
@@ -46,8 +53,9 @@ export const studyImageSchema = z.object({
   scanType: z.string().nullable(),
   result: z.object({
     rawDataBlobId: z.string().uuid(),
-    image3DId: z.string().uuid(),
-  })
+    highEnergyImage: z.string().uuid().nullable(),
+    lowEnergyImage: z.string().uuid().nullable(),
+  }),
 })
 export type StudyImage = z.infer<typeof studyImageSchema>
 
