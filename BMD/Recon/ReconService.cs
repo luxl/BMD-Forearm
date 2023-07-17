@@ -105,8 +105,8 @@ public class ReconService: IReconFlow
         );
 
         var newData = new short[pre.ImageData.Length + curr.ImageData.Length];
-        Buffer.BlockCopy(pre.ImageData, 0, newData, 0, pre.ImageData.Length);
-        Buffer.BlockCopy(curr.ImageData, 0, newData, pre.ImageData.Length, curr.ImageData.Length);
+        Buffer.BlockCopy(pre.ImageData, 0, newData, 0, pre.ImageData.Length * sizeof(short));
+        Buffer.BlockCopy(curr.ImageData, 0, newData, pre.ImageData.Length * sizeof(short), curr.ImageData.Length * sizeof(short));
         //
         // pre.ImageData.CopyTo(newData, 0);
         // curr.ImageData.CopyTo(newData, pre.ImageData.Length);
