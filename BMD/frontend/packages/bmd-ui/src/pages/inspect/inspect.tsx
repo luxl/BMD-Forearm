@@ -15,38 +15,47 @@ export const Inspect: FC<{
   studyId: string
   patientId: string
 }> = ({ protocolId, studyId, patientId }) => {
-  const reset = useSetAtom(resetScanAtom);
+  const reset = useSetAtom(resetScanAtom)
 
   useEffect(() => {
-    return () => reset();
-  }, []);
+    const listener = (e: any) => {
+      e.preventDefault()
+      e.returnValue = "该检查未完成"
+    }
+    window.addEventListener("beforeunload", listener)
+    return () => {
+      window.removeEventListener("beforeunload", listener)
+      reset()
+    }
+  }, [])
 
-
-  return <div className={csn(style.main, "flex")}>
-    <div className={style.left}>
-      <StudyInformation studyId={studyId} />
-      <div className={style.scan}>
-        <div className={style.theme}>扫描队列</div>
-        <div className={style.dateLine}>
-          <ScanQueue protocolId={protocolId} />
+  return (
+    <div className={csn(style.main, "flex")}>
+      <div className={style.left}>
+        <StudyInformation studyId={studyId} />
+        <div className={style.scan}>
+          <div className={style.theme}>扫描队列</div>
+          <div className={style.dateLine}>
+            <ScanQueue protocolId={protocolId} />
+          </div>
+        </div>
+        <div className={style.params}>
+          <ScanParams />
         </div>
       </div>
-      <div className={style.params}>
-        <ScanParams />
+      <div className={style.content}>
+        <div className={csn(style.top, "flex")}>
+          <div className={style.auxiliary}>
+            <PositionAssistance />
+          </div>
+          <div className={style.followUp}>
+            <FollowUpImage patientId={patientId} studyId={studyId} />
+          </div>
+        </div>
+        <div className={csn(style.control, "flex a-center")}>
+          <ScanControl patientId={patientId} studyId={studyId} />
+        </div>
       </div>
     </div>
-    <div className={style.content}>
-      <div className={csn(style.top, "flex")}>
-        <div className={style.auxiliary}>
-          <PositionAssistance />
-        </div>
-        <div className={style.followUp}>
-          <FollowUpImage patientId={patientId} studyId={studyId} />
-        </div>
-      </div>
-      <div className={csn(style.control, "flex a-center")}>
-        <ScanControl patientId={patientId} studyId={studyId} />
-      </div>
-    </div>
-  </div>
+  )
 }
