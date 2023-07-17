@@ -79,8 +79,6 @@
         width: 20rem;
         color: rgba(0, 0, 0, 0.4);
       }
-      .desc {
-      }
     }
   }
 }
@@ -102,11 +100,16 @@
     overflow: hidden;
     .pageContent {
       flex: 1;
+      height: 100%;
     }
     .part {
       background: white;
       padding: 0.8rem 1.6rem;
       z-index: 1;
+      position: absolute;
+      width: 100%;
+      left: 0;
+      bottom: 0;
       .partItem {
         height: 4rem;
         .title {
@@ -140,14 +143,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  .img {
-    width: 100%;
-    position: absolute;
-    left: 0;
-    top: 0;
-  }
   .template {
     border: 1px solid #dcdcdc;
+  }
+  .printImg {
+    position: absolute;
+    transform: scale(0.55);
   }
 }
 .printParams {

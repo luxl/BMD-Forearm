@@ -1,4 +1,4 @@
-import { mat4, vec3 } from "gl-matrix"
+import { mat4, vec2, vec3 } from "gl-matrix"
 import { match } from "ts-pattern"
 import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
 import { ImageState } from "./tile"
@@ -388,17 +388,33 @@ export function repeatN<T>(n: number, f: () => T): T[] {
   return r
 }
 
-export const tileAffineByScanLength = (meta: ImageMeta, scanLength: number) => {
+const unitScanLength = 63.464 // 探测器的物理尺寸，每次扫描出图的长度
+export const roundScanLength = (
+  s: number,
+  unitLength: number = unitScanLength,
+) => {
+  return Math.ceil(s / unitLength) * unitLength
+}
+
+export const tileAffineByScanLength = (
+  meta: ImageMeta,
+  scanLength: number,
+  tileScale: vec2 = vec2.fromValues(1.0, 1.0),
+) => {
   const m = meta
 
   const center = mat4.getTranslation(vec3.create(), m.affine)
   const size = mat4.getScaling(vec3.create(), m.affine)
-  const s = Math.max(scanLength, size[2])
+  const length = roundScanLength(scanLength)
 
-  const centerZ = center[2] - size[2] * 0.5 + s * 0.5
-  const sizeZ = s
+  const centerZ = center[2] - size[2] * 0.5 + length * 0.5
+  const sizeZ = length
   const translation = vec3.fromValues(center[0], center[1], centerZ)
-  const scale = vec3.fromValues(size[0], size[1], sizeZ)
+  const scale = vec3.fromValues(
+    size[0] * tileScale[0],
+    size[1],
+    sizeZ * tileScale[1],
+  )
 
   const affine = mat4.fromRotationTranslationScale(
     mat4.create(),

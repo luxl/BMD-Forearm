@@ -1,7 +1,7 @@
-import { css } from "emotion";
-import { tuple2 } from "@chongming/fp";
-import { ReactNode, useCallback, useEffect } from "react";
-import { FC, useState } from "react";
+import { css } from "emotion"
+import { tuple2 } from "@chongming/fp"
+import { ReactNode, useCallback, useEffect } from "react"
+import { FC, useState } from "react"
 
 const LayeredCanvasClassName = css`
   flex: 1 0 0;
@@ -22,42 +22,42 @@ const LayeredCanvasClassName = css`
     height: 100%;
   }
   label: layered-canvas;
-`;
+`
 
 export const useElementSizeObserver = () => {
   const [size, setSize] = useState<{ width: number; height: number }>({
     width: 0,
     height: 0,
-  });
+  })
 
-  const [divRef, setDivRef] = useState<HTMLDivElement | null>(null);
+  const [divRef, setDivRef] = useState<HTMLDivElement | null>(null)
 
-  useEffect(() => {}, [divRef]);
+  useEffect(() => {}, [divRef])
   const setRef = useCallback(
     (divRef: HTMLDivElement | null) => {
       if (!divRef) {
-        return;
+        return
       }
       const resize = new ResizeObserver((e) => {
-        const rect = divRef.getBoundingClientRect();
+        const rect = divRef.getBoundingClientRect()
         if (!rect) {
-          return;
+          return
         }
         setSize({
           width: rect.width,
           height: rect.height,
-        });
-      });
-      if (divRef) resize.observe(divRef);
+        })
+      })
+      if (divRef) resize.observe(divRef)
     },
-    [setSize]
-  );
-  return tuple2(size, setRef);
-};
+    [setSize],
+  )
+  return tuple2(size, setRef)
+}
 
 export const LayeredCanvas: FC<{
-  setCanvas?: (u: HTMLCanvasElement | null) => void;
-  children: ReactNode;
+  setCanvas?: (u: HTMLCanvasElement | null) => void
+  children: ReactNode
 }> = ({ children, setCanvas }) => {
   // const [tileAreaRef, { width, height }] = useElementSize();
   // const divRef = useRef<HTMLDivElement>(null);
@@ -73,11 +73,16 @@ export const LayeredCanvas: FC<{
   //   if (divRef.current) resize.observe(divRef.current);
   // }, []);
 
-  const [size, setRef] = useElementSizeObserver();
+  const [size, setRef] = useElementSizeObserver()
   return (
     <div className={LayeredCanvasClassName} ref={setRef}>
-      <canvas height={size.height} width={size.width} ref={setCanvas}></canvas>
+      <canvas
+        height={size.height}
+        width={size.width}
+        ref={setCanvas}
+        style={{ background: "white" }}
+      ></canvas>
       {children}
     </div>
-  );
-};
+  )
+}

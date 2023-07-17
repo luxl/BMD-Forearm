@@ -190,7 +190,7 @@ export const TileComponent = ({
 
   const imageTexture = useMemo(() => {
     if (gl && image) {
-      console.log(image);
+      console.log(image)
       return {
         meta: image.meta,
         texture: texture(
@@ -360,6 +360,7 @@ export const TileComponent = ({
                 Imagewindow,
                 imageTexture.texture,
                 colorMap,
+                tileAffine,
               )
             }
           } else {
@@ -371,6 +372,7 @@ export const TileComponent = ({
                 Imagewindow,
                 imageTexture.texture,
                 colorMap,
+                tileAffine,
               )
             }
           }
@@ -384,6 +386,7 @@ export const TileComponent = ({
                 Imagewindow,
                 imageTexture.texture,
                 colorMap,
+                tileAffine,
               )
             }
           } else {
@@ -395,6 +398,7 @@ export const TileComponent = ({
                 Imagewindow,
                 imageTexture.texture,
                 colorMap,
+                tileAffine,
               )
             }
           }
@@ -484,7 +488,6 @@ export const TileComponent = ({
           2,
         )},${world[2].toFixed(2)})`
         setInfoState((s) => ({ ...s, position }))
-
       }}
     >
       {infosElement(infoCollection.bottomLeft)}
