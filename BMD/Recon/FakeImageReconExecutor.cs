@@ -1,0 +1,220 @@
+using System.Reflection;
+using BigGustave;
+using BMDControlClient;
+using DataModel;
+using Microsoft.Extensions.FileProviders;
+using Storage;
+
+namespace BMD.Recon;
+
+public record SliceInfo
+{
+    public int TotalSliceCount { get; init; }
+    public int CurrentSliceCount { get; init; }
+}
+
+public class FakeImageReconExecutor: IReconExecutor
+{
+    private readonly EmbeddedFileProvider _embeddedFile;
+    private readonly Dictionary<string, SliceInfo> _sliceInfos;
+    private readonly ((int, int), short[]) _femurData;
+
+    public FakeImageReconExecutor()
+    {
+        _embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
+        _sliceInfos = new Dictionary<string, SliceInfo>();
+        _femurData = GetImage("Resources/FakeImages/femur.png");
+    }
+
+    public async Task<DoubleEnergyImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
+    {
+        var key = reconId.ToString();
+        var total = 0;
+        var current = 0;
+        if (_sliceInfos.ContainsKey(key))
+        {
+            total = _sliceInfos[key].TotalSliceCount;
+            current = _sliceInfos[key].CurrentSliceCount + 1;
+            _sliceInfos[key] = new SliceInfo
+            {
+                TotalSliceCount = total,
+                CurrentSliceCount = current
+            };
+
+            var otherKeys = _sliceInfos.Where(k => k.Key != key).Select(k => k.Key);
+            foreach (var otherKey in otherKeys)
+            {
+                _sliceInfos.Remove(otherKey);
+            }
+        }
+        else
+        {
+            total = (int)Math.Floor(scanContext.ScanParam.ScanLength / 64) + 1;
+            current = 0;
+            _sliceInfos.Add(key, new SliceInfo
+            {
+                TotalSliceCount = total,
+                CurrentSliceCount = current
+            });
+        }
+
+        var ((rowCount, colCount), grayImage) = _femurData;
+        var actualTotal = total > rowCount ? rowCount : total;
+        var lineCount = rowCount / actualTotal;
+        var begin = current * lineCount * colCount;
+        var length = lineCount * colCount;
+        var actualData = (new ReadOnlySpan<short>(grayImage)).Slice(begin, length).ToArray();
+        
+        
+        var highImageId = Guid.NewGuid();
+        var shape = CalcShape(scanContext, highImageId, colCount, lineCount);
+        var affine = CalcAffine(scanContext, highImageId);
+        var highEnergyMeta = new IStorage.Image.ImageMeta(
+            new ImageSchema.Image
+            {
+                Id = highImageId,
+                DataType = "<i2"
+            },
+            affine,
+            shape
+        );
+        var highEnergyData = actualData;
+        var highImage = new BmdImage
+        {
+            ImageMeta = highEnergyMeta,
+            ImageData = highEnergyData
+        };
+        
+        var lowImageId = Guid.NewGuid();
+        var lowAffine = affine with { Id = lowImageId };
+        var lowShape = shape with { Id = lowImageId };
+        var lowEnergyMeta = new IStorage.Image.ImageMeta(
+            new ImageSchema.Image
+            {
+                Id = lowImageId,
+                DataType = "<i2"
+            },
+            lowAffine,
+            lowShape
+        );
+        var lowEnergyData = actualData;
+        var lowImage = new BmdImage
+        {
+            ImageMeta = lowEnergyMeta,
+            ImageData = lowEnergyData
+        };
+        
+        
+        return new DoubleEnergyImage
+        {
+            ScanId = Guid.Parse(scanContext.ScanParam.ScanId),
+            HighEnergyImage = highImage,
+            LowEnergyImage = lowImage
+        };
+    }
+
+    private ((int, int), short[])  GetImage(string path)
+    {
+        var stream = _embeddedFile.GetFileInfo(path).CreateReadStream();
+        // var memStream = new MemoryStream();
+        // await stream.CopyToAsync(memStream);
+        // var img = memStream.ToArray();
+        var png = Png.Open(stream);
+        var luminImage = new short[png.Width * png.Height];
+        for (int h = 0; h < png.Height; h++)
+        {
+            for (int w = 0; w < png.Width; w++)
+            {
+                var pixel = png.GetPixel(w, h);
+                luminImage[h * png.Width + w] = Rgb2Gray.GetGrayValue(pixel);
+            }
+        }
+
+        return ((png.Height, png.Width), luminImage);
+    }
+    
+    private ImageSchema.ImageAffine CalcAffine(ScanContext scanContext, Guid imgId)
+    {
+        var affine = new ImageSchema.ImageAffine
+        {
+            Id = imgId,
+            M11 = 0,
+            M12 = 0,
+            M13 = 0,
+            M14 = 0,
+            M21 = 0,
+            M22 = 0,
+            M23 = 0,
+            M24 = 0,
+            M31 = 0,
+            M32 = 0,
+            M33 = 0,
+            M34 = 0,
+            M41 = 0,
+            M42 = 0,
+            M43 = 0,
+            M44 = 1
+        };
+        affine.M11 = scanContext.ScanParam.ScanWidth;
+        affine.M22 = 1;
+        affine.M33 = DetectorFactors.Length;
+
+        affine.M14 = (scanContext.RowScanResult.ArmStartPos + scanContext.RowScanResult.ArmEndPos) / 2;
+        affine.M24 = 800;
+        affine.M34 = scanContext.RowScanResult.TablePos;
+
+        return affine;
+    }
+
+    private ImageSchema.ImageShape CalcShape(ScanContext scanContext, Guid imgId, int x, int z)
+    {
+        var shape = new ImageSchema.ImageShape
+        {
+            Id = imgId,
+            X = x ,
+            Y = 1,
+            Z = z
+        };
+        
+        return shape;
+    }
+}
+
+static class Rgb2Gray
+{
+    const double rY = 0.212655;
+    const double gY = 0.715158;
+    const double bY = 0.072187;
+    
+    // Inverse of sRGB "gamma" function. (approx 2.2)
+    private static double inv_gam_sRGB(int ic) {
+        double c = ic/255.0;
+        if ( c <= 0.04045 )
+            return c/12.92;
+        else 
+            return Math.Pow(((c+0.055)/(1.055)),2.4);
+    }
+
+// sRGB "gamma" function (approx 2.2)
+    static short gam_sRGB(double v) {
+        if(v<=0.0031308)
+            v *= 12.92;
+        else 
+            v = 1.055*Math.Pow(v,1.0/2.4)-0.055;
+        return (short)(v*255+0.5);
+    }
+
+// GRAY VALUE ("brightness")
+    private static short Gray(int r, int g, int b) {
+        return gam_sRGB(
+            rY*inv_gam_sRGB(r) +
+            gY*inv_gam_sRGB(g) +
+            bY*inv_gam_sRGB(b)
+        );
+    }
+
+    public static short GetGrayValue(Pixel pixel)
+    {
+        return Gray(pixel.R, pixel.G, pixel.B);
+    }
+}
