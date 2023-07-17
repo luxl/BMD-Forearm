@@ -39,6 +39,10 @@
       }
       .auxiliary {
         margin-right: 1.6rem;
+        height: 100%;
+        & > div {
+          height: 100%;
+        }
       }
     }
     .control {
