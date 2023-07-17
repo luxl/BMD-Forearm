@@ -49,7 +49,7 @@ export function Layout(
     padding-top: ${singleGapRadio * 100}%;
     padding-bottom: ${singleGapRadio * 100}%;
     flex-wrap: wrap;
-    overflow-y: scroll;
+    overflow-y: auto;
     overflow-x: hidden;
     align-content: flex-start;
     flex: auto;
@@ -115,37 +115,28 @@ export const Viewer: FC<{
   }, [])
 
   return (
-    <>
-      <div
-        className={csn(style.mageWorkspace, "layer")}
-        data-tile-id={ViewerKey}
-        style={{ height: "859px", width: "942px" }}
-      >
-        <LayeredCanvas setCanvas={setCanvas}>
-          <div
-            ref={tileAreaRef}
-            className={csn("item", Layout(1, width, height, 1))}
-          >
-            {/* {image ? ( */}
-              <div
-                key={tileId.concat("_wrapper")}
-                className={"overflow-hidden"}
-              >
-                <TileComponent
-                  tileId={tileId}
-                  gl={gl}
-                  image={image}
-                  tileAffine={tileAffine}
-                  defaultDirection={"Y"}
-                  refreshConcern={refreshConcern}
-                ></TileComponent>
-              </div>
-            {/* ) : (
-              <>no image 666 </>
-            )} */}
+    <div
+      className={csn(style.mageWorkspace, "layer")}
+      data-tile-id={ViewerKey}
+      style={{ height: "100%", width: "100%" }}
+    >
+      <LayeredCanvas setCanvas={setCanvas}>
+        <div
+          ref={tileAreaRef}
+          className={csn("item", Layout(1, width, height, 1))}
+        >
+          <div key={tileId.concat("_wrapper")} className={"overflow-hidden"}>
+            <TileComponent
+              tileId={tileId}
+              gl={gl}
+              image={image}
+              tileAffine={tileAffine}
+              defaultDirection={"Y"}
+              refreshConcern={refreshConcern}
+            ></TileComponent>
           </div>
-        </LayeredCanvas>
-      </div>
-    </>
+        </div>
+      </LayeredCanvas>
+    </div>
   )
 }
