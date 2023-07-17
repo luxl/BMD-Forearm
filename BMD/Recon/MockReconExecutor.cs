@@ -8,8 +8,10 @@ public class MockReconExecutor: IReconExecutor
 {
     private byte _idx = 20;
     
-    public async Task<DoubleEnergyImage> DoRecon(IEnumerable<RawImageData> rowData, ScanContext scanContext)
+    public async Task<DoubleEnergyImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
     {
+        Console.WriteLine("do recon");
+        await Task.Delay(TimeSpan.FromMilliseconds(1000));
 
         _idx++;
         if (_idx > 30)
@@ -71,6 +73,8 @@ public class MockReconExecutor: IReconExecutor
             ImageMeta = lowEnergyMeta,
             ImageData = lowEnergyData
         };
+        
+        Console.WriteLine("do recon done");
 
         return new DoubleEnergyImage
         {

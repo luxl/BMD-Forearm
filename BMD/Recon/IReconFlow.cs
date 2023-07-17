@@ -32,7 +32,7 @@ public record ScanContext
 
 public interface IReconExecutor
 {
-    public Task<DoubleEnergyImage> DoRecon(IEnumerable<RawImageData> rowData, ScanContext scanContext);
+    public Task<DoubleEnergyImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext);
 }
 
 public interface IReconFlow

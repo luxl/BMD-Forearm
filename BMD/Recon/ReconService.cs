@@ -23,6 +23,12 @@ public class ReconService: IReconFlow
         _logger = logger;
         _highOrderImage = _HighOrderImageStream();
         _highOrderAccuImages = _HighOrderAccuImages();
+
+        // Observable.Interval(TimeSpan.FromMilliseconds(100))
+        //     .Window(TimeSpan.FromSeconds(1))
+        //     .Select(x => x.Delay(TimeSpan.FromSeconds(3)))
+        //     .Merge()
+        //     .Subscribe(i => Console.WriteLine(i));
     }
 
     public async Task StopRecon()
@@ -32,6 +38,7 @@ public class ReconService: IReconFlow
 
     private IObservable<IObservable<(Guid, DoubleEnergyImage)>> _HighOrderImageStream()
     {
+        // this stream needs to be hot, because it will be subscribed many times, we do not want start from the beginning
         return _scanService.RawImageDataStream()
             .Window(_scanService.ScanResultEvents())
             .Select(rowDatas =>
@@ -45,7 +52,7 @@ public class ReconService: IReconFlow
                         return Observable.Empty<(Guid, DoubleEnergyImage)>();
                     }
 
-                    return Observable.FromAsync(async () => await _reconExecutor.DoRecon(rowData.Item1, new ScanContext
+                    return Observable.FromAsync(async () => await _reconExecutor.DoRecon(rowData.Item1, reconId, new ScanContext
                         {
                             ScanParam = scanParam,
                             RowScanResult = result
@@ -56,8 +63,8 @@ public class ReconService: IReconFlow
                             _logger.LogError("Recon failed with exception: {E}", e.ToString());
                             return Observable.Empty<(Guid, DoubleEnergyImage)>();
                         });
-                });
-            });
+                }).Publish().RefCount();
+            }).Publish().RefCount();
     }
 
     public IObservable<(Guid, DoubleEnergyImage)> OneRowBmdImageStream()
@@ -195,13 +202,19 @@ public class ReconService: IReconFlow
     public IObservable<DoubleEnergyImage> AccumulatedBmdImageStream()
     {
         return _highOrderAccuImages
-            .Switch().Publish().RefCount();
+            .Merge()  // this has to be merge, can not use switch, or no image will get
+            .GroupBy(m => m.ScanId)  // using group-by and switch to let old scan recon get released
+            .Switch()
+            .Publish().RefCount();
     }
 
     public IObservable<DoubleEnergyImage> BmdImageStream()
     {
         return _highOrderAccuImages
             .Select(images => images.LastAsync())
-            .Switch().Publish().RefCount();
+            .Merge()
+            .GroupBy(m => m.ScanId)
+            .Switch()
+            .Publish().RefCount();
     }
 }

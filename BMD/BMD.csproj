@@ -11,6 +11,7 @@
 
     <ItemGroup>
         <PackageReference Include="AvroConvert" Version="3.3.6" />
+        <PackageReference Include="BigGustave" Version="1.0.6" />
         <PackageReference Include="CommunityToolkit.HighPerformance" Version="8.2.1" />
         <PackageReference Include="Google.Protobuf" Version="3.23.2" />
         <PackageReference Include="Grpc.AspNetCore.Server.ClientFactory" Version="2.55.0" />
@@ -26,7 +27,6 @@
         <PackageReference Include="Microsoft.AspNetCore.SignalR.Protocols.MessagePack" Version="7.0.8" />
         <PackageReference Include="Microsoft.AspNetCore.SpaServices.Extensions" Version="6.0.16" />
         <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="7.0.0" />
-        <PackageReference Include="OneOf" Version="3.0.243" />
         <PackageReference Include="Polly" Version="7.2.3" />
         <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
         <PackageReference Include="Swashbuckle.AspNetCore.Annotations" Version="6.5.0" />
@@ -66,6 +66,10 @@
     <ItemGroup>
       <EmbeddedResource Remove="frontend\**" />
       <EmbeddedResource Remove="BMD-MainController\**" />
+      <None Remove="Resources\FakeImages\femur.png" />
+      <EmbeddedResource Include="Resources\FakeImages\femur.png" />
+      <None Remove="Resources\FakeImages\spine.png" />
+      <EmbeddedResource Include="Resources\FakeImages\spine.png" />
     </ItemGroup>
 
     <ItemGroup>
