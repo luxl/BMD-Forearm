@@ -1,6 +1,6 @@
 import { operatorApiClient } from "@api/operator-api"
 import { CurrentStudyInfoAtom } from "@atoms/control/control-atom"
-import { O, pipe } from "@mobily/ts-belt"
+import { F, O, pipe } from "@mobily/ts-belt"
 import { OperatorItem } from "@schema/operator/operator-schema"
 import style from "@styles/pages/report/report.module.scss"
 import csn from "classnames"
@@ -29,6 +29,7 @@ export const Info: FC<{}> = () => {
     return pipe(
       currentStudyInfo?.protocols,
       O.flatMap((s) => s.flatMap((v) => v.scans?.flatMap((i) => i.name))),
+      F.toMutable,
     )
   }, [currentStudyInfo])
 
