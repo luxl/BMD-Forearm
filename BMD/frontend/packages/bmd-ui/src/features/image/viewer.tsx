@@ -45,9 +45,9 @@ export function Layout(
     left: 0;
     display: flex;
     background: transparent;
-    margin-left: ${singleGapRadio * 100}%;
-    padding-top: ${singleGapRadio * 100}%;
-    padding-bottom: ${singleGapRadio * 100}%;
+    // margin-left: ${singleGapRadio * 100}%;
+    // padding-top: ${singleGapRadio * 100}%;
+    // padding-bottom: ${singleGapRadio * 100}%;
     flex-wrap: wrap;
     overflow-y: auto;
     overflow-x: hidden;
@@ -59,7 +59,7 @@ export function Layout(
     & > div {
       width: ${singleImageRadio * 100}%;
       height: ${heightRadio * 100}%;
-      padding: 0.8rem;
+      // padding: 0.8rem;
       box-sizing: border-box;
       position: relative;
     }

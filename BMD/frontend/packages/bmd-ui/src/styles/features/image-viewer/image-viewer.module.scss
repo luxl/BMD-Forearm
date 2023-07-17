@@ -38,11 +38,11 @@ $heightRadio: 0.3;
   overflow-x: hidden;
   align-content: flex-start;
   flex: auto;
-  margin-left: $singleGapRadio;
-  margin-left: calc($singleGapRadio * 100%);
-  margin-top: calc($singleGapRadio * 100%);
-  row-gap: calc($singleGapRadio * 100%);
-  column-gap: calc($singleGapRadio * 100%);
+  // margin-left: $singleGapRadio;
+  // margin-left: calc($singleGapRadio * 100%);
+  // margin-top: calc($singleGapRadio * 100%);
+  // row-gap: calc($singleGapRadio * 100%);
+  // column-gap: calc($singleGapRadio * 100%);
 
   & > div {
     height: calc($heightRadio * 100%);
