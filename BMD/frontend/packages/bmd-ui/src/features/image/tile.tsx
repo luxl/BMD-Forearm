@@ -261,6 +261,7 @@ export const TileComponent = ({
     () => getInfoCollection(infoState),
     [infoState],
   )
+
   useEffect(() => {
     setInfoState((s) => ({ ...s, instance: "影像不用于诊断" }))
   }, [])
