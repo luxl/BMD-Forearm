@@ -125,20 +125,16 @@ export const Viewer: FC<{
           ref={tileAreaRef}
           className={csn("item", Layout(1, width, height, 1))}
         >
-          {image ? (
-            <div key={tileId.concat("_wrapper")} className={"overflow-hidden"}>
-              <TileComponent
-                tileId={tileId}
-                gl={gl}
-                image={image}
-                tileAffine={tileAffine}
-                defaultDirection={"Y"}
-                refreshConcern={refreshConcern}
-              ></TileComponent>
-            </div>
-          ) : (
-            <></>
-          )}
+          <div key={tileId.concat("_wrapper")} className={"overflow-hidden"}>
+            <TileComponent
+              tileId={tileId}
+              gl={gl}
+              image={image}
+              tileAffine={tileAffine}
+              defaultDirection={"Y"}
+              refreshConcern={refreshConcern}
+            ></TileComponent>
+          </div>
         </div>
       </LayeredCanvas>
     </div>
