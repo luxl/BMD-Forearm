@@ -128,7 +128,7 @@ export const TileComponent = ({
 }: {
   gl: WebGL2RenderingContext | null
   tileId: string
-  image: ImageState
+  image: ImageState | undefined
   tileAffine: mat4
   defaultDirection: "X" | "Y" | "Z" | "volume"
   refreshConcern: number
@@ -261,6 +261,7 @@ export const TileComponent = ({
     () => getInfoCollection(infoState),
     [infoState],
   )
+
   useEffect(() => {
     setInfoState((s) => ({ ...s, instance: "影像不用于诊断" }))
   }, [])
@@ -274,16 +275,20 @@ export const TileComponent = ({
   }, [Imagewindow])
 
   useEffect(() => {
-    const modality = image.modality
-    const o = parseImageOrder(image.meta, modality, image.buffer.byteLength)
-    const s = image.meta.shape
-    const shape =
-      o.orderNumber === 2
-        ? `Size: ${s[0]} * ${s[1]}`
-        : o.orderNumber === 1
-        ? `Size: ${s[0]} * ${s[2]}`
-        : `Size: ${s[1]} * ${s[2]}`
-    setInfoState((s) => ({ ...s, modality, shape }))
+    if (image) {
+      const modality = image.modality
+      const o = parseImageOrder(image.meta, modality, image.buffer.byteLength)
+      const s = image.meta.shape
+      const shape =
+        o.orderNumber === 2
+          ? `Size: ${s[0]} * ${s[1]}`
+          : o.orderNumber === 1
+          ? `Size: ${s[0]} * ${s[2]}`
+          : `Size: ${s[1]} * ${s[2]}`
+      setInfoState((s) => ({ ...s, modality, shape }))
+    } else {
+      setInfoState((s) => pipe(s, D.deleteKeys(["modality", "shape"])))
+    }
   }, [image])
 
   useEffect(() => {
@@ -400,8 +405,8 @@ export const TileComponent = ({
       }
 
       t.asDrawTarget()
-      // gl.clearColor(0, 0, 0, 0)
-      // gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
       draw(gl)
     },
     [
