@@ -201,6 +201,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
         <div className={style.image}>
           <div style={{ display: selectedStudyScanImageId ? "" : "none" }}>
             <Viewer
+              refreshConcern={0}
               tileId={selectedStudyScanImageId}
               image={image}
               tileAffine={tileAffine}
