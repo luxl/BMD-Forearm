@@ -226,7 +226,7 @@ export const TileComponent = ({
         tileAffine,
         imageTexture.meta.pixelSize,
       )
-      console.log("camera", camera)
+      // console.log("camera", camera)
 
       setCameras((cs) => ({ ...cs, [tileId]: camera }))
     }
@@ -421,7 +421,7 @@ export const TileComponent = ({
   )
 
   useEffect(() => {
-    console.log("initial")
+    // console.log("initial")
   }, [])
   const worldLayer = useCallback(
     (p: vec3) => {

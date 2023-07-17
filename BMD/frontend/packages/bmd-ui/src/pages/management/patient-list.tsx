@@ -7,24 +7,28 @@ import csn from "classnames"
 import { FC, useState } from "react"
 import { DoubleLeftOutlined, DoubleRightOutlined } from "@ant-design/icons"
 
-
 export const PatientList: FC<{}> = () => {
   const [open, setOpen] = useState(false)
 
-  return <div className={csn(style.main, "flex")}>
-    <div className={csn(style.left, open ? "" : style.hidden)}>
-      <Disk />
-    </div>
-    <div className={csn(style.content, "flex")}>
-      <div className={csn(style.item,)} >
-        <PatientTable open={open} />
+  return (
+    <div className={csn(style.main, "flex")}>
+      <div className={csn(style.left, open ? "" : style.hidden)}>
+        <Disk />
       </div>
-      <div className={style.item}>
-        <PatientRecords />
+      <div className={csn(style.content, "flex")}>
+        <div className={csn(style.item)}>
+          <PatientTable open={open} />
+        </div>
+        <div className={style.item}>
+          <PatientRecords />
+        </div>
       </div>
+      <Button
+        className={csn(style.btn, open ? style.open : style.close)}
+        onClick={() => setOpen(!open)}
+      >
+        {open ? <DoubleLeftOutlined /> : <DoubleRightOutlined />}
+      </Button>
     </div>
-    <Button className={csn(style.btn, open ? style.open : style.close)} onClick={() => setOpen(!open)}>
-      {open ? <DoubleLeftOutlined /> : <DoubleRightOutlined />}
-    </Button>
-  </div>
+  )
 }

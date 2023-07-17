@@ -47,4 +47,11 @@
       border-radius: 6px;
     }
   }
+  :global {
+    .step {
+      .step-icon {
+        top: 6.5px;
+      }
+    }
+  }
 }

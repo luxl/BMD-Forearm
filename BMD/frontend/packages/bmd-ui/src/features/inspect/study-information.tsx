@@ -1,20 +1,22 @@
-import { operatorApiClient } from "@api/operator-api";
-import { patientApiClient } from "@api/patient-api";
-import { studyApiClient } from "@api/study-api";
-import { A, D, F, O, pipe } from "@mobily/ts-belt";
-import { OperatorItem } from "@schema/operator/operator-schema";
-import { PatientStudyItem, RiskFactorItem, riskFactorItemMap } from "@schema/patient/patient-item-schema";
-import { StudyItem } from "@schema/study/study-item-schema";
-import style from "@styles/features/inspect/checking-information.module.scss";
-import { Empty } from "antd";
-import csn from "classnames";
-import { DateTime } from "luxon";
-import { FC, useEffect, useMemo, useState } from "react";
-import { match } from "ts-pattern";
+import { operatorApiClient } from "@api/operator-api"
+import { patientApiClient } from "@api/patient-api"
+import { studyApiClient } from "@api/study-api"
+import { A, D, F, O, pipe } from "@mobily/ts-belt"
+import { OperatorItem } from "@schema/operator/operator-schema"
+import {
+  PatientStudyItem,
+  RiskFactorItem,
+  riskFactorItemMap,
+} from "@schema/patient/patient-item-schema"
+import { StudyItem } from "@schema/study/study-item-schema"
+import style from "@styles/features/inspect/checking-information.module.scss"
+import { Empty } from "antd"
+import csn from "classnames"
+import { DateTime } from "luxon"
+import { FC, useEffect, useMemo, useState } from "react"
+import { match } from "ts-pattern"
 
-export const StudyInformation: FC<{ studyId: string, }> = ({
-  studyId,
-}) => {
+export const StudyInformation: FC<{ studyId: string }> = ({ studyId }) => {
   const [patient, setPatient] = useState<PatientStudyItem>()
   const [study, setStudy] = useState<StudyItem>()
   const [operator, setOperator] = useState<OperatorItem>()
@@ -23,39 +25,52 @@ export const StudyInformation: FC<{ studyId: string, }> = ({
     const getStudyItem = async () => {
       return await studyApiClient.getStudyItem({ params: { id: studyId } })
     }
-    getStudyItem().then(data => {
-      setStudy(data)
-    }).catch(err => console.log(err.message))
-  }, [])
+    getStudyItem()
+      .then((data) => {
+        setStudy(data)
+      })
+      .catch((err) => console.log(err.message))
+  }, [studyId])
+
   useEffect(() => {
     if (!study?.patientId) return
     const getPatientItem = async () => {
-      return await patientApiClient.getPatient({ params: { id: study.patientId } })
+      return await patientApiClient.getPatient({
+        params: { id: study.patientId },
+      })
     }
-    getPatientItem().then(data => {
-      setPatient(data)
-    }).catch(err => console.log(err.message))
+    getPatientItem()
+      .then((data) => {
+        setPatient(data)
+      })
+      .catch((err) => console.log(err.message))
 
     const getOperatorItem = async () => {
-      return await operatorApiClient.getOperator({ params: { id: study.operatorId } })
+      return await operatorApiClient.getOperator({
+        params: { id: study.operatorId },
+      })
     }
-    getOperatorItem().then(data => {
-      setOperator(data)
-    }).catch(err => console.log(err.message))
+    getOperatorItem()
+      .then((data) => {
+        setOperator(data)
+      })
+      .catch((err) => console.log(err.message))
   }, [study])
 
   const age = useMemo(() => {
     const result = pipe(
       patient,
       O.fromNullable,
-      O.map(s => pipe(
-        s.birthday,
-        s => Math.abs(DateTime.fromISO(s as any).diffNow("year").years)
-      )),
+      O.map((s) =>
+        pipe(s.birthday, (s) =>
+          Math.abs(DateTime.fromISO(s as any).diffNow("year").years),
+        ),
+      ),
       O.getWithDefault(0),
-      F.toMutable
+      F.toMutable,
     )
-    return match(result >= 1).with(true, () => Math.floor(result) + "（year）")
+    return match(result >= 1)
+      .with(true, () => Math.floor(result) + "（year）")
       .otherwise(() => Math.floor(result) + "month")
   }, [patient])
 
@@ -63,78 +78,112 @@ export const StudyInformation: FC<{ studyId: string, }> = ({
     return pipe(
       patient?.riskFactor,
       O.fromNullable,
-      O.map(s =>
+      O.map((s) =>
         pipe(
           s,
-          D.mapWithKey((k, v) => v === true ? riskFactorItemMap[k as RiskFactorItem] : null),
+          D.mapWithKey((k, v) =>
+            v === true ? riskFactorItemMap[k as RiskFactorItem] : null,
+          ),
           D.values,
-          A.filter(s => s !== null),
-        )
+          A.filter((s) => s !== null),
+        ),
       ),
-      F.toMutable
+      F.toMutable,
     )
-  }, [patient])
-  return <div className={style.information}>
-    <div className={style.theme}>检查信息</div>
-    <div className={csn(style.info, "flex a-center wrap")}>
-      <div className={csn(style.item, "flex")} >
-        <div className={style.title}>姓名</div>
-        <div className={style.desc}>{patient?.name}</div>
-      </div>
-      <div className={csn(style.item, "flex")}>
-        <div className={style.title}>患者ID</div>
-        <div className={csn(style.desc, "ellipsis")} title={patient?.id}>{patient?.id}</div>
-      </div>
-      <div className={csn(style.item, "flex")}>
-        <div className={style.title}>性别</div>
-        <div className={style.desc}>
-          {patient?.currentSex === "Male" ? "男" : patient?.currentSex === "Female" ? "女" : "其他"}
+  }, [patient, study])
+
+  return (
+    <div className={style.information}>
+      <div className={style.theme}>检查信息</div>
+      <div className={csn(style.info, "flex a-center wrap")}>
+        <div className={csn(style.item, "flex")}>
+          <div className={style.title}>姓名</div>
+          <div className={style.desc}>{patient?.name}</div>
+        </div>
+        <div className={csn(style.item, "flex")}>
+          <div className={style.title}>患者ID</div>
+          <div className={csn(style.desc, "ellipsis")} title={patient?.id}>
+            {patient?.id}
+          </div>
+        </div>
+        <div className={csn(style.item, "flex")}>
+          <div className={style.title}>性别</div>
+          <div className={style.desc}>
+            {patient?.currentSex === "Male"
+              ? "男"
+              : patient?.currentSex === "Female"
+              ? "女"
+              : "其他"}
+          </div>
+        </div>
+        <div className={csn(style.item, "flex")}>
+          <div className={style.title}>年龄</div>
+          <div className={style.desc}>{age}</div>
+        </div>
+        <div className={csn(style.item, "flex")}>
+          <div className={style.title}>身高</div>
+          <div className={style.desc}>{patient?.currentHeight} （cm）</div>
+        </div>
+        <div className={csn(style.item, "flex")}>
+          <div className={style.title}>体重</div>
+          <div className={style.desc}>{patient?.currentWeight} （kg）</div>
         </div>
       </div>
-      <div className={csn(style.item, "flex")} >
-        <div className={style.title}>年龄</div>
-        <div className={style.desc}>{age}</div>
-      </div>
-      <div className={csn(style.item, "flex")}>
-        <div className={style.title}>身高</div>
-        <div className={style.desc}>{patient?.currentHeight} （cm）</div>
-      </div>
-      <div className={csn(style.item, "flex")}>
-        <div className={style.title}>体重</div>
-        <div className={style.desc}>{patient?.currentWeight} （kg）</div>
-      </div>
-    </div>
-    <div className={csn(style.risk, "flex")}>
-      <div className={style.title}>风险因素</div>
-      <div className={csn(style.list, "flex wrap")}>
-        {riskFactorList ? riskFactorList.map((v, i) => {
-          return <div className={style.item} key={i}>{v}</div>
-        }) : ""}
-        {riskFactorList && riskFactorList.length === 0 ?
-          <Empty className={style.empty} image={Empty.PRESENTED_IMAGE_SIMPLE} /> : ""}
-      </div>
-    </div>
-    <div className={csn(style.info, style.check, "flex wrap")}>
-      <div className={csn(style.item, "flex")} >
-        <div className={style.title}>检查项目</div>
-        <div className={csn(style.desc, "ellipsis")}
-          title={study?.protocols?.flatMap(v => v.scans ? v.scans.flatMap(s => s.name) : "").join("+")}>
-          {study?.protocols?.flatMap(v => v.scans ? v.scans.flatMap(s => s.name) : "").join("+")}</div>
-      </div>
-      <div className={csn(style.item, "flex")}>
-        <div className={style.title}>检查ID</div>
-        <div className={csn(style.desc, "ellipsis")} title={study?.id}>{study?.id}</div>
-      </div>
-      <div className={csn(style.item, "flex")}>
-        <div className={style.title}>检查时间</div>
-        <div className={style.desc}>
-          {study?.createdAt ? DateTime.fromISO(study?.createdAt as any).toFormat("yyyy/LL/dd") : ""}
+      <div className={csn(style.risk, "flex")}>
+        <div className={style.title}>风险因素</div>
+        <div className={csn(style.list, "flex wrap")}>
+          {riskFactorList
+            ? riskFactorList.map((v, i) => {
+                return (
+                  <div className={style.item} key={i}>
+                    {v}
+                  </div>
+                )
+              })
+            : ""}
+          {riskFactorList && riskFactorList.length === 0 ? (
+            <Empty
+              className={style.empty}
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+            />
+          ) : (
+            ""
+          )}
         </div>
       </div>
-      <div className={csn(style.item, "flex")}>
-        <div className={style.title}>检查医师</div>
-        <div className={style.desc}>{operator?.name}</div>
+      <div className={csn(style.info, style.check, "flex wrap")}>
+        <div className={csn(style.item, "flex")}>
+          <div className={style.title}>检查项目</div>
+          <div
+            className={csn(style.desc, "ellipsis")}
+            title={study?.protocols
+              ?.flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.name) : ""))
+              .join("+")}
+          >
+            {study?.protocols
+              ?.flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.name) : ""))
+              .join("+")}
+          </div>
+        </div>
+        <div className={csn(style.item, "flex")}>
+          <div className={style.title}>检查ID</div>
+          <div className={csn(style.desc, "ellipsis")} title={study?.id}>
+            {study?.id}
+          </div>
+        </div>
+        <div className={csn(style.item, "flex")}>
+          <div className={style.title}>检查时间</div>
+          <div className={style.desc}>
+            {study?.createdAt
+              ? DateTime.fromISO(study?.createdAt as any).toFormat("yyyy/LL/dd")
+              : ""}
+          </div>
+        </div>
+        <div className={csn(style.item, "flex")}>
+          <div className={style.title}>检查医师</div>
+          <div className={style.desc}>{operator?.name}</div>
+        </div>
       </div>
     </div>
-  </div >
+  )
 }

@@ -1,6 +1,6 @@
-import { FC, useState } from "react";
-import style from "@styles/pages/report/report.module.scss"
-import csn from "classnames"
+import style from "@styles/pages/report/report.module.scss";
+import csn from "classnames";
+import { FC } from "react";
 
 export const Info: FC<{}> = () => {
 

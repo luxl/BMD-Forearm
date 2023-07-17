@@ -12,6 +12,7 @@ open Storage.LocalStorage
 open Blob
 open Common
 open System.Net.Mime
+open DataModel.Types
 
 module Blob =
     let getBlobMeta =
@@ -24,7 +25,7 @@ module Blob =
 
             let! meta = 
                 fromAsync(fun c -> 
-                    (localStorage :> IStorage).Blob.Find.FindBlobMetaOnlyAsync(blobId,Nullable c)
+                    localStorage.Storage.Blob.Find.FindBlobMetaOnlyAsync(blobId,Nullable c)
                 )
                 |> catch (fun () -> Results.NotFound())
 
@@ -44,7 +45,8 @@ module Blob =
                 fromAsync(fun c -> 
                     task {
                         return! 
-                            (localStorage :> IStorage)
+                            localStorage
+                                .Storage
                                 .Blob
                                 .Find
                                 .FindBinaryDataOnlyAsync(blobId,Nullable c)                        
@@ -84,7 +86,8 @@ module Blob =
                 fromAsync(fun c -> 
                     task {
                         return! 
-                            (localStorage.SubTodayDateDirectory() :> IStorage)
+                            localStorage.SubTodayDateDirectory()
+                                .Storage
                                 .Blob
                                 .Save
                                 .SaveAsync(
@@ -92,7 +95,7 @@ module Blob =
                                     DataStream = body
                                     Blob = {
                                         Id = blobId
-                                        BlobType = "Test"
+                                        BlobType = BlobType.Unknown
                                         Description = null
                                     }
                                 }                                    
@@ -117,7 +120,8 @@ module Blob =
                 fromAsync(fun c -> 
                     task {
                         return! 
-                            (localStorage :> IStorage)
+                            localStorage
+                                .Storage
                                 .Blob
                                 .Delete
                                 .DeleteByBlobIdAsync(blobId ,Nullable c)                        
@@ -155,7 +159,7 @@ module Blob =
                     fun app -> 
                         post |> routeHandler "/" saveBlob app 
                         |> name "saveBlob"
-                        |> accepts<Blob.BlobMeta> MediaTypeNames.Application.Json
+                        //|> accepts<Blob.BlobMeta> MediaTypeNames.Application.Json
                         |> produces<Blob.BlobMeta> StatusCodes.Status200OK
 
                 DeleteBlob = 
