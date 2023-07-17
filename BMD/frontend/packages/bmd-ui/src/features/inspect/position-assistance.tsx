@@ -14,21 +14,14 @@ import { Viewer } from "@features/image/viewer"
 import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
 import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
 import style from "@styles/features/inspect/position-assistance.module.scss"
-import { Empty, message } from "antd"
+import { useDebounceEffect } from "ahooks"
+import { Empty } from "antd"
 import csn from "classnames"
-import { mat4, vec2 } from "gl-matrix"
-import { useAtomValue, useAtom, useSetAtom } from "jotai"
-import {
-  FC,
-  useEffect,
-  useMemo,
-  useState,
-  useRef,
-  useLayoutEffect,
-} from "react"
+import { mat4 } from "gl-matrix"
+import { useAtomValue, useSetAtom } from "jotai"
+import { FC, useEffect, useMemo, useState } from "react"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
 import { P, match } from "ts-pattern"
-import { useDebounceEffect } from "ahooks"
 
 type ScanQueueItem = {
   scanId: string
@@ -74,6 +67,14 @@ export const PositionAssistance: FC<{}> = () => {
     <>
       {scanItems.map((v, i) => {
         if (!scanItems) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        const isShowPositionAssistance = match([scanStatus[v.scanId]])
+          .with(["locating"], () => {
+            return true
+          })
+          .with(["failed"], ["succeed"], () => {
+            return true
+          })
+          .otherwise(() => false)
         const isLocating = match([scanStatus[v.scanId]])
           .with(["locating"], () => {
             return true
@@ -81,11 +82,15 @@ export const PositionAssistance: FC<{}> = () => {
           .otherwise(() => false)
         return (
           <div key={i} className={v.scanId === selectedScanId ? "" : "hidden"}>
-            <PositionAssistanceItem
-              isLocating={isLocating}
-              type={v.type}
-              scanItem={v}
-            />
+            {isShowPositionAssistance ? (
+              <PositionAssistanceItem
+                isLocating={isLocating}
+                type={v.type}
+                scanItem={v}
+              />
+            ) : (
+              <CurrentImage type={v.type} scanItem={v} />
+            )}
           </div>
         )
       })}
@@ -143,7 +148,7 @@ const PositionAssistanceItem: FC<{
 
   return (
     <div className={style.main}>
-      <div className={style.theme}>{isLocating ? "定位辅助" : "当前影像"}</div>
+      <div className={style.theme}> 定位辅助</div>
       <div className={csn(style.tabs)}>
         <div className={csn(style.title, "flex a-center")}>
           <div
@@ -163,7 +168,10 @@ const PositionAssistanceItem: FC<{
           </div>
         </div>
         <div className={style.img}>
-          <div style={{ display: tabKey === "image" ? "" : "none" }}>
+          <div
+            className={style.positionImg}
+            style={{ display: tabKey === "image" ? "" : "none" }}
+          >
             <Viewer
               tileId={scanItem.scanId}
               image={image}
@@ -174,6 +182,40 @@ const PositionAssistanceItem: FC<{
           <div style={{ display: tabKey === "sketchMap" ? "" : "none" }}>
             <SketchMap type={type} />
           </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+const CurrentImage: FC<{
+  type: string | null
+  scanItem: ScanQueueItem
+}> = ({ type, scanItem }) => {
+  const [refreshConcern, setRefreshConcern] = useState(0)
+
+  // TODO: distinctUntilChanged
+  const images = useAtomValue(ImageDataAtom)
+  const image = pipe(images, D.get(scanItem.scanId), O.toUndefined)
+
+  const tileAffine = useMemo(() => {
+    if (!!image && !!scanItem) {
+      return tileAffineByScanLength(image.meta, scanItem.scanLength)
+    } else {
+      return mat4.create()
+    }
+  }, [scanItem, image])
+
+  return (
+    <div className={csn(style.main, style.currentImg)}>
+      <div className={style.theme}>当前影像</div>
+      <div className={style.img}>
+        <div>
+          <Viewer
+            tileId={scanItem.scanId}
+            image={image}
+            tileAffine={tileAffine}
+            refreshConcern={refreshConcern}
+          />
         </div>
       </div>
     </div>
@@ -191,7 +233,4 @@ const SketchMap: FC<{ type: string | null }> = ({ type }) => {
         ))}
     </div>
   )
-}
-const Image: FC<{}> = () => {
-  return <div className={style.image}>图像</div>
 }
