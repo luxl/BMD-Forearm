@@ -126,7 +126,7 @@ export const Viewer: FC<{
             ref={tileAreaRef}
             className={csn("item", Layout(1, width, height, 1))}
           >
-            {image ? (
+            {/* {image ? ( */}
               <div
                 key={tileId.concat("_wrapper")}
                 className={"overflow-hidden"}
@@ -140,9 +140,9 @@ export const Viewer: FC<{
                   refreshConcern={refreshConcern}
                 ></TileComponent>
               </div>
-            ) : (
-              <></>
-            )}
+            {/* ) : (
+              <>no image 666 </>
+            )} */}
           </div>
         </LayeredCanvas>
       </div>
