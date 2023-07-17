@@ -33,7 +33,7 @@ import { useDebounceEffect } from "ahooks"
 
 export enum OutsideBodyValue {
   OutSideBodyCtvalue = "1000.0",
-  OutSideBodyPetvalue = "0.0",
+  OutSideBodyPetvalue = "0.0", 
 }
 
 const MPRImageU2DrawableSpect = (gl: WebGL2RenderingContext) =>

@@ -109,21 +109,25 @@ float cast_mip(vec3 start_loc, vec3 step, int nsteps) {
       {
         rValue= cast_mip(start_LocalCoord,step_Vector,int(step_counts));
         // rValue = 800.0;
+
+
+        float r_throughWindow = (rValue-window.x) / (window.y-window.x);
+        float val = max(min(r_throughWindow,0.999),0.0);
+        color = vec4(texture(colormap,vec2(val,0.5)).xyz,1.0);
+    
+
       }
     else
       {
         // rValue= ${outsideBodyValue};
         rValue = 0.0;
+        color = vec4(0.906, 0.906, 0.906,1.0);
       }
 
     // float rValue = sample1(local_coord.xyz);
     
     // float rValue = float(texture(image, texture_coord.xyz).r);
     // float rValue = float(texture(image, vec3(0.5, 0.5, 0.5)).r);
-
-    float r_throughWindow = (rValue-window.x) / (window.y-window.x);
-    float val = max(min(r_throughWindow,0.999),0.0);
-    color = vec4(texture(colormap,vec2(val,0.5)).xyz,1.0);
 
     //  color = vec4(texture(colormap,vec2(1.0,0.5)).xyz,1.0);
     //  color = vec4(texture(colormap,vec2(local_coord.x,0.5)).xyz,1.0);

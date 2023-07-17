@@ -16,7 +16,7 @@ import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
 import style from "@styles/features/inspect/position-assistance.module.scss"
 import { Empty, message } from "antd"
 import csn from "classnames"
-import { mat4 } from "gl-matrix"
+import { mat4, vec2 } from "gl-matrix"
 import { useAtomValue, useAtom, useSetAtom } from "jotai"
 import {
   FC,
@@ -125,7 +125,11 @@ const PositionAssistanceItem: FC<{
   )
   const tileAffine = useMemo(() => {
     if (!!image && !!scanItem) {
-      return tileAffineByScanLength(image.meta, scanItem.scanLength)
+      return tileAffineByScanLength(
+        image.meta,
+        scanItem.scanLength,
+        // vec2.fromValues(1.5, 1.5),
+      )
     } else {
       return mat4.create()
     }
