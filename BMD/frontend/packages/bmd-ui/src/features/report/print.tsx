@@ -3,7 +3,7 @@ import ReportCharts from "@features/echarts/report-charts"
 import style from "@styles/pages/report/report.module.scss"
 import { Button, Modal } from "antd"
 import csn from "classnames"
-import { FC, useRef, useMemo } from "react"
+import { FC, useRef, useMemo, useEffect } from "react"
 import NormalImg from "@assets/imgs/report/normal.png"
 import OsteoporosisImg from "@assets/imgs/report/osteoporosis.png"
 import OsteopeniaImg from "@assets/imgs/report/osteopenia.png"
@@ -20,17 +20,20 @@ import {
   RiskFactorItem,
   riskFactorItemMap,
 } from "@schema/patient/patient-item-schema"
+import html2canvas from "html2canvas"
 
 export const Print: FC<{
   open: boolean
   onCancel: () => void
   params: { remarks: string; signature: string }
 }> = ({ open, onCancel, params }) => {
-  const printRef = useRef(null)
+  const printRef = useRef<HTMLDivElement>(null)
 
   return (
     <div className={style.print}>
-      <img className={style.img} src={ReportImg} />
+      <div className={style.printImg}>
+        <ReportTemplate printRef={printRef} params={params} />
+      </div>
       <Modal open={open} centered onCancel={onCancel} footer={null} width={700}>
         <div className={style.template}>
           <ReportTemplate printRef={printRef} params={params} />
@@ -62,7 +65,7 @@ export const Print: FC<{
   )
 }
 const ReportTemplate: FC<{
-  printRef: React.MutableRefObject<null>
+  printRef: React.RefObject<HTMLDivElement>
   params: { remarks: string; signature: string }
 }> = ({ printRef, params }) => {
   const currenStudyInfo = useAtomValue(CurrentStudyInfoAtom)

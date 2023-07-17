@@ -51,10 +51,24 @@
       & > div {
         height: 100%;
       }
+      .positionImg {
+        width: 60%;
+        height: 60%;
+        margin: 20% auto;
+      }
       img {
         height: 100%;
         width: 100%;
         object-fit: cover;
+      }
+    }
+  }
+  &.currentImg {
+    .img {
+      height: calc(100% - 5.4rem);
+      & > div {
+        height: 100%;
+        border: 1px solid #dcdcdc;
       }
     }
   }
