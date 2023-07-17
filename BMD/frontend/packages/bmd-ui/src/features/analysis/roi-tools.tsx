@@ -58,7 +58,7 @@ export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
         <Button
           className={style.btn}
           onClick={() => {
-            message.success("保存成功")
+            // message.success("保存成功")
           }}
         >
           <SaveIcon />
