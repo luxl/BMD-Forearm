@@ -4,6 +4,7 @@
   font-size: 1.6rem;
   color: rgba(0, 0, 0, 0.9);
   padding: 1.6rem;
+  height: 100%;
   .theme {
     margin-bottom: 3.2rem;
     font-weight: 600;
@@ -12,6 +13,7 @@
     border-radius: 6px;
     border: 1px solid #dcdcdc;
     overflow: hidden;
+    height: calc(100% - 5.6rem);
     .title {
       border-bottom: 1px solid #dcdcdc;
       .tab {
@@ -44,6 +46,16 @@
     }
     .img {
       padding: 1.4rem;
+      height: calc(100% - 5.5rem);
+      position: relative;
+      & > div {
+        height: 100%;
+      }
+      img {
+        height: 100%;
+        width: 100%;
+        object-fit: cover;
+      }
     }
   }
 }

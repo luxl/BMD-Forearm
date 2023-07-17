@@ -33,7 +33,6 @@ export const Params: FC<{ scan: ScanItem }> = ({ scan }) => {
     label: string
     value: string | null
   }[] = useMemo(() => {
-    console.log(scan)
     return [
       {
         label: "测量时间",
