@@ -393,10 +393,10 @@ export const tileAffineByScanLength = (meta: ImageMeta, scanLength: number) => {
 
   const center = mat4.getTranslation(vec3.create(), m.affine)
   const size = mat4.getScaling(vec3.create(), m.affine)
+  const s = Math.max(scanLength, size[2])
 
-  const centerZ = center[2] - size[2] * 0.5 + scanLength * 0.5
-  // const centerZ = center[2];
-  const sizeZ = scanLength
+  const centerZ = center[2] - size[2] * 0.5 + s * 0.5
+  const sizeZ = s
   const translation = vec3.fromValues(center[0], center[1], centerZ)
   const scale = vec3.fromValues(size[0], size[1], sizeZ)
 
