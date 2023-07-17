@@ -1,5 +1,6 @@
-import { camera$, DrawTargetTile } from "@chongming/imagew";
-import { DataType, ImageMeta, ImageWindow, OutsideBodyValue } from "./utils";
+import { camera$, DrawTargetTile } from "@chongming/imagew"
+import { DataType, ImageMeta, ImageWindow, OutsideBodyValue } from "./utils"
+import { mat4 } from "gl-matrix"
 
 const vertexSource = `#version 300 es
 in vec4 position;
@@ -10,8 +11,8 @@ void main() {
   gl_Position = position;
   local_coord = position;
 }
-`;
-type Sampler = "usampler3D" | "isampler3D" | "sampler3D";
+`
+type Sampler = "usampler3D" | "isampler3D" | "sampler3D"
 
 const fragmentSource2 = `#version 300 es
 precision highp float;
@@ -23,11 +24,11 @@ void main(){
   // color = vec4(gl_FragCoord.x / 1000.0,gl_FragCoord.y/ 1000.0,0.5,1.0);
   // color = vec4(0.0, 1.0, 0.0, 1.0);
 }
-`;
+`
 
 export const fragmentSource = (
   sampler: Sampler,
-  outsideBodyValue: OutsideBodyValue
+  outsideBodyValue: OutsideBodyValue,
 ) => `#version 300 es
 precision highp float;
 in vec4 local_coord;
@@ -37,6 +38,7 @@ const int REFINEMENT_STEPS = 4;
 const int MAX_STEPS = 887;
 
 uniform mat4 image_affine;
+uniform mat4 tile_affine;
 uniform mat4 clip_world;
 uniform highp ${sampler} image; // need isampler/usampler
 uniform highp sampler2D colormap;
@@ -44,8 +46,9 @@ uniform vec2 window;
 uniform float stepLength;
 
 float sample1(vec3 p) {
-  vec3 wordCoord = (clip_world * vec4(p,1.0)).xyz;
-  vec3 texcoords = (inverse(image_affine) * vec4(wordCoord,1.0)).xyz + 0.5;
+  vec3 worldCoord = (clip_world * vec4(p,1.0)).xyz;
+  vec3 texcoords = (inverse(image_affine) * vec4(worldCoord,1.0)).xyz + 0.5;
+
 
   if(texcoords.x>=0.0 && texcoords.y>=0.0 &&texcoords.z>=0.0
     && texcoords.x<=1.0 && texcoords.y<=1.0 &&texcoords.z<=1.0)
@@ -97,11 +100,10 @@ float cast_mip(vec3 start_loc, vec3 step, int nsteps) {
  
     vec3 step_Vector = vec3(0.0,0.0,step_Relative*2.0);
     vec3 start_LocalCoord = local_coord.xyz -  step_Vector * ((step_counts-1.0) / 2.0);
-    // float rValue = cast_mip(start_LocalCoord,step_Vector,int(step_counts));
 
     vec3 worldCoord = (clip_world * vec4(local_coord.xyz,1.0)).xyz;
     vec3 texcoords = (inverse(image_affine) * vec4(worldCoord,1.0)).xyz + 0.5;
-
+    vec3 tileCoord = (inverse(tile_affine) * vec4(worldCoord,1.0)).xyz + 0.5;
 
     float rValue = 0.0;
     if(texcoords.x>=0.0 && texcoords.y>=0.0 &&texcoords.z>=0.0
@@ -109,37 +111,28 @@ float cast_mip(vec3 start_loc, vec3 step, int nsteps) {
       {
         rValue= cast_mip(start_LocalCoord,step_Vector,int(step_counts));
         // rValue = 800.0;
+
+
+        float r_throughWindow = (rValue-window.x) / (window.y-window.x);
+        float val = max(min(r_throughWindow,0.999),0.0);
+        color = vec4(texture(colormap,vec2(val,0.5)).xyz,1.0);
+    
+
       }
+    else if(tileCoord.x > 0.0 && tileCoord.x< 1.0 && tileCoord.z > 0.0 && tileCoord.z < 1.0) {
+        color = vec4(0.0,0.0,0.0,1.0);
+    }
     else
       {
         // rValue= ${outsideBodyValue};
         rValue = 0.0;
+        // color = vec4(0.906, 0.906, 0.906,1.0);
+        color = vec4(1.0,1.0,1.0,1.0);
       }
 
-    // float rValue = sample1(local_coord.xyz);
-    
-    // float rValue = float(texture(image, texture_coord.xyz).r);
-    // float rValue = float(texture(image, vec3(0.5, 0.5, 0.5)).r);
-
-    float r_throughWindow = (rValue-window.x) / (window.y-window.x);
-    float val = max(min(r_throughWindow,0.999),0.0);
-    color = vec4(texture(colormap,vec2(val,0.5)).xyz,1.0);
-
-    //  color = vec4(texture(colormap,vec2(1.0,0.5)).xyz,1.0);
-    //  color = vec4(texture(colormap,vec2(local_coord.x,0.5)).xyz,1.0);
-    // color = vec4(val,val,val,1.0);
-    // color = vec4(local_coord.x,local_coord.y,0.5,1.0);
-    // // color = vec4(0.0, 1.0, 0.0,1.0);
-
-    // if(worldCoord.z < 100.0 ) {
-    //   color = vec4(1.0,0.0,0.0,1.0);
-    // }
-    // if(texcoords.z > 0.5 ) {
-    //   color = vec4(1.0,1.0,0.0,1.0);
-    // }
     
   }
-`;
+`
 
 // TODO: 从Image的数据结构中删去data字段
 
@@ -157,110 +150,112 @@ export class MPRImage {
     image: ImageMeta,
     window: ImageWindow,
     texture: WebGLTexture,
-    colormap: WebGLTexture
-  ) => void;
-  unsubscribe: () => void;
+    colormap: WebGLTexture,
+    tileAffine: mat4,
+  ) => void
+  unsubscribe: () => void
 
-  dataType: DataType;
+  dataType: DataType
 
   constructor(
     gl: WebGL2RenderingContext,
     dataType: DataType,
-    outsideBodyValue: OutsideBodyValue
+    outsideBodyValue: OutsideBodyValue,
   ) {
     // shaders
-    this.dataType = dataType;
-    const vertex = gl.createShader(gl.VERTEX_SHADER);
+    this.dataType = dataType
+    const vertex = gl.createShader(gl.VERTEX_SHADER)
     if (!vertex) {
-      throw new Error(`Failed to create vertex shader`);
+      throw new Error(`Failed to create vertex shader`)
     }
-    gl.shaderSource(vertex, vertexSource);
-    gl.compileShader(vertex);
+    gl.shaderSource(vertex, vertexSource)
+    gl.compileShader(vertex)
     if (!gl.getShaderParameter(vertex, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(vertex));
-      throw new Error(`Failed to compile vertex shader`);
+      console.error(gl.getShaderInfoLog(vertex))
+      throw new Error(`Failed to compile vertex shader`)
     }
 
-    const fragment = gl.createShader(gl.FRAGMENT_SHADER);
+    const fragment = gl.createShader(gl.FRAGMENT_SHADER)
 
     if (!fragment) {
-      throw new Error(`Failed to create fragment shader`);
+      throw new Error(`Failed to create fragment shader`)
     }
     gl.shaderSource(
       fragment,
-      fragmentSource(getSamplerFromArrayType(dataType), outsideBodyValue)
+      fragmentSource(getSamplerFromArrayType(dataType), outsideBodyValue),
       // fragmentSource2,
-    );
-    gl.compileShader(fragment);
+    )
+    gl.compileShader(fragment)
     if (!gl.getShaderParameter(fragment, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(fragment));
-      throw new Error(`Failed to compile fragment shader`);
+      console.error(gl.getShaderInfoLog(fragment))
+      throw new Error(`Failed to compile fragment shader`)
     }
 
     // program
-    const program = gl.createProgram();
+    const program = gl.createProgram()
     if (!program) {
-      throw new Error(`Failed to create program`);
+      throw new Error(`Failed to create program`)
     }
-    gl.attachShader(program, vertex);
-    gl.attachShader(program, fragment);
-    gl.linkProgram(program);
+    gl.attachShader(program, vertex)
+    gl.attachShader(program, fragment)
+    gl.linkProgram(program)
 
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       class WebGL2ProgramLinkError extends Error {
         constructor(msg: string | null) {
-          super(msg ?? "");
-          this.name = "WebGL2ProgramLinkErrorPlane2D";
+          super(msg ?? "")
+          this.name = "WebGL2ProgramLinkErrorPlane2D"
         }
       }
-      throw new WebGL2ProgramLinkError(gl.getProgramInfoLog(program));
+      throw new WebGL2ProgramLinkError(gl.getProgramInfoLog(program))
     }
 
-    gl.useProgram(program);
+    gl.useProgram(program)
 
     // vertices buffer
-    const positionBuffer = gl.createBuffer();
+    const positionBuffer = gl.createBuffer()
     if (!positionBuffer) {
-      throw Error(`Failed to create buffer`);
+      throw Error(`Failed to create buffer`)
     }
-    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer)
     gl.bufferData(
       gl.ARRAY_BUFFER,
       // new Float32Array([-0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5, 0.5]),
       new Float32Array([-1, -1, -1, 1, 1, -1, 1, 1]),
-      gl.STATIC_DRAW
-    );
+      gl.STATIC_DRAW,
+    )
 
-    const positionIndex = gl.getAttribLocation(program, "position");
-    gl.enableVertexAttribArray(positionIndex);
-    gl.vertexAttribPointer(positionIndex, 2, gl.FLOAT, false, 0, 0);
+    const positionIndex = gl.getAttribLocation(program, "position")
+    gl.enableVertexAttribArray(positionIndex)
+    gl.vertexAttribPointer(positionIndex, 2, gl.FLOAT, false, 0, 0)
 
     // gl.bindVertexArray(null);
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, null)
     // uniforms
 
-    const clipWorldUniform = gl.getUniformLocation(program, "clip_world");
+    const clipWorldUniform = gl.getUniformLocation(program, "clip_world")
     // if (!clipWorldUniform) {
     //   console.error(gl.getError());
     //   console.error(gl.getProgramInfoLog(program));
     //   throw Error(`Failed to get location`);
     // }
 
-    const imageUniform = gl.getUniformLocation(program, "image");
-    const colormapUniform = gl.getUniformLocation(program, "colormap");
+    const imageUniform = gl.getUniformLocation(program, "image")
+    const colormapUniform = gl.getUniformLocation(program, "colormap")
     if (!imageUniform) {
     }
-    const imageAffineUniform = gl.getUniformLocation(program, "image_affine");
+    const imageAffineUniform = gl.getUniformLocation(program, "image_affine")
+    const tileAffineUnitform = gl.getUniformLocation(program, "tile_affine")
     // if (!imageAffineUniform) {
     //   console.error(gl.getError());
     //   console.error(gl.getProgramInfoLog(program));
     //   throw Error(`Failed to get location`);
     // }
 
-    const windowUniform = gl.getUniformLocation(program, "window");
+    const windowUniform = gl.getUniformLocation(program, "window")
 
-    const stepLengthUniform = gl.getUniformLocation(program, "stepLength");
+    const stepLengthUniform = gl.getUniformLocation(program, "stepLength")
     // const texture = gl.createTexture();
     // gl.activeTexture(gl.TEXTURE0 + this.texture_id);
     // gl.bindTexture(gl.TEXTURE_3D, texture);
@@ -268,7 +263,7 @@ export class MPRImage {
     // gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     // gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
 
-    gl.useProgram(null);
+    gl.useProgram(null)
 
     this.draw = (
       tile: DrawTargetTile,
@@ -276,12 +271,13 @@ export class MPRImage {
       image: ImageMeta,
       window: ImageWindow,
       texture: WebGLTexture,
-      colormap: WebGLTexture
+      colormap: WebGLTexture,
+      tileAffine: mat4,
     ) => {
-      tile.asDrawTarget();
-      const clip2World = camera.clipWorld(tile);
+      tile.asDrawTarget()
+      const clip2World = camera.clipWorld(tile)
 
-      const imageAffine = image.affine;
+      const imageAffine = image.affine
 
       // if (this.image_id !== image.id) {
       //   const data = image.data;
@@ -316,70 +312,71 @@ export class MPRImage {
       //   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       // }
 
-      gl.useProgram(program);
+      gl.useProgram(program)
       // gl.bindVertexArray(vao);
 
-      gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
-      gl.uniformMatrix4fv(clipWorldUniform, false, clip2World);
+      gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer)
+      gl.uniformMatrix4fv(clipWorldUniform, false, clip2World)
 
-      gl.uniformMatrix4fv(imageAffineUniform, false, imageAffine);
+      gl.uniformMatrix4fv(imageAffineUniform, false, imageAffine)
+      gl.uniformMatrix4fv(tileAffineUnitform, false, tileAffine)
 
       // gl.uniformMatrix4fv(clipWorldUniform, false, m);
       // gl.uniformMatrix4fv(imageAffineUniform, false, m);
-      gl.uniform2f(windowUniform, window.min, window.max);
-      gl.uniform1f(stepLengthUniform, image.pixelSize[2]);
+      gl.uniform2f(windowUniform, window.min, window.max)
+      gl.uniform1f(stepLengthUniform, image.pixelSize[2])
 
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_3D, texture);
-      gl.uniform1i(imageUniform, 0);
+      gl.activeTexture(gl.TEXTURE0)
+      gl.bindTexture(gl.TEXTURE_3D, texture)
+      gl.uniform1i(imageUniform, 0)
 
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, colormap);
-      gl.uniform1i(colormapUniform, 1);
+      gl.activeTexture(gl.TEXTURE1)
+      gl.bindTexture(gl.TEXTURE_2D, colormap)
+      gl.uniform1i(colormapUniform, 1)
 
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       // gl.bindVertexArray(null);
-      gl.bindBuffer(gl.ARRAY_BUFFER, null);
-      gl.bindTexture(gl.TEXTURE_3D, null);
-      gl.bindTexture(gl.TEXTURE_2D, null);
-      gl.useProgram(null);
-    };
+      gl.bindBuffer(gl.ARRAY_BUFFER, null)
+      gl.bindTexture(gl.TEXTURE_3D, null)
+      gl.bindTexture(gl.TEXTURE_2D, null)
+      gl.useProgram(null)
+    }
 
     this.unsubscribe = () => {
-      gl.deleteBuffer(positionBuffer);
-      gl.deleteProgram(program);
-      gl.deleteShader(fragment);
-      gl.deleteShader(vertex);
+      gl.deleteBuffer(positionBuffer)
+      gl.deleteProgram(program)
+      gl.deleteShader(fragment)
+      gl.deleteShader(vertex)
       // gl.deleteTexture(texture);
-    };
+    }
   }
 }
 
 const getSamplerFromArrayType = (type: DataType): Sampler => {
   switch (type) {
     case "<f4":
-      return "sampler3D";
+      return "sampler3D"
     case "<i2":
-      return "isampler3D";
+      return "isampler3D"
     case "<u2":
-      return "usampler3D";
+      return "usampler3D"
     default:
-      return "sampler3D";
+      return "sampler3D"
   }
-};
+}
 export const getArrayConstructorFromArrayType = (type: DataType) => {
   // just 3 types work
   switch (type) {
     case "<f4":
-      return (n: number) => new Float32Array(n);
+      return (n: number) => new Float32Array(n)
     case "<i2":
-      return (n: number) => new Int16Array(n);
+      return (n: number) => new Int16Array(n)
     case "<u2":
-      return (n: number) => new Uint16Array(n);
+      return (n: number) => new Uint16Array(n)
     default:
-      return (n: number) => new Float32Array(n);
+      return (n: number) => new Float32Array(n)
   }
-};
+}
 
 export function getTextureType_formatFromDataType(type: DataType) {
   switch (type) {
@@ -388,7 +385,7 @@ export function getTextureType_formatFromDataType(type: DataType) {
         type: WebGL2RenderingContext.R32F,
         format: WebGL2RenderingContext.RED,
         internalFormat: WebGL2RenderingContext.R32F,
-      };
+      }
     }
     case "<u2": {
       // TODO:type === ArrayType.I2,something wrong
@@ -401,7 +398,7 @@ export function getTextureType_formatFromDataType(type: DataType) {
         type: WebGL2RenderingContext.UNSIGNED_SHORT,
         format: WebGL2RenderingContext.RED_INTEGER,
         internalFormat: WebGL2RenderingContext.R16UI,
-      };
+      }
     }
 
     case "<i2": {
@@ -409,15 +406,15 @@ export function getTextureType_formatFromDataType(type: DataType) {
         type: WebGL2RenderingContext.SHORT,
         format: WebGL2RenderingContext.RED_INTEGER,
         internalFormat: WebGL2RenderingContext.R16I,
-      };
+      }
     }
     default: {
-      console.warn("not implement yet");
+      console.warn("not implement yet")
       return {
         type: WebGL2RenderingContext.R32F,
         format: WebGL2RenderingContext.RED,
         internalFormat: WebGL2RenderingContext.R32F,
-      };
+      }
     }
   }
 }
@@ -427,10 +424,10 @@ export const makeArray = (
   y: number = 10,
   z: number = 100,
   filter: "linear" | "random" | "customize" = "linear",
-  arrayConstructor: (n: number) => Float32Array | Int16Array | Uint16Array
+  arrayConstructor: (n: number) => Float32Array | Int16Array | Uint16Array,
 ) => {
-  const n = x * y * z;
-  let array = arrayConstructor(n);
+  const n = x * y * z
+  let array = arrayConstructor(n)
 
   for (let i = 0; i < x; i++) {
     for (let j = 0; j < y; j++) {
@@ -440,16 +437,16 @@ export const makeArray = (
             array[i + j * x + k * x * y] =
               ((Math.floor(i / 20) * 20) / x) * 400 +
               ((Math.floor(j / 20) * 20) / y) * 300 +
-              (k / z) * 300;
-            break;
+              (k / z) * 300
+            break
           case "random":
-            array[x * y * k + j * x + i] = Math.random() * 1000;
-            break;
+            array[x * y * k + j * x + i] = Math.random() * 1000
+            break
           case "customize":
-            break;
+            break
         }
       }
     }
   }
-  return array;
-};
+  return array
+}

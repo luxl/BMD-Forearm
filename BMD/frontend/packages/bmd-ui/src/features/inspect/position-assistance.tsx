@@ -130,7 +130,11 @@ const PositionAssistanceItem: FC<{
   )
   const tileAffine = useMemo(() => {
     if (!!image && !!scanItem) {
-      return tileAffineByScanLength(image.meta, scanItem.scanLength)
+      return tileAffineByScanLength(
+        image.meta,
+        scanItem.scanLength,
+        // vec2.fromValues(1.5, 1.5),
+      )
     } else {
       return mat4.create()
     }
