@@ -130,6 +130,14 @@ float cast_mip(vec3 start_loc, vec3 step, int nsteps) {
     // color = vec4(val,val,val,1.0);
     // color = vec4(local_coord.x,local_coord.y,0.5,1.0);
     // // color = vec4(0.0, 1.0, 0.0,1.0);
+
+    // if(worldCoord.z < 100.0 ) {
+    //   color = vec4(1.0,0.0,0.0,1.0);
+    // }
+    // if(texcoords.z > 0.5 ) {
+    //   color = vec4(1.0,1.0,0.0,1.0);
+    // }
+    
   }
 `;
 
