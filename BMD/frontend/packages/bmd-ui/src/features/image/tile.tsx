@@ -190,6 +190,7 @@ export const TileComponent = ({
 
   const imageTexture = useMemo(() => {
     if (gl && image) {
+      console.log(image);
       return {
         meta: image.meta,
         texture: texture(
@@ -424,9 +425,6 @@ export const TileComponent = ({
     { wait: 16 },
   )
 
-  useEffect(() => {
-    // console.log("initial")
-  }, [])
   const worldLayer = useCallback(
     (p: vec3) => {
       if (!gl) {
@@ -463,16 +461,42 @@ export const TileComponent = ({
       onClick={() => {
         // setSelectedTile(this.tileId);
       }}
+      onPointerMove={(move) => {
+        if (!gl) {
+          return
+        }
+        const t = DrawTargetTile.fromId(gl, tileId)
+        if (!t) {
+          return
+        }
+        if (!camera) {
+          return
+        }
+        const clientClip = mat4.create()
+        mat4.invert(clientClip, t.clipClientMatrix())
+        const clientWorld = mat4.create()
+        mat4.mul(clientWorld, camera.clipWorld(t), clientClip)
+
+        const client = vec3.fromValues(move.clientX, move.clientY, 0)
+        const world = vec3.create()
+        vec3.transformMat4(world, client, clientWorld)
+        const position = `(${world[0].toFixed(2)},${world[1].toFixed(
+          2,
+        )},${world[2].toFixed(2)})`
+        setInfoState((s) => ({ ...s, position }))
+
+      }}
     >
       {infosElement(infoCollection.bottomLeft)}
       {infosElement(infoCollection.bottomRight)}
+      {infosElement(infoCollection.bottom)}
 
       {/* {infosElement(infoCollection.topLeft)}
       {infosElement(infoCollection.topRight)}
       {infosElement(infoCollection.top)}
       {infosElement(infoCollection.left)}
       {infosElement(infoCollection.right)}
-      {infosElement(infoCollection.bottom)} */}
+ */}
     </div>
   )
 }

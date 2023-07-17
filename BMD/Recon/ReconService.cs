@@ -89,7 +89,7 @@ public class ReconService: IReconFlow
                 M31 = currAffine.M31,
                 M32 = currAffine.M32,
                 M33 = preAffine.M33 + currAffine.M33,
-                M34 = preAffine.M34 + currAffine.M34 / 2,
+                M34 = preAffine.M34 + currAffine.M33 / 2,
                 M41 = 0,
                 M42 = 0,
                 M43 = 0,
