@@ -2,6 +2,7 @@ using System.Reflection;
 using BigGustave;
 using BMDControlClient;
 using DataModel;
+using LinqToDB;
 using Microsoft.Extensions.FileProviders;
 using Storage;
 
@@ -15,15 +16,19 @@ public record SliceInfo
 
 public class FakeImageReconExecutor: IReconExecutor
 {
+    private readonly IServiceProvider _serviceProvider;
     private readonly EmbeddedFileProvider _embeddedFile;
     private readonly Dictionary<string, SliceInfo> _sliceInfos;
     private readonly ((int, int), short[]) _femurData;
+    private readonly ((int, int), short[]) _spinData;
 
-    public FakeImageReconExecutor()
+    public FakeImageReconExecutor(IServiceProvider serviceProvider)
     {
+        _serviceProvider = serviceProvider;
         _embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
         _sliceInfos = new Dictionary<string, SliceInfo>();
         _femurData = GetImage("Resources/FakeImages/femur.png");
+        _spinData = GetImage("Resources/FakeImages/spine.png");
     }
 
     public async Task<DoubleEnergyImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
@@ -58,7 +63,15 @@ public class FakeImageReconExecutor: IReconExecutor
             });
         }
 
-        var ((rowCount, colCount), grayImage) = _femurData;
+        var scanType = await GetScanType(Guid.Parse(scanContext.ScanParam.ScanId));
+        var templateData = scanType switch
+        {
+            "LeftFemur" or "RightFemur" or "BiFemur" => _femurData,
+            "OrthostaticSpine" or "LateralSpine" => _spinData,
+            _ => _femurData
+        };
+
+        var ((rowCount, colCount), grayImage) = templateData;
         var actualTotal = total > rowCount ? rowCount : total;
         var lineCount = rowCount / actualTotal;
         var begin = current * lineCount * colCount;
@@ -116,9 +129,6 @@ public class FakeImageReconExecutor: IReconExecutor
     private ((int, int), short[])  GetImage(string path)
     {
         var stream = _embeddedFile.GetFileInfo(path).CreateReadStream();
-        // var memStream = new MemoryStream();
-        // await stream.CopyToAsync(memStream);
-        // var img = memStream.ToArray();
         var png = Png.Open(stream);
         var luminImage = new short[png.Width * png.Height];
         for (int h = 0; h < png.Height; h++)
@@ -132,7 +142,15 @@ public class FakeImageReconExecutor: IReconExecutor
 
         return ((png.Height, png.Width), luminImage);
     }
-    
+
+    private async Task<string> GetScanType(Guid scanId)
+    {
+        using var scope = _serviceProvider.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+        var scan = await db.Scan.Scans.Where(s => s.Id == scanId).SingleAsync();
+        return scan.ScanType;
+    }
+
     private ImageSchema.ImageAffine CalcAffine(ScanContext scanContext, Guid imgId)
     {
         var affine = new ImageSchema.ImageAffine
