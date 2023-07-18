@@ -17,7 +17,7 @@ import style from "@styles/features/inspect/position-assistance.module.scss"
 import { useDebounceEffect } from "ahooks"
 import { Empty } from "antd"
 import csn from "classnames"
-import { mat4 } from "gl-matrix"
+import { mat4, vec2 } from "gl-matrix"
 import { useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useState } from "react"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
@@ -68,10 +68,7 @@ export const PositionAssistance: FC<{}> = () => {
       {scanItems.map((v, i) => {
         if (!scanItems) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
         const isShowPositionAssistance = match([scanStatus[v.scanId]])
-          .with(["locating"], () => {
-            return true
-          })
-          .with(["failed"], ["succeed"], () => {
+          .with(["locating"], ["relocating"], () => {
             return true
           })
           .otherwise(() => false)
@@ -199,7 +196,11 @@ const CurrentImage: FC<{
 
   const tileAffine = useMemo(() => {
     if (!!image && !!scanItem) {
-      return tileAffineByScanLength(image.meta, scanItem.scanLength)
+      return tileAffineByScanLength(
+        image.meta,
+        scanItem.scanLength,
+        vec2.fromValues(1.5, 1.5),
+      )
     } else {
       return mat4.create()
     }

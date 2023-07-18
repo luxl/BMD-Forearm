@@ -5,10 +5,18 @@ import { studyApiClient } from "@api/study-api"
 import VectorIcon from "@assets/icons/inspect/vector.svg"
 import { AllProtocolTemplateAtom } from "@atoms/study/protocol-scan-atom"
 import { ProtocolSelect } from "@features/inspect/create-inspect/protocol-select"
-import { ScanStepItem, ScanQueue, StepLine } from "@features/inspect/scan-queue.tsx"
+import {
+  ScanStepItem,
+  ScanQueue,
+  StepLine,
+} from "@features/inspect/scan-queue.tsx"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import { OperatorItem } from "@schema/operator/operator-schema"
-import { PatientStudyItem, RiskFactorItem, riskFactorItemMap } from "@schema/patient/patient-item-schema"
+import {
+  PatientStudyItem,
+  RiskFactorItem,
+  riskFactorItemMap,
+} from "@schema/patient/patient-item-schema"
 import { protocolTemplate } from "@schema/protocol/protocol-schema"
 import style from "@styles/pages/inspect/create-inspect.module.scss"
 import { Button, Empty, Select, message } from "antd"
@@ -17,7 +25,7 @@ import { useAtom } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
-import { v4 as uuidv4 } from 'uuid'
+import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 
 export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
@@ -36,25 +44,31 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
     const getAllProtocol = async () => {
       return await protocolApiClient.getAllProtocolTemplate()
     }
-    getAllProtocol().then(data => {
-      setProtocolList(data)
-      setAllProtocol(data)
-    }).catch(err => console.log(err.message))
+    getAllProtocol()
+      .then((data) => {
+        setProtocolList(data)
+        setAllProtocol(data)
+      })
+      .catch((err) => console.log(err.message))
     const getStudyItem = async () => {
       return await patientApiClient.getPatient({ params: { id: patientId } })
     }
-    getStudyItem().then(data => {
-      setPatientData(data)
-    }).catch(err => console.log(err.message))
+    getStudyItem()
+      .then((data) => {
+        setPatientData(data)
+      })
+      .catch((err) => console.log(err.message))
     const getOperatorList = async () => {
       return await operatorApiClient.getOperatorList()
     }
-    getOperatorList().then((data) => {
-      setOperatorList(data)
-      // if(!operatorId && data[0])setOperatorId(data[0].id)
-    }).catch(err => {
-      console.log(err)
-    })
+    getOperatorList()
+      .then((data) => {
+        setOperatorList(data)
+        // if(!operatorId && data[0])setOperatorId(data[0].id)
+      })
+      .catch((err) => {
+        console.log(err)
+      })
   }, [])
 
   useEffect(() => {
@@ -70,14 +84,16 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
     const result = pipe(
       patientData,
       O.fromNullable,
-      O.map(s => pipe(
-        s.birthday,
-        s => Math.abs(DateTime.fromISO(s as any).diffNow("year").years)
-      )),
+      O.map((s) =>
+        pipe(s.birthday, (s) =>
+          Math.abs(DateTime.fromISO(s as any).diffNow("year").years),
+        ),
+      ),
       O.getWithDefault(0),
-      F.toMutable
+      F.toMutable,
     )
-    return match(result >= 1).with(true, () => Math.floor(result) + "（year）")
+    return match(result >= 1)
+      .with(true, () => Math.floor(result) + "（year）")
       .otherwise(() => Math.floor(result) + "month")
   }, [patientData])
 
@@ -85,15 +101,17 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
     return pipe(
       patientData?.riskFactor,
       O.fromNullable,
-      O.map(s =>
+      O.map((s) =>
         pipe(
           s,
-          D.mapWithKey((k, v) => v === true ? riskFactorItemMap[k as RiskFactorItem] : null),
+          D.mapWithKey((k, v) =>
+            v === true ? riskFactorItemMap[k as RiskFactorItem] : null,
+          ),
           D.values,
-          A.filter(s => s !== null),
-        )
+          A.filter((s) => s !== null),
+        ),
       ),
-      F.toMutable
+      F.toMutable,
     )
   }, [patientData])
 
@@ -101,8 +119,8 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
     return pipe(
       operatorList,
       O.fromNullable,
-      O.map(s => s.map(v => ({ value: v.id, label: v.name + "" }))),
-      O.getWithDefault([] as { value: string, label: string }[]),
+      O.map((s) => s.map((v) => ({ value: v.id, label: v.name + "" }))),
+      O.getWithDefault([] as { value: string; label: string }[]),
       F.toMutable,
     )
   }, [operatorList])
@@ -111,18 +129,19 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
     return pipe(
       protocolList,
       O.fromNullable,
-      O.map(s => s.filter(v => v.id === protocolId)),
-      O.map(s =>
-        s.map(v =>
-          v.scans?.map(scan => ({
-            id: v.id,
-            title: scan.scan?.name + "",
-            type: scan.scan.scanType,
-            status: "created" as "success" | "pending" | "created",
-            isLine: false,
-            isCurrent: false
-          }))
-        )
+      O.map((s) => s.filter((v) => v.id === protocolId)),
+      O.map((s) =>
+        s.map(
+          (v) =>
+            v.scans?.map((scan) => ({
+              id: v.id,
+              title: scan.scan?.name + "",
+              type: scan.scan.scanType,
+              status: "created" as "success" | "pending" | "created",
+              isLine: false,
+              isCurrent: false,
+            })),
+        ),
       ),
       O.getWithDefault([] as any),
       A.deepFlat,
@@ -133,8 +152,8 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
     return pipe(
       protocolList,
       O.fromNullable,
-      O.map(s => s.filter(v => v.id === protocolId)),
-      O.map(s => s.flatMap(v => v.name) + ""),
+      O.map((s) => s.filter((v) => v.id === protocolId)),
+      O.map((s) => s.flatMap((v) => v.name) + ""),
       O.getWithDefault("-"),
       F.toMutable,
     )
@@ -144,7 +163,14 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
     setProtocolType(types)
     let protocol = pipe(
       protocolList,
-      A.filter(v => v.scans.flatMap(s => s.scan.scanType).join("With") === types || v.scans.flatMap(s => s.scan.scanType).reverse().join("With") === types)
+      A.filter(
+        (v) =>
+          v.scans.flatMap((s) => s.scan.scanType).join("With") === types ||
+          v.scans
+            .flatMap((s) => s.scan.scanType)
+            .reverse()
+            .join("With") === types,
+      ),
     )
     if (protocol[0]) {
       setProtocolId(protocol[0].id)
@@ -152,139 +178,216 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       setProtocolId("")
     }
   }
-  return <div className={csn(style.main, "flex")}>
-    <div className={style.protocol}>
-      <div className={style.theme}>检查项目</div>
-      <div className={csn(style.bodyContent, "flex")}>
-        <ProtocolSelect types={protocolType} onChange={selectProtocol} />
-        <div className={csn(style.list)}>
-          {protocolList.map((v, i) => {
-            return <div className={csn(style.item, protocolId === v.id ? style.active : "", "flex a-center")} key={i}
-              onClick={() => {
-                const list = pipe(
-                  v.scans,
-                  A.flatMap(s => s.scan.scanType ? s.scan.scanType : ""),
-                  A.filter(s => s !== null),
-                  F.toMutable
-                )
-                match([list.join("With")]).with(
-                  ["OrthostaticSpineWithLeftFemur"],
-                  ["LeftFemurWithOrthostaticSpine"], () => {
-                    setProtocolType("LeftFemurWithOrthostaticSpine")
-                  }
-                ).otherwise(() => {
-                  setProtocolType(list.join("With"))
+  return (
+    <div className={csn(style.main, "flex")}>
+      <div className={style.protocol}>
+        <div className={style.theme}>选择检查项目</div>
+        <div className={csn(style.bodyContent, "flex")}>
+          <ProtocolSelect types={protocolType} onChange={selectProtocol} />
+          <div className={csn(style.list)}>
+            {protocolList.map((v, i) => {
+              return (
+                <div
+                  className={csn(
+                    style.item,
+                    protocolId === v.id ? style.active : "",
+                    "flex a-center",
+                  )}
+                  key={i}
+                  onClick={() => {
+                    const list = pipe(
+                      v.scans,
+                      A.flatMap((s) =>
+                        s.scan.scanType ? s.scan.scanType : "",
+                      ),
+                      A.filter((s) => s !== null),
+                      F.toMutable,
+                    )
+                    match([list.join("With")])
+                      .with(
+                        ["OrthostaticSpineWithLeftFemur"],
+                        ["LeftFemurWithOrthostaticSpine"],
+                        () => {
+                          setProtocolType("LeftFemurWithOrthostaticSpine")
+                        },
+                      )
+                      .otherwise(() => {
+                        setProtocolType(list.join("With"))
+                      })
+                    setProtocolId(v.id)
+                  }}
+                >
+                  <div className={style.icon}>
+                    {/* todo 图标 */}
+                    <VectorIcon />
+                  </div>
+                  <div className={style.title}>{v.name}</div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+      <div className={style.preview}>
+        <div className={style.previewList}>
+          <div className={style.theme}>检查预览</div>
+          <div className={style.previewItem}>
+            <div className={csn(style.info, "flex a-center wrap")}>
+              <div className={csn(style.item, "flex a-center j-between")}>
+                <div className={style.title}>姓名</div>
+                <div className={style.desc}>{patientData?.name}</div>
+              </div>
+              <div className={csn(style.item, "flex a-center j-between")}>
+                <div className={style.title}>患者ID</div>
+                <div
+                  className={csn(style.desc, "ellipsis")}
+                  title={patientData?.id}
+                >
+                  {patientData?.id}
+                </div>
+              </div>
+              <div className={csn(style.item, "flex a-center j-between")}>
+                <div className={style.title}>性别</div>
+                <div className={style.desc}>
+                  {patientData?.currentSex === "Male"
+                    ? "男"
+                    : patientData?.currentSex === "Female"
+                    ? "女"
+                    : "其他"}
+                </div>
+              </div>
+              <div className={csn(style.item, "flex a-center j-between")}>
+                <div className={style.title}>年龄</div>
+                <div className={style.desc}>{age}</div>
+              </div>
+              <div className={csn(style.item, "flex a-center j-between")}>
+                <div className={style.title}>身高</div>
+                <div className={style.desc}>
+                  {patientData?.currentHeight} （cm）
+                </div>
+              </div>
+              <div className={csn(style.item, "flex a-center j-between")}>
+                <div className={style.title}>体重</div>
+                <div className={style.desc}>
+                  {patientData?.currentWeight} （kg）
+                </div>
+              </div>
+            </div>
+            <div className={csn(style.risk, "flex")}>
+              <div className={style.title}>风险因素</div>
+              <div className={csn(style.list, "flex wrap")}>
+                {riskFactorList
+                  ? riskFactorList.map((v, i) => {
+                      return (
+                        <div className={style.item} key={i}>
+                          {v}
+                        </div>
+                      )
+                    })
+                  : ""}
+                {riskFactorList?.length === 0 ? (
+                  <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                ) : (
+                  ""
+                )}
+              </div>
+            </div>
+            <div className={csn(style.doctor, "flex a-center wrap")}>
+              <div className={csn(style.item, "flex a-center j-between")}>
+                <div className={style.title}>检查项目</div>
+                <div className={csn(style.desc, "ellipsis")} title={scanNames}>
+                  {scanNames}
+                </div>
+              </div>
+              <div className={csn(style.item, "flex a-center j-between")}>
+                <div className={style.title}>检查ID</div>
+                <div className={csn(style.desc, "ellipsis")} title={studyId}>
+                  {studyId}
+                </div>
+              </div>
+              <div className={csn(style.item, "flex a-center j-between")}>
+                <div className={style.title}>检查时间</div>
+                <div className={style.desc}>
+                  {dateTime.toFormat("yyyy/LL/dd HH:mm:ss ")}
+                </div>
+              </div>
+              <div className={csn(style.item, "flex a-center j-between")}>
+                <div className={style.title}>检查医师</div>
+                <div className={style.desc}>
+                  <Select
+                    placeholder="请选择医生"
+                    style={{ width: 120 }}
+                    value={operatorId}
+                    onChange={(e) => setOperatorId(e)}
+                    options={operatorListOptions}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className={style.scan}>
+          <div className={style.theme}>扫描队列</div>
+          <div className={style.dateLine}>
+            <StepLine
+              stepList={stepList as ScanStepItem[]}
+              isShowStatus={false}
+            />
+          </div>
+        </div>
+        <div className={csn(style.btns, "flex a-center j-center")}>
+          <Button
+            className={style.btn}
+            size="large"
+            onClick={() => setLocation("/patient-list")}
+          >
+            放弃检查
+          </Button>
+          <Button
+            className={style.btn}
+            size="large"
+            type="primary"
+            disabled={protocolId === ""}
+            onClick={() => {
+              if (!operatorId) return message.info("请选择医师")
+              const addStudy = async () => {
+                return await studyApiClient.addStudyInspect({
+                  id: studyId,
+                  operatorId,
+                  patientId,
                 })
-                setProtocolId(v.id)
-              }}>
-              <div className={style.icon}><VectorIcon /></div>
-              <div className={style.title}>{v.name}</div>
-            </div>
-          })}
-
-        </div>
-      </div>
-    </div>
-    <div className={style.preview}>
-      <div className={style.previewList}>
-        <div className={style.theme}>检查预览</div>
-        <div className={style.previewItem}>
-          <div className={csn(style.info, "flex a-center wrap")}>
-            <div className={csn(style.item, "flex a-center j-between")}>
-              <div className={style.title}>姓名</div>
-              <div className={style.desc}>{patientData?.name}</div>
-            </div>
-            <div className={csn(style.item, "flex a-center j-between")}>
-              <div className={style.title}>患者ID</div>
-              <div className={csn(style.desc, "ellipsis")} title={patientData?.id}>{patientData?.id}</div>
-            </div>
-            <div className={csn(style.item, "flex a-center j-between")}>
-              <div className={style.title}>性别</div>
-              <div className={style.desc}>
-                {patientData?.currentSex === "Male" ? "男" : patientData?.currentSex === "Female" ? "女" : "其他"}
-              </div>
-            </div>
-            <div className={csn(style.item, "flex a-center j-between")}>
-              <div className={style.title}>年龄</div>
-              <div className={style.desc}>{age}</div>
-            </div>
-            <div className={csn(style.item, "flex a-center j-between")}>
-              <div className={style.title}>身高</div>
-              <div className={style.desc}>{patientData?.currentHeight} （cm）</div>
-            </div>
-            <div className={csn(style.item, "flex a-center j-between")}>
-              <div className={style.title}>体重</div>
-              <div className={style.desc}>{patientData?.currentWeight} （kg）</div>
-            </div>
-          </div>
-          <div className={csn(style.risk, "flex")}>
-            <div className={style.title}>风险因素</div>
-            <div className={csn(style.list, "flex wrap")}>
-              {riskFactorList ? riskFactorList.map((v, i) => {
-                return <div className={style.item} key={i}>{v}</div>
-              }) : ""}
-              {riskFactorList?.length === 0 ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} /> : ""}
-            </div>
-          </div>
-          <div className={csn(style.doctor, "flex a-center wrap")}>
-            <div className={csn(style.item, "flex a-center j-between")}>
-              <div className={style.title}>检查项目</div>
-              <div className={csn(style.desc, "ellipsis")} title={scanNames}>{scanNames}</div>
-            </div>
-            <div className={csn(style.item, "flex a-center j-between")}>
-              <div className={style.title}>检查ID</div>
-              <div className={csn(style.desc, "ellipsis")} title={studyId}>{studyId}</div>
-            </div>
-            <div className={csn(style.item, "flex a-center j-between")}>
-              <div className={style.title}>检查时间</div>
-              <div className={style.desc}>{dateTime.toFormat("yyyy/LL/dd HH:mm:ss ")}</div>
-            </div>
-            <div className={csn(style.item, "flex a-center j-between")}>
-              <div className={style.title}>检查医师</div>
-              <div className={style.desc}>
-                <Select placeholder="请选择医生"
-                  style={{ width: 120 }}
-                  value={operatorId}
-                  onChange={e => setOperatorId(e)}
-                  options={operatorListOptions}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className={style.scan}>
-        <div className={style.theme}>扫描队列</div>
-        <div className={style.dateLine}>
-          <StepLine stepList={stepList as ScanStepItem[]} isShowStatus={false} />
-        </div>
-      </div>
-      <div className={csn(style.btns, "flex a-center j-center")}>
-        <Button className={style.btn} size="large" onClick={() => setLocation("/patient-list")}>放弃检查</Button>
-        <Button className={style.btn} size="large" type="primary" disabled={protocolId === ""}
-          onClick={() => {
-            if (!operatorId) return message.info("请选择医师")
-            const addStudy = async () => {
-              return await studyApiClient.addStudyInspect({
-                id: studyId,
-                operatorId,
-                patientId
-              })
-            }
-            addStudy().then(async () => {
-              await protocolApiClient.bindProtocolAndStudy(undefined, { params: { id: studyId, protocolId } })
-                .then(p => {
-                  setLocation("/inspect/patient/" + patientId + "/study/" + studyId + "/protocol/" + p.id)
-                }).catch(err => {
+              }
+              addStudy()
+                .then(async () => {
+                  await protocolApiClient
+                    .bindProtocolAndStudy(undefined, {
+                      params: { id: studyId, protocolId },
+                    })
+                    .then((p) => {
+                      setLocation(
+                        "/inspect/patient/" +
+                          patientId +
+                          "/study/" +
+                          studyId +
+                          "/protocol/" +
+                          p.id,
+                      )
+                    })
+                    .catch((err) => {
+                      console.log(err.message)
+                      message.error("绑定失败：" + err.message)
+                    })
+                })
+                .catch((err) => {
                   console.log(err.message)
-                  message.error("绑定失败：" + err.message)
+                  message.error("添加失败：" + err.message)
                 })
-            }).catch(err => {
-              console.log(err.message)
-              message.error("添加失败：" + err.message)
-            })
-          }}>开始检查</Button>
+            }}
+          >
+            开始检查
+          </Button>
+        </div>
       </div>
     </div>
-  </div>
+  )
 }
