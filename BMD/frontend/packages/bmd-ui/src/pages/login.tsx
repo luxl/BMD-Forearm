@@ -14,7 +14,6 @@ import csn from "classnames"
 import { FC, useEffect, useState } from "react"
 import { useLocation } from "wouter"
 
-
 export const Login: FC<{}> = () => {
   const [visible, setVisible] = useState(false)
   const [loadings, setLoadings] = useState<boolean>(false)
@@ -24,12 +23,13 @@ export const Login: FC<{}> = () => {
   const [location, setLocation] = useLocation()
 
   useEffect(() => {
-    userApiClient.checkAuth(undefined).then(
-      () => {
+    userApiClient
+      .checkAuth(undefined)
+      .then(() => {
         message.info("已登录，需要使用其他用户，请先注销")
         setLocation("/home")
-      }
-    ).catch()
+      })
+      .catch()
   }, [setLocation])
 
   useEffect(() => {
@@ -37,7 +37,6 @@ export const Login: FC<{}> = () => {
     if (query.has("auth-failed")) {
       message.error("登陆过期，请重新登陆")
     }
-
   }, [])
 
   const enterLoading = (loading: boolean) => {
@@ -46,19 +45,29 @@ export const Login: FC<{}> = () => {
     setLoadings(loading)
     const login = async () => {
       await sleep(0.2)
-      return await userApiClient.login({ userName: name, password: pwd, rememberMe: false })
+      return await userApiClient.login({
+        userName: name,
+        password: pwd,
+        rememberMe: false,
+      })
     }
-    login().then(data => {
-      message.success("登录成功")
-      console.log(document.referrer)
-      setLocation(document.referrer.includes("login") || document.referrer === "" ? "/home" : document.referrer)
-      setLoadings(!loading)
-    }).catch(err => {
-      setTimeout(() => {
-        message.error("登录失败：请检查用户名或密码是否正确")
+    login()
+      .then((data) => {
+        message.success("登录成功")
+        console.log(document.referrer)
+        setLocation(
+          document.referrer.includes("login") || document.referrer === ""
+            ? "/home"
+            : document.referrer,
+        )
         setLoadings(!loading)
-      }, 0.3)
-    })
+      })
+      .catch((err) => {
+        setTimeout(() => {
+          message.error("登录失败：请检查用户名或密码是否正确")
+          setLoadings(!loading)
+        }, 0.3)
+      })
   }
 
   return (
@@ -76,12 +85,13 @@ export const Login: FC<{}> = () => {
               placeholder="请输入内容"
               prefix={<UserOutlined />}
               value={name}
-              onChange={e => setName(e.target.value)}
+              onChange={(e) => setName(e.target.value)}
             />
           </div>
           <div className={style.item}>
             <div className={style.title}>密码</div>
-            <Input.Password className={style.input}
+            <Input.Password
+              className={style.input}
               placeholder="请输入密码"
               prefix={<LockOutlined />}
               iconRender={(visible) =>
@@ -89,7 +99,7 @@ export const Login: FC<{}> = () => {
               }
               onClick={() => setVisible(!visible)}
               value={pwd}
-              onChange={e => setPwd(e.target.value)}
+              onChange={(e) => setPwd(e.target.value)}
             />
           </div>
           <div className={style.item}>
