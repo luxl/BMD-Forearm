@@ -79,13 +79,13 @@ export const Viewer: FC<{
   image: ImageState | undefined
   tileAffine: mat4
   refreshConcern: number
-  cameraScale: vec2
+  cameraScale?: vec2
 }> = ({
   tileId = "scanning",
   image,
   tileAffine,
   refreshConcern,
-  cameraScale,
+  cameraScale = vec2.fromValues(1, 1),
 }) => {
   const [gl, setCanvas] = useWebGL2RenderingContext(GLInit)
 
