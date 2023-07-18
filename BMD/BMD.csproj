@@ -48,12 +48,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <None Update="innoary.pfx">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </None>
-      <None Update="vplus-medical.pfx">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </None>
       <None Remove="frontend\**" />
       <None Remove="BMD-MainController\**" />
     </ItemGroup>
@@ -70,6 +64,10 @@
       <EmbeddedResource Include="Resources\FakeImages\femur.png" />
       <None Remove="Resources\FakeImages\spine.png" />
       <EmbeddedResource Include="Resources\FakeImages\spine.png" />
+      <None Remove="Resources\Cert\innoary.cert" />
+      <EmbeddedResource Include="Resources\Cert\innoary.cert" />
+      <None Remove="Resources\Cert\innoary.key" />
+      <EmbeddedResource Include="Resources\Cert\innoary.key" />
     </ItemGroup>
 
     <ItemGroup>
