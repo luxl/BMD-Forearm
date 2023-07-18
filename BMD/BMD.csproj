@@ -68,6 +68,7 @@
       <EmbeddedResource Include="Resources\Cert\innoary.cert" />
       <None Remove="Resources\Cert\innoary.key" />
       <EmbeddedResource Include="Resources\Cert\innoary.key" />
+      <EmbeddedResource Include="frontend_ui_dist\**" />
     </ItemGroup>
 
     <ItemGroup>
