@@ -20,7 +20,11 @@ using BMD.Recon;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.FileProviders;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    WebRootPath = "frontend_ui_dist"
+});
 
 // Add services to the container.
 builder.Services.AddMemoryCache();

@@ -27,8 +27,8 @@ public class FakeImageReconExecutor: IReconExecutor
         _serviceProvider = serviceProvider;
         _embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
         _sliceInfos = new Dictionary<string, SliceInfo>();
-        _femurData = GetImage("Resources/FakeImages/femur.png");
-        _spinData = GetImage("Resources/FakeImages/spine.png");
+        _femurData = GetImage("Resources/FakeImages/femur_upscayl_4x_remacri.png");
+        _spinData = GetImage("Resources/FakeImages/spine_upscayl_4x_remacri.png");
     }
 
     public async Task<DoubleEnergyImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)

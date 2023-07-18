@@ -60,10 +60,7 @@
     <ItemGroup>
       <EmbeddedResource Remove="frontend\**" />
       <EmbeddedResource Remove="BMD-MainController\**" />
-      <None Remove="Resources\FakeImages\femur.png" />
-      <EmbeddedResource Include="Resources\FakeImages\femur.png" />
-      <None Remove="Resources\FakeImages\spine.png" />
-      <EmbeddedResource Include="Resources\FakeImages\spine.png" />
+      <EmbeddedResource Include="Resources\FakeImages\**" />
       <None Remove="Resources\Cert\innoary.cert" />
       <EmbeddedResource Include="Resources\Cert\innoary.cert" />
       <None Remove="Resources\Cert\innoary.key" />
