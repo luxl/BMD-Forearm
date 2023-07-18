@@ -248,7 +248,7 @@ export const TileComponent = ({
     const currentTileWindow = pipe(
       tileWindowLevel,
       D.get(tileId),
-      O.getWithDefault({ min: 0, max: 1000 }),
+      O.getWithDefault({ min: 0, max: 300 }),
     )
     return currentTileWindow
   }, [tileWindowLevel])
