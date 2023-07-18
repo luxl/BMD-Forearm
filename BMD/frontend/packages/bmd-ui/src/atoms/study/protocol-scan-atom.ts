@@ -76,7 +76,7 @@ export const CurrentScanStatusAtom = atom(
       .with(
         ["relocating", "failed"],
         ["relocating", "succeed"],
-        () => "locating" as ScanStatus,
+        () => "relocating" as ScanStatus,
       )
       .otherwise(() => status)
     const s = pipe(get(ScanStatusAtom), D.set(scanId, newStatus))

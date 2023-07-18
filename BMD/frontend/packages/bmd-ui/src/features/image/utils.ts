@@ -396,11 +396,7 @@ export const roundScanLength = (
   return Math.ceil(s / unitLength) * unitLength
 }
 
-export const tileAffineByScanLength = (
-  meta: ImageMeta,
-  scanLength: number,
-  tileScale: vec2 = vec2.fromValues(1.0, 1.0),
-) => {
+export const tileAffineByScanLength = (meta: ImageMeta, scanLength: number) => {
   const m = meta
 
   const center = mat4.getTranslation(vec3.create(), m.affine)
@@ -410,11 +406,7 @@ export const tileAffineByScanLength = (
   const centerZ = center[2] - size[2] * 0.5 + length * 0.5
   const sizeZ = length
   const translation = vec3.fromValues(center[0], center[1], centerZ)
-  const scale = vec3.fromValues(
-    size[0] * tileScale[0],
-    size[1],
-    sizeZ * tileScale[1],
-  )
+  const scale = vec3.fromValues(size[0], size[1], sizeZ)
 
   const affine = mat4.fromRotationTranslationScale(
     mat4.create(),

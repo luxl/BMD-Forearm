@@ -125,6 +125,7 @@ export const TileComponent = ({
   tileAffine,
   defaultDirection,
   refreshConcern,
+  cameraScale,
 }: {
   gl: WebGL2RenderingContext | null
   tileId: string
@@ -132,6 +133,7 @@ export const TileComponent = ({
   tileAffine: mat4
   defaultDirection: "X" | "Y" | "Z" | "volume"
   refreshConcern: number
+  cameraScale: vec2
 }) => {
   const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect)
   const MPRI2SPECT = useDrawable(gl, MPRImageI2DrawableSpect)
@@ -211,7 +213,7 @@ export const TileComponent = ({
   }, [gl, image])
 
   useEffect(() => {
-    if (imageTexture) {
+    if (imageTexture && cameraScale && tileAffine) {
       const pixelsize = imageTexture.meta.pixelSize
       const p = match(defaultDirection)
         .with("X", () => pixelsize[0])
@@ -220,7 +222,7 @@ export const TileComponent = ({
         .with("volume", () => 1000)
         .exhaustive()
       const camera = initialSampleCamera(
-        1.0,
+        cameraScale,
         defaultDirection,
         p,
         imageTexture.order,
@@ -229,7 +231,7 @@ export const TileComponent = ({
       )
       setCameras((cs) => ({ ...cs, [tileId]: camera }))
     }
-  }, [imageTexture, tileAffine])
+  }, [imageTexture, tileAffine, cameraScale])
 
   const camera = useMemo(() => cameras[tileId], [cameras])
 
