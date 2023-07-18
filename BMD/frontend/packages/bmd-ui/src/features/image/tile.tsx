@@ -21,15 +21,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { D, O, pipe } from "@mobily/ts-belt"
 import { initialSampleCamera } from "./camera-affine"
 import { Subject } from "rxjs"
-import { ViewingStudyInfoAtom } from "@atoms/viewing/study-info-atom"
 import { CornerInfo, initCornerInfoSPECT } from "./corner-info/cornor-info"
 import { getInfoCollection } from "./corner-info/utils"
-import moment from "moment"
 import { infosElement } from "./corner-info/info-position"
 import { ScoutImage2DCorrectGetValue } from "./scout-image2D-corrected-get-value"
 import { useDrawable } from "./rx-hook"
 import { CameraRecordAtom } from "@atoms/study/protocol-scan-atom"
 import { useDebounceEffect } from "ahooks"
+import { DrawCurve } from "./CurveShader"
 
 export enum OutsideBodyValue {
   OutSideBodyCtvalue = "1000.0",
@@ -44,6 +43,7 @@ const MPRImageU2DrawableCT = (gl: WebGL2RenderingContext) =>
   new MPRImage(gl, "<u2", OutsideBodyValue.OutSideBodyCtvalue)
 const MPRImageI2DrawableCT = (gl: WebGL2RenderingContext) =>
   new MPRImage(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
+const fovDrawable = (gl: WebGL2RenderingContext) => new DrawCurve(gl)
 const MPRImageI2Drawable2D = (gl: WebGL2RenderingContext) =>
   new ScoutImage2DCorrectGetValue(
     gl,
@@ -125,7 +125,7 @@ export const TileComponent = ({
   tileAffine,
   defaultDirection,
   refreshConcern,
-  cameraScale,
+  cameraScale = vec2.fromValues(1.0, 1.0),
 }: {
   gl: WebGL2RenderingContext | null
   tileId: string
@@ -133,12 +133,15 @@ export const TileComponent = ({
   tileAffine: mat4
   defaultDirection: "X" | "Y" | "Z" | "volume"
   refreshConcern: number
-  cameraScale: vec2
+  cameraScale?: vec2
 }) => {
   const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect)
   const MPRI2SPECT = useDrawable(gl, MPRImageI2DrawableSpect)
   const MPRU2CT = useDrawable(gl, MPRImageU2DrawableCT)
   const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT)
+  const fovDraw = useDrawable(gl, fovDrawable)
+
+  const [scale, setScale] = useState(cameraScale)
 
   const [viewWindowColorize, setViewWindowColorize] = useAtom(
     ViewWindowColorizeAtom,
@@ -210,7 +213,7 @@ export const TileComponent = ({
   }, [gl, image])
 
   useEffect(() => {
-    if (imageTexture && cameraScale && tileAffine) {
+    if (imageTexture && scale && tileAffine) {
       const pixelsize = imageTexture.meta.pixelSize
       const p = match(defaultDirection)
         .with("X", () => pixelsize[0])
@@ -219,7 +222,7 @@ export const TileComponent = ({
         .with("volume", () => 1000)
         .exhaustive()
       const camera = initialSampleCamera(
-        cameraScale,
+        scale,
         defaultDirection,
         p,
         imageTexture.order,
@@ -228,7 +231,7 @@ export const TileComponent = ({
       )
       setCameras((cs) => ({ ...cs, [tileId]: camera }))
     }
-  }, [imageTexture, tileAffine, cameraScale])
+  }, [imageTexture, tileAffine, scale])
 
   const camera = useMemo(() => cameras[tileId], [cameras])
 
