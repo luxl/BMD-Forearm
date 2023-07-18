@@ -68,10 +68,7 @@ export const PositionAssistance: FC<{}> = () => {
       {scanItems.map((v, i) => {
         if (!scanItems) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
         const isShowPositionAssistance = match([scanStatus[v.scanId]])
-          .with(["locating"], () => {
-            return true
-          })
-          .with(["failed"], ["succeed"], () => {
+          .with(["locating"], ["relocating"], () => {
             return true
           })
           .otherwise(() => false)
