@@ -1,4 +1,4 @@
-import { DrawTargetTile, texture$ } from "@chongming/imagew"
+import { DrawTargetTile, drawable$, texture$ } from "@chongming/imagew"
 import { MPRImage } from "./mpr-image"
 import { ColorMapType, colorize } from "./colormap"
 import {
@@ -227,8 +227,6 @@ export const TileComponent = ({
         tileAffine,
         imageTexture.meta.pixelSize,
       )
-      // console.log("camera", camera)
-
       setCameras((cs) => ({ ...cs, [tileId]: camera }))
     }
   }, [imageTexture, tileAffine])
@@ -250,7 +248,7 @@ export const TileComponent = ({
     const currentTileWindow = pipe(
       tileWindowLevel,
       D.get(tileId),
-      O.getWithDefault({ min: 0, max: 1000 }),
+      O.getWithDefault({ min: 0, max: 300 }),
     )
     return currentTileWindow
   }, [tileWindowLevel])
@@ -343,66 +341,30 @@ export const TileComponent = ({
         if (!imageTexture) {
           return
         }
-        // t.clear();
 
-        const sampleCamera = camera
-        if (!sampleCamera) {
+        if (!camera) {
+          return
+        }
+        if (!colorMap) {
           return
         }
 
-        if (imageTexture.meta.dataType === "<i2") {
-          if (imageTexture.type === "spect" || imageTexture.type === "pet") {
-            if (colorMap) {
-              MPRI2SPECT.draw(
-                t,
-                sampleCamera,
-                imageTexture.meta,
-                Imagewindow,
-                imageTexture.texture,
-                colorMap,
-                tileAffine,
-              )
-            }
-          } else {
-            if (colorMap) {
-              MPRI2CT.draw(
-                t,
-                sampleCamera,
-                imageTexture.meta,
-                Imagewindow,
-                imageTexture.texture,
-                colorMap,
-                tileAffine,
-              )
-            }
-          }
-        } else if (imageTexture.meta.dataType === "<u2") {
-          if (imageTexture.type === "spect" || imageTexture.type === "pet") {
-            if (colorMap) {
-              MPRU2SPECT.draw(
-                t,
-                sampleCamera,
-                imageTexture.meta,
-                Imagewindow,
-                imageTexture.texture,
-                colorMap,
-                tileAffine,
-              )
-            }
-          } else {
-            if (colorMap) {
-              MPRU2CT.draw(
-                t,
-                sampleCamera,
-                imageTexture.meta,
-                Imagewindow,
-                imageTexture.texture,
-                colorMap,
-                tileAffine,
-              )
-            }
-          }
-        }
+        const drawable = match([imageTexture.meta.dataType, imageTexture.type])
+          .with(["<i2", P.union("spect", "pet")], () => MPRI2SPECT)
+          .with(["<i2", "ct"], () => MPRI2CT)
+          .with(["<u2", P.union("pet", "spect")], () => MPRU2SPECT)
+          .with(["<u2", "ct"], () => MPRU2CT)
+          .otherwise(() => MPRI2CT)
+
+        drawable.draw(
+          t,
+          camera,
+          imageTexture.meta,
+          Imagewindow,
+          imageTexture.texture,
+          colorMap,
+          tileAffine,
+        )
       }
       const t = DrawTargetTile.fromId(gl, tileId)
       if (!t) {
