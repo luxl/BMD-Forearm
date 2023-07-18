@@ -1,3 +1,5 @@
+using System.Reflection;
+using System.Security.Cryptography.X509Certificates;
 using BMD.DeviceControl;
 using BMD.Initial;
 using BMD.Scan;
@@ -14,6 +16,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
 using BMD.Recon;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +25,12 @@ builder.Services.AddMemoryCache();
 
 builder.WebHost.ConfigureKestrel(options =>
 {
+    var embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
+    options.ConfigureHttpsDefaults(o =>
+        o.ServerCertificate = X509Certificate2.CreateFromPem(
+            new StreamReader(embeddedFile.GetFileInfo("Resources/Cert/innoary.cert").CreateReadStream()).ReadToEnd().AsSpan(),
+            new StreamReader(embeddedFile.GetFileInfo("Resources/Cert/innoary.key").CreateReadStream()).ReadToEnd().AsSpan()
+        ));
     var http2 = options.Limits.Http2;
     http2.InitialConnectionWindowSize = 1024 * 1024 * 16; // 16 MB
     http2.InitialStreamWindowSize = 1024 * 1024 * 8; // 8 MB
