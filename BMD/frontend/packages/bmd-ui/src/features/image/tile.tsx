@@ -143,11 +143,8 @@ export const TileComponent = ({
   const [viewWindowColorize, setViewWindowColorize] = useAtom(
     ViewWindowColorizeAtom,
   )
-  const [windowRebuild, setWindowRebuild] = useAtom(ViewWindowRebuildAtom)
-
   const [cameras, setCameras] = useAtom(CameraRecordAtom)
 
-  const studyInfo = useAtomValue(ViewingStudyInfoAtom)
   const windowColorize = useMemo(() => {
     return pipe(
       tileId,
@@ -291,39 +288,6 @@ export const TileComponent = ({
       setInfoState((s) => pipe(s, D.deleteKeys(["modality", "shape"])))
     }
   }, [image])
-
-  useEffect(() => {
-    if (studyInfo) {
-      function calculateAge(birthday: Date | string): string {
-        return (
-          Math.ceil(
-            moment.duration(moment().diff(birthday)).asYears(),
-          ).toString() + "Y"
-        )
-      }
-      function toUndefiend<T>(x: T | null) {
-        return x ? x : undefined
-      }
-      const patientName = toUndefiend(studyInfo.patient_info.name)
-      const patientId = toUndefiend(studyInfo.patient_info.patient_id)
-      const patientBirthday = toUndefiend(
-        studyInfo.patient_info.birthday?.toString(),
-      )
-      const patientAge = studyInfo.patient_info.birthday
-        ? calculateAge(studyInfo.patient_info.birthday.toString())
-        : ""
-      const patientSex = toUndefiend(studyInfo.study_info.patient_sex)
-
-      setInfoState((s) => ({
-        ...s,
-        patientName,
-        patientId,
-        patientBirthday,
-        patientAge,
-        patientSex,
-      }))
-    }
-  }, [studyInfo])
 
   useDebounceEffect(
     () => {
