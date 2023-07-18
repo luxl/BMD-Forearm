@@ -1,23 +1,22 @@
-import { FC, ReactNode, useEffect, useState } from "react";
+import { FC, ReactNode, useEffect, useState } from "react"
 import style from "@styles/pages/home.module.scss"
 import csn from "classnames"
 import DeviceIcon from "@assets/icons/home/device.svg"
 import MaintenanceIcon from "@assets/icons/home/maintenance.svg"
 import SystemIcon from "@assets/icons/home/system.svg"
 import InspectIcon from "@assets/icons/home/inspect.svg"
-import { useLocation } from "wouter";
-import { useAtom, useAtomValue } from "jotai/react";
-import { match } from "ts-pattern";
-import { A, pipe } from "@mobily/ts-belt";
-import { Popover } from "antd";
-import { userApiClient } from "@api/user-api";
+import { useLocation } from "wouter"
+import { Popover } from "antd"
+import { userApiClient } from "@api/user-api"
+import { ExclamationCircleOutlined } from "@ant-design/icons"
 
 interface Item {
   key: string
-  icon: ReactNode,
+  icon: ReactNode
   name: string
   detail: string
   disabled: boolean
+  hasFault: boolean //发生故障
   url: string
 }
 const initList: Item[] = [
@@ -27,7 +26,8 @@ const initList: Item[] = [
     name: "设备控制",
     detail: "机械测试、X射线检测、模体校准",
     disabled: false,
-    url: "/control"
+    hasFault: false,
+    url: "/control",
   },
   {
     key: "maintenance",
@@ -35,7 +35,8 @@ const initList: Item[] = [
     name: "患者检查",
     detail: "数据管理、检查扫描、影像分析",
     disabled: false,
-    url: "/patient-list"
+    hasFault: false,
+    url: "/patient-list",
   },
   {
     key: "inspect",
@@ -43,7 +44,8 @@ const initList: Item[] = [
     name: "维护检查",
     detail: "事件日志、设备维护、故障维修",
     disabled: true,
-    url: "/maintenance"
+    hasFault: false,
+    url: "/maintenance",
   },
   {
     key: "system",
@@ -51,42 +53,62 @@ const initList: Item[] = [
     name: "系统设置",
     detail: "用户管理、功能选项、偏好设置",
     disabled: false,
-    url: "/system"
+    hasFault: false,
+    url: "/system",
   },
 ]
 export const Home: FC<{}> = () => {
   const [list, setList] = useState(initList)
-  const [location, setLocation] = useLocation();
+  const [location, setLocation] = useLocation()
 
   useEffect(() => {
     // 判断是否为管理员，设置权限
     const checkAdmin = async () => {
       return userApiClient.checkAdmin(undefined)
     }
-    checkAdmin().then(() => {
-      list[2]!.disabled = false
-      setList([...list])
-    }).catch(err => console.log("您不是管理员"))
+    checkAdmin()
+      .then(() => {
+        list[2]!.disabled = false
+        setList([...list])
+      })
+      .catch((err) => console.log("您不是管理员"))
   }, [])
 
-  return <div className={style.main}>
-    <div className={csn(style.list, "flex a-center wrap")}>
-      {list.map((v) => {
-        return (<div className={csn(style.item)} key={v.key}>
-          <Popover title={v.disabled ? "您没有权限" : ""} >
-            <div className={v.disabled ? style.mask : "hidden"}></div>
-          </Popover>
-          <div className={csn(style.box, v.disabled ? style.disabled : "")} onClick={() => {
-            if (v.disabled) return
-            setLocation(v.url)
-          }}>
-            <div className={style.icon}>{v.icon}</div>
-            <div className={style.title}>{v.name}</div>
-            <div className={style.detail}>{v.detail}</div>
-          </div>
-        </div>)
-      })}
-
+  return (
+    <div className={style.main}>
+      <div className={csn(style.list, "flex a-center wrap")}>
+        {list.map((v) => {
+          return (
+            <div className={csn(style.item)} key={v.key}>
+              <Popover title={v.disabled ? "您没有权限" : ""}>
+                <div className={v.disabled ? style.mask : "hidden"}></div>
+              </Popover>
+              <div
+                className={csn(style.box, v.disabled ? style.disabled : "")}
+                onClick={() => {
+                  if (v.disabled) return
+                  setLocation(v.url)
+                }}
+              >
+                <div className={style.icon}>{v.icon}</div>
+                <div className={style.title}>{v.name}</div>
+                {v.hasFault ? (
+                  <div className={style.detail}>
+                    <div className={csn("flex a-center", style.failed)}>
+                      <ExclamationCircleOutlined />
+                      <div className={style.desc}>
+                        请联系售后工程师进行设备检测
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className={style.detail}>{v.detail}</div>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
     </div>
-  </div>
+  )
 }

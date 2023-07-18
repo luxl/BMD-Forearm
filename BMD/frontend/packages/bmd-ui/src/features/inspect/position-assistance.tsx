@@ -29,6 +29,7 @@ type ScanQueueItem = {
   scanLength: number
 }
 
+type LocatingState = "locating" | "relocating" | "others"
 export const PositionAssistance: FC<{}> = () => {
   const scanStatus = useAtomValue(ScanStatusAtom)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
@@ -68,20 +69,20 @@ export const PositionAssistance: FC<{}> = () => {
       {scanItems.map((v, i) => {
         if (!scanItems) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
         const isShowPositionAssistance = match([scanStatus[v.scanId]])
-          .with(["locating"], ["relocating"], () => {
+          .with(["locating"], ["relocating"], (x) => {
             return true
           })
           .otherwise(() => false)
-        const isLocating = match([scanStatus[v.scanId]])
-          .with(["locating"], () => {
-            return true
-          })
-          .otherwise(() => false)
+
+        const locatingState: LocatingState = match([scanStatus[v.scanId]])
+          .with(["locating"], (): LocatingState => "locating")
+          .with(["relocating"], (): LocatingState => "relocating")
+          .otherwise((): LocatingState => "others")
         return (
           <div key={i} className={v.scanId === selectedScanId ? "" : "hidden"}>
             {isShowPositionAssistance ? (
               <PositionAssistanceItem
-                isLocating={isLocating}
+                locatingState={locatingState}
                 type={v.type}
                 scanItem={v}
               />
@@ -95,10 +96,10 @@ export const PositionAssistance: FC<{}> = () => {
   )
 }
 const PositionAssistanceItem: FC<{
-  isLocating: boolean
+  locatingState: "locating" | "relocating" | "others"
   type: string | null
   scanItem: ScanQueueItem
-}> = ({ isLocating, type, scanItem }) => {
+}> = ({ locatingState, type, scanItem }) => {
   const [tabKey, setTabKey] = useState<"image" | "sketchMap">("sketchMap")
   const selectedScanId = useAtomValue(SelectedScanIdAtom)
   const [refreshConcern, setRefreshConcern] = useState(0)
@@ -127,21 +128,24 @@ const PositionAssistanceItem: FC<{
   )
   const tileAffine = useMemo(() => {
     if (!!image && !!scanItem) {
-      return tileAffineByScanLength(
-        image.meta,
-        scanItem.scanLength,
-        // vec2.fromValues(1.5, 1.5),
-      )
+      return tileAffineByScanLength(image.meta, scanItem.scanLength)
     } else {
       return mat4.create()
     }
-  }, [scanItem, image])
+  }, [scanItem, image, locatingState])
+  const cameraScale = useMemo(
+    () =>
+      match(locatingState)
+        .with("relocating", () => vec2.fromValues(2, 2))
+        .otherwise(() => vec2.fromValues(1.0, 1.0)),
+    [locatingState],
+  )
 
   useEffect(() => {
-    match(isLocating)
-      .with(false, () => setTabKey("image"))
+    match(locatingState)
+      .with(P.union("relocating", "others"), () => setTabKey("image"))
       .otherwise(() => setTabKey("sketchMap"))
-  }, [isLocating])
+  }, [locatingState])
 
   return (
     <div className={style.main}>
@@ -174,6 +178,7 @@ const PositionAssistanceItem: FC<{
               image={image}
               tileAffine={tileAffine}
               refreshConcern={refreshConcern}
+              cameraScale={cameraScale}
             />
           </div>
           <div style={{ display: tabKey === "sketchMap" ? "" : "none" }}>
@@ -196,11 +201,7 @@ const CurrentImage: FC<{
 
   const tileAffine = useMemo(() => {
     if (!!image && !!scanItem) {
-      return tileAffineByScanLength(
-        image.meta,
-        scanItem.scanLength,
-        vec2.fromValues(1.5, 1.5),
-      )
+      return tileAffineByScanLength(image.meta, scanItem.scanLength)
     } else {
       return mat4.create()
     }
@@ -216,6 +217,7 @@ const CurrentImage: FC<{
             image={image}
             tileAffine={tileAffine}
             refreshConcern={refreshConcern}
+            cameraScale={vec2.fromValues(1.0, 1.0)}
           />
         </div>
       </div>

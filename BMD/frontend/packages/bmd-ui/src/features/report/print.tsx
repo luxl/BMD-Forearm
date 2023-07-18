@@ -34,7 +34,7 @@ export const Print: FC<{
       <div className={style.printImg}>
         <ReportTemplate printRef={printRef} params={params} />
       </div>
-      <Modal open={open} centered onCancel={onCancel} footer={null} width={700}>
+      <Modal open={open} centered onCancel={onCancel} footer={null} width={690}>
         <div className={style.template}>
           <ReportTemplate printRef={printRef} params={params} />
         </div>
@@ -249,7 +249,7 @@ const TableISCD: FC<{}> = ({}) => {
         <div className={style.td}>ISCD诊断标准</div>
       </div>
       <div className={csn(style.body)}>
-        {[1, 2, 3, 4, 5, 6].map((v, i) => {
+        {[1, 2].map((v, i) => {
           return (
             <div className={csn(style.list, "flex a-end j-between")} key={i}>
               <div className={style.td}>左侧股骨颈</div>

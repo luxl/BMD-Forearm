@@ -140,6 +140,12 @@
           color: rgba(0, 0, 0, 0.4);
           transition: all 0.2s linear;
         }
+        .failed {
+          color: $error;
+          .desc {
+            margin-left: 0.8rem;
+          }
+        }
       }
     }
   }

@@ -223,10 +223,11 @@ const ScanFinishedGroup: FC = () => {
         icon={<ControlPositionIcon />}
         onClick={async () => {
           // clear current scan image
-          setImages((prev) => {
-            return pipe(prev, D.deleteKey(currentScanId))
-          })
-          setScanStatus("locating")
+          // setImages((prev) => {
+          //   return pipe(prev, D.deleteKey(currentScanId))
+          // })
+          // setScanStatus("locating")
+          setScanStatus("relocating")
         }}
       >
         重新定位
