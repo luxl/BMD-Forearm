@@ -72,7 +72,6 @@ export interface Tile {
 }
 
 const ViewerKey = "viewer"
-const tileId = "scanning"
 
 export const Viewer: FC<{
   tileId: string
