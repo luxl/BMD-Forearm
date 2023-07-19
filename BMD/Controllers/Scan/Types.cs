@@ -39,6 +39,8 @@ namespace BMD.Controllers.Scan
         public required string ScanType { get; init; } = null!;
         public required double ScanLengthMm { get; init; }
         public required double ScanWidthMm { get; init; }
+        public float TableStartPosition { get; init; }
+        public float ArmStartPosition { get; init; }
         public ScanSchema.ScanMode? ScanMode { get; init; }
         public HttpScanResult? Result { get; init; }
         public HttpScanProcess? Process { get; init; }
@@ -107,6 +109,8 @@ namespace BMD.Controllers.Scan
                 ScanType = scan.ScanType,
                 ScanLengthMm = scan.ScanLengthMm,
                 ScanWidthMm = scan.ScanWidthMm,
+                TableStartPosition = scan.TableStartPosition,
+                ArmStartPosition = scan.ArmStartPosition,
                 ScanMode = mode,
                 Process = process,
                 Result = sr?.ToHttpScanResult(resultEnergyImage)

@@ -57,6 +57,8 @@ namespace DataModel
             [Column("scan_length_mm")] public required double ScanLengthMm { get; set; } // double precision
             [Column("scan_width_mm")] public required double ScanWidthMm { get; set; } // double precision
             [Column("final_scan_mode_id")] public Guid? FinalScanModeId { get; set; } // uuid
+            [Column("table_start_position")] public float TableStartPosition { get; set; }
+            [Column("arm_start_position")] public float ArmStartPosition { get; set; }
         }
 
         /// <summary>
