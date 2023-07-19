@@ -228,6 +228,7 @@ const CurrentImage: FC<{
 const SketchMap: FC<{ type: string | null }> = ({ type }) => {
   return (
     <div className={style.sketchMap}>
+      {/* todo 图片更换 */}
       {match(type)
         .with("OrthostaticSpine", () => <img src={OrthostaticSpineImg} />)
         .with("LeftFemur", () => <img src={LeftFemurImg} />)
