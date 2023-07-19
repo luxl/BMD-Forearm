@@ -19,12 +19,14 @@ public class FakeImageReconExecutor: IReconExecutor
     private readonly IServiceProvider _serviceProvider;
     private readonly EmbeddedFileProvider _embeddedFile;
     private readonly Dictionary<string, SliceInfo> _sliceInfos;
+    private readonly ILogger<FakeImageReconExecutor> _logger;
     private readonly ((int, int), short[]) _femurData;
     private readonly ((int, int), short[]) _spinData;
 
-    public FakeImageReconExecutor(IServiceProvider serviceProvider)
+    public FakeImageReconExecutor(IServiceProvider serviceProvider, ILogger<FakeImageReconExecutor> logger)
     {
         _serviceProvider = serviceProvider;
+        _logger = logger;
         _embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
         _sliceInfos = new Dictionary<string, SliceInfo>();
         _femurData = GetImage("Resources/FakeImages/femur_upscayl_4x_remacri.png");
@@ -33,6 +35,7 @@ public class FakeImageReconExecutor: IReconExecutor
 
     public async Task<DoubleEnergyImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
     {
+        _logger.LogInformation("do recon with id {E}", reconId);
         var key = reconId.ToString();
         var total = 0;
         var current = 0;

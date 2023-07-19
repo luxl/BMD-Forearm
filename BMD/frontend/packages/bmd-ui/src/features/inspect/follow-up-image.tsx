@@ -141,6 +141,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
     return {
       onClick: () => {
         setSelectedStudyId(record.id)
+        console.log(record.id, record)
         if (scanItems && scanItems[0] && scanItems[0].type) {
           const scan = record.protocols?.flatMap(
             (s) => s.scans?.filter((v) => v.type === scanItems[0]!.type),
