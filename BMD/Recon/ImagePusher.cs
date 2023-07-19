@@ -46,6 +46,7 @@ public class ImagePusher
 
     private async Task UploadDoubleEnergyImage(BmdDb db, IConfiguration config, DoubleEnergyImage image)
     {
+        _logger.LogInformation("Uploading double-energy image...");
         var storePath = config
             .GetSection("Storage")
             .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");

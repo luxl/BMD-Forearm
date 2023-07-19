@@ -64,7 +64,8 @@ public class ReconService: IReconFlow
                             return Observable.Empty<(Guid, DoubleEnergyImage)>();
                         });
                 }).Publish().RefCount();
-            }).Publish().RefCount();
+            })
+            .Publish().RefCount();
     }
 
     public IObservable<(Guid, DoubleEnergyImage)> OneRowBmdImageStream()
@@ -196,7 +197,9 @@ public class ReconService: IReconFlow
                 return imgs
                     .Select((tuple => tuple.Item2))
                     .Scan(MakeEmptyDoubleEnergyImage(), MergeDoubleEnergyImage);
-            });
+            })
+            .Replay(1)
+            .RefCount();
     }
 
     public IObservable<DoubleEnergyImage> AccumulatedBmdImageStream()
