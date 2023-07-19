@@ -50,6 +50,9 @@
     <ItemGroup>
       <None Remove="frontend\**" />
       <None Remove="BMD-MainController\**" />
+      <None Update="innoary.pfx">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </None>
     </ItemGroup>
 
     <ItemGroup>
