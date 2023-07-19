@@ -127,6 +127,14 @@ const ReportTemplate: FC<{
               ? "男"
               : "其他"}
           </div>
+          <div className={csn(style.item)}>
+            族裔：
+            {currenPatientStudyInfo?.race === "Yellow"
+              ? "黄种人"
+              : currenPatientStudyInfo?.race === "White"
+              ? "白种人"
+              : "黑种人"}
+          </div>
           <div className={csn(style.item)}> 年龄：{age}</div>
           <div className={csn(style.item)}>
             出生日期：
@@ -137,18 +145,18 @@ const ReportTemplate: FC<{
               : ""}
           </div>
           <div className={csn(style.item)}> 检查部位：左前臂尺桡骨远端</div>
-          <div className={csn(style.item)}>
-            族裔：
-            {currenPatientStudyInfo?.race === "Yellow"
-              ? "黄种人"
-              : currenPatientStudyInfo?.race === "White"
-              ? "白种人"
-              : "黑种人"}
-          </div>
         </div>
         <div className={csn(style.base, "flex")}>
-          <div className={csn(style.item)}>
-            风险因素：{riskFactorList?.join(" + ")}
+          <div className={csn(style.item, style.row, "flex")}>
+            <div className={style.riskTitle}>风险因素：</div>
+            <div
+              className={csn(
+                style.riskDesc,
+                riskFactorList?.length === 0 ? style.riskEmpty : "",
+              )}
+            >
+              {riskFactorList?.join(" + ")}
+            </div>
           </div>
         </div>
       </div>

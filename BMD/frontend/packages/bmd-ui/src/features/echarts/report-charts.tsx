@@ -13,7 +13,7 @@ export default function ReportCharts() {
       text: "骨密度仪参考：腰椎1",
       left: "center",
       textStyle: {
-        fontSize: 9,
+        fontSize: 10,
       },
     },
     tooltip: {
