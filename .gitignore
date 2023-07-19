@@ -4,6 +4,7 @@ obj/
 riderModule.iml
 /_ReSharper.Caches/
 /BMD/wwwroot/*
+/BMD/frontend_ui_dist/*
 **/.directory
 
 # Logs

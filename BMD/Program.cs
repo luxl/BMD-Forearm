@@ -15,10 +15,16 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
+using BMD;
 using BMD.Recon;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.FileProviders;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    WebRootPath = "frontend_ui_dist"
+});
 
 // Add services to the container.
 builder.Services.AddMemoryCache();
@@ -164,11 +170,23 @@ var app = builder.Build();
 
 if (app.Environment.IsProduction())
 {
+    var embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
+    var wwwRootFiles = new EmbeddedProviderWithPath(embeddedFile, "frontend_ui_dist");
     // 'UseDefaultFiles' will default to use 'index.html', should before 'UseStaticFiles'
-    app.UseDefaultFiles();
-    app.UseStaticFiles();
+    app.UseDefaultFiles(new DefaultFilesOptions
+    {
+        FileProvider = wwwRootFiles,
+    });
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = wwwRootFiles,
+    });
+
     // this line is important, or the page will be 404 if you refresh pages when serving static files in wwwroot
-    app.MapFallbackToFile("index.html");
+    app.MapFallbackToFile("index.html", new StaticFileOptions
+    {
+        FileProvider = wwwRootFiles,
+    });
 }
 
 

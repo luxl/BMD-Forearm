@@ -109,7 +109,7 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
           O.flatMap(A.head),
         )
         if (scan && scan.result) {
-          setSelectedStudyScanImageId(scan.result.highEnergyImage)
+          setSelectedStudyScanImageId(scan.result.highEnergyImage ?? "")
         } else {
           message.info("暂无图像")
         }
