@@ -23,6 +23,7 @@ export interface ImageOrder {
   orderNumber: OrderNumber
 }
 
+
 const order3DNumbers: [0, 1, 2] = [0, 1, 2]
 export const orderNumberToOther = (orderNumber: OrderNumber) =>
   order3DNumbers.filter((x) => x != orderNumber)

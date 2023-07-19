@@ -9,7 +9,7 @@ import {
   parseImageOrder,
 } from "./utils"
 import { P, match } from "ts-pattern"
-import { mat4, vec2, vec3 } from "gl-matrix"
+import { mat4, vec2, vec3, vec4 } from "gl-matrix"
 import {
   ViewWindowColorizeAtom,
   ViewWindowRebuildAtom,
@@ -29,6 +29,13 @@ import { useDrawable } from "./rx-hook"
 import { CameraRecordAtom } from "@atoms/study/protocol-scan-atom"
 import { useDebounceEffect } from "ahooks"
 import { DrawCurve } from "./CurveShader"
+import {
+  pointsGroupToArrayDrawLine,
+  pointsToLinePoints,
+  v2ToV3,
+  vec3ToFloat32,
+} from "./points"
+import { Fov } from "./fov"
 
 export enum OutsideBodyValue {
   OutSideBodyCtvalue = "1000.0",
@@ -125,7 +132,8 @@ export const TileComponent = ({
   tileAffine,
   defaultDirection,
   refreshConcern,
-  cameraScale = vec2.fromValues(1.0, 1.0),
+  initialCameraScale = vec2.fromValues(1.0, 1.0),
+  initialFovEnable = false,
 }: {
   gl: WebGL2RenderingContext | null
   tileId: string
@@ -133,20 +141,23 @@ export const TileComponent = ({
   tileAffine: mat4
   defaultDirection: "X" | "Y" | "Z" | "volume"
   refreshConcern: number
-  cameraScale?: vec2
+  initialCameraScale?: vec2
+  initialFovEnable?: boolean
 }) => {
   const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect)
   const MPRI2SPECT = useDrawable(gl, MPRImageI2DrawableSpect)
   const MPRU2CT = useDrawable(gl, MPRImageU2DrawableCT)
   const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT)
   const fovDraw = useDrawable(gl, fovDrawable)
-
-  const [scale, setScale] = useState(cameraScale)
+  const [fovEnable, setFovEnable] = useState(initialFovEnable)
+  const [scale, setScale] = useState(initialCameraScale)
 
   const [viewWindowColorize, setViewWindowColorize] = useAtom(
     ViewWindowColorizeAtom,
   )
   const [cameras, setCameras] = useAtom(CameraRecordAtom)
+
+  const [fov, setFov] = useState<Fov>()
 
   const windowColorize = useMemo(() => {
     return pipe(
@@ -236,7 +247,50 @@ export const TileComponent = ({
   const camera = useMemo(() => cameras[tileId], [cameras])
 
   const cameraSubject = useMemo(() => new Subject<SampleCamera>(), [])
+  const tileTransform = useMemo(() => {
+    if (!gl) {
+      return undefined
+    }
+    if (!camera) {
+      return undefined
+    }
+    const t = DrawTargetTile.fromId(gl, tileId)
+    if (!t) {
+      return undefined
+    }
+    t.asDrawTarget()
 
+    const clipClient = t.clipClientMatrix()
+    const clipWorld = camera.clipWorld(t)
+    if (!clipClient) {
+      return undefined
+    }
+    const clientClip = mat4.invert(mat4.create(), clipClient)
+    if (!clientClip) {
+      return undefined
+    }
+    const clientWorld = mat4.mul(mat4.create(), clipWorld, clientClip)
+    if (!clientWorld) {
+      return undefined
+    }
+    const worldClip = mat4.invert(mat4.create(), clipWorld)
+    if (!worldClip) {
+      return undefined
+    }
+    const worldClient = mat4.mul(mat4.create(), clipClient, worldClip)
+    if (!worldClient) {
+      return undefined
+    }
+
+    return {
+      clipClient,
+      clipWorld,
+      clientClip,
+      worldClip,
+      worldClient,
+      clientWorld,
+    }
+  }, [gl, camera, tileId])
   useEffect(() => {
     if (!camera) {
     } else {
@@ -292,89 +346,115 @@ export const TileComponent = ({
     }
   }, [image])
 
-  useDebounceEffect(
-    () => {
-      if (!gl) {
-        return
-      }
-      const draw = (gl: WebGL2RenderingContext) => {
-        const t = DrawTargetTile.fromId(gl, tileId)
-        if (!t) {
-          return
-        }
-
-        if (!MPRU2SPECT || !MPRI2SPECT || !MPRI2CT || !MPRU2CT) {
-          return
-        }
-
-        if (!imageTexture) {
-          return
-        }
-
-        if (!camera) {
-          return
-        }
-        if (!colorMap) {
-          return
-        }
-
-        const drawable = match([imageTexture.meta.dataType, imageTexture.type])
-          .with(["<i2", P.union("spect", "pet")], () => MPRI2SPECT)
-          .with(["<i2", "ct"], () => MPRI2CT)
-          .with(["<u2", P.union("pet", "spect")], () => MPRU2SPECT)
-          .with(["<u2", "ct"], () => MPRU2CT)
-          .otherwise(() => MPRI2CT)
-
-        drawable.draw(
-          t,
-          camera,
-          imageTexture.meta,
-          Imagewindow,
-          imageTexture.texture,
-          colorMap,
-          tileAffine,
-        )
-      }
+  useEffect(() => {
+    if (!gl) {
+      return
+    }
+    const draw = (gl: WebGL2RenderingContext) => {
       const t = DrawTargetTile.fromId(gl, tileId)
       if (!t) {
         return
       }
 
-      t.asDrawTarget()
-      gl.clearColor(0, 0, 0, 0)
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-      draw(gl)
-    },
-    [
-      gl,
-      camera,
-      imageTexture,
-      MPRI2SPECT,
-      MPRI2CT,
-      MPRU2SPECT,
-      MPRU2CT,
-      Imagewindow,
-      colorMap,
-      refreshConcern,
-    ],
-    { wait: 16 },
-  )
+      if (!MPRU2SPECT || !MPRI2SPECT || !MPRI2CT || !MPRU2CT) {
+        return
+      }
+
+      if (!imageTexture) {
+        return
+      }
+
+      if (!camera) {
+        return
+      }
+      if (!colorMap) {
+        return
+      }
+
+      const drawable = match([imageTexture.meta.dataType, imageTexture.type])
+        .with(["<i2", P.union("spect", "pet")], () => MPRI2SPECT)
+        .with(["<i2", "ct"], () => MPRI2CT)
+        .with(["<u2", P.union("pet", "spect")], () => MPRU2SPECT)
+        .with(["<u2", "ct"], () => MPRU2CT)
+        .otherwise(() => MPRI2CT)
+
+      drawable.draw(
+        t,
+        camera,
+        imageTexture.meta,
+        Imagewindow,
+        imageTexture.texture,
+        colorMap,
+        tileAffine,
+      )
+
+      if (fovEnable && fovDraw && fov && tileTransform) {
+        // const points = fov
+        //   .getPoints()
+        //   .map((p) =>
+        //     vec3.transformMat4(
+        //       vec3.create(),
+        //       v2ToV3(p),
+        //       tileTransform.clientWorld,
+        //     ),
+        //   )
+        
+        const points = [
+          vec3.fromValues(100, 800, 100),
+          vec3.fromValues(300, 800, 100),
+          vec3.fromValues(300, 800, 300),
+          vec3.fromValues(100, 800, 300),
+        ]
+        console.log(points)
+        fovDraw.draw(
+          t,
+          camera,
+          vec3ToFloat32(pointsToLinePoints(points)),
+          vec4.fromValues(0.0, 255.0, 0.0, 1.0),
+        )
+      }
+    }
+    const t = DrawTargetTile.fromId(gl, tileId)
+    if (!t) {
+      return
+    }
+
+    t.asDrawTarget()
+    gl.clearColor(0, 0, 0, 0)
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+    draw(gl)
+  }, [
+    gl,
+    camera,
+    imageTexture,
+    MPRI2SPECT,
+    MPRI2CT,
+    MPRU2SPECT,
+    MPRU2CT,
+    Imagewindow,
+    colorMap,
+    refreshConcern,
+    fov,
+    tileTransform,
+    fovEnable,
+    fovDraw,
+  ])
 
   const worldLayer = useCallback(
     (p: vec3) => {
       if (!gl) {
         return vec2.fromValues(0, 0)
       }
+      if (!camera) {
+        return vec2.fromValues(0, 0)
+      }
       const t = DrawTargetTile.fromId(gl, tileId)
       if (!t) {
         return vec2.fromValues(0, 0)
       }
-      const sampleCamera = camera
-      if (!sampleCamera) {
-        return vec2.fromValues(0, 0)
-      }
+
       const clipClient = t.clipClientMatrix()
-      const clipWorld = sampleCamera.clipWorld(t)
+      const clipWorld = camera.clipWorld(t)
       const worldClip = mat4.invert(mat4.create(), clipWorld)
       const worldClient = mat4.mul(mat4.create(), clipClient, worldClip)
 
