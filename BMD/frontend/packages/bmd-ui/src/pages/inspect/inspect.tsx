@@ -18,13 +18,7 @@ export const Inspect: FC<{
   const reset = useSetAtom(resetScanAtom)
 
   useEffect(() => {
-    const listener = (e: any) => {
-      e.preventDefault()
-      e.returnValue = "该检查未完成"
-    }
-    window.addEventListener("beforeunload", listener)
     return () => {
-      window.removeEventListener("beforeunload", listener)
       reset()
     }
   }, [])
