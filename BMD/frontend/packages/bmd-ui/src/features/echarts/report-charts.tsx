@@ -13,7 +13,7 @@ export default function ReportCharts() {
       text: "骨密度仪参考：腰椎1",
       left: "center",
       textStyle: {
-        fontSize: 10,
+        fontSize: 12,
       },
     },
     tooltip: {
@@ -45,11 +45,15 @@ export default function ReportCharts() {
       left: "25px",
       right: "20px",
       bottom: "20px",
-      top: "20px",
+      top: "45px",
     },
     yAxis: [
       // @ts-ignore
       {
+        name: "BMD(g/cm2)",
+        nameTextStyle: {
+          fontSize: 8,
+        },
         type: "value",
         min: 0.433,
         splitLine: {
@@ -67,6 +71,10 @@ export default function ReportCharts() {
         boundaryGap: false,
       },
       {
+        name: "YA T值",
+        nameTextStyle: {
+          fontSize: 8,
+        },
         min: -5,
         max: 2,
         type: "value",
@@ -300,5 +308,5 @@ export default function ReportCharts() {
     }
   }, [option])
 
-  return <div style={{ width: "160px", height: "120px" }} ref={chartRef}></div>
+  return <div style={{ width: "180px", height: "140px" }} ref={chartRef}></div>
 }

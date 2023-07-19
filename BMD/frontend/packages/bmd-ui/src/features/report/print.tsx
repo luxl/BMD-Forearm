@@ -163,7 +163,7 @@ const ReportTemplate: FC<{
       <div className={style.result}>
         <div className={style.title}>检测结果：</div>
         <div className={csn(style.item, "flex a-start")}>
-          <div className={csn(style.left, "flex a-center")}>
+          <div className={csn(style.itemLeft, "flex a-center")}>
             <div className={style.img}></div>
             <div className={style.chart}>
               <ReportCharts />
@@ -175,7 +175,7 @@ const ReportTemplate: FC<{
           </div>
         </div>
         <div className={csn(style.item, "flex a-start")}>
-          <div className={csn(style.left, "flex a-center")}>
+          <div className={csn(style.itemLeft, "flex a-center")}>
             <div className={style.img}></div>
             <div className={style.chart}>
               <ReportCharts />
