@@ -153,6 +153,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
             message.info("该检查暂无图像")
           }
         }
+        setStudyListStatus(false)
       },
     }
   }
@@ -185,7 +186,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
                 dataSource={studyList}
                 showHeader={false}
                 pagination={false}
-                size="large"
+                size="middle"
                 onRow={onClickRow}
                 rowClassName={setRowClassName}
               />
