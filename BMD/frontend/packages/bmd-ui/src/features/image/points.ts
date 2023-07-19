@@ -1,6 +1,8 @@
 import { vec2, vec3 } from "gl-matrix"
 
 export const v2ToV3 = (v2: vec2) => vec3.fromValues(v2[0], v2[1], 1)
+
+
 export const pointsToLinePoints = (points: vec3[]) => {
   const result: vec3[] = []
   for (let i = 0; i < points.length - 1; i++) {

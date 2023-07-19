@@ -35,7 +35,7 @@ import {
   v2ToV3,
   vec3ToFloat32,
 } from "./points"
-import { Fov } from "./fov"
+import { BoxCenterSize, Fov } from "./fov"
 
 export enum OutsideBodyValue {
   OutSideBodyCtvalue = "1000.0",
@@ -61,6 +61,13 @@ const colormapUrl = (name: ColorMapType) => {
   const u = colorize.find((c) => c.name === name)!.url
   return u!
 }
+
+const fovPoints = [
+  vec3.fromValues(-0.5, 0, -0.5),
+  vec3.fromValues(0.5, 0, -0.5),
+  vec3.fromValues(0.5, 0, 0.5),
+  vec3.fromValues(-0.5, 0, 0.5),
+]
 
 const texture = (
   gl: WebGL2RenderingContext,
@@ -157,96 +164,7 @@ export const TileComponent = ({
   )
   const [cameras, setCameras] = useAtom(CameraRecordAtom)
 
-  const [fov, setFov] = useState<Fov>()
-
-  const windowColorize = useMemo(() => {
-    return pipe(
-      tileId,
-      O.fromNullable,
-      O.match(
-        (id) => viewWindowColorize[id],
-        () => null,
-      ),
-    )
-  }, [viewWindowColorize, tileId])
-
-  const [colorMap, setColormap] = useState<WebGLTexture>()
-
-  useEffect(() => {
-    if (windowColorize?.color && gl) {
-      const url = colormapUrl(windowColorize.color)
-      const image = new Image()
-      image.src = new URL(url, import.meta.url).href
-      image.addEventListener("load", function (x) {
-        if (!gl) {
-          return
-        }
-        const texture = texture$.uint8RGBAImageToTexture2D(gl, image)
-        setColormap(texture)
-      })
-    }
-  }, [windowColorize?.color, gl])
-
-  useEffect(() => {
-    setViewWindowColorize((s) => ({
-      ...s,
-      [tileId]: {
-        color: s[tileId]?.color
-          ? s[tileId]!.color
-          : tileId.includes("_volume")
-          ? "jet"
-          : "gray",
-        opacity: 1,
-      },
-    }))
-  }, [tileId])
-
-  const imageTexture = useMemo(() => {
-    if (gl && image) {
-      console.log(image)
-      return {
-        meta: image.meta,
-        texture: texture(
-          gl,
-          image.meta,
-          image.buffer,
-          parseImageOrder(image.meta, image.modality, image.buffer.byteLength),
-        ),
-        type: image.modality,
-        order: parseImageOrder(
-          image.meta,
-          image.modality,
-          image.buffer.byteLength,
-        ),
-      }
-    }
-    return undefined
-  }, [gl, image])
-
-  useEffect(() => {
-    if (imageTexture && scale && tileAffine) {
-      const pixelsize = imageTexture.meta.pixelSize
-      const p = match(defaultDirection)
-        .with("X", () => pixelsize[0])
-        .with("Y", () => pixelsize[1])
-        .with("Z", () => pixelsize[2])
-        .with("volume", () => 1000)
-        .exhaustive()
-      const camera = initialSampleCamera(
-        scale,
-        defaultDirection,
-        p,
-        imageTexture.order,
-        tileAffine,
-        imageTexture.meta.pixelSize,
-      )
-      setCameras((cs) => ({ ...cs, [tileId]: camera }))
-    }
-  }, [imageTexture, tileAffine, scale])
-
   const camera = useMemo(() => cameras[tileId], [cameras])
-
-  const cameraSubject = useMemo(() => new Subject<SampleCamera>(), [])
   const tileTransform = useMemo(() => {
     if (!gl) {
       return undefined
@@ -291,6 +209,118 @@ export const TileComponent = ({
       clientWorld,
     }
   }, [gl, camera, tileId])
+
+  const [fov, setFov] = useState<Fov>()
+
+  useEffect(() => {
+    const centerWorld = mat4.getTranslation(vec3.create(), tileAffine)
+
+    const size = mat4.getScaling(vec3.create(), tileAffine)
+    if (tileTransform) {
+      const points = fovPoints
+        .map((p) => vec3.transformMat4(vec3.create(), p, tileAffine))
+        .map((p) =>
+          vec3.transformMat4(vec3.create(), p, tileTransform.worldClient),
+        )
+        .map((p) => vec2.fromValues(p[0], p[1]))
+
+      // const left =  points[0]!.[0]
+
+      const c = vec3.transformMat4(
+        vec3.create(),
+        centerWorld,
+        tileTransform.worldClient,
+      )
+    }
+  }, [tileAffine, tileTransform])
+  const windowColorize = useMemo(() => {
+    return pipe(
+      tileId,
+      O.fromNullable,
+      O.match(
+        (id) => viewWindowColorize[id],
+        () => null,
+      ),
+    )
+  }, [viewWindowColorize, tileId])
+
+  const [colorMap, setColormap] = useState<WebGLTexture>()
+
+  useEffect(() => {
+    if (windowColorize?.color && gl) {
+      const url = colormapUrl(windowColorize.color)
+      const image = new Image()
+      image.src = new URL(url, import.meta.url).href
+      image.addEventListener("load", function (x) {
+        if (!gl) {
+          return
+        }
+        const texture = texture$.uint8RGBAImageToTexture2D(gl, image)
+        setColormap(texture)
+      })
+    }
+  }, [windowColorize?.color, gl])
+
+  useEffect(() => {
+    setViewWindowColorize((s) => ({
+      ...s,
+      [tileId]: {
+        color: s[tileId]?.color
+          ? s[tileId]!.color
+          : tileId.includes("_volume")
+          ? "jet"
+          : "gray",
+        opacity: 1,
+      },
+    }))
+  }, [tileId])
+
+  useEffect(() => {}, [])
+  const imageTexture = useMemo(() => {
+    if (gl && image) {
+      console.log(image)
+      return {
+        meta: image.meta,
+        texture: texture(
+          gl,
+          image.meta,
+          image.buffer,
+          parseImageOrder(image.meta, image.modality, image.buffer.byteLength),
+        ),
+        type: image.modality,
+        order: parseImageOrder(
+          image.meta,
+          image.modality,
+          image.buffer.byteLength,
+        ),
+      }
+    }
+    return undefined
+  }, [gl, image])
+
+  useEffect(() => {
+    if (imageTexture && scale && tileAffine) {
+      const pixelsize = imageTexture.meta.pixelSize
+      const p = match(defaultDirection)
+        .with("X", () => pixelsize[0])
+        .with("Y", () => pixelsize[1])
+        .with("Z", () => pixelsize[2])
+        .with("volume", () => 1000)
+        .exhaustive()
+      const camera = initialSampleCamera(
+        scale,
+        defaultDirection,
+        p,
+        imageTexture.order,
+        tileAffine,
+        imageTexture.meta.pixelSize,
+      )
+      setCameras((cs) => ({ ...cs, [tileId]: camera }))
+    }
+  }, [imageTexture, tileAffine, scale])
+
+  const cameraSubject = useMemo(() => new Subject<SampleCamera>(), [])
+
   useEffect(() => {
     if (!camera) {
     } else {
@@ -389,22 +419,22 @@ export const TileComponent = ({
       )
 
       if (fovEnable && fovDraw && fov && tileTransform) {
-        // const points = fov
-        //   .getPoints()
-        //   .map((p) =>
-        //     vec3.transformMat4(
-        //       vec3.create(),
-        //       v2ToV3(p),
-        //       tileTransform.clientWorld,
-        //     ),
-        //   )
-        
-        const points = [
-          vec3.fromValues(100, 800, 100),
-          vec3.fromValues(300, 800, 100),
-          vec3.fromValues(300, 800, 300),
-          vec3.fromValues(100, 800, 300),
-        ]
+        const points = fov
+          .getPoints()
+          .map((p) =>
+            vec3.transformMat4(
+              vec3.create(),
+              v2ToV3(p),
+              tileTransform.clientWorld,
+            ),
+          )
+
+        // const points = [
+        //   vec3.fromValues(100, 800, 100),
+        //   vec3.fromValues(300, 800, 100),
+        //   vec3.fromValues(300, 800, 300),
+        //   vec3.fromValues(100, 800, 300),
+        // ]
         console.log(points)
         fovDraw.draw(
           t,
