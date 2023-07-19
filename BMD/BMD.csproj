@@ -50,9 +50,6 @@
     <ItemGroup>
       <None Remove="frontend\**" />
       <None Remove="BMD-MainController\**" />
-      <None Update="innoary.pfx">
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </None>
     </ItemGroup>
 
     <ItemGroup>
@@ -64,10 +61,7 @@
       <EmbeddedResource Remove="frontend\**" />
       <EmbeddedResource Remove="BMD-MainController\**" />
       <EmbeddedResource Include="Resources\FakeImages\**" />
-      <None Remove="Resources\Cert\innoary.cert" />
-      <EmbeddedResource Include="Resources\Cert\innoary.cert" />
-      <None Remove="Resources\Cert\innoary.key" />
-      <EmbeddedResource Include="Resources\Cert\innoary.key" />
+      <EmbeddedResource Include="Resources\Cert\**" />
       <EmbeddedResource Include="frontend_ui_dist\**" />
     </ItemGroup>
 
