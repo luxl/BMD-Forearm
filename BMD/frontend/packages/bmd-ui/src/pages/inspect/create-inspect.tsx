@@ -27,6 +27,9 @@ import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
+import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
+import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
+import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
 
 export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
   const [location, setLocation] = useLocation()
@@ -46,6 +49,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
     }
     getAllProtocol()
       .then((data) => {
+        data = data.filter((s) => s.name !== "儿童")
         setProtocolList(data)
         setAllProtocol(data)
       })
@@ -94,7 +98,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
     )
     return match(result >= 1)
       .with(true, () => Math.floor(result) + "（year）")
-      .otherwise(() => Math.floor(result) + "month")
+      .otherwise(() => Math.floor(result) + "（month）")
   }, [patientData])
 
   const riskFactorList = useMemo(() => {
@@ -218,8 +222,14 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                   }}
                 >
                   <div className={style.icon}>
-                    {/* todo 图标 */}
-                    <VectorIcon />
+                    {/* todo 图标更换 */}
+                    {match(v.scans[0]?.scan.scanType)
+                      .with("LeftFemur", () => <LeftFemurIcon />)
+                      .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
+                      .with("RightFemur", () => <RightFemurIcon />)
+                      .otherwise(() => (
+                        <VectorIcon />
+                      ))}
                   </div>
                   <div className={style.title}>{v.name}</div>
                 </div>
@@ -235,7 +245,10 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
             <div className={csn(style.info, "flex a-center wrap")}>
               <div className={csn(style.item, "flex a-center j-between")}>
                 <div className={style.title}>姓名</div>
-                <div className={style.desc}>{patientData?.name}</div>
+                <div className={style.desc}>
+                  {patientData?.name}
+                  {parseInt(age) <= 20 ? "（儿童）" : ""}
+                </div>
               </div>
               <div className={csn(style.item, "flex a-center j-between")}>
                 <div className={style.title}>患者ID</div>
