@@ -44,6 +44,8 @@ namespace BMD.Initial
                             ScanType = DataModel.Types.ScanType.LeftFemur.ToString(),
                             ScanLengthMm = 525,
                             ScanWidthMm = 634,
+                            TableStartPosition = 800,
+                            ArmStartPosition = 50,
                             FinalScanModeId = null
                         },
                         ScanMode = new []
@@ -80,6 +82,8 @@ namespace BMD.Initial
                             ScanType = DataModel.Types.ScanType.OrthostaticSpine.ToString(),
                             ScanLengthMm = 634,
                             ScanWidthMm = 675,
+                            TableStartPosition = 800,
+                            ArmStartPosition = 50,
                             FinalScanModeId = null
                         },
                         ScanMode = new []
@@ -127,6 +131,8 @@ namespace BMD.Initial
                             ScanType = DataModel.Types.ScanType.FullBody.ToString(),
                             ScanLengthMm = 745,
                             ScanWidthMm = 312,
+                            TableStartPosition = 800,
+                            ArmStartPosition = 50,
                             FinalScanModeId = null
                         },
                         ScanMode = new[] {
@@ -173,6 +179,8 @@ namespace BMD.Initial
                             ScanType = DataModel.Types.ScanType.Hand.ToString(),
                             ScanLengthMm = 74,
                             ScanWidthMm = 31,
+                            TableStartPosition = 800,
+                            ArmStartPosition = 50,
                             FinalScanModeId = null
                         },
                         ScanMode = new[] {
@@ -219,6 +227,8 @@ namespace BMD.Initial
                             ScanType = DataModel.Types.ScanType.RightFemur.ToString(),
                             ScanLengthMm = 274,
                             ScanWidthMm = 351,
+                            TableStartPosition = 800,
+                            ArmStartPosition = 50,
                             FinalScanModeId = null
                         },
                         ScanMode = new[] {
@@ -265,6 +275,8 @@ namespace BMD.Initial
                             ScanType = DataModel.Types.ScanType.LeftFemur.ToString(),
                             ScanLengthMm = 284,
                             ScanWidthMm = 851,
+                            TableStartPosition = 800,
+                            ArmStartPosition = 50,
                             FinalScanModeId = null
                         },
                         ScanMode = new[] {
@@ -310,7 +322,9 @@ namespace BMD.Initial
                             Name = "双股骨",
                             ScanType = DataModel.Types.ScanType.BiFemur.ToString(),
                             ScanLengthMm = 8324,
-                            ScanWidthMm = 84325,
+                            ScanWidthMm = 8432,
+                            TableStartPosition = 800,
+                            ArmStartPosition = 50,
                             FinalScanModeId = null
                         },
                         ScanMode = new[] {
@@ -325,15 +339,15 @@ namespace BMD.Initial
                             {
                                 Id = Guid.NewGuid(),
                                 Name = "Normal",
-                                TubeCurrentMa = 641,
+                                TubeCurrentMa = 241,
                                 TubeVoltageKv = 964,
                             },
                             new ScanSchema.ScanMode
                             {
                                 Id = Guid.NewGuid(),
                                 Name = "Fat",
-                                TubeCurrentMa = 48772,
-                                TubeVoltageKv = 88823,
+                                TubeCurrentMa = 482,
+                                TubeVoltageKv = 423,
                             },
                         }
                     }
@@ -357,6 +371,8 @@ namespace BMD.Initial
                             ScanType = DataModel.Types.ScanType.OrthostaticSpine.ToString(),
                             ScanLengthMm = 2584,
                             ScanWidthMm = 251,
+                            TableStartPosition = 800,
+                            ArmStartPosition = 50,
                             FinalScanModeId = null
                         },
                         ScanMode = new[] {
@@ -403,6 +419,8 @@ namespace BMD.Initial
                             ScanType = DataModel.Types.ScanType.LateralSpine.ToString(),
                             ScanLengthMm = 633,
                             ScanWidthMm = 517,
+                            TableStartPosition = 800,
+                            ArmStartPosition = 50,
                             FinalScanModeId = null
                         },
                         ScanMode = new[] {
@@ -449,6 +467,8 @@ namespace BMD.Initial
                             ScanType = DataModel.Types.ScanType.Forearm.ToString(),
                             ScanLengthMm = 633,
                             ScanWidthMm = 517,
+                            TableStartPosition = 800,
+                            ArmStartPosition = 50,
                             FinalScanModeId = null
                         },
                         ScanMode = new[] {
@@ -495,6 +515,8 @@ namespace BMD.Initial
                             ScanType = DataModel.Types.ScanType.AtypicalFemurFracture.ToString(),
                             ScanLengthMm = 6333,
                             ScanWidthMm = 5137,
+                            TableStartPosition = 800,
+                            ArmStartPosition = 50,
                             FinalScanModeId = null
                         },
                         ScanMode = new[] {
@@ -541,6 +563,8 @@ namespace BMD.Initial
                             ScanType = DataModel.Types.ScanType.Kid.ToString(),
                             ScanLengthMm = 63,
                             ScanWidthMm = 37,
+                            TableStartPosition = 800,
+                            ArmStartPosition = 50,
                             FinalScanModeId = null
                         },
                         ScanMode = new[] {
@@ -587,6 +611,8 @@ namespace BMD.Initial
                             ScanType = DataModel.Types.ScanType.SmallAnimal.ToString(),
                             ScanLengthMm = 33,
                             ScanWidthMm = 37,
+                            TableStartPosition = 800,
+                            ArmStartPosition = 50,
                             FinalScanModeId = null
                         },
                         ScanMode = new[] {
@@ -633,6 +659,8 @@ namespace BMD.Initial
                             ScanType = DataModel.Types.ScanType.OrthopedicHip.ToString(),
                             ScanLengthMm = 313,
                             ScanWidthMm = 317,
+                            TableStartPosition = 800,
+                            ArmStartPosition = 50,
                             FinalScanModeId = null
                         },
                         ScanMode = new[] {
@@ -679,6 +707,8 @@ namespace BMD.Initial
                             ScanType = DataModel.Types.ScanType.OrthopedicKnee.ToString(),
                             ScanLengthMm = 313,
                             ScanWidthMm = 317,
+                            TableStartPosition = 800,
+                            ArmStartPosition = 50,
                             FinalScanModeId = null
                         },
                         ScanMode = new[] {

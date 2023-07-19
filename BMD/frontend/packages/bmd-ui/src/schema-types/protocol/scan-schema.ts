@@ -31,6 +31,8 @@ export const scanItemSchema = z.object({
   scanLengthMm: z.number(),
   scanWidthMm: z.number(),
   scanMode: scanModeSchema.nullable(),
+  tableStartPosition: z.number(),
+  armStartPosition: z.number(),
   result: z
     .object({
       rawDataBlobId: z.string().uuid(),
