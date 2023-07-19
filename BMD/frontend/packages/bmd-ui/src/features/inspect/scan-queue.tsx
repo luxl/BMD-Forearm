@@ -21,6 +21,7 @@ import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
 import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
 import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
+import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
 
 export type ScanQueueItem = {
   scanId: string
@@ -127,6 +128,7 @@ export const ScanQueue: FC<{
                 {match(v.type)
                   .with("LeftFemur", () => <LeftFemurIcon />)
                   .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
+                  .with("RightFemur", () => <RightFemurIcon />)
                   .otherwise(() => (
                     <OrthostaticSpineIcon />
                   ))}
@@ -204,6 +206,7 @@ export const StepLine: FC<{
                 {match(v.type)
                   .with("LeftFemur", () => <LeftFemurIcon />)
                   .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
+                  .with("RightFemur", () => <RightFemurIcon />)
                   .otherwise(() => (
                     <OrthostaticSpineIcon />
                   ))}
