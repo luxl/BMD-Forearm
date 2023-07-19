@@ -58,7 +58,7 @@
       img {
         height: 100%;
         width: 100%;
-        object-fit: cover;
+        object-fit: contain;
       }
     }
   }
@@ -73,7 +73,8 @@
   }
 }
 .sketchMap {
-  height: calc(100vh - 47.6rem);
+  height: calc(100vh - 44.6rem);
+  padding: 1.4rem;
 }
 .image {
   height: calc(100vh - 47.6rem);
