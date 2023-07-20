@@ -34,9 +34,9 @@ export const Login: FC<{}> = () => {
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search)
-    if (query.has("auth-failed")) {
-      message.error("登陆过期，请重新登陆")
-    }
+    // if (query.has("auth-failed")) {
+    //   message.error("登陆过期，请重新登陆")
+    // }
   }, [])
 
   const enterLoading = (loading: boolean) => {
