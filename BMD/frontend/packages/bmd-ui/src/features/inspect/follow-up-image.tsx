@@ -1,19 +1,16 @@
 import { DownOutlined, UpOutlined } from "@ant-design/icons"
 import { filter as doFilter, F as f$ } from "@api/db-filter"
+import { imageApiClient } from "@api/image-api.ts"
 import { studyApiClient } from "@api/study-api"
 import {
-  CurrentScanIdAtom,
   ImageData,
-  ImageDataAtom,
   ProtocolDetailsAtom,
   SelectedScanIdAtom,
 } from "@atoms/study/protocol-scan-atom"
-import {
-  doubleEnergyImageToImageState,
-  tileAffineByScanLength,
-} from "@features/image/utils"
+import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { Viewer } from "@features/image/viewer"
 import { A, ADR, D, F, O, pipe } from "@mobily/ts-belt"
+import { DoubleEnergyImageSchema } from "@schema/protocol/scan-schema.ts"
 import {
   StudyItem,
   StudyProtocolItem,
@@ -23,14 +20,12 @@ import style from "@styles/features/inspect/follow-up-image.module.scss"
 import { Button, Empty, Table, Tooltip, message } from "antd"
 import { ColumnsType } from "antd/es/table"
 import csn from "classnames"
-import { mat4, vec2 } from "gl-matrix"
-import { useAtom, useAtomValue } from "jotai"
+import { mat4 } from "gl-matrix"
+import { useAtom } from "jotai"
 import { DateTime } from "luxon"
-import { FC, useEffect, useState, useMemo } from "react"
-import { P, match } from "ts-pattern"
-import { imageApiClient } from "@api/image-api.ts"
-import { DoubleEnergyImageSchema } from "@schema/protocol/scan-schema.ts"
 import { unpack } from "msgpackr"
+import { FC, useEffect, useMemo, useState } from "react"
+import { P, match } from "ts-pattern"
 
 type DataType = { key: string } & StudyItem
 type ScanQueueItem = {
@@ -60,7 +55,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
   )
 
   const tileAffine = useMemo(() => {
-    console.log(image)
+    // console.log(image)
     if (!!image) {
       return image.meta.affine
     } else {
@@ -182,7 +177,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
         return A.makeEmpty<ScanQueueItem>()
       })
       .otherwise(() => A.makeEmpty<ScanQueueItem>())
-  }, [protocolDetails])
+  }, [protocolDetails, selectedScanId])
 
   const setRowClassName = (record: DataType) => {
     return selectedStudyId === record.id ? "selectedRow" : ""
@@ -207,6 +202,40 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
       },
     }
   }
+  useEffect(() => {
+    const scanList = pipe(
+      studyList,
+      O.fromNullable,
+      O.flatMap((s) => s.filter((v) => v.id === selectedStudyId)),
+      O.flatMap((s) =>
+        s.flatMap((v) => v.protocols?.flatMap((scans) => scans.scans)),
+      ),
+    )
+    const imageId = pipe(
+      scanList,
+      O.fromNullable,
+      O.flatMap((s) =>
+        s.filter((v) => (v ? v.type === scanItems[0]?.type : "")),
+      ),
+      (s) => s?.flatMap((v) => v?.result?.highEnergyImage),
+      (s) => (s ? s[0] : null),
+    )
+    const scanId = pipe(
+      scanList,
+      O.fromNullable,
+      O.flatMap((s) =>
+        s.filter((v) => (v ? v.type === scanItems[0]?.type : "")),
+      ),
+      (s) => s?.flatMap((v) => v?.id),
+      (s) => (s ? s[0] : null),
+    )
+    if (imageId) {
+      setSelectedStudyScanImageId(imageId)
+      setSelectedStudyScanId(scanId)
+    } else {
+      setSelectedStudyScanImageId("")
+    }
+  }, [selectedScanId])
   return (
     <div className={style.main}>
       <div className={style.theme}>随访影像</div>
