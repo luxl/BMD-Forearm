@@ -76,16 +76,16 @@ const ViewerKey = "viewer"
 export const Viewer: FC<{
   tileId: string
   image: ImageState | undefined
-  tileAffine: mat4
+  tileAffine: mat4 | undefined
   refreshConcern: number
-  cameraScale?: vec2
+  initialCameraScale?: vec2
   initalFovEnable?: boolean
 }> = ({
   tileId ,
   image,
   tileAffine,
   refreshConcern,
-  cameraScale,
+  initialCameraScale,
   initalFovEnable,
 }) => {
   const [gl, setCanvas] = useWebGL2RenderingContext(GLInit)
@@ -141,7 +141,7 @@ export const Viewer: FC<{
               tileAffine={tileAffine}
               defaultDirection={"Y"}
               refreshConcern={refreshConcern}
-              initialCameraScale={cameraScale}
+              initialCameraScale={initialCameraScale}
               initialFovEnable={initalFovEnable}
             ></TileComponent>
           </div>

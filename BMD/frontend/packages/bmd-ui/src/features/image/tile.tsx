@@ -45,6 +45,7 @@ import {
   BoxLRTB,
   boxToCenterSize,
   boxToDiagonal,
+  boxToLRTB,
 } from "./geometry2d/box"
 import { Drag, createDrag, initialDrag } from "./interaction/drag"
 
@@ -150,13 +151,13 @@ export const TileComponent = ({
   tileAffine,
   defaultDirection,
   refreshConcern,
-  initialCameraScale = vec2.fromValues(1.0, 1.0),
-  initialFovEnable = false,
+  initialCameraScale,
+  initialFovEnable,
 }: {
   gl: WebGL2RenderingContext | null
   tileId: string
   image: ImageState | undefined
-  tileAffine: mat4
+  tileAffine: mat4 | undefined
   defaultDirection: "X" | "Y" | "Z" | "volume"
   refreshConcern: number
   initialCameraScale?: vec2
@@ -167,8 +168,8 @@ export const TileComponent = ({
   const MPRU2CT = useDrawable(gl, MPRImageU2DrawableCT)
   const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT)
   const fovDraw = useDrawable(gl, fovDrawable)
-  const [fovEnable, setFovEnable] = useState(initialFovEnable)
-  const [scale, setScale] = useState(initialCameraScale)
+  const [fovEnable, setFovEnable] = useState(false)
+  const [scale, setScale] = useState(vec2.fromValues(1, 1))
 
   const [viewWindowColorize, setViewWindowColorize] = useAtom(
     ViewWindowColorizeAtom,
@@ -184,6 +185,21 @@ export const TileComponent = ({
     updateProtocolByScanParitalAtom,
   )
 
+  useEffect(() => {
+    if (initialFovEnable) setFovEnable(initialFovEnable)
+  }, [initialFovEnable])
+  useEffect(() => {
+    if (initialCameraScale) setScale(initialCameraScale)
+  }, [initialCameraScale])
+
+  // 仅取第一个有效值
+  const [tAffine, setTAffine] = useState<mat4 | undefined>(tileAffine)
+  useEffect(() => {
+    if (!tAffine && tileAffine) {
+      setTAffine(tileAffine)
+    }
+  }, [tileAffine, tAffine])
+
   const tileTransform = useMemo(() => {
     if (!gl) {
       return undefined
@@ -198,6 +214,7 @@ export const TileComponent = ({
     t.asDrawTarget()
 
     const clipClient = t.clipClientMatrix()
+    // console.log(clipClient, t)
     const clipWorld = camera.clipWorld(t)
     if (!clipClient) {
       return undefined
@@ -206,6 +223,7 @@ export const TileComponent = ({
     if (!clientClip) {
       return undefined
     }
+    // console.log(clientClip)
     const clientWorld = mat4.mul(mat4.create(), clipWorld, clientClip)
     if (!clientWorld) {
       return undefined
@@ -232,9 +250,10 @@ export const TileComponent = ({
   const [fov, setFov, fov$] = useObservable<Fov>()
 
   useEffect(() => {
-    if (tileTransform && tileAffine) {
+    // console.log(tAffine, tileTransform, tileId)
+    if (tileTransform && tAffine) {
       const points = fovPoints
-        .map((p) => vec3.transformMat4(vec3.create(), p, tileAffine))
+        .map((p) => vec3.transformMat4(vec3.create(), p, tAffine))
         .map((p) =>
           vec3.transformMat4(vec3.create(), p, tileTransform.worldClient),
         )
@@ -245,11 +264,20 @@ export const TileComponent = ({
       const top = points[0]![1]
       const bottom = points[2]![1]
 
-      const box = new BoxLRTB(left, right, top, bottom)
-
+      const box = new BoxLRTB(
+        left < right ? left : right,
+        left > right ? left : right,
+        top < bottom ? top : bottom,
+        top > bottom ? top : bottom,
+      )
+      const b = boxToCenterSize(box)
+      updateProtocolByScanParital(tileId, {
+        scanLengthMm: b.size[1],
+        scanWidthMm: b.size[0],
+      })
       setFov((f) => new Fov(box, mat3.create()))
     }
-  }, [tileAffine, tileTransform])
+  }, [tileId, tAffine, tileTransform])
   const windowColorize = useMemo(() => {
     return pipe(
       tileId,
@@ -292,12 +320,9 @@ export const TileComponent = ({
     }))
   }, [tileId])
 
-  useEffect(() => {
-    console.log("296", image)
-  }, [image])
   const imageTexture = useMemo(() => {
     if (gl && image) {
-      console.log(image)
+      // console.log(image)
       return {
         meta: image.meta,
         texture: texture(
@@ -318,7 +343,7 @@ export const TileComponent = ({
   }, [gl, image])
 
   useEffect(() => {
-    if (imageTexture && scale && tileAffine) {
+    if (imageTexture && scale && tAffine) {
       const pixelsize = imageTexture.meta.pixelSize
       const p = match(defaultDirection)
         .with("X", () => pixelsize[0])
@@ -331,12 +356,12 @@ export const TileComponent = ({
         defaultDirection,
         p,
         imageTexture.order,
-        tileAffine,
+        tAffine,
         imageTexture.meta.pixelSize,
       )
       setCameras((cs) => ({ ...cs, [tileId]: camera }))
     }
-  }, [imageTexture, tileAffine, scale])
+  }, [imageTexture, tAffine, scale])
 
   const cameraSubject = useMemo(() => new Subject<SampleCamera>(), [])
 
@@ -407,10 +432,10 @@ export const TileComponent = ({
             return
           }
           const b = boxToCenterSize(x.fov.box)
-          // updateProtocolByScanParital(tileId, {
-          //   scanLengthMm: b.size[1],
-          //   scanWidthMm: b.size[0],
-          // })
+          updateProtocolByScanParital(tileId, {
+            scanLengthMm: b.size[1],
+            scanWidthMm: b.size[0],
+          })
           setFov(x.fov)
         },
         (e) => {
@@ -492,6 +517,10 @@ export const TileComponent = ({
       if (!colorMap) {
         return
       }
+      // console.log(tAffine)
+      if (!tAffine) {
+        return
+      }
 
       const drawable = match([imageTexture.meta.dataType, imageTexture.type])
         .with(["<i2", P.union("spect", "pet")], () => MPRI2SPECT)
@@ -507,7 +536,7 @@ export const TileComponent = ({
         Imagewindow,
         imageTexture.texture,
         colorMap,
-        tileAffine,
+        tAffine,
       )
 
       if (fovEnable && fovDraw && fov && tileTransform) {
@@ -560,6 +589,7 @@ export const TileComponent = ({
     tileTransform,
     fovEnable,
     fovDraw,
+    tAffine,
   ])
 
   return (
@@ -570,7 +600,12 @@ export const TileComponent = ({
         // setSelectedTile(this.tileId);
       }}
       onPointerDown={(down) => {
-        setDown(vec2.fromValues(down.clientX, down.clientY))
+        setDown(
+          vec2.fromValues(
+            parseFloat(down.clientX.toFixed(2)),
+            parseFloat(down.clientY.toFixed(2)),
+          ),
+        )
       }}
       onPointerMove={(move) => {
         if (!tileTransform) {
