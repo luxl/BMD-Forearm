@@ -127,13 +127,13 @@ const PositionAssistanceItem: FC<{
     { wait: 16 },
   )
   const tileAffine = useMemo(() => {
-    if (!!image && !!scanItem) {
+    if (!!image && !!scanItem.scanLength) {
       return tileAffineByScanLength(image.meta, scanItem.scanLength)
     } else {
-      return mat4.create()
+      return undefined
     }
-  }, [scanItem, image, locatingState])
-  const cameraScale = useMemo(
+  }, [scanItem.scanLength, image, locatingState])
+  const initialCameraScale = useMemo(
     () =>
       match(locatingState)
         .with("relocating", () => vec2.fromValues(2, 2))
@@ -178,8 +178,9 @@ const PositionAssistanceItem: FC<{
               image={image}
               tileAffine={tileAffine}
               refreshConcern={refreshConcern}
-              cameraScale={cameraScale}
+              initialCameraScale={initialCameraScale}
               initalFovEnable={locatingState === "relocating"}
+              
             />
           </div>
           <div style={{ display: tabKey === "sketchMap" ? "" : "none" }}>
@@ -204,7 +205,7 @@ const CurrentImage: FC<{
     if (!!image && !!scanItem) {
       return tileAffineByScanLength(image.meta, scanItem.scanLength)
     } else {
-      return mat4.create()
+      return undefined
     }
   }, [scanItem, image])
 
@@ -218,7 +219,6 @@ const CurrentImage: FC<{
             image={image}
             tileAffine={tileAffine}
             refreshConcern={refreshConcern}
-            cameraScale={vec2.fromValues(1.0, 1.0)}
           />
         </div>
       </div>
