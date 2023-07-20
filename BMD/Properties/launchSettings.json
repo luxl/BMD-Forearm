@@ -67,7 +67,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=vince;Password=123456;Database=bmd",
         "BmdGrpc_addr": "http://localhost:9900",
-        "Storage_LocalStoragePath": "E:\\data\\bmd"
+        "Storage__LocalStoragePath": "E:\\data\\bmd"
       }
     }
   }

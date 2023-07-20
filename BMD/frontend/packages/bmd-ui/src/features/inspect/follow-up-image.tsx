@@ -54,9 +54,13 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
   const [scanTypes, setScanTypes] = useState<string[]>([])
 
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
-  const image = useMemo(() => images[selectedScanId], [images])
+  const image = useMemo(
+    () => (selectedStudyScanId ? images[selectedStudyScanId] : undefined),
+    [images, selectedStudyScanId],
+  )
 
   const tileAffine = useMemo(() => {
+    console.log(image)
     if (!!image) {
       return image.meta.affine
     } else {
@@ -85,6 +89,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
             responseType: "arraybuffer",
           })
           .then((img) => {
+            console.log(img)
             try {
               const t = doubleEnergyImageToImageState(
                 DoubleEnergyImageSchema.parse(unpack(img)),

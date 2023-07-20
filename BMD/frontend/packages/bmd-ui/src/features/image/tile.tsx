@@ -292,7 +292,9 @@ export const TileComponent = ({
     }))
   }, [tileId])
 
-  useEffect(() => {}, [])
+  useEffect(() => {
+    console.log("296", image)
+  }, [image])
   const imageTexture = useMemo(() => {
     if (gl && image) {
       console.log(image)
