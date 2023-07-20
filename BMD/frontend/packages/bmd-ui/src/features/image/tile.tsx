@@ -9,24 +9,28 @@ import {
   parseImageOrder,
 } from "./utils"
 import { P, match } from "ts-pattern"
-import { mat4, vec2, vec3, vec4 } from "gl-matrix"
+import { mat3, mat4, vec2, vec3, vec4 } from "gl-matrix"
 import {
   ViewWindowColorizeAtom,
   ViewWindowRebuildAtom,
   ViewWindowWindowLevenAtom,
 } from "@atoms/viewing/view-template-atoms"
 import { SampleCamera } from "@chongming/imagew/dist/camera"
-import { useAtom, useAtomValue } from "jotai/react"
+import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { D, O, pipe } from "@mobily/ts-belt"
 import { initialSampleCamera } from "./camera-affine"
-import { Subject } from "rxjs"
+import { EMPTY, Subject, map, scan, switchMap, withLatestFrom } from "rxjs"
 import { CornerInfo, initCornerInfoSPECT } from "./corner-info/cornor-info"
 import { getInfoCollection } from "./corner-info/utils"
 import { infosElement } from "./corner-info/info-position"
 import { ScoutImage2DCorrectGetValue } from "./scout-image2D-corrected-get-value"
-import { useDrawable } from "./rx-hook"
-import { CameraRecordAtom } from "@atoms/study/protocol-scan-atom"
+import { useDrawable, useObservable } from "./rx-hook"
+import {
+  CameraRecordAtom,
+  UpdateProtocolByScanAtom,
+  updateProtocolByScanParitalAtom,
+} from "@atoms/study/protocol-scan-atom"
 import { useDebounceEffect } from "ahooks"
 import { DrawCurve } from "./CurveShader"
 import {
@@ -35,7 +39,14 @@ import {
   v2ToV3,
   vec3ToFloat32,
 } from "./points"
-import { BoxCenterSize, Fov } from "./fov"
+import { Fov, FovZone } from "./fov"
+import {
+  BoxDiagonal,
+  BoxLRTB,
+  boxToCenterSize,
+  boxToDiagonal,
+} from "./geometry2d/box"
+import { Drag, createDrag, initialDrag } from "./interaction/drag"
 
 export enum OutsideBodyValue {
   OutSideBodyCtvalue = "1000.0",
@@ -165,6 +176,14 @@ export const TileComponent = ({
   const [cameras, setCameras] = useAtom(CameraRecordAtom)
 
   const camera = useMemo(() => cameras[tileId], [cameras])
+
+  const [down, setDown, down$] = useObservable<vec2>()
+  const drag$ = useCallback(() => pipe(down$, switchMap(createDrag)), [down$])
+
+  const updateProtocolByScanParital = useSetAtom(
+    updateProtocolByScanParitalAtom,
+  )
+
   const tileTransform = useMemo(() => {
     if (!gl) {
       return undefined
@@ -210,13 +229,10 @@ export const TileComponent = ({
     }
   }, [gl, camera, tileId])
 
-  const [fov, setFov] = useState<Fov>()
+  const [fov, setFov, fov$] = useObservable<Fov>()
 
   useEffect(() => {
-    const centerWorld = mat4.getTranslation(vec3.create(), tileAffine)
-
-    const size = mat4.getScaling(vec3.create(), tileAffine)
-    if (tileTransform) {
+    if (tileTransform && tileAffine) {
       const points = fovPoints
         .map((p) => vec3.transformMat4(vec3.create(), p, tileAffine))
         .map((p) =>
@@ -224,13 +240,14 @@ export const TileComponent = ({
         )
         .map((p) => vec2.fromValues(p[0], p[1]))
 
-      // const left =  points[0]!.[0]
+      const left = points[0]![0]
+      const right = points[2]![0]
+      const top = points[0]![1]
+      const bottom = points[2]![1]
 
-      const c = vec3.transformMat4(
-        vec3.create(),
-        centerWorld,
-        tileTransform.worldClient,
-      )
+      const box = new BoxLRTB(left, right, top, bottom)
+
+      setFov((f) => new Fov(box, mat3.create()))
     }
   }, [tileAffine, tileTransform])
   const windowColorize = useMemo(() => {
@@ -328,6 +345,82 @@ export const TileComponent = ({
     }
   }, [camera])
 
+  useEffect(() => {
+    const draw$ = drag$()
+      .pipe(
+        scan(
+          (acc: Fov, cur: Drag) => {
+            return match(cur.tag)
+              .with("mousedown", () => {
+                const box = new BoxDiagonal(cur.current, cur.current)
+                return new Fov(box)
+              })
+              .with("mousemove", () => {
+                const b = boxToDiagonal(acc.box)
+                const box = new BoxDiagonal(b.leftTop, cur.current)
+                return new Fov(box, acc.modelMatix)
+              })
+              .with("mouseup", () => {
+                return acc
+              })
+              .exhaustive()
+          },
+          new Fov(new BoxLRTB(1, 1, 1, 1)),
+        ),
+      )
+      .subscribe(
+        (x) => {
+          // console.log(x)
+          // setFov(x)
+        },
+        (e) => {
+          console.error(e)
+        },
+      )
+    const editing$ = drag$()
+      .pipe(
+        withLatestFrom(fov$),
+        scan(
+          (acc: { fov: Fov; zone: FovZone }, [cur, f]: [Drag, Fov]) => {
+            return match(cur.tag)
+              .with("mousedown", () => {
+                const zone = f.hotZone(cur.current)
+                return { fov: f, zone }
+              })
+              .with("mousemove", () => {
+                const fov = acc.fov.editOnMove(acc.zone, cur)
+                return { ...acc, fov }
+              })
+              .with("mouseup", () => {
+                return acc
+              })
+              .exhaustive()
+          },
+          { fov: new Fov(new BoxLRTB(1, 1, 1, 1)), zone: "none" },
+        ),
+      )
+      .subscribe(
+        (x) => {
+          if (x.zone === "none") {
+            return
+          }
+          const b = boxToCenterSize(x.fov.box)
+          // updateProtocolByScanParital(tileId, {
+          //   scanLengthMm: b.size[1],
+          //   scanWidthMm: b.size[0],
+          // })
+          setFov(x.fov)
+        },
+        (e) => {
+          console.error(e)
+        },
+      )
+    return () => {
+      draw$.unsubscribe()
+      editing$.unsubscribe()
+    }
+  }, [drag$, fov$])
+
   const tileWindowLevel = useAtomValue(ViewWindowWindowLevenAtom)
 
   const Imagewindow = useMemo(() => {
@@ -385,15 +478,12 @@ export const TileComponent = ({
       if (!t) {
         return
       }
-
       if (!MPRU2SPECT || !MPRI2SPECT || !MPRI2CT || !MPRU2CT) {
         return
       }
-
       if (!imageTexture) {
         return
       }
-
       if (!camera) {
         return
       }
@@ -421,6 +511,7 @@ export const TileComponent = ({
       if (fovEnable && fovDraw && fov && tileTransform) {
         const points = fov
           .getPoints()
+          .map((p) => vec2.transformMat3(vec2.create(), p, fov.modelMatix))
           .map((p) =>
             vec3.transformMat4(
               vec3.create(),
@@ -435,7 +526,6 @@ export const TileComponent = ({
         //   vec3.fromValues(300, 800, 300),
         //   vec3.fromValues(100, 800, 300),
         // ]
-        console.log(points)
         fovDraw.draw(
           t,
           camera,
@@ -470,35 +560,6 @@ export const TileComponent = ({
     fovDraw,
   ])
 
-  const worldLayer = useCallback(
-    (p: vec3) => {
-      if (!gl) {
-        return vec2.fromValues(0, 0)
-      }
-      if (!camera) {
-        return vec2.fromValues(0, 0)
-      }
-      const t = DrawTargetTile.fromId(gl, tileId)
-      if (!t) {
-        return vec2.fromValues(0, 0)
-      }
-
-      const clipClient = t.clipClientMatrix()
-      const clipWorld = camera.clipWorld(t)
-      const worldClip = mat4.invert(mat4.create(), clipWorld)
-      const worldClient = mat4.mul(mat4.create(), clipClient, worldClip)
-
-      const c = vec3.transformMat4(vec3.create(), p, worldClient)
-
-      return vec2.sub(
-        vec2.create(),
-        vec2.fromValues(c[0], c[1]),
-        vec2.fromValues(t.rect.left, t.rect.top),
-      )
-    },
-    [gl, camera],
-  )
-
   return (
     <div
       data-tile-id={tileId}
@@ -506,25 +567,17 @@ export const TileComponent = ({
       onClick={() => {
         // setSelectedTile(this.tileId);
       }}
+      onPointerDown={(down) => {
+        setDown(vec2.fromValues(down.clientX, down.clientY))
+      }}
       onPointerMove={(move) => {
-        if (!gl) {
+        if (!tileTransform) {
           return
         }
-        const t = DrawTargetTile.fromId(gl, tileId)
-        if (!t) {
-          return
-        }
-        if (!camera) {
-          return
-        }
-        const clientClip = mat4.create()
-        mat4.invert(clientClip, t.clipClientMatrix())
-        const clientWorld = mat4.create()
-        mat4.mul(clientWorld, camera.clipWorld(t), clientClip)
 
         const client = vec3.fromValues(move.clientX, move.clientY, 0)
         const world = vec3.create()
-        vec3.transformMat4(world, client, clientWorld)
+        vec3.transformMat4(world, client, tileTransform.clientWorld)
         const position = `(${world[0].toFixed(2)},${world[1].toFixed(
           2,
         )},${world[2].toFixed(2)})`

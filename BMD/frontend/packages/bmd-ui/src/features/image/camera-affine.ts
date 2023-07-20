@@ -5,7 +5,7 @@ import { InitialDirection } from "@atoms/viewing/view-template-atoms"
 import { match } from "ts-pattern"
 import { ImageMeta, ImageOrder } from "./utils"
 import { Endo } from "@chongming/fp"
-import { drag } from "./drag"
+import { createDrag } from "./interaction/drag"
 
 const radonCameraScale = 1.1
 export const addCameraPositionSlice =
@@ -272,7 +272,7 @@ export const CameraTranslateOnPointerDown =
       clientWorld,
     )
 
-    const s = drag(downClient).subscribe({
+    const s = createDrag(downClient).subscribe({
       next: (move) => {
         const moveClient = move.current
         const moveWorld = vec3.create()
@@ -332,7 +332,7 @@ export const CameraRotationOnPointerDown =
       clientWorld,
     )
 
-    const s = drag(downClient).subscribe({
+    const s = createDrag(downClient).subscribe({
       next: (move) => {
         // const currentClient = move.current;
         const currentClient = downClient
@@ -396,7 +396,7 @@ export const CameraRotationOnPointerDown =
 export const CameraScaleOnPointerDown =
   (t: DrawTargetTile, origin: vec2) =>
   (foo: (u: Endo<camera$.RadonCamera>) => void) => {
-    const s = drag(origin).subscribe({
+    const s = createDrag(origin).subscribe({
       next(d) {
         const delta = d.current[0] - d.last[0]
         foo((u) => CameraScaleByDeltaAndOrigin(u, t, delta, origin))

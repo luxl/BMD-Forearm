@@ -132,6 +132,42 @@ export const UpdateProtocolByScanAtom = atom(
   },
 )
 
+export const updateProtocolByScanParitalAtom = atom(
+  null,
+  (get, set,scanId:string, scanItemPartial: Partial<ScanItem>) => {
+    const previousScan = pipe(
+      get(ProtocolDetailsAtom),
+      getProtocolDetailFromResult,
+      O.flatMap((p) =>
+        pipe(
+          p.scans,
+          A.find((s) => s.scan.id === scanId),
+          O.map((s) => s.scan),
+        ),
+      ),
+    )
+    if (O.isSome(previousScan)) {
+      const prev = get(ProtocolDetailsAtom)
+      set(
+        ProtocolDetailsAtom,
+        match(prev)
+          .with(ADR.CompleteOk(P.select()), (p) => {
+            const newP = {
+              ...p,
+              scans: p.scans.map((s) =>
+                s.scan.id === scanId
+                  ? { index: s.index, scan: { ...s.scan, ...scanItemPartial } }
+                  : s,
+              ),
+            }
+            return ADR.makeCompleteOk<ProtocolItem, Error>(<ProtocolItem>newP)
+          })
+          .otherwise(() => prev),
+      )
+    }
+  },
+)
+
 export const AllProtocolTemplateAtom = atom<ProtocolItem[]>([])
 
 export const resetScanAtom = atom(null, (get, set) => {
