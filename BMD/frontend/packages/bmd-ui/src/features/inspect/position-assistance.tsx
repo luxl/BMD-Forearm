@@ -179,6 +179,7 @@ const PositionAssistanceItem: FC<{
               tileAffine={tileAffine}
               refreshConcern={refreshConcern}
               cameraScale={cameraScale}
+              initalFovEnable={locatingState === "relocating"}
             />
           </div>
           <div style={{ display: tabKey === "sketchMap" ? "" : "none" }}>
