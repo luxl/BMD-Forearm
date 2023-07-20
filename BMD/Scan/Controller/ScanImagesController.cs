@@ -1,6 +1,7 @@
 using BMD.Image;
 using BMD.Recon;
 using DataModel;
+using MessagePack;
 using Microsoft.AspNetCore.Mvc;
 using Storage;
 
@@ -18,8 +19,10 @@ public class ScanImagesController: ControllerBase
     }
 
     [HttpGet("scan-id/{scanId:guid}/double-energy")]
-    public async Task<DoubleEnergyImage> GetDoubleEnergyImageByScanId(Guid scanId, CancellationToken token)
+    public async Task GetDoubleEnergyImageByScanId(Guid scanId, CancellationToken token)
     {
-        return await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
+        var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
+
+        await MessagePackSerializer.SerializeAsync(Response.Body, img, MessagePack.Resolvers.ContractlessStandardResolver.Options, token);
     }
 }
