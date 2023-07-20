@@ -144,7 +144,7 @@ module LocalStorage =
 
                         let imgRoi = new ImageSchema.ImageRoi (
                             Id = param.ImageId,
-                            RoiType = param.RoiType.StringValue(),
+                            RoiType = param.RoiType.GetEnumDisplayName(),
                             Roi = param.JsonData
                         )
 

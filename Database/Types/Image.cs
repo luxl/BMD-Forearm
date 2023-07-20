@@ -1,38 +1,22 @@
-﻿namespace DataModel.Types
+﻿using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.Runtime.Serialization;
+
+namespace DataModel.Types.Image
 {
-    public enum ImageRoiType
+    public enum RoiType
     {
         Test
     }
 
-    public static class ImageRoiTypeExtension
+    public enum DataType
     {
-        public static string StringValue(this ImageRoiType roiType)
-        {
-            return
-                roiType switch
-                {
-                    ImageRoiType.Test => "Test",
-                    _ => throw new ArgumentException("Invalid ImageRoiType", nameof(roiType)),
-                };
-        }
-    }
+        [Display(Name = "<i2")]
+        [EnumMember(Value = "<i2")]
+        SmallEndianInt16,
 
-    public enum ImageDataType
-    {
-        Test
-    }
-
-    public static class ImageDataTypeExtension
-    {
-        public static string StringValue(this ImageDataType imgDataType)
-        {
-            return
-                imgDataType switch
-                {
-                    ImageDataType.Test => "Test",
-                    _ => throw new ArgumentException("Invalid BlobType", nameof(imgDataType)),
-                };
-        }
+        [Display(Name = "?")]
+        [EnumMember(Value = "?")]
+        Unknown
     }
 }

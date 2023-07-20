@@ -157,7 +157,7 @@ module Image =
                                     DataStream = body
                                     Blob = {
                                         Id = imgId
-                                        BlobType = BlobType.HQLImage
+                                        BlobType = Blob.BlobType.HQLImage
                                         Description = null
                                     }
                                 }                                    
@@ -179,7 +179,7 @@ module Image =
                 |> required (fun () -> Results.BadRequest("Failed to parse image id into guid"))
 
             let! roiType =
-                fromRoute "roiType" enum<ImageRoiType>
+                fromRoute "roiType" enum<Image.RoiType>
                 |> required (fun () -> Results.BadRequest("Failed to parse roiType into ImageRoiType"))
 
             let! body = requestBody

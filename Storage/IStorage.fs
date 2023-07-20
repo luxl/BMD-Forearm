@@ -21,7 +21,7 @@ module IStorage =
 
         type BlobParam = {
             Id : Guid
-            BlobType : DataModel.Types.BlobType
+            BlobType : DataModel.Types.Blob.BlobType
             Description : string
         }
 
@@ -80,7 +80,7 @@ module IStorage =
         type ImageRoiSaverParameters = {
             ImageId : Guid
             JsonData : string
-            RoiType : ImageRoiType
+            RoiType : Image.RoiType
         }
 
         type ImageSaverReturn = {

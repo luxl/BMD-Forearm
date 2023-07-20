@@ -85,7 +85,7 @@ public class ImagePusher
                     dataStream: new MemoryStream(hs),
                     blob: new(
                         id: image.ImageMeta.Image.Id,
-                        blobType: BlobType.HQLImage,
+                        blobType: DataModel.Types.Blob.BlobType.HQLImage,
                         description: "Image"
                     )
                 )
