@@ -11,10 +11,9 @@ import { FC } from "react"
 import { match } from "ts-pattern"
 import { useLocation } from "wouter"
 
-
 export const Header: FC<{}> = () => {
   const [location, setLocation] = useLocation()
-  const [api, contextHolder] = notification.useNotification();
+  const [api, contextHolder] = notification.useNotification()
 
   const logout = async () => {
     match(location.search("/inspect/patient/") > -1)
@@ -23,48 +22,55 @@ export const Header: FC<{}> = () => {
       })
       .otherwise(async () => {
         try {
-          await userApiClient.logout(undefined).then(() => {
-            message.success("退出登录成功")
-            setLocation("/login", { replace: true })
-
-          }).catch((err: any) => {
-            console.log(err.message)
-            message.error("退出登录失败： " + err.message)
-          })
+          await userApiClient
+            .logout(undefined)
+            .then(() => {
+              message.success("退出登录成功")
+              setLocation("/login", { replace: true })
+            })
+            .catch((err: any) => {
+              console.log(err.message)
+              message.error("退出登录失败： " + err.message)
+            })
         } catch (err: any) {
           console.log(err.message)
         }
       })
   }
 
-  const items: MenuProps['items'] = [
+  const items: MenuProps["items"] = [
     {
-      key: '1',
-      label: (
-        <div onClick={async () => logout()}>
-          退出登录
-        </div>
-      ),
+      key: "1",
+      label: <div onClick={async () => logout()}>退出登录</div>,
     },
-  ];
-  return <div className={csn(style.main, "flex a-center j-between")}>
-    <div className={csn(style.home, "flex a-center j-center")}>
-      <div className={style.logo} onClick={e => {
-        match(location.search("/inspect/patient/") > -1)
-          .with(true, () => {
-            message.error("禁止跳转，请按照扫描步骤结束检查")
-          })
-          .otherwise(() => {
-            setLocation("/home")
-          })
-      }}>
-        <img src={LogoImg} />
+    // {
+    //   key: "2",
+    //   label: <div>切换操作医师</div>,
+    // },
+  ]
+  return (
+    <div className={csn(style.main, "flex a-center j-between")}>
+      <div className={csn(style.home, "flex a-center j-center")}>
+        <div
+          className={style.logo}
+          onClick={(e) => {
+            match(location.search("/inspect/patient/") > -1)
+              .with(true, () => {
+                message.error("禁止跳转，请按照扫描步骤结束检查")
+              })
+              .otherwise(() => {
+                setLocation("/home")
+              })
+          }}
+        >
+          <img src={LogoImg} />
+        </div>
+      </div>
+      <div className={style.user}>
+        <Dropdown menu={{ items }}>
+          <UserIcon />
+        </Dropdown>
       </div>
     </div>
-    <div className={style.user}>
-      <Dropdown menu={{ items }} >
-        <UserIcon />
-      </Dropdown>
-    </div>
-  </div>
+  )
 }
