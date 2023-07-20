@@ -149,6 +149,7 @@
   .printImg {
     position: absolute;
     transform: scale(0.5);
+    margin-top: 11%;
   }
 }
 .printParams {
@@ -260,6 +261,7 @@
   min-height: 84.2rem;
   font-size: 1.2rem;
   line-height: inherit;
+  padding: 2rem 2.4rem;
   .hospital {
     font-size: 2.2rem;
     line-height: 3rem;
@@ -285,7 +287,7 @@
       font-size: 1.4rem;
       line-height: 2.2rem;
       font-weight: 600;
-      margin: 0.6rem 0;
+      margin: 0.6rem 0 0;
     }
     .base {
       .item {
@@ -293,6 +295,10 @@
         font-size: 1.2rem;
         line-height: 2rem;
         margin-bottom: 0.4rem;
+        &:nth-last-child(1),
+        &:nth-last-child(2) {
+          margin-bottom: 0.2rem;
+        }
       }
       .row {
         position: relative;
@@ -345,12 +351,18 @@
     &.remarks {
       font-weight: 600;
       padding-bottom: 0.4rem;
+      .title {
+        width: 4.5rem;
+      }
       .desc {
+        flex: 1;
         font-weight: 400;
+        font-size: 1.2rem;
+        line-height: 2rem;
       }
     }
     .item {
-      margin-bottom: 1.6rem;
+      margin-bottom: 1rem;
       .itemLeft {
         padding-top: 1.6rem;
         .img {
@@ -465,7 +477,8 @@
   }
   .name {
     text-align: right;
-    padding-right: 10rem;
+    padding-right: 6rem;
+    font-size: 1.4rem;
   }
 }
 .printBtns {
@@ -473,5 +486,12 @@
   width: 100%;
   .btn {
     margin-right: 1.6rem;
+  }
+}
+.printModal {
+  :global {
+    .ant-modal-content {
+      padding: 0;
+    }
   }
 }
