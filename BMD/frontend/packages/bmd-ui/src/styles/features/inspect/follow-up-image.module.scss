@@ -20,6 +20,7 @@
       overflow: hidden;
       transition: all 0.2s linear;
       border-bottom: 1px solid #e7e7e7;
+      z-index: 10;
       &.show {
         overflow: visible;
         border-bottom-color: transparent;
@@ -57,6 +58,9 @@
     }
     .image {
       height: calc(100% - 5.6rem);
+      .imageBox {
+        height: 100%;
+      }
     }
   }
   :global {
@@ -77,6 +81,9 @@
           background-color: transparent !important;
         }
       }
+    }
+    .ant-empty-normal {
+      margin-block: 5rem;
     }
   }
 }

@@ -1,5 +1,6 @@
 import { tuple2 } from "@chongming/fp"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { Observable, Subject } from "rxjs"
 export function useWebGL2RenderingContext(
   init?: (gl: WebGL2RenderingContext) => void,
 ) {
@@ -46,4 +47,19 @@ export function useDrawable<
     }
   }, [gl, f])
   return state
+}
+
+export function useObservable<T>(): [
+  T | undefined,
+  React.Dispatch<React.SetStateAction<T | undefined>>,
+  Observable<T>,
+] {
+  const [state, setState] = useState<T | undefined>()
+  const subject = useMemo(() => new Subject<T>(), [])
+  useEffect(() => {
+    if (state) {
+      subject.next(state)
+    }
+  }, [state])
+  return [state, setState, subject]
 }
