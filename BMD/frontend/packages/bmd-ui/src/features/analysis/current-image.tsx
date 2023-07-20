@@ -15,7 +15,7 @@ export const CurrentImage: FC<{
       <div className={style.theme}>
         <div className={csn(style.title, style.active)}>当前影像</div>
       </div>
-      <div className={style.image}>
+      <div className={csn(style.image, style.border)}>
         <Viewer
           tileId={scanId}
           image={image}
