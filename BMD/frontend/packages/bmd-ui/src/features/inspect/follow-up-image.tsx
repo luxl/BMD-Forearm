@@ -97,6 +97,8 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
     )
   }, [selectedStudyScanImageId, selectedStudyScanId, images])
 
+  
+
   useEffect(() => {
     const getStudyItem = async () => {
       return await studyApiClient.getStudyItem({ params: { id: studyId } })
