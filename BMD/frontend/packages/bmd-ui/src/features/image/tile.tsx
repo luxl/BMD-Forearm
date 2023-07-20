@@ -458,9 +458,10 @@ export const TileComponent = ({
 
           const lt = toWorld(b.leftTop)
           const rb = toWorld(b.rightBottom)
-          const w = Math.abs(lt[0] - rb[0])
-          const l = Math.abs(lt[2] - rb[2])
+          const w = parseFloat(Math.abs(lt[0] - rb[0]).toFixed(1))
+          const l = parseFloat(Math.abs(lt[2] - rb[2]).toFixed(1))
 
+          console.log(w, l)
           updateProtocolByScanParital(tileId, {
             scanLengthMm: l,
             scanWidthMm: w,
