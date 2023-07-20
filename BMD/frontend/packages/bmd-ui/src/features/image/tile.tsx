@@ -53,7 +53,14 @@ export enum OutsideBodyValue {
   OutSideBodyCtvalue = "1000.0",
   OutSideBodyPetvalue = "0.0",
 }
-
+interface TileTransform {
+  clipClient: mat4
+  clipWorld: mat4
+  clientClip: mat4
+  worldClip: mat4
+  worldClient: mat4
+  clientWorld: mat4
+}
 const MPRImageU2DrawableSpect = (gl: WebGL2RenderingContext) =>
   new MPRImage(gl, "<u2", OutsideBodyValue.OutSideBodyPetvalue)
 const MPRImageI2DrawableSpect = (gl: WebGL2RenderingContext) =>
@@ -200,7 +207,7 @@ export const TileComponent = ({
     }
   }, [tileAffine, tAffine])
 
-  const tileTransform = useMemo(() => {
+  const tileTransform = useMemo<TileTransform | undefined>(() => {
     if (!gl) {
       return undefined
     }
@@ -246,9 +253,14 @@ export const TileComponent = ({
       clientWorld,
     }
   }, [gl, camera, tileId])
+  const tileTransfrom$ = useMemo(() => new Subject<TileTransform>(), [])
+  useEffect(() => {
+    if (tileTransform) tileTransfrom$.next(tileTransform)
+  }, [tileTransform])
 
   const [fov, setFov, fov$] = useObservable<Fov>()
 
+  // TODO: no new camera
   useEffect(() => {
     // console.log(tAffine, tileTransform, tileId)
     if (tileTransform && tAffine) {
@@ -271,13 +283,14 @@ export const TileComponent = ({
         top > bottom ? top : bottom,
       )
       const b = boxToCenterSize(box)
-      updateProtocolByScanParital(tileId, {
-        scanLengthMm: b.size[1],
-        scanWidthMm: b.size[0],
-      })
+      // updateProtocolByScanParital(tileId, {
+      //   scanLengthMm: b.size[1],
+      //   scanWidthMm: b.size[0],
+      // })
       setFov((f) => new Fov(box, mat3.create()))
     }
   }, [tileId, tAffine, tileTransform])
+
   const windowColorize = useMemo(() => {
     return pipe(
       tileId,
@@ -407,6 +420,7 @@ export const TileComponent = ({
     const editing$ = drag$()
       .pipe(
         withLatestFrom(fov$),
+
         scan(
           (acc: { fov: Fov; zone: FovZone }, [cur, f]: [Drag, Fov]) => {
             return match(cur.tag)
@@ -425,16 +439,31 @@ export const TileComponent = ({
           },
           { fov: new Fov(new BoxLRTB(1, 1, 1, 1)), zone: "none" },
         ),
+        withLatestFrom(tileTransfrom$),
       )
       .subscribe(
-        (x) => {
+        ([x, tt]) => {
           if (x.zone === "none") {
             return
           }
-          const b = boxToCenterSize(x.fov.box)
+          const b = boxToDiagonal(x.fov.box)
+
+          const toWorld = (p: vec2) =>
+            pipe(
+              p,
+              (p) => vec2.transformMat3(vec2.create(), p, x.fov.modelMatix),
+              (p) =>
+                vec3.transformMat4(vec3.create(), v2ToV3(p), tt.clientWorld),
+            )
+
+          const lt = toWorld(b.leftTop)
+          const rb = toWorld(b.rightBottom)
+          const w = Math.abs(lt[0] - rb[0])
+          const l = Math.abs(lt[2] - rb[2])
+
           updateProtocolByScanParital(tileId, {
-            scanLengthMm: b.size[1],
-            scanWidthMm: b.size[0],
+            scanLengthMm: l,
+            scanWidthMm: w,
           })
           setFov(x.fov)
         },
@@ -446,7 +475,7 @@ export const TileComponent = ({
       draw$.unsubscribe()
       editing$.unsubscribe()
     }
-  }, [drag$, fov$])
+  }, [drag$, fov$, tileTransfrom$])
 
   const tileWindowLevel = useAtomValue(ViewWindowWindowLevenAtom)
 
