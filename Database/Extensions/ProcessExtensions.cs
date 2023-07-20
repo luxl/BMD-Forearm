@@ -1,6 +1,4 @@
 ﻿using LinqToDB;
-using static DataModel.AnalysisSchema;
-using static DataModel.ProcessSchema;
 
 namespace DataModel
 {
@@ -136,41 +134,23 @@ namespace DataModel
         public static Task<int> SetCancelAsync(this Process process, IDataContext db, CancellationToken cancel = default)
             => process.EndAsync("Cancel", db, cancel);
 
-        public static async Task<int> SetCancelAsync(this AnalysisProcess analysisProcess, IDataContext db, CancellationToken cancel = default)
-        {
-            var process = await analysisProcess.GetProcess(db, cancel);
-            return await process.SetCancelAsync(db, cancel);
-        }
-        public static async Task<int> SetCancelAsync(this StudyProcess studyProcess, IDataContext db, CancellationToken cancel = default)
-        {
-            var process = await studyProcess.GetProcess(db, cancel);
-            return await process.SetCancelAsync(db, cancel);
-        }
-        public static async Task<int> SetCancelAsync(this ScanProcess scanProcess, IDataContext db, CancellationToken cancel = default)
-        {
-            var process = await scanProcess.GetProcess(db, cancel);
-            return await process.SetCancelAsync(db, cancel);
-        }
+        public static Task<int> SetCancelAsync(this AnalysisProcess analysisProcess, IDataContext db, CancellationToken cancel = default)
+            => analysisProcess.EndAsync("Cancel", db, cancel);
+        public static Task<int> SetCancelAsync(this StudyProcess studyProcess, IDataContext db, CancellationToken cancel = default)
+            => studyProcess.EndAsync("Cancel", db, cancel);
+        public static Task<int> SetCancelAsync(this ScanProcess scanProcess, IDataContext db, CancellationToken cancel = default)
+            => scanProcess.EndAsync("Cancel", db, cancel);
         #endregion
         #region Finish Process
         public static Task<int> SetFinishedAsync(this Process process, IDataContext db, CancellationToken cancel = default)
             => process.EndAsync("Finished", db, cancel);
 
-        public static async Task<int> SetFinishedAsync(this AnalysisProcess analysisProcess, IDataContext db, CancellationToken cancel = default)
-        {
-            var process = await analysisProcess.GetProcess(db, cancel);
-            return await process.SetFinishedAsync(db, cancel);
-        }
-        public static async Task<int> SetFinishedAsync(this StudyProcess studyProcess, IDataContext db, CancellationToken cancel = default)
-        {
-            var process = await studyProcess.GetProcess(db, cancel);
-            return await process.SetFinishedAsync(db, cancel);
-        }
-        public static async Task<int> SetFinishedAsync(this ScanProcess scanProcess, IDataContext db, CancellationToken cancel = default)
-        {
-            var process = await scanProcess.GetProcess(db, cancel);
-            return await process.SetFinishedAsync(db, cancel);
-        }
+        public static Task<int> SetFinishedAsync(this AnalysisProcess analysisProcess, IDataContext db, CancellationToken cancel = default)
+            => analysisProcess.EndAsync("Finished", db, cancel);
+        public static Task<int> SetFinishedAsync(this StudyProcess studyProcess, IDataContext db, CancellationToken cancel = default)
+            => studyProcess.EndAsync("Finished", db, cancel);
+        public static Task<int> SetFinishedAsync(this ScanProcess scanProcess, IDataContext db, CancellationToken cancel = default)
+            => scanProcess.EndAsync("Finished", db, cancel);
         #endregion
 
         #region Get
@@ -240,13 +220,13 @@ namespace DataModel
         #region InitProcess
         public static async Task<ProcessSchema.AnalysisProcess> InitProcess(this AnalysisSchema.Analysis analysis, IDataContext db, CancellationToken cancel = default)
         {
-            var analysisProcess = new AnalysisProcess { AnalysisId = analysis.Id , Id = Guid.NewGuid() };
+            var analysisProcess = new AnalysisProcess { AnalysisId = analysis.Id, Id = Guid.NewGuid() };
             await analysisProcess.InsertAndCreateProcessToDbAsync(db, cancel);
             return analysisProcess;
         }
         public static async Task<ProcessSchema.ScanProcess> InitProcess(this ScanSchema.Scan scan, double startProsition, IDataContext db, CancellationToken cancel = default)
         {
-            var scanProcess = new ScanProcess { ScanId = scan.Id, Id = Guid.NewGuid() , StartProsition = startProsition };
+            var scanProcess = new ScanProcess { ScanId = scan.Id, Id = Guid.NewGuid(), StartProsition = startProsition };
             await scanProcess.InsertAndCreateProcessToDbAsync(db, cancel);
             return scanProcess;
         }
@@ -284,7 +264,6 @@ namespace DataModel
             await scanProcess.DeleteDbAsync(db, cancel);
             await processContext.Processes.DeleteByIdAsync(scanProcess.Id, cancel);
         }
-
         public static async Task FullDeleteByProcessIdAsync(this ITable<StudyProcess> table, Guid processId, IDataContext db, CancellationToken cancel = default)
         {
             var processContext = new ProcessSchema.DataContext(db);
@@ -332,7 +311,7 @@ namespace DataModel
         public static async Task FullDeleteByAnalysisIdAsync(this ITable<AnalysisProcess> table, Guid analysisId, CancellationToken cancel = default)
         {
             Guid? trypid = await table.Where(ap => ap.AnalysisId == analysisId).Select(ap => ap.Id).SingleOrDefaultAsync(cancel);
-            if(trypid != null)
+            if (trypid != null)
             {
                 var processContext = new ProcessSchema.DataContext(table.DataContext);
                 var pid = trypid.Value;
@@ -371,7 +350,7 @@ namespace DataModel
         {
             Guid? trySid = await table.Where(sp => sp.ScanId == scanId).Select(ap => ap.Id).SingleOrDefaultAsync(cancel);
 
-            if(trySid != null)
+            if (trySid != null)
             {
                 var processContext = new ProcessSchema.DataContext(db);
                 var sid = trySid.Value;

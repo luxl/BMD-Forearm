@@ -95,7 +95,7 @@ module Blob =
                                     DataStream = body
                                     Blob = {
                                         Id = blobId
-                                        BlobType = BlobType.Unknown
+                                        BlobType = Blob.BlobType.Unknown
                                         Description = null
                                     }
                                 }                                    
