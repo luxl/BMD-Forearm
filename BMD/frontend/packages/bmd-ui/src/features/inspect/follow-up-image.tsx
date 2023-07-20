@@ -194,6 +194,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
             setSelectedStudyScanImageId(scan[0].result.highEnergyImage)
             setSelectedStudyScanId(scan[0].id)
           } else {
+            setSelectedStudyScanImageId("")
             message.info("该检查暂无图像")
           }
         }
@@ -245,7 +246,10 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
           </div>
         </div>
         <div className={style.image}>
-          <div style={{ display: selectedStudyScanImageId ? "" : "none" }}>
+          <div
+            style={{ display: selectedStudyScanImageId ? "" : "none" }}
+            className={style.imageBox}
+          >
             <Viewer
               refreshConcern={0}
               tileId={selectedStudyScanImageId}
