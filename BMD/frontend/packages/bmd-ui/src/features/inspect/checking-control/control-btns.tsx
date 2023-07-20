@@ -34,7 +34,7 @@ const PreScanGroup: FC = () => {
   // const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
   const [isRequestStatus, setRequestStatus] = useState(false)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
-
+  const [images, setImages] = useAtom(ImageDataAtom)
   return (
     <>
       <Button
@@ -44,6 +44,9 @@ const PreScanGroup: FC = () => {
         size="large"
         icon={<PlayCircleOutlined />}
         onClick={async () => {
+          setImages((prev) => {
+            return pipe(prev, D.deleteKey(currentScanId))
+          })
           setRequestStatus(true)
           const scan = pipe(
             getProtocolDetailFromResult(protocolDetails),

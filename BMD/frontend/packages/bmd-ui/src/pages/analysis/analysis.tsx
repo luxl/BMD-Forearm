@@ -1,20 +1,24 @@
+import { imageApiClient } from "@api/image-api"
 import { protocolApiClient } from "@api/protocol-api"
 import {
   CurrentAnalysisScanIdAtom,
   CurrentAnalysisScanTypeAtom,
 } from "@atoms/analysis/analysis-atom"
+import { ImageData } from "@atoms/study/protocol-scan-atom"
 import { CurrentAnalysis } from "@features/analysis/current-analysis"
 import { CurrentImage } from "@features/analysis/current-image"
 import { Params } from "@features/analysis/params"
 import { RoiTools } from "@features/analysis/roi-tools"
+import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
 import { StudyInformation } from "@features/inspect/study-information"
-import { A, F, O, pipe } from "@mobily/ts-belt"
+import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import { ProtocolItem } from "@schema/protocol/protocol-schema"
-import { ScanItem } from "@schema/protocol/scan-schema"
+import { DoubleEnergyImageSchema, ScanItem } from "@schema/protocol/scan-schema"
 import style from "@styles/pages/analysis/create-analysis.module.scss"
 import csn from "classnames"
 import { useAtom } from "jotai"
+import { unpack } from "msgpackr"
 import { FC, useEffect, useMemo, useState } from "react"
 
 export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
@@ -26,6 +30,45 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
+
+  const [images, setImages] = useState<ImageData>(D.makeEmpty())
+  const image = useMemo(() => images[currentScanId], [images, currentScanId])
+  const tileAffine = useMemo(() => {
+    if (!!image) {
+      return image.meta.affine
+    } else {
+      return undefined
+    }
+  }, [image])
+
+  // query image
+  useEffect(() => {
+    if (images[currentScanId]) {
+      return
+    }
+
+    pipe(
+      currentScanId,
+      O.match(async (scanId) => {
+        await imageApiClient
+          .getDoubleEnergyImageData({
+            params: { scanId: scanId },
+            responseType: "arraybuffer",
+          })
+          .then((img) => {
+            try {
+              const t = doubleEnergyImageToImageState(
+                DoubleEnergyImageSchema.parse(unpack(img)),
+              )
+              setImages((prev) => pipe(prev, D.set(scanId, t)))
+            } catch (e) {
+              console.error("parse double energy failed", e)
+            }
+          })
+          .catch((e) => console.error("get image failed", e))
+      }, F.ignore),
+    )
+  }, [currentScanId, images])
 
   useEffect(() => {
     const getProtocolDetail = async () => {
@@ -117,7 +160,11 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
       <div className={style.content}>
         <div className={csn(style.top, "flex a-center")}>
           <div className={style.auxiliary}>
-            <CurrentImage scanId={currentScanId} />
+            <CurrentImage
+              scanId={currentScanId}
+              image={image}
+              tileAffine={tileAffine}
+            />
           </div>
           <div className={style.followUp}>
             <CurrentAnalysis studyId={studyId} protocolId={protocolId} />
