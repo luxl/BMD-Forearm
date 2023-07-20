@@ -60,7 +60,7 @@ public class TestController : ControllerBase
                 dataStream: stream,
                 blob: new(
                     id: Guid.NewGuid(),
-                    blobType: BlobType.Unknown,
+                    blobType: DataModel.Types.Blob.BlobType.Unknown,
                     description: null
                 )
             ), cancel);

@@ -4,6 +4,7 @@ using System.Reactive.Subjects;
 using BMD.Scan;
 using BMDControlClient;
 using DataModel;
+using Microsoft.OpenApi.Extensions;
 using Storage;
 
 namespace BMD.Recon;
@@ -144,7 +145,7 @@ public class ReconService: IReconFlow
                 new ImageSchema.Image
                 {
                     Id = Guid.Empty,
-                    DataType = "<i2"
+                    DataType = DataModel.Types.Image.DataType.SmallEndianInt16.GetDisplayName()
                 },
                 new ImageSchema.ImageAffine
                 {

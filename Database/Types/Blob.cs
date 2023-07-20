@@ -1,4 +1,4 @@
-﻿namespace DataModel.Types
+﻿namespace DataModel.Types.Blob
 {
     public enum BlobType
     {

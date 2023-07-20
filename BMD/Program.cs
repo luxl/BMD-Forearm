@@ -98,7 +98,6 @@ Func<DataOptions, DataOptions> dbConfig = new((options) =>
     return options.UsePostgreSQL(connStr);
 });
 
-
 builder.Services.AddLinqToDBContext<BmdDb>((provicer, option) => dbConfig(option));
 
 builder.Services.AddTransient(typeof(DataConnection), typeof(BmdDb));
@@ -166,6 +165,7 @@ builder.Services.AddScanControlService();
 builder.Services.AddReconService();
 builder.Services.AddImageQueryService();
 
+builder.Services.AddSingleton<ImageFormatTransformService>();
 // signalR
 builder.Services.AddSignalR().AddMessagePackProtocol(options =>
 {
