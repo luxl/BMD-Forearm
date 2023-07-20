@@ -95,7 +95,7 @@ export function initCornerInfoSPECT() {
     softwareVersion: "Pokemon",
     modality: "SPECT",
     position: "(0.0,0.0,0.0)",
-    value: "Value:0.00",
+    // value: "Value:0.00",
     patientPosture: "HFS",
     FOV: "500mm",
   };

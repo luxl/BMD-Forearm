@@ -3,7 +3,11 @@ import { filter as doFilter, F as f$ } from "@api/db-filter"
 import { studyApiClient } from "@api/study-api"
 import { CurrentAnalysisScanTypeAtom } from "@atoms/analysis/analysis-atom"
 import { A, F, O, pipe } from "@mobily/ts-belt"
-import { StudyItem, StudyProtocolItem, studyItemSchema } from "@schema/study/study-item-schema"
+import {
+  StudyItem,
+  StudyProtocolItem,
+  studyItemSchema,
+} from "@schema/study/study-item-schema"
 import style from "@styles/features/analysis/history-images.module.scss"
 import { Button, Empty, Table, Tooltip, message } from "antd"
 import { ColumnsType } from "antd/es/table"
@@ -15,7 +19,7 @@ import { match } from "ts-pattern"
 
 type DataType = { key: string } & StudyItem
 
-export const HistoryImages: FC<{ studyId: string, }> = ({ studyId, }) => {
+export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
   const [showStudyListStatus, setStudyListStatus] = useState(false)
   const [studyList, setStudyList] = useState<DataType[]>([])
   const [scanTypes, setScanTypes] = useState<string[]>([])
@@ -24,59 +28,71 @@ export const HistoryImages: FC<{ studyId: string, }> = ({ studyId, }) => {
   const currentScanType = useAtomValue(CurrentAnalysisScanTypeAtom)
   const [selectedStudyScanImageId, setSelectedStudyScanImageId] = useState("")
 
-
   useEffect(() => {
     const getStudyItem = async () => {
       return await studyApiClient.getStudyItem({ params: { id: studyId } })
     }
-    getStudyItem().then(data => {
-      const scanTypes = pipe(
-        data.protocols,
-        O.fromNullable,
-        O.flatMap(A.head),
-        O.flatMap(s => s.scans?.flatMap(v => v.type ? v.type : "")),
-        O.getWithDefault([] as string[]),
-        F.toMutable
-      )
-      setScanTypes(scanTypes)
-      setPatientId(data.patientId)
-    }).catch(err => console.log(err.message))
+    getStudyItem()
+      .then((data) => {
+        const scanTypes = pipe(
+          data.protocols,
+          O.fromNullable,
+          O.flatMap(A.head),
+          O.flatMap((s) => s.scans?.flatMap((v) => (v.type ? v.type : ""))),
+          O.getWithDefault([] as string[]),
+          F.toMutable,
+        )
+        setScanTypes(scanTypes)
+        setPatientId(data.patientId)
+      })
+      .catch((err) => console.log(err.message))
   }, [studyId])
 
   useEffect(() => {
     const getStudyList = async () => {
       const data = doFilter(studyItemSchema)
-        .Where((p,$) => patientId ? $(p.patientId, "==", patientId) : $(f$.true))
-        .Where((p,$) => studyId ? $(p.id, "!=", studyId) : $(f$.true))
+        .Where((p, $) =>
+          patientId ? $(p.patientId, "==", patientId) : $(f$.true),
+        )
+        .Where((p, $) => (studyId ? $(p.id, "!=", studyId) : $(f$.true)))
         .Done()
-      return await studyApiClient.getStudyList(data, { queries: { containScanResult: true } })
+      return await studyApiClient.getStudyList(data, {
+        queries: { containScanResult: true },
+      })
     }
-    getStudyList().then(data => {
-      const list = pipe(
-        data.value,
-        A.filter(s => {
-          const scanModes = s.protocols?.flatMap(v => v.scans?.flatMap(s => s.type))
-          if (!scanModes) return false
-          return match(pipe(scanTypes, A.intersection(scanModes), A.isNotEmpty))
-            .with(true, () => true).otherwise(() => false)
-        }),
-      )
-      const x = pipe(
-        list,
-        A.map((s) => {
-          return {
-            key: s.id,
-            ...s
-          }
-        }),
-        F.toMutable
-      )
-      setStudyList(x)
-    }).catch(err => console.log(err.message))
+    getStudyList()
+      .then((data) => {
+        const list = pipe(
+          data.value,
+          A.filter((s) => {
+            const scanModes = s.protocols?.flatMap(
+              (v) => v.scans?.flatMap((s) => s.type),
+            )
+            if (!scanModes) return false
+            return match(
+              pipe(scanTypes, A.intersection(scanModes), A.isNotEmpty),
+            )
+              .with(true, () => true)
+              .otherwise(() => false)
+          }),
+        )
+        const x = pipe(
+          list,
+          A.map((s) => {
+            return {
+              key: s.id,
+              ...s,
+            }
+          }),
+          F.toMutable,
+        )
+        setStudyList(x)
+      })
+      .catch((err) => console.log(err.message))
   }, [patientId])
 
   const setRowClassName = (record: DataType) => {
-    return selectedStudyId === record.id ? 'selectedRow' : '';
+    return selectedStudyId === record.id ? "selectedRow" : ""
   }
   const onClickRow = (record: DataType) => {
     return {
@@ -85,11 +101,15 @@ export const HistoryImages: FC<{ studyId: string, }> = ({ studyId, }) => {
         const scan = pipe(
           record.protocols,
           O.fromNullable,
-          O.flatMap(A.flatMap(s => s.scans?.filter(v => v.type === currentScanType))),
+          O.flatMap(
+            A.flatMap(
+              (s) => s.scans?.filter((v) => v.type === currentScanType),
+            ),
+          ),
           O.flatMap(A.head),
         )
         if (scan && scan.result) {
-          setSelectedStudyScanImageId(scan.result.image3DId)
+          setSelectedStudyScanImageId(scan.result.highEnergyImage ?? "")
         } else {
           message.info("暂无图像")
         }
@@ -97,76 +117,116 @@ export const HistoryImages: FC<{ studyId: string, }> = ({ studyId, }) => {
     }
   }
 
-  return <div className={style.main}>
-    <div className={csn(style.left, showStudyListStatus ? style.show : "", studyList.length === 0 ? "hidden" : "")}>
-      <div className={csn(style.tableBox, showStudyListStatus ? style.showTable : "", "flex ")}>
-        <div className={csn(style.table, !showStudyListStatus ? style.hiddenScrollbar : "",)}>
-          <Table
-            columns={columns}
-            dataSource={studyList}
-            showHeader={false}
-            pagination={false}
-            size="large"
-            onRow={onClickRow}
-            rowClassName={setRowClassName}
-          />
+  return (
+    <div className={style.main}>
+      <div
+        className={csn(
+          style.left,
+          showStudyListStatus ? style.show : "",
+          studyList.length === 0 ? "hidden" : "",
+        )}
+      >
+        <div
+          className={csn(
+            style.tableBox,
+            showStudyListStatus ? style.showTable : "",
+            "flex ",
+          )}
+        >
+          <div
+            className={csn(
+              style.table,
+              !showStudyListStatus ? style.hiddenScrollbar : "",
+            )}
+          >
+            <Table
+              columns={columns}
+              dataSource={studyList}
+              showHeader={false}
+              pagination={false}
+              size="large"
+              onRow={onClickRow}
+              rowClassName={setRowClassName}
+            />
+          </div>
+          <Button
+            className={style.btn}
+            type="text"
+            onClick={() => setStudyListStatus(!showStudyListStatus)}
+          >
+            {!showStudyListStatus ? <DownOutlined /> : <UpOutlined />}
+          </Button>
         </div>
-        <Button className={style.btn} type="text"
-          onClick={() => setStudyListStatus(!showStudyListStatus)}>
-          {!showStudyListStatus ? <DownOutlined /> : <UpOutlined />}
-        </Button>
+      </div>
+      <div className={style.image}>
+        {selectedStudyScanImageId ? (
+          <div>图像</div>
+        ) : (
+          <Empty
+            className={style.empty}
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+          ></Empty>
+        )}
       </div>
     </div>
-    <div className={style.image}>
-      {selectedStudyScanImageId ?
-        <div>图像</div> :
-        <Empty className={style.empty} image={Empty.PRESENTED_IMAGE_SIMPLE}></Empty>
-      }
-    </div>
-  </div>
+  )
 }
 const columns: ColumnsType<DataType> = [
   {
-    title: '检查项目',
-    dataIndex: 'protocols',
-    key: 'protocols',
+    title: "检查项目",
+    dataIndex: "protocols",
+    key: "protocols",
     width: 180,
-    render: (protocols: StudyProtocolItem[]) => <div>
-      <Tooltip title={protocols.flatMap(v => v.scans?.flatMap(v => v.name)).join("+")}>
-        <div className={style.scanName}>{protocols.flatMap(v => v.scans?.flatMap(v => v.name)).join("+")}</div>
-      </Tooltip>
-    </div>,
+    render: (protocols: StudyProtocolItem[]) => (
+      <div>
+        <Tooltip
+          title={protocols
+            .flatMap((v) => v.scans?.flatMap((v) => v.name))
+            .join("+")}
+        >
+          <div className={style.scanName}>
+            {protocols
+              .flatMap((v) => v.scans?.flatMap((v) => v.name))
+              .join("+")}
+          </div>
+        </Tooltip>
+      </div>
+    ),
   },
   {
-    title: '受检时间',
-    dataIndex: 'createdAt',
-    key: 'createdAt',
+    title: "受检时间",
+    dataIndex: "createdAt",
+    key: "createdAt",
     render: (createdAt) => {
-      return <div>{createdAt ? DateTime.fromISO(createdAt).toFormat('yyyy/LL/dd') : "_"}</div>
-    }
+      return (
+        <div>
+          {createdAt ? DateTime.fromISO(createdAt).toFormat("yyyy/LL/dd") : "_"}
+        </div>
+      )
+    },
   },
   {
-    title: '受检年龄',
-    dataIndex: 'patientAge',
-    key: 'patientAge',
+    title: "受检年龄",
+    dataIndex: "patientAge",
+    key: "patientAge",
     render: (age) => {
       return <div>{age + "Y"}</div>
-    }
+    },
   },
   {
-    title: '身高',
-    dataIndex: 'patientHight',
-    key: 'patientHight',
+    title: "身高",
+    dataIndex: "patientHight",
+    key: "patientHight",
     render: (patientHight) => {
       return <div>{patientHight + "cm"}</div>
-    }
+    },
   },
   {
-    title: '体重',
-    dataIndex: 'patientWeight',
-    key: 'patientWeight',
+    title: "体重",
+    dataIndex: "patientWeight",
+    key: "patientWeight",
     render: (patientWeight) => {
       return <div>{patientWeight + "kg"}</div>
-    }
+    },
   },
-];
+]

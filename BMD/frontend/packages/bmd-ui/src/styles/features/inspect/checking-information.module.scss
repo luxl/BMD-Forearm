@@ -60,6 +60,10 @@
         width: 50%;
         margin-bottom: 1.2rem;
         line-height: 2.2rem;
+        &:nth-last-child(1),
+        &:nth-last-child(2) {
+          margin-bottom: 0;
+        }
         font-size: 1.4rem;
         &::before {
           position: absolute;

@@ -1,4 +1,4 @@
-import { DrawTargetTile, texture$ } from "@chongming/imagew"
+import { DrawTargetTile, drawable$, texture$ } from "@chongming/imagew"
 import { MPRImage } from "./mpr-image"
 import { ColorMapType, colorize } from "./colormap"
 import {
@@ -21,14 +21,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { D, O, pipe } from "@mobily/ts-belt"
 import { initialSampleCamera } from "./camera-affine"
 import { Subject } from "rxjs"
-import { ViewingStudyInfoAtom } from "@atoms/viewing/study-info-atom"
 import { CornerInfo, initCornerInfoSPECT } from "./corner-info/cornor-info"
 import { getInfoCollection } from "./corner-info/utils"
-import moment from "moment"
 import { infosElement } from "./corner-info/info-position"
 import { ScoutImage2DCorrectGetValue } from "./scout-image2D-corrected-get-value"
 import { useDrawable } from "./rx-hook"
 import { CameraRecordAtom } from "@atoms/study/protocol-scan-atom"
+import { useDebounceEffect } from "ahooks"
+import { DrawCurve } from "./CurveShader"
 
 export enum OutsideBodyValue {
   OutSideBodyCtvalue = "1000.0",
@@ -43,6 +43,7 @@ const MPRImageU2DrawableCT = (gl: WebGL2RenderingContext) =>
   new MPRImage(gl, "<u2", OutsideBodyValue.OutSideBodyCtvalue)
 const MPRImageI2DrawableCT = (gl: WebGL2RenderingContext) =>
   new MPRImage(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
+const fovDrawable = (gl: WebGL2RenderingContext) => new DrawCurve(gl)
 const MPRImageI2Drawable2D = (gl: WebGL2RenderingContext) =>
   new ScoutImage2DCorrectGetValue(
     gl,
@@ -124,27 +125,29 @@ export const TileComponent = ({
   tileAffine,
   defaultDirection,
   refreshConcern,
+  cameraScale = vec2.fromValues(1.0, 1.0),
 }: {
   gl: WebGL2RenderingContext | null
   tileId: string
-  image: ImageState
+  image: ImageState | undefined
   tileAffine: mat4
   defaultDirection: "X" | "Y" | "Z" | "volume"
   refreshConcern: number
+  cameraScale?: vec2
 }) => {
   const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect)
   const MPRI2SPECT = useDrawable(gl, MPRImageI2DrawableSpect)
   const MPRU2CT = useDrawable(gl, MPRImageU2DrawableCT)
   const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT)
+  const fovDraw = useDrawable(gl, fovDrawable)
+
+  const [scale, setScale] = useState(cameraScale)
 
   const [viewWindowColorize, setViewWindowColorize] = useAtom(
     ViewWindowColorizeAtom,
   )
-  const [windowRebuild, setWindowRebuild] = useAtom(ViewWindowRebuildAtom)
-
   const [cameras, setCameras] = useAtom(CameraRecordAtom)
 
-  const studyInfo = useAtomValue(ViewingStudyInfoAtom)
   const windowColorize = useMemo(() => {
     return pipe(
       tileId,
@@ -189,6 +192,7 @@ export const TileComponent = ({
 
   const imageTexture = useMemo(() => {
     if (gl && image) {
+      console.log(image)
       return {
         meta: image.meta,
         texture: texture(
@@ -209,7 +213,7 @@ export const TileComponent = ({
   }, [gl, image])
 
   useEffect(() => {
-    if (imageTexture) {
+    if (imageTexture && scale && tileAffine) {
       const pixelsize = imageTexture.meta.pixelSize
       const p = match(defaultDirection)
         .with("X", () => pixelsize[0])
@@ -218,18 +222,16 @@ export const TileComponent = ({
         .with("volume", () => 1000)
         .exhaustive()
       const camera = initialSampleCamera(
-        1.0,
+        scale,
         defaultDirection,
         p,
         imageTexture.order,
         tileAffine,
         imageTexture.meta.pixelSize,
       )
-      console.log("camera", camera)
-
       setCameras((cs) => ({ ...cs, [tileId]: camera }))
     }
-  }, [imageTexture, tileAffine])
+  }, [imageTexture, tileAffine, scale])
 
   const camera = useMemo(() => cameras[tileId], [cameras])
 
@@ -248,7 +250,7 @@ export const TileComponent = ({
     const currentTileWindow = pipe(
       tileWindowLevel,
       D.get(tileId),
-      O.getWithDefault({ min: 0, max: 1000 }),
+      O.getWithDefault({ min: 0, max: 300 }),
     )
     return currentTileWindow
   }, [tileWindowLevel])
@@ -260,6 +262,7 @@ export const TileComponent = ({
     () => getInfoCollection(infoState),
     [infoState],
   )
+
   useEffect(() => {
     setInfoState((s) => ({ ...s, instance: "影像不用于诊断" }))
   }, [])
@@ -273,150 +276,90 @@ export const TileComponent = ({
   }, [Imagewindow])
 
   useEffect(() => {
-    const modality = image.modality
-    const o = parseImageOrder(image.meta, modality, image.buffer.byteLength)
-    const s = image.meta.shape
-    const shape =
-      o.orderNumber === 2
-        ? `Size: ${s[0]} * ${s[1]}`
-        : o.orderNumber === 1
-        ? `Size: ${s[0]} * ${s[2]}`
-        : `Size: ${s[1]} * ${s[2]}`
-    setInfoState((s) => ({ ...s, modality, shape }))
+    if (image) {
+      const modality = image.modality
+      const o = parseImageOrder(image.meta, modality, image.buffer.byteLength)
+      const s = image.meta.shape
+      const shape =
+        o.orderNumber === 2
+          ? `Size: ${s[0]} * ${s[1]}`
+          : o.orderNumber === 1
+          ? `Size: ${s[0]} * ${s[2]}`
+          : `Size: ${s[1]} * ${s[2]}`
+      setInfoState((s) => ({ ...s, modality, shape }))
+    } else {
+      setInfoState((s) => pipe(s, D.deleteKeys(["modality", "shape"])))
+    }
   }, [image])
 
-  useEffect(() => {
-    if (studyInfo) {
-      function calculateAge(birthday: Date | string): string {
-        return (
-          Math.ceil(
-            moment.duration(moment().diff(birthday)).asYears(),
-          ).toString() + "Y"
+  useDebounceEffect(
+    () => {
+      if (!gl) {
+        return
+      }
+      const draw = (gl: WebGL2RenderingContext) => {
+        const t = DrawTargetTile.fromId(gl, tileId)
+        if (!t) {
+          return
+        }
+
+        if (!MPRU2SPECT || !MPRI2SPECT || !MPRI2CT || !MPRU2CT) {
+          return
+        }
+
+        if (!imageTexture) {
+          return
+        }
+
+        if (!camera) {
+          return
+        }
+        if (!colorMap) {
+          return
+        }
+
+        const drawable = match([imageTexture.meta.dataType, imageTexture.type])
+          .with(["<i2", P.union("spect", "pet")], () => MPRI2SPECT)
+          .with(["<i2", "ct"], () => MPRI2CT)
+          .with(["<u2", P.union("pet", "spect")], () => MPRU2SPECT)
+          .with(["<u2", "ct"], () => MPRU2CT)
+          .otherwise(() => MPRI2CT)
+
+        drawable.draw(
+          t,
+          camera,
+          imageTexture.meta,
+          Imagewindow,
+          imageTexture.texture,
+          colorMap,
+          tileAffine,
         )
       }
-      function toUndefiend<T>(x: T | null) {
-        return x ? x : undefined
-      }
-      const patientName = toUndefiend(studyInfo.patient_info.name)
-      const patientId = toUndefiend(studyInfo.patient_info.patient_id)
-      const patientBirthday = toUndefiend(
-        studyInfo.patient_info.birthday?.toString(),
-      )
-      const patientAge = studyInfo.patient_info.birthday
-        ? calculateAge(studyInfo.patient_info.birthday.toString())
-        : ""
-      const patientSex = toUndefiend(studyInfo.study_info.patient_sex)
-
-      setInfoState((s) => ({
-        ...s,
-        patientName,
-        patientId,
-        patientBirthday,
-        patientAge,
-        patientSex,
-      }))
-    }
-  }, [studyInfo])
-
-  useEffect(() => {
-    if (!gl) {
-      return
-    }
-    const draw = (gl: WebGL2RenderingContext) => {
       const t = DrawTargetTile.fromId(gl, tileId)
       if (!t) {
         return
       }
 
-      if (!MPRU2SPECT || !MPRI2SPECT || !MPRI2CT || !MPRU2CT) {
-        return
-      }
+      t.asDrawTarget()
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+      draw(gl)
+    },
+    [
+      gl,
+      camera,
+      imageTexture,
+      MPRI2SPECT,
+      MPRI2CT,
+      MPRU2SPECT,
+      MPRU2CT,
+      Imagewindow,
+      colorMap,
+      refreshConcern,
+    ],
+    { wait: 16 },
+  )
 
-      if (!imageTexture) {
-        return
-      }
-      // t.clear();
-
-      const sampleCamera = camera
-      if (!sampleCamera) {
-        return
-      }
-
-      if (imageTexture.meta.dataType === "<i2") {
-        if (imageTexture.type === "spect" || imageTexture.type === "pet") {
-          if (colorMap) {
-            MPRI2SPECT.draw(
-              t,
-              sampleCamera,
-              imageTexture.meta,
-              Imagewindow,
-              imageTexture.texture,
-              colorMap,
-            )
-          }
-        } else {
-          if (colorMap) {
-            MPRI2CT.draw(
-              t,
-              sampleCamera,
-              imageTexture.meta,
-              Imagewindow,
-              imageTexture.texture,
-              colorMap,
-            )
-          }
-        }
-      } else if (imageTexture.meta.dataType === "<u2") {
-        if (imageTexture.type === "spect" || imageTexture.type === "pet") {
-          if (colorMap) {
-            MPRU2SPECT.draw(
-              t,
-              sampleCamera,
-              imageTexture.meta,
-              Imagewindow,
-              imageTexture.texture,
-              colorMap,
-            )
-          }
-        } else {
-          if (colorMap) {
-            MPRU2CT.draw(
-              t,
-              sampleCamera,
-              imageTexture.meta,
-              Imagewindow,
-              imageTexture.texture,
-              colorMap,
-            )
-          }
-        }
-      }
-    }
-    const t = DrawTargetTile.fromId(gl, tileId)
-    if (!t) {
-      return
-    }
-
-    t.asDrawTarget()
-    // gl.clearColor(0, 0, 0, 0)
-    // gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-    draw(gl)
-  }, [
-    gl,
-    camera,
-    imageTexture,
-    MPRI2SPECT,
-    MPRI2CT,
-    MPRU2SPECT,
-    MPRU2CT,
-    Imagewindow,
-    colorMap,
-    refreshConcern,
-  ])
-
-  useEffect(() => {
-    console.log("initial")
-  }, [])
   const worldLayer = useCallback(
     (p: vec3) => {
       if (!gl) {
@@ -453,16 +396,41 @@ export const TileComponent = ({
       onClick={() => {
         // setSelectedTile(this.tileId);
       }}
+      onPointerMove={(move) => {
+        if (!gl) {
+          return
+        }
+        const t = DrawTargetTile.fromId(gl, tileId)
+        if (!t) {
+          return
+        }
+        if (!camera) {
+          return
+        }
+        const clientClip = mat4.create()
+        mat4.invert(clientClip, t.clipClientMatrix())
+        const clientWorld = mat4.create()
+        mat4.mul(clientWorld, camera.clipWorld(t), clientClip)
+
+        const client = vec3.fromValues(move.clientX, move.clientY, 0)
+        const world = vec3.create()
+        vec3.transformMat4(world, client, clientWorld)
+        const position = `(${world[0].toFixed(2)},${world[1].toFixed(
+          2,
+        )},${world[2].toFixed(2)})`
+        setInfoState((s) => ({ ...s, position }))
+      }}
     >
       {infosElement(infoCollection.bottomLeft)}
       {infosElement(infoCollection.bottomRight)}
+      {infosElement(infoCollection.bottom)}
 
       {/* {infosElement(infoCollection.topLeft)}
       {infosElement(infoCollection.topRight)}
       {infosElement(infoCollection.top)}
       {infosElement(infoCollection.left)}
       {infosElement(infoCollection.right)}
-      {infosElement(infoCollection.bottom)} */}
+ */}
     </div>
   )
 }

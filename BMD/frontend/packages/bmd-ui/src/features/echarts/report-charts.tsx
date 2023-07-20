@@ -1,36 +1,36 @@
-import * as echarts from "echarts";
-import React, { useEffect, useRef } from 'react';
 import type { ECharts } from "echarts"
-import { init, getInstanceByDom } from "echarts";
+import * as echarts from "echarts"
+import { getInstanceByDom, init } from "echarts"
+import { useEffect, useRef } from "react"
 
-type EChartsOption = echarts.EChartsOption;
+type EChartsOption = echarts.EChartsOption
 
 export default function ReportCharts() {
-  const chartRef = useRef<HTMLDivElement>(null);
-  let option: EChartsOption;
+  const chartRef = useRef<HTMLDivElement>(null)
+  let option: EChartsOption
   option = {
     title: {
       text: "骨密度仪参考：腰椎1",
-      left: 'center',
+      left: "center",
       textStyle: {
-        fontSize: 9,
+        fontSize: 12,
       },
     },
     tooltip: {
       show: true,
-      trigger: 'axis',
+      trigger: "axis",
       axisPointer: {
-        type: 'line'
+        type: "line",
       },
     },
     xAxis: {
       min: 20,
-      type: 'value',
+      type: "value",
       nameLocation: "middle",
       position: "bottom",
       interval: 10,
       splitLine: {
-        show: false
+        show: false,
       },
       axisLine: {
         show: true,
@@ -42,14 +42,18 @@ export default function ReportCharts() {
       },
     },
     grid: {
-      left: '25px',
-      right: '20px',
-      bottom: '20px',
-      top: '20px',
+      left: "25px",
+      right: "20px",
+      bottom: "20px",
+      top: "45px",
     },
     yAxis: [
       // @ts-ignore
       {
+        name: "BMD(g/cm2)",
+        nameTextStyle: {
+          fontSize: 8,
+        },
         type: "value",
         min: 0.433,
         splitLine: {
@@ -59,7 +63,7 @@ export default function ReportCharts() {
           show: true,
         },
         axisPointer: {
-          snap: true
+          snap: true,
         },
         axisTick: {
           show: true,
@@ -67,166 +71,242 @@ export default function ReportCharts() {
         boundaryGap: false,
       },
       {
+        name: "YA T值",
+        nameTextStyle: {
+          fontSize: 8,
+        },
         min: -5,
         max: 2,
-        type: 'value',
-        position: 'right',
+        type: "value",
+        position: "right",
         splitLine: {
-          show: false
+          show: false,
         },
         minorTick: {
           show: true,
           splitNumber: 2,
         },
-      }
+      },
     ],
     series: [
       {
-        name: 'HIGH',
-        type: 'line',
+        name: "HIGH",
+        type: "line",
         symbol: "none",
+        lineStyle: {
+          color: "rgba(0,0,0,.5)",
+          width: 1,
+        },
         data: [
-          [20, 1.156], [25, 1.156], [30, 1.156], [35, 1.156], [40, 1.156], [45, 1.156],
-          [50, 1.033], [55, 0.973], [60, 0.898], [65, 0.853], [70, 0.785], [75, 0.778],
-          [80, 0.771], [85, 0.765], [90, 0.760], [95, 0.71], [100, 0.680]],
+          [20, 1.156],
+          [25, 1.156],
+          [30, 1.156],
+          [35, 1.156],
+          [40, 1.156],
+          [45, 1.156],
+          [50, 1.033],
+          [55, 0.973],
+          [60, 0.898],
+          [65, 0.853],
+          [70, 0.785],
+          [75, 0.778],
+          [80, 0.771],
+          [85, 0.765],
+          [90, 0.76],
+          [95, 0.71],
+          [100, 0.68],
+        ],
       },
       {
-        name: 'MIDDLE',
-        type: 'line',
+        name: "MIDDLE",
+        type: "line",
         symbol: "none",
+        lineStyle: {
+          color: "rgba(0,0,0,.5)",
+          width: 1,
+        },
         data: [
-          [20, 0.992], [25, 0.992], [30, 0.992], [35, 0.992], [40, 0.992], [45, 0.992],
-          [50, 0.900], [55, 0.850], [60, 0.850], [65, 0.800], [70, 0.750], [75, 0.700],
-          [80, 0.650], [85, 0.600], [90, 0.580], [95, 0.500], [100, 0.480]],
+          [20, 0.992],
+          [25, 0.992],
+          [30, 0.992],
+          [35, 0.992],
+          [40, 0.992],
+          [45, 0.992],
+          [50, 0.9],
+          [55, 0.85],
+          [60, 0.85],
+          [65, 0.8],
+          [70, 0.75],
+          [75, 0.7],
+          [80, 0.65],
+          [85, 0.6],
+          [90, 0.58],
+          [95, 0.5],
+          [100, 0.48],
+        ],
       },
       {
-        name: 'LOW',
-        type: 'line',
+        name: "LOW",
+        type: "line",
         symbol: "none",
+        lineStyle: {
+          color: "rgba(0,0,0,.5)",
+          width: 1,
+        },
         data: [
-          [20, 0.852], [25, 0.852], [30, 0.852], [35, 0.852], [40, 0.852], [45, 0.852],
-          [50, 0.810], [55, 0.790], [60, 0.750], [65, 0.700], [70, 0.680], [75, 0.620],
-          [80, 0.560], [85, 0.500], [90, 0.480], [95, 0.470], [100, 0.460]],
-
+          [20, 0.852],
+          [25, 0.852],
+          [30, 0.852],
+          [35, 0.852],
+          [40, 0.852],
+          [45, 0.852],
+          [50, 0.81],
+          [55, 0.79],
+          [60, 0.75],
+          [65, 0.7],
+          [70, 0.68],
+          [75, 0.62],
+          [80, 0.56],
+          [85, 0.5],
+          [90, 0.48],
+          [95, 0.47],
+          [100, 0.46],
+        ],
       },
       {
         name: "YA",
         type: "line",
         yAxisIndex: 1,
-        data: [[0, 0, -5], [0, 0, -4], [0, 0, -3], [0, 0, -2], [0, 0, -1]],
+        data: [
+          [0, 0, -5],
+          [0, 0, -4],
+          [0, 0, -3],
+          [0, 0, -2],
+          [0, 0, -1],
+        ],
         markArea: {
           silent: true,
           label: {
-            color: '#333',
-            fontSize: 10
+            color: "#333",
+            fontSize: 10,
           },
           data: [
-            [{
-              yAxis: -5,
-              label: {
-                show: true,
-                position: "insideBottomLeft",
+            [
+              {
+                yAxis: -5,
+                label: {
+                  show: true,
+                  position: "insideBottomLeft",
+                },
+                itemStyle: {
+                  color: "rgb(255,0,0)",
+                  opacity: 0.8,
+                },
               },
-              itemStyle: {
-                color: 'rgb(255,0,0)',
-                opacity: 0.8,
+              {
+                yAxis: -4,
               },
-            }, {
-              yAxis: -4
-            }],
-            [{
-              yAxis: -4,
-              label: {
-                show: true,
-                position: "insideLeft",
-
+            ],
+            [
+              {
+                yAxis: -4,
+                label: {
+                  show: true,
+                  position: "insideLeft",
+                },
+                itemStyle: {
+                  color: "rgb(255,129,0)",
+                  opacity: 0.8,
+                },
               },
-              itemStyle: {
-                color: 'rgb(255,129,0)',
-                opacity: 0.8,
+              {
+                yAxis: -3,
               },
-            }, {
-              yAxis: -3,
-            }],
-            [{
-              yAxis: -3,
-              label: {
-                show: true,
-                position: "insideLeft",
-
+            ],
+            [
+              {
+                yAxis: -3,
+                label: {
+                  show: true,
+                  position: "insideLeft",
+                },
+                itemStyle: {
+                  color: "rgb(255,255,0)",
+                  opacity: 0.8,
+                },
               },
-              itemStyle: {
-                color: 'rgb(255,255,0)',
-                opacity: 0.8,
+              {
+                yAxis: -2,
               },
-            }, {
-              yAxis: -2,
-            }],
-            [{
-              yAxis: -2,
-              label: {
-                show: true,
-                position: "insideLeft",
-
+            ],
+            [
+              {
+                yAxis: -2,
+                label: {
+                  show: true,
+                  position: "insideLeft",
+                },
+                itemStyle: {
+                  color: "rgb(0,255,0)",
+                  opacity: 0.8,
+                },
               },
-              itemStyle: {
-                color: 'rgb(0,255,0)',
-                opacity: 0.8,
+              {
+                yAxis: -1,
               },
-            }, {
-              yAxis: -1,
-            }],
-            [{
-              yAxis: -1,
-              label: {
-                show: true,
-                position: "insideTopLeft",
+            ],
+            [
+              {
+                yAxis: -1,
+                label: {
+                  show: true,
+                  position: "insideTopLeft",
+                },
+                itemStyle: {
+                  color: "rgb(0,129,0)",
+                  opacity: 0.8,
+                },
               },
-              itemStyle: {
-                color: 'rgb(0,129,0)',
-                opacity: 0.8,
-              }
-            }, {
-              yAxis: 2,
-            }],
-          ]
+              {
+                yAxis: 2,
+              },
+            ],
+          ],
         },
       },
       {
-        name: 'own',
-        type: 'scatter',
-        data: [[60, 0.660]],
+        name: "own",
+        type: "scatter",
+        data: [[60, 0.66]],
         color: "#2563A5",
         symbol: "roundRect",
         symbolSize: 8,
-      }
+      },
     ],
-  };
+  }
   useEffect(() => {
     // Initialize chart
-    let chart: ECharts | undefined;
+    let chart: ECharts | undefined
     if (chartRef.current !== null) {
-      chart = init(chartRef.current);
+      chart = init(chartRef.current)
     }
     function resizeChart() {
-      chart?.resize();
+      chart?.resize()
     }
-    window.addEventListener("resize", resizeChart);
+    window.addEventListener("resize", resizeChart)
 
     // Return cleanup function
     return () => {
-      chart?.dispose();
-      window.removeEventListener("resize", resizeChart);
-    };
-  }, []);
+      chart?.dispose()
+      window.removeEventListener("resize", resizeChart)
+    }
+  }, [])
   useEffect(() => {
     if (chartRef.current !== null) {
-      const chart = getInstanceByDom(chartRef.current);
-      if (chart)
-        chart.setOption(option);
+      const chart = getInstanceByDom(chartRef.current)
+      if (chart) chart.setOption(option)
     }
-  }, [option]);
+  }, [option])
 
-  return <div style={{ width: "160px", height: "120px" }} ref={chartRef}></div>
+  return <div style={{ width: "180px", height: "140px" }} ref={chartRef}></div>
 }
-

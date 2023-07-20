@@ -9,8 +9,7 @@ import {
 } from "@atoms/viewing/view-template-atoms"
 import { ReplaySubject } from "rxjs"
 import { ImageState, TileComponent } from "./tile"
-import { mat4 } from "gl-matrix"
-import { tempImage } from "./utils"
+import { mat4, vec2 } from "gl-matrix"
 import { css } from "emotion"
 import { CameraRecord, CameraRecordAtom } from "@atoms/study/protocol-scan-atom"
 import { useWebGL2RenderingContext } from "./rx-hook"
@@ -46,11 +45,11 @@ export function Layout(
     left: 0;
     display: flex;
     background: transparent;
-    margin-left: ${singleGapRadio * 100}%;
-    padding-top: ${singleGapRadio * 100}%;
-    padding-bottom: ${singleGapRadio * 100}%;
+    // margin-left: ${singleGapRadio * 100}%;
+    // padding-top: ${singleGapRadio * 100}%;
+    // padding-bottom: ${singleGapRadio * 100}%;
     flex-wrap: wrap;
-    overflow-y: scroll;
+    overflow-y: auto;
     overflow-x: hidden;
     align-content: flex-start;
     flex: auto;
@@ -60,7 +59,7 @@ export function Layout(
     & > div {
       width: ${singleImageRadio * 100}%;
       height: ${heightRadio * 100}%;
-      padding: 0.8rem;
+      // padding: 0.8rem;
       box-sizing: border-box;
       position: relative;
     }
@@ -73,14 +72,20 @@ export interface Tile {
 }
 
 const ViewerKey = "viewer"
-const tileId = "scanning"
 
 export const Viewer: FC<{
   tileId: string
   image: ImageState | undefined
   tileAffine: mat4
   refreshConcern: number
-}> = ({ tileId = "scanning", image, tileAffine, refreshConcern }) => {
+  cameraScale?: vec2
+}> = ({
+  tileId = "scanning",
+  image,
+  tileAffine,
+  refreshConcern,
+  cameraScale = vec2.fromValues(1, 1),
+}) => {
   const [gl, setCanvas] = useWebGL2RenderingContext(GLInit)
 
   const [cameras, setCameras] = useAtom(CameraRecordAtom)
@@ -116,37 +121,29 @@ export const Viewer: FC<{
   }, [])
 
   return (
-    <>
-      <div
-        className={csn(style.mageWorkspace, "layer")}
-        data-tile-id={ViewerKey}
-        style={{ height: "859px", width: "942px" }}
-      >
-        <LayeredCanvas setCanvas={setCanvas}>
-          <div
-            ref={tileAreaRef}
-            className={csn("item", Layout(1, width, height, 1))}
-          >
-            {image ? (
-              <div
-                key={tileId.concat("_wrapper")}
-                className={"overflow-hidden"}
-              >
-                <TileComponent
-                  tileId={tileId}
-                  gl={gl}
-                  image={image}
-                  tileAffine={tileAffine}
-                  defaultDirection={"Y"}
-                  refreshConcern={refreshConcern}
-                ></TileComponent>
-              </div>
-            ) : (
-              <></>
-            )}
+    <div
+      className={csn(style.mageWorkspace, "layer")}
+      data-tile-id={ViewerKey}
+      style={{ height: "100%", width: "100%" }}
+    >
+      <LayeredCanvas setCanvas={setCanvas}>
+        <div
+          ref={tileAreaRef}
+          className={csn("item", Layout(1, width, height, 1))}
+        >
+          <div key={tileId.concat("_wrapper")} className={"overflow-hidden"}>
+            <TileComponent
+              tileId={tileId}
+              gl={gl}
+              image={image}
+              tileAffine={tileAffine}
+              defaultDirection={"Y"}
+              refreshConcern={refreshConcern}
+              cameraScale={cameraScale}
+            ></TileComponent>
           </div>
-        </LayeredCanvas>
-      </div>
-    </>
+        </div>
+      </LayeredCanvas>
+    </div>
   )
 }

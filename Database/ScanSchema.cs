@@ -57,6 +57,8 @@ namespace DataModel
             [Column("scan_length_mm")] public required double ScanLengthMm { get; set; } // double precision
             [Column("scan_width_mm")] public required double ScanWidthMm { get; set; } // double precision
             [Column("final_scan_mode_id")] public Guid? FinalScanModeId { get; set; } // uuid
+            [Column("table_start_position")] public float TableStartPosition { get; set; }
+            [Column("arm_start_position")] public float ArmStartPosition { get; set; }
         }
 
         /// <summary>
@@ -85,7 +87,7 @@ namespace DataModel
         [Table("scan_result", Schema = "scan")]
 		public class ScanResult
 		{
-			[Column("id"              )] public required Guid Id            { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 			[Column("raw_data_blob_id")] public required Guid RawDataBlobId { get; set; } // uuid
 			[Column("result_energy_image_id")] public Guid? ResultEnergyImageId { get; set; } // uuid
 		}

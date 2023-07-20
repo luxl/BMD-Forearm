@@ -39,12 +39,23 @@
       }
       .auxiliary {
         margin-right: 1.6rem;
+        height: 100%;
+        & > div {
+          height: 100%;
+        }
       }
     }
     .control {
       background: white;
       height: 16rem;
       border-radius: 6px;
+    }
+  }
+  :global {
+    .step {
+      .step-icon {
+        top: 6.5px;
+      }
     }
   }
 }

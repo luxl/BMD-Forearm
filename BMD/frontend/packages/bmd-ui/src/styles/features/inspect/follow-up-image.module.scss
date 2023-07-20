@@ -12,11 +12,11 @@
     border-radius: 6px;
     background: #f3f3f3;
     margin: 1.6rem;
-    height: calc(100vh - 38.9rem);
+    height: calc(100vh - 39.2rem);
     overflow: hidden;
     .left {
       position: relative;
-      height: 5.4rem;
+      height: 5.6rem;
       overflow: hidden;
       transition: all 0.2s linear;
       border-bottom: 1px solid #e7e7e7;
@@ -36,7 +36,7 @@
         }
         .table {
           flex: 1;
-          overflow: auto;
+          overflow-y: scroll;
           max-height: calc(100vh - 38.9rem);
           .scanName {
             width: 15rem;
@@ -47,16 +47,16 @@
           }
         }
         .hiddenScrollbar {
-          max-height: 5.4rem;
+          max-height: 5.6rem;
         }
       }
       .btn {
-        height: 5.4rem;
-        width: 5.4rem;
+        height: 5.6rem;
+        width: 5.6rem;
       }
     }
     .image {
-      height: calc(100% - 5.4rem);
+      height: calc(100% - 5.6rem);
     }
   }
   :global {
@@ -66,6 +66,9 @@
           border-bottom: none;
         }
       }
+    }
+    .ant-table-wrapper .ant-table.ant-table-middle .ant-table-tbody > tr > td {
+      padding: 13.5px 8px;
     }
     .selectedRow {
       background: $lightMain;

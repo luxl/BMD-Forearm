@@ -1,3 +1,5 @@
+using System.Reflection;
+using System.Security.Cryptography.X509Certificates;
 using BMD.DeviceControl;
 using BMD.Initial;
 using BMD.Scan;
@@ -13,15 +15,35 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
+using BMD;
+using BMD.Image;
 using BMD.Recon;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.Extensions.FileProviders;
 
-var builder = WebApplication.CreateBuilder(args);
+// var builder = WebApplication.CreateBuilder(args);
+
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    WebRootPath = "frontend_ui_dist"
+});
 
 // Add services to the container.
 builder.Services.AddMemoryCache();
 
 builder.WebHost.ConfigureKestrel(options =>
 {
+    var embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
+    var cert = X509Certificate2.CreateFromPem(
+        new StreamReader(embeddedFile.GetFileInfo("Resources/Cert/innoary.cert").CreateReadStream()).ReadToEnd()
+            .AsSpan(),
+        new StreamReader(embeddedFile.GetFileInfo("Resources/Cert/innoary.key").CreateReadStream()).ReadToEnd().AsSpan()
+    );
+    
+    // On Windows, the certificate loading inside Kestrel assumes you are always using a PFX-format certificate - PKCS12.
+    // so have to use cert.export() method, or it will fail on windows(connection closed error). stupid error in x509cert and windows
+    options.ConfigureEndpointDefaults(o => o.UseHttps(new X509Certificate2(cert.Export(X509ContentType.Pkcs12))));
     var http2 = options.Limits.Http2;
     http2.InitialConnectionWindowSize = 1024 * 1024 * 16; // 16 MB
     http2.InitialStreamWindowSize = 1024 * 1024 * 8; // 8 MB
@@ -140,6 +162,7 @@ builder.Services.AddBmdGrpcClients(builder.Configuration);
 builder.Services.AddFullBodyControlService();
 builder.Services.AddScanControlService();
 builder.Services.AddReconService();
+builder.Services.AddImageQueryService();
 
 // signalR
 builder.Services.AddSignalR().AddMessagePackProtocol(options =>
@@ -155,11 +178,23 @@ var app = builder.Build();
 
 if (app.Environment.IsProduction())
 {
+    var embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
+    var wwwRootFiles = new EmbeddedProviderWithPath(embeddedFile, "frontend_ui_dist");
     // 'UseDefaultFiles' will default to use 'index.html', should before 'UseStaticFiles'
-    app.UseDefaultFiles();
-    app.UseStaticFiles();
+    app.UseDefaultFiles(new DefaultFilesOptions
+    {
+        FileProvider = wwwRootFiles,
+    });
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = wwwRootFiles,
+    });
+
     // this line is important, or the page will be 404 if you refresh pages when serving static files in wwwroot
-    app.MapFallbackToFile("index.html");
+    app.MapFallbackToFile("index.html", new StaticFileOptions
+    {
+        FileProvider = wwwRootFiles,
+    });
 }
 
 
@@ -219,7 +254,7 @@ else
 }
 
 // warm up services
-app.Services.GetService <ImagePusher>();
+app.Services.GetService<ImagePusher>();
 app.Services.GetService<ScanEventPusher>();
 app.Services.GetService<ScanDataHandler>();
 

@@ -76,7 +76,7 @@ export const CurrentScanStatusAtom = atom(
       .with(
         ["relocating", "failed"],
         ["relocating", "succeed"],
-        () => "locating" as ScanStatus,
+        () => "relocating" as ScanStatus,
       )
       .otherwise(() => status)
     const s = pipe(get(ScanStatusAtom), D.set(scanId, newStatus))
@@ -135,14 +135,16 @@ export const UpdateProtocolByScanAtom = atom(
 export const AllProtocolTemplateAtom = atom<ProtocolItem[]>([])
 
 export const resetScanAtom = atom(null, (get, set) => {
+  set(SelectedScanIdAtom, RESET)
   set(CurrentScanIdAtom, RESET)
   set(ScanStatusAtom, RESET)
   set(ProtocolDetailsAtom, RESET)
+  set(ImageDataAtom, RESET)
 })
 
 export type ImageData = Record<string, ImageState>
 
-export const ImageDataAtom = atomWithReset<ImageData>({})
+export const ImageDataAtom = atomWithReset<ImageData>(D.makeEmpty())
 
 export const SelectedScanImageAtom = atom((get) => {
   const images = get(ImageDataAtom)

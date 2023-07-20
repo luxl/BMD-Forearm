@@ -42,7 +42,7 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=allen;Password=1221;Database=bmd",
-        "Storage_LocalStoragePath": "/home/allen/xx"
+        "Storage__LocalStoragePath": "/tmp/bmd"
       },
       "commandName": "Project"
     },
@@ -54,8 +54,8 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=juice;Password=123456;Database=bmd",
-        "BmdGrpc_addr": "http://localhost:9900",
-        "Storage_LocalStoragePath": "C:\\juice\\project-map\\BMD\\local-storage"
+        "BmdGrpc__addr": "http://localhost:9900",
+        "Storage__LocalStoragePath": "C:\\juice\\project-map\\BMD\\local-storage"
       }
     },
     "DevVince": {
