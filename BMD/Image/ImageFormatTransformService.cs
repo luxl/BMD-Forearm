@@ -12,7 +12,7 @@ namespace BMD.Image
 
         public Stream ToPNG(short[] rawData, float lowerWindow, float upperWindow, int high, int width, CancellationToken cancel = default)
         {
-            var getPixel = (short n) => (byte)((n - lowerWindow) * 255 / (upperWindow - lowerWindow));
+            byte GetPixel(short n) => (byte)((n - lowerWindow) * 255 / (upperWindow - lowerWindow));
 
             var builder = PngBuilder.Create(width, high, false);
 
@@ -23,14 +23,14 @@ namespace BMD.Image
                 {
                     var currVal = rawData[i * width + j];
 
-                    var val = getPixel(currVal);
+                    var val = GetPixel(currVal);
 
                     builder.SetPixel(val, val, val, j, i);
                 }
             };
 
             var memory = new MemoryStream();
-                builder.Save(memory);
+            builder.Save(memory);
 
             memory.Position = 0;
 
