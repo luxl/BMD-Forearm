@@ -29,6 +29,8 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
     WebRootPath = "frontend_ui_dist"
 });
 
+builder.Services.AddResponseCompression(o => o.EnableForHttps = true);
+
 // Add services to the container.
 builder.Services.AddMemoryCache();
 
@@ -175,6 +177,7 @@ builder.Services.AddEventNotificatorService();
 
 
 var app = builder.Build();
+app.UseResponseCompression();
 
 if (app.Environment.IsProduction())
 {
