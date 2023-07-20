@@ -41,7 +41,7 @@ namespace BMD.Initial
                         {
                             Id =  Guid.NewGuid(),
                             Name = "左侧股骨",
-                            ScanType = DataModel.Types.ScanType.LeftFemur.ToString(),
+                            ScanType = DataModel.Types.Scan.ScanType.LeftFemur.ToString(),
                             ScanLengthMm = 525,
                             ScanWidthMm = 634,
                             TableStartPosition = 800,
@@ -79,7 +79,7 @@ namespace BMD.Initial
                         {
                             Id = Guid.NewGuid(),
                             Name = "正位脊柱",
-                            ScanType = DataModel.Types.ScanType.OrthostaticSpine.ToString(),
+                            ScanType = DataModel.Types.Scan.ScanType.OrthostaticSpine.ToString(),
                             ScanLengthMm = 634,
                             ScanWidthMm = 675,
                             TableStartPosition = 800,
@@ -128,7 +128,7 @@ namespace BMD.Initial
                         {
                             Id = Guid.NewGuid(),
                             Name = "全身",
-                            ScanType = DataModel.Types.ScanType.FullBody.ToString(),
+                            ScanType = DataModel.Types.Scan.ScanType.FullBody.ToString(),
                             ScanLengthMm = 745,
                             ScanWidthMm = 312,
                             TableStartPosition = 800,
@@ -176,7 +176,7 @@ namespace BMD.Initial
                         {
                             Id = Guid.NewGuid(),
                             Name = "手",
-                            ScanType = DataModel.Types.ScanType.Hand.ToString(),
+                            ScanType = DataModel.Types.Scan.ScanType.Hand.ToString(),
                             ScanLengthMm = 74,
                             ScanWidthMm = 31,
                             TableStartPosition = 800,
@@ -224,7 +224,7 @@ namespace BMD.Initial
                         {
                             Id = Guid.NewGuid(),
                             Name = "右侧股骨",
-                            ScanType = DataModel.Types.ScanType.RightFemur.ToString(),
+                            ScanType = DataModel.Types.Scan.ScanType.RightFemur.ToString(),
                             ScanLengthMm = 274,
                             ScanWidthMm = 351,
                             TableStartPosition = 800,
@@ -272,7 +272,7 @@ namespace BMD.Initial
                         {
                             Id = Guid.NewGuid(),
                             Name = "左侧股骨",
-                            ScanType = DataModel.Types.ScanType.LeftFemur.ToString(),
+                            ScanType = DataModel.Types.Scan.ScanType.LeftFemur.ToString(),
                             ScanLengthMm = 284,
                             ScanWidthMm = 851,
                             TableStartPosition = 800,
@@ -320,7 +320,7 @@ namespace BMD.Initial
                         {
                             Id = Guid.NewGuid(),
                             Name = "双股骨",
-                            ScanType = DataModel.Types.ScanType.BiFemur.ToString(),
+                            ScanType = DataModel.Types.Scan.ScanType.BiFemur.ToString(),
                             ScanLengthMm = 8324,
                             ScanWidthMm = 8432,
                             TableStartPosition = 800,
@@ -368,7 +368,7 @@ namespace BMD.Initial
                         {
                             Id = Guid.NewGuid(),
                             Name = "正位脊柱",
-                            ScanType = DataModel.Types.ScanType.OrthostaticSpine.ToString(),
+                            ScanType = DataModel.Types.Scan.ScanType.OrthostaticSpine.ToString(),
                             ScanLengthMm = 2584,
                             ScanWidthMm = 251,
                             TableStartPosition = 800,
@@ -416,7 +416,7 @@ namespace BMD.Initial
                         {
                             Id = Guid.NewGuid(),
                             Name = "侧位脊柱",
-                            ScanType = DataModel.Types.ScanType.LateralSpine.ToString(),
+                            ScanType = DataModel.Types.Scan.ScanType.LateralSpine.ToString(),
                             ScanLengthMm = 633,
                             ScanWidthMm = 517,
                             TableStartPosition = 800,
@@ -464,7 +464,7 @@ namespace BMD.Initial
                         {
                             Id = Guid.NewGuid(),
                             Name = "前臂",
-                            ScanType = DataModel.Types.ScanType.Forearm.ToString(),
+                            ScanType = DataModel.Types.Scan.ScanType.Forearm.ToString(),
                             ScanLengthMm = 633,
                             ScanWidthMm = 517,
                             TableStartPosition = 800,
@@ -512,7 +512,7 @@ namespace BMD.Initial
                         {
                             Id = Guid.NewGuid(),
                             Name = "非典型股骨骨折",
-                            ScanType = DataModel.Types.ScanType.AtypicalFemurFracture.ToString(),
+                            ScanType = DataModel.Types.Scan.ScanType.AtypicalFemurFracture.ToString(),
                             ScanLengthMm = 6333,
                             ScanWidthMm = 5137,
                             TableStartPosition = 800,
@@ -560,7 +560,7 @@ namespace BMD.Initial
                         {
                             Id = Guid.NewGuid(),
                             Name = "儿童",
-                            ScanType = DataModel.Types.ScanType.Kid.ToString(),
+                            ScanType = DataModel.Types.Scan.ScanType.Kid.ToString(),
                             ScanLengthMm = 63,
                             ScanWidthMm = 37,
                             TableStartPosition = 800,
@@ -608,7 +608,7 @@ namespace BMD.Initial
                         {
                             Id = Guid.NewGuid(),
                             Name = "小动物",
-                            ScanType = DataModel.Types.ScanType.SmallAnimal.ToString(),
+                            ScanType = DataModel.Types.Scan.ScanType.SmallAnimal.ToString(),
                             ScanLengthMm = 33,
                             ScanWidthMm = 37,
                             TableStartPosition = 800,
@@ -656,7 +656,7 @@ namespace BMD.Initial
                         {
                             Id = Guid.NewGuid(),
                             Name = "矫型髋",
-                            ScanType = DataModel.Types.ScanType.OrthopedicHip.ToString(),
+                            ScanType = DataModel.Types.Scan.ScanType.OrthopedicHip.ToString(),
                             ScanLengthMm = 313,
                             ScanWidthMm = 317,
                             TableStartPosition = 800,
@@ -704,7 +704,7 @@ namespace BMD.Initial
                         {
                             Id = Guid.NewGuid(),
                             Name = "矫型膝",
-                            ScanType = DataModel.Types.ScanType.OrthopedicKnee.ToString(),
+                            ScanType = DataModel.Types.Scan.ScanType.OrthopedicKnee.ToString(),
                             ScanLengthMm = 313,
                             ScanWidthMm = 317,
                             TableStartPosition = 800,
