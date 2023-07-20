@@ -10,30 +10,31 @@ namespace BMD.Image
 
         // high is shape z width is shape x
 
-        public async Task<byte[]> ToPNG(short[] rawData, float lowerWindow, float upperWindow, int high, int width, CancellationToken cancel = default)
+        public Stream ToPNG(short[] rawData, float lowerWindow, float upperWindow, int high, int width, CancellationToken cancel = default)
         {
-            var ratio = lowerWindow * 255 / upperWindow;
+            var getPixel = (short n) => (byte)((n - lowerWindow) * 255 / (upperWindow - lowerWindow));
 
-            var getPixel = (float n) => (byte)(n * ratio);
-            
             var builder = PngBuilder.Create(width, high, false);
-            
-            for(int i = 0; i < width; ++i)
-            {
-                for(int j = 0; j < high; ++j)
-                {
-                    var val = getPixel(rawData[i * high + j]);
 
-                    builder.SetPixel(val, val, val, i + 1, j + 1);
+
+            for(int i = 0; i < high; ++i)
+            {
+                for(int j = 0; j < width; ++j)
+                {
+                    var currVal = rawData[i * width + j];
+
+                    var val = getPixel(currVal);
+
+                    builder.SetPixel(val, val, val, j, i);
                 }
             };
 
-            using (var memory = new MemoryStream())
-            {
+            var memory = new MemoryStream();
                 builder.Save(memory);
 
-                return await memory.ToArrayAsync();
-            }
+            memory.Position = 0;
+
+            return memory;
         }
     }
 }

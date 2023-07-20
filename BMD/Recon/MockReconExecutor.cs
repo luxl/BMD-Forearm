@@ -1,5 +1,6 @@
 using BMDControlClient;
 using DataModel;
+using DataModel.Types;
 using Microsoft.OpenApi.Extensions;
 using Storage;
 
@@ -27,7 +28,7 @@ public class MockReconExecutor: IReconExecutor
             new ImageSchema.Image
             {
                 Id = highImageId,
-                DataType = DataModel.Types.Image.DataType.SmallEndianInt16.GetDisplayName()
+                DataType = DataModel.Types.Image.DataType.SmallEndianInt16.GetEnumDisplayName()
             },
             affine,
             shape
@@ -54,7 +55,7 @@ public class MockReconExecutor: IReconExecutor
             new ImageSchema.Image
             {
                 Id = lowImageId,
-                DataType = DataModel.Types.Image.DataType.SmallEndianInt16.GetDisplayName()
+                DataType = DataModel.Types.Image.DataType.SmallEndianInt16.GetEnumDisplayName()
             },
             lowAffine, 
             lowShape

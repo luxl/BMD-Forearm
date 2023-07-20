@@ -2,6 +2,7 @@ using System.Reflection;
 using BigGustave;
 using BMDControlClient;
 using DataModel;
+using DataModel.Types;
 using LinqToDB;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.OpenApi.Extensions;
@@ -90,7 +91,7 @@ public class FakeImageReconExecutor: IReconExecutor
             new ImageSchema.Image
             {
                 Id = highImageId,
-                DataType = DataModel.Types.Image.DataType.SmallEndianInt16.GetDisplayName()
+                DataType = DataModel.Types.Image.DataType.SmallEndianInt16.GetEnumDisplayName()
             },
             affine,
             shape
@@ -109,7 +110,7 @@ public class FakeImageReconExecutor: IReconExecutor
             new ImageSchema.Image
             {
                 Id = lowImageId,
-                DataType = DataModel.Types.Image.DataType.SmallEndianInt16.GetDisplayName()
+                DataType = DataModel.Types.Image.DataType.SmallEndianInt16.GetEnumDisplayName()
             },
             lowAffine,
             lowShape
