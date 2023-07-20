@@ -1,4 +1,4 @@
-import { DrawTargetTile, drawable$, texture$ } from "@chongming/imagew"
+import { DrawTargetTile, texture$ } from "@chongming/imagew"
 import { MPRImage } from "./mpr-image"
 import { ColorMapType, colorize } from "./colormap"
 import {
@@ -12,15 +12,14 @@ import { P, match } from "ts-pattern"
 import { mat3, mat4, vec2, vec3, vec4 } from "gl-matrix"
 import {
   ViewWindowColorizeAtom,
-  ViewWindowRebuildAtom,
   ViewWindowWindowLevenAtom,
 } from "@atoms/viewing/view-template-atoms"
 import { SampleCamera } from "@chongming/imagew/dist/camera"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { D, O, pipe } from "@mobily/ts-belt"
 import { initialSampleCamera } from "./camera-affine"
-import { EMPTY, Subject, map, scan, switchMap, withLatestFrom } from "rxjs"
+import { Subject, scan, switchMap, withLatestFrom } from "rxjs"
 import { CornerInfo, initCornerInfoSPECT } from "./corner-info/cornor-info"
 import { getInfoCollection } from "./corner-info/utils"
 import { infosElement } from "./corner-info/info-position"
@@ -28,26 +27,18 @@ import { ScoutImage2DCorrectGetValue } from "./scout-image2D-corrected-get-value
 import { useDrawable, useObservable } from "./rx-hook"
 import {
   CameraRecordAtom,
-  UpdateProtocolByScanAtom,
   updateProtocolByScanParitalAtom,
 } from "@atoms/study/protocol-scan-atom"
-import { useDebounceEffect } from "ahooks"
 import { DrawCurve } from "./CurveShader"
-import {
-  pointsGroupToArrayDrawLine,
-  pointsToLinePoints,
-  v2ToV3,
-  vec3ToFloat32,
-} from "./points"
+import { pointsToLinePoints, v2ToV3, vec3ToFloat32 } from "./points"
 import { Fov, FovZone } from "./fov"
 import {
   BoxDiagonal,
   BoxLRTB,
   boxToCenterSize,
   boxToDiagonal,
-  boxToLRTB,
 } from "./geometry2d/box"
-import { Drag, createDrag, initialDrag } from "./interaction/drag"
+import { Drag, createDrag } from "./interaction/drag"
 
 export enum OutsideBodyValue {
   OutSideBodyCtvalue = "1000.0",
@@ -123,7 +114,7 @@ const texture = (
       //   new Int16Array(image[1]),
       //   vec2.fromValues(image[0].shape[o[0]!], image[0].shape[o[1]!])
       // )
-      texture$.int16ToData3D(
+      int16ToData3D(
         gl,
         new Int16Array(buffer),
         vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),
@@ -145,6 +136,56 @@ const texture = (
     )
     .exhaustive()
 }
+export function isMultipleOfFour(num: number): boolean {
+  return num % 4 === 0
+}
+
+export const needShape3Align = (shape: vec3) => {
+  return !(
+    isMultipleOfFour(shape[0]) &&
+    isMultipleOfFour(shape[1]) &&
+    isMultipleOfFour(shape[2])
+  )
+}
+export const needShape2Align = (shape: vec2) => {
+  return isMultipleOfFour(shape[0]) && isMultipleOfFour(shape[1])
+}
+export function int16ToData3D(
+  gl: WebGL2RenderingContext,
+  data: Int16Array,
+  shape: vec3,
+) {
+  const texture = gl.createTexture()
+  if (!texture) {
+    throw Error("failed to create texutre")
+    // return;
+  }
+
+  gl.bindTexture(gl.TEXTURE_3D, texture)
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_BASE_LEVEL, 0)
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+  if (needShape3Align(shape)) {
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+  }
+  gl.texImage3D(
+    gl.TEXTURE_3D,
+    0,
+    gl.R16I,
+    shape[0],
+    shape[1],
+    shape[2],
+    0,
+    gl.RED_INTEGER,
+    gl.SHORT,
+    data,
+  )
+  // gl.generateMipmap(gl.TEXTURE_3D);
+  gl.bindTexture(gl.TEXTURE_3D, null)
+
+  return texture
+}
+
 export interface ImageState {
   meta: ImageMeta
   buffer: ArrayBuffer
