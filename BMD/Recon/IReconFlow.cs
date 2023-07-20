@@ -1,5 +1,6 @@
 using BMD.SignalRHub;
 using BMDControlClient;
+using MessagePack;
 using Storage;
 
 namespace BMD.Recon;
@@ -10,6 +11,7 @@ public static class DetectorFactors
     public const float Length = (float)63.464;
 }
 
+[SignalRSubject("double-energy-image")]
 public record BmdImage
 {
     public IStorage.Image.ImageMeta ImageMeta { get; init; }

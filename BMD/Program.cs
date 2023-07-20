@@ -16,6 +16,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
 using BMD;
+using BMD.Image;
 using BMD.Recon;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.FileProviders;
@@ -161,6 +162,7 @@ builder.Services.AddBmdGrpcClients(builder.Configuration);
 builder.Services.AddFullBodyControlService();
 builder.Services.AddScanControlService();
 builder.Services.AddReconService();
+builder.Services.AddImageQueryService();
 
 // signalR
 builder.Services.AddSignalR().AddMessagePackProtocol(options =>
