@@ -24,6 +24,7 @@
         <PackageReference Include="linq2db" Version="5.2.1" />
         <PackageReference Include="linq2db.AspNet" Version="5.2.1" />
         <PackageReference Include="linq2db.PostgreSQL" Version="5.2.1" />
+        <PackageReference Include="MessagePack" Version="2.5.124" />
         <PackageReference Include="Microsoft.AspNetCore.SignalR.Protocols.MessagePack" Version="7.0.8" />
         <PackageReference Include="Microsoft.AspNetCore.SpaServices.Extensions" Version="6.0.16" />
         <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="7.0.0" />
@@ -50,9 +51,6 @@
     <ItemGroup>
       <None Remove="frontend\**" />
       <None Remove="BMD-MainController\**" />
-      <None Update="innoary.pfx">
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </None>
     </ItemGroup>
 
     <ItemGroup>
@@ -64,10 +62,7 @@
       <EmbeddedResource Remove="frontend\**" />
       <EmbeddedResource Remove="BMD-MainController\**" />
       <EmbeddedResource Include="Resources\FakeImages\**" />
-      <None Remove="Resources\Cert\innoary.cert" />
-      <EmbeddedResource Include="Resources\Cert\innoary.cert" />
-      <None Remove="Resources\Cert\innoary.key" />
-      <EmbeddedResource Include="Resources\Cert\innoary.key" />
+      <EmbeddedResource Include="Resources\Cert\**" />
       <EmbeddedResource Include="frontend_ui_dist\**" />
     </ItemGroup>
 

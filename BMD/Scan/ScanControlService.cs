@@ -202,7 +202,7 @@ public class ScanControlService : IScanFlow
                         )
                 )
                 .Merge()
-                .TakeUntil(_deviceControl.ScanResultObservable)
+                // .TakeUntil(_deviceControl.ScanResultObservable)
                 ;
         }).Switch();
         return x.Publish().RefCount();

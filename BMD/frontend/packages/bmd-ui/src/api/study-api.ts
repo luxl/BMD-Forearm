@@ -1,20 +1,27 @@
-import { addStudyInspectRequestBodySchema } from "@schema/protocol/protocol-schema";
-import { StudyResponseSchema, studyImagesSchema, studyItemSchema } from "@schema/study/study-item-schema";
-import { Zodios, makeApi, makeEndpoint } from "@zodios/core";
-import { z } from "zod";
-import { dBFilterSchema } from "./db-filter";
-import { RedirectToLoginPlugin } from "./redirect-to-login-plugin";
-
+import { addStudyInspectRequestBodySchema } from "@schema/protocol/protocol-schema"
+import {
+  StudyResponseSchema,
+  studyImagesSchema,
+  studyItemSchema,
+} from "@schema/study/study-item-schema"
+import { Zodios, makeApi, makeEndpoint } from "@zodios/core"
+import { z } from "zod"
+import { dBFilterSchema } from "./db-filter"
+import { RedirectToLoginPlugin } from "./redirect-to-login-plugin"
 
 const getStudyByPatientEndPoint = makeEndpoint({
   method: "post",
   alias: "getStudyList",
-  path: "/api/Study/filter?containScanResult",
+  path: "/api/Study/filter",
   response: StudyResponseSchema,
   parameters: [
     { name: "study-patient", type: "Body", schema: dBFilterSchema },
-    { name: "containScanResult", type: "Query", schema: z.boolean() },
-  ]
+    {
+      name: "containScanResult",
+      type: "Query",
+      schema: z.boolean().default(false).optional(),
+    },
+  ],
 })
 const deleteStudyEndPoint = makeEndpoint({
   method: "delete",
@@ -26,7 +33,13 @@ const addStudyInspectEndPoint = makeEndpoint({
   method: "post",
   alias: "addStudyInspect",
   path: "/api/Study",
-  parameters: [{ name: "add-study-inspect", type: "Body", schema: addStudyInspectRequestBodySchema }],
+  parameters: [
+    {
+      name: "add-study-inspect",
+      type: "Body",
+      schema: addStudyInspectRequestBodySchema,
+    },
+  ],
   response: z.any(),
 })
 const getStudyItemEndPoint = makeEndpoint({
@@ -41,7 +54,6 @@ const getStudyImageEndPoint = makeEndpoint({
   path: "/api/Study/:id/result-images",
   response: studyImagesSchema,
 })
-
 
 const StudyApi = makeApi([
   getStudyByPatientEndPoint,

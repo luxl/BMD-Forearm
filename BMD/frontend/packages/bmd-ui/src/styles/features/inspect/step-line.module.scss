@@ -3,14 +3,13 @@
   position: relative;
   font-size: 1.6rem;
   color: rgba(0, 0, 0, 0.9);
-  padding: 0.8rem 0;
   padding-left: 1.6rem;
   &::after {
     position: absolute;
     content: "";
     left: 2.6rem;
     top: 9px;
-    height: 85%;
+    height: 96%;
     border-left: 1px dashed rgba(0, 0, 0, 0.9);
   }
   .item {
@@ -22,6 +21,9 @@
     background: transparent;
     &.active {
       background: $lightMain;
+    }
+    &:last-child {
+      padding-bottom: 0;
     }
     &:hover:not(.active) {
       background: #f3f3f3;
@@ -50,7 +52,7 @@
         margin-right: 1rem;
       }
       &.line {
-        line-height: 3.6rem;
+        line-height: 4rem;
         border-bottom: 1px dashed #e7e7e7;
       }
     }

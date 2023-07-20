@@ -55,6 +55,9 @@
   :global {
     .step-item {
       margin-bottom: 0.4rem;
+      &:last-child {
+        padding-bottom: 0.8rem;
+      }
     }
     .step-children {
       display: none;

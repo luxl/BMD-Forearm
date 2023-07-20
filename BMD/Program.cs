@@ -16,29 +16,36 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
 using BMD;
+using BMD.Image;
 using BMD.Recon;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.FileProviders;
 
-var builder = WebApplication.CreateBuilder(args);
+// var builder = WebApplication.CreateBuilder(args);
 
-// var builder = WebApplication.CreateBuilder(new WebApplicationOptions
-// {
-//     Args = args,
-//     WebRootPath = "frontend_ui_dist"
-// });
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    WebRootPath = "frontend_ui_dist"
+});
+
+builder.Services.AddResponseCompression(o => o.EnableForHttps = true);
 
 // Add services to the container.
 builder.Services.AddMemoryCache();
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    // var embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
-    // options.ConfigureHttpsDefaults(o =>
-    //     o.ServerCertificate = X509Certificate2.CreateFromPem(
-    //         new StreamReader(embeddedFile.GetFileInfo("Resources/Cert/innoary.cert").CreateReadStream()).ReadToEnd().AsSpan(),
-    //         new StreamReader(embeddedFile.GetFileInfo("Resources/Cert/innoary.key").CreateReadStream()).ReadToEnd().AsSpan()
-    //     ));
+    var embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
+    var cert = X509Certificate2.CreateFromPem(
+        new StreamReader(embeddedFile.GetFileInfo("Resources/Cert/innoary.cert").CreateReadStream()).ReadToEnd()
+            .AsSpan(),
+        new StreamReader(embeddedFile.GetFileInfo("Resources/Cert/innoary.key").CreateReadStream()).ReadToEnd().AsSpan()
+    );
+    
+    // On Windows, the certificate loading inside Kestrel assumes you are always using a PFX-format certificate - PKCS12.
+    // so have to use cert.export() method, or it will fail on windows(connection closed error). stupid error in x509cert and windows
+    options.ConfigureEndpointDefaults(o => o.UseHttps(new X509Certificate2(cert.Export(X509ContentType.Pkcs12))));
     var http2 = options.Limits.Http2;
     http2.InitialConnectionWindowSize = 1024 * 1024 * 16; // 16 MB
     http2.InitialStreamWindowSize = 1024 * 1024 * 8; // 8 MB
@@ -157,6 +164,7 @@ builder.Services.AddBmdGrpcClients(builder.Configuration);
 builder.Services.AddFullBodyControlService();
 builder.Services.AddScanControlService();
 builder.Services.AddReconService();
+builder.Services.AddImageQueryService();
 
 // signalR
 builder.Services.AddSignalR().AddMessagePackProtocol(options =>
@@ -169,6 +177,7 @@ builder.Services.AddEventNotificatorService();
 
 
 var app = builder.Build();
+app.UseResponseCompression();
 
 if (app.Environment.IsProduction())
 {

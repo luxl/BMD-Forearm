@@ -3,13 +3,17 @@ import { filter as doFilter, F as f$ } from "@api/db-filter"
 import { studyApiClient } from "@api/study-api"
 import {
   CurrentScanIdAtom,
+  ImageData,
   ImageDataAtom,
   ProtocolDetailsAtom,
   SelectedScanIdAtom,
 } from "@atoms/study/protocol-scan-atom"
-import { tileAffineByScanLength } from "@features/image/utils"
+import {
+  doubleEnergyImageToImageState,
+  tileAffineByScanLength,
+} from "@features/image/utils"
 import { Viewer } from "@features/image/viewer"
-import { A, ADR, F, O, pipe } from "@mobily/ts-belt"
+import { A, ADR, D, F, O, pipe } from "@mobily/ts-belt"
 import {
   StudyItem,
   StudyProtocolItem,
@@ -24,6 +28,9 @@ import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useState, useMemo } from "react"
 import { P, match } from "ts-pattern"
+import { imageApiClient } from "@api/image-api.ts"
+import { DoubleEnergyImageSchema } from "@schema/protocol/scan-schema.ts"
+import { unpack } from "msgpackr"
 
 type DataType = { key: string } & StudyItem
 type ScanQueueItem = {
@@ -41,9 +48,12 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
   const [studyList, setStudyList] = useState<DataType[]>([])
   const [selectedStudyId, setSelectedStudyId] = useState("")
   const [selectedStudyScanImageId, setSelectedStudyScanImageId] = useState("")
+  const [selectedStudyScanId, setSelectedStudyScanId] = useState(
+    O.makeNone<string>(),
+  )
   const [scanTypes, setScanTypes] = useState<string[]>([])
 
-  const images = useAtomValue(ImageDataAtom)
+  const [images, setImages] = useState<ImageData>(D.makeEmpty())
   const image = useMemo(() => images[selectedScanId], [images])
 
   const tileAffine = useMemo(() => {
@@ -53,6 +63,41 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
       return mat4.create()
     }
   }, [image])
+
+  // query image
+  useEffect(() => {
+    if (selectedStudyScanImageId === "" || selectedStudyScanId === undefined) {
+      return
+    }
+    // do not query again if already exist
+    if (selectedStudyScanId) {
+      if (images[selectedStudyScanId]) {
+        return
+      }
+    }
+
+    pipe(
+      selectedStudyScanId,
+      O.match(async (scanId) => {
+        await imageApiClient
+          .getDoubleEnergyImageData({
+            params: { scanId: scanId },
+            responseType: "arraybuffer",
+          })
+          .then((img) => {
+            try {
+              const t = doubleEnergyImageToImageState(
+                DoubleEnergyImageSchema.parse(unpack(img)),
+              )
+              setImages((prev) => pipe(prev, D.set(scanId, t)))
+            } catch (e) {
+              console.error("parse double energy failed", e)
+            }
+          })
+          .catch((e) => console.error("get image failed", e))
+      }, F.ignore),
+    )
+  }, [selectedStudyScanImageId, selectedStudyScanId, images])
 
   useEffect(() => {
     const getStudyItem = async () => {
@@ -147,11 +192,13 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
           )
           if (scan && scan[0] && scan[0].result?.highEnergyImage) {
             setSelectedStudyScanImageId(scan[0].result.highEnergyImage)
-            console.log("highEnergyImage", scan[0].result.highEnergyImage)
+            setSelectedStudyScanId(scan[0].id)
           } else {
+            setSelectedStudyScanImageId("")
             message.info("该检查暂无图像")
           }
         }
+        setStudyListStatus(false)
       },
     }
   }
@@ -184,7 +231,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
                 dataSource={studyList}
                 showHeader={false}
                 pagination={false}
-                size="large"
+                size="middle"
                 onRow={onClickRow}
                 rowClassName={setRowClassName}
               />
@@ -199,7 +246,10 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
           </div>
         </div>
         <div className={style.image}>
-          <div style={{ display: selectedStudyScanImageId ? "" : "none" }}>
+          <div
+            style={{ display: selectedStudyScanImageId ? "" : "none" }}
+            className={style.imageBox}
+          >
             <Viewer
               refreshConcern={0}
               tileId={selectedStudyScanImageId}
