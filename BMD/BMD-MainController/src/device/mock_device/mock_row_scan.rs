@@ -103,7 +103,7 @@ impl MockRowScan {
                                 }
                             }
 
-                            sleep(Duration::from_millis(20)).await;
+                            sleep(Duration::from_millis(5)).await;
                         }
                         // row scan done, change state and send result
                         ss.lock().await.is_stop = true;

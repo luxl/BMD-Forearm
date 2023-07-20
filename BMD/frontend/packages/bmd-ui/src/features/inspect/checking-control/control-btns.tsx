@@ -34,6 +34,7 @@ const PreScanGroup: FC = () => {
   // const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
   const [isRequestStatus, setRequestStatus] = useState(false)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
+  const [images, setImages] = useAtom(ImageDataAtom)
 
   return (
     <>
@@ -87,6 +88,11 @@ const PreScanGroup: FC = () => {
           } else {
             message.error("扫描模式为空")
           }
+
+          // clear current scan image
+          setImages((prev) => {
+            return pipe(prev, D.deleteKey(currentScanId))
+          })
         }}
       >
         开始扫描
@@ -124,7 +130,6 @@ const ScanningGroup: FC = () => {
 const ScanPausedGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
   const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
-  const [images, setImages] = useAtom(ImageDataAtom)
 
   return (
     <>
@@ -157,10 +162,6 @@ const ScanPausedGroup: FC = () => {
             .catch((err) => {
               message.error("重新定位错误", err.message)
             })
-          // clear current scan image
-          setImages((prev) => {
-            return pipe(prev, D.deleteKey(currentScanId))
-          })
         }}
       >
         重新定位
