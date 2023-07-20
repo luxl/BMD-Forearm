@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using BMD.Recon;
 using DataModel;
+using DataModel.ScanWithIndex;
 using LinqToDB;
 using Storage;
 
@@ -72,6 +73,27 @@ public class ImageQueryService
             HighEnergyImage = high,
             LowEnergyImage = low
         };
+    }
+
+    public async Task<BmdImage> GetHighEnergyImageByScanId(Guid scanId, CancellationToken? token)
+    {
+        var t = token ?? new CancellationToken();
+        ValueTuple<Guid, Guid> images;
+        try
+        {
+            var q = from scanResult in _db.Scan.ScanResults
+                join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
+                where scanResult.Id == scanId
+                select new {image.HighEnergyImageId, image.LowEnergyImageId};
+            var qq = await q.SingleAsync(t);
+            images = new ValueTuple<Guid, Guid>(qq.HighEnergyImageId, qq.LowEnergyImageId);
+        }
+        catch (Exception e)
+        {
+            throw new Exception($"Failed get scan result for ({scanId}) while querying double-energy image", e);
+        }
+        
+        return await GetBmdImageByImageId(images.Item1, token);
     }
 }
 
