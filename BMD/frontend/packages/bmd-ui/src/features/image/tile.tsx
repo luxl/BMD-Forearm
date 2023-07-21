@@ -108,17 +108,23 @@ const texture = (
         vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),
       ),
     )
-    .with(["<i2", "single"], () =>
-      // int16ToData2D(
-      //   gl,
-      //   new Int16Array(image[1]),
-      //   vec2.fromValues(image[0].shape[o[0]!], image[0].shape[o[1]!])
-      // )
-      int16ToData3D(
-        gl,
-        new Int16Array(buffer),
-        vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),
-      ),
+    .with(
+      ["<i2", "single"],
+      () =>
+        // int16ToData2D(
+        //   gl,
+        //   new Int16Array(image[1]),
+        //   vec2.fromValues(image[0].shape[o[0]!], image[0].shape[o[1]!])
+        // )
+        int16ToData3D(
+          gl,
+          new Int16Array(buffer),
+          vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),
+        ),
+
+      //   texture$.int16ToData3DWithMipmap(gl,
+      //     new Int16Array(buffer),
+      //     vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),)
     )
     .with(["<u2", "single"], () =>
       texture$.uint16ToData2D(
@@ -165,6 +171,12 @@ export function int16ToData3D(
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_BASE_LEVEL, 0)
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE)
+  // gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+  // gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
   if (needShape3Align(shape)) {
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
   }

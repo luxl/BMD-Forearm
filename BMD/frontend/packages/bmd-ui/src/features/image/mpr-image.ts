@@ -199,8 +199,8 @@ float cast_mip(vec3 start_loc, vec3 step, int nsteps) {
   
       
       rValue = rValue / xcounts /zcounts / ycounts;
-      // float val = rValue;
-    float val = sample1(loc);  
+      float val = rValue;
+    // float val = sample1(loc);  
     if (val > max_val) {
       max_val = val;
       max_i = iter;
@@ -242,7 +242,7 @@ float cast_mip(vec3 start_loc, vec3 step, int nsteps) {
       {
         rValue= cast_mip(start_LocalCoord,step_Vector,int(step_counts));
         float r_throughWindow = (rValue-window.x) / (window.y-window.x);
-        float val = max(min(r_throughWindow,0.999),0.0);
+        float val = max(min(r_throughWindow,1.0),0.0);
         color = vec4(texture(colormap,vec2(val,0.5)).xyz,1.0);
       }
     else if(tileCoord.x > 0.0 && tileCoord.x< 1.0 && tileCoord.z > 0.0 && tileCoord.z < 1.0) {
