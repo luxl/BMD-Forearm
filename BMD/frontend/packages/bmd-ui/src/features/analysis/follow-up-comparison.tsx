@@ -18,64 +18,75 @@ type DataType = BoneDensity & {
 }
 // 随访对比
 export const FollowUpComparison: FC<{}> = () => {
-  return <div className={style.main}>
-    <div className={style.chart}>
-      <EchartsModule />
-    </div>
-    <div className={style.followTable}>
-      <div className={csn(style.filter, "flex a-center")}>
-        <div className={csn(style.item, "flex a-center")}>
-          <div className={style.title}>区域</div>
-          <Select value={"1"}
-            onChange={e => console.log(e)}
-            options={[
-              { value: '1', label: 'L1~L2', },
-              { value: '2', label: '腰椎1', },
-              { value: '3', label: '腰椎1', },
-            ]}
-          />
-        </div>
-        <div className={csn(style.item, "flex a-center")}>
-          <div className={style.title}>变量</div>
-          <Select value={"1"}
-            onChange={e => console.log(e)}
-            options={[
-              { value: '1', label: '骨密度', },
-              { value: '2', label: '骨密度2', },
-            ]}
-          />
-        </div>
-        <div className={csn(style.item, "flex a-center")}>
-          <div className={style.title}>统计值</div>
-          <Select value={"1"}
-            onChange={e => console.log(e)}
-            options={[
-              { value: '1', label: '数值变化对比', },
-              { value: '2', label: '数值变化对比2', },
-            ]}
-          />
-        </div>
+  return (
+    <div className={style.main}>
+      <div className={style.chart}>
+        <EchartsModule />
       </div>
-      <Table
-        scroll={{ y: "calc(100vh - 89.2rem)" }}
-        dataSource={data}
-        columns={columns}
-        pagination={false}
-      />
+      <div className={style.followTable}>
+        <div className={csn(style.filter, "flex a-center")}>
+          <div className={csn(style.item, "flex a-center")}>
+            <div className={style.title}>区域</div>
+            <Select
+              value={"1"}
+              onChange={(e) => console.log(e)}
+              options={[
+                { value: "1", label: "L1~L2" },
+                { value: "2", label: "腰椎1" },
+                { value: "3", label: "腰椎1" },
+              ]}
+            />
+          </div>
+          <div className={csn(style.item, "flex a-center")}>
+            <div className={style.title}>变量</div>
+            <Select
+              value={"1"}
+              onChange={(e) => console.log(e)}
+              options={[
+                { value: "1", label: "骨密度" },
+                { value: "2", label: "骨密度2" },
+              ]}
+            />
+          </div>
+          <div className={csn(style.item, "flex a-center")}>
+            <div className={style.title}>统计值</div>
+            <Select
+              value={"1"}
+              onChange={(e) => console.log(e)}
+              options={[
+                { value: "1", label: "数值变化对比" },
+                { value: "2", label: "数值变化对比2" },
+              ]}
+            />
+          </div>
+        </div>
+        <Table
+          scroll={{ y: "calc(100vh - 91rem)" }}
+          dataSource={data}
+          columns={columns}
+          pagination={false}
+        />
+      </div>
     </div>
-  </div>
+  )
 }
 const columns: ColumnsType<DataType> = [
   {
-    title: '扫描时间', dataIndex: "scanTime", key: 'scanTime',
+    title: "扫描时间",
+    dataIndex: "scanTime",
+    key: "scanTime",
     render: (time: DateTime) => {
       return <div>{time.toFormat("yyyy-LL-dd hh:mm:ss")}</div>
-    }
+    },
   },
-  { title: '年龄（岁）', dataIndex: "age", key: 'age' },
-  { title: '骨密度值（g/cm²）', dataIndex: "BMD", key: 'BMD' },
-  { title: '相对变化（g/cm²）', dataIndex: "relative", key: 'relative' },
-  { title: '相对变化（%）', dataIndex: "relativePercentage", key: 'relativePercentage' },
+  { title: "年龄（岁）", dataIndex: "age", key: "age" },
+  { title: "骨密度值（g/cm²）", dataIndex: "BMD", key: "BMD" },
+  { title: "相对变化（g/cm²）", dataIndex: "relative", key: "relative" },
+  {
+    title: "相对变化（%）",
+    dataIndex: "relativePercentage",
+    key: "relativePercentage",
+  },
 ]
 const data: DataType[] = [
   {
@@ -83,55 +94,55 @@ const data: DataType[] = [
     scanTime: DateTime.now(),
     age: 60,
     BMD: 0.789,
-    relative: 0.100,
-    relativePercentage: 22
+    relative: 0.1,
+    relativePercentage: 22,
   },
   {
     key: 2,
     scanTime: DateTime.now(),
     age: 60,
     BMD: 0.789,
-    relative: 0.100,
-    relativePercentage: 22
+    relative: 0.1,
+    relativePercentage: 22,
   },
   {
     key: 3,
     scanTime: DateTime.now(),
     age: 60,
     BMD: 0.789,
-    relative: 0.100,
-    relativePercentage: 22
+    relative: 0.1,
+    relativePercentage: 22,
   },
   {
     key: 4,
     scanTime: DateTime.now(),
     age: 60,
     BMD: 0.789,
-    relative: 0.100,
-    relativePercentage: 22
+    relative: 0.1,
+    relativePercentage: 22,
   },
   {
     key: 5,
     scanTime: DateTime.now(),
     age: 60,
     BMD: 0.789,
-    relative: 0.100,
-    relativePercentage: 22
+    relative: 0.1,
+    relativePercentage: 22,
   },
   {
     key: 6,
     scanTime: DateTime.now(),
     age: 60,
     BMD: 0.789,
-    relative: 0.100,
-    relativePercentage: 22
+    relative: 0.1,
+    relativePercentage: 22,
   },
   {
     key: 7,
     scanTime: DateTime.now(),
     age: 60,
     BMD: 0.789,
-    relative: 0.100,
-    relativePercentage: 22
+    relative: 0.1,
+    relativePercentage: 22,
   },
 ]

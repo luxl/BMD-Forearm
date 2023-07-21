@@ -18,9 +18,10 @@
         padding: 0 0.8rem;
         font-weight: 600;
         font-size: 1.6rem;
+        margin-bottom: 0.8rem;
       }
       .step {
-        max-height: 12.8rem;
+        min-height: 11rem;
         overflow-y: auto;
       }
     }

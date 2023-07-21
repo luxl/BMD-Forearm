@@ -1,9 +1,36 @@
-import type { ECharts } from "echarts"
-import * as echarts from "echarts"
-import { getInstanceByDom, init } from "echarts"
+import {
+  LineChart,
+  LineSeriesOption,
+  ScatterChart,
+  ScatterSeriesOption,
+} from "echarts/charts"
+import {
+  GridComponent,
+  MarkAreaComponent,
+  TitleComponent,
+  ToolboxComponent,
+  TooltipComponent,
+} from "echarts/components"
+import * as echarts from "echarts/core"
+import { UniversalTransition } from "echarts/features"
+import { CanvasRenderer } from "echarts/renderers"
 import { useEffect, useRef } from "react"
 
-type EChartsOption = echarts.EChartsOption
+echarts.use([
+  TitleComponent,
+  ToolboxComponent,
+  TooltipComponent,
+  GridComponent,
+  MarkAreaComponent,
+  LineChart,
+  ScatterChart,
+  CanvasRenderer,
+  UniversalTransition,
+])
+
+type EChartsOption = echarts.ComposeOption<
+  ScatterSeriesOption | LineSeriesOption
+>
 
 export default function ReportCharts() {
   const chartRef = useRef<HTMLDivElement>(null)
@@ -286,9 +313,9 @@ export default function ReportCharts() {
   }
   useEffect(() => {
     // Initialize chart
-    let chart: ECharts | undefined
+    let chart: echarts.ECharts | undefined
     if (chartRef.current !== null) {
-      chart = init(chartRef.current)
+      chart = echarts.init(chartRef.current)
     }
     function resizeChart() {
       chart?.resize()
@@ -302,8 +329,8 @@ export default function ReportCharts() {
     }
   }, [])
   useEffect(() => {
-    if (chartRef.current !== null) {
-      const chart = getInstanceByDom(chartRef.current)
+    if (chartRef.current) {
+      const chart = echarts.init(chartRef.current)
       if (chart) chart.setOption(option)
     }
   }, [option])
