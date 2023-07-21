@@ -115,7 +115,7 @@ const PositionAssistanceItem: FC<{
       }
     },
     [tabKey],
-    { wait: 16 },
+    { wait: 96 },
   )
   useDebounceEffect(
     () => {
@@ -124,7 +124,7 @@ const PositionAssistanceItem: FC<{
       }
     },
     [selectedScanId],
-    { wait: 16 },
+    { wait: 96 },
   )
   const tileAffine = useMemo(() => {
     if (!!image && !!scanItem.scanLength) {
