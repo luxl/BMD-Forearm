@@ -1,3 +1,4 @@
+import { getInstanceByDom } from "echarts"
 import {
   LineChart,
   LineSeriesOption,
@@ -320,7 +321,7 @@ export default function ReportCharts() {
   }, [])
   useEffect(() => {
     if (chartRef.current) {
-      const chart = echarts.init(chartRef.current)
+      const chart = getInstanceByDom(chartRef.current)
       if (chart) chart.setOption(option)
     }
   }, [option])

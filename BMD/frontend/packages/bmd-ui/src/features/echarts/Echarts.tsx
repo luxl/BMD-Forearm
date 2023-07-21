@@ -1,14 +1,15 @@
+import { getInstanceByDom } from "echarts"
 import {
   LineChart,
   LineSeriesOption,
   ScatterChart,
   ScatterSeriesOption,
 } from "echarts/charts"
-import { GridComponent } from "echarts/components"
 import * as echarts from "echarts/core"
 import { UniversalTransition } from "echarts/features"
 import { CanvasRenderer } from "echarts/renderers"
 import { useEffect, useRef } from "react"
+import { GridComponent } from "echarts/components"
 
 echarts.use([
   GridComponent,
@@ -273,7 +274,7 @@ export default function EchartsModule() {
   }, [])
   useEffect(() => {
     if (chartRef.current) {
-      const chart = echarts.init(chartRef.current)
+      const chart = getInstanceByDom(chartRef.current)
       if (chart) chart.setOption(option)
     }
   }, [option])
