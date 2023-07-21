@@ -172,7 +172,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
           F.toMutable,
         )
 
-        if (list[0]) {
+        if (!selectedStudyScanId && list[0]) {
           setSelectedStudyId(list[0].id)
           const scan = pipe(
             list[0].protocols,
