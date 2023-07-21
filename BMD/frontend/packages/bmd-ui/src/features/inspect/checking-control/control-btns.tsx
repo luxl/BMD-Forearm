@@ -160,10 +160,6 @@ const ScanPausedGroup: FC = () => {
             .catch((err) => {
               message.error("重新定位错误", err.message)
             })
-          // clear current scan image
-          setImages((prev) => {
-            return pipe(prev, D.deleteKey(currentScanId))
-          })
         }}
       >
         重新定位

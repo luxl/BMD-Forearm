@@ -197,7 +197,7 @@ builder.Services.AddEventNotificatorService();
 
 
 var app = builder.Build();
-// app.UseResponseCompression();
+app.UseResponseCompression();
 
 if (app.Environment.IsProduction())
 {
