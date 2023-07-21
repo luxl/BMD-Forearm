@@ -171,36 +171,38 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
           }),
           F.toMutable,
         )
-
-        if (!selectedStudyScanId && list[0]) {
-          setSelectedStudyId(list[0].id)
-          const scan = pipe(
-            list[0].protocols,
-            O.fromNullable,
-            O.flatMap((v) =>
-              v.flatMap(
-                (s) => s.scans?.filter((v) => v.type === scanItems[0]?.type),
-              ),
-            ),
-            (s) =>
-              s
-                ? {
-                    id: s[0]?.id,
-                    imageId: s[0]?.result?.highEnergyImage,
-                  }
-                : null,
-          )
-          if (scan) {
-            if (scan.imageId) {
-              setSelectedStudyScanImageId(scan.imageId)
-            }
-            setSelectedStudyScanId(scan.id)
-          }
-          setStudyList(x)
-        }
+        setStudyList(x)
       })
       .catch((err) => console.log(err.message))
-  }, [patientId, scanTypes, scanItems])
+  }, [patientId, scanTypes])
+
+  useEffect(() => {
+    if (!selectedStudyScanId && studyList[0]) {
+      setSelectedStudyId(studyList[0].id)
+      const scan = pipe(
+        studyList[0].protocols,
+        O.fromNullable,
+        O.flatMap((v) =>
+          v.flatMap(
+            (s) => s.scans?.filter((v) => v.type === scanItems[0]?.type),
+          ),
+        ),
+        (s) =>
+          s
+            ? {
+                id: s[0]?.id,
+                imageId: s[0]?.result?.highEnergyImage,
+              }
+            : null,
+      )
+      if (scan) {
+        if (scan.imageId) {
+          setSelectedStudyScanImageId(scan.imageId)
+        }
+        setSelectedStudyScanId(scan.id)
+      }
+    }
+  }, [studyList, scanItems])
 
   const setRowClassName = (record: DataType) => {
     return selectedStudyId === record.id ? "selectedRow" : ""
