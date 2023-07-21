@@ -7,7 +7,7 @@ import { ColumnsType } from "antd/es/table"
 
 type BoneDensity = {
   color: string
-  region: string,
+  region: string
   BMD: number
   standardGroup: number
   standardGroupT: number
@@ -19,38 +19,63 @@ type DataType = BoneDensity & {
 }
 // 骨密度分析
 export const BoneDensityAnalysis: FC<{}> = () => {
-  return <div className={style.main}>
-    <div className={style.chart}>
-      <EchartsModule />
+  return (
+    <div className={style.main}>
+      <div className={style.chart}>
+        <EchartsModule />
+      </div>
+      <div className={style.table}>
+        <Table
+          rowClassName={() => "editable-row"}
+          bordered
+          scroll={{ y: "calc(100vh - 85.5rem)" }}
+          dataSource={data}
+          columns={columns}
+          pagination={false}
+        />
+      </div>
     </div>
-    <div className={style.table}>
-      <Table
-        rowClassName={() => 'editable-row'}
-        bordered
-        scroll={{ y: "calc(100vh - 83.6rem)" }}
-        dataSource={data}
-        columns={columns}
-        pagination={false}
-      />
-    </div>
-  </div>
+  )
 }
 const columns: ColumnsType<DataType> = [
   {
-    title: '',
-    key: 'color',
-    dataIndex: 'color',
+    title: "",
+    key: "color",
+    dataIndex: "color",
     width: 28,
     render: (color) => {
-      return <div className={csn(style.color)} style={{ background: color }}></div>
-    }
+      return (
+        <div className={csn(style.color)} style={{ background: color }}></div>
+      )
+    },
   },
-  { title: '区域', width: 70, dataIndex: "region", key: 'region', align: "center" },
-  { title: '骨密度值（g/cm²）', dataIndex: "BMD", key: 'BMD', align: "right" },
-  { title: '标准组对比（%）', dataIndex: "standardGroup", key: 'standardGroup', align: "right" },
-  { title: '标准组对比（T值）', dataIndex: "standardGroupT", key: 'standardGroupT', align: "right" },
-  { title: '同龄组对比（%）', dataIndex: "age", key: 'age', align: "right" },
-  { title: '同龄组对比（T值）', dataIndex: "ageT", key: 'ageT', align: "right" },
+  {
+    title: "区域",
+    width: 70,
+    dataIndex: "region",
+    key: "region",
+    align: "center",
+  },
+  { title: "骨密度值（g/cm²）", dataIndex: "BMD", key: "BMD", align: "right" },
+  {
+    title: "标准组对比（%）",
+    dataIndex: "standardGroup",
+    key: "standardGroup",
+    align: "right",
+  },
+  {
+    title: "标准组对比（T值）",
+    dataIndex: "standardGroupT",
+    key: "standardGroupT",
+    align: "right",
+  },
+  { title: "同龄组对比（%）", dataIndex: "age", key: "age", align: "right" },
+  {
+    title: "同龄组对比（T值）",
+    dataIndex: "ageT",
+    key: "ageT",
+    align: "right",
+  },
 ]
 const data: DataType[] = [
   {

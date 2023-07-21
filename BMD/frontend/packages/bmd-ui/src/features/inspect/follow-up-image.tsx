@@ -20,7 +20,6 @@ import style from "@styles/features/inspect/follow-up-image.module.scss"
 import { Button, Empty, Table, Tooltip, message } from "antd"
 import { ColumnsType } from "antd/es/table"
 import csn from "classnames"
-import { mat4 } from "gl-matrix"
 import { useAtom } from "jotai"
 import { DateTime } from "luxon"
 import { unpack } from "msgpackr"
@@ -97,8 +96,6 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
     )
   }, [selectedStudyScanImageId, selectedStudyScanId, images])
 
-  
-
   useEffect(() => {
     const getStudyItem = async () => {
       return await studyApiClient.getStudyItem({ params: { id: studyId } })
@@ -117,6 +114,22 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
       })
       .catch((err) => console.log(err.message))
   }, [studyId])
+
+  const scanItems = useMemo(() => {
+    return match(protocolDetails)
+      .with(ADR.CompleteOk(P.select()), (p) => {
+        return p.scans
+          .filter((s) => s.scan.id === selectedScanId)
+          .map((s) => ({
+            scanId: s.scan.id,
+            type: s.scan.scanType,
+          }))
+      })
+      .with(ADR.CompleteError(P.select()), (e) => {
+        return A.makeEmpty<ScanQueueItem>()
+      })
+      .otherwise(() => A.makeEmpty<ScanQueueItem>())
+  }, [protocolDetails, selectedScanId])
 
   useEffect(() => {
     const getStudyList = async () => {
@@ -158,26 +171,36 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
           }),
           F.toMutable,
         )
-        setStudyList(x)
+
+        if (list[0]) {
+          setSelectedStudyId(list[0].id)
+          const scan = pipe(
+            list[0].protocols,
+            O.fromNullable,
+            O.flatMap((v) =>
+              v.flatMap(
+                (s) => s.scans?.filter((v) => v.type === scanItems[0]?.type),
+              ),
+            ),
+            (s) =>
+              s
+                ? {
+                    id: s[0]?.id,
+                    imageId: s[0]?.result?.highEnergyImage,
+                  }
+                : null,
+          )
+          if (scan) {
+            if (scan.imageId) {
+              setSelectedStudyScanImageId(scan.imageId)
+            }
+            setSelectedStudyScanId(scan.id)
+          }
+          setStudyList(x)
+        }
       })
       .catch((err) => console.log(err.message))
-  }, [patientId, scanTypes])
-
-  const scanItems = useMemo(() => {
-    return match(protocolDetails)
-      .with(ADR.CompleteOk(P.select()), (p) => {
-        return p.scans
-          .filter((s) => s.scan.id === selectedScanId)
-          .map((s) => ({
-            scanId: s.scan.id,
-            type: s.scan.scanType,
-          }))
-      })
-      .with(ADR.CompleteError(P.select()), (e) => {
-        return A.makeEmpty<ScanQueueItem>()
-      })
-      .otherwise(() => A.makeEmpty<ScanQueueItem>())
-  }, [protocolDetails, selectedScanId])
+  }, [patientId, scanTypes, scanItems])
 
   const setRowClassName = (record: DataType) => {
     return selectedStudyId === record.id ? "selectedRow" : ""
