@@ -1,20 +1,29 @@
-import { getInstanceByDom } from "echarts"
 import {
   LineChart,
   LineSeriesOption,
   ScatterChart,
   ScatterSeriesOption,
 } from "echarts/charts"
+import {
+  GridComponent,
+  MarkAreaComponent,
+  TitleComponent,
+  ToolboxComponent,
+  TooltipComponent,
+} from "echarts/components"
 import * as echarts from "echarts/core"
 import { UniversalTransition } from "echarts/features"
 import { CanvasRenderer } from "echarts/renderers"
 import { useEffect, useRef } from "react"
-import { GridComponent } from "echarts/components"
 
 echarts.use([
+  TitleComponent,
+  ToolboxComponent,
+  TooltipComponent,
   GridComponent,
-  ScatterChart,
+  MarkAreaComponent,
   LineChart,
+  ScatterChart,
   CanvasRenderer,
   UniversalTransition,
 ])
@@ -45,8 +54,6 @@ export default function EchartsModule() {
         saveAsImage: {},
       },
     },
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
     xAxis: {
       min: 20,
       type: "value",
@@ -70,7 +77,6 @@ export default function EchartsModule() {
       },
       boundaryGap: false,
     },
-
     yAxis: [
       // @ts-ignore
       {
@@ -255,10 +261,18 @@ export default function EchartsModule() {
       },
     ],
   }
+
+  useEffect(() => {
+    if (chartRef.current) {
+      var myChart = echarts.init(chartRef.current)
+      option && myChart.setOption(option)
+    }
+  }, [option])
+
   useEffect(() => {
     // Initialize chart
     let chart: echarts.ECharts | undefined
-    if (chartRef.current !== null) {
+    if (chartRef.current) {
       chart = echarts.init(chartRef.current)
     }
     function resizeChart() {
@@ -272,12 +286,6 @@ export default function EchartsModule() {
       window.removeEventListener("resize", resizeChart)
     }
   }, [])
-  useEffect(() => {
-    if (chartRef.current) {
-      const chart = getInstanceByDom(chartRef.current)
-      if (chart) chart.setOption(option)
-    }
-  }, [option])
 
   return <div style={{ width: "100%", height: "100%" }} ref={chartRef}></div>
 }
