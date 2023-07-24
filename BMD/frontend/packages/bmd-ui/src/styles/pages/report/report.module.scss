@@ -366,9 +366,14 @@
       .itemLeft {
         padding-top: 1.6rem;
         .img {
-          width: 10rem;
           height: 10rem;
+          width: 10rem;
           background: #d9d9d9;
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+          }
         }
         .chart {
           margin: 0 1.6rem;
