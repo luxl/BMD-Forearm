@@ -14,7 +14,7 @@ import {
 import * as echarts from "echarts/core"
 import { UniversalTransition } from "echarts/features"
 import { CanvasRenderer } from "echarts/renderers"
-import { useEffect, useRef } from "react"
+import { FC, useEffect, useRef } from "react"
 
 echarts.use([
   TitleComponent,
@@ -32,7 +32,7 @@ type EChartsOption = echarts.ComposeOption<
   ScatterSeriesOption | LineSeriesOption
 >
 
-export default function ReportCharts() {
+export const ReportCharts: FC<{}> = () => {
   const chartRef = useRef<HTMLDivElement>(null)
   let option: EChartsOption
   option = {
@@ -312,17 +312,14 @@ export default function ReportCharts() {
     ],
   }
   useEffect(() => {
-    // Initialize chart
     let chart: echarts.ECharts | undefined
-    if (chartRef.current !== null) {
+    if (chartRef.current) {
       chart = echarts.init(chartRef.current)
     }
     function resizeChart() {
       chart?.resize()
     }
     window.addEventListener("resize", resizeChart)
-
-    // Return cleanup function
     return () => {
       chart?.dispose()
       window.removeEventListener("resize", resizeChart)
@@ -330,7 +327,7 @@ export default function ReportCharts() {
   }, [])
   useEffect(() => {
     if (chartRef.current) {
-      const chart = echarts.init(chartRef.current)
+      const chart = echarts.getInstanceByDom(chartRef.current)
       if (chart) chart.setOption(option)
     }
   }, [option])

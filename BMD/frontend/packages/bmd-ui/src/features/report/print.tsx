@@ -1,5 +1,4 @@
 import ReportImg from "@assets/imgs/report/report.jpg"
-import ReportCharts from "@features/echarts/report-charts"
 import style from "@styles/pages/report/report.module.scss"
 import { Button, Modal, Spin } from "antd"
 import csn from "classnames"
@@ -22,6 +21,7 @@ import {
 } from "@schema/patient/patient-item-schema"
 import html2canvas from "html2canvas"
 import { useReactToPrint } from "react-to-print"
+import { ReportCharts } from "@features/echarts/report-charts"
 
 export const Print: FC<{
   open: boolean
