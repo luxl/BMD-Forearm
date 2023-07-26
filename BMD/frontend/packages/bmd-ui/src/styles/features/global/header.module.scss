@@ -30,12 +30,33 @@
   }
   .user {
     cursor: pointer;
-    width: 3.2rem;
-    height: 3.2rem;
     border-radius: 50%;
     background: rgba(217, 225, 255, 1);
     display: flex;
     align-items: center;
     justify-content: center;
+    .userAvatar {
+      padding: 5px 9px;
+      border-radius: 50px;
+      font-size: 1.4rem;
+      background: $main;
+      display: flex;
+      color: #fff;
+    }
+    .userIcon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 3.2rem;
+      height: 3.2rem;
+    }
+  }
+}
+:global {
+  .ant-dropdown
+    .ant-dropdown-menu
+    .ant-dropdown-menu-submenu-title
+    .ant-dropdown-menu-submenu-expand-icon {
+    line-height: 1.9rem;
   }
 }

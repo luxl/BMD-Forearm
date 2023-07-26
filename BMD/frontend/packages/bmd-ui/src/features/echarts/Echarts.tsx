@@ -40,6 +40,9 @@ export default function EchartsModule() {
       text: "骨密度仪参考：腰椎1",
       subtext: "BMD (g/cm2)",
     },
+    grid: {
+      bottom: "35px",
+    },
     tooltip: {
       show: true,
       trigger: "axis",
@@ -48,12 +51,6 @@ export default function EchartsModule() {
       },
     },
     backgroundColor: "rgb(239,235,222)",
-    toolbox: {
-      show: true,
-      feature: {
-        saveAsImage: {},
-      },
-    },
     xAxis: {
       min: 20,
       type: "value",
@@ -62,7 +59,7 @@ export default function EchartsModule() {
       position: "bottom",
       interval: 10,
       nameTextStyle: {
-        lineHeight: 50,
+        lineHeight: 30,
       },
       splitLine: {
         show: false,
@@ -261,16 +258,7 @@ export default function EchartsModule() {
       },
     ],
   }
-
   useEffect(() => {
-    if (chartRef.current) {
-      var myChart = echarts.init(chartRef.current)
-      option && myChart.setOption(option)
-    }
-  }, [option])
-
-  useEffect(() => {
-    // Initialize chart
     let chart: echarts.ECharts | undefined
     if (chartRef.current) {
       chart = echarts.init(chartRef.current)
@@ -279,13 +267,17 @@ export default function EchartsModule() {
       chart?.resize()
     }
     window.addEventListener("resize", resizeChart)
-
-    // Return cleanup function
     return () => {
       chart?.dispose()
       window.removeEventListener("resize", resizeChart)
     }
   }, [])
+  useEffect(() => {
+    if (chartRef.current) {
+      const chart = echarts.getInstanceByDom(chartRef.current)
+      if (chart) chart.setOption(option)
+    }
+  }, [option])
 
   return <div style={{ width: "100%", height: "100%" }} ref={chartRef}></div>
 }

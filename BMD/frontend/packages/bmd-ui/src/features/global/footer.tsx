@@ -7,13 +7,16 @@ import NetworkIcon from "@assets/icons/global/network.svg"
 import { Popover } from "antd"
 import Logout from "@assets/icons/global/logout.svg"
 import { DateTime } from "luxon"
-import { DeviceStatus, useDeviceStatusR } from "../../signalr/device-status-hook.ts";
+import {
+  DeviceStatus,
+  useDeviceStatusR,
+} from "../../signalr/device-status-hook.ts"
 
 interface Item {
-  key: string,
-  node: ReactNode,
+  key: string
+  node: ReactNode
   msg?: {
-    title: string,
+    title: string
     detail: string
   }[]
 }
@@ -24,12 +27,12 @@ const initList: Item[] = [
     msg: [
       {
         title: "球管电压",
-        detail: "100kv"
+        detail: "100kv",
       },
       {
         title: "球管电流",
-        detail: "50mV"
-      }
+        detail: "50mV",
+      },
     ],
   },
   {
@@ -53,20 +56,20 @@ export const Footer: FC<{}> = () => {
       clearInterval(timer)
     }
   }, [dateTime])
-  const date = dateTime.toFormat("yyyy/LL/dd HH:mm:ss ");
-  const week = dateTime.setLocale("zh").toFormat("EEEE");
+  const date = dateTime.toFormat("yyyy/LL/dd HH:mm:ss ")
+  const week = dateTime.setLocale("zh").toFormat("EEEE")
 
-  return <div className={csn(style.main, "flex a-center j-between")}>
-    <div className={style.logout}>
-      {/* <Link href="/login"> */}
-      <Logout />
-      {/* </Link> */}
+  return (
+    <div className={csn(style.main, "flex a-center j-between")}>
+      <div className={style.logout}>
+        {/* <Link href="/login"> */}
+        <Logout />
+        {/* </Link> */}
+      </div>
+      <StatusWatcher />
+      <div className={style.time}>{date + " " + week}</div>
     </div>
-    <StatusWatcher />
-    <div className={style.time}>
-      {date + " " + week}
-    </div>
-  </div>
+  )
 }
 
 export const StatusWatcher: FC = () => {
@@ -77,39 +80,50 @@ export const StatusWatcher: FC = () => {
     const s = status$.subscribe({
       next(v) {
         setStatus(v)
-      }
+      },
     })
 
     return () => s.unsubscribe()
   }, [status$])
 
-  return <>
-    <div className={csn(style.list, "flex a-center j-center")}>
-      <Popover content={
-        <div>
-          <div className={"footer-popover"}>电压:{status?.TubeVoltage}kV</div>
-          <div className={"footer-popover"}>电流:{status?.TubeCurrent}mA</div>
-        </div>
-      }>
-        <div className={style.item}>
-          <BulbIcon />
-        </div>
-      </Popover>
-      <Popover content={
-        <div>
-          <div className={"footer-popover"}>{status ? "运动中" : "静止"}</div>
-        </div>
-      }>
-        <div className={style.item}>
-          <SickbedIcon />
-        </div>
-      </Popover>
-      <Popover>
-        <div className={style.item}>
-          <NetworkIcon />
-        </div>
-      </Popover>
-    </div>
-
-  </>
+  return (
+    <>
+      <div className={csn(style.list, "flex a-center j-center")}>
+        <Popover
+          content={
+            <div>
+              <div className={"footer-popover"}>
+                电压:{status?.TubeVoltage}kV
+              </div>
+              <div className={"footer-popover"}>
+                电流:{status?.TubeCurrent}mA
+              </div>
+            </div>
+          }
+        >
+          <div className={style.item}>
+            <BulbIcon />
+          </div>
+        </Popover>
+        <Popover
+          content={
+            <div>
+              <div className={"footer-popover"}>
+                {status?.TableSpeed !== 0 ? "运动中" : "静止"}
+              </div>
+            </div>
+          }
+        >
+          <div className={style.item}>
+            <SickbedIcon />
+          </div>
+        </Popover>
+        <Popover>
+          <div className={style.item}>
+            <NetworkIcon />
+          </div>
+        </Popover>
+      </div>
+    </>
+  )
 }
