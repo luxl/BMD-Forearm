@@ -1,5 +1,4 @@
 import ReportImg from "@assets/imgs/report/report.jpg"
-import ReportCharts from "@features/echarts/report-charts"
 import style from "@styles/pages/report/report.module.scss"
 import { Button, Modal, Spin } from "antd"
 import csn from "classnames"
@@ -22,6 +21,8 @@ import {
 } from "@schema/patient/patient-item-schema"
 import html2canvas from "html2canvas"
 import { useReactToPrint } from "react-to-print"
+import { ReportCharts } from "@features/echarts/report-charts"
+import { scanApiClient } from "@api/scan-api"
 
 export const Print: FC<{
   open: boolean
@@ -82,6 +83,7 @@ const ReportTemplate: FC<{
 }> = ({ printRef, params }) => {
   const currenStudyInfo = useAtomValue(CurrentStudyInfoAtom)
   const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
+  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
 
   const age = useMemo(() => {
     const result = pipe(
@@ -174,30 +176,39 @@ const ReportTemplate: FC<{
       </div>
       <div className={style.result}>
         <div className={style.title}>检测结果：</div>
-        <div className={csn(style.item, "flex a-start")}>
-          <div className={csn(style.itemLeft, "flex a-center")}>
-            <div className={style.img}></div>
-            <div className={style.chart}>
-              <ReportCharts />
-            </div>
-          </div>
-          <div className={csn(style.tableBox)}>
-            <div className={style.title}>正常脊柱：L1~L4（骨密度）</div>
-            <TableCom />
-          </div>
-        </div>
-        <div className={csn(style.item, "flex a-start")}>
-          <div className={csn(style.itemLeft, "flex a-center")}>
-            <div className={style.img}></div>
-            <div className={style.chart}>
-              <ReportCharts />
-            </div>
-          </div>
-          <div className={csn(style.tableBox)}>
-            <div className={style.title}>左侧股骨：全部（骨密度）</div>
-            <TableCom />
-          </div>
-        </div>
+        {currentStudyInfo &&
+        currentStudyInfo?.protocols &&
+        currentStudyInfo.protocols[0]?.scans
+          ? currentStudyInfo.protocols[0].scans.map((v, i) => {
+              return (
+                <div className={csn(style.item, "flex a-start")} key={i}>
+                  <div className={csn(style.itemLeft, "flex a-center")}>
+                    <div className={style.img}>
+                      {v.result ? (
+                        <img
+                          alt="暂无图片"
+                          src={
+                            "/api/ImageFormatTransform/scan/" +
+                            v.id +
+                            "/high-energy/png"
+                          }
+                        />
+                      ) : (
+                        ""
+                      )}
+                    </div>
+                    <div className={style.chart}>
+                      <ReportCharts />
+                    </div>
+                  </div>
+                  <div className={csn(style.tableBox)}>
+                    <div className={style.title}>正常脊柱：L1~L4（骨密度）</div>
+                    <TableCom />
+                  </div>
+                </div>
+              )
+            })
+          : ""}
         <div className={csn(style.tableBox, style.tableHidden)}>
           <TableISCD />
         </div>
