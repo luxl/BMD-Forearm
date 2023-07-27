@@ -96,7 +96,7 @@ builder.Services.AddSwaggerGen(options =>
 var connStr = builder.Configuration.GetConnectionString("BMD");
 
 if(connStr == null)
-{
+{ 
     var appPath = AppDomain.CurrentDomain.BaseDirectory;
 
     var server = new MysticMind.PostgresEmbed.PgServer("15.3.1", "postgres", appPath, Guid.Parse("8af78e6c-f928-4630-8ba4-81880a2c3524"));
