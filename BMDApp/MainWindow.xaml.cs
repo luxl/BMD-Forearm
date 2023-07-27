@@ -7,6 +7,8 @@ using Microsoft.Web.WebView2.Core;
 using System;
 using System.Configuration;
 using System.Diagnostics;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using WinRT.Interop;
 
 // To learn more about WinUI, the WinUI project structure,
@@ -79,18 +81,13 @@ namespace BMDApp
         async void RecreateWebView()
         {
             //this.UnloadObject(BmdWeb);
-
+            
+            _contentLoaded = false;
 
             this.InitializeComponent();
 
-            await BmdWeb.EnsureCoreWebView2Async();
-
-/*            BmdWeb.Width = 1000;
-            BmdWeb.Height = 1000;
-            BmdWeb.TabIndex = 1;
-            
-
-            Trace.WriteLine($"{BmdWeb.HorizontalAlignment} {BmdWeb.VerticalAlignment}");*/
+            ConfigureWindow();
+            ConfigureBmdWeb(_bmdUri);
         }
 
         private AppWindow GetAppWindowForCurrentWindow()
