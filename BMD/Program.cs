@@ -22,6 +22,8 @@ using BMD.Recon;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.FileProviders;
+using FluentMigrator.Runner;
+using Database.Migrations;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -111,7 +113,18 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-var connStr = builder.Configuration.GetConnectionString("BMD") ?? throw new Exception("connStr is empty, check config section");
+var connStr = builder.Configuration.GetConnectionString("BMD");
+
+if(connStr == null)
+{
+    var appPath = AppDomain.CurrentDomain.BaseDirectory;
+
+    var server = new MysticMind.PostgresEmbed.PgServer("15.3.1", "postgres", appPath, Guid.Parse("8af78e6c-f928-4630-8ba4-81880a2c3524"));
+    Console.WriteLine($"PSQL PORT {server.PgPort}");
+    server.Stop();
+    server.Start();
+    connStr = $"Server=localhost;Port={server.PgPort};User Id=postgres;Password=test;Database=postgres";
+}
 
 Func<DataOptions, DataOptions> dbConfig = new((options) =>
 {
@@ -195,8 +208,19 @@ builder.Services.AddSignalR().AddMessagePackProtocol(options =>
 });
 builder.Services.AddEventNotificatorService();
 
+builder
+    .Services
+    .AddFluentMigratorCore()
+    .ConfigureRunner(rb =>
+        rb
+            .AddPostgres()
+            .WithGlobalConnectionString(connStr)
+            .ScanIn(typeof(_0_initDB).Assembly)
+            .For.Migrations())
+    .AddLogging(lb => lb.AddFluentMigratorConsole());
 
 var app = builder.Build();
+
 app.UseResponseCompression();
 
 if (app.Environment.IsProduction())
@@ -237,7 +261,6 @@ app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
     }
 );
 
-
 // app.UseAuthentication();
 // app.UseAuthorization();
 
@@ -260,7 +283,9 @@ var apiRoute =
         .MapGroup("api")
         .WithOpenApi();
 
+
 Storage.Apis.LocalStorage.LocalStorage.registerLocalStorageEndpoints(apiRoute);
+
 app.Services.GetService<InitialCheck>();
 
 // Configure the HTTP request pipeline.
