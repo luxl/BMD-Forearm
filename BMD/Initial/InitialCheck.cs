@@ -1,4 +1,5 @@
 ﻿using DataModel;
+using FluentMigrator.Runner;
 using LinqToDB;
 using Microsoft.AspNetCore.Identity;
 using Newtonsoft.Json;
@@ -12,7 +13,11 @@ namespace BMD.Initial
         public InitialCheck(IServiceProvider services, CancellationToken cancel = default)
         {
             _scope = services.CreateScope();
-            db = _scope.ServiceProvider.GetService<BmdDb>() ?? throw new Exception("BmdDb is null");
+            db = _scope.ServiceProvider.GetRequiredService<BmdDb>();
+
+            var migration = _scope.ServiceProvider.GetRequiredService<IMigrationRunner>();
+            migration.MigrateUp();
+
 
             CreateRoles(services).Wait();
 
