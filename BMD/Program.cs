@@ -25,6 +25,8 @@ using Database.Migrations;
 
 // var builder = WebApplication.CreateBuilder(args);
 
+Console.WriteLine("Start");
+
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
     Args = args,
@@ -93,11 +95,11 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-var connStr = builder.Configuration.GetConnectionString("BMD");
+var connStr = builder.Configuration.GetConnectionString("BMD");// ?? throw new Exception("con null");
 
 if(connStr == null)
 { 
-    var appPath = AppDomain.CurrentDomain.BaseDirectory;
+    var appPath = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetEntryAssembly().Location);
 
     var server = new MysticMind.PostgresEmbed.PgServer("15.3.1", "postgres", appPath, Guid.Parse("8af78e6c-f928-4630-8ba4-81880a2c3524"));
     Console.WriteLine($"PSQL PORT {server.PgPort}");
