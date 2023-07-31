@@ -21,7 +21,7 @@ import { protocolTemplate } from "@schema/protocol/protocol-schema"
 import style from "@styles/pages/inspect/create-inspect.module.scss"
 import { Button, Empty, Select, message } from "antd"
 import csn from "classnames"
-import { useAtom } from "jotai/react"
+import { useAtom, useAtomValue } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
@@ -30,6 +30,7 @@ import { useLocation } from "wouter"
 import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
 import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
 import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
+import { OperatorAtom } from "@atoms/user-atom"
 
 export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
   const [location, setLocation] = useLocation()
@@ -42,7 +43,11 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
   const [operatorId, setOperatorId] = useState("")
   const [operatorList, setOperatorList] = useState<OperatorItem[]>([])
   const [allProtocol, setAllProtocol] = useAtom(AllProtocolTemplateAtom)
+  const operator = useAtomValue(OperatorAtom)
 
+  useEffect(() => {
+    operator?.id && setOperatorId(operator.id)
+  }, [operator])
   useEffect(() => {
     const getAllProtocol = async () => {
       return await protocolApiClient.getAllProtocolTemplate()
@@ -152,6 +157,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       F.toMutable,
     )
   }, [protocolId])
+
   const scanNames = useMemo(() => {
     return pipe(
       protocolList,
