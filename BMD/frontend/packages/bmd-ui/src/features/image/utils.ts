@@ -23,7 +23,6 @@ export interface ImageOrder {
   orderNumber: OrderNumber
 }
 
-
 const order3DNumbers: [0, 1, 2] = [0, 1, 2]
 export const orderNumberToOther = (orderNumber: OrderNumber) =>
   order3DNumbers.filter((x) => x != orderNumber)
@@ -313,7 +312,7 @@ export const makeArray = (
   x: number = 10,
   y: number = 10,
   z: number = 100,
-  filter: "linear" | "random" | "customize" = "linear",
+  filter: "linear" | "random" | "customize" | "zero" = "linear",
   arrayConstructor: (n: number) => Float32Array | Int16Array | Uint16Array,
 ) => {
   const n = x * y * z
@@ -334,6 +333,8 @@ export const makeArray = (
             break
           case "customize":
             break
+          case "zero":
+            array[x * y * k + j * x + i] = 0
         }
       }
     }

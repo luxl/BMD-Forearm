@@ -1,10 +1,10 @@
 import { DrawTargetTile, texture$ } from "@chongming/imagew"
-import { MPRImage } from "./mpr-image"
 import { ColorMapType, colorize } from "./colormap"
 import {
   ImageMeta,
   ImageOrder,
   Modality,
+  makeArray,
   orderNumberToOther,
   parseImageOrder,
 } from "./utils"
@@ -19,7 +19,7 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { D, O, pipe } from "@mobily/ts-belt"
 import { initialSampleCamera } from "./camera-affine"
-import { Subject, scan, switchMap, withLatestFrom } from "rxjs"
+import { ReplaySubject, Subject, scan, switchMap, withLatestFrom } from "rxjs"
 import { CornerInfo, initCornerInfoSPECT } from "./corner-info/cornor-info"
 import { getInfoCollection } from "./corner-info/utils"
 import { infosElement } from "./corner-info/info-position"
@@ -29,7 +29,7 @@ import {
   CameraRecordAtom,
   updateProtocolByScanParitalAtom,
 } from "@atoms/study/protocol-scan-atom"
-import { DrawCurve } from "./CurveShader"
+import { DrawCurve } from "./shader-concern/CurveShader"
 import { pointsToLinePoints, v2ToV3, vec3ToFloat32 } from "./points"
 import { Fov, FovZone } from "./fov"
 import {
@@ -39,6 +39,9 @@ import {
   boxToDiagonal,
 } from "./geometry2d/box"
 import { Drag, createDrag } from "./interaction/drag"
+import { MPRImage } from "./shader-concern/mpr-image"
+import { DrawRoiRegion } from "./shader-concern/roiRegion"
+import { array } from "ts-pattern/dist/patterns"
 
 export enum OutsideBodyValue {
   OutSideBodyCtvalue = "1000.0",
@@ -52,6 +55,10 @@ interface TileTransform {
   worldClient: mat4
   clientWorld: mat4
 }
+
+const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
+  new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
+
 const MPRImageU2DrawableSpect = (gl: WebGL2RenderingContext) =>
   new MPRImage(gl, "<u2", OutsideBodyValue.OutSideBodyPetvalue)
 const MPRImageI2DrawableSpect = (gl: WebGL2RenderingContext) =>
@@ -61,6 +68,7 @@ const MPRImageU2DrawableCT = (gl: WebGL2RenderingContext) =>
 const MPRImageI2DrawableCT = (gl: WebGL2RenderingContext) =>
   new MPRImage(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
 const fovDrawable = (gl: WebGL2RenderingContext) => new DrawCurve(gl)
+
 const MPRImageI2Drawable2D = (gl: WebGL2RenderingContext) =>
   new ScoutImage2DCorrectGetValue(
     gl,
@@ -228,6 +236,8 @@ export const TileComponent = ({
   const MPRU2CT = useDrawable(gl, MPRImageU2DrawableCT)
   const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT)
   const fovDraw = useDrawable(gl, fovDrawable)
+  const roiRegionDraw = useDrawable(gl, roiRegionDrawable)
+
   const [fovEnable, setFovEnable] = useState(false)
   const [scale, setScale] = useState(vec2.fromValues(1, 1))
 
@@ -239,6 +249,7 @@ export const TileComponent = ({
   const camera = useMemo(() => cameras[tileId], [cameras])
 
   const [down, setDown, down$] = useObservable<vec2>()
+  // const [mask,setMask] =
   const drag$ = useCallback(() => pipe(down$, switchMap(createDrag)), [down$])
 
   const updateProtocolByScanParital = useSetAtom(
@@ -389,6 +400,13 @@ export const TileComponent = ({
   const imageTexture = useMemo(() => {
     if (gl && image) {
       // console.log(image)
+      const array = makeArray(
+        image.meta.shape[0],
+        image.meta.shape[1],
+        image.meta.shape[2],
+        "zero",
+        (n) => new Int16Array(n),
+      )
       return {
         meta: image.meta,
         texture: texture(
@@ -405,8 +423,47 @@ export const TileComponent = ({
         ),
       }
     }
+
     return undefined
   }, [gl, image])
+
+  const [mask, setMask] = useState(() => new Int16Array(10860160))
+  const maskSubject = useMemo(() => new ReplaySubject<ImageMeta>(), [])
+  useEffect(() => {
+    if (image?.meta) {
+      maskSubject.next(image.meta)
+    }
+  }, [mask])
+  const maskTexture = useMemo(() => {
+    if (gl && image && mask) {
+      // console.log(image)
+      // const array = makeArray(
+      //   image.meta.shape[0],
+      //   image.meta.shape[1],
+      //   image.meta.shape[2],
+      //   "zero",
+      //   (n) => new Int16Array(n),
+      // )
+      console.log(mask.length)
+      return {
+        meta: image.meta,
+        texture: texture(
+          gl,
+          image.meta,
+          mask.buffer,
+          parseImageOrder(image.meta, image.modality, image.buffer.byteLength),
+        ),
+        type: image.modality,
+        order: parseImageOrder(
+          image.meta,
+          image.modality,
+          image.buffer.byteLength,
+        ),
+      }
+    }
+
+    return undefined
+  }, [gl, image, mask])
 
   useEffect(() => {
     if (imageTexture && scale && tAffine) {
@@ -439,6 +496,72 @@ export const TileComponent = ({
   }, [camera])
 
   useEffect(() => {
+    const editingRoiRegion$ = drag$()
+      .pipe(withLatestFrom(tileTransfrom$, maskSubject.asObservable()))
+      .subscribe(
+        ([d, t, m]) => {
+          const currentWorld = vec3.transformMat4(
+            vec3.create(),
+            v2ToV3(d.current),
+            t.clientWorld,
+          )
+
+          const imageAffineInverse = mat4.invert(mat4.create(), m.affine)
+          const imageClip = vec3.transformMat4(
+            vec3.create(),
+            currentWorld,
+            imageAffineInverse,
+          )
+
+          const anyNeibor = (n: number) => {
+            let x: vec3[] = []
+            for (let i = 0; i < 2 * n; i++) {
+              for (let j = 0; j < 2 * n; j++) {
+                x.push(vec3.fromValues(i - n, 0, j - n))
+              }
+            }
+            return x
+          }
+          const nineNeibor = [
+            vec3.fromValues(-1, 0, -1),
+            vec3.fromValues(-1, 0, 0),
+            vec3.fromValues(-1, 0, 1),
+            vec3.fromValues(0, 0, -1),
+            vec3.fromValues(0, 0, 0),
+            vec3.fromValues(0, 0, 1),
+            vec3.fromValues(1, 0, -1),
+            vec3.fromValues(1, 0, 0),
+            vec3.fromValues(1, 0, 1),
+          ]
+          const shape = m.shape
+          const imageCoord = vec3.mul(
+            vec3.create(),
+            vec3.add(vec3.create(), imageClip, vec3.fromValues(0.5, 0.5, 0.5)),
+            shape,
+          )
+
+          setMask((m) => {
+            let v = m.slice()
+            anyNeibor(10).forEach((n) => {
+              const coord = vec3
+                .add(vec3.create(), imageCoord, n)
+                .map(Math.round) as vec3
+              const index = coord[0] + coord[2] * shape[0]
+              v[index] = 1
+            })
+            // const n = Math.round(Math.random() * 1000000) + 10000
+            // m.set(a, n)
+            // return m.map((x) => 1)
+            // return m.map((x, index) => (index < n && index > n - 10000 ? 1 : 0))
+
+            return v
+          })
+        },
+        (e) => {
+          console.error(e)
+        },
+      )
+
     const draw$ = drag$()
       .pipe(
         scan(
@@ -527,8 +650,9 @@ export const TileComponent = ({
     return () => {
       draw$.unsubscribe()
       editing$.unsubscribe()
+      editingRoiRegion$.unsubscribe()
     }
-  }, [drag$, fov$, tileTransfrom$])
+  }, [drag$, fov$, tileTransfrom$, maskSubject])
 
   const tileWindowLevel = useAtomValue(ViewWindowWindowLevenAtom)
 
@@ -620,7 +744,16 @@ export const TileComponent = ({
         colorMap,
         tAffine,
       )
-
+      if (maskTexture && roiRegionDraw) {
+        roiRegionDraw.draw(
+          t,
+          camera,
+          maskTexture.meta,
+          maskTexture.texture,
+          tAffine,
+          vec4.fromValues(0.0, 1.0, 0, 0.2),
+        )
+      }
       if (fovEnable && fovDraw && fov && tileTransform) {
         const points = fov
           .getPoints()
@@ -655,6 +788,9 @@ export const TileComponent = ({
     t.asDrawTarget()
     gl.clearColor(0, 0, 0, 0)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+    // gl.enable(gl.DEPTH_TEST)
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
     draw(gl)
   }, [
     gl,
@@ -672,6 +808,7 @@ export const TileComponent = ({
     fovEnable,
     fovDraw,
     tAffine,
+    maskTexture,
   ])
 
   return (
