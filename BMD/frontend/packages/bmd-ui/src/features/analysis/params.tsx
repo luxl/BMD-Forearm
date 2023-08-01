@@ -7,11 +7,18 @@ import { Select } from "antd"
 import { F, O, pipe } from "@mobily/ts-belt"
 import { operatorApiClient } from "@api/operator-api"
 import { OperatorItem } from "@schema/operator/operator-schema"
+import { useAtomValue } from "jotai"
+import { OperatorAtom } from "@atoms/user-atom"
 
 export const Params: FC<{ scan: ScanItem }> = ({ scan }) => {
   const [dateTime, setDateTime] = useState(DateTime.now())
   const [operatorList, setOperatorList] = useState<OperatorItem[]>([])
   const [operatorId, setOperatorId] = useState("")
+  const operator = useAtomValue(OperatorAtom)
+
+  useEffect(() => {
+    operator?.id && setOperatorId(operator.id)
+  }, [operator])
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -140,6 +147,7 @@ export const Params: FC<{ scan: ScanItem }> = ({ scan }) => {
                     <div className={style.desc}>
                       <Select
                         placeholder="请选择医生"
+                        value={operatorId}
                         style={{ width: 120 }}
                         onChange={(e) => setOperatorId(e)}
                         options={operatorListOptions}

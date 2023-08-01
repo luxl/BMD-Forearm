@@ -12,6 +12,7 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <PackageIcon>Square44x44Logo.scale-200.png</PackageIcon>
     <ApplicationIcon>Assets\BmdAppIcon.ico</ApplicationIcon>
+	<WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
   </PropertyGroup>
   <ItemGroup>
     <Page Remove="App.xaml" />

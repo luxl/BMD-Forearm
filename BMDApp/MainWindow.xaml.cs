@@ -1,9 +1,14 @@
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Shapes;
+using Microsoft.Web.WebView2.Core;
 using System;
 using System.Configuration;
 using System.Diagnostics;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using WinRT.Interop;
 
 // To learn more about WinUI, the WinUI project structure,
@@ -18,6 +23,7 @@ namespace BMDApp
     {
         private readonly Process bmdProcess;
         private AppWindow _appWindow;
+        private readonly Uri _bmdUri;
 
         public MainWindow()
         {
@@ -29,7 +35,8 @@ namespace BMDApp
             InitializeComponent();
 
             ConfigureWindow();
-            ConfigureBmdWeb(uriBuilder.Uri);
+            _bmdUri = uriBuilder.Uri;
+            ConfigureBmdWeb(_bmdUri);
         }
 
         private void ConfigureWindow()
@@ -42,9 +49,45 @@ namespace BMDApp
         private async void ConfigureBmdWeb(Uri uri)
         {
             BmdWeb.Source = uri;
+
+
             await BmdWeb.EnsureCoreWebView2Async();
+            BmdWeb.HorizontalAlignment = HorizontalAlignment.Stretch;
+            BmdWeb.VerticalAlignment = VerticalAlignment.Stretch;
+
             BmdWeb.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
             BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
+            BmdWeb.CoreProcessFailed += (webView, arg) => {
+                Trace.WriteLine($"BmdWeb.CoreProcessFailed : FailKind > {arg.ProcessFailedKind}  Reason > {arg.Reason}");
+                switch (arg.ProcessFailedKind)
+                {
+                    case CoreWebView2ProcessFailedKind.BrowserProcessExited:
+                        RecreateWebView();
+                        break;
+                    case CoreWebView2ProcessFailedKind.RenderProcessUnresponsive:
+                        RecreateWebView();
+                        break;
+                    case CoreWebView2ProcessFailedKind.RenderProcessExited:
+                    case CoreWebView2ProcessFailedKind.FrameRenderProcessExited:
+                        BmdWeb.Reload();
+                        break;
+
+                }
+                
+                //RecreateWebView();
+            } ;
+        }
+
+        async void RecreateWebView()
+        {
+            //this.UnloadObject(BmdWeb);
+            
+            _contentLoaded = false;
+
+            this.InitializeComponent();
+
+            ConfigureWindow();
+            ConfigureBmdWeb(_bmdUri);
         }
 
         private AppWindow GetAppWindowForCurrentWindow()
@@ -55,6 +98,7 @@ namespace BMDApp
         }
         private Process InitBmd(string bmdPath, Uri uri)
         {
+
             var process = new Process
             {
                 StartInfo =
@@ -65,10 +109,11 @@ namespace BMDApp
                     CreateNoWindow = true,
                     RedirectStandardError = true,
                     RedirectStandardOutput = true,
+                    WorkingDirectory = System.IO.Path.GetDirectoryName(bmdPath)
                 }
             };
-
             process.Start();
+
             ChildProcessTracker.AddProcess(process);
             return process;
         }
