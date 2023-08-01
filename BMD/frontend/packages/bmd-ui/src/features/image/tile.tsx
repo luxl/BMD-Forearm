@@ -19,7 +19,14 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { D, O, pipe } from "@mobily/ts-belt"
 import { initialSampleCamera } from "./camera-affine"
-import { ReplaySubject, Subject, scan, switchMap, withLatestFrom } from "rxjs"
+import {
+  EMPTY,
+  ReplaySubject,
+  Subject,
+  scan,
+  switchMap,
+  withLatestFrom,
+} from "rxjs"
 import { CornerInfo, initCornerInfoSPECT } from "./corner-info/cornor-info"
 import { getInfoCollection } from "./corner-info/utils"
 import { infosElement } from "./corner-info/info-position"
@@ -212,6 +219,12 @@ export interface ImageState {
   modality: Modality
 }
 
+export interface TileEnableOptions {
+  fov?: boolean
+  roi?: boolean
+  cornerInfo?: boolean
+}
+
 export const TileComponent = ({
   gl,
   tileId,
@@ -220,7 +233,8 @@ export const TileComponent = ({
   defaultDirection,
   refreshConcern,
   initialCameraScale,
-  initialFovEnable,
+  // initialFovEnable,
+  tileEnableOptions,
 }: {
   gl: WebGL2RenderingContext | null
   tileId: string
@@ -228,8 +242,9 @@ export const TileComponent = ({
   tileAffine: mat4 | undefined
   defaultDirection: "X" | "Y" | "Z" | "volume"
   refreshConcern: number
+  tileEnableOptions: TileEnableOptions
   initialCameraScale?: vec2
-  initialFovEnable?: boolean
+  // initialFovEnable?: boolean
 }) => {
   const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect)
   const MPRI2SPECT = useDrawable(gl, MPRImageI2DrawableSpect)
@@ -238,7 +253,7 @@ export const TileComponent = ({
   const fovDraw = useDrawable(gl, fovDrawable)
   const roiRegionDraw = useDrawable(gl, roiRegionDrawable)
 
-  const [fovEnable, setFovEnable] = useState(false)
+  // const [fovEnable, setFovEnable] = useState(false)
   const [scale, setScale] = useState(vec2.fromValues(1, 1))
 
   const [viewWindowColorize, setViewWindowColorize] = useAtom(
@@ -256,9 +271,9 @@ export const TileComponent = ({
     updateProtocolByScanParitalAtom,
   )
 
-  useEffect(() => {
-    if (initialFovEnable) setFovEnable(initialFovEnable)
-  }, [initialFovEnable])
+  // useEffect(() => {
+  //   if (initialFovEnable) setFovEnable(initialFovEnable)
+  // }, [initialFovEnable])
   useEffect(() => {
     if (initialCameraScale) setScale(initialCameraScale)
   }, [initialCameraScale])
@@ -327,7 +342,7 @@ export const TileComponent = ({
   // TODO: no new camera
   useEffect(() => {
     // console.log(tAffine, tileTransform, tileId)
-    if (tileTransform && tAffine) {
+    if (tileTransform && tAffine && tileEnableOptions.fov) {
       const points = fovPoints
         .map((p) => vec3.transformMat4(vec3.create(), p, tAffine))
         .map((p) =>
@@ -353,7 +368,7 @@ export const TileComponent = ({
       // })
       setFov((f) => new Fov(box, mat3.create()))
     }
-  }, [tileId, tAffine, tileTransform])
+  }, [tileId, tAffine, tileTransform, tileEnableOptions.fov])
 
   const windowColorize = useMemo(() => {
     return pipe(
@@ -496,160 +511,174 @@ export const TileComponent = ({
   }, [camera])
 
   useEffect(() => {
-    const editingRoiRegion$ = drag$()
-      .pipe(withLatestFrom(tileTransfrom$, maskSubject.asObservable()))
-      .subscribe(
-        ([d, t, m]) => {
-          const currentWorld = vec3.transformMat4(
-            vec3.create(),
-            v2ToV3(d.current),
-            t.clientWorld,
-          )
+    const sub = () => EMPTY.subscribe({})
 
-          const imageAffineInverse = mat4.invert(mat4.create(), m.affine)
-          const imageClip = vec3.transformMat4(
-            vec3.create(),
-            currentWorld,
-            imageAffineInverse,
-          )
+    let editingRoiRegion$ = sub()
+    let drawFov$ = sub()
+    let editingFov$ = sub()
 
-          const anyNeibor = (n: number) => {
-            let x: vec3[] = []
-            for (let i = 0; i < 2 * n; i++) {
-              for (let j = 0; j < 2 * n; j++) {
-                x.push(vec3.fromValues(i - n, 0, j - n))
-              }
-            }
-            return x
-          }
-          const nineNeibor = [
-            vec3.fromValues(-1, 0, -1),
-            vec3.fromValues(-1, 0, 0),
-            vec3.fromValues(-1, 0, 1),
-            vec3.fromValues(0, 0, -1),
-            vec3.fromValues(0, 0, 0),
-            vec3.fromValues(0, 0, 1),
-            vec3.fromValues(1, 0, -1),
-            vec3.fromValues(1, 0, 0),
-            vec3.fromValues(1, 0, 1),
-          ]
-          const shape = m.shape
-          const imageCoord = vec3.mul(
-            vec3.create(),
-            vec3.add(vec3.create(), imageClip, vec3.fromValues(0.5, 0.5, 0.5)),
-            shape,
-          )
-
-          setMask((m) => {
-            let v = m.slice()
-            anyNeibor(10).forEach((n) => {
-              const coord = vec3
-                .add(vec3.create(), imageCoord, n)
-                .map(Math.round) as vec3
-              const index = coord[0] + coord[2] * shape[0]
-              v[index] = 1
-            })
-            // const n = Math.round(Math.random() * 1000000) + 10000
-            // m.set(a, n)
-            // return m.map((x) => 1)
-            // return m.map((x, index) => (index < n && index > n - 10000 ? 1 : 0))
-
-            return v
-          })
-        },
-        (e) => {
-          console.error(e)
-        },
-      )
-
-    const draw$ = drag$()
-      .pipe(
-        scan(
-          (acc: Fov, cur: Drag) => {
-            return match(cur.tag)
-              .with("mousedown", () => {
-                const box = new BoxDiagonal(cur.current, cur.current)
-                return new Fov(box)
-              })
-              .with("mousemove", () => {
-                const b = boxToDiagonal(acc.box)
-                const box = new BoxDiagonal(b.leftTop, cur.current)
-                return new Fov(box, acc.modelMatix)
-              })
-              .with("mouseup", () => {
-                return acc
-              })
-              .exhaustive()
-          },
-          new Fov(new BoxLRTB(1, 1, 1, 1)),
-        ),
-      )
-      .subscribe(
-        (x) => {
-          // console.log(x)
-          // setFov(x)
-        },
-        (e) => {
-          console.error(e)
-        },
-      )
-    const editing$ = drag$()
-      .pipe(
-        withLatestFrom(fov$),
-
-        scan(
-          (acc: { fov: Fov; zone: FovZone }, [cur, f]: [Drag, Fov]) => {
-            return match(cur.tag)
-              .with("mousedown", () => {
-                const zone = f.hotZone(cur.current)
-                return { fov: f, zone }
-              })
-              .with("mousemove", () => {
-                const fov = acc.fov.editOnMove(acc.zone, cur)
-                return { ...acc, fov }
-              })
-              .with("mouseup", () => {
-                return acc
-              })
-              .exhaustive()
-          },
-          { fov: new Fov(new BoxLRTB(1, 1, 1, 1)), zone: "none" },
-        ),
-        withLatestFrom(tileTransfrom$),
-      )
-      .subscribe(
-        ([x, tt]) => {
-          if (x.zone === "none") {
-            return
-          }
-          const b = boxToDiagonal(x.fov.box)
-
-          const toWorld = (p: vec2) =>
-            pipe(
-              p,
-              (p) => vec2.transformMat3(vec2.create(), p, x.fov.modelMatix),
-              (p) =>
-                vec3.transformMat4(vec3.create(), v2ToV3(p), tt.clientWorld),
+    if (tileEnableOptions.roi)
+      editingRoiRegion$ = drag$()
+        .pipe(withLatestFrom(tileTransfrom$, maskSubject.asObservable()))
+        .subscribe(
+          ([d, t, m]) => {
+            const currentWorld = vec3.transformMat4(
+              vec3.create(),
+              v2ToV3(d.current),
+              t.clientWorld,
             )
 
-          const lt = toWorld(b.leftTop)
-          const rb = toWorld(b.rightBottom)
-          const w = parseFloat(Math.abs(lt[0] - rb[0]).toFixed(1))
-          const l = parseFloat(Math.abs(lt[2] - rb[2]).toFixed(1))
+            const imageAffineInverse = mat4.invert(mat4.create(), m.affine)
+            const imageClip = vec3.transformMat4(
+              vec3.create(),
+              currentWorld,
+              imageAffineInverse,
+            )
 
-          updateProtocolByScanParital(tileId, {
-            scanLengthMm: l,
-            scanWidthMm: w,
-          })
-          setFov(x.fov)
-        },
-        (e) => {
-          console.error(e)
-        },
-      )
+            const anyNeibor = (n: number) => {
+              let x: vec3[] = []
+              for (let i = 0; i < 2 * n; i++) {
+                for (let j = 0; j < 2 * n; j++) {
+                  x.push(vec3.fromValues(i - n, 0, j - n))
+                }
+              }
+              return x
+            }
+            const nineNeibor = [
+              vec3.fromValues(-1, 0, -1),
+              vec3.fromValues(-1, 0, 0),
+              vec3.fromValues(-1, 0, 1),
+              vec3.fromValues(0, 0, -1),
+              vec3.fromValues(0, 0, 0),
+              vec3.fromValues(0, 0, 1),
+              vec3.fromValues(1, 0, -1),
+              vec3.fromValues(1, 0, 0),
+              vec3.fromValues(1, 0, 1),
+            ]
+            const shape = m.shape
+            const imageCoord = vec3.mul(
+              vec3.create(),
+              vec3.add(
+                vec3.create(),
+                imageClip,
+                vec3.fromValues(0.5, 0.5, 0.5),
+              ),
+              shape,
+            )
+
+            setMask((m) => {
+              let v = m.slice()
+              anyNeibor(10).forEach((n) => {
+                const coord = vec3
+                  .add(vec3.create(), imageCoord, n)
+                  .map(Math.round) as vec3
+                const index = coord[0] + coord[2] * shape[0]
+                v[index] = 1
+              })
+              // const n = Math.round(Math.random() * 1000000) + 10000
+              // m.set(a, n)
+              // return m.map((x) => 1)
+              // return m.map((x, index) => (index < n && index > n - 10000 ? 1 : 0))
+
+              return v
+            })
+          },
+          (e) => {
+            console.error(e)
+          },
+        )
+
+    if (tileEnableOptions.fov) {
+      drawFov$ = drag$()
+        .pipe(
+          scan(
+            (acc: Fov, cur: Drag) => {
+              return match(cur.tag)
+                .with("mousedown", () => {
+                  const box = new BoxDiagonal(cur.current, cur.current)
+                  return new Fov(box)
+                })
+                .with("mousemove", () => {
+                  const b = boxToDiagonal(acc.box)
+                  const box = new BoxDiagonal(b.leftTop, cur.current)
+                  return new Fov(box, acc.modelMatix)
+                })
+                .with("mouseup", () => {
+                  return acc
+                })
+                .exhaustive()
+            },
+            new Fov(new BoxLRTB(1, 1, 1, 1)),
+          ),
+        )
+        .subscribe(
+          (x) => {
+            // console.log(x)
+            // setFov(x)
+          },
+          (e) => {
+            console.error(e)
+          },
+        )
+      editingFov$ = drag$()
+        .pipe(
+          withLatestFrom(fov$),
+
+          scan(
+            (acc: { fov: Fov; zone: FovZone }, [cur, f]: [Drag, Fov]) => {
+              return match(cur.tag)
+                .with("mousedown", () => {
+                  const zone = f.hotZone(cur.current)
+                  return { fov: f, zone }
+                })
+                .with("mousemove", () => {
+                  const fov = acc.fov.editOnMove(acc.zone, cur)
+                  return { ...acc, fov }
+                })
+                .with("mouseup", () => {
+                  return acc
+                })
+                .exhaustive()
+            },
+            { fov: new Fov(new BoxLRTB(1, 1, 1, 1)), zone: "none" },
+          ),
+          withLatestFrom(tileTransfrom$),
+        )
+        .subscribe(
+          ([x, tt]) => {
+            if (x.zone === "none") {
+              return
+            }
+            const b = boxToDiagonal(x.fov.box)
+
+            const toWorld = (p: vec2) =>
+              pipe(
+                p,
+                (p) => vec2.transformMat3(vec2.create(), p, x.fov.modelMatix),
+                (p) =>
+                  vec3.transformMat4(vec3.create(), v2ToV3(p), tt.clientWorld),
+              )
+
+            const lt = toWorld(b.leftTop)
+            const rb = toWorld(b.rightBottom)
+            const w = parseFloat(Math.abs(lt[0] - rb[0]).toFixed(1))
+            const l = parseFloat(Math.abs(lt[2] - rb[2]).toFixed(1))
+
+            updateProtocolByScanParital(tileId, {
+              scanLengthMm: l,
+              scanWidthMm: w,
+            })
+            setFov(x.fov)
+          },
+          (e) => {
+            console.error(e)
+          },
+        )
+    }
+
     return () => {
-      draw$.unsubscribe()
-      editing$.unsubscribe()
+      drawFov$.unsubscribe()
+      editingFov$.unsubscribe()
       editingRoiRegion$.unsubscribe()
     }
   }, [drag$, fov$, tileTransfrom$, maskSubject])
@@ -723,7 +752,6 @@ export const TileComponent = ({
       if (!colorMap) {
         return
       }
-      // console.log(tAffine)
       if (!tAffine) {
         return
       }
@@ -754,7 +782,8 @@ export const TileComponent = ({
           vec4.fromValues(0.0, 1.0, 0, 0.2),
         )
       }
-      if (fovEnable && fovDraw && fov && tileTransform) {
+
+      if (tileEnableOptions.fov && fovDraw && fov && tileTransform) {
         const points = fov
           .getPoints()
           .map((p) => vec2.transformMat3(vec2.create(), p, fov.modelMatix))
@@ -772,6 +801,7 @@ export const TileComponent = ({
         //   vec3.fromValues(300, 800, 300),
         //   vec3.fromValues(100, 800, 300),
         // ]
+
         fovDraw.draw(
           t,
           camera,
@@ -805,7 +835,7 @@ export const TileComponent = ({
     refreshConcern,
     fov,
     tileTransform,
-    fovEnable,
+    tileEnableOptions.fov,
     fovDraw,
     tAffine,
     maskTexture,

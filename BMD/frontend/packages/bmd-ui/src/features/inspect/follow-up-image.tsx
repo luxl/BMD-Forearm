@@ -314,6 +314,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
               tileId={selectedStudyScanImageId}
               image={image}
               tileAffine={tileAffine}
+              tileEnableOptions={{ cornerInfo: true }}
             />
           </div>
           <Empty

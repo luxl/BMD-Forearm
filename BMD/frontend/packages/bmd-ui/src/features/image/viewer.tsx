@@ -8,7 +8,7 @@ import {
   ViewWindowRebuildAtom,
 } from "@atoms/viewing/view-template-atoms"
 import { ReplaySubject } from "rxjs"
-import { ImageState, TileComponent } from "./tile"
+import { ImageState, TileComponent, TileEnableOptions } from "./tile"
 import { mat4, vec2 } from "gl-matrix"
 import { css } from "emotion"
 import { CameraRecord, CameraRecordAtom } from "@atoms/study/protocol-scan-atom"
@@ -79,14 +79,16 @@ export const Viewer: FC<{
   tileAffine: mat4 | undefined
   refreshConcern: number
   initialCameraScale?: vec2
-  initalFovEnable?: boolean
+  // initalFovEnable?: boolean
+  tileEnableOptions: TileEnableOptions
 }> = ({
-  tileId ,
+  tileId,
   image,
   tileAffine,
   refreshConcern,
   initialCameraScale,
-  initalFovEnable,
+  // initalFovEnable,
+  tileEnableOptions,
 }) => {
   const [gl, setCanvas] = useWebGL2RenderingContext(GLInit)
 
@@ -142,7 +144,8 @@ export const Viewer: FC<{
               defaultDirection={"Y"}
               refreshConcern={refreshConcern}
               initialCameraScale={initialCameraScale}
-              initialFovEnable={initalFovEnable}
+              // initialFovEnable={initalFovEnable}
+              tileEnableOptions={tileEnableOptions}
             ></TileComponent>
           </div>
         </div>

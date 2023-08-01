@@ -179,8 +179,8 @@ const PositionAssistanceItem: FC<{
               tileAffine={tileAffine}
               refreshConcern={refreshConcern}
               initialCameraScale={initialCameraScale}
-              initalFovEnable={locatingState === "relocating"}
-              
+              // initalFovEnable={locatingState === "relocating"}
+              tileEnableOptions={{ fov: locatingState === "relocating" }}
             />
           </div>
           <div style={{ display: tabKey === "sketchMap" ? "" : "none" }}>
@@ -219,6 +219,7 @@ const CurrentImage: FC<{
             image={image}
             tileAffine={tileAffine}
             refreshConcern={refreshConcern}
+            tileEnableOptions={{}}
           />
         </div>
       </div>
