@@ -1,16 +1,12 @@
-import { operatorApiClient } from "@api/operator-api"
 import { userApiClient } from "@api/user-api"
-import HomeIcon from "@assets/icons/global/home.svg"
 import UserIcon from "@assets/icons/global/user.svg"
 import LogoImg from "@assets/imgs/logo.png"
-import { OperatorAtom } from "@atoms/user-atom"
+import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
 import { A, F, pipe } from "@mobily/ts-belt"
-import { OperatorItem } from "@schema/operator/operator-schema"
 import style from "@styles/features/global/header.module.scss"
 import { Dropdown, MenuProps, message, notification } from "antd"
 import csn from "classnames"
-import { useAtom } from "jotai/react"
-import { RESET } from "jotai/utils"
+import { useAtom, useAtomValue } from "jotai/react"
 import { FC, useEffect, useState } from "react"
 import { match } from "ts-pattern"
 import { useLocation } from "wouter"
@@ -19,16 +15,8 @@ export const Header: FC<{}> = () => {
   const [location, setLocation] = useLocation()
   const [api, contextHolder] = notification.useNotification()
   const [operator, setOperator] = useAtom(OperatorAtom)
-  const [operatorList, setOperatorList] = useState<OperatorItem[]>([])
+  const operatorList = useAtomValue(OperatorListAtom)
   const [menuItems, setMenuItems] = useState<MenuProps["items"]>([])
-  useEffect(() => {
-    const list = async () => {
-      return await operatorApiClient.getOperatorList()
-    }
-    list()
-      .then(setOperatorList)
-      .catch((err) => console.log(err.message))
-  }, [])
 
   useEffect(() => {
     const itemChild = pipe(
