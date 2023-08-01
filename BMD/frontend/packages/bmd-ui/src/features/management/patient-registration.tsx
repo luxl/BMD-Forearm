@@ -177,7 +177,7 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"detail"}>
                 <DatePicker
                   className={"input"}
-                  format="YYYY-MM-DD"
+                  format={["YYYY-MM-DD", "YYYY/MM/DD", "YYYYMMDD"]}
                   disabledDate={disabledDate}
                   value={
                     formData.birthday
