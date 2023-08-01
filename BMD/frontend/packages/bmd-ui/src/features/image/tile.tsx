@@ -49,6 +49,7 @@ import { Drag, createDrag } from "./interaction/drag"
 import { MPRImage } from "./shader-concern/mpr-image"
 import { DrawRoiRegion } from "./shader-concern/roiRegion"
 import { array } from "ts-pattern/dist/patterns"
+import { CurrentMouseEmpowermentAtom } from "@atoms/analysis/analysis-atom"
 
 export enum OutsideBodyValue {
   OutSideBodyCtvalue = "1000.0",
@@ -252,6 +253,7 @@ export const TileComponent = ({
   const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT)
   const fovDraw = useDrawable(gl, fovDrawable)
   const roiRegionDraw = useDrawable(gl, roiRegionDrawable)
+  const mouseEmpowerment = useAtomValue(CurrentMouseEmpowermentAtom)
 
   // const [fovEnable, setFovEnable] = useState(false)
   const [scale, setScale] = useState(vec2.fromValues(1, 1))
