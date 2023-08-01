@@ -94,6 +94,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Folder Include="Analysis\" />
       <Folder Include="Recon\Controller\" />
     </ItemGroup>
 
