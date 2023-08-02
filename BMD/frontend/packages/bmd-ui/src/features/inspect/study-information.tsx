@@ -16,7 +16,10 @@ import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 
-export const StudyInformation: FC<{ studyId: string }> = ({ studyId }) => {
+export const StudyInformation: FC<{
+  studyId: string
+  closeSpin: () => void
+}> = ({ studyId, closeSpin }) => {
   const [patient, setPatient] = useState<PatientStudyItem>()
   const [study, setStudy] = useState<StudyItem>()
   const [operator, setOperator] = useState<OperatorItem>()
@@ -28,6 +31,7 @@ export const StudyInformation: FC<{ studyId: string }> = ({ studyId }) => {
     getStudyItem()
       .then((data) => {
         setStudy(data)
+        closeSpin()
       })
       .catch((err) => console.log(err.message))
   }, [studyId])

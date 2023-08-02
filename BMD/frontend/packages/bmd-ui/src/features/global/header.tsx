@@ -1,3 +1,4 @@
+import { operatorApiClient } from "@api/operator-api"
 import { userApiClient } from "@api/user-api"
 import UserIcon from "@assets/icons/global/user.svg"
 import LogoImg from "@assets/imgs/logo.png"
@@ -15,10 +16,19 @@ export const Header: FC<{}> = () => {
   const [location, setLocation] = useLocation()
   const [api, contextHolder] = notification.useNotification()
   const [operator, setOperator] = useAtom(OperatorAtom)
-  const operatorList = useAtomValue(OperatorListAtom)
+  const [operatorList, setOperatorList] = useAtom(OperatorListAtom)
   const [menuItems, setMenuItems] = useState<MenuProps["items"]>([])
 
   useEffect(() => {
+    if (operatorList.length === 0) {
+      // 获取医师列表
+      const operatorList = async () => {
+        return await operatorApiClient.getOperatorList()
+      }
+      operatorList()
+        .then(setOperatorList)
+        .catch((err) => console.log(err.message))
+    }
     const itemChild = pipe(
       operatorList,
       A.flatMap((v) => {

@@ -7,7 +7,7 @@ import { StudyInformation } from "@features/inspect/study-information.tsx"
 import style from "@styles/pages/inspect/inspect.module.scss"
 import csn from "classnames"
 import { useSetAtom } from "jotai/react"
-import { FC, useEffect } from "react"
+import { FC, useEffect, useState } from "react"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
 import { Spin } from "antd"
 
@@ -17,6 +17,7 @@ export const Inspect: FC<{
   patientId: string
 }> = ({ protocolId, studyId, patientId }) => {
   const reset = useSetAtom(resetScanAtom)
+  const [spinning, setSpinning] = useState(true)
 
   useEffect(() => {
     return () => {
@@ -24,15 +25,15 @@ export const Inspect: FC<{
     }
   }, [])
 
+  const closeSpin = () => {
+    setSpinning(false)
+  }
+
   return (
-    <Spin
-      size="large"
-      tip="加载中..."
-      spinning={protocolId.length > 0 ? false : true}
-    >
+    <Spin size="large" tip="加载中..." spinning={spinning}>
       <div className={csn(style.main, "flex")}>
         <div className={style.left}>
-          <StudyInformation studyId={studyId} />
+          <StudyInformation studyId={studyId} closeSpin={closeSpin} />
           <div className={style.scan}>
             <div className={style.theme}>扫描队列</div>
             <div className={style.dateLine}>

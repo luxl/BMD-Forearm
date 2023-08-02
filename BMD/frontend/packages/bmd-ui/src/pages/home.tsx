@@ -1,15 +1,12 @@
 import { ExclamationCircleOutlined } from "@ant-design/icons"
-import { operatorApiClient } from "@api/operator-api"
 import { userApiClient } from "@api/user-api"
 import DeviceIcon from "@assets/icons/home/device.svg"
 import InspectIcon from "@assets/icons/home/inspect.svg"
 import MaintenanceIcon from "@assets/icons/home/maintenance.svg"
 import SystemIcon from "@assets/icons/home/system.svg"
-import { OperatorListAtom } from "@atoms/user-atom"
 import style from "@styles/pages/home.module.scss"
 import { Popover } from "antd"
 import csn from "classnames"
-import { useSetAtom } from "jotai"
 import { FC, ReactNode, useEffect, useState } from "react"
 import { useLocation } from "wouter"
 
@@ -63,7 +60,6 @@ const initList: Item[] = [
 export const Home: FC<{}> = () => {
   const [list, setList] = useState(initList)
   const [_, setLocation] = useLocation()
-  const setOperatorList = useSetAtom(OperatorListAtom)
 
   useEffect(() => {
     // 判断是否为管理员，设置权限
@@ -76,13 +72,6 @@ export const Home: FC<{}> = () => {
         setList([...list])
       })
       .catch((err) => console.log("您不是管理员"))
-    // 获取医师列表
-    const operatorList = async () => {
-      return await operatorApiClient.getOperatorList()
-    }
-    operatorList()
-      .then(setOperatorList)
-      .catch((err) => console.log(err.message))
   }, [])
 
   return (
