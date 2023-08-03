@@ -11,6 +11,7 @@ import {
   DeviceStatus,
   useDeviceStatusR,
 } from "../../signalr/device-status-hook.ts"
+import { shareReplay } from "rxjs"
 
 interface Item {
   key: string
@@ -74,7 +75,7 @@ export const Footer: FC<{}> = () => {
 
 export const StatusWatcher: FC = () => {
   const [status, setStatus] = useState<DeviceStatus>()
-  const status$ = useDeviceStatusR()
+  const status$ = useDeviceStatusR().pipe(shareReplay())
 
   useEffect(() => {
     const s = status$.subscribe({
