@@ -380,7 +380,7 @@ const fragilityFractures: { value: RiskFactorItem; label: string }[] = [
 const risk: { value: RiskFactorItem; label: string }[] = [
   {
     value: "excessiveSmoking",
-    label: "超量吸烟（超过20支/天）",
+    label: "超量吸烟(超过20支/天)",
   },
   {
     value: "chronicAlcoholism",

@@ -1,52 +1,28 @@
-import { FC, ReactNode, useEffect, useState } from "react"
-import style from "@styles/features/global/footer.module.scss"
-import csn from "classnames"
 import BulbIcon from "@assets/icons/global/bulb.svg"
-import SickbedIcon from "@assets/icons/global/sickbed.svg"
-import NetworkIcon from "@assets/icons/global/network.svg"
-import { Popover } from "antd"
 import Logout from "@assets/icons/global/logout.svg"
+import NetworkIcon from "@assets/icons/global/network.svg"
+import SickbedIcon from "@assets/icons/global/sickbed.svg"
+import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
+import style from "@styles/features/global/footer.module.scss"
+import { Popover } from "antd"
+import csn from "classnames"
+import { useSetAtom } from "jotai"
 import { DateTime } from "luxon"
+import { FC, ReactNode, useEffect, useState } from "react"
+import {
+  count,
+  interval,
+  map,
+  mergeAll,
+  shareReplay,
+  window as windowRxjs,
+} from "rxjs"
 import {
   DeviceStatus,
   useDeviceStatusR,
 } from "../../signalr/device-status-hook.ts"
-import { shareReplay, window } from "rxjs"
 
-interface Item {
-  key: string
-  node: ReactNode
-  msg?: {
-    title: string
-    detail: string
-  }[]
-}
-const initList: Item[] = [
-  {
-    key: "bulb",
-    node: <BulbIcon />,
-    msg: [
-      {
-        title: "球管电压",
-        detail: "100kv",
-      },
-      {
-        title: "球管电流",
-        detail: "50mV",
-      },
-    ],
-  },
-  {
-    key: "sickbed",
-    node: <SickbedIcon />,
-  },
-  {
-    key: "network",
-    node: <NetworkIcon />,
-  },
-]
 export const Footer: FC<{}> = () => {
-  const [list, setList] = useState<Item[]>(initList)
   const [dateTime, setDateTime] = useState(DateTime.now())
 
   useEffect(() => {
@@ -63,9 +39,7 @@ export const Footer: FC<{}> = () => {
   return (
     <div className={csn(style.main, "flex a-center j-between")}>
       <div className={style.logout}>
-        {/* <Link href="/login"> */}
         <Logout />
-        {/* </Link> */}
       </div>
       <StatusWatcher />
       <div className={style.time}>{date + " " + week}</div>
@@ -75,16 +49,34 @@ export const Footer: FC<{}> = () => {
 
 export const StatusWatcher: FC = () => {
   const [status, setStatus] = useState<DeviceStatus>()
+  const setMachineConnect = useSetAtom(IsMachineConnectAtom)
   const status$ = useDeviceStatusR().pipe(shareReplay())
 
   useEffect(() => {
     const s = status$.subscribe({
       next(v) {
         setStatus(v)
+        setMachineConnect(true)
       },
     })
-
-    return () => s.unsubscribe()
+    const sec = interval(100)
+    const result = status$.pipe(
+      windowRxjs(sec),
+      map((win) => win.pipe(count())),
+      mergeAll(),
+    )
+    const c = result.subscribe({
+      next(v) {
+        if (v === 0) {
+          setStatus(undefined)
+          setMachineConnect(false)
+        }
+      },
+    })
+    return () => {
+      c.unsubscribe()
+      s.unsubscribe()
+    }
   }, [status$])
 
   return (
@@ -92,12 +84,12 @@ export const StatusWatcher: FC = () => {
       <div className={csn(style.list, "flex a-center j-center")}>
         <Popover
           content={
-            <div>
+            <div style={{ minWidth: 80 }}>
               <div className={"footer-popover"}>
-                电压:{status?.TubeVoltage}kV
+                电压：{status ? status.TubeVoltage : "-"} kV
               </div>
               <div className={"footer-popover"}>
-                电流:{status?.TubeCurrent}mA
+                电流：{status ? status.TubeCurrent : "-"} mA
               </div>
             </div>
           }
@@ -109,8 +101,11 @@ export const StatusWatcher: FC = () => {
         <Popover
           content={
             <div>
-              <div className={"footer-popover"}>
-                {status?.TableSpeed !== 0 ? "运动中" : "静止"}
+              <div
+                className={"footer-popover flex j-center"}
+                style={{ width: 80 }}
+              >
+                {status?.TableSpeed !== 0 ? " 运动中 " : " 静止 "}
               </div>
             </div>
           }
