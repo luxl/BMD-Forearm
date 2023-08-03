@@ -286,6 +286,7 @@ export class MPRImage {
     dataType: DataType,
     outsideBodyValue: OutsideBodyValue,
   ) {
+    const ext = gl.getExtension("KHR_parallel_shader_compile")
     // shaders
     this.dataType = dataType
     const vertex = gl.createShader(gl.VERTEX_SHADER)
@@ -294,10 +295,11 @@ export class MPRImage {
     }
     gl.shaderSource(vertex, vertexSource)
     gl.compileShader(vertex)
-    if (!gl.getShaderParameter(vertex, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(vertex))
-      throw new Error(`Failed to compile vertex shader`)
-    }
+    // if (!gl.getShaderParameter(vertex, gl.COMPILE_STATUS)) {
+    //   console.error(gl.getShaderInfoLog(vertex))
+    //   gl.deleteShader(vertex)
+    //   throw new Error(`Failed to compile vertex shader`)
+    // }
 
     const fragment = gl.createShader(gl.FRAGMENT_SHADER)
 
@@ -310,10 +312,11 @@ export class MPRImage {
       // fragmentSource2,
     )
     gl.compileShader(fragment)
-    if (!gl.getShaderParameter(fragment, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(fragment))
-      throw new Error(`Failed to compile fragment shader`)
-    }
+    // if (!gl.getShaderParameter(fragment, gl.COMPILE_STATUS)) {
+    //   console.error(gl.getShaderInfoLog(fragment))
+    //   gl.deleteShader(fragment)
+    //   throw new Error(`Failed to compile fragment shader`)
+    // }
 
     // program
     const program = gl.createProgram()
