@@ -11,7 +11,7 @@ import {
   DeviceStatus,
   useDeviceStatusR,
 } from "../../signalr/device-status-hook.ts"
-import { shareReplay } from "rxjs"
+import { shareReplay, window } from "rxjs"
 
 interface Item {
   key: string

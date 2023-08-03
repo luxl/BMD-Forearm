@@ -116,7 +116,7 @@ public class StudyController : ControllerBase
 
         var protocol = httpHqlProtocol.ToProtocol();
 
-        using var transaction = await db.BeginTransactionAsync(cancel);
+        await using var transaction = await db.BeginTransactionAsync(cancel);
 
         await protocol.InsertAndBindStudyToDbAsync(id, index, db, cancel);
         var p = await db.Process.StudyProcesses.FindByStudyId(id).SingleAsync(cancel);
