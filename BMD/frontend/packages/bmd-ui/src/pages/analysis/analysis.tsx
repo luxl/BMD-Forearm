@@ -164,6 +164,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
                 scanId={currentScanId}
                 image={image}
                 tileAffine={tileAffine}
+                tileEnableOptions={{ roi: true, modify: true }}
               />
             </div>
             <div className={style.followUp}>
