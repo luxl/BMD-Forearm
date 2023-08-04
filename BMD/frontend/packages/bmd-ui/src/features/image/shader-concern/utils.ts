@@ -1,4 +1,4 @@
-import { DataType } from "../utils"
+import { DataType } from "../base"
 export type Sampler = "usampler3D" | "isampler3D" | "sampler3D"
 export const getSamplerFromArrayType = (type: DataType): Sampler => {
   switch (type) {

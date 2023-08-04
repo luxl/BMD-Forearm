@@ -1,5 +1,5 @@
 import { camera$, DrawTargetTile } from "@chongming/imagew"
-import { DataType, ImageMeta, ImageWindow, OutsideBodyValue } from "../utils"
+import { DataType, ImageMeta, ImageWindow, OutsideBodyValue } from "../base"
 import { mat4 } from "gl-matrix"
 import { getSamplerFromArrayType, Sampler } from "../shader-concern/utils"
 

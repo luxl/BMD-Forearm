@@ -1,55 +1,22 @@
-import { mat4, vec2, vec3 } from "gl-matrix"
 import { match } from "ts-pattern"
+import {
+  DataType,
+  ImageMeta,
+  ImageOrder,
+  ImageState,
+  Modality,
+  TileTransform,
+  order3DNumbers,
+} from "./base"
+import { mat4, vec2, vec3 } from "gl-matrix"
 import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
-import { ImageState } from "./tile"
+import { Drag } from "./interaction/drag"
+import { SampleCamera } from "@chongming/imagew/dist/camera"
+import { v2ToV3 } from "./points"
+import { Fov, FovZone } from "./fov"
+import { boxToDiagonal } from "./geometry2d/box"
+import { pipe } from "@mobily/ts-belt"
 
-// 目前的图像类型
-// 1. CT:
-//   a. 平片1x850x（扫描长度/步长）
-//   b. 断层 n*n*层数
-// 2. PET:
-//   a. 断层 n*n*层数
-// 3. SPECT:
-//   a. 平片64x1x64
-//   b. 多张64x1x64
-
-export type DataType = "<f4" | "<i2" | "<u2"
-export type Modality = "ct" | "spect" | "pet"
-export type OrderType = "single" | "tomo" | "multi"
-export type OrderNumber = 1 | 2 | 0
-export interface ImageOrder {
-  modality: Modality
-  orderType: OrderType
-  orderNumber: OrderNumber
-}
-
-const order3DNumbers: [0, 1, 2] = [0, 1, 2]
-export const orderNumberToOther = (orderNumber: OrderNumber) =>
-  order3DNumbers.filter((x) => x != orderNumber)
-
-export type ImageDimension = "2d" | "3d"
-
-export interface ImageWindow {
-  min: number
-  max: number
-}
-export enum OutsideBodyValue {
-  OutSideBodyCtvalue = "1000.0",
-  OutSideBodyPetvalue = "0.0",
-}
-export interface ImageMeta {
-  shape: vec3
-  pixelSize: vec3
-  affine: mat4
-  dataType: DataType
-}
-
-export const initialMeta: ImageMeta = {
-  shape: vec3.create(),
-  pixelSize: vec3.create(),
-  affine: mat4.create(),
-  dataType: "<i2",
-}
 export const unitBytesLength = (type: DataType) => {
   switch (type) {
     case "<f4":
@@ -481,4 +448,37 @@ export function isPowerOfTwo(num: number): boolean {
 
 export function isMultipleOfFour(num: number): boolean {
   return num % 4 === 0
+}
+
+export const moveCamera = ([d, t, c]: [Drag, TileTransform, SampleCamera]) => {
+  const toWorld = (p: vec2) =>
+    vec3.transformMat4(vec3.create(), v2ToV3(p), t.clientWorld)
+  const current = toWorld(d.current)
+  const last = toWorld(d.last)
+  const delta = vec3.sub(vec3.create(), last, current)
+  const translation = mat4.fromTranslation(mat4.create(), delta)
+  const newCamera = mat4.mul(mat4.create(), translation, c.camera)
+  return c.updateCameraMatrix(newCamera) as SampleCamera
+}
+
+export const editFov = ([f, t]: [
+  { fov: Fov; zone: FovZone },
+  TileTransform,
+]) => {
+  console.log(f)
+  const b = boxToDiagonal(f.fov.box)
+
+  const toWorld = (p: vec2) =>
+    pipe(
+      p,
+      (p) => vec2.transformMat3(vec2.create(), p, f.fov.modelMatix),
+      (p) => vec3.transformMat4(vec3.create(), v2ToV3(p), t.clientWorld),
+    )
+
+  const lt = toWorld(b.leftTop)
+  const rb = toWorld(b.rightBottom)
+  const w = parseFloat(Math.abs(lt[0] - rb[0]).toFixed(1))
+  const l = parseFloat(Math.abs(lt[2] - rb[2]).toFixed(1))
+
+  return { fov: f.fov, scanSize: { scanLengthMm: l, scanWidthMm: w } }
 }

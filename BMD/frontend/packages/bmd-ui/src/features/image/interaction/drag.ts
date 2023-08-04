@@ -4,7 +4,7 @@ import { vec2 } from "gl-matrix"
 import * as Rx from "rxjs"
 import * as Ro from "rxjs/operators"
 
-type MouseTag = "mousedown" | "mousemove" | "mouseup"
+type MouseTag = "mousedown" | "mousemove" | "mouseup" | "mouseleave"
 export interface Drag {
   last: vec2
   origin: vec2
@@ -13,17 +13,21 @@ export interface Drag {
   tag: MouseTag
 }
 
-export const initialDrag: Drag = {
+export const initialDrag = (): Drag => ({
   last: vec2.create(),
   origin: vec2.create(),
   second: vec2.create(),
   current: vec2.create(),
   tag: "mouseup",
-}
-export const createDrag = (downClient: vec2): Rx.Observable<Drag> =>
-  pipe(
-    Rx.fromEvent<PointerEvent>(window, "mousemove"),
-    Ro.takeUntil(Rx.fromEvent(window, "mouseup")),
+})
+export const createDrag = (downClient: vec2): Rx.Observable<Drag> => {
+  const cancel$ = Rx.merge(
+    Rx.fromEvent<PointerEvent>(window, "mouseup"),
+    Rx.fromEvent<PointerEvent>(window, "mouseleave"),
+  )
+  const body$ = pipe(
+    Rx.merge(Rx.fromEvent<PointerEvent>(window, "mousemove"), cancel$),
+    Ro.takeUntil(cancel$),
     Ro.scan(
       (
         acc: {
@@ -54,6 +58,7 @@ export const createDrag = (downClient: vec2): Rx.Observable<Drag> =>
         second: downClient,
       },
     ),
+
     Ro.startWith({
       last: downClient,
       current: downClient,
@@ -62,3 +67,9 @@ export const createDrag = (downClient: vec2): Rx.Observable<Drag> =>
       second: downClient,
     }),
   )
+  const last$ = body$.pipe(
+    Ro.last(),
+    Ro.map((x) => ({ ...x, tag: "mouseup" as MouseTag })),
+  )
+  return Rx.merge(body$, last$)
+}

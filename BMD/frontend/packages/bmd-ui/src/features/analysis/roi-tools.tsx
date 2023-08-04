@@ -22,8 +22,10 @@ import CompleteIcon from "@assets/icons/analysis/complete.svg"
 import { useLocation } from "wouter"
 import { useAtom } from "jotai"
 import {
+  BrushSizeAtom,
   CurrentMouseEmpowermentAtom,
   IsDrawRoiAtom,
+  UndoRedoAtom,
 } from "@atoms/analysis/analysis-atom"
 import {
   MouseEmpowerment,
@@ -37,21 +39,44 @@ export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
   const [mouseEmpowerment, setMouseEmpowerment] = useAtom(
     CurrentMouseEmpowermentAtom,
   )
+  const [brushSize, setBrushSize] = useAtom(BrushSizeAtom)
+  const [undoRedoState, setUndoRedoState] = useAtom(UndoRedoAtom)
 
   return (
     <div className={csn(style.main, "flex a-center")}>
       <div className={style.left}>
         <div className={csn(style.top, "flex a-center")}>
           <ImageSetting setMouseEmpowerment={setMouseEmpowerment} />
-          <BonesSetting setMouseEmpowerment={setMouseEmpowerment} />
+          <BonesSetting
+            setMouseEmpowerment={setMouseEmpowerment}
+            brushSize={brushSize}
+            setBrushSize={setBrushSize}
+          />
           <InterestSetting setMouseEmpowerment={setMouseEmpowerment} />
         </div>
         <div className={csn(style.bottom, "flex a-center j-center")}>
-          <Button className={style.btn}>
+          <Button
+            className={style.btn}
+            onClick={(e) => {
+              console.log("undo")
+              setUndoRedoState((x) => ({
+                state: "undo",
+                version: x.version + 1,
+              }))
+            }}
+          >
             <RevokeIcon />
             撤销
           </Button>
-          <Button className={style.btn}>
+          <Button
+            className={style.btn}
+            onClick={(e) => {
+              setUndoRedoState((x) => ({
+                state: "redo",
+                version: x.version + 1,
+              }))
+            }}
+          >
             <ReductionIcon />
             还原
           </Button>
@@ -134,8 +159,12 @@ const ImageSetting = ({
 
 const BonesSetting = ({
   setMouseEmpowerment,
+  setBrushSize,
+  brushSize,
 }: {
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
+  setBrushSize: (u: (a: number) => number) => void
+  brushSize: number
 }) => {
   return (
     <div
@@ -165,7 +194,7 @@ const BonesSetting = ({
             }}
             options={Object.keys(mouseEmpowermentOnBrushMap).map((k) => ({
               label: k,
-              value: mouseEmpowermentOnBrushMap[k]!,
+              value: mouseEmpowermentOnBrushMap[k]!.type,
             }))}
             // options={[
             //   { label: "骨骼", value: "1" },
@@ -182,8 +211,12 @@ const BonesSetting = ({
           <Slider
             className={style.slider}
             marks={{ 0: "小", 50: "中", 100: "大" }}
-            step={null}
+            step={1}
             defaultValue={37}
+            value={brushSize * 2}
+            onChange={(x) => {
+              setBrushSize((b) => x * 0.5)
+            }}
           />
           <Button className={style.btn}>默认值</Button>
         </div>

@@ -1,13 +1,17 @@
 import { DrawTargetTile, texture$ } from "@chongming/imagew"
 import { ColorMapType, colorize } from "./colormap"
 import {
+  CommandHistoryState,
   ImageMeta,
   ImageOrder,
+  ImageState,
   Modality,
-  makeArray,
+  OutsideBodyValue,
+  TileEnableOptions,
+  TileTransform,
+  initialTileTransform,
   orderNumberToOther,
-  parseImageOrder,
-} from "./utils"
+} from "./base"
 import { P, match } from "ts-pattern"
 import { mat3, mat4, vec2, vec3, vec4 } from "gl-matrix"
 import {
@@ -21,17 +25,26 @@ import { D, O, pipe } from "@mobily/ts-belt"
 import { initialSampleCamera } from "./camera-affine"
 import {
   EMPTY,
+  Observable,
   ReplaySubject,
   Subject,
+  filter,
+  identity,
+  map,
+  of,
   scan,
+  share,
+  shareReplay,
+  startWith,
   switchMap,
+  tap,
   withLatestFrom,
 } from "rxjs"
 import { CornerInfo, initCornerInfoSPECT } from "./corner-info/cornor-info"
 import { getInfoCollection } from "./corner-info/utils"
 import { infosElement } from "./corner-info/info-position"
 import { ScoutImage2DCorrectGetValue } from "./scout-image2D-corrected-get-value"
-import { useDrawable, useObservable } from "./rx-hook"
+import { useDrawable, useObservableLocal } from "./rx-hook"
 import {
   CameraRecordAtom,
   updateProtocolByScanParitalAtom,
@@ -45,24 +58,31 @@ import {
   boxToCenterSize,
   boxToDiagonal,
 } from "./geometry2d/box"
-import { Drag, createDrag } from "./interaction/drag"
+import { Drag, createDrag, initialDrag } from "./interaction/drag"
 import { MPRImage } from "./shader-concern/mpr-image"
 import { DrawRoiRegion } from "./shader-concern/roiRegion"
-import { array } from "ts-pattern/dist/patterns"
-import { CurrentMouseEmpowermentAtom } from "@atoms/analysis/analysis-atom"
-
-export enum OutsideBodyValue {
-  OutSideBodyCtvalue = "1000.0",
-  OutSideBodyPetvalue = "0.0",
-}
-interface TileTransform {
-  clipClient: mat4
-  clipWorld: mat4
-  clientClip: mat4
-  worldClip: mat4
-  worldClient: mat4
-  clientWorld: mat4
-}
+import {
+  BrushSizeAtom,
+  CurrentMouseEmpowermentAtom,
+  UndoRedoAtom,
+} from "@atoms/analysis/analysis-atom"
+import { useHistoryTravel } from "ahooks"
+import { CameraRecord } from "@atoms/study/protocol-scan-atom"
+import {
+  useObservableCallback,
+  useObservable,
+  useObservableState,
+  useSubscription,
+  pluckFirst,
+} from "observable-hooks"
+import { editFov, makeArray, moveCamera, parseImageOrder } from "./utils"
+import { editRoiRegion } from "./roi"
+import {
+  MouseOnBrush,
+  brushColor,
+  brushValue,
+  isMouseOnBrush,
+} from "./empowerment/empowerment"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -214,18 +234,6 @@ export function int16ToData3D(
   return texture
 }
 
-export interface ImageState {
-  meta: ImageMeta
-  buffer: ArrayBuffer
-  modality: Modality
-}
-
-export interface TileEnableOptions {
-  fov?: boolean
-  roi?: boolean
-  cornerInfo?: boolean
-}
-
 export const TileComponent = ({
   gl,
   tileId,
@@ -254,9 +262,11 @@ export const TileComponent = ({
   const fovDraw = useDrawable(gl, fovDrawable)
   const roiRegionDraw = useDrawable(gl, roiRegionDrawable)
   const mouseEmpowerment = useAtomValue(CurrentMouseEmpowermentAtom)
-
+  const brushSize = useAtomValue(BrushSizeAtom)
+  const brushSize$ = useObservable(pluckFirst, [brushSize])
   // const [fovEnable, setFovEnable] = useState(false)
   const [scale, setScale] = useState(vec2.fromValues(1, 1))
+  const [undoRedoState, setUndoRedoState] = useAtom(UndoRedoAtom)
 
   const [viewWindowColorize, setViewWindowColorize] = useAtom(
     ViewWindowColorizeAtom,
@@ -265,17 +275,28 @@ export const TileComponent = ({
 
   const camera = useMemo(() => cameras[tileId], [cameras])
 
-  const [down, setDown, down$] = useObservable<vec2>()
-  // const [mask,setMask] =
-  const drag$ = useCallback(() => pipe(down$, switchMap(createDrag)), [down$])
+  const camera$ = useObservable(
+    (input$) =>
+      input$.pipe(
+        pluckFirst,
+        filter((x) => !!x),
+      ) as Observable<SampleCamera>,
+    [camera],
+  )
+  const stateHistory = useHistoryTravel<{
+    tileId?: string
+    camera?: SampleCamera
+    mask?: Int16Array
+  }>(undefined, 20)
+
+  const [onDrag, drag$] = useObservableCallback<Drag, vec2>((down$) =>
+    down$.pipe(switchMap(createDrag)),
+  )
 
   const updateProtocolByScanParital = useSetAtom(
     updateProtocolByScanParitalAtom,
   )
 
-  // useEffect(() => {
-  //   if (initialFovEnable) setFovEnable(initialFovEnable)
-  // }, [initialFovEnable])
   useEffect(() => {
     if (initialCameraScale) setScale(initialCameraScale)
   }, [initialCameraScale])
@@ -288,89 +309,71 @@ export const TileComponent = ({
     }
   }, [tileAffine, tAffine])
 
-  const tileTransform = useMemo<TileTransform | undefined>(() => {
-    if (!gl) {
-      return undefined
-    }
-    if (!camera) {
-      return undefined
-    }
-    const t = DrawTargetTile.fromId(gl, tileId)
-    if (!t) {
-      return undefined
-    }
-    t.asDrawTarget()
+  const commandHistory = useHistoryTravel<CommandHistoryState>(
+    {
+      moveCamera: { go: (c: SampleCamera) => c, back: (c: SampleCamera) => c },
+      editRoiRegion: { go: (r: Int16Array) => r, back: (r: Int16Array) => r },
+    },
+    20,
+  )
 
-    const clipClient = t.clipClientMatrix()
-    // console.log(clipClient, t)
-    const clipWorld = camera.clipWorld(t)
-    if (!clipClient) {
-      return undefined
-    }
-    const clientClip = mat4.invert(mat4.create(), clipClient)
-    if (!clientClip) {
-      return undefined
-    }
-    // console.log(clientClip)
-    const clientWorld = mat4.mul(mat4.create(), clipWorld, clientClip)
-    if (!clientWorld) {
-      return undefined
-    }
-    const worldClip = mat4.invert(mat4.create(), clipWorld)
-    if (!worldClip) {
-      return undefined
-    }
-    const worldClient = mat4.mul(mat4.create(), clipClient, worldClip)
-    if (!worldClient) {
-      return undefined
-    }
+  const tileTransform$ = useObservable(
+    (input$) =>
+      input$.pipe(
+        map(([gl, camera, tileId]) => {
+          if (!gl) {
+            return undefined
+          }
+          if (!camera) {
+            return undefined
+          }
+          const t = DrawTargetTile.fromId(gl, tileId)
+          if (!t) {
+            return undefined
+          }
+          t.asDrawTarget()
 
-    return {
-      clipClient,
-      clipWorld,
-      clientClip,
-      worldClip,
-      worldClient,
-      clientWorld,
-    }
-  }, [gl, camera, tileId])
-  const tileTransfrom$ = useMemo(() => new Subject<TileTransform>(), [])
-  useEffect(() => {
-    if (tileTransform) tileTransfrom$.next(tileTransform)
-  }, [tileTransform])
+          const clipClient = t.clipClientMatrix()
+          // console.log(clipClient, t)
+          const clipWorld = camera.clipWorld(t)
+          if (!clipClient) {
+            return undefined
+          }
+          const clientClip = mat4.invert(mat4.create(), clipClient)
+          if (!clientClip) {
+            return undefined
+          }
+          // console.log(clientClip)
+          const clientWorld = mat4.mul(mat4.create(), clipWorld, clientClip)
+          if (!clientWorld) {
+            return undefined
+          }
+          const worldClip = mat4.invert(mat4.create(), clipWorld)
+          if (!worldClip) {
+            return undefined
+          }
+          const worldClient = mat4.mul(mat4.create(), clipClient, worldClip)
+          if (!worldClient) {
+            return undefined
+          }
 
-  const [fov, setFov, fov$] = useObservable<Fov>()
+          return {
+            clipClient,
+            clipWorld,
+            clientClip,
+            worldClip,
+            worldClient,
+            clientWorld,
+          }
+        }),
+        filter((x) => !!x),
+      ) as Observable<TileTransform>,
+    [gl, camera, tileId],
+  )
+  const tileTransform = useObservableState(tileTransform$)
 
-  // TODO: no new camera
-  useEffect(() => {
-    // console.log(tAffine, tileTransform, tileId)
-    if (tileTransform && tAffine && tileEnableOptions.fov) {
-      const points = fovPoints
-        .map((p) => vec3.transformMat4(vec3.create(), p, tAffine))
-        .map((p) =>
-          vec3.transformMat4(vec3.create(), p, tileTransform.worldClient),
-        )
-        .map((p) => vec2.fromValues(p[0], p[1]))
-
-      const left = points[0]![0]
-      const right = points[2]![0]
-      const top = points[0]![1]
-      const bottom = points[2]![1]
-
-      const box = new BoxLRTB(
-        left < right ? left : right,
-        left > right ? left : right,
-        top < bottom ? top : bottom,
-        top > bottom ? top : bottom,
-      )
-      const b = boxToCenterSize(box)
-      // updateProtocolByScanParital(tileId, {
-      //   scanLengthMm: b.size[1],
-      //   scanWidthMm: b.size[0],
-      // })
-      setFov((f) => new Fov(box, mat3.create()))
-    }
-  }, [tileId, tAffine, tileTransform, tileEnableOptions.fov])
+  const [setFov, fov$] = useObservableCallback<Fov>(identity)
+  const fov = useObservableState(fov$)
 
   const windowColorize = useMemo(() => {
     return pipe(
@@ -445,23 +448,20 @@ export const TileComponent = ({
   }, [gl, image])
 
   const [mask, setMask] = useState(() => new Int16Array(10860160))
-  const maskSubject = useMemo(() => new ReplaySubject<ImageMeta>(), [])
-  useEffect(() => {
-    if (image?.meta) {
-      maskSubject.next(image.meta)
-    }
-  }, [mask])
+  // const maskSubject = useMemo(() => new ReplaySubject<ImageMeta>(), [])
+  const mask$ = useObservable(pluckFirst, [mask])
+
+  const maskMeta$ = useObservable(
+    (i$) =>
+      i$.pipe(
+        pluckFirst,
+        filter((x) => !!x),
+      ) as Observable<ImageMeta>,
+    [image?.meta],
+  )
+
   const maskTexture = useMemo(() => {
     if (gl && image && mask) {
-      // console.log(image)
-      // const array = makeArray(
-      //   image.meta.shape[0],
-      //   image.meta.shape[1],
-      //   image.meta.shape[2],
-      //   "zero",
-      //   (n) => new Int16Array(n),
-      // )
-      console.log(mask.length)
       return {
         meta: image.meta,
         texture: texture(
@@ -503,187 +503,281 @@ export const TileComponent = ({
     }
   }, [imageTexture, tAffine, scale])
 
-  const cameraSubject = useMemo(() => new Subject<SampleCamera>(), [])
+  // const cameraSubject = useMemo(() => new Subject<SampleCamera>(), [])
 
-  useEffect(() => {
-    if (!camera) {
-    } else {
-      cameraSubject.next(camera)
-    }
-  }, [camera])
+  // useEffect(() => {
+  //   if (!camera) {
+  //   } else {
+  //     cameraSubject.next(camera)
+  //   }
+  // }, [camera])
+  // const brushSize =
 
-  useEffect(() => {
-    const sub = () => EMPTY.subscribe({})
-
-    let editingRoiRegion$ = sub()
-    let drawFov$ = sub()
-    let editingFov$ = sub()
-
-    if (tileEnableOptions.roi)
-      editingRoiRegion$ = drag$()
-        .pipe(withLatestFrom(tileTransfrom$, maskSubject.asObservable()))
-        .subscribe(
-          ([d, t, m]) => {
-            const currentWorld = vec3.transformMat4(
-              vec3.create(),
-              v2ToV3(d.current),
-              t.clientWorld,
-            )
-
-            const imageAffineInverse = mat4.invert(mat4.create(), m.affine)
-            const imageClip = vec3.transformMat4(
-              vec3.create(),
-              currentWorld,
-              imageAffineInverse,
-            )
-
-            const anyNeibor = (n: number) => {
-              let x: vec3[] = []
-              for (let i = 0; i < 2 * n; i++) {
-                for (let j = 0; j < 2 * n; j++) {
-                  x.push(vec3.fromValues(i - n, 0, j - n))
-                }
-              }
-              return x
-            }
-            const nineNeibor = [
-              vec3.fromValues(-1, 0, -1),
-              vec3.fromValues(-1, 0, 0),
-              vec3.fromValues(-1, 0, 1),
-              vec3.fromValues(0, 0, -1),
-              vec3.fromValues(0, 0, 0),
-              vec3.fromValues(0, 0, 1),
-              vec3.fromValues(1, 0, -1),
-              vec3.fromValues(1, 0, 0),
-              vec3.fromValues(1, 0, 1),
-            ]
-            const shape = m.shape
-            const imageCoord = vec3.mul(
-              vec3.create(),
-              vec3.add(
-                vec3.create(),
-                imageClip,
-                vec3.fromValues(0.5, 0.5, 0.5),
-              ),
-              shape,
-            )
-
-            setMask((m) => {
-              let v = m.slice()
-              anyNeibor(10).forEach((n) => {
-                const coord = vec3
-                  .add(vec3.create(), imageCoord, n)
-                  .map(Math.round) as vec3
-                const index = coord[0] + coord[2] * shape[0]
-                v[index] = 1
-              })
-              // const n = Math.round(Math.random() * 1000000) + 10000
-              // m.set(a, n)
-              // return m.map((x) => 1)
-              // return m.map((x, index) => (index < n && index > n - 10000 ? 1 : 0))
-
-              return v
-            })
-          },
-          (e) => {
-            console.error(e)
-          },
-        )
-
-    if (tileEnableOptions.fov) {
-      drawFov$ = drag$()
-        .pipe(
-          scan(
-            (acc: Fov, cur: Drag) => {
-              return match(cur.tag)
-                .with("mousedown", () => {
-                  const box = new BoxDiagonal(cur.current, cur.current)
-                  return new Fov(box)
-                })
-                .with("mousemove", () => {
-                  const b = boxToDiagonal(acc.box)
-                  const box = new BoxDiagonal(b.leftTop, cur.current)
-                  return new Fov(box, acc.modelMatix)
-                })
-                .with("mouseup", () => {
-                  return acc
-                })
-                .exhaustive()
-            },
-            new Fov(new BoxLRTB(1, 1, 1, 1)),
-          ),
-        )
-        .subscribe(
-          (x) => {
-            // console.log(x)
-            // setFov(x)
-          },
-          (e) => {
-            console.error(e)
-          },
-        )
-      editingFov$ = drag$()
-        .pipe(
-          withLatestFrom(fov$),
-
-          scan(
-            (acc: { fov: Fov; zone: FovZone }, [cur, f]: [Drag, Fov]) => {
-              return match(cur.tag)
-                .with("mousedown", () => {
-                  const zone = f.hotZone(cur.current)
-                  return { fov: f, zone }
-                })
-                .with("mousemove", () => {
-                  const fov = acc.fov.editOnMove(acc.zone, cur)
-                  return { ...acc, fov }
-                })
-                .with("mouseup", () => {
-                  return acc
-                })
-                .exhaustive()
-            },
-            { fov: new Fov(new BoxLRTB(1, 1, 1, 1)), zone: "none" },
-          ),
-          withLatestFrom(tileTransfrom$),
-        )
-        .subscribe(
-          ([x, tt]) => {
-            if (x.zone === "none") {
-              return
-            }
-            const b = boxToDiagonal(x.fov.box)
-
-            const toWorld = (p: vec2) =>
-              pipe(
-                p,
-                (p) => vec2.transformMat3(vec2.create(), p, x.fov.modelMatix),
-                (p) =>
-                  vec3.transformMat4(vec3.create(), v2ToV3(p), tt.clientWorld),
+  const editRoiRegion$ = useObservable(
+    (input$) =>
+      input$.pipe(
+        switchMap(
+          ([
+            drag$,
+            tileTransform$,
+            maskMeta$,
+            mouseEmpowerment,
+            tileEnableOptions,
+            brushSize$,
+            mask$,
+          ]) =>
+            match([tileEnableOptions, mouseEmpowerment])
+              .with(
+                [
+                  P.when((t) => t.roi),
+                  P.union("bone", "tissue", "air", "others", "neutral"),
+                ],
+                () =>
+                  drag$.pipe(
+                    withLatestFrom(
+                      tileTransform$,
+                      maskMeta$,
+                      brushSize$,
+                      of(brushValue(mouseEmpowerment as MouseOnBrush)),
+                    ),
+                    map(editRoiRegion),
+                    withLatestFrom(mask$),
+                    map((x) => ({
+                      modify: x[0].modify,
+                      mask: x[1],
+                      tag: x[0].tag,
+                    })),
+                  ),
               )
+              .otherwise(() => EMPTY),
+        ),
+      ),
+    [
+      drag$,
+      tileTransform$,
+      maskMeta$,
+      mouseEmpowerment,
+      tileEnableOptions,
+      brushSize$,
+      mask$,
+    ],
+  )
 
-            const lt = toWorld(b.leftTop)
-            const rb = toWorld(b.rightBottom)
-            const w = parseFloat(Math.abs(lt[0] - rb[0]).toFixed(1))
-            const l = parseFloat(Math.abs(lt[2] - rb[2]).toFixed(1))
+  useSubscription(editRoiRegion$, {
+    next: (m) => {
+      if (m.tag === "mouseup" || m.tag === "mouseleave") {
+        stateHistory.setValue({ mask: m.mask })
+      }
+      setMask(m.modify)
+    },
+    error: (e) => {
+      console.error(e)
+    },
+    complete: () => {},
+  })
 
-            updateProtocolByScanParital(tileId, {
-              scanLengthMm: l,
-              scanWidthMm: w,
-            })
-            setFov(x.fov)
-          },
-          (e) => {
-            console.error(e)
-          },
+  const moveCamera$ = useObservable(
+    (input$) =>
+      input$.pipe(
+        switchMap(
+          ([
+            drag$,
+            tileTransform$,
+            mouseEmpowerment,
+            tileEnableOptions,
+            camera$,
+            tileId,
+          ]) =>
+            match([tileEnableOptions, mouseEmpowerment])
+              .with([P.when((t) => t.modify), "move"], () =>
+                drag$.pipe(
+                  withLatestFrom(tileTransform$, camera$),
+                  map(([d, t, c]) => ({
+                    camera: moveCamera([d, t, c]),
+                    tag: d.tag,
+                  })),
+                  map((x) => ({ camera: x.camera, tileId, tag: x.tag })),
+                ),
+              )
+              .otherwise(() => EMPTY),
+        ),
+        share({
+          resetOnError: false,
+          resetOnComplete: false,
+          resetOnRefCountZero: false,
+        }),
+      ),
+    [
+      drag$,
+      tileTransform$,
+      mouseEmpowerment,
+      tileEnableOptions,
+      camera$,
+      tileId,
+    ],
+  )
+
+  useSubscription(moveCamera$, {
+    next: (c) => {
+      if (c.tag === "mouseleave" || c.tag === "mouseup") {
+        stateHistory.setValue({ ...c })
+      }
+
+      setCameras(
+        (cs) =>
+          ({
+            ...cs,
+            [c.tileId]: c.camera,
+          }) as CameraRecord,
+      )
+    },
+    error: (e) => {
+      console.error(e)
+    },
+    complete: () => {},
+  })
+
+  const editFov$ = useObservable(
+    (input$) =>
+      input$.pipe(
+        switchMap(([drag$, tileTransform$, tileEnableOptions, fov$]) =>
+          match([tileEnableOptions])
+            .with([P.when((t) => t.fov)], () =>
+              drag$.pipe(
+                withLatestFrom(
+                  fov$,
+                  // fov$.pipe(startWith(new Fov(new BoxLRTB(1, 100, 1, 100)))),
+                ),
+                scan(
+                  (acc: { fov: Fov; zone: FovZone }, [cur, f]: [Drag, Fov]) => {
+                    return match(cur.tag)
+                      .with("mousedown", () => {
+                        const zone = f.hotZone(cur.current)
+                        return { fov: f, zone }
+                      })
+                      .with("mousemove", () => {
+                        const fov = acc.fov.editOnMove(acc.zone, cur)
+                        return { ...acc, fov }
+                      })
+                      .with(P.union("mouseup", "mouseleave"), () => {
+                        return { ...acc, zone: "none" as FovZone }
+                      })
+                      .exhaustive()
+                  },
+                  { fov: new Fov(new BoxLRTB(1, 1, 1, 1)), zone: "none" },
+                ),
+                withLatestFrom(tileTransform$),
+                filter(([x, t]) => x.zone !== "none"),
+                map(editFov),
+                map((x) => ({ ...x, tileId })),
+              ),
+            )
+            .otherwise(() => EMPTY),
+        ),
+      ),
+    [drag$, tileTransform$, tileEnableOptions, fov$, tileId],
+  )
+  useSubscription(editFov$, {
+    next: (f) => {
+      updateProtocolByScanParital(f.tileId, f.scanSize)
+      setFov(f.fov)
+    },
+    error: (e) => {
+      console.error(e)
+    },
+    complete: () => {},
+  })
+
+  const drawFov$ = useObservable(
+    (input$) =>
+      input$.pipe(
+        switchMap(([drag$, tileEnableOptions, fov$]) =>
+          match([tileEnableOptions])
+            .with([P.when((t) => t.fov)], () =>
+              drag$.pipe(
+                scan(
+                  (acc: Fov, cur: Drag) => {
+                    return match(cur.tag)
+                      .with("mousedown", () => {
+                        const box = new BoxDiagonal(cur.current, cur.current)
+                        return new Fov(box)
+                      })
+                      .with("mousemove", () => {
+                        const b = boxToDiagonal(acc.box)
+                        const box = new BoxDiagonal(b.leftTop, cur.current)
+                        return new Fov(box, acc.modelMatix)
+                      })
+                      .with(P.union("mouseup", "mouseleave"), () => {
+                        return acc
+                      })
+                      .exhaustive()
+                  },
+                  new Fov(new BoxLRTB(1, 1, 1, 1)),
+                ),
+              ),
+            )
+            .otherwise(() => EMPTY),
+        ),
+      ),
+    [drag$, tileEnableOptions, fov$],
+  )
+
+  // TODO: no new camera
+  useEffect(() => {
+    // console.log(tAffine, tileTransform, tileId)
+    if (tileTransform && tAffine && tileEnableOptions.fov) {
+      const points = fovPoints
+        .map((p) => vec3.transformMat4(vec3.create(), p, tAffine))
+        .map((p) =>
+          vec3.transformMat4(vec3.create(), p, tileTransform.worldClient),
         )
-    }
+        .map((p) => vec2.fromValues(p[0], p[1]))
 
-    return () => {
-      drawFov$.unsubscribe()
-      editingFov$.unsubscribe()
-      editingRoiRegion$.unsubscribe()
+      const left = points[0]![0]
+      const right = points[2]![0]
+      const top = points[0]![1]
+      const bottom = points[2]![1]
+
+      const box = new BoxLRTB(
+        left < right ? left : right,
+        left > right ? left : right,
+        top < bottom ? top : bottom,
+        top > bottom ? top : bottom,
+      )
+      const b = boxToCenterSize(box)
+      // updateProtocolByScanParital(tileId, {
+      //   scanLengthMm: b.size[1],
+      //   scanWidthMm: b.size[0],
+      // })
+      setTimeout(() => setFov(new Fov(box, mat3.create())), 1000)
     }
-  }, [drag$, fov$, tileTransfrom$, maskSubject])
+  }, [tileId, tAffine, tileTransform, tileEnableOptions.fov])
+
+  useEffect(() => {
+    match(undoRedoState.state)
+      .with("redo", () => stateHistory.forward())
+      .with("undo", () => stateHistory.back())
+      .with("none", () => {})
+      .exhaustive()
+  }, [undoRedoState])
+
+  useEffect(() => {
+    if (!!stateHistory.value?.camera && !!stateHistory.value.tileId) {
+      const tileId = stateHistory.value.tileId
+      const camera = stateHistory.value.camera
+      setCameras(
+        (cs) =>
+          ({
+            ...cs,
+            [tileId]: camera,
+          }) as CameraRecord,
+      )
+    }
+    if (!!stateHistory.value?.mask) {
+      const mask = stateHistory.value.mask
+      setMask(mask)
+    }
+  }, [stateHistory.value])
 
   const tileWindowLevel = useAtomValue(ViewWindowWindowLevenAtom)
 
@@ -774,14 +868,21 @@ export const TileComponent = ({
         colorMap,
         tAffine,
       )
-      if (maskTexture && roiRegionDraw) {
+      if (
+        maskTexture &&
+        roiRegionDraw &&
+        tileEnableOptions.roi &&
+        isMouseOnBrush(mouseEmpowerment)
+      ) {
         roiRegionDraw.draw(
           t,
           camera,
           maskTexture.meta,
           maskTexture.texture,
           tAffine,
-          vec4.fromValues(0.0, 1.0, 0, 0.2),
+          // vec4.fromValues(0.0, 1.0, 0, 0.2),
+          brushColor(mouseEmpowerment as MouseOnBrush),
+          brushValue(mouseEmpowerment as MouseOnBrush),
         )
       }
 
@@ -841,6 +942,7 @@ export const TileComponent = ({
     fovDraw,
     tAffine,
     maskTexture,
+    mouseEmpowerment,
   ])
 
   return (
@@ -851,7 +953,7 @@ export const TileComponent = ({
         // setSelectedTile(this.tileId);
       }}
       onPointerDown={(down) => {
-        setDown(
+        onDrag(
           vec2.fromValues(
             parseFloat(down.clientX.toFixed(2)),
             parseFloat(down.clientY.toFixed(2)),

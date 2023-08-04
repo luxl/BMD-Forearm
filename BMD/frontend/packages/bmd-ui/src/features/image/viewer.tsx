@@ -8,12 +8,13 @@ import {
   ViewWindowRebuildAtom,
 } from "@atoms/viewing/view-template-atoms"
 import { ReplaySubject } from "rxjs"
-import { ImageState, TileComponent, TileEnableOptions } from "./tile"
 import { mat4, vec2 } from "gl-matrix"
 import { css } from "emotion"
 import { CameraRecord, CameraRecordAtom } from "@atoms/study/protocol-scan-atom"
 import { useWebGL2RenderingContext } from "./rx-hook"
 import { LayeredCanvas } from "./layered-canvas"
+import { ImageState, TileEnableOptions } from "./base"
+import { TileComponent } from "./tile"
 
 const GLInit = (gl: WebGL2RenderingContext) => {
   gl.enable(gl.SCISSOR_TEST)

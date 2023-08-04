@@ -1,5 +1,5 @@
 import { camera$, DrawTargetTile } from "@chongming/imagew"
-import { DataType, ImageMeta, ImageWindow, OutsideBodyValue } from "../utils"
+import { DataType, ImageMeta, ImageWindow, OutsideBodyValue } from "../base"
 import { mat4, vec4 } from "gl-matrix"
 import { getSamplerFromArrayType, Sampler } from "./utils"
 
@@ -27,7 +27,7 @@ uniform mat4 tile_affine;
 uniform mat4 clip_world;
 uniform vec4 color1;
 uniform highp ${sampler} image; // need isampler/usampler
-
+uniform float region_value;
 
   void main() {
 
@@ -52,9 +52,13 @@ uniform highp ${sampler} image; // need isampler/usampler
         // color = vec4(1.0,1.0,1.0,0.5);
         // color = vec4(rValue,rValue,rValue,0.8);
         // color = color1;
-        if(rValue == 1.0) {
+
+        if((region_value >rValue- 0.000001) && ((region_value < rValue + 0.000001))  ) {
           color = color1;
         }
+        // if(rValue == region_value ) {
+        //   color = color1;
+        // }
   }
 `
 
@@ -75,6 +79,7 @@ export class DrawRoiRegion {
     texture: WebGLTexture,
     tileAffine: mat4,
     color: vec4,
+    regionValue: number,
   ) => void
   unsubscribe: () => void
 
@@ -164,6 +169,7 @@ export class DrawRoiRegion {
     const imageAffineUniform = gl.getUniformLocation(program, "image_affine")
     const tileAffineUnitform = gl.getUniformLocation(program, "tile_affine")
     const color1Uniform = gl.getUniformLocation(program, "color1")
+    const regionValueUniform = gl.getUniformLocation(program, "region_value")
 
     gl.useProgram(null)
 
@@ -174,6 +180,7 @@ export class DrawRoiRegion {
       texture: WebGLTexture,
       tileAffine: mat4,
       color1: vec4,
+      regionValue: number,
     ) => {
       tile.asDrawTarget()
       const clip2World = camera.clipWorld(tile)
@@ -189,6 +196,7 @@ export class DrawRoiRegion {
       gl.uniformMatrix4fv(imageAffineUniform, false, imageAffine)
       gl.uniformMatrix4fv(tileAffineUnitform, false, tileAffine)
       gl.uniform4fv(color1Uniform, color1)
+      gl.uniform1f(regionValueUniform, regionValue)
 
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_3D, texture)

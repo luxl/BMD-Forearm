@@ -1,3 +1,4 @@
+import { UndoRedoStaete } from "@features/image/base"
 import { MouseEmpowerment } from "@features/image/empowerment/empowerment"
 import { RESET, atomWithReset } from "jotai/utils"
 import { atom } from "jotai/vanilla"
@@ -14,3 +15,10 @@ export const resetAnalysisAtom = atom(null, (get, set) => {
 
 export const CurrentMouseEmpowermentAtom =
   atomWithReset<MouseEmpowerment>("default")
+
+export const BrushSizeAtom = atomWithReset(20)
+
+export const UndoRedoAtom = atomWithReset<{
+  state: UndoRedoStaete
+  version: number
+}>({ state: "none", version: 0 })
