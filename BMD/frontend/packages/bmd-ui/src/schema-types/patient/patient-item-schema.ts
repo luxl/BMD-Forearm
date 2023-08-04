@@ -48,7 +48,7 @@ export const riskFactorItemMap: Record<RiskFactorItem, string> = {
   lumbarSpineFracture: "腰椎",
   hipJointFracture: "髋关节",
   forearmFracture: "前臂",
-  excessiveSmoking: "超量吸烟（超过20支/天）",
+  excessiveSmoking: "超量吸烟(超过20支/天)",
   chronicAlcoholism: "长期酗酒",
   frequentCarbonatedDrinks: "经常喝碳酸饮料",
   oftenStayUpLate: "经常熬夜",

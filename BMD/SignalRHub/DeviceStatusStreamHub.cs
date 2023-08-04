@@ -33,11 +33,12 @@ public class DeviceStatusStreamHub:Hub
         //     yield return s;
         // }
 
-        await foreach (var s in _device.DeviceStatusObservable.ToAsyncEnumerable().WithCancellation(token))
+        var t = _device.DeviceStatusObservable.ToAsyncEnumerable().WithCancellation(token);
+        await foreach (var s in t)
         {
             yield return s;
         }
-    
+
         // while (!token.IsCancellationRequested)
         // {
         //     await Task.Delay(TimeSpan.FromMilliseconds(50), cancellationToken: token);

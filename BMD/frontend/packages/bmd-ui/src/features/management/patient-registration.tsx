@@ -177,7 +177,7 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"detail"}>
                 <DatePicker
                   className={"input"}
-                  format="YYYY-MM-DD"
+                  format={["YYYY-MM-DD", "YYYY/MM/DD", "YYYYMMDD"]}
                   disabledDate={disabledDate}
                   value={
                     formData.birthday
@@ -355,7 +355,7 @@ const fragilityFractures: { value: RiskFactorItem; label: string }[] = [
 const risk: { value: RiskFactorItem; label: string }[] = [
   {
     value: "excessiveSmoking",
-    label: "超量吸烟（超过20支/天）",
+    label: "超量吸烟(超过20支/天)",
   },
   {
     value: "chronicAlcoholism",
