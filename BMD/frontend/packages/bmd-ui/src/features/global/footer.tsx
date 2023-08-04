@@ -16,7 +16,9 @@ import {
   mergeAll,
   shareReplay,
   window as windowRxjs,
+  distinctUntilChanged,
 } from "rxjs"
+import { deepEqual } from "fast-equals"
 import {
   DeviceStatus,
   useDeviceStatusR,
@@ -50,21 +52,25 @@ export const Footer: FC<{}> = () => {
 export const StatusWatcher: FC = () => {
   const [status, setStatus] = useState<DeviceStatus>()
   const setMachineConnect = useSetAtom(IsMachineConnectAtom)
-  const status$ = useDeviceStatusR().pipe(shareReplay())
+  const status$ = useDeviceStatusR()
 
   useEffect(() => {
-    const s = status$.subscribe({
-      next(v) {
-        setStatus(v)
-        setMachineConnect(true)
-      },
-    })
-    const sec = interval(100)
-    const result = status$.pipe(
-      windowRxjs(sec),
-      map((win) => win.pipe(count())),
-      mergeAll(),
-    )
+    const s = status$
+      .pipe(distinctUntilChanged((prev, curr) => deepEqual(prev, curr)))
+      .subscribe({
+        next(v) {
+          setStatus(v)
+          setMachineConnect(true)
+        },
+      })
+    const sec = interval(1000)
+    const result = status$
+      .pipe(
+        windowRxjs(sec),
+        map((win) => win.pipe(count())),
+        mergeAll(),
+      )
+      .pipe(distinctUntilChanged())
     const c = result.subscribe({
       next(v) {
         if (v === 0) {

@@ -58,9 +58,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
           })
           .then((img) => {
             try {
-              const t = doubleEnergyImageToImageState(
-                DoubleEnergyImageSchema.parse(unpack(img)),
-              )
+              const t = doubleEnergyImageToImageState(unpack(img))
               setImages((prev) => pipe(prev, D.set(scanId, t)))
             } catch (e) {
               console.error("parse double energy failed", e)
@@ -143,7 +141,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     <Spin size="large" tip="加载中..." spinning={protocolDetail ? false : true}>
       <div className={csn(style.main, "flex")}>
         <div className={csn(style.left, "flex column")}>
-          <StudyInformation studyId={studyId} />
+          <StudyInformation studyId={studyId} closeSpin={() => {}} />
           <div className={style.imageList}>
             <div className={style.theme}>影像列表</div>
             <div className={style.step}>

@@ -83,9 +83,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
           })
           .then((img) => {
             try {
-              const t = doubleEnergyImageToImageState(
-                DoubleEnergyImageSchema.parse(unpack(img)),
-              )
+              const t = doubleEnergyImageToImageState(unpack(img))
               setImages((prev) => pipe(prev, D.set(scanId, t)))
             } catch (e) {
               console.error("parse double energy failed", e)
