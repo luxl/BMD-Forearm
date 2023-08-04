@@ -1,14 +1,14 @@
-import { FC, ReactNode, useEffect, useState } from "react"
-import style from "@styles/pages/home.module.scss"
-import csn from "classnames"
+import { ExclamationCircleOutlined } from "@ant-design/icons"
+import { userApiClient } from "@api/user-api"
 import DeviceIcon from "@assets/icons/home/device.svg"
+import InspectIcon from "@assets/icons/home/inspect.svg"
 import MaintenanceIcon from "@assets/icons/home/maintenance.svg"
 import SystemIcon from "@assets/icons/home/system.svg"
-import InspectIcon from "@assets/icons/home/inspect.svg"
-import { useLocation } from "wouter"
+import style from "@styles/pages/home.module.scss"
 import { Popover } from "antd"
-import { userApiClient } from "@api/user-api"
-import { ExclamationCircleOutlined } from "@ant-design/icons"
+import csn from "classnames"
+import { FC, ReactNode, useEffect, useState } from "react"
+import { useLocation } from "wouter"
 
 interface Item {
   key: string
@@ -59,7 +59,7 @@ const initList: Item[] = [
 ]
 export const Home: FC<{}> = () => {
   const [list, setList] = useState(initList)
-  const [location, setLocation] = useLocation()
+  const [_, setLocation] = useLocation()
 
   useEffect(() => {
     // 判断是否为管理员，设置权限

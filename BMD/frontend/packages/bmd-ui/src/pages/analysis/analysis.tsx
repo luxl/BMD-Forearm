@@ -16,6 +16,7 @@ import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import { ProtocolItem } from "@schema/protocol/protocol-schema"
 import { DoubleEnergyImageSchema, ScanItem } from "@schema/protocol/scan-schema"
 import style from "@styles/pages/analysis/create-analysis.module.scss"
+import { Spin } from "antd"
 import csn from "classnames"
 import { useAtom } from "jotai"
 import { unpack } from "msgpackr"
@@ -57,9 +58,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
           })
           .then((img) => {
             try {
-              const t = doubleEnergyImageToImageState(
-                DoubleEnergyImageSchema.parse(unpack(img)),
-              )
+              const t = doubleEnergyImageToImageState(unpack(img))
               setImages((prev) => pipe(prev, D.set(scanId, t)))
             } catch (e) {
               console.error("parse double energy failed", e)
@@ -139,41 +138,43 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   }, [protocolDetail, currentScanId])
 
   return (
-    <div className={csn(style.main, "flex")}>
-      <div className={csn(style.left, "flex column")}>
-        <StudyInformation studyId={studyId} />
-        <div className={style.imageList}>
-          <div className={style.theme}>影像列表</div>
-          <div className={style.step}>
-            <StepLine
-              stepList={stepList as ScanStepItem[]}
-              isShowStatus={false}
-              onSelect={(id) => setCurrentScanId(id)}
-              onSelectType={(type) => setCurrentScanType(type)}
-            />
+    <Spin size="large" tip="加载中..." spinning={protocolDetail ? false : true}>
+      <div className={csn(style.main, "flex")}>
+        <div className={csn(style.left, "flex column")}>
+          <StudyInformation studyId={studyId} closeSpin={() => {}} />
+          <div className={style.imageList}>
+            <div className={style.theme}>影像列表</div>
+            <div className={style.step}>
+              <StepLine
+                stepList={stepList as ScanStepItem[]}
+                isShowStatus={false}
+                onSelect={(id) => setCurrentScanId(id)}
+                onSelectType={(type) => setCurrentScanType(type)}
+              />
+            </div>
+          </div>
+          <div className={style.params}>
+            <Params scan={scan as ScanItem} />
           </div>
         </div>
-        <div className={style.params}>
-          <Params scan={scan as ScanItem} />
+        <div className={style.content}>
+          <div className={csn(style.top, "flex a-center")}>
+            <div className={style.auxiliary}>
+              <CurrentImage
+                scanId={currentScanId}
+                image={image}
+                tileAffine={tileAffine}
+              />
+            </div>
+            <div className={style.followUp}>
+              <CurrentAnalysis studyId={studyId} protocolId={protocolId} />
+            </div>
+          </div>
+          <div className={style.control}>
+            <RoiTools studyId={studyId} />
+          </div>
         </div>
       </div>
-      <div className={style.content}>
-        <div className={csn(style.top, "flex a-center")}>
-          <div className={style.auxiliary}>
-            <CurrentImage
-              scanId={currentScanId}
-              image={image}
-              tileAffine={tileAffine}
-            />
-          </div>
-          <div className={style.followUp}>
-            <CurrentAnalysis studyId={studyId} protocolId={protocolId} />
-          </div>
-        </div>
-        <div className={style.control}>
-          <RoiTools studyId={studyId} />
-        </div>
-      </div>
-    </div>
+    </Spin>
   )
 }
