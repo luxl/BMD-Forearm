@@ -1,4 +1,4 @@
-import { loginSchema, userInfoSchema } from "@schema/user-schema";
+import { loginSchema, registerSchema, userInfoSchema } from "@schema/user-schema";
 import { makeApi, makeEndpoint, Zodios } from "@zodios/core";
 import { z } from "zod";
 
@@ -22,10 +22,17 @@ const checkAdminEndPoint = makeEndpoint({
   path: "/api/User/check-admin",
   response: z.any(),
 })
-const checkLogin = makeEndpoint({
+const checkLoginEndPointer = makeEndpoint({
   method: "post",
   alias: "checkAuth",
   path: "/api/user/check",
+  response: z.any()
+})
+const userRegisterEndPointer = makeEndpoint({
+  method: "post",
+  alias: "userRegister",
+  path: "/api/User/register",
+  parameters: [{ name: "login", type: "Body", schema: registerSchema }],
   response: z.any()
 })
 
@@ -33,7 +40,8 @@ const userApi = makeApi([
   loginEndPoint,
   logoutEndPoint,
   checkAdminEndPoint,
-  checkLogin
+  checkLoginEndPointer,
+  userRegisterEndPointer,
 ])
 
 export const userApiClient = new Zodios(userApi)

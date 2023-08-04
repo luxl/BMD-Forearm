@@ -1,120 +1,107 @@
-import { Footer } from "@features/global/footer";
-import { Header } from "@features/global/header";
-import { Analysis } from "@pages/analysis/analysis";
-import { Control } from "@pages/control/control";
-import { Home } from "@pages/home";
-import { CreateInspect, } from "@pages/inspect/create-inspect";
-import { Inspect } from "@pages/inspect/inspect";
-import { Login } from "@pages/login";
-import { Maintenance } from "@pages/maintenance";
-import { PatientList } from "@pages/management/patient-list";
-import { Report } from "@pages/report/create-report";
-import { System } from "@pages/system";
-import { ConfigProvider, message } from "antd";
-import { Locale } from "antd/es/locale";
-import zhCN from "antd/locale/zh_CN";
-import dayjs from "dayjs";
-import "dayjs/locale/zh-cn";
-import { Provider } from "jotai/react";
-import { ReactElement, ReactNode, useState } from "react";
-import { Redirect, Route, Switch, useRoute } from "wouter";
-import "./app.css";
-import "./styles/global/app.scss";
-import { AuthRoute } from "@features/auth-route/auth-route.tsx";
-import { userApiClient } from "@api/user-api.ts";
+import { Footer } from "@features/global/footer"
+import { Header } from "@features/global/header"
+import { Analysis } from "@pages/analysis/analysis"
+import { Control } from "@pages/control/control"
+import { Home } from "@pages/home"
+import { CreateInspect } from "@pages/inspect/create-inspect"
+import { Inspect } from "@pages/inspect/inspect"
+import { Login } from "@pages/login"
+import { Maintenance } from "@pages/maintenance"
+import { PatientList } from "@pages/management/patient-list"
+import { Report } from "@pages/report/create-report"
+import { System } from "@pages/system/system"
+import { ConfigProvider, message } from "antd"
+import { Locale } from "antd/es/locale"
+import zhCN from "antd/locale/zh_CN"
+import dayjs from "dayjs"
+import "dayjs/locale/zh-cn"
+import { Provider } from "jotai/react"
+import { ReactElement, ReactNode, useState } from "react"
+import { Redirect, Route, Router, Switch, useRoute } from "wouter"
+import "./app.css"
+import "./styles/global/app.scss"
+import { AuthRoute } from "@features/auth-route/auth-route.tsx"
+import { userApiClient } from "@api/user-api.ts"
 
-dayjs.locale("zh");
+dayjs.locale("zh")
 
 const checkAuth = () => userApiClient.checkAuth(undefined)
 const checkAdminAuth = () => userApiClient.checkAdmin(undefined)
 
 function App() {
-  const [locale, setLocal] = useState<Locale>(zhCN);
-  const [isLoginPage,] = useRoute("/login")
+  const [locale, setLocal] = useState<Locale>(zhCN)
+  const [isLoginPage] = useRoute("/login")
   const routes: {
-    title: string,
+    title: string
     url: string
     isHeader: boolean
     component: ReactNode
   }[] = [
-      {
-        title: "首页",
-        url: "/home",
-        isHeader: true,
-        component: <Home />
-      },
-      {
-        title: "数据管理",
-        url: "/patient-list",
-        isHeader: true,
-        component: <PatientList />
-      },
-      {
-        title: "设备控制",
-        url: "/control",
-        isHeader: true,
-        component: <Control />
-      },
-      {
-        title: "系统设置",
-        url: "/system",
-        isHeader: true,
-        component: <System />
-      },
-    ]
+    {
+      title: "首页",
+      url: "/home",
+      isHeader: true,
+      component: <Home />,
+    },
+    {
+      title: "数据管理",
+      url: "/patient-list",
+      isHeader: true,
+      component: <PatientList />,
+    },
+    {
+      title: "设备控制",
+      url: "/control",
+      isHeader: true,
+      component: <Control />,
+    },
+  ]
   const list: {
-    title: string,
-    url: string,
+    title: string
+    url: string
     component: (params: any) => ReactElement
   }[] = [
-      {
-        title: "新建检查",
-        url: "/inspect/create-patient/:patientId",
-        component: (params) => (
-          <div className="app-content">
-            <CreateInspect
-              patientId={params.patientId}
-            />
-          </div>
-        )
-      },
-      {
-        title: "开始检查",
-        url: "/inspect/patient/:patientId/study/:studyId/protocol/:protocolId",
-        component: (params) => (
-          <div className="app-content">
-            <Inspect
-              patientId={params.patientId}
-              studyId={params.studyId}
-              protocolId={params.protocolId}
-            />
-          </div>
-        )
-      },
-      {
-        title: "查看分析",
-        url: "/analysis/study/:studyId/protocol/:protocolId",
-        component: (params) => (
-          <div className="app-content">
-            <Analysis
-              studyId={params.studyId}
-              protocolId={params.protocolId}
-            />
-          </div>
-        )
-      },
-      {
-        title: "创建报告",
-        url: "/report/:studyId",
-        component: (params) => (
-          <div className="app-content">
-            <Report
-              studyId={params.studyId}
-            />
-          </div>
-        )
-      },
-    ]
+    {
+      title: "新建检查",
+      url: "/inspect/create-patient/:patientId",
+      component: (params) => (
+        <div className="app-content">
+          <CreateInspect patientId={params.patientId} />
+        </div>
+      ),
+    },
+    {
+      title: "开始检查",
+      url: "/inspect/patient/:patientId/study/:studyId/protocol/:protocolId",
+      component: (params) => (
+        <div className="app-content">
+          <Inspect
+            patientId={params.patientId}
+            studyId={params.studyId}
+            protocolId={params.protocolId}
+          />
+        </div>
+      ),
+    },
+    {
+      title: "查看分析",
+      url: "/analysis/study/:studyId/protocol/:protocolId",
+      component: (params) => (
+        <div className="app-content">
+          <Analysis studyId={params.studyId} protocolId={params.protocolId} />
+        </div>
+      ),
+    },
+    {
+      title: "创建报告",
+      url: "/report/:studyId",
+      component: (params) => (
+        <div className="app-content">
+          <Report studyId={params.studyId} />
+        </div>
+      ),
+    },
+  ]
   return (
     <ConfigProvider locale={locale} theme={{ token }}>
       <Provider>
@@ -127,17 +114,23 @@ function App() {
             <Maintenance />
           </AuthRoute>
           {routes.map((v, k) => {
-            return (<AuthRoute path={v.url} key={k} authMethod={checkAuth}>
-              {v.component}
-            </AuthRoute>)
+            return (
+              <AuthRoute path={v.url} key={k} authMethod={checkAuth}>
+                {v.component}
+              </AuthRoute>
+            )
           })}
 
           {list.map((v, i) => {
-            return <AuthRoute path={v.url} key={i} authMethod={checkAuth}>
-              {v.component}
-            </AuthRoute>
+            return (
+              <AuthRoute path={v.url} key={i} authMethod={checkAuth}>
+                {v.component}
+              </AuthRoute>
+            )
           })}
-
+          <Router base="/system">
+            <System />
+          </Router>
           <Route>
             <Redirect to={"/home"}></Redirect>
           </Route>
@@ -145,15 +138,15 @@ function App() {
         <Footer />
       </Provider>
     </ConfigProvider>
-  );
+  )
 }
 message.config({
   top: 100,
   duration: 2,
   maxCount: 3,
   rtl: true,
-  prefixCls: 'my-message',
-});
+  prefixCls: "my-message",
+})
 const token = {
   borderRadius: 3,
   colorPrimaryBg: "#d8e6d8",
@@ -177,4 +170,4 @@ const token = {
   colorInfoText: "#44a755",
   colorInfoTextActive: "#2e803e",
 }
-export default App;
+export default App
