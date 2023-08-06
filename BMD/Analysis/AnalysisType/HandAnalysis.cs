@@ -17,12 +17,12 @@ public record HandFullReq : FullAnalysisRequest
 
 public record HandAysResult : AnalysisResult
 {
-    
+    public new string Kind { get; init; } = "hand-result";
 }
 
 public record HandRoi : ImageRoi
 {
-    
+    public new string Kind { get; init; } = "hand-roi";
 }
 
 /// <summary>

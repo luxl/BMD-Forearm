@@ -21,11 +21,14 @@ import csn from "classnames"
 import { useAtom } from "jotai"
 import { unpack } from "msgpackr"
 import { FC, Suspense, useEffect, useMemo, useState } from "react"
+import { useServerEventsR } from "../../signalr/server-events-hook.ts"
+import { AnalysisStateSchema } from "@schema/analysis/analysis-state-schema.ts"
 
 export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
   protocolId,
 }) => {
+  const analysisState$ = useServerEventsR("analysis-state", AnalysisStateSchema)
   const [protocolDetail, setProtocolDetail] = useState<ProtocolItem>()
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
   const [currentScanType, setCurrentScanType] = useAtom(
@@ -40,6 +43,14 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
       return undefined
     }
   }, [image])
+
+  useEffect(() => {
+    analysisState$.subscribe({
+      next(v) {
+        console.log(v)
+      },
+    })
+  }, [analysisState$])
 
   // query image
   useEffect(() => {

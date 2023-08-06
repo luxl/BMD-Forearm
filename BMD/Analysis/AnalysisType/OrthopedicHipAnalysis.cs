@@ -17,12 +17,12 @@ public record OrthopedicHipFullReq : FullAnalysisRequest
 
 public record OrthopedicHipAysResult : AnalysisResult
 {
-    
+    public new string Kind { get; init; } = "orthopedic-hip-result";
 }
 
 public record OrthopedicHipRoi : ImageRoi
 {
-    
+    public new string Kind { get; init; } = "orthopedic-hip-roi";
 }
 
 /// <summary>

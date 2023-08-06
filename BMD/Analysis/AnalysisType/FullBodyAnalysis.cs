@@ -20,7 +20,7 @@ public record FullBodyFullReq : FullAnalysisRequest
 /// </summary>
 public record FullBodyAnalysisResult : AnalysisResult
 {
-    
+    public new string Kind { get; init; } = "full-body-result";
 }
 
 /// <summary>
@@ -28,7 +28,7 @@ public record FullBodyAnalysisResult : AnalysisResult
 /// </summary>
 public record FullBodyImageRoi : ImageRoi
 {
-    
+    public new string Kind { get; init; } = "full-body-roi";
 }
 
 /// <summary>

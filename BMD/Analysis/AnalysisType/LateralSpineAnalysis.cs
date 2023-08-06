@@ -10,19 +10,19 @@ public record LateralSpineParamReq : BmdParamsAnalysisRequest
     
 }
 
-public record LateralSpineKneeFullReq : FullAnalysisRequest
+public record LateralSpineFullReq : FullAnalysisRequest
 {
     
 }
 
 public record LateralSpineAysResult : AnalysisResult
 {
-    
+    public new string Kind { get; init; } = "lateral-spine-result";
 }
 
 public record LateralSpineRoi : ImageRoi
 {
-    
+    public new string Kind { get; init; } = "lateral-spine-roi";
 }
 
 /// <summary>

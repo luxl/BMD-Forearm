@@ -10,16 +10,20 @@ namespace BMD.Analysis;
 
 public class AnalysisScheduler
 {
+    private readonly IServiceScopeFactory _serviceScopeFactory;
     private readonly ConcurrentDictionary<Guid, AnalysisState?> _analysisStates = new();  // key is scanId, not analysisId
-    private readonly BmdDb _db;
+    // private readonly BmdDb _db;
     private readonly ILogger<AnalysisScheduler> _logger;
     private readonly Subject<AnalysisState> _stateSub = new();
     private readonly Subject<AnalysisRequest> _reqSub = new();
+    public IObservable<AnalysisState> AnalysisStateStream { get; }
 
-    public AnalysisScheduler(BmdDb db, ILogger<AnalysisScheduler> logger)
+    public AnalysisScheduler(ILogger<AnalysisScheduler> logger, IServiceScopeFactory serviceScopeFactory)
     {
-        _db = db;
+        // _db = db;
         _logger = logger;
+        _serviceScopeFactory = serviceScopeFactory;
+        AnalysisStateStream = _AnalysisStateStream();
     }
 
     public IAnalysis GetAnalyzerByRequest(AnalysisRequest request)
@@ -34,7 +38,7 @@ public class AnalysisScheduler
             ForearmRoiReq or ForearmParamReq or ForearmFullReq => new ForearmAnalysis(),
             HandRoiReq or HandParamReq or HandFullReq => new HandAnalysis(),
             KidRoiReq or KidParamReq or KidFullReq => new KidAnalysis(),
-            LateralSpineRoiReq or LateralSpineParamReq or LateralSpineKneeFullReq => new LateralSpineAnalysis(),
+            LateralSpineRoiReq or LateralSpineParamReq or LateralSpineFullReq => new LateralSpineAnalysis(),
             OrthopedicHipRoiReq or OrthopedicHipParamReq or OrthopedicHipFullReq => new OrthopedicHipAnalysis(),
             OrthopedicKneeRoiReq or OrthopedicKneeParamReq or OrthopedicKneeFullReq => new OrthopedicKneeAnalysis(),
             OrthostaticSpineRoiReq or OrthostaticSpineParamReq or OrthostaticSpineFullReq => new OrthostaticSpineAnalysis(),
@@ -59,7 +63,10 @@ public class AnalysisScheduler
 
     private IObservable<AnalysisState> _AnalysisStateStream()
     {
-        var s = _reqSub.Select(r => _Start(r).ToObservable()).Switch();
+        var s = _reqSub.Select(r => _Start(r).ToObservable())
+            .Switch()
+            .StartWith(new AnalysisState())
+            .Publish().RefCount();
 
         return s;
     }
@@ -79,18 +86,65 @@ public class AnalysisScheduler
             yield return s;
         }
     }
+    
+    private T _InnerGetDetailRoi<T>(AnalysisRequest request) where T: AnalysisRequest, new()
+    {
+        return new T
+        {
+            AnalysisId = request.AnalysisId,
+            ScanId = request.ScanId,
+            Images = request.Images
+        };
+    }
 
     private MaskAndRoiAnalysisRequest GetDetailRoiReq(FullAnalysisRequest request)
     {
         return request switch
         {
-            AtypicalFemurFractureFullReq  => new AtypicalFemurFractureRoiReq
-            {
-                AnalysisId = request.AnalysisId,
-                ScanId = request.ScanId,
-                Images = request.Images
-            },
-            
+            AtypicalFemurFractureFullReq  => _InnerGetDetailRoi<AtypicalFemurFractureRoiReq>(request),
+            BiFemurFullReq  => _InnerGetDetailRoi<BiFemurRoiReq>(request),
+            ForearmFullReq  => _InnerGetDetailRoi<ForearmRoiReq>(request),
+            FullBodyFullReq  => _InnerGetDetailRoi<FullBodyRoiReq>(request),
+            HandFullReq  => _InnerGetDetailRoi<HandRoiReq>(request),          
+            KidFullReq  => _InnerGetDetailRoi<KidRoiReq>(request),
+            LateralSpineFullReq  => _InnerGetDetailRoi<LateralSpineRoiReq>(request),
+            LeftFemurFullReq  => _InnerGetDetailRoi<LeftFemurRoiReq>(request),
+            OrthopedicHipFullReq  => _InnerGetDetailRoi<OrthopedicHipRoiReq>(request),
+            OrthopedicKneeFullReq  => _InnerGetDetailRoi<BiFemurRoiReq>(request),    
+            OrthostaticSpineFullReq  => _InnerGetDetailRoi<OrthostaticSpineRoiReq>(request),
+            RightFemurFullReq  => _InnerGetDetailRoi<RightFemurRoiReq>(request),
+            SmallAnimalFullReq  => _InnerGetDetailRoi<SmallAnimalRoiReq>(request),
+            _ => throw new Exception("Unknown FullAnalysisRequest type")
+        };
+    }
+
+    private T _InnerGetDetailParamReq<T>(FullAnalysisRequest request, ImageMaskAndRoi roi) where T : BmdParamsAnalysisRequest, new()
+    {
+        return new T
+        {
+            AnalysisId = request.AnalysisId,
+            ScanId = request.ScanId,
+            Images = request.Images,
+            ImageMaskAndRoi = roi
+        };
+    }
+    private BmdParamsAnalysisRequest GetDetailParamReq(FullAnalysisRequest request, ImageMaskAndRoi roi) 
+    {
+        return request switch
+        {
+            AtypicalFemurFractureFullReq  => _InnerGetDetailParamReq<AtypicalFemurFractureParamReq>(request, roi),
+            BiFemurFullReq  => _InnerGetDetailParamReq<BiFemurParamReq>(request, roi),
+            ForearmFullReq  => _InnerGetDetailParamReq<ForearmParamReq>(request, roi),
+            FullBodyFullReq  => _InnerGetDetailParamReq<FullBodyParamReq>(request, roi),
+            HandFullReq  => _InnerGetDetailParamReq<HandParamReq>(request, roi),            
+            KidFullReq  => _InnerGetDetailParamReq<KidParamReq>(request, roi),
+            LateralSpineFullReq  => _InnerGetDetailParamReq<LateralSpineParamReq>(request, roi),
+            LeftFemurFullReq  => _InnerGetDetailParamReq<LeftFemurParamReq>(request, roi),
+            OrthopedicHipFullReq  => _InnerGetDetailParamReq<OrthopedicHipParamReq>(request, roi),
+            OrthopedicKneeFullReq  => _InnerGetDetailParamReq<OrthopedicKneeParamReq>(request, roi),            
+            OrthostaticSpineFullReq  => _InnerGetDetailParamReq<OrthostaticSpineParamReq>(request, roi),
+            RightFemurFullReq  => _InnerGetDetailParamReq<RightFemurParamReq>(request, roi),
+            SmallAnimalFullReq  => _InnerGetDetailParamReq<SmallAnimalParamReq>(request, roi),
             _ => throw new Exception("Unknown FullAnalysisRequest type")
         };
     }
@@ -106,22 +160,7 @@ public class AnalysisScheduler
         }
 
         ImageMaskAndRoi? maskAndRoi = null;
-        MaskAndRoiAnalysisRequest? roiReq = request switch
-        {
-            
-            _ => null
-        };
-        if (roiReq is null)
-        {
-            _logger.LogError("Full analysis request is not one of the body part");
-            yield break;
-        }
-        var roiSteam = _StartRoiPartAnalysis(new MaskAndRoiAnalysisRequest
-        {
-            AnalysisId = request.AnalysisId,
-            ScanId = request.ScanId,
-            Images = request.Images
-        });
+        var roiSteam = _StartRoiPartAnalysis(GetDetailRoiReq(request));
         await foreach (var s in roiSteam)
         {
             switch (s)
@@ -164,13 +203,7 @@ public class AnalysisScheduler
 
         if (maskAndRoi is null) yield break;
         
-        var paramStream = _StartParamPartAnalysis(new BmdParamsAnalysisRequest
-        {
-            AnalysisId = request.AnalysisId,
-            ScanId = request.ScanId,
-            Images = request.Images,
-            ImageMaskAndRoi = maskAndRoi
-        }, true);
+        var paramStream = _StartParamPartAnalysis(GetDetailParamReq(request, maskAndRoi), true);
 
         await foreach (var s in paramStream)
         {
