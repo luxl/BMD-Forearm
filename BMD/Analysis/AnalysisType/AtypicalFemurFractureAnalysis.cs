@@ -22,7 +22,7 @@ public record AtypicalFemurFractureAysResult : AnalysisResult
 
 public record AtypicalFemurFractureRoi : ImageRoi
 {
-    
+    public new string Kind => "atypical-femur-roi";
 }
 
 /// <summary>

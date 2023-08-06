@@ -48,6 +48,7 @@ public record FullAnalysisRequest : AnalysisRequest
 
 public record AnalysisResult
 {
+    public string Kind => "base-result";
     public Guid AnalysisId { get; init; }
 }
 

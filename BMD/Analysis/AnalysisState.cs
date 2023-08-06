@@ -5,7 +5,7 @@ namespace BMD.Analysis;
 [SignalRSubject("analysis-state")]
 public record AnalysisState
 {
-    public string Kind => "base-ays";
+    public static string Kind => "base-ays-state";
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }

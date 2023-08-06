@@ -60,7 +60,7 @@ public class ScanEventPusher
             .CombineLatest(_scanService.ScanStateStream())
             .Select((tuple => tuple.Second));
 
-        x.Subscribe(async state =>
+        _scanService.ScanStateStream().Subscribe(async state =>
         {
             try
             {
