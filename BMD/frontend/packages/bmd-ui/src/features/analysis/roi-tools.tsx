@@ -21,26 +21,62 @@ import ReductionIcon from "@assets/icons/analysis/reduction.svg"
 import CompleteIcon from "@assets/icons/analysis/complete.svg"
 import { useLocation } from "wouter"
 import { useAtom } from "jotai"
-import { IsDrawRoiAtom } from "@atoms/analysis/analysis-atom"
+import {
+  BrushSizeAtom,
+  CurrentMouseEmpowermentAtom,
+  IsDrawRoiAtom,
+  UndoRedoAtom,
+} from "@atoms/analysis/analysis-atom"
+import {
+  MouseEmpowerment,
+  MouseOnBrush,
+  mouseEmpowermentOnBrushMap,
+} from "@features/image/empowerment/empowerment"
 
 export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
   const [location, setLocation] = useLocation()
   const [isDrawRoi, setDrawRoiStatus] = useAtom(IsDrawRoiAtom)
+  const [mouseEmpowerment, setMouseEmpowerment] = useAtom(
+    CurrentMouseEmpowermentAtom,
+  )
+  const [brushSize, setBrushSize] = useAtom(BrushSizeAtom)
+  const [undoRedoState, setUndoRedoState] = useAtom(UndoRedoAtom)
 
   return (
     <div className={csn(style.main, "flex a-center")}>
       <div className={style.left}>
         <div className={csn(style.top, "flex a-center")}>
-          <ImageSetting />
-          <BonesSetting />
-          <InterestSetting />
+          <ImageSetting setMouseEmpowerment={setMouseEmpowerment} />
+          <BonesSetting
+            setMouseEmpowerment={setMouseEmpowerment}
+            brushSize={brushSize}
+            setBrushSize={setBrushSize}
+          />
+          <InterestSetting setMouseEmpowerment={setMouseEmpowerment} />
         </div>
         <div className={csn(style.bottom, "flex a-center j-center")}>
-          <Button className={style.btn}>
+          <Button
+            className={style.btn}
+            onClick={(e) => {
+              console.log("undo")
+              setUndoRedoState((x) => ({
+                state: "undo",
+                version: x.version + 1,
+              }))
+            }}
+          >
             <RevokeIcon />
             撤销
           </Button>
-          <Button className={style.btn}>
+          <Button
+            className={style.btn}
+            onClick={(e) => {
+              setUndoRedoState((x) => ({
+                state: "redo",
+                version: x.version + 1,
+              }))
+            }}
+          >
             <ReductionIcon />
             还原
           </Button>
@@ -82,7 +118,11 @@ export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
     </div>
   )
 }
-const ImageSetting = () => {
+const ImageSetting = ({
+  setMouseEmpowerment,
+}: {
+  setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
+}) => {
   return (
     <div
       className={csn(
@@ -93,13 +133,22 @@ const ImageSetting = () => {
     >
       <div className={style.theme}>图像查看调整</div>
       <div className={csn(style.btns, "flex a-center")}>
-        <Button className={csn(style.btn, style.active)}>
+        <Button
+          className={csn(style.btn, style.active)}
+          onClick={(e) => setMouseEmpowerment((_) => "default")}
+        >
           <DefaultIcon />
         </Button>
-        <Button className={style.btn}>
+        <Button
+          className={style.btn}
+          onClick={(e) => setMouseEmpowerment((_) => "move")}
+        >
           <MoveIcon />
         </Button>
-        <Button className={csn(style.btn, style.outline)}>
+        <Button
+          className={csn(style.btn, style.outline)}
+          onClick={(e) => setMouseEmpowerment((_) => "pointer")}
+        >
           <PointerIcon />
         </Button>
       </div>
@@ -108,7 +157,15 @@ const ImageSetting = () => {
   )
 }
 
-const BonesSetting = () => {
+const BonesSetting = ({
+  setMouseEmpowerment,
+  setBrushSize,
+  brushSize,
+}: {
+  setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
+  setBrushSize: (u: (a: number) => number) => void
+  brushSize: number
+}) => {
   return (
     <div
       className={csn(
@@ -131,14 +188,22 @@ const BonesSetting = () => {
           <div className={style.title}>笔刷类型</div>
           <Radio.Group
             className={style.radio}
-            options={[
-              { label: "骨骼", value: "1" },
-              { label: "组织", value: "2" },
-              { label: "异物", value: "3" },
-              { label: "异物", value: "4" },
-              { label: "空气", value: "5" },
-              { label: "中性样本", value: "6" },
-            ]}
+            onChange={(e) => {
+              console.log(e.target.value)
+              setMouseEmpowerment((x) => e.target.value)
+            }}
+            options={Object.keys(mouseEmpowermentOnBrushMap).map((k) => ({
+              label: k,
+              value: mouseEmpowermentOnBrushMap[k]!.type,
+            }))}
+            // options={[
+            //   { label: "骨骼", value: "1" },
+            //   { label: "组织", value: "2" },
+            //   { label: "异物", value: "3" },
+            //   { label: "异物", value: "4" },
+            //   { label: "空气", value: "5" },
+            //   { label: "中性样本", value: "6" },
+            // ]}
           />
         </div>
         <div className={style.brushItem}>
@@ -146,8 +211,12 @@ const BonesSetting = () => {
           <Slider
             className={style.slider}
             marks={{ 0: "小", 50: "中", 100: "大" }}
-            step={null}
+            step={1}
             defaultValue={37}
+            value={brushSize * 2}
+            onChange={(x) => {
+              setBrushSize((b) => x * 0.5)
+            }}
           />
           <Button className={style.btn}>默认值</Button>
         </div>
@@ -156,7 +225,11 @@ const BonesSetting = () => {
   )
 }
 
-const InterestSetting = () => {
+const InterestSetting = ({
+  setMouseEmpowerment,
+}: {
+  setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
+}) => {
   return (
     <div
       className={csn(
@@ -186,7 +259,14 @@ const InterestSetting = () => {
           <RoiTextIcon />
         </Button>
       </div>
-      <Button className={style.roi}>复制随访ROI</Button>
+      <Button
+        className={style.roi}
+        onClick={(e) => {
+          setMouseEmpowerment((x) => "copy")
+        }}
+      >
+        复制随访ROI
+      </Button>
     </div>
   )
 }

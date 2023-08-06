@@ -26,6 +26,7 @@ export const ControlProcess: FC<{}> = () => {
   const [currentItem, setCurrentItem] = useAtom(CurrentControlItemAtom)
   const reset = useSetAtom(resetControlAtom)
   const [timerList, setTimerList] = useAtom(TimerListAtom)
+  const [timerNum, setTimerNum] = useState(0)
 
   const onStart = () => {
     setControlStatus("firing")
@@ -40,8 +41,17 @@ export const ControlProcess: FC<{}> = () => {
   const onFinish = () => {
     setControlStatus("init")
     setCurrentItem("")
+    setTimerList([])
+    setTimerNum(0)
     reset()
   }
+  useEffect(() => {
+    if (timerNum === timerList.length) {
+      reset()
+      setTimerList([])
+      setTimerNum(0)
+    }
+  }, [timerNum])
 
   return (
     <div className={csn(style.controlProcess, "flex  column")}>
@@ -59,11 +69,10 @@ export const ControlProcess: FC<{}> = () => {
           setControlStatus("init")
           setCurrentItem("")
           setOpen(false)
-          timerList.map((v) => clearInterval(v))
-          setTimeout(() => {
-            reset()
-            setTimerList([])
-          }, 500)
+          timerList.map((v) => {
+            setTimerNum((v) => (v += 1))
+            clearInterval(v)
+          })
         }}
       >
         <div className={csn(style.modalBox, "flex a-center column")}>

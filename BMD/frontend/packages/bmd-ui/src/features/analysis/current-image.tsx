@@ -2,14 +2,15 @@ import { FC } from "react"
 import style from "@styles/features/analysis/current-image.module.scss"
 import csn from "classnames"
 import { Viewer } from "@features/image/viewer"
-import { ImageState } from "@features/image/tile"
+import { ImageState, TileEnableOptions } from "@features/image/tile"
 import { mat4 } from "gl-matrix"
 
 export const CurrentImage: FC<{
   scanId: string
   image: ImageState | undefined
   tileAffine: mat4 | undefined
-}> = ({ scanId, image, tileAffine }) => {
+  tileEnableOptions: TileEnableOptions
+}> = ({ scanId, image, tileAffine, tileEnableOptions }) => {
   return (
     <div className={style.main}>
       <div className={style.theme}>
@@ -21,6 +22,7 @@ export const CurrentImage: FC<{
           image={image}
           tileAffine={tileAffine}
           refreshConcern={0}
+          tileEnableOptions={tileEnableOptions}
         />
       </div>
     </div>

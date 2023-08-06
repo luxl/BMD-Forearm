@@ -49,7 +49,7 @@ export function useDrawable<
   return state
 }
 
-export function useObservable<T>(): [
+export function useObservableLocal<T>(): [
   T | undefined,
   React.Dispatch<React.SetStateAction<T | undefined>>,
   Observable<T>,

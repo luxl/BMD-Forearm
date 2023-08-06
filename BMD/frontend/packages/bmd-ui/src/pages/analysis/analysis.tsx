@@ -20,7 +20,7 @@ import { Spin } from "antd"
 import csn from "classnames"
 import { useAtom } from "jotai"
 import { unpack } from "msgpackr"
-import { FC, useEffect, useMemo, useState } from "react"
+import { FC, Suspense, useEffect, useMemo, useState } from "react"
 
 export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
@@ -31,7 +31,6 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
-
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
   const image = useMemo(() => images[currentScanId], [images, currentScanId])
   const tileAffine = useMemo(() => {
@@ -47,7 +46,6 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     if (images[currentScanId]) {
       return
     }
-
     pipe(
       currentScanId,
       O.match(async (scanId) => {
@@ -77,7 +75,6 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     }
     getProtocolDetail()
       .then((data) => {
-        setProtocolDetail(data)
         const currentScanId = pipe(
           data,
           O.fromNullable,
@@ -96,6 +93,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
           O.getWithDefault(""),
           F.toMutable,
         )
+        setProtocolDetail(data)
         setCurrentScanId(currentScanId)
         setCurrentScanType(currentScanType)
       })
@@ -120,7 +118,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
       A.deepFlat,
       F.toMutable,
     )
-  }, [protocolId, protocolDetail, currentScanId])
+  }, [protocolDetail, currentScanId])
 
   const scan = useMemo(() => {
     return pipe(
@@ -164,6 +162,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
                 scanId={currentScanId}
                 image={image}
                 tileAffine={tileAffine}
+                tileEnableOptions={{ roi: true, modify: true }}
               />
             </div>
             <div className={style.followUp}>
