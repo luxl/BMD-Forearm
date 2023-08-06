@@ -108,7 +108,7 @@ export const BmdParamOnlyAysStateSchema = ParamOnlyAysFetchingStateSchema.or(
 
 export type BmdParamOnlyAysState = z.infer<typeof BmdParamOnlyAysStateSchema>
 
-export const AnalysisStateSchema = FullAysStateSchema.or(
+export const AnalysisStateSchema = BaseAysStateSchema.or(FullAysStateSchema).or(
   BmdParamOnlyAysStateSchema,
 )
 

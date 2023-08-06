@@ -25,7 +25,6 @@ public class AnalysisStatePusher
         {
             try
             {
-                _logger.LogInformation(AnalysisState.Kind);
                 // 
                 await DispatchState(state);
             }
