@@ -17,12 +17,12 @@ public record AtypicalFemurFractureFullReq : FullAnalysisRequest
 
 public record AtypicalFemurFractureAysResult : AnalysisResult
 {
-    
+    public new string Kind { get; init; } = "atypical-femur-result";
 }
 
 public record AtypicalFemurFractureRoi : ImageRoi
 {
-    public new string Kind => "atypical-femur-roi";
+    public new string Kind { get; init; } = "atypical-femur-roi";
 }
 
 /// <summary>

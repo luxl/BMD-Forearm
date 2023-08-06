@@ -48,7 +48,6 @@ export const FullAysBusyStateSchema = z
   .object({
     Kind: AnalysisStateKindSchema.extract(["full-ays-busy"]),
     ImageMaskAndRoi: ImageMaskAndRoiSchema.nullable(),
-    AnalysisResult: AnalysisResultSchema.nullable(),
   })
   .extend(_BaseSchema.shape)
 
@@ -58,6 +57,7 @@ export const FullAysSuccessStateSchema = z
   .object({
     Kind: AnalysisStateKindSchema.extract(["full-ays-ok"]),
     ImageMaskAndRoi: ImageMaskAndRoiSchema.nullable(),
+    AnalysisResult: AnalysisResultSchema.nullable(),
   })
   .extend(_BaseSchema.shape)
 
@@ -68,11 +68,12 @@ export const FullAysFailStateSchema = z
   })
   .extend(_BaseSchema.shape)
 
-export const FullAysStateSchema = FullAysFetchingStateSchema.or(
+export const FullAysStateSchema = z.discriminatedUnion("Kind", [
+  FullAysFetchingStateSchema,
   FullAysBusyStateSchema,
-)
-  .or(FullAysSuccessStateSchema)
-  .or(FullAysFailStateSchema)
+  FullAysSuccessStateSchema,
+  FullAysFailStateSchema,
+])
 
 export type FullAsyState = z.infer<typeof FullAysStateSchema>
 
@@ -91,6 +92,7 @@ export const ParamOnlyAysBusyStateSchema = z
 export const ParamOnlyAysSucceedStateSchema = z
   .object({
     Kind: AnalysisStateKindSchema.extract(["params-ays-ok"]),
+    AnalysisResult: AnalysisResultSchema.nullable(),
   })
   .extend(_BaseSchema.shape)
 
@@ -100,16 +102,25 @@ export const ParamOnlyAysFailStateSchema = z
   })
   .extend(_BaseSchema.shape)
 
-export const BmdParamOnlyAysStateSchema = ParamOnlyAysFetchingStateSchema.or(
+export const BmdParamOnlyAysStateSchema = z.discriminatedUnion("Kind", [
+  ParamOnlyAysFetchingStateSchema,
   ParamOnlyAysBusyStateSchema,
-)
-  .or(ParamOnlyAysSucceedStateSchema)
-  .or(ParamOnlyAysFailStateSchema)
+  ParamOnlyAysSucceedStateSchema,
+  ParamOnlyAysFailStateSchema,
+])
 
 export type BmdParamOnlyAysState = z.infer<typeof BmdParamOnlyAysStateSchema>
 
-export const AnalysisStateSchema = BaseAysStateSchema.or(FullAysStateSchema).or(
-  BmdParamOnlyAysStateSchema,
-)
+export const AnalysisStateSchema = z.discriminatedUnion("Kind", [
+  BaseAysStateSchema,
+  FullAysFetchingStateSchema,
+  FullAysBusyStateSchema,
+  FullAysSuccessStateSchema,
+  FullAysFailStateSchema,
+  ParamOnlyAysFetchingStateSchema,
+  ParamOnlyAysBusyStateSchema,
+  ParamOnlyAysSucceedStateSchema,
+  ParamOnlyAysFailStateSchema,
+])
 
 export type AnalysisState = z.infer<typeof AnalysisStateSchema>

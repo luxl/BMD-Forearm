@@ -17,12 +17,12 @@ public record ForearmFullReq : FullAnalysisRequest
 
 public record ForearmAysResult : AnalysisResult
 {
-    
+    public new string Kind { get; init; } = "forearm-result";
 }
 
 public record ForearmRoi : ImageRoi
 {
-    
+    public new string Kind { get; init; } = "forearm-roi";
 }
 
 /// <summary>

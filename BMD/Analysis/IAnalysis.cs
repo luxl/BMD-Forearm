@@ -7,12 +7,12 @@ public record ImageMask
     public Guid MaskId { get; init; }
     public int Width { get; init; }
     public int Height { get; init; }
-    public byte[] Data { get; init; }
+    public short[] Data { get; init; } = {};
 }
 
 public record ImageRoi
 {
-    public string Kind => "base-roi";
+    public string Kind { get; init; } = "base-roi";
     public Guid RoiId { get; init; }
 }
 
@@ -24,7 +24,7 @@ public record ImageMaskAndRoi
 
 public record AnalysisRequest
 {
-    public string Kind => "full";
+    public string Kind { get; init; } = "full";
     public Guid AnalysisId { get; init; }
     public Guid ScanId { get; init; }
     public DoubleEnergyImage Images { get; init; }
@@ -48,7 +48,7 @@ public record FullAnalysisRequest : AnalysisRequest
 
 public record AnalysisResult
 {
-    public string Kind => "base-result";
+    public string Kind { get; init; } = "base-result";
     public Guid AnalysisId { get; init; }
 }
 

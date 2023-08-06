@@ -6,7 +6,7 @@ namespace BMD.Analysis;
 [SignalRSubject("analysis-state")]
 public record AnalysisState
 {
-    public readonly string Kind = "base-ays-state";
+    public string Kind { get; init; } = "base-ays-state";
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }
@@ -57,61 +57,69 @@ public record AnalysisState
     }
 }
 
+[SignalRSubject("analysis-state")]
 public record FullAysBusyState : AnalysisState
 {
-    public new readonly string Kind = "full-ays-busy";
+    public new string Kind { get; init; } = "full-ays-busy";
 
     // public new string Kind => "full-ays-busy";
     public ImageMaskAndRoi? ImageMaskAndRoi { get; init; }
 }
 
+[SignalRSubject("analysis-state")]
 public record FullAysSuccessState : AnalysisState
 {
-    public new readonly string Kind = "full-ays-ok";
+    public new  string Kind { get; init; } = "full-ays-ok";
 
     // public new string Kind => "full-ays-ok";
     public ImageMaskAndRoi? ImageMaskAndRoi { get; init; }
     public AnalysisResult? AnalysisResult { get; init; }
 }
 
+[SignalRSubject("analysis-state")]
 public record FullAysFailState : AnalysisState
 {
-    public new readonly string Kind = "full-ays-fail";
+    public new string Kind { get; init; } = "full-ays-fail";
 
     // public new string Kind => "full-ays-fail";
     public string? ErrMsg { get; init; }
 }
 
+[SignalRSubject("analysis-state")]
 public record RoiOnlyAysBusyState : AnalysisState
 {
-    public readonly new string Kind = "roi-ays-busy";
+    public new string Kind { get; init; } = "roi-ays-busy";
 }
 
 public record RoiOnlyAysSuccessState : AnalysisState
 {
-    public readonly new string Kind = "roi-ays-ok";
+    public new string Kind { get; init; } = "roi-ays-ok";
     public ImageMaskAndRoi? ImageMaskAndRoi { get; init; }
 }
 
+[SignalRSubject("analysis-state")]
 public record RoiOnlyAysFailState : AnalysisState
 {
-    public readonly new string Kind = "roi-ays-fail";
+    public new string Kind { get; init; } = "roi-ays-fail";
     public string? ErrMsg { get; init; }
 }
 
+[SignalRSubject("analysis-state")]
 public record BmdParamsOnlyAysBusyState : AnalysisState
 {
-    public readonly new string Kind = "params-ays-busy";
+    public new string Kind { get; init; } = "params-ays-busy";
 }
 
+[SignalRSubject("analysis-state")]
 public record BmdParamsOnlyAysSucceedState : AnalysisState
 {
-    public readonly new string Kind = "params-ays-ok";
+    public new string Kind { get; init; } = "params-ays-ok";
     public AnalysisResult? AnalysisResult { get; init; }
 }
 
+[SignalRSubject("analysis-state")]
 public record BmdParamsOnlyAysFailState : AnalysisState
 {
-    public readonly new string Kind = "params-ays-fail";
+    public new string Kind { get; init; } = "params-ays-fail";
     public string? ErrMsg { get; init; }
 }

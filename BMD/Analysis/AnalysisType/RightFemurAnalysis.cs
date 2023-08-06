@@ -17,12 +17,12 @@ public record RightFemurFullReq : FullAnalysisRequest
 
 public record RightFemurAysResult : AnalysisResult
 {
-    
+    public new string Kind { get; init; } = "right-femur-result";
 }
 
 public record RightFemurRoi : ImageRoi
 {
-    
+    public new string Kind { get; init; } = "right-femur-roi";
 }
 
 /// <summary>

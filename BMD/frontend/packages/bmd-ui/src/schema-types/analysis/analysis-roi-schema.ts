@@ -10,11 +10,11 @@ export const ImageMaskSchema = z.object({
   MaskId: z.string().uuid(),
   Width: z.number(),
   Height: z.number(),
-  Data: z.array(z.number()),
+  Data: z.array(z.number()).nullable(),
 })
 
 const _RoiBase = z.object({
-  roiId: z.string().uuid(),
+  RoiId: z.string().uuid(),
 })
 
 export const BaseRoiSchema = z
@@ -35,15 +35,17 @@ export const AtypicalFemurRoiSchema = z
   })
   .extend(_RoiBase.shape)
 
-export const ImageRoiSchema = BaseRoiSchema.or(LeftFemurRoiSchema).or(
+export const ImageRoiSchema = z.discriminatedUnion("Kind", [
+  BaseRoiSchema,
+  LeftFemurRoiSchema,
   AtypicalFemurRoiSchema,
-)
+])
 
 export type ImageRoi = z.infer<typeof ImageRoiSchema>
 
 export const ImageMaskAndRoiSchema = z.object({
-  ImageMask: ImageMaskSchema,
-  ImageRoi: ImageRoiSchema,
+  ImageMask: ImageMaskSchema.nullable(),
+  ImageRoi: ImageRoiSchema.nullable(),
 })
 
 export type ImageMaskAndRoi = z.infer<typeof ImageMaskAndRoiSchema>

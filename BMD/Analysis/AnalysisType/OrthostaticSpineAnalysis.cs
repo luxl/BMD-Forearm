@@ -19,7 +19,7 @@ public record OrthostaticSpineFullReq : FullAnalysisRequest
 /// </summary>
 public record OrthostaticSpineAnalysisResult : AnalysisResult
 {
-    
+    public new string Kind { get; init; } = "orthostatic-spine-result";
 }
 
 /// <summary>
@@ -27,7 +27,7 @@ public record OrthostaticSpineAnalysisResult : AnalysisResult
 /// </summary>
 public record OrthostaticSpineImageRoi : ImageRoi
 {
-    
+    public new string Kind { get; init; } = "orthostatic-spine-roi";
 }
 
 /// <summary>

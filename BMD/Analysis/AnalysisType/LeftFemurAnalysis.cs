@@ -19,12 +19,12 @@ public record LeftFemurFullReq : FullAnalysisRequest
 
 public record LeftFemurAnalysisResult : AnalysisResult
 {
-    
+    public new string Kind { get; init; } = "left-femur-result";
 }
 
 public record LeftFemurImageRoi : ImageRoi
 {
-    public new string Kind => "left-femur-roi";
+    public new string Kind { get; init; } = "left-femur-roi";
 }
 
 /// <summary>
@@ -50,7 +50,7 @@ public class LeftFemurAnalysis: IAnalysis
             _ => throw new ArgumentException($"roi type is not left-femur-roi")
         };
 
-        return new AnalysisResult
+        return new LeftFemurAnalysisResult
         {
             AnalysisId = req.AnalysisId
         };

@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 const _BaseResult = z.object({
-  analysisId: z.string().uuid(),
+  AnalysisId: z.string().uuid(),
 })
 
 export const AnalysisResultKindSchema = z.enum([
@@ -28,8 +28,10 @@ export const AtypicalFemurResultSchema = z
   })
   .extend(_BaseResult.shape)
 
-export const AnalysisResultSchema = BaseResultSchema.or(
+export const AnalysisResultSchema = z.discriminatedUnion("Kind", [
+  BaseResultSchema,
   LeftFemurResultSchema,
-).or(AtypicalFemurResultSchema)
+  AtypicalFemurResultSchema,
+])
 
 export type AnalysisResult = z.infer<typeof AnalysisResultSchema>

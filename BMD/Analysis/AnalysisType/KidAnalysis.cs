@@ -17,12 +17,12 @@ public record KidFullReq : FullAnalysisRequest
 
 public record KidAysResult : AnalysisResult
 {
-    
+    public new string Kind { get; init; } = "kid-result";
 }
 
 public record KidRoi : ImageRoi
 {
-    
+    public new string Kind { get; init; } = "kid-roi";
 }
 
 /// <summary>

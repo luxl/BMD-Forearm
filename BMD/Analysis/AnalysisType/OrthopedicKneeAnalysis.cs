@@ -17,12 +17,12 @@ public record OrthopedicKneeFullReq : FullAnalysisRequest
 
 public record OrthopedicKneeAysResult : AnalysisResult
 {
-    
+    public new string Kind { get; init; } = "orthopedic-knee-result";
 }
 
 public record OrthopedicKneeRoi : ImageRoi
 {
-    
+    public new string Kind { get; init; } = "orthopedic-knee-roi";
 }
 
 /// <summary>

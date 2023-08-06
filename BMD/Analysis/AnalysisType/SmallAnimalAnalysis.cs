@@ -17,12 +17,12 @@ public record SmallAnimalFullReq : FullAnalysisRequest
 
 public record SmallAnimalAysResult : AnalysisResult
 {
-    
+    public new string Kind { get; init; } = "small-animal-result";
 }
 
 public record SmallAnimalRoi : ImageRoi
 {
-    
+    public new string Kind { get; init; } = "small-animal-roi";
 }
 
 /// <summary>
