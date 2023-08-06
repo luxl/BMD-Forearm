@@ -24,10 +24,10 @@ public record ImageMaskAndRoi
 
 public record AnalysisRequest
 {
-    public string Kind => "base-request";
+    public string Kind => "full";
     public Guid AnalysisId { get; init; }
     public Guid ScanId { get; init; }
-    public BmdImage Images { get; init; }
+    public DoubleEnergyImage Images { get; init; }
 }
 
 public record MaskAndRoiAnalysisRequest : AnalysisRequest

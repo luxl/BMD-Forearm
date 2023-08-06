@@ -1,5 +1,3 @@
-using BMD.Recon;
-
 namespace BMD.Analysis.AnalysisType;
 
 public record OrthostaticSpineRoiReq : MaskAndRoiAnalysisRequest
@@ -44,6 +42,16 @@ public class OrthostaticSpineAnalysis: IAnalysis
 
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
-        throw new NotImplementedException();
+        var req = request switch
+        {
+            OrthostaticSpineRoiReq r => r,
+            _ => throw new Exception("Request must be LeftFemur request to start left-femur analysis")
+        };
+        
+        return new ImageMaskAndRoi
+        {
+            ImageMask = null,
+            ImageRoi = new OrthostaticSpineImageRoi()
+        };
     }
 }

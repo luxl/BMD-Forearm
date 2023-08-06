@@ -10,7 +10,7 @@ public record LateralSpineParamReq : BmdParamsAnalysisRequest
     
 }
 
-public record LateralSpineKneeFullReq : FullAnalysisRequest
+public record LateralSpineFullReq : FullAnalysisRequest
 {
     
 }

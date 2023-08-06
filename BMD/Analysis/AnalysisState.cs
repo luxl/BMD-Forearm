@@ -1,5 +1,8 @@
+using BMD.SignalRHub;
+
 namespace BMD.Analysis;
 
+[SignalRSubject("analysis-state")]
 public record AnalysisState
 {
     public string Kind => "base-ays";

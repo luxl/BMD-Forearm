@@ -28,6 +28,7 @@ public class ImageQueryService
 
     public async Task<BmdImage> GetBmdImageByImageId(Guid imageId, CancellationToken? token)
     {
+        // todo: try get image from memory cache first
         try
         {
             var wrapper = await _storage.Storage.Image.Find.FindImageByIdAsync(imageId, token);
