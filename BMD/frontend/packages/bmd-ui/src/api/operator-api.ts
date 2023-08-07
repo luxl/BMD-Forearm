@@ -16,11 +16,19 @@ const getOperatorEndPoint = makeEndpoint({
   requestFormat: "json",
   response: operatorItemSchema,
 })
+const addOperatorEndPoint = makeEndpoint({
+  method: "post",
+  alias: "addOperator",
+  path: "/api/Operator",
+  parameters: [{ name: "addOperator", type: "Body", schema: operatorItemSchema }],
+  response: z.any(),
+})
 
 
 const operatorApi = makeApi([
   getOperatorListEndPoint,
-  getOperatorEndPoint
+  getOperatorEndPoint,
+  addOperatorEndPoint
 ])
 
 export const operatorApiClient = new Zodios(operatorApi)

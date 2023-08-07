@@ -43,6 +43,8 @@ public class UserController : ControllerBase
         public required string Password { get; init; }
     }
 
+
+    //TODO check user exist
     [HttpPost("register")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Register([FromBody] RegisterUser input)
@@ -56,6 +58,12 @@ public class UserController : ControllerBase
             ConcurrencyStamp = Guid.NewGuid().ToString(),
         };
 
+        var userExist = await _userManager.FindByNameAsync(user.UserName);
+        if (userExist != null)
+        {
+            return BadRequest("User Exist!");
+        }
+
         var result = await _userManager.CreateAsync(user, input.Password);
 
         if (result.Succeeded)
@@ -67,7 +75,7 @@ public class UserController : ControllerBase
             }
             else
             {
-                await _signInManager.SignInAsync(user, isPersistent: false);
+                // await _signInManager.SignInAsync(user, isPersistent: false);
                 return Ok();
             }
         }
