@@ -39,6 +39,12 @@ function App() {
   }[] = [
     {
       title: "首页",
+      url: "/",
+      isHeader: true,
+      component: <Home />,
+    },
+    {
+      title: "首页",
       url: "/home",
       isHeader: true,
       component: <Home />,
