@@ -582,7 +582,7 @@ export const TileComponent = ({
     complete: () => {},
   })
 
-  const moveCamera$ = useObservable(
+  const editCamera$ = useObservable(
     (input$) =>
       input$.pipe(
         switchMap(
@@ -633,7 +633,7 @@ export const TileComponent = ({
     ],
   )
 
-  useSubscription(moveCamera$, {
+  useSubscription(editCamera$, {
     next: (c) => {
       if (c.tag === "mouseleave" || c.tag === "mouseup") {
         stateHistory.setValue({ ...c })
