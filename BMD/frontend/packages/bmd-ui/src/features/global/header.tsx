@@ -20,15 +20,16 @@ export const Header: FC<{}> = () => {
   const [menuItems, setMenuItems] = useState<MenuProps["items"]>([])
 
   useEffect(() => {
-    if (operatorList.length === 0) {
-      // 获取医师列表
-      const operatorList = async () => {
-        return await operatorApiClient.getOperatorList()
-      }
-      operatorList()
-        .then(setOperatorList)
-        .catch((err) => console.log(err.message))
+    if (operatorList.length > 0) return
+    // 获取医师列表
+    const getOperatorList = async () => {
+      return await operatorApiClient.getOperatorList()
     }
+    getOperatorList()
+      .then(setOperatorList)
+      .catch((err) => console.log(err.message))
+  }, [])
+  useEffect(() => {
     const itemChild = pipe(
       operatorList,
       A.flatMap((v) => {
