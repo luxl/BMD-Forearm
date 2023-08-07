@@ -75,7 +75,13 @@ import {
   useSubscription,
   pluckFirst,
 } from "observable-hooks"
-import { editFov, makeArray, moveCamera, parseImageOrder } from "./utils"
+import {
+  editFov,
+  makeArray,
+  moveCamera,
+  parseImageOrder,
+  scaleCamera,
+} from "./utils"
 import { editRoiRegion } from "./roi"
 import {
   MouseOnBrush,
@@ -87,22 +93,23 @@ import {
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
 
-const MPRImageU2DrawableSpect = (gl: WebGL2RenderingContext) =>
-  new MPRImage(gl, "<u2", OutsideBodyValue.OutSideBodyPetvalue)
-const MPRImageI2DrawableSpect = (gl: WebGL2RenderingContext) =>
+// const MPRImageU2DrawableSpect = (gl: WebGL2RenderingContext) =>
+//   new MPRImage(gl, "<u2", OutsideBodyValue.OutSideBodyPetvalue)
+const MPRImageI2Drawable = (gl: WebGL2RenderingContext) =>
   new MPRImage(gl, "<i2", OutsideBodyValue.OutSideBodyPetvalue)
-const MPRImageU2DrawableCT = (gl: WebGL2RenderingContext) =>
-  new MPRImage(gl, "<u2", OutsideBodyValue.OutSideBodyCtvalue)
-const MPRImageI2DrawableCT = (gl: WebGL2RenderingContext) =>
-  new MPRImage(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
+// const MPRImageU2DrawableCT = (gl: WebGL2RenderingContext) =>
+//   new MPRImage(gl, "<u2", OutsideBodyValue.OutSideBodyCtvalue)
+// const MPRImageI2DrawableCT = (gl: WebGL2RenderingContext) =>
+//   new MPRImage(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
+
 const fovDrawable = (gl: WebGL2RenderingContext) => new DrawCurve(gl)
 
-const MPRImageI2Drawable2D = (gl: WebGL2RenderingContext) =>
-  new ScoutImage2DCorrectGetValue(
-    gl,
-    "<i2",
-    OutsideBodyValue.OutSideBodyCtvalue,
-  )
+// const MPRImageI2Drawable2D = (gl: WebGL2RenderingContext) =>
+//   new ScoutImage2DCorrectGetValue(
+//     gl,
+//     "<i2",
+//     OutsideBodyValue.OutSideBodyCtvalue,
+//   )
 const colormapUrl = (name: ColorMapType) => {
   const u = colorize.find((c) => c.name === name)!.url
   return u!
@@ -255,10 +262,10 @@ export const TileComponent = ({
   initialCameraScale?: vec2
   // initialFovEnable?: boolean
 }) => {
-  const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect)
-  const MPRI2SPECT = useDrawable(gl, MPRImageI2DrawableSpect)
-  const MPRU2CT = useDrawable(gl, MPRImageU2DrawableCT)
-  const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT)
+  // const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect)
+  const MPRI2 = useDrawable(gl, MPRImageI2Drawable)
+  // const MPRU2CT = useDrawable(gl, MPRImageU2DrawableCT)
+  // const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT)
   const fovDraw = useDrawable(gl, fovDrawable)
   const roiRegionDraw = useDrawable(gl, roiRegionDrawable)
   const mouseEmpowerment = useAtomValue(CurrentMouseEmpowermentAtom)
@@ -576,7 +583,7 @@ export const TileComponent = ({
     complete: () => {},
   })
 
-  const moveCamera$ = useObservable(
+  const editCamera$ = useObservable(
     (input$) =>
       input$.pipe(
         switchMap(
@@ -594,6 +601,16 @@ export const TileComponent = ({
                   withLatestFrom(tileTransform$, camera$),
                   map(([d, t, c]) => ({
                     camera: moveCamera([d, t, c]),
+                    tag: d.tag,
+                  })),
+                  map((x) => ({ camera: x.camera, tileId, tag: x.tag })),
+                ),
+              )
+              .with([P.when((t) => t.modify), "scale"], () =>
+                drag$.pipe(
+                  withLatestFrom(tileTransform$, camera$),
+                  map(([d, t, c]) => ({
+                    camera: scaleCamera([d, t, c]),
                     tag: d.tag,
                   })),
                   map((x) => ({ camera: x.camera, tileId, tag: x.tag })),
@@ -617,7 +634,7 @@ export const TileComponent = ({
     ],
   )
 
-  useSubscription(moveCamera$, {
+  useSubscription(editCamera$, {
     next: (c) => {
       if (c.tag === "mouseleave" || c.tag === "mouseup") {
         stateHistory.setValue({ ...c })
@@ -836,7 +853,10 @@ export const TileComponent = ({
       if (!t) {
         return
       }
-      if (!MPRU2SPECT || !MPRI2SPECT || !MPRI2CT || !MPRU2CT) {
+      // if (!MPRU2SPECT || !MPRI2SPECT || !MPRI2CT || !MPRU2CT) {
+      //   return
+      // }
+      if (!MPRI2) {
         return
       }
       if (!imageTexture) {
@@ -852,13 +872,14 @@ export const TileComponent = ({
         return
       }
 
-      const drawable = match([imageTexture.meta.dataType, imageTexture.type])
-        .with(["<i2", P.union("spect", "pet")], () => MPRI2SPECT)
-        .with(["<i2", "ct"], () => MPRI2CT)
-        .with(["<u2", P.union("pet", "spect")], () => MPRU2SPECT)
-        .with(["<u2", "ct"], () => MPRU2CT)
-        .otherwise(() => MPRI2CT)
+      // const drawable = match([imageTexture.meta.dataType, imageTexture.type])
+      //   .with(["<i2", P.union("spect", "pet")], () => MPRI2)
+      //   .with(["<i2", "ct"], () => MPRI2CT)
+      //   .with(["<u2", P.union("pet", "spect")], () => MPRU2SPECT)
+      //   .with(["<u2", "ct"], () => MPRU2CT)
+      //   .otherwise(() => MPRI2CT)
 
+      const drawable = MPRI2
       drawable.draw(
         t,
         camera,
@@ -929,10 +950,10 @@ export const TileComponent = ({
     gl,
     camera,
     imageTexture,
-    MPRI2SPECT,
-    MPRI2CT,
-    MPRU2SPECT,
-    MPRU2CT,
+    MPRI2,
+    // MPRI2CT,
+    // MPRU2SPECT,
+    // MPRU2CT,
     Imagewindow,
     colorMap,
     refreshConcern,

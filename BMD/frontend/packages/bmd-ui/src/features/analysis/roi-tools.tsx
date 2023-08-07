@@ -135,7 +135,7 @@ const ImageSetting = ({
       <div className={csn(style.btns, "flex a-center")}>
         <Button
           className={csn(style.btn, style.active)}
-          onClick={(e) => setMouseEmpowerment((_) => "default")}
+          onClick={(e) => setMouseEmpowerment((_) => "pointer")}
         >
           <DefaultIcon />
         </Button>
@@ -147,7 +147,7 @@ const ImageSetting = ({
         </Button>
         <Button
           className={csn(style.btn, style.outline)}
-          onClick={(e) => setMouseEmpowerment((_) => "pointer")}
+          onClick={(e) => setMouseEmpowerment((_) => "scale")}
         >
           <PointerIcon />
         </Button>
