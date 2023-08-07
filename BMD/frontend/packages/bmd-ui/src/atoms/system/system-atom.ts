@@ -1,7 +1,7 @@
 import { atom } from "jotai";
 import { RESET, atomWithReset } from "jotai/utils";
 
-export type SystemType = "add-admin" | "add-operate" | "operate-list" | ""
+export type SystemType = "add-admin" | "add-operate" | ""
 
 export const SelectedSystemTypeAtom = atomWithReset<SystemType>("add-admin")
 

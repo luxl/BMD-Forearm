@@ -32,7 +32,7 @@ const userRegisterEndPointer = makeEndpoint({
   method: "post",
   alias: "userRegister",
   path: "/api/User/register",
-  parameters: [{ name: "login", type: "Body", schema: registerSchema }],
+  parameters: [{ name: "userRegister", type: "Body", schema: registerSchema }],
   response: z.any()
 })
 

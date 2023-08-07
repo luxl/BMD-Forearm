@@ -1,6 +1,7 @@
 import { AppstoreOutlined, UserOutlined } from "@ant-design/icons"
 import { SelectedSystemTypeAtom, SystemType } from "@atoms/system/system-atom"
 import { AddAdmin } from "@features/system/add-admin"
+import { AddOperator } from "@features/system/add-operator"
 import style from "@styles/pages/system/system.module.scss"
 import { Menu, MenuProps, Switch } from "antd"
 import csn from "classnames"
@@ -34,10 +35,7 @@ export const System: FC<{}> = () => {
           <AddAdmin />
         </Route>
         <Route path="/add-operate">
-          <div className={style.theme}>添加医师</div>
-        </Route>
-        <Route path="/operate-list">
-          <div className={style.theme}>医师列表</div>
+          <AddOperator />
         </Route>
       </div>
     </div>
@@ -63,7 +61,6 @@ const items: MenuProps["items"] = [
     getItem("添加用户", "add-admin"),
   ]),
   getItem("医师管理", "operate", <UserOutlined />, [
-    getItem("医师列表", "operate-list"),
     getItem("添加医师", "add-operate"),
   ]),
 ]

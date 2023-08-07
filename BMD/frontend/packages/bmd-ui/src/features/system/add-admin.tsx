@@ -38,7 +38,7 @@ export const AddAdmin: FC<{}> = () => {
 
   return (
     <div className={style.addAdmin}>
-      <div className={style.theme}>添加管理员</div>
+      <div className={style.theme}>添加用户</div>
       <div className={style.list}>
         <Form
           {...layout}
@@ -75,24 +75,6 @@ export const AddAdmin: FC<{}> = () => {
                 <Typography.Link href="#API">Need Help?</Typography.Link>
               </Tooltip>
             </div>
-          </Form.Item>
-          <Form.Item
-            noStyle
-            shouldUpdate={(prevValues, currentValues) =>
-              prevValues.gender !== currentValues.gender
-            }
-          >
-            {({ getFieldValue }) =>
-              getFieldValue("gender") === "other" ? (
-                <Form.Item
-                  name="customizeGender"
-                  label="Customize Gender"
-                  rules={[{ required: true }]}
-                >
-                  <Input />
-                </Form.Item>
-              ) : null
-            }
           </Form.Item>
           <Form.Item {...tailLayout}>
             <Button
