@@ -30,14 +30,14 @@ export const System: FC<{}> = () => {
         />
       </div>
       <div className={style.content}>
-        <Route path="/add-list">
-          <div>管理员列表</div>
-        </Route>
         <Route path="/add-admin">
           <AddAdmin />
         </Route>
         <Route path="/add-operate">
-          <div>添加医师</div>
+          <div className={style.theme}>添加医师</div>
+        </Route>
+        <Route path="/operate-list">
+          <div className={style.theme}>医师列表</div>
         </Route>
       </div>
     </div>
@@ -59,11 +59,11 @@ function getItem(
   } as MenuItem
 }
 const items: MenuProps["items"] = [
-  getItem("管理员设置", "admin", <AppstoreOutlined />, [
-    getItem("管理员列表", "add-list"),
-    getItem("添加管理员", "add-admin"),
+  getItem("用户管理", "admin", <AppstoreOutlined />, [
+    getItem("添加用户", "add-admin"),
   ]),
   getItem("医师管理", "operate", <UserOutlined />, [
-    getItem("添加管理员", "add-operate"),
+    getItem("医师列表", "operate-list"),
+    getItem("添加医师", "add-operate"),
   ]),
 ]

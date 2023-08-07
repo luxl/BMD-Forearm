@@ -15,6 +15,12 @@
     height: calc(100% - 4.8rem);
     margin: 2.4rem;
     background: white;
+    .theme {
+      padding: 2.4rem;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      font-size: 1.8rem;
+      font-weight: 600;
+    }
   }
 }
 .addAdmin {

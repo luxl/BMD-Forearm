@@ -26,7 +26,10 @@ export const AddAdmin: FC<{}> = () => {
         message.success("添加成功")
         formRef.current?.resetFields()
       })
-      .catch((err) => message.error("添加失败：" + err.message))
+      .catch((err) => {
+        console.log(err)
+        message.error("添加失败：" + err.response.data)
+      })
   }
 
   const onReset = () => {
@@ -57,9 +60,8 @@ export const AddAdmin: FC<{}> = () => {
             rules={[
               { required: true },
               {
-                pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,}$/,
-                message:
-                  "至少8个字符，含大写字母、小写字母和数字，不含特殊符号",
+                pattern: /^(?=.*\d)(?=.*[a-zA-Z])(?=.*[^\da-zA-Z\s]).{8,}$/,
+                message: "至少8个字符，含大写字母、小写字母和数字，含特殊符号",
               },
             ]}
           >
@@ -69,7 +71,7 @@ export const AddAdmin: FC<{}> = () => {
                 placeholder="请输入"
                 className={style.password}
               />
-              <Tooltip title="至少8个字符，含大写字母、小写字母和数字，不含特殊符号">
+              <Tooltip title="至少8个字符，含大写字母、小写字母和数字，含特殊符号">
                 <Typography.Link href="#API">Need Help?</Typography.Link>
               </Tooltip>
             </div>
