@@ -15,14 +15,16 @@ public record SmallAnimalFullReq : FullAnalysisRequest
     
 }
 
-public record SmallAnimalAysResult : AnalysisResult
+public record SmallAnimalAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = "small-animal-result";
+    public Guid AnalysisId { get; init; }
 }
 
-public record SmallAnimalRoi : ImageRoi
+public record SmallAnimalRoi : IImageRoi
 {
     public new string Kind { get; init; } = "small-animal-roi";
+    public Guid RoiId { get; init; }
 }
 
 /// <summary>
@@ -35,7 +37,7 @@ public class SmallAnimalAnalysis : IAnalysis
         throw new NotImplementedException();
     }
 
-    public async Task<AnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
+    public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
         throw new NotImplementedException();
     }
