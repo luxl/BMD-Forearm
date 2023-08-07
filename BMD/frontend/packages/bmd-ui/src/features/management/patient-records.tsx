@@ -1,28 +1,34 @@
-import { filter as doFilter, F as f$ } from "@api/db-filter";
-import { studyApiClient } from "@api/study-api";
-import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom";
-import { ScanStepItem, StepLine } from "@features/inspect/scan-queue";
-import { StudyInformation } from "@features/inspect/study-information";
-import { A, F, O, pipe } from "@mobily/ts-belt";
-import { StudyItem, StudyProtocolItem, studyItemSchema } from "@schema/study/study-item-schema";
-import style from "@styles/features/management/patient-records.module.scss";
-import { Button, Modal, Popconfirm, Table, Tooltip, message } from "antd";
-import { ColumnsType } from "antd/es/table";
-import { PaginationProps } from "antd/lib/pagination";
-import csn from "classnames";
-import { useAtom } from "jotai/react";
-import { DateTime } from "luxon";
-import { FC, useEffect, useMemo, useState } from "react";
-import { match } from "ts-pattern";
-import { useLocation } from "wouter";
+import { filter as doFilter, F as f$ } from "@api/db-filter"
+import { studyApiClient } from "@api/study-api"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
+import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
+import { StudyInformation } from "@features/inspect/study-information"
+import { A, F, O, pipe } from "@mobily/ts-belt"
+import {
+  StudyItem,
+  StudyProtocolItem,
+  studyItemSchema,
+} from "@schema/study/study-item-schema"
+import style from "@styles/features/management/patient-records.module.scss"
+import { Button, Modal, Popconfirm, Table, Tooltip, message } from "antd"
+import { ColumnsType } from "antd/es/table"
+import { PaginationProps } from "antd/lib/pagination"
+import csn from "classnames"
+import { useAtom } from "jotai/react"
+import { DateTime } from "luxon"
+import { FC, useEffect, useMemo, useState } from "react"
+import { match } from "ts-pattern"
+import { useLocation } from "wouter"
 
 type DataType = StudyItem & {
   key: string
 }
 
 export const PatientRecords: FC<{}> = () => {
-  const [location, setLocation] = useLocation();
-  const [selectedPatientIds, setSelectedPatientIds] = useAtom(SelectedPatientStudyAtom)
+  const [location, setLocation] = useLocation()
+  const [selectedPatientIds, setSelectedPatientIds] = useAtom(
+    SelectedPatientStudyAtom,
+  )
   const [data, setData] = useState<DataType[]>([])
   const [pageSize, setPageSize] = useState(10)
   const [currentPage, setCurrentPage] = useState(1)
@@ -35,38 +41,42 @@ export const PatientRecords: FC<{}> = () => {
     if (selectedPatientIds && selectedPatientIds.patient_id) {
       const id = selectedPatientIds.patient_id
       const data = doFilter(studyItemSchema)
-        .Where((study, $) => id ? $(study.patientId, "==", id) : $(f$.true))
+        .Where((study, $) => (id ? $(study.patientId, "==", id) : $(f$.true)))
         .Done({
           PageSize: size,
-          PageIndex: page
+          PageIndex: page,
         })
 
-      return await studyApiClient.getStudyList(data, { queries: { containScanResult: false } })
+      return await studyApiClient.getStudyList(data, {
+        queries: { containScanResult: false },
+      })
     } else {
       return { totalPage: 1, totalCount: 0, value: [] }
     }
   }
   useEffect(() => {
     if (selectedPatientIds?.study_id !== null) return
-    getStudyList(1, 10).then((data) => {
-      const x = pipe(
-        data.value,
-        A.map((s) => {
-          return {
-            key: s.id,
-            ...s
-          }
-        }),
-        F.toMutable
-      )
-      setData(x)
-      setTotalCount(data.totalCount)
-      setTotalPage(data.totalPage)
-    }).catch(err => console.log(err.message))
+    getStudyList(1, 10)
+      .then((data) => {
+        const x = pipe(
+          data.value,
+          A.map((s) => {
+            return {
+              key: s.id,
+              ...s,
+            }
+          }),
+          F.toMutable,
+        )
+        setData(x)
+        setTotalCount(data.totalCount)
+        setTotalPage(data.totalPage)
+      })
+      .catch((err) => console.log(err.message))
   }, [selectedPatientIds])
 
   const setRowClassName = (record: DataType) => {
-    return selectedPatientIds?.study_id === record.id ? 'selectedRow' : '';
+    return selectedPatientIds?.study_id === record.id ? "selectedRow" : ""
   }
   const onClickRow = (record: DataType) => {
     return {
@@ -80,220 +90,276 @@ export const PatientRecords: FC<{}> = () => {
         }
         setSelectedPatientIds(Object.assign({}, select))
       },
-    };
+    }
   }
-  const pageChange: PaginationProps['onChange'] = (page, pageSize) => {
+  const pageChange: PaginationProps["onChange"] = (page, pageSize) => {
     setCurrentPage(page)
     setPageSize(pageSize)
-    getStudyList(page, pageSize).then((data) => {
-      const x = pipe(
-        data.value,
-        A.map((s) => {
-          return {
-            key: s.id,
-            ...s
-          }
-        }),
-        F.toMutable
-      )
-      setData(x)
-      setTotalPage(data.totalPage)
-    }).catch(err => console.log(err.message))
-  };
+    getStudyList(page, pageSize)
+      .then((data) => {
+        const x = pipe(
+          data.value,
+          A.map((s) => {
+            return {
+              key: s.id,
+              ...s,
+            }
+          }),
+          F.toMutable,
+        )
+        setData(x)
+        setTotalPage(data.totalPage)
+      })
+      .catch((err) => console.log(err.message))
+  }
   const columns: ColumnsType<DataType> = [
     {
-      title: '检查项目',
-      dataIndex: 'protocols',
-      key: 'protocols',
+      title: "检查项目",
+      dataIndex: "protocols",
+      key: "protocols",
       width: 150,
       render: (protocols: StudyProtocolItem[]) => {
-        const content = protocols.flatMap(v => v.scans ? v.scans.flatMap(s => s.name) : "").join("+")
-        return <div className={csn(style.checks, "flex")}>
-          <Tooltip title={content} >
-            <div className={style.check}>{content || "暂无"}</div>
-          </Tooltip>
-        </div>
-      }
+        const content = protocols
+          .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.name) : ""))
+          .join("+")
+        return (
+          <div className={csn(style.checks, "flex")}>
+            <Tooltip title={content}>
+              <div className={style.check}>{content || "暂无"}</div>
+            </Tooltip>
+          </div>
+        )
+      },
     },
     {
-      title: '受检时间',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
+      title: "受检时间",
+      dataIndex: "createdAt",
+      key: "createdAt",
       width: 160,
       render: (createdAt) => {
-        return <div>{DateTime.fromISO(createdAt).toFormat('yyyy/LL/dd hh:mm:ss')}</div>
-      }
+        return (
+          <div>
+            {DateTime.fromISO(createdAt).toFormat("yyyy/LL/dd hh:mm:ss")}
+          </div>
+        )
+      },
     },
     {
-      title: '受检年龄',
-      dataIndex: 'patientAge',
-      key: 'patientAge',
+      title: "受检年龄",
+      dataIndex: "patientAge",
+      key: "patientAge",
       render: (age) => {
         return <div>{age + "Y"}</div>
-      }
+      },
     },
     {
-      title: '身高',
-      dataIndex: 'patientHight',
-      key: 'patientHight',
+      title: "身高",
+      dataIndex: "patientHight",
+      key: "patientHight",
       render: (patientHight) => {
         return <div>{patientHight + "cm"}</div>
-      }
+      },
     },
     {
-      title: '体重',
-      dataIndex: 'patientWeight',
-      key: 'patientWeight',
+      title: "体重",
+      dataIndex: "patientWeight",
+      key: "patientWeight",
       render: (patientWeight) => {
         return <div>{patientWeight + "kg"}</div>
-      }
+      },
     },
     {
-      title: '操作',
-      key: 'control',
+      title: "操作",
+      key: "control",
       width: 140,
       render: (_, record) => {
-        return <div>
-          <Button type="link" onClick={() => {
-            setOpenDetail(true)
-            setStudyIds({
-              studyId: record.id,
-              protocolId: record.protocols ? record.protocols[0]?.protocolId || "" : ""
-            })
-          }}>详情</Button>
-          <Popconfirm
-            title={"确认删除该检查吗？"}
-            okText="确认"
-            onConfirm={async () => {
-              try {
-                await studyApiClient.deleteStudy(
-                  undefined,
-                  { params: { id: record.id } }
-                )
-                message.success('删除成功');
-                let select = selectedPatientIds
-                if (select) {
-                  select.study_id = null
+        return (
+          <div>
+            <Button
+              type="link"
+              onClick={() => {
+                setOpenDetail(true)
+                setStudyIds({
+                  studyId: record.id,
+                  protocolId: record.protocols
+                    ? record.protocols[0]?.protocolId || ""
+                    : "",
+                })
+              }}
+            >
+              详情
+            </Button>
+            <Popconfirm
+              title={"确认删除该检查吗？"}
+              okText="确认"
+              onConfirm={async () => {
+                try {
+                  await studyApiClient.deleteStudy(undefined, {
+                    params: { id: record.id },
+                  })
+                  message.success("删除成功")
+                  let select = selectedPatientIds
+                  if (select) {
+                    select.study_id = null
+                  }
+                  setCurrentPage(1)
+                  setSelectedPatientIds(Object.assign({}, select))
+                } catch (err: any) {
+                  message.error("删除失败，" + err.message)
                 }
-                setCurrentPage(1)
-                setSelectedPatientIds(Object.assign({}, select))
-              } catch (err: any) {
-                message.error('删除失败，' + err.message);
-              }
-            }}
-            cancelText="取消"
-          >
-            <Button type="link">删除</Button>
-          </Popconfirm>
-        </div>
-      }
+              }}
+              cancelText="取消"
+            >
+              <Button type="link">删除</Button>
+            </Popconfirm>
+          </div>
+        )
+      },
     },
   ]
   const stepList = useMemo(() => {
     return pipe(
       data,
       O.fromNullable,
-      O.flatMap(s => s.flatMap(v => v.protocols?.filter(s => s.protocolId === studyIds.protocolId))),
-      O.flatMap(v => v.flatMap(s => s?.scans?.flatMap(scan => ({
-        id: scan.id,
-        title: scan.name + "",
-        type: scan.type,
-        status: "created" as "success" | "pending" | "created",
-        isLine: false,
-        isCurrent: false
-      })))),
+      O.flatMap((s) =>
+        s.flatMap(
+          (v) =>
+            v.protocols?.filter((s) => s.protocolId === studyIds.protocolId),
+        ),
+      ),
+      O.flatMap((v) =>
+        v.flatMap(
+          (s) =>
+            s?.scans?.flatMap((scan) => ({
+              id: scan.id,
+              title: scan.name + "",
+              type: scan.type,
+              status: "created" as "success" | "pending" | "created",
+              isLine: false,
+              isCurrent: false,
+            })),
+        ),
+      ),
       O.getWithDefault([] as any),
       A.deepFlat,
       F.toMutable,
     )
   }, [studyIds.protocolId])
-  return <div className={style.main}>
-    <div className={csn(style.theme, "flex a-center j-between ")}>
-      <div className={style.title}>检查记录</div>
-      <div className={csn(style.btns, "flex a-center")}>
-        {btnList.map((v, i) => {
-          return (<Button className={style.btn} key={i}
-            size="large"
-            disabled={v.need === "patientId" ? selectedPatientIds?.patient_id === undefined : selectedPatientIds === undefined || (selectedPatientIds?.study_id === null || selectedPatientIds?.protocol_id === null)}
-            onClick={() => {
-              if (v.url) {
-                match(v.url)
-                  .with("/inspect", () => {
-                    const path = v.url + "/create-patient/" + selectedPatientIds?.patient_id
-                    setLocation(path)
-                  })
-                  .with("/analysis", () => {
-                    const path = v.url + "/study/" + selectedPatientIds?.study_id + "/protocol/" + selectedPatientIds?.protocol_id
-                    setLocation(path)
-                  })
-                  .otherwise(() => {
-                    const path = v.url + "/" + selectedPatientIds?.study_id
-                    setLocation(path)
-                  })
-              }
-            }}
-          >{v.label}</Button>)
-        })}
-      </div>
-    </div>
-    <div className={style.table}>
-      <Table className={style.tableBox}
-        columns={columns}
-        dataSource={data}
-        size="middle"
-        scroll={{ y: "calc(100vh - 420px)" }}
-        onRow={onClickRow}
-        rowClassName={setRowClassName}
-        pagination={{
-          position: ["bottomRight"],
-          size: "default",
-          total: totalPage * pageSize,
-          current: currentPage,
-          pageSize: pageSize,
-          showTotal: (total, range) => `共 ${totalCount} 项数据`,
-          showSizeChanger: true,
-          showQuickJumper: true,
-          onChange: pageChange
-        }} />
-    </div>
-    <Modal className={"study-detail"}
-      width={"47.2rem"}
-      title={"详情"}
-      open={openDetail}
-      centered
-      onOk={() => setOpenDetail(false)}
-      onCancel={() => setOpenDetail(false)}
-      maskClosable={true}
-      footer={null}
-    >
-      <StudyInformation studyId={studyIds.studyId} />
-      <div className={style.scan}>
-        <div className={style.theme}>扫描队列</div>
-        <div className={style.dateLine}>
-          <StepLine stepList={stepList as ScanStepItem[]} isShowStatus={false} />
+  return (
+    <div className={style.main}>
+      <div className={csn(style.theme, "flex a-center j-between ")}>
+        <div className={style.title}>检查记录</div>
+        <div className={csn(style.btns, "flex a-center")}>
+          {btnList.map((v, i) => {
+            return (
+              <Button
+                className={style.btn}
+                key={i}
+                size="large"
+                disabled={
+                  v.need === "patientId"
+                    ? selectedPatientIds?.patient_id === undefined
+                    : selectedPatientIds === undefined ||
+                      selectedPatientIds?.study_id === null ||
+                      selectedPatientIds?.protocol_id === null
+                }
+                onClick={() => {
+                  if (v.url) {
+                    match(v.url)
+                      .with("/inspect", () => {
+                        const path =
+                          v.url +
+                          "/create-patient/" +
+                          selectedPatientIds?.patient_id
+                        setLocation(path)
+                      })
+                      .with("/analysis", () => {
+                        const path =
+                          v.url +
+                          "/study/" +
+                          selectedPatientIds?.study_id +
+                          "/protocol/" +
+                          selectedPatientIds?.protocol_id
+                        setLocation(path)
+                      })
+                      .otherwise(() => {
+                        const path = v.url + "/" + selectedPatientIds?.study_id
+                        setLocation(path)
+                      })
+                  }
+                }}
+              >
+                {v.label}
+              </Button>
+            )
+          })}
         </div>
       </div>
-    </Modal>
-  </div>
+      <div className={style.table}>
+        <Table
+          className={style.tableBox}
+          columns={columns}
+          dataSource={data}
+          size="middle"
+          scroll={{ y: "calc(100vh - 420px)" }}
+          onRow={onClickRow}
+          rowClassName={setRowClassName}
+          pagination={{
+            position: ["bottomRight"],
+            size: "default",
+            total: totalPage * pageSize,
+            current: currentPage,
+            pageSize: pageSize,
+            showTotal: (total, range) => `共 ${totalCount} 项数据`,
+            showSizeChanger: true,
+            showQuickJumper: true,
+            onChange: pageChange,
+          }}
+        />
+      </div>
+      <Modal
+        className={"study-detail"}
+        width={"47.2rem"}
+        title={"详情"}
+        open={openDetail}
+        centered
+        onOk={() => setOpenDetail(false)}
+        onCancel={() => setOpenDetail(false)}
+        maskClosable={true}
+        footer={null}
+      >
+        <StudyInformation studyId={studyIds.studyId} closeSpin={() => {}} />
+        <div className={style.scan}>
+          <div className={style.theme}>扫描队列</div>
+          <div className={style.dateLine}>
+            <StepLine
+              stepList={stepList as ScanStepItem[]}
+              isShowStatus={false}
+            />
+          </div>
+        </div>
+      </Modal>
+    </div>
+  )
 }
 const btnList: {
-  label: string,
+  label: string
   need: "studyId" | "patientId"
   url: string
 }[] = [
-    {
-      label: "新建检查",
-      need: "patientId",
-      url: "/inspect"
-    },
-    {
-      label: "查看分析",
-      need: "studyId",
-      url: "/analysis"
-    },
-    {
-      label: "创建报告",
-      need: "studyId",
-      url: "/report"
-    },
-  ]
+  {
+    label: "新建检查",
+    need: "patientId",
+    url: "/inspect",
+  },
+  {
+    label: "查看分析",
+    need: "studyId",
+    url: "/analysis",
+  },
+  {
+    label: "创建报告",
+    need: "studyId",
+    url: "/report",
+  },
+]
