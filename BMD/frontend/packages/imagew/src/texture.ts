@@ -335,7 +335,7 @@ export function int16ToData3D(
   gl.bindTexture(gl.TEXTURE_3D, texture)
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_BASE_LEVEL, 0)
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
-  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
   if (needShape3Align(shape)) {
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
   }

@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using BMD.DeviceControl;
@@ -16,12 +17,15 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
 using BMD;
+using BMD.Analysis;
 using BMD.Image;
 using BMD.Recon;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.FileProviders;
 using FluentMigrator.Runner;
 using Database.Migrations;
+using Extension = BMD.Scan.Extension;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -33,7 +37,25 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
     WebRootPath = "frontend_ui_dist"
 });
 
-builder.Services.AddResponseCompression(o => o.EnableForHttps = true);
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+    options.MimeTypes =
+        ResponseCompressionDefaults.MimeTypes.Concat(
+            new[] { "image/svg+xml", "application/octet-stream" });
+});
+
+builder.Services.Configure<BrotliCompressionProviderOptions>(options =>
+{
+    options.Level = CompressionLevel.Fastest;
+});
+
+builder.Services.Configure<GzipCompressionProviderOptions>(options =>
+{
+    options.Level = CompressionLevel.SmallestSize;
+});
 
 // Add services to the container.
 builder.Services.AddMemoryCache();
@@ -179,13 +201,14 @@ builder.Services.AddFullBodyControlService();
 builder.Services.AddScanControlService();
 builder.Services.AddReconService();
 builder.Services.AddImageQueryService();
+builder.Services.AddAnalysisService();
 
 builder.Services.AddSingleton<ImageFormatTransformService>();
 // signalR
 builder.Services.AddSignalR().AddMessagePackProtocol(options =>
 {
     options.SerializerOptions = MessagePackSerializerOptions.Standard
-        .WithResolver(ContractlessStandardResolver.Instance)
+        .WithResolver(TypelessContractlessStandardResolver.Instance)
         .WithSecurity(MessagePackSecurity.UntrustedData);
 });
 builder.Services.AddEventNotificatorService();
@@ -287,6 +310,7 @@ else
 app.Services.GetService<ImagePusher>();
 app.Services.GetService<ScanEventPusher>();
 app.Services.GetService<ScanDataHandler>();
+app.Services.GetService<AnalysisStatePusher>();
 
 app.Run();
 

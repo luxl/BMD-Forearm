@@ -319,9 +319,11 @@ export const CornerSettingTemp: CornerSelectedSettingsType = {
 };
 
 export const infoColor = {
-  static: "#FFFFFF",
+  // static: "#FFFFFF",
+  static: "#A64F21",
   dynamic: "#A64F21",
   editable: "#007FD4",
+  // editable: "#A64F21",
 };
 export type CornerType =
   | CornerBottomLeftCTType
@@ -352,6 +354,7 @@ export const CornerInfoColor: {
 };
 
 export const getCornerInfoColor = (x: CornerType) => {
+  // return infoColor.static;
   if (CornerInfoColor.dynamic.includes(x)) {
     return infoColor.static; // TODO:
   }

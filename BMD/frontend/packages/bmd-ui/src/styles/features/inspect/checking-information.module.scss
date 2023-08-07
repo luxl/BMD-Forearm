@@ -47,6 +47,7 @@
       border-radius: 3px;
       padding-left: 2.6rem;
       width: 100%;
+      padding-top: 0.4rem;
       .empty {
         margin: 0;
         margin-top: 5px;
@@ -58,7 +59,7 @@
       .item {
         position: relative;
         width: 50%;
-        margin-bottom: 1.2rem;
+        margin-bottom: 0.6rem;
         line-height: 2.2rem;
         &:nth-last-child(1),
         &:nth-last-child(2) {

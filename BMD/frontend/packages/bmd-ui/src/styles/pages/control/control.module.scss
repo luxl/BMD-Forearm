@@ -68,11 +68,21 @@
     background: white;
     border-radius: 6px;
     margin-bottom: 2.4rem;
+    width: 100%;
+    justify-content: center;
     .item {
       position: relative;
       display: flex;
       flex-direction: column;
       color: rgba(0, 0, 0, 0.4);
+      flex: 1;
+      &:last-child {
+        width: 16rem;
+        flex: inherit;
+      }
+      & > div {
+        width: 100%;
+      }
       .title {
         font-size: 2rem;
         font-weight: 600;
@@ -82,7 +92,7 @@
         text-align: center;
       }
       .icon {
-        width: 11.6rem;
+        width: calc(100% - 16rem);
         height: 1px;
         background: #dcdcdc;
         margin: 1.6rem 2.2rem 1.6rem 1.6rem;

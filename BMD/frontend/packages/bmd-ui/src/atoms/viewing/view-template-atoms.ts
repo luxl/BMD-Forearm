@@ -2,7 +2,7 @@ import { O, pipe, A, F } from "@mobily/ts-belt";
 import * as uuid from "uuid";
 import { atom } from "jotai/vanilla";
 import { atomWithReset } from "jotai/vanilla/utils";
-import { ImageWindow } from "@features/image/utils";
+import { ImageWindow } from "@features/image/base";
 
 export type ViewTemplateType = "spect_scout" | "mpr";
 

@@ -1,11 +1,38 @@
-import type { ECharts } from "echarts"
-import * as echarts from "echarts"
-import { getInstanceByDom, init } from "echarts"
-import { useEffect, useRef } from "react"
+import {
+  LineChart,
+  LineSeriesOption,
+  ScatterChart,
+  ScatterSeriesOption,
+} from "echarts/charts"
+import {
+  GridComponent,
+  MarkAreaComponent,
+  TitleComponent,
+  ToolboxComponent,
+  TooltipComponent,
+} from "echarts/components"
+import * as echarts from "echarts/core"
+import { UniversalTransition } from "echarts/features"
+import { CanvasRenderer } from "echarts/renderers"
+import { FC, useEffect, useRef } from "react"
 
-type EChartsOption = echarts.EChartsOption
+echarts.use([
+  TitleComponent,
+  ToolboxComponent,
+  TooltipComponent,
+  GridComponent,
+  MarkAreaComponent,
+  LineChart,
+  ScatterChart,
+  CanvasRenderer,
+  UniversalTransition,
+])
 
-export default function ReportCharts() {
+type EChartsOption = echarts.ComposeOption<
+  ScatterSeriesOption | LineSeriesOption
+>
+
+export const ReportCharts: FC<{}> = () => {
   const chartRef = useRef<HTMLDivElement>(null)
   let option: EChartsOption
   option = {
@@ -285,25 +312,22 @@ export default function ReportCharts() {
     ],
   }
   useEffect(() => {
-    // Initialize chart
-    let chart: ECharts | undefined
-    if (chartRef.current !== null) {
-      chart = init(chartRef.current)
+    let chart: echarts.ECharts | undefined
+    if (chartRef.current) {
+      chart = echarts.init(chartRef.current)
     }
     function resizeChart() {
       chart?.resize()
     }
     window.addEventListener("resize", resizeChart)
-
-    // Return cleanup function
     return () => {
       chart?.dispose()
       window.removeEventListener("resize", resizeChart)
     }
   }, [])
   useEffect(() => {
-    if (chartRef.current !== null) {
-      const chart = getInstanceByDom(chartRef.current)
+    if (chartRef.current) {
+      const chart = echarts.getInstanceByDom(chartRef.current)
       if (chart) chart.setOption(option)
     }
   }, [option])

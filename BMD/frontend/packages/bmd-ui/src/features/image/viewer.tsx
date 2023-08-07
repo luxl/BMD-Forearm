@@ -8,12 +8,13 @@ import {
   ViewWindowRebuildAtom,
 } from "@atoms/viewing/view-template-atoms"
 import { ReplaySubject } from "rxjs"
-import { ImageState, TileComponent } from "./tile"
 import { mat4, vec2 } from "gl-matrix"
 import { css } from "emotion"
 import { CameraRecord, CameraRecordAtom } from "@atoms/study/protocol-scan-atom"
 import { useWebGL2RenderingContext } from "./rx-hook"
 import { LayeredCanvas } from "./layered-canvas"
+import { ImageState, TileEnableOptions } from "./base"
+import { TileComponent } from "./tile"
 
 const GLInit = (gl: WebGL2RenderingContext) => {
   gl.enable(gl.SCISSOR_TEST)
@@ -76,17 +77,19 @@ const ViewerKey = "viewer"
 export const Viewer: FC<{
   tileId: string
   image: ImageState | undefined
-  tileAffine: mat4
+  tileAffine: mat4 | undefined
   refreshConcern: number
-  cameraScale?: vec2
-  initalFovEnable?: boolean
+  initialCameraScale?: vec2
+  // initalFovEnable?: boolean
+  tileEnableOptions: TileEnableOptions
 }> = ({
-  tileId ,
+  tileId,
   image,
   tileAffine,
   refreshConcern,
-  cameraScale,
-  initalFovEnable,
+  initialCameraScale,
+  // initalFovEnable,
+  tileEnableOptions,
 }) => {
   const [gl, setCanvas] = useWebGL2RenderingContext(GLInit)
 
@@ -141,8 +144,9 @@ export const Viewer: FC<{
               tileAffine={tileAffine}
               defaultDirection={"Y"}
               refreshConcern={refreshConcern}
-              initialCameraScale={cameraScale}
-              initialFovEnable={initalFovEnable}
+              initialCameraScale={initialCameraScale}
+              // initialFovEnable={initalFovEnable}
+              tileEnableOptions={tileEnableOptions}
             ></TileComponent>
           </div>
         </div>

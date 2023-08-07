@@ -1,9 +1,8 @@
 import ReportImg from "@assets/imgs/report/report.jpg"
-import ReportCharts from "@features/echarts/report-charts"
 import style from "@styles/pages/report/report.module.scss"
-import { Button, Modal } from "antd"
+import { Button, Modal, Spin } from "antd"
 import csn from "classnames"
-import { FC, useRef, useMemo, useEffect } from "react"
+import { FC, useRef, useMemo, useEffect, useState } from "react"
 import NormalImg from "@assets/imgs/report/normal.png"
 import OsteoporosisImg from "@assets/imgs/report/osteoporosis.png"
 import OsteopeniaImg from "@assets/imgs/report/osteopenia.png"
@@ -21,6 +20,9 @@ import {
   riskFactorItemMap,
 } from "@schema/patient/patient-item-schema"
 import html2canvas from "html2canvas"
+import { useReactToPrint } from "react-to-print"
+import { ReportCharts } from "@features/echarts/report-charts"
+import { scanApiClient } from "@api/scan-api"
 
 export const Print: FC<{
   open: boolean
@@ -28,38 +30,49 @@ export const Print: FC<{
   params: { remarks: string; signature: string }
 }> = ({ open, onCancel, params }) => {
   const printRef = useRef<HTMLDivElement>(null)
+  const [loading, setLoading] = useState(false)
+
+  const handlePrint = useReactToPrint({
+    onBeforePrint: () => {
+      setLoading(true)
+    },
+    content: () => printRef.current,
+    onAfterPrint: () => {
+      setLoading(false)
+    },
+  })
 
   return (
     <div className={style.print}>
       <div className={style.printImg}>
         <ReportTemplate printRef={printRef} params={params} />
       </div>
-      <Modal open={open} centered onCancel={onCancel} footer={null} width={690}>
-        <div className={style.template}>
-          <ReportTemplate printRef={printRef} params={params} />
-        </div>
-        <div className={csn(style.printBtns, "flex a-center j-end")}>
-          <Button className={style.btn} type="default" onClick={onCancel}>
-            取消
-          </Button>
-          <Button
-            className={style.btn}
-            type="primary"
-            onClick={() => {
-              if (printRef.current) {
-                const old = window.document.body.innerHTML
-                const printPart = printRef.current
-                window.document.body.innerHTML = ""
-                window.document.body.appendChild(printPart)
-                window.print()
-                window.document.body.innerHTML = old
-                window.location.reload()
-              }
-            }}
-          >
-            打印
-          </Button>
-        </div>
+      <Modal
+        open={open}
+        centered
+        onCancel={onCancel}
+        footer={null}
+        width={690}
+        className={style.printModal}
+      >
+        <Spin
+          className={style.spin}
+          size="large"
+          tip="Loading"
+          spinning={loading}
+        >
+          <div className={style.template}>
+            <ReportTemplate printRef={printRef} params={params} />
+          </div>
+          <div className={csn(style.printBtns, "flex a-center j-end")}>
+            <Button className={style.btn} type="default" onClick={onCancel}>
+              取消
+            </Button>
+            <Button className={style.btn} type="primary" onClick={handlePrint}>
+              打印
+            </Button>
+          </div>
+        </Spin>
       </Modal>
     </div>
   )
@@ -70,6 +83,7 @@ const ReportTemplate: FC<{
 }> = ({ printRef, params }) => {
   const currenStudyInfo = useAtomValue(CurrentStudyInfoAtom)
   const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
+  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
 
   const age = useMemo(() => {
     const result = pipe(
@@ -162,30 +176,39 @@ const ReportTemplate: FC<{
       </div>
       <div className={style.result}>
         <div className={style.title}>检测结果：</div>
-        <div className={csn(style.item, "flex a-start")}>
-          <div className={csn(style.itemLeft, "flex a-center")}>
-            <div className={style.img}></div>
-            <div className={style.chart}>
-              <ReportCharts />
-            </div>
-          </div>
-          <div className={csn(style.tableBox)}>
-            <div className={style.title}>正常脊柱：L1~L4（骨密度）</div>
-            <TableCom />
-          </div>
-        </div>
-        <div className={csn(style.item, "flex a-start")}>
-          <div className={csn(style.itemLeft, "flex a-center")}>
-            <div className={style.img}></div>
-            <div className={style.chart}>
-              <ReportCharts />
-            </div>
-          </div>
-          <div className={csn(style.tableBox)}>
-            <div className={style.title}>左侧股骨：全部（骨密度）</div>
-            <TableCom />
-          </div>
-        </div>
+        {currentStudyInfo &&
+        currentStudyInfo?.protocols &&
+        currentStudyInfo.protocols[0]?.scans
+          ? currentStudyInfo.protocols[0].scans.map((v, i) => {
+              return (
+                <div className={csn(style.item, "flex a-start")} key={i}>
+                  <div className={csn(style.itemLeft, "flex a-center")}>
+                    <div className={style.img}>
+                      {v.result ? (
+                        <img
+                          alt="暂无图片"
+                          src={
+                            "/api/ImageFormatTransform/scan/" +
+                            v.id +
+                            "/high-energy/png"
+                          }
+                        />
+                      ) : (
+                        ""
+                      )}
+                    </div>
+                    <div className={style.chart}>
+                      <ReportCharts />
+                    </div>
+                  </div>
+                  <div className={csn(style.tableBox)}>
+                    <div className={style.title}>正常脊柱：L1~L4（骨密度）</div>
+                    <TableCom />
+                  </div>
+                </div>
+              )
+            })
+          : ""}
         <div className={csn(style.tableBox, style.tableHidden)}>
           <TableISCD />
         </div>
@@ -213,9 +236,9 @@ const ReportTemplate: FC<{
           </div>
         </div>
       </div>
-      <div className={csn(style.result, style.remarks, "flex a-center")}>
-        备注：{params.remarks}
-        <div className={style.desc}></div>
+      <div className={csn(style.result, style.remarks, "flex")}>
+        <div className={style.title}>备注：</div>
+        <div className={style.desc}>{params.remarks}</div>
       </div>
       <div className={style.name}>姓名：{params.signature}</div>
     </div>

@@ -2,7 +2,7 @@ import { O, pipe, A, F } from "@mobily/ts-belt";
 import { atom } from "jotai";
 import { match } from "ts-pattern";
 import { ViewingStudyInfo } from "./study-info-schema";
-import { Modality } from "@features/image/utils";
+import { Modality } from "@features/image/base";
 
 export const ViewingStudyInfoAtom = atom<ViewingStudyInfo | null>(null);
 export type ImageStruct = {

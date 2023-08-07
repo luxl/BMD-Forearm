@@ -149,7 +149,11 @@ export const ScanParams: FC<{}> = () => {
             <div className={style.input}>
               <InputNumber
                 size="large"
-                value={scan && scan.scanLengthMm ? scan.scanLengthMm / 10 : 0}
+                value={
+                  scan && scan.scanLengthMm
+                    ? parseFloat((scan.scanLengthMm / 10).toFixed(2))
+                    : 0
+                }
                 disabled={!isLocating}
                 onChange={(e) => {
                   if (scan && e) {
@@ -165,7 +169,11 @@ export const ScanParams: FC<{}> = () => {
             <div className={style.input}>
               <InputNumber
                 size="large"
-                value={scan && scan.scanWidthMm ? scan.scanWidthMm / 10 : 0}
+                value={
+                  scan && scan.scanWidthMm
+                    ? parseFloat((scan.scanWidthMm / 10).toFixed(2))
+                    : 0
+                }
                 disabled={!isLocating}
                 onChange={(e) => {
                   if (scan && e) {

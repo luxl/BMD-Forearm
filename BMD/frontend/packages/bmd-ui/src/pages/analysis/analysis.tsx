@@ -1,113 +1,190 @@
+import { imageApiClient } from "@api/image-api"
 import { protocolApiClient } from "@api/protocol-api"
-import { CurrentAnalysisScanIdAtom, CurrentAnalysisScanTypeAtom } from "@atoms/analysis/analysis-atom"
+import {
+  CurrentAnalysisScanIdAtom,
+  CurrentAnalysisScanTypeAtom,
+} from "@atoms/analysis/analysis-atom"
+import { ImageData } from "@atoms/study/protocol-scan-atom"
 import { CurrentAnalysis } from "@features/analysis/current-analysis"
 import { CurrentImage } from "@features/analysis/current-image"
 import { Params } from "@features/analysis/params"
 import { RoiTools } from "@features/analysis/roi-tools"
+import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
 import { StudyInformation } from "@features/inspect/study-information"
-import { A, F, O, pipe } from "@mobily/ts-belt"
+import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import { ProtocolItem } from "@schema/protocol/protocol-schema"
-import { ScanItem } from "@schema/protocol/scan-schema"
+import { DoubleEnergyImageSchema, ScanItem } from "@schema/protocol/scan-schema"
 import style from "@styles/pages/analysis/create-analysis.module.scss"
+import { Spin } from "antd"
 import csn from "classnames"
 import { useAtom } from "jotai"
-import { FC, useEffect, useMemo, useState } from "react"
+import { unpack } from "msgpackr"
+import { FC, Suspense, useEffect, useMemo, useState } from "react"
+import { useServerEventsR } from "../../signalr/server-events-hook.ts"
+import { AnalysisStateSchema } from "@schema/analysis/analysis-state-schema.ts"
 
-export const Analysis: FC<{ studyId: string, protocolId: string }> = ({ studyId, protocolId }) => {
+export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
+  studyId,
+  protocolId,
+}) => {
+  const analysisState$ = useServerEventsR("analysis-state", AnalysisStateSchema)
   const [protocolDetail, setProtocolDetail] = useState<ProtocolItem>()
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
-  const [currentScanType, setCurrentScanType] = useAtom(CurrentAnalysisScanTypeAtom)
+  const [currentScanType, setCurrentScanType] = useAtom(
+    CurrentAnalysisScanTypeAtom,
+  )
+  const [images, setImages] = useState<ImageData>(D.makeEmpty())
+  const image = useMemo(() => images[currentScanId], [images, currentScanId])
+  const tileAffine = useMemo(() => {
+    if (!!image) {
+      return image.meta.affine
+    } else {
+      return undefined
+    }
+  }, [image])
+
+  useEffect(() => {
+    analysisState$.subscribe({
+      next(v) {
+        console.log(v)
+      },
+    })
+  }, [analysisState$])
+
+  // query image
+  useEffect(() => {
+    if (images[currentScanId]) {
+      return
+    }
+    pipe(
+      currentScanId,
+      O.match(async (scanId) => {
+        await imageApiClient
+          .getDoubleEnergyImageData({
+            params: { scanId: scanId },
+            responseType: "arraybuffer",
+          })
+          .then((img) => {
+            try {
+              const t = doubleEnergyImageToImageState(unpack(img))
+              setImages((prev) => pipe(prev, D.set(scanId, t)))
+            } catch (e) {
+              console.error("parse double energy failed", e)
+            }
+          })
+          .catch((e) => console.error("get image failed", e))
+      }, F.ignore),
+    )
+  }, [currentScanId, images])
 
   useEffect(() => {
     const getProtocolDetail = async () => {
-      return await protocolApiClient.getProtocolDetail({ params: { id: protocolId } })
+      return await protocolApiClient.getProtocolDetail({
+        params: { id: protocolId },
+      })
     }
-    getProtocolDetail().then(data => {
-      setProtocolDetail(data)
-      const currentScanId = pipe(
-        data,
-        O.fromNullable,
-        O.flatMap(s => s.scans),
-        O.flatMap(A.head),
-        O.map(s => s.scan.id),
-        O.getWithDefault(""),
-        F.toMutable
-      )
-      const currentScanType = pipe(
-        data,
-        O.fromNullable,
-        O.flatMap(s => s.scans),
-        O.flatMap(A.head),
-        O.map(s => s.scan.scanType || ""),
-        O.getWithDefault(""),
-        F.toMutable
-      )
-      setCurrentScanId(currentScanId)
-      setCurrentScanType(currentScanType)
-    }).catch(err => console.log(err.message))
+    getProtocolDetail()
+      .then((data) => {
+        const currentScanId = pipe(
+          data,
+          O.fromNullable,
+          O.flatMap((s) => s.scans),
+          O.flatMap(A.head),
+          O.map((s) => s.scan.id),
+          O.getWithDefault(""),
+          F.toMutable,
+        )
+        const currentScanType = pipe(
+          data,
+          O.fromNullable,
+          O.flatMap((s) => s.scans),
+          O.flatMap(A.head),
+          O.map((s) => s.scan.scanType || ""),
+          O.getWithDefault(""),
+          F.toMutable,
+        )
+        setProtocolDetail(data)
+        setCurrentScanId(currentScanId)
+        setCurrentScanType(currentScanType)
+      })
+      .catch((err) => console.log(err.message))
   }, [])
 
   const stepList = useMemo(() => {
     return pipe(
       protocolDetail,
       O.fromNullable,
-      O.flatMap(s =>
-        s.scans.map(v => ({
+      O.flatMap((s) =>
+        s.scans.map((v) => ({
           id: v.scan.id,
           type: v.scan.scanType,
           title: v.scan?.name + "",
           status: "created" as "success" | "pending" | "created",
           isLine: false,
-          isCurrent: v.scan.id === currentScanId ? true : false
-        })
-        )
+          isCurrent: v.scan.id === currentScanId ? true : false,
+        })),
       ),
       O.getWithDefault([] as any),
       A.deepFlat,
       F.toMutable,
     )
-  }, [protocolId, protocolDetail, currentScanId])
+  }, [protocolDetail, currentScanId])
 
   const scan = useMemo(() => {
     return pipe(
       protocolDetail,
       O.fromNullable,
-      O.flatMap(p => pipe(
-        p.scans,
-        A.find(s => s.scan.id === currentScanId),
-        O.map(s => s.scan),
-      )),
+      O.flatMap((p) =>
+        pipe(
+          p.scans,
+          A.find((s) => s.scan.id === currentScanId),
+          O.map((s) => s.scan),
+        ),
+      ),
       F.toMutable,
     )
   }, [protocolDetail, currentScanId])
 
-  return <div className={csn(style.main, "flex")}>
-    <div className={csn(style.left, "flex column")}>
-      <StudyInformation studyId={studyId} />
-      <div className={style.imageList}>
-        <div className={style.theme}>影像列表</div>
-        <div className={style.step}>
-          <StepLine stepList={stepList as ScanStepItem[]} isShowStatus={false}
-            onSelect={(id) => setCurrentScanId(id)} onSelectType={(type) => setCurrentScanType(type)} />
+  return (
+    <Spin size="large" tip="加载中..." spinning={protocolDetail ? false : true}>
+      <div className={csn(style.main, "flex")}>
+        <div className={csn(style.left, "flex column")}>
+          <StudyInformation studyId={studyId} closeSpin={() => {}} />
+          <div className={style.imageList}>
+            <div className={style.theme}>影像列表</div>
+            <div className={style.step}>
+              <StepLine
+                stepList={stepList as ScanStepItem[]}
+                isShowStatus={false}
+                onSelect={(id) => setCurrentScanId(id)}
+                onSelectType={(type) => setCurrentScanType(type)}
+              />
+            </div>
+          </div>
+          <div className={style.params}>
+            <Params scan={scan as ScanItem} />
+          </div>
+        </div>
+        <div className={style.content}>
+          <div className={csn(style.top, "flex a-center")}>
+            <div className={style.auxiliary}>
+              <CurrentImage
+                scanId={currentScanId}
+                image={image}
+                tileAffine={tileAffine}
+                tileEnableOptions={{ roi: true, modify: true }}
+              />
+            </div>
+            <div className={style.followUp}>
+              <CurrentAnalysis studyId={studyId} protocolId={protocolId} />
+            </div>
+          </div>
+          <div className={style.control}>
+            <RoiTools studyId={studyId} />
+          </div>
         </div>
       </div>
-      <div className={style.params}>
-        <Params scan={scan as ScanItem} />
-      </div>
-    </div>
-    <div className={style.content}>
-      <div className={csn(style.top, "flex a-center")}>
-        <div className={style.auxiliary}>
-          <CurrentImage />
-        </div>
-        <div className={style.followUp}>
-          <CurrentAnalysis studyId={studyId} protocolId={protocolId} />
-        </div>
-      </div>
-      <div className={style.control}>
-        <RoiTools studyId={studyId} />
-      </div>
-    </div>
-  </div>
+    </Spin>
+  )
 }

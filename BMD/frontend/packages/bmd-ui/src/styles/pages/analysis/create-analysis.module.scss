@@ -9,18 +9,19 @@
     background: white;
     height: 100%;
     .imageList {
-      border-bottom: 1px solid #e7e7e7;
       margin-top: 0.8rem;
       padding-bottom: 0.8rem;
+      border-bottom: 1px solid #e7e7e7;
       .theme {
         height: 4rem;
         line-height: 4rem;
         padding: 0 0.8rem;
         font-weight: 600;
         font-size: 1.6rem;
+        margin-bottom: 0.8rem;
       }
       .step {
-        max-height: 12.8rem;
+        min-height: 11rem;
         overflow-y: auto;
       }
     }

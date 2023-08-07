@@ -10,6 +10,7 @@ import {
   doubleEnergyImageToImageState,
   tileAffineByScanLength,
 } from "@features/image/utils"
+
 import { Viewer } from "@features/image/viewer"
 import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
 import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
@@ -115,7 +116,7 @@ const PositionAssistanceItem: FC<{
       }
     },
     [tabKey],
-    { wait: 16 },
+    { wait: 96 },
   )
   useDebounceEffect(
     () => {
@@ -124,16 +125,16 @@ const PositionAssistanceItem: FC<{
       }
     },
     [selectedScanId],
-    { wait: 16 },
+    { wait: 96 },
   )
   const tileAffine = useMemo(() => {
-    if (!!image && !!scanItem) {
+    if (!!image && !!scanItem.scanLength) {
       return tileAffineByScanLength(image.meta, scanItem.scanLength)
     } else {
-      return mat4.create()
+      return undefined
     }
-  }, [scanItem, image, locatingState])
-  const cameraScale = useMemo(
+  }, [scanItem.scanLength, image, locatingState])
+  const initialCameraScale = useMemo(
     () =>
       match(locatingState)
         .with("relocating", () => vec2.fromValues(2, 2))
@@ -178,8 +179,9 @@ const PositionAssistanceItem: FC<{
               image={image}
               tileAffine={tileAffine}
               refreshConcern={refreshConcern}
-              cameraScale={cameraScale}
-              initalFovEnable={locatingState === "relocating"}
+              initialCameraScale={initialCameraScale}
+              // initalFovEnable={locatingState === "relocating"}
+              tileEnableOptions={{ fov: locatingState === "relocating" }}
             />
           </div>
           <div style={{ display: tabKey === "sketchMap" ? "" : "none" }}>
@@ -204,7 +206,7 @@ const CurrentImage: FC<{
     if (!!image && !!scanItem) {
       return tileAffineByScanLength(image.meta, scanItem.scanLength)
     } else {
-      return mat4.create()
+      return undefined
     }
   }, [scanItem, image])
 
@@ -218,7 +220,7 @@ const CurrentImage: FC<{
             image={image}
             tileAffine={tileAffine}
             refreshConcern={refreshConcern}
-            cameraScale={vec2.fromValues(1.0, 1.0)}
+            tileEnableOptions={{}}
           />
         </div>
       </div>

@@ -1,17 +1,22 @@
-import { FC, useMemo, useState, useEffect } from "react"
-import style from "@styles/features/analysis/params.module.scss"
-import csn from "classnames"
-import { ScanItem } from "@schema/protocol/scan-schema"
-import { DateTime } from "luxon"
-import { Select } from "antd"
+import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
 import { F, O, pipe } from "@mobily/ts-belt"
-import { operatorApiClient } from "@api/operator-api"
-import { OperatorItem } from "@schema/operator/operator-schema"
+import { ScanItem } from "@schema/protocol/scan-schema"
+import style from "@styles/features/analysis/params.module.scss"
+import { Select } from "antd"
+import csn from "classnames"
+import { useAtom, useAtomValue } from "jotai"
+import { DateTime } from "luxon"
+import { FC, useEffect, useMemo, useState } from "react"
 
 export const Params: FC<{ scan: ScanItem }> = ({ scan }) => {
   const [dateTime, setDateTime] = useState(DateTime.now())
-  const [operatorList, setOperatorList] = useState<OperatorItem[]>([])
+  const operatorList = useAtomValue(OperatorListAtom)
   const [operatorId, setOperatorId] = useState("")
+  const operator = useAtomValue(OperatorAtom)
+
+  useEffect(() => {
+    operator?.id && setOperatorId(operator.id)
+  }, [operator])
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -92,16 +97,6 @@ export const Params: FC<{ scan: ScanItem }> = ({ scan }) => {
     ]
   }, [scan, dateTime])
 
-  useEffect(() => {
-    const getOperatorList = async () => {
-      return await operatorApiClient.getOperatorList()
-    }
-    getOperatorList()
-      .then(setOperatorList)
-      .catch((err) => {
-        console.log(err)
-      })
-  }, [])
   const operatorListOptions = useMemo(() => {
     return pipe(
       operatorList,
@@ -140,6 +135,7 @@ export const Params: FC<{ scan: ScanItem }> = ({ scan }) => {
                     <div className={style.desc}>
                       <Select
                         placeholder="请选择医生"
+                        value={operatorId}
                         style={{ width: 120 }}
                         onChange={(e) => setOperatorId(e)}
                         options={operatorListOptions}

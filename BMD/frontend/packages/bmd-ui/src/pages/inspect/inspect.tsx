@@ -7,8 +7,9 @@ import { StudyInformation } from "@features/inspect/study-information.tsx"
 import style from "@styles/pages/inspect/inspect.module.scss"
 import csn from "classnames"
 import { useSetAtom } from "jotai/react"
-import { FC, useEffect } from "react"
+import { FC, useEffect, useState } from "react"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
+import { Spin } from "antd"
 
 export const Inspect: FC<{
   protocolId: string
@@ -16,6 +17,7 @@ export const Inspect: FC<{
   patientId: string
 }> = ({ protocolId, studyId, patientId }) => {
   const reset = useSetAtom(resetScanAtom)
+  const [spinning, setSpinning] = useState(true)
 
   useEffect(() => {
     return () => {
@@ -23,33 +25,39 @@ export const Inspect: FC<{
     }
   }, [])
 
+  const closeSpin = () => {
+    setSpinning(false)
+  }
+
   return (
-    <div className={csn(style.main, "flex")}>
-      <div className={style.left}>
-        <StudyInformation studyId={studyId} />
-        <div className={style.scan}>
-          <div className={style.theme}>扫描队列</div>
-          <div className={style.dateLine}>
-            <ScanQueue protocolId={protocolId} />
+    <Spin size="large" tip="加载中..." spinning={spinning}>
+      <div className={csn(style.main, "flex")}>
+        <div className={style.left}>
+          <StudyInformation studyId={studyId} closeSpin={closeSpin} />
+          <div className={style.scan}>
+            <div className={style.theme}>扫描队列</div>
+            <div className={style.dateLine}>
+              <ScanQueue protocolId={protocolId} />
+            </div>
+          </div>
+          <div className={style.params}>
+            <ScanParams />
           </div>
         </div>
-        <div className={style.params}>
-          <ScanParams />
+        <div className={style.content}>
+          <div className={csn(style.top, "flex")}>
+            <div className={style.auxiliary}>
+              <PositionAssistance />
+            </div>
+            <div className={style.followUp}>
+              <FollowUpImage patientId={patientId} studyId={studyId} />
+            </div>
+          </div>
+          <div className={csn(style.control, "flex a-center")}>
+            <ScanControl patientId={patientId} studyId={studyId} />
+          </div>
         </div>
       </div>
-      <div className={style.content}>
-        <div className={csn(style.top, "flex")}>
-          <div className={style.auxiliary}>
-            <PositionAssistance />
-          </div>
-          <div className={style.followUp}>
-            <FollowUpImage patientId={patientId} studyId={studyId} />
-          </div>
-        </div>
-        <div className={csn(style.control, "flex a-center")}>
-          <ScanControl patientId={patientId} studyId={studyId} />
-        </div>
-      </div>
-    </div>
+    </Spin>
   )
 }

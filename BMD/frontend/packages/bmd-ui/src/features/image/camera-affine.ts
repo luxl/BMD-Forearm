@@ -3,7 +3,7 @@ import { mat4, ReadonlyVec3, vec2, vec3 } from "gl-matrix"
 import { MouseEvent, PointerEvent, WheelEvent } from "react"
 import { InitialDirection } from "@atoms/viewing/view-template-atoms"
 import { match } from "ts-pattern"
-import { ImageMeta, ImageOrder } from "./utils"
+import { ImageMeta, ImageOrder } from "./base"
 import { Endo } from "@chongming/fp"
 import { createDrag } from "./interaction/drag"
 

@@ -1,7 +1,7 @@
 import { Endo } from "@chongming/fp";
 import { camera$, DrawTargetTile } from "@chongming/imagew";
 import { vec2 } from "gl-matrix";
-import { DataType, ImageMeta, OutsideBodyValue } from "./utils";
+import { DataType, ImageMeta, OutsideBodyValue } from "./base";
 
 type Sampler2D = "usampler2D" | "isampler2D" | "sampler2D";
 

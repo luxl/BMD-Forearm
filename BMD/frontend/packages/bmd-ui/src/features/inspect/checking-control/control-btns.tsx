@@ -34,7 +34,7 @@ const PreScanGroup: FC = () => {
   // const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
   const [isRequestStatus, setRequestStatus] = useState(false)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
-
+  const [images, setImages] = useAtom(ImageDataAtom)
   return (
     <>
       <Button
@@ -44,6 +44,9 @@ const PreScanGroup: FC = () => {
         size="large"
         icon={<PlayCircleOutlined />}
         onClick={async () => {
+          setImages((prev) => {
+            return pipe(prev, D.deleteKey(currentScanId))
+          })
           setRequestStatus(true)
           const scan = pipe(
             getProtocolDetailFromResult(protocolDetails),
@@ -157,10 +160,6 @@ const ScanPausedGroup: FC = () => {
             .catch((err) => {
               message.error("重新定位错误", err.message)
             })
-          // clear current scan image
-          setImages((prev) => {
-            return pipe(prev, D.deleteKey(currentScanId))
-          })
         }}
       >
         重新定位
