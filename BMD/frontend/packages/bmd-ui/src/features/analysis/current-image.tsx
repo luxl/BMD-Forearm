@@ -2,7 +2,7 @@ import { FC } from "react"
 import style from "@styles/features/analysis/current-image.module.scss"
 import csn from "classnames"
 import { Viewer } from "@features/image/viewer"
-import { ImageState, TileEnableOptions } from "@features/image/tile"
+import { ImageState, TileEnableOptions } from "@features/image/base.ts"
 import { mat4 } from "gl-matrix"
 
 export const CurrentImage: FC<{
