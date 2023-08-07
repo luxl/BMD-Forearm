@@ -18,17 +18,19 @@ public record FullBodyFullReq : FullAnalysisRequest
 /// <summary>
 /// 全身分析结果
 /// </summary>
-public record FullBodyAnalysisResult : AnalysisResult
+public record FullBodyAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = "full-body-result";
+    public Guid AnalysisId { get; init; }
 }
 
 /// <summary>
 /// 全身图像ROI
 /// </summary>
-public record FullBodyImageRoi : ImageRoi
+public record FullBodyRoi : IImageRoi
 {
     public new string Kind { get; init; } = "full-body-roi";
+    public Guid RoiId { get; init; }
 }
 
 /// <summary>
@@ -36,7 +38,7 @@ public record FullBodyImageRoi : ImageRoi
 /// </summary>
 public class FullBodyAnalysis: IAnalysis
 {
-    public async Task<AnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
+    public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
         throw new NotImplementedException();
     }

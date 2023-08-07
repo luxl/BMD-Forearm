@@ -15,14 +15,16 @@ public record KidFullReq : FullAnalysisRequest
     
 }
 
-public record KidAysResult : AnalysisResult
+public record KidAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = "kid-result";
+    public Guid AnalysisId { get; init; }
 }
 
-public record KidRoi : ImageRoi
+public record KidRoi : IImageRoi
 {
     public new string Kind { get; init; } = "kid-roi";
+    public Guid RoiId { get; init; }
 }
 
 /// <summary>
@@ -35,7 +37,7 @@ public class KidAnalysis : IAnalysis
         throw new NotImplementedException();
     }
 
-    public async Task<AnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
+    public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
         throw new NotImplementedException();
     }

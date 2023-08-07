@@ -15,14 +15,16 @@ public record RightFemurFullReq : FullAnalysisRequest
     
 }
 
-public record RightFemurAysResult : AnalysisResult
+public record RightFemurAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = "right-femur-result";
+    public Guid AnalysisId { get; init; }
 }
 
-public record RightFemurRoi : ImageRoi
+public record RightFemurRoi : IImageRoi
 {
     public new string Kind { get; init; } = "right-femur-roi";
+    public Guid RoiId { get; init; }
 }
 
 /// <summary>
@@ -35,7 +37,7 @@ public class RightFemurAnalysis : IAnalysis
         throw new NotImplementedException();
     }
 
-    public async Task<AnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
+    public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
         throw new NotImplementedException();
     }
