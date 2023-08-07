@@ -2,14 +2,9 @@ import { z } from "zod"
 import { luxonDate } from "@schema/custom-schema"
 import { AnalysisResultSchema } from "@schema/analysis/analysis-result-schema.ts"
 import {
-  BaseRoi,
   ImageMaskSchema,
-  ImageRoi,
   ImageRoiSchema,
 } from "@schema/analysis/analysis-roi-schema.ts"
-import { A, O, pipe } from "@mobily/ts-belt"
-import { match, P } from "ts-pattern"
-import { None } from "@mobily/ts-belt/dist/types/Option"
 
 export const AnalysisStateKindSchema = z.enum([
   "base-ays-state",

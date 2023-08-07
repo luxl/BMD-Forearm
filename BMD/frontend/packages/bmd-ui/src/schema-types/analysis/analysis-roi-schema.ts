@@ -44,10 +44,3 @@ export const ImageRoiSchema = z.discriminatedUnion("Kind", [
 ])
 
 export type ImageRoi = z.infer<typeof ImageRoiSchema>
-
-// export const ImageMaskAndRoiSchema = z.object({
-//   ImageMask: ImageMaskSchema.nullable(),
-//   ImageRoi: ImageRoiSchema.nullable(),
-// })
-//
-// export type ImageMaskAndRoi = z.infer<typeof ImageMaskAndRoiSchema>
