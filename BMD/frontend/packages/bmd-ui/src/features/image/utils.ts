@@ -16,6 +16,7 @@ import { v2ToV3 } from "./points"
 import { Fov, FovZone } from "./fov"
 import { boxToDiagonal } from "./geometry2d/box"
 import { pipe } from "@mobily/ts-belt"
+import { m } from "million/dist/block-66d65920"
 
 export const unitBytesLength = (type: DataType) => {
   switch (type) {
@@ -458,6 +459,86 @@ export const moveCamera = ([d, t, c]: [Drag, TileTransform, SampleCamera]) => {
   const delta = vec3.sub(vec3.create(), last, current)
   const translation = mat4.fromTranslation(mat4.create(), delta)
   const newCamera = mat4.mul(mat4.create(), translation, c.camera)
+  return c.updateCameraMatrix(newCamera) as SampleCamera
+}
+
+export const scaleCamera = ([d, t, c]: [Drag, TileTransform, SampleCamera]) => {
+  const delta = d.current[0] - d.last[0]
+  const scaleDelta = 1 + (Math.abs(delta) > delta ? 0.01 : -0.01)
+  const translation = mat4.fromTranslation(
+    mat4.create(),
+    mat4.getTranslation(vec3.create(), c.camera),
+  )
+  const translationInverse = mat4.invert(mat4.create(), translation)
+  const size = mat4.getScaling(vec3.create(), c.camera)
+  const scale = mat4.fromScaling(
+    mat4.create(),
+    vec3.fromValues(size[0], size[1], 1),
+  )
+  const scaleInverse = mat4.invert(mat4.create(), scale)
+
+  const newSize = vec3.mul(
+    vec3.create(),
+    size,
+    vec3.fromValues(scaleDelta, scaleDelta, 1),
+  )
+
+  const newScale = mat4.fromScaling(mat4.create(), newSize)
+
+  const rotation = mat4.create()
+  mat4.mul(rotation, c.camera, scaleInverse)
+  mat4.mul(rotation, translationInverse, rotation)
+
+  const mousePositionClient = vec3.fromValues(d.origin[0],d.origin[1], 0);
+
+  const clientClip = t.clientClip;
+  // todo:
+  const clipPosition = vec3.create();
+  vec3.transformMat4(clipPosition, mousePositionClient, clientClip);
+
+  const relativePoint = vec3.create();
+  const p = mat4.create();
+  mat4.mul(p, c.view, t.clipWorld);
+
+  vec3.transformMat4(relativePoint, clipPosition, p);
+
+  const dx =
+    (relativePoint[0] * newSize[0] - relativePoint[0] * size[0]) /
+    newSize[0];
+  const dy =
+    (relativePoint[1] * newSize[1] - relativePoint[1] * size[1]) /
+    newSize[1];
+
+  const scaleA = mat4.create();
+  mat4.fromScaling(scaleA, vec3.fromValues(scaleDelta, scaleDelta, 1));
+
+  const transMat4 = mat4.create();
+  mat4.fromTranslation(transMat4, vec3.fromValues(-dx, -dy, 0));
+
+  const result = mat4.create();
+  mat4.mul(result, transMat4, scaleA);
+
+  const originCamera = mat4.clone(c.camera);
+  const originCameraInverse = mat4.create();
+  mat4.invert(originCameraInverse, originCamera);
+
+  const operation = mat4.create();
+  mat4.mul(operation, result, originCameraInverse);
+  mat4.mul(operation, originCamera, operation);
+
+  const newCamera = mat4.create();
+  mat4.mul(newCamera, operation, c.camera);
+
+
+  // const toWorld = (p: vec2) =>
+  //   vec3.transformMat4(vec3.create(), v2ToV3(p), t.clientWorld)
+  // const current = toWorld(d.current)
+  // const last = toWorld(d.last)
+
+  // const delta = vec3.sub(vec3.create(), last, current)
+  // const translation = mat4.fromTranslation(mat4.create(), delta)
+  // const newCamera = mat4.mul(mat4.create(), translation, c.camera)
+
   return c.updateCameraMatrix(newCamera) as SampleCamera
 }
 
