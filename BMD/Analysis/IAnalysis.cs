@@ -9,7 +9,7 @@ public record ImageMask
     public Guid MaskId { get; init; }
     public int Width { get; init; }
     public int Height { get; init; }
-    public short[] Data { get; init; } = {};
+    public short[] Data { get; init; } = Array.Empty<short>();
 }
 
 [Union(0, typeof(AtypicalFemurFractureRoi))]
