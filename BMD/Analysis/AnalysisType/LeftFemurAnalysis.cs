@@ -17,14 +17,16 @@ public record LeftFemurFullReq : FullAnalysisRequest
     
 }
 
-public record LeftFemurAnalysisResult : AnalysisResult
+public record LeftFemurAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = "left-femur-result";
+    public Guid AnalysisId { get; init; }
 }
 
-public record LeftFemurImageRoi : ImageRoi
+public record LeftFemurRoi: IImageRoi
 {
     public new string Kind { get; init; } = "left-femur-roi";
+    public Guid RoiId { get; init; }
 }
 
 /// <summary>
@@ -32,7 +34,7 @@ public record LeftFemurImageRoi : ImageRoi
 /// </summary>
 public class LeftFemurAnalysis: IAnalysis
 {
-    public async Task<AnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
+    public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
         var req = request switch
         {
@@ -46,11 +48,11 @@ public class LeftFemurAnalysis: IAnalysis
 
         var roi = req.ImageMaskAndRoi.ImageRoi switch
         {
-            LeftFemurImageRoi r => r,
+            LeftFemurRoi r => r,
             _ => throw new ArgumentException($"roi type is not left-femur-roi")
         };
 
-        return new LeftFemurAnalysisResult
+        return new LeftFemurAysResult
         {
             AnalysisId = req.AnalysisId
         };
@@ -64,7 +66,7 @@ public class LeftFemurAnalysis: IAnalysis
             _ => throw new Exception("Request must be LeftFemur request to start left-femur analysis")
         };
 
-        var roi = new LeftFemurImageRoi
+        var roi = new LeftFemurRoi
         {
             RoiId = Guid.NewGuid()
         };

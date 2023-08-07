@@ -26,7 +26,7 @@ public class AnalysisController: ControllerBase
 
     // 获取scan的分析状态
     [HttpGet("state/scan-id/{scanId:guid}")]
-    public async Task<AnalysisState?> GetAnalysisState(Guid scanId)
+    public async Task<IAnalysisState?> GetAnalysisState(Guid scanId)
     {
         // get from memory first
         var s = _analysisScheduler.GetAnalysisStateByScanId(scanId);
@@ -44,7 +44,6 @@ public class AnalysisController: ControllerBase
                 ScanId = sdb.ScanId,
                 AnalysisId = sdb.AnalysisId,
                 AnalysisDate = default,
-                ImageMaskAndRoi = null,
                 AnalysisResult = null
             };
         }

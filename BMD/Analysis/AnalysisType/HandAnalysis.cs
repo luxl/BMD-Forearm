@@ -15,14 +15,16 @@ public record HandFullReq : FullAnalysisRequest
     
 }
 
-public record HandAysResult : AnalysisResult
+public record HandAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = "hand-result";
+    public Guid AnalysisId { get; init; }
 }
 
-public record HandRoi : ImageRoi
+public record HandRoi : IImageRoi
 {
     public new string Kind { get; init; } = "hand-roi";
+    public Guid RoiId { get; init; }
 }
 
 /// <summary>
@@ -35,7 +37,7 @@ public class HandAnalysis : IAnalysis
         throw new NotImplementedException();
     }
 
-    public async Task<AnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
+    public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
         throw new NotImplementedException();
     }

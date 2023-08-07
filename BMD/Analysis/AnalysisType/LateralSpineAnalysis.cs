@@ -15,14 +15,16 @@ public record LateralSpineFullReq : FullAnalysisRequest
     
 }
 
-public record LateralSpineAysResult : AnalysisResult
+public record LateralSpineAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = "lateral-spine-result";
+    public Guid AnalysisId { get; init; }
 }
 
-public record LateralSpineRoi : ImageRoi
+public record LateralSpineRoi : IImageRoi
 {
     public new string Kind { get; init; } = "lateral-spine-roi";
+    public Guid RoiId { get; init; }
 }
 
 /// <summary>
@@ -35,7 +37,7 @@ public class LateralSpineAnalysis : IAnalysis
         throw new NotImplementedException();
     }
 
-    public async Task<AnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
+    public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
         throw new NotImplementedException();
     }
