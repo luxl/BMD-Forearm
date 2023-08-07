@@ -75,7 +75,13 @@ import {
   useSubscription,
   pluckFirst,
 } from "observable-hooks"
-import { editFov, makeArray, moveCamera, parseImageOrder } from "./utils"
+import {
+  editFov,
+  makeArray,
+  moveCamera,
+  parseImageOrder,
+  scaleCamera,
+} from "./utils"
 import { editRoiRegion } from "./roi"
 import {
   MouseOnBrush,
@@ -594,6 +600,16 @@ export const TileComponent = ({
                   withLatestFrom(tileTransform$, camera$),
                   map(([d, t, c]) => ({
                     camera: moveCamera([d, t, c]),
+                    tag: d.tag,
+                  })),
+                  map((x) => ({ camera: x.camera, tileId, tag: x.tag })),
+                ),
+              )
+              .with([P.when((t) => t.modify), "scale"], () =>
+                drag$.pipe(
+                  withLatestFrom(tileTransform$, camera$),
+                  map(([d, t, c]) => ({
+                    camera: scaleCamera([d, t, c]),
                     tag: d.tag,
                   })),
                   map((x) => ({ camera: x.camera, tileId, tag: x.tag })),
