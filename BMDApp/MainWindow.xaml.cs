@@ -78,7 +78,7 @@ namespace BMDApp
             } ;
         }
 
-        async void RecreateWebView()
+        void RecreateWebView()
         {
             //this.UnloadObject(BmdWeb);
             
