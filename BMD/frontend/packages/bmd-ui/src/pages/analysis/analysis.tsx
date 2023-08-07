@@ -20,18 +20,26 @@ import { Spin } from "antd"
 import csn from "classnames"
 import { useAtom } from "jotai"
 import { unpack } from "msgpackr"
-import { FC, useEffect, useMemo, useState } from "react"
+import { FC, Suspense, useEffect, useMemo, useState } from "react"
+import { useServerEventsR } from "../../signalr/server-events-hook.ts"
+import {
+  AnalysisState,
+  AnalysisStateSchema,
+  FullAysBusyState,
+  ShitImageRoi,
+} from "@schema/analysis/analysis-state-schema.ts"
 
 export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
   protocolId,
 }) => {
+  // @ts-ignore
+  const analysisState$ = useServerEventsR("analysis-state", AnalysisStateSchema)
   const [protocolDetail, setProtocolDetail] = useState<ProtocolItem>()
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
-
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
   const image = useMemo(() => images[currentScanId], [images, currentScanId])
   const tileAffine = useMemo(() => {
@@ -42,12 +50,20 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     }
   }, [image])
 
+  useEffect(() => {
+    const x = {} as AnalysisState
+    analysisState$.subscribe({
+      next(v) {
+        console.log(v)
+      },
+    })
+  }, [analysisState$])
+
   // query image
   useEffect(() => {
     if (images[currentScanId]) {
       return
     }
-
     pipe(
       currentScanId,
       O.match(async (scanId) => {
@@ -77,7 +93,6 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     }
     getProtocolDetail()
       .then((data) => {
-        setProtocolDetail(data)
         const currentScanId = pipe(
           data,
           O.fromNullable,
@@ -96,6 +111,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
           O.getWithDefault(""),
           F.toMutable,
         )
+        setProtocolDetail(data)
         setCurrentScanId(currentScanId)
         setCurrentScanType(currentScanType)
       })
@@ -120,7 +136,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
       A.deepFlat,
       F.toMutable,
     )
-  }, [protocolId, protocolDetail, currentScanId])
+  }, [protocolDetail, currentScanId])
 
   const scan = useMemo(() => {
     return pipe(

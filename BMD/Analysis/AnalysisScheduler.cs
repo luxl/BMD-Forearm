@@ -10,16 +10,20 @@ namespace BMD.Analysis;
 
 public class AnalysisScheduler
 {
-    private readonly ConcurrentDictionary<Guid, AnalysisState?> _analysisStates = new();  // key is scanId, not analysisId
-    private readonly BmdDb _db;
+    private readonly IServiceScopeFactory _serviceScopeFactory;
+    private readonly ConcurrentDictionary<Guid, IAnalysisState?> _analysisStates = new();  // key is scanId, not analysisId
+    // private readonly BmdDb _db;
     private readonly ILogger<AnalysisScheduler> _logger;
     private readonly Subject<AnalysisState> _stateSub = new();
     private readonly Subject<AnalysisRequest> _reqSub = new();
+    public IObservable<IAnalysisState> AnalysisStateStream { get; }
 
-    public AnalysisScheduler(BmdDb db, ILogger<AnalysisScheduler> logger)
+    public AnalysisScheduler(ILogger<AnalysisScheduler> logger, IServiceScopeFactory serviceScopeFactory)
     {
-        _db = db;
+        // _db = db;
         _logger = logger;
+        _serviceScopeFactory = serviceScopeFactory;
+        AnalysisStateStream = _AnalysisStateStream();
     }
 
     public IAnalysis GetAnalyzerByRequest(AnalysisRequest request)
@@ -34,7 +38,7 @@ public class AnalysisScheduler
             ForearmRoiReq or ForearmParamReq or ForearmFullReq => new ForearmAnalysis(),
             HandRoiReq or HandParamReq or HandFullReq => new HandAnalysis(),
             KidRoiReq or KidParamReq or KidFullReq => new KidAnalysis(),
-            LateralSpineRoiReq or LateralSpineParamReq or LateralSpineKneeFullReq => new LateralSpineAnalysis(),
+            LateralSpineRoiReq or LateralSpineParamReq or LateralSpineFullReq => new LateralSpineAnalysis(),
             OrthopedicHipRoiReq or OrthopedicHipParamReq or OrthopedicHipFullReq => new OrthopedicHipAnalysis(),
             OrthopedicKneeRoiReq or OrthopedicKneeParamReq or OrthopedicKneeFullReq => new OrthopedicKneeAnalysis(),
             OrthostaticSpineRoiReq or OrthostaticSpineParamReq or OrthostaticSpineFullReq => new OrthostaticSpineAnalysis(),
@@ -44,7 +48,7 @@ public class AnalysisScheduler
         };
     }
 
-    public AnalysisState? GetAnalysisStateByScanId(Guid scanId)
+    public IAnalysisState? GetAnalysisStateByScanId(Guid scanId)
     {
         _analysisStates.TryGetValue(scanId, out var state);
         return state;
@@ -57,14 +61,17 @@ public class AnalysisScheduler
         return true;
     }
 
-    private IObservable<AnalysisState> _AnalysisStateStream()
+    private IObservable<IAnalysisState> _AnalysisStateStream()
     {
-        var s = _reqSub.Select(r => _Start(r).ToObservable()).Switch();
+        var s = _reqSub.Select(r => _Start(r).ToObservable())
+            .Switch()
+            .StartWith(new AnalysisState())
+            .Publish().RefCount();
 
         return s;
     }
 
-    private async IAsyncEnumerable<AnalysisState> _Start(AnalysisRequest request)
+    private async IAsyncEnumerable<IAnalysisState> _Start(AnalysisRequest request)
     {
         var states = request switch
         {
@@ -79,62 +86,98 @@ public class AnalysisScheduler
             yield return s;
         }
     }
+    
+    private T _InnerGetDetailRoi<T>(AnalysisRequest request) where T: AnalysisRequest, new()
+    {
+        return new T
+        {
+            AnalysisId = request.AnalysisId,
+            ScanId = request.ScanId,
+            Images = request.Images
+        };
+    }
 
     private MaskAndRoiAnalysisRequest GetDetailRoiReq(FullAnalysisRequest request)
     {
         return request switch
         {
-            AtypicalFemurFractureFullReq  => new AtypicalFemurFractureRoiReq
-            {
-                AnalysisId = request.AnalysisId,
-                ScanId = request.ScanId,
-                Images = request.Images
-            },
-            
+            AtypicalFemurFractureFullReq  => _InnerGetDetailRoi<AtypicalFemurFractureRoiReq>(request),
+            BiFemurFullReq  => _InnerGetDetailRoi<BiFemurRoiReq>(request),
+            ForearmFullReq  => _InnerGetDetailRoi<ForearmRoiReq>(request),
+            FullBodyFullReq  => _InnerGetDetailRoi<FullBodyRoiReq>(request),
+            HandFullReq  => _InnerGetDetailRoi<HandRoiReq>(request),          
+            KidFullReq  => _InnerGetDetailRoi<KidRoiReq>(request),
+            LateralSpineFullReq  => _InnerGetDetailRoi<LateralSpineRoiReq>(request),
+            LeftFemurFullReq  => _InnerGetDetailRoi<LeftFemurRoiReq>(request),
+            OrthopedicHipFullReq  => _InnerGetDetailRoi<OrthopedicHipRoiReq>(request),
+            OrthopedicKneeFullReq  => _InnerGetDetailRoi<BiFemurRoiReq>(request),    
+            OrthostaticSpineFullReq  => _InnerGetDetailRoi<OrthostaticSpineRoiReq>(request),
+            RightFemurFullReq  => _InnerGetDetailRoi<RightFemurRoiReq>(request),
+            SmallAnimalFullReq  => _InnerGetDetailRoi<SmallAnimalRoiReq>(request),
+            _ => throw new Exception("Unknown FullAnalysisRequest type")
+        };
+    }
+
+    private T _InnerGetDetailParamReq<T>(FullAnalysisRequest request, ImageMaskAndRoi roi) where T : BmdParamsAnalysisRequest, new()
+    {
+        return new T
+        {
+            AnalysisId = request.AnalysisId,
+            ScanId = request.ScanId,
+            Images = request.Images,
+            ImageMaskAndRoi = roi
+        };
+    }
+    private BmdParamsAnalysisRequest GetDetailParamReq(FullAnalysisRequest request, ImageMaskAndRoi roi) 
+    {
+        return request switch
+        {
+            AtypicalFemurFractureFullReq  => _InnerGetDetailParamReq<AtypicalFemurFractureParamReq>(request, roi),
+            BiFemurFullReq  => _InnerGetDetailParamReq<BiFemurParamReq>(request, roi),
+            ForearmFullReq  => _InnerGetDetailParamReq<ForearmParamReq>(request, roi),
+            FullBodyFullReq  => _InnerGetDetailParamReq<FullBodyParamReq>(request, roi),
+            HandFullReq  => _InnerGetDetailParamReq<HandParamReq>(request, roi),            
+            KidFullReq  => _InnerGetDetailParamReq<KidParamReq>(request, roi),
+            LateralSpineFullReq  => _InnerGetDetailParamReq<LateralSpineParamReq>(request, roi),
+            LeftFemurFullReq  => _InnerGetDetailParamReq<LeftFemurParamReq>(request, roi),
+            OrthopedicHipFullReq  => _InnerGetDetailParamReq<OrthopedicHipParamReq>(request, roi),
+            OrthopedicKneeFullReq  => _InnerGetDetailParamReq<OrthopedicKneeParamReq>(request, roi),            
+            OrthostaticSpineFullReq  => _InnerGetDetailParamReq<OrthostaticSpineParamReq>(request, roi),
+            RightFemurFullReq  => _InnerGetDetailParamReq<RightFemurParamReq>(request, roi),
+            SmallAnimalFullReq  => _InnerGetDetailParamReq<SmallAnimalParamReq>(request, roi),
             _ => throw new Exception("Unknown FullAnalysisRequest type")
         };
     }
     
-    private async IAsyncEnumerable<AnalysisState> _StartFullAnalysis(FullAnalysisRequest request)
+    private async IAsyncEnumerable<IAnalysisState> _StartFullAnalysis(FullAnalysisRequest request)
     {
-        // check if is analyzing
+        //todo check if is analyzing
         var state = GetAnalysisStateByScanId(request.ScanId);
-        if (state is not null && state.IsBusy())
+        if (state is not null )
         {
             _logger.LogWarning("Scan {S} is already analyzing, ignore new request", request.ScanId);
             yield break;
         }
 
-        ImageMaskAndRoi? maskAndRoi = null;
-        MaskAndRoiAnalysisRequest? roiReq = request switch
-        {
-            
-            _ => null
-        };
-        if (roiReq is null)
-        {
-            _logger.LogError("Full analysis request is not one of the body part");
-            yield break;
-        }
-        var roiSteam = _StartRoiPartAnalysis(new MaskAndRoiAnalysisRequest
-        {
-            AnalysisId = request.AnalysisId,
-            ScanId = request.ScanId,
-            Images = request.Images
-        });
+        // ImageMaskAndRoi? maskAndRoi = null;
+        ImageMask? mask = null;
+        IImageRoi? roi = null;
+        var roiSteam = _StartRoiPartAnalysis(GetDetailRoiReq(request));
         await foreach (var s in roiSteam)
         {
             switch (s)
             {
                 case RoiOnlyAysSuccessState x:
                 {
-                    maskAndRoi = x.ImageMaskAndRoi;
+                    mask = x.ImageMask;
+                    roi = x.ImageRoi;
                     yield return new FullAysBusyState
                     {
                         ScanId = x.ScanId,
                         AnalysisId = x.AnalysisId,
                         AnalysisDate = DateTime.Now,
-                        ImageMaskAndRoi = x.ImageMaskAndRoi
+                        ImageMask = x.ImageMask,
+                        ImageRoi = x.ImageRoi,
                     };
                     break;
                 }
@@ -144,7 +187,8 @@ public class AnalysisScheduler
                         ScanId = x.ScanId,
                         AnalysisId = x.AnalysisId,
                         AnalysisDate = DateTime.Now,
-                        ImageMaskAndRoi = null
+                        ImageMask = null,
+                        ImageRoi = null
                     };
                     break;
                 case RoiOnlyAysFailState x:
@@ -162,15 +206,13 @@ public class AnalysisScheduler
             }
         }
 
-        if (maskAndRoi is null) yield break;
-        
-        var paramStream = _StartParamPartAnalysis(new BmdParamsAnalysisRequest
+        if (roi is null || mask is null) yield break;
+        var maskAndRoi = new ImageMaskAndRoi
         {
-            AnalysisId = request.AnalysisId,
-            ScanId = request.ScanId,
-            Images = request.Images,
-            ImageMaskAndRoi = maskAndRoi
-        }, true);
+            ImageMask = mask,
+            ImageRoi = roi
+        };
+        var paramStream = _StartParamPartAnalysis(GetDetailParamReq(request, maskAndRoi), true);
 
         await foreach (var s in paramStream)
         {
@@ -179,7 +221,7 @@ public class AnalysisScheduler
         
     }
 
-    private async IAsyncEnumerable<AnalysisState> _StartRoiPartAnalysis(MaskAndRoiAnalysisRequest request)
+    private async IAsyncEnumerable<IAnalysisState> _StartRoiPartAnalysis(MaskAndRoiAnalysisRequest request)
     {
 
         yield return new RoiOnlyAysBusyState
@@ -189,7 +231,7 @@ public class AnalysisScheduler
             AnalysisDate = DateTime.Now
         };
 
-        AnalysisState state;
+        IAnalysisState state;
         try
         {
             var analyzer = GetAnalyzerByRequest(request);
@@ -199,7 +241,8 @@ public class AnalysisScheduler
                 ScanId = request.ScanId,
                 AnalysisId = request.AnalysisId,
                 AnalysisDate = DateTime.Now,
-                ImageMaskAndRoi = maskAndRoi
+                ImageMask = maskAndRoi.ImageMask,
+                ImageRoi = maskAndRoi.ImageRoi
             };
             // _analysisStates.AddOrUpdate(request.ScanId, _ => newAnalyzingState, (k, v) => newAnalyzingState);
         }
@@ -222,7 +265,7 @@ public class AnalysisScheduler
         yield return state;
     }
 
-    private async IAsyncEnumerable<AnalysisState> _StartParamPartAnalysis(BmdParamsAnalysisRequest request, bool isPartOfFull = false)
+    private async IAsyncEnumerable<IAnalysisState> _StartParamPartAnalysis(BmdParamsAnalysisRequest request, bool isPartOfFull = false)
     {
         if (isPartOfFull)
         {
@@ -243,7 +286,7 @@ public class AnalysisScheduler
             };
         }
 
-        AnalysisState state;
+        IAnalysisState state;
         try
         {
             var analyzer = GetAnalyzerByRequest(request);
@@ -255,7 +298,6 @@ public class AnalysisScheduler
                     ScanId = request.ScanId,
                     AnalysisId = request.AnalysisId,
                     AnalysisDate = DateTime.Now,
-                    ImageMaskAndRoi = null,
                     AnalysisResult = result,
                 },
                 false => new BmdParamsOnlyAysSucceedState
@@ -302,7 +344,7 @@ public class AnalysisScheduler
         return await analyzer.GetImageMaskAndRoi(request);
     }
 
-    private async Task<AnalysisResult> GetAnalysisResult(IAnalysis analyzer, BmdParamsAnalysisRequest request)
+    private async Task<IAnalysisResult> GetAnalysisResult(IAnalysis analyzer, BmdParamsAnalysisRequest request)
     {
         return await analyzer.GetAnalysisResult(request);
     }

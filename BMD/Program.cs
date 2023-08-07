@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
 using BMD;
+using BMD.Analysis;
 using BMD.Image;
 using BMD.Recon;
 using Microsoft.AspNetCore.Http.Features;
@@ -24,6 +25,7 @@ using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.FileProviders;
 using FluentMigrator.Runner;
 using Database.Migrations;
+using Extension = BMD.Scan.Extension;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -199,6 +201,7 @@ builder.Services.AddFullBodyControlService();
 builder.Services.AddScanControlService();
 builder.Services.AddReconService();
 builder.Services.AddImageQueryService();
+builder.Services.AddAnalysisService();
 
 builder.Services.AddSingleton<ImageFormatTransformService>();
 // signalR
@@ -307,6 +310,7 @@ else
 app.Services.GetService<ImagePusher>();
 app.Services.GetService<ScanEventPusher>();
 app.Services.GetService<ScanDataHandler>();
+app.Services.GetService<AnalysisStatePusher>();
 
 app.Run();
 

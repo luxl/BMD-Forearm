@@ -1,5 +1,3 @@
-using BMD.Recon;
-
 namespace BMD.Analysis.AnalysisType;
 
 public record OrthostaticSpineRoiReq : MaskAndRoiAnalysisRequest
@@ -19,17 +17,19 @@ public record OrthostaticSpineFullReq : FullAnalysisRequest
 /// <summary>
 /// 正位脊柱分析结果
 /// </summary>
-public record OrthostaticSpineAnalysisResult : AnalysisResult
+public record OrthostaticSpineAnalysisResult : IAnalysisResult
 {
-    
+    public new string Kind { get; init; } = "orthostatic-spine-result";
+    public Guid AnalysisId { get; init; }
 }
 
 /// <summary>
 /// 正位脊柱图像ROI
 /// </summary>
-public record OrthostaticSpineImageRoi : ImageRoi
+public record OrthostaticSpineRoi : IImageRoi
 {
-    
+    public new string Kind { get; init; } = "orthostatic-spine-roi";
+    public Guid RoiId { get; init; }
 }
 
 /// <summary>
@@ -37,13 +37,23 @@ public record OrthostaticSpineImageRoi : ImageRoi
 /// </summary>
 public class OrthostaticSpineAnalysis: IAnalysis
 {
-    public async Task<AnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
+    public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
         throw new NotImplementedException();
     }
 
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
-        throw new NotImplementedException();
+        var req = request switch
+        {
+            OrthostaticSpineRoiReq r => r,
+            _ => throw new Exception("Request must be LeftFemur request to start left-femur analysis")
+        };
+        
+        return new ImageMaskAndRoi
+        {
+            ImageMask = null,
+            ImageRoi = new OrthostaticSpineRoi()
+        };
     }
 }

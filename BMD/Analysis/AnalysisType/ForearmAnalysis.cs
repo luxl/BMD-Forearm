@@ -15,14 +15,16 @@ public record ForearmFullReq : FullAnalysisRequest
     
 }
 
-public record ForearmAysResult : AnalysisResult
+public record ForearmAysResult : IAnalysisResult
 {
-    
+    public new string Kind { get; init; } = "forearm-result";
+    public Guid AnalysisId { get; init; }
 }
 
-public record ForearmRoi : ImageRoi
+public record ForearmRoi : IImageRoi
 {
-    
+    public new string Kind { get; init; } = "forearm-roi";
+    public Guid RoiId { get; init; }
 }
 
 /// <summary>
@@ -35,7 +37,7 @@ public class ForearmAnalysis : IAnalysis
         throw new NotImplementedException();
     }
 
-    public async Task<AnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
+    public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
         throw new NotImplementedException();
     }

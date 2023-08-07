@@ -15,14 +15,16 @@ public record AtypicalFemurFractureFullReq : FullAnalysisRequest
     
 }
 
-public record AtypicalFemurFractureAysResult : AnalysisResult
+public record AtypicalFemurFractureAysResult : IAnalysisResult
 {
-    
+    public new string Kind { get; init; } = "atypical-femur-result";
+    public Guid AnalysisId { get; init; }
 }
 
-public record AtypicalFemurFractureRoi : ImageRoi
+public record AtypicalFemurFractureRoi : IImageRoi
 {
-    
+    public new string Kind { get; init; } = "atypical-femur-roi";
+    public Guid RoiId { get; init; }
 }
 
 /// <summary>
@@ -35,7 +37,7 @@ public class AtypicalFemurFractureAnalysis : IAnalysis
         throw new NotImplementedException();
     }
 
-    public async Task<AnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
+    public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
         throw new NotImplementedException();
     }

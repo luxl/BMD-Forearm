@@ -1,12 +1,24 @@
-import {atom} from "jotai/vanilla";
-import {HubConnectionBuilder} from "@microsoft/signalr";
-import {MessagePackHubProtocol} from "@microsoft/signalr-protocol-msgpack";
-import {ZodSchema} from "zod";
-import {useAtomValue} from "jotai/react";
-import {useEffect, useState} from "react";
-import {concatWith, defer, delay, EMPTY, fromEvent, map, mergeMap, Observable, retry, startWith, tap} from "rxjs";
-import {pipe} from "@mobily/ts-belt";
-import {retryPolicy} from "./signalr.ts";
+import { atom } from "jotai/vanilla"
+import { HubConnectionBuilder } from "@microsoft/signalr"
+import { MessagePackHubProtocol } from "@microsoft/signalr-protocol-msgpack"
+import { ZodSchema } from "zod"
+import { useAtomValue } from "jotai/react"
+import { useEffect, useState } from "react"
+import {
+  concatWith,
+  defer,
+  delay,
+  EMPTY,
+  fromEvent,
+  map,
+  mergeMap,
+  Observable,
+  retry,
+  startWith,
+  tap,
+} from "rxjs"
+import { pipe } from "@mobily/ts-belt"
+import { retryPolicy } from "./signalr.ts"
 
 const EventConnAtom = atom((get) => {
   const conn = new HubConnectionBuilder()
@@ -18,27 +30,34 @@ const EventConnAtom = atom((get) => {
   return conn
 })
 
-export function useServerEventsR<T> (subject: string, schema: ZodSchema<T>) {
+export function useServerEventsR<T>(subject: string, schema: ZodSchema<T>) {
   const conn = useAtomValue(EventConnAtom)
   const [event, setEvent] = useState<Observable<T>>(EMPTY)
 
   useEffect(() => {
     const openConn = defer(() => {
-      if (conn.state === "Disconnected" ) {
+      if (conn.state === "Disconnected") {
         return conn.start()
       }
       return Promise.resolve()
     })
     const s = fromEvent<T>(conn, subject)
-    const y = pipe(s, map(t => schema.parse(t)), retry({delay: (error, retryCount) => pipe(
-        EMPTY.pipe(startWith(error)),
-        delay(500),
-        tap(e => console.error(e.toString()))
-      ) }))
+    const y = pipe(
+      s,
+      map((t) => schema.parse(t)),
+      retry({
+        delay: (error, retryCount) =>
+          pipe(
+            EMPTY.pipe(startWith(error)),
+            delay(500),
+            tap((e) => console.error(e.toString())),
+          ),
+      }),
+    )
     const r = pipe(
       openConn,
       concatWith(EMPTY),
-      mergeMap(() => y)
+      mergeMap(() => y),
     )
     setEvent(r)
   }, [conn, schema, subject])

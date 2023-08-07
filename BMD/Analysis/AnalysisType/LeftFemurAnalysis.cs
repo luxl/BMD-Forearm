@@ -17,14 +17,16 @@ public record LeftFemurFullReq : FullAnalysisRequest
     
 }
 
-public record LeftFemurAnalysisResult : AnalysisResult
+public record LeftFemurAysResult : IAnalysisResult
 {
-    
+    public new string Kind { get; init; } = "left-femur-result";
+    public Guid AnalysisId { get; init; }
 }
 
-public record LeftFemurImageRoi : ImageRoi
+public record LeftFemurRoi: IImageRoi
 {
-    
+    public new string Kind { get; init; } = "left-femur-roi";
+    public Guid RoiId { get; init; }
 }
 
 /// <summary>
@@ -32,20 +34,28 @@ public record LeftFemurImageRoi : ImageRoi
 /// </summary>
 public class LeftFemurAnalysis: IAnalysis
 {
-    // private readonly LeftFemurAnalysisRequest _request;
-    // public LeftFemurAnalysis(LeftFemurAnalysisRequest request)
-    // {
-    //     _request = request;
-    // }
-    
-    public async Task<AnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
+    public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
         var req = request switch
         {
             LeftFemurParamReq r => r,
             _ => throw new Exception("Request must be LeftFemur request to start left-femur analysis")
         };
-        throw new NotImplementedException();
+        if (req.ImageMaskAndRoi is null)
+        {
+            throw new ArgumentException($"image mask and roi must not be null, scanId{req.ScanId}");
+        }
+
+        var roi = req.ImageMaskAndRoi.ImageRoi switch
+        {
+            LeftFemurRoi r => r,
+            _ => throw new ArgumentException($"roi type is not left-femur-roi")
+        };
+
+        return new LeftFemurAysResult
+        {
+            AnalysisId = req.AnalysisId
+        };
     }
 
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
@@ -55,6 +65,16 @@ public class LeftFemurAnalysis: IAnalysis
             LeftFemurRoiReq r => r,
             _ => throw new Exception("Request must be LeftFemur request to start left-femur analysis")
         };
-        throw new NotImplementedException();
+
+        var roi = new LeftFemurRoi
+        {
+            RoiId = Guid.NewGuid()
+        };
+
+        return new ImageMaskAndRoi
+        {
+            ImageMask = new ImageMask(),
+            ImageRoi = roi
+        };
     }
 }

@@ -15,14 +15,16 @@ public record OrthopedicKneeFullReq : FullAnalysisRequest
     
 }
 
-public record OrthopedicKneeAysResult : AnalysisResult
+public record OrthopedicKneeAysResult : IAnalysisResult
 {
-    
+    public new string Kind { get; init; } = "orthopedic-knee-result";
+    public Guid AnalysisId { get; init; }
 }
 
-public record OrthopedicKneeRoi : ImageRoi
+public record OrthopedicKneeRoi : IImageRoi
 {
-    
+    public new string Kind { get; init; } = "orthopedic-knee-roi";
+    public Guid RoiId { get; init; }
 }
 
 /// <summary>
@@ -35,7 +37,7 @@ public class OrthopedicKneeAnalysis: IAnalysis
         throw new NotImplementedException();
     }
 
-    public async Task<AnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
+    public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
         throw new NotImplementedException();
     }

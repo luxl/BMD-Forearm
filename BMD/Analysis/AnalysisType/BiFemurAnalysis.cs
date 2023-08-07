@@ -15,14 +15,16 @@ public record BiFemurFullReq : FullAnalysisRequest
     
 }
 
-public record BiFemurAysResult : AnalysisResult
+public record BiFemurAysResult : IAnalysisResult
 {
-    
+    public new string Kind { get; init; } = "bi-femur-result";
+    public Guid AnalysisId { get; init; }
 }
 
-public record BiFemurRoi : ImageRoi
+public record BiFemurRoi : IImageRoi
 {
-    
+    public new string Kind { get; init; } = "bi-femur-roi";
+    public Guid RoiId { get; init; }
 }
 
 /// <summary>
@@ -35,7 +37,7 @@ public class BiFemurAnalysis : IAnalysis
         throw new NotImplementedException();
     }
 
-    public async Task<AnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
+    public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
         throw new NotImplementedException();
     }
