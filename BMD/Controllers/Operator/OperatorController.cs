@@ -66,6 +66,11 @@ public class OperatorController : ControllerBase
     {
         var user = (await _userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
 
+        if(await user.CheckOperatorExistByWorkId(worker.WorkId,_db,cancellation)) 
+        {
+            return BadRequest("operator exist");
+        }
+
         using var transaction = await _db.BeginTransactionAsync(cancellation);
 
         await user.AddOperator(worker.ToWorker(), _db, cancellation);
