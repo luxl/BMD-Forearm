@@ -84,7 +84,7 @@ public class StudyController : ControllerBase
         var study = await httpStudy.ToStudy(db, cancel);
         //Check Operator ID for User
         var user = (await _userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
-        var opValid = await user.CheckOperatorValid(httpStudy.OperatorId, db, cancel);
+        var opValid = await user.CheckOperatorExistByOpId(httpStudy.OperatorId, db, cancel);
 
         if (!opValid)
         {
