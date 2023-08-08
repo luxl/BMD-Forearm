@@ -6,7 +6,7 @@ import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
 import style from "@styles/features/global/footer.module.scss"
 import { Popover } from "antd"
 import csn from "classnames"
-import { useSetAtom } from "jotai"
+import { useAtom, useSetAtom } from "jotai"
 import { DateTime } from "luxon"
 import { FC, ReactNode, useEffect, useState } from "react"
 import {
@@ -51,7 +51,7 @@ export const Footer: FC<{}> = () => {
 
 export const StatusWatcher: FC = () => {
   const [status, setStatus] = useState<DeviceStatus>()
-  const setMachineConnect = useSetAtom(IsMachineConnectAtom)
+  const [isMachineConnect, setMachineConnect] = useAtom(IsMachineConnectAtom)
   const status$ = useDeviceStatusR()
 
   useEffect(() => {
@@ -121,7 +121,9 @@ export const StatusWatcher: FC = () => {
           </div>
         </Popover>
         <Popover>
-          <div className={style.item}>
+          <div
+            className={csn(style.item, !isMachineConnect ? style.error : "")}
+          >
             <NetworkIcon />
           </div>
         </Popover>

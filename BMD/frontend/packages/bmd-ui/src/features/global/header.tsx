@@ -8,7 +8,7 @@ import style from "@styles/features/global/header.module.scss"
 import { Dropdown, MenuProps, message, notification } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai/react"
-import { FC, useEffect, useState } from "react"
+import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import { useLocation } from "wouter"
 
@@ -35,7 +35,7 @@ export const Header: FC<{}> = () => {
       A.flatMap((v) => {
         return {
           key: v.id,
-          label: v.name,
+          label: v.name + " - " + v.workId,
         }
       }),
       F.toMutable,
@@ -89,6 +89,16 @@ export const Header: FC<{}> = () => {
       })
   }
 
+  const showOperator = useMemo(() => {
+    let src = operator?.name
+    if (src) {
+      let index = src.search("-")
+      let name = src.slice(0, index)
+      return name
+    }
+    return ""
+  }, [operator?.name])
+
   return (
     <div className={csn(style.main, "flex a-center j-between")}>
       <div className={csn(style.home, "flex a-center j-center")}>
@@ -114,16 +124,17 @@ export const Header: FC<{}> = () => {
             selectable: true,
             selectedKeys: operator?.id ? [operator.id] : [],
             onSelect: (e) => {
-              if (!e.selectedKeys.includes("logout"))
+              if (!e.selectedKeys.includes("logout")) {
                 setOperator({
                   id: e.selectedKeys[0] || "",
                   name: e.domEvent.currentTarget.innerText,
                 })
+              }
             },
           }}
         >
           {operator?.id ? (
-            <div className={style.userAvatar}>{operator.name}</div>
+            <div className={style.userAvatar}>{showOperator}</div>
           ) : (
             <div className={style.userIcon}>
               <UserIcon />

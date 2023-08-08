@@ -90,6 +90,15 @@ export const PatientRecords: FC<{}> = () => {
         }
         setSelectedPatientIds(Object.assign({}, select))
       },
+      onDoubleClick: () => {
+        setOpenDetail(true)
+        setStudyIds({
+          studyId: record.id,
+          protocolId: record.protocols
+            ? record.protocols[0]?.protocolId || ""
+            : "",
+        })
+      },
     }
   }
   const pageChange: PaginationProps["onChange"] = (page, pageSize) => {
