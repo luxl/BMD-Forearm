@@ -24,6 +24,10 @@ public class AnalysisScheduler
         _logger = logger;
         _serviceScopeFactory = serviceScopeFactory;
         AnalysisStateStream = _AnalysisStateStream();
+        AnalysisStateStream.Subscribe(s =>
+        {
+            _analysisStates.AddOrUpdate(s.ScanId, _ => s, (k, v) => s);
+        });
     }
 
     public IAnalysis GetAnalyzerByRequest(AnalysisRequest request)

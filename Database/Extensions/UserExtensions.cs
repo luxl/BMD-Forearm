@@ -35,10 +35,23 @@ namespace DataModel
             => db.UpdateAsync(@operator, null, null, null, null, TableOptions.NotSet, cancel);
         #endregion
         #region Check Operator Valid
-        public static async Task<bool> CheckOperatorValid(this IdentityUser user, Guid operatorId, IDataContext db, CancellationToken cancel = default)
+        public static async Task<bool> CheckOperatorExistByOpId(this IdentityUser user, Guid operatorId, IDataContext db, CancellationToken cancel = default)
         {
             var userContext = new UserSchema.DataContext(db);
-            return await userContext.Operators.Where(o => o.UserId == user.Id).AnyAsync(cancel);
+
+            return await userContext.Operators.Where(o => o.UserId == user.Id && o.OperatorId == operatorId).AnyAsync(cancel);
+        }
+
+        public static async Task<bool> CheckOperatorExistByWorkId(this IdentityUser user, string workId, IDataContext db, CancellationToken cancel = default)
+        {
+            var userContext = new UserSchema.DataContext(db);
+            var opQuery =
+               from op in userContext.Operators.Where(o => o.UserId == user.Id)
+               join worker in userContext.Workers on op.OperatorId equals worker.Id
+               where worker.WorkId == workId
+               select worker;
+
+            return await opQuery.AnyAsync(cancel);
         }
         #endregion
         #region Add to Operator
