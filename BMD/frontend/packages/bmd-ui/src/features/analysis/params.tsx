@@ -8,6 +8,8 @@ import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 
+const { Option } = Select
+
 export const Params: FC<{ scan: ScanItem }> = ({ scan }) => {
   const [dateTime, setDateTime] = useState(DateTime.now())
   const operatorList = useAtomValue(OperatorListAtom)
@@ -101,7 +103,9 @@ export const Params: FC<{ scan: ScanItem }> = ({ scan }) => {
     return pipe(
       operatorList,
       O.fromNullable,
-      O.map((s) => s.map((v) => ({ value: v.id, label: v.name + "" }))),
+      O.map((s) =>
+        s.map((v) => ({ value: v.id, label: v.name + " - " + v.workId })),
+      ),
       O.getWithDefault([] as { value: string; label: string }[]),
       F.toMutable,
     )
