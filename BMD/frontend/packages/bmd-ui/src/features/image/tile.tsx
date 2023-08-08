@@ -94,7 +94,7 @@ const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
 
 // const MPRImageU2DrawableSpect = (gl: WebGL2RenderingContext) =>
-//   new MPRImage(gl, "<u2", OutsideBodyValue.OutSideBodyPetvalue)
+//   new MPRImage(gl, "<u2", OutsideBodyValue.OutSideBodyPetvalue)-
 const MPRImageI2Drawable = (gl: WebGL2RenderingContext) =>
   new MPRImage(gl, "<i2", OutsideBodyValue.OutSideBodyPetvalue)
 // const MPRImageU2DrawableCT = (gl: WebGL2RenderingContext) =>
