@@ -157,7 +157,7 @@ public class AnalysisScheduler
     {
         //todo check if is analyzing
         var state = GetAnalysisStateByScanId(request.ScanId);
-        if (state is not null )
+        if (state is not null && state.IsBusy())
         {
             _logger.LogWarning("Scan {S} is already analyzing, ignore new request", request.ScanId);
             yield break;

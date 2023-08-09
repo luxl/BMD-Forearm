@@ -20,6 +20,51 @@ public interface IAnalysisState
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }
+
+    public bool IsBusy()
+    {
+        return this switch
+        {
+            FullAysBusyState or RoiOnlyAysBusyState or BmdParamsOnlyAysBusyState => true,
+            _ => false
+        };
+    }
+
+    public bool IsDone()
+    {
+        return this switch
+        {
+            FullAysSuccessState or
+                RoiOnlyAysSuccessState or
+                BmdParamsOnlyAysSucceedState or
+                FullAysFailState or
+                RoiOnlyAysFailState or
+                BmdParamsOnlyAysFailState => true,
+            _ => false
+        };
+    }
+
+    public bool IsSucceed()
+    {
+        return this switch
+        {
+            FullAysSuccessState or
+                RoiOnlyAysSuccessState or
+                BmdParamsOnlyAysSucceedState => true,
+            _ => false
+        };
+    }
+
+    public bool IsFailed()
+    {
+        return this switch
+        {
+            FullAysFailState or
+                RoiOnlyAysFailState or
+                BmdParamsOnlyAysFailState => true,
+            _ => false
+        };
+    }
 }
 
 [SignalRSubject("analysis-state")]
@@ -29,51 +74,6 @@ public record AnalysisState : IAnalysisState
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }
-
-    // public bool IsBusy()
-    // {
-    //     return this switch
-    //     {
-    //         FullAysBusyState or RoiOnlyAysBusyState or BmdParamsOnlyAysBusyState => true,
-    //         _ => false
-    //     };
-    // }
-
-    // public bool IsDone()
-    // {
-    //     return this switch
-    //     {
-    //         FullAysSuccessState or
-    //         RoiOnlyAysSuccessState or
-    //         BmdParamsOnlyAysSucceedState or
-    //         FullAysFailState or
-    //         RoiOnlyAysFailState or
-    //         BmdParamsOnlyAysFailState => true,
-    //         _ => false
-    //     };
-    // }
-    //
-    // public bool IsSucceed()
-    // {
-    //     return this switch
-    //     {
-    //         FullAysSuccessState or
-    //         RoiOnlyAysSuccessState or
-    //         BmdParamsOnlyAysSucceedState  => true,
-    //         _ => false
-    //     };
-    // }
-    //
-    // public bool IsFailed()
-    // {
-    //     return this switch
-    //     {
-    //         FullAysFailState or
-    //         RoiOnlyAysFailState or
-    //         BmdParamsOnlyAysFailState => true,
-    //         _ => false
-    //     };
-    // }
 }
 
 [SignalRSubject("analysis-state")]
@@ -92,7 +92,7 @@ public record FullAysBusyState : IAnalysisState
 [SignalRSubject("analysis-state")]
 public record FullAysSuccessState : IAnalysisState
 {
-    public new  string Kind { get; init; } = "full-ays-ok";
+    public new string Kind { get; init; } = "full-ays-ok";
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }
