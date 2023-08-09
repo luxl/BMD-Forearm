@@ -19,6 +19,7 @@
         height: 4.5rem;
       }
     }
+
     .icon {
       svg {
         transition: all 0.2s linear;
@@ -33,9 +34,13 @@
   .right {
     .help {
       cursor: pointer;
-      color: white;
-      font-size: 3.2rem;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.6rem;
+      height: 3.2rem;
+      line-height: 3.2rem;
+      padding: 0 1.6rem;
       margin-right: 2.4rem;
+      background: #5e5e5e;
     }
     .user {
       cursor: pointer;

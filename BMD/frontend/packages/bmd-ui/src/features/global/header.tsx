@@ -3,7 +3,7 @@ import { userApiClient } from "@api/user-api"
 import UserIcon from "@assets/icons/global/user.svg"
 import LogoImg from "@assets/imgs/logo.png"
 import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
-import { A, F, pipe } from "@mobily/ts-belt"
+import { A, F, S, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/global/header.module.scss"
 import {
   Dropdown,
@@ -127,7 +127,11 @@ export const Header: FC<{}> = () => {
           <Tooltip
             title="返回首页"
             color={"white"}
-            overlayInnerStyle={{ color: "#333" }}
+            overlayInnerStyle={{
+              color: "#333",
+              fontSize: "1.6rem",
+              padding: "0.8rem 2.4rem",
+            }}
           >
             <img src={LogoImg} />
           </Tooltip>
@@ -135,13 +139,7 @@ export const Header: FC<{}> = () => {
       </div>
       <div className={csn(style.right, "flex a-center")}>
         <div className={style.help} onClick={() => setOpen(true)}>
-          <Tooltip
-            title="帮助"
-            color={"white"}
-            overlayInnerStyle={{ color: "#333" }}
-          >
-            <QuestionCircleFilled />
-          </Tooltip>
+          帮助
         </div>
         <div className={csn(style.user)}>
           <Dropdown
