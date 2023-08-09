@@ -1,5 +1,6 @@
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using System.Threading.Channels;
 using BMDControlClient;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
@@ -8,6 +9,19 @@ using Status = BMDControlClient.Status;
 
 namespace BMD.DeviceControl;
 
+public struct DeviceStatusStruct
+{
+    public double TablePosition;
+    public double TableSpeed;
+    public double ArmPosition;
+    public double ArmSpeed;
+    public bool IsTubeOn;
+    public double TubeVoltage;
+    public double TubeCurrent;
+    public bool IsBeamLimiterOn;
+    public bool IsScanning;
+    public bool IsEmergencyStop;
+}
 
 public class FullBodyDeviceControl: BackgroundService
 {
@@ -23,6 +37,14 @@ public class FullBodyDeviceControl: BackgroundService
     private readonly Subject<RowScanFinished> _rowScanDoneSub = new();
     private readonly Subject<ScanResult> _scanResultSub = new();
     private readonly Subject<DeviceStatus> _deviceStatusSub = new();
+
+    private readonly Channel<DeviceStatus> _statusChannel = Channel.CreateBounded<DeviceStatus>(new BoundedChannelOptions(16)
+    {
+        AllowSynchronousContinuations = false,
+        SingleReader = true,
+        SingleWriter = true,
+        FullMode = BoundedChannelFullMode.DropOldest
+    });
 
     public IObservable<RawImageData> ImageDataObservable { get; }
     public IObservable<RowScanFinished> RowScanFinishedObservable { get; }
@@ -48,7 +70,7 @@ public class FullBodyDeviceControl: BackgroundService
         var policy = Policy.Handle<Exception>()
             .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
             {
-                _logger.LogError("Disconnected from raw data stream. Reconnecting...");
+                // _logger.LogError("Disconnected from raw data stream. Reconnecting...");
             });
 
         
@@ -68,7 +90,7 @@ public class FullBodyDeviceControl: BackgroundService
         var policy = Policy.Handle<Exception>()
             .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
             {
-                _logger.LogError("Disconnected from row scan result stream. Reconnecting...");
+                // _logger.LogError("Disconnected from row scan result stream. Reconnecting...");
             });
         
         
@@ -76,7 +98,7 @@ public class FullBodyDeviceControl: BackgroundService
         {
             var x = _scanningClient.RowScanResult(new Empty()).ResponseStream.ReadAllAsync(cancellationToken);
             
-            await foreach (var d in x.WithCancellation(cancellationToken))
+            await foreach (var d in x)
             {
                 _rowScanDoneSub.OnNext(d);
             }
@@ -88,7 +110,7 @@ public class FullBodyDeviceControl: BackgroundService
         var policy = Policy.Handle<Exception>()
             .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
             {
-                _logger.LogError("Disconnected from scan result stream. Reconnecting...");
+                // _logger.LogError("Disconnected from scan result stream. Reconnecting...");
             });
         
         
@@ -96,7 +118,7 @@ public class FullBodyDeviceControl: BackgroundService
         {
             var x = _scanningClient.ScanFinishedMessages(new Empty()).ResponseStream.ReadAllAsync(cancellationToken);
             
-            await foreach (var d in x.WithCancellation(cancellationToken))
+            await foreach (var d in x)
             {
                 _scanResultSub.OnNext(d);
             }
@@ -113,12 +135,13 @@ public class FullBodyDeviceControl: BackgroundService
 
         await policy.ExecuteAsync(async cancellationToken =>
         {
-            var x = _statusClient.ListenStatus(new Empty()).ResponseStream.ReadAllAsync(cancellationToken);
+            var x = _statusClient
+                .ListenStatus(new Empty(), cancellationToken: cancellationToken).ResponseStream
+                .ReadAllAsync(cancellationToken);
             _logger.LogInformation("connected to device");
-
-            await foreach (var d in x.WithCancellation(token))
+            await foreach (var ss in x)
             {
-                _deviceStatusSub.OnNext(d);
+                await _statusChannel.Writer.WriteAsync(ss, cancellationToken);
             }
         }, token);
     }
@@ -151,7 +174,8 @@ public class FullBodyDeviceControl: BackgroundService
 
     private IObservable<DeviceStatus> InitDeviceStatus()
     {
-        return _deviceStatusSub.AsObservable().Window(TimeSpan.FromSeconds(1)).Switch().Publish().RefCount();
+        return _statusChannel.Reader.ReadAllAsync().ToObservable();
+        // return _deviceStatusSub.AsObservable().Publish().RefCount();
     }
 
     private void PanicIfNotOk(CmdResp resp)
