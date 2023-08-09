@@ -126,7 +126,7 @@ export const PatientRecords: FC<{}> = () => {
       title: "检查项目",
       dataIndex: "protocols",
       key: "protocols",
-      width: 150,
+      width: 140,
       render: (protocols: StudyProtocolItem[]) => {
         const content = protocols
           .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.name) : ""))
@@ -144,7 +144,7 @@ export const PatientRecords: FC<{}> = () => {
       title: "受检时间",
       dataIndex: "createdAt",
       key: "createdAt",
-      width: 160,
+      width: 180,
       render: (createdAt) => {
         return (
           <div>
@@ -185,7 +185,9 @@ export const PatientRecords: FC<{}> = () => {
         return (
           <div>
             <Button
+              style={{ width: "56px" }}
               type="link"
+              size="large"
               onClick={() => {
                 setOpenDetail(true)
                 setStudyIds({
@@ -219,7 +221,9 @@ export const PatientRecords: FC<{}> = () => {
               }}
               cancelText="取消"
             >
-              <Button type="link">删除</Button>
+              <Button type="link" size="large" style={{ width: "56px" }}>
+                删除
+              </Button>
             </Popconfirm>
           </div>
         )

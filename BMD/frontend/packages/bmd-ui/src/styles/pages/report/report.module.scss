@@ -6,9 +6,13 @@
   color: rgba(0, 0, 0, 0.9);
   font-size: 1.6rem;
   .left {
-    width: 28rem;
+    width: 44rem;
     height: 100%;
     background: white;
+    .info {
+      margin: 1.6rem 0.8rem;
+      border-bottom: 1px solid #e7e7e7;
+    }
   }
   .content {
     flex: 1;
@@ -17,10 +21,6 @@
     .container {
       flex: 1;
       height: 100%;
-      .info {
-        background: white;
-        border-radius: 6px;
-      }
       .preview {
         flex: 1;
         background: white;
@@ -70,14 +70,16 @@
   }
   .list {
     .item {
-      width: 50%;
-      margin-bottom: 2.4rem;
+      margin-bottom: 1.2rem;
       &:last-child {
         margin-bottom: 0;
       }
       .title {
         width: 20rem;
         color: rgba(0, 0, 0, 0.4);
+      }
+      .desc {
+        flex: 1;
       }
     }
   }
