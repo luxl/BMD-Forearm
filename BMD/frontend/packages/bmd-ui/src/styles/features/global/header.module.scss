@@ -30,29 +30,40 @@
       }
     }
   }
-  .user {
-    cursor: pointer;
-    border-radius: 50%;
-    background: rgba(217, 225, 255, 1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    .userAvatar {
-      padding: 5px 9px;
-      border-radius: 50px;
-      font-size: 1.4rem;
-      background: $main;
-      display: flex;
-      color: #fff;
+  .right {
+    .help {
+      cursor: pointer;
+      color: white;
+      font-size: 3.2rem;
+      margin-right: 2.4rem;
     }
-    .userIcon {
+    .user {
+      cursor: pointer;
+      border-radius: 50%;
+      background: rgba(217, 225, 255, 1);
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 3.2rem;
-      height: 3.2rem;
+      .userAvatar {
+        padding: 5px 9px;
+        border-radius: 50px;
+        font-size: 1.4rem;
+        background: $main;
+        display: flex;
+        color: #fff;
+      }
+      .userIcon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 3.2rem;
+        height: 3.2rem;
+      }
     }
   }
+}
+.modal {
+  padding: 1.6rem 2.4rem;
 }
 :global {
   .ant-dropdown
