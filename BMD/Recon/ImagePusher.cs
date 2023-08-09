@@ -39,9 +39,10 @@ public class ImagePusher
                 await UploadDoubleEnergyImage(db, _config, img);
             }, 
             e =>
-        {
-            _logger.LogError("BmdImageStream failed with exception: {E}", e);
-        }, () => {Console.WriteLine("bmd image stream completed");});
+            {
+                _logger.LogError("BmdImageStream failed with exception: {E}", e);
+            }, () => {Console.WriteLine("bmd image stream completed");}
+        );
     }
 
     private async Task UploadDoubleEnergyImage(BmdDb db, IConfiguration config, DoubleEnergyImage image)

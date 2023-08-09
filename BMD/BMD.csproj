@@ -13,6 +13,7 @@
         <PackageReference Include="BigGustave" Version="1.0.6" />
         <PackageReference Include="CommunityToolkit.HighPerformance" Version="8.2.1" />
         <PackageReference Include="FluentMigrator.Runner" Version="3.3.2" />
+        <PackageReference Include="FSharp.Core" Version="7.0.400" />
         <PackageReference Include="Google.Protobuf" Version="3.23.2" />
         <PackageReference Include="Grpc.AspNetCore.Server.ClientFactory" Version="2.55.0" />
         <PackageReference Include="Grpc.Net.Client" Version="2.55.0" />
@@ -88,6 +89,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Database\Database.csproj" />
+      <ProjectReference Include="..\HQLCache\HQLCache.csproj" />
       <ProjectReference Include="..\HQLHttpLibrary\HQLHttpLibrary.fsproj" />
       <ProjectReference Include="..\Storage\Storage.fsproj" />
     </ItemGroup>
