@@ -5,6 +5,8 @@ using DataModel.Types;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Storage;
+using HQLCache;
+using Microsoft.FSharp.Core;
 
 namespace BMD.Controllers;
 
@@ -15,13 +17,14 @@ public class TestController : ControllerBase
 /*    private readonly ScanTable.ScanTableClient _client;
     private readonly ScanControlService _scanControlService;*/
     private readonly LocalStorage.LocalStorage localStorage;
+    private readonly LRUCache<string, int> cache;
 
     private BmdDb db;
-    public TestController(BmdDb db, /*ScanTable.ScanTableClient client, ScanControlService scanControlService,*/ IConfiguration config)
+    public TestController(BmdDb db, LRUCache<string, int> cache, IConfiguration config)
     {
         this.db = db;
-/*        _client = client;
-        _scanControlService = scanControlService;*/
+        this.cache = cache;
+
         var storePath = config
             .GetSection("Storage")
             .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
@@ -34,24 +37,22 @@ public class TestController : ControllerBase
         ));
 
     }
-/*
-    [HttpGet("get-count")]
-    [AllowAnonymous]
-    public async Task<int> Test()
+    [HttpPost("cache/{key}/{val}")]
+    public async Task<IActionResult> AddCache([FromRoute] string key, [FromRoute] int val)
     {
-        await _scanControlService.Mock();
-        return 0;
+        this.cache.Set(key, val);
+        return Ok();
     }
 
-    [HttpPost("move-table-test")]
-    public async Task ScanTableMoveTest()
+    [HttpGet("cache/{key}")]
+    public async Task<IActionResult> GetCache([FromRoute] string key)
     {
-        var r = await _client.MoveScanTableAsync(new MoveScanTableReq { Position = 8 });
-        Console.WriteLine(r.Code);
+        return Ok(FSharpOption<int>.get_IsNone( cache.Get(key)) ? null : cache.Get(key).Value);
     }
-*/
+
+
     [HttpPost("test")]
-    public async Task<IActionResult> TestDb(CancellationToken cancel)
+    public async Task<IActionResult> TestDb (CancellationToken cancel)
     {
         using var stream = Request.Body;
 
