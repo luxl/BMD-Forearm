@@ -45,7 +45,7 @@ public record ImageMaskAndRoi
 
 public record AnalysisRequest
 {
-    public string Kind { get; init; } = "full";
+    public string Kind { get; init; } = "base";
     public Guid AnalysisId { get; init; }
     public Guid ScanId { get; init; }
     public DoubleEnergyImage Images { get; init; }
@@ -54,6 +54,7 @@ public record AnalysisRequest
 public record MaskAndRoiAnalysisRequest : AnalysisRequest
 {
     public new string Kind => "roi-only";
+    public IImageRoi? ImageRoi { get; init; }
 }
 
 public record BmdParamsAnalysisRequest : AnalysisRequest

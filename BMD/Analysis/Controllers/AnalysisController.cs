@@ -65,10 +65,10 @@ public class AnalysisController: ControllerBase
     }
     
     // 开始roi分析
-    [HttpPost("{analysisId:guid}/scan/{scanId:guid}/roi")]
-    public async Task<bool> StartRoiAnalysis(Guid scanId, Guid analysisId, CancellationToken token)
+    [HttpPost("{analysisId:guid}/scan/{scanId:guid}/{scanType}/roi")]
+    public async Task<bool> StartRoiAnalysis(Guid scanId, Guid analysisId, string scanType, CancellationToken token)
     {
-        var req = await GetRoiReqByScan(scanId, analysisId, token);
+        var req = await GetRoiReqByScan(scanId, analysisId, scanType, token);
         return await _analysisScheduler.StartAnalysis(req);
     }
     
@@ -141,12 +141,12 @@ public class AnalysisController: ControllerBase
         };
     }
 
-    private async Task<AnalysisRequest> GetRoiReqByScan(Guid scanId, Guid aysId, CancellationToken token)
+    private async Task<AnalysisRequest> GetRoiReqByScan(Guid scanId, Guid aysId, string scanType, CancellationToken token)
     {
         var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
         
-        var s = await _db.Scan.Scans.Where(ss => ss.Id == scanId).Select(ss => ss.ScanType).SingleAsync();
-        return s switch
+        // var s = await _db.Scan.Scans.Where(ss => ss.Id == scanId).Select(ss => ss.ScanType).SingleAsync();
+        return scanType switch
         {
             "AtypicalFemurFracture" => _InnerGetDetailRoi<AtypicalFemurFractureRoiReq>(scanId, aysId, img),
             "BiFemur" => _InnerGetDetailRoi<BiFemurRoiReq>(scanId, aysId, img),
@@ -161,7 +161,7 @@ public class AnalysisController: ControllerBase
             "OrthostaticSpine" => _InnerGetDetailRoi<OrthostaticSpineRoiReq>(scanId, aysId, img),
             "RightFemur" => _InnerGetDetailRoi<RightFemurRoiReq>(scanId, aysId, img),
             "SmallAnimal" => _InnerGetDetailRoi<SmallAnimalRoiReq>(scanId, aysId, img),
-            _ => throw new Exception($"unable to parse full-analysis-req, unknown scan type{s}")
+            _ => throw new Exception($"unable to parse full-analysis-req, unknown scan type{scanType}")
         };
     }
 
