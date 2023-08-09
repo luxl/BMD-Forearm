@@ -21,6 +21,9 @@ export const AddOperator: FC<{}> = () => {
 
   const onFinish = (values: any) => {
     values.id = uuid.v4()
+    if (values.detail === undefined) {
+      values.detail = ""
+    }
     const register = async () => {
       return await operatorApiClient.addOperator(values)
     }

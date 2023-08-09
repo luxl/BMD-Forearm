@@ -178,6 +178,7 @@ export const PatientChange: FC<{
         centered
         onOk={handleOk}
         onCancel={handleCancel}
+        maskClosable={false}
       >
         <div className={"patient-registration"}>
           <div className={csn("list flex a-center wrap")}>
@@ -300,9 +301,9 @@ export const PatientChange: FC<{
                     setFormData({ ...formData })
                   }}
                 >
-                  <Radio value={"Yellow"}>黄种人</Radio>
-                  <Radio value={"White"}>白种人</Radio>
-                  <Radio value={"Black"}>黑种人</Radio>
+                  <Radio value={"Yellow"}>亚洲</Radio>
+                  <Radio value={"White"}>欧洲</Radio>
+                  <Radio value={"Black"}>非洲</Radio>
                 </Radio.Group>
               </div>
             </div>

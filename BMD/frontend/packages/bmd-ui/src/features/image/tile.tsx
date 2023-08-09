@@ -20,7 +20,7 @@ import {
 } from "@atoms/viewing/view-template-atoms"
 import { SampleCamera } from "@chongming/imagew/dist/camera"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { D, O, pipe } from "@mobily/ts-belt"
 import { initialSampleCamera } from "./camera-affine"
 import {
@@ -66,7 +66,7 @@ import {
   CurrentMouseEmpowermentAtom,
   UndoRedoAtom,
 } from "@atoms/analysis/analysis-atom"
-import { useHistoryTravel } from "ahooks"
+import { useHistoryTravel, useMutationObserver, useSize } from "ahooks"
 import { CameraRecord } from "@atoms/study/protocol-scan-atom"
 import {
   useObservableCallback,
@@ -94,7 +94,7 @@ const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
 
 // const MPRImageU2DrawableSpect = (gl: WebGL2RenderingContext) =>
-//   new MPRImage(gl, "<u2", OutsideBodyValue.OutSideBodyPetvalue)
+//   new MPRImage(gl, "<u2", OutsideBodyValue.OutSideBodyPetvalue)-
 const MPRImageI2Drawable = (gl: WebGL2RenderingContext) =>
   new MPRImage(gl, "<i2", OutsideBodyValue.OutSideBodyPetvalue)
 // const MPRImageU2DrawableCT = (gl: WebGL2RenderingContext) =>
@@ -324,6 +324,9 @@ export const TileComponent = ({
     20,
   )
 
+  const ref = useRef<HTMLDivElement>(null)
+  const size = useSize(ref)
+
   const tileTransform$ = useObservable(
     (input$) =>
       input$.pipe(
@@ -375,7 +378,7 @@ export const TileComponent = ({
         }),
         filter((x) => !!x),
       ) as Observable<TileTransform>,
-    [gl, camera, tileId],
+    [gl, camera, tileId, refreshConcern, size],
   )
   const tileTransform = useObservableState(tileTransform$)
 
@@ -970,6 +973,7 @@ export const TileComponent = ({
     <div
       data-tile-id={tileId}
       style={{ position: "relative", height: "100%" }}
+      ref={ref}
       onClick={() => {
         // setSelectedTile(this.tileId);
       }}

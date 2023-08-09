@@ -2,6 +2,7 @@ import { mat4, vec2, vec3 } from "gl-matrix"
 import { v2ToV3 } from "./points"
 import { Drag } from "./interaction/drag"
 import { ImageMeta, TileTransform } from "./base"
+import { isInRange } from "./geometry2d/utils"
 
 export const anyNeibor = (n: number) => {
   let x: vec3[] = []
@@ -26,6 +27,7 @@ export const editRoiRegion = ([d, t, m, s, v]: [
       v2ToV3(client),
       t.clientWorld,
     )
+
     const imageAffineInverse = mat4.invert(mat4.create(), m.affine)
     const imageClip = vec3.transformMat4(
       vec3.create(),
@@ -72,8 +74,14 @@ export const editRoiRegion = ([d, t, m, s, v]: [
     anyNeibor(s).forEach((n) => {
       points.forEach((p) => {
         const coord = vec3.add(vec3.create(), p, n).map(Math.round) as vec3
-        const index = coord[0] + coord[2] * shape[0]
-        result[index] = v
+        if (
+          isInRange(0, shape[0])(coord[0]) &&
+          isInRange(0, shape[1])(coord[1]) &&
+          isInRange(0, shape[2])(coord[2])
+        ) {
+          const index = coord[0] + coord[2] * shape[0]
+          result[index] = v
+        }
       })
     })
     return result

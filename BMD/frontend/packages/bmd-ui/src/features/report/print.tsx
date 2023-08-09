@@ -144,10 +144,10 @@ const ReportTemplate: FC<{
           <div className={csn(style.item)}>
             族裔：
             {currenPatientStudyInfo?.race === "Yellow"
-              ? "黄种人"
+              ? "亚洲"
               : currenPatientStudyInfo?.race === "White"
-              ? "白种人"
-              : "黑种人"}
+              ? "欧洲"
+              : "非洲"}
           </div>
           <div className={csn(style.item)}> 年龄：{age}</div>
           <div className={csn(style.item)}>
