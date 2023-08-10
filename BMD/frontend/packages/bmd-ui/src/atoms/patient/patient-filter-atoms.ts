@@ -5,7 +5,12 @@ import { DateTime } from "luxon"
 
 export function emptyFilter(): PatientStudyFilter {
   return {
-    key_word: null, key_type: "name", advanced_filter: null, current_page: 1, page_size: 10
+    key_word: null,
+    key_type: "name",
+    advanced_filter: null,
+    current_page: 1,
+    page_size: 10,
+    order: null
   }
 }
 export const PatientFilterAtom = atom<PatientStudyFilter>(

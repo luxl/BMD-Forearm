@@ -12,6 +12,10 @@ export const PatientStudyFilterSchema = z.object({
   }).nullable().optional(),
   current_page: z.number().positive().int(),
   page_size: z.number().positive().int(),
+  order: z.object({
+    name: z.string(),
+    sort: z.enum(["desc", "asc"])
+  }).nullable()
 })
 
 export type PatientStudyFilter = z.infer<typeof PatientStudyFilterSchema>

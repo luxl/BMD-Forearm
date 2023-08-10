@@ -37,7 +37,7 @@
             return FSharpOption<V>.Some(node.value);
         }
 
-        public V EnsureGet(K key)
+        public V TryGet(K key)
         {
             if (!ContainsKey(key))
             {

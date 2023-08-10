@@ -55,14 +55,11 @@ export const StatusWatcher: FC = () => {
   const status$ = useDeviceStatusR()
 
   useEffect(() => {
-    const s = status$
-      .pipe(distinctUntilChanged((prev, curr) => deepEqual(prev, curr)))
-      .subscribe({
-        next(v) {
-          setStatus(v)
-          setMachineConnect(true)
-        },
-      })
+    const s = status$.subscribe({
+      next(v) {
+        setStatus(v)
+      },
+    })
     const sec = interval(1000)
     const result = status$
       .pipe(
@@ -76,6 +73,8 @@ export const StatusWatcher: FC = () => {
         if (v === 0) {
           setStatus(undefined)
           setMachineConnect(false)
+        } else {
+          setMachineConnect(true)
         }
       },
     })
@@ -100,7 +99,9 @@ export const StatusWatcher: FC = () => {
             </div>
           }
         >
-          <div className={style.item}>
+          <div
+            className={csn(style.item, !isMachineConnect ? style.error : "")}
+          >
             <BulbIcon />
           </div>
         </Popover>
@@ -121,9 +122,7 @@ export const StatusWatcher: FC = () => {
           </div>
         </Popover>
         <Popover>
-          <div
-            className={csn(style.item, !isMachineConnect ? style.error : "")}
-          >
+          <div className={csn(style.item)}>
             <NetworkIcon />
           </div>
         </Popover>
