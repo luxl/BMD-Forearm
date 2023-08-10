@@ -1,5 +1,6 @@
 using BMD.Analysis.AnalysisType;
 using BMD.Recon;
+using JsonSubTypes;
 using MessagePack;
 
 namespace BMD.Analysis;
@@ -25,6 +26,8 @@ public record ImageMask
 [Union(10, typeof(OrthostaticSpineRoi))]
 [Union(11, typeof(RightFemurRoi))]
 [Union(12, typeof(SmallAnimalRoi))]
+[Newtonsoft.Json.JsonConverter(typeof(JsonSubtypes), "Kind")]
+[JsonSubtypes.KnownSubType(typeof(LeftFemurRoi), "left-femur-roi")]
 public interface IImageRoi
 {
     public string Kind { get; init; }

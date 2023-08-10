@@ -22,6 +22,7 @@
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
+        <PackageReference Include="JsonSubTypes" Version="2.0.1" />
         <PackageReference Include="linq2db" Version="5.2.1" />
         <PackageReference Include="linq2db.AspNet" Version="5.2.1" />
         <PackageReference Include="linq2db.PostgreSQL" Version="5.2.1" />

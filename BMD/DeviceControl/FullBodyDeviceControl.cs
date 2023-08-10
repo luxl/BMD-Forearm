@@ -41,7 +41,7 @@ public class FullBodyDeviceControl: BackgroundService
     private readonly Channel<DeviceStatus> _statusChannel = Channel.CreateBounded<DeviceStatus>(new BoundedChannelOptions(16)
     {
         AllowSynchronousContinuations = false,
-        SingleReader = true,
+        SingleReader = false,
         SingleWriter = true,
         FullMode = BoundedChannelFullMode.DropOldest
     });
@@ -141,7 +141,8 @@ public class FullBodyDeviceControl: BackgroundService
             _logger.LogInformation("connected to device");
             await foreach (var ss in x)
             {
-                await _statusChannel.Writer.WriteAsync(ss, cancellationToken);
+                _deviceStatusSub.OnNext(ss);   
+                // await _statusChannel.Writer.WriteAsync(ss, cancellationToken);
             }
         }, token);
     }
@@ -174,8 +175,8 @@ public class FullBodyDeviceControl: BackgroundService
 
     private IObservable<DeviceStatus> InitDeviceStatus()
     {
-        return _statusChannel.Reader.ReadAllAsync().ToObservable();
-        // return _deviceStatusSub.AsObservable().Publish().RefCount();
+        // return _statusChannel.Reader.ReadAllAsync().ToObservable();
+        return _deviceStatusSub.AsObservable().Publish().RefCount();
     }
 
     private void PanicIfNotOk(CmdResp resp)
