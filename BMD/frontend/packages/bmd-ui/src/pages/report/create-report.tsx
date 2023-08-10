@@ -41,15 +41,10 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
         </div>
         <Template />
       </div>
-      <div className={csn(style.content, "flex a-center")}>
-        <div className={csn(style.container, "flex column j-between")}>
-          <div className={style.preview}>
-            <Preview />
-          </div>
+      <div className={csn(style.content)}>
+        <div className={style.preview}>
+          <Preview />
         </div>
-        {/* <div className={style.right}>
-        <PrintParams />
-      </div> */}
       </div>
     </div>
   )

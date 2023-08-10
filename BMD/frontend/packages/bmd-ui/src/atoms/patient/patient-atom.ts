@@ -70,6 +70,9 @@ export const PatientAsyncAtom = atom(
       const orderData = doFilter(patientItemSchema)
       let orderName = (k: SimpleKeyGetter<z.infer<typeof patientItemSchema>>) => k.name
       match(filter.order.name)
+        .with("pid", () => {
+          orderName = (k: SimpleKeyGetter<z.infer<typeof patientItemSchema>>) => k.id
+        })
         .with("currentSex", () => {
           orderName = (k: SimpleKeyGetter<z.infer<typeof patientItemSchema>>) => k.currentSex
         })
@@ -86,7 +89,9 @@ export const PatientAsyncAtom = atom(
         filter.order.sort === "desc"
           ? orderData.OrderByDesc(orderName).Done()
           : orderData.OrderBy(orderName).Done()
-      data.OrderBy = doOrder.OrderBy
+      if (filter.order.sort !== "default") {
+        data.OrderBy = doOrder.OrderBy
+      }
     }
     try {
       await sleep(0.15)

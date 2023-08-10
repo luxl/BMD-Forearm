@@ -18,15 +18,11 @@
     flex: 1;
     height: 100%;
     padding: 2.4rem;
-    .container {
-      flex: 1;
-      height: 100%;
-      .preview {
-        flex: 1;
-        background: white;
-        margin-top: 2.4rem;
-        border-radius: 6px;
-      }
+    overflow: hidden;
+    .preview {
+      background: white;
+      border-radius: 6px;
+      padding: 2.4rem;
     }
     .right {
       margin-left: 2.4rem;
@@ -85,33 +81,36 @@
   }
 }
 .previewComponent {
-  padding: 2.4rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100%;
+  position: relative;
+  height: calc(100% - 4.8rem);
+  .pageBox {
+    height: calc(100vh - 25rem);
+    border: 1px solid #e7e7e7;
+    width: 100%;
+    padding: 1.6rem;
+    overflow: auto;
+  }
   .page {
-    width: 19.6vw;
-    height: 100%;
     position: relative;
     display: flex;
     flex-direction: column;
-    margin: 2.4rem;
     border: 1px solid #e7e7e7;
-    overflow: hidden;
+    margin: 0 auto;
     .pageContent {
       flex: 1;
       height: 100%;
+      padding-bottom: 0;
     }
     .part {
+      position: relative;
       background: white;
       padding: 0.8rem 1.6rem;
-      z-index: 1;
-      position: absolute;
       width: 100%;
-      left: 0;
-      bottom: 0;
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
       .partItem {
         height: 4rem;
         .title {
@@ -137,6 +136,21 @@
       }
     }
   }
+  .slider {
+    position: fixed;
+    height: 10rem;
+    width: 4rem;
+    right: 7rem;
+    top: 12rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    .icon {
+      color: #8d8585;
+      margin-top: 0.8rem;
+    }
+  }
 }
 .print {
   position: relative;
@@ -150,8 +164,6 @@
   }
   .printImg {
     position: absolute;
-    transform: scale(0.5);
-    margin-top: 11%;
   }
 }
 .printParams {
@@ -259,8 +271,6 @@
   }
 }
 .reportTemplate {
-  min-width: 64rem;
-  min-height: 84.2rem;
   font-size: 1.2rem;
   line-height: inherit;
   padding: 2rem 2.4rem;

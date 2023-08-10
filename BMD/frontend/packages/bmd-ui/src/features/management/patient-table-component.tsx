@@ -1,5 +1,9 @@
-import { DownOutlined, UpOutlined } from "@ant-design/icons"
 import { patientApiClient } from "@api/patient-api"
+import DownOutlinedIcon from "@assets/icons/management/down-outlined.svg"
+import FemaleIcon from "@assets/icons/management/female.svg"
+import MaleIcon from "@assets/icons/management/male.svg"
+import OtherIcon from "@assets/icons/management/other.svg"
+import UpOutlinedIcon from "@assets/icons/management/up-outlined.svg"
 import {
   PatientAsyncAtom,
   PatientAtom,
@@ -26,6 +30,7 @@ import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import { PatientChange } from "./patient-change"
+import { CaretUpOutlined, CaretDownOutlined } from "@ant-design/icons"
 
 type DataType = PatientStudyItem & {
   key: React.Key
@@ -104,21 +109,31 @@ export const PatientTableComponent: FC<{}> = () => {
           "flex column a-center",
         )}
       >
-        <UpOutlined
-          className={filter.order?.sort === "desc" ? style.active : ""}
-        />
-        <DownOutlined
-          className={filter.order?.sort === "asc" ? style.active : ""}
-        />
+        <div className={filter.order?.sort === "asc" ? style.active : ""}>
+          <CaretUpOutlined />
+        </div>
+        <div className={filter.order?.sort === "desc" ? style.active : ""}>
+          <CaretDownOutlined />
+        </div>
       </div>
     )
   }
   const columns: ColumnsType<DataType> = [
     {
-      title: "PID",
+      title: () => {
+        return (
+          <div
+            className={csn(style.columnItem, "flex a-center ")}
+            onClick={() => sort("pid")}
+          >
+            PID
+            <SortComponent param="pid" />
+          </div>
+        )
+      },
       dataIndex: "id",
       key: "id",
-      width: "18%",
+      width: "20.4%",
       render: (id) => {
         return (
           <Tooltip title={id}>
@@ -133,7 +148,7 @@ export const PatientTableComponent: FC<{}> = () => {
       title: () => {
         return (
           <div
-            className={csn(style.columnItem, "flex a-center")}
+            className={csn(style.columnItem, "flex a-center ")}
             onClick={() => sort("name")}
           >
             姓名
@@ -143,6 +158,10 @@ export const PatientTableComponent: FC<{}> = () => {
       },
       dataIndex: "name",
       key: "name",
+      width: "11.2%",
+      render: (name) => {
+        return <div className="ellipsis">{name}</div>
+      },
     },
     {
       title: () => {
@@ -158,13 +177,16 @@ export const PatientTableComponent: FC<{}> = () => {
       },
       dataIndex: "currentSex",
       key: "currentSex",
+      width: "8.8%",
       render: (sex) => {
         return (
           <div>
             {match(sex)
-              .with("Male", () => "M")
-              .with("Female", () => "F")
-              .otherwise(() => "Other")}
+              .with("Male", () => <MaleIcon />)
+              .with("Female", () => <FemaleIcon />)
+              .otherwise(() => (
+                <OtherIcon />
+              ))}
           </div>
         )
       },
@@ -183,6 +205,7 @@ export const PatientTableComponent: FC<{}> = () => {
       },
       dataIndex: "birthday",
       key: "birthday",
+      width: "14.4%",
       render: (birthday) => {
         return <div>{DateTime.fromISO(birthday).toFormat("yyyy/LL/dd")}</div>
       },
@@ -201,7 +224,7 @@ export const PatientTableComponent: FC<{}> = () => {
       },
       dataIndex: "registerTime",
       key: "registerTime",
-      width: "22%",
+      width: "20.8%",
       render: (registerTime) => {
         return (
           <div>
@@ -213,12 +236,12 @@ export const PatientTableComponent: FC<{}> = () => {
     {
       title: "操作",
       key: "control",
-      width: 140,
+      width: "14.4%",
       render: (_, record) => {
         return (
           <div>
             <Button
-              style={{ width: "56px" }}
+              style={{ width: "45%" }}
               type="link"
               size="large"
               onClick={() => {
@@ -244,7 +267,7 @@ export const PatientTableComponent: FC<{}> = () => {
               }}
               cancelText="取消"
             >
-              <Button style={{ width: "56px" }} type="link" size="large">
+              <Button style={{ width: "45%" }} type="link" size="large">
                 删除
               </Button>
             </Popconfirm>
@@ -258,12 +281,12 @@ export const PatientTableComponent: FC<{}> = () => {
     if (filter.order?.name === classify) {
       filter.order.sort = match(filter.order.sort)
         .with("asc", () => "desc")
-        .with("desc", () => "asc")
-        .otherwise(() => "desc") as "asc" | "desc"
+        .with("desc", () => "default")
+        .otherwise(() => "asc") as "asc" | "desc"
     } else {
       filter.order = {
         name: classify,
-        sort: "desc",
+        sort: "asc",
       }
     }
     setFilter({ ...filter })
