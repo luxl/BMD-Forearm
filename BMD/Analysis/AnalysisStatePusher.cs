@@ -1,42 +1,7 @@
 using System.Reactive.Linq;
-using BMD.Analysis.AnalysisType;
 using BMD.SignalRHub;
-using MessagePack;
 
 namespace BMD.Analysis;
-
-record FullAysBusyStateResp<T> : FullAysBusyState where T: IImageRoi
-{
-    [SerializationConstructor]
-    public FullAysBusyStateResp (FullAysBusyState state, T roi)
-    {
-        AnalysisId = state.AnalysisId;
-        ScanId = state.ScanId;
-        AnalysisDate = state.AnalysisDate;
-        ImageMask = state.ImageMask;
-        ImageRoi = roi;
-    }
-    public new T? ImageRoi { get; init; }
-}
-
-record FullAysSucceedStateResp<T1, T2> : FullAysSuccessState 
-    where T1 : IImageRoi 
-    where T2 : AnalysisResult
-{
-    [SerializationConstructor]
-    public FullAysSucceedStateResp(FullAysSuccessState state, T1 roi, T2 result)
-    {
-        AnalysisId = state.AnalysisId;
-        ScanId = state.ScanId;
-        AnalysisDate = state.AnalysisDate;
-        ImageMask = state.ImageMask;
-        ImageRoi = roi;
-        AnalysisResult = result;
-    }
-    
-    public new T1? ImageRoi { get; init; }
-    public new T2? AnalysisResult { get; init; }
-}
 
 public class AnalysisStatePusher
 {
