@@ -14,7 +14,7 @@ export const PatientStudyFilterSchema = z.object({
   page_size: z.number().positive().int(),
   order: z.object({
     name: z.string(),
-    sort: z.enum(["desc", "asc"])
+    sort: z.enum(["desc", "asc", "default"])
   }).nullable()
 })
 

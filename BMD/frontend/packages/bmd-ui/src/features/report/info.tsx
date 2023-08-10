@@ -58,12 +58,6 @@ export const Info: FC<{}> = () => {
           </div>
         </div>
         <div className={csn(style.item, "flex a-center")}>
-          <div className={style.title}>检查项目名称</div>
-          <div className={style.desc}>
-            {projectName ? projectName.join(" + ") : "-"}
-          </div>
-        </div>
-        <div className={csn(style.item, "flex a-center")}>
           <div className={style.title}>检查登记时间</div>
           <div className={style.desc}>
             {currentStudyInfo && currentStudyInfo.createdAt

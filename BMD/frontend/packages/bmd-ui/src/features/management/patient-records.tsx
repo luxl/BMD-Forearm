@@ -126,7 +126,7 @@ export const PatientRecords: FC<{}> = () => {
       title: "检查项目",
       dataIndex: "protocols",
       key: "protocols",
-      width: 140,
+      width: "26%",
       render: (protocols: StudyProtocolItem[]) => {
         const content = protocols
           .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.name) : ""))
@@ -144,7 +144,7 @@ export const PatientRecords: FC<{}> = () => {
       title: "受检时间",
       dataIndex: "createdAt",
       key: "createdAt",
-      width: 180,
+      width: "23%",
       render: (createdAt) => {
         return (
           <div>
@@ -157,6 +157,7 @@ export const PatientRecords: FC<{}> = () => {
       title: "受检年龄",
       dataIndex: "patientAge",
       key: "patientAge",
+      width: "11.4%",
       render: (age) => {
         return <div>{age + "Y"}</div>
       },
@@ -165,6 +166,7 @@ export const PatientRecords: FC<{}> = () => {
       title: "身高",
       dataIndex: "patientHight",
       key: "patientHight",
+      width: "11.1%",
       render: (patientHight) => {
         return <div>{patientHight + "cm"}</div>
       },
@@ -173,6 +175,7 @@ export const PatientRecords: FC<{}> = () => {
       title: "体重",
       dataIndex: "patientWeight",
       key: "patientWeight",
+      width: "11.1%",
       render: (patientWeight) => {
         return <div>{patientWeight + "kg"}</div>
       },
@@ -180,12 +183,12 @@ export const PatientRecords: FC<{}> = () => {
     {
       title: "操作",
       key: "control",
-      width: 140,
+      width: "16.4%",
       render: (_, record) => {
         return (
           <div>
             <Button
-              style={{ width: "56px" }}
+              style={{ width: "45%" }}
               type="link"
               size="large"
               onClick={() => {
@@ -221,7 +224,7 @@ export const PatientRecords: FC<{}> = () => {
               }}
               cancelText="取消"
             >
-              <Button type="link" size="large" style={{ width: "56px" }}>
+              <Button type="link" size="large" style={{ width: "45%" }}>
                 删除
               </Button>
             </Popconfirm>
