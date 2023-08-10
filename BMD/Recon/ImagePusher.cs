@@ -41,8 +41,8 @@ public class ImagePusher
                 var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
 
                 // save to cache
-                imageCache.DoubleEnergyImageCache().Set(img.LowEnergyImage.ImageMeta.Image.Id,img.LowEnergyImage);
-                imageCache.DoubleEnergyImageCache().Set(img.HighEnergyImage.ImageMeta.Image.Id, img.HighEnergyImage);
+                imageCache.BmdImageCache.Set(img.LowEnergyImage.ImageMeta.Image.Id,img.LowEnergyImage);
+                imageCache.BmdImageCache.Set(img.HighEnergyImage.ImageMeta.Image.Id, img.HighEnergyImage);
 
                 // save to db 
                 await UploadDoubleEnergyImage(db, _config, img);

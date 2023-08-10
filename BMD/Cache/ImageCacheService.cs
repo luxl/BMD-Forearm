@@ -5,16 +5,17 @@ namespace BMD.Cache
 {
     public class ImageCacheService
     {
-        private readonly LRUCache<Guid, BmdImage> doubleEnergyImageCache;
+        private readonly LRUCache<Guid, BmdImage> _doubleEnergyImageCache;
+        public LRUCache<Guid, BmdImage> BmdImageCache => _doubleEnergyImageCache;
         public ImageCacheService(IConfiguration config) 
         {
             var doubleEnergyImageCacheCapacity = config.GetSection("Cache").GetValue<int>("DoubleEnergyImageCacheCapacity");
 
-            doubleEnergyImageCache = new LRUCache<Guid, BmdImage>(doubleEnergyImageCacheCapacity);
+            _doubleEnergyImageCache = new LRUCache<Guid, BmdImage>(doubleEnergyImageCacheCapacity);
         }
-        public LRUCache<Guid, BmdImage> DoubleEnergyImageCache() {
-            return doubleEnergyImageCache;
-        }
+        // public LRUCache<Guid, BmdImage> DoubleEnergyImageCache() {
+        //     return _doubleEnergyImageCache;
+        // }
     }
 
 }

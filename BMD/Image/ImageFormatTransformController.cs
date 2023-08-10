@@ -21,7 +21,7 @@ public class ImageFormatTransformController : ControllerBase
         var highEnergyImage = await _queryService.GetHighEnergyImageByScanId(scanId, cancel);
         var shape = highEnergyImage.ImageMeta.Shape;
 
-        var result = _imageFormatTransform.ToPNG(highEnergyImage.ImageData, 0, 300, shape.Z, shape.X, cancel);
+        var result = await _imageFormatTransform.ToPNG(highEnergyImage.ImageData, 0, 300, shape.Z, shape.X, cancel);
 
         return File(result, "image/png");
     }
