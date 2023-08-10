@@ -11,10 +11,10 @@ namespace BMD.Cache
             var doubleEnergyImageCacheCapacity = config.GetSection("Cache").GetValue<int>("DoubleEnergyImageCacheCapacity");
 
             doubleEnergyImageCache = new LRUCache<Guid, BmdImage>(doubleEnergyImageCacheCapacity);
-
         }
         public LRUCache<Guid, BmdImage> DoubleEnergyImageCache() {
             return doubleEnergyImageCache;
         }
     }
+
 }
