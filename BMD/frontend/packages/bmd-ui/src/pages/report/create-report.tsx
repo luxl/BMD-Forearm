@@ -8,15 +8,17 @@ import { Info } from "@features/report/info"
 import { Preview } from "@features/report/preview"
 import { Template } from "@features/report/template"
 import style from "@styles/pages/report/report.module.scss"
+import { Spin } from "antd"
 import csn from "classnames"
 import { useAtom } from "jotai"
-import { FC, useEffect } from "react"
+import { FC, useEffect, useState } from "react"
 
 export const Report: FC<{ studyId: string }> = ({ studyId }) => {
   const [currentPatientInfo, setCurrentPatientInfo] = useAtom(
     CurrentPatientInfoAtom,
   )
   const [currentStudyInfo, setCurrentStudyInfo] = useAtom(CurrentStudyInfoAtom)
+  const [spinning, setSpinning] = useState(true)
 
   useEffect(() => {
     const getStudyItem = async () => {
@@ -29,23 +31,26 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
           .getPatient({ params: { id: data.patientId } })
           .then(setCurrentPatientInfo)
           .catch((err) => console.log(err.message))
+        setSpinning(false)
       })
       .catch((err) => console.log(err.message))
   }, [studyId])
 
   return (
-    <div className={csn(style.main, "flex a-center")}>
-      <div className={style.left}>
-        <div className={style.info}>
-          <Info />
+    <Spin size="large" tip="加载中..." spinning={spinning}>
+      <div className={csn(style.main, "flex a-center")}>
+        <div className={style.left}>
+          <div className={style.info}>
+            <Info />
+          </div>
+          <Template />
         </div>
-        <Template />
-      </div>
-      <div className={csn(style.content)}>
-        <div className={style.preview}>
-          <Preview />
+        <div className={csn(style.content)}>
+          <div className={style.preview}>
+            <Preview />
+          </div>
         </div>
       </div>
-    </div>
+    </Spin>
   )
 }
