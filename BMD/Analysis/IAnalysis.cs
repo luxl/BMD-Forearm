@@ -1,5 +1,6 @@
 using BMD.Analysis.AnalysisType;
 using BMD.Recon;
+using JsonSubTypes;
 using MessagePack;
 
 namespace BMD.Analysis;
@@ -25,6 +26,8 @@ public record ImageMask
 [Union(10, typeof(OrthostaticSpineRoi))]
 [Union(11, typeof(RightFemurRoi))]
 [Union(12, typeof(SmallAnimalRoi))]
+[Newtonsoft.Json.JsonConverter(typeof(JsonSubtypes), "Kind")]
+[JsonSubtypes.KnownSubType(typeof(LeftFemurRoi), "left-femur-roi")]
 public interface IImageRoi
 {
     public string Kind { get; init; }
@@ -45,7 +48,7 @@ public record ImageMaskAndRoi
 
 public record AnalysisRequest
 {
-    public string Kind { get; init; } = "full";
+    public string Kind { get; init; } = "base";
     public Guid AnalysisId { get; init; }
     public Guid ScanId { get; init; }
     public DoubleEnergyImage Images { get; init; }
@@ -54,6 +57,7 @@ public record AnalysisRequest
 public record MaskAndRoiAnalysisRequest : AnalysisRequest
 {
     public new string Kind => "roi-only";
+    public IImageRoi? ImageRoi { get; init; }
 }
 
 public record BmdParamsAnalysisRequest : AnalysisRequest

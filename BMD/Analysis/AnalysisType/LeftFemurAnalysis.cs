@@ -27,6 +27,7 @@ public record LeftFemurRoi: IImageRoi
 {
     public new string Kind { get; init; } = "left-femur-roi";
     public Guid RoiId { get; init; }
+    public string TestLeftFemur { get; init; }
 }
 
 /// <summary>

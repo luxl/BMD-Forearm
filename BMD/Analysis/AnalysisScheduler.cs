@@ -317,7 +317,7 @@ public class AnalysisScheduler
         catch (Exception e)
         {
             var ee = new Exception($"Analysis Failed for scan {request.ScanId}", e);
-            _logger.LogError("Analysis Failed for scan {S}, exception: {E}",request.ScanId, e);
+            _logger.LogError("Analysis Failed for scan {S}, exception: {E}",request.ScanId.ToString(), e);
 
             state = isPartOfFull switch
             {
