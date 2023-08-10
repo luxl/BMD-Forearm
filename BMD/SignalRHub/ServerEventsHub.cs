@@ -11,7 +11,7 @@ public class ServerEventsHub: Hub
 {
 }
 
-[AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Interface)]
 public class SignalRSubjectAttribute : Attribute
 {
     public string Subject { get; }
@@ -33,7 +33,7 @@ public class EventNotificator: INotifyEvent
 
     public async Task Notify<T>(T e)
     {
-        var attr = Attribute.GetCustomAttributes(typeof(T)).Single(t => t is SignalRSubjectAttribute);
+        var attr = Attribute.GetCustomAttributes(typeof(T)).SingleOrDefault(t => t is SignalRSubjectAttribute);
         var subject = attr switch
         {
             SignalRSubjectAttribute a => a.Subject,

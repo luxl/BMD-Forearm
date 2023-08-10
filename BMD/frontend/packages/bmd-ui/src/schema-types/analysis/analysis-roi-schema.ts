@@ -23,6 +23,8 @@ export const BaseRoiSchema = z
   })
   .extend(_RoiBase.shape)
 
+export type BaseRoi = z.infer<typeof BaseRoiSchema>
+
 export const LeftFemurRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["left-femur-roi"]),
@@ -42,10 +44,3 @@ export const ImageRoiSchema = z.discriminatedUnion("Kind", [
 ])
 
 export type ImageRoi = z.infer<typeof ImageRoiSchema>
-
-export const ImageMaskAndRoiSchema = z.object({
-  ImageMask: ImageMaskSchema.nullable(),
-  ImageRoi: ImageRoiSchema.nullable(),
-})
-
-export type ImageMaskAndRoi = z.infer<typeof ImageMaskAndRoiSchema>

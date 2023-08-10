@@ -1,8 +1,10 @@
-import { any, z } from "zod"
+import { z } from "zod"
 import { luxonDate } from "@schema/custom-schema"
-import * as assert from "assert"
-import { ImageMaskAndRoiSchema } from "@schema/analysis/analysis-roi-schema.ts"
 import { AnalysisResultSchema } from "@schema/analysis/analysis-result-schema.ts"
+import {
+  ImageMaskSchema,
+  ImageRoiSchema,
+} from "@schema/analysis/analysis-roi-schema.ts"
 
 export const AnalysisStateKindSchema = z.enum([
   "base-ays-state",
@@ -44,10 +46,25 @@ export const FullAysFetchingStateSchema = z
 
 export type FullAysFetchingState = z.infer<typeof FullAysFetchingStateSchema>
 
+const ShitImageRoiSchema = z
+  .tuple([z.number(), ImageRoiSchema])
+  .transform((v) => v[1])
+  .pipe(ImageRoiSchema)
+  .nullable()
+
+const ShitResultSchema = z
+  .tuple([z.number(), AnalysisResultSchema])
+  .transform((v) => v[1])
+  .pipe(AnalysisResultSchema)
+  .nullable()
+
+export type ShitImageRoi = z.infer<typeof ShitImageRoiSchema>
+
 export const FullAysBusyStateSchema = z
   .object({
     Kind: AnalysisStateKindSchema.extract(["full-ays-busy"]),
-    ImageMaskAndRoi: ImageMaskAndRoiSchema.nullable(),
+    ImageMask: ImageMaskSchema.nullable(),
+    ImageRoi: ShitImageRoiSchema,
   })
   .extend(_BaseSchema.shape)
 
@@ -56,8 +73,9 @@ export type FullAysBusyState = z.infer<typeof FullAysBusyStateSchema>
 export const FullAysSuccessStateSchema = z
   .object({
     Kind: AnalysisStateKindSchema.extract(["full-ays-ok"]),
-    ImageMaskAndRoi: ImageMaskAndRoiSchema.nullable(),
-    AnalysisResult: AnalysisResultSchema.nullable(),
+    ImageMask: ImageMaskSchema.nullable(),
+    ImageRoi: ShitImageRoiSchema,
+    AnalysisResult: ShitResultSchema,
   })
   .extend(_BaseSchema.shape)
 
@@ -92,7 +110,7 @@ export const ParamOnlyAysBusyStateSchema = z
 export const ParamOnlyAysSucceedStateSchema = z
   .object({
     Kind: AnalysisStateKindSchema.extract(["params-ays-ok"]),
-    AnalysisResult: AnalysisResultSchema.nullable(),
+    AnalysisResult: ShitResultSchema,
   })
   .extend(_BaseSchema.shape)
 

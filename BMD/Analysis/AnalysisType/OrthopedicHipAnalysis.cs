@@ -15,14 +15,16 @@ public record OrthopedicHipFullReq : FullAnalysisRequest
     
 }
 
-public record OrthopedicHipAysResult : AnalysisResult
+public record OrthopedicHipAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = "orthopedic-hip-result";
+    public Guid AnalysisId { get; init; }
 }
 
-public record OrthopedicHipRoi : ImageRoi
+public record OrthopedicHipRoi : IImageRoi
 {
     public new string Kind { get; init; } = "orthopedic-hip-roi";
+    public Guid RoiId { get; init; }
 }
 
 /// <summary>
@@ -35,7 +37,7 @@ public class OrthopedicHipAnalysis: IAnalysis
         throw new NotImplementedException();
     }
 
-    public async Task<AnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
+    public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
         throw new NotImplementedException();
     }

@@ -11,12 +11,12 @@ namespace BMD.Analysis;
 public class AnalysisScheduler
 {
     private readonly IServiceScopeFactory _serviceScopeFactory;
-    private readonly ConcurrentDictionary<Guid, AnalysisState?> _analysisStates = new();  // key is scanId, not analysisId
+    private readonly ConcurrentDictionary<Guid, IAnalysisState?> _analysisStates = new();  // key is scanId, not analysisId
     // private readonly BmdDb _db;
     private readonly ILogger<AnalysisScheduler> _logger;
     private readonly Subject<AnalysisState> _stateSub = new();
     private readonly Subject<AnalysisRequest> _reqSub = new();
-    public IObservable<AnalysisState> AnalysisStateStream { get; }
+    public IObservable<IAnalysisState> AnalysisStateStream { get; }
 
     public AnalysisScheduler(ILogger<AnalysisScheduler> logger, IServiceScopeFactory serviceScopeFactory)
     {
@@ -24,6 +24,10 @@ public class AnalysisScheduler
         _logger = logger;
         _serviceScopeFactory = serviceScopeFactory;
         AnalysisStateStream = _AnalysisStateStream();
+        AnalysisStateStream.Subscribe(s =>
+        {
+            _analysisStates.AddOrUpdate(s.ScanId, _ => s, (k, v) => s);
+        });
     }
 
     public IAnalysis GetAnalyzerByRequest(AnalysisRequest request)
@@ -48,7 +52,7 @@ public class AnalysisScheduler
         };
     }
 
-    public AnalysisState? GetAnalysisStateByScanId(Guid scanId)
+    public IAnalysisState? GetAnalysisStateByScanId(Guid scanId)
     {
         _analysisStates.TryGetValue(scanId, out var state);
         return state;
@@ -61,7 +65,7 @@ public class AnalysisScheduler
         return true;
     }
 
-    private IObservable<AnalysisState> _AnalysisStateStream()
+    private IObservable<IAnalysisState> _AnalysisStateStream()
     {
         var s = _reqSub.Select(r => _Start(r).ToObservable())
             .Switch()
@@ -71,7 +75,7 @@ public class AnalysisScheduler
         return s;
     }
 
-    private async IAsyncEnumerable<AnalysisState> _Start(AnalysisRequest request)
+    private async IAsyncEnumerable<IAnalysisState> _Start(AnalysisRequest request)
     {
         var states = request switch
         {
@@ -149,9 +153,9 @@ public class AnalysisScheduler
         };
     }
     
-    private async IAsyncEnumerable<AnalysisState> _StartFullAnalysis(FullAnalysisRequest request)
+    private async IAsyncEnumerable<IAnalysisState> _StartFullAnalysis(FullAnalysisRequest request)
     {
-        // check if is analyzing
+        //todo check if is analyzing
         var state = GetAnalysisStateByScanId(request.ScanId);
         if (state is not null && state.IsBusy())
         {
@@ -159,7 +163,9 @@ public class AnalysisScheduler
             yield break;
         }
 
-        ImageMaskAndRoi? maskAndRoi = null;
+        // ImageMaskAndRoi? maskAndRoi = null;
+        ImageMask? mask = null;
+        IImageRoi? roi = null;
         var roiSteam = _StartRoiPartAnalysis(GetDetailRoiReq(request));
         await foreach (var s in roiSteam)
         {
@@ -167,13 +173,15 @@ public class AnalysisScheduler
             {
                 case RoiOnlyAysSuccessState x:
                 {
-                    maskAndRoi = x.ImageMaskAndRoi;
+                    mask = x.ImageMask;
+                    roi = x.ImageRoi;
                     yield return new FullAysBusyState
                     {
                         ScanId = x.ScanId,
                         AnalysisId = x.AnalysisId,
                         AnalysisDate = DateTime.Now,
-                        ImageMaskAndRoi = x.ImageMaskAndRoi
+                        ImageMask = x.ImageMask,
+                        ImageRoi = x.ImageRoi,
                     };
                     break;
                 }
@@ -183,7 +191,8 @@ public class AnalysisScheduler
                         ScanId = x.ScanId,
                         AnalysisId = x.AnalysisId,
                         AnalysisDate = DateTime.Now,
-                        ImageMaskAndRoi = null
+                        ImageMask = null,
+                        ImageRoi = null
                     };
                     break;
                 case RoiOnlyAysFailState x:
@@ -201,8 +210,12 @@ public class AnalysisScheduler
             }
         }
 
-        if (maskAndRoi is null) yield break;
-        
+        if (roi is null || mask is null) yield break;
+        var maskAndRoi = new ImageMaskAndRoi
+        {
+            ImageMask = mask,
+            ImageRoi = roi
+        };
         var paramStream = _StartParamPartAnalysis(GetDetailParamReq(request, maskAndRoi), true);
 
         await foreach (var s in paramStream)
@@ -212,7 +225,7 @@ public class AnalysisScheduler
         
     }
 
-    private async IAsyncEnumerable<AnalysisState> _StartRoiPartAnalysis(MaskAndRoiAnalysisRequest request)
+    private async IAsyncEnumerable<IAnalysisState> _StartRoiPartAnalysis(MaskAndRoiAnalysisRequest request)
     {
 
         yield return new RoiOnlyAysBusyState
@@ -222,7 +235,7 @@ public class AnalysisScheduler
             AnalysisDate = DateTime.Now
         };
 
-        AnalysisState state;
+        IAnalysisState state;
         try
         {
             var analyzer = GetAnalyzerByRequest(request);
@@ -232,7 +245,8 @@ public class AnalysisScheduler
                 ScanId = request.ScanId,
                 AnalysisId = request.AnalysisId,
                 AnalysisDate = DateTime.Now,
-                ImageMaskAndRoi = maskAndRoi
+                ImageMask = maskAndRoi.ImageMask,
+                ImageRoi = maskAndRoi.ImageRoi
             };
             // _analysisStates.AddOrUpdate(request.ScanId, _ => newAnalyzingState, (k, v) => newAnalyzingState);
         }
@@ -255,7 +269,7 @@ public class AnalysisScheduler
         yield return state;
     }
 
-    private async IAsyncEnumerable<AnalysisState> _StartParamPartAnalysis(BmdParamsAnalysisRequest request, bool isPartOfFull = false)
+    private async IAsyncEnumerable<IAnalysisState> _StartParamPartAnalysis(BmdParamsAnalysisRequest request, bool isPartOfFull = false)
     {
         if (isPartOfFull)
         {
@@ -276,7 +290,7 @@ public class AnalysisScheduler
             };
         }
 
-        AnalysisState state;
+        IAnalysisState state;
         try
         {
             var analyzer = GetAnalyzerByRequest(request);
@@ -288,7 +302,6 @@ public class AnalysisScheduler
                     ScanId = request.ScanId,
                     AnalysisId = request.AnalysisId,
                     AnalysisDate = DateTime.Now,
-                    ImageMaskAndRoi = null,
                     AnalysisResult = result,
                 },
                 false => new BmdParamsOnlyAysSucceedState
@@ -335,7 +348,7 @@ public class AnalysisScheduler
         return await analyzer.GetImageMaskAndRoi(request);
     }
 
-    private async Task<AnalysisResult> GetAnalysisResult(IAnalysis analyzer, BmdParamsAnalysisRequest request)
+    private async Task<IAnalysisResult> GetAnalysisResult(IAnalysis analyzer, BmdParamsAnalysisRequest request)
     {
         return await analyzer.GetAnalysisResult(request);
     }

@@ -4,8 +4,8 @@ import { atom } from "jotai/vanilla"
 import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
 import { match, P } from "ts-pattern"
 import { ScanItem } from "@schema/protocol/scan-schema.ts"
-import { ImageState } from "@features/image/tile"
 import { CameraState } from "@features/image/common"
+import { ImageState } from "@features/image/base.ts"
 
 export type ProtocolType =
   | "LateralSpine"
@@ -134,7 +134,7 @@ export const UpdateProtocolByScanAtom = atom(
 
 export const updateProtocolByScanParitalAtom = atom(
   null,
-  (get, set,scanId:string, scanItemPartial: Partial<ScanItem>) => {
+  (get, set, scanId: string, scanItemPartial: Partial<ScanItem>) => {
     const previousScan = pipe(
       get(ProtocolDetailsAtom),
       getProtocolDetailFromResult,

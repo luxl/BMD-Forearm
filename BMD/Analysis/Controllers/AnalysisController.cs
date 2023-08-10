@@ -26,7 +26,7 @@ public class AnalysisController: ControllerBase
 
     // 获取scan的分析状态
     [HttpGet("state/scan-id/{scanId:guid}")]
-    public async Task<AnalysisState?> GetAnalysisState(Guid scanId)
+    public async Task<IAnalysisState?> GetAnalysisState(Guid scanId)
     {
         // get from memory first
         var s = _analysisScheduler.GetAnalysisStateByScanId(scanId);
@@ -44,7 +44,6 @@ public class AnalysisController: ControllerBase
                 ScanId = sdb.ScanId,
                 AnalysisId = sdb.AnalysisId,
                 AnalysisDate = default,
-                ImageMaskAndRoi = null,
                 AnalysisResult = null
             };
         }
@@ -58,10 +57,10 @@ public class AnalysisController: ControllerBase
     }
     
     // 开始全部分析
-    [HttpPost("{analysisId:guid}/scan/{scanId:guid}/full")]
-    public async Task<bool> StartFullAnalysis(Guid scanId, Guid analysisId, CancellationToken token)
+    [HttpPost("{analysisId:guid}/scan/{scanId:guid}/{scanType}/full")]
+    public async Task<bool> StartFullAnalysis(Guid scanId, Guid analysisId, string scanType, CancellationToken token)
     {
-        var req = await GetFullAysByScan(scanId, analysisId, token);
+        var req = await GetFullAysByScan(scanId, analysisId, scanType, token);
         return await _analysisScheduler.StartAnalysis(req);
     }
     
@@ -80,7 +79,7 @@ public class AnalysisController: ControllerBase
         //todo: roi is from http request body, get it using scanType
         
         var maskAndRoi = new ImageMaskAndRoi();
-        var req = await GetParamReqByScan(scanId, analysisId, maskAndRoi, token);
+        var req = await GetParamReqByScan(scanId, analysisId, maskAndRoi, scanType, token);
         return await _analysisScheduler.StartAnalysis(req);
     }
     
@@ -112,7 +111,7 @@ public class AnalysisController: ControllerBase
         };
     }
     
-    private async Task<AnalysisRequest> GetFullAysByScan(Guid scanId, Guid aysId, CancellationToken token)
+    private async Task<AnalysisRequest> GetFullAysByScan(Guid scanId, Guid aysId, string scanType, CancellationToken token)
     {
         var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
         // var img = new DoubleEnergyImage
@@ -122,8 +121,8 @@ public class AnalysisController: ControllerBase
         //     LowEnergyImage = null
         // };
         
-        var s = await _db.Scan.Scans.Where(ss => ss.Id == scanId).Select(ss => ss.ScanType).SingleAsync();
-        return s switch
+        // var s = await _db.Scan.Scans.Where(ss => ss.Id == scanId).Select(ss => ss.ScanType).SingleAsync();
+        return scanType switch
         {
             "AtypicalFemurFracture" => _InnerGetDetailRoi<AtypicalFemurFractureFullReq>(scanId, aysId, img),
             "BiFemur" => _InnerGetDetailRoi<BiFemurFullReq>(scanId, aysId, img),
@@ -138,7 +137,7 @@ public class AnalysisController: ControllerBase
             "OrthostaticSpine" => _InnerGetDetailRoi<OrthostaticSpineFullReq>(scanId, aysId, img),
             "RightFemur" => _InnerGetDetailRoi<RightFemurFullReq>(scanId, aysId, img),
             "SmallAnimal" => _InnerGetDetailRoi<SmallAnimalFullReq>(scanId, aysId, img),
-            _ => throw new Exception($"unable to parse full-analysis-req, unknown scan type{s}")
+            _ => throw new Exception($"unable to parse full-analysis-req, unknown scan type{scanType}")
         };
     }
 
@@ -166,12 +165,12 @@ public class AnalysisController: ControllerBase
         };
     }
 
-    private async Task<AnalysisRequest> GetParamReqByScan(Guid scanId, Guid aysId, ImageMaskAndRoi roi, CancellationToken token)
+    private async Task<AnalysisRequest> GetParamReqByScan(Guid scanId, Guid aysId, ImageMaskAndRoi roi, string scanType, CancellationToken token)
     {
         var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
         
-        var s = await _db.Scan.Scans.Where(ss => ss.Id == scanId).Select(ss => ss.ScanType).SingleAsync();
-        return s switch
+        // var s = await _db.Scan.Scans.Where(ss => ss.Id == scanId).Select(ss => ss.ScanType).SingleAsync();
+        return scanType switch
         {
             "AtypicalFemurFracture" => _InnerGetDetailParamReq<AtypicalFemurFractureParamReq>(scanId, aysId, img, roi),
             "BiFemur" => _InnerGetDetailParamReq<BiFemurParamReq>(scanId, aysId, img, roi),
@@ -186,7 +185,7 @@ public class AnalysisController: ControllerBase
             "OrthostaticSpine" => _InnerGetDetailParamReq<OrthostaticSpineParamReq>(scanId, aysId, img, roi),
             "RightFemur" => _InnerGetDetailParamReq<RightFemurParamReq>(scanId, aysId, img, roi),
             "SmallAnimal" => _InnerGetDetailParamReq<SmallAnimalParamReq>(scanId, aysId, img, roi),
-            _ => throw new Exception($"unable to parse full-analysis-req, unknown scan type{s}")
+            _ => throw new Exception($"unable to parse full-analysis-req, unknown scan type{scanType}")
         };
     }
 }

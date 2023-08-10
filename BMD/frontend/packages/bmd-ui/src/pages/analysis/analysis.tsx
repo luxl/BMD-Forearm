@@ -22,12 +22,18 @@ import { useAtom } from "jotai"
 import { unpack } from "msgpackr"
 import { FC, Suspense, useEffect, useMemo, useState } from "react"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
-import { AnalysisStateSchema } from "@schema/analysis/analysis-state-schema.ts"
+import {
+  AnalysisState,
+  AnalysisStateSchema,
+  FullAysBusyState,
+  ShitImageRoi,
+} from "@schema/analysis/analysis-state-schema.ts"
 
 export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
   protocolId,
 }) => {
+  // @ts-ignore
   const analysisState$ = useServerEventsR("analysis-state", AnalysisStateSchema)
   const [protocolDetail, setProtocolDetail] = useState<ProtocolItem>()
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
@@ -45,6 +51,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   }, [image])
 
   useEffect(() => {
+    const x = {} as AnalysisState
     analysisState$.subscribe({
       next(v) {
         console.log(v)

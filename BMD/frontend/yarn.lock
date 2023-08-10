@@ -970,29 +970,18 @@
     "@jridgewell/resolve-uri" "3.1.0"
     "@jridgewell/sourcemap-codec" "1.4.14"
 
-"@microsoft/signalr-protocol-msgpack@^7.0.9":
-  version "7.0.9"
-  resolved "https://registry.yarnpkg.com/@microsoft/signalr-protocol-msgpack/-/signalr-protocol-msgpack-7.0.9.tgz#88209c62d9d17fe2c32ed32e675908c17ba8f42d"
-  integrity sha512-BiB3xXW88IYn80BP/OBkpjyi24q/xmsBylq48NacESCMX1XHq/DIr8PVo2lA4LVfpow1+Fu6YUGzstUbUlCflA==
+"@microsoft/signalr-protocol-msgpack@^8.0.0-preview.6.23329.11":
+  version "8.0.0-preview.6.23329.11"
+  resolved "https://registry.yarnpkg.com/@microsoft/signalr-protocol-msgpack/-/signalr-protocol-msgpack-8.0.0-preview.6.23329.11.tgz#da75bff1fcaa9c70268cb0c630906bffb2aad308"
+  integrity sha512-DRtOXfW+LzBrpcgArEKYZ3rGq91RuUtGpCYMasj2SHDj2fqzxHdj7BAPSWZdMOGv3KAmXz5Ok/Sac7V5V2OsZg==
   dependencies:
-    "@microsoft/signalr" ">=7.0.9"
+    "@microsoft/signalr" ">=8.0.0-preview.6.23329.11"
     "@msgpack/msgpack" "^2.7.0"
 
-"@microsoft/signalr@>=7.0.9":
-  version "7.0.9"
-  resolved "https://registry.yarnpkg.com/@microsoft/signalr/-/signalr-7.0.9.tgz#bc0ba8f38b0cb3621c5f18b56d8096190689a3ca"
-  integrity sha512-aGfBLAYTh+6ydYvLXV/jcocWr8KKmTOgWyl/mDx5Hzrii1aAfrn+bpBNzrl5sto5ehsHCdTIzTCuOCT3baIjOw==
-  dependencies:
-    abort-controller "^3.0.0"
-    eventsource "^2.0.2"
-    fetch-cookie "^2.0.3"
-    node-fetch "^2.6.7"
-    ws "^7.4.5"
-
-"@microsoft/signalr@^8.0.0-preview.5.23302.2":
-  version "8.0.0-preview.5.23302.2"
-  resolved "https://registry.yarnpkg.com/@microsoft/signalr/-/signalr-8.0.0-preview.5.23302.2.tgz#1dec0768826a7f0f94f5d261b3af4a8c2f6f5adc"
-  integrity sha512-mKGyImU1Sjtf14K6ris8JOe0Sdf2yYyumWkWtuNzlcztDp72A9EnKxEp5dYJemt13+miBSs/rx7uAkl4eH5q5Q==
+"@microsoft/signalr@>=8.0.0-preview.6.23329.11", "@microsoft/signalr@^8.0.0-preview.6.23329.11":
+  version "8.0.0-preview.6.23329.11"
+  resolved "https://registry.yarnpkg.com/@microsoft/signalr/-/signalr-8.0.0-preview.6.23329.11.tgz#c956e6e97d3c94f340fe4955fde8e7dc71ce945d"
+  integrity sha512-D+6q0vBm2xPatQ5PCbSRSzffrJam8rMmDNxaeCs7XRwSBkceKCdCm4GCj6F4voac9xnjEwOHEB0Fvii0q9SOCA==
   dependencies:
     abort-controller "^3.0.0"
     eventsource "^2.0.2"
@@ -3680,15 +3669,15 @@ jest@^27.5.1:
     import-local "^3.0.2"
     jest-cli "^27.5.1"
 
-jotai-optics@^0.3.0:
-  version "0.3.0"
-  resolved "https://registry.yarnpkg.com/jotai-optics/-/jotai-optics-0.3.0.tgz#ae5ced595cc9f74a76b03f678d507d03a520e073"
-  integrity sha512-5ttpCRREIBu6DJix0wlyBP6y1QDPlePnoMZSXNDi/FOkXZrhk9uIXKjwvw34/yBCHT5mYpFUD4sFDvRUU2vkvQ==
+jotai-optics@^0.3.1:
+  version "0.3.1"
+  resolved "https://registry.yarnpkg.com/jotai-optics/-/jotai-optics-0.3.1.tgz#7ff38470551429460cc41d9cd1320193665354e0"
+  integrity sha512-KibUx9IneM2hGWGIYGs/v0KCxU985lg7W2c6dt5RodJCB2XPbmok8rkkLmdVk9+fKsn2shkPMi+AG8XzHgB3+w==
 
-jotai@^2.2.2:
-  version "2.2.2"
-  resolved "https://registry.yarnpkg.com/jotai/-/jotai-2.2.2.tgz#1e181789dcc01ced8240b18b95d9fa10169f9366"
-  integrity sha512-Cn8hnBg1sc5ppFwEgVGTfMR5WSM0hbAasd/bdAwIwTaum0j3OUPqBSC4tyk3jtB95vicML+RRWgKFOn6gtfN0A==
+jotai@^2.3.0:
+  version "2.3.0"
+  resolved "https://registry.yarnpkg.com/jotai/-/jotai-2.3.0.tgz#4bafc98dcae1194ab9ae7c4bf1325a712d73d086"
+  integrity sha512-EZlZvmqmzl+Wdc6j6gRFUwZW1FME8pb4S8IogDFESvIM+062mmXKQdZUdxXgb8+Kdjz75QTXJT/zX2Gw1Jk0BQ==
 
 js-cookie@^2.x.x:
   version "2.2.1"
@@ -3969,10 +3958,10 @@ msgpackr-extract@^3.0.2:
     "@msgpackr-extract/msgpackr-extract-linux-x64" "3.0.2"
     "@msgpackr-extract/msgpackr-extract-win32-x64" "3.0.2"
 
-msgpackr@^1.9.5:
-  version "1.9.5"
-  resolved "https://registry.yarnpkg.com/msgpackr/-/msgpackr-1.9.5.tgz#ac548c5f4546db895e84e46d39d813be961dc527"
-  integrity sha512-/IJ3cFSN6Ci3eG2wLhbFEL6GT63yEaoN/R5My2QkV6zro+OJaVRLPlwvxY7EtHYSmDlQpk8stvOQTL2qJFkDRg==
+msgpackr@^1.9.6:
+  version "1.9.6"
+  resolved "https://registry.yarnpkg.com/msgpackr/-/msgpackr-1.9.6.tgz#0b2bd37fba705756df795fdfe06a55f447c7bc47"
+  integrity sha512-50rmb6+ZWvEm0vJn8R8CwI1Eavss3h5rgtKrcdUal3EkZcpqw82+xsmc7RoHb8fYB5V4EOU2NDaOitDAdO0t+w==
   optionalDependencies:
     msgpackr-extract "^3.0.2"
 
@@ -5158,10 +5147,10 @@ ts-jest@^27.1.3:
     semver "7.x"
     yargs-parser "20.x"
 
-ts-pattern@^5.0.4:
-  version "5.0.4"
-  resolved "https://registry.yarnpkg.com/ts-pattern/-/ts-pattern-5.0.4.tgz#11508e1fb09c4a65b3fa85fd297941792c0ab7d1"
-  integrity sha512-D5iVliqugv2C9541W2CNXFYNEZxr4TiHuLPuf49tKEdQFp/8y8fR0v1RExUvXkiWozKCwE7zv07C6EKxf0lKuQ==
+ts-pattern@^5.0.5:
+  version "5.0.5"
+  resolved "https://registry.yarnpkg.com/ts-pattern/-/ts-pattern-5.0.5.tgz#20f82d50ea56c1d9cd1aa772911f7bb545d9607d"
+  integrity sha512-tL0w8U/pgaacOmkb9fRlYzWEUDCfVjjv9dD4wHTgZ61MjhuMt46VNWTG747NqW6vRzoWIKABVhFSOJ82FvXrfA==
 
 tsconfck@^2.1.0:
   version "2.1.1"
@@ -5503,10 +5492,10 @@ yocto-queue@^0.1.0:
   resolved "https://registry.yarnpkg.com/yocto-queue/-/yocto-queue-0.1.0.tgz#0294eb3dee05028d31ee1a5fa2c556a6aaf10a1b"
   integrity sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==
 
-zod@^3.21.4:
-  version "3.21.4"
-  resolved "https://registry.yarnpkg.com/zod/-/zod-3.21.4.tgz#10882231d992519f0a10b5dd58a38c9dabbb64db"
-  integrity sha512-m46AKbrzKVzOzs/DZgVnG5H55N1sv1M8qZU3A8RIKbs3mrACDNeIOeilDymVb2HdmP8uwshOCF4uJ8uM9rCqJw==
+zod@^3.22.0-canary.20230731T015307:
+  version "3.22.0-canary.20230731T015307"
+  resolved "https://registry.yarnpkg.com/zod/-/zod-3.22.0-canary.20230731T015307.tgz#438322a353f9c9050f37fe994d60f6c42e213ecf"
+  integrity sha512-Um42W1XkxDdVS53g+VmURxV10QjV2k72NGNT/RE/0zLsoUKqiuoFqMrLfiJGd4XKrX45YPcPHMwNRd0HcYRzwQ==
 
 zrender@5.4.3:
   version "5.4.3"

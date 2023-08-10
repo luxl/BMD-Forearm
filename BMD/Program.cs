@@ -210,7 +210,7 @@ builder.Services.AddSingleton<ImageFormatTransformService>();
 builder.Services.AddSignalR().AddMessagePackProtocol(options =>
 {
     options.SerializerOptions = MessagePackSerializerOptions.Standard
-        .WithResolver(TypelessContractlessStandardResolver.Instance)
+        .WithResolver(ContractlessStandardResolver.Instance)
         .WithSecurity(MessagePackSecurity.UntrustedData);
 });
 builder.Services.AddEventNotificatorService();

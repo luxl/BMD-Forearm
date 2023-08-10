@@ -32,7 +32,12 @@
       svg {
         transition: all 0.2s linear;
       }
-      &:hover {
+      &.error {
+        svg {
+          fill: $warning;
+        }
+      }
+      &:hover:not(.error) {
         svg {
           fill: $main;
         }
