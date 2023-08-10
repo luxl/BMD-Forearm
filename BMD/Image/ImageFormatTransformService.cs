@@ -1,4 +1,5 @@
-﻿using BigGustave;
+﻿using System.Drawing;
+using BigGustave;
 using System.Numerics;
 
 namespace BMD.Image
@@ -10,21 +11,20 @@ namespace BMD.Image
 
         // high is shape z width is shape x
 
-        public Stream ToPNG(short[] rawData, float lowerWindow, float upperWindow, int high, int width, CancellationToken cancel = default)
+        public async Task<Stream> ToPNG(short[] rawData, float lowerWindow, float upperWindow, int high, int width, CancellationToken cancel = default)
         {
-            byte GetPixel(short n) => (byte)((n - lowerWindow) * 255 / (upperWindow - lowerWindow));
-
+            // may be we can sub-sample the original data first
             var builder = PngBuilder.Create(width, high, false);
 
 
-            for(int i = 0; i < high; ++i)
+            for(int i = 0; i < high; i += 1)
             {
-                for(int j = 0; j < width; ++j)
+                for(int j = 0; j < width; j += 1)
                 {
                     var currVal = rawData[i * width + j];
-
-                    var val = GetPixel(currVal);
-
+            
+                    var val = (byte)((currVal - lowerWindow) * 255 / (upperWindow - lowerWindow));
+            
                     builder.SetPixel(val, val, val, j, i);
                 }
             };

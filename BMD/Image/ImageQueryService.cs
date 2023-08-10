@@ -32,14 +32,8 @@ public class ImageQueryService
 
     public async Task<BmdImage> GetBmdImageByImageId(Guid imageId, CancellationToken? token)
     {
-        // todo: try get image from memory cache first
-        // 会遍历两边， 用GET会好点应该
-/*        if (_imageCache.DoubleEnergyImageCache().ContainsKey(imageId))
-        {
-            return _imageCache.DoubleEnergyImageCache().TryGet(imageId);
-        }
-*/
-        var tryGetCache = _imageCache.DoubleEnergyImageCache().Get(imageId);
+        // get from cache first
+        var tryGetCache = _imageCache.BmdImageCache.Get(imageId);
 
         if (tryGetCache.IsSome())
         {
