@@ -17,7 +17,7 @@ public record HandFullReq : FullAnalysisRequest
 
 public record HandAysResult : IAnalysisResult
 {
-    public new string Kind { get; init; } = "hand-result";
+    public new string Kind { get; init; } = ResultKindTypes.Hand;
     public Guid AnalysisId { get; init; }
 }
 

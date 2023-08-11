@@ -17,13 +17,13 @@ public record OrthopedicHipFullReq : FullAnalysisRequest
 
 public record OrthopedicHipAysResult : IAnalysisResult
 {
-    public new string Kind { get; init; } = "orthopedic-hip-result";
+    public new string Kind { get; init; } = ResultKindTypes.OrthopedicHip;
     public Guid AnalysisId { get; init; }
 }
 
 public record OrthopedicHipRoi : IImageRoi
 {
-    public new string Kind { get; init; } = "orthopedic-hip-roi";
+    public new string Kind { get; init; } = RoiKindTypes.OrthopedicHip;
     public Guid RoiId { get; init; }
 }
 
