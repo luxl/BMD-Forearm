@@ -30,6 +30,7 @@ public record OrthostaticSpineRoi : IImageRoi
 {
     public new string Kind { get; init; } = RoiKindTypes.OrthostaticSpine;
     public Guid RoiId { get; init; }
+    public StraightLine[] SpineLines { get; init; } = new StraightLine[5];
 }
 
 /// <summary>

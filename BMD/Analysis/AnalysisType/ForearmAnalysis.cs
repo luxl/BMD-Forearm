@@ -25,6 +25,11 @@ public record ForearmRoi : IImageRoi
 {
     public new string Kind { get; init; } = RoiKindTypes.Forearm;
     public Guid RoiId { get; init; }
+    public StraightLine TopLine { get; init; }
+    public Rectangle Ud { get; init; }
+    public StraightLine UdDividingLine { get; init; }
+    public Rectangle Rect33 { get; init; }
+    public StraightLine Rect33DividingLine { get; init; }
 }
 
 /// <summary>

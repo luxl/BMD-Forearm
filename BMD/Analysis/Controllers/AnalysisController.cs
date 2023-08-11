@@ -91,6 +91,7 @@ public class AnalysisController: ControllerBase
         }
         
         // return null if both not found
+        serializer.Serialize(writer, null);
         return;
     }
     
