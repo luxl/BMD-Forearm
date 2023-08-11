@@ -17,9 +17,9 @@ public record OrthostaticSpineFullReq : FullAnalysisRequest
 /// <summary>
 /// 正位脊柱分析结果
 /// </summary>
-public record OrthostaticSpineAnalysisResult : IAnalysisResult
+public record OrthostaticSpineAysResult : IAnalysisResult
 {
-    public new string Kind { get; init; } = "orthostatic-spine-result";
+    public new string Kind { get; init; } = ResultKindTypes.OrthostaticSpine;
     public Guid AnalysisId { get; init; }
 }
 
@@ -28,8 +28,9 @@ public record OrthostaticSpineAnalysisResult : IAnalysisResult
 /// </summary>
 public record OrthostaticSpineRoi : IImageRoi
 {
-    public new string Kind { get; init; } = "orthostatic-spine-roi";
+    public new string Kind { get; init; } = RoiKindTypes.OrthostaticSpine;
     public Guid RoiId { get; init; }
+    public StraightLine[] SpineLines { get; init; } = new StraightLine[5];
 }
 
 /// <summary>

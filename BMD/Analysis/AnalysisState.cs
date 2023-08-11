@@ -1,9 +1,11 @@
 using BMD.Analysis.AnalysisType;
 using BMD.SignalRHub;
+using JsonSubTypes;
 using MessagePack;
 
 namespace BMD.Analysis;
 
+[SignalRSubject("analysis-state")]
 [Union(0, typeof(AnalysisState))]
 [Union(1, typeof(FullAysBusyState))]
 [Union(2, typeof(FullAysSuccessState))]
@@ -14,7 +16,16 @@ namespace BMD.Analysis;
 [Union(7, typeof(BmdParamsOnlyAysBusyState))]
 [Union(8, typeof(BmdParamsOnlyAysSucceedState))]
 [Union(9, typeof(BmdParamsOnlyAysFailState))]
-[SignalRSubject("analysis-state")]
+[Newtonsoft.Json.JsonConverter(typeof(JsonSubtypes), "Kind")]
+[JsonSubtypes.KnownSubType(typeof(FullAysBusyState), AysStateKindTypes.FullAysBusy)]
+[JsonSubtypes.KnownSubType(typeof(FullAysSuccessState), AysStateKindTypes.FullAysBusy)]
+[JsonSubtypes.KnownSubType(typeof(FullAysFailState), AysStateKindTypes.FullAysBusy)]
+[JsonSubtypes.KnownSubType(typeof(RoiOnlyAysBusyState), AysStateKindTypes.RoiAysBusy)]
+[JsonSubtypes.KnownSubType(typeof(RoiOnlyAysSuccessState), AysStateKindTypes.RoiAysOk)]
+[JsonSubtypes.KnownSubType(typeof(RoiOnlyAysFailState), AysStateKindTypes.RoiAysFail)]
+[JsonSubtypes.KnownSubType(typeof(BmdParamsOnlyAysBusyState), AysStateKindTypes.ParamsAysBusy)]
+[JsonSubtypes.KnownSubType(typeof(BmdParamsOnlyAysSucceedState), AysStateKindTypes.ParamsAysOk)]
+[JsonSubtypes.KnownSubType(typeof(BmdParamsOnlyAysFailState), AysStateKindTypes.ParamsAysFail)]
 public interface IAnalysisState
 {
     string Kind { get; init; }
@@ -80,7 +91,7 @@ public record AnalysisState : IAnalysisState
 [SignalRSubject("analysis-state")]
 public record FullAysBusyState : IAnalysisState
 {
-    public new string Kind { get; init; } = "full-ays-busy";
+    public new string Kind { get; init; } = AysStateKindTypes.FullAysBusy;
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }
@@ -93,7 +104,7 @@ public record FullAysBusyState : IAnalysisState
 [SignalRSubject("analysis-state")]
 public record FullAysSuccessState : IAnalysisState
 {
-    public new string Kind { get; init; } = "full-ays-ok";
+    public new string Kind { get; init; } = AysStateKindTypes.FullAysOk;
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }
@@ -107,7 +118,7 @@ public record FullAysSuccessState : IAnalysisState
 [SignalRSubject("analysis-state")]
 public record FullAysFailState : IAnalysisState
 {
-    public new string Kind { get; init; } = "full-ays-fail";
+    public new string Kind { get; init; } = AysStateKindTypes.FullAysFail;
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }
@@ -119,7 +130,7 @@ public record FullAysFailState : IAnalysisState
 [SignalRSubject("analysis-state")]
 public record RoiOnlyAysBusyState : IAnalysisState
 {
-    public new string Kind { get; init; } = "roi-ays-busy";
+    public new string Kind { get; init; } = AysStateKindTypes.RoiAysBusy;
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }
@@ -128,7 +139,7 @@ public record RoiOnlyAysBusyState : IAnalysisState
 [SignalRSubject("analysis-state")]
 public record RoiOnlyAysSuccessState : IAnalysisState
 {
-    public new string Kind { get; init; } = "roi-ays-ok";
+    public new string Kind { get; init; } = AysStateKindTypes.RoiAysOk;
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }
@@ -139,7 +150,7 @@ public record RoiOnlyAysSuccessState : IAnalysisState
 [SignalRSubject("analysis-state")]
 public record RoiOnlyAysFailState : IAnalysisState
 {
-    public new string Kind { get; init; } = "roi-ays-fail";
+    public new string Kind { get; init; } = AysStateKindTypes.RoiAysFail;
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }
@@ -149,7 +160,7 @@ public record RoiOnlyAysFailState : IAnalysisState
 [SignalRSubject("analysis-state")]
 public record BmdParamsOnlyAysBusyState : IAnalysisState
 {
-    public new string Kind { get; init; } = "params-ays-busy";
+    public new string Kind { get; init; } = AysStateKindTypes.ParamsAysBusy;
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }
@@ -158,7 +169,7 @@ public record BmdParamsOnlyAysBusyState : IAnalysisState
 [SignalRSubject("analysis-state")]
 public record BmdParamsOnlyAysSucceedState : IAnalysisState
 {
-    public new string Kind { get; init; } = "params-ays-ok";
+    public new string Kind { get; init; } = AysStateKindTypes.ParamsAysOk;
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }
@@ -168,7 +179,7 @@ public record BmdParamsOnlyAysSucceedState : IAnalysisState
 [SignalRSubject("analysis-state")]
 public record BmdParamsOnlyAysFailState : IAnalysisState
 {
-    public new string Kind { get; init; } = "params-ays-fail";
+    public new string Kind { get; init; } = AysStateKindTypes.ParamsAysFail;
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }

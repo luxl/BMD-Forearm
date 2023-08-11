@@ -56,26 +56,34 @@ public class AnalysisController: ControllerBase
 
     // 获取scan的分析状态
     [HttpGet("state/scan-id/{scanId:guid}")]
-    public async Task<IAnalysisState?> GetAnalysisState(Guid scanId)
+    public async Task GetAnalysisState(Guid scanId)
     {
+        Response.Headers["content-type"] = "application/json; charset=utf-8";
+        await using var sw = new StreamWriter(Response.Body);
+        var writer = new JsonTextWriter(sw);
+        var serializer = new JsonSerializer();
         // get from memory first
         var s = _analysisScheduler.GetAnalysisStateByScanId(scanId);
         if (s is not null)
         {
-            return s;
+            serializer.Serialize(writer, s);
+            return;
+            // return s;
         }
         
         // get from db from not found
         try
         {
             var sdb = await _db.Analysis.ScanAnalyses.Where(sa => sa.ScanId == scanId).SingleAsync();
-            return new FullAysSuccessState
+            var ss = new FullAysSuccessState
             {
                 ScanId = sdb.ScanId,
                 AnalysisId = sdb.AnalysisId,
                 AnalysisDate = default,
                 AnalysisResult = null
             };
+            serializer.Serialize(writer, ss);
+            return;
         }
         catch (Exception e)
         {
@@ -83,7 +91,8 @@ public class AnalysisController: ControllerBase
         }
         
         // return null if both not found
-        return null;
+        serializer.Serialize(writer, null);
+        return;
     }
     
     // 开始全部分析

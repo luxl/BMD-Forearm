@@ -17,13 +17,13 @@ public record RightFemurFullReq : FullAnalysisRequest
 
 public record RightFemurAysResult : IAnalysisResult
 {
-    public new string Kind { get; init; } = "right-femur-result";
+    public new string Kind { get; init; } = ResultKindTypes.RightFemur;
     public Guid AnalysisId { get; init; }
 }
 
 public record RightFemurRoi : IImageRoi
 {
-    public new string Kind { get; init; } = "right-femur-roi";
+    public new string Kind { get; init; } = RoiKindTypes.RightFemur;
     public Guid RoiId { get; init; }
 }
 

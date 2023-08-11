@@ -17,13 +17,13 @@ public record AtypicalFemurFractureFullReq : FullAnalysisRequest
 
 public record AtypicalFemurFractureAysResult : IAnalysisResult
 {
-    public new string Kind { get; init; } = "atypical-femur-result";
+    public new string Kind { get; init; } = ResultKindTypes.AtypicalFemurFracture;
     public Guid AnalysisId { get; init; }
 }
 
 public record AtypicalFemurFractureRoi : IImageRoi
 {
-    public new string Kind { get; init; } = "atypical-femur-roi";
+    public new string Kind { get; init; } = RoiKindTypes.AtypicalFemurFracture;
     public Guid RoiId { get; init; }
 }
 

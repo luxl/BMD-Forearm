@@ -159,7 +159,7 @@ public class AnalysisScheduler
         var state = GetAnalysisStateByScanId(request.ScanId);
         if (state is not null && state.IsBusy())
         {
-            _logger.LogWarning("Scan {S} is already analyzing, ignore new request", request.ScanId);
+            _logger.LogWarning("Scan {S} is already analyzing, ignore new request", request.ScanId.ToString());
             yield break;
         }
 

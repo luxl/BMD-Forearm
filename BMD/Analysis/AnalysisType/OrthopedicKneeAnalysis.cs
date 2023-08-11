@@ -17,13 +17,13 @@ public record OrthopedicKneeFullReq : FullAnalysisRequest
 
 public record OrthopedicKneeAysResult : IAnalysisResult
 {
-    public new string Kind { get; init; } = "orthopedic-knee-result";
+    public new string Kind { get; init; } = ResultKindTypes.OrthopedicKnee;
     public Guid AnalysisId { get; init; }
 }
 
 public record OrthopedicKneeRoi : IImageRoi
 {
-    public new string Kind { get; init; } = "orthopedic-knee-roi";
+    public new string Kind { get; init; } = RoiKindTypes.OrthopedicKnee;
     public Guid RoiId { get; init; }
 }
 
