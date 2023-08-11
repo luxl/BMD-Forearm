@@ -51,20 +51,21 @@ const ShitImageRoiSchema = z
   .transform((v) => v[1])
   .pipe(ImageRoiSchema)
   .nullable()
+export type ShitImageRoi = z.infer<typeof ShitImageRoiSchema>
 
 const ShitResultSchema = z
   .tuple([z.number(), AnalysisResultSchema])
   .transform((v) => v[1])
   .pipe(AnalysisResultSchema)
   .nullable()
+export type ShitResult = z.infer<typeof ShitResultSchema>
 
-export type ShitImageRoi = z.infer<typeof ShitImageRoiSchema>
 
 export const FullAysBusyStateSchema = z
   .object({
     Kind: AnalysisStateKindSchema.extract(["full-ays-busy"]),
     ImageMask: ImageMaskSchema.nullable(),
-    ImageRoi: ShitImageRoiSchema,
+    ImageRoi: ShitImageRoiSchema.or(ImageRoiSchema),
   })
   .extend(_BaseSchema.shape)
 
@@ -74,8 +75,8 @@ export const FullAysSuccessStateSchema = z
   .object({
     Kind: AnalysisStateKindSchema.extract(["full-ays-ok"]),
     ImageMask: ImageMaskSchema.nullable(),
-    ImageRoi: ShitImageRoiSchema,
-    AnalysisResult: ShitResultSchema,
+    ImageRoi: ShitImageRoiSchema.or(ImageRoiSchema),
+    AnalysisResult: ShitResultSchema.or(AnalysisResultSchema),
   })
   .extend(_BaseSchema.shape)
 
@@ -110,7 +111,7 @@ export const ParamOnlyAysBusyStateSchema = z
 export const ParamOnlyAysSucceedStateSchema = z
   .object({
     Kind: AnalysisStateKindSchema.extract(["params-ays-ok"]),
-    AnalysisResult: ShitResultSchema,
+    AnalysisResult: ShitResultSchema.or(AnalysisResultSchema),
   })
   .extend(_BaseSchema.shape)
 

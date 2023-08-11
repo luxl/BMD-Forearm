@@ -75,7 +75,7 @@ export const StudyInformation: FC<{
     )
     return match(result >= 1)
       .with(true, () => Math.floor(result) + "（year）")
-      .otherwise(() => Math.floor(result) + "month")
+      .otherwise(() => Math.floor(result) + "（month）")
   }, [patient])
 
   const riskFactorList = useMemo(() => {
