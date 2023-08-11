@@ -12,6 +12,7 @@ export const ImageMaskSchema = z.object({
   Height: z.number(),
   Data: z.array(z.number()).nullable(),
 })
+export type ImageMask = z.infer<typeof ImageMaskSchema>
 
 const _RoiBase = z.object({
   RoiId: z.string().uuid(),
