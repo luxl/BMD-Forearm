@@ -20,7 +20,7 @@ public record FullBodyFullReq : FullAnalysisRequest
 /// </summary>
 public record FullBodyAysResult : IAnalysisResult
 {
-    public new string Kind { get; init; } = "full-body-result";
+    public new string Kind { get; init; } = ResultKindTypes.FullBody;
     public Guid AnalysisId { get; init; }
 }
 
@@ -29,7 +29,7 @@ public record FullBodyAysResult : IAnalysisResult
 /// </summary>
 public record FullBodyRoi : IImageRoi
 {
-    public new string Kind { get; init; } = "full-body-roi";
+    public new string Kind { get; init; } = RoiKindTypes.FullBody;
     public Guid RoiId { get; init; }
 }
 

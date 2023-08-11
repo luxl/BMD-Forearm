@@ -17,13 +17,13 @@ public record BiFemurFullReq : FullAnalysisRequest
 
 public record BiFemurAysResult : IAnalysisResult
 {
-    public new string Kind { get; init; } = "bi-femur-result";
+    public new string Kind { get; init; } = ResultKindTypes.BiFemur;
     public Guid AnalysisId { get; init; }
 }
 
 public record BiFemurRoi : IImageRoi
 {
-    public new string Kind { get; init; } = "bi-femur-roi";
+    public new string Kind { get; init; } = RoiKindTypes.BiFemur;
     public Guid RoiId { get; init; }
 }
 
