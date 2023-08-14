@@ -4,7 +4,6 @@ import { protocolApiClient } from "@api/protocol-api"
 import {
   CurrentAnalysisScanIdAtom,
   CurrentAnalysisScanTypeAtom,
-  ScanIdAndAnalysisIdAtom,
   ScanIdAndResultAtom,
   ScanIdAndStatusAtom,
   resetAnalysisFullAtom,
@@ -43,9 +42,6 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
-  )
-  const [scanIdAndAnalysisId, setScanIdAndAnalysisId] = useAtom(
-    ScanIdAndAnalysisIdAtom,
   )
   const [scanIdAndStatus, setScanIdAndStatus] = useAtom(ScanIdAndStatusAtom)
   const [scanIdAndResult, setScanIdAndResult] = useAtom(ScanIdAndResultAtom)
@@ -103,6 +99,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
         setScanIdAndStatus({
           scanId: v.ScanId,
           status: v.Kind,
+          analysisId: v.AnalysisId,
         })
       },
     })
@@ -129,10 +126,6 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
         if (!data) {
           // 没有分析，创建分析id
           let analysisId = uuid.v4()
-          setScanIdAndAnalysisId({
-            scanId: currentScanId,
-            analysisId,
-          })
           analysisFull(analysisId).catch((err) => {
             console.log(err)
           })
@@ -141,9 +134,6 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
           setScanIdAndStatus({
             scanId: data.ScanId,
             status: data.Kind,
-          })
-          setScanIdAndAnalysisId({
-            scanId: data.ScanId,
             analysisId: data.AnalysisId,
           })
         }
@@ -156,7 +146,6 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   useEffect(() => {
     console.log(scanIdAndResult)
     console.log(scanIdAndStatus)
-    console.log(scanIdAndAnalysisId)
   }, [scanIdAndResult])
 
   // query image

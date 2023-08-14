@@ -27,16 +27,12 @@ export const UndoRedoAtom = atomWithReset<{
 
 
 // scanId对应状态
-export const ScanIdAndStatusAtom = atomWithReset<{ scanId: string, status: string } | null>(null)
-
-// scanId对应analysisId
-export const ScanIdAndAnalysisIdAtom = atomWithReset<{ scanId: string, analysisId: string } | null>(null)
+export const ScanIdAndStatusAtom = atomWithReset<{ scanId: string, status: string, analysisId: string } | null>(null)
 
 // scanId对应roi  result
 export const ScanIdAndResultAtom = atomWithReset<AnalysisState | null>(null)
 
 export const resetAnalysisFullAtom = atom(null, (get, set) => {
   set(ScanIdAndStatusAtom, RESET),
-    set(ScanIdAndAnalysisIdAtom, RESET),
     set(ScanIdAndResultAtom, RESET)
 })

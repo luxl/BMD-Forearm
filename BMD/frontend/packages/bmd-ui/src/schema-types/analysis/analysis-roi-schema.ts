@@ -2,8 +2,19 @@ import { z } from "zod"
 
 export const RoiKindSchema = z.enum([
   "base-roi",
-  "left-femur-roi",
-  "atypical-femur-roi",
+  "left-femur-roi",//左侧股骨
+  "atypical-femur-roi",//非典型股骨
+  "orthostatic-spine-roi",//正位脊柱
+  "right-femur-roi",//右侧股骨
+  "small-animal-roi",//小动物
+  "orthopedic-knee-roi",//矫形膝
+  "orthopedic-hip-roi",//矫形髋
+  "lateral-spine-roi",//侧位脊柱
+  "kid-roi",//儿童
+  "hand-roi",//手臂
+  "full-body-roi",//全身
+  "forearm-roi",//前臂分析
+  "biFemur-roi",//双股骨
 ])
 
 export const ImageMaskSchema = z.object({
@@ -38,10 +49,88 @@ export const AtypicalFemurRoiSchema = z
   })
   .extend(_RoiBase.shape)
 
+export const OrthostaticSpineRoiSchema = z
+  .object({
+    Kind: RoiKindSchema.extract(["orthostatic-spine-roi"]),
+  })
+  .extend(_RoiBase.shape)
+
+export const RightFemurRoiSchema = z
+  .object({
+    Kind: RoiKindSchema.extract(["right-femur-roi"]),
+  })
+  .extend(_RoiBase.shape)
+
+export const SmallAnimalRoiSchema = z
+  .object({
+    Kind: RoiKindSchema.extract(["small-animal-roi"]),
+  })
+  .extend(_RoiBase.shape)
+
+export const OrthopedicKneeRoiSchema = z
+  .object({
+    Kind: RoiKindSchema.extract(["orthopedic-knee-roi"]),
+  })
+  .extend(_RoiBase.shape)
+
+export const OrthopedicHipRoiSchema = z
+  .object({
+    Kind: RoiKindSchema.extract(["orthopedic-hip-roi"]),
+  })
+  .extend(_RoiBase.shape)
+
+export const LateralSpineRoiSchema = z
+  .object({
+    Kind: RoiKindSchema.extract(["lateral-spine-roi"]),
+  })
+  .extend(_RoiBase.shape)
+
+export const KidRoiSchema = z
+  .object({
+    Kind: RoiKindSchema.extract(["kid-roi"]),
+  })
+  .extend(_RoiBase.shape)
+
+export const HandRoiSchema = z
+  .object({
+    Kind: RoiKindSchema.extract(["hand-roi"]),
+  })
+  .extend(_RoiBase.shape)
+
+export const FullBodyRoiSchema = z
+  .object({
+    Kind: RoiKindSchema.extract(["full-body-roi"]),
+  })
+  .extend(_RoiBase.shape)
+
+export const ForearmRoiSchema = z
+  .object({
+    Kind: RoiKindSchema.extract(["forearm-roi"]),
+  })
+  .extend(_RoiBase.shape)
+
+export const BiFemurRoiSchema = z
+  .object({
+    Kind: RoiKindSchema.extract(["biFemur-roi"]),
+  })
+  .extend(_RoiBase.shape)
+
 export const ImageRoiSchema = z.discriminatedUnion("Kind", [
   BaseRoiSchema,
   LeftFemurRoiSchema,
   AtypicalFemurRoiSchema,
+  OrthostaticSpineRoiSchema,
+  RightFemurRoiSchema,
+  SmallAnimalRoiSchema,
+  OrthopedicKneeRoiSchema,
+  OrthopedicHipRoiSchema,
+  LateralSpineRoiSchema,
+  KidRoiSchema,
+  HandRoiSchema,
+  FullBodyRoiSchema,
+  ForearmRoiSchema,
+  BiFemurRoiSchema,
+
 ])
 
 export type ImageRoi = z.infer<typeof ImageRoiSchema>
