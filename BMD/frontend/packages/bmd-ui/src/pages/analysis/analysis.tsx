@@ -94,8 +94,8 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     const x = {} as AnalysisState
     analysisState$.subscribe({
       next(v) {
-        // 已近有分析
-        setScanIdAndResult(v)
+        // 已有分析
+        setScanIdAndResult(v as AnalysisState)
         setScanIdAndStatus({
           scanId: v.ScanId,
           status: v.Kind,
