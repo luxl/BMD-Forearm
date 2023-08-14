@@ -139,19 +139,35 @@
       }
     }
   }
-  .slider {
+  .sliderBox {
     position: fixed;
-    height: 10rem;
-    width: 4rem;
+    height: 4.8rem;
+    width: 28.8rem;
     right: 7rem;
-    top: 12rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    .icon {
-      color: #8d8585;
-      margin-top: 0.8rem;
+    top: 11rem;
+    background: #f3f3f3;
+    padding: 0.8rem 1.6rem;
+    border-radius: 0.6rem;
+    .title {
+      font-size: 1.6rem;
+      margin-right: 0.8rem;
+    }
+    .desc {
+      border: 1px solid #dcdcdc;
+      width: 6rem;
+      height: 3.2rem;
+      line-height: 3.2rem;
+      text-align: center;
+    }
+    .slider {
+      width: 9.6rem;
+      margin: 0 0.8rem;
+    }
+    .btn {
+      width: 4.4rem;
+      height: 3rem;
+      font-size: 1.4rem;
+      padding: 0;
     }
   }
 }

@@ -1,11 +1,11 @@
+import { QuestionCircleOutlined } from "@ant-design/icons"
 import style from "@styles/pages/report/report.module.scss"
 import { Button, Input, InputRef, Modal, Slider } from "antd"
 import csn from "classnames"
-import { FC, useMemo, useRef, useState } from "react"
+import { FC, useRef, useState } from "react"
 import { useReactToPrint } from "react-to-print"
 import { useLocation } from "wouter"
 import { ReportTemplate } from "./print"
-import { ZoomInOutlined, QuestionCircleOutlined } from "@ant-design/icons"
 
 export const Preview: FC<{}> = () => {
   const [remarks, setRemarks] = useState("")
@@ -14,7 +14,7 @@ export const Preview: FC<{}> = () => {
   const [_, setLocation] = useLocation()
   const [loading, setLoading] = useState(false)
   const printRef = useRef<HTMLDivElement>(null)
-  const [zoom, setZoom] = useState(1)
+  const [zoom, setZoom] = useState(50)
   const [open, setOpen] = useState(false)
 
   const handlePrint = useReactToPrint({
@@ -27,15 +27,14 @@ export const Preview: FC<{}> = () => {
     },
   })
 
-  const width = useMemo(() => {
-    let num = (zoom - 1) * 100 + 50
-    return num + "%"
-  }, [zoom])
   return (
     <>
       <div className={style.previewComponent}>
         <div className={style.pageBox}>
-          <div className={style.page} style={{ zoom, width }}>
+          <div
+            className={style.page}
+            style={{ zoom: zoom / 100 + 0.4, width: zoom + "%" }}
+          >
             <div className={style.pageContent}>
               <ReportTemplate
                 loading={loading}
@@ -65,16 +64,24 @@ export const Preview: FC<{}> = () => {
             </div>
           </div>
         </div>
-        <div className={style.slider}>
+        <div className={csn(style.sliderBox, "flex a-center")}>
+          <div className={style.title}>比例</div>
+          <div className={style.desc}>{zoom}%</div>
           <Slider
-            defaultValue={zoom}
-            vertical
-            max={1.5}
-            min={1}
-            step={0.1}
+            className={style.slider}
+            value={zoom}
+            max={100}
+            min={40}
+            step={10}
             onChange={(e) => setZoom(e)}
           />
-          <ZoomInOutlined className={style.icon} title="放大" />
+          <Button
+            className={style.btn}
+            type="primary"
+            onClick={() => setZoom(50)}
+          >
+            重置
+          </Button>
         </div>
         <div className={csn(style.btns, "flex a-center j-end")}>
           <Button
