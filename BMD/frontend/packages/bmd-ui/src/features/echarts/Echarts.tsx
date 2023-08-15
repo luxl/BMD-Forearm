@@ -112,6 +112,7 @@ export default function EchartsModule() {
       {
         name: "HIGH",
         type: "line",
+        symbol: "none",
         data: [
           [20, 1.156],
           [25, 1.156],
@@ -135,6 +136,7 @@ export default function EchartsModule() {
       {
         name: "MIDDLE",
         type: "line",
+        symbol: "none",
         data: [
           [20, 0.992],
           [25, 0.992],
@@ -158,6 +160,7 @@ export default function EchartsModule() {
       {
         name: "LOW",
         type: "line",
+        symbol: "none",
         data: [
           [20, 0.852],
           [25, 0.852],

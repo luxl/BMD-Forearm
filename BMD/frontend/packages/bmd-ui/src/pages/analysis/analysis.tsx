@@ -4,9 +4,8 @@ import { protocolApiClient } from "@api/protocol-api"
 import {
   CurrentAnalysisScanIdAtom,
   CurrentAnalysisScanTypeAtom,
-  ScanIdAndResultAtom,
-  ScanIdAndStatusAtom,
-  resetAnalysisFullAtom,
+  ScanAnalysisResultAtom,
+  resetAnalysisAtom,
 } from "@atoms/analysis/analysis-atom"
 import { ImageData } from "@atoms/study/protocol-scan-atom"
 import { CurrentAnalysis } from "@features/analysis/current-analysis"
@@ -21,20 +20,18 @@ import {
 } from "@features/inspect/scan-queue"
 import { StudyInformation } from "@features/inspect/study-information"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
-import {
-  AnalysisState,
-  AnalysisStateSchema,
-} from "@schema/analysis/analysis-state-schema.ts"
+import { AnalysisStateSchema } from "@schema/analysis/analysis-state-schema.ts"
 import { ProtocolItem } from "@schema/protocol/protocol-schema"
 import { ScanItem } from "@schema/protocol/scan-schema"
 import style from "@styles/pages/analysis/create-analysis.module.scss"
-import { Spin } from "antd"
+import { Button, Spin, message } from "antd"
 import csn from "classnames"
 import { useAtom, useSetAtom } from "jotai"
 import { unpack } from "msgpackr"
 import { FC, useEffect, useMemo, useState } from "react"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
+import { useResetAtom } from "jotai/utils"
 import { ImageState } from "@features/image/base.ts"
 
 const CurrentView: FC<{ scanId: string; image: ImageState | undefined }> = ({
@@ -66,18 +63,18 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
   protocolId,
 }) => {
-  // @ts-ignore
   const analysisState$ = useServerEventsR("analysis-state", AnalysisStateSchema)
   const [protocolDetail, setProtocolDetail] = useState<ProtocolItem>()
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
-  const [scanIdAndStatus, setScanIdAndStatus] = useAtom(ScanIdAndStatusAtom)
-  const [scanIdAndResult, setScanIdAndResult] = useAtom(ScanIdAndResultAtom)
+  const [scanAnalysisResult, setScanAnalysisResult] = useAtom(
+    ScanAnalysisResultAtom,
+  )
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
   const image = useMemo(() => images[currentScanId], [images, currentScanId])
-  const reset = useSetAtom(resetAnalysisFullAtom)
+  const reset = useSetAtom(resetAnalysisAtom)
 
   useEffect(() => {
     const getProtocolDetail = async () => {
@@ -113,21 +110,20 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   }, [])
 
   useEffect(() => {
-    const x = {} as AnalysisState
     analysisState$.subscribe({
       next(v) {
         // 已有分析
-        setScanIdAndResult(v as AnalysisState)
-        setScanIdAndStatus({
-          scanId: v.ScanId,
-          status: v.Kind,
-          analysisId: v.AnalysisId,
-        })
+        console.log("observe")
+        if (!currentScanId) return
+        setScanAnalysisResult(
+          Object.assign(scanAnalysisResult, { [currentScanId]: v }),
+        )
       },
     })
   }, [analysisState$])
 
   useEffect(() => {
+    if (!currentScanId) return
     const getStatus = async () => {
       return await analysisApiClient.getStatus({
         params: { scanId: currentScanId },
@@ -152,12 +148,13 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
             console.log(err)
           })
         } else {
-          setScanIdAndResult(data)
-          setScanIdAndStatus({
-            scanId: data.ScanId,
-            status: data.Kind,
-            analysisId: data.AnalysisId,
-          })
+          if (data.Kind === "full-ays-fail") {
+            message.error("分析失败")
+            console.log(data.ErrMsg)
+          }
+          setScanAnalysisResult(
+            Object.assign(scanAnalysisResult, { [currentScanId]: data }),
+          )
         }
       })
       .catch((err) => {
@@ -166,9 +163,15 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   }, [currentScanId])
 
   useEffect(() => {
-    console.log(scanIdAndResult)
-    console.log(scanIdAndStatus)
-  }, [scanIdAndResult])
+    console.log("currentScanId", currentScanId)
+    console.log("result", scanAnalysisResult)
+  }, [scanAnalysisResult, currentScanId])
+
+  useEffect(() => {
+    return () => {
+      reset()
+    }
+  }, [])
 
   // query image
   useEffect(() => {
@@ -195,12 +198,6 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
       }, F.ignore),
     )
   }, [currentScanId, images])
-
-  useEffect(() => {
-    return () => {
-      reset()
-    }
-  }, [])
 
   const stepList = useMemo(() => {
     return pipe(
