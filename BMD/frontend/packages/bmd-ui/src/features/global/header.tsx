@@ -108,6 +108,15 @@ export const Header: FC<{}> = () => {
     return ""
   }, [operator?.name])
 
+  useEffect(() => {
+    const getOperatorList = async () => {
+      return await operatorApiClient.getOperatorList()
+    }
+    getOperatorList()
+      .then(setOperatorList)
+      .catch((err) => console.log(err.message))
+  }, [])
+
   return (
     <div className={csn(style.main, "flex a-center j-between")}>
       <div className={csn(style.home, "flex a-center j-center")}>
