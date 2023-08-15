@@ -3,7 +3,7 @@ import { userApiClient } from "@api/user-api"
 import UserIcon from "@assets/icons/global/user.svg"
 import LogoImg from "@assets/imgs/logo.png"
 import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
-import { A, F, S, pipe } from "@mobily/ts-belt"
+import { A, F, O, S, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/global/header.module.scss"
 import {
   Dropdown,
@@ -29,17 +29,6 @@ export const Header: FC<{}> = () => {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    if (operatorList.length > 0) return
-    // 获取医师列表
-    const getOperatorList = async () => {
-      return await operatorApiClient.getOperatorList()
-    }
-    getOperatorList()
-      .then(setOperatorList)
-      .catch((err) => console.log(err.message))
-  }, [])
-
-  useEffect(() => {
     const itemChild = pipe(
       operatorList,
       A.flatMap((v) => {
@@ -53,8 +42,16 @@ export const Header: FC<{}> = () => {
     const list: MenuProps["items"] = [
       {
         key: "check-operator",
-        label: "切换操作医师",
-        children: itemChild,
+        label: operatorList.length > 0 ? "切换操作医师" : "暂无医师",
+        children:
+          itemChild.length > 0
+            ? itemChild
+            : [
+                {
+                  key: "add",
+                  label: "添加医师",
+                },
+              ],
       },
       {
         type: "divider",
@@ -62,18 +59,18 @@ export const Header: FC<{}> = () => {
       {
         key: "logout",
         label: (
-          <div style={{ textAlign: "center" }} onClick={async () => logout()}>
+          <div
+            style={{ textAlign: "center" }}
+            onClick={async () => {
+              logout()
+            }}
+          >
             退出登录
           </div>
         ),
       },
     ]
     setMenuItems(list)
-    if (itemChild.length === 1 && itemChild[0])
-      setOperator({
-        id: itemChild[0].key,
-        name: itemChild[0].label || "",
-      })
   }, [operatorList])
 
   const logout = async () => {
@@ -87,6 +84,8 @@ export const Header: FC<{}> = () => {
             .logout(undefined)
             .then(() => {
               message.success("退出登录成功")
+              setOperatorList([])
+              setOperator(null)
               setLocation("/login", { replace: true })
             })
             .catch((err: any) => {
@@ -148,7 +147,9 @@ export const Header: FC<{}> = () => {
               selectable: true,
               selectedKeys: operator?.id ? [operator.id] : [],
               onSelect: (e) => {
-                if (!e.selectedKeys.includes("logout")) {
+                if (e.key === "add") {
+                  setLocation("/system/add-operate")
+                } else if (!e.selectedKeys.includes("logout")) {
                   setOperator({
                     id: e.selectedKeys[0] || "",
                     name: e.domEvent.currentTarget.innerText,

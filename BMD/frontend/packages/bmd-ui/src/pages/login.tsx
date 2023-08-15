@@ -5,12 +5,15 @@ import {
   PoweroffOutlined,
   UserOutlined,
 } from "@ant-design/icons"
+import { operatorApiClient } from "@api/operator-api"
 import { userApiClient } from "@api/user-api"
 import loginImg from "@assets/imgs/login/login.png"
 import { sleep } from "@atoms/patient/patient-atom"
+import { OperatorListAtom } from "@atoms/user-atom"
 import style from "@styles/pages/login.module.scss"
 import { Button, Input, message } from "antd"
 import csn from "classnames"
+import { useAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
 import { useLocation } from "wouter"
 
@@ -21,6 +24,7 @@ export const Login: FC<{}> = () => {
   const [name, setName] = useState("Admin")
   const [pwd, setPwd] = useState("Admin123!")
   const [location, setLocation] = useLocation()
+  const [operatorList, setOperatorList] = useAtom(OperatorListAtom)
 
   useEffect(() => {
     userApiClient
@@ -53,6 +57,7 @@ export const Login: FC<{}> = () => {
     }
     login()
       .then((data) => {
+        getOperators()
         message.success("登录成功")
         console.log(document.referrer)
         setLocation(
@@ -68,6 +73,17 @@ export const Login: FC<{}> = () => {
           setLoadings(!loading)
         }, 0.3)
       })
+  }
+
+  const getOperators = () => {
+    if (operatorList.length > 0) return
+    // 获取医师列表
+    const getOperatorList = async () => {
+      return await operatorApiClient.getOperatorList()
+    }
+    getOperatorList()
+      .then(setOperatorList)
+      .catch((err) => console.log(err.message))
   }
 
   return (
