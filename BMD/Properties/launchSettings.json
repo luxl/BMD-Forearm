@@ -46,6 +46,15 @@
       },
       "commandName": "Project"
     },
+    "DevSunAo": {
+      "applicationUrl": "https://0.0.0.0:5223;",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=postgres;Database=bmd",
+        "Storage__LocalStoragePath": "/tmp/bmd"
+      },
+      "commandName": "Project"
+    },
     "DevLiz": {
       "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224",
       "environmentVariables": {

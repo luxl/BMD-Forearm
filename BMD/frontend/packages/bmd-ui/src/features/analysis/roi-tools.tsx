@@ -229,12 +229,14 @@ const BonesSetting = ({
           <div className={style.title}>笔刷大小</div>
           <Slider
             className={style.slider}
-            marks={{ 0: "小", 50: "中", 100: "大" }}
+            marks={{ 1: "小", 50: "中", 100: "大" }}
+            min={1}
+            max={100}
             step={1}
             defaultValue={37}
-            value={brushSize * 2}
+            value={brushSize * 2 - 1}
             onChange={(x) => {
-              setBrushSize((b) => x * 0.5)
+              setBrushSize((b) => (x + 1) * 0.5)
             }}
           />
           <Button className={style.btn}>默认值</Button>

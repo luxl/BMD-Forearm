@@ -971,7 +971,7 @@ export const TileComponent = ({
 
   return (
     <div
-      data-tile-id={tileId}
+      data-tile-id={tileId} 
       style={{ position: "relative", height: "100%" }}
       ref={ref}
       onClick={() => {

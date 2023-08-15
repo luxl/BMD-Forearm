@@ -13,7 +13,11 @@ import { CurrentImage } from "@features/analysis/current-image"
 import { Params } from "@features/analysis/params"
 import { RoiTools } from "@features/analysis/roi-tools"
 import { doubleEnergyImageToImageState } from "@features/image/utils"
-import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
+import {
+  ScanQueueItem,
+  ScanStepItem,
+  StepLine,
+} from "@features/inspect/scan-queue"
 import { StudyInformation } from "@features/inspect/study-information"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import { AnalysisStateSchema } from "@schema/analysis/analysis-state-schema.ts"
@@ -28,7 +32,33 @@ import { FC, useEffect, useMemo, useState } from "react"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
 import { useResetAtom } from "jotai/utils"
+import { ImageState } from "@features/image/base.ts"
 
+const CurrentView: FC<{ scanId: string; image: ImageState | undefined }> = ({
+  scanId,
+  image,
+}) => {
+  // const image = useMemo(() => images[scanId], [images, scanId])
+  const tileAffine = useMemo(() => {
+    if (!!image) {
+      return image.meta.affine
+    } else {
+      return undefined
+    }
+  }, [image])
+  useEffect(() => {
+    console.log(image)
+  }, [image])
+
+  return (
+    <CurrentImage
+      scanId={scanId}
+      image={image}
+      tileAffine={tileAffine}
+      tileEnableOptions={{ roi: true, modify: true }}
+    />
+  )
+}
 export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
   protocolId,
@@ -45,14 +75,6 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
   const image = useMemo(() => images[currentScanId], [images, currentScanId])
   const reset = useSetAtom(resetAnalysisAtom)
-
-  const tileAffine = useMemo(() => {
-    if (!!image) {
-      return image.meta.affine
-    } else {
-      return undefined
-    }
-  }, [image])
 
   useEffect(() => {
     const getProtocolDetail = async () => {
@@ -235,12 +257,30 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
         <div className={style.content}>
           <div className={csn(style.top, "flex a-center")}>
             <div className={style.auxiliary}>
-              <CurrentImage
+              {protocolDetail?.scans.map((s) => {
+                return (
+                  <div
+                    key={s.scan.id}
+                    className={
+                      s.scan.id === currentScanId
+                        ? csn(style.auxiliaryBox)
+                        : "hidden"
+                    }
+                  >
+                    <CurrentView
+                      scanId={s.scan.id}
+                      image={images[s.scan.id]}
+                    ></CurrentView>
+                  </div>
+                )
+              })}
+
+              {/* <CurrentImage
                 scanId={currentScanId}
                 image={image}
                 tileAffine={tileAffine}
                 tileEnableOptions={{ roi: true, modify: true }}
-              />
+              /> */}
             </div>
             <div className={style.followUp}>
               <CurrentAnalysis studyId={studyId} protocolId={protocolId} />
