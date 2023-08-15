@@ -29,7 +29,9 @@ namespace DataModel
 			public ITable<Image>       Images       => _dataContext.GetTable<Image>();
 			public ITable<ImageAffine> ImageAffines => _dataContext.GetTable<ImageAffine>();
 			public ITable<ImageRoi>    ImageRois    => _dataContext.GetTable<ImageRoi>();
-			public ITable<ImageShape>  ImageShapes  => _dataContext.GetTable<ImageShape>();
+            public ITable<ImageMask>   ImageMasks => _dataContext.GetTable<ImageMask>();
+
+            public ITable<ImageShape>  ImageShapes  => _dataContext.GetTable<ImageShape>();
 			public ITable<RoiType>     RoiTypes     => _dataContext.GetTable<RoiType>();
 
 			public DataContext(IDataContext dataContext)
@@ -81,7 +83,14 @@ namespace DataModel
 			[Column("roi"     , CanBeNull    = false, DataType = LinqToDB.DataType.BinaryJson)] public required string Roi     { get; set; } = null!; // jsonb
 		}
 
-		[Table("image_shape", Schema = "image")]
+        [Table("image_mask", Schema = "image")]
+        public class ImageMask
+        {
+            [Column("mask_id", IsPrimaryKey = true)] public required Guid MaskId { get; set; } // uuid
+            [Column("image_id")] public required Guid ImageId { get; set; } // uuid
+        }
+
+        [Table("image_shape", Schema = "image")]
 		public record ImageShape
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
@@ -137,7 +146,27 @@ namespace DataModel
 			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 		}
 
-		public static ImageShape? Find(this ITable<ImageShape> table, Guid id)
+        public static ImageMask? FindByMaskId(this ITable<ImageMask> table, Guid maskId)
+        {
+            return table.FirstOrDefault(e => e.MaskId == maskId);
+        }
+
+        public static Task<ImageMask?> FindAsyncByMaskId(this ITable<ImageMask> table, Guid maskId, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.MaskId == maskId, cancellationToken);
+        }
+
+        public static ImageMask? FindByImageId(this ITable<ImageMask> table, Guid imgId)
+        {
+            return table.FirstOrDefault(e => e.ImageId == imgId);
+        }
+
+        public static Task<ImageMask?> FindByImageAsync(this ITable<ImageMask> table, Guid imgId, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.ImageId == imgId, cancellationToken);
+        }
+
+        public static ImageShape? Find(this ITable<ImageShape> table, Guid id)
 		{
 			return table.FirstOrDefault(e => e.Id == id);
 		}

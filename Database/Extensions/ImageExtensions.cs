@@ -16,6 +16,9 @@ namespace DataModel
 
         public static Task<int> InsertToDbAsync(this ImageRoi imageRoi, IDataContext db, CancellationToken cancel = default)
             => db.InsertAsync(imageRoi, null, null, null, null, TableOptions.NotSet, cancel);
+
+        public static Task<int> InsertToDbAsync(this ImageMask mask, IDataContext db, CancellationToken cancel = default)
+            => db.InsertAsync(mask, null, null, null, null, TableOptions.NotSet, cancel);
         #endregion
 
         #region Update
@@ -30,6 +33,9 @@ namespace DataModel
 
         public static Task<int> UpdateDbAsync(this ImageRoi imageRoi, IDataContext db, CancellationToken cancel = default)
             => db.UpdateAsync(imageRoi, null, null, null, null, TableOptions.NotSet, cancel);
+
+        public static Task<int> UpdateDbAsync(this ImageMask mask, IDataContext db, CancellationToken cancel = default)
+            => db.UpdateAsync(mask, null, null, null, null, TableOptions.NotSet, cancel);
         #endregion
 
         #region Delete
@@ -45,6 +51,9 @@ namespace DataModel
         public static Task<int> DeleteDbAsync(this ImageRoi imageRoi, IDataContext db, CancellationToken cancel = default)
             => db.DeleteAsync(imageRoi, null, null, null, null, TableOptions.NotSet, cancel);
 
+        public static Task<int> DeleteDbAsync(this ImageMask mask, IDataContext db, CancellationToken cancel = default)
+            => db.DeleteAsync(mask, null, null, null, null, TableOptions.NotSet, cancel);
+
         public static Task<int> DeleteByIdAsync(this ITable<Image> table, Guid imgId, CancellationToken cancel = default)
             => table.Where(img => img.Id == imgId).DeleteAsync(cancel);
 
@@ -56,6 +65,11 @@ namespace DataModel
 
         public static Task<int> DeleteByIdAsync(this ITable<ImageRoi> table, Guid imgId, CancellationToken cancel = default)
             => table.Where(img => img.Id == imgId).DeleteAsync(cancel);
+
+        public static Task<int> DeleteByMaskIdAsync(this ITable<ImageMask> table, Guid maskId, CancellationToken cancel = default)
+            => table.Where(m => m.MaskId == maskId).DeleteAsync(cancel);
+        public static Task<int> DeleteByImageIdAsync(this ITable<ImageMask> table, Guid imgId, CancellationToken cancel = default)
+            => table.Where(m => m.ImageId == imgId).DeleteAsync(cancel);
 
         public static async Task DeleteAffineAsync(this Image image, IDataContext db, CancellationToken cancel = default)
         {
@@ -86,7 +100,11 @@ namespace DataModel
                 await rois.DeleteDbAsync(db, cancel);
             }
         }
-
+        public static async Task DeleteMaskAsync(this Image image, IDataContext db, CancellationToken cancel = default)
+        {
+            var imgContext = new ImageSchema.DataContext(db);
+            await imgContext.ImageMasks.Where(im => im.ImageId == image.Id).DeleteAsync(cancel);
+        }
         /// <summary>
         /// This method will delete the following elements:
         /// <list>
@@ -114,6 +132,7 @@ namespace DataModel
             await image.DeleteShapeAsync(db, cancel);
             await image.DeleteRoiAsync(db, cancel);
             await image.DeleteDbAsync(db, cancel);
+            await image.DeleteMaskAsync(db, cancel);
             var blob = await image.GetBlob(db, cancel);
             await blob.DeleteDbAsync(db, cancel);
         }
@@ -146,6 +165,7 @@ namespace DataModel
             await imgContext.ImageAffines.DeleteByIdAsync(imgId, cancel);
             await imgContext.ImageShapes.DeleteByIdAsync(imgId, cancel);
             await imgContext.ImageRois.DeleteByIdAsync(imgId, cancel);
+            await imgContext.ImageMasks.DeleteByImageIdAsync(imgId, cancel);
             await table.DeleteByIdAsync(imgId, cancel);
 
 /*            var blobContext = new StorageSchema.DataContext(db);
