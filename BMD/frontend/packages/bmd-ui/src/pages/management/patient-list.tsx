@@ -1,15 +1,34 @@
 import { DoubleLeftOutlined, DoubleRightOutlined } from "@ant-design/icons"
+import { operatorApiClient } from "@api/operator-api"
+import { OperatorListAtom } from "@atoms/user-atom"
 import { Disk } from "@features/management/disk"
 import { PatientRecords } from "@features/management/patient-records"
 import { PatientTable } from "@features/management/patient-table"
 import style from "@styles/pages/management/patient-list.module.scss"
 import { Button } from "antd"
 import csn from "classnames"
-import { FC, useState } from "react"
+import { useAtom } from "jotai"
+import { FC, useEffect, useState } from "react"
 
 export const PatientList: FC<{}> = () => {
   const [open, setOpen] = useState(false)
+  const [operatorList, setOperatorList] = useAtom(OperatorListAtom)
 
+  useEffect(() => {
+    if (operatorList.length === 0) {
+      getOperators()
+    }
+  }, [])
+  const getOperators = () => {
+    if (operatorList.length > 0) return
+    // 获取医师列表
+    const getOperatorList = async () => {
+      return await operatorApiClient.getOperatorList()
+    }
+    getOperatorList()
+      .then(setOperatorList)
+      .catch((err) => console.log(err.message))
+  }
   return (
     <div className={csn(style.main, "flex")}>
       <div className={csn(style.left, open ? "" : style.hidden)}>
