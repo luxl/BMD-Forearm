@@ -970,18 +970,18 @@
     "@jridgewell/resolve-uri" "3.1.0"
     "@jridgewell/sourcemap-codec" "1.4.14"
 
-"@microsoft/signalr-protocol-msgpack@^8.0.0-preview.6.23329.11":
-  version "8.0.0-preview.6.23329.11"
-  resolved "https://registry.yarnpkg.com/@microsoft/signalr-protocol-msgpack/-/signalr-protocol-msgpack-8.0.0-preview.6.23329.11.tgz#da75bff1fcaa9c70268cb0c630906bffb2aad308"
-  integrity sha512-DRtOXfW+LzBrpcgArEKYZ3rGq91RuUtGpCYMasj2SHDj2fqzxHdj7BAPSWZdMOGv3KAmXz5Ok/Sac7V5V2OsZg==
+"@microsoft/signalr-protocol-msgpack@^8.0.0-preview.7.23375.9":
+  version "8.0.0-preview.7.23375.9"
+  resolved "https://registry.yarnpkg.com/@microsoft/signalr-protocol-msgpack/-/signalr-protocol-msgpack-8.0.0-preview.7.23375.9.tgz#b48a3ce4a67d7dd186a197bef4ae2020d88ddbd2"
+  integrity sha512-XXibYkebnPk5wtUSSsr6QPhVJUxDodIwaJMV0Cknhm2D77AskOH/l2iK6mWACyZNQP8O2CGRw/O0qRPzp4x6Fg==
   dependencies:
-    "@microsoft/signalr" ">=8.0.0-preview.6.23329.11"
+    "@microsoft/signalr" ">=8.0.0-preview.7.23375.9"
     "@msgpack/msgpack" "^2.7.0"
 
-"@microsoft/signalr@>=8.0.0-preview.6.23329.11", "@microsoft/signalr@^8.0.0-preview.6.23329.11":
-  version "8.0.0-preview.6.23329.11"
-  resolved "https://registry.yarnpkg.com/@microsoft/signalr/-/signalr-8.0.0-preview.6.23329.11.tgz#c956e6e97d3c94f340fe4955fde8e7dc71ce945d"
-  integrity sha512-D+6q0vBm2xPatQ5PCbSRSzffrJam8rMmDNxaeCs7XRwSBkceKCdCm4GCj6F4voac9xnjEwOHEB0Fvii0q9SOCA==
+"@microsoft/signalr@>=8.0.0-preview.7.23375.9", "@microsoft/signalr@^8.0.0-preview.7.23375.9":
+  version "8.0.0-preview.7.23375.9"
+  resolved "https://registry.yarnpkg.com/@microsoft/signalr/-/signalr-8.0.0-preview.7.23375.9.tgz#a5bfd861b58291c18bee23c9331ba52fcb71b729"
+  integrity sha512-kH0mWjE03LEzxMFIpqfqlrmQ7VptbTNPyLTps6pBQ7qXWxxj3g+PhoMKL9TTFqmpcV2M86z5N65ScwuO1BWKqA==
   dependencies:
     abort-controller "^3.0.0"
     eventsource "^2.0.2"
