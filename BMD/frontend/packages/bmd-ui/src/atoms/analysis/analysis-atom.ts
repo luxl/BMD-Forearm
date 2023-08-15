@@ -1,5 +1,6 @@
 import { UndoRedoStaete } from "@features/image/base"
 import { MouseEmpowerment } from "@features/image/empowerment/empowerment"
+import { D } from "@mobily/ts-belt"
 import { AnalysisState } from "@schema/analysis/analysis-state-schema"
 import { RESET, atomWithReset } from "jotai/utils"
 import { atom } from "jotai/vanilla"
@@ -7,12 +8,6 @@ import { atom } from "jotai/vanilla"
 export const CurrentAnalysisScanIdAtom = atomWithReset("")
 export const CurrentAnalysisScanTypeAtom = atomWithReset("")
 export const IsDrawRoiAtom = atomWithReset(false)
-
-export const resetAnalysisAtom = atom(null, (get, set) => {
-  set(CurrentAnalysisScanIdAtom, RESET),
-    set(CurrentAnalysisScanTypeAtom, RESET),
-    set(IsDrawRoiAtom, RESET)
-})
 
 export const CurrentMouseEmpowermentAtom =
   atomWithReset<MouseEmpowerment>("default")
@@ -24,18 +19,12 @@ export const UndoRedoAtom = atomWithReset<{
   version: number
 }>({ state: "none", version: 0 })
 
+// scan roi-result
+export const ScanAnalysisResultAtom = atomWithReset<Record<string, AnalysisState>>(D.makeEmpty())
 
-// scanId 状态
-export const ScanIdAndStatusAtom = atomWithReset<{
-  scanId: string,
-  status: string,
-  analysisId: string
-} | null>(null)
-
-// scanId roi-result
-export const ScanIdAndResultAtom = atomWithReset<AnalysisState | null>(null)
-
-export const resetAnalysisFullAtom = atom(null, (get, set) => {
-  set(ScanIdAndStatusAtom, RESET),
-    set(ScanIdAndResultAtom, RESET)
+export const resetAnalysisAtom = atom(null, (get, set) => {
+  set(CurrentAnalysisScanIdAtom, RESET),
+    set(CurrentAnalysisScanTypeAtom, RESET),
+    set(IsDrawRoiAtom, RESET),
+    set(ScanAnalysisResultAtom, {})
 })
