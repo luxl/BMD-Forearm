@@ -4,6 +4,10 @@
   color: rgba(0, 0, 0, 0.9);
   background: #f3f3f3;
   font-size: 1.6rem;
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
   .left {
     width: 44rem;
     background: white;

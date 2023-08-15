@@ -4,6 +4,6 @@
     <DebuggerFlavor>ProjectDebugger</DebuggerFlavor>
   </PropertyGroup>
   <PropertyGroup>
-    <ActiveDebugProfile>BMD</ActiveDebugProfile>
+    <ActiveDebugProfile>DevLiz</ActiveDebugProfile>
   </PropertyGroup>
 </Project>

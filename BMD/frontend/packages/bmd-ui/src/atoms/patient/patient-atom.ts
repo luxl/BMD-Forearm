@@ -1,4 +1,4 @@
-import { dBFilter, filter as doFilter, F } from "@api/db-filter";
+import { dBFilter, filter as doFilter, F, SimpleKeyGetter } from "@api/db-filter";
 import { patientApiClient } from "@api/patient-api";
 import { O } from "@mobily/ts-belt";
 import { PatientFilterResponse, PatientStudyItem, SelectedPatientStudy, patientItemSchema } from "@schema/patient/patient-item-schema";
@@ -6,6 +6,7 @@ import { message } from "antd";
 import { atom } from "jotai/vanilla";
 import { match } from "ts-pattern";
 import { PatientFilterAtom } from "./patient-filter-atoms";
+import { z } from "zod";
 
 export const RefreshAtom = atom(0)
 export const IsFreshAtom = atom(false)
@@ -28,7 +29,8 @@ export const PatientAsyncAtom = atom(
       match(filter.key_word.search("女") !== -1).with(true, () => sex = "Female").otherwise(() => "")
       match(filter.key_word.search("其他") !== -1).with(true, () => sex = "Other").otherwise(() => "")
       const sexData = doFilter(patientItemSchema)
-        .Where((p, $) => filter.key_word ? $(p.currentSex, "==", sex) : $(F.true)).Done()
+        .Where((p, $) => filter.key_word ? $(p.currentSex, "==", sex) : $(F.true))
+        .Done()
       if (sexData.Where) {
         if (data.Where) {
           data.Where = data.Where?.concat(...sexData.Where)
@@ -62,6 +64,33 @@ export const PatientAsyncAtom = atom(
         } else {
           data.Where = date.Where
         }
+      }
+    }
+    if (filter.order) {
+      const orderData = doFilter(patientItemSchema)
+      let orderName = (k: SimpleKeyGetter<z.infer<typeof patientItemSchema>>) => k.name
+      match(filter.order.name)
+        .with("pid", () => {
+          orderName = (k: SimpleKeyGetter<z.infer<typeof patientItemSchema>>) => k.id
+        })
+        .with("currentSex", () => {
+          orderName = (k: SimpleKeyGetter<z.infer<typeof patientItemSchema>>) => k.currentSex
+        })
+        .with("birthday", () => {
+          // @ts-ignore
+          orderName = (k: SimpleKeyGetter<z.infer<typeof patientItemSchema>>) => k.birthday
+        })
+        .with("registerTime", () => {
+          // @ts-ignore
+          orderName = (k: SimpleKeyGetter<z.infer<typeof patientItemSchema>>) => k.registerTime
+        })
+        .otherwise(() => { })
+      const doOrder =
+        filter.order.sort === "desc"
+          ? orderData.OrderByDesc(orderName).Done()
+          : orderData.OrderBy(orderName).Done()
+      if (filter.order.sort !== "default") {
+        data.OrderBy = doOrder.OrderBy
       }
     }
     try {

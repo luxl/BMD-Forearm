@@ -45,13 +45,13 @@ type DBFilter$ = {
 
 const KeyGetterTag = Symbol(" ")
 
-type SimpleKeyGetter<T> = {
+export type SimpleKeyGetter<T> = {
   [KeyGetterTag]: string
 } & {
     [k in keyof T]: KeyGetter<T[k]>
   }
 
-type KeyGetter<T> =
+export type KeyGetter<T> =
   T extends (infer L)[]
   ? {
     [KeyGetterTag]: string

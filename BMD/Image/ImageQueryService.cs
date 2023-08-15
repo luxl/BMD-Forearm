@@ -1,20 +1,24 @@
 using System.Runtime.InteropServices;
+using BMD.Cache;
 using BMD.Recon;
 using DataModel;
 using DataModel.ScanWithIndex;
 using LinqToDB;
+using Microsoft.FSharp.Core;
 using Storage;
-
+using BMD.CommonLib;
 namespace BMD.Image;
 
 public class ImageQueryService
 {
     private readonly BmdDb _db;
     private readonly LocalStorage.LocalStorage _storage;
+    private readonly ImageCacheService _imageCache;
 
-    public ImageQueryService(BmdDb db, IConfiguration config)
+    public ImageQueryService(BmdDb db, IConfiguration config, ImageCacheService imageCache)
     {
         _db = db;
+        _imageCache = imageCache;
         var storePath = config
             .GetSection("Storage")
             .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
@@ -28,7 +32,14 @@ public class ImageQueryService
 
     public async Task<BmdImage> GetBmdImageByImageId(Guid imageId, CancellationToken? token)
     {
-        // todo: try get image from memory cache first
+        // get from cache first
+        var tryGetCache = _imageCache.BmdImageCache.Get(imageId);
+
+        if (tryGetCache.IsSome())
+        {
+            return tryGetCache.Value;
+        }
+
         try
         {
             var wrapper = await _storage.Storage.Image.Find.FindImageByIdAsync(imageId, token);
@@ -50,6 +61,7 @@ public class ImageQueryService
 
     public async Task<DoubleEnergyImage> GetDoubleEnergyImageByScanId(Guid scanId, CancellationToken? token)
     {
+
         var t = token ?? new CancellationToken();
         ValueTuple<Guid, Guid> images;
         try

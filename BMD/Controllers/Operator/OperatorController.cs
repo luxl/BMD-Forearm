@@ -78,4 +78,3 @@ public class OperatorController : ControllerBase
         return Ok();
     }
 }
-

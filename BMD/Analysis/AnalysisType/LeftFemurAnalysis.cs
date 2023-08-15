@@ -19,14 +19,20 @@ public record LeftFemurFullReq : FullAnalysisRequest
 
 public record LeftFemurAysResult : IAnalysisResult
 {
-    public new string Kind { get; init; } = "left-femur-result";
+    public new string Kind { get; init; } = ResultKindTypes.LeftFemur;
     public Guid AnalysisId { get; init; }
 }
 
 public record LeftFemurRoi: IImageRoi
 {
-    public new string Kind { get; init; } = "left-femur-roi";
+    public new string Kind { get; init; } = RoiKindTypes.LeftFemur;
     public Guid RoiId { get; init; }
+    public Rectangle EditableFemoralNeck { get; init; }
+    public StraightLine EditableCentralLine { get; init; }
+    public StraightLine ShownCentralLine { get; init; }
+    public Triangle UpTriangle { get; init; }
+    public Triangle DownTriangle { get; init; }
+    public Rectangle MiddleSquare { get; init; }
 }
 
 /// <summary>
@@ -45,6 +51,8 @@ public class LeftFemurAnalysis: IAnalysis
         {
             throw new ArgumentException($"image mask and roi must not be null, scanId{req.ScanId}");
         }
+
+        await Task.Delay(3000);
 
         var roi = req.ImageMaskAndRoi.ImageRoi switch
         {
@@ -65,10 +73,17 @@ public class LeftFemurAnalysis: IAnalysis
             LeftFemurRoiReq r => r,
             _ => throw new Exception("Request must be LeftFemur request to start left-femur analysis")
         };
+        var reqRoi = request.ImageRoi;
 
-        var roi = new LeftFemurRoi
+        await Task.Delay(3000);
+        
+        var roi = reqRoi switch
         {
-            RoiId = Guid.NewGuid()
+            null =>  new LeftFemurRoi
+                            {
+                                RoiId = Guid.NewGuid()
+                            },
+            _ => reqRoi
         };
 
         return new ImageMaskAndRoi

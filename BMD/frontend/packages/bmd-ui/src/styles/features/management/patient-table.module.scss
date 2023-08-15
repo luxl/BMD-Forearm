@@ -52,6 +52,25 @@
       height: 100%;
     }
   }
+  .columnItem {
+    .order {
+      margin-left: 0.8rem;
+      font-size: 1.2rem;
+      color: rgba(0, 0, 0, 0.4);
+      & > div {
+        height: 0.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(0, 0, 0, 0.2);
+      }
+      &.columnActive {
+        .active {
+          color: $main;
+        }
+      }
+    }
+  }
   :global {
     .ant-spin-nested-loading,
     .ant-spin-nested-loading .ant-spin-containe,
@@ -72,10 +91,13 @@
     }
     .ant-table-wrapper .ant-table-thead > tr > th {
       background: transparent;
-      font-size: 1.4rem;
+      font-size: 1.6rem;
       color: rgba(0, 0, 0, 0.4);
       &:nth-child(1) {
         padding-left: 2.4rem;
+      }
+      &:nth-child(6) {
+        text-align: center;
       }
     }
     .ant-table-wrapper .ant-table-tbody > tr > td {
@@ -84,7 +106,7 @@
       }
     }
     .ant-table-wrapper .ant-table {
-      font-size: 1.4rem;
+      font-size: 1.6rem;
       color: rgba(0, 0, 0, 0.9);
     }
     .ant-table-wrapper
@@ -102,6 +124,7 @@
       position: absolute;
       left: 2.4rem;
       top: 0;
+      font-size: 1.6rem;
     }
     .selectedRow {
       background: $lightMain;

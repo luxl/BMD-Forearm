@@ -17,13 +17,13 @@ public record KidFullReq : FullAnalysisRequest
 
 public record KidAysResult : IAnalysisResult
 {
-    public new string Kind { get; init; } = "kid-result";
+    public new string Kind { get; init; } = ResultKindTypes.Kid;
     public Guid AnalysisId { get; init; }
 }
 
 public record KidRoi : IImageRoi
 {
-    public new string Kind { get; init; } = "kid-roi";
+    public new string Kind { get; init; } = RoiKindTypes.Kid;
     public Guid RoiId { get; init; }
 }
 

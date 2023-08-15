@@ -1,5 +1,6 @@
 using BMD.Analysis.AnalysisType;
 using BMD.Recon;
+using JsonSubTypes;
 using MessagePack;
 
 namespace BMD.Analysis;
@@ -25,6 +26,20 @@ public record ImageMask
 [Union(10, typeof(OrthostaticSpineRoi))]
 [Union(11, typeof(RightFemurRoi))]
 [Union(12, typeof(SmallAnimalRoi))]
+[Newtonsoft.Json.JsonConverter(typeof(JsonSubtypes), "Kind")]
+[JsonSubtypes.KnownSubType(typeof(LeftFemurRoi), RoiKindTypes.LeftFemur)]
+[JsonSubtypes.KnownSubType(typeof(AtypicalFemurFractureRoi), RoiKindTypes.AtypicalFemurFracture)]
+[JsonSubtypes.KnownSubType(typeof(BiFemurRoi), RoiKindTypes.BiFemur)]
+[JsonSubtypes.KnownSubType(typeof(ForearmRoi), RoiKindTypes.Forearm)]
+[JsonSubtypes.KnownSubType(typeof(FullBodyRoi), RoiKindTypes.FullBody)]
+[JsonSubtypes.KnownSubType(typeof(HandRoi), RoiKindTypes.Hand)]
+[JsonSubtypes.KnownSubType(typeof(KidRoi), RoiKindTypes.Kid)]
+[JsonSubtypes.KnownSubType(typeof(LateralSpineRoi), RoiKindTypes.LateralSpine)]
+[JsonSubtypes.KnownSubType(typeof(OrthopedicHipRoi), RoiKindTypes.OrthopedicHip)]
+[JsonSubtypes.KnownSubType(typeof(OrthopedicKneeRoi), RoiKindTypes.OrthopedicKnee)]
+[JsonSubtypes.KnownSubType(typeof(OrthostaticSpineRoi), RoiKindTypes.OrthostaticSpine)]
+[JsonSubtypes.KnownSubType(typeof(RightFemurRoi), RoiKindTypes.RightFemur)]
+[JsonSubtypes.KnownSubType(typeof(SmallAnimalRoi), RoiKindTypes.SmallAnimal)]
 public interface IImageRoi
 {
     public string Kind { get; init; }
@@ -45,7 +60,7 @@ public record ImageMaskAndRoi
 
 public record AnalysisRequest
 {
-    public string Kind { get; init; } = "full";
+    public string Kind { get; init; } = "base";
     public Guid AnalysisId { get; init; }
     public Guid ScanId { get; init; }
     public DoubleEnergyImage Images { get; init; }
@@ -54,6 +69,7 @@ public record AnalysisRequest
 public record MaskAndRoiAnalysisRequest : AnalysisRequest
 {
     public new string Kind => "roi-only";
+    public IImageRoi? ImageRoi { get; init; }
 }
 
 public record BmdParamsAnalysisRequest : AnalysisRequest
@@ -77,7 +93,7 @@ public record FullAnalysisRequest : AnalysisRequest
 [Union(7, typeof(LeftFemurAysResult))]
 [Union(8, typeof(OrthopedicHipAysResult))]
 [Union(9, typeof(OrthopedicKneeAysResult))]
-[Union(10, typeof(OrthostaticSpineAnalysisResult))]
+[Union(10, typeof(OrthostaticSpineAysResult))]
 [Union(11, typeof(RightFemurAysResult))]
 [Union(12, typeof(SmallAnimalAysResult))]
 public interface IAnalysisResult
@@ -86,6 +102,20 @@ public interface IAnalysisResult
     public Guid AnalysisId { get; init; }
 }
 
+[Newtonsoft.Json.JsonConverter(typeof(JsonSubtypes), "Kind")]
+[JsonSubtypes.KnownSubType(typeof(LeftFemurAysResult), ResultKindTypes.LeftFemur)]
+[JsonSubtypes.KnownSubType(typeof(AtypicalFemurFractureAysResult), RoiKindTypes.AtypicalFemurFracture)]
+[JsonSubtypes.KnownSubType(typeof(BiFemurAysResult), ResultKindTypes.BiFemur)]
+[JsonSubtypes.KnownSubType(typeof(ForearmAysResult), ResultKindTypes.Forearm)]
+[JsonSubtypes.KnownSubType(typeof(FullBodyAysResult), ResultKindTypes.FullBody)]
+[JsonSubtypes.KnownSubType(typeof(HandAysResult), ResultKindTypes.Hand)]
+[JsonSubtypes.KnownSubType(typeof(KidAysResult), ResultKindTypes.Kid)]
+[JsonSubtypes.KnownSubType(typeof(LateralSpineAysResult), ResultKindTypes.LateralSpine)]
+[JsonSubtypes.KnownSubType(typeof(OrthopedicHipAysResult), ResultKindTypes.OrthopedicHip)]
+[JsonSubtypes.KnownSubType(typeof(OrthopedicKneeAysResult), ResultKindTypes.OrthopedicKnee)]
+[JsonSubtypes.KnownSubType(typeof(OrthostaticSpineAysResult), ResultKindTypes.OrthostaticSpine)]
+[JsonSubtypes.KnownSubType(typeof(RightFemurAysResult), ResultKindTypes.RightFemur)]
+[JsonSubtypes.KnownSubType(typeof(SmallAnimalAysResult), ResultKindTypes.SmallAnimal)]
 public record AnalysisResult: IAnalysisResult
 {
     public string Kind { get; init; } = "base-result";

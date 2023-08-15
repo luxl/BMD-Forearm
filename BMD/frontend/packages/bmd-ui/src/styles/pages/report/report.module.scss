@@ -6,27 +6,23 @@
   color: rgba(0, 0, 0, 0.9);
   font-size: 1.6rem;
   .left {
-    width: 28rem;
+    width: 44rem;
     height: 100%;
     background: white;
+    .info {
+      margin: 1.6rem 0.8rem;
+      border-bottom: 1px solid #e7e7e7;
+    }
   }
   .content {
     flex: 1;
     height: 100%;
     padding: 2.4rem;
-    .container {
-      flex: 1;
-      height: 100%;
-      .info {
-        background: white;
-        border-radius: 6px;
-      }
-      .preview {
-        flex: 1;
-        background: white;
-        margin-top: 2.4rem;
-        border-radius: 6px;
-      }
+    overflow: hidden;
+    .preview {
+      background: white;
+      border-radius: 6px;
+      padding: 2.4rem;
     }
     .right {
       margin-left: 2.4rem;
@@ -70,8 +66,7 @@
   }
   .list {
     .item {
-      width: 50%;
-      margin-bottom: 2.4rem;
+      margin-bottom: 1.2rem;
       &:last-child {
         margin-bottom: 0;
       }
@@ -79,37 +74,46 @@
         width: 20rem;
         color: rgba(0, 0, 0, 0.4);
       }
+      .desc {
+        flex: 1;
+      }
     }
   }
 }
 .previewComponent {
-  padding: 2.4rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100%;
+  position: relative;
+  height: calc(100% - 4.8rem);
+  .pageBox {
+    height: calc(100vh - 25rem);
+    border: 1px solid #e7e7e7;
+    width: 100%;
+    padding: 1.6rem;
+    overflow: auto;
+  }
   .page {
-    width: 19.6vw;
-    height: 100%;
     position: relative;
     display: flex;
     flex-direction: column;
-    margin: 2.4rem;
     border: 1px solid #e7e7e7;
-    overflow: hidden;
+    margin: 0 auto;
     .pageContent {
       flex: 1;
       height: 100%;
+      padding-bottom: 0;
     }
     .part {
+      position: absolute;
       background: white;
       padding: 0.8rem 1.6rem;
-      z-index: 1;
-      position: absolute;
       width: 100%;
-      left: 0;
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
       bottom: 0;
+      left: 0;
+      width: 100%;
       .partItem {
         height: 4rem;
         .title {
@@ -135,6 +139,37 @@
       }
     }
   }
+  .sliderBox {
+    position: fixed;
+    height: 4.8rem;
+    width: 28.8rem;
+    right: 7rem;
+    top: 11rem;
+    background: #f3f3f3;
+    padding: 0.8rem 1.6rem;
+    border-radius: 0.6rem;
+    .title {
+      font-size: 1.6rem;
+      margin-right: 0.8rem;
+    }
+    .desc {
+      border: 1px solid #dcdcdc;
+      width: 6rem;
+      height: 3.2rem;
+      line-height: 3.2rem;
+      text-align: center;
+    }
+    .slider {
+      width: 9.6rem;
+      margin: 0 0.8rem;
+    }
+    .btn {
+      width: 4.4rem;
+      height: 3rem;
+      font-size: 1.4rem;
+      padding: 0;
+    }
+  }
 }
 .print {
   position: relative;
@@ -148,8 +183,6 @@
   }
   .printImg {
     position: absolute;
-    transform: scale(0.5);
-    margin-top: 11%;
   }
 }
 .printParams {
@@ -257,8 +290,6 @@
   }
 }
 .reportTemplate {
-  min-width: 64rem;
-  min-height: 84.2rem;
   font-size: 1.2rem;
   line-height: inherit;
   padding: 2rem 2.4rem;
@@ -497,6 +528,23 @@
   :global {
     .ant-modal-content {
       padding: 0;
+    }
+  }
+}
+.modal {
+  .modalBox {
+    .icon {
+      margin-bottom: 2.4rem;
+      color: rgba(0, 0, 0, 0.6);
+      svg {
+        width: 5.6rem;
+        height: 5.6rem;
+      }
+    }
+    .title {
+      font-size: 2rem;
+      font-weight: 600;
+      margin-bottom: 3.2rem;
     }
   }
 }

@@ -26,6 +26,8 @@ using Microsoft.Extensions.FileProviders;
 using FluentMigrator.Runner;
 using Database.Migrations;
 using Extension = BMD.Scan.Extension;
+using HQLCache;
+using BMD.Cache;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -223,6 +225,14 @@ builder
             .ScanIn(typeof(_0_initDB).Assembly)
             .For.Migrations())
     .AddLogging(lb => lb.AddFluentMigratorConsole());
+
+builder.Services.AddSingleton<ImageCacheService>();
+
+/*builder.Services.AddSingleton<LRUCache<string, int>>(p =>
+{
+    return new LRUCache<string, int>(2);
+});
+*/
 
 var app = builder.Build();
 

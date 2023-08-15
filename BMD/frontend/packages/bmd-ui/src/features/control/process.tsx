@@ -64,6 +64,7 @@ export const ControlProcess: FC<{}> = () => {
         title=""
         className={style.modal}
         open={open}
+        centered
         onCancel={() => setOpen(false)}
         onOk={() => {
           setControlStatus("init")

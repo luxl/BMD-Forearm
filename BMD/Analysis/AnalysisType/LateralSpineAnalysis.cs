@@ -17,13 +17,13 @@ public record LateralSpineFullReq : FullAnalysisRequest
 
 public record LateralSpineAysResult : IAnalysisResult
 {
-    public new string Kind { get; init; } = "lateral-spine-result";
+    public new string Kind { get; init; } = ResultKindTypes.LateralSpine;
     public Guid AnalysisId { get; init; }
 }
 
 public record LateralSpineRoi : IImageRoi
 {
-    public new string Kind { get; init; } = "lateral-spine-roi";
+    public new string Kind { get; init; } = RoiKindTypes.LateralSpine;
     public Guid RoiId { get; init; }
 }
 

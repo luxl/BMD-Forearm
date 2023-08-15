@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using BMD.Cache;
 using BMD.SignalRHub;
 using DataModel;
 using DataModel.Types;
@@ -15,14 +16,16 @@ public class ImagePusher
     private readonly ILogger<ImagePusher> _logger;
     private readonly IServiceProvider _serviceProvider;
     private readonly IConfiguration _config;
+    private readonly ImageCacheService _imageCache;
 
-    public ImagePusher(IReconFlow reconService, EventNotificator notificator, ILogger<ImagePusher> logger, IServiceProvider serviceProvider, IConfiguration config)
+    public ImagePusher(IReconFlow reconService, EventNotificator notificator, ILogger<ImagePusher> logger, IServiceProvider serviceProvider, IConfiguration config, ImageCacheService imageCache)
     {
         _reconService = reconService;
         _notificator = notificator;
         _logger = logger;
         _serviceProvider = serviceProvider;
         _config = config;
+        _imageCache = imageCache;
 
         async void OnImage(DoubleEnergyImage img)
         {
@@ -36,12 +39,19 @@ public class ImagePusher
             {
                 using var scope = _serviceProvider.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+
+                // save to cache
+                imageCache.BmdImageCache.Set(img.LowEnergyImage.ImageMeta.Image.Id,img.LowEnergyImage);
+                imageCache.BmdImageCache.Set(img.HighEnergyImage.ImageMeta.Image.Id, img.HighEnergyImage);
+
+                // save to db 
                 await UploadDoubleEnergyImage(db, _config, img);
             }, 
             e =>
-        {
-            _logger.LogError("BmdImageStream failed with exception: {E}", e);
-        }, () => {Console.WriteLine("bmd image stream completed");});
+            {
+                _logger.LogError("BmdImageStream failed with exception: {E}", e);
+            }, () => {Console.WriteLine("bmd image stream completed");}
+        );
     }
 
     private async Task UploadDoubleEnergyImage(BmdDb db, IConfiguration config, DoubleEnergyImage image)
