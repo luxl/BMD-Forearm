@@ -6,10 +6,7 @@ import {
   ScanStatusAtom,
   SelectedScanIdAtom,
 } from "@atoms/study/protocol-scan-atom"
-import {
-  doubleEnergyImageToImageState,
-  tileAffineByScanLength,
-} from "@features/image/utils"
+import { doubleEnergyImageToImageState, tileAffineByScanLength } from "@features/image/utils"
 
 import { Viewer } from "@features/image/viewer"
 import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
