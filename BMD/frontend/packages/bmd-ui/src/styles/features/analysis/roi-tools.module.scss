@@ -205,7 +205,12 @@
           margin-right: 1rem;
           transition: all 0.2s linear;
         }
-        &:hover {
+        &:disabled {
+          svg {
+            fill: rgba(0, 0, 0, 0.26);
+          }
+        }
+        &:hover:not(:disabled) {
           svg {
             fill: $main;
           }

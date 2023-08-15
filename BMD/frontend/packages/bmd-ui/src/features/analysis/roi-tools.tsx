@@ -1,37 +1,39 @@
-import { FC } from "react"
-import style from "@styles/features/analysis/roi-tools.module.scss"
-import csn from "classnames"
-import { Button, Radio, Slider, message } from "antd"
+import BrushIcon from "@assets/icons/analysis/brush.svg"
+import CompleteIcon from "@assets/icons/analysis/complete.svg"
 import DefaultIcon from "@assets/icons/analysis/default.svg"
+import EndIcon from "@assets/icons/analysis/end.svg"
 import MoveIcon from "@assets/icons/analysis/move.svg"
 import PointerIcon from "@assets/icons/analysis/pointer.svg"
-import BrushIcon from "@assets/icons/analysis/brush.svg"
-import SizeIcon from "@assets/icons/analysis/size.svg"
+import ReductionIcon from "@assets/icons/analysis/reduction.svg"
+import ReportIcon from "@assets/icons/analysis/report.svg"
+import RevokeIcon from "@assets/icons/analysis/revoke.svg"
 import RoiCrosshairIcon from "@assets/icons/analysis/roi-crosshair.svg"
-import RoiRideIcon from "@assets/icons/analysis/roi-ride.svg"
 import RoiMoveIcon from "@assets/icons/analysis/roi-move.svg"
 import RoiNotAllowedIcon from "@assets/icons/analysis/roi-not-allowed.svg"
 import RoiRelodingIcon from "@assets/icons/analysis/roi-reloding.svg"
+import RoiRideIcon from "@assets/icons/analysis/roi-ride.svg"
 import RoiTextIcon from "@assets/icons/analysis/roi-text.svg"
 import SaveIcon from "@assets/icons/analysis/save.svg"
-import ReportIcon from "@assets/icons/analysis/report.svg"
-import EndIcon from "@assets/icons/analysis/end.svg"
-import RevokeIcon from "@assets/icons/analysis/revoke.svg"
-import ReductionIcon from "@assets/icons/analysis/reduction.svg"
-import CompleteIcon from "@assets/icons/analysis/complete.svg"
-import { useLocation } from "wouter"
-import { useAtom } from "jotai"
+import SizeIcon from "@assets/icons/analysis/size.svg"
 import {
   BrushSizeAtom,
+  CurrentAnalysisScanIdAtom,
   CurrentMouseEmpowermentAtom,
   IsDrawRoiAtom,
+  ScanAnalysisResultAtom,
   UndoRedoAtom,
 } from "@atoms/analysis/analysis-atom"
 import {
   MouseEmpowerment,
-  MouseOnBrush,
   mouseEmpowermentOnBrushMap,
 } from "@features/image/empowerment/empowerment"
+import style from "@styles/features/analysis/roi-tools.module.scss"
+import { Button, Radio, Slider } from "antd"
+import csn from "classnames"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { useResetAtom } from "jotai/utils"
+import { FC } from "react"
+import { useLocation } from "wouter"
 
 export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
   const [location, setLocation] = useLocation()
@@ -41,6 +43,8 @@ export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
   )
   const [brushSize, setBrushSize] = useAtom(BrushSizeAtom)
   const [undoRedoState, setUndoRedoState] = useAtom(UndoRedoAtom)
+  const scanAnalysisResult = useAtomValue(ScanAnalysisResultAtom)
+  const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
 
   return (
     <div className={csn(style.main, "flex a-center")}>
@@ -82,6 +86,17 @@ export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
           </Button>
           <Button
             className={style.btn}
+            disabled={
+              scanAnalysisResult &&
+              currentScanId &&
+              scanAnalysisResult[currentScanId] &&
+              (scanAnalysisResult[currentScanId]?.Kind === "full-ays-ok" ||
+                scanAnalysisResult[currentScanId]?.Kind === "params-ays-ok" ||
+                scanAnalysisResult[currentScanId]?.Kind === "full-ays-fail" ||
+                scanAnalysisResult[currentScanId]?.Kind === "params-ays-fail")
+                ? false
+                : true
+            }
             // todo test
             onClick={() => setDrawRoiStatus(!isDrawRoi)}
           >
@@ -102,14 +117,18 @@ export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
         </Button>
         <Button
           className={style.btn}
-          onClick={() => setLocation("/report/" + studyId)}
+          onClick={() => {
+            setLocation("/report/" + studyId)
+          }}
         >
           <ReportIcon />
           打印报告
         </Button>
         <Button
           className={style.btn}
-          onClick={() => setLocation("/patient-list")}
+          onClick={() => {
+            setLocation("/patient-list")
+          }}
         >
           <EndIcon />
           结束分析

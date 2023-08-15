@@ -22,6 +22,7 @@ import "./app.css"
 import "./styles/global/app.scss"
 import { AuthRoute } from "@features/auth-route/auth-route.tsx"
 import { userApiClient } from "@api/user-api.ts"
+import { UseUndoDemo } from "./develop/use-undo-demo"
 
 dayjs.locale("zh")
 
