@@ -22,17 +22,11 @@ SET row_security = off;
 
 CREATE SCHEMA analysis;
 
-
-ALTER SCHEMA analysis OWNER TO postgres;
-
 --
 -- Name: image; Type: SCHEMA; Schema: -; Owner: postgres
 --
 
 CREATE SCHEMA image;
-
-
-ALTER SCHEMA image OWNER TO postgres;
 
 --
 -- Name: patient; Type: SCHEMA; Schema: -; Owner: postgres
@@ -40,17 +34,11 @@ ALTER SCHEMA image OWNER TO postgres;
 
 CREATE SCHEMA patient;
 
-
-ALTER SCHEMA patient OWNER TO postgres;
-
 --
 -- Name: process; Type: SCHEMA; Schema: -; Owner: postgres
 --
 
 CREATE SCHEMA process;
-
-
-ALTER SCHEMA process OWNER TO postgres;
 
 --
 -- Name: protocol; Type: SCHEMA; Schema: -; Owner: postgres
@@ -58,26 +46,17 @@ ALTER SCHEMA process OWNER TO postgres;
 
 CREATE SCHEMA protocol;
 
-
-ALTER SCHEMA protocol OWNER TO postgres;
-
 --
 -- Name: quality_assurance; Type: SCHEMA; Schema: -; Owner: postgres
 --
 
 CREATE SCHEMA quality_assurance;
 
-
-ALTER SCHEMA quality_assurance OWNER TO postgres;
-
 --
 -- Name: scan; Type: SCHEMA; Schema: -; Owner: postgres
 --
 
 CREATE SCHEMA scan;
-
-
-ALTER SCHEMA scan OWNER TO postgres;
 
 --
 -- Name: storage; Type: SCHEMA; Schema: -; Owner: postgres
@@ -86,16 +65,11 @@ ALTER SCHEMA scan OWNER TO postgres;
 CREATE SCHEMA storage;
 
 
-ALTER SCHEMA storage OWNER TO postgres;
-
 --
 -- Name: study; Type: SCHEMA; Schema: -; Owner: postgres
 --
 
 CREATE SCHEMA study;
-
-
-ALTER SCHEMA study OWNER TO postgres;
 
 --
 -- Name: system; Type: SCHEMA; Schema: -; Owner: postgres
@@ -103,17 +77,11 @@ ALTER SCHEMA study OWNER TO postgres;
 
 CREATE SCHEMA system;
 
-
-ALTER SCHEMA system OWNER TO postgres;
-
 --
 -- Name: user; Type: SCHEMA; Schema: -; Owner: postgres
 --
 
 CREATE SCHEMA "user";
-
-
-ALTER SCHEMA "user" OWNER TO postgres;
 
 SET default_tablespace = '';
 
@@ -129,9 +97,6 @@ CREATE TABLE analysis.analysis (
     operator_id uuid NOT NULL
 );
 
-
-ALTER TABLE analysis.analysis OWNER TO postgres;
-
 --
 -- Name: analysis_result; Type: TABLE; Schema: analysis; Owner: postgres
 --
@@ -140,9 +105,6 @@ CREATE TABLE analysis.analysis_result (
     id uuid NOT NULL,
     result jsonb NOT NULL
 );
-
-
-ALTER TABLE analysis.analysis_result OWNER TO postgres;
 
 --
 -- Name: scan_analysis; Type: TABLE; Schema: analysis; Owner: postgres
@@ -153,9 +115,6 @@ CREATE TABLE analysis.scan_analysis (
     scan_id uuid NOT NULL
 );
 
-
-ALTER TABLE analysis.scan_analysis OWNER TO postgres;
-
 --
 -- Name: type; Type: TABLE; Schema: analysis; Owner: postgres
 --
@@ -163,9 +122,6 @@ ALTER TABLE analysis.scan_analysis OWNER TO postgres;
 CREATE TABLE analysis.type (
     type text NOT NULL
 );
-
-
-ALTER TABLE analysis.type OWNER TO postgres;
 
 --
 -- Name: data_type; Type: TABLE; Schema: image; Owner: postgres
@@ -175,9 +131,6 @@ CREATE TABLE image.data_type (
     data_type character varying(16) NOT NULL
 );
 
-
-ALTER TABLE image.data_type OWNER TO postgres;
-
 --
 -- Name: image; Type: TABLE; Schema: image; Owner: postgres
 --
@@ -186,9 +139,6 @@ CREATE TABLE image.image (
     id uuid NOT NULL,
     data_type character varying(16) NOT NULL
 );
-
-
-ALTER TABLE image.image OWNER TO postgres;
 
 --
 -- Name: image_affine; Type: TABLE; Schema: image; Owner: postgres
@@ -214,9 +164,6 @@ CREATE TABLE image.image_affine (
     m44 real NOT NULL
 );
 
-
-ALTER TABLE image.image_affine OWNER TO postgres;
-
 --
 -- Name: image_roi; Type: TABLE; Schema: image; Owner: postgres
 --
@@ -226,9 +173,6 @@ CREATE TABLE image.image_roi (
     roi_type text NOT NULL,
     roi jsonb NOT NULL
 );
-
-
-ALTER TABLE image.image_roi OWNER TO postgres;
 
 --
 -- Name: image_shape; Type: TABLE; Schema: image; Owner: postgres
@@ -241,9 +185,6 @@ CREATE TABLE image.image_shape (
     z integer NOT NULL
 );
 
-
-ALTER TABLE image.image_shape OWNER TO postgres;
-
 --
 -- Name: roi_type; Type: TABLE; Schema: image; Owner: postgres
 --
@@ -251,9 +192,6 @@ ALTER TABLE image.image_shape OWNER TO postgres;
 CREATE TABLE image.roi_type (
     roi_type text NOT NULL
 );
-
-
-ALTER TABLE image.roi_type OWNER TO postgres;
 
 --
 -- Name: patient; Type: TABLE; Schema: patient; Owner: postgres
@@ -272,9 +210,6 @@ CREATE TABLE patient.patient (
     current_weight real NOT NULL
 );
 
-
-ALTER TABLE patient.patient OWNER TO postgres;
-
 --
 -- Name: race; Type: TABLE; Schema: patient; Owner: postgres
 --
@@ -282,9 +217,6 @@ ALTER TABLE patient.patient OWNER TO postgres;
 CREATE TABLE patient.race (
     race character varying(64) NOT NULL
 );
-
-
-ALTER TABLE patient.race OWNER TO postgres;
 
 --
 -- Name: risk_factor; Type: TABLE; Schema: patient; Owner: postgres
@@ -307,9 +239,6 @@ CREATE TABLE patient.risk_factor (
     use_hormone_drugs boolean DEFAULT false NOT NULL
 );
 
-
-ALTER TABLE patient.risk_factor OWNER TO postgres;
-
 --
 -- Name: sex; Type: TABLE; Schema: patient; Owner: postgres
 --
@@ -317,9 +246,6 @@ ALTER TABLE patient.risk_factor OWNER TO postgres;
 CREATE TABLE patient.sex (
     sex character varying(8) NOT NULL
 );
-
-
-ALTER TABLE patient.sex OWNER TO postgres;
 
 --
 -- Name: analysis_process; Type: TABLE; Schema: process; Owner: postgres
@@ -329,9 +255,6 @@ CREATE TABLE process.analysis_process (
     id uuid NOT NULL,
     analysis_id uuid NOT NULL
 );
-
-
-ALTER TABLE process.analysis_process OWNER TO postgres;
 
 --
 -- Name: process; Type: TABLE; Schema: process; Owner: postgres
@@ -347,9 +270,6 @@ CREATE TABLE process.process (
     description text
 );
 
-
-ALTER TABLE process.process OWNER TO postgres;
-
 --
 -- Name: scan_process; Type: TABLE; Schema: process; Owner: postgres
 --
@@ -362,9 +282,6 @@ CREATE TABLE process.scan_process (
     result_code integer
 );
 
-
-ALTER TABLE process.scan_process OWNER TO postgres;
-
 --
 -- Name: study_process; Type: TABLE; Schema: process; Owner: postgres
 --
@@ -373,9 +290,6 @@ CREATE TABLE process.study_process (
     id uuid NOT NULL,
     study_id uuid NOT NULL
 );
-
-
-ALTER TABLE process.study_process OWNER TO postgres;
 
 --
 -- Name: COLUMN study_process.id; Type: COMMENT; Schema: process; Owner: postgres
@@ -394,9 +308,6 @@ CREATE TABLE protocol.protocol (
     description text
 );
 
-
-ALTER TABLE protocol.protocol OWNER TO postgres;
-
 --
 -- Name: protocol_template; Type: TABLE; Schema: protocol; Owner: postgres
 --
@@ -404,9 +315,6 @@ ALTER TABLE protocol.protocol OWNER TO postgres;
 CREATE TABLE protocol.protocol_template (
     id uuid NOT NULL
 );
-
-
-ALTER TABLE protocol.protocol_template OWNER TO postgres;
 
 --
 -- Name: study_protocol; Type: TABLE; Schema: protocol; Owner: postgres
@@ -417,9 +325,6 @@ CREATE TABLE protocol.study_protocol (
     study_id uuid NOT NULL,
     index integer NOT NULL
 );
-
-
-ALTER TABLE protocol.study_protocol OWNER TO postgres;
 
 --
 -- Name: COLUMN study_protocol.protocol_id; Type: COMMENT; Schema: protocol; Owner: postgres
@@ -443,9 +348,6 @@ CREATE TABLE quality_assurance.calibration (
     id uuid NOT NULL
 );
 
-
-ALTER TABLE quality_assurance.calibration OWNER TO postgres;
-
 --
 -- Name: detector_test; Type: TABLE; Schema: quality_assurance; Owner: postgres
 --
@@ -454,9 +356,6 @@ CREATE TABLE quality_assurance.detector_test (
     id uuid NOT NULL
 );
 
-
-ALTER TABLE quality_assurance.detector_test OWNER TO postgres;
-
 --
 -- Name: initial_test; Type: TABLE; Schema: quality_assurance; Owner: postgres
 --
@@ -464,9 +363,6 @@ ALTER TABLE quality_assurance.detector_test OWNER TO postgres;
 CREATE TABLE quality_assurance.initial_test (
     id uuid NOT NULL
 );
-
-
-ALTER TABLE quality_assurance.initial_test OWNER TO postgres;
 
 --
 -- Name: TABLE initial_test; Type: COMMENT; Schema: quality_assurance; Owner: postgres
@@ -483,9 +379,6 @@ CREATE TABLE quality_assurance.mechanic_test (
     id uuid NOT NULL
 );
 
-
-ALTER TABLE quality_assurance.mechanic_test OWNER TO postgres;
-
 --
 -- Name: model; Type: TABLE; Schema: quality_assurance; Owner: postgres
 --
@@ -493,9 +386,6 @@ ALTER TABLE quality_assurance.mechanic_test OWNER TO postgres;
 CREATE TABLE quality_assurance.model (
     id uuid NOT NULL
 );
-
-
-ALTER TABLE quality_assurance.model OWNER TO postgres;
 
 --
 -- Name: quality_assurance; Type: TABLE; Schema: quality_assurance; Owner: postgres
@@ -506,9 +396,6 @@ CREATE TABLE quality_assurance.quality_assurance (
     state text NOT NULL
 );
 
-
-ALTER TABLE quality_assurance.quality_assurance OWNER TO postgres;
-
 --
 -- Name: report; Type: TABLE; Schema: quality_assurance; Owner: postgres
 --
@@ -516,9 +403,6 @@ ALTER TABLE quality_assurance.quality_assurance OWNER TO postgres;
 CREATE TABLE quality_assurance.report (
     id uuid NOT NULL
 );
-
-
-ALTER TABLE quality_assurance.report OWNER TO postgres;
 
 --
 -- Name: result; Type: TABLE; Schema: quality_assurance; Owner: postgres
@@ -528,9 +412,6 @@ CREATE TABLE quality_assurance.result (
     id uuid NOT NULL
 );
 
-
-ALTER TABLE quality_assurance.result OWNER TO postgres;
-
 --
 -- Name: water_model_measurement; Type: TABLE; Schema: quality_assurance; Owner: postgres
 --
@@ -538,9 +419,6 @@ ALTER TABLE quality_assurance.result OWNER TO postgres;
 CREATE TABLE quality_assurance.water_model_measurement (
     id uuid NOT NULL
 );
-
-
-ALTER TABLE quality_assurance.water_model_measurement OWNER TO postgres;
 
 --
 -- Name: protocol_scan; Type: TABLE; Schema: scan; Owner: postgres
@@ -552,9 +430,6 @@ CREATE TABLE scan.protocol_scan (
     index integer NOT NULL
 );
 
-
-ALTER TABLE scan.protocol_scan OWNER TO postgres;
-
 --
 -- Name: result_energy_image; Type: TABLE; Schema: scan; Owner: postgres
 --
@@ -564,9 +439,6 @@ CREATE TABLE scan.result_energy_image (
     high_energy_image_id uuid NOT NULL,
     low_energy_image_id uuid NOT NULL
 );
-
-
-ALTER TABLE scan.result_energy_image OWNER TO postgres;
 
 --
 -- Name: COLUMN result_energy_image.id; Type: COMMENT; Schema: scan; Owner: postgres
@@ -591,9 +463,6 @@ CREATE TABLE scan.scan (
     arm_start_position double precision
 );
 
-
-ALTER TABLE scan.scan OWNER TO postgres;
-
 --
 -- Name: scan_mode; Type: TABLE; Schema: scan; Owner: postgres
 --
@@ -605,9 +474,6 @@ CREATE TABLE scan.scan_mode (
     name text NOT NULL,
     description text
 );
-
-
-ALTER TABLE scan.scan_mode OWNER TO postgres;
 
 --
 -- Name: COLUMN scan_mode.id; Type: COMMENT; Schema: scan; Owner: postgres
@@ -626,9 +492,6 @@ CREATE TABLE scan.scan_result (
     result_energy_image_id uuid
 );
 
-
-ALTER TABLE scan.scan_result OWNER TO postgres;
-
 --
 -- Name: scan_scan_mode; Type: TABLE; Schema: scan; Owner: postgres
 --
@@ -638,9 +501,6 @@ CREATE TABLE scan.scan_scan_mode (
     scan_id uuid NOT NULL
 );
 
-
-ALTER TABLE scan.scan_scan_mode OWNER TO postgres;
-
 --
 -- Name: type; Type: TABLE; Schema: scan; Owner: postgres
 --
@@ -649,9 +509,6 @@ CREATE TABLE scan.type (
     type text NOT NULL,
     description text
 );
-
-
-ALTER TABLE scan.type OWNER TO postgres;
 
 --
 -- Name: blob; Type: TABLE; Schema: storage; Owner: postgres
@@ -665,9 +522,6 @@ CREATE TABLE storage.blob (
     description text
 );
 
-
-ALTER TABLE storage.blob OWNER TO postgres;
-
 --
 -- Name: blob_type; Type: TABLE; Schema: storage; Owner: postgres
 --
@@ -675,9 +529,6 @@ ALTER TABLE storage.blob OWNER TO postgres;
 CREATE TABLE storage.blob_type (
     type character varying(32) NOT NULL
 );
-
-
-ALTER TABLE storage.blob_type OWNER TO postgres;
 
 --
 -- Name: study; Type: TABLE; Schema: study; Owner: postgres
@@ -697,9 +548,6 @@ CREATE TABLE study.study (
     patient_age smallint NOT NULL
 );
 
-
-ALTER TABLE study.study OWNER TO postgres;
-
 --
 -- Name: templates; Type: TABLE; Schema: study; Owner: postgres
 --
@@ -707,9 +555,6 @@ ALTER TABLE study.study OWNER TO postgres;
 CREATE TABLE study.templates (
     id uuid NOT NULL
 );
-
-
-ALTER TABLE study.templates OWNER TO postgres;
 
 --
 -- Name: COLUMN templates.id; Type: COMMENT; Schema: study; Owner: postgres
@@ -726,9 +571,6 @@ CREATE TABLE system.analyse_result_setting (
     id uuid NOT NULL
 );
 
-
-ALTER TABLE system.analyse_result_setting OWNER TO postgres;
-
 --
 -- Name: available_language; Type: TABLE; Schema: system; Owner: postgres
 --
@@ -736,9 +578,6 @@ ALTER TABLE system.analyse_result_setting OWNER TO postgres;
 CREATE TABLE system.available_language (
     language text NOT NULL
 );
-
-
-ALTER TABLE system.available_language OWNER TO postgres;
 
 --
 -- Name: default_setting; Type: TABLE; Schema: system; Owner: postgres
@@ -749,9 +588,6 @@ CREATE TABLE system.default_setting (
     language text DEFAULT '中文'::text NOT NULL
 );
 
-
-ALTER TABLE system.default_setting OWNER TO postgres;
-
 --
 -- Name: dicom_setting; Type: TABLE; Schema: system; Owner: postgres
 --
@@ -760,9 +596,6 @@ CREATE TABLE system.dicom_setting (
     id uuid NOT NULL
 );
 
-
-ALTER TABLE system.dicom_setting OWNER TO postgres;
-
 --
 -- Name: his_setting; Type: TABLE; Schema: system; Owner: postgres
 --
@@ -770,9 +603,6 @@ ALTER TABLE system.dicom_setting OWNER TO postgres;
 CREATE TABLE system.his_setting (
     id uuid NOT NULL
 );
-
-
-ALTER TABLE system.his_setting OWNER TO postgres;
 
 --
 -- Name: info; Type: TABLE; Schema: system; Owner: postgres
@@ -784,9 +614,6 @@ CREATE TABLE system.info (
     system_version text NOT NULL
 );
 
-
-ALTER TABLE system.info OWNER TO postgres;
-
 --
 -- Name: report_template_setting; Type: TABLE; Schema: system; Owner: postgres
 --
@@ -795,9 +622,6 @@ CREATE TABLE system.report_template_setting (
     id uuid NOT NULL
 );
 
-
-ALTER TABLE system.report_template_setting OWNER TO postgres;
-
 --
 -- Name: setting; Type: TABLE; Schema: system; Owner: postgres
 --
@@ -805,9 +629,6 @@ ALTER TABLE system.report_template_setting OWNER TO postgres;
 CREATE TABLE system.setting (
     id uuid NOT NULL
 );
-
-
-ALTER TABLE system.setting OWNER TO postgres;
 
 --
 -- Name: department; Type: TABLE; Schema: user; Owner: postgres
@@ -818,9 +639,6 @@ CREATE TABLE "user".department (
     name text NOT NULL
 );
 
-
-ALTER TABLE "user".department OWNER TO postgres;
-
 --
 -- Name: doctor; Type: TABLE; Schema: user; Owner: postgres
 --
@@ -828,9 +646,6 @@ ALTER TABLE "user".department OWNER TO postgres;
 CREATE TABLE "user".doctor (
     id uuid NOT NULL
 );
-
-
-ALTER TABLE "user".doctor OWNER TO postgres;
 
 --
 -- Name: identity_role; Type: TABLE; Schema: user; Owner: postgres
@@ -841,9 +656,6 @@ CREATE TABLE "user".identity_role (
     name text NOT NULL,
     "normalized_name " text NOT NULL
 );
-
-
-ALTER TABLE "user".identity_role OWNER TO postgres;
 
 --
 -- Name: COLUMN identity_role.id; Type: COMMENT; Schema: user; Owner: postgres
@@ -876,9 +688,6 @@ CREATE TABLE "user".identity_role_claim (
     claim_type text NOT NULL,
     claim_value text NOT NULL
 );
-
-
-ALTER TABLE "user".identity_role_claim OWNER TO postgres;
 
 --
 -- Name: COLUMN identity_role_claim.id; Type: COMMENT; Schema: user; Owner: postgres
@@ -924,9 +733,6 @@ CREATE TABLE "user".identity_user (
     access_failed_count smallint NOT NULL
 );
 
-
-ALTER TABLE "user".identity_user OWNER TO postgres;
-
 --
 -- Name: COLUMN identity_user.id; Type: COMMENT; Schema: user; Owner: postgres
 --
@@ -944,9 +750,6 @@ CREATE TABLE "user".identity_user_claim (
     claim_type text NOT NULL,
     claim_value text NOT NULL
 );
-
-
-ALTER TABLE "user".identity_user_claim OWNER TO postgres;
 
 --
 -- Name: COLUMN identity_user_claim.id; Type: COMMENT; Schema: user; Owner: postgres
@@ -966,9 +769,6 @@ CREATE TABLE "user".identity_user_login (
     provider_display_name text NOT NULL
 );
 
-
-ALTER TABLE "user".identity_user_login OWNER TO postgres;
-
 --
 -- Name: COLUMN identity_user_login.user_id; Type: COMMENT; Schema: user; Owner: postgres
 --
@@ -984,9 +784,6 @@ CREATE TABLE "user".identity_user_role (
     user_id uuid NOT NULL,
     role_id uuid NOT NULL
 );
-
-
-ALTER TABLE "user".identity_user_role OWNER TO postgres;
 
 --
 -- Name: COLUMN identity_user_role.user_id; Type: COMMENT; Schema: user; Owner: postgres
@@ -1006,9 +803,6 @@ CREATE TABLE "user".identity_user_token (
     value text NOT NULL
 );
 
-
-ALTER TABLE "user".identity_user_token OWNER TO postgres;
-
 --
 -- Name: COLUMN identity_user_token.user_id; Type: COMMENT; Schema: user; Owner: postgres
 --
@@ -1025,9 +819,6 @@ CREATE TABLE "user".operator (
     user_id uuid
 );
 
-
-ALTER TABLE "user".operator OWNER TO postgres;
-
 --
 -- Name: worker; Type: TABLE; Schema: user; Owner: postgres
 --
@@ -1038,9 +829,6 @@ CREATE TABLE "user".worker (
     name text NOT NULL,
     detail text
 );
-
-
-ALTER TABLE "user".worker OWNER TO postgres;
 
 --
 -- Name: analysis analysis_pkey; Type: CONSTRAINT; Schema: analysis; Owner: postgres
