@@ -110,7 +110,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   }, [])
 
   useEffect(() => {
-    analysisState$.subscribe({
+    const sub = analysisState$.subscribe({
       next(v) {
         // 已有分析
         console.log("observe")
@@ -120,6 +120,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
         )
       },
     })
+    return () => sub.unsubscribe()
   }, [analysisState$])
 
   useEffect(() => {
