@@ -23,7 +23,7 @@ SET row_security = off;
 CREATE SCHEMA analysis;
 
 
-ALTER SCHEMA analysis OWNER TO postgres;
+-- ALTER SCHEMA analysis OWNER TO postgres;
 
 --
 -- Name: image; Type: SCHEMA; Schema: -; Owner: postgres
@@ -32,7 +32,7 @@ ALTER SCHEMA analysis OWNER TO postgres;
 CREATE SCHEMA image;
 
 
-ALTER SCHEMA image OWNER TO postgres;
+-- ALTER SCHEMA image OWNER TO postgres;
 
 --
 -- Name: patient; Type: SCHEMA; Schema: -; Owner: postgres
@@ -41,7 +41,7 @@ ALTER SCHEMA image OWNER TO postgres;
 CREATE SCHEMA patient;
 
 
-ALTER SCHEMA patient OWNER TO postgres;
+-- ALTER SCHEMA patient OWNER TO postgres;
 
 --
 -- Name: process; Type: SCHEMA; Schema: -; Owner: postgres
@@ -50,7 +50,7 @@ ALTER SCHEMA patient OWNER TO postgres;
 CREATE SCHEMA process;
 
 
-ALTER SCHEMA process OWNER TO postgres;
+-- ALTER SCHEMA process OWNER TO postgres;
 
 --
 -- Name: protocol; Type: SCHEMA; Schema: -; Owner: postgres
@@ -59,7 +59,7 @@ ALTER SCHEMA process OWNER TO postgres;
 CREATE SCHEMA protocol;
 
 
-ALTER SCHEMA protocol OWNER TO postgres;
+-- ALTER SCHEMA protocol OWNER TO postgres;
 
 --
 -- Name: quality_assurance; Type: SCHEMA; Schema: -; Owner: postgres
@@ -68,7 +68,7 @@ ALTER SCHEMA protocol OWNER TO postgres;
 CREATE SCHEMA quality_assurance;
 
 
-ALTER SCHEMA quality_assurance OWNER TO postgres;
+-- ALTER SCHEMA quality_assurance OWNER TO postgres;
 
 --
 -- Name: scan; Type: SCHEMA; Schema: -; Owner: postgres
@@ -77,7 +77,7 @@ ALTER SCHEMA quality_assurance OWNER TO postgres;
 CREATE SCHEMA scan;
 
 
-ALTER SCHEMA scan OWNER TO postgres;
+-- ALTER SCHEMA scan OWNER TO postgres;
 
 --
 -- Name: storage; Type: SCHEMA; Schema: -; Owner: postgres
@@ -86,7 +86,7 @@ ALTER SCHEMA scan OWNER TO postgres;
 CREATE SCHEMA storage;
 
 
-ALTER SCHEMA storage OWNER TO postgres;
+-- ALTER SCHEMA storage OWNER TO postgres;
 
 --
 -- Name: study; Type: SCHEMA; Schema: -; Owner: postgres
@@ -95,7 +95,7 @@ ALTER SCHEMA storage OWNER TO postgres;
 CREATE SCHEMA study;
 
 
-ALTER SCHEMA study OWNER TO postgres;
+-- ALTER SCHEMA study OWNER TO postgres;
 
 --
 -- Name: system; Type: SCHEMA; Schema: -; Owner: postgres
@@ -104,7 +104,7 @@ ALTER SCHEMA study OWNER TO postgres;
 CREATE SCHEMA system;
 
 
-ALTER SCHEMA system OWNER TO postgres;
+-- ALTER SCHEMA system OWNER TO postgres;
 
 --
 -- Name: user; Type: SCHEMA; Schema: -; Owner: postgres
@@ -113,7 +113,7 @@ ALTER SCHEMA system OWNER TO postgres;
 CREATE SCHEMA "user";
 
 
-ALTER SCHEMA "user" OWNER TO postgres;
+-- ALTER SCHEMA "user" OWNER TO postgres;
 
 SET default_tablespace = '';
 
@@ -130,7 +130,7 @@ CREATE TABLE analysis.analysis (
 );
 
 
-ALTER TABLE analysis.analysis OWNER TO postgres;
+-- ALTER TABLE analysis.analysis OWNER TO postgres;
 
 --
 -- Name: analysis_result; Type: TABLE; Schema: analysis; Owner: postgres
@@ -142,7 +142,7 @@ CREATE TABLE analysis.analysis_result (
 );
 
 
-ALTER TABLE analysis.analysis_result OWNER TO postgres;
+-- ALTER TABLE analysis.analysis_result OWNER TO postgres;
 
 --
 -- Name: scan_analysis; Type: TABLE; Schema: analysis; Owner: postgres
@@ -154,7 +154,7 @@ CREATE TABLE analysis.scan_analysis (
 );
 
 
-ALTER TABLE analysis.scan_analysis OWNER TO postgres;
+-- ALTER TABLE analysis.scan_analysis OWNER TO postgres;
 
 --
 -- Name: type; Type: TABLE; Schema: analysis; Owner: postgres
@@ -165,7 +165,7 @@ CREATE TABLE analysis.type (
 );
 
 
-ALTER TABLE analysis.type OWNER TO postgres;
+-- ALTER TABLE analysis.type OWNER TO postgres;
 
 --
 -- Name: data_type; Type: TABLE; Schema: image; Owner: postgres
@@ -176,7 +176,7 @@ CREATE TABLE image.data_type (
 );
 
 
-ALTER TABLE image.data_type OWNER TO postgres;
+-- ALTER TABLE image.data_type OWNER TO postgres;
 
 --
 -- Name: image; Type: TABLE; Schema: image; Owner: postgres
@@ -188,7 +188,7 @@ CREATE TABLE image.image (
 );
 
 
-ALTER TABLE image.image OWNER TO postgres;
+-- ALTER TABLE image.image OWNER TO postgres;
 
 --
 -- Name: image_affine; Type: TABLE; Schema: image; Owner: postgres
@@ -215,7 +215,7 @@ CREATE TABLE image.image_affine (
 );
 
 
-ALTER TABLE image.image_affine OWNER TO postgres;
+-- ALTER TABLE image.image_affine OWNER TO postgres;
 
 --
 -- Name: image_roi; Type: TABLE; Schema: image; Owner: postgres
@@ -228,7 +228,7 @@ CREATE TABLE image.image_roi (
 );
 
 
-ALTER TABLE image.image_roi OWNER TO postgres;
+-- ALTER TABLE image.image_roi OWNER TO postgres;
 
 --
 -- Name: image_shape; Type: TABLE; Schema: image; Owner: postgres
@@ -242,7 +242,7 @@ CREATE TABLE image.image_shape (
 );
 
 
-ALTER TABLE image.image_shape OWNER TO postgres;
+-- ALTER TABLE image.image_shape OWNER TO postgres;
 
 --
 -- Name: roi_type; Type: TABLE; Schema: image; Owner: postgres
@@ -253,7 +253,7 @@ CREATE TABLE image.roi_type (
 );
 
 
-ALTER TABLE image.roi_type OWNER TO postgres;
+-- ALTER TABLE image.roi_type OWNER TO postgres;
 
 --
 -- Name: patient; Type: TABLE; Schema: patient; Owner: postgres
@@ -273,7 +273,7 @@ CREATE TABLE patient.patient (
 );
 
 
-ALTER TABLE patient.patient OWNER TO postgres;
+-- ALTER TABLE patient.patient OWNER TO postgres;
 
 --
 -- Name: race; Type: TABLE; Schema: patient; Owner: postgres
@@ -284,7 +284,7 @@ CREATE TABLE patient.race (
 );
 
 
-ALTER TABLE patient.race OWNER TO postgres;
+-- ALTER TABLE patient.race OWNER TO postgres;
 
 --
 -- Name: risk_factor; Type: TABLE; Schema: patient; Owner: postgres
@@ -308,7 +308,7 @@ CREATE TABLE patient.risk_factor (
 );
 
 
-ALTER TABLE patient.risk_factor OWNER TO postgres;
+-- ALTER TABLE patient.risk_factor OWNER TO postgres;
 
 --
 -- Name: sex; Type: TABLE; Schema: patient; Owner: postgres
@@ -319,7 +319,7 @@ CREATE TABLE patient.sex (
 );
 
 
-ALTER TABLE patient.sex OWNER TO postgres;
+-- ALTER TABLE patient.sex OWNER TO postgres;
 
 --
 -- Name: analysis_process; Type: TABLE; Schema: process; Owner: postgres
@@ -331,7 +331,7 @@ CREATE TABLE process.analysis_process (
 );
 
 
-ALTER TABLE process.analysis_process OWNER TO postgres;
+-- ALTER TABLE process.analysis_process OWNER TO postgres;
 
 --
 -- Name: process; Type: TABLE; Schema: process; Owner: postgres
@@ -348,7 +348,7 @@ CREATE TABLE process.process (
 );
 
 
-ALTER TABLE process.process OWNER TO postgres;
+-- ALTER TABLE process.process OWNER TO postgres;
 
 --
 -- Name: scan_process; Type: TABLE; Schema: process; Owner: postgres
@@ -363,7 +363,7 @@ CREATE TABLE process.scan_process (
 );
 
 
-ALTER TABLE process.scan_process OWNER TO postgres;
+-- ALTER TABLE process.scan_process OWNER TO postgres;
 
 --
 -- Name: study_process; Type: TABLE; Schema: process; Owner: postgres
@@ -375,7 +375,7 @@ CREATE TABLE process.study_process (
 );
 
 
-ALTER TABLE process.study_process OWNER TO postgres;
+-- ALTER TABLE process.study_process OWNER TO postgres;
 
 --
 -- Name: COLUMN study_process.id; Type: COMMENT; Schema: process; Owner: postgres
@@ -395,7 +395,7 @@ CREATE TABLE protocol.protocol (
 );
 
 
-ALTER TABLE protocol.protocol OWNER TO postgres;
+-- ALTER TABLE protocol.protocol OWNER TO postgres;
 
 --
 -- Name: protocol_template; Type: TABLE; Schema: protocol; Owner: postgres
@@ -406,7 +406,7 @@ CREATE TABLE protocol.protocol_template (
 );
 
 
-ALTER TABLE protocol.protocol_template OWNER TO postgres;
+-- ALTER TABLE protocol.protocol_template OWNER TO postgres;
 
 --
 -- Name: study_protocol; Type: TABLE; Schema: protocol; Owner: postgres
@@ -419,7 +419,7 @@ CREATE TABLE protocol.study_protocol (
 );
 
 
-ALTER TABLE protocol.study_protocol OWNER TO postgres;
+-- ALTER TABLE protocol.study_protocol OWNER TO postgres;
 
 --
 -- Name: COLUMN study_protocol.protocol_id; Type: COMMENT; Schema: protocol; Owner: postgres
@@ -444,7 +444,7 @@ CREATE TABLE quality_assurance.calibration (
 );
 
 
-ALTER TABLE quality_assurance.calibration OWNER TO postgres;
+-- ALTER TABLE quality_assurance.calibration OWNER TO postgres;
 
 --
 -- Name: detector_test; Type: TABLE; Schema: quality_assurance; Owner: postgres
@@ -455,7 +455,7 @@ CREATE TABLE quality_assurance.detector_test (
 );
 
 
-ALTER TABLE quality_assurance.detector_test OWNER TO postgres;
+-- ALTER TABLE quality_assurance.detector_test OWNER TO postgres;
 
 --
 -- Name: initial_test; Type: TABLE; Schema: quality_assurance; Owner: postgres
@@ -466,7 +466,7 @@ CREATE TABLE quality_assurance.initial_test (
 );
 
 
-ALTER TABLE quality_assurance.initial_test OWNER TO postgres;
+-- ALTER TABLE quality_assurance.initial_test OWNER TO postgres;
 
 --
 -- Name: TABLE initial_test; Type: COMMENT; Schema: quality_assurance; Owner: postgres
@@ -484,7 +484,7 @@ CREATE TABLE quality_assurance.mechanic_test (
 );
 
 
-ALTER TABLE quality_assurance.mechanic_test OWNER TO postgres;
+-- ALTER TABLE quality_assurance.mechanic_test OWNER TO postgres;
 
 --
 -- Name: model; Type: TABLE; Schema: quality_assurance; Owner: postgres
@@ -495,7 +495,7 @@ CREATE TABLE quality_assurance.model (
 );
 
 
-ALTER TABLE quality_assurance.model OWNER TO postgres;
+-- ALTER TABLE quality_assurance.model OWNER TO postgres;
 
 --
 -- Name: quality_assurance; Type: TABLE; Schema: quality_assurance; Owner: postgres
@@ -507,7 +507,7 @@ CREATE TABLE quality_assurance.quality_assurance (
 );
 
 
-ALTER TABLE quality_assurance.quality_assurance OWNER TO postgres;
+-- ALTER TABLE quality_assurance.quality_assurance OWNER TO postgres;
 
 --
 -- Name: report; Type: TABLE; Schema: quality_assurance; Owner: postgres
@@ -518,7 +518,7 @@ CREATE TABLE quality_assurance.report (
 );
 
 
-ALTER TABLE quality_assurance.report OWNER TO postgres;
+-- ALTER TABLE quality_assurance.report OWNER TO postgres;
 
 --
 -- Name: result; Type: TABLE; Schema: quality_assurance; Owner: postgres
@@ -529,7 +529,7 @@ CREATE TABLE quality_assurance.result (
 );
 
 
-ALTER TABLE quality_assurance.result OWNER TO postgres;
+-- ALTER TABLE quality_assurance.result OWNER TO postgres;
 
 --
 -- Name: water_model_measurement; Type: TABLE; Schema: quality_assurance; Owner: postgres
@@ -540,7 +540,7 @@ CREATE TABLE quality_assurance.water_model_measurement (
 );
 
 
-ALTER TABLE quality_assurance.water_model_measurement OWNER TO postgres;
+-- ALTER TABLE quality_assurance.water_model_measurement OWNER TO postgres;
 
 --
 -- Name: protocol_scan; Type: TABLE; Schema: scan; Owner: postgres
@@ -553,7 +553,7 @@ CREATE TABLE scan.protocol_scan (
 );
 
 
-ALTER TABLE scan.protocol_scan OWNER TO postgres;
+-- ALTER TABLE scan.protocol_scan OWNER TO postgres;
 
 --
 -- Name: result_energy_image; Type: TABLE; Schema: scan; Owner: postgres
@@ -566,7 +566,7 @@ CREATE TABLE scan.result_energy_image (
 );
 
 
-ALTER TABLE scan.result_energy_image OWNER TO postgres;
+-- ALTER TABLE scan.result_energy_image OWNER TO postgres;
 
 --
 -- Name: COLUMN result_energy_image.id; Type: COMMENT; Schema: scan; Owner: postgres
@@ -592,7 +592,7 @@ CREATE TABLE scan.scan (
 );
 
 
-ALTER TABLE scan.scan OWNER TO postgres;
+-- ALTER TABLE scan.scan OWNER TO postgres;
 
 --
 -- Name: scan_mode; Type: TABLE; Schema: scan; Owner: postgres
@@ -607,7 +607,7 @@ CREATE TABLE scan.scan_mode (
 );
 
 
-ALTER TABLE scan.scan_mode OWNER TO postgres;
+-- ALTER TABLE scan.scan_mode OWNER TO postgres;
 
 --
 -- Name: COLUMN scan_mode.id; Type: COMMENT; Schema: scan; Owner: postgres
@@ -627,7 +627,7 @@ CREATE TABLE scan.scan_result (
 );
 
 
-ALTER TABLE scan.scan_result OWNER TO postgres;
+-- ALTER TABLE scan.scan_result OWNER TO postgres;
 
 --
 -- Name: scan_scan_mode; Type: TABLE; Schema: scan; Owner: postgres
@@ -639,7 +639,7 @@ CREATE TABLE scan.scan_scan_mode (
 );
 
 
-ALTER TABLE scan.scan_scan_mode OWNER TO postgres;
+-- ALTER TABLE scan.scan_scan_mode OWNER TO postgres;
 
 --
 -- Name: type; Type: TABLE; Schema: scan; Owner: postgres
