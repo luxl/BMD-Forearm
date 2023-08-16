@@ -7,6 +7,10 @@ html {
   box-sizing: border-box;
   line-height: 24px;
   -webkit-print-color-adjust: exact;
+  /* -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none; */
 }
 div,
 p {
