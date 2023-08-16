@@ -1,10 +1,10 @@
-import { z } from "zod"
-import { luxonDate } from "@schema/custom-schema"
 import { AnalysisResultSchema } from "@schema/analysis/analysis-result-schema.ts"
 import {
   ImageMaskSchema,
   ImageRoiSchema,
 } from "@schema/analysis/analysis-roi-schema.ts"
+import { luxonDate } from "@schema/custom-schema"
+import { z } from "zod"
 
 export const AnalysisStateKindSchema = z.enum([
   "base-ays-state",
@@ -130,12 +130,50 @@ export const BmdParamOnlyAysStateSchema = z.discriminatedUnion("Kind", [
 
 export type BmdParamOnlyAysState = z.infer<typeof BmdParamOnlyAysStateSchema>
 
+export const RoiAysFetchingStateSchema = z
+  .object({
+    Kind: AnalysisStateKindSchema.extract(["roi-ays-fetching"]),
+  })
+  .extend(_BaseSchema.shape)
+
+export const RoiAysBusyStateSchema = z
+  .object({
+    Kind: AnalysisStateKindSchema.extract(["roi-ays-busy"]),
+  })
+  .extend(_BaseSchema.shape)
+
+export const RoiSucceedStateSchema = z
+  .object({
+    Kind: AnalysisStateKindSchema.extract(["roi-ays-ok"]),
+    ImageRoi: ShitImageRoiSchema.or(ImageRoiSchema),
+    ImageMask: ImageMaskSchema.nullable(),
+  })
+  .extend(_BaseSchema.shape)
+
+export const RoiAysFailStateSchema = z
+  .object({
+    Kind: AnalysisStateKindSchema.extract(["roi-ays-fail"]),
+  })
+  .extend(_BaseSchema.shape)
+
+export const RoiAysStateSchema = z.discriminatedUnion("Kind", [
+  RoiAysFetchingStateSchema,
+  RoiAysBusyStateSchema,
+  RoiSucceedStateSchema,
+  RoiAysFailStateSchema,
+])
+
+
 export const AnalysisStateSchema = z.discriminatedUnion("Kind", [
   BaseAysStateSchema,
   FullAysFetchingStateSchema,
   FullAysBusyStateSchema,
   FullAysSuccessStateSchema,
   FullAysFailStateSchema,
+  RoiAysFetchingStateSchema,
+  RoiAysBusyStateSchema,
+  RoiSucceedStateSchema,
+  RoiAysFailStateSchema,
   ParamOnlyAysFetchingStateSchema,
   ParamOnlyAysBusyStateSchema,
   ParamOnlyAysSucceedStateSchema,
