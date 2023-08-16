@@ -30,7 +30,7 @@ export const display = css`
   display: inline-flex;
   font-size: inherit;
   line-height: normal;
-  visibility: visibal;
+  visibility: visible;
   font-family: inherit;
   text-align: right;
   max-width: 78px;
