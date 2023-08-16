@@ -1,3 +1,5 @@
+import { userApiClient } from "@api/user-api.ts"
+import { AuthRoute } from "@features/auth-route/auth-route.tsx"
 import { Footer } from "@features/global/footer"
 import { Header } from "@features/global/header"
 import { Analysis } from "@pages/analysis/analysis"
@@ -16,13 +18,10 @@ import zhCN from "antd/locale/zh_CN"
 import dayjs from "dayjs"
 import "dayjs/locale/zh-cn"
 import { Provider } from "jotai/react"
-import { ReactElement, ReactNode, useState } from "react"
+import { ReactElement, useState } from "react"
 import { Redirect, Route, Router, Switch, useRoute } from "wouter"
 import "./app.css"
 import "./styles/global/app.scss"
-import { AuthRoute } from "@features/auth-route/auth-route.tsx"
-import { userApiClient } from "@api/user-api.ts"
-import { UseUndoDemo } from "./develop/use-undo-demo"
 
 dayjs.locale("zh")
 
@@ -35,39 +34,28 @@ function App() {
   const routes: {
     title: string
     url: string
-    isHeader: boolean
-    component: ReactNode
+    component: (params: any) => ReactElement
   }[] = [
     {
       title: "首页",
       url: "/",
-      isHeader: true,
-      component: <Home />,
+      component: () => <Home />,
     },
     {
       title: "首页",
       url: "/home",
-      isHeader: true,
-      component: <Home />,
+      component: () => <Home />,
     },
     {
       title: "数据管理",
       url: "/patient-list",
-      isHeader: true,
-      component: <PatientList />,
+      component: () => <PatientList />,
     },
     {
       title: "设备控制",
       url: "/control",
-      isHeader: true,
-      component: <Control />,
+      component: () => <Control />,
     },
-  ]
-  const list: {
-    title: string
-    url: string
-    component: (params: any) => ReactElement
-  }[] = [
     {
       title: "新建检查",
       url: "/inspect/create-patient/:patientId",
@@ -123,14 +111,6 @@ function App() {
           {routes.map((v, k) => {
             return (
               <AuthRoute path={v.url} key={k} authMethod={checkAuth}>
-                {v.component}
-              </AuthRoute>
-            )
-          })}
-
-          {list.map((v, i) => {
-            return (
-              <AuthRoute path={v.url} key={i} authMethod={checkAuth}>
                 {v.component}
               </AuthRoute>
             )
