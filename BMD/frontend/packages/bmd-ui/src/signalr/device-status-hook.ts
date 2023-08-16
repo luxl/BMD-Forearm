@@ -1,13 +1,25 @@
-import { atom } from "jotai/vanilla";
-import { HubConnectionBuilder, IStreamSubscriber } from "@microsoft/signalr";
-import { MessagePackHubProtocol } from "@microsoft/signalr-protocol-msgpack";
-import { concatWith, defer, delay, EMPTY, map, mergeMap, Observable, retry, startWith, tap, Unsubscribable } from "rxjs";
-import { z } from "zod";
-import { useAtomValue } from "jotai/react";
-import { useEffect, useState } from "react";
-import { fromSubscribable } from "rxjs/internal/observable/fromSubscribable";
-import { pipe } from "@mobily/ts-belt";
-import { retryPolicy } from "./signalr.ts";
+import { atom } from "jotai/vanilla"
+import { HubConnectionBuilder, IStreamSubscriber } from "@microsoft/signalr"
+import { MessagePackHubProtocol } from "@microsoft/signalr-protocol-msgpack"
+import {
+  defer,
+  delay,
+  EMPTY,
+  map,
+  Observable,
+  retry,
+  startWith,
+  switchMap,
+  tap,
+  skip,
+  Unsubscribable,
+} from "rxjs"
+import { z } from "zod"
+import { useAtomValue } from "jotai/react"
+import { useEffect, useState } from "react"
+import { fromSubscribable } from "rxjs/internal/observable/fromSubscribable"
+import { pipe } from "@mobily/ts-belt"
+import { retryPolicy } from "./signalr.ts"
 
 const DeviceStatusConnAtom = atom((get) => {
   const conn = new HubConnectionBuilder()
@@ -22,7 +34,6 @@ const DeviceStatusConnAtom = atom((get) => {
 interface SignalrStream<T> {
   subscribe(subscriber: IStreamSubscriber<T>): Unsubscribable
 }
-
 
 const deviceStatusSchema = z.object({
   TablePosition: z.number(),
@@ -46,13 +57,13 @@ export const useDeviceStatusR = () => {
   useEffect(() => {
     const s: SignalrStream<DeviceStatus> = {
       subscribe(subscriber): Unsubscribable {
-        const x = conn.stream("DeviceStatus").subscribe(subscriber);
+        const x = conn.stream("DeviceStatus").subscribe(subscriber)
         return {
           unsubscribe() {
             x.dispose()
-          }
+          },
         }
-      }
+      },
     }
     const y = defer(() => {
       if (conn.state === "Disconnected") {
@@ -63,9 +74,9 @@ export const useDeviceStatusR = () => {
     const x = fromSubscribable(s)
     const r = pipe(
       y,
-      concatWith(EMPTY),
-      mergeMap(() => x),
-      map(v => {
+      skip(1),
+      switchMap(() => x),
+      map((v) => {
         // using zod to validate, though zod is not fast enough, but the device-status is about 50ms every msg, so it should be OK.
         // you can switch to using myzod or others, ref: https://moltar.github.io/typescript-runtime-type-benchmarks/
         return deviceStatusSchema.parse(v)
@@ -75,11 +86,16 @@ export const useDeviceStatusR = () => {
           pipe(
             EMPTY.pipe(startWith(error)),
             delay(500),
-            tap(e => console.error("parse device status error, please check schema definition.", e)))
+            tap((e) =>
+              console.error(
+                "parse device status error, please check schema definition or connection.",
+                e,
+              ),
+            ),
+          ),
       }),
     )
     setStatus(r)
-
   }, [conn])
 
   return status
