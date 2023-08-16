@@ -28,7 +28,6 @@
     "html2canvas": "^1.4.1",
     "jotai": "^2.3.0",
     "jotai-optics": "^0.3.1",
-    "lodash": "^4.17.21",
     "luxon": "^3.3.0",
     "million": "^2.4.9",
     "moment": "^2.29.4",
