@@ -13,6 +13,7 @@ import {
   tap,
   skip,
   Unsubscribable,
+  from,
 } from "rxjs"
 import { z } from "zod"
 import { useAtomValue } from "jotai/react"
@@ -20,6 +21,7 @@ import { useEffect, useState } from "react"
 import { fromSubscribable } from "rxjs/internal/observable/fromSubscribable"
 import { pipe } from "@mobily/ts-belt"
 import { retryPolicy } from "./signalr.ts"
+import { match } from "ts-pattern"
 
 const DeviceStatusConnAtom = atom((get) => {
   const conn = new HubConnectionBuilder()
@@ -65,16 +67,12 @@ export const useDeviceStatusR = () => {
         }
       },
     }
-    const y = defer(() => {
-      if (conn.state === "Disconnected") {
-        return conn.start()
-      }
-      return Promise.resolve()
-    })
+    const y = from(
+      conn.state === "Disconnected" ? conn.start() : Promise.resolve(),
+    )
     const x = fromSubscribable(s)
     const r = pipe(
       y,
-      skip(1),
       switchMap(() => x),
       map((v) => {
         // using zod to validate, though zod is not fast enough, but the device-status is about 50ms every msg, so it should be OK.
