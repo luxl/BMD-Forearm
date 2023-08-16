@@ -1,6 +1,10 @@
 import { AnalysisStateSchema } from "@schema/analysis/analysis-state-schema"
 import { makeApi, makeEndpoint, Zodios } from "@zodios/core"
 import { z } from "zod"
+import {
+  ImageMaskSchema,
+  ImageRoiSchema,
+} from "@schema/analysis/analysis-roi-schema.ts"
 
 const getStatusEndpoint = makeEndpoint({
   method: "get",
@@ -18,12 +22,29 @@ const setAnalysisRoiEndpoint = makeEndpoint({
   method: "post",
   alias: "setAnalysisRoi",
   path: "/api/analysis/:analysisId/scan/:scanId/:scanType/roi",
+  parameters: [
+    {
+      name: "roi-ays-req",
+      type: "Body",
+      schema: z.object({ ImageRoi: ImageRoiSchema.nullable() }),
+    },
+  ],
   response: z.any(),
 })
 const setAnalysisParamEndpoint = makeEndpoint({
   method: "post",
   alias: "setAnalysisParam",
   path: "/api/analysis/:analysisId/scan/:scanType/:scanId/param",
+  parameters: [
+    {
+      name: "param-ays-req",
+      type: "Body",
+      schema: z.object({
+        ImageRoi: ImageRoiSchema.nullable(),
+        ImageMask: ImageMaskSchema.nullable(),
+      }),
+    },
+  ],
   response: z.any(),
 })
 const finishedAnalysisEndpoint = makeEndpoint({
@@ -42,4 +63,3 @@ const analysisApi = makeApi([
 ])
 
 export const analysisApiClient = new Zodios(analysisApi)
-
