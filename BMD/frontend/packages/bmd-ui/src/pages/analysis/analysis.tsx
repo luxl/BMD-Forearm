@@ -75,9 +75,9 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
   const image = useMemo(() => images[currentScanId], [images, currentScanId])
   const reset = useSetAtom(resetAnalysisAtom)
-  const [roi, setRoi] = useAtom(RoiAtom)
-  const [mask, setMask] = useAtom(MaskAtom)
-  const [result, setResult] = useAtom(ResultAtom)
+  const setRoi = useSetAtom(RoiAtom)
+  const setMask = useSetAtom(MaskAtom)
+  const setResult = useSetAtom(ResultAtom)
 
   useEffect(() => {
     const getProtocolDetail = async () => {
@@ -117,11 +117,36 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
       next(v) {
         if (!currentScanId) return
         // 已有分析
-        console.log("observe")
-        console.log(v)
         setScanAnalysisResult(
           Object.assign(scanAnalysisResult, { [currentScanId]: v }),
         )
+        match(v)
+          .with({ Kind: "full-ays-ok" }, (vv) => {
+            setRoi((prev) => pipe(prev, D.set(currentScanId, vv.ImageRoi)))
+            setMask((prev) => pipe(prev, D.set(currentScanId, vv.ImageMask)))
+            setResult((prev) =>
+              pipe(prev, D.set(currentScanId, vv.AnalysisResult)),
+            )
+          })
+          .with({ Kind: "full-ays-busy" }, (vv) => {
+            if (vv.ImageRoi) {
+              setRoi((prev) => pipe(prev, D.set(currentScanId, vv.ImageRoi)))
+            }
+          })
+          .with({ Kind: "roi-ays-ok" }, (vv) => {
+            setRoi((prev) => pipe(prev, D.set(currentScanId, vv.ImageRoi)))
+            setMask((prev) => pipe(prev, D.set(currentScanId, vv.ImageMask)))
+          })
+          .with({ Kind: "params-ays-ok" }, (vv) => {
+            setResult((prev) =>
+              pipe(prev, D.set(currentScanId, vv.AnalysisResult)),
+            )
+          })
+          .with({ Kind: "full-ays-fail" }, (vv) => {
+            message.error("分析失败")
+            console.log(vv.ErrMsg)
+          })
+          .otherwise(() => {})
       },
     })
     return () => sub.unsubscribe()

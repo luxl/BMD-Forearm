@@ -29,6 +29,30 @@ const _RoiBase = z.object({
   RoiId: z.string().uuid(),
 })
 
+const Point = z.object({
+  X: z.number(),
+  Y: z.number(),
+})
+
+const StraightLine = z.object({
+  L1: Point,
+  L2: Point,
+})
+
+const Rectangle = z.object({
+  R1: Point,
+  R2: Point,
+  R3: Point,
+  R4: Point,
+})
+
+const Triangle = z.object({
+  T1: Point,
+  T2: Point,
+  T3: Point,
+})
+
+
 export const BaseRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["base-roi"]),
@@ -40,6 +64,12 @@ export type BaseRoi = z.infer<typeof BaseRoiSchema>
 export const LeftFemurRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["left-femur-roi"]),
+    EditableFemoralNeck: Rectangle,
+    EditableCentralLine: StraightLine,
+    ShownCentralLine: StraightLine,
+    UpTriangle: Triangle,
+    DownTriangle: Triangle,
+    MiddleSquare: Rectangle,
   })
   .extend(_RoiBase.shape)
 
@@ -100,12 +130,31 @@ export const HandRoiSchema = z
 export const FullBodyRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["full-body-roi"]),
+    Vertices: z.array(Point),
+    Head: z.array(z.number()),
+    UpLeftLimb: z.array(z.number()),
+    LeftForearm: z.array(z.number()),
+    UpRightLimb: z.array(z.number()),
+    RightLimb: z.array(z.number()),
+    LeftSpine: z.array(z.number()),
+    RightSpine: z.array(z.number()),
+    LeftFemur: z.array(z.number()),
+    RightFemur: z.array(z.number()),
+    UpperFemur: z.array(z.number()),
+    LeftThigh: z.array(z.number()),
+    RightThigh: z.array(z.number()),
+    MiddleThigh: z.array(z.number()),
   })
   .extend(_RoiBase.shape)
 
 export const ForearmRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["forearm-roi"]),
+    TopLine: StraightLine,
+    Ud: Rectangle,
+    UdDividingLine: StraightLine,
+    Rect33: Rectangle,
+    Rect33DividingLine: StraightLine,
   })
   .extend(_RoiBase.shape)
 
