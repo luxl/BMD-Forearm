@@ -161,16 +161,16 @@ const ImageSetting = ({
           <DefaultIcon />
         </Button>
         <Button
-          className={style.btn}
+          className={csn(style.btn, style.outline)}
           onClick={(e) => setMouseEmpowerment((_) => "move")}
         >
-          <MoveIcon />
+          <PointerIcon />
         </Button>
         <Button
-          className={csn(style.btn, style.outline)}
+          className={csn(style.btn)}
           onClick={(e) => setMouseEmpowerment((_) => "scale")}
         >
-          <PointerIcon />
+          <MoveIcon />
         </Button>
       </div>
       <Button className={style.settings}>高级设置</Button>
