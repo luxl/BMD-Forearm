@@ -281,6 +281,7 @@ app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
 
 app.MapHub<ServerEventsHub>("/events").AllowAnonymous();
 app.MapHub<DeviceStatusStreamHub>("/device-status").AllowAnonymous();
+app.MapHub<BmdImageHub>("/bmd-image").AllowAnonymous();
 
 // 'UseEndpoints' should be put before 'UseSpa' 
 app.UseEndpoints(e =>

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.SignalR;
+using SharpCompress;
 
 namespace BMD.SignalRHub;
 
@@ -9,6 +10,17 @@ public interface INotifyEvent
 
 public class ServerEventsHub: Hub
 {
+    public override Task OnConnectedAsync()
+    {
+        Console.WriteLine("event hub connected");
+        return base.OnConnectedAsync();
+    }
+
+    public override Task OnDisconnectedAsync(Exception? exception)
+    {
+        Console.WriteLine("event hub disconnected");
+        return base.OnDisconnectedAsync(exception);
+    }
 }
 
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Interface)]
