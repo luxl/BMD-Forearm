@@ -1,3 +1,4 @@
+import { ProtocolType } from "@atoms/study/protocol-scan-atom"
 import { UndoRedoStaete } from "@features/image/base"
 import { MouseEmpowerment } from "@features/image/empowerment/empowerment"
 import { D } from "@mobily/ts-belt"
@@ -8,8 +9,11 @@ import { RESET, atomWithReset } from "jotai/utils"
 import { atom } from "jotai/vanilla"
 
 export const CurrentAnalysisScanIdAtom = atomWithReset("")
-export const CurrentAnalysisScanTypeAtom = atomWithReset("")
+export const CurrentAnalysisScanTypeAtom = atomWithReset<ProtocolType | "">("")
+// 勾画roi的时候显示历史影像和成分分布
 export const IsDrawRoiAtom = atomWithReset(false)
+// 点击完成提交roi
+export const IsClickFinishedAtom = atomWithReset(false)
 
 export const CurrentMouseEmpowermentAtom =
   atomWithReset<MouseEmpowerment>("default")
