@@ -10,7 +10,6 @@ import {
 import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { Viewer } from "@features/image/viewer"
 import { A, ADR, D, F, O, pipe } from "@mobily/ts-belt"
-import { DoubleEnergyImageSchema } from "@schema/protocol/scan-schema.ts"
 import {
   StudyItem,
   StudyProtocolItem,

@@ -54,48 +54,91 @@ export const setScanItemSchema = z.object({
   finalScanModeId: z.string().uuid(),
 })
 
-export const BmdImageSchema = z.object({
-  ImageMeta: z.object({
-    Image: z.object({
-      Id: z.string().uuid(),
-      DataType: z.string(),
-    }),
-    Affine: z.object({
-      Id: z.string().uuid(),
-      M11: z.number(),
-      M12: z.number(),
-      M13: z.number(),
-      M14: z.number(),
-      M21: z.number(),
-      M22: z.number(),
-      M23: z.number(),
-      M24: z.number(),
-      M31: z.number(),
-      M32: z.number(),
-      M33: z.number(),
-      M34: z.number(),
-      M41: z.number(),
-      M42: z.number(),
-      M43: z.number(),
-      M44: z.number(),
-    }),
-    Shape: z.object({
-      Id: z.string().uuid(),
-      X: z.number(),
-      Y: z.number(),
-      Z: z.number(),
-    }),
-  }),
-  ImageData: z.array(z.number()),
-})
+// export const BmdImageSchema = z.object({
+//   ImageMeta: z.object({
+//     Image: z.object({
+//       Id: z.string().uuid(),
+//       DataType: z.string(),
+//     }),
+//     Affine: z.object({
+//       Id: z.string().uuid(),
+//       M11: z.number(),
+//       M12: z.number(),
+//       M13: z.number(),
+//       M14: z.number(),
+//       M21: z.number(),
+//       M22: z.number(),
+//       M23: z.number(),
+//       M24: z.number(),
+//       M31: z.number(),
+//       M32: z.number(),
+//       M33: z.number(),
+//       M34: z.number(),
+//       M41: z.number(),
+//       M42: z.number(),
+//       M43: z.number(),
+//       M44: z.number(),
+//     }),
+//     Shape: z.object({
+//       Id: z.string().uuid(),
+//       X: z.number(),
+//       Y: z.number(),
+//       Z: z.number(),
+//     }),
+//   }),
+//   ImageData: z.array(z.number()),
+// })
+//
+// export const DoubleEnergyImageSchema = z.object({
+//   ScanId: z.string().uuid(),
+//   HighEnergyImage: BmdImageSchema,
+//   LowEnergyImage: BmdImageSchema,
+// })
 
-export const DoubleEnergyImageSchema = z.object({
-  ScanId: z.string().uuid(),
-  HighEnergyImage: BmdImageSchema,
-  LowEnergyImage: BmdImageSchema,
-})
+// export type DoubleEnergyImage = z.infer<typeof DoubleEnergyImageSchema>
 
-export type DoubleEnergyImage = z.infer<typeof DoubleEnergyImageSchema>
+// do not use zod schema if it contains large array-buffer
+export type BmdImage = {
+  ImageMeta: {
+    Image: {
+      Id: string
+      DataType: string
+    }
+    Affine: {
+      Id: string
+      M11: number
+      M12: number
+      M13: number
+      M14: number
+      M21: number
+      M22: number
+      M23: number
+      M24: number
+      M31: number
+      M32: number
+      M33: number
+      M34: number
+      M41: number
+      M42: number
+      M43: number
+      M44: number
+    }
+    Shape: {
+      Id: string
+      X: number
+      Y: number
+      Z: number
+    }
+  }
+
+  ImageData: ArrayBuffer
+}
+
+export type DoubleEnergyImage = {
+  ScanId: string
+  HighEnergyImage: BmdImage
+  LowEnergyImage: BmdImage
+}
 
 export const ScanResultSchema = z.object({
   ScanId: z.string().uuid(),

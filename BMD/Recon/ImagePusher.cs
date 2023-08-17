@@ -12,13 +12,13 @@ namespace BMD.Recon;
 public class ImagePusher
 {
     private readonly IReconFlow _reconService;
-    private readonly EventNotificator _notificator;
+    private readonly IPushImage _notificator;
     private readonly ILogger<ImagePusher> _logger;
     private readonly IServiceProvider _serviceProvider;
     private readonly IConfiguration _config;
     private readonly ImageCacheService _imageCache;
 
-    public ImagePusher(IReconFlow reconService, EventNotificator notificator, ILogger<ImagePusher> logger, IServiceProvider serviceProvider, IConfiguration config, ImageCacheService imageCache)
+    public ImagePusher(IReconFlow reconService, IPushImage notificator, ILogger<ImagePusher> logger, IServiceProvider serviceProvider, IConfiguration config, ImageCacheService imageCache)
     {
         _reconService = reconService;
         _notificator = notificator;
@@ -29,7 +29,7 @@ public class ImagePusher
 
         async void OnImage(DoubleEnergyImage img)
         {
-            await _notificator.Notify(img);
+            await _notificator.PushImage(img);
         }
         
         _reconService.AccumulatedBmdImageStream().Subscribe(OnImage);
@@ -41,8 +41,8 @@ public class ImagePusher
                 var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
 
                 // save to cache
-                imageCache.BmdImageCache.Set(img.LowEnergyImage.ImageMeta.Image.Id,img.LowEnergyImage);
-                imageCache.BmdImageCache.Set(img.HighEnergyImage.ImageMeta.Image.Id, img.HighEnergyImage);
+                _imageCache.BmdImageCache.Set(img.LowEnergyImage.ImageMeta.Image.Id,img.LowEnergyImage);
+                _imageCache.BmdImageCache.Set(img.HighEnergyImage.ImageMeta.Image.Id, img.HighEnergyImage);
 
                 // save to db 
                 await UploadDoubleEnergyImage(db, _config, img);
