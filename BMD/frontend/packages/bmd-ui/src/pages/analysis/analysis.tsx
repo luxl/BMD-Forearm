@@ -32,7 +32,7 @@ import { Spin, message } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { unpack } from "msgpackr"
-import { FC, useEffect, useMemo, useState } from "react"
+import { FC, useCallback, useEffect, useMemo, useState } from "react"
 import { EMPTY, from, of, switchMap } from "rxjs"
 import { match } from "ts-pattern"
 import * as uuid from "uuid"
@@ -121,9 +121,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   useEffect(() => {
     const sub = analysisState$.subscribe({
       next(v) {
-        if (!currentScanId) return
         // 已有分析
-        console.log("observe")
         setScanAnalysisResult(
           Object.assign(scanAnalysisResult, { [currentScanId]: v }),
         )
@@ -136,7 +134,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
       },
     })
     return () => sub.unsubscribe()
-  }, [analysisState$])
+  }, [analysisState$, isClickFinished])
 
   useEffect(() => {
     if (!currentScanId) return
@@ -166,7 +164,6 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     )
     const r = x.subscribe({
       next: (v) => {
-        console.log("get status or analysis full")
         setScanAnalysisResult(
           Object.assign(scanAnalysisResult, { [currentScanId]: v }),
         )
@@ -181,6 +178,11 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   useEffect(() => {
     match(isClickFinished)
       .with(true, () => {
+        message.loading({
+          key: "renal-analyzing",
+          content: "参数计算中",
+          duration: 0,
+        })
         match([currentScanType])
           .with(["RightFemur"], ["LeftFemur"], ["BiFemur"], () => {
             submitRoi()
@@ -246,7 +248,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
         {
           params: {
             analysisId: scanAnalysisResult[currentScanId]?.AnalysisId as string,
-            scanId: currentScanId,
+            scanId: scanAnalysisResult[currentScanId]?.ScanId as string,
             scanType: currentScanType,
           },
         },
@@ -254,20 +256,19 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     }
     setParam()
       .then(() => {
+        message.destroy("renal-analyzing")
         message.success("提交分析成功")
         setClickFinished(false)
       })
       .catch((err) => {
-        setClickFinished(false)
+        message.destroy("renal-analyzing")
         message.error("提交分析失败")
+        setClickFinished(false)
         console.log(err)
       })
   }
 
-  useEffect(() => {
-    console.log("currentScanId", currentScanId)
-    console.log("result", scanAnalysisResult)
-  }, [scanAnalysisResult, currentScanId])
+  console.log("result", scanAnalysisResult[currentScanId])
 
   useEffect(() => {
     return () => {

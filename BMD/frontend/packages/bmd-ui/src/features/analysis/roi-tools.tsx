@@ -31,7 +31,7 @@ import style from "@styles/features/analysis/roi-tools.module.scss"
 import { Button, Radio, Slider } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import { FC } from "react"
+import { FC, useMemo } from "react"
 import { useLocation } from "wouter"
 
 export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
@@ -43,7 +43,19 @@ export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
   const [undoRedoState, setUndoRedoState] = useAtom(UndoRedoAtom)
   const scanAnalysisResult = useAtomValue(ScanAnalysisResultAtom)
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
-  const setClickFinished = useSetAtom(IsClickFinishedAtom)
+  const [isClickFinished, setClickFinished] = useAtom(IsClickFinishedAtom)
+
+  const finishedDisabled = useMemo(() => {
+    return !isClickFinished &&
+      (scanAnalysisResult[currentScanId]?.Kind === "full-ays-ok" ||
+        scanAnalysisResult[currentScanId]?.Kind === "params-ays-ok" ||
+        scanAnalysisResult[currentScanId]?.Kind === "full-ays-fail" ||
+        scanAnalysisResult[currentScanId]?.Kind === "roi-ays-ok" ||
+        scanAnalysisResult[currentScanId]?.Kind === "roi-ays-fail" ||
+        scanAnalysisResult[currentScanId]?.Kind === "params-ays-fail")
+      ? false
+      : true
+  }, [currentScanId, isClickFinished, scanAnalysisResult[currentScanId]])
 
   return (
     <div className={csn(style.main, "flex a-center")}>
@@ -85,16 +97,7 @@ export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
           </Button>
           <Button
             className={style.btn}
-            disabled={
-              scanAnalysisResult[currentScanId]?.Kind === "full-ays-ok" ||
-              scanAnalysisResult[currentScanId]?.Kind === "params-ays-ok" ||
-              scanAnalysisResult[currentScanId]?.Kind === "full-ays-fail" ||
-              scanAnalysisResult[currentScanId]?.Kind === "roi-ays-ok" ||
-              scanAnalysisResult[currentScanId]?.Kind === "roi-ays-fail" ||
-              scanAnalysisResult[currentScanId]?.Kind === "params-ays-fail"
-                ? false
-                : true
-            }
+            disabled={finishedDisabled}
             onClick={() => {
               setClickFinished(true)
             }}
