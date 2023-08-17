@@ -429,14 +429,6 @@ export const TileComponent = ({
 
   const imageTexture = useMemo(() => {
     if (gl && image) {
-      // console.log(image)
-      const array = makeArray(
-        image.meta.shape[0],
-        image.meta.shape[1],
-        image.meta.shape[2],
-        "zero",
-        (n) => new Int16Array(n),
-      )
       return {
         meta: image.meta,
         texture: texture(
@@ -971,7 +963,7 @@ export const TileComponent = ({
 
   return (
     <div
-      data-tile-id={tileId} 
+      data-tile-id={tileId}
       style={{ position: "relative", height: "100%" }}
       ref={ref}
       onClick={() => {
