@@ -19,7 +19,7 @@ import {
   BrushSizeAtom,
   CurrentAnalysisScanIdAtom,
   CurrentMouseEmpowermentAtom,
-  IsDrawRoiAtom,
+  IsClickFinishedAtom,
   ScanAnalysisResultAtom,
   UndoRedoAtom,
 } from "@atoms/analysis/analysis-atom"
@@ -31,13 +31,11 @@ import style from "@styles/features/analysis/roi-tools.module.scss"
 import { Button, Radio, Slider } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import { useResetAtom } from "jotai/utils"
-import { FC } from "react"
+import { FC, useMemo } from "react"
 import { useLocation } from "wouter"
 
 export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
   const [location, setLocation] = useLocation()
-  const [isDrawRoi, setDrawRoiStatus] = useAtom(IsDrawRoiAtom)
   const [mouseEmpowerment, setMouseEmpowerment] = useAtom(
     CurrentMouseEmpowermentAtom,
   )
@@ -45,6 +43,19 @@ export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
   const [undoRedoState, setUndoRedoState] = useAtom(UndoRedoAtom)
   const scanAnalysisResult = useAtomValue(ScanAnalysisResultAtom)
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
+  const [isClickFinished, setClickFinished] = useAtom(IsClickFinishedAtom)
+
+  const finishedDisabled = useMemo(() => {
+    return !isClickFinished &&
+      (scanAnalysisResult[currentScanId]?.Kind === "full-ays-ok" ||
+        scanAnalysisResult[currentScanId]?.Kind === "params-ays-ok" ||
+        scanAnalysisResult[currentScanId]?.Kind === "full-ays-fail" ||
+        scanAnalysisResult[currentScanId]?.Kind === "roi-ays-ok" ||
+        scanAnalysisResult[currentScanId]?.Kind === "roi-ays-fail" ||
+        scanAnalysisResult[currentScanId]?.Kind === "params-ays-fail")
+      ? false
+      : true
+  }, [currentScanId, isClickFinished, scanAnalysisResult[currentScanId]])
 
   return (
     <div className={csn(style.main, "flex a-center")}>
@@ -86,19 +97,10 @@ export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
           </Button>
           <Button
             className={style.btn}
-            disabled={
-              scanAnalysisResult &&
-              currentScanId &&
-              scanAnalysisResult[currentScanId] &&
-              (scanAnalysisResult[currentScanId]?.Kind === "full-ays-ok" ||
-                scanAnalysisResult[currentScanId]?.Kind === "params-ays-ok" ||
-                scanAnalysisResult[currentScanId]?.Kind === "full-ays-fail" ||
-                scanAnalysisResult[currentScanId]?.Kind === "params-ays-fail")
-                ? false
-                : true
-            }
-            // todo test
-            onClick={() => setDrawRoiStatus(!isDrawRoi)}
+            disabled={finishedDisabled}
+            onClick={() => {
+              setClickFinished(true)
+            }}
           >
             <CompleteIcon />
             完成
@@ -159,16 +161,16 @@ const ImageSetting = ({
           <DefaultIcon />
         </Button>
         <Button
-          className={style.btn}
+          className={csn(style.btn, style.outline)}
           onClick={(e) => setMouseEmpowerment((_) => "move")}
         >
-          <MoveIcon />
+          <PointerIcon />
         </Button>
         <Button
-          className={csn(style.btn, style.outline)}
+          className={csn(style.btn)}
           onClick={(e) => setMouseEmpowerment((_) => "scale")}
         >
-          <PointerIcon />
+          <MoveIcon />
         </Button>
       </div>
       <Button className={style.settings}>高级设置</Button>

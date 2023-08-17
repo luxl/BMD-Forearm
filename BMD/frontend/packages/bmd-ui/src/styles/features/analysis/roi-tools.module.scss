@@ -31,14 +31,11 @@
           margin-right: 2.4rem;
           height: 4rem;
           width: 7.4rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
           &:last-child {
             margin-right: 0;
-          }
-          svg {
-            transition: all 0.2s linear;
-            path {
-              transition: all 0.2s linear;
-            }
           }
           &:hover:not(.outline) {
             svg {
@@ -54,9 +51,9 @@
           &.outline {
             &:hover {
               svg {
-                stroke: $main;
+                fill: $main;
                 path {
-                  stroke: $main;
+                  fill: $main;
                 }
               }
             }
