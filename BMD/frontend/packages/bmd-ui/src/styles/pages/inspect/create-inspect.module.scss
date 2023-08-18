@@ -37,9 +37,16 @@
         cursor: pointer;
         transition: all 0.2s linear;
         .icon {
-          width: 1.65rem;
-          height: 1.8rem;
+          position: relative;
+          width: 2.4rem;
+          height: 2.4rem;
           margin-right: 1rem;
+          svg {
+            scale: 1.5;
+            position: absolute;
+            left: 4px;
+            top: 4px;
+          }
         }
         &.active {
           background: $lightMain;
