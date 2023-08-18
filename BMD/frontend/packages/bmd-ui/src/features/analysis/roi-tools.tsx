@@ -20,6 +20,7 @@ import {
   CurrentAnalysisScanIdAtom,
   CurrentMouseEmpowermentAtom,
   IsClickFinishedAtom,
+  IsDrawRoiAtom,
   ScanAnalysisResultAtom,
   UndoRedoAtom,
 } from "@atoms/analysis/analysis-atom"
@@ -144,6 +145,7 @@ const ImageSetting = ({
 }: {
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
 }) => {
+  const [isDrawRoi, setDrawRoi] = useAtom(IsDrawRoiAtom)
   return (
     <div
       className={csn(
@@ -173,7 +175,9 @@ const ImageSetting = ({
           <MoveIcon />
         </Button>
       </div>
-      <Button className={style.settings}>高级设置</Button>
+      <Button className={style.settings} onClick={() => setDrawRoi(!isDrawRoi)}>
+        高级设置
+      </Button>
     </div>
   )
 }
