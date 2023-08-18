@@ -139,7 +139,7 @@ export const PatientRecords: FC<{}> = () => {
       title: "检查项目",
       dataIndex: "protocols",
       key: "protocols",
-      width: "26%",
+      width: "27.5%",
       render: (protocols: StudyProtocolItem[]) => {
         const content = protocols
           .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.name) : ""))
@@ -216,7 +216,7 @@ export const PatientRecords: FC<{}> = () => {
       title: "体重",
       dataIndex: "patientWeight",
       key: "patientWeight",
-      width: "11.1%",
+      width: "10%",
       render: (patientWeight) => {
         return <div>{patientWeight + "kg"}</div>
       },
@@ -224,7 +224,7 @@ export const PatientRecords: FC<{}> = () => {
     {
       title: "操作",
       key: "control",
-      width: "16.4%",
+      width: "16%",
       render: (_, record) => {
         return (
           <div>
