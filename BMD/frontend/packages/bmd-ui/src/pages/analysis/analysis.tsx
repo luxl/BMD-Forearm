@@ -52,7 +52,7 @@ const CurrentView: FC<{ scanId: string; image: ImageState | undefined }> = ({
     }
   }, [image])
   useEffect(() => {
-    console.log(image)
+    // console.log(image)
   }, [image])
 
   return (
@@ -122,9 +122,8 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     const sub = analysisState$.subscribe({
       next(v) {
         // 已有分析
-        setScanAnalysisResult(
-          Object.assign(scanAnalysisResult, { [currentScanId]: v }),
-        )
+        console.log("observe", v)
+        setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
         setAnalysisState(v as AnalysisState)
         match([isClickFinished, v.Kind])
           .with([true, "roi-ays-ok"], () => {
@@ -135,6 +134,8 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     })
     return () => sub.unsubscribe()
   }, [analysisState$, isClickFinished])
+
+  console.log("result", scanAnalysisResult[currentScanId])
 
   useEffect(() => {
     if (!currentScanId) return
@@ -164,9 +165,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     )
     const r = x.subscribe({
       next: (v) => {
-        setScanAnalysisResult(
-          Object.assign(scanAnalysisResult, { [currentScanId]: v }),
-        )
+        setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
         setAnalysisState(v)
       },
     })
@@ -193,6 +192,38 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
       })
       .otherwise(() => {})
   }, [isClickFinished])
+
+  useEffect(() => {
+    return () => {
+      reset()
+    }
+  }, [])
+
+  // query image
+  useEffect(() => {
+    if (images[currentScanId]) {
+      return
+    }
+    pipe(
+      currentScanId,
+      O.match(async (scanId) => {
+        await imageApiClient
+          .getDoubleEnergyImageData({
+            params: { scanId: scanId },
+            responseType: "arraybuffer",
+          })
+          .then((img) => {
+            try {
+              const t = doubleEnergyImageToImageState(unpack(img))
+              setImages((prev) => pipe(prev, D.set(scanId, t)))
+            } catch (e) {
+              console.error("parse double energy failed", e)
+            }
+          })
+          .catch((e) => console.error("get image failed", e))
+      }, F.ignore),
+    )
+  }, [currentScanId, images])
 
   const setAnalysisState = (item: AnalysisState) => {
     match(item)
@@ -267,40 +298,6 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
         console.log(err)
       })
   }
-
-  console.log("result", scanAnalysisResult[currentScanId])
-
-  useEffect(() => {
-    return () => {
-      reset()
-    }
-  }, [])
-
-  // query image
-  useEffect(() => {
-    if (images[currentScanId]) {
-      return
-    }
-    pipe(
-      currentScanId,
-      O.match(async (scanId) => {
-        await imageApiClient
-          .getDoubleEnergyImageData({
-            params: { scanId: scanId },
-            responseType: "arraybuffer",
-          })
-          .then((img) => {
-            try {
-              const t = doubleEnergyImageToImageState(unpack(img))
-              setImages((prev) => pipe(prev, D.set(scanId, t)))
-            } catch (e) {
-              console.error("parse double energy failed", e)
-            }
-          })
-          .catch((e) => console.error("get image failed", e))
-      }, F.ignore),
-    )
-  }, [currentScanId, images])
 
   const stepList = useMemo(() => {
     return pipe(
