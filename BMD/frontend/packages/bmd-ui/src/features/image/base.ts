@@ -89,4 +89,4 @@ export interface CommandHistoryState {
   }
 }
 
-export type UndoRedoStaete = 'none' | 'redo' | 'undo'
+export type UndoRedoState = 'none' | 'redo' | 'undo'
