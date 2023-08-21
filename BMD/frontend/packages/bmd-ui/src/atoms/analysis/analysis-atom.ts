@@ -1,5 +1,5 @@
 import { ProtocolType } from "@atoms/study/protocol-scan-atom"
-import { UndoRedoStaete } from "@features/image/base"
+import { UndoRedoState } from "@features/image/base"
 import { MouseEmpowerment } from "@features/image/empowerment/empowerment"
 import { D } from "@mobily/ts-belt"
 import { AnalysisResult } from "@schema/analysis/analysis-result-schema"
@@ -21,7 +21,7 @@ export const CurrentMouseEmpowermentAtom =
 export const BrushSizeAtom = atomWithReset(20)
 
 export const UndoRedoAtom = atomWithReset<{
-  state: UndoRedoStaete
+  state: UndoRedoState
   version: number
 }>({ state: "none", version: 0 })
 

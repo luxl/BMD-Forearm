@@ -30,14 +30,13 @@ import { ScanItem } from "@schema/protocol/scan-schema"
 import style from "@styles/pages/analysis/create-analysis.module.scss"
 import { Spin, message } from "antd"
 import csn from "classnames"
-import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { useAtom, useSetAtom } from "jotai"
 import { unpack } from "msgpackr"
-import { FC, useCallback, useEffect, useMemo, useState } from "react"
+import { FC, useEffect, useMemo, useState } from "react"
 import { EMPTY, from, of, switchMap } from "rxjs"
 import { match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
-import { ImageMask, ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
 
 const CurrentView: FC<{ scanId: string; image: ImageState | undefined }> = ({
   scanId,
@@ -78,7 +77,6 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     ScanAnalysisResultAtom,
   )
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
-  const image = useMemo(() => images[currentScanId], [images, currentScanId])
   const reset = useSetAtom(resetAnalysisAtom)
   const [roi, setRoi] = useAtom(RoiAtom)
   const [mask, setMask] = useAtom(MaskAtom)
@@ -122,7 +120,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     const sub = analysisState$.subscribe({
       next(v) {
         // 已有分析
-        console.log("observe", v)
+        if (!currentScanId) return
         setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
         setAnalysisState(v as AnalysisState)
         match([isClickFinished, v.Kind])
@@ -133,9 +131,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
       },
     })
     return () => sub.unsubscribe()
-  }, [analysisState$, isClickFinished])
-
-  console.log("result", scanAnalysisResult[currentScanId])
+  }, [analysisState$, isClickFinished, currentScanId])
 
   useEffect(() => {
     if (!currentScanId) return

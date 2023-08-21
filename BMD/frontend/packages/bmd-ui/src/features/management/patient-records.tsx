@@ -149,7 +149,7 @@ export const PatientRecords: FC<{}> = () => {
           .join("with")
         return (
           <div className={csn(style.checks)}>
-            <Tooltip title={content}>
+            <Tooltip title={content} placement="topLeft">
               <div className={csn(style.check, "flex a-center")}>
                 <div className={csn(style.icon, "flex a-center")}>
                   {match(type)
