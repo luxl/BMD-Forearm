@@ -29,6 +29,15 @@ export const Header: FC<{}> = () => {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
+    const getOperatorList = async () => {
+      return await operatorApiClient.getOperatorList()
+    }
+    getOperatorList()
+      .then(setOperatorList)
+      .catch((err) => console.log(err.message))
+  }, [])
+
+  useEffect(() => {
     const itemChild = pipe(
       operatorList,
       A.flatMap((v) => {
@@ -39,6 +48,12 @@ export const Header: FC<{}> = () => {
       }),
       F.toMutable,
     )
+    if (operatorList.length === 1 && operatorList[0]) {
+      setOperator({
+        id: operatorList[0].id,
+        name: operatorList[0].name + "-" + operatorList[0].workId,
+      })
+    }
     const list: MenuProps["items"] = [
       {
         key: "check-operator",
@@ -107,15 +122,6 @@ export const Header: FC<{}> = () => {
     }
     return ""
   }, [operator?.name])
-
-  useEffect(() => {
-    const getOperatorList = async () => {
-      return await operatorApiClient.getOperatorList()
-    }
-    getOperatorList()
-      .then(setOperatorList)
-      .catch((err) => console.log(err.message))
-  }, [])
 
   return (
     <div className={csn(style.main, "flex a-center j-between")}>
