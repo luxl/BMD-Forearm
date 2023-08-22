@@ -301,7 +301,15 @@ namespace DataModel
         {
             return table.FirstOrDefaultAsync(e => e.UserId == userId, cancellationToken);
         }
+        public static Operator? Find(this ITable<Operator> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.OperatorId == id);
+        }
 
+        public static Task<Operator?> FindAsync(this ITable<Operator> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.OperatorId == id, cancellationToken);
+        }
         public static Worker? Find(this ITable<Worker> table, Guid id)
         {
             return table.FirstOrDefault(e => e.Id == id);
