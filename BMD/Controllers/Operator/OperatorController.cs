@@ -45,10 +45,13 @@ public class OperatorController : ControllerBase
 
         var opList =
             from op in _db.User.Operators
+            join worker in _db.User.Workers on op.OperatorId equals worker.Id
+            select worker.ToHttpWorker();
+/*            from op in _db.User.Operators
             where op.UserId == user.Id
             where op.OperatorId == id
             join worker in _db.User.Workers on op.OperatorId equals worker.Id
-            select worker.ToHttpWorker();
+            select worker.ToHttpWorker();*/
 
         var result = await opList.SingleOrDefaultAsync(cancellation);
 
@@ -64,12 +67,20 @@ public class OperatorController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> AddOperator([FromBody] HttpWorker worker, CancellationToken cancellation)
     {
-        var user = (await _userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
+        var opList =
+            from _operator in _db.User.Operators
+            join _worker in _db.User.Workers on _operator.OperatorId equals _worker.Id
+            select new { _operator.OperatorId, _worker.WorkId };
 
-        if(await user.CheckOperatorExistByWorkId(worker.WorkId,_db,cancellation)) 
+        var checkExist = await opList.Where(op => op.WorkId == worker.WorkId || op.OperatorId == worker.Id).AnyAsync(cancellation);
+
+        if (checkExist)
         {
             return BadRequest("operator exist");
+
         }
+
+        var user = (await _userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
 
         using var transaction = await _db.BeginTransactionAsync(cancellation);
 

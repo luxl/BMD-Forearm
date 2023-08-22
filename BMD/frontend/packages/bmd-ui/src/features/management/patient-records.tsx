@@ -19,6 +19,19 @@ import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import { useLocation } from "wouter"
+import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
+import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
+import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
+import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
+import BiFemurIcon from "@assets/icons/body-parts/BiFemur.svg"
+import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
+import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
+import HandIcon from "@assets/icons/body-parts/Hand.svg"
+import LateralSpineIcon from "@assets/icons/body-parts/LateralSpine.svg"
+import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
+import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
+import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
+import { ProtocolType } from "@atoms/study/protocol-scan-atom"
 
 type DataType = StudyItem & {
   key: string
@@ -126,15 +139,43 @@ export const PatientRecords: FC<{}> = () => {
       title: "检查项目",
       dataIndex: "protocols",
       key: "protocols",
-      width: "26%",
+      width: "27.5%",
       render: (protocols: StudyProtocolItem[]) => {
         const content = protocols
           .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.name) : ""))
           .join("+")
+        const type = protocols
+          .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.type) : ""))
+          .join("with")
         return (
-          <div className={csn(style.checks, "flex")}>
-            <Tooltip title={content}>
-              <div className={style.check}>{content || "暂无"}</div>
+          <div className={csn(style.checks)}>
+            <Tooltip title={content} placement="topLeft">
+              <div className={csn(style.check, "flex a-center")}>
+                <div className={csn(style.icon, "flex a-center")}>
+                  {match(type)
+                    .with("LeftFemur", () => <LeftFemurIcon />)
+                    .with("RightFemur", () => <RightFemurIcon />)
+                    .with("LateralSpine", () => <LateralSpineIcon />)
+                    .with("OrthopedicKnee", () => <OrthopedicKneeIcon />)
+                    .with("FullBody", () => <FullBodyIcon />)
+                    .with("SmallAnimal", () => <SmallAnimalIcon />)
+                    .with("Forearm", () => <ForearmIcon />)
+                    .with("BiFemur", () => <BiFemurIcon />)
+                    .with("Hand", () => <HandIcon />)
+                    .with("OrthopedicHip", () => <OrthopedicHipIcon />)
+                    .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
+                    .with("AtypicalFemurFracture", () => (
+                      <AtypicalFemurFractureIcon />
+                    ))
+                    .with("LeftFemurWithOrthostaticSpine", () => (
+                      <LeftFemurIcon />
+                    ))
+                    .otherwise(() => (
+                      <LeftFemurIcon />
+                    ))}
+                </div>
+                <div>{content || "暂无"}</div>
+              </div>
             </Tooltip>
           </div>
         )
@@ -175,7 +216,7 @@ export const PatientRecords: FC<{}> = () => {
       title: "体重",
       dataIndex: "patientWeight",
       key: "patientWeight",
-      width: "11.1%",
+      width: "10%",
       render: (patientWeight) => {
         return <div>{patientWeight + "kg"}</div>
       },
@@ -183,7 +224,7 @@ export const PatientRecords: FC<{}> = () => {
     {
       title: "操作",
       key: "control",
-      width: "16.4%",
+      width: "16%",
       render: (_, record) => {
         return (
           <div>

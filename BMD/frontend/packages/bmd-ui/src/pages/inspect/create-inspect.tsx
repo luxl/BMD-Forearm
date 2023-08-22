@@ -1,17 +1,24 @@
-import { operatorApiClient } from "@api/operator-api"
 import { patientApiClient } from "@api/patient-api"
 import { protocolApiClient } from "@api/protocol-api"
 import { studyApiClient } from "@api/study-api"
+import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
+import BiFemurIcon from "@assets/icons/body-parts/BiFemur.svg"
+import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
+import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
+import HandIcon from "@assets/icons/body-parts/Hand.svg"
+import LateralSpineIcon from "@assets/icons/body-parts/LateralSpine.svg"
+import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
+import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
+import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
+import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
+import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
+import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import VectorIcon from "@assets/icons/inspect/vector.svg"
 import { AllProtocolTemplateAtom } from "@atoms/study/protocol-scan-atom"
+import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
 import { ProtocolSelect } from "@features/inspect/create-inspect/protocol-select"
-import {
-  ScanStepItem,
-  ScanQueue,
-  StepLine,
-} from "@features/inspect/scan-queue.tsx"
+import { ScanStepItem, StepLine } from "@features/inspect/scan-queue.tsx"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
-import { OperatorItem } from "@schema/operator/operator-schema"
 import {
   PatientStudyItem,
   RiskFactorItem,
@@ -27,10 +34,6 @@ import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
-import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
-import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
-import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
-import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
 
 export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
   const [location, setLocation] = useLocation()
@@ -224,13 +227,26 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                     }}
                   >
                     <div className={style.icon}>
-                      {/* todo 图标更换 */}
                       {match(v.scans[0]?.scan.scanType)
                         .with("LeftFemur", () => <LeftFemurIcon />)
+                        .with("RightFemur", () => <RightFemurIcon />)
+                        .with("LateralSpine", () => <LateralSpineIcon />)
+                        .with("OrthopedicKnee", () => <OrthopedicKneeIcon />)
+                        .with("FullBody", () => <FullBodyIcon />)
+                        .with("SmallAnimal", () => <SmallAnimalIcon />)
+                        .with("Forearm", () => <ForearmIcon />)
+                        .with("BiFemur", () => <BiFemurIcon />)
+                        .with("Hand", () => <HandIcon />)
+                        .with("OrthopedicHip", () => <OrthopedicHipIcon />)
                         .with("OrthostaticSpine", () => (
                           <OrthostaticSpineIcon />
                         ))
-                        .with("RightFemur", () => <RightFemurIcon />)
+                        .with("AtypicalFemurFracture", () => (
+                          <AtypicalFemurFractureIcon />
+                        ))
+                        .with("LeftFemurWithOrthostaticSpine", () => (
+                          <LeftFemurIcon />
+                        ))
                         .otherwise(() => (
                           <VectorIcon />
                         ))}
