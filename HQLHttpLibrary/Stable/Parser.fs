@@ -5,8 +5,6 @@ open System
 open Newtonsoft.Json
 open Newtonsoft.Json.Linq
 
-
-
 type Parser<'a, 'b> = 'a -> 'b option
 
 let json: Parser<string, JToken> =
@@ -15,7 +13,6 @@ let json: Parser<string, JToken> =
             Some(JToken.Parse(s))
         with
         | _ -> None
-
 
 let enum<'enum when 'enum :> Enum and 'enum : (new : unit -> 'enum) and 'enum : struct> : Parser<string, 'enum> =
     fun s ->

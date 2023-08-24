@@ -7,6 +7,7 @@ using Microsoft.Web.WebView2.Core;
 using System;
 using System.Configuration;
 using System.Diagnostics;
+using System.Net.Http;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using WinRT.Interop;
@@ -21,82 +22,27 @@ namespace BMDApp
     /// </summary>
     public sealed partial class MainWindow : Window
     {
-        private readonly Process bmdProcess;
-        private AppWindow _appWindow;
-        private readonly Uri _bmdUri;
 
+        private AppWindow _appWindow;
+        private readonly Process bmdProcess;
+        private readonly Uri bmdUri;
+        
+        
         public MainWindow()
         {
-            var bmdProcessPath = ConfigurationManager.AppSettings.Get("BmdExePath");
-            var uriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("BmdUri"));
-
-            bmdProcess = InitBmd(bmdProcessPath, uriBuilder.Uri);
-
             InitializeComponent();
-
             ConfigureWindow();
-            _bmdUri = uriBuilder.Uri;
-            ConfigureBmdWeb(_bmdUri);
+
+            var bmdProcessPath = ConfigurationManager.AppSettings.Get("BmdExePath");
+            var bmdUriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("BmdUri"));
+            bmdUri = bmdUriBuilder.Uri;
+            bmdProcess = InitBmdProcess(bmdProcessPath, bmdUri);
+
+            InitBmd();
+
         }
 
-        private void ConfigureWindow()
-        {
-            _appWindow = GetAppWindowForCurrentWindow();
-            _appWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
-            _appWindow.MoveInZOrderAtTop();
-        }
-
-        private async void ConfigureBmdWeb(Uri uri)
-        {
-            BmdWeb.Source = uri;
-
-
-            await BmdWeb.EnsureCoreWebView2Async();
-            BmdWeb.HorizontalAlignment = HorizontalAlignment.Stretch;
-            BmdWeb.VerticalAlignment = VerticalAlignment.Stretch;
-
-            BmdWeb.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
-            BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
-            BmdWeb.CoreProcessFailed += (webView, arg) => {
-                Trace.WriteLine($"BmdWeb.CoreProcessFailed : FailKind > {arg.ProcessFailedKind}  Reason > {arg.Reason}");
-                switch (arg.ProcessFailedKind)
-                {
-                    case CoreWebView2ProcessFailedKind.BrowserProcessExited:
-                        RecreateWebView();
-                        break;
-                    case CoreWebView2ProcessFailedKind.RenderProcessUnresponsive:
-                        RecreateWebView();
-                        break;
-                    case CoreWebView2ProcessFailedKind.RenderProcessExited:
-                    case CoreWebView2ProcessFailedKind.FrameRenderProcessExited:
-                        BmdWeb.Reload();
-                        break;
-
-                }
-                
-                //RecreateWebView();
-            } ;
-        }
-
-        void RecreateWebView()
-        {
-            //this.UnloadObject(BmdWeb);
-            
-            _contentLoaded = false;
-
-            this.InitializeComponent();
-
-            ConfigureWindow();
-            ConfigureBmdWeb(_bmdUri);
-        }
-
-        private AppWindow GetAppWindowForCurrentWindow()
-        {
-            IntPtr hWnd = WindowNative.GetWindowHandle(this);
-            WindowId myWndId = Win32Interop.GetWindowIdFromWindow(hWnd);
-            return AppWindow.GetFromWindowId(myWndId);
-        }
-        private Process InitBmd(string bmdPath, Uri uri)
+        private Process InitBmdProcess(string bmdPath, Uri uri)
         {
 
             var process = new Process
@@ -116,6 +62,43 @@ namespace BMDApp
 
             ChildProcessTracker.AddProcess(process);
             return process;
+        }
+
+        private async void InitBmd()
+        {
+            rootFrame.Navigate(typeof(InitPage));
+            var handler = new HttpClientHandler();
+            handler.ClientCertificateOptions = ClientCertificateOption.Manual;
+            handler.ServerCertificateCustomValidationCallback =
+                (httpRequestMessage, cert, cetChain, policyErrors) =>
+                {
+                    return true;
+                };
+
+            using var client = new HttpClient(handler);
+            client.Timeout = TimeSpan.FromMinutes(5);
+
+            var checkUri = new Uri(bmdUri, "/api/user/check");
+
+            var result = await client.PostAsync(checkUri, new StringContent(""));
+
+            rootFrame.Navigate(typeof(BMDWebPage));
+
+        }
+
+        private void ConfigureWindow()
+        {
+            _appWindow = GetAppWindowForCurrentWindow();
+            _appWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
+            _appWindow.MoveInZOrderAtTop();
+        }
+
+
+        private AppWindow GetAppWindowForCurrentWindow()
+        {
+            IntPtr hWnd = WindowNative.GetWindowHandle(this);
+            WindowId myWndId = Win32Interop.GetWindowIdFromWindow(hWnd);
+            return AppWindow.GetFromWindowId(myWndId);
         }
 
         public void Window_Closed(object sender, WindowEventArgs args)
