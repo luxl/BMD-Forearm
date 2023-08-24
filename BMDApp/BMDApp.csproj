@@ -15,6 +15,10 @@
 	<WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
   </PropertyGroup>
   <ItemGroup>
+    <None Remove="BMDWebPage.xaml" />
+    <None Remove="InitPage.xaml" />
+  </ItemGroup>
+  <ItemGroup>
     <Page Remove="App.xaml" />
   </ItemGroup>
 
@@ -52,6 +56,12 @@
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>
     </None>
+    <Page Update="BMDWebPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Update="InitPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
   </ItemGroup>
 
   <!-- 
