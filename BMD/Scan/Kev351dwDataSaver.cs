@@ -84,7 +84,7 @@ public class Kev351dwDataSaver: IRawDataSaver
         return frame;
     }
 
-    public async Task SaveWholeRawData(IEnumerable<IEnumerable<RawImageData>> allData)
+    public async Task SaveWholeRawData(Guid blobId, IEnumerable<IEnumerable<RawImageData>> allData)
     {
         Console.WriteLine("saving raw data");
         await using var stream = new MemoryStream();
@@ -102,10 +102,6 @@ public class Kev351dwDataSaver: IRawDataSaver
             await _saveOneRowUsingParquet(data, writer);
         }
         writer.Dispose();
-        var blobId = Guid.NewGuid();
-        Console.WriteLine("blob id " + blobId);
-        
-        Console.WriteLine($"stream length: {stream.Length}");
         
         stream.Position = 0;
         await store.SubTodayDateDirectory().SubDirectory("blob").Storage.Blob.Save.SaveAsync(
