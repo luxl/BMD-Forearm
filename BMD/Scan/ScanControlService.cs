@@ -38,7 +38,7 @@ public class ScanControlService : IScanFlow
         _logger = logger;
         _eventNotificator = eventNotificator;
         _serviceProvider = serviceProvider;
-        _oneRowRawData = OneRawImageDataStream();
+        _oneRowRawData = OneRowImageDataStream();
 
         _ScanStateStream().Subscribe(s =>
         {
@@ -166,7 +166,7 @@ public class ScanControlService : IScanFlow
         _stopEvents.OnNext(scanId);
     }
 
-    public IObservable<(List<RawImageData>, ((Guid, RowScanFinished), StartScanReq))> RawImageDataStream()
+    public IObservable<(List<RawImageData>, ((Guid, RowScanFinished), StartScanReq))> OneRowRawImageDataStream()
     {
         return _oneRowRawData;
     }
@@ -181,7 +181,11 @@ public class ScanControlService : IScanFlow
         return _deviceControl.ScanResultObservable;
     }
 
-    private IObservable<(List<RawImageData>, ((Guid, RowScanFinished), StartScanReq))> OneRawImageDataStream()
+    /// <summary>
+    /// raw data of one row scan, it can be used to do recon for this row
+    /// </summary>
+    /// <returns></returns>
+    private IObservable<(List<RawImageData>, ((Guid, RowScanFinished), StartScanReq))> OneRowImageDataStream()
     {
         var x = _startScanEvents.Select(p =>
         {
