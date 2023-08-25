@@ -10,6 +10,9 @@ using System.Diagnostics;
 using System.Net.Http;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
+using Windows.Graphics;
+//using Windows.UI.WindowManagement;
 using WinRT.Interop;
 
 // To learn more about WinUI, the WinUI project structure,
@@ -31,12 +34,12 @@ namespace BMDApp
         public MainWindow()
         {
             InitializeComponent();
-            ConfigureWindow();
 
             var bmdProcessPath = ConfigurationManager.AppSettings.Get("BmdExePath");
             var bmdUriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("BmdUri"));
             bmdUri = bmdUriBuilder.Uri;
             bmdProcess = InitBmdProcess(bmdProcessPath, bmdUri);
+            _appWindow = GetAppWindowForCurrentWindow();
 
             InitBmd();
 
@@ -66,6 +69,7 @@ namespace BMDApp
 
         private async void InitBmd()
         {
+            ConfigureLoadingWindow();
             rootFrame.Navigate(typeof(InitPage));
             var handler = new HttpClientHandler();
             handler.ClientCertificateOptions = ClientCertificateOption.Manual;
@@ -80,15 +84,53 @@ namespace BMDApp
 
             var checkUri = new Uri(bmdUri, "/api/user/check");
 
-            var result = await client.PostAsync(checkUri, new StringContent(""));
+            var httpContent = new StringContent("");
 
+            for (int i = 0; i < 10; ++i)
+            {
+                try
+                {
+                    await client.PostAsync(checkUri, httpContent);
+                    break;
+                }
+                catch
+                {
+                    Thread.Sleep(TimeSpan.FromSeconds(3));
+                }
+            }
+            await client.PostAsync(checkUri, httpContent);
             rootFrame.Navigate(typeof(BMDWebPage));
+            ConfigureWindow();
+        }
+
+        private void ConfigureLoadingWindow()
+        {
+            _appWindow.MoveInZOrderAtTop();
+            _appWindow.ResizeClient(new SizeInt32(300, 300));
+
+            PointInt32 CenteredPosition = _appWindow.Position;
+            IntPtr hWnd = WindowNative.GetWindowHandle(this);
+
+            WindowId myWndId = Win32Interop.GetWindowIdFromWindow(hWnd);
+
+            var displayArea = DisplayArea.GetFromWindowId(myWndId, DisplayAreaFallback.Nearest);
+
+            CenteredPosition.X = (displayArea.WorkArea.Width - _appWindow.Size.Width) / 2;
+            CenteredPosition.Y = (displayArea.WorkArea.Height - _appWindow.Size.Height) / 2;
+            _appWindow.Move(CenteredPosition);
+            //_appWindow.SetPresenter(AppWindowPresenterKind.Overlapped);
+            var _presenter = _appWindow.Presenter as OverlappedPresenter;
+
+            _presenter.IsMaximizable = false;
+            _presenter.IsMinimizable = false;
+            _presenter.SetBorderAndTitleBar(false, false);
+            //_appWindow.TitleBar.ExtendsContentIntoTitleBar = true;
+            //_appWindow.TitleBar.IconShowOptions = IconShowOptions.HideIconAndSystemMenu;
 
         }
 
         private void ConfigureWindow()
         {
-            _appWindow = GetAppWindowForCurrentWindow();
             _appWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
             _appWindow.MoveInZOrderAtTop();
         }

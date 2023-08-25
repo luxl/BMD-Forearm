@@ -29,8 +29,6 @@ namespace BMDApp
     public sealed partial class InitPage : Page
     {
         //private AppWindow _appWindow;
-
-
         public InitPage()
         {
             InitializeComponent();
