@@ -39,9 +39,8 @@ export const AddOperator: FC<{}> = () => {
         message.error("添加失败：" + err.response.data)
       })
   }
+
   const getOperators = () => {
-    if (operatorList.length > 0) return
-    // 获取医师列表
     const getOperatorList = async () => {
       return await operatorApiClient.getOperatorList()
     }
@@ -49,6 +48,7 @@ export const AddOperator: FC<{}> = () => {
       .then(setOperatorList)
       .catch((err) => console.log(err.message))
   }
+
   const onReset = () => {
     formRef.current?.resetFields()
   }

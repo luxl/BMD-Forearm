@@ -291,6 +291,13 @@ app.UseEndpoints(e =>
 
 app.UseHttpsRedirection();
 
+app.Services.GetService<InitialCheck>();
+// warm up services
+app.Services.GetService<ImagePusher>();
+app.Services.GetService<ScanEventPusher>();
+app.Services.GetService<ScanDataHandler>();
+app.Services.GetService<AnalysisStatePusher>();
+
 app.MapControllers().RequireAuthorization();
 
 
@@ -302,7 +309,6 @@ var apiRoute =
 
 Storage.Apis.LocalStorage.LocalStorage.registerLocalStorageEndpoints(apiRoute);
 
-app.Services.GetService<InitialCheck>();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -317,11 +323,6 @@ else
     app.UseHsts();
 }
 
-// warm up services
-app.Services.GetService<ImagePusher>();
-app.Services.GetService<ScanEventPusher>();
-app.Services.GetService<ScanDataHandler>();
-app.Services.GetService<AnalysisStatePusher>();
 
 app.Run();
 
