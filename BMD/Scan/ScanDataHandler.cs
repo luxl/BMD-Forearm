@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using BMDControlClient;
 using DataModel;
+using LinqToDB;
 using Microsoft.Extensions.Caching.Memory;
 using Parquet.Schema;
 using SolTechnology.Avro;
@@ -100,8 +101,24 @@ public class ScanDataHandler: IDisposable
 
         var data = _innerCache[scanId].Data;
 
-        await _rawDataSaver.SaveWholeRawData(data);
+        var blobId = Guid.NewGuid();
+        await _rawDataSaver.SaveWholeRawData(blobId, data);
         _innerCache.Remove(scanId);  // delete cached data after saved
+        
+        // update db
+        await db.Scan.ScanResults.InsertOrUpdateAsync(() => new ScanSchema.ScanResult
+            {
+                Id = Guid.Parse(scanId),
+                RawDataBlobId = blobId,
+                ResultEnergyImageId = default
+            },
+            result => new ScanSchema.ScanResult
+            {
+                Id = Guid.Parse(scanId), 
+                RawDataBlobId = blobId,
+                ResultEnergyImageId = result.ResultEnergyImageId
+            });
+        
         return;
         // save data in avro format
         // var rows = data
