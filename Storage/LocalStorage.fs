@@ -1,9 +1,12 @@
-﻿namespace Storage
+﻿
+namespace Storage
 
 open System
 open System.IO
+open System.Threading
 open DataModel
 open HQLHttpLibrary.Raise
+
 
 module LocalStorage =
     open IStorage
@@ -12,9 +15,40 @@ module LocalStorage =
         open Blob
         open DataModel.Types
         let private saver : Saver ManagerReader = fun readerEnv -> 
-            //let storageContext = new StorageSchema.DataContext(readerEnv.DB)
+            let initBlobToDbAsync = fun (p : BlobParam) (targetPath : string) (cancel : CancellationToken Nullable) -> 
+                task {
+                    let blob = p 
+                    let fileToWriteTo = targetPath;
+                    let blobMeta = new BlobMeta(
+                        Id = blob.Id,
+                        BlobType = blob.BlobType.ToString(),
+                        Description = blob.Description,
+                        StorageLocation = fileToWriteTo,
+                        CreatedAt = DateTimeOffset.UtcNow
+                    )
+
+                    let! insertBlobToDB = blobMeta.InsertToDbAsync(readerEnv.DB,cancel.GetValueOrDefault())
+
+                    return blobMeta
+                }
             { 
                 new Saver with
+                member _.SaverStream (param, cancel) =
+                    task {
+                        let blob = param 
+                        let id = blob.Id
+                        let fileToWriteTo = Path.Combine(readerEnv.StorageDirectory.FullName, string id);
+                        if File.Exists fileToWriteTo then
+                            failwith $"File with name {fileToWriteTo} already exist!"  
+                        
+                        let streamToWriteTo = fun () -> File.Open(fileToWriteTo, FileMode.Create) :> Stream
+                        let! meta = initBlobToDbAsync blob fileToWriteTo cancel
+                        return {
+                            Stream = streamToWriteTo 
+                            BlobMeta = meta
+                        }
+                    }
+
                 member _.SaveAsync (param,cancel) =
                     task {
                         let blob = param.Blob 
@@ -24,21 +58,9 @@ module LocalStorage =
                             failwith $"File with name {fileToWriteTo} already exist!"
                         
                         try
-                            let blobMeta = new BlobMeta(
-                                Id = blob.Id,
-                                BlobType = blob.BlobType.ToString(),
-                                Description = blob.Description,
-                                StorageLocation = fileToWriteTo,
-                                CreatedAt = DateTimeOffset.UtcNow
-                            )
-
                             use streamToWriteTo = File.Open(fileToWriteTo, FileMode.Create)
-            
                             do! param.DataStream.CopyToAsync(streamToWriteTo, cancel.GetValueOrDefault())
-
-                            let! insertBlobToDB = blobMeta.InsertToDbAsync(readerEnv.DB,cancel.GetValueOrDefault())
-
-                            return blobMeta
+                            return! initBlobToDbAsync blob fileToWriteTo cancel
                         with
                         | e -> 
                             do File.Delete fileToWriteTo

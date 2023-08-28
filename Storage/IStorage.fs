@@ -30,13 +30,17 @@ module IStorage =
             Blob : BlobParam
         }
 
+        type SaverStreamReturn = {
+            Stream : Func<Stream>
+            BlobMeta : BlobMeta
+        }
+
         type Saver = 
             abstract member SaveAsync : SaverParameters * CancellationToken Nullable -> StorageSchema.Blob Task
-
+            abstract member SaverStream : BlobParam * CancellationToken Nullable -> SaverStreamReturn Task
 
         type Deleter = 
             abstract member DeleteByBlobIdAsync : Guid * CancellationToken Nullable -> Task
-        
 
         type BlobFinderReturn = {
             Meta : BlobMeta 
@@ -48,12 +52,10 @@ module IStorage =
             abstract member FindBinaryDataOnlyAsync : Guid * CancellationToken Nullable -> Stream Task
             abstract member FindBinaryByBlobIdAsync : Guid * CancellationToken Nullable -> BlobFinderReturn Task
         
-
         type StorageManager =
             abstract member Save : Saver
             abstract member Delete : Deleter
             abstract member Find : Finder
-        
 
     module Image = 
         type ImageMeta = {
