@@ -30,13 +30,17 @@ module IStorage =
             Blob : BlobParam
         }
 
+        type SaverStreamReturn = {
+            Stream : Func<Stream>
+            BlobMeta : BlobMeta
+        }
+
         type Saver = 
             abstract member SaveAsync : SaverParameters * CancellationToken Nullable -> StorageSchema.Blob Task
-
+            abstract member SaverStream : BlobParam * CancellationToken Nullable -> SaverStreamReturn Task
 
         type Deleter = 
             abstract member DeleteByBlobIdAsync : Guid * CancellationToken Nullable -> Task
-        
 
         type BlobFinderReturn = {
             Meta : BlobMeta 
@@ -48,12 +52,10 @@ module IStorage =
             abstract member FindBinaryDataOnlyAsync : Guid * CancellationToken Nullable -> Stream Task
             abstract member FindBinaryByBlobIdAsync : Guid * CancellationToken Nullable -> BlobFinderReturn Task
         
-
         type StorageManager =
             abstract member Save : Saver
             abstract member Delete : Deleter
             abstract member Find : Finder
-        
 
     module Image = 
         type ImageMeta = {
@@ -77,6 +79,17 @@ module IStorage =
             ImageBlobParameters : Blob.SaverParameters
         }
         
+        type ImageSaverStreamWithMetaParameter = {
+            ImageMeta : ImageMeta
+            ImageBlobParameters : Blob.BlobParam
+        }
+
+        type ImageSaverStreamWithMetaReturn = {
+            Image : ImageSchema.Image
+            BlobMeta : Blob.BlobMeta
+            Stream : Stream Func
+        }
+
         type ImageRoiSaverParameters = {
             ImageId : Guid
             JsonData : string
@@ -90,8 +103,11 @@ module IStorage =
 
         type Saver = 
             abstract member SaveImageAsync : ImageSaverParameters * CancellationToken Nullable -> ImageSaverReturn Task
+            abstract member ImageSaverStreamWithMeta : ImageSaverStreamWithMetaParameter * CancellationToken Nullable -> ImageSaverStreamWithMetaReturn Task
             abstract member SaveImageMetaAsync : ImageMeta * CancellationToken Nullable -> ImageMeta Task
             abstract member SaveImageDataAsync : Blob.SaverParameters * CancellationToken Nullable ->  StorageSchema.Blob Task
+
+            abstract member ImageSaverStreamOnly : Blob.BlobParam * CancellationToken Nullable ->  Blob.SaverStreamReturn Task
             abstract member SaveImageRoiAsync : ImageRoiSaverParameters * CancellationToken Nullable -> ImageSchema.ImageRoi Task
         
 
