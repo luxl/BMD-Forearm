@@ -126,40 +126,49 @@ module LocalStorage =
         let private saver : Saver ManagerReader = fun readerEnv -> 
             //let storageContext = new StorageSchema.DataContext(readerEnv.DB)
             let blobStorage = Blob.storageManager readerEnv
+            let saveImgMetaAsync = fun (meta : ImageMeta) (cancel : CancellationToken Nullable) -> task {
+                let img = meta.Image
+                let affine = meta.Affine
+                let shape = meta.Shape
+
+                do! img.InsertImageToDbAsync(affine,shape,readerEnv.DB,cancel.GetValueOrDefault())
+            }
             {
                 new Saver with
+                member _.ImageSaverStreamWithMeta (param,cancel) = 
+                    task {
+                        let meta = param.ImageMeta
+                        do! saveImgMetaAsync meta cancel
+                        
+                        let! blobSaverStream = blobStorage.Save.SaverStream(param.ImageBlobParameters,cancel)
+                        
+                        return {
+                            Image = meta.Image
+                            BlobMeta = blobSaverStream.BlobMeta
+                            Stream = blobSaverStream.Stream
+                        }
+                    }
+                member _.ImageSaverStreamOnly (p,cancel) = blobStorage.Save.SaverStream(p,cancel)
+
                 member _.SaveImageAsync (param,cancel) =
                     task {
                         let! saveBlob = blobStorage.Save.SaveAsync (param.ImageBlobParameters,cancel)
-                        let imgId = saveBlob.Id
-
                         let meta = param.ImageMeta
-                        let img = meta.Image
-                        let affine = meta.Affine
-                        let shape = meta.Shape
-
-                        do! img.InsertImageToDbAsync(affine,shape,readerEnv.DB,cancel.GetValueOrDefault())
+                        do! saveImgMetaAsync meta cancel
 
                         return {
-                            Image = img
+                            Image = meta.Image
                             Blob = saveBlob
                         }
                     }
+
                 member _.SaveImageMetaAsync (param,cancel) =
                     task {
-                        let img = param.Image
-                        let affine = param.Affine
-                        let shape = param.Shape
-
-                        do! img.InsertImageToDbAsync(affine,shape,readerEnv.DB,cancel.GetValueOrDefault())
-
+                        do! saveImgMetaAsync param cancel
                         return param
                     }
 
-                member _.SaveImageDataAsync (param,cancel) =
-                    task {
-                        return! blobStorage.Save.SaveAsync (param,cancel)
-                    }
+                member _.SaveImageDataAsync (param,cancel) = blobStorage.Save.SaveAsync (param,cancel)
 
                 member _.SaveImageRoiAsync (param,cancel) =
                     task {
