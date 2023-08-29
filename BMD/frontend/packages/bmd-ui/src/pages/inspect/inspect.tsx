@@ -54,7 +54,11 @@ export const Inspect: FC<{
             </div>
           </div>
           <div className={csn(style.control, "flex a-center")}>
-            <ScanControl patientId={patientId} studyId={studyId} />
+            <ScanControl
+              patientId={patientId}
+              studyId={studyId}
+              protocolId={protocolId}
+            />
           </div>
         </div>
       </div>
