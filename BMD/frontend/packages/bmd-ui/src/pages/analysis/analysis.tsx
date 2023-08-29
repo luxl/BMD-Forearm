@@ -133,6 +133,9 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     return () => sub.unsubscribe()
   }, [analysisState$, isClickFinished, currentScanId])
 
+  // todo 待删除
+  console.log("result", scanAnalysisResult[currentScanId])
+
   useEffect(() => {
     if (!currentScanId) return
     const getStatus = async () => {
