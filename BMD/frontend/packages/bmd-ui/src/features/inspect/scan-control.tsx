@@ -49,6 +49,7 @@ export const ScanControl: FC<{
           title="是否重设该检查？"
           okText="确认"
           cancelText="取消"
+          disabled={isScanning}
           onConfirm={async () => {
             try {
               if (scanStatus[currentScanId] !== "locating") {
@@ -106,6 +107,7 @@ export const ScanControl: FC<{
         </Button>
         <div className={style.agree}>
           <Checkbox
+            disabled={isScanning}
             checked={agreeAnalysis}
             onChange={(e) => setAgreeAnalysis(e.target.checked)}
           >
