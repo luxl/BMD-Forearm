@@ -53,7 +53,7 @@ public class ReconService: IReconFlow
                         return Observable.Empty<(Guid, DoubleEnergyImage)>();
                     }
 
-                    return Observable.FromAsync(async () => await _reconExecutor.DoRecon(rowData.Item1, reconId, new ScanContext
+                    return Observable.FromAsync(async () => await _reconExecutor.DoRecon(oneRowData, reconId, new ScanContext
                         {
                             ScanParam = scanParam,
                             RowScanResult = result
@@ -84,19 +84,8 @@ public class ReconService: IReconFlow
         
         var newMeta = new IStorage.Image.ImageMeta(
             curr.ImageMeta.Image,
-            new ImageSchema.ImageAffine
+            currAffine with
             {
-                Id = currAffine.Id,
-                M11 = currAffine.M11,
-                M12 = currAffine.M12,
-                M13 = currAffine.M13,
-                M14 = currAffine.M14,
-                M21 = currAffine.M21,
-                M22 = currAffine.M22,
-                M23 = currAffine.M23,
-                M24 = currAffine.M24,
-                M31 = currAffine.M31,
-                M32 = currAffine.M32,
                 M33 = preAffine.M33 + currAffine.M33,
                 M34 = preAffine.M34 + currAffine.M33 / 2,
                 M41 = 0,
