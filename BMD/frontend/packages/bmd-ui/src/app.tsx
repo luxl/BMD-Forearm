@@ -79,6 +79,15 @@ function App() {
       ),
     },
     {
+      title: "新建检查",
+      url: "/maintenance",
+      component: () => (
+        <div className="app-content">
+          <Maintenance />
+        </div>
+      ),
+    },
+    {
       title: "查看分析",
       url: "/analysis/study/:studyId/protocol/:protocolId",
       component: (params) => (
@@ -105,9 +114,6 @@ function App() {
           <Route path={"/login"}>
             <Login />
           </Route>
-          <AuthRoute path={"/maintenance"} authMethod={checkAdminAuth}>
-            <Maintenance />
-          </AuthRoute>
           {routes.map((v, k) => {
             return (
               <AuthRoute path={v.url} key={k} authMethod={checkAuth}>
