@@ -102,8 +102,17 @@ public class ScanDataHandler: IDisposable
         var data = _innerCache[scanId].Data;
 
         var blobId = Guid.NewGuid();
-        await _rawDataSaver.SaveWholeRawData(blobId, data);
-        _innerCache.Remove(scanId);  // delete cached data after saved
+        try
+        {
+            await _rawDataSaver.SaveWholeRawData(blobId, data);
+        }
+        catch (Exception e)
+        {
+            _innerCache.Remove(scanId);  // delete cached data after saved
+            _logger.LogError("save raw data failed, {E}", e);
+        }
+        
+        
         
         // update db
         await db.Scan.ScanResults.InsertOrUpdateAsync(() => new ScanSchema.ScanResult
