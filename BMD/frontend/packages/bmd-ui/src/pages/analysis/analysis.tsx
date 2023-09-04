@@ -71,10 +71,10 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   const [protocolDetail, setProtocolDetail] = useState<ProtocolItem>()
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
   const [currentScanType, setCurrentScanType] = useAtom(
-    CurrentAnalysisScanTypeAtom,
+    CurrentAnalysisScanTypeAtom
   )
   const [scanAnalysisResult, setScanAnalysisResult] = useAtom(
-    ScanAnalysisResultAtom,
+    ScanAnalysisResultAtom
   )
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
   const reset = useSetAtom(resetAnalysisAtom)
@@ -98,7 +98,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
           O.flatMap(A.head),
           O.map((s) => s.scan.id),
           O.getWithDefault(""),
-          F.toMutable,
+          F.toMutable
         )
         const currentScanType = pipe(
           data,
@@ -107,7 +107,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
           O.flatMap(A.head),
           O.map((s) => s.scan.scanType || ""),
           O.getWithDefault(""),
-          F.toMutable,
+          F.toMutable
         )
         setProtocolDetail(data)
         setCurrentScanId(currentScanId)
@@ -160,7 +160,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
           let analysisId = uuid.v4()
           return from(analysisFull(analysisId)).pipe(switchMap((_) => EMPTY))
         }
-      }),
+      })
     )
     const r = x.subscribe({
       next: (v) => {
@@ -220,7 +220,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
             }
           })
           .catch((e) => console.error("get image failed", e))
-      }, F.ignore),
+      }, F.ignore)
     )
   }, [currentScanId, images])
 
@@ -262,7 +262,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
             scanId: currentScanId,
             scanType: currentScanType,
           },
-        },
+        }
       )
     }
     setRoi().catch((err) => console.log(err.message))
@@ -281,7 +281,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
             scanId: scanAnalysisResult[currentScanId]?.ScanId as string,
             scanType: currentScanType,
           },
-        },
+        }
       )
     }
     setParam()
@@ -310,11 +310,11 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
           status: "created" as "success" | "pending" | "created",
           isLine: false,
           isCurrent: v.scan.id === currentScanId ? true : false,
-        })),
+        }))
       ),
       O.getWithDefault([] as any),
       A.deepFlat,
-      F.toMutable,
+      F.toMutable
     )
   }, [protocolDetail, currentScanId])
 
@@ -326,10 +326,10 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
         pipe(
           p.scans,
           A.find((s) => s.scan.id === currentScanId),
-          O.map((s) => s.scan),
-        ),
+          O.map((s) => s.scan)
+        )
       ),
-      F.toMutable,
+      F.toMutable
     )
   }, [protocolDetail, currentScanId])
 
