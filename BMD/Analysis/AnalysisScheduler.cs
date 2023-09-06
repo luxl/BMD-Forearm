@@ -24,7 +24,6 @@ public class AnalysisScheduler
         AnalysisStateStream = _AnalysisStateStream();
         AnalysisStateStream.Subscribe(s =>
         {
-            Console.WriteLine(s.Kind);
             _analysisStates.AddOrUpdate(s.ScanId, _ => s, (k, v) => s);
         });
     }
@@ -178,7 +177,6 @@ public class AnalysisScheduler
                 {
                     mask = x.ImageMask;
                     roi = x.ImageRoi;
-                    Console.WriteLine("aa");
                     yield return new FullAysBusyState
                     {
                         ScanId = x.ScanId,
@@ -190,7 +188,6 @@ public class AnalysisScheduler
                     break;
                 }
                 case RoiOnlyAysBusyState x:
-                    Console.WriteLine("bb");
                     yield return new FullAysBusyState
                     {
                         ScanId = x.ScanId,
@@ -215,7 +212,6 @@ public class AnalysisScheduler
                     yield break;
             }
         }
-        Console.WriteLine("dd");
 
         if (roi is null || mask is null)
         {
