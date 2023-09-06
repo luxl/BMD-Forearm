@@ -61,6 +61,8 @@ public record ImageMaskAndRoi
 public record AnalysisRequest
 {
     public string Kind { get; init; } = "base";
+    public Guid PatientId { get; init; }
+    public Guid StudyId { get; init; }
     public Guid AnalysisId { get; init; }
     public Guid ScanId { get; init; }
     public DoubleEnergyImage Images { get; init; }
