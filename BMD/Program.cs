@@ -223,16 +223,10 @@ builder
             .AddPostgres()
             .WithGlobalConnectionString(connStr)
             .ScanIn(typeof(_0_initDB).Assembly)
-            .For.Migrations())
-    .AddLogging(lb => lb.AddFluentMigratorConsole());
+            .For.Migrations());
+    // .AddLogging(lb => lb.AddFluentMigratorConsole());
 
 builder.Services.AddSingleton<ImageCacheService>();
-
-/*builder.Services.AddSingleton<LRUCache<string, int>>(p =>
-{
-    return new LRUCache<string, int>(2);
-});
-*/
 
 var app = builder.Build();
 

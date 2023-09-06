@@ -388,7 +388,7 @@ export const tileAffineByScanLength = (meta: ImageMeta, scanLength: number) => {
 }
 
 const parseToImageMeta = (d: DoubleEnergyImage): ImageMeta => {
-  const response = d.HighEnergyImage.ImageMeta
+  const response = d.BmdImage.ImageMeta
   const shape = vec3.fromValues(
     response.Shape.X,
     response.Shape.Y,
@@ -430,7 +430,7 @@ const parseToImageMeta = (d: DoubleEnergyImage): ImageMeta => {
 export const doubleEnergyImageToImageState = (
   d: DoubleEnergyImage,
 ): ImageState => {
-  const buffer = d.HighEnergyImage.ImageData
+  const buffer = d.BmdImage.ImageData
   const meta = parseToImageMeta(d)
   const modality = "ct"
   return { meta, buffer, modality }

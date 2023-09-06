@@ -68,6 +68,7 @@ public record ParamResult
 }
 public record ParamsCalcConfig
 {
+    public Guid AnalysisId { get; init; }
     public AysPatientInfo Patient { get; init; }
 
     public AysScanInfo Scan { get; init; }
@@ -94,12 +95,12 @@ public class AnalysisCmdRunner
         _serviceProvider = serviceProvider;
     }
 
-    public async Task<ImageMaskAndRoi> CalcImageMaskAndRoi(DoubleEnergyImage image, IImageRoi? preRoi, Guid patientId, 
+    public async Task<ImageMaskAndRoi> CalcImageMaskAndRoi(BmdAndCompositionImage image, IImageRoi? preRoi, Guid patientId, 
         Guid studyId, Guid scanId, Guid aysId)
     {
         var workDir = _createAysWorkDir(aysId);
-        var bmdInputPath = await WriteImageData(image.HighEnergyImage); // 骨密度图
-        var compositionInputPath = await WriteImageData(image.LowEnergyImage); // 身体成分图
+        var bmdInputPath = await WriteImageData(image.BmdImage); // 骨密度图
+        var compositionInputPath = await WriteImageData(image.CompositionImage); // 身体成分图
         var configPath = _generateNewConfigPath(workDir, "roi-config.json");
         var roiResultPath = _generateNewResultPath(workDir, "roi-out.json");
         var maskResultPath = _generateNewResultPath(workDir, "mask-out.bin");
@@ -116,8 +117,8 @@ public class AnalysisCmdRunner
         var maskResult = new ImageMask
         {
             MaskId = Guid.NewGuid(),
-            Width = image.HighEnergyImage.ImageMeta.Shape.X,
-            Height = image.HighEnergyImage.ImageMeta.Shape.Y,
+            Width = image.BmdImage.ImageMeta.Shape.X,
+            Height = image.BmdImage.ImageMeta.Shape.Z,
             Data = maskData
         };
         return new ImageMaskAndRoi
@@ -127,21 +128,22 @@ public class AnalysisCmdRunner
         };
     }
     
-    public async Task<IAnalysisResult> CalcParams(DoubleEnergyImage image, IImageRoi preRoi, ImageMask mask, Guid patientId, Guid studyId, 
+    public async Task<IAnalysisResult> CalcParams(BmdAndCompositionImage image, IImageRoi preRoi, ImageMask mask, Guid patientId, Guid studyId, 
         Guid scanId, Guid aysId)
     {
         var workDir = _createAysWorkDir(aysId);
-        var bmdInputPath = await WriteImageData(image.HighEnergyImage); // 骨密度图
-        var compositionInputPath = await WriteImageData(image.LowEnergyImage); // 身体成分图
+        var bmdInputPath = await WriteImageData(image.BmdImage); // 骨密度图
+        var compositionInputPath = await WriteImageData(image.CompositionImage); // 身体成分图
         var maskInputPath = await WriteImageMaskData(mask, workDir);
         var configPath = _generateNewConfigPath(workDir, "param-config.json");
         var paramResultPath = _generateNewResultPath(workDir, "param-result.json");
 
-        var config = await _getParamCalcConfig(image, patientId, studyId, scanId, preRoi, bmdInputPath, compositionInputPath, maskInputPath, paramResultPath);
+        var config = await _getParamCalcConfig(image, patientId, studyId, scanId, aysId, preRoi, bmdInputPath,
+            compositionInputPath, maskInputPath, paramResultPath);
         var execResult = await _doParamCalc(config, configPath);
         if (!execResult.IsSucceed())
         {
-            throw new Exception($"roi calc error: {execResult.OutputMessage}");
+            throw new Exception($"param calc error: {execResult.OutputMessage}");
         }
 
         var roiResult = await _readResultJson<IAnalysisResult>(paramResultPath);
@@ -214,11 +216,13 @@ public class AnalysisCmdRunner
     private async Task<ProcessExitResult> _doParamCalc(ParamsCalcConfig config, string configPath)
     {
         // write config to file
-        await using var stream = File.Open(configPath, FileMode.OpenOrCreate);
-        await using var sw = new StreamWriter(stream);
-        await using var writer = new JsonTextWriter(sw);
-        var serializer = new JsonSerializer();
-        serializer.Serialize(writer, config);
+        await using (var stream = File.Open(configPath, FileMode.OpenOrCreate))
+        {
+            await using var sw = new StreamWriter(stream);
+            await using var writer = new JsonTextWriter(sw);
+            var serializer = new JsonSerializer();
+            serializer.Serialize(writer, config);
+        }
         
         // create process args
         var args = $"calc-param {configPath}";
@@ -226,12 +230,12 @@ public class AnalysisCmdRunner
         return await _startAndWaitProcessExit(processPath, args);
     }
 
-    private AysImage _getAysImage(BmdImage image, string path)
+    private AysImage _getAysImage(ReconImage image, string path)
     {
         return new AysImage(image.ImageMeta.Image.Id.ToString(), path, image.ImageMeta.Image.DataType,
-            new ImageShape(image.ImageMeta.Shape.X, image.ImageMeta.Shape.Y));
+            new ImageShape(image.ImageMeta.Shape.X, image.ImageMeta.Shape.Z));
     }
-    private async Task<RoiCalcConfig> _getRoiCalcConfig(DoubleEnergyImage images, Guid patientId, Guid studyId, Guid scanId, IImageRoi? preRoi, 
+    private async Task<RoiCalcConfig> _getRoiCalcConfig(BmdAndCompositionImage images, Guid patientId, Guid studyId, Guid scanId, IImageRoi? preRoi, 
         string imageInputPath, string compositionInputPath, string roiResultPath, string? maskResultPath)
     {
         var (patient, scanInfo) = await _getPatientScanInfo(patientId, studyId, scanId);
@@ -239,8 +243,8 @@ public class AnalysisCmdRunner
         {
             Patient = patient,
             Scan = scanInfo,
-            ImageBMD = _getAysImage(images.HighEnergyImage, imageInputPath),
-            ImageTSU = _getAysImage(images.LowEnergyImage, compositionInputPath),
+            ImageBMD = _getAysImage(images.BmdImage, imageInputPath),
+            ImageTSU = _getAysImage(images.CompositionImage, compositionInputPath),
             Roi = preRoi,
             Result = new RoiResult
             {
@@ -250,16 +254,17 @@ public class AnalysisCmdRunner
         };
     }
 
-    private async Task<ParamsCalcConfig> _getParamCalcConfig(DoubleEnergyImage images, Guid patientId, Guid studyId, Guid scanId, IImageRoi? preRoi,
+    private async Task<ParamsCalcConfig> _getParamCalcConfig(BmdAndCompositionImage images, Guid patientId, Guid studyId, Guid scanId, Guid analysisId, IImageRoi? preRoi,
         string imageInputPath, string compositionInputPath, string maskInputPath, string paramResultPath)
     {
         var (patient, scanInfo) = await _getPatientScanInfo(patientId, studyId, scanId);
         return new ParamsCalcConfig
         {
+            AnalysisId = analysisId,
             Patient = patient,
             Scan = scanInfo,
-            ImageBMD = _getAysImage(images.HighEnergyImage, imageInputPath),
-            ImageTSU = _getAysImage(images.LowEnergyImage, compositionInputPath),
+            ImageBMD = _getAysImage(images.BmdImage, imageInputPath),
+            ImageTSU = _getAysImage(images.CompositionImage, compositionInputPath),
             Roi = preRoi,
             MaskPath = new AysMask(Guid.Empty.ToString(), maskInputPath),
             Result = new ParamResult
@@ -315,7 +320,7 @@ public class AnalysisCmdRunner
         return Math.Round(monthes / 12 + 0.05, 1, MidpointRounding.AwayFromZero);
     }
 
-    private async Task<string> WriteImageData(BmdImage image)
+    private async Task<string> WriteImageData(ReconImage image)
     {
         var dirPath = Path.Join(_workRootDir, "bmd-image");
         if (!Directory.Exists(dirPath))

@@ -39,7 +39,7 @@ public class FakeImageReconExecutor: IReconExecutor
         _spinData = GetImage("Resources/FakeImages/spine_upscayl_4x_remacri.png");
     }
 
-    public async Task<DoubleEnergyImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
+    public async Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
     {
         // save scan data to temp folder
         var path = Path.Join(Path.GetTempPath(), "bmd-raw");
@@ -118,7 +118,7 @@ public class FakeImageReconExecutor: IReconExecutor
             shape
         );
         var highEnergyData = actualData;
-        var highImage = new BmdImage
+        var highImage = new ReconImage
         {
             ImageMeta = highEnergyMeta,
             ImageData = highEnergyData
@@ -137,18 +137,18 @@ public class FakeImageReconExecutor: IReconExecutor
             lowShape
         );
         var lowEnergyData = actualData;
-        var lowImage = new BmdImage
+        var lowImage = new ReconImage
         {
             ImageMeta = lowEnergyMeta,
             ImageData = lowEnergyData
         };
         
         
-        return new DoubleEnergyImage
+        return new BmdAndCompositionImage
         {
             ScanId = Guid.Parse(scanContext.ScanParam.ScanId),
-            HighEnergyImage = highImage,
-            LowEnergyImage = lowImage
+            BmdImage = highImage,
+            CompositionImage = lowImage
         };
     }
 
