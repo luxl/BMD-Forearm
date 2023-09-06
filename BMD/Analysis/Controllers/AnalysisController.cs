@@ -152,7 +152,7 @@ public class AnalysisController: ControllerBase
         //todo: end analysis process
     }
 
-    private T _InnerGetDetailFullReq<T>(Guid patientId, Guid studyId, Guid scanId, Guid aysId, DoubleEnergyImage image) where T: AnalysisRequest, new()
+    private T _InnerGetDetailFullReq<T>(Guid patientId, Guid studyId, Guid scanId, Guid aysId, BmdAndCompositionImage image) where T: AnalysisRequest, new()
     {
         return new T
         {
@@ -164,7 +164,7 @@ public class AnalysisController: ControllerBase
         };
     }
     
-    private T _InnerGetDetailRoiReq<T>(Guid patientId, Guid studyId, Guid scanId, Guid aysId, DoubleEnergyImage image, IImageRoi? roi) where T: MaskAndRoiAnalysisRequest, new()
+    private T _InnerGetDetailRoiReq<T>(Guid patientId, Guid studyId, Guid scanId, Guid aysId, BmdAndCompositionImage image, IImageRoi? roi) where T: MaskAndRoiAnalysisRequest, new()
     {
         return new T
         {
@@ -177,7 +177,7 @@ public class AnalysisController: ControllerBase
         };
     }
     
-    private T _InnerGetDetailParamReq<T>(Guid patientId, Guid studyId, Guid scanId, Guid aysId, DoubleEnergyImage image, ImageMaskAndRoi roi) where T: BmdParamsAnalysisRequest, new()
+    private T _InnerGetDetailParamReq<T>(Guid patientId, Guid studyId, Guid scanId, Guid aysId, BmdAndCompositionImage image, ImageMaskAndRoi roi) where T: BmdParamsAnalysisRequest, new()
     {
         return new T
         {

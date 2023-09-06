@@ -5,7 +5,7 @@ namespace BMD.SignalRHub;
 
 public interface IPushImage
 {
-    public Task PushImage(DoubleEnergyImage image);
+    public Task PushImage(BmdAndCompositionImage image);
 }
 
 public class BmdImageHub: Hub
@@ -22,9 +22,9 @@ public class BmdImageNotificator: IPushImage
         _hubContext = hubContext;
     }
 
-    public async Task PushImage(DoubleEnergyImage image)
+    public async Task PushImage(BmdAndCompositionImage image)
     {
-        var attr = Attribute.GetCustomAttributes(typeof(BmdImage)).SingleOrDefault(t => t is SignalRSubjectAttribute);
+        var attr = Attribute.GetCustomAttributes(typeof(ReconImage)).SingleOrDefault(t => t is SignalRSubjectAttribute);
         var subject = attr switch
         {
             SignalRSubjectAttribute a => a.Subject,

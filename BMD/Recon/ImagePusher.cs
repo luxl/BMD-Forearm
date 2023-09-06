@@ -27,7 +27,7 @@ public class ImagePusher
         _config = config;
         _imageCache = imageCache;
 
-        async void OnImage(DoubleEnergyImage img)
+        async void OnImage(BmdAndCompositionImage img)
         {
             await _notificator.PushImage(img);
         }
@@ -41,8 +41,8 @@ public class ImagePusher
                 var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
 
                 // save to cache
-                _imageCache.BmdImageCache.Set(img.LowEnergyImage.ImageMeta.Image.Id,img.LowEnergyImage);
-                _imageCache.BmdImageCache.Set(img.HighEnergyImage.ImageMeta.Image.Id, img.HighEnergyImage);
+                _imageCache.BmdImageCache.Set(img.CompositionImage.ImageMeta.Image.Id,img.CompositionImage);
+                _imageCache.BmdImageCache.Set(img.BmdImage.ImageMeta.Image.Id, img.BmdImage);
 
                 // save to db 
                 await UploadDoubleEnergyImage(db, _config, img);
@@ -54,7 +54,7 @@ public class ImagePusher
         );
     }
 
-    private async Task UploadDoubleEnergyImage(BmdDb db, IConfiguration config, DoubleEnergyImage image)
+    private async Task UploadDoubleEnergyImage(BmdDb db, IConfiguration config, BmdAndCompositionImage image)
     {
         _logger.LogInformation("Uploading double-energy image...");
         var storePath = config
@@ -69,13 +69,13 @@ public class ImagePusher
             ));
         try
         {
-            await UploadBmdImage(image.HighEnergyImage, localStorage);
-            await UploadBmdImage(image.LowEnergyImage, localStorage);
+            await UploadBmdImage(image.BmdImage, localStorage);
+            await UploadBmdImage(image.CompositionImage, localStorage);
 
             var doubleEnergyId = Guid.NewGuid();
             await UpdateDb(db, image.ScanId, doubleEnergyId, 
-                image.LowEnergyImage.ImageMeta.Image.Id,
-                image.HighEnergyImage.ImageMeta.Image.Id);
+                image.CompositionImage.ImageMeta.Image.Id,
+                image.BmdImage.ImageMeta.Image.Id);
         }
         catch (Exception e)
         {
@@ -84,7 +84,7 @@ public class ImagePusher
 
     }
 
-    private async Task UploadBmdImage(BmdImage image, LocalStorage.LocalStorage storage)
+    private async Task UploadBmdImage(ReconImage image, LocalStorage.LocalStorage storage)
     {
         try
         {

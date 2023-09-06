@@ -103,19 +103,19 @@ public class LeftFemurAnalysis: IAnalysis
         {
             throw new ArgumentException($"image mask and roi must not be null, scanId{req.ScanId}");
         }
-
-        await Task.Delay(3000);
-
+        
         var roi = req.ImageMaskAndRoi.ImageRoi switch
         {
             LeftFemurRoi r => r,
             _ => throw new ArgumentException($"roi type is not left-femur-roi")
         };
 
-        return new LeftFemurAysResult
-        {
-            AnalysisId = req.AnalysisId
-        };
+        _logger.LogInformation("param ays start");
+        var result = await _analyzer.CalcParams(req.Images, roi, req.ImageMaskAndRoi.ImageMask, req.PatientId,
+            req.StudyId, req.ScanId, req.AnalysisId);
+        _logger.LogInformation("param ays done");
+
+        return result;
     }
 
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
@@ -136,15 +136,11 @@ public class LeftFemurAnalysis: IAnalysis
             _ => reqRoi
         };
 
+        _logger.LogInformation("roi ays start");
         var roiAndMask = await _analyzer.CalcImageMaskAndRoi(req.Images, req.ImageRoi, req.PatientId, req.StudyId,
             req.ScanId, req.AnalysisId);
-        _logger.LogInformation("bmd-ays done");
-        
+        _logger.LogInformation("roi ays done");
 
-        return new ImageMaskAndRoi
-        {
-            ImageMask = new ImageMask(),
-            ImageRoi = roi
-        };
+        return roiAndMask;
     }
 }
