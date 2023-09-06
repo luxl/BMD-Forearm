@@ -10,19 +10,17 @@ namespace BMD.Analysis;
 
 public class AnalysisScheduler
 {
-    private readonly IServiceScopeFactory _serviceScopeFactory;
+    private readonly IServiceProvider _serviceProvider;
     private readonly ConcurrentDictionary<Guid, IAnalysisState?> _analysisStates = new();  // key is scanId, not analysisId
-    // private readonly BmdDb _db;
     private readonly ILogger<AnalysisScheduler> _logger;
     private readonly Subject<AnalysisState> _stateSub = new();
     private readonly Subject<AnalysisRequest> _reqSub = new();
     public IObservable<IAnalysisState> AnalysisStateStream { get; }
 
-    public AnalysisScheduler(ILogger<AnalysisScheduler> logger, IServiceScopeFactory serviceScopeFactory)
+    public AnalysisScheduler(ILogger<AnalysisScheduler> logger, IServiceProvider serviceProvider)
     {
-        // _db = db;
         _logger = logger;
-        _serviceScopeFactory = serviceScopeFactory;
+        _serviceProvider = serviceProvider;
         AnalysisStateStream = _AnalysisStateStream();
         AnalysisStateStream.Subscribe(s =>
         {
@@ -34,7 +32,7 @@ public class AnalysisScheduler
     {
         return request switch
         {
-            LeftFemurRoiReq or LeftFemurParamReq or LeftFemurFullReq => new LeftFemurAnalysis(),
+            LeftFemurRoiReq or LeftFemurParamReq or LeftFemurFullReq => new LeftFemurAnalysis(_serviceProvider),
             FullBodyRoiReq or FullBodyParamReq or FullBodyFullReq => new FullBodyAnalysis(),
             OrthostaticSpineFullReq or OrthostaticSpineParamReq or OrthostaticSpineFullReq => new OrthostaticSpineAnalysis(),
             AtypicalFemurFractureRoiReq or AtypicalFemurFractureParamReq or AtypicalFemurFractureFullReq => new AtypicalFemurFractureAnalysis(),
@@ -95,6 +93,8 @@ public class AnalysisScheduler
     {
         return new T
         {
+            PatientId = request.PatientId,
+            StudyId = request.StudyId,
             AnalysisId = request.AnalysisId,
             ScanId = request.ScanId,
             Images = request.Images
@@ -126,6 +126,8 @@ public class AnalysisScheduler
     {
         return new T
         {
+            PatientId = request.PatientId,
+            StudyId = request.StudyId,
             AnalysisId = request.AnalysisId,
             ScanId = request.ScanId,
             Images = request.Images,

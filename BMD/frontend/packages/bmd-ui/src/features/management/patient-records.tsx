@@ -333,6 +333,8 @@ export const PatientRecords: FC<{}> = () => {
                       .with("/analysis", () => {
                         const path =
                           v.url +
+                          "/patient/" +
+                          selectedPatientIds?.patient_id +
                           "/study/" +
                           selectedPatientIds?.study_id +
                           "/protocol/" +

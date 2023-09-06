@@ -89,10 +89,14 @@ function App() {
     },
     {
       title: "查看分析",
-      url: "/analysis/study/:studyId/protocol/:protocolId",
+      url: "/analysis/patient/:patientId/study/:studyId/protocol/:protocolId",
       component: (params) => (
         <div className="app-content">
-          <Analysis studyId={params.studyId} protocolId={params.protocolId} />
+          <Analysis
+            patientId={params.patientId}
+            studyId={params.studyId}
+            protocolId={params.protocolId}
+          />
         </div>
       ),
     },

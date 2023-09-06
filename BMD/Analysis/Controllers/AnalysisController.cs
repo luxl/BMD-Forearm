@@ -58,8 +58,11 @@ public class AnalysisController: ControllerBase
     [HttpGet("state/scan-id/{scanId:guid}")]
     public async Task GetAnalysisState(Guid scanId)
     {
+        // because writing to response should be async, but newtonsoft json has no async api and 
+        // System.Text.Json currently(.NET 7) not as powerful as newtonsoft json, so using memoryStream is a trade-off
+        using var stream = new MemoryStream();
         Response.Headers["content-type"] = "application/json; charset=utf-8";
-        await using var sw = new StreamWriter(Response.Body);
+        await using var sw = new StreamWriter(stream);
         var writer = new JsonTextWriter(sw);
         var serializer = new JsonSerializer();
         // get from memory first
@@ -67,6 +70,9 @@ public class AnalysisController: ControllerBase
         if (s is not null)
         {
             serializer.Serialize(writer, s);
+            await writer.FlushAsync(); // must contain this code, or nothing will be written to stream
+            stream.Position = 0;
+            await stream.CopyToAsync(Response.Body);
             return;
             // return s;
         }
@@ -83,39 +89,45 @@ public class AnalysisController: ControllerBase
                 AnalysisResult = null
             };
             serializer.Serialize(writer, ss);
+            await writer.FlushAsync();
+            stream.Position = 0;
+            await stream.CopyToAsync(Response.Body);
             return;
         }
         catch (Exception e)
         {
-            _logger.LogWarning("no analysis fount for scan{ScanId}", scanId);
+            
         }
         
         // return null if both not found
         serializer.Serialize(writer, null);
-        return;
+        await writer.FlushAsync();  // must contain this code, or nothing will be written to stream
+        stream.Position = 0;
+        await stream.CopyToAsync(Response.Body);
     }
     
     // 开始全部分析
-    [HttpPost("{analysisId:guid}/scan/{scanId:guid}/{scanType}/full")]
-    public async Task<bool> StartFullAnalysis(Guid scanId, Guid analysisId, string scanType, CancellationToken token)
+    [HttpPost("{analysisId:guid}/patient/{patientId:guid}/study/{studyId:guid}/scan/{scanId:guid}/{scanType}/full")]
+    public async Task<bool> StartFullAnalysis(Guid patientId, Guid studyId, Guid scanId, Guid analysisId, string scanType, CancellationToken token)
     {
-        var req = await GetFullAysByScan(scanId, analysisId, scanType, token);
+        _logger.LogInformation("bmd-ays start");
+        var req = await GetFullAysByScan(patientId, studyId, scanId, analysisId, scanType, token);
         return await _analysisScheduler.StartAnalysis(req);
     }
     
     // 开始roi分析
-    [HttpPost("{analysisId:guid}/scan/{scanId:guid}/{scanType}/roi")]
-    public async Task<bool> StartRoiAnalysis(Guid scanId, Guid analysisId, string scanType, CancellationToken token)
+    [HttpPost("{analysisId:guid}/patient/{patientId:guid}/study/{studyId:guid}/scan/{scanId:guid}/{scanType}/roi")]
+    public async Task<bool> StartRoiAnalysis(Guid patientId, Guid studyId, Guid scanId, Guid analysisId, string scanType, CancellationToken token)
     {
         var aysReq = await _ParseAysReq<RoiAysReq>(Request.Body, token);
 
-        var req = await GetRoiReqByScan(scanId, analysisId, scanType, aysReq.ImageRoi, token);
+        var req = await GetRoiReqByScan(patientId, studyId, scanId, analysisId, scanType, aysReq.ImageRoi, token);
         return await _analysisScheduler.StartAnalysis(req);
     }
     
     // 开始bmd参数分析, using signalR may be a better choice
-    [HttpPost("{analysisId:guid}/scan/{scanType}/{scanId:guid}/param")]
-    public async Task<bool> StartParamAnalysis(Guid scanId, Guid analysisId, string scanType, CancellationToken token)
+    [HttpPost("{analysisId:guid}/patient/{patientId:guid}/study/{studyId:guid}/scan/{scanType}/{scanId:guid}/param")]
+    public async Task<bool> StartParamAnalysis(Guid patientId, Guid studyId, Guid scanId, Guid analysisId, string scanType, CancellationToken token)
     {
         var aysReq = await _ParseAysReq<ParamAysReq>(Request.Body, token);
 
@@ -129,7 +141,7 @@ public class AnalysisController: ControllerBase
             ImageMask = aysReq.ImageMask,
             ImageRoi = aysReq.ImageRoi
         };
-        var req = await GetParamReqByScan(scanId, analysisId, maskAndRoi, scanType, token);
+        var req = await GetParamReqByScan(patientId, studyId, scanId, analysisId, maskAndRoi, scanType, token);
         return await _analysisScheduler.StartAnalysis(req);
     }
     
@@ -140,20 +152,24 @@ public class AnalysisController: ControllerBase
         //todo: end analysis process
     }
 
-    private T _InnerGetDetailFullReq<T>(Guid scanId, Guid aysId, DoubleEnergyImage image) where T: AnalysisRequest, new()
+    private T _InnerGetDetailFullReq<T>(Guid patientId, Guid studyId, Guid scanId, Guid aysId, DoubleEnergyImage image) where T: AnalysisRequest, new()
     {
         return new T
         {
+            PatientId = patientId,
+            StudyId = studyId,
             AnalysisId = aysId,
             ScanId = scanId,
             Images = image
         };
     }
     
-    private T _InnerGetDetailRoiReq<T>(Guid scanId, Guid aysId, DoubleEnergyImage image, IImageRoi? roi) where T: MaskAndRoiAnalysisRequest, new()
+    private T _InnerGetDetailRoiReq<T>(Guid patientId, Guid studyId, Guid scanId, Guid aysId, DoubleEnergyImage image, IImageRoi? roi) where T: MaskAndRoiAnalysisRequest, new()
     {
         return new T
         {
+            PatientId = patientId,
+            StudyId = studyId,
             AnalysisId = aysId,
             ScanId = scanId,
             Images = image,
@@ -161,10 +177,12 @@ public class AnalysisController: ControllerBase
         };
     }
     
-    private T _InnerGetDetailParamReq<T>(Guid scanId, Guid aysId, DoubleEnergyImage image, ImageMaskAndRoi roi) where T: BmdParamsAnalysisRequest, new()
+    private T _InnerGetDetailParamReq<T>(Guid patientId, Guid studyId, Guid scanId, Guid aysId, DoubleEnergyImage image, ImageMaskAndRoi roi) where T: BmdParamsAnalysisRequest, new()
     {
         return new T
         {
+            PatientId = patientId,
+            StudyId = studyId,
             AnalysisId = aysId,
             ScanId = scanId,
             Images = image,
@@ -172,71 +190,71 @@ public class AnalysisController: ControllerBase
         };
     }
     
-    private async Task<AnalysisRequest> GetFullAysByScan(Guid scanId, Guid aysId, string scanType, CancellationToken token)
+    private async Task<AnalysisRequest> GetFullAysByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, string scanType, CancellationToken token)
     {
         var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
 
         return scanType switch
         {
-            "AtypicalFemurFracture" => _InnerGetDetailFullReq<AtypicalFemurFractureFullReq>(scanId, aysId, img),
-            "BiFemur" => _InnerGetDetailFullReq<BiFemurFullReq>(scanId, aysId, img),
-            "Forearm" => _InnerGetDetailFullReq<ForearmFullReq>(scanId, aysId, img),
-            "FullBody" => _InnerGetDetailFullReq<FullBodyFullReq>(scanId, aysId, img),
-            "Hand" => _InnerGetDetailFullReq<HandFullReq>(scanId, aysId, img),
-            "Kid" => _InnerGetDetailFullReq<KidFullReq>(scanId, aysId, img),
-            "LateralSpine" => _InnerGetDetailFullReq<LateralSpineFullReq>(scanId, aysId, img),
-            "LeftFemur" => _InnerGetDetailFullReq<LeftFemurFullReq>(scanId, aysId, img),
-            "OrthopedicHip" => _InnerGetDetailFullReq<OrthopedicHipFullReq>(scanId, aysId, img),
-            "OrthopedicKnee" => _InnerGetDetailFullReq<OrthopedicKneeFullReq>(scanId, aysId, img),
-            "OrthostaticSpine" => _InnerGetDetailFullReq<OrthostaticSpineFullReq>(scanId, aysId, img),
-            "RightFemur" => _InnerGetDetailFullReq<RightFemurFullReq>(scanId, aysId, img),
-            "SmallAnimal" => _InnerGetDetailFullReq<SmallAnimalFullReq>(scanId, aysId, img),
+            "AtypicalFemurFracture" => _InnerGetDetailFullReq<AtypicalFemurFractureFullReq>(patientId, studyId, scanId, aysId, img),
+            "BiFemur" => _InnerGetDetailFullReq<BiFemurFullReq>(patientId, studyId, scanId, aysId, img),
+            "Forearm" => _InnerGetDetailFullReq<ForearmFullReq>(patientId, studyId, scanId, aysId, img),
+            "FullBody" => _InnerGetDetailFullReq<FullBodyFullReq>(patientId, studyId, scanId, aysId, img),
+            "Hand" => _InnerGetDetailFullReq<HandFullReq>(patientId, studyId, scanId, aysId, img),
+            "Kid" => _InnerGetDetailFullReq<KidFullReq>(patientId, studyId, scanId, aysId, img),
+            "LateralSpine" => _InnerGetDetailFullReq<LateralSpineFullReq>(patientId, studyId, scanId, aysId, img),
+            "LeftFemur" => _InnerGetDetailFullReq<LeftFemurFullReq>(patientId, studyId, scanId, aysId, img),
+            "OrthopedicHip" => _InnerGetDetailFullReq<OrthopedicHipFullReq>(patientId, studyId, scanId, aysId, img),
+            "OrthopedicKnee" => _InnerGetDetailFullReq<OrthopedicKneeFullReq>(patientId, studyId, scanId, aysId, img),
+            "OrthostaticSpine" => _InnerGetDetailFullReq<OrthostaticSpineFullReq>(patientId, studyId, scanId, aysId, img),
+            "RightFemur" => _InnerGetDetailFullReq<RightFemurFullReq>(patientId, studyId, scanId, aysId, img),
+            "SmallAnimal" => _InnerGetDetailFullReq<SmallAnimalFullReq>(patientId, studyId, scanId, aysId, img),
             _ => throw new Exception($"unable to parse full-analysis-req, unknown scan type{scanType}")
         };
     }
 
-    private async Task<AnalysisRequest> GetRoiReqByScan(Guid scanId, Guid aysId, string scanType, IImageRoi? roi, CancellationToken token)
+    private async Task<AnalysisRequest> GetRoiReqByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, string scanType, IImageRoi? roi, CancellationToken token)
     {
         var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
         
         return scanType switch
         {
-            "AtypicalFemurFracture" => _InnerGetDetailRoiReq<AtypicalFemurFractureRoiReq>(scanId, aysId, img, roi),
-            "BiFemur" => _InnerGetDetailRoiReq<BiFemurRoiReq>(scanId, aysId, img, roi),
-            "Forearm" => _InnerGetDetailRoiReq<ForearmRoiReq>(scanId, aysId, img, roi),
-            "FullBody" => _InnerGetDetailRoiReq<FullBodyRoiReq>(scanId, aysId, img, roi),
-            "Hand" => _InnerGetDetailRoiReq<HandRoiReq>(scanId, aysId, img, roi),
-            "Kid" => _InnerGetDetailRoiReq<KidRoiReq>(scanId, aysId, img, roi),
-            "LateralSpine" => _InnerGetDetailRoiReq<LateralSpineRoiReq>(scanId, aysId, img, roi),
-            "LeftFemur" => _InnerGetDetailRoiReq<LeftFemurRoiReq>(scanId, aysId, img, roi),
-            "OrthopedicHip" => _InnerGetDetailRoiReq<OrthopedicHipRoiReq>(scanId, aysId, img, roi),
-            "OrthopedicKnee" => _InnerGetDetailRoiReq<OrthopedicKneeRoiReq>(scanId, aysId, img, roi),
-            "OrthostaticSpine" => _InnerGetDetailRoiReq<OrthostaticSpineRoiReq>(scanId, aysId, img, roi),
-            "RightFemur" => _InnerGetDetailRoiReq<RightFemurRoiReq>(scanId, aysId, img, roi),
-            "SmallAnimal" => _InnerGetDetailRoiReq<SmallAnimalRoiReq>(scanId, aysId, img, roi),
+            "AtypicalFemurFracture" => _InnerGetDetailRoiReq<AtypicalFemurFractureRoiReq>(patientId, studyId, scanId, aysId, img, roi),
+            "BiFemur" => _InnerGetDetailRoiReq<BiFemurRoiReq>(patientId, studyId, scanId, aysId, img, roi),
+            "Forearm" => _InnerGetDetailRoiReq<ForearmRoiReq>(patientId, studyId, scanId, aysId, img, roi),
+            "FullBody" => _InnerGetDetailRoiReq<FullBodyRoiReq>(patientId, studyId, scanId, aysId, img, roi),
+            "Hand" => _InnerGetDetailRoiReq<HandRoiReq>(patientId, studyId, scanId, aysId, img, roi),
+            "Kid" => _InnerGetDetailRoiReq<KidRoiReq>(patientId, studyId, scanId, aysId, img, roi),
+            "LateralSpine" => _InnerGetDetailRoiReq<LateralSpineRoiReq>(patientId, studyId, scanId, aysId, img, roi),
+            "LeftFemur" => _InnerGetDetailRoiReq<LeftFemurRoiReq>(patientId, studyId, scanId, aysId, img, roi),
+            "OrthopedicHip" => _InnerGetDetailRoiReq<OrthopedicHipRoiReq>(patientId, studyId, scanId, aysId, img, roi),
+            "OrthopedicKnee" => _InnerGetDetailRoiReq<OrthopedicKneeRoiReq>(patientId, studyId, scanId, aysId, img, roi),
+            "OrthostaticSpine" => _InnerGetDetailRoiReq<OrthostaticSpineRoiReq>(patientId, studyId, scanId, aysId, img, roi),
+            "RightFemur" => _InnerGetDetailRoiReq<RightFemurRoiReq>(patientId, studyId, scanId, aysId, img, roi),
+            "SmallAnimal" => _InnerGetDetailRoiReq<SmallAnimalRoiReq>(patientId, studyId, scanId, aysId, img, roi),
             _ => throw new Exception($"unable to parse roi-analysis-req, unknown scan type{scanType}")
         };
     }
 
-    private async Task<AnalysisRequest> GetParamReqByScan(Guid scanId, Guid aysId, ImageMaskAndRoi roi, string scanType, CancellationToken token)
+    private async Task<AnalysisRequest> GetParamReqByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, ImageMaskAndRoi roi, string scanType, CancellationToken token)
     {
         var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
         
         return scanType switch
         {
-            "AtypicalFemurFracture" => _InnerGetDetailParamReq<AtypicalFemurFractureParamReq>(scanId, aysId, img, roi),
-            "BiFemur" => _InnerGetDetailParamReq<BiFemurParamReq>(scanId, aysId, img, roi),
-            "Forearm" => _InnerGetDetailParamReq<ForearmParamReq>(scanId, aysId, img, roi),
-            "FullBody" => _InnerGetDetailParamReq<FullBodyParamReq>(scanId, aysId, img, roi),
-            "Hand" => _InnerGetDetailParamReq<HandParamReq>(scanId, aysId, img, roi),
-            "Kid" => _InnerGetDetailParamReq<KidParamReq>(scanId, aysId, img, roi),
-            "LateralSpine" => _InnerGetDetailParamReq<LateralSpineParamReq>(scanId, aysId, img, roi),
-            "LeftFemur" => _InnerGetDetailParamReq<LeftFemurParamReq>(scanId, aysId, img, roi),
-            "OrthopedicHip" => _InnerGetDetailParamReq<OrthopedicHipParamReq>(scanId, aysId, img, roi),
-            "OrthopedicKnee" => _InnerGetDetailParamReq<OrthopedicKneeParamReq>(scanId, aysId, img, roi),
-            "OrthostaticSpine" => _InnerGetDetailParamReq<OrthostaticSpineParamReq>(scanId, aysId, img, roi),
-            "RightFemur" => _InnerGetDetailParamReq<RightFemurParamReq>(scanId, aysId, img, roi),
-            "SmallAnimal" => _InnerGetDetailParamReq<SmallAnimalParamReq>(scanId, aysId, img, roi),
+            "AtypicalFemurFracture" => _InnerGetDetailParamReq<AtypicalFemurFractureParamReq>(patientId, studyId, scanId, aysId, img, roi),
+            "BiFemur" => _InnerGetDetailParamReq<BiFemurParamReq>(patientId, studyId, scanId, aysId, img, roi),
+            "Forearm" => _InnerGetDetailParamReq<ForearmParamReq>(patientId, studyId, scanId, aysId, img, roi),
+            "FullBody" => _InnerGetDetailParamReq<FullBodyParamReq>(patientId, studyId, scanId, aysId, img, roi),
+            "Hand" => _InnerGetDetailParamReq<HandParamReq>(patientId, studyId, scanId, aysId, img, roi),
+            "Kid" => _InnerGetDetailParamReq<KidParamReq>(patientId, studyId, scanId, aysId, img, roi),
+            "LateralSpine" => _InnerGetDetailParamReq<LateralSpineParamReq>(patientId, studyId, scanId, aysId, img, roi),
+            "LeftFemur" => _InnerGetDetailParamReq<LeftFemurParamReq>(patientId, studyId, scanId, aysId, img, roi),
+            "OrthopedicHip" => _InnerGetDetailParamReq<OrthopedicHipParamReq>(patientId, studyId, scanId, aysId, img, roi),
+            "OrthopedicKnee" => _InnerGetDetailParamReq<OrthopedicKneeParamReq>(patientId, studyId, scanId, aysId, img, roi),
+            "OrthostaticSpine" => _InnerGetDetailParamReq<OrthostaticSpineParamReq>(patientId, studyId, scanId, aysId, img, roi),
+            "RightFemur" => _InnerGetDetailParamReq<RightFemurParamReq>(patientId, studyId, scanId, aysId, img, roi),
+            "SmallAnimal" => _InnerGetDetailParamReq<SmallAnimalParamReq>(patientId, studyId, scanId, aysId, img, roi),
             _ => throw new Exception($"unable to parse full-analysis-req, unknown scan type{scanType}")
         };
     }

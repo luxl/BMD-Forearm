@@ -15,13 +15,13 @@ const getStatusEndpoint = makeEndpoint({
 const analysisFullEndpoint = makeEndpoint({
   method: "post",
   alias: "analysisFull",
-  path: "/api/analysis/:analysisId/scan/:scanId/:scanType/full",
+  path: "/api/analysis/:analysisId/patient/:patientId/study/:studyId/scan/:scanId/:scanType/full",
   response: z.any(),
 })
 const setAnalysisRoiEndpoint = makeEndpoint({
   method: "post",
-  alias: "setAnalysisRoi",
-  path: "/api/analysis/:analysisId/scan/:scanId/:scanType/roi",
+  alias: "calcImageRoiAndMask",
+  path: "/api/analysis/:analysisId/patient/:patientId/study/:studyId/scan/:scanId/:scanType/roi",
   parameters: [
     {
       name: "roi-ays-req",
@@ -33,8 +33,8 @@ const setAnalysisRoiEndpoint = makeEndpoint({
 })
 const setAnalysisParamEndpoint = makeEndpoint({
   method: "post",
-  alias: "setAnalysisParam",
-  path: "/api/analysis/:analysisId/scan/:scanType/:scanId/param",
+  alias: "calcBmdParams",
+  path: "/api/analysis/:analysisId/patient/:patientId/study/:studyId/scan/:scanType/:scanId/param",
   parameters: [
     {
       name: "param-ays-req",

@@ -15,13 +15,67 @@ public record FullBodyFullReq : FullAnalysisRequest
     
 }
 
+public record FullBodyBoneDensity
+{
+    public BoneDensityValue Head { get; init; }
+    public BoneDensityValue LeftUpLimb { get; init; }
+    public BoneDensityValue LeftLeg { get; init; }
+    public BoneDensityValue LeftTrunk { get; init; }
+    public BoneDensityValue LeftWB { get; init; }
+    public BoneDensityValue RightUpLimb { get; init; }
+    public BoneDensityValue RightLeg { get; init; }
+    public BoneDensityValue RightTrunk { get; init; }
+    public BoneDensityValue RightWB { get; init; }
+    public BoneDensityValue Limb { get; init; }
+    public BoneDensityValue Leg { get; init; }
+    public BoneDensityValue Trunk { get; init; }
+    public BoneDensityValue Rib { get; init; }
+    public BoneDensityValue Pelvis { get; init; }
+    public BoneDensityValue Spline { get; init; }
+    public BoneDensityValue WB { get; init; }
+}
+
+public record FullBodyAHAValue
+{
+    public double TissuePerFat { get; init; }
+    public double? Percentile { get; init; }
+    public double Weight { get; init; }
+    public double AreaPerFat { get; init; }
+    public double Tissue { get; init; }
+    public double Fat { get; init; }
+    public double Lean { get; init; }
+    public double BMC { get; init; }
+    public double NonFat { get; init; }
+}
+
+public record FullBodyAHA
+{
+    public FullBodyAHAValue LeftUpLimb { get; init; }
+    public FullBodyAHAValue LeftLeg { get; init; }
+    public FullBodyAHAValue LeftTrunk { get; init; }
+    public FullBodyAHAValue LeftWB { get; init; }
+    public FullBodyAHAValue RightUpLimb { get; init; }
+    public FullBodyAHAValue RightLeg { get; init; }
+    public FullBodyAHAValue RightTrunk { get; init; }
+    public FullBodyAHAValue RightWB { get; init; }
+    public FullBodyAHAValue Limb { get; init; }
+    public FullBodyAHAValue Leg { get; init; }
+    public FullBodyAHAValue Trunk { get; init; }
+    public FullBodyAHAValue Android { get; init; }
+    public FullBodyAHAValue Gynoid { get; init; }
+    public FullBodyAHAValue WB { get; init; }
+}
+
 /// <summary>
 /// 全身分析结果
 /// </summary>
 public record FullBodyAysResult : IAnalysisResult
 {
-    public new string Kind { get; init; } = ResultKindTypes.FullBody;
+    public string Kind { get; init; } = ResultKindTypes.FullBody;
     public Guid AnalysisId { get; init; }
+    public FullBodyBoneDensity BoneDensity { get; init; }
+    public FullBodyAHA AHA { get; init; }
+    public Infor Infor { get; init; }
 }
 
 /// <summary>
