@@ -1,0 +1,36 @@
+@import "../../global/colors.scss";
+.main {
+  height: 100%;
+  border-radius: 6px;
+  background: #f3f3f3;
+  padding: 1.6rem;
+  .riskFactor {
+    font-size: 1.4rem;
+    color: rgba(0, 0, 0, 0.9);
+    .item {
+      margin-bottom: 1rem;
+    }
+    .title {
+      margin-bottom: 0.8rem;
+    }
+    .group {
+      padding: 0 2.4rem;
+      .check {
+        width: calc(100% / 3);
+      }
+      .checkBox {
+        width: 100%;
+        & > label:first-child {
+          width: calc(calc(100% - 22px) / 3);
+        }
+      }
+      .radio {
+        width: 100%;
+        & > label {
+          width: calc(100% / 3);
+          margin-right: 0;
+        }
+      }
+    }
+  }
+}

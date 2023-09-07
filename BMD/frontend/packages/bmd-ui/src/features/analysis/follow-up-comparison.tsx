@@ -29,17 +29,23 @@ export const FollowUpComparison: FC<{}> = () => {
             <div className={style.title}>区域</div>
             <Select
               value={"1"}
+              className={style.select}
               onChange={(e) => console.log(e)}
               options={[
-                { value: "1", label: "L1~L2" },
-                { value: "2", label: "腰椎1" },
-                { value: "3", label: "腰椎1" },
+                { value: "all", label: "全部" },
+                { value: "1", label: "颈" },
+                { value: "2", label: "股骨颈上部" },
+                { value: "3", label: "股骨颈下半部" },
+                { value: "4", label: "wards三角" },
+                { value: "5", label: "大粗隆" },
+                { value: "6", label: "股骨干" },
               ]}
             />
           </div>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.title}>变量</div>
             <Select
+              className={style.select}
               value={"1"}
               onChange={(e) => console.log(e)}
               options={[
@@ -52,6 +58,7 @@ export const FollowUpComparison: FC<{}> = () => {
             <div className={style.title}>统计值</div>
             <Select
               value={"1"}
+              className={style.select}
               onChange={(e) => console.log(e)}
               options={[
                 { value: "1", label: "数值变化对比" },
