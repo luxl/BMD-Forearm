@@ -33,7 +33,7 @@ namespace BMDApp
         {
             InitializeComponent();
             //ConfigureWindow();
-            var uriBuilder = new UriBuilder("http://5b0988e595225.cdn.sohucs.com/images/20171226/41f237b9e609434ab5e00a407a81ded7.gif");
+            var uriBuilder = new UriBuilder("https://upload.wikimedia.org/wikipedia/commons/4/49/A_black_image.jpg");
             ConfigureWeb(uriBuilder.Uri);
         }
 

@@ -111,7 +111,6 @@ module LocalStorage =
                     }
             }
 
-
         let storageManager : StorageManager ManagerReader = fun readerEnv -> {
             new StorageManager with
             member _.Save = saver readerEnv

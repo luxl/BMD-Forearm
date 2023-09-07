@@ -1,4 +1,4 @@
-﻿namespace Storage
+﻿namespace HQL.Storage.Abstract
 
 open System
 open System.IO
