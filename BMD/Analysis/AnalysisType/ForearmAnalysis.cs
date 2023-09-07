@@ -15,10 +15,32 @@ public record ForearmFullReq : FullAnalysisRequest
     
 }
 
+public record ForearmBoneDensity
+{
+    public BoneDensityValue RadiusUD { get; init; }
+    public BoneDensityValue UlnaUD { get; init; }
+    public BoneDensityValue Radius33 { get; init; }
+    public BoneDensityValue Ulna33 { get; init; }
+    public BoneDensityValue UD { get; init; }
+    public BoneDensityValue Position33 { get; init; }
+    public BoneDensityValue RadiusAll { get; init; }
+    public BoneDensityValue UlnaAll { get; init; }
+    public BoneDensityValue All { get; init; }
+}
+
+public record ForearmInfor
+{
+    public double AvgTissueThickness { get; init; }
+    public double TissuePerFat { get; init; }
+    public double ForearmLength { get; init; }
+}
+
 public record ForearmAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = ResultKindTypes.Forearm;
     public Guid AnalysisId { get; init; }
+    public ForearmBoneDensity BoneDensity { get; init; }
+    public ForearmInfor Infor { get; init; }
 }
 
 public record ForearmRoi : IImageRoi

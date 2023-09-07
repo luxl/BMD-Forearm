@@ -10,7 +10,7 @@ public class MockReconExecutor: IReconExecutor
 {
     private byte _idx = 20;
     
-    public async Task<DoubleEnergyImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
+    public async Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
     {
         Console.WriteLine("do recon");
         await Task.Delay(TimeSpan.FromMilliseconds(1000));
@@ -42,7 +42,7 @@ public class MockReconExecutor: IReconExecutor
             }
         }
 
-        var highImage = new BmdImage
+        var highImage = new ReconImage
         {
             ImageMeta = highEnergyMeta,
             ImageData = highEnergyData
@@ -70,7 +70,7 @@ public class MockReconExecutor: IReconExecutor
             }
         }
 
-        var lowImage = new BmdImage
+        var lowImage = new ReconImage
         {
             ImageMeta = lowEnergyMeta,
             ImageData = lowEnergyData
@@ -78,11 +78,11 @@ public class MockReconExecutor: IReconExecutor
         
         Console.WriteLine("do recon done");
 
-        return new DoubleEnergyImage
+        return new BmdAndCompositionImage
         {
             ScanId = Guid.Parse(scanContext.ScanParam.ScanId),
-            HighEnergyImage = highImage,
-            LowEnergyImage = lowImage
+            BmdImage = highImage,
+            CompositionImage = lowImage
         };
     }
 

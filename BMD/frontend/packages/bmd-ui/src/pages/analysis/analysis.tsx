@@ -63,10 +63,11 @@ const CurrentView: FC<{ scanId: string; image: ImageState | undefined }> = ({
     />
   )
 }
-export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
-  studyId,
-  protocolId,
-}) => {
+export const Analysis: FC<{
+  patientId: string
+  studyId: string
+  protocolId: string
+}> = ({ patientId, studyId, protocolId }) => {
   const analysisState$ = useServerEventsR("analysis-state", AnalysisStateSchema)
   const [protocolDetail, setProtocolDetail] = useState<ProtocolItem>()
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
@@ -146,6 +147,8 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     const analysisFull = async (analysisId: string) => {
       return await analysisApiClient.analysisFull(undefined, {
         params: {
+          patientId,
+          studyId,
           analysisId,
           scanId: currentScanId,
           scanType: currentScanType,
@@ -252,12 +255,14 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
 
   const submitRoi = () => {
     const setRoi = async () => {
-      return await analysisApiClient.setAnalysisRoi(
+      return await analysisApiClient.calcImageRoiAndMask(
         {
           ImageRoi: pipe(roi, D.get(currentScanId), O.toNullable),
         },
         {
           params: {
+            patientId: patientId,
+            studyId: studyId,
             analysisId: scanAnalysisResult[currentScanId]?.AnalysisId as string,
             scanId: currentScanId,
             scanType: currentScanType,
@@ -270,13 +275,15 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
 
   const submitParam = () => {
     const setParam = async () => {
-      return await analysisApiClient.setAnalysisParam(
+      return await analysisApiClient.calcBmdParams(
         {
           ImageRoi: pipe(roi, D.get(currentScanId), O.toNullable),
           ImageMask: pipe(mask, D.get(currentScanId), O.toNullable),
         },
         {
           params: {
+            patientId,
+            studyId,
             analysisId: scanAnalysisResult[currentScanId]?.AnalysisId as string,
             scanId: scanAnalysisResult[currentScanId]?.ScanId as string,
             scanType: currentScanType,
@@ -309,7 +316,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
           title: v.scan?.name + "",
           status: "created" as "success" | "pending" | "created",
           isLine: false,
-          isCurrent: v.scan.id === currentScanId ? true : false,
+          isCurrent: v.scan.id === currentScanId,
         })),
       ),
       O.getWithDefault([] as any),
@@ -334,7 +341,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   }, [protocolDetail, currentScanId])
 
   return (
-    <Spin size="large" tip="加载中..." spinning={protocolDetail ? false : true}>
+    <Spin size="large" tip="加载中..." spinning={!protocolDetail}>
       <div className={csn(style.main, "flex")}>
         <div className={csn(style.left, "flex column")}>
           <StudyInformation studyId={studyId} closeSpin={() => {}} />

@@ -61,9 +61,11 @@ public record ImageMaskAndRoi
 public record AnalysisRequest
 {
     public string Kind { get; init; } = "base";
+    public Guid PatientId { get; init; }
+    public Guid StudyId { get; init; }
     public Guid AnalysisId { get; init; }
     public Guid ScanId { get; init; }
-    public DoubleEnergyImage Images { get; init; }
+    public BmdAndCompositionImage Images { get; init; }
 }
 
 public record MaskAndRoiAnalysisRequest : AnalysisRequest
@@ -96,12 +98,6 @@ public record FullAnalysisRequest : AnalysisRequest
 [Union(10, typeof(OrthostaticSpineAysResult))]
 [Union(11, typeof(RightFemurAysResult))]
 [Union(12, typeof(SmallAnimalAysResult))]
-public interface IAnalysisResult
-{
-    public string Kind { get; init; }
-    public Guid AnalysisId { get; init; }
-}
-
 [Newtonsoft.Json.JsonConverter(typeof(JsonSubtypes), "Kind")]
 [JsonSubtypes.KnownSubType(typeof(LeftFemurAysResult), ResultKindTypes.LeftFemur)]
 [JsonSubtypes.KnownSubType(typeof(AtypicalFemurFractureAysResult), RoiKindTypes.AtypicalFemurFracture)]
@@ -116,6 +112,12 @@ public interface IAnalysisResult
 [JsonSubtypes.KnownSubType(typeof(OrthostaticSpineAysResult), ResultKindTypes.OrthostaticSpine)]
 [JsonSubtypes.KnownSubType(typeof(RightFemurAysResult), ResultKindTypes.RightFemur)]
 [JsonSubtypes.KnownSubType(typeof(SmallAnimalAysResult), ResultKindTypes.SmallAnimal)]
+public interface IAnalysisResult
+{
+    public string Kind { get; init; }
+    public Guid AnalysisId { get; init; }
+}
+
 public record AnalysisResult: IAnalysisResult
 {
     public string Kind { get; init; } = "base-result";
