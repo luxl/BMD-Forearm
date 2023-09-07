@@ -106,13 +106,30 @@ public record FullBodyRoi : IImageRoi
 /// </summary>
 public class FullBodyAnalysis: IAnalysis
 {
+    private readonly AnalysisCmdRunner _analyzer;
+    private readonly ILogger<FullBodyAnalysis> _logger;
+
+    public FullBodyAnalysis(IServiceProvider serviceProvider)
+    {
+        _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
+        _logger = serviceProvider.GetRequiredService<ILogger<FullBodyAnalysis>>();
+    }
+
     public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
-        throw new NotImplementedException();
+        _logger.LogInformation("param ays start");
+        var result = await AysRunner.CalcParam<FullBodyParamReq>(_analyzer, request);
+        _logger.LogInformation("param ays done");
+
+        return result;
     }
 
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
-        throw new NotImplementedException();
+        _logger.LogInformation("roi ays start");
+        var roiAndMask = await AysRunner.CalcRoi<FullBodyRoiReq>(_analyzer, request);
+        _logger.LogInformation("roi ays done");
+
+        return roiAndMask;
     }
 }

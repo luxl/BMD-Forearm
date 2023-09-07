@@ -59,13 +59,30 @@ public record ForearmRoi : IImageRoi
 /// </summary>
 public class ForearmAnalysis : IAnalysis
 {
+    private readonly AnalysisCmdRunner _analyzer;
+    private readonly ILogger<ForearmAnalysis> _logger;
+
+    public ForearmAnalysis(IServiceProvider serviceProvider)
+    {
+        _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
+        _logger = serviceProvider.GetRequiredService<ILogger<ForearmAnalysis>>();
+    }
+    
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
-        throw new NotImplementedException();
+        _logger.LogInformation("roi ays start");
+        var roiAndMask = await AysRunner.CalcRoi<ForearmRoiReq>(_analyzer, request);
+        _logger.LogInformation("roi ays done");
+
+        return roiAndMask;
     }
 
     public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
-        throw new NotImplementedException();
+        _logger.LogInformation("param ays start");
+        var result = await AysRunner.CalcParam<ForearmParamReq>(_analyzer, request);
+        _logger.LogInformation("param ays done");
+
+        return result;
     }
 }

@@ -33,19 +33,19 @@ public class AnalysisScheduler
         return request switch
         {
             LeftFemurRoiReq or LeftFemurParamReq or LeftFemurFullReq => new LeftFemurAnalysis(_serviceProvider),
-            FullBodyRoiReq or FullBodyParamReq or FullBodyFullReq => new FullBodyAnalysis(),
-            OrthostaticSpineFullReq or OrthostaticSpineParamReq or OrthostaticSpineFullReq => new OrthostaticSpineAnalysis(),
-            AtypicalFemurFractureRoiReq or AtypicalFemurFractureParamReq or AtypicalFemurFractureFullReq => new AtypicalFemurFractureAnalysis(),
-            BiFemurRoiReq or BiFemurParamReq or BiFemurFullReq => new BiFemurAnalysis(),
-            ForearmRoiReq or ForearmParamReq or ForearmFullReq => new ForearmAnalysis(),
-            HandRoiReq or HandParamReq or HandFullReq => new HandAnalysis(),
-            KidRoiReq or KidParamReq or KidFullReq => new KidAnalysis(),
-            LateralSpineRoiReq or LateralSpineParamReq or LateralSpineFullReq => new LateralSpineAnalysis(),
-            OrthopedicHipRoiReq or OrthopedicHipParamReq or OrthopedicHipFullReq => new OrthopedicHipAnalysis(),
-            OrthopedicKneeRoiReq or OrthopedicKneeParamReq or OrthopedicKneeFullReq => new OrthopedicKneeAnalysis(),
-            OrthostaticSpineRoiReq or OrthostaticSpineParamReq or OrthostaticSpineFullReq => new OrthostaticSpineAnalysis(),
-            RightFemurRoiReq or RightFemurParamReq or RightFemurFullReq => new RightFemurAnalysis(),
-            SmallAnimalRoiReq or SmallAnimalParamReq or SmallAnimalFullReq => new SmallAnimalAnalysis(),
+            FullBodyRoiReq or FullBodyParamReq or FullBodyFullReq => new FullBodyAnalysis(_serviceProvider),
+            OrthostaticSpineFullReq or OrthostaticSpineParamReq or OrthostaticSpineFullReq => new OrthostaticSpineAnalysis(_serviceProvider),
+            AtypicalFemurFractureRoiReq or AtypicalFemurFractureParamReq or AtypicalFemurFractureFullReq => new AtypicalFemurFractureAnalysis(_serviceProvider),
+            BiFemurRoiReq or BiFemurParamReq or BiFemurFullReq => new BiFemurAnalysis(_serviceProvider),
+            ForearmRoiReq or ForearmParamReq or ForearmFullReq => new ForearmAnalysis(_serviceProvider),
+            HandRoiReq or HandParamReq or HandFullReq => new HandAnalysis(_serviceProvider),
+            KidRoiReq or KidParamReq or KidFullReq => new KidAnalysis(_serviceProvider),
+            LateralSpineRoiReq or LateralSpineParamReq or LateralSpineFullReq => new LateralSpineAnalysis(_serviceProvider),
+            OrthopedicHipRoiReq or OrthopedicHipParamReq or OrthopedicHipFullReq => new OrthopedicHipAnalysis(_serviceProvider),
+            OrthopedicKneeRoiReq or OrthopedicKneeParamReq or OrthopedicKneeFullReq => new OrthopedicKneeAnalysis(_serviceProvider),
+            OrthostaticSpineRoiReq or OrthostaticSpineParamReq or OrthostaticSpineFullReq => new OrthostaticSpineAnalysis(_serviceProvider),
+            RightFemurRoiReq or RightFemurParamReq or RightFemurFullReq => new RightFemurAnalysis(_serviceProvider),
+            SmallAnimalRoiReq or SmallAnimalParamReq or SmallAnimalFullReq => new SmallAnimalAnalysis(_serviceProvider),
             _ => throw new Exception($"Unknown analysis request")
         };
     }

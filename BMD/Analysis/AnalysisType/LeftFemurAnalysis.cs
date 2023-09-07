@@ -94,25 +94,8 @@ public class LeftFemurAnalysis: IAnalysis
 
     public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
-        var req = request switch
-        {
-            LeftFemurParamReq r => r,
-            _ => throw new Exception("Request must be LeftFemur request to start left-femur analysis")
-        };
-        if (req.ImageMaskAndRoi is null)
-        {
-            throw new ArgumentException($"image mask and roi must not be null, scanId{req.ScanId}");
-        }
-        
-        var roi = req.ImageMaskAndRoi.ImageRoi switch
-        {
-            LeftFemurRoi r => r,
-            _ => throw new ArgumentException($"roi type is not left-femur-roi")
-        };
-
         _logger.LogInformation("param ays start");
-        var result = await _analyzer.CalcParams(req.Images, roi, req.ImageMaskAndRoi.ImageMask, req.PatientId,
-            req.StudyId, req.ScanId, req.AnalysisId);
+        var result = await AysRunner.CalcParam<LeftFemurParamReq>(_analyzer, request);
         _logger.LogInformation("param ays done");
 
         return result;
@@ -120,25 +103,8 @@ public class LeftFemurAnalysis: IAnalysis
 
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
-        var req = request switch
-        {
-            LeftFemurRoiReq r => r,
-            _ => throw new Exception("Request must be LeftFemur request to start left-femur analysis")
-        };
-        var reqRoi = request.ImageRoi;
-        
-        var roi = reqRoi switch
-        {
-            null =>  new LeftFemurRoi
-                            {
-                                RoiId = Guid.NewGuid()
-                            },
-            _ => reqRoi
-        };
-
         _logger.LogInformation("roi ays start");
-        var roiAndMask = await _analyzer.CalcImageMaskAndRoi(req.Images, req.ImageRoi, req.PatientId, req.StudyId,
-            req.ScanId, req.AnalysisId);
+        var roiAndMask = await AysRunner.CalcRoi<LeftFemurRoiReq>(_analyzer, request);
         _logger.LogInformation("roi ays done");
 
         return roiAndMask;
