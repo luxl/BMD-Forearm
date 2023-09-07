@@ -27,9 +27,9 @@ export const FractureRisk: FC<{}> = () => {
     { label: "以前是否骨折（髋关节或脊柱）", value: "isFracture" },
   ])
   const [femoralNeckOptions, setFemoralNeckOptions] = useState([
-    { label: "左", value: "left" },
-    { label: "右", value: "right" },
-    { label: "平均值", value: "average" },
+    { label: "左", value: "left", desc: "0.891 g/cm²" },
+    { label: "右", value: "right", desc: "0.788 g/cm²" },
+    { label: "平均值", value: "average", desc: "0.840 g/cm²" },
   ])
   const [notRiskFactor, setNotRiskFactor] = useState(false)
   const [riskFactor, setRiskFactor] = useState<CheckboxValueType[]>([])
@@ -93,15 +93,24 @@ export const FractureRisk: FC<{}> = () => {
           <div className={style.group}>
             <Radio.Group
               className={style.radio}
-              options={femoralNeckOptions}
               onChange={(e) => setFemoralNeck(e.target.value)}
-            />
+            >
+              {femoralNeckOptions.map((v, i) => {
+                return (
+                  <Radio key={i} value={v.value}>
+                    {v.label}
+                    <span className={style.desc}>{v.desc}</span>
+                  </Radio>
+                )
+              })}
+            </Radio.Group>
           </div>
         </div>
         <div className={style.item}>
           <div className={style.title}>3. 参考人群</div>
           <Select
-            className={style.select}
+            className={style.nationality}
+            defaultValue={"Yellow"}
             options={[
               { label: "中国", value: "Yellow" },
               { label: "欧洲", value: "White" },
@@ -111,52 +120,20 @@ export const FractureRisk: FC<{}> = () => {
         </div>
       </div>
       <div className={style.btns}>
-        <Button type="primary" className={style.btn}>
+        <Button type="primary" className={style.btn} size="large">
           计算
         </Button>
       </div>
       <div className={style.fractureRate}>
         <div className={style.title}>10年骨折概率</div>
-        <div className={csn("flex a-center j-between")}>
+        <div className={csn("flex a-center")}>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>髋关节</div>
-            <Select
-              className={style.select}
-              options={[
-                {
-                  value: "1",
-                  label: "25.9%",
-                },
-                {
-                  value: "2",
-                  label: "26.9%",
-                },
-                {
-                  value: "3",
-                  label: "27.9%",
-                },
-              ]}
-            />
+            <div className={style.desc}>25.9%</div>
           </div>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>原发性骨质疏松骨折</div>
-            <Select
-              className={style.select}
-              options={[
-                {
-                  value: "1",
-                  label: "25.9%",
-                },
-                {
-                  value: "2",
-                  label: "26.9%",
-                },
-                {
-                  value: "3",
-                  label: "36.9%",
-                },
-              ]}
-            />
+            <div className={style.desc}>25.9%</div>
           </div>
         </div>
       </div>

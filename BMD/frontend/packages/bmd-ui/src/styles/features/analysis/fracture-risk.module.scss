@@ -2,13 +2,16 @@
 .main {
   height: 100%;
   border-radius: 6px;
-  background: #f3f3f3;
-  padding: 1.6rem;
   .riskFactor {
+    background: #f3f3f3;
+    padding: 1.6rem;
     font-size: 1.4rem;
     color: rgba(0, 0, 0, 0.9);
     .item {
       margin-bottom: 1rem;
+      &:last-child {
+        margin-bottom: 0;
+      }
     }
     .title {
       margin-bottom: 0.8rem;
@@ -29,7 +32,45 @@
         & > label {
           width: calc(100% / 3);
           margin-right: 0;
+          .desc {
+            margin-left: 0.8rem;
+            padding: 0 0.4rem;
+            font-size: 1.2rem;
+            color: rgba(0, 0, 0, 0.6);
+            background: #eeeeee;
+            border: 1px solid #dcdcdc;
+          }
         }
+      }
+    }
+    .nationality {
+      width: 24rem;
+    }
+  }
+  .btns {
+    margin: 2rem 0;
+    display: flex;
+    justify-content: end;
+  }
+  .fractureRate {
+    font-size: 1.4rem;
+    color: rgba(0, 0, 0, 0.9);
+    .title {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .item {
+      width: calc(100% / 3);
+      padding-left: 2.4rem;
+      .label {
+        margin-right: 0.8rem;
+      }
+      .desc {
+        padding: 0 0.4rem;
+        font-size: 1.2rem;
+        color: rgba(0, 0, 0, 0.6);
+        background: #eeeeee;
+        border: 1px solid #dcdcdc;
       }
     }
   }

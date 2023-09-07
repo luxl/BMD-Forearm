@@ -3,15 +3,14 @@ import style from "@styles/features/analysis/current-image.module.scss"
 import { Empty } from "antd"
 import csn from "classnames"
 import { useAtomValue } from "jotai"
-import { FC, useState, useEffect } from "react"
+import { FC, useEffect, useState } from "react"
 import { match } from "ts-pattern"
+import { AHA } from "./aha"
 import { BoneDensityAnalysis } from "./bone-density-analysis"
-import { CompositionDistribution } from "./composition-distribution"
 import { CompositionRatio } from "./composition-ratio"
 import { FollowUpComparison } from "./follow-up-comparison"
-import { AHA } from "./aha"
-import { HistoryImages } from "./history-images"
 import { FractureRisk } from "./fracture-risk"
+import { HistoryImages } from "./history-images"
 
 export const CurrentAnalysis: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
@@ -57,7 +56,6 @@ export const CurrentAnalysis: FC<{ studyId: string; protocolId: string }> = ({
           .with("composition", () => <CompositionRatio />)
           .with("AHA", () => <AHA />)
           .with("history-images", () => <HistoryImages studyId={studyId} />)
-          .with("composition-distribution", () => <CompositionDistribution />)
           .otherwise(() => (
             <div className={style.empty}>
               <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
@@ -74,7 +72,6 @@ type Type =
   | "composition"
   | "AHA"
   | "history-images"
-  | "composition-distribution"
 const list: {
   label: string
   type: Type
@@ -108,11 +105,6 @@ const list: {
   {
     label: "历史影像",
     type: "history-images",
-    isDrawRoi: true,
-  },
-  {
-    label: "成分分布",
-    type: "composition-distribution",
     isDrawRoi: true,
   },
 ]
