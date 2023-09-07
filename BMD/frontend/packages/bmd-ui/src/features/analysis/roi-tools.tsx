@@ -31,7 +31,7 @@ import {
 import style from "@styles/features/analysis/roi-tools.module.scss"
 import { Button, Radio, Slider } from "antd"
 import csn from "classnames"
-import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { useAtom, useAtomValue } from "jotai"
 import { FC, useMemo } from "react"
 import { useLocation } from "wouter"
 
@@ -57,12 +57,14 @@ export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
       ? false
       : true
   }, [currentScanId, isClickFinished, scanAnalysisResult[currentScanId]])
-
   return (
     <div className={csn(style.main, "flex a-center")}>
       <div className={style.left}>
         <div className={csn(style.top, "flex a-center")}>
-          <ImageSetting setMouseEmpowerment={setMouseEmpowerment} />
+          <ImageSetting
+            mouseEmpowerment={mouseEmpowerment}
+            setMouseEmpowerment={setMouseEmpowerment}
+          />
           <BonesSetting
             setMouseEmpowerment={setMouseEmpowerment}
             brushSize={brushSize}
@@ -73,6 +75,7 @@ export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
         <div className={csn(style.bottom, "flex a-center j-center")}>
           <Button
             className={style.btn}
+            disabled={mouseEmpowerment === "default"}
             onClick={(e) => {
               console.log("undo")
               setUndoRedoState((x) => ({
@@ -85,6 +88,7 @@ export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
             撤销
           </Button>
           <Button
+            disabled={mouseEmpowerment === "default"}
             className={style.btn}
             onClick={(e) => {
               setUndoRedoState((x) => ({
@@ -141,8 +145,10 @@ export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
   )
 }
 const ImageSetting = ({
+  mouseEmpowerment,
   setMouseEmpowerment,
 }: {
+  mouseEmpowerment: MouseEmpowerment
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
 }) => {
   const [isDrawRoi, setDrawRoi] = useAtom(IsDrawRoiAtom)
@@ -157,19 +163,29 @@ const ImageSetting = ({
       <div className={style.theme}>图像查看调整</div>
       <div className={csn(style.btns, "flex a-center")}>
         <Button
-          className={csn(style.btn, style.active)}
+          className={csn(
+            style.btn,
+            mouseEmpowerment === "pointer" ? style.active : "",
+          )}
           onClick={(e) => setMouseEmpowerment((_) => "pointer")}
         >
           <DefaultIcon />
         </Button>
         <Button
-          className={csn(style.btn, style.outline)}
+          className={csn(
+            style.btn,
+            style.outline,
+            mouseEmpowerment === "move" ? style.active : "",
+          )}
           onClick={(e) => setMouseEmpowerment((_) => "move")}
         >
           <PointerIcon />
         </Button>
         <Button
-          className={csn(style.btn)}
+          className={csn(
+            style.btn,
+            mouseEmpowerment === "scale" ? style.active : "",
+          )}
           onClick={(e) => setMouseEmpowerment((_) => "scale")}
         >
           <MoveIcon />
