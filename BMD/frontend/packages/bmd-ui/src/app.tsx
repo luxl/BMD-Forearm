@@ -22,6 +22,8 @@ import { ReactElement, useState } from "react"
 import { Redirect, Route, Router, Switch, useRoute } from "wouter"
 import "./app.css"
 import "./styles/global/app.scss"
+import { Page404 } from "@features/global/404"
+import { Juice } from "@pages/devlop/juice"
 
 dayjs.locale("zh")
 
@@ -109,6 +111,15 @@ function App() {
         </div>
       ),
     },
+    {
+      title: "juice test",
+      url: "/develop/juice",
+      component: (params) => (
+        <div className="app-content">
+          <Juice />
+        </div>
+      ),
+    },
   ]
   return (
     <ConfigProvider locale={locale} theme={{ token }}>
@@ -125,9 +136,11 @@ function App() {
               </AuthRoute>
             )
           })}
-          <Router base="/system">
-            <System />
-          </Router>
+          <Route path="/system/:any*">
+            <Router base="/system" key="system">
+              <System />
+            </Router>
+          </Route>
           <Route>
             <Redirect to={"/home"}></Redirect>
           </Route>

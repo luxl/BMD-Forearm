@@ -32,7 +32,10 @@ type EChartsOption = echarts.ComposeOption<
   ScatterSeriesOption | LineSeriesOption
 >
 
-export const ReportCharts: FC<{}> = () => {
+export const ReportCharts: FC<{ width?: string; height?: string }> = ({
+  width,
+  height,
+}) => {
   const chartRef = useRef<HTMLDivElement>(null)
   let option: EChartsOption
   option = {
@@ -44,7 +47,7 @@ export const ReportCharts: FC<{}> = () => {
       },
     },
     tooltip: {
-      show: true,
+      show: false,
       trigger: "axis",
       axisPointer: {
         type: "line",
@@ -332,5 +335,13 @@ export const ReportCharts: FC<{}> = () => {
     }
   }, [option])
 
-  return <div style={{ width: "180px", height: "140px" }} ref={chartRef}></div>
+  return (
+    <div
+      style={{
+        width: width ? width : "180px",
+        height: height ? height : "140px",
+      }}
+      ref={chartRef}
+    ></div>
+  )
 }
