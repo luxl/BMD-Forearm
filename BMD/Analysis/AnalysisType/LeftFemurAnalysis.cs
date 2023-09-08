@@ -70,7 +70,7 @@ public record LeftFemurRoi: IImageRoi
     public Rectangle EditableFemoralNeck { get; init; }
     public StraightLine EditableCentralLine { get; init; }
     public StraightLine ShownCentralLine { get; init; }
-    public Triangle UpTriangle { get; init; }
+    public Triangle4 UpTriangle { get; init; }
     public Triangle DownTriangle { get; init; }
     public Rectangle MiddleSquare { get; init; }
     public Circle EditableFemoralHeadCircle { get; init; }

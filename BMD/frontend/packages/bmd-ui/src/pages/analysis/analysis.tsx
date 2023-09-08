@@ -361,7 +361,6 @@ export const Analysis: FC<{
           </div>
           <div className={style.params}>
             <Params scan={scan as ScanItem} />
-            <Button onClick={() => submitParam()}>测试param分析</Button>
           </div>
         </div>
         <div className={style.content}>
