@@ -66,7 +66,6 @@ export const FullAysBusyStateSchema = z
   .object({
     // Kind: AnalysisStateKindSchema.extract(["full-ays-busy"]),
     Kind: z.literal("full-ays-busy"),
-
     ImageMask: ImageMaskSchema.nullable(),
     ImageRoi: ShitImageRoiSchema.or(ImageRoiSchema),
   })
@@ -78,7 +77,6 @@ export const FullAysSuccessStateSchema = z
   .object({
     // Kind: AnalysisStateKindSchema.extract(["full-ays-ok"]),
     Kind: z.literal("full-ays-ok"),
-
     ImageMask: ImageMaskSchema.nullable(),
     ImageRoi: ShitImageRoiSchema.or(ImageRoiSchema),
     AnalysisResult: ShitResultSchema.or(AnalysisResultSchema),
@@ -89,7 +87,6 @@ export const FullAysFailStateSchema = z
   .object({
     // Kind: AnalysisStateKindSchema.extract(["full-ays-fail"]),
     Kind: z.literal("full-ays-fail"),
-
     ErrMsg: z.string().nullable(),
   })
   .extend(_BaseSchema.shape)

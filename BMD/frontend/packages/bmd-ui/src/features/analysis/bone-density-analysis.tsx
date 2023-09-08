@@ -1,9 +1,9 @@
-import { FC } from "react"
+import { BoneCharts } from "@features/echarts/bone-charts"
 import style from "@styles/features/analysis/bone-density-analysis.module.scss"
-import csn from "classnames"
-import EchartsModule from "@features/echarts/Echarts"
 import { Table } from "antd"
 import { ColumnsType } from "antd/es/table"
+import csn from "classnames"
+import { FC } from "react"
 
 type BoneDensity = {
   color: string
@@ -22,7 +22,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
   return (
     <div className={style.main}>
       <div className={style.chart}>
-        <EchartsModule />
+        <BoneCharts />
       </div>
       <div className={style.table}>
         <Table

@@ -35,12 +35,17 @@ type EChartsOption = echarts.ComposeOption<
   ScatterSeriesOption | LineSeriesOption
 >
 
+// 骨密度分析
 export const BoneCharts: FC<{}> = () => {
   const chartRef = useRef<HTMLDivElement>(null)
   let option: EChartsOption
   option = {
     title: {
       text: "左侧股骨：颈（骨密度）",
+      left: "center",
+      textStyle: {
+        fontSize: 14,
+      },
     },
     tooltip: {
       show: false,
@@ -55,9 +60,9 @@ export const BoneCharts: FC<{}> = () => {
       disabled: true,
     },
     grid: {
-      left: "3%",
-      right: "4%",
-      bottom: "3%",
+      left: "5%",
+      right: "2%",
+      bottom: "8%",
       containLabel: true,
     },
     xAxis: [

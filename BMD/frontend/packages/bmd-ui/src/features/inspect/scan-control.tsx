@@ -95,7 +95,12 @@ export const ScanControl: FC<{
             match(agreeAnalysis)
               .with(true, () => {
                 setLocation(
-                  "/analysis/study/" + studyId + "/protocol/" + protocolId,
+                  "/analysis/patient/" +
+                    patientId +
+                    "/study/" +
+                    studyId +
+                    "/protocol/" +
+                    protocolId,
                 )
               })
               .otherwise(() => {
