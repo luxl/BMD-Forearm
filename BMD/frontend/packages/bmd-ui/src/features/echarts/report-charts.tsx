@@ -15,6 +15,7 @@ import * as echarts from "echarts/core"
 import { UniversalTransition } from "echarts/features"
 import { CanvasRenderer } from "echarts/renderers"
 import { FC, useEffect, useRef } from "react"
+import IconImg from "@assets/imgs/echarts/echarts-icon.png"
 
 echarts.use([
   TitleComponent,
@@ -309,7 +310,7 @@ export const ReportCharts: FC<{ width?: string; height?: string }> = ({
         type: "scatter",
         data: [[60, 0.66]],
         color: "#2563A5",
-        symbol: "roundRect",
+        symbol: "image://" + IconImg,
         symbolSize: 8,
       },
     ],

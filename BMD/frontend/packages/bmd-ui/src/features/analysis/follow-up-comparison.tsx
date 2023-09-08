@@ -1,10 +1,11 @@
 import { FC } from "react"
 import style from "@styles/features/analysis/bone-density-analysis.module.scss"
 import csn from "classnames"
-import EchartsModule from "@features/echarts/Echarts"
+import EchartsModule from "@features/echarts/bone-analysis-charts"
 import { Select, Table } from "antd"
 import { ColumnsType } from "antd/es/table"
 import { DateTime } from "luxon"
+import { FollowCharts } from "@features/echarts/follow-charts"
 
 type BoneDensity = {
   scanTime: DateTime
@@ -21,7 +22,7 @@ export const FollowUpComparison: FC<{}> = () => {
   return (
     <div className={style.main}>
       <div className={style.chart}>
-        <EchartsModule />
+        <FollowCharts />
       </div>
       <div className={style.followTable}>
         <div className={csn(style.filter, "flex a-center")}>

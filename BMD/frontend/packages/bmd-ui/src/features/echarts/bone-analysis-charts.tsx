@@ -15,6 +15,7 @@ import * as echarts from "echarts/core"
 import { UniversalTransition } from "echarts/features"
 import { CanvasRenderer } from "echarts/renderers"
 import { useEffect, useRef } from "react"
+import IconImg from "@assets/imgs/echarts/echarts-icon.png"
 
 echarts.use([
   TitleComponent,
@@ -32,16 +33,22 @@ type EChartsOption = echarts.ComposeOption<
   ScatterSeriesOption | LineSeriesOption
 >
 
-export default function EchartsModule() {
+// 骨密度分析 -数据组
+export default function BoneAnalysisCharts() {
   const chartRef = useRef<HTMLDivElement>(null)
   let option: EChartsOption
   option = {
     title: {
       text: "骨密度仪参考：腰椎1",
-      subtext: "BMD (g/cm2)",
+      left: "center",
+      textStyle: {
+        fontSize: 14,
+      },
     },
-    grid: {
-      bottom: "35px",
+    toolbox: {
+      feature: {
+        saveAsImage: {},
+      },
     },
     tooltip: {
       show: false,
@@ -50,7 +57,12 @@ export default function EchartsModule() {
         type: "line",
       },
     },
-    backgroundColor: "rgb(239,235,222)",
+    grid: {
+      left: "2%",
+      right: "2%",
+      bottom: "8%",
+      containLabel: true,
+    },
     xAxis: {
       min: 20,
       type: "value",
@@ -77,6 +89,7 @@ export default function EchartsModule() {
     yAxis: [
       // @ts-ignore
       {
+        name: "BMD (g/cm2)",
         type: "value",
         min: 0.433,
         splitLine: {
@@ -214,6 +227,7 @@ export default function EchartsModule() {
                 yAxis: -5,
                 name: "骨质疏松",
                 label: {
+                  fontSize: 12,
                   show: true,
                   position: "insideBottomLeft",
                 },
@@ -231,6 +245,7 @@ export default function EchartsModule() {
                 yAxis: -2.5,
                 name: "骨量减少",
                 label: {
+                  fontSize: 12,
                   show: true,
                   position: "insideLeft",
                 },
@@ -248,6 +263,7 @@ export default function EchartsModule() {
                 yAxis: -1,
                 name: "正常",
                 label: {
+                  fontSize: 12,
                   show: true,
                   position: "insideTopLeft",
                 },
@@ -268,7 +284,7 @@ export default function EchartsModule() {
         type: "scatter",
         data: [[60, 0.66]],
         color: "#333",
-        symbol: "emptyRect",
+        symbol: "image://" + IconImg,
         symbolSize: 8,
       },
     ],
