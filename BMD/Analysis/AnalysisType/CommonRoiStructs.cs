@@ -25,8 +25,16 @@ public record struct Triangle
     public Point T1 { get; init; }
     public Point T2 { get; init; }
     public Point T3 { get; init; }
+}
+
+public record struct Triangle4
+{
+    public Point T1 { get; init; }
+    public Point T2 { get; init; }
+    public Point T3 { get; init; }
     public Point T4 { get; init; }   // T4 is possible to be the same as T3, so sometimes it looks like a triangle
 }
+
 
 public record struct Circle
 {
