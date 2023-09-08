@@ -44,7 +44,7 @@ export default function EchartsModule() {
       bottom: "35px",
     },
     tooltip: {
-      show: true,
+      show: false,
       trigger: "axis",
       axisPointer: {
         type: "line",
@@ -113,6 +113,10 @@ export default function EchartsModule() {
         name: "HIGH",
         type: "line",
         symbol: "none",
+        lineStyle: {
+          color: "#333",
+          width: 1,
+        },
         data: [
           [20, 1.156],
           [25, 1.156],
@@ -137,6 +141,10 @@ export default function EchartsModule() {
         name: "MIDDLE",
         type: "line",
         symbol: "none",
+        lineStyle: {
+          color: "#333",
+          width: 1,
+        },
         data: [
           [20, 0.992],
           [25, 0.992],
@@ -161,6 +169,10 @@ export default function EchartsModule() {
         name: "LOW",
         type: "line",
         symbol: "none",
+        lineStyle: {
+          color: "#333",
+          width: 1,
+        },
         data: [
           [20, 0.852],
           [25, 0.852],
@@ -255,8 +267,8 @@ export default function EchartsModule() {
         name: "own",
         type: "scatter",
         data: [[60, 0.66]],
-        color: "#2563A5",
-        symbol: "roundRect",
+        color: "#333",
+        symbol: "emptyRect",
         symbolSize: 8,
       },
     ],

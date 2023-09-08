@@ -55,8 +55,15 @@
       padding: 0 0.8rem;
       .item {
         margin-right: 1.6rem;
+        flex: 1;
+        &:last-child {
+          margin-right: 0;
+        }
         .title {
           margin-right: 0.8rem;
+        }
+        .select {
+          flex: 1;
         }
       }
     }
