@@ -32,13 +32,30 @@ public record LateralSpineRoi : IImageRoi
 /// </summary>
 public class LateralSpineAnalysis : IAnalysis
 {
+    private readonly AnalysisCmdRunner _analyzer;
+    private readonly ILogger<LateralSpineAnalysis> _logger;
+
+    public LateralSpineAnalysis(IServiceProvider serviceProvider)
+    {
+        _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
+        _logger = serviceProvider.GetRequiredService<ILogger<LateralSpineAnalysis>>();
+    }
+    
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
-        throw new NotImplementedException();
+        _logger.LogInformation("roi ays start");
+        var roiAndMask = await AysRunner.CalcRoi<LateralSpineRoiReq>(_analyzer, request);
+        _logger.LogInformation("roi ays done");
+
+        return roiAndMask;
     }
 
     public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
-        throw new NotImplementedException();
+        _logger.LogInformation("param ays start");
+        var result = await AysRunner.CalcParam<LateralSpineParamReq>(_analyzer, request);
+        _logger.LogInformation("param ays done");
+
+        return result;
     }
 }

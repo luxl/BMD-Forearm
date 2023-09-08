@@ -71,23 +71,30 @@ public record OrthostaticSpineRoi : IImageRoi
 /// </summary>
 public class OrthostaticSpineAnalysis: IAnalysis
 {
+    private readonly AnalysisCmdRunner _analyzer;
+    private readonly ILogger<OrthostaticSpineAnalysis> _logger;
+
+    public OrthostaticSpineAnalysis(IServiceProvider serviceProvider)
+    {
+        _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
+        _logger = serviceProvider.GetRequiredService<ILogger<OrthostaticSpineAnalysis>>();
+    }
+    
     public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
-        throw new NotImplementedException();
+        _logger.LogInformation("param ays start");
+        var result = await AysRunner.CalcParam<OrthostaticSpineParamReq>(_analyzer, request);
+        _logger.LogInformation("param ays done");
+
+        return result;
     }
 
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
-        var req = request switch
-        {
-            OrthostaticSpineRoiReq r => r,
-            _ => throw new Exception("Request must be LeftFemur request to start left-femur analysis")
-        };
-        
-        return new ImageMaskAndRoi
-        {
-            ImageMask = null,
-            ImageRoi = new OrthostaticSpineRoi()
-        };
+        _logger.LogInformation("roi ays start");
+        var roiAndMask = await AysRunner.CalcRoi<OrthostaticSpineRoiReq>(_analyzer, request);
+        _logger.LogInformation("roi ays done");
+
+        return roiAndMask;
     }
 }
