@@ -3,6 +3,7 @@ import style from "@styles/features/analysis/composition-ratio.module.scss"
 import csn from "classnames"
 import { Table } from "antd"
 import { ColumnsType } from "antd/es/table"
+import { CompositionCharts } from "@features/echarts/composition-charts"
 
 type Composition = {
   part: string
@@ -18,7 +19,9 @@ type DataType = Composition & {
 export const CompositionRatio: FC<{}> = () => {
   return (
     <div className={style.main}>
-      <div className={style.echarts}></div>
+      <div className={style.echarts}>
+        <CompositionCharts />
+      </div>
       <div className={style.bmi}>
         <div className={style.title}>世界卫生组织BMI分类</div>
         <div className={style.desc}> BMI=19.9（kg/cm²）</div>

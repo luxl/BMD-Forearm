@@ -1,15 +1,15 @@
-import EchartsModule from "@features/echarts/Echarts"
+import BoneAnalysisCharts from "@features/echarts/bone-analysis-charts"
 import { ReportCharts } from "@features/echarts/report-charts"
 import { BoneCharts } from "@features/echarts/bone-charts"
-import { CompositionCharts } from "@features/echarts/composition-charts"
 import { FC } from "react"
+import { FollowCharts } from "@features/echarts/follow-charts"
 
 export const Juice: FC<{}> = () => {
   return (
     <div>
       <div className="flex a-center" style={{ height: "500px" }}>
         <div style={{ height: "100%", width: "50%" }}>
-          <EchartsModule />
+          <BoneAnalysisCharts />
         </div>
         <div style={{ height: "100%", width: "50%" }}>
           <ReportCharts height="100%" width="100%" />
@@ -20,7 +20,7 @@ export const Juice: FC<{}> = () => {
           <BoneCharts />
         </div>
         <div style={{ height: "100%", width: "50%" }}>
-          <CompositionCharts />
+          <FollowCharts />
         </div>
       </div>
     </div>

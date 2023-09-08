@@ -1,9 +1,12 @@
-import { IsDrawRoiAtom } from "@atoms/analysis/analysis-atom"
+import {
+  CurrentAnalysisScanTypeAtom,
+  IsDrawRoiAtom,
+} from "@atoms/analysis/analysis-atom"
 import style from "@styles/features/analysis/current-image.module.scss"
 import { Empty } from "antd"
 import csn from "classnames"
-import { useAtomValue } from "jotai"
-import { FC, useEffect, useState } from "react"
+import { useAtom, useAtomValue } from "jotai"
+import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import { AHA } from "./aha"
 import { BoneDensityAnalysis } from "./bone-density-analysis"
@@ -18,6 +21,55 @@ export const CurrentAnalysis: FC<{ studyId: string; protocolId: string }> = ({
 }) => {
   const [currentType, setCurrentType] = useState<Type>("bone-density-analysis")
   const isDrawRoi = useAtomValue(IsDrawRoiAtom)
+  const [currentScanType, setCurrentScanType] = useAtom(
+    CurrentAnalysisScanTypeAtom,
+  )
+  const list: {
+    label: string
+    type: Type
+    isDrawRoi: boolean
+    isShow: boolean
+  }[] = useMemo(
+    () => [
+      {
+        label: "骨密度分析",
+        type: "bone-density-analysis",
+        isDrawRoi: false,
+        isShow: true,
+      },
+      {
+        label: "随访对比",
+        type: "follow-up-comparison",
+        isDrawRoi: false,
+        isShow: true,
+      },
+      {
+        label: "骨折风险",
+        type: "fracture-risk",
+        isDrawRoi: false,
+        isShow: currentScanType === "LeftFemur",
+      },
+      {
+        label: "成分",
+        type: "composition",
+        isDrawRoi: false,
+        isShow: true,
+      },
+      {
+        label: "AHA",
+        type: "AHA",
+        isDrawRoi: false,
+        isShow: currentScanType === "LeftFemur",
+      },
+      {
+        label: "历史影像",
+        type: "history-images",
+        isDrawRoi: true,
+        isShow: true,
+      },
+    ],
+    [currentScanType],
+  )
 
   useEffect(() => {
     match(isDrawRoi)
@@ -36,6 +88,7 @@ export const CurrentAnalysis: FC<{ studyId: string; protocolId: string }> = ({
                 className={csn(
                   style.title,
                   v.type === currentType ? style.active : "",
+                  v.isShow ? "" : "hidden",
                 )}
                 key={i}
                 onClick={() => setCurrentType(v.type)}
@@ -72,39 +125,3 @@ type Type =
   | "composition"
   | "AHA"
   | "history-images"
-const list: {
-  label: string
-  type: Type
-  isDrawRoi: boolean
-}[] = [
-  {
-    label: "骨密度分析",
-    type: "bone-density-analysis",
-    isDrawRoi: false,
-  },
-  {
-    label: "随访对比",
-    type: "follow-up-comparison",
-    isDrawRoi: false,
-  },
-  {
-    label: "骨折风险",
-    type: "fracture-risk",
-    isDrawRoi: false,
-  },
-  {
-    label: "成分",
-    type: "composition",
-    isDrawRoi: false,
-  },
-  {
-    label: "AHA",
-    type: "AHA",
-    isDrawRoi: false,
-  },
-  {
-    label: "历史影像",
-    type: "history-images",
-    isDrawRoi: true,
-  },
-]

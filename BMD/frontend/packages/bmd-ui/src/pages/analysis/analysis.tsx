@@ -120,7 +120,7 @@ export const Analysis: FC<{
 
   useEffect(() => {
     const sub = analysisState$.subscribe({
-      next(v) {
+      next(v: any) {
         // 已有分析
         if (!currentScanId) return
         setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
@@ -249,7 +249,7 @@ export const Analysis: FC<{
       })
       .with({ Kind: "full-ays-fail" }, (vv) => {
         message.error("分析失败")
-        console.log(vv.ErrMsg)
+        // console.log(vv.ErrMsg)
       })
       .otherwise(() => {})
   }
