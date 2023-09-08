@@ -59,7 +59,7 @@ function serializeToMessagePackUnion(
     .with({ Kind: "orthostatic-spine-roi" }, (v) => [11, v])
     .with({ Kind: "small-animal-roi" }, (v) => [12, v])
     .otherwise(() => null)
-
+  console.log("sdfsdf")
   return { ImageRoi: rr, ImageMask: mask }
 }
 

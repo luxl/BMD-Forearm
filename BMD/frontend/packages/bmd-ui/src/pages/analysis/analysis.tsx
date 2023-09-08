@@ -4,7 +4,6 @@ import { protocolApiClient } from "@api/protocol-api"
 import {
   CurrentAnalysisScanIdAtom,
   CurrentAnalysisScanTypeAtom,
-  IsClickFinishedAtom,
   MaskAtom,
   ResultAtom,
   RoiAtom,
@@ -80,10 +79,9 @@ export const Analysis: FC<{
   )
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
   const reset = useSetAtom(resetAnalysisAtom)
-  const [roi, setRoi] = useAtom(RoiAtom)
-  const [mask, setMask] = useAtom(MaskAtom)
-  const [result, setResult] = useAtom(ResultAtom)
-  const [isClickFinished, setClickFinished] = useAtom(IsClickFinishedAtom)
+  const [, setRoi] = useAtom(RoiAtom)
+  const [, setMask] = useAtom(MaskAtom)
+  const [, setResult] = useAtom(ResultAtom)
 
   useEffect(() => {
     const getProtocolDetail = async () => {
@@ -120,20 +118,13 @@ export const Analysis: FC<{
 
   useEffect(() => {
     const sub = analysisState$.subscribe({
-      next(v: any) {
-        // 已有分析
-        if (!currentScanId) return
+      next(v) {
         setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
-        setAnalysisState(v as AnalysisState)
-        match([isClickFinished, v.Kind])
-          .with([true, "roi-ays-ok"], () => {
-            submitParam()
-          })
-          .otherwise(() => {})
+        updateResultByAysState(v as AnalysisState)
       },
     })
     return () => sub.unsubscribe()
-  }, [analysisState$, isClickFinished, currentScanId])
+  }, [analysisState$, currentScanId])
 
   // todo 待删除
   console.log("result", scanAnalysisResult[currentScanId])
@@ -169,32 +160,13 @@ export const Analysis: FC<{
     const r = x.subscribe({
       next: (v) => {
         setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
-        setAnalysisState(v)
+        updateResultByAysState(v)
       },
     })
     return () => {
       r.unsubscribe()
     }
   }, [currentScanId])
-
-  useEffect(() => {
-    match(isClickFinished)
-      .with(true, () => {
-        message.loading({
-          key: "renal-analyzing",
-          content: "参数计算中",
-          duration: 0,
-        })
-        match([currentScanType])
-          .with(["RightFemur"], ["LeftFemur"], ["BiFemur"], () => {
-            submitRoi()
-          })
-          .otherwise(() => {
-            submitParam()
-          })
-      })
-      .otherwise(() => {})
-  }, [isClickFinished])
 
   useEffect(() => {
     return () => {
@@ -228,82 +200,59 @@ export const Analysis: FC<{
     )
   }, [currentScanId, images])
 
-  const setAnalysisState = (item: AnalysisState) => {
+  // set roi, mask or result according to analysis state
+  const updateResultByAysState = (item: AnalysisState) => {
     match(item)
       .with({ Kind: "full-ays-ok" }, (vv) => {
-        setRoi((prev) => pipe(prev, D.set(currentScanId, vv.ImageRoi)))
-        setMask((prev) => pipe(prev, D.set(currentScanId, vv.ImageMask)))
+        setRoi((prev) =>
+          pipe(
+            prev,
+            D.set(currentScanId, { ImageRoi: vv.ImageRoi, EditState: "init" }),
+          ),
+        )
+        setMask((prev) =>
+          pipe(
+            prev,
+            D.set(currentScanId, { ImageRoi: vv.ImageMask, EditState: "init" }),
+          ),
+        )
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
       })
       .with({ Kind: "full-ays-busy" }, (vv) => {
         if (vv.ImageRoi) {
-          setRoi((prev) => pipe(prev, D.set(currentScanId, vv.ImageRoi)))
+          setRoi((prev) =>
+            pipe(
+              prev,
+              D.set(currentScanId, {
+                ImageRoi: vv.ImageRoi,
+                EditState: "init",
+              }),
+            ),
+          )
         }
       })
       .with({ Kind: "roi-ays-ok" }, (vv) => {
-        setRoi((prev) => pipe(prev, D.set(currentScanId, vv.ImageRoi)))
-        setMask((prev) => pipe(prev, D.set(currentScanId, vv.ImageMask)))
+        setRoi((prev) =>
+          pipe(
+            prev,
+            D.set(currentScanId, { ImageRoi: vv.ImageRoi, EditState: "init" }),
+          ),
+        )
+        setMask((prev) =>
+          pipe(
+            prev,
+            D.set(currentScanId, { ImageRoi: vv.ImageMask, EditState: "init" }),
+          ),
+        )
       })
       .with({ Kind: "params-ays-ok" }, (vv) => {
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
       })
       .with({ Kind: "full-ays-fail" }, (vv) => {
         message.error("分析失败")
-        // console.log(vv.ErrMsg)
+        console.log(vv.ErrMsg)
       })
       .otherwise(() => {})
-  }
-
-  const submitRoi = () => {
-    const setRoi = async () => {
-      return await analysisApiClient.calcImageRoiAndMask(
-        {
-          ImageRoi: pipe(roi, D.get(currentScanId), O.toNullable),
-        },
-        {
-          params: {
-            patientId: patientId,
-            studyId: studyId,
-            analysisId: scanAnalysisResult[currentScanId]?.AnalysisId as string,
-            scanId: currentScanId,
-            scanType: currentScanType,
-          },
-        },
-      )
-    }
-    setRoi().catch((err) => console.log(err.message))
-  }
-
-  const submitParam = () => {
-    const setParam = async () => {
-      return await analysisApiClient.calcBmdParams(
-        {
-          ImageRoi: pipe(roi, D.get(currentScanId), O.toNullable),
-          ImageMask: pipe(mask, D.get(currentScanId), O.toNullable),
-        },
-        {
-          params: {
-            patientId,
-            studyId,
-            analysisId: scanAnalysisResult[currentScanId]?.AnalysisId as string,
-            scanId: scanAnalysisResult[currentScanId]?.ScanId as string,
-            scanType: currentScanType,
-          },
-        },
-      )
-    }
-    setParam()
-      .then(() => {
-        message.destroy("renal-analyzing")
-        message.success("提交分析成功")
-        setClickFinished(false)
-      })
-      .catch((err) => {
-        message.destroy("renal-analyzing")
-        message.error("提交分析失败")
-        setClickFinished(false)
-        console.log(err)
-      })
   }
 
   const stepList = useMemo(() => {
@@ -396,7 +345,7 @@ export const Analysis: FC<{
             </div>
           </div>
           <div className={style.control}>
-            <RoiTools studyId={studyId} />
+            <RoiTools studyId={studyId} patientId={patientId} />
           </div>
         </div>
       </div>

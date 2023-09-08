@@ -50,6 +50,12 @@ const Triangle = z.object({
   T1: Point,
   T2: Point,
   T3: Point,
+})
+
+const Triangle4 = z.object({
+  T1: Point,
+  T2: Point,
+  T3: Point,
   T4: Point,
 })
 
@@ -67,7 +73,7 @@ export const LeftFemurRoiSchema = z
     EditableFemoralNeck: Rectangle,
     EditableCentralLine: StraightLine,
     ShownCentralLine: StraightLine,
-    UpTriangle: Triangle,
+    UpTriangle: Triangle4,
     DownTriangle: Triangle,
     MiddleSquare: Rectangle,
   })
