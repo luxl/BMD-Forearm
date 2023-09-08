@@ -201,6 +201,7 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
             className={style.btn}
             disabled={finishedDisabled}
             onClick={() => {
+              //todo: when roi or mask is changed, submit roi; or submit param only
               submitParam()
               // setClickFinished(true)
             }}
