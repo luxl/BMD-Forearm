@@ -15,12 +15,19 @@ import RoiRideIcon from "@assets/icons/analysis/roi-ride.svg"
 import RoiTextIcon from "@assets/icons/analysis/roi-text.svg"
 import SaveIcon from "@assets/icons/analysis/save.svg"
 import SizeIcon from "@assets/icons/analysis/size.svg"
+import * as uuid from "uuid"
 import {
   BrushSizeAtom,
   CurrentAnalysisScanIdAtom,
+  CurrentAnalysisScanTypeAtom,
+  CurrentAysStateAtom,
+  CurrentMaskAtom,
   CurrentMouseEmpowermentAtom,
-  IsClickFinishedAtom,
+  CurrentRoiAtom,
   IsDrawRoiAtom,
+  MaskAtom,
+  ResultAtom,
+  RoiAtom,
   ScanAnalysisResultAtom,
   UndoRedoAtom,
 } from "@atoms/analysis/analysis-atom"
@@ -29,34 +36,124 @@ import {
   mouseEmpowermentOnBrushMap,
 } from "@features/image/empowerment/empowerment"
 import style from "@styles/features/analysis/roi-tools.module.scss"
-import { Button, Radio, Slider } from "antd"
+import { Button, message, Radio, Slider } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { FC, useMemo } from "react"
 import { useLocation } from "wouter"
+import { D, O, pipe } from "@mobily/ts-belt"
+import { match } from "ts-pattern"
+import { analysisApiClient } from "@api/analysis-api.ts"
+import { CurrentScanIdAtom } from "@atoms/study/protocol-scan-atom.ts"
 
-export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
+export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
+  studyId,
+  patientId,
+}) => {
   const [location, setLocation] = useLocation()
   const [mouseEmpowerment, setMouseEmpowerment] = useAtom(
     CurrentMouseEmpowermentAtom,
   )
   const [brushSize, setBrushSize] = useAtom(BrushSizeAtom)
   const [undoRedoState, setUndoRedoState] = useAtom(UndoRedoAtom)
-  const scanAnalysisResult = useAtomValue(ScanAnalysisResultAtom)
-  const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
-  const [isClickFinished, setClickFinished] = useAtom(IsClickFinishedAtom)
 
-  const finishedDisabled = useMemo(() => {
-    return !isClickFinished &&
-      (scanAnalysisResult[currentScanId]?.Kind === "full-ays-ok" ||
-        scanAnalysisResult[currentScanId]?.Kind === "params-ays-ok" ||
-        scanAnalysisResult[currentScanId]?.Kind === "full-ays-fail" ||
-        scanAnalysisResult[currentScanId]?.Kind === "roi-ays-ok" ||
-        scanAnalysisResult[currentScanId]?.Kind === "roi-ays-fail" ||
-        scanAnalysisResult[currentScanId]?.Kind === "params-ays-fail")
-      ? false
-      : true
-  }, [currentScanId, isClickFinished, scanAnalysisResult[currentScanId]])
+  const currentScanId = useAtomValue(CurrentScanIdAtom)
+  const currentRoi = useAtomValue(CurrentRoiAtom)
+  const currentMask = useAtomValue(CurrentMaskAtom)
+
+  const currentAysState = useAtomValue(CurrentAysStateAtom)
+  const [currentScanType, setCurrentScanType] = useAtom(
+    CurrentAnalysisScanTypeAtom,
+  )
+
+  const submitRoi = () => {
+    const setRoi = async () => {
+      return await analysisApiClient.calcImageRoiAndMask(
+        {
+          ImageRoi: pipe(
+            currentRoi,
+            O.flatMap((s) => O.fromNullable(s.ImageRoi)),
+            O.toNullable,
+          ),
+        },
+        {
+          params: {
+            patientId: patientId,
+            studyId: studyId,
+            analysisId: pipe(
+              currentAysState,
+              O.map((s) => s.AnalysisId),
+              O.getWithDefault(uuid.NIL),
+            ),
+            scanId: currentScanId,
+            scanType: currentScanType,
+          },
+        },
+      )
+    }
+    setRoi().catch((err) => console.log(err.message))
+  }
+  const submitParam = () => {
+    const setParam = async () => {
+      return await analysisApiClient.calcBmdParams(
+        {
+          ImageRoi: pipe(
+            currentRoi,
+            O.flatMap((s) => O.fromNullable(s.ImageRoi)),
+            O.toNullable,
+          ),
+          ImageMask: pipe(
+            currentMask,
+            O.flatMap((s) => O.fromNullable(s.ImageMask)),
+            O.toNullable,
+          ),
+        },
+        {
+          params: {
+            patientId,
+            studyId,
+            analysisId: pipe(
+              currentAysState,
+              O.map((s) => s.AnalysisId),
+              O.getWithDefault(uuid.NIL),
+            ),
+            scanId: currentScanId,
+            scanType: currentScanType,
+          },
+        },
+      )
+    }
+    setParam()
+      .then(() => {
+        message.destroy("renal-analyzing")
+        message.success("提交分析成功")
+      })
+      .catch((err) => {
+        message.destroy("renal-analyzing")
+        message.error("提交分析失败")
+        console.log(err)
+      })
+  }
+
+  const finishedDisabled = pipe(
+    currentAysState,
+    O.map((s) =>
+      match<string, boolean>(s.Kind)
+        .with(
+          "full-ays-ok",
+          "full-ays-fail",
+          "roi-ays-ok",
+          "roi-ays-fail",
+          "params-ays-ok",
+          "params-ays-fail",
+          () => false,
+        )
+        .otherwise(() => true),
+    ),
+    O.map((s) => s),
+    O.getWithDefault(true),
+  )
+
   return (
     <div className={csn(style.main, "flex a-center")}>
       <div className={style.left}>
@@ -104,7 +201,8 @@ export const RoiTools: FC<{ studyId: string }> = ({ studyId }) => {
             className={style.btn}
             disabled={finishedDisabled}
             onClick={() => {
-              setClickFinished(true)
+              submitParam()
+              // setClickFinished(true)
             }}
           >
             <CompleteIcon />
