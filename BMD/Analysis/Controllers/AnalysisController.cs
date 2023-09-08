@@ -3,6 +3,7 @@ using BMD.Image;
 using BMD.Recon;
 using DataModel;
 using LinqToDB;
+using MessagePack;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 
@@ -129,7 +130,9 @@ public class AnalysisController: ControllerBase
     [HttpPost("{analysisId:guid}/patient/{patientId:guid}/study/{studyId:guid}/scan/{scanType}/{scanId:guid}/param")]
     public async Task<bool> StartParamAnalysis(Guid patientId, Guid studyId, Guid scanId, Guid analysisId, string scanType, CancellationToken token)
     {
-        var aysReq = await _ParseAysReq<ParamAysReq>(Request.Body, token);
+        // var aysReq = await _ParseAysReq<ParamAysReq>(Request.Body, token);
+        var aysReq = await MessagePackSerializer.DeserializeAsync<ParamAysReq>(Request.Body,
+            MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
 
         if (aysReq.ImageRoi is null || aysReq.ImageMask is null)
         {
