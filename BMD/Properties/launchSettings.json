@@ -59,7 +59,7 @@
       "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        //"ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=postgres;Password=123456;Database=bmd",
+        "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=postgres;Password=123456;Database=bmd",
         "Storage__LocalStoragePath": "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\bmdStore"
       },
       "commandName": "Project"
