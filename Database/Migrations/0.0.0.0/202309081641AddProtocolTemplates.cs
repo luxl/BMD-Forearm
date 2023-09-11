@@ -1,18 +1,16 @@
 ﻿using DataModel;
-using LinqToDB;
-using Microsoft.AspNetCore.Http;
-using static DataModel.ProtocolSchema;
+using FluentMigrator;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
-namespace BMD.Initial
+namespace Database.Migrations._0._0._0._0
 {
-    public static class InitDb
+    [Migration(202309081641)]
+    public class _202309081641AddProtocolTemplates : Migration
     {
-        public static async Task Run(BmdDb db, CancellationToken cancellation)
-        {
-            await InitProtocolTemplate(db, cancellation);
-            //await InitScanModes(db, cancellation);
-        }
-
         private record ScanScanMode
         {
             public required ScanSchema.Scan Scan { get; set; }
@@ -25,7 +23,119 @@ namespace BMD.Initial
             public required ScanScanMode[]? Scans { get; set; }
         }
 
-        private static readonly ProtocolScans[] protocolTemplateList = {
+        private void InsertProtocol(ProtocolScans protocolScans)
+        {
+            Insert
+                .IntoTable("protocol")
+                .InSchema("protocol")
+                .Row(new
+                {
+                    id = protocolScans.Protocol.Id,
+                    name = protocolScans.Protocol.Name
+                });
+
+            Insert
+                .IntoTable("protocol_template")
+                .InSchema("protocol")
+                .Row(new
+                {
+                    id = protocolScans.Protocol.Id
+                });
+
+            if (protocolScans.Scans != null)
+            {
+                int scanIndex = 0;
+                foreach (var scan in protocolScans.Scans)
+                {
+                    Insert
+                        .IntoTable("scan")
+                        .InSchema("scan")
+                        .Row(new
+                        {
+                            id = scan.Scan.Id,
+                            name = scan.Scan.Name,
+                            scan_type = scan.Scan.ScanType,
+                            scan_length_mm = scan.Scan.ScanLengthMm,
+                            scan_width_mm = scan.Scan.ScanWidthMm,
+                            table_start_position = scan.Scan.TableStartPosition,
+                            arm_start_position = scan.Scan.ArmStartPosition,
+                            final_scan_mode_id = scan.Scan.FinalScanModeId
+                        });
+
+                    Insert
+                        .IntoTable("protocol_scan")
+                        .InSchema("scan")
+                        .Row(new
+                        {
+                            scan_id = scan.Scan.Id,
+                            protocol_id = protocolScans.Protocol.Id,
+                            index = scanIndex
+                        });;
+
+                    if (scan.ScanMode != null)
+                    {
+                        foreach (var mode in scan.ScanMode)
+                        {
+                            Insert
+                                .IntoTable("scan_mode")
+                                .InSchema("scan")
+                                .Row(new
+                                {
+                                    id = mode.Id,
+                                    name = mode.Name,
+                                    tube_current_ma = mode.TubeCurrentMa,
+                                    tube_voltage_kv = mode.TubeVoltageKv
+                                });
+
+                            Insert
+                                .IntoTable("scan_scan_mode")
+                                .InSchema("scan")
+                                .Row(new
+                                {
+                                    scan_mode_id = mode.Id,
+                                    scan_id = scan.Scan.Id
+                                });
+                        }
+                    }
+                    ++scanIndex;
+                }
+            }
+        }
+        private void DropProtocol(ProtocolScans protocolScans)
+        {
+            Delete
+                .FromTable("protocol_scan").InSchema("scan")
+                .Row(new { protocol_id = protocolScans.Protocol.Id });
+
+            Delete
+                .FromTable("protocol_template").InSchema("protocol")
+                .Row(new { id = protocolScans.Protocol.Id });
+
+            Delete
+                .FromTable("protocol")
+                .InSchema("protocol")
+                .Row(new { id = protocolScans.Protocol.Id });
+
+            foreach (var scan in protocolScans.Scans ?? Array.Empty<ScanScanMode>())
+            {
+                Delete
+                    .FromTable("scan_scan_mode").InSchema("scan")
+                    .Row(new { scan_id = scan.Scan.Id });
+                Delete
+                    .FromTable("scan").InSchema("scan")
+                    .Row(new { id = scan.Scan.Id });
+
+                foreach (var mode in scan.ScanMode ?? Array.Empty<ScanSchema.ScanMode>())
+                {
+                   Delete
+                        .FromTable("scan_mode")
+                        .Row (new { id = mode.Id });
+                }
+            }
+
+        }
+
+        private readonly ProtocolScans[] protocolTemplateList = {
             new ProtocolScans
             {
                 Protocol = new ProtocolSchema.Protocol
@@ -738,55 +848,20 @@ namespace BMD.Initial
                 }
             },
         };
-
-        private static async Task InitProtocolTemplate(BmdDb db, CancellationToken cancellation)
+        public override void Up()
         {
-            var trans = await db.BeginTransactionAsync(cancellation);
-            // check duplicate
-            var idList = protocolTemplateList.Select(p => p.Protocol.Id);
-            foreach (var val in idList)
+            foreach(var template in protocolTemplateList)
             {
-                idList.Where(i => i == val).Single();
+                InsertProtocol(template);
             }
+        }
 
-            var protocolTemplatesInDb = await db.Protocol.ProtocolTemplates.Select(s => s.Id).ToArrayAsync(cancellation);
-            var lostTmps = protocolTemplateList.Where(s => !protocolTemplatesInDb.Contains(s.Protocol.Id));
-
-            //添加 template
-
-            foreach (var val in lostTmps)
+        public override void Down()
+        {
+            foreach (var template in protocolTemplateList)
             {
-                var tmp = await val.Protocol.AddToTemplateAsync(val.Protocol.Id,db, cancellation);
+                DropProtocol(template);
             }
-
-            //检查scan
-            foreach (var val in protocolTemplateList)
-            {
-                //重置scan
-                var dbScans =
-                    from ps in db.Scan.ProtocolScans.FindByProtocolId(val.Protocol.Id)
-                    join s in db.Scan.Scans on ps.ScanId equals s.Id
-                    select s;
-
-                foreach (var scan in await dbScans.ToArrayAsync(cancellation)) 
-                {
-                    await db.Scan.ProtocolScans.DeleteByScanIdAsync(scan.Id);
-                    await scan.FullDeleteDbAsync(db,cancellation);
-                }
-                //添加 scan
-                foreach (var scan in val.Scans ?? Array.Empty<ScanScanMode>())
-                {
-                    await scan.Scan.InsertAndBindProtocolAsLastToDbAsync(val.Protocol.Id, db, cancellation);
-                    foreach (var mode in scan.ScanMode ?? Array.Empty<ScanSchema.ScanMode>())
-                    {
-                        await mode.InsertToAndBindToScanDbAsync(scan.Scan.Id, db, cancellation);
-                    }
-                }
-            }
-
-
-            await trans.CommitAsync(cancellation);
-            await trans.DisposeAsync();
         }
     }
 }
