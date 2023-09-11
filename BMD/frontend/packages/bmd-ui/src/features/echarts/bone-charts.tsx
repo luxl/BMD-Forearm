@@ -16,6 +16,7 @@ import {
 import { UniversalTransition } from "echarts/features"
 import { CanvasRenderer } from "echarts/renderers"
 import { FC, useEffect, useRef } from "react"
+import IconImg from "@assets/imgs/echarts/echarts-icon.png"
 
 echarts.use([
   TitleComponent,
@@ -34,21 +35,20 @@ type EChartsOption = echarts.ComposeOption<
   ScatterSeriesOption | LineSeriesOption
 >
 
-export const TestCharts: FC<{}> = () => {
+// 骨密度分析
+export const BoneCharts: FC<{}> = () => {
   const chartRef = useRef<HTMLDivElement>(null)
   let option: EChartsOption
   option = {
     title: {
       text: "左侧股骨：颈（骨密度）",
+      left: "center",
+      textStyle: {
+        fontSize: 14,
+      },
     },
     tooltip: {
-      trigger: "axis",
-      axisPointer: {
-        type: "cross",
-        label: {
-          backgroundColor: "#6a7985",
-        },
-      },
+      show: false,
     },
 
     toolbox: {
@@ -56,10 +56,13 @@ export const TestCharts: FC<{}> = () => {
         saveAsImage: {},
       },
     },
+    emphasis: {
+      disabled: true,
+    },
     grid: {
-      left: "3%",
-      right: "4%",
-      bottom: "3%",
+      left: "5%",
+      right: "2%",
+      bottom: "8%",
       containLabel: true,
     },
     xAxis: [
@@ -108,12 +111,23 @@ export const TestCharts: FC<{}> = () => {
     ],
     series: [
       {
+        name: "own",
+        type: "scatter",
+        // @ts-ignore
+        data: [null, null, 2.111, null, null, null, null, null, null, null],
+        color: "#333",
+        symbol: "image://" + IconImg,
+        symbolSize: 8,
+        zlevel: 10,
+      },
+      {
         name: "Email",
         type: "line",
         stack: "Total",
         showSymbol: false,
         lineStyle: {
           color: "#333",
+          width: 1,
         },
         emphasis: {
           focus: "series",
@@ -130,6 +144,7 @@ export const TestCharts: FC<{}> = () => {
         stack: "Total",
         lineStyle: {
           color: "#333",
+          width: 1,
         },
         areaStyle: {
           color: "RGB(0,255,255)",
@@ -151,6 +166,7 @@ export const TestCharts: FC<{}> = () => {
         stack: "Total",
         lineStyle: {
           color: "#333",
+          width: 1,
         },
         areaStyle: {
           opacity: 1,
@@ -272,15 +288,6 @@ export const TestCharts: FC<{}> = () => {
             ],
           ],
         },
-      },
-      {
-        name: "own",
-        type: "scatter",
-        // @ts-ignore
-        data: [null, null, 1.111, null, null, null, null, null, null, null],
-        color: "#2563A5",
-        symbol: "roundRect",
-        symbolSize: 8,
       },
     ],
   }

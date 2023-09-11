@@ -21,87 +21,253 @@ export const AnalysisResultKindSchema = z.enum([
   "biFemur-result",//双股骨
 ])
 
+// 前臂
+export const BoneDensityValue = z.object({
+  BMD: z.number(),
+  BMC: z.number(),
+  Area: z.number(),
+  Tvalue: z.number().nullable(),
+  Zvalue: z.number().nullable(),
+
+})
+
+export const ForearmBoneDensity = z.object({
+  RadiusUD: BoneDensityValue,
+  UlnaUD: BoneDensityValue,
+  Radius33: BoneDensityValue,
+  Ulna33: BoneDensityValue,
+  UD: BoneDensityValue,
+  Position33: BoneDensityValue,
+  RadiusAll: BoneDensityValue,
+  UlnaAll: BoneDensityValue,
+  All: BoneDensityValue,
+})
+
+// 全身
+export const FullBodyBoneDensity = z.object({
+  Head: BoneDensityValue,
+  LeftUpLimb: BoneDensityValue,
+  LeftLeg: BoneDensityValue,
+  LeftTrunk: BoneDensityValue,
+  LeftWB: BoneDensityValue,
+  RightUpLimb: BoneDensityValue,
+  RightLeg: BoneDensityValue,
+  RightTrunk: BoneDensityValue,
+  RightWB: BoneDensityValue,
+  Limb: BoneDensityValue,
+  Leg: BoneDensityValue,
+  Trunk: BoneDensityValue,
+  Rib: BoneDensityValue,
+  Pelvis: BoneDensityValue,
+  Spline: BoneDensityValue,
+  WB: BoneDensityValue,
+})
+
+export const FullBodyAHAValue = z.object({
+  TissuePerFat: z.number(),
+  Percentile: z.number().nullable(),
+  Weight: z.number(),
+  AreaPerFat: z.number(),
+  Tissue: z.number(),
+  Fat: z.number(),
+  Lean: z.number(),
+  BMC: z.number(),
+  NonFat: z.number(),
+})
+
+export const FullBodyAHA = z.object({
+  LeftUpLimb: FullBodyAHAValue,
+  LeftLeg: FullBodyAHAValue,
+  LeftTrunk: FullBodyAHAValue,
+  LeftWB: FullBodyAHAValue,
+  RightUpLimb: FullBodyAHAValue,
+  RightLeg: FullBodyAHAValue,
+  RightTrunk: FullBodyAHAValue,
+  RightWB: FullBodyAHAValue,
+  Limb: FullBodyAHAValue,
+  Leg: FullBodyAHAValue,
+  Trunk: FullBodyAHAValue,
+  Android: FullBodyAHAValue,
+  Gynoid: FullBodyAHAValue,
+  WB: FullBodyAHAValue,
+})
+
+export const Infor = z.object({
+  AvgTissueThickness: z.number(),
+  TissuePerFat: z.number(),
+})
+
+// 左侧股骨
+export const LeftFemurBoneDensity = z.object({
+  Neck: BoneDensityValue,
+  UpNeck: BoneDensityValue,
+  DownNeck: BoneDensityValue,
+  Wards: BoneDensityValue,
+  GreaterTrochanter: BoneDensityValue,
+  FemoralShaft: BoneDensityValue,
+  All: BoneDensityValue,
+})
+
+export const HipJointAxisLength = z.object({
+  ComparAvg: z.number(),
+  Left: z.number(),
+})
+
+export const MechanicalAnalysis = z.object({
+  SideView: z.string(),
+  MechanicalIndex: z.number(),
+  CSMI: z.number(),
+  CSA: z.number(),
+  D1: z.number(),
+  D2: z.number(),
+  D3: z.number(),
+  Y: z.number(),
+  Alpha: z.number(),
+  Theta: z.number(),
+})
+
+export const LeftFemurAHA = z.object({
+  HipJointAxisLength: HipJointAxisLength,
+  FemoralNeckAngle: z.number(),
+  MechanicalAnalysis: MechanicalAnalysis,
+})
+
+// 正位脊柱
+export const OrthSpinBoneDensity = z.object({
+  L1: BoneDensityValue,
+  L2: BoneDensityValue,
+  L3: BoneDensityValue,
+  L4: BoneDensityValue,
+  L1L2: BoneDensityValue,
+  L1L3: BoneDensityValue,
+  L1L4: BoneDensityValue,
+  L2L3: BoneDensityValue,
+  L2L4: BoneDensityValue,
+  L3L4: BoneDensityValue,
+})
+
+export const EvaluationValue = z.object({
+  TissuePerFat: z.number(),
+  TissuePerLean: z.number(),
+  Percentile: z.number().nullable(),
+})
+
+export const OrthSpinAHA = z.object({
+  WBEvaluation: EvaluationValue,
+  OrthostaticSpine: EvaluationValue,
+})
+
+
 export const BaseResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["base-result"]),
+    AnalysisId: z.string().uuid(),
   })
   .extend(_BaseResult.shape)
 
 export const LeftFemurResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["left-femur-result"]),
+    AnalysisId: z.string().uuid(),
+    BoneDensity: LeftFemurBoneDensity,
+    AHA: LeftFemurAHA,
+    Infor: Infor,
   })
   .extend(_BaseResult.shape)
 
 export const AtypicalFemurResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["atypical-femur-result"]),
+    AnalysisId: z.string().uuid(),
   })
   .extend(_BaseResult.shape)
 
 export const OrthostaticSpineResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["orthostatic-spine-result"]),
+    AnalysisId: z.string().uuid(),
+    BoneDensity: OrthSpinBoneDensity,
+    AHA: OrthSpinAHA,
+    Infor: Infor,
   })
   .extend(_BaseResult.shape)
 
 export const RightFemurResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["right-femur-result"]),
+    AnalysisId: z.string().uuid(),
   })
   .extend(_BaseResult.shape)
 
 export const SmallAnimalResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["small-animal-result"]),
+    AnalysisId: z.string().uuid(),
   })
   .extend(_BaseResult.shape)
 
 export const OrthopedicKneeResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["orthopedic-knee-result"]),
+    AnalysisId: z.string().uuid(),
   })
   .extend(_BaseResult.shape)
 
 export const OrthopedicHipResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["orthopedic-hip-result"]),
+    AnalysisId: z.string().uuid(),
   })
   .extend(_BaseResult.shape)
 
 export const LateralSpineResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["lateral-spine-result"]),
+    AnalysisId: z.string().uuid(),
   })
   .extend(_BaseResult.shape)
 
 export const KidResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["kid-result"]),
+    AnalysisId: z.string().uuid(),
   })
   .extend(_BaseResult.shape)
 
 export const HandResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["hand-result"]),
+    AnalysisId: z.string().uuid(),
   })
   .extend(_BaseResult.shape)
 
 export const FullBodyResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["full-body-result"]),
+    AnalysisId: z.string().uuid(),
+    BoneDensity: FullBodyBoneDensity,
+    AHA: FullBodyAHA,
+    Infor: Infor,
   })
   .extend(_BaseResult.shape)
 
 export const ForearmResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["forearm-result"]),
+    AnalysisId: z.string().uuid(),
+    BoneDensity: ForearmBoneDensity,
+    Infor: z.object({
+      AvgTissueThickness: z.number(),
+      TissuePerFat: z.number(),
+      ForearmLength: z.number(),
+    })
   })
   .extend(_BaseResult.shape)
 
 export const BiFemurResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["biFemur-result"]),
+    AnalysisId: z.string().uuid(),
   })
   .extend(_BaseResult.shape)
 

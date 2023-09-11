@@ -22,6 +22,8 @@ import { ReactElement, useState } from "react"
 import { Redirect, Route, Router, Switch, useRoute } from "wouter"
 import "./app.css"
 import "./styles/global/app.scss"
+import { Page404 } from "@features/global/404"
+import { Juice } from "@pages/devlop/juice"
 
 dayjs.locale("zh")
 
@@ -79,11 +81,24 @@ function App() {
       ),
     },
     {
+      title: "新建检查",
+      url: "/maintenance",
+      component: () => (
+        <div className="app-content">
+          <Maintenance />
+        </div>
+      ),
+    },
+    {
       title: "查看分析",
-      url: "/analysis/study/:studyId/protocol/:protocolId",
+      url: "/analysis/patient/:patientId/study/:studyId/protocol/:protocolId",
       component: (params) => (
         <div className="app-content">
-          <Analysis studyId={params.studyId} protocolId={params.protocolId} />
+          <Analysis
+            patientId={params.patientId}
+            studyId={params.studyId}
+            protocolId={params.protocolId}
+          />
         </div>
       ),
     },
@@ -96,6 +111,15 @@ function App() {
         </div>
       ),
     },
+    {
+      title: "juice test",
+      url: "/develop/juice",
+      component: (params) => (
+        <div className="app-content">
+          <Juice />
+        </div>
+      ),
+    },
   ]
   return (
     <ConfigProvider locale={locale} theme={{ token }}>
@@ -105,9 +129,6 @@ function App() {
           <Route path={"/login"}>
             <Login />
           </Route>
-          <AuthRoute path={"/maintenance"} authMethod={checkAdminAuth}>
-            <Maintenance />
-          </AuthRoute>
           {routes.map((v, k) => {
             return (
               <AuthRoute path={v.url} key={k} authMethod={checkAuth}>
@@ -115,9 +136,11 @@ function App() {
               </AuthRoute>
             )
           })}
-          <Router base="/system">
-            <System />
-          </Router>
+          <Route path="/system/:any*">
+            <Router base="/system" key="system">
+              <System />
+            </Router>
+          </Route>
           <Route>
             <Redirect to={"/home"}></Redirect>
           </Route>

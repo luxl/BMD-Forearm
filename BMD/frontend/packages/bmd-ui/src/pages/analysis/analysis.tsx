@@ -4,7 +4,6 @@ import { protocolApiClient } from "@api/protocol-api"
 import {
   CurrentAnalysisScanIdAtom,
   CurrentAnalysisScanTypeAtom,
-  IsClickFinishedAtom,
   MaskAtom,
   ResultAtom,
   RoiAtom,
@@ -28,7 +27,7 @@ import {
 import { ProtocolItem } from "@schema/protocol/protocol-schema"
 import { ScanItem } from "@schema/protocol/scan-schema"
 import style from "@styles/pages/analysis/create-analysis.module.scss"
-import { Spin, message } from "antd"
+import { Spin, message, Button } from "antd"
 import csn from "classnames"
 import { useAtom, useSetAtom } from "jotai"
 import { unpack } from "msgpackr"
@@ -37,6 +36,7 @@ import { EMPTY, from, of, switchMap } from "rxjs"
 import { match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
+import { LeftFemurRoi } from "@schema/analysis/analysis-roi-schema.ts"
 
 const CurrentView: FC<{ scanId: string; image: ImageState | undefined }> = ({
   scanId,
@@ -63,10 +63,11 @@ const CurrentView: FC<{ scanId: string; image: ImageState | undefined }> = ({
     />
   )
 }
-export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
-  studyId,
-  protocolId,
-}) => {
+export const Analysis: FC<{
+  patientId: string
+  studyId: string
+  protocolId: string
+}> = ({ patientId, studyId, protocolId }) => {
   const analysisState$ = useServerEventsR("analysis-state", AnalysisStateSchema)
   const [protocolDetail, setProtocolDetail] = useState<ProtocolItem>()
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
@@ -78,10 +79,9 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   )
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
   const reset = useSetAtom(resetAnalysisAtom)
-  const [roi, setRoi] = useAtom(RoiAtom)
-  const [mask, setMask] = useAtom(MaskAtom)
-  const [result, setResult] = useAtom(ResultAtom)
-  const [isClickFinished, setClickFinished] = useAtom(IsClickFinishedAtom)
+  const [, setRoi] = useAtom(RoiAtom)
+  const [, setMask] = useAtom(MaskAtom)
+  const [, setResult] = useAtom(ResultAtom)
 
   useEffect(() => {
     const getProtocolDetail = async () => {
@@ -119,19 +119,15 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   useEffect(() => {
     const sub = analysisState$.subscribe({
       next(v) {
-        // 已有分析
-        if (!currentScanId) return
         setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
-        setAnalysisState(v as AnalysisState)
-        match([isClickFinished, v.Kind])
-          .with([true, "roi-ays-ok"], () => {
-            submitParam()
-          })
-          .otherwise(() => {})
+        updateResultByAysState(v as AnalysisState)
       },
     })
     return () => sub.unsubscribe()
-  }, [analysisState$, isClickFinished, currentScanId])
+  }, [analysisState$, currentScanId])
+
+  // todo 待删除
+  console.log("result", scanAnalysisResult[currentScanId])
 
   useEffect(() => {
     if (!currentScanId) return
@@ -143,6 +139,8 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     const analysisFull = async (analysisId: string) => {
       return await analysisApiClient.analysisFull(undefined, {
         params: {
+          patientId,
+          studyId,
           analysisId,
           scanId: currentScanId,
           scanType: currentScanType,
@@ -162,32 +160,13 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     const r = x.subscribe({
       next: (v) => {
         setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
-        setAnalysisState(v)
+        updateResultByAysState(v)
       },
     })
     return () => {
       r.unsubscribe()
     }
   }, [currentScanId])
-
-  useEffect(() => {
-    match(isClickFinished)
-      .with(true, () => {
-        message.loading({
-          key: "renal-analyzing",
-          content: "参数计算中",
-          duration: 0,
-        })
-        match([currentScanType])
-          .with(["RightFemur"], ["LeftFemur"], ["BiFemur"], () => {
-            submitRoi()
-          })
-          .otherwise(() => {
-            submitParam()
-          })
-      })
-      .otherwise(() => {})
-  }, [isClickFinished])
 
   useEffect(() => {
     return () => {
@@ -221,21 +200,50 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
     )
   }, [currentScanId, images])
 
-  const setAnalysisState = (item: AnalysisState) => {
+  // set roi, mask or result according to analysis state
+  const updateResultByAysState = (item: AnalysisState) => {
     match(item)
       .with({ Kind: "full-ays-ok" }, (vv) => {
-        setRoi((prev) => pipe(prev, D.set(currentScanId, vv.ImageRoi)))
-        setMask((prev) => pipe(prev, D.set(currentScanId, vv.ImageMask)))
+        setRoi((prev) =>
+          pipe(
+            prev,
+            D.set(currentScanId, { ImageRoi: vv.ImageRoi, EditState: "init" }),
+          ),
+        )
+        setMask((prev) =>
+          pipe(
+            prev,
+            D.set(currentScanId, { ImageRoi: vv.ImageMask, EditState: "init" }),
+          ),
+        )
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
       })
       .with({ Kind: "full-ays-busy" }, (vv) => {
         if (vv.ImageRoi) {
-          setRoi((prev) => pipe(prev, D.set(currentScanId, vv.ImageRoi)))
+          setRoi((prev) =>
+            pipe(
+              prev,
+              D.set(currentScanId, {
+                ImageRoi: vv.ImageRoi,
+                EditState: "init",
+              }),
+            ),
+          )
         }
       })
       .with({ Kind: "roi-ays-ok" }, (vv) => {
-        setRoi((prev) => pipe(prev, D.set(currentScanId, vv.ImageRoi)))
-        setMask((prev) => pipe(prev, D.set(currentScanId, vv.ImageMask)))
+        setRoi((prev) =>
+          pipe(
+            prev,
+            D.set(currentScanId, { ImageRoi: vv.ImageRoi, EditState: "init" }),
+          ),
+        )
+        setMask((prev) =>
+          pipe(
+            prev,
+            D.set(currentScanId, { ImageRoi: vv.ImageMask, EditState: "init" }),
+          ),
+        )
       })
       .with({ Kind: "params-ays-ok" }, (vv) => {
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
@@ -245,54 +253,6 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
         console.log(vv.ErrMsg)
       })
       .otherwise(() => {})
-  }
-
-  const submitRoi = () => {
-    const setRoi = async () => {
-      return await analysisApiClient.setAnalysisRoi(
-        {
-          ImageRoi: pipe(roi, D.get(currentScanId), O.toNullable),
-        },
-        {
-          params: {
-            analysisId: scanAnalysisResult[currentScanId]?.AnalysisId as string,
-            scanId: currentScanId,
-            scanType: currentScanType,
-          },
-        },
-      )
-    }
-    setRoi().catch((err) => console.log(err.message))
-  }
-
-  const submitParam = () => {
-    const setParam = async () => {
-      return await analysisApiClient.setAnalysisParam(
-        {
-          ImageRoi: pipe(roi, D.get(currentScanId), O.toNullable),
-          ImageMask: pipe(mask, D.get(currentScanId), O.toNullable),
-        },
-        {
-          params: {
-            analysisId: scanAnalysisResult[currentScanId]?.AnalysisId as string,
-            scanId: scanAnalysisResult[currentScanId]?.ScanId as string,
-            scanType: currentScanType,
-          },
-        },
-      )
-    }
-    setParam()
-      .then(() => {
-        message.destroy("renal-analyzing")
-        message.success("提交分析成功")
-        setClickFinished(false)
-      })
-      .catch((err) => {
-        message.destroy("renal-analyzing")
-        message.error("提交分析失败")
-        setClickFinished(false)
-        console.log(err)
-      })
   }
 
   const stepList = useMemo(() => {
@@ -306,7 +266,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
           title: v.scan?.name + "",
           status: "created" as "success" | "pending" | "created",
           isLine: false,
-          isCurrent: v.scan.id === currentScanId ? true : false,
+          isCurrent: v.scan.id === currentScanId,
         })),
       ),
       O.getWithDefault([] as any),
@@ -331,7 +291,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
   }, [protocolDetail, currentScanId])
 
   return (
-    <Spin size="large" tip="加载中..." spinning={protocolDetail ? false : true}>
+    <Spin size="large" tip="加载中..." spinning={!protocolDetail}>
       <div className={csn(style.main, "flex")}>
         <div className={csn(style.left, "flex column")}>
           <StudyInformation studyId={studyId} closeSpin={() => {}} />
@@ -385,7 +345,7 @@ export const Analysis: FC<{ studyId: string; protocolId: string }> = ({
             </div>
           </div>
           <div className={style.control}>
-            <RoiTools studyId={studyId} />
+            <RoiTools studyId={studyId} patientId={patientId} />
           </div>
         </div>
       </div>

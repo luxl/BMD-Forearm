@@ -30,7 +30,7 @@ public class ImageQueryService
             ));
     }
 
-    public async Task<BmdImage> GetBmdImageByImageId(Guid imageId, CancellationToken? token)
+    public async Task<ReconImage> GetBmdImageByImageId(Guid imageId, CancellationToken? token)
     {
         // get from cache first
         var tryGetCache = _imageCache.BmdImageCache.Get(imageId);
@@ -45,7 +45,7 @@ public class ImageQueryService
             var wrapper = await _storage.Storage.Image.Find.FindImageByIdAsync(imageId, token);
             var imgBytes = await wrapper.Blob.Stream.ToArrayAsync();
             var imgShorts = MemoryMarshal.Cast<byte, short>(imgBytes).ToArray();
-            var bmdImage = new BmdImage
+            var bmdImage = new ReconImage
             {
                 ImageMeta = wrapper.Image,
                 ImageData = imgShorts
@@ -59,7 +59,7 @@ public class ImageQueryService
 
     }
 
-    public async Task<DoubleEnergyImage> GetDoubleEnergyImageByScanId(Guid scanId, CancellationToken? token)
+    public async Task<BmdAndCompositionImage> GetDoubleEnergyImageByScanId(Guid scanId, CancellationToken? token)
     {
 
         var t = token ?? new CancellationToken();
@@ -80,15 +80,15 @@ public class ImageQueryService
 
         var high = await GetBmdImageByImageId(images.Item1, token);
         var low = await GetBmdImageByImageId(images.Item2, token);
-        return new DoubleEnergyImage
+        return new BmdAndCompositionImage
         {
             ScanId = scanId,
-            HighEnergyImage = high,
-            LowEnergyImage = low
+            BmdImage = high,
+            CompositionImage = low
         };
     }
 
-    public async Task<BmdImage> GetHighEnergyImageByScanId(Guid scanId, CancellationToken? token)
+    public async Task<ReconImage> GetHighEnergyImageByScanId(Guid scanId, CancellationToken? token)
     {
         var t = token ?? new CancellationToken();
         ValueTuple<Guid, Guid> images;

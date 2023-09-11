@@ -1,0 +1,81 @@
+@import "../../global/colors.scss";
+.main {
+  height: 100%;
+  border-radius: 6px;
+  .riskFactor {
+    background: #f3f3f3;
+    padding: 1.6rem;
+    font-size: 1.4rem;
+    color: rgba(0, 0, 0, 0.9);
+    .item {
+      margin-bottom: 1rem;
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+    .title {
+      margin-bottom: 0.8rem;
+    }
+    .group {
+      padding: 0 2.4rem;
+      .check {
+        width: calc(100% / 3);
+      }
+      .checkBox {
+        width: 100%;
+        & > label:first-child {
+          width: calc(calc(100% - 22px) / 3);
+        }
+      }
+      .radio {
+        width: 100%;
+        & > label {
+          width: calc(100% / 3);
+          margin-right: 0;
+          .desc {
+            margin-left: 0.8rem;
+            padding: 0 0.4rem;
+            font-size: 1.2rem;
+            color: rgba(0, 0, 0, 0.6);
+            background: #eeeeee;
+            border-radius: 3px;
+            line-height: 2rem;
+            border: 1px solid #dcdcdc;
+          }
+        }
+      }
+    }
+    .nationality {
+      width: 24rem;
+    }
+  }
+  .btns {
+    margin: 2rem 0;
+    display: flex;
+    justify-content: end;
+  }
+  .fractureRate {
+    font-size: 1.4rem;
+    color: rgba(0, 0, 0, 0.9);
+    .title {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .item {
+      width: calc(100% / 3);
+      padding-left: 2.4rem;
+      .label {
+        margin-right: 0.8rem;
+      }
+      .desc {
+        padding: 0 0.4rem;
+        font-size: 1.2rem;
+        color: rgba(0, 0, 0, 0.6);
+        background: #eeeeee;
+        line-height: 2rem;
+        border-radius: 3px;
+        border: 1px solid #dcdcdc;
+      }
+    }
+  }
+}

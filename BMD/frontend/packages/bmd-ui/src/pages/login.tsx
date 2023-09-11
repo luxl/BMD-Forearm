@@ -54,7 +54,6 @@ export const Login: FC<{}> = () => {
     login()
       .then((data) => {
         message.success("登录成功")
-        console.log(document.referrer)
         setLocation(
           document.referrer.includes("login") || document.referrer === ""
             ? "/home"

@@ -1,11 +1,13 @@
 using System.Reflection;
 using BigGustave;
+using BMD.Scan;
 using BMDControlClient;
 using DataModel;
 using DataModel.Types;
 using LinqToDB;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.OpenApi.Extensions;
+using Parquet;
 using Storage;
 
 namespace BMD.Recon;
@@ -18,6 +20,7 @@ public record SliceInfo
 
 public class FakeImageReconExecutor: IReconExecutor
 {
+    private readonly IRawDataSaver _dataSaver;
     private readonly IServiceProvider _serviceProvider;
     private readonly EmbeddedFileProvider _embeddedFile;
     private readonly Dictionary<string, SliceInfo> _sliceInfos;
@@ -25,18 +28,36 @@ public class FakeImageReconExecutor: IReconExecutor
     private readonly ((int, int), short[]) _femurData;
     private readonly ((int, int), short[]) _spinData;
 
-    public FakeImageReconExecutor(IServiceProvider serviceProvider, ILogger<FakeImageReconExecutor> logger)
+    public FakeImageReconExecutor(IServiceProvider serviceProvider, ILogger<FakeImageReconExecutor> logger, IRawDataSaver dataSaver)
     {
         _serviceProvider = serviceProvider;
         _logger = logger;
+        _dataSaver = dataSaver;
         _embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
         _sliceInfos = new Dictionary<string, SliceInfo>();
         _femurData = GetImage("Resources/FakeImages/femur_upscayl_4x_remacri.png");
         _spinData = GetImage("Resources/FakeImages/spine_upscayl_4x_remacri.png");
     }
 
-    public async Task<DoubleEnergyImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
+    public async Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
     {
+        // save scan data to temp folder
+        var path = Path.Join(Path.GetTempPath(), "bmd-raw");
+        if (!Directory.Exists(path))
+        {
+            Directory.CreateDirectory(path);
+        }
+
+        var filePath = Path.Join(path, $"{reconId}.parquet");
+        var isAppend = File.Exists(filePath);
+        await using (var stream = File.Open(filePath, FileMode.OpenOrCreate))
+        {
+            using (var writer = await ParquetWriter.CreateAsync(_dataSaver.Schema, stream, append:isAppend))
+            {
+                await _dataSaver.SaveOneRowRawData(rowData, writer);
+            }
+        }
+        
         _logger.LogInformation("do recon with id {E}", reconId);
         var key = reconId.ToString();
         var total = 0;
@@ -97,7 +118,7 @@ public class FakeImageReconExecutor: IReconExecutor
             shape
         );
         var highEnergyData = actualData;
-        var highImage = new BmdImage
+        var highImage = new ReconImage
         {
             ImageMeta = highEnergyMeta,
             ImageData = highEnergyData
@@ -116,18 +137,18 @@ public class FakeImageReconExecutor: IReconExecutor
             lowShape
         );
         var lowEnergyData = actualData;
-        var lowImage = new BmdImage
+        var lowImage = new ReconImage
         {
             ImageMeta = lowEnergyMeta,
             ImageData = lowEnergyData
         };
         
         
-        return new DoubleEnergyImage
+        return new BmdAndCompositionImage
         {
             ScanId = Guid.Parse(scanContext.ScanParam.ScanId),
-            HighEnergyImage = highImage,
-            LowEnergyImage = lowImage
+            BmdImage = highImage,
+            CompositionImage = lowImage
         };
     }
 

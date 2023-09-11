@@ -6,6 +6,7 @@ public static class Extension
     {
         services.AddSingleton<AnalysisScheduler>();
         services.AddSingleton<AnalysisStatePusher>();
+        services.AddSingleton<AnalysisCmdRunner>();
         return services;
     }
 }

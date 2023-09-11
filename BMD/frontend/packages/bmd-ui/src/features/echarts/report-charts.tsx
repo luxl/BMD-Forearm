@@ -15,6 +15,7 @@ import * as echarts from "echarts/core"
 import { UniversalTransition } from "echarts/features"
 import { CanvasRenderer } from "echarts/renderers"
 import { FC, useEffect, useRef } from "react"
+import IconImg from "@assets/imgs/echarts/echarts-icon.png"
 
 echarts.use([
   TitleComponent,
@@ -32,7 +33,10 @@ type EChartsOption = echarts.ComposeOption<
   ScatterSeriesOption | LineSeriesOption
 >
 
-export const ReportCharts: FC<{}> = () => {
+export const ReportCharts: FC<{ width?: string; height?: string }> = ({
+  width,
+  height,
+}) => {
   const chartRef = useRef<HTMLDivElement>(null)
   let option: EChartsOption
   option = {
@@ -44,7 +48,7 @@ export const ReportCharts: FC<{}> = () => {
       },
     },
     tooltip: {
-      show: true,
+      show: false,
       trigger: "axis",
       axisPointer: {
         type: "line",
@@ -306,7 +310,7 @@ export const ReportCharts: FC<{}> = () => {
         type: "scatter",
         data: [[60, 0.66]],
         color: "#2563A5",
-        symbol: "roundRect",
+        symbol: "image://" + IconImg,
         symbolSize: 8,
       },
     ],
@@ -332,5 +336,13 @@ export const ReportCharts: FC<{}> = () => {
     }
   }, [option])
 
-  return <div style={{ width: "180px", height: "140px" }} ref={chartRef}></div>
+  return (
+    <div
+      style={{
+        width: width ? width : "180px",
+        height: height ? height : "140px",
+      }}
+      ref={chartRef}
+    ></div>
+  )
 }

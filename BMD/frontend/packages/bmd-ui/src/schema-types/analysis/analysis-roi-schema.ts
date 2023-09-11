@@ -2,19 +2,19 @@ import { z } from "zod"
 
 export const RoiKindSchema = z.enum([
   "base-roi",
-  "left-femur-roi",//左侧股骨
-  "atypical-femur-roi",//非典型股骨
-  "orthostatic-spine-roi",//正位脊柱
-  "right-femur-roi",//右侧股骨
-  "small-animal-roi",//小动物
-  "orthopedic-knee-roi",//矫形膝
-  "orthopedic-hip-roi",//矫形髋
-  "lateral-spine-roi",//侧位脊柱
-  "kid-roi",//儿童
-  "hand-roi",//手臂
-  "full-body-roi",//全身
-  "forearm-roi",//前臂分析
-  "biFemur-roi",//双股骨
+  "left-femur-roi", //左侧股骨
+  "atypical-femur-roi", //非典型股骨
+  "orthostatic-spine-roi", //正位脊柱
+  "right-femur-roi", //右侧股骨
+  "small-animal-roi", //小动物
+  "orthopedic-knee-roi", //矫形膝
+  "orthopedic-hip-roi", //矫形髋
+  "lateral-spine-roi", //侧位脊柱
+  "kid-roi", //儿童
+  "hand-roi", //手臂
+  "full-body-roi", //全身
+  "forearm-roi", //前臂分析
+  "biFemur-roi", //双股骨
 ])
 
 export const ImageMaskSchema = z.object({
@@ -52,6 +52,12 @@ const Triangle = z.object({
   T3: Point,
 })
 
+const Triangle4 = z.object({
+  T1: Point,
+  T2: Point,
+  T3: Point,
+  T4: Point,
+})
 
 export const BaseRoiSchema = z
   .object({
@@ -67,11 +73,13 @@ export const LeftFemurRoiSchema = z
     EditableFemoralNeck: Rectangle,
     EditableCentralLine: StraightLine,
     ShownCentralLine: StraightLine,
-    UpTriangle: Triangle,
+    UpTriangle: Triangle4,
     DownTriangle: Triangle,
     MiddleSquare: Rectangle,
   })
   .extend(_RoiBase.shape)
+
+export type LeftFemurRoi = z.infer<typeof LeftFemurRoiSchema>
 
 export const AtypicalFemurRoiSchema = z
   .object({
@@ -179,7 +187,6 @@ export const ImageRoiSchema = z.discriminatedUnion("Kind", [
   FullBodyRoiSchema,
   ForearmRoiSchema,
   BiFemurRoiSchema,
-
 ])
 
 export type ImageRoi = z.infer<typeof ImageRoiSchema>

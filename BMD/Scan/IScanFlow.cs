@@ -78,7 +78,7 @@ public interface IScanFlow
     public Task PauseCurrentScan(Guid scanId);
     public Task ResumeCurrentScan(Guid scanId);
     public Task StopCurrentScan(Guid scanId);
-    public IObservable<(List<RawImageData>, ((Guid, RowScanFinished), StartScanReq))> RawImageDataStream();
+    public IObservable<(List<RawImageData>, ((Guid, RowScanFinished), StartScanReq))> OneRowRawImageDataStream();
     public IObservable<RowScanFinished> RowScanFinishedEvents();
     public IObservable<ScanResult> ScanResultEvents();
     public IObservable<BmdScanState> ScanStateStream();

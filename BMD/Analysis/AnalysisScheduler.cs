@@ -10,19 +10,17 @@ namespace BMD.Analysis;
 
 public class AnalysisScheduler
 {
-    private readonly IServiceScopeFactory _serviceScopeFactory;
+    private readonly IServiceProvider _serviceProvider;
     private readonly ConcurrentDictionary<Guid, IAnalysisState?> _analysisStates = new();  // key is scanId, not analysisId
-    // private readonly BmdDb _db;
     private readonly ILogger<AnalysisScheduler> _logger;
     private readonly Subject<AnalysisState> _stateSub = new();
     private readonly Subject<AnalysisRequest> _reqSub = new();
     public IObservable<IAnalysisState> AnalysisStateStream { get; }
 
-    public AnalysisScheduler(ILogger<AnalysisScheduler> logger, IServiceScopeFactory serviceScopeFactory)
+    public AnalysisScheduler(ILogger<AnalysisScheduler> logger, IServiceProvider serviceProvider)
     {
-        // _db = db;
         _logger = logger;
-        _serviceScopeFactory = serviceScopeFactory;
+        _serviceProvider = serviceProvider;
         AnalysisStateStream = _AnalysisStateStream();
         AnalysisStateStream.Subscribe(s =>
         {
@@ -34,20 +32,20 @@ public class AnalysisScheduler
     {
         return request switch
         {
-            LeftFemurRoiReq or LeftFemurParamReq or LeftFemurFullReq => new LeftFemurAnalysis(),
-            FullBodyRoiReq or FullBodyParamReq or FullBodyFullReq => new FullBodyAnalysis(),
-            OrthostaticSpineFullReq or OrthostaticSpineParamReq or OrthostaticSpineFullReq => new OrthostaticSpineAnalysis(),
-            AtypicalFemurFractureRoiReq or AtypicalFemurFractureParamReq or AtypicalFemurFractureFullReq => new AtypicalFemurFractureAnalysis(),
-            BiFemurRoiReq or BiFemurParamReq or BiFemurFullReq => new BiFemurAnalysis(),
-            ForearmRoiReq or ForearmParamReq or ForearmFullReq => new ForearmAnalysis(),
-            HandRoiReq or HandParamReq or HandFullReq => new HandAnalysis(),
-            KidRoiReq or KidParamReq or KidFullReq => new KidAnalysis(),
-            LateralSpineRoiReq or LateralSpineParamReq or LateralSpineFullReq => new LateralSpineAnalysis(),
-            OrthopedicHipRoiReq or OrthopedicHipParamReq or OrthopedicHipFullReq => new OrthopedicHipAnalysis(),
-            OrthopedicKneeRoiReq or OrthopedicKneeParamReq or OrthopedicKneeFullReq => new OrthopedicKneeAnalysis(),
-            OrthostaticSpineRoiReq or OrthostaticSpineParamReq or OrthostaticSpineFullReq => new OrthostaticSpineAnalysis(),
-            RightFemurRoiReq or RightFemurParamReq or RightFemurFullReq => new RightFemurAnalysis(),
-            SmallAnimalRoiReq or SmallAnimalParamReq or SmallAnimalFullReq => new SmallAnimalAnalysis(),
+            LeftFemurRoiReq or LeftFemurParamReq or LeftFemurFullReq => new LeftFemurAnalysis(_serviceProvider),
+            FullBodyRoiReq or FullBodyParamReq or FullBodyFullReq => new FullBodyAnalysis(_serviceProvider),
+            OrthostaticSpineFullReq or OrthostaticSpineParamReq or OrthostaticSpineFullReq => new OrthostaticSpineAnalysis(_serviceProvider),
+            AtypicalFemurFractureRoiReq or AtypicalFemurFractureParamReq or AtypicalFemurFractureFullReq => new AtypicalFemurFractureAnalysis(_serviceProvider),
+            BiFemurRoiReq or BiFemurParamReq or BiFemurFullReq => new BiFemurAnalysis(_serviceProvider),
+            ForearmRoiReq or ForearmParamReq or ForearmFullReq => new ForearmAnalysis(_serviceProvider),
+            HandRoiReq or HandParamReq or HandFullReq => new HandAnalysis(_serviceProvider),
+            KidRoiReq or KidParamReq or KidFullReq => new KidAnalysis(_serviceProvider),
+            LateralSpineRoiReq or LateralSpineParamReq or LateralSpineFullReq => new LateralSpineAnalysis(_serviceProvider),
+            OrthopedicHipRoiReq or OrthopedicHipParamReq or OrthopedicHipFullReq => new OrthopedicHipAnalysis(_serviceProvider),
+            OrthopedicKneeRoiReq or OrthopedicKneeParamReq or OrthopedicKneeFullReq => new OrthopedicKneeAnalysis(_serviceProvider),
+            OrthostaticSpineRoiReq or OrthostaticSpineParamReq or OrthostaticSpineFullReq => new OrthostaticSpineAnalysis(_serviceProvider),
+            RightFemurRoiReq or RightFemurParamReq or RightFemurFullReq => new RightFemurAnalysis(_serviceProvider),
+            SmallAnimalRoiReq or SmallAnimalParamReq or SmallAnimalFullReq => new SmallAnimalAnalysis(_serviceProvider),
             _ => throw new Exception($"Unknown analysis request")
         };
     }
@@ -82,7 +80,7 @@ public class AnalysisScheduler
             MaskAndRoiAnalysisRequest r => _StartRoiPartAnalysis(r),
             BmdParamsAnalysisRequest r => _StartParamPartAnalysis(r),
             FullAnalysisRequest r => _StartFullAnalysis(r),
-            _ => throw new Exception("unknown request")
+            _ => AsyncEnumerable.Empty<IAnalysisState>()
         };
 
         await foreach (var s in states)
@@ -95,6 +93,8 @@ public class AnalysisScheduler
     {
         return new T
         {
+            PatientId = request.PatientId,
+            StudyId = request.StudyId,
             AnalysisId = request.AnalysisId,
             ScanId = request.ScanId,
             Images = request.Images
@@ -126,6 +126,8 @@ public class AnalysisScheduler
     {
         return new T
         {
+            PatientId = request.PatientId,
+            StudyId = request.StudyId,
             AnalysisId = request.AnalysisId,
             ScanId = request.ScanId,
             Images = request.Images,
@@ -196,6 +198,7 @@ public class AnalysisScheduler
                     };
                     break;
                 case RoiOnlyAysFailState x:
+                    Console.WriteLine("cc");
                     yield return new FullAysFailState
                     {
                         ScanId = x.ScanId,
@@ -210,7 +213,18 @@ public class AnalysisScheduler
             }
         }
 
-        if (roi is null || mask is null) yield break;
+        if (roi is null || mask is null)
+        {
+            _logger.LogError("roi or mask is null, unable to calc params");
+            yield return new FullAysFailState
+            {
+                ScanId = request.ScanId,
+                AnalysisId = request.AnalysisId,
+                AnalysisDate = DateTime.Now,
+                ErrMsg = "both roi and mask is null, unable to calc params"
+            };
+            yield break;
+        }
         var maskAndRoi = new ImageMaskAndRoi
         {
             ImageMask = mask,
