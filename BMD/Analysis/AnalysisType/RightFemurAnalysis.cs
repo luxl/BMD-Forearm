@@ -19,12 +19,23 @@ public record RightFemurAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = ResultKindTypes.RightFemur;
     public Guid AnalysisId { get; init; }
+    public LeftFemurBoneDensity BoneDensity { get; init; }
+    public LeftFemurAHA AHA { get; init; }
+    public Infor Infor { get; init; }
 }
 
 public record RightFemurRoi : IImageRoi
 {
     public new string Kind { get; init; } = RoiKindTypes.RightFemur;
     public Guid RoiId { get; init; }
+    public Rectangle EditableFemoralNeck { get; init; }
+    public StraightLine EditableCentralLine { get; init; }
+    public StraightLine ShownCentralLine { get; init; }
+    public Triangle4 UpTriangle { get; init; }
+    public Triangle DownTriangle { get; init; }
+    public Rectangle MiddleSquare { get; init; }
+    public Circle EditableFemoralHeadCircle { get; init; }
+    public StraightLine ShownFemoralNeckNarrowLine { get; init; }
 }
 
 /// <summary>
