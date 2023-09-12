@@ -96,6 +96,12 @@ export const OrthostaticSpineRoiSchema = z
 export const RightFemurRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["right-femur-roi"]),
+    EditableFemoralNeck: Rectangle,
+    EditableCentralLine: StraightLine,
+    ShownCentralLine: StraightLine,
+    UpTriangle: Triangle4,
+    DownTriangle: Triangle,
+    MiddleSquare: Rectangle,
   })
   .extend(_RoiBase.shape)
 

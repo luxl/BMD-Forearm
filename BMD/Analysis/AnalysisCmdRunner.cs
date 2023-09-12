@@ -26,6 +26,7 @@ public record AysPatientInfo
     public double Weight { get; init; }
     public double Height { get; init; }
     public string Race { get; init; }
+    public string Country { get => "ASIA_UNIV"; }
 }
 
 public record AysScanInfo
@@ -209,7 +210,7 @@ public class AnalysisCmdRunner
         
         // create process args
         var args = $"calc-roi {configPath}";
-        var processPath = "bmd-ays";
+        var processPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmd-ays.exe" : "bmd-ays";
         return await _startAndWaitProcessExit(processPath, args);
     }
 
@@ -226,7 +227,7 @@ public class AnalysisCmdRunner
         
         // create process args
         var args = $"calc-param {configPath}";
-        var processPath = "bmd-ays";
+        var processPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmd-ays.exe" : "bmd-ays";
         return await _startAndWaitProcessExit(processPath, args);
     }
 
