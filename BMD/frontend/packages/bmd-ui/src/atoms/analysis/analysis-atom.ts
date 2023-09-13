@@ -65,25 +65,3 @@ export const resetAnalysisAtom = atom(null, (get, set) => {
   set(IsDrawRoiAtom, RESET)
   set(ScanAnalysisResultAtom, {})
 })
-
-export type AnalysisRiskFactorType =
-  | "Drink"
-  | "FamilyHistory"
-  | "Glucocorticoids"
-  | "HistoryOfFractures"
-  | "Osteoporosis"
-  | "RheumatoidArthritis"
-  | "Smoke"
-
-export const AnalysisRiskFactorTypeMapZh: Record<
-  AnalysisRiskFactorType,
-  string
-> = {
-  Drink: "饮酒(每日三个单位以上)",
-  FamilyHistory: "家族史(父母关节骨折)",
-  Glucocorticoids: "糖皮质激素使用史(长期)",
-  HistoryOfFractures: "骨折史（成人）",
-  Osteoporosis: "继发性骨质疏松症",
-  RheumatoidArthritis: "类风湿性关节炎",
-  Smoke: "吸烟者（目前吸烟者）",
-}

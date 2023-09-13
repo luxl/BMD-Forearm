@@ -105,7 +105,7 @@ export const CurrentAnalysis: FC<{ studyId: string; protocolId: string }> = ({
         {match(currentType)
           .with("bone-density-analysis", () => <BoneDensityAnalysis />)
           .with("follow-up-comparison", () => <FollowUpComparison />)
-          .with("fracture-risk", () => <FractureRisk />)
+          .with("fracture-risk", () => <FractureRisk studyId={studyId} />)
           .with("composition", () => <CompositionRatio />)
           .with("AHA", () => <AHA />)
           .with("history-images", () => <HistoryImages studyId={studyId} />)
