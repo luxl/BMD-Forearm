@@ -119,7 +119,7 @@ export const PatientRegistration: FC<{}> = () => {
     setCheckAll(false)
     setIndeterminate(false)
     setCheckedList([])
-    setFormData({ ...defaultPatientItem })
+    setFormData(Object.assign({}, defaultPatientItem))
   }
   const disabledDate: RangePickerProps["disabledDate"] = (current) => {
     // Can not select days before today and today

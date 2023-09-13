@@ -230,8 +230,8 @@ export const ReportCharts: FC<{ width?: string; height?: string }> = ({
                   position: "insideBottomLeft",
                 },
                 itemStyle: {
-                  color: "rgb(255,0,0)",
-                  opacity: 0.8,
+                  color: "#F36F6E",
+                  opacity: 1,
                 },
               },
               {
@@ -246,8 +246,8 @@ export const ReportCharts: FC<{ width?: string; height?: string }> = ({
                   position: "insideLeft",
                 },
                 itemStyle: {
-                  color: "rgb(255,129,0)",
-                  opacity: 0.8,
+                  color: "#F1B580",
+                  opacity: 1,
                 },
               },
               {
@@ -262,8 +262,8 @@ export const ReportCharts: FC<{ width?: string; height?: string }> = ({
                   position: "insideLeft",
                 },
                 itemStyle: {
-                  color: "rgb(255,255,0)",
-                  opacity: 0.8,
+                  color: "#FFEE8C",
+                  opacity: 1,
                 },
               },
               {
@@ -278,8 +278,8 @@ export const ReportCharts: FC<{ width?: string; height?: string }> = ({
                   position: "insideLeft",
                 },
                 itemStyle: {
-                  color: "rgb(0,255,0)",
-                  opacity: 0.8,
+                  color: "#B4EEB4",
+                  opacity: 1,
                 },
               },
               {
@@ -294,8 +294,8 @@ export const ReportCharts: FC<{ width?: string; height?: string }> = ({
                   position: "insideTopLeft",
                 },
                 itemStyle: {
-                  color: "rgb(0,129,0)",
-                  opacity: 0.8,
+                  color: "#64CD65",
+                  opacity: 1,
                 },
               },
               {

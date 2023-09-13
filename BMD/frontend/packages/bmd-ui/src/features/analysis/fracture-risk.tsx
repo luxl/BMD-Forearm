@@ -1,42 +1,81 @@
-import style from "@styles/features/analysis/fracture-risk.module.scss"
-import { Button, Checkbox, Radio, Select } from "antd"
-import { CheckboxValueType } from "antd/es/checkbox/Group"
-import { FC, useState } from "react"
-import csn from "classnames"
+import { patientApiClient } from "@api/patient-api"
 import { studyApiClient } from "@api/study-api"
-import {
-  AnalysisRiskFactorType,
-  AnalysisRiskFactorTypeMapZh,
-} from "@atoms/analysis/analysis-atom"
+import style from "@styles/features/analysis/fracture-risk.module.scss"
+import { Button, Checkbox, Radio, Select, message } from "antd"
+import { CheckboxValueType } from "antd/es/checkbox/Group"
+import csn from "classnames"
+import { FC, useEffect, useState } from "react"
 
 const CheckboxGroup = Checkbox.Group
 
+const plainOptions = [
+  { value: "chronicAlcoholism", label: "饮酒(每日三个单位以上)" },
+  { value: "FamilyHistory", label: "家族史(父母关节骨折)" },
+  { value: "Glucocorticoids", label: "糖皮质激素使用史(长期)" },
+  { value: "HistoryOfFractures", label: "骨折史（成人）" },
+  { value: "Osteoporosis", label: "继发性骨质疏松症" },
+  { value: "RheumatoidArthritis", label: "类风湿性关节炎" },
+  { value: "excessiveSmoking", label: "吸烟者（目前吸烟者）" },
+]
+
+const treatmentOptions = [
+  { label: "治疗中", value: "treatmenting" },
+  { label: "以前是否骨折（髋关节或脊柱）", value: "isFracture" },
+]
+
+const femoralNeckOptions = [
+  { label: "左", value: "left", desc: "0.891 g/cm²" },
+  { label: "右", value: "right", desc: "0.788 g/cm²" },
+  { label: "平均值", value: "average", desc: "0.840 g/cm²" },
+]
+
 // 骨折风险
-export const FractureRisk: FC<{}> = () => {
-  const [plainOptions, setPlainOptions] = useState<AnalysisRiskFactorType[]>([
-    "Drink",
-    "FamilyHistory",
-    "Glucocorticoids",
-    "HistoryOfFractures",
-    "Osteoporosis",
-    "RheumatoidArthritis",
-    "Smoke",
-  ])
-  const [treatmentOptions, setTreatmentOptions] = useState([
-    { label: "治疗中", value: "treatmenting" },
-    { label: "以前是否骨折（髋关节或脊柱）", value: "isFracture" },
-  ])
-  const [femoralNeckOptions, setFemoralNeckOptions] = useState([
-    { label: "左", value: "left", desc: "0.891 g/cm²" },
-    { label: "右", value: "right", desc: "0.788 g/cm²" },
-    { label: "平均值", value: "average", desc: "0.840 g/cm²" },
-  ])
+export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
+  const [femoralNeck, setFemoralNeck] = useState()
   const [notRiskFactor, setNotRiskFactor] = useState(false)
   const [riskFactor, setRiskFactor] = useState<CheckboxValueType[]>([])
   const [treatmentHistory, setTreatmentHistory] = useState<CheckboxValueType[]>(
     [],
   )
-  const [femoralNeck, setFemoralNeck] = useState()
+
+  useEffect(() => {
+    const getStudyItem = async () => {
+      return await studyApiClient.getStudyItem({ params: { id: studyId } })
+    }
+    getStudyItem()
+      .then((data) => {
+        if (!data?.patientId) return
+        const getPatientItem = async () => {
+          return await patientApiClient.getPatient({
+            params: { id: data.patientId },
+          })
+        }
+        getPatientItem()
+          .then((data) => {
+            if (data.riskFactor?.excessiveSmoking) {
+              riskFactor.push("excessiveSmoking")
+            }
+            if (data.riskFactor?.chronicAlcoholism) {
+              riskFactor.push("chronicAlcoholism")
+            }
+            setRiskFactor([...riskFactor])
+          })
+          .catch((err) => console.log(err.message))
+      })
+      .catch((err) => console.log(err.message))
+  }, [studyId])
+
+  const analysisFractureRisk = () => {
+    message.open({
+      key: "analysis-fracture-risk-loading",
+      type: "loading",
+      content: "正在计算中",
+      duration: 0,
+    })
+    setTimeout(() => {
+      message.destroy("analysis-fracture-risk-loading")
+    }, 3000)
+  }
 
   return (
     <div className={style.main}>
@@ -60,19 +99,19 @@ export const FractureRisk: FC<{}> = () => {
                 <Checkbox
                   className={style.check}
                   disabled={notRiskFactor}
-                  checked={riskFactor.includes(v)}
+                  checked={riskFactor.includes(v.value)}
                   key={i}
                   onChange={(e) => {
                     let list = riskFactor
                     if (e.target.checked) {
-                      list.push(v)
+                      list.push(v.value)
                     } else {
-                      list = list.filter((risk) => risk !== v)
+                      list = list.filter((risk) => risk !== v.value)
                     }
                     setRiskFactor([...list])
                   }}
                 >
-                  {AnalysisRiskFactorTypeMapZh[v]}
+                  {v.label}
                 </Checkbox>
               )
             })}
@@ -120,7 +159,12 @@ export const FractureRisk: FC<{}> = () => {
         </div>
       </div>
       <div className={style.btns}>
-        <Button type="primary" className={style.btn} size="large">
+        <Button
+          type="primary"
+          className={style.btn}
+          size="large"
+          onClick={() => analysisFractureRisk()}
+        >
           计算
         </Button>
       </div>
