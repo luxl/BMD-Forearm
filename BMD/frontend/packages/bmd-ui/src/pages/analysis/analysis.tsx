@@ -249,7 +249,7 @@ export const Analysis: FC<{
       })
       .with({ Kind: "full-ays-fail" }, (vv) => {
         message.error("分析失败")
-        console.log(vv.ErrMsg)
+        // console.log(vv.ErrMsg)
       })
       .otherwise(() => {})
   }

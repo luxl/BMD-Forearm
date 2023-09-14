@@ -73,7 +73,7 @@ export const RelationshipCharts: FC<{ width?: string; height?: string }> = ({
           {
             name: "d2:2mm",
             x: 110,
-            y: 210,
+            y: 200,
           },
           {
             name: "d3:2mm",
@@ -158,8 +158,8 @@ export const RelationshipCharts: FC<{ width?: string; height?: string }> = ({
   return (
     <div
       style={{
-        width: width ? width : "400px",
-        height: height ? height : "400px",
+        width: width ? width : "450px",
+        height: height ? height : "450px",
       }}
       ref={chartRef}
     ></div>
