@@ -311,7 +311,7 @@ export const ReportCharts: FC<{ width?: string; height?: string }> = ({
         data: [[60, 0.66]],
         color: "#2563A5",
         symbol: "image://" + IconImg,
-        symbolSize: 8,
+        symbolSize: 10,
       },
     ],
   }

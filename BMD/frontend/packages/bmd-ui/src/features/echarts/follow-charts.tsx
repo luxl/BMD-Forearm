@@ -198,7 +198,7 @@ export const FollowCharts: FC<{}> = () => {
         data: [null, null, 480, null, null, null, null, null, null, null],
         color: "#333",
         symbol: "image://" + IconImg,
-        symbolSize: 8,
+        symbolSize: 10,
         zlevel: 10,
       },
     ],
