@@ -196,6 +196,9 @@ export const RightFemurResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["right-femur-result"]),
     AnalysisId: z.string().uuid(),
+    BoneDensity: LeftFemurBoneDensity,
+    AHA: LeftFemurAHA,
+    Infor: Infor,
   })
   .extend(_BaseResult.shape)
 
