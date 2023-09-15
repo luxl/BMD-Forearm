@@ -110,7 +110,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
         TissuePerFat: 56,
       },
     }
-    if (r && r.Kind === "left-femur-result") {
+    if (r && r.BoneDensity) {
       let colors = [
         "#FA9550",
         "#FFB9B0",
