@@ -59,6 +59,11 @@ const Triangle4 = z.object({
   T4: Point,
 })
 
+const Circle = z.object({
+  Center: Point,
+  Radius: z.number(),
+})
+
 export const BaseRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["base-roi"]),
@@ -76,6 +81,9 @@ export const LeftFemurRoiSchema = z
     UpTriangle: Triangle4,
     DownTriangle: Triangle,
     MiddleSquare: Rectangle,
+    EditableFemoralHeadCircle: Circle,
+    ShownFemoralNeckNarrowLine: StraightLine,
+    ShownFemoralNeckNarrowWholeLine: StraightLine,
   })
   .extend(_RoiBase.shape)
 
@@ -102,6 +110,9 @@ export const RightFemurRoiSchema = z
     UpTriangle: Triangle4,
     DownTriangle: Triangle,
     MiddleSquare: Rectangle,
+    EditableFemoralHeadCircle: Circle,
+    ShownFemoralNeckNarrowLine: StraightLine,
+    ShownFemoralNeckNarrowWholeLine: StraightLine,
   })
   .extend(_RoiBase.shape)
 
