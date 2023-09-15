@@ -15,7 +15,7 @@ type Composition = {
 type DataType = Composition & {
   key: React.Key
 }
-
+// 成分
 export const CompositionRatio: FC<{}> = () => {
   return (
     <div className={style.main}>
@@ -36,7 +36,7 @@ export const CompositionRatio: FC<{}> = () => {
             })}
           </div>
           <div className={csn(style.colors, "flex a-center")}>
-            {["#A1F69F", "#1FF91B", "#DEE208", "#DF0C0C"].map((v, i) => {
+            {["#B4EEB4", "#64CD65", "#FFEE8C", "#F36F6E"].map((v, i) => {
               return (
                 <div
                   className={style.item}
