@@ -36,6 +36,7 @@ public record RightFemurRoi : IImageRoi
     public Rectangle MiddleSquare { get; init; }
     public Circle EditableFemoralHeadCircle { get; init; }
     public StraightLine ShownFemoralNeckNarrowLine { get; init; }
+    public StraightLine ShownFemoralNeckNarrowWholeLine { get; init; }
 }
 
 /// <summary>
