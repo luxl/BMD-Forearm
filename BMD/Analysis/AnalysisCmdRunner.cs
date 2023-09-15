@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using BMD.Recon;
 using CommunityToolkit.HighPerformance;
@@ -178,11 +179,13 @@ public class AnalysisCmdRunner
 
     private async Task<ProcessExitResult> _startAndWaitProcessExit( string processPath, string args)
     {
+        var workDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         var process = new ProcessStartInfo(processPath)
         {
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
+            WorkingDirectory = workDir,
             Arguments = args
         };
         var p = Process.Start(process);

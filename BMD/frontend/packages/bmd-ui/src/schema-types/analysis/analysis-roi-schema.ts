@@ -76,7 +76,8 @@ export const LeftFemurRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["left-femur-roi"]),
     EditableFemoralNeck: Rectangle,
-    EditableCentralLine: StraightLine,
+    EditableFemoralNeckCentralLine: StraightLine,
+    EditableFemoralShaftCentralLine: StraightLine,
     ShownCentralLine: StraightLine,
     UpTriangle: Triangle4,
     DownTriangle: Triangle,
@@ -105,7 +106,8 @@ export const RightFemurRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["right-femur-roi"]),
     EditableFemoralNeck: Rectangle,
-    EditableCentralLine: StraightLine,
+    EditableFemoralNeckCentralLine: StraightLine,
+    EditableFemoralShaftCentralLine: StraightLine,
     ShownCentralLine: StraightLine,
     UpTriangle: Triangle4,
     DownTriangle: Triangle,
