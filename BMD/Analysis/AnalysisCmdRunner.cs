@@ -27,7 +27,7 @@ public record AysPatientInfo
     public double Weight { get; init; }
     public double Height { get; init; }
     public string Race { get; init; }
-    public string Country { get => "ASIA_UNIV"; }
+    public string Country { get => "CHINA_SFLB"; }
 }
 
 public record AysScanInfo
