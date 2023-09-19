@@ -128,7 +128,17 @@ const texture = (
   buffer: ArrayBuffer,
   order: ImageOrder,
 ) => {
+  // const xx = new WebGLTexture()
+
+  // const texture = gl.createTexture()
+  // const x = int16ToData3D(
+  //   gl,
+  //   new Int16Array(buffer),
+  //   vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),
+  // )
+
   const o = orderNumberToOther(order.orderNumber)
+
   return match([meta.dataType, order.orderType])
     .with(["<i2", P.union("multi", "tomo")], () =>
       texture$.int16ToData3D(
@@ -262,6 +272,9 @@ export const TileComponent = ({
   initialCameraScale?: vec2
   // initialFovEnable?: boolean
 }) => {
+  useEffect(() => {
+    console.log(image)
+  }, [image])
   // const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect)
   const MPRI2 = useDrawable(gl, MPRImageI2Drawable)
   // const MPRU2CT = useDrawable(gl, MPRImageU2DrawableCT)
@@ -430,20 +443,17 @@ export const TileComponent = ({
   const imageTexture = useMemo(() => {
     if (gl && image) {
       // console.log(image)
-      const array = makeArray(
-        image.meta.shape[0],
-        image.meta.shape[1],
-        image.meta.shape[2],
-        "zero",
-        (n) => new Int16Array(n),
-      )
+
+      console.log(image.buffer, image.meta)
+      const buffer = image.buffer
+
       return {
         meta: image.meta,
         texture: texture(
           gl,
           image.meta,
-          image.buffer,
-          parseImageOrder(image.meta, image.modality, image.buffer.byteLength),
+          buffer,
+          parseImageOrder(image.meta, image.modality, buffer.byteLength),
         ),
         type: image.modality,
         order: parseImageOrder(
@@ -472,6 +482,7 @@ export const TileComponent = ({
 
   const maskTexture = useMemo(() => {
     if (gl && image && mask) {
+      console.log("mak", mask)
       return {
         meta: image.meta,
         texture: texture(
@@ -971,7 +982,7 @@ export const TileComponent = ({
 
   return (
     <div
-      data-tile-id={tileId} 
+      data-tile-id={tileId}
       style={{ position: "relative", height: "100%" }}
       ref={ref}
       onClick={() => {
