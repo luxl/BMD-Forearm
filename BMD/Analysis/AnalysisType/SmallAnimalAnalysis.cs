@@ -32,13 +32,30 @@ public record SmallAnimalRoi : IImageRoi
 /// </summary>
 public class SmallAnimalAnalysis : IAnalysis
 {
+    private readonly AnalysisCmdRunner _analyzer;
+    private readonly ILogger<SmallAnimalAnalysis> _logger;
+
+    public SmallAnimalAnalysis(IServiceProvider serviceProvider)
+    {
+        _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
+        _logger = serviceProvider.GetRequiredService<ILogger<SmallAnimalAnalysis>>();
+    }
+    
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
-        throw new NotImplementedException();
+        _logger.LogInformation("roi ays start");
+        var roiAndMask = await AysRunner.CalcRoi<SmallAnimalRoiReq>(_analyzer, request);
+        _logger.LogInformation("roi ays done");
+
+        return roiAndMask;
     }
 
     public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
-        throw new NotImplementedException();
+        _logger.LogInformation("param ays start");
+        var result = await AysRunner.CalcParam<SmallAnimalParamReq>(_analyzer, request);
+        _logger.LogInformation("param ays done");
+
+        return result;
     }
 }

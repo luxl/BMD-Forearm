@@ -49,8 +49,12 @@ export const PatientTableComponent: FC<{}> = () => {
   const [isChangePatient, setChangePatient] = useState(false)
   const [changeId, setChangeId] = useState<string>("")
   const [totalCount, setTotalCount] = useState(0)
+  const [loading, setLoading] = useState(true)
 
   const patients = useMemo(() => {
+    match(patientsLoadable.state === "loading")
+      .with(true, () => setLoading(true))
+      .otherwise(() => setLoading(false))
     return patientsLoadable.state === "hasData"
       ? (patientsLoadable.data as PatientFilterResponse)
       : { value: [], totalCount: 0, totalPage: 0 }
@@ -301,6 +305,7 @@ export const PatientTableComponent: FC<{}> = () => {
         onRow={onClickRow}
         rowClassName={setRowClassName}
         scroll={{ y: "calc(100vh - 380px)" }}
+        loading={loading}
         pagination={{
           position: ["bottomRight"],
           size: "default",

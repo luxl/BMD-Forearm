@@ -1,13 +1,14 @@
 import { AppstoreOutlined, UserOutlined } from "@ant-design/icons"
 import { SelectedSystemTypeAtom, SystemType } from "@atoms/system/system-atom"
+import { Page404 } from "@features/global/404"
 import { AddAdmin } from "@features/system/add-admin"
 import { AddOperator } from "@features/system/add-operator"
 import style from "@styles/pages/system/system.module.scss"
-import { Menu, MenuProps, Switch } from "antd"
+import { Menu, MenuProps } from "antd"
 import csn from "classnames"
 import { useAtom } from "jotai"
 import { FC } from "react"
-import { Redirect, Route, Router, useLocation } from "wouter"
+import { Redirect, Route, Switch, useLocation } from "wouter"
 
 type MenuItem = Required<MenuProps>["items"][number]
 
@@ -31,12 +32,17 @@ export const System: FC<{}> = () => {
         />
       </div>
       <div className={style.content}>
-        <Route path="/add-admin">
-          <AddAdmin />
-        </Route>
-        <Route path="/add-operate">
-          <AddOperator />
-        </Route>
+        <Switch>
+          <Route path="/add-admin">
+            <AddAdmin />
+          </Route>
+          <Route path="/add-operate">
+            <AddOperator />
+          </Route>
+          <Route>
+            <Page404 />
+          </Route>
+        </Switch>
       </div>
     </div>
   )

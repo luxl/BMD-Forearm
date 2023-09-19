@@ -1,10 +1,10 @@
-import { FC, useRef } from "react"
-import style from "@styles/pages/system/system.module.scss"
-import csn from "classnames"
-import { Button, Form, Input, Space, Tooltip, Typography, message } from "antd"
-import { FormInstance } from "antd/lib/form/Form"
-import { userApiClient } from "@api/user-api"
 import { operatorApiClient } from "@api/operator-api"
+import { OperatorListAtom } from "@atoms/user-atom"
+import style from "@styles/pages/system/system.module.scss"
+import { Button, Form, Input, message } from "antd"
+import { FormInstance } from "antd/lib/form/Form"
+import { useAtom } from "jotai"
+import { FC, useRef } from "react"
 import * as uuid from "uuid"
 
 const layout = {
@@ -18,6 +18,7 @@ const tailLayout = {
 
 export const AddOperator: FC<{}> = () => {
   const formRef = useRef<FormInstance>(null)
+  const [operatorList, setOperatorList] = useAtom(OperatorListAtom)
 
   const onFinish = (values: any) => {
     values.id = uuid.v4()
@@ -30,12 +31,22 @@ export const AddOperator: FC<{}> = () => {
     register()
       .then(() => {
         message.success("添加成功")
+        getOperators()
         formRef.current?.resetFields()
       })
       .catch((err) => {
         console.log(err)
         message.error("添加失败：" + err.response.data)
       })
+  }
+
+  const getOperators = () => {
+    const getOperatorList = async () => {
+      return await operatorApiClient.getOperatorList()
+    }
+    getOperatorList()
+      .then(setOperatorList)
+      .catch((err) => console.log(err.message))
   }
 
   const onReset = () => {

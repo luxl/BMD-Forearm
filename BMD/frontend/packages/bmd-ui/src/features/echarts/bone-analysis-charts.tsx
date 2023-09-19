@@ -1,28 +1,27 @@
-import * as echarts from "echarts/core"
-import {
-  TitleComponent,
-  ToolboxComponent,
-  TooltipComponent,
-  GridComponent,
-  LegendComponent,
-  MarkAreaComponent,
-} from "echarts/components"
 import {
   LineChart,
   LineSeriesOption,
   ScatterChart,
   ScatterSeriesOption,
 } from "echarts/charts"
+import {
+  GridComponent,
+  MarkAreaComponent,
+  TitleComponent,
+  ToolboxComponent,
+  TooltipComponent,
+} from "echarts/components"
+import * as echarts from "echarts/core"
 import { UniversalTransition } from "echarts/features"
 import { CanvasRenderer } from "echarts/renderers"
-import { FC, useEffect, useRef } from "react"
+import { useEffect, useRef } from "react"
+import IconImg from "@assets/imgs/echarts/echarts-icon.png"
 
 echarts.use([
   TitleComponent,
   ToolboxComponent,
   TooltipComponent,
   GridComponent,
-  LegendComponent,
   MarkAreaComponent,
   LineChart,
   ScatterChart,
@@ -34,49 +33,65 @@ type EChartsOption = echarts.ComposeOption<
   ScatterSeriesOption | LineSeriesOption
 >
 
-export const TestCharts: FC<{}> = () => {
+// 骨密度分析 -数据组
+export default function BoneAnalysisCharts() {
   const chartRef = useRef<HTMLDivElement>(null)
   let option: EChartsOption
   option = {
     title: {
-      text: "左侧股骨：颈（骨密度）",
-    },
-    tooltip: {
-      trigger: "axis",
-      axisPointer: {
-        type: "cross",
-        label: {
-          backgroundColor: "#6a7985",
-        },
+      text: "骨密度仪参考：腰椎1",
+      left: "center",
+      textStyle: {
+        fontSize: 14,
       },
     },
-
     toolbox: {
       feature: {
         saveAsImage: {},
       },
     },
+    tooltip: {
+      show: false,
+      trigger: "axis",
+      axisPointer: {
+        type: "line",
+      },
+    },
     grid: {
-      left: "3%",
-      right: "4%",
-      bottom: "3%",
+      left: "2%",
+      right: "2%",
+      bottom: "8%",
       containLabel: true,
     },
-    xAxis: [
-      {
-        type: "category",
-        boundaryGap: false,
-        data: [
-          20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100,
-        ],
+    xAxis: {
+      min: 20,
+      type: "value",
+      name: "年龄 (岁)",
+      nameLocation: "middle",
+      position: "bottom",
+      interval: 10,
+      nameTextStyle: {
+        lineHeight: 30,
       },
-    ],
+      splitLine: {
+        show: false,
+      },
+      axisLine: {
+        show: true,
+        onZero: false,
+      },
+      minorTick: {
+        show: true,
+        splitNumber: 2,
+      },
+      boundaryGap: false,
+    },
     yAxis: [
+      // @ts-ignore
       {
+        name: "BMD (g/cm2)",
         type: "value",
-        name: "BMD （g/cm2）",
-        min: 0,
-        max: 5,
+        min: 0.433,
         splitLine: {
           show: false,
         },
@@ -108,144 +123,135 @@ export const TestCharts: FC<{}> = () => {
     ],
     series: [
       {
-        name: "Email",
+        name: "HIGH",
         type: "line",
-        stack: "Total",
-        showSymbol: false,
+        symbol: "none",
         lineStyle: {
           color: "#333",
-        },
-        emphasis: {
-          focus: "series",
+          width: 1,
         },
         data: [
-          1.156, 1.156, 1.156, 1.156, 1.156, 1.156, 1.033, 0.973, 0.898, 0.853,
-          0.785, 0.778, 0.771, 0.765, 0.76, 0.71, 0.68,
+          [20, 1.156],
+          [25, 1.156],
+          [30, 1.156],
+          [35, 1.156],
+          [40, 1.156],
+          [45, 1.156],
+          [50, 1.033],
+          [55, 0.973],
+          [60, 0.898],
+          [65, 0.853],
+          [70, 0.785],
+          [75, 0.778],
+          [80, 0.771],
+          [85, 0.765],
+          [90, 0.76],
+          [95, 0.71],
+          [100, 0.68],
         ],
       },
       {
-        name: "Union Ads",
+        name: "MIDDLE",
         type: "line",
-        showSymbol: false,
-        stack: "Total",
+        symbol: "none",
         lineStyle: {
           color: "#333",
-        },
-        areaStyle: {
-          color: "RGB(0,255,255)",
-          opacity: 1,
-        },
-
-        emphasis: {
-          focus: "series",
+          width: 1,
         },
         data: [
-          0.992, 0.992, 0.992, 0.992, 0.992, 0.992, 0.9, 0.85, 0.85, 0.8, 0.75,
-          0.7, 0.65, 0.6, 0.58, 0.5, 0.48,
+          [20, 0.992],
+          [25, 0.992],
+          [30, 0.992],
+          [35, 0.992],
+          [40, 0.992],
+          [45, 0.992],
+          [50, 0.9],
+          [55, 0.85],
+          [60, 0.85],
+          [65, 0.8],
+          [70, 0.75],
+          [75, 0.7],
+          [80, 0.65],
+          [85, 0.6],
+          [90, 0.58],
+          [95, 0.5],
+          [100, 0.48],
         ],
       },
       {
-        name: "Union Ads",
+        name: "LOW",
         type: "line",
-        showSymbol: false,
-        stack: "Total",
+        symbol: "none",
         lineStyle: {
           color: "#333",
-        },
-        areaStyle: {
-          opacity: 1,
-          color: "RGB(0,255,255)",
-        },
-        emphasis: {
-          focus: "series",
+          width: 1,
         },
         data: [
-          0.852, 0.852, 0.852, 0.852, 0.852, 0.852, 0.81, 0.79, 0.75, 0.7, 0.68,
-          0.62, 0.56, 0.5, 0.48, 0.47, 0.46,
+          [20, 0.852],
+          [25, 0.852],
+          [30, 0.852],
+          [35, 0.852],
+          [40, 0.852],
+          [45, 0.852],
+          [50, 0.81],
+          [55, 0.79],
+          [60, 0.75],
+          [65, 0.7],
+          [70, 0.68],
+          [75, 0.62],
+          [80, 0.56],
+          [85, 0.5],
+          [90, 0.48],
+          [95, 0.47],
+          [100, 0.46],
         ],
       },
-
       {
         name: "YA",
         type: "line",
         yAxisIndex: 1,
-        data: [],
-
+        data: [
+          [0, 0, -5],
+          [0, 0, -2.5],
+          [0, 0, 2],
+        ],
         markArea: {
           silent: true,
           label: {
             color: "#333",
-            fontSize: 10,
+            fontSize: 15,
           },
           data: [
             [
               {
                 yAxis: -5,
+                name: "骨质疏松",
                 label: {
+                  fontSize: 12,
                   show: true,
                   position: "insideBottomLeft",
                 },
-
                 itemStyle: {
-                  color: "rgb(255,0,0)",
+                  color: "red",
                   opacity: 0.8,
-                  borderWidth: 1,
-                  borderColor: "balck",
                 },
               },
               {
-                yAxis: -4,
+                yAxis: -2.5,
               },
             ],
             [
               {
-                yAxis: -4,
+                yAxis: -2.5,
+                name: "骨量减少",
                 label: {
-                  show: true,
-                  position: "insideLeft",
-                },
-
-                itemStyle: {
-                  color: "rgb(255,129,0)",
-                  opacity: 0.8,
-                  borderWidth: 1,
-                  borderColor: "balck",
-                },
-              },
-              {
-                yAxis: -3,
-              },
-            ],
-            [
-              {
-                yAxis: -3,
-                label: {
+                  fontSize: 12,
                   show: true,
                   position: "insideLeft",
                 },
                 itemStyle: {
-                  color: "rgb(255,255,0)",
+                  color: "yellow",
                   opacity: 0.8,
-                  borderWidth: 1,
-                  borderColor: "balck",
-                },
-              },
-              {
-                yAxis: -2,
-              },
-            ],
-            [
-              {
-                yAxis: -2,
-                label: {
-                  show: true,
-                  position: "insideLeft",
-                },
-                itemStyle: {
-                  color: "rgb(0,255,0)",
-                  opacity: 0.8,
-                  borderWidth: 1,
-                  borderColor: "balck",
                 },
               },
               {
@@ -255,15 +261,15 @@ export const TestCharts: FC<{}> = () => {
             [
               {
                 yAxis: -1,
+                name: "正常",
                 label: {
+                  fontSize: 12,
                   show: true,
                   position: "insideTopLeft",
                 },
                 itemStyle: {
-                  color: "rgb(0,129,0)",
+                  color: "green",
                   opacity: 0.8,
-                  borderWidth: 1,
-                  borderColor: "black",
                 },
               },
               {
@@ -276,10 +282,9 @@ export const TestCharts: FC<{}> = () => {
       {
         name: "own",
         type: "scatter",
-        // @ts-ignore
-        data: [null, null, 1.111, null, null, null, null, null, null, null],
-        color: "#2563A5",
-        symbol: "roundRect",
+        data: [[60, 0.66]],
+        color: "#333",
+        symbol: "image://" + IconImg,
         symbolSize: 8,
       },
     ],

@@ -388,7 +388,7 @@ export const tileAffineByScanLength = (meta: ImageMeta, scanLength: number) => {
 }
 
 const parseToImageMeta = (d: DoubleEnergyImage): ImageMeta => {
-  const response = d.HighEnergyImage.ImageMeta
+  const response = d.BmdImage.ImageMeta
   const shape = vec3.fromValues(
     response.Shape.X,
     response.Shape.Y,
@@ -430,9 +430,7 @@ const parseToImageMeta = (d: DoubleEnergyImage): ImageMeta => {
 export const doubleEnergyImageToImageState = (
   d: DoubleEnergyImage,
 ): ImageState => {
-  const buffer = new (dataTypeToArray(
-    d.HighEnergyImage.ImageMeta.Image.DataType as DataType,
-  ))(d.HighEnergyImage.ImageData).buffer
+  const buffer = d.BmdImage.ImageData
   const meta = parseToImageMeta(d)
   const modality = "ct"
   return { meta, buffer, modality }
@@ -489,46 +487,43 @@ export const scaleCamera = ([d, t, c]: [Drag, TileTransform, SampleCamera]) => {
   mat4.mul(rotation, c.camera, scaleInverse)
   mat4.mul(rotation, translationInverse, rotation)
 
-  const mousePositionClient = vec3.fromValues(d.origin[0],d.origin[1], 0);
+  const mousePositionClient = vec3.fromValues(d.origin[0], d.origin[1], 0)
 
-  const clientClip = t.clientClip;
+  const clientClip = t.clientClip
   // todo:
-  const clipPosition = vec3.create();
-  vec3.transformMat4(clipPosition, mousePositionClient, clientClip);
+  const clipPosition = vec3.create()
+  vec3.transformMat4(clipPosition, mousePositionClient, clientClip)
 
-  const relativePoint = vec3.create();
-  const p = mat4.create();
-  mat4.mul(p, c.view, t.clipWorld);
+  const relativePoint = vec3.create()
+  const p = mat4.create()
+  mat4.mul(p, c.view, t.clipWorld)
 
-  vec3.transformMat4(relativePoint, clipPosition, p);
+  vec3.transformMat4(relativePoint, clipPosition, p)
 
   const dx =
-    (relativePoint[0] * newSize[0] - relativePoint[0] * size[0]) /
-    newSize[0];
+    (relativePoint[0] * newSize[0] - relativePoint[0] * size[0]) / newSize[0]
   const dy =
-    (relativePoint[1] * newSize[1] - relativePoint[1] * size[1]) /
-    newSize[1];
+    (relativePoint[1] * newSize[1] - relativePoint[1] * size[1]) / newSize[1]
 
-  const scaleA = mat4.create();
-  mat4.fromScaling(scaleA, vec3.fromValues(scaleDelta, scaleDelta, 1));
+  const scaleA = mat4.create()
+  mat4.fromScaling(scaleA, vec3.fromValues(scaleDelta, scaleDelta, 1))
 
-  const transMat4 = mat4.create();
-  mat4.fromTranslation(transMat4, vec3.fromValues(-dx, -dy, 0));
+  const transMat4 = mat4.create()
+  mat4.fromTranslation(transMat4, vec3.fromValues(-dx, -dy, 0))
 
-  const result = mat4.create();
-  mat4.mul(result, transMat4, scaleA);
+  const result = mat4.create()
+  mat4.mul(result, transMat4, scaleA)
 
-  const originCamera = mat4.clone(c.camera);
-  const originCameraInverse = mat4.create();
-  mat4.invert(originCameraInverse, originCamera);
+  const originCamera = mat4.clone(c.camera)
+  const originCameraInverse = mat4.create()
+  mat4.invert(originCameraInverse, originCamera)
 
-  const operation = mat4.create();
-  mat4.mul(operation, result, originCameraInverse);
-  mat4.mul(operation, originCamera, operation);
+  const operation = mat4.create()
+  mat4.mul(operation, result, originCameraInverse)
+  mat4.mul(operation, originCamera, operation)
 
-  const newCamera = mat4.create();
-  mat4.mul(newCamera, operation, c.camera);
-
+  const newCamera = mat4.create()
+  mat4.mul(newCamera, operation, c.camera)
 
   // const toWorld = (p: vec2) =>
   //   vec3.transformMat4(vec3.create(), v2ToV3(p), t.clientWorld)

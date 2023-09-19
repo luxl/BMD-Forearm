@@ -9,7 +9,7 @@
       "@schema/*": ["src/schema-types/*"],
       "@styles/*": ["src/styles/*"],
       "@assets/*": ["src/assets/*"],
-      "@util-types/*": ["src/util-types/*"],
+      "@util-types/*": ["src/util-types/*"]
     },
     "target": "ESNext",
     "useDefineForClassFields": true,

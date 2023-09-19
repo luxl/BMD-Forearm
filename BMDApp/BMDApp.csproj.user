@@ -10,6 +10,12 @@
     <None Update="App.xaml">
       <SubType>Designer</SubType>
     </None>
+    <Page Update="BMDWebPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Update="InitPage.xaml">
+      <SubType>Designer</SubType>
+    </Page>
     <None Update="MainWindow.xaml">
       <SubType>Designer</SubType>
     </None>

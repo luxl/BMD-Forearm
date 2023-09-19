@@ -1,9 +1,12 @@
-﻿namespace Storage
+﻿
+namespace Storage
 
 open System
 open System.IO
+open System.Threading
 open DataModel
 open HQLHttpLibrary.Raise
+
 
 module LocalStorage =
     open IStorage
@@ -12,9 +15,40 @@ module LocalStorage =
         open Blob
         open DataModel.Types
         let private saver : Saver ManagerReader = fun readerEnv -> 
-            //let storageContext = new StorageSchema.DataContext(readerEnv.DB)
+            let initBlobToDbAsync = fun (p : BlobParam) (targetPath : string) (cancel : CancellationToken Nullable) -> 
+                task {
+                    let blob = p 
+                    let fileToWriteTo = targetPath;
+                    let blobMeta = new BlobMeta(
+                        Id = blob.Id,
+                        BlobType = blob.BlobType.ToString(),
+                        Description = blob.Description,
+                        StorageLocation = fileToWriteTo,
+                        CreatedAt = DateTimeOffset.UtcNow
+                    )
+
+                    let! insertBlobToDB = blobMeta.InsertToDbAsync(readerEnv.DB,cancel.GetValueOrDefault())
+
+                    return blobMeta
+                }
             { 
                 new Saver with
+                member _.SaverStream (param, cancel) =
+                    task {
+                        let blob = param 
+                        let id = blob.Id
+                        let fileToWriteTo = Path.Combine(readerEnv.StorageDirectory.FullName, string id);
+                        if File.Exists fileToWriteTo then
+                            failwith $"File with name {fileToWriteTo} already exist!"  
+                        
+                        let streamToWriteTo = fun () -> File.Open(fileToWriteTo, FileMode.Create) :> Stream
+                        let! meta = initBlobToDbAsync blob fileToWriteTo cancel
+                        return {
+                            Stream = streamToWriteTo 
+                            BlobMeta = meta
+                        }
+                    }
+
                 member _.SaveAsync (param,cancel) =
                     task {
                         let blob = param.Blob 
@@ -24,21 +58,9 @@ module LocalStorage =
                             failwith $"File with name {fileToWriteTo} already exist!"
                         
                         try
-                            let blobMeta = new BlobMeta(
-                                Id = blob.Id,
-                                BlobType = blob.BlobType.ToString(),
-                                Description = blob.Description,
-                                StorageLocation = fileToWriteTo,
-                                CreatedAt = DateTimeOffset.UtcNow
-                            )
-
                             use streamToWriteTo = File.Open(fileToWriteTo, FileMode.Create)
-            
                             do! param.DataStream.CopyToAsync(streamToWriteTo, cancel.GetValueOrDefault())
-
-                            let! insertBlobToDB = blobMeta.InsertToDbAsync(readerEnv.DB,cancel.GetValueOrDefault())
-
-                            return blobMeta
+                            return! initBlobToDbAsync blob fileToWriteTo cancel
                         with
                         | e -> 
                             do File.Delete fileToWriteTo
@@ -89,7 +111,6 @@ module LocalStorage =
                     }
             }
 
-
         let storageManager : StorageManager ManagerReader = fun readerEnv -> {
             new StorageManager with
             member _.Save = saver readerEnv
@@ -104,40 +125,49 @@ module LocalStorage =
         let private saver : Saver ManagerReader = fun readerEnv -> 
             //let storageContext = new StorageSchema.DataContext(readerEnv.DB)
             let blobStorage = Blob.storageManager readerEnv
+            let saveImgMetaAsync = fun (meta : ImageMeta) (cancel : CancellationToken Nullable) -> task {
+                let img = meta.Image
+                let affine = meta.Affine
+                let shape = meta.Shape
+
+                do! img.InsertImageToDbAsync(affine,shape,readerEnv.DB,cancel.GetValueOrDefault())
+            }
             {
                 new Saver with
+                member _.ImageSaverStreamWithMeta (param,cancel) = 
+                    task {
+                        let meta = param.ImageMeta
+                        do! saveImgMetaAsync meta cancel
+                        
+                        let! blobSaverStream = blobStorage.Save.SaverStream(param.ImageBlobParameters,cancel)
+                        
+                        return {
+                            Image = meta.Image
+                            BlobMeta = blobSaverStream.BlobMeta
+                            Stream = blobSaverStream.Stream
+                        }
+                    }
+                member _.ImageSaverStreamOnly (p,cancel) = blobStorage.Save.SaverStream(p,cancel)
+
                 member _.SaveImageAsync (param,cancel) =
                     task {
                         let! saveBlob = blobStorage.Save.SaveAsync (param.ImageBlobParameters,cancel)
-                        let imgId = saveBlob.Id
-
                         let meta = param.ImageMeta
-                        let img = meta.Image
-                        let affine = meta.Affine
-                        let shape = meta.Shape
-
-                        do! img.InsertImageToDbAsync(affine,shape,readerEnv.DB,cancel.GetValueOrDefault())
+                        do! saveImgMetaAsync meta cancel
 
                         return {
-                            Image = img
+                            Image = meta.Image
                             Blob = saveBlob
                         }
                     }
+
                 member _.SaveImageMetaAsync (param,cancel) =
                     task {
-                        let img = param.Image
-                        let affine = param.Affine
-                        let shape = param.Shape
-
-                        do! img.InsertImageToDbAsync(affine,shape,readerEnv.DB,cancel.GetValueOrDefault())
-
+                        do! saveImgMetaAsync param cancel
                         return param
                     }
 
-                member _.SaveImageDataAsync (param,cancel) =
-                    task {
-                        return! blobStorage.Save.SaveAsync (param,cancel)
-                    }
+                member _.SaveImageDataAsync (param,cancel) = blobStorage.Save.SaveAsync (param,cancel)
 
                 member _.SaveImageRoiAsync (param,cancel) =
                     task {

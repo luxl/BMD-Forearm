@@ -125,11 +125,11 @@ if(connStr == null)
 { 
     var appPath = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetEntryAssembly().Location);
 
-    var server = new MysticMind.PostgresEmbed.PgServer("15.3.1", "postgres", appPath, Guid.Parse("8af78e6c-f928-4630-8ba4-81880a2c3524"));
+    var server = new MysticMind.PostgresEmbed.PgServer("15.3.0", "postgres", appPath, Guid.Parse("8af78e6c-f928-4630-8ba4-81880a2c3524"));
     Console.WriteLine($"PSQL PORT {server.PgPort}");
     server.Stop();
     server.Start();
-    connStr = $"Server=localhost;Port={server.PgPort};User Id=postgres;Password=test;Database=postgres";
+    connStr = $"Server=localhost;Port={server.PgPort};User Id=postgres;Database=postgres";
 }
 
 Func<DataOptions, DataOptions> dbConfig = new((options) =>
@@ -223,16 +223,10 @@ builder
             .AddPostgres()
             .WithGlobalConnectionString(connStr)
             .ScanIn(typeof(_0_initDB).Assembly)
-            .For.Migrations())
-    .AddLogging(lb => lb.AddFluentMigratorConsole());
+            .For.Migrations());
+    // .AddLogging(lb => lb.AddFluentMigratorConsole());
 
 builder.Services.AddSingleton<ImageCacheService>();
-
-/*builder.Services.AddSingleton<LRUCache<string, int>>(p =>
-{
-    return new LRUCache<string, int>(2);
-});
-*/
 
 var app = builder.Build();
 
@@ -281,6 +275,7 @@ app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
 
 app.MapHub<ServerEventsHub>("/events").AllowAnonymous();
 app.MapHub<DeviceStatusStreamHub>("/device-status").AllowAnonymous();
+app.MapHub<BmdImageHub>("/bmd-image").AllowAnonymous();
 
 // 'UseEndpoints' should be put before 'UseSpa' 
 app.UseEndpoints(e =>
@@ -289,6 +284,13 @@ app.UseEndpoints(e =>
 });
 
 app.UseHttpsRedirection();
+
+app.Services.GetService<InitialCheck>();
+// warm up services
+app.Services.GetService<ImagePusher>();
+app.Services.GetService<ScanEventPusher>();
+app.Services.GetService<ScanDataHandler>();
+app.Services.GetService<AnalysisStatePusher>();
 
 app.MapControllers().RequireAuthorization();
 
@@ -301,7 +303,6 @@ var apiRoute =
 
 Storage.Apis.LocalStorage.LocalStorage.registerLocalStorageEndpoints(apiRoute);
 
-app.Services.GetService<InitialCheck>();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -316,11 +317,6 @@ else
     app.UseHsts();
 }
 
-// warm up services
-app.Services.GetService<ImagePusher>();
-app.Services.GetService<ScanEventPusher>();
-app.Services.GetService<ScanDataHandler>();
-app.Services.GetService<AnalysisStatePusher>();
 
 app.Run();
 

@@ -127,7 +127,6 @@ const ScanningGroup: FC = () => {
 const ScanPausedGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
   const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
-  const [images, setImages] = useAtom(ImageDataAtom)
 
   return (
     <>
@@ -191,7 +190,6 @@ const ScanFinishedGroup: FC = () => {
   const setSelectedScanId = useSetAtom(SelectedScanIdAtom)
   const allScanStatus = useAtomValue(ScanStatusAtom)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
-  const [images, setImages] = useAtom(ImageDataAtom)
 
   const nextScanId = useMemo(() => {
     return pipe(

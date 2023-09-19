@@ -1,13 +1,26 @@
-import { atom } from "jotai/vanilla";
-import { HubConnectionBuilder, IStreamSubscriber } from "@microsoft/signalr";
-import { MessagePackHubProtocol } from "@microsoft/signalr-protocol-msgpack";
-import { concatWith, defer, delay, EMPTY, map, mergeMap, Observable, retry, startWith, tap, Unsubscribable } from "rxjs";
-import { z } from "zod";
-import { useAtomValue } from "jotai/react";
-import { useEffect, useState } from "react";
-import { fromSubscribable } from "rxjs/internal/observable/fromSubscribable";
-import { pipe } from "@mobily/ts-belt";
-import { retryPolicy } from "./signalr.ts";
+import { atom } from "jotai/vanilla"
+import { HubConnectionBuilder, IStreamSubscriber } from "@microsoft/signalr"
+import { MessagePackHubProtocol } from "@microsoft/signalr-protocol-msgpack"
+import {
+  delay,
+  EMPTY,
+  map,
+  retry,
+  startWith,
+  tap,
+  skip,
+  Unsubscribable,
+  from,
+  concatMap,
+  takeLast,
+  share,
+} from "rxjs"
+import { z } from "zod"
+import { useAtomValue } from "jotai/react"
+import { fromSubscribable } from "rxjs/internal/observable/fromSubscribable"
+import { pipe } from "@mobily/ts-belt"
+import { retryPolicy } from "./signalr.ts"
+import { match } from "ts-pattern"
 
 const DeviceStatusConnAtom = atom((get) => {
   const conn = new HubConnectionBuilder()
@@ -23,7 +36,6 @@ interface SignalrStream<T> {
   subscribe(subscriber: IStreamSubscriber<T>): Unsubscribable
 }
 
-
 const deviceStatusSchema = z.object({
   TablePosition: z.number(),
   TableSpeed: z.number(),
@@ -37,35 +49,25 @@ const deviceStatusSchema = z.object({
   IsEmergencyStop: z.boolean(),
 })
 
-export type DeviceStatus = z.infer<typeof deviceStatusSchema>
-
-export const useDeviceStatusR = () => {
-  const conn = useAtomValue(DeviceStatusConnAtom)
-  const [status, setStatus] = useState<Observable<DeviceStatus>>(EMPTY)
-
-  useEffect(() => {
-    const s: SignalrStream<DeviceStatus> = {
-      subscribe(subscriber): Unsubscribable {
-        const x = conn.stream("DeviceStatus").subscribe(subscriber);
-        return {
-          unsubscribe() {
-            x.dispose()
-          }
-        }
+const StatusStreamAtom = atom((get) => {
+  const conn = get(DeviceStatusConnAtom)
+  const s: SignalrStream<DeviceStatus> = {
+    subscribe(subscriber): Unsubscribable {
+      const x = conn.stream("DeviceStatus").subscribe(subscriber)
+      return {
+        unsubscribe() {
+          x.dispose()
+        },
       }
-    }
-    const y = defer(() => {
-      if (conn.state === "Disconnected") {
-        return conn.start()
-      }
-      return Promise.resolve()
-    })
-    const x = fromSubscribable(s)
-    const r = pipe(
-      y,
-      concatWith(EMPTY),
-      mergeMap(() => x),
-      map(v => {
+    },
+  }
+  // this observable must be hot, or it will call server every time subscribed, which should be avoided
+  // ref: https://rxjs.dev/deprecations/multicasting
+  return from(conn.state === "Disconnected" ? conn.start() : Promise.resolve())
+    .pipe(
+      takeLast(1),
+      concatMap(() => fromSubscribable(s)),
+      map((v) => {
         // using zod to validate, though zod is not fast enough, but the device-status is about 50ms every msg, so it should be OK.
         // you can switch to using myzod or others, ref: https://moltar.github.io/typescript-runtime-type-benchmarks/
         return deviceStatusSchema.parse(v)
@@ -75,12 +77,26 @@ export const useDeviceStatusR = () => {
           pipe(
             EMPTY.pipe(startWith(error)),
             delay(500),
-            tap(e => console.error("parse device status error, please check schema definition.", e)))
+            tap((e) =>
+              console.error(
+                "parse device status error, please check schema definition or connection.",
+                e,
+              ),
+            ),
+          ),
       }),
     )
-    setStatus(r)
+    .pipe(
+      share({
+        resetOnError: false,
+        resetOnComplete: false,
+        resetOnRefCountZero: false,
+      }),
+    )
+})
 
-  }, [conn])
+export type DeviceStatus = z.infer<typeof deviceStatusSchema>
 
-  return status
+export const useDeviceStatusR = () => {
+  return useAtomValue(StatusStreamAtom)
 }

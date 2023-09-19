@@ -32,13 +32,30 @@ public record BiFemurRoi : IImageRoi
 /// </summary>
 public class BiFemurAnalysis : IAnalysis
 {
+    private readonly AnalysisCmdRunner _analyzer;
+    private readonly ILogger<BiFemurAnalysis> _logger;
+
+    public BiFemurAnalysis(IServiceProvider provider)
+    {
+        _analyzer = provider.GetRequiredService<AnalysisCmdRunner>();
+        _logger = provider.GetRequiredService<ILogger<BiFemurAnalysis>>();
+    }
+    
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
-        throw new NotImplementedException();
+        _logger.LogInformation("roi ays start");
+        var roiAndMask = await AysRunner.CalcRoi<BiFemurRoiReq>(_analyzer, request);
+        _logger.LogInformation("roi ays done");
+
+        return roiAndMask;
     }
 
     public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
-        throw new NotImplementedException();
+        _logger.LogInformation("param ays start");
+        var result = await AysRunner.CalcParam<BiFemurParamReq>(_analyzer, request);
+        _logger.LogInformation("param ays done");
+
+        return result;
     }
 }

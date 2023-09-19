@@ -16,13 +16,13 @@ namespace BMD.Initial
             db = _scope.ServiceProvider.GetRequiredService<BmdDb>();
 
             var migration = _scope.ServiceProvider.GetRequiredService<IMigrationRunner>();
+
+
             migration.MigrateUp();
 
-
+        //    InitDbTypes.Run(db,cancel).Wait();
             CreateRoles(services).Wait();
 
-            InitDbTypes.Run(db,cancel).Wait();
-            InitDb.Run(db,cancel).Wait();
         }
         private async Task CreateRoles(IServiceProvider serviceProvider)
         {

@@ -12,18 +12,18 @@ public static class DetectorFactors
 }
 
 [SignalRSubject("double-energy-image")]
-public record BmdImage
+public record ReconImage
 {
     public IStorage.Image.ImageMeta ImageMeta { get; init; }
     public short[] ImageData { get; init; }
 }
 
 [SignalRSubject("double-energy-image")]
-public record DoubleEnergyImage
+public record BmdAndCompositionImage
 {
     public Guid ScanId { get; init; }
-    public BmdImage HighEnergyImage { get; init; }
-    public BmdImage LowEnergyImage { get; init; }
+    public ReconImage BmdImage { get; init; }
+    public ReconImage CompositionImage { get; init; }
 }
 
 public record ScanContext
@@ -34,16 +34,16 @@ public record ScanContext
 
 public interface IReconExecutor
 {
-    public Task<DoubleEnergyImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext);
+    public Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext);
 }
 
 public interface IReconFlow
 {
     public Task StopRecon();
     /// image of one row scan data
-    public IObservable<(Guid, DoubleEnergyImage)> OneRowBmdImageStream();
+    public IObservable<(Guid, BmdAndCompositionImage)> OneRowBmdImageStream();
     /// one row by one row appended images
-    public IObservable<DoubleEnergyImage> AccumulatedBmdImageStream();
+    public IObservable<BmdAndCompositionImage> AccumulatedBmdImageStream();
     /// final image of a scan
-    public IObservable<DoubleEnergyImage> BmdImageStream();
+    public IObservable<BmdAndCompositionImage> BmdImageStream();
 }

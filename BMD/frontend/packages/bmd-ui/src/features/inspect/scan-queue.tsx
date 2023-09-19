@@ -22,6 +22,15 @@ import { P, match } from "ts-pattern"
 import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
 import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
 import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
+import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
+import BiFemurIcon from "@assets/icons/body-parts/BiFemur.svg"
+import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
+import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
+import HandIcon from "@assets/icons/body-parts/Hand.svg"
+import LateralSpineIcon from "@assets/icons/body-parts/LateralSpine.svg"
+import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
+import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
+import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 
 export type ScanQueueItem = {
   scanId: string
@@ -124,13 +133,26 @@ export const ScanQueue: FC<{
               onClick={() => setSelectedScanId(v.scanId)}
             >
               <div className={csn(style.icon, "step-icon")}>
-                {/*  todo 图标更换 */}
                 {match(v.type)
                   .with("LeftFemur", () => <LeftFemurIcon />)
-                  .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
                   .with("RightFemur", () => <RightFemurIcon />)
+                  .with("LateralSpine", () => <LateralSpineIcon />)
+                  .with("OrthopedicKnee", () => <OrthopedicKneeIcon />)
+                  .with("FullBody", () => <FullBodyIcon />)
+                  .with("SmallAnimal", () => <SmallAnimalIcon />)
+                  .with("Forearm", () => <ForearmIcon />)
+                  .with("BiFemur", () => <BiFemurIcon />)
+                  .with("Hand", () => <HandIcon />)
+                  .with("OrthopedicHip", () => <OrthopedicHipIcon />)
+                  .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
+                  .with("AtypicalFemurFracture", () => (
+                    <AtypicalFemurFractureIcon />
+                  ))
+                  .with("LeftFemurWithOrthostaticSpine", () => (
+                    <LeftFemurIcon />
+                  ))
                   .otherwise(() => (
-                    <OrthostaticSpineIcon />
+                    <LeftFemurIcon />
                   ))}
               </div>
               <div className={csn(style.title, style.line, "flex a-center")}>
@@ -202,13 +224,26 @@ export const StepLine: FC<{
               }}
             >
               <div className={csn(style.icon, "step-icon")}>
-                {/*  todo 图标更换 */}
                 {match(v.type)
                   .with("LeftFemur", () => <LeftFemurIcon />)
-                  .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
                   .with("RightFemur", () => <RightFemurIcon />)
+                  .with("LateralSpine", () => <LateralSpineIcon />)
+                  .with("OrthopedicKnee", () => <OrthopedicKneeIcon />)
+                  .with("FullBody", () => <FullBodyIcon />)
+                  .with("SmallAnimal", () => <SmallAnimalIcon />)
+                  .with("Forearm", () => <ForearmIcon />)
+                  .with("BiFemur", () => <BiFemurIcon />)
+                  .with("Hand", () => <HandIcon />)
+                  .with("OrthopedicHip", () => <OrthopedicHipIcon />)
+                  .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
+                  .with("AtypicalFemurFracture", () => (
+                    <AtypicalFemurFractureIcon />
+                  ))
+                  .with("LeftFemurWithOrthostaticSpine", () => (
+                    <LeftFemurIcon />
+                  ))
                   .otherwise(() => (
-                    <OrthostaticSpineIcon />
+                    <LeftFemurIcon />
                   ))}
               </div>
               <div

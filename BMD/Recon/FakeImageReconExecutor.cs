@@ -1,11 +1,13 @@
 using System.Reflection;
 using BigGustave;
+using BMD.Scan;
 using BMDControlClient;
 using DataModel;
 using DataModel.Types;
 using LinqToDB;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.OpenApi.Extensions;
+using Parquet;
 using Storage;
 
 namespace BMD.Recon;
@@ -18,25 +20,46 @@ public record SliceInfo
 
 public class FakeImageReconExecutor: IReconExecutor
 {
+    private readonly IRawDataSaver _dataSaver;
     private readonly IServiceProvider _serviceProvider;
     private readonly EmbeddedFileProvider _embeddedFile;
     private readonly Dictionary<string, SliceInfo> _sliceInfos;
     private readonly ILogger<FakeImageReconExecutor> _logger;
     private readonly ((int, int), short[]) _femurData;
+    private readonly ((int, int), short[]) _femurTsiData;
     private readonly ((int, int), short[]) _spinData;
 
-    public FakeImageReconExecutor(IServiceProvider serviceProvider, ILogger<FakeImageReconExecutor> logger)
+    public FakeImageReconExecutor(IServiceProvider serviceProvider, ILogger<FakeImageReconExecutor> logger, IRawDataSaver dataSaver)
     {
         _serviceProvider = serviceProvider;
         _logger = logger;
+        _dataSaver = dataSaver;
         _embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
         _sliceInfos = new Dictionary<string, SliceInfo>();
-        _femurData = GetImage("Resources/FakeImages/femur_upscayl_4x_remacri.png");
-        _spinData = GetImage("Resources/FakeImages/spine_upscayl_4x_remacri.png");
+        _femurData = GetImage("Resources/FakeImages/femur.png");
+        _femurTsiData = GetImage("Resources/FakeImages/femur_tsi.png");
+        _spinData = GetImage("Resources/FakeImages/spine.png");
     }
 
-    public async Task<DoubleEnergyImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
+    public async Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
     {
+        // save scan data to temp folder
+        var path = Path.Join(Path.GetTempPath(), "bmd-raw");
+        if (!Directory.Exists(path))
+        {
+            Directory.CreateDirectory(path);
+        }
+
+        var filePath = Path.Join(path, $"{reconId}.parquet");
+        var isAppend = File.Exists(filePath);
+        await using (var stream = File.Open(filePath, FileMode.OpenOrCreate))
+        {
+            using (var writer = await ParquetWriter.CreateAsync(_dataSaver.Schema, stream, append:isAppend))
+            {
+                await _dataSaver.SaveOneRowRawData(rowData, writer);
+            }
+        }
+        
         _logger.LogInformation("do recon with id {E}", reconId);
         var key = reconId.ToString();
         var total = 0;
@@ -75,8 +98,30 @@ public class FakeImageReconExecutor: IReconExecutor
             "OrthostaticSpine" or "LateralSpine" => _spinData,
             _ => _femurData
         };
+        var highImage = GetReconImageFromData(templateData, total, current, scanContext);
+        
+        
+        var tsiTemplateData = scanType switch
+        {
+            "LeftFemur" or "RightFemur" or "BiFemur" => _femurTsiData,
+            "OrthostaticSpine" or "LateralSpine" => _spinData,
+            _ => _femurTsiData
+        };
+        var lowImage = GetReconImageFromData(tsiTemplateData, total, current, scanContext);
+        
+        
+        return new BmdAndCompositionImage
+        {
+            ScanId = Guid.Parse(scanContext.ScanParam.ScanId),
+            BmdImage = highImage,
+            CompositionImage = lowImage
+        };
+    }
 
+    private ReconImage GetReconImageFromData(((int, int), short[]) templateData, int total, int current, ScanContext scanContext )
+    {
         var ((rowCount, colCount), grayImage) = templateData;
+        Console.WriteLine($"row: {rowCount}, col: {colCount}");
         var actualTotal = total > rowCount ? rowCount : total;
         var lineCount = rowCount / actualTotal;
         var begin = current * lineCount * colCount;
@@ -84,51 +129,25 @@ public class FakeImageReconExecutor: IReconExecutor
         var actualData = (new ReadOnlySpan<short>(grayImage)).Slice(begin, length).ToArray();
         
         
-        var highImageId = Guid.NewGuid();
-        var shape = CalcShape(scanContext, highImageId, colCount, lineCount);
-        var affine = CalcAffine(scanContext, highImageId);
-        var highEnergyMeta = new IStorage.Image.ImageMeta(
+        var imageId = Guid.NewGuid();
+        var shape = CalcShape(scanContext, imageId, colCount, lineCount);
+        var affine = CalcAffine(scanContext, imageId);
+        var meta = new IStorage.Image.ImageMeta(
             new ImageSchema.Image
             {
-                Id = highImageId,
+                Id = imageId,
                 DataType = DataModel.Types.Image.DataType.SmallEndianInt16.GetEnumDisplayName()
             },
             affine,
             shape
         );
-        var highEnergyData = actualData;
-        var highImage = new BmdImage
+        var imageData = actualData;
+        var reconImage = new ReconImage
         {
-            ImageMeta = highEnergyMeta,
-            ImageData = highEnergyData
+            ImageMeta = meta,
+            ImageData = imageData
         };
-        
-        var lowImageId = Guid.NewGuid();
-        var lowAffine = affine with { Id = lowImageId };
-        var lowShape = shape with { Id = lowImageId };
-        var lowEnergyMeta = new IStorage.Image.ImageMeta(
-            new ImageSchema.Image
-            {
-                Id = lowImageId,
-                DataType = DataModel.Types.Image.DataType.SmallEndianInt16.GetEnumDisplayName()
-            },
-            lowAffine,
-            lowShape
-        );
-        var lowEnergyData = actualData;
-        var lowImage = new BmdImage
-        {
-            ImageMeta = lowEnergyMeta,
-            ImageData = lowEnergyData
-        };
-        
-        
-        return new DoubleEnergyImage
-        {
-            ScanId = Guid.Parse(scanContext.ScanParam.ScanId),
-            HighEnergyImage = highImage,
-            LowEnergyImage = lowImage
-        };
+        return reconImage;
     }
 
     private ((int, int), short[])  GetImage(string path)

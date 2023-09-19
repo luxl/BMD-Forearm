@@ -37,11 +37,14 @@
     }
   }
   .checks {
+    text-align: left;
     .check {
-      display: inline-block;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
+      height: 2.2rem;
+      line-height: 2.2rem;
+      .icon {
+        height: 1.6rem;
+        margin-right: 0.8rem;
+      }
     }
   }
 

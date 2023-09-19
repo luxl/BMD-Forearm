@@ -33,7 +33,7 @@
       .ant-table-wrapper .ant-table-tbody > tr > td {
         font-size: 1.2rem;
         color: rgba(0, 0, 0, 0.9);
-        height: 3.6rem;
+        height: 3.2rem;
         padding: 0 0.8rem;
         border-bottom: none;
       }
@@ -55,8 +55,15 @@
       padding: 0 0.8rem;
       .item {
         margin-right: 1.6rem;
+        flex: 1;
+        &:last-child {
+          margin-right: 0;
+        }
         .title {
           margin-right: 0.8rem;
+        }
+        .select {
+          flex: 1;
         }
       }
     }

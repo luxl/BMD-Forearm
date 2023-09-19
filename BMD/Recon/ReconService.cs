@@ -14,8 +14,8 @@ public class ReconService: IReconFlow
     private readonly IScanFlow _scanService;
     private readonly IReconExecutor _reconExecutor;
     private readonly ILogger<ReconService> _logger;
-    private readonly IObservable<IObservable<(Guid, DoubleEnergyImage)>> _highOrderImage;
-    private readonly IObservable<IObservable<DoubleEnergyImage>> _highOrderAccuImages;
+    private readonly IObservable<IObservable<(Guid, BmdAndCompositionImage)>> _highOrderImage;
+    private readonly IObservable<IObservable<BmdAndCompositionImage>> _highOrderAccuImages;
 
     public ReconService(IScanFlow scanService, IReconExecutor reconExecutor, ILogger<ReconService> logger)
     {
@@ -37,10 +37,10 @@ public class ReconService: IReconFlow
         throw new NotImplementedException();
     }
 
-    private IObservable<IObservable<(Guid, DoubleEnergyImage)>> _HighOrderImageStream()
+    private IObservable<IObservable<(Guid, BmdAndCompositionImage)>> _HighOrderImageStream()
     {
         // this stream needs to be hot, because it will be subscribed many times, we do not want start from the beginning
-        return _scanService.RawImageDataStream()
+        return _scanService.OneRowRawImageDataStream()
             .Window(_scanService.ScanResultEvents())
             .Select(rowDatas =>
             {
@@ -50,10 +50,10 @@ public class ReconService: IReconFlow
                     // if this row data result is not successful, then do not do recon
                     if (result.Code != 0)
                     {
-                        return Observable.Empty<(Guid, DoubleEnergyImage)>();
+                        return Observable.Empty<(Guid, BmdAndCompositionImage)>();
                     }
 
-                    return Observable.FromAsync(async () => await _reconExecutor.DoRecon(rowData.Item1, reconId, new ScanContext
+                    return Observable.FromAsync(async () => await _reconExecutor.DoRecon(oneRowData, reconId, new ScanContext
                         {
                             ScanParam = scanParam,
                             RowScanResult = result
@@ -62,19 +62,19 @@ public class ReconService: IReconFlow
                         .Catch((Exception e) =>
                         {
                             _logger.LogError("Recon failed with exception: {E}", e.ToString());
-                            return Observable.Empty<(Guid, DoubleEnergyImage)>();
+                            return Observable.Empty<(Guid, BmdAndCompositionImage)>();
                         });
                 }).Publish().RefCount();
             })
             .Publish().RefCount();
     }
 
-    public IObservable<(Guid, DoubleEnergyImage)> OneRowBmdImageStream()
+    public IObservable<(Guid, BmdAndCompositionImage)> OneRowBmdImageStream()
     {
         return _highOrderImage.Merge();
     }
 
-    private BmdImage MergeBmdImage(BmdImage pre, BmdImage curr)
+    private ReconImage MergeBmdImage(ReconImage pre, ReconImage curr)
     {
         var preAffine = pre.ImageMeta.Affine;
         var currAffine = curr.ImageMeta.Affine;
@@ -84,19 +84,8 @@ public class ReconService: IReconFlow
         
         var newMeta = new IStorage.Image.ImageMeta(
             curr.ImageMeta.Image,
-            new ImageSchema.ImageAffine
+            currAffine with
             {
-                Id = currAffine.Id,
-                M11 = currAffine.M11,
-                M12 = currAffine.M12,
-                M13 = currAffine.M13,
-                M14 = currAffine.M14,
-                M21 = currAffine.M21,
-                M22 = currAffine.M22,
-                M23 = currAffine.M23,
-                M24 = currAffine.M24,
-                M31 = currAffine.M31,
-                M32 = currAffine.M32,
                 M33 = preAffine.M33 + currAffine.M33,
                 M34 = preAffine.M34 + currAffine.M33 / 2,
                 M41 = 0,
@@ -120,26 +109,26 @@ public class ReconService: IReconFlow
         // pre.ImageData.CopyTo(newData, 0);
         // curr.ImageData.CopyTo(newData, pre.ImageData.Length);
 
-        return new BmdImage
+        return new ReconImage
         {
             ImageMeta = newMeta,
             ImageData = newData
         };
     }
 
-    private DoubleEnergyImage MergeDoubleEnergyImage(DoubleEnergyImage pre, DoubleEnergyImage curr)
+    private BmdAndCompositionImage MergeDoubleEnergyImage(BmdAndCompositionImage pre, BmdAndCompositionImage curr)
     {
-        return new DoubleEnergyImage
+        return new BmdAndCompositionImage
         {
             ScanId = curr.ScanId,
-            HighEnergyImage = MergeBmdImage(pre.HighEnergyImage, curr.HighEnergyImage),
-            LowEnergyImage = MergeBmdImage(pre.LowEnergyImage, curr.LowEnergyImage)
+            BmdImage = MergeBmdImage(pre.BmdImage, curr.BmdImage),
+            CompositionImage = MergeBmdImage(pre.CompositionImage, curr.CompositionImage)
         };
     }
 
-    private BmdImage MakeEmptyBmdImage()
+    private ReconImage MakeEmptyBmdImage()
     {
-        return new BmdImage
+        return new ReconImage
         {
             ImageMeta = new IStorage.Image.ImageMeta(
                 new ImageSchema.Image
@@ -179,17 +168,17 @@ public class ReconService: IReconFlow
         };
     }
 
-    private DoubleEnergyImage MakeEmptyDoubleEnergyImage()
+    private BmdAndCompositionImage MakeEmptyDoubleEnergyImage()
     {
-        return new DoubleEnergyImage
+        return new BmdAndCompositionImage
         {
             ScanId = Guid.Empty,
-            HighEnergyImage = MakeEmptyBmdImage(),
-            LowEnergyImage = MakeEmptyBmdImage()
+            BmdImage = MakeEmptyBmdImage(),
+            CompositionImage = MakeEmptyBmdImage()
         };
     }
 
-    private IObservable<IObservable<DoubleEnergyImage>> _HighOrderAccuImages()
+    private IObservable<IObservable<BmdAndCompositionImage>> _HighOrderAccuImages()
     {
         return _highOrderImage
             .Select(imgs =>
@@ -203,7 +192,7 @@ public class ReconService: IReconFlow
             .RefCount();
     }
 
-    public IObservable<DoubleEnergyImage> AccumulatedBmdImageStream()
+    public IObservable<BmdAndCompositionImage> AccumulatedBmdImageStream()
     {
         return _highOrderAccuImages
             .Merge()  // this has to be merge, can not use switch, or no image will get
@@ -212,7 +201,7 @@ public class ReconService: IReconFlow
             .Publish().RefCount();
     }
 
-    public IObservable<DoubleEnergyImage> BmdImageStream()
+    public IObservable<BmdAndCompositionImage> BmdImageStream()
     {
         return _highOrderAccuImages
             .Select(images => images.LastAsync())

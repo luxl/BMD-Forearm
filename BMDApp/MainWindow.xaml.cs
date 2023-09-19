@@ -7,8 +7,12 @@ using Microsoft.Web.WebView2.Core;
 using System;
 using System.Configuration;
 using System.Diagnostics;
+using System.Net.Http;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
+using Windows.Graphics;
+//using Windows.UI.WindowManagement;
 using WinRT.Interop;
 
 // To learn more about WinUI, the WinUI project structure,
@@ -21,82 +25,27 @@ namespace BMDApp
     /// </summary>
     public sealed partial class MainWindow : Window
     {
-        private readonly Process bmdProcess;
-        private AppWindow _appWindow;
-        private readonly Uri _bmdUri;
 
+        private AppWindow _appWindow;
+        private readonly Process bmdProcess;
+        private readonly Uri bmdUri;
+        
+        
         public MainWindow()
         {
-            var bmdProcessPath = ConfigurationManager.AppSettings.Get("BmdExePath");
-            var uriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("BmdUri"));
-
-            bmdProcess = InitBmd(bmdProcessPath, uriBuilder.Uri);
-
             InitializeComponent();
 
-            ConfigureWindow();
-            _bmdUri = uriBuilder.Uri;
-            ConfigureBmdWeb(_bmdUri);
-        }
-
-        private void ConfigureWindow()
-        {
+            var bmdProcessPath = ConfigurationManager.AppSettings.Get("BmdExePath");
+            var bmdUriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("BmdUri"));
+            bmdUri = bmdUriBuilder.Uri;
+            bmdProcess = InitBmdProcess(bmdProcessPath, bmdUri);
             _appWindow = GetAppWindowForCurrentWindow();
-            _appWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
-            _appWindow.MoveInZOrderAtTop();
+
+            InitBmd();
+
         }
 
-        private async void ConfigureBmdWeb(Uri uri)
-        {
-            BmdWeb.Source = uri;
-
-
-            await BmdWeb.EnsureCoreWebView2Async();
-            BmdWeb.HorizontalAlignment = HorizontalAlignment.Stretch;
-            BmdWeb.VerticalAlignment = VerticalAlignment.Stretch;
-
-            BmdWeb.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
-            BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
-            BmdWeb.CoreProcessFailed += (webView, arg) => {
-                Trace.WriteLine($"BmdWeb.CoreProcessFailed : FailKind > {arg.ProcessFailedKind}  Reason > {arg.Reason}");
-                switch (arg.ProcessFailedKind)
-                {
-                    case CoreWebView2ProcessFailedKind.BrowserProcessExited:
-                        RecreateWebView();
-                        break;
-                    case CoreWebView2ProcessFailedKind.RenderProcessUnresponsive:
-                        RecreateWebView();
-                        break;
-                    case CoreWebView2ProcessFailedKind.RenderProcessExited:
-                    case CoreWebView2ProcessFailedKind.FrameRenderProcessExited:
-                        BmdWeb.Reload();
-                        break;
-
-                }
-                
-                //RecreateWebView();
-            } ;
-        }
-
-        void RecreateWebView()
-        {
-            //this.UnloadObject(BmdWeb);
-            
-            _contentLoaded = false;
-
-            this.InitializeComponent();
-
-            ConfigureWindow();
-            ConfigureBmdWeb(_bmdUri);
-        }
-
-        private AppWindow GetAppWindowForCurrentWindow()
-        {
-            IntPtr hWnd = WindowNative.GetWindowHandle(this);
-            WindowId myWndId = Win32Interop.GetWindowIdFromWindow(hWnd);
-            return AppWindow.GetFromWindowId(myWndId);
-        }
-        private Process InitBmd(string bmdPath, Uri uri)
+        private Process InitBmdProcess(string bmdPath, Uri uri)
         {
 
             var process = new Process
@@ -116,6 +65,82 @@ namespace BMDApp
 
             ChildProcessTracker.AddProcess(process);
             return process;
+        }
+
+        private async void InitBmd()
+        {
+            ConfigureLoadingWindow();
+            rootFrame.Navigate(typeof(InitPage));
+            var handler = new HttpClientHandler();
+            handler.ClientCertificateOptions = ClientCertificateOption.Manual;
+            handler.ServerCertificateCustomValidationCallback =
+                (httpRequestMessage, cert, cetChain, policyErrors) =>
+                {
+                    return true;
+                };
+
+            using var client = new HttpClient(handler);
+            client.Timeout = TimeSpan.FromMinutes(5);
+
+            var checkUri = new Uri(bmdUri, "/api/user/check");
+
+            var httpContent = new StringContent("");
+
+            for (int i = 0; i < 10; ++i)
+            {
+                try
+                {
+                    await client.PostAsync(checkUri, httpContent);
+                    break;
+                }
+                catch
+                {
+                    Thread.Sleep(TimeSpan.FromSeconds(3));
+                }
+            }
+            await client.PostAsync(checkUri, httpContent);
+            rootFrame.Navigate(typeof(BMDWebPage));
+            ConfigureWindow();
+        }
+
+        private void ConfigureLoadingWindow()
+        {
+            _appWindow.MoveInZOrderAtTop();
+            _appWindow.ResizeClient(new SizeInt32(300, 300));
+
+            PointInt32 CenteredPosition = _appWindow.Position;
+            IntPtr hWnd = WindowNative.GetWindowHandle(this);
+
+            WindowId myWndId = Win32Interop.GetWindowIdFromWindow(hWnd);
+
+            var displayArea = DisplayArea.GetFromWindowId(myWndId, DisplayAreaFallback.Nearest);
+
+            CenteredPosition.X = (displayArea.WorkArea.Width - _appWindow.Size.Width) / 2;
+            CenteredPosition.Y = (displayArea.WorkArea.Height - _appWindow.Size.Height) / 2;
+            _appWindow.Move(CenteredPosition);
+            //_appWindow.SetPresenter(AppWindowPresenterKind.Overlapped);
+            var _presenter = _appWindow.Presenter as OverlappedPresenter;
+
+            _presenter.IsMaximizable = false;
+            _presenter.IsMinimizable = false;
+            _presenter.SetBorderAndTitleBar(false, false);
+            //_appWindow.TitleBar.ExtendsContentIntoTitleBar = true;
+            //_appWindow.TitleBar.IconShowOptions = IconShowOptions.HideIconAndSystemMenu;
+
+        }
+
+        private void ConfigureWindow()
+        {
+            _appWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
+            _appWindow.MoveInZOrderAtTop();
+        }
+
+
+        private AppWindow GetAppWindowForCurrentWindow()
+        {
+            IntPtr hWnd = WindowNative.GetWindowHandle(this);
+            WindowId myWndId = Win32Interop.GetWindowIdFromWindow(hWnd);
+            return AppWindow.GetFromWindowId(myWndId);
         }
 
         public void Window_Closed(object sender, WindowEventArgs args)

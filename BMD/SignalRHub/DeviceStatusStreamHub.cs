@@ -15,11 +15,25 @@ public class DeviceStatusStreamHub:Hub
     public DeviceStatusStreamHub(FullBodyDeviceControl device)
     {
         _device = device;
+    }
+
+    public override Task OnConnectedAsync()
+    {
         Console.WriteLine("status hub created");
+
+        return base.OnConnectedAsync();
+    }
+
+    public override Task OnDisconnectedAsync(Exception? exception)
+    {
+        Console.WriteLine("status hub unsubscribed");
+
+        return base.OnDisconnectedAsync(exception);
     }
 
     public async IAsyncEnumerable<DeviceStatus> DeviceStatus([EnumeratorCancellation] CancellationToken token)
     {
+        Console.WriteLine("device status function called");
         var t = _device.DeviceStatusObservable.ToAsyncEnumerable().WithCancellation(token);
         await foreach (var s in t)
         {
