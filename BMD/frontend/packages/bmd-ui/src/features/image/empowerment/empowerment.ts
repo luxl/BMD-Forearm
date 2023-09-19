@@ -100,5 +100,8 @@ export const brushColor = (type: MouseOnBrush) =>
 
 export const isMouseOnBrush = (t: MouseEmpowerment) =>
   match(t)
-    .with(P.union("bone", "tissue", "air", "others", "neutral"), () => true)
+    .with(
+      P.union("bone", "boundry", "tissue", "others", "air", "neutral"),
+      () => true,
+    )
     .otherwise(() => false)
