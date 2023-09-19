@@ -21,7 +21,13 @@ import { P, match } from "ts-pattern"
 
 // }
 export type MouseOnImage = "pointer" | "move" | "scale" | "default"
-export type MouseOnBrush = "bone" | "tissue" | "air" | "others" | "neutral"
+export type MouseOnBrush =
+  | "bone"
+  | "boundry"
+  | "tissue"
+  | "air"
+  | "others"
+  | "neutral"
 export type MouseOnRoi = "add" | "delete" | "update" | "search" | "copy"
 
 export type MouseEmpowerment = MouseOnImage | MouseOnBrush | MouseOnRoi | "edge"
@@ -32,6 +38,7 @@ export const mouseEmpowermentMap: Record<MouseEmpowerment, string> = {
   move: "move",
   bone: "骨骼",
   tissue: "组织",
+  boundry: "骨骼边界",
   air: "空气",
   others: "异物",
   neutral: "中性样本",
@@ -49,6 +56,7 @@ export const mouseEmpowermentOnBrushMap: Record<
   { type: MouseOnBrush; value: number }
 > = {
   骨骼: { type: "bone", value: 1 },
+  // 骨骼边界：{type:'boundry',value:100},
   组织: { type: "tissue", value: 2 },
   空气: { type: "air", value: 3 },
   异物: { type: "others", value: 4 },
@@ -73,22 +81,27 @@ export const mouseEmpowermentOnImageMap: Record<MouseOnImage, string> = {
 export const brushValue = (type: MouseOnBrush) =>
   match(type)
     .with("bone", () => 1)
+    .with("boundry", () => 100)
     .with("tissue", () => 2)
-    .with("air", () => 3)
-    .with("others", () => 4)
+    .with("others", () => 3)
+    .with("air", () => 4)
     .with("neutral", () => 5)
     .exhaustive()
 
 export const brushColor = (type: MouseOnBrush) =>
   match(type)
     .with("bone", () => vec4.fromValues(0.0, 1.0, 0, 0.2))
+    .with("boundry", () => vec4.fromValues(1.0, 0.0, 1.0, 0.2))
     .with("tissue", () => vec4.fromValues(1.0, 0.0, 0, 0.2))
-    .with("air", () => vec4.fromValues(0.0, 0.0, 1.0, 0.2))
     .with("others", () => vec4.fromValues(1.0, 1.0, 0, 0.2))
+    .with("air", () => vec4.fromValues(0.0, 0.0, 1.0, 0.2))
     .with("neutral", () => vec4.fromValues(0.0, 1.0, 1.0, 0.2))
     .exhaustive()
 
 export const isMouseOnBrush = (t: MouseEmpowerment) =>
   match(t)
-    .with(P.union("bone", "tissue", "air", "others", "neutral"), () => true)
+    .with(
+      P.union("bone", "boundry", "tissue", "others", "air", "neutral"),
+      () => true,
+    )
     .otherwise(() => false)
