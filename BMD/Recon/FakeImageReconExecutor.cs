@@ -26,6 +26,7 @@ public class FakeImageReconExecutor: IReconExecutor
     private readonly Dictionary<string, SliceInfo> _sliceInfos;
     private readonly ILogger<FakeImageReconExecutor> _logger;
     private readonly ((int, int), short[]) _femurData;
+    private readonly ((int, int), short[]) _femurTsiData;
     private readonly ((int, int), short[]) _spinData;
 
     public FakeImageReconExecutor(IServiceProvider serviceProvider, ILogger<FakeImageReconExecutor> logger, IRawDataSaver dataSaver)
@@ -35,8 +36,9 @@ public class FakeImageReconExecutor: IReconExecutor
         _dataSaver = dataSaver;
         _embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
         _sliceInfos = new Dictionary<string, SliceInfo>();
-        _femurData = GetImage("Resources/FakeImages/femur_upscayl_4x_remacri.png");
-        _spinData = GetImage("Resources/FakeImages/spine_upscayl_4x_remacri.png");
+        _femurData = GetImage("Resources/FakeImages/femur.png");
+        _femurTsiData = GetImage("Resources/FakeImages/femur_tsi.png");
+        _spinData = GetImage("Resources/FakeImages/spine.png");
     }
 
     public async Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
@@ -96,52 +98,16 @@ public class FakeImageReconExecutor: IReconExecutor
             "OrthostaticSpine" or "LateralSpine" => _spinData,
             _ => _femurData
         };
-
-        var ((rowCount, colCount), grayImage) = templateData;
-        var actualTotal = total > rowCount ? rowCount : total;
-        var lineCount = rowCount / actualTotal;
-        var begin = current * lineCount * colCount;
-        var length = lineCount * colCount;
-        var actualData = (new ReadOnlySpan<short>(grayImage)).Slice(begin, length).ToArray();
+        var highImage = GetReconImageFromData(templateData, total, current, scanContext);
         
         
-        var highImageId = Guid.NewGuid();
-        var shape = CalcShape(scanContext, highImageId, colCount, lineCount);
-        var affine = CalcAffine(scanContext, highImageId);
-        var highEnergyMeta = new IStorage.Image.ImageMeta(
-            new ImageSchema.Image
-            {
-                Id = highImageId,
-                DataType = DataModel.Types.Image.DataType.SmallEndianInt16.GetEnumDisplayName()
-            },
-            affine,
-            shape
-        );
-        var highEnergyData = actualData;
-        var highImage = new ReconImage
+        var tsiTemplateData = scanType switch
         {
-            ImageMeta = highEnergyMeta,
-            ImageData = highEnergyData
+            "LeftFemur" or "RightFemur" or "BiFemur" => _femurTsiData,
+            "OrthostaticSpine" or "LateralSpine" => _spinData,
+            _ => _femurTsiData
         };
-        
-        var lowImageId = Guid.NewGuid();
-        var lowAffine = affine with { Id = lowImageId };
-        var lowShape = shape with { Id = lowImageId };
-        var lowEnergyMeta = new IStorage.Image.ImageMeta(
-            new ImageSchema.Image
-            {
-                Id = lowImageId,
-                DataType = DataModel.Types.Image.DataType.SmallEndianInt16.GetEnumDisplayName()
-            },
-            lowAffine,
-            lowShape
-        );
-        var lowEnergyData = actualData;
-        var lowImage = new ReconImage
-        {
-            ImageMeta = lowEnergyMeta,
-            ImageData = lowEnergyData
-        };
+        var lowImage = GetReconImageFromData(tsiTemplateData, total, current, scanContext);
         
         
         return new BmdAndCompositionImage
@@ -150,6 +116,38 @@ public class FakeImageReconExecutor: IReconExecutor
             BmdImage = highImage,
             CompositionImage = lowImage
         };
+    }
+
+    private ReconImage GetReconImageFromData(((int, int), short[]) templateData, int total, int current, ScanContext scanContext )
+    {
+        var ((rowCount, colCount), grayImage) = templateData;
+        Console.WriteLine($"row: {rowCount}, col: {colCount}");
+        var actualTotal = total > rowCount ? rowCount : total;
+        var lineCount = rowCount / actualTotal;
+        var begin = current * lineCount * colCount;
+        var length = lineCount * colCount;
+        var actualData = (new ReadOnlySpan<short>(grayImage)).Slice(begin, length).ToArray();
+        
+        
+        var imageId = Guid.NewGuid();
+        var shape = CalcShape(scanContext, imageId, colCount, lineCount);
+        var affine = CalcAffine(scanContext, imageId);
+        var meta = new IStorage.Image.ImageMeta(
+            new ImageSchema.Image
+            {
+                Id = imageId,
+                DataType = DataModel.Types.Image.DataType.SmallEndianInt16.GetEnumDisplayName()
+            },
+            affine,
+            shape
+        );
+        var imageData = actualData;
+        var reconImage = new ReconImage
+        {
+            ImageMeta = meta,
+            ImageData = imageData
+        };
+        return reconImage;
     }
 
     private ((int, int), short[])  GetImage(string path)

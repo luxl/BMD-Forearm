@@ -6,19 +6,19 @@ const _BaseResult = z.object({
 
 export const AnalysisResultKindSchema = z.enum([
   "base-result",
-  "left-femur-result",//左侧股骨
-  "atypical-femur-result",//非典型股骨骨折
-  "orthostatic-spine-result",//正位脊柱
-  "right-femur-result",//右侧股骨
-  "small-animal-result",//小动物
-  "orthopedic-knee-result",//矫形膝
-  "orthopedic-hip-result",//矫形髋
-  "lateral-spine-result",//侧位脊柱
-  "kid-result",//儿童
-  "hand-result",//手臂
-  "full-body-result",//全身
-  "forearm-result",//前臂分析
-  "biFemur-result",//双股骨
+  "left-femur-result", //左侧股骨
+  "atypical-femur-result", //非典型股骨骨折
+  "orthostatic-spine-result", //正位脊柱
+  "right-femur-result", //右侧股骨
+  "small-animal-result", //小动物
+  "orthopedic-knee-result", //矫形膝
+  "orthopedic-hip-result", //矫形髋
+  "lateral-spine-result", //侧位脊柱
+  "kid-result", //儿童
+  "hand-result", //手臂
+  "full-body-result", //全身
+  "forearm-result", //前臂分析
+  "biFemur-result", //双股骨
 ])
 
 // 前臂
@@ -28,7 +28,6 @@ export const BoneDensityValue = z.object({
   Area: z.number(),
   Tvalue: z.number().nullable(),
   Zvalue: z.number().nullable(),
-
 })
 
 export const ForearmBoneDensity = z.object({
@@ -157,7 +156,6 @@ export const OrthSpinAHA = z.object({
   OrthostaticSpine: EvaluationValue,
 })
 
-
 export const BaseResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["base-result"]),
@@ -263,7 +261,7 @@ export const ForearmResultSchema = z
       AvgTissueThickness: z.number(),
       TissuePerFat: z.number(),
       ForearmLength: z.number(),
-    })
+    }),
   })
   .extend(_BaseResult.shape)
 

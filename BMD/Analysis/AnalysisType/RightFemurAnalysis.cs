@@ -29,8 +29,9 @@ public record RightFemurRoi : IImageRoi
     public new string Kind { get; init; } = RoiKindTypes.RightFemur;
     public Guid RoiId { get; init; }
     public Rectangle EditableFemoralNeck { get; init; }
-    public StraightLine EditableCentralLine { get; init; }
-    public StraightLine ShownCentralLine { get; init; }
+    public StraightLine EditableFemoralNeckCentralLine { get; init; }
+    public StraightLine EditableFemoralShaftCentralLine { get; init; }
+    public StraightLine ShownFemoralNeckCentralLine { get; init; }
     public Triangle4 UpTriangle { get; init; }
     public Triangle DownTriangle { get; init; }
     public Rectangle MiddleSquare { get; init; }
