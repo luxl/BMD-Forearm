@@ -6,7 +6,7 @@ use bytes::Bytes;
 use tokio::sync::{mpsc, Mutex, broadcast};
 use tokio_stream::{wrappers::ReceiverStream, StreamExt};
 use tonic::{Request, Response, Status};
-use tonic::codegen::futures_core::Stream;
+use tonic::codegen::BoxStream;
 use crate::controller::bmd_control::scanning_server::Scanning;
 use crate::controller::bmd_control::{CancelScanReq, CmdResp, PauseScanReq, RawImageData, ResumeScanReq, RowScanFinished, ScanResult, StartScanReq};
 use crate::device::CmdMsg;
@@ -69,7 +69,9 @@ impl Scanning for ScanController {
         Ok(Response::new(resp))
     }
 
-    type ImageDataStream = Pin<Box<dyn Stream<Item = Result<RawImageData, Status>> + Send>>;
+    // type ImageDataStream = Pin<Box<dyn Stream<Item = Result<RawImageData, Status>> + Send>>;
+    type ImageDataStream = BoxStream<RawImageData>;
+
 
     async fn image_data(&self, request: Request<()>) -> Result<Response<Self::ImageDataStream>, Status> {
         println!("EchoServer::server_streaming_echo");
@@ -130,7 +132,7 @@ impl Scanning for ScanController {
         // ))
     }
 
-    type RowScanResultStream = Pin<Box<dyn Stream<Item = Result<RowScanFinished, Status>> + Send>>;
+    type RowScanResultStream = BoxStream<RowScanFinished>;
 
     async fn row_scan_result(&self, request: Request<()>) -> Result<Response<Self::RowScanResultStream>, Status> {
         let mut row_result_rx = self.row_result_tx.subscribe();
@@ -153,7 +155,7 @@ impl Scanning for ScanController {
         ))
     }
 
-    type ScanFinishedMessagesStream = Pin<Box<dyn Stream<Item = Result<ScanResult, Status>> + Send>>;
+    type ScanFinishedMessagesStream = BoxStream<ScanResult>;
 
     async fn scan_finished_messages(&self, request: Request<()>) -> Result<Response<Self::ScanFinishedMessagesStream>, Status> {
         let mut result_rx = self.scan_result_tx.subscribe();
