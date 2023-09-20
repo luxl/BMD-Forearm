@@ -1,4 +1,8 @@
 import { z } from "zod"
+import {
+  BoneDensityValue,
+  EvaluationValue,
+} from "@schema/analysis/analysis-result-schema.ts"
 
 export const RoiKindSchema = z.enum([
   "base-roi",
@@ -21,7 +25,7 @@ export const ImageMaskSchema = z.object({
   MaskId: z.string().uuid(),
   Width: z.number(),
   Height: z.number(),
-  Data: z.array(z.number()).nullable(),
+  Data: z.array(z.number()),
 })
 export type ImageMask = z.infer<typeof ImageMaskSchema>
 
@@ -99,6 +103,7 @@ export const AtypicalFemurRoiSchema = z
 export const OrthostaticSpineRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["orthostatic-spine-roi"]),
+    SpineLines: z.array(StraightLine),
   })
   .extend(_RoiBase.shape)
 

@@ -212,7 +212,10 @@ export const Analysis: FC<{
         setMask((prev) =>
           pipe(
             prev,
-            D.set(currentScanId, { ImageRoi: vv.ImageMask, EditState: "init" }),
+            D.set(currentScanId, {
+              ImageMask: vv.ImageMask,
+              EditState: "init",
+            }),
           ),
         )
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
@@ -240,7 +243,10 @@ export const Analysis: FC<{
         setMask((prev) =>
           pipe(
             prev,
-            D.set(currentScanId, { ImageRoi: vv.ImageMask, EditState: "init" }),
+            D.set(currentScanId, {
+              ImageMask: vv.ImageMask,
+              EditState: "init",
+            }),
           ),
         )
       })

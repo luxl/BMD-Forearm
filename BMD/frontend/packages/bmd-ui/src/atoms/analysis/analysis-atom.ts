@@ -4,13 +4,13 @@ import {
 } from "@atoms/study/protocol-scan-atom"
 import { UndoRedoState } from "@features/image/base"
 import { MouseEmpowerment } from "@features/image/empowerment/empowerment"
-import { D, O, pipe } from "@mobily/ts-belt"
+import { D, F, O, pipe } from "@mobily/ts-belt"
 import { AnalysisResult } from "@schema/analysis/analysis-result-schema"
 import { ImageMask, ImageRoi } from "@schema/analysis/analysis-roi-schema"
 import { AnalysisState } from "@schema/analysis/analysis-state-schema"
 import { RESET, atomWithReset } from "jotai/utils"
 import { atom } from "jotai/vanilla"
-import { z } from "zod"
+import { date, z } from "zod"
 
 export const CurrentAnalysisScanIdAtom = atomWithReset("")
 export const CurrentAnalysisScanTypeAtom = atomWithReset<ProtocolType | "">("")
@@ -45,12 +45,62 @@ export const ScanAnalysisResultAtom = atomWithReset<
 >(D.makeEmpty())
 
 export const CurrentRoiAtom = atom((get) => {
-  return pipe(get(RoiAtom), D.get(get(CurrentScanIdAtom)))
+  return pipe(get(RoiAtom), D.get(get(CurrentAnalysisScanIdAtom)))
 })
 
-export const CurrentMaskAtom = atom((get) => {
-  return pipe(get(MaskAtom), D.get(get(CurrentScanIdAtom)))
-})
+export const CurrentMaskAtom = atom(
+  (get) => {
+    console.log("mask atom: ", get(MaskAtom))
+    console.log("current scan id atom: ", get(CurrentAnalysisScanIdAtom))
+
+    return pipe(get(MaskAtom), D.get(get(CurrentAnalysisScanIdAtom)))
+  },
+  (get, set, maskArray: Int16Array) => {
+    if (get(CurrentAnalysisScanIdAtom) === "") {
+      return
+    }
+    const prev = get(CurrentMaskAtom)
+    console.log("yyy set tile mask")
+    pipe(
+      prev,
+      O.match((v) => {
+        const newMask = {
+          ImageMask: { ...v.ImageMask, Data: maskArray },
+          EditState: "changed",
+        }
+        set(MaskAtom, (p) =>
+          pipe(p, D.set(get(CurrentAnalysisScanIdAtom), newMask)),
+        )
+      }, F.ignore),
+    )
+  },
+)
+
+export const TileMaskAtom = atom(
+  (get) => {
+    console.log("xxx get tile mask")
+    return pipe(
+      get(CurrentMaskAtom),
+      O.map((v) => {
+        console.log("current mask: ", v)
+        return Int16Array.from(v.ImageMask.Data)
+      }),
+      O.getWithDefault(new Int16Array()),
+    )
+  },
+  (get, set, data: Int16Array | ((prev: Int16Array) => Int16Array)) => {
+    const x = O.toUndefined(get(CurrentMaskAtom))
+    console.log("ddd ", x)
+    if (x) {
+      set(
+        CurrentMaskAtom,
+        typeof data === "function"
+          ? data(Int16Array.from(x.ImageMask.Data))
+          : data,
+      )
+    }
+  },
+)
 
 export const CurrentAysStateAtom = atom((get) => {
   return pipe(

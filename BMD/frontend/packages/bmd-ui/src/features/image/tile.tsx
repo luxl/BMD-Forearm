@@ -64,6 +64,7 @@ import { DrawRoiRegion } from "./shader-concern/roiRegion"
 import {
   BrushSizeAtom,
   CurrentMouseEmpowermentAtom,
+  TileMaskAtom,
   UndoRedoAtom,
 } from "@atoms/analysis/analysis-atom"
 import { useHistoryTravel, useMutationObserver, useSize } from "ahooks"
@@ -467,7 +468,9 @@ export const TileComponent = ({
     return undefined
   }, [gl, image])
 
-  const [mask, setMask] = useState(() => new Int16Array(10860160))
+  // const [mask, setMask] = useState(() => new Int16Array(10860160))
+  const [mask, setMask] = useAtom(TileMaskAtom)
+
   // const maskSubject = useMemo(() => new ReplaySubject<ImageMeta>(), [])
   const mask$ = useObservable(pluckFirst, [mask])
 

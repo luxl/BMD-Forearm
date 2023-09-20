@@ -317,6 +317,8 @@ public class AnalysisScheduler
                     AnalysisId = request.AnalysisId,
                     AnalysisDate = DateTime.Now,
                     AnalysisResult = result,
+                    ImageRoi = request.ImageMaskAndRoi?.ImageRoi,
+                    ImageMask = request.ImageMaskAndRoi?.ImageMask
                 },
                 false => new BmdParamsOnlyAysSucceedState
                 {
