@@ -9,7 +9,7 @@ import { useAtomValue } from "jotai"
 import { FC, useEffect, useState } from "react"
 
 const defaultArm = {
-  value: 0,
+  value: -1.4,
   label: "左侧",
 }
 
@@ -180,7 +180,7 @@ export const AHA: FC<{}> = () => {
             let max = v + 10
             let isExited = false
             if ((arm.value < max && arm.value > min) || v === arm.value) {
-              // isExited = true
+              isExited = true
             } else {
               isExited = false
             }

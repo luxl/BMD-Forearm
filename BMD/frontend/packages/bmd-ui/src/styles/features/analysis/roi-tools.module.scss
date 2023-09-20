@@ -60,9 +60,9 @@
             &.active {
               border-color: $main;
               svg {
-                stroke: $main;
+                fill: $main;
                 path {
-                  stroke: $main;
+                  fill: $main;
                 }
               }
             }
