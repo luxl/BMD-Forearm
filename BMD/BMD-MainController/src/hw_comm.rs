@@ -6,6 +6,7 @@ use tokio::sync::mpsc::Sender;
 use crate::controller::bmd_control::{CancelScanReq, PauseScanReq, RawImageData, StartScanReq};
 
 pub mod rpmsg_comm;
+mod bmd_frames;
 
 pub type ReturnCode = i32;
 
