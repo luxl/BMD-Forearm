@@ -75,7 +75,7 @@ const setAnalysisParamEndpoint = makeEndpoint({
       schema: z
         .object({
           ImageRoi: ImageRoiSchema.nullable(),
-          ImageMask: z.any(),
+          ImageMask: ImageMaskSchema.nullable(),
         })
         .transform((v) =>
           pack(serializeToMessagePackUnion(v.ImageRoi, v.ImageMask)),

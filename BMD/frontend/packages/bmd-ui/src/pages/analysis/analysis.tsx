@@ -217,7 +217,7 @@ const ListenAysState: FC<{
           ),
           ImageMask: pipe(
             currentMask,
-            O.flatMap((s) => O.fromNullable(s.ImageMask)),
+            O.map((s) => s.ImageMask),
             O.toNullable,
           ),
         },

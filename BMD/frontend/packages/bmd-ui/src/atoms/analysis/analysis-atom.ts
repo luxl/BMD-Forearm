@@ -61,7 +61,7 @@ export const CurrentMaskAtom = atom(
       prev,
       O.match((v) => {
         const newMask = {
-          ImageMask: { ...v.ImageMask, Data: maskArray },
+          ImageMask: { ...v.ImageMask, Data: Array.from(maskArray) },
           EditState: "changed",
         }
         set(MaskAtom, (p) =>
