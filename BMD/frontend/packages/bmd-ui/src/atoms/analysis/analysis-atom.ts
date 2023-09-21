@@ -50,9 +50,6 @@ export const CurrentRoiAtom = atom((get) => {
 
 export const CurrentMaskAtom = atom(
   (get) => {
-    console.log("mask atom: ", get(MaskAtom))
-    console.log("current scan id atom: ", get(CurrentAnalysisScanIdAtom))
-
     return pipe(get(MaskAtom), D.get(get(CurrentAnalysisScanIdAtom)))
   },
   (get, set, maskArray: Int16Array) => {
@@ -60,7 +57,6 @@ export const CurrentMaskAtom = atom(
       return
     }
     const prev = get(CurrentMaskAtom)
-    console.log("yyy set tile mask")
     pipe(
       prev,
       O.match((v) => {
@@ -78,11 +74,9 @@ export const CurrentMaskAtom = atom(
 
 export const TileMaskAtom = atom(
   (get) => {
-    console.log("xxx get tile mask")
     return pipe(
       get(CurrentMaskAtom),
       O.map((v) => {
-        console.log("current mask: ", v)
         return Int16Array.from(v.ImageMask.Data)
       }),
       O.getWithDefault(new Int16Array()),
@@ -90,7 +84,6 @@ export const TileMaskAtom = atom(
   },
   (get, set, data: Int16Array | ((prev: Int16Array) => Int16Array)) => {
     const x = O.toUndefined(get(CurrentMaskAtom))
-    console.log("ddd ", x)
     if (x) {
       set(
         CurrentMaskAtom,
@@ -115,3 +108,5 @@ export const resetAnalysisAtom = atom(null, (get, set) => {
   set(IsDrawRoiAtom, RESET)
   set(ScanAnalysisResultAtom, {})
 })
+
+export const TestAtom = atom(1)
