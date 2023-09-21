@@ -21,7 +21,7 @@ import {
 import { SampleCamera } from "@chongming/imagew/dist/camera"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { D, O, pipe } from "@mobily/ts-belt"
+import { D, F, O, pipe } from "@mobily/ts-belt"
 import { initialSampleCamera } from "./camera-affine"
 import {
   EMPTY,
@@ -63,7 +63,9 @@ import { MPRImage } from "./shader-concern/mpr-image"
 import { DrawRoiRegion } from "./shader-concern/roiRegion"
 import {
   BrushSizeAtom,
+  CurrentMaskAtom,
   CurrentMouseEmpowermentAtom,
+  TestAtom,
   TileMaskAtom,
   UndoRedoAtom,
 } from "@atoms/analysis/analysis-atom"
@@ -468,7 +470,7 @@ export const TileComponent = ({
     return undefined
   }, [gl, image])
 
-  // const [mask, setMask] = useState(() => new Int16Array(10860160))
+  // const [mask, setMask] = useState(() => new Int16Array(0))
   const [mask, setMask] = useAtom(TileMaskAtom)
 
   // const maskSubject = useMemo(() => new ReplaySubject<ImageMeta>(), [])
@@ -485,7 +487,7 @@ export const TileComponent = ({
 
   const maskTexture = useMemo(() => {
     if (gl && image && mask) {
-      console.log("mak", mask)
+      // console.log("mak", mask)
       return {
         meta: image.meta,
         texture: texture(

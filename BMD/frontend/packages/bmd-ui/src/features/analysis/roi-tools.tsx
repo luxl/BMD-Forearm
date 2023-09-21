@@ -44,7 +44,8 @@ import { useLocation } from "wouter"
 import { D, O, pipe } from "@mobily/ts-belt"
 import { match } from "ts-pattern"
 import { analysisApiClient } from "@api/analysis-api.ts"
-import { CurrentScanIdAtom } from "@atoms/study/protocol-scan-atom.ts"
+import { ImageMask, ImageRoi } from "@schema/analysis/analysis-roi-schema"
+import { ConsoleLogger } from "@microsoft/signalr/dist/esm/Utils"
 
 export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   studyId,
@@ -57,10 +58,9 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   const [brushSize, setBrushSize] = useAtom(BrushSizeAtom)
   const [undoRedoState, setUndoRedoState] = useAtom(UndoRedoAtom)
 
-  const currentScanId = useAtomValue(CurrentScanIdAtom)
+  const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
-
   const currentAysState = useAtomValue(CurrentAysStateAtom)
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
@@ -95,16 +95,17 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   }
   const submitParam = () => {
     const setParam = async () => {
+      console.log(currentScanId)
       return await analysisApiClient.calcBmdParams(
         {
           ImageRoi: pipe(
             currentRoi,
-            O.flatMap((s) => O.fromNullable(s.ImageRoi)),
+            O.map((s) => s.ImageRoi),
             O.toNullable,
           ),
           ImageMask: pipe(
             currentMask,
-            O.flatMap((s) => O.fromNullable(s.ImageMask)),
+            O.map((s) => s.ImageMask),
             O.toNullable,
           ),
         },
@@ -135,24 +136,51 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
       })
   }
 
-  const finishedDisabled = pipe(
-    currentAysState,
-    O.map((s) =>
-      match<string, boolean>(s.Kind)
-        .with(
-          "full-ays-ok",
-          "full-ays-fail",
-          "roi-ays-ok",
-          "roi-ays-fail",
-          "params-ays-ok",
-          "params-ays-fail",
-          () => false,
-        )
-        .otherwise(() => true),
-    ),
-    O.map((s) => s),
-    O.getWithDefault(true),
-  )
+  //when roi or mask is changed, submit roi; or submit param only
+  const submit = () => {
+    match([currentScanType, currentRoi?.EditState])
+      .with(
+        ["LeftFemur", "changed"],
+        ["RightFemur", "changed"],
+        ["BiFemur", "changed"],
+        () => {
+          submitRoi()
+        },
+      )
+      .otherwise(() => {
+        submitParam()
+      })
+  }
+
+  const finishedDisabled = useMemo(() => {
+    return match([
+      currentAysState?.Kind,
+      currentMask?.EditState,
+      currentRoi?.EditState,
+    ])
+      .with(
+        ["full-ays-ok", "changed", "init"],
+        ["full-ays-ok", "init", "changed"],
+        ["full-ays-ok", "changed", "changed"],
+        ["full-ays-fail", "changed", "init"],
+        ["full-ays-fail", "init", "changed"],
+        ["full-ays-fail", "changed", "changed"],
+        ["roi-ays-ok", "changed", "init"],
+        ["roi-ays-ok", "init", "changed"],
+        ["roi-ays-ok", "changed", "changed"],
+        ["roi-ays-fail", "changed", "init"],
+        ["roi-ays-fail", "init", "changed"],
+        ["roi-ays-fail", "changed", "changed"],
+        ["params-ays-ok", "changed", "init"],
+        ["params-ays-ok", "init", "changed"],
+        ["params-ays-ok", "changed", "changed"],
+        ["params-ays-fail", "changed", "init"],
+        ["params-ays-fail", "init", "changed"],
+        ["params-ays-fail", "changed", "changed"],
+        () => false,
+      )
+      .otherwise(() => true)
+  }, [currentAysState, currentMask, currentRoi])
 
   return (
     <div className={csn(style.main, "flex a-center")}>
@@ -202,8 +230,7 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
             disabled={finishedDisabled}
             onClick={() => {
               //todo: when roi or mask is changed, submit roi; or submit param only
-              submitParam()
-              // setClickFinished(true)
+              submit()
             }}
           >
             <CompleteIcon />
@@ -274,18 +301,18 @@ const ImageSetting = ({
           className={csn(
             style.btn,
             style.outline,
-            mouseEmpowerment === "move" ? style.active : "",
+            mouseEmpowerment === "scale" ? style.active : "",
           )}
-          onClick={(e) => setMouseEmpowerment((_) => "move")}
+          onClick={(e) => setMouseEmpowerment((_) => "scale")}
         >
           <PointerIcon />
         </Button>
         <Button
           className={csn(
             style.btn,
-            mouseEmpowerment === "scale" ? style.active : "",
+            mouseEmpowerment === "move" ? style.active : "",
           )}
-          onClick={(e) => setMouseEmpowerment((_) => "scale")}
+          onClick={(e) => setMouseEmpowerment((_) => "move")}
         >
           <MoveIcon />
         </Button>

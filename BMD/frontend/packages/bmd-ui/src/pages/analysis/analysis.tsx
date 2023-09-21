@@ -4,11 +4,15 @@ import { protocolApiClient } from "@api/protocol-api"
 import {
   CurrentAnalysisScanIdAtom,
   CurrentAnalysisScanTypeAtom,
+  CurrentAysStateAtom,
+  CurrentMaskAtom,
+  CurrentRoiAtom,
   MaskAtom,
   ResultAtom,
   RoiAtom,
   ScanAnalysisResultAtom,
   resetAnalysisAtom,
+  TestAtom,
 } from "@atoms/analysis/analysis-atom"
 import { ImageData, ProtocolType } from "@atoms/study/protocol-scan-atom"
 import { CurrentAnalysis } from "@features/analysis/current-analysis"
@@ -29,7 +33,7 @@ import { ScanItem } from "@schema/protocol/scan-schema"
 import style from "@styles/pages/analysis/create-analysis.module.scss"
 import { Spin, message } from "antd"
 import csn from "classnames"
-import { useAtom, useSetAtom } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { unpack } from "msgpackr"
 import { FC, useEffect, useMemo, useState } from "react"
 import { EMPTY, from, of, switchMap } from "rxjs"
@@ -62,7 +66,8 @@ const CurrentView: FC<{ scanId: string; image: ImageState | undefined }> = ({
     />
   )
 }
-export const Analysis: FC<{
+
+const ListenAysState: FC<{
   patientId: string
   studyId: string
   protocolId: string
@@ -73,61 +78,17 @@ export const Analysis: FC<{
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
-  const [scanAnalysisResult, setScanAnalysisResult] = useAtom(
-    ScanAnalysisResultAtom,
-  )
-  const [images, setImages] = useState<ImageData>(D.makeEmpty())
-  const reset = useSetAtom(resetAnalysisAtom)
   const [, setRoi] = useAtom(RoiAtom)
   const [, setMask] = useAtom(MaskAtom)
   const [, setResult] = useAtom(ResultAtom)
+  const currentRoi = useAtomValue(CurrentRoiAtom)
+  const currentMask = useAtomValue(CurrentMaskAtom)
+  const currentAysState = useAtomValue(CurrentAysStateAtom)
+  const [scanAnalysisResult, setScanAnalysisResult] = useAtom(
+    ScanAnalysisResultAtom,
+  )
 
-  useEffect(() => {
-    const getProtocolDetail = async () => {
-      return await protocolApiClient.getProtocolDetail({
-        params: { id: protocolId },
-      })
-    }
-    getProtocolDetail()
-      .then((data) => {
-        const currentScanId = pipe(
-          data,
-          O.fromNullable,
-          O.flatMap((s) => s.scans),
-          O.flatMap(A.head),
-          O.map((s) => s.scan.id),
-          O.getWithDefault(""),
-          F.toMutable,
-        )
-        const currentScanType = pipe(
-          data,
-          O.fromNullable,
-          O.flatMap((s) => s.scans),
-          O.flatMap(A.head),
-          O.map((s) => s.scan.scanType || ""),
-          O.getWithDefault(""),
-          F.toMutable,
-        )
-        setProtocolDetail(data)
-        setCurrentScanId(currentScanId)
-        setCurrentScanType(currentScanType as ProtocolType)
-      })
-      .catch((err) => console.log(err.message))
-  }, [])
-
-  useEffect(() => {
-    const sub = analysisState$.subscribe({
-      next(v) {
-        setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
-        updateResultByAysState(v as AnalysisState)
-      },
-    })
-    return () => sub.unsubscribe()
-  }, [analysisState$, currentScanId])
-
-  // todo 待删除
-  console.log("result", scanAnalysisResult[currentScanId])
-
+  // init scan analysis state
   useEffect(() => {
     if (!currentScanId) return
     const getStatus = async () => {
@@ -166,38 +127,6 @@ export const Analysis: FC<{
       r.unsubscribe()
     }
   }, [currentScanId])
-
-  useEffect(() => {
-    return () => {
-      reset()
-    }
-  }, [])
-
-  // query image
-  useEffect(() => {
-    if (images[currentScanId]) {
-      return
-    }
-    pipe(
-      currentScanId,
-      O.match(async (scanId) => {
-        await imageApiClient
-          .getDoubleEnergyImageData({
-            params: { scanId: scanId },
-            responseType: "arraybuffer",
-          })
-          .then((img) => {
-            try {
-              const t = doubleEnergyImageToImageState(unpack(img))
-              setImages((prev) => pipe(prev, D.set(scanId, t)))
-            } catch (e) {
-              console.error("parse double energy failed", e)
-            }
-          })
-          .catch((e) => console.error("get image failed", e))
-      }, F.ignore),
-    )
-  }, [currentScanId, images])
 
   // set roi, mask or result according to analysis state
   const updateResultByAysState = (item: AnalysisState) => {
@@ -260,6 +189,152 @@ export const Analysis: FC<{
       .otherwise(() => {})
   }
 
+  // todo Backend push data
+  useEffect(() => {
+    const sub = analysisState$.subscribe({
+      next(v) {
+        setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
+        updateResultByAysState(v as AnalysisState)
+        match(v.Kind)
+          .with("roi-ays-ok", () => {
+            submitParam()
+          })
+          .otherwise(() => {})
+      },
+    })
+    return () => sub.unsubscribe()
+  }, [analysisState$, currentScanId])
+
+  // kind is roi-ays-ok, submit param
+  const submitParam = () => {
+    const setParam = async () => {
+      return await analysisApiClient.calcBmdParams(
+        {
+          ImageRoi: pipe(
+            currentRoi,
+            O.flatMap((s) => O.fromNullable(s.ImageRoi)),
+            O.toNullable,
+          ),
+          ImageMask: pipe(
+            currentMask,
+            O.map((s) => s.ImageMask),
+            O.toNullable,
+          ),
+        },
+        {
+          params: {
+            patientId,
+            studyId,
+            analysisId: pipe(
+              currentAysState,
+              O.map((s) => s.AnalysisId),
+              O.getWithDefault(uuid.NIL),
+            ),
+            scanId: currentScanId,
+            scanType: currentScanType,
+          },
+        },
+      )
+    }
+    setParam()
+      .then(() => {
+        message.destroy("renal-analyzing")
+        message.success("提交分析成功")
+      })
+      .catch((err) => {
+        message.destroy("renal-analyzing")
+        message.error("提交分析失败")
+        console.log(err)
+      })
+  }
+
+  return <></>
+}
+
+export const Analysis: FC<{
+  patientId: string
+  studyId: string
+  protocolId: string
+}> = ({ patientId, studyId, protocolId }) => {
+  const [protocolDetail, setProtocolDetail] = useState<ProtocolItem>()
+  const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
+  const [currentScanType, setCurrentScanType] = useAtom(
+    CurrentAnalysisScanTypeAtom,
+  )
+  const [scanAnalysisResult, setScanAnalysisResult] = useAtom(
+    ScanAnalysisResultAtom,
+  )
+  const [images, setImages] = useState<ImageData>(D.makeEmpty())
+  const reset = useSetAtom(resetAnalysisAtom)
+
+  useEffect(() => {
+    const getProtocolDetail = async () => {
+      return await protocolApiClient.getProtocolDetail({
+        params: { id: protocolId },
+      })
+    }
+    getProtocolDetail()
+      .then((data) => {
+        const currentScanId = pipe(
+          data,
+          O.fromNullable,
+          O.flatMap((s) => s.scans),
+          O.flatMap(A.head),
+          O.map((s) => s.scan.id),
+          O.getWithDefault(""),
+          F.toMutable,
+        )
+        const currentScanType = pipe(
+          data,
+          O.fromNullable,
+          O.flatMap((s) => s.scans),
+          O.flatMap(A.head),
+          O.map((s) => s.scan.scanType || ""),
+          O.getWithDefault(""),
+          F.toMutable,
+        )
+        setProtocolDetail(data)
+        setCurrentScanId(currentScanId)
+        setCurrentScanType(currentScanType as ProtocolType)
+      })
+      .catch((err) => console.log(err.message))
+  }, [])
+
+  // todo 待删除
+  console.log("result", scanAnalysisResult[currentScanId])
+
+  useEffect(() => {
+    return () => {
+      reset()
+    }
+  }, [])
+
+  // query image
+  useEffect(() => {
+    if (images[currentScanId]) {
+      return
+    }
+    pipe(
+      currentScanId,
+      O.match(async (scanId) => {
+        await imageApiClient
+          .getDoubleEnergyImageData({
+            params: { scanId: scanId },
+            responseType: "arraybuffer",
+          })
+          .then((img) => {
+            try {
+              const t = doubleEnergyImageToImageState(unpack(img))
+              setImages((prev) => pipe(prev, D.set(scanId, t)))
+            } catch (e) {
+              console.error("parse double energy failed", e)
+            }
+          })
+          .catch((e) => console.error("get image failed", e))
+      }, F.ignore),
+    )
+  }, [currentScanId, images])
+
   const stepList = useMemo(() => {
     return pipe(
       protocolDetail,
@@ -294,6 +369,9 @@ export const Analysis: FC<{
       F.toMutable,
     )
   }, [protocolDetail, currentScanId])
+
+  // const test = useAtomValue(TestAtom)
+  console.log("analysis page refreshed")
 
   return (
     <Spin size="large" tip="加载中..." spinning={!protocolDetail}>
@@ -354,6 +432,11 @@ export const Analysis: FC<{
           </div>
         </div>
       </div>
+      <ListenAysState
+        patientId={patientId}
+        studyId={studyId}
+        protocolId={protocolId}
+      />
     </Spin>
   )
 }
