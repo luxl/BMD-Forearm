@@ -60,7 +60,6 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   const currentScanId = useAtomValue(CurrentScanIdAtom)
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
-
   const currentAysState = useAtomValue(CurrentAysStateAtom)
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
@@ -135,24 +134,46 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
       })
   }
 
-  const finishedDisabled = pipe(
-    currentAysState,
-    O.map((s) =>
-      match<string, boolean>(s.Kind)
-        .with(
-          "full-ays-ok",
-          "full-ays-fail",
-          "roi-ays-ok",
-          "roi-ays-fail",
-          "params-ays-ok",
-          "params-ays-fail",
-          () => false,
-        )
-        .otherwise(() => true),
-    ),
-    O.map((s) => s),
-    O.getWithDefault(true),
-  )
+  //when roi or mask is changed, submit roi; or submit param only
+  const submit = () => {
+    match(currentScanType)
+      .with("LeftFemur", "RightFemur", "BiFemur", () => {
+        submitRoi()
+      })
+      .otherwise(() => {
+        submitParam()
+      })
+  }
+
+  const finishedDisabled = useMemo(() => {
+    return match([
+      currentAysState?.Kind,
+      currentMask?.EditState,
+      currentRoi?.EditState,
+    ])
+      .with(
+        ["full-ays-ok", "changed", "init"],
+        ["full-ays-ok", "init", "changed"],
+        ["full-ays-ok", "changed", "changed"],
+        ["full-ays-fail", "changed", "init"],
+        ["full-ays-fail", "init", "changed"],
+        ["full-ays-fail", "changed", "changed"],
+        ["roi-ays-ok", "changed", "init"],
+        ["roi-ays-ok", "init", "changed"],
+        ["roi-ays-ok", "changed", "changed"],
+        ["roi-ays-fail", "changed", "init"],
+        ["roi-ays-fail", "init", "changed"],
+        ["roi-ays-fail", "changed", "changed"],
+        ["params-ays-ok", "changed", "init"],
+        ["params-ays-ok", "init", "changed"],
+        ["params-ays-ok", "changed", "changed"],
+        ["params-ays-fail", "changed", "init"],
+        ["params-ays-fail", "init", "changed"],
+        ["params-ays-fail", "changed", "changed"],
+        () => false,
+      )
+      .otherwise(() => true)
+  }, [currentAysState, currentMask, currentRoi])
 
   return (
     <div className={csn(style.main, "flex a-center")}>
@@ -202,8 +223,7 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
             disabled={finishedDisabled}
             onClick={() => {
               //todo: when roi or mask is changed, submit roi; or submit param only
-              submitParam()
-              // setClickFinished(true)
+              submit()
             }}
           >
             <CompleteIcon />
@@ -274,18 +294,18 @@ const ImageSetting = ({
           className={csn(
             style.btn,
             style.outline,
-            mouseEmpowerment === "move" ? style.active : "",
+            mouseEmpowerment === "scale" ? style.active : "",
           )}
-          onClick={(e) => setMouseEmpowerment((_) => "move")}
+          onClick={(e) => setMouseEmpowerment((_) => "scale")}
         >
           <PointerIcon />
         </Button>
         <Button
           className={csn(
             style.btn,
-            mouseEmpowerment === "scale" ? style.active : "",
+            mouseEmpowerment === "move" ? style.active : "",
           )}
-          onClick={(e) => setMouseEmpowerment((_) => "scale")}
+          onClick={(e) => setMouseEmpowerment((_) => "move")}
         >
           <MoveIcon />
         </Button>
