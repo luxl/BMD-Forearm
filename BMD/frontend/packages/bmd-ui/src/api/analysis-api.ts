@@ -55,11 +55,10 @@ function serializeToMessagePackUnion(
     .with({ Kind: "left-femur-roi" }, (v) => [7, v])
     .with({ Kind: "orthopedic-hip-roi" }, (v) => [8, v])
     .with({ Kind: "orthopedic-knee-roi" }, (v) => [9, v])
-    .with({ Kind: "right-femur-roi" }, (v) => [10, v])
-    .with({ Kind: "orthostatic-spine-roi" }, (v) => [11, v])
+    .with({ Kind: "orthostatic-spine-roi" }, (v) => [10, v])
+    .with({ Kind: "right-femur-roi" }, (v) => [11, v])
     .with({ Kind: "small-animal-roi" }, (v) => [12, v])
     .otherwise(() => null)
-  console.log("sdfsdf")
   return { ImageRoi: rr, ImageMask: mask }
 }
 
