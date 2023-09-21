@@ -44,7 +44,8 @@ import { useLocation } from "wouter"
 import { D, O, pipe } from "@mobily/ts-belt"
 import { match } from "ts-pattern"
 import { analysisApiClient } from "@api/analysis-api.ts"
-import { CurrentScanIdAtom } from "@atoms/study/protocol-scan-atom.ts"
+import { ImageMask, ImageRoi } from "@schema/analysis/analysis-roi-schema"
+import { ConsoleLogger } from "@microsoft/signalr/dist/esm/Utils"
 
 export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   studyId,
@@ -57,7 +58,7 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   const [brushSize, setBrushSize] = useAtom(BrushSizeAtom)
   const [undoRedoState, setUndoRedoState] = useAtom(UndoRedoAtom)
 
-  const currentScanId = useAtomValue(CurrentScanIdAtom)
+  const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
   const currentAysState = useAtomValue(CurrentAysStateAtom)
@@ -94,16 +95,17 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   }
   const submitParam = () => {
     const setParam = async () => {
+      console.log(currentScanId)
       return await analysisApiClient.calcBmdParams(
         {
           ImageRoi: pipe(
             currentRoi,
-            O.flatMap((s) => O.fromNullable(s.ImageRoi)),
+            O.map((s) => s.ImageRoi),
             O.toNullable,
           ),
           ImageMask: pipe(
             currentMask,
-            O.flatMap((s) => O.fromNullable(s.ImageMask)),
+            O.map((s) => s.ImageMask),
             O.toNullable,
           ),
         },
@@ -136,10 +138,15 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
 
   //when roi or mask is changed, submit roi; or submit param only
   const submit = () => {
-    match(currentScanType)
-      .with("LeftFemur", "RightFemur", "BiFemur", () => {
-        submitRoi()
-      })
+    match([currentScanType, currentRoi?.EditState])
+      .with(
+        ["LeftFemur", "changed"],
+        ["RightFemur", "changed"],
+        ["BiFemur", "changed"],
+        () => {
+          submitRoi()
+        },
+      )
       .otherwise(() => {
         submitParam()
       })
