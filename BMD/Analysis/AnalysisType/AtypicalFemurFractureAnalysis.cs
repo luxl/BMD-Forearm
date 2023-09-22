@@ -19,6 +19,7 @@ public record AtypicalFemurFractureAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = ResultKindTypes.AtypicalFemurFracture;
     public Guid AnalysisId { get; init; }
+    public BmdTChartResult? BmdTChartResult { get; init; }
 }
 
 public record AtypicalFemurFractureRoi : IImageRoi

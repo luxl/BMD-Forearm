@@ -72,6 +72,7 @@ public record MaskAndRoiAnalysisRequest : AnalysisRequest
 {
     public new string Kind => "roi-only";
     public IImageRoi? ImageRoi { get; init; }
+    public ImageMask? ImageMask { get; init; }
 }
 
 public record BmdParamsAnalysisRequest : AnalysisRequest
@@ -116,12 +117,14 @@ public interface IAnalysisResult
 {
     public string Kind { get; init; }
     public Guid AnalysisId { get; init; }
+    public BmdTChartResult? BmdTChartResult { get; init; }
 }
 
 public record AnalysisResult: IAnalysisResult
 {
     public string Kind { get; init; } = "base-result";
     public Guid AnalysisId { get; init; }
+    public BmdTChartResult? BmdTChartResult { get; init; }
 }
 
 public interface IAnalysis
@@ -132,3 +135,37 @@ public interface IAnalysis
     // should the sig be request?
     public Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request);
 }
+
+public record BmdTMiddlePointValue
+{
+    public double X { get; init; }
+    public double Y { get; init; }
+}
+
+public record BmdTMiddlePoint
+{
+    public BmdTMiddlePointValue P1 { get; init; }
+    public BmdTMiddlePointValue P2 { get; init; }
+    public BmdTMiddlePointValue P3 { get; init; }
+    public BmdTMiddlePointValue P4 { get; init; }
+}
+
+public record BmdTValue
+{
+    public int Label { get; init; }
+    public double[] BMD { get; init; }
+    public int[] Xrange { get; init; }
+    public BmdTMiddlePoint MiddlePoint { get; init; }
+}
+
+public record BmdTChartResult
+{
+    public string Kind { get; init; }
+    public string Sex { get; init; }
+    public string SearchKey { get; init; }
+    public double Weight { get; init; }
+    public int[] Tvalue { get; init; }
+    public string Country => "CHINA_SFLB";
+    public BmdTValue[] BMD_T { get; init; }
+}
+

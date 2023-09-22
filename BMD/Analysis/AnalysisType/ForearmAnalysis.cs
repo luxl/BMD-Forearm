@@ -39,6 +39,7 @@ public record ForearmAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = ResultKindTypes.Forearm;
     public Guid AnalysisId { get; init; }
+    public BmdTChartResult? BmdTChartResult { get; init; }
     public ForearmBoneDensity BoneDensity { get; init; }
     public ForearmInfor Infor { get; init; }
 }

@@ -19,6 +19,7 @@ public record KidAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = ResultKindTypes.Kid;
     public Guid AnalysisId { get; init; }
+    public BmdTChartResult? BmdTChartResult { get; init; }
 }
 
 public record KidRoi : IImageRoi
