@@ -58,6 +58,7 @@ public record LeftFemurAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = ResultKindTypes.LeftFemur;
     public Guid AnalysisId { get; init; }
+    public BmdTChartResult? BmdTChartResult { get; init; }
     public LeftFemurBoneDensity BoneDensity { get; init; }
     public LeftFemurAHA AHA { get; init; }
     public Infor Infor { get; init; }

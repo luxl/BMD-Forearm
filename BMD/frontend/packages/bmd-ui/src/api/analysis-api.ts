@@ -30,7 +30,14 @@ const setAnalysisRoiEndpoint = makeEndpoint({
     {
       name: "roi-ays-req",
       type: "Body",
-      schema: z.object({ ImageRoi: ImageRoiSchema.nullable() }),
+      schema: z
+        .object({
+          ImageRoi: ImageRoiSchema.nullable(),
+          ImageMask: ImageMaskSchema.nullable(),
+        })
+        .transform((v) =>
+          pack(serializeToMessagePackUnion(v.ImageRoi, v.ImageMask)),
+        ),
     },
   ],
   response: z.any(),

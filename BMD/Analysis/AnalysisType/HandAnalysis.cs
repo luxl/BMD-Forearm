@@ -19,6 +19,7 @@ public record HandAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = ResultKindTypes.Hand;
     public Guid AnalysisId { get; init; }
+    public BmdTChartResult? BmdTChartResult { get; init; }
 }
 
 public record HandRoi : IImageRoi

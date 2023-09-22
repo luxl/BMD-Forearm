@@ -1,7 +1,50 @@
 import { z } from "zod"
 
+export const ScanTypeSchema = z.enum([
+  "AtypicalFemurFracture",
+  "BiFemur",
+  "Forearm",
+  "FullBody",
+  "Hand",
+  "Kid",
+  "LateralSpine",
+  "LeftFemur",
+  "OrthopedicHip",
+  "OrthopedicKnee",
+  "OrthostaticSpine",
+  "RightFemur",
+  "SmallAnimal",
+])
+
+export const MiddlePointSchema = z.object({
+  X: z.number(),
+  Y: z.number(),
+})
+
+export const BmdTValueSchema = z.object({
+  Label: z.number(),
+  BMD: z.number(),
+  Xrange: z.number().array(),
+  MiddlePoint: z.object({
+    P1: MiddlePointSchema,
+    P2: MiddlePointSchema,
+    P3: MiddlePointSchema,
+    P4: MiddlePointSchema,
+  }),
+})
+
+export const BmdTChartResultSchema = z.object({
+  Kind: ScanTypeSchema,
+  Sex: z.string(),
+  SearchKey: z.string().array(),
+  Weight: z.number(),
+  Tvalue: z.number().array(),
+  BMD_T: BmdTValueSchema.array(),
+})
+
 const _BaseResult = z.object({
   AnalysisId: z.string().uuid(),
+  BmdTChartResult: BmdTChartResultSchema.nullable(),
 })
 
 export const AnalysisResultKindSchema = z.enum([

@@ -198,7 +198,6 @@ public class AnalysisScheduler
                     };
                     break;
                 case RoiOnlyAysFailState x:
-                    Console.WriteLine("cc");
                     yield return new FullAysFailState
                     {
                         ScanId = x.ScanId,
