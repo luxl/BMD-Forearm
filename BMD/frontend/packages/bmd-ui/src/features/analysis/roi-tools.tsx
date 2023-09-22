@@ -25,10 +25,6 @@ import {
   CurrentMouseEmpowermentAtom,
   CurrentRoiAtom,
   IsDrawRoiAtom,
-  MaskAtom,
-  ResultAtom,
-  RoiAtom,
-  ScanAnalysisResultAtom,
   UndoRedoAtom,
 } from "@atoms/analysis/analysis-atom"
 import {
@@ -44,8 +40,6 @@ import { useLocation } from "wouter"
 import { D, O, pipe } from "@mobily/ts-belt"
 import { match } from "ts-pattern"
 import { analysisApiClient } from "@api/analysis-api.ts"
-import { ImageMask, ImageRoi } from "@schema/analysis/analysis-roi-schema"
-import { ConsoleLogger } from "@microsoft/signalr/dist/esm/Utils"
 
 export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   studyId,
@@ -73,6 +67,11 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
           ImageRoi: pipe(
             currentRoi,
             O.flatMap((s) => O.fromNullable(s.ImageRoi)),
+            O.toNullable,
+          ),
+          ImageMask: pipe(
+            currentMask,
+            O.map((s) => s.ImageMask),
             O.toNullable,
           ),
         },

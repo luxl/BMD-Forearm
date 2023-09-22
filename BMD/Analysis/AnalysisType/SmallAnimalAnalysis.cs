@@ -19,6 +19,7 @@ public record SmallAnimalAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = ResultKindTypes.SmallAnimal;
     public Guid AnalysisId { get; init; }
+    public BmdTChartResult? BmdTChartResult { get; init; }
 }
 
 public record SmallAnimalRoi : IImageRoi
