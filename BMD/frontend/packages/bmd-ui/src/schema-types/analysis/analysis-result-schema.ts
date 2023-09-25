@@ -44,7 +44,7 @@ export const BmdTChartResultSchema = z.object({
 
 const _BaseResult = z.object({
   AnalysisId: z.string().uuid(),
-  BmdTChartResult: BmdTChartResultSchema.nullable(),
+  BmdTChartResult: BmdTChartResultSchema.optional(),
 })
 
 export const AnalysisResultKindSchema = z.enum([

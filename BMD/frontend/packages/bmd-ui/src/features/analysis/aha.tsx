@@ -2,7 +2,7 @@ import {
   CurrentAnalysisScanIdAtom,
   ResultAtom,
 } from "@atoms/analysis/analysis-atom"
-import { AnalysisResult } from "@schema/analysis/analysis-result-schema"
+import { A, D, O, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/analysis/aha.module.scss"
 import csn from "classnames"
 import { useAtomValue } from "jotai"
@@ -60,90 +60,21 @@ export const AHA: FC<{}> = () => {
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
 
   useEffect(() => {
-    // const r = pipe(result, O.fromNullable, O.flatMap(D.get(currentScanId)))
-    // todo 删除
-    const r: AnalysisResult = {
-      Kind: "left-femur-result",
-      AnalysisId: "asdfasf",
-      AHA: {
-        FemoralNeckAngle: 1,
-        HipJointAxisLength: {
-          ComparAvg: 2,
-          Left: 3,
-        },
-        MechanicalAnalysis: {
-          Alpha: 2,
-          CSA: 3,
-          CSMI: 4,
-          D1: 1,
-          D2: 2,
-          D3: 3,
-          MechanicalIndex: 4,
-          SideView: "aaaa",
-          Theta: 5,
-          Y: 5,
-        },
-      },
-      BoneDensity: {
-        All: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        DownNeck: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        FemoralShaft: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        GreaterTrochanter: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        Neck: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        UpNeck: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        Wards: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-      },
-      Infor: {
-        AvgTissueThickness: 55,
-        TissuePerFat: 56,
-      },
-    }
+    const r = pipe(
+      result,
+      O.fromNullable,
+      O.flatMap(D.get(currentScanId)),
+    ) as any
     if (r && r.AHA) {
+      setArm({
+        label: pipe(r.AHA.HipJointAxisLength, D.keys, A.includes("Left"))
+          ? "左侧"
+          : "右侧",
+        value: r.AHA.HipJointAxisLength.Left,
+      })
       setHipJoint([
         { label: "比较均值", value: r.AHA.HipJointAxisLength.ComparAvg },
-        { label: "左", value: r.AHA.HipJointAxisLength.Left },
+        { label: "左", value: r.AHA.HipJointAxisLength.Left + "" },
         { label: "右", value: 0 },
       ])
       setMechanicalAnalysis([

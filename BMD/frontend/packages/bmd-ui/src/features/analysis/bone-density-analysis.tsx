@@ -4,7 +4,6 @@ import {
 } from "@atoms/analysis/analysis-atom"
 import { ReportCharts } from "@features/echarts/report-charts"
 import { D, O, pipe } from "@mobily/ts-belt"
-import { AnalysisResult } from "@schema/analysis/analysis-result-schema"
 import style from "@styles/features/analysis/bone-density-analysis.module.scss"
 import { Table } from "antd"
 import { ColumnsType } from "antd/es/table"
@@ -30,86 +29,11 @@ export const BoneDensityAnalysis: FC<{}> = () => {
   const [data, setData] = useState<DataType[]>([])
 
   useEffect(() => {
-    // const r = pipe(result, O.fromNullable, O.flatMap(D.get(currentScanId)))
-    // todo 删除
-    const r: AnalysisResult = {
-      Kind: "left-femur-result",
-      AnalysisId: "asdfasf",
-      AHA: {
-        FemoralNeckAngle: 1,
-        HipJointAxisLength: {
-          ComparAvg: 2,
-          Left: 3,
-        },
-        MechanicalAnalysis: {
-          Alpha: 2,
-          CSA: 3,
-          CSMI: 4,
-          D1: 1,
-          D2: 2,
-          D3: 3,
-          MechanicalIndex: 4,
-          SideView: "aaaa",
-          Theta: 5,
-          Y: 5,
-        },
-      },
-      BoneDensity: {
-        All: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        DownNeck: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        FemoralShaft: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        GreaterTrochanter: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        Neck: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        UpNeck: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        Wards: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-      },
-      Infor: {
-        AvgTissueThickness: 55,
-        TissuePerFat: 56,
-      },
-    }
+    const r = pipe(
+      result,
+      O.fromNullable,
+      O.flatMap(D.get(currentScanId)),
+    ) as any
     if (r && r.BoneDensity) {
       let colors = [
         "#FA9550",
@@ -143,6 +67,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
         <Table
           rowClassName={() => "editable-row"}
           bordered
+          scroll={{ x: "100%", y: "calc(100vh - 85.5rem)" }}
           dataSource={data}
           columns={columns}
           pagination={false}
