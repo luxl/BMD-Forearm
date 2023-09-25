@@ -59,7 +59,7 @@ public record struct Infor
 
 public static class AysRunner
 {
-    public static async Task<ImageMaskAndRoi>  CalcRoi<T>(AnalysisCmdRunner runner, MaskAndRoiAnalysisRequest request) where T : MaskAndRoiAnalysisRequest
+    public static async Task<ImageMaskAndRoi>  CalcRoi<T>(AnalysisCmdRunner runner, MaskAndRoiAnalysisRequest request, bool hasMask = true) where T : MaskAndRoiAnalysisRequest
     {
         var req = request switch
         {
@@ -68,7 +68,7 @@ public static class AysRunner
         };
 
         var roiAndMask = await runner.CalcImageMaskAndRoi(req.Images, req.ImageRoi, req.ImageMask, req.PatientId, req.StudyId,
-            req.ScanId, req.AnalysisId);
+            req.ScanId, req.AnalysisId, hasMask);
         
         return roiAndMask;
     }

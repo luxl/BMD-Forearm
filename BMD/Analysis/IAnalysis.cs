@@ -54,7 +54,7 @@ public record ImageRoi: IImageRoi
 
 public record ImageMaskAndRoi
 {
-    public ImageMask ImageMask { get; init; }
+    public ImageMask? ImageMask { get; init; }
     public IImageRoi ImageRoi { get; init; }
 }
 

@@ -28,6 +28,8 @@ public class FakeImageReconExecutor: IReconExecutor
     private readonly ((int, int), short[]) _femurData;
     private readonly ((int, int), short[]) _femurTsiData;
     private readonly ((int, int), short[]) _spinData;
+    private readonly ((int, int), short[]) _fullbodyData;
+    private readonly ((int, int), short[]) _fullbodyTsiData;
 
     public FakeImageReconExecutor(IServiceProvider serviceProvider, ILogger<FakeImageReconExecutor> logger, IRawDataSaver dataSaver)
     {
@@ -39,6 +41,8 @@ public class FakeImageReconExecutor: IReconExecutor
         _femurData = GetImage("Resources/FakeImages/femur.png");
         _femurTsiData = GetImage("Resources/FakeImages/femur_tsi.png");
         _spinData = GetImage("Resources/FakeImages/spine.png");
+        _fullbodyData = GetImage("Resources/FakeImages/fullbody.png");
+        _fullbodyTsiData = GetImage("Resources/FakeImages/fullbody_tsi.png");
     }
 
     public async Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
@@ -96,6 +100,7 @@ public class FakeImageReconExecutor: IReconExecutor
         {
             "LeftFemur" or "RightFemur" or "BiFemur" => _femurData,
             "OrthostaticSpine" or "LateralSpine" => _spinData,
+            "FullBody" => _fullbodyData,
             _ => _femurData
         };
         var highImage = GetReconImageFromData(templateData, total, current, scanContext);
@@ -105,6 +110,7 @@ public class FakeImageReconExecutor: IReconExecutor
         {
             "LeftFemur" or "RightFemur" or "BiFemur" => _femurTsiData,
             "OrthostaticSpine" or "LateralSpine" => _spinData,
+            "FullBody" => _fullbodyTsiData,
             _ => _femurTsiData
         };
         var lowImage = GetReconImageFromData(tsiTemplateData, total, current, scanContext);

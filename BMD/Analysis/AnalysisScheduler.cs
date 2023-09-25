@@ -212,15 +212,15 @@ public class AnalysisScheduler
             }
         }
 
-        if (roi is null || mask is null)
+        if (roi is null)
         {
-            _logger.LogError("roi or mask is null, unable to calc params");
+            _logger.LogError("roi, unable to calc params");
             yield return new FullAysFailState
             {
                 ScanId = request.ScanId,
                 AnalysisId = request.AnalysisId,
                 AnalysisDate = DateTime.Now,
-                ErrMsg = "both roi and mask is null, unable to calc params"
+                ErrMsg = "roi is null, unable to calc params"
             };
             yield break;
         }
