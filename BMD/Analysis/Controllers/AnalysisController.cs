@@ -137,9 +137,9 @@ public class AnalysisController: ControllerBase
         var aysReq = await MessagePackSerializer.DeserializeAsync<ParamAysReq>(Request.Body,
             MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
 
-        if (aysReq.ImageRoi is null || aysReq.ImageMask is null)
+        if (aysReq.ImageRoi is null)
         {
-            throw new Exception("Both image-roi and image-maks must exist to start analysis");
+            throw new Exception("mage-roi must exist to start analysis");
         }
         
         var maskAndRoi = new ImageMaskAndRoi
