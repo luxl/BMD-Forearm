@@ -187,6 +187,7 @@ export const ForearmRoiSchema = z
     UdDividingLine: StraightLine,
     Rect33: Rectangle,
     Rect33DividingLine: StraightLine,
+    LOR: z.string(),
   })
   .extend(_RoiBase.shape)
 
