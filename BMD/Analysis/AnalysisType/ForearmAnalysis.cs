@@ -53,6 +53,7 @@ public record ForearmRoi : IImageRoi
     public StraightLine UdDividingLine { get; init; }
     public Rectangle Rect33 { get; init; }
     public StraightLine Rect33DividingLine { get; init; }
+    public string LOR { get; init; }
 }
 
 /// <summary>
