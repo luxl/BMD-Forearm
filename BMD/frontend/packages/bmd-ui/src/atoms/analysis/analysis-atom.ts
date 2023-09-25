@@ -107,6 +107,8 @@ export const resetAnalysisAtom = atom(null, (get, set) => {
   set(CurrentAnalysisScanTypeAtom, RESET)
   set(IsDrawRoiAtom, RESET)
   set(ScanAnalysisResultAtom, {})
+  set(MaskAtom, {})
+  set(RoiAtom, {})
 })
 
 export const TestAtom = atom(1)

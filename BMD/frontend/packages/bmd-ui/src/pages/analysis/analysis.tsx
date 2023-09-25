@@ -40,6 +40,7 @@ import { EMPTY, from, of, switchMap } from "rxjs"
 import { match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
+import { ImageMask, ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
 
 const CurrentView: FC<{ scanId: string; image: ImageState | undefined }> = ({
   scanId,
@@ -130,54 +131,40 @@ const ListenAysState: FC<{
 
   // set roi, mask or result according to analysis state
   const updateResultByAysState = (item: AnalysisState) => {
-    match(item)
-      .with({ Kind: "full-ays-ok" }, (vv) => {
+    const initRoiMask = (roi: ImageRoi | null, mask: ImageMask | null) => {
+      if (roi) {
         setRoi((prev) =>
           pipe(
             prev,
-            D.set(currentScanId, { ImageRoi: vv.ImageRoi, EditState: "init" }),
-          ),
-        )
-        setMask((prev) =>
-          pipe(
-            prev,
             D.set(currentScanId, {
-              ImageMask: vv.ImageMask,
+              ImageRoi: roi,
               EditState: "init",
             }),
           ),
         )
+      }
+      if (mask) {
+        setMask((prev) =>
+          pipe(
+            prev,
+            D.set(currentScanId, {
+              ImageMask: mask,
+              EditState: "init",
+            }),
+          ),
+        )
+      }
+    }
+    match(item)
+      .with({ Kind: "full-ays-ok" }, (vv) => {
+        initRoiMask(vv.ImageRoi, vv.ImageMask)
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
       })
       .with({ Kind: "full-ays-busy" }, (vv) => {
-        if (vv.ImageRoi) {
-          setRoi((prev) =>
-            pipe(
-              prev,
-              D.set(currentScanId, {
-                ImageRoi: vv.ImageRoi,
-                EditState: "init",
-              }),
-            ),
-          )
-        }
+        initRoiMask(vv.ImageRoi, vv.ImageMask)
       })
       .with({ Kind: "roi-ays-ok" }, (vv) => {
-        setRoi((prev) =>
-          pipe(
-            prev,
-            D.set(currentScanId, { ImageRoi: vv.ImageRoi, EditState: "init" }),
-          ),
-        )
-        setMask((prev) =>
-          pipe(
-            prev,
-            D.set(currentScanId, {
-              ImageMask: vv.ImageMask,
-              EditState: "init",
-            }),
-          ),
-        )
+        initRoiMask(vv.ImageRoi, vv.ImageMask)
       })
       .with({ Kind: "params-ays-ok" }, (vv) => {
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
