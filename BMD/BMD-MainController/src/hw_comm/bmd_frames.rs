@@ -7,6 +7,7 @@ use tokio_util::codec::{Decoder, Encoder};
 
 #[derive(Debug)]
 pub struct RpConnError {
+    pub code: i32,
     pub msg: String,
 }
 
@@ -23,6 +24,7 @@ pub struct ReqCmd {
 
 impl From<ReqCmd> for Bytes {
     fn from(value: ReqCmd) -> Self {
+        // format: id(u32) + flag(u16, always equals zero) + len(u16, equals zero if no payload) + payload
         let mut x = BytesMut::new();
         x.resize(8, 0);
         LittleEndian::write_u32(x.as_mut(), value.id);
@@ -54,6 +56,33 @@ impl Display for HwResp {
     }
 }
 
+impl HwResp {
+    pub fn validate_flag(&self, err_hint: &str) -> Result<(), RpConnError> {
+        if let RespFlag::Err = self.flag.into() {
+            return Err(RpConnError {
+                code: self.data[0] as i32,
+                msg: format!("{}, code 0x{:X}", err_hint, self.data[0]),
+            });
+        }
+
+        Ok(())
+    }
+
+    pub fn validate_payload_len(&self, expected_len: u16) -> Result<(), RpConnError> {
+        if self.len < expected_len {
+            return Err(RpConnError {
+                code: -100,
+                msg: format!(
+                    "not enough response data length,expect {} bytes data, but got {} bytes",
+                    expected_len, self.len
+                ),
+            });
+        }
+
+        Ok(())
+    }
+}
+
 pub enum RespFlag {
     Ack,
     Err,
@@ -65,8 +94,8 @@ pub enum RespFlag {
 impl From<u16> for RespFlag {
     fn from(value: u16) -> Self {
         match value {
-            0x00 => Ack,
-            0x02 => RespFlag::Err,
+            0x01 => Ack,
+            0x03 => RespFlag::Err,
             0x04 => RespFlag::StreamEnd,
             0x08 => RespFlag::Stream,
             _ => RespFlag::Unknown(value),
@@ -112,7 +141,6 @@ where
     type Error = std::io::Error;
 
     fn encode(&mut self, item: T, dst: &mut BytesMut) -> Result<(), Self::Error> {
-        // dst.resize(4, 0);
         let cmd: ReqCmd = item.into();
         let buf: Bytes = cmd.into();
         dst.extend_from_slice(buf.as_ref());
@@ -122,16 +150,14 @@ where
 }
 
 pub mod tube {
-    use crate::bmd_frames::{HwResp, ReqCmd, RespFlag, RpConnError};
-    use anyhow::Error;
+    use crate::hw_comm::bmd_frames::{HwResp, ReqCmd, RespFlag, RpConnError};
     use byteorder::{ByteOrder, LittleEndian};
-    use bytes::Bytes;
-    use std::mem::size_of;
+    use bytes::{Bytes, BytesMut};
 
     pub const TUBE_PING: u32 = 0x0200;
     pub const TUBE_STATE: u32 = 0x0201;
     pub const TUBE_PARAM: u32 = 0x0202;
-    pub const TUBE_VOL: u32 = 0x0203;
+    pub const TUBE_VOL_CURRENT: u32 = 0x0203;
     pub const TUBE_ON_OFF: u32 = 0x0204;
     pub const TUBE_LAST_ERROR: u32 = 0x0205;
     pub const TUBE_EVENT_CONNECTED: u32 = 0x0210;
@@ -145,7 +171,7 @@ pub mod tube {
         fn from(value: Ping) -> Self {
             Self {
                 id: TUBE_PING,
-                payload: Some(Bytes::from(vec![1, 2, 3, 4, 5])),
+                payload: None,
             }
         }
     }
@@ -217,19 +243,8 @@ pub mod tube {
         type Error = RpConnError;
 
         fn try_from(value: HwResp) -> Result<Self, Self::Error> {
-            if let RespFlag::Err = value.flag.into() {
-                return Err(RpConnError {
-                    msg: format!("tube: get state error with code 0x{:X}", value.data[0]),
-                });
-            }
-            if value.len < 4 * 6 {
-                return Err(RpConnError {
-                    msg: format!(
-                        "tube: state data length not enough, need 24 bytes, got {}",
-                        value.len
-                    ),
-                });
-            }
+            value.validate_flag("tube: get state failed")?;
+            value.validate_payload_len(4 * 6)?;
             Ok(Self {
                 conn_state: LittleEndian::read_u32(value.data[0..4].as_ref()).into(),
                 voltage: LittleEndian::read_u32(value.data[4..8].as_ref()) as f32 / 100.0,
@@ -238,6 +253,76 @@ pub mod tube {
                 filament_current: LittleEndian::read_u32(value.data[16..20].as_ref()),
                 xray_state: LittleEndian::read_u32(value.data[16..20].as_ref()).into(),
             })
+        }
+    }
+
+    pub struct GetTubeParam;
+
+    impl From<GetTubeParam> for ReqCmd {
+        fn from(value: GetTubeParam) -> Self {
+            Self {
+                id: TUBE_PARAM,
+                payload: None,
+            }
+        }
+    }
+
+    pub struct TubeParam {
+        pub max_voltage: f32, // kV
+        pub max_current: f32, // mA
+    }
+
+    impl TryFrom<HwResp> for TubeParam {
+        type Error = RpConnError;
+
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            value.validate_flag("tube: get param failed")?;
+            value.validate_payload_len(4 * 2)?;
+
+            Ok(Self {
+                max_voltage: (LittleEndian::read_u32(value.data[0..4].as_ref()) as f32 / 100.0),
+                max_current: (LittleEndian::read_u32(value.data[4..8].as_ref()) as f32 / 1000.0),
+            })
+        }
+    }
+
+    pub struct SetVoltageCurrent {
+        pub voltage: f32, // kV
+        pub current: f32, // mA
+    }
+
+    impl From<SetVoltageCurrent> for ReqCmd {
+        fn from(value: SetVoltageCurrent) -> Self {
+            let mut body = BytesMut::with_capacity(4 * 2);
+            LittleEndian::write_u32(body[0..4].as_mut(), (value.voltage * 100.0) as u32);
+            LittleEndian::write_u32(body[4..8].as_mut(), (value.voltage * 100.0) as u32);
+
+            Self {
+                id: TUBE_VOL_CURRENT,
+                payload: Some(body.freeze()),
+            }
+        }
+    }
+
+    pub enum VoltageCurrentSetResp {
+        Executed,
+        Failed,
+        OutOfRange,
+        Unknown,
+    }
+
+    impl TryFrom<HwResp> for VoltageCurrentSetResp {
+        type Error = RpConnError;
+
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            value.validate_flag("tube: set voltage and current failed")?;
+            value.validate_payload_len(4)?;
+
+            let r = match LittleEndian::read_u32(value.data[..4].as_ref()) {
+                _ => VoltageCurrentSetResp::Unknown,
+            };
+
+            todo!()
         }
     }
 }

@@ -84,7 +84,7 @@ public record ParamsCalcConfig
 
     public IImageRoi? Roi;
 
-    public AysMask MaskPath { get; init; }
+    public AysMask? MaskPath { get; init; }
 
     public ParamResult Result { get; init; }
 }
@@ -116,7 +116,7 @@ public class AnalysisCmdRunner
     }
 
     public async Task<ImageMaskAndRoi> CalcImageMaskAndRoi(BmdAndCompositionImage image, IImageRoi? preRoi, ImageMask? mask, Guid patientId, 
-        Guid studyId, Guid scanId, Guid aysId)
+        Guid studyId, Guid scanId, Guid aysId, bool hasMask = true)
     {
         var workDir = _createAysWorkDir(aysId);
         var bmdInputPath = await WriteImageData(image.BmdImage); // 骨密度图
@@ -124,7 +124,10 @@ public class AnalysisCmdRunner
         var maskInputPath = await WriteImageMaskData(mask, workDir);
         var configPath = _generateNewConfigPath(workDir, "roi-config.json");
         var roiResultPath = _generateNewResultPath(workDir, "roi-out.json");
-        var maskResultPath = _generateNewResultPath(workDir, "mask-out.bin");
+        var maskResultPath = hasMask switch { 
+            true => _generateNewResultPath(workDir, "mask-out.bin"), 
+            false => null
+        };
 
         var config = await _getRoiCalcConfig(image, patientId, studyId, scanId, preRoi, mask,bmdInputPath, compositionInputPath, roiResultPath, maskInputPath,maskResultPath);
         var execResult = await _doRoiCalc(config, configPath);
@@ -134,6 +137,11 @@ public class AnalysisCmdRunner
         }
 
         var roiResult = await _readResultJson<IImageRoi>(roiResultPath);
+        if(!hasMask)
+        {
+            return new ImageMaskAndRoi { ImageRoi = roiResult, ImageMask = null };
+        }
+        
         var maskData = await _readResultBin(maskResultPath);
         var maskResult = new ImageMask
         {
@@ -149,13 +157,13 @@ public class AnalysisCmdRunner
         };
     }
     
-    public async Task<IAnalysisResult> CalcParams(BmdAndCompositionImage image, IImageRoi preRoi, ImageMask mask, Guid patientId, Guid studyId, 
+    public async Task<IAnalysisResult> CalcParams(BmdAndCompositionImage image, IImageRoi preRoi, ImageMask? mask, Guid patientId, Guid studyId, 
         Guid scanId, Guid aysId)
     {
         var workDir = _createAysWorkDir(aysId);
         var bmdInputPath = await WriteImageData(image.BmdImage); // 骨密度图
         var compositionInputPath = await WriteImageData(image.CompositionImage); // 身体成分图
-        var maskInputPath = await WriteImageMaskData(mask, workDir);
+        var maskInputPath = (mask is not null) switch { true => await WriteImageMaskData(mask, workDir), false => null };
         var configPath = _generateNewConfigPath(workDir, "param-config.json");
         var paramResultPath = _generateNewResultPath(workDir, "param-result.json");
 
@@ -357,7 +365,7 @@ public class AnalysisCmdRunner
     }
 
     private async Task<ParamsCalcConfig> _getParamCalcConfig(BmdAndCompositionImage images, Guid patientId, Guid studyId, Guid scanId, Guid analysisId, IImageRoi? preRoi,
-        string imageInputPath, string compositionInputPath, string maskInputPath, string paramResultPath)
+        string imageInputPath, string compositionInputPath, string? maskInputPath, string paramResultPath)
     {
         var (patient, scanInfo) = await _getPatientScanInfo(patientId, studyId, scanId);
         return new ParamsCalcConfig
@@ -368,7 +376,7 @@ public class AnalysisCmdRunner
             ImageBMD = _getAysImage(images.BmdImage, imageInputPath),
             ImageTSU = _getAysImage(images.CompositionImage, compositionInputPath),
             Roi = preRoi,
-            MaskPath = new AysMask(Guid.Empty.ToString(), maskInputPath),
+            MaskPath = (maskInputPath is null) switch { true => null, false => new AysMask(Guid.Empty.ToString(), maskInputPath)},
             Result = new ParamResult
             {
                 ParamPath = paramResultPath
