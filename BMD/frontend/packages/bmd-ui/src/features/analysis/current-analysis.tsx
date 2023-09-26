@@ -47,7 +47,9 @@ export const CurrentAnalysis: FC<{ studyId: string; protocolId: string }> = ({
         label: "骨折风险",
         type: "fracture-risk",
         isDrawRoi: false,
-        isShow: currentScanType === "LeftFemur",
+        isShow: match(currentScanType)
+          .with("LeftFemur", "RightFemur", "BiFemur", () => true)
+          .otherwise(() => false),
       },
       {
         label: "成分",
@@ -59,7 +61,9 @@ export const CurrentAnalysis: FC<{ studyId: string; protocolId: string }> = ({
         label: "AHA",
         type: "AHA",
         isDrawRoi: false,
-        isShow: currentScanType === "LeftFemur",
+        isShow: match(currentScanType)
+          .with("LeftFemur", "RightFemur", "BiFemur", () => true)
+          .otherwise(() => false),
       },
       {
         label: "历史影像",
