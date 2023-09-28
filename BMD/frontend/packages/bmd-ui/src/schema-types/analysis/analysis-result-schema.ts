@@ -88,6 +88,7 @@ export type HandPositionType = z.infer<typeof FullBodyPositionTypeEnum>
 export enum HandPositionTypeMap {
   "All" = "全部",
 }
+// todo 未完成
 
 export type AllPositionType = LeftFemurPositionType | OrthostaticSpinePositionType | ForearmPositionType | FullBodyPositionType | HandPositionType
 
