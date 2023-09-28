@@ -5,7 +5,7 @@ use futures_util::pin_mut;
 use std::pin::Pin;
 use tokio::sync::mpsc::Sender;
 
-mod bmd_frames;
+pub mod bmd_frames;
 pub mod rpmsg_comm;
 
 pub const TUBE_PING: u32 = 0x0200;
