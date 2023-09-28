@@ -55,7 +55,16 @@ export const CurrentAnalysis: FC<{ studyId: string; protocolId: string }> = ({
         label: "成分",
         type: "composition",
         isDrawRoi: false,
-        isShow: true,
+        isShow: match(currentScanType)
+          .with(
+            "LeftFemur",
+            "RightFemur",
+            "BiFemur",
+            "OrthostaticSpine",
+            "FullBody",
+            () => true,
+          )
+          .otherwise(() => false),
       },
       {
         label: "AHA",

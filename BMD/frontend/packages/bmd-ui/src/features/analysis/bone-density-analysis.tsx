@@ -88,6 +88,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
           scroll={{ x: "100%", y: "calc(100vh - 85.5rem)" }}
           dataSource={data}
           columns={match(result[currentScanId]?.Kind)
+            // todo 未完成
             .with("left-femur-result", () => LeftFemurColumns)
             .with("orthostatic-spine-result", () => OrthostaticSpineColumns)
             .with("full-body-result", () => FullBodyColumns)
