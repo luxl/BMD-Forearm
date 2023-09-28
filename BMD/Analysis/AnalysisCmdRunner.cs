@@ -179,6 +179,17 @@ public class AnalysisCmdRunner
         
         // read bmd-t from cache first, if not found, do the calculation
         var (_, scanInfo) = await _getPatientScanInfo(patientId, studyId, scanId);
+        // not all scan has bmd-t chart, if no, then skip calc
+        var needCalcT = scanInfo.Type switch
+        {
+            "OrthostaticSpine" or "FullBody" or "LateralSpine" or "LeftFemur" or "RightFemur" or "BiFemur" => true,
+            _ => false,
+        };
+        if (!needCalcT)
+        {
+            return roiResult;
+        }
+        
         var cacheResult = _bmdTResultCache.Get($"{patientId}-{scanInfo.Type}");
         if (cacheResult.IsSome())
         {

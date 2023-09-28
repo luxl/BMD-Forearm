@@ -156,6 +156,7 @@ export const KidRoiSchema = z
 export const HandRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["hand-roi"]),
+    All: Point.array(),
   })
   .extend(_RoiBase.shape)
 
