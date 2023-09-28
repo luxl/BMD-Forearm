@@ -23,7 +23,7 @@ export const MiddlePointSchema = z.object({
 
 export const BmdTValueSchema = z.object({
   Label: z.number(),
-  BMD: z.number(),
+  BMD: z.number().array(),
   Xrange: z.number().array(),
   MiddlePoint: z.object({
     P1: MiddlePointSchema,
@@ -34,7 +34,6 @@ export const BmdTValueSchema = z.object({
 })
 
 export const BmdTChartResultSchema = z.object({
-  Kind: ScanTypeSchema,
   Sex: z.string(),
   SearchKey: z.string().array(),
   Weight: z.number(),
