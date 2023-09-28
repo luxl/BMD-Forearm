@@ -1,15 +1,23 @@
+use crate::controller::bmd_control::{CancelScanReq, PauseScanReq, RawImageData, StartScanReq};
+use crate::hw_comm::bmd_frames::{ReqCmd, RpCodec};
+use crate::hw_comm::rpmsg_comm::RpMsgCommunicator;
+use crate::hw_comm::{
+    DetectorControl, ReturnCode, RowScanControl, RowScanParam, ScanArmControl, ScanTableControl,
+    TubeControl,
+};
+use async_trait::async_trait;
+use futures::{SinkExt, StreamExt};
+use futures_core::Stream;
+use futures_util::AsyncReadExt;
 use std::fmt::{Display, Formatter};
 use std::pin::Pin;
-use async_trait::async_trait;
-use futures_core::Stream;
-use crate::controller::bmd_control::{CancelScanReq, PauseScanReq, RawImageData, StartScanReq};
-use crate::hw_comm::rpmsg_comm::RpMsgCommunicator;
-use crate::hw_comm::{DetectorControl, ReturnCode, ScanArmControl, RowScanControl, ScanTableControl, TubeControl, RowScanParam};
+use tokio::sync::{mpsc, oneshot};
+use tokio_util::codec::Framed;
 
 enum ScanStatus {
     Idle,
     Scanning,
-    Paused
+    Paused,
 }
 
 impl Display for ScanStatus {
@@ -17,12 +25,12 @@ impl Display for ScanStatus {
         match self {
             ScanStatus::Scanning => write!(f, "scanning"),
             ScanStatus::Idle => write!(f, "idle"),
-            ScanStatus::Paused => write!(f, "paused")
+            ScanStatus::Paused => write!(f, "paused"),
         }
     }
 }
 
-pub struct BmdDevice{
+pub struct BmdDevice {
     messenger: RpMsgCommunicator,
     scan_status: ScanStatus,
     is_emergency_stop: bool,
@@ -31,6 +39,21 @@ pub struct BmdDevice{
 impl BmdDevice {
     pub fn new() -> Self {
         todo!()
+    }
+
+    pub async fn serve(dev: &str) -> anyhow::Result<()> {
+        let port = RpMsgCommunicator::open(dev)?;
+        let (mut writer, mut reader) = Framed::new(port, RpCodec).split::<ReqCmd>();
+        // let (tx, mut rx) = mpsc::channel(16);
+        tokio::try_join!(
+            async move {
+                while let Some(msg) = reader.next().await {}
+                Result::<(), std::io::Error>::Ok(())
+            },
+            async move { Ok(()) }
+        )?;
+
+        Ok(())
     }
 }
 
@@ -96,7 +119,7 @@ impl RowScanControl for BmdDevice {
         todo!()
     }
 
-    async fn image_data(&self) -> Pin<Box<dyn Stream<Item=RawImageData>>> {
+    async fn image_data(&self) -> Pin<Box<dyn Stream<Item = RawImageData>>> {
         todo!()
     }
 

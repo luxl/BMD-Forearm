@@ -99,7 +99,7 @@ export const MiddlePointSchema = z.object({
 
 export const BmdTValueSchema = z.object({
   Label: z.number(),
-  BMD: z.number(),
+  BMD: z.number().array(),
   Xrange: z.number().array(),
   MiddlePoint: z.object({
     P1: MiddlePointSchema,
@@ -110,7 +110,6 @@ export const BmdTValueSchema = z.object({
 })
 
 export const BmdTChartResultSchema = z.object({
-  Kind: ScanTypeSchema,
   Sex: z.string(),
   SearchKey: z.string().array(),
   Weight: z.number(),
@@ -120,7 +119,7 @@ export const BmdTChartResultSchema = z.object({
 
 const _BaseResult = z.object({
   AnalysisId: z.string().uuid(),
-  BmdTChartResult: BmdTChartResultSchema.optional(),
+  BmdTChartResult: BmdTChartResultSchema.nullable().optional(),
 })
 
 export const AnalysisResultKindSchema = z.enum([
@@ -266,6 +265,10 @@ export const OrthSpinBoneDensity = z.object({
   L3L4: BoneDensityValue,
 })
 
+const HandBoneDensity = z.object({
+  All: BoneDensityValue,
+})
+
 export const EvaluationValue = z.object({
   TissuePerFat: z.number(),
   TissuePerLean: z.number(),
@@ -360,6 +363,8 @@ export const HandResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["hand-result"]),
     AnalysisId: z.string().uuid(),
+    BoneDensity: HandBoneDensity,
+    Infor: Infor,
   })
   .extend(_BaseResult.shape)
 

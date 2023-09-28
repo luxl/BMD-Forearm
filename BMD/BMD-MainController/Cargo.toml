@@ -19,10 +19,10 @@ nix = { version = "0.27.1", features = ["fs", "ioctl", "poll", "term"] }
 prost = "0.12.1"
 tokio = {version = "1.32.0", features = ["full"]}
 tokio-stream = "0.1.14"
-tonic = "0.10.0"
+tonic = "0.10.1"
 futures = "0.3.28"
 byteorder = "1.4.3"
-tokio-util = "0.7.8"
+tokio-util = {version = "0.7.9" , features = ["full"]}
 
 [build-dependencies]
-tonic-build = "0.10.0"
+tonic-build = "0.10.1"
