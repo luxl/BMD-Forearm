@@ -162,7 +162,7 @@ public record BmdTChartResult
 {
     public string Kind { get; init; }
     public string Sex { get; init; }
-    public string SearchKey { get; init; }
+    public string[] SearchKey { get; init; }
     public double Weight { get; init; }
     public int[] Tvalue { get; init; }
     public string Country => "CHINA_SFLB";

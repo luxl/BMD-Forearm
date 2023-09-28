@@ -44,7 +44,7 @@ export const BmdTChartResultSchema = z.object({
 
 const _BaseResult = z.object({
   AnalysisId: z.string().uuid(),
-  BmdTChartResult: BmdTChartResultSchema.optional(),
+  BmdTChartResult: BmdTChartResultSchema.nullable().optional(),
 })
 
 export const AnalysisResultKindSchema = z.enum([
@@ -188,6 +188,10 @@ export const OrthSpinBoneDensity = z.object({
   L3L4: BoneDensityValue,
 })
 
+const HandBoneDensity = z.object({
+  All: BoneDensityValue,
+})
+
 export const EvaluationValue = z.object({
   TissuePerFat: z.number(),
   TissuePerLean: z.number(),
@@ -282,6 +286,8 @@ export const HandResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["hand-result"]),
     AnalysisId: z.string().uuid(),
+    BoneDensity: HandBoneDensity,
+    Infor: Infor,
   })
   .extend(_BaseResult.shape)
 
