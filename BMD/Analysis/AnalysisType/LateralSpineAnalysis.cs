@@ -21,6 +21,12 @@ public record LateralSpineBoneDensity
     public BoneDensityValue B2 { get; init; }
     public BoneDensityValue B3 { get; init; }
     public BoneDensityValue B4 { get; init; }
+    public BoneDensityValue B1B2 { get; init; }
+    public BoneDensityValue B1B3 { get; init; }
+    public BoneDensityValue B1B4 { get; init; }
+    public BoneDensityValue B2B3 { get; init; }
+    public BoneDensityValue B2B4 { get; init; }
+    public BoneDensityValue B3B4 { get; init; }
 }
 
 public record LateralSpineAysResult : IAnalysisResult
