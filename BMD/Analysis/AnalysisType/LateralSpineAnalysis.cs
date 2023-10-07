@@ -15,17 +15,30 @@ public record LateralSpineFullReq : FullAnalysisRequest
     
 }
 
+public record LateralSpineBoneDensity
+{
+    public BoneDensityValue B1 { get; init; }
+    public BoneDensityValue B2 { get; init; }
+    public BoneDensityValue B3 { get; init; }
+    public BoneDensityValue B4 { get; init; }
+}
+
 public record LateralSpineAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = ResultKindTypes.LateralSpine;
     public Guid AnalysisId { get; init; }
     public BmdTChartResult? BmdTChartResult { get; init; }
+    public LateralSpineBoneDensity BoneDensity { get; init; }
 }
 
 public record LateralSpineRoi : IImageRoi
 {
     public new string Kind { get; init; } = RoiKindTypes.LateralSpine;
     public Guid RoiId { get; init; }
+    public Point[] B1 { get; init; }
+    public Point[] B2 { get; init; }
+    public Point[] B3 { get; init; }
+    public Point[] B4 { get; init; }
 }
 
 /// <summary>

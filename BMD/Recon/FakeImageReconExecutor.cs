@@ -34,6 +34,8 @@ public class FakeImageReconExecutor: IReconExecutor
     private readonly ((int, int), short[]) _forearmTsiData;
     private readonly ((int, int), short[]) _handData;
     private readonly ((int, int), short[]) _handTsiData;
+    private readonly ((int, int), short[]) _lateralSpineData;
+    private readonly ((int, int), short[]) _lateralSpineTsiData;
 
     public FakeImageReconExecutor(IServiceProvider serviceProvider, ILogger<FakeImageReconExecutor> logger, IRawDataSaver dataSaver)
     {
@@ -51,6 +53,8 @@ public class FakeImageReconExecutor: IReconExecutor
         _forearmTsiData = GetImage("Resources/FakeImages/forearm_tsi.png");
         _handData = GetImage("Resources/FakeImages/hand.png");
         _handTsiData = GetImage("Resources/FakeImages/hand_tis.png");
+        _lateralSpineData = GetImage("Resources/FakeImages/lateral_spine.png");
+        _lateralSpineTsiData = GetImage("Resources/FakeImages/lateral_spine_tis.png");
     }
 
     public async Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
@@ -107,10 +111,11 @@ public class FakeImageReconExecutor: IReconExecutor
         var templateData = scanType switch
         {
             "LeftFemur" or "RightFemur" or "BiFemur" => _femurData,
-            "OrthostaticSpine" or "LateralSpine" => _spinData,
+            "OrthostaticSpine" => _spinData,
             "FullBody" => _fullbodyData,
             "Forearm" => _forearmData,
             "Hand" => _handData,
+            "LateralSpine" => _lateralSpineData,
             _ => _femurData
         };
         var highImage = GetReconImageFromData(templateData, total, current, scanContext);
@@ -119,10 +124,11 @@ public class FakeImageReconExecutor: IReconExecutor
         var tsiTemplateData = scanType switch
         {
             "LeftFemur" or "RightFemur" or "BiFemur" => _femurTsiData,
-            "OrthostaticSpine" or "LateralSpine" => _spinData,
+            "OrthostaticSpine" => _spinData,
             "FullBody" => _fullbodyTsiData,
             "Forearm" => _forearmTsiData,
             "Hand" => _handTsiData,
+            "LateralSpine" => _lateralSpineTsiData,
             _ => _femurTsiData
         };
         var lowImage = GetReconImageFromData(tsiTemplateData, total, current, scanContext);
