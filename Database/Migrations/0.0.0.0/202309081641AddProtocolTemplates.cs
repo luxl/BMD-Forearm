@@ -11,129 +11,7 @@ namespace Database.Migrations._0._0._0._0
     [Migration(202309081641)]
     public class _202309081641AddProtocolTemplates : Migration
     {
-        private record ScanScanMode
-        {
-            public required ScanSchema.Scan Scan { get; set; }
-            public required ScanSchema.ScanMode[]? ScanMode { get; set; }
-        }
 
-        private record ProtocolScans
-        {
-            public required ProtocolSchema.Protocol Protocol { get; set; }
-            public required ScanScanMode[]? Scans { get; set; }
-        }
-
-        private void InsertProtocol(ProtocolScans protocolScans)
-        {
-            Insert
-                .IntoTable("protocol")
-                .InSchema("protocol")
-                .Row(new
-                {
-                    id = protocolScans.Protocol.Id,
-                    name = protocolScans.Protocol.Name
-                });
-
-            Insert
-                .IntoTable("protocol_template")
-                .InSchema("protocol")
-                .Row(new
-                {
-                    id = protocolScans.Protocol.Id
-                });
-
-            if (protocolScans.Scans != null)
-            {
-                int scanIndex = 0;
-                foreach (var scan in protocolScans.Scans)
-                {
-                    Insert
-                        .IntoTable("scan")
-                        .InSchema("scan")
-                        .Row(new
-                        {
-                            id = scan.Scan.Id,
-                            name = scan.Scan.Name,
-                            scan_type = scan.Scan.ScanType,
-                            scan_length_mm = scan.Scan.ScanLengthMm,
-                            scan_width_mm = scan.Scan.ScanWidthMm,
-                            table_start_position = scan.Scan.TableStartPosition,
-                            arm_start_position = scan.Scan.ArmStartPosition,
-                            final_scan_mode_id = scan.Scan.FinalScanModeId
-                        });
-
-                    Insert
-                        .IntoTable("protocol_scan")
-                        .InSchema("scan")
-                        .Row(new
-                        {
-                            scan_id = scan.Scan.Id,
-                            protocol_id = protocolScans.Protocol.Id,
-                            index = scanIndex
-                        });;
-
-                    if (scan.ScanMode != null)
-                    {
-                        foreach (var mode in scan.ScanMode)
-                        {
-                            Insert
-                                .IntoTable("scan_mode")
-                                .InSchema("scan")
-                                .Row(new
-                                {
-                                    id = mode.Id,
-                                    name = mode.Name,
-                                    tube_current_ma = mode.TubeCurrentMa,
-                                    tube_voltage_kv = mode.TubeVoltageKv
-                                });
-
-                            Insert
-                                .IntoTable("scan_scan_mode")
-                                .InSchema("scan")
-                                .Row(new
-                                {
-                                    scan_mode_id = mode.Id,
-                                    scan_id = scan.Scan.Id
-                                });
-                        }
-                    }
-                    ++scanIndex;
-                }
-            }
-        }
-        private void DropProtocol(ProtocolScans protocolScans)
-        {
-            Delete
-                .FromTable("protocol_scan").InSchema("scan")
-                .Row(new { protocol_id = protocolScans.Protocol.Id });
-
-            Delete
-                .FromTable("protocol_template").InSchema("protocol")
-                .Row(new { id = protocolScans.Protocol.Id });
-
-            Delete
-                .FromTable("protocol")
-                .InSchema("protocol")
-                .Row(new { id = protocolScans.Protocol.Id });
-
-            foreach (var scan in protocolScans.Scans ?? Array.Empty<ScanScanMode>())
-            {
-                Delete
-                    .FromTable("scan_scan_mode").InSchema("scan")
-                    .Row(new { scan_id = scan.Scan.Id });
-                Delete
-                    .FromTable("scan").InSchema("scan")
-                    .Row(new { id = scan.Scan.Id });
-
-                foreach (var mode in scan.ScanMode ?? Array.Empty<ScanSchema.ScanMode>())
-                {
-                   Delete
-                        .FromTable("scan_mode")
-                        .Row (new { id = mode.Id });
-                }
-            }
-
-        }
 
         private readonly ProtocolScans[] protocolTemplateList = {
             new ProtocolScans
@@ -852,7 +730,7 @@ namespace Database.Migrations._0._0._0._0
         {
             foreach(var template in protocolTemplateList)
             {
-                InsertProtocol(template);
+                this.InsertProtocol(template);
             }
         }
 
@@ -860,7 +738,7 @@ namespace Database.Migrations._0._0._0._0
         {
             foreach (var template in protocolTemplateList)
             {
-                DropProtocol(template);
+                this.DropProtocol(template);
             }
         }
     }
