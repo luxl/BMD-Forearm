@@ -17,7 +17,15 @@ export const ScanTypeSchema = z.enum([
 ])
 
 // 左侧股骨部位
-const LeftFemurPositionTypeEnum = z.enum(["Neck", "UpNeck", "DownNeck", "Wards", "GreaterTrochanter", "FemoralShaft", "All"])
+const LeftFemurPositionTypeEnum = z.enum([
+  "Neck",
+  "UpNeck",
+  "DownNeck",
+  "Wards",
+  "GreaterTrochanter",
+  "FemoralShaft",
+  "All",
+])
 export type LeftFemurPositionType = z.infer<typeof LeftFemurPositionTypeEnum>
 export enum LeftFemurPositionTypeMap {
   "Neck" = "颈",
@@ -30,8 +38,21 @@ export enum LeftFemurPositionTypeMap {
 }
 
 // 正位脊柱
-const OrthostaticSpinePositionTypeEnum = z.enum(["L1", "L2", "L3", "L4", "L1L2", "L1L3", "L1L4", "L2L3", "L2L4", "L3L4"])
-export type OrthostaticSpinePositionType = z.infer<typeof OrthostaticSpinePositionTypeEnum>
+const OrthostaticSpinePositionTypeEnum = z.enum([
+  "L1",
+  "L2",
+  "L3",
+  "L4",
+  "L1L2",
+  "L1L3",
+  "L1L4",
+  "L2L3",
+  "L2L4",
+  "L3L4",
+])
+export type OrthostaticSpinePositionType = z.infer<
+  typeof OrthostaticSpinePositionTypeEnum
+>
 export enum OrthostaticSpinePositionTypeMap {
   "L1" = "腰椎1",
   "L2" = "腰椎2",
@@ -46,7 +67,17 @@ export enum OrthostaticSpinePositionTypeMap {
 }
 
 // 前臂
-const ForearmPositionTypeEnum = z.enum(["RadiusUD", "UlnaUD", "Radius33", "Ulna33", "UD", "Position33", "RadiusAll", "UlnaAll", "All"])
+const ForearmPositionTypeEnum = z.enum([
+  "RadiusUD",
+  "UlnaUD",
+  "Radius33",
+  "Ulna33",
+  "UD",
+  "Position33",
+  "RadiusAll",
+  "UlnaAll",
+  "All",
+])
 export type ForearmPositionType = z.infer<typeof ForearmPositionTypeEnum>
 export enum ForearmPositionTypeMap {
   "RadiusUD" = "桡骨UD",
@@ -61,7 +92,24 @@ export enum ForearmPositionTypeMap {
 }
 
 // 全身
-const FullBodyPositionTypeEnum = z.enum(["Head", "LeftUpLimb", "LeftLeg", "LeftTrunk", "LeftWB", "RightUpLimb", "RightLeg", "RightTrunk", "RightWB", "Limb", "Leg", "Trunk", "Rib", "Pelvis", "Spline", "WB"])
+const FullBodyPositionTypeEnum = z.enum([
+  "Head",
+  "LeftUpLimb",
+  "LeftLeg",
+  "LeftTrunk",
+  "LeftWB",
+  "RightUpLimb",
+  "RightLeg",
+  "RightTrunk",
+  "RightWB",
+  "Limb",
+  "Leg",
+  "Trunk",
+  "Rib",
+  "Pelvis",
+  "Spline",
+  "WB",
+])
 export type FullBodyPositionType = z.infer<typeof FullBodyPositionTypeEnum>
 export enum FullBodyPositionTypeMap {
   "Head" = "桡骨UD",
@@ -283,8 +331,6 @@ export const LeftFemurBoneDensity = z.object({
   All: BoneDensityValue,
 })
 
-
-
 export const HipJointAxisLength = z.object({
   ComparAvg: z.number(),
   Left: z.number(),
@@ -321,6 +367,20 @@ export const OrthSpinBoneDensity = z.object({
   L2L3: BoneDensityValue,
   L2L4: BoneDensityValue,
   L3L4: BoneDensityValue,
+})
+
+// 侧位脊柱
+const LateralSpineBoneDensity = z.object({
+  B1: BoneDensityValue,
+  B2: BoneDensityValue,
+  B3: BoneDensityValue,
+  B4: BoneDensityValue,
+  B1B2: BoneDensityValue,
+  B1B3: BoneDensityValue,
+  B1B4: BoneDensityValue,
+  B2B3: BoneDensityValue,
+  B2B4: BoneDensityValue,
+  B3B4: BoneDensityValue,
 })
 
 const HandBoneDensity = z.object({
@@ -407,6 +467,7 @@ export const LateralSpineResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["lateral-spine-result"]),
     AnalysisId: z.string().uuid(),
+    BoneDensity: LateralSpineBoneDensity,
   })
   .extend(_BaseResult.shape)
 

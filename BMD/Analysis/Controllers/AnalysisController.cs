@@ -21,6 +21,13 @@ public record ParamAysReq
     public ImageMask? ImageMask;
 }
 
+public record SaveAysResultReq
+{
+    public IImageRoi? ImageRoi;
+    public ImageMask? ImageMask;
+    public IAnalysis AnalysisResult;
+}
+
 [ApiController]
 [Route("/api/analysis")]
 public class AnalysisController: ControllerBase
@@ -139,7 +146,7 @@ public class AnalysisController: ControllerBase
 
         if (aysReq.ImageRoi is null)
         {
-            throw new Exception("mage-roi must exist to start analysis");
+            throw new Exception("image-roi must exist to start analysis");
         }
         
         var maskAndRoi = new ImageMaskAndRoi
@@ -149,6 +156,18 @@ public class AnalysisController: ControllerBase
         };
         var req = await GetParamReqByScan(patientId, studyId, scanId, analysisId, maskAndRoi, scanType, token);
         return await _analysisScheduler.StartAnalysis(req);
+    }
+    
+    // 保存分析结果(update or insert db, not insert, at most one analysis per scan),
+    // RequestBody中的参数 mask(可能为空), roi, analysis-result
+    [HttpPost("{analysisId:guid}/scan/{scanId:guid}/save")]
+    public async Task SaveAnalysisResult(Guid analysisId, Guid scanId, CancellationToken token)
+    {
+        // 参考 StartParamAnalysis 方法中的方式，通过MessagePack读取到对应的值，将其插入到数据库中
+        var saveReq = await MessagePackSerializer.DeserializeAsync<SaveAysResultReq>(Request.Body,
+            MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
+        
+        // todo
     }
     
     // 结束分析
