@@ -1,19 +1,19 @@
 import { z } from "zod"
 
 export const ScanTypeSchema = z.enum([
-  "AtypicalFemurFracture",
-  "BiFemur",
-  "Forearm",
-  "FullBody",
-  "Hand",
-  "Kid",
-  "LateralSpine",
-  "LeftFemur",
-  "OrthopedicHip",
-  "OrthopedicKnee",
-  "OrthostaticSpine",
-  "RightFemur",
-  "SmallAnimal",
+  "AtypicalFemurFracture",//非典型股骨
+  "BiFemur",//双股骨
+  "Forearm", //前臂分析
+  "FullBody",//全身
+  "Hand", //手臂
+  "Kid", //儿童
+  "LateralSpine", //侧位脊柱
+  "LeftFemur",//左侧股骨
+  "OrthopedicHip",//矫形髋
+  "OrthopedicKnee",//矫形膝
+  "OrthostaticSpine",//正位脊柱
+  "RightFemur", //右侧股骨
+  "SmallAnimal",//小动物
 ])
 
 // 左侧股骨部位
@@ -136,14 +136,76 @@ export type HandPositionType = z.infer<typeof FullBodyPositionTypeEnum>
 export enum HandPositionTypeMap {
   "All" = "全部",
 }
+// 侧位脊柱
+const LateralSpinePositionTypeEnum = z.enum(["B1", "B2", "B3", "B4", "B1B2", "B1B3", "B1B4", "B2B3", "B2B4", "B3B4"])
+export type LateralSpinePositionType = z.infer<typeof FullBodyPositionTypeEnum>
+export enum LateralSpinePositionTypeMap {
+  "B1" = "B1",
+  "B2" = "B2",
+  "B3" = "B3",
+  "B4" = "B4",
+  "B1B2" = "B1B2",
+  "B1B3" = "B1B3",
+  "B1B4" = "B1B4",
+  "B2B3" = "B2B3",
+  "B2B4" = "B2B4",
+  "B3B4" = "B3B4",
+}
 // todo 未完成
 
-export type AllPositionType =
-  | LeftFemurPositionType
-  | OrthostaticSpinePositionType
-  | ForearmPositionType
-  | FullBodyPositionType
-  | HandPositionType
+export type AllPositionType = LeftFemurPositionType | OrthostaticSpinePositionType | ForearmPositionType | FullBodyPositionType | HandPositionType | LateralSpinePositionType
+
+// BMD_T  部位对应 标签
+// 左侧股骨部位
+const LeftFemurBMD_TTypeEnum = z.enum(["Neck", "Wards", "GreaterTrochanter", "All"])
+export type LeftFemurBMD_TType = z.infer<typeof LeftFemurBMD_TTypeEnum>
+export enum LeftFemurBMD_T_Map {
+  "Neck" = 0,
+  "Wards" = 1,
+  "GreaterTrochanter" = 2,
+  "All" = 4,
+}
+// 正位脊柱
+const OrthostaticSpineBMD_TTypeEnum = z.enum(["L1", "L2", "L3", "L4", "L1L2", "L1L3", "L1L4", "L2L3", "L2L4", "L3L4"])
+export type OrthostaticSpineBMD_TType = z.infer<typeof OrthostaticSpineBMD_TTypeEnum>
+export enum OrthostaticSpineBMD_T_Map {
+  "L1" = 19,
+  "L2" = 20,
+  "L3" = 21,
+  "L4" = 22,
+  "L1L2" = 26,
+  "L1L3" = 27,
+  "L1L4" = 28,
+  "L2L3" = 29,
+  "L2L4" = 30,
+  "L3L4" = 31,
+}
+// 前臂
+const ForearmBMD_TTypeEnum = z.enum(["RadiusUD", "Radius33", "All"])
+export type ForearmBMD_TType = z.infer<typeof ForearmBMD_TTypeEnum>
+export enum ForearmBMD_T_Map {
+  "RadiusUD" = 1,
+  "Radius33" = 3,
+  "All" = 27,
+}
+// 全身
+const FullBodyBMD_TTypeEnum = z.enum(["All"])
+export type FullBodyBMD_TType = z.infer<typeof FullBodyBMD_TTypeEnum>
+export enum FullBodyBMD_T_Map {
+  "All" = 7
+}
+// 侧位脊柱
+const LateralSpineBMD_TTypeEnum = z.enum(["B2", "B3", "B4", "B2B3", "B3B4"])
+export type LateralSpineBMD_TType = z.infer<typeof LateralSpineBMD_TTypeEnum>
+export enum LateralSpineBMD_T_Map {
+  "B2" = 20,
+  "B3" = 21,
+  "B4" = 22,
+  "B2B3" = 29,
+  "B3B4" = 31,
+}
+// todo 未完成
+
 
 export const MiddlePointSchema = z.object({
   X: z.number(),
@@ -169,6 +231,8 @@ export const BmdTChartResultSchema = z.object({
   Tvalue: z.number().array(),
   BMD_T: BmdTValueSchema.array(),
 })
+export type BmdTValue = z.infer<typeof BmdTValueSchema>
+export type BmdTChartResult = z.infer<typeof BmdTChartResultSchema>
 
 const _BaseResult = z.object({
   AnalysisId: z.string().uuid(),

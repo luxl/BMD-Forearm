@@ -1,9 +1,9 @@
-import { FC } from "react"
+import { FollowCharts } from "@features/echarts/follow-charts"
 import style from "@styles/features/analysis/composition-ratio.module.scss"
-import csn from "classnames"
 import { Table } from "antd"
 import { ColumnsType } from "antd/es/table"
-import { CompositionCharts } from "@features/echarts/composition-charts"
+import csn from "classnames"
+import { FC } from "react"
 
 type Composition = {
   part: string
@@ -20,7 +20,7 @@ export const CompositionRatio: FC<{}> = () => {
   return (
     <div className={style.main}>
       <div className={style.echarts}>
-        <CompositionCharts />
+        <FollowCharts />
       </div>
       <div className={style.bmi}>
         <div className={style.title}>世界卫生组织BMI分类</div>
