@@ -16,11 +16,8 @@ namespace BMD.Controllers.Study
     {
         public required Guid Id { get; init; }
         public required Guid PatientId { get; init; }
-
         public byte? PatientAge { get; init; }
-
         public string? PatientSex { get; init; }
-
         //public required DataModel.Types.Patient.Sex? PatientSex { get; init; }
         public float? PatientHight { get; init; }
         public float? PatientWeight { get; init; }
@@ -31,6 +28,7 @@ namespace BMD.Controllers.Study
         public DateTimeOffset? CreatedAt { get; init; }
         public HttpProtocolScan[]? Protocols { get; init; }
     }
+
     public static class Types
     {
         public static IQueryable<HttpStudy> GetHttpStudys(this IQueryable<StudySchema.Study> studyQuery, BmdDb db, bool containScanResult)
@@ -124,7 +122,6 @@ namespace BMD.Controllers.Study
 
             return result;
         }
-
 
         public static async Task<StudySchema.Study> ToStudy(this HttpStudy study, BmdDb db, CancellationToken cancel = default)
         {

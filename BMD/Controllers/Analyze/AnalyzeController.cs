@@ -53,6 +53,15 @@ public class AnalyzeController : ControllerBase
         }
     }
 
+    //TODO
+    [HttpGet("patient/{patientId}/history")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpPatientAnalyzeHistory))]
+    public async Task<IActionResult> GetPatientAnalyzeHistory([FromRoute] Guid patientId, CancellationToken cancel)
+    {
+        var res = await db.Patient.Patients.GetHttpPatientAnalyzeHistory(patientId, db, cancel);
+        return Ok(res);
+    }
+
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpAnalyze))]
     public async Task<IActionResult> AddAnalyze([FromBody] AnalysisSchema.Analysis analysis, CancellationToken cancel)

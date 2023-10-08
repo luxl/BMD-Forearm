@@ -1,5 +1,7 @@
 ﻿using DataModel;
 using DataModel.Types;
+using LinqToDB;
+using Newtonsoft.Json.Linq;
 
 namespace BMD.Controllers.Analyze
 {
@@ -13,6 +15,20 @@ namespace BMD.Controllers.Analyze
         public string? Result { get; init; }
         public HttpAnalyzeProcess? Process { get; init; }
     }
+
+    public record SubHttpPatientAnalyzeHistory
+    {
+        public required DateTimeOffset ScanTime { get; init; }
+        public required string Type { get; init; }
+        public JObject? Result { get; init; }
+    }
+
+    public record HttpPatientAnalyzeHistory
+    {
+        public required DateTimeOffset PatientBirthday { get; init; }
+        public required SubHttpPatientAnalyzeHistory[] AnalyzeResults { get; init; }
+    }
+
     public record HttpAnalyzeProcess
     {
         public DateTimeOffset? CreatedAt { get; set; }
@@ -37,6 +53,37 @@ namespace BMD.Controllers.Analyze
                 from process in processes.DefaultIfEmpty()
                 select analysis.ToHttpAnalyze(analysisProcess == null ? null : analysisProcess.ToHttpAnalyzeProcess(process), optionalRes);
             return result;
+        }
+
+        public static async Task<HttpPatientAnalyzeHistory> GetHttpPatientAnalyzeHistory(this ITable<PatientSchema.Patient> patientTable, Guid patientId, BmdDb db, CancellationToken cancel)
+        {
+            var result = await(
+                from patient in patientTable
+                where patient.Id == patientId
+                join study in db.Study.Studies on patient.Id equals study.PatientId
+                join studyProtocol in db.Protocol.StudyProtocols on study.Id equals studyProtocol.StudyId
+                join protocolScan in db.Scan.ProtocolScans on studyProtocol.ProtocolId equals protocolScan.ProtocolId
+                join scanAnalyses in db.Analysis.ScanAnalyses on protocolScan.ScanId equals scanAnalyses.ScanId
+                join scan in db.Scan.Scans on scanAnalyses.ScanId equals scan.Id
+                join scanProcess in db.Process.ScanProcesses on scan.Id equals scanProcess.ScanId
+                join process in db.Process.Processes on scanProcess.Id equals process.Id
+                join analyzeResult in db.Analysis.AnalysisResults on scanAnalyses.AnalysisId equals analyzeResult.Id
+                select new SubHttpPatientAnalyzeHistory
+                {
+                    Type = scan.ScanType,
+                    ScanTime = process.StartTime.Value,
+                    Result = JObject.Parse(analyzeResult.Result)
+                }).ToArrayAsync(cancel);
+
+            var patientBirthday = await (
+                from patient in patientTable
+                where patient.Id == patientId
+                select patient.Birthday).SingleAsync(cancel);
+
+            return new HttpPatientAnalyzeHistory { 
+                PatientBirthday = patientBirthday,
+                AnalyzeResults = result
+            };
         }
 
         public static HttpAnalyzeProcess ToHttpAnalyzeProcess(this ProcessSchema.AnalysisProcess analyzeProcess, ProcessSchema.Process process)
