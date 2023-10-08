@@ -1,8 +1,9 @@
 import {
   CurrentAnalysisScanIdAtom,
   ResultAtom,
+  selectedRowDataAtom,
 } from "@atoms/analysis/analysis-atom"
-import { ReportCharts } from "@features/echarts/report-charts"
+import { BMDAnalysisCharts } from "@features/echarts/bmd-analysis-charts"
 import { D, O, pipe } from "@mobily/ts-belt"
 import {
   AllPositionType,
@@ -16,11 +17,12 @@ import {
   FullBodyPositionType,
 } from "@schema/analysis/analysis-result-schema"
 import style from "@styles/features/analysis/bone-density-analysis.module.scss"
+import { useSize } from "ahooks"
 import { Table } from "antd"
 import { ColumnsType } from "antd/es/table"
 import csn from "classnames"
-import { useAtomValue } from "jotai"
-import { FC, useEffect, useState } from "react"
+import { useAtom, useAtomValue } from "jotai"
+import { FC, useEffect, useMemo, useRef, useState } from "react"
 import { match } from "ts-pattern"
 
 type BoneDensity = {
@@ -32,14 +34,17 @@ type BoneDensity = {
   Tvalue: number | null
   Zvalue: number | null
 }
-type DataType = BoneDensity & {
-  key: React.Key
+export type BMDAnalysisDataType = BoneDensity & {
+  key: string
 }
 // 骨密度分析
 export const BoneDensityAnalysis: FC<{}> = () => {
   const result = useAtomValue(ResultAtom)
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
-  const [data, setData] = useState<DataType[]>([])
+  const [data, setData] = useState<BMDAnalysisDataType[]>([])
+  const [row, setRow] = useAtom(selectedRowDataAtom)
+  const chartBoxRef = useRef<HTMLDivElement>(null)
+  const size = useSize(chartBoxRef)
 
   useEffect(() => {
     const r = pipe(
@@ -49,17 +54,16 @@ export const BoneDensityAnalysis: FC<{}> = () => {
     ) as any
     if (r && r.BoneDensity) {
       let colors = [
-        "#FA9550",
-        "#FFB9B0",
-        "#B5C7FF",
-        "#B5C7FF",
-        "#B5C7FF",
-        "#B5C7FF",
-        "#92DAB2",
+        "#64CD65",
+        "#B4EEB4",
+        "#80F1F1",
+        "#FFEE8C",
+        "#F1B580",
+        "#F36F6E",
       ]
       let list = pipe(r.BoneDensity, D.keys) as AllPositionType[]
-      let data: DataType[] = list.map((s, i) => ({
-        color: colors[i] || "#FA9550",
+      let data: BMDAnalysisDataType[] = list.map((s, i) => ({
+        color: colors[i] || "",
         key: s,
         name:
           // todo 未完成
@@ -73,19 +77,54 @@ export const BoneDensityAnalysis: FC<{}> = () => {
         Tvalue: r.BoneDensity[s].Tvalue,
         Zvalue: r.BoneDensity[s].Zvalue,
       }))
+      if (data[0]) setRow(data[0])
       setData(data)
     }
   }, [result, currentScanId])
+
+  const setRowClassName = (record: BMDAnalysisDataType) => {
+    return row && row.key === record.key ? "selectedRow" : ""
+  }
+
+  const onClickRow = (record: BMDAnalysisDataType) => {
+    return {
+      onClick: () => {
+        if (row && record.key === row.key) return
+        setRow(record)
+      },
+    }
+  }
+  const isShowCharts = useMemo(() => {
+    const r = pipe(result, O.fromNullable, O.flatMap(D.get(currentScanId)))
+    return match(r?.Kind)
+      .with(
+        "orthostatic-spine-result",
+        "left-femur-result",
+        "right-femur-result",
+        "biFemur-result",
+        "full-body-result",
+        "lateral-spine-result",
+        "forearm-result",
+        () => true,
+      )
+      .otherwise(() => false)
+  }, [result, currentScanId])
+
   return (
     <div className={style.main}>
-      <div className={style.chart}>
-        <ReportCharts height="100%" width="100%" />
+      <div
+        className={csn(style.chart, isShowCharts ? "" : "hidden")}
+        ref={chartBoxRef}
+      >
+        <BMDAnalysisCharts
+          width={size ? size.width + "px" : "100%"}
+          height={size ? size.height + "px" : "100%"}
+        />
       </div>
       <div className={style.table}>
         <Table
-          rowClassName={() => "editable-row"}
           bordered
-          scroll={{ x: "100%", y: "calc(100vh - 85.5rem)" }}
+          scroll={isShowCharts ? { x: "100%", y: "calc(100vh - 85.5rem)" } : {}}
           dataSource={data}
           columns={match(result[currentScanId]?.Kind)
             // todo 未完成
@@ -98,12 +137,14 @@ export const BoneDensityAnalysis: FC<{}> = () => {
             .with("hand-result", () => HandColumns)
             .otherwise(() => LeftFemurColumns)}
           pagination={false}
+          onRow={onClickRow}
+          rowClassName={setRowClassName}
         />
       </div>
     </div>
   )
 }
-const LeftFemurColumns: ColumnsType<DataType> = [
+const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "",
     key: "color",
@@ -168,7 +209,7 @@ const LeftFemurColumns: ColumnsType<DataType> = [
     },
   },
 ]
-const OrthostaticSpineColumns: ColumnsType<DataType> = [
+const OrthostaticSpineColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "",
     key: "color",
@@ -233,7 +274,7 @@ const OrthostaticSpineColumns: ColumnsType<DataType> = [
     },
   },
 ]
-const FullBodyColumns: ColumnsType<DataType> = [
+const FullBodyColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "",
     key: "color",
@@ -298,7 +339,7 @@ const FullBodyColumns: ColumnsType<DataType> = [
     },
   },
 ]
-const ForearmColumns: ColumnsType<DataType> = [
+const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "",
     key: "color",
@@ -363,7 +404,7 @@ const ForearmColumns: ColumnsType<DataType> = [
     },
   },
 ]
-const LateralColumns: ColumnsType<DataType> = [
+const LateralColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "",
     key: "color",
@@ -410,7 +451,7 @@ const LateralColumns: ColumnsType<DataType> = [
     },
   },
 ]
-const OrthopedicKneeColumns: ColumnsType<DataType> = [
+const OrthopedicKneeColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "",
     key: "color",
@@ -457,7 +498,7 @@ const OrthopedicKneeColumns: ColumnsType<DataType> = [
     },
   },
 ]
-const HandColumns: ColumnsType<DataType> = [
+const HandColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "",
     key: "color",

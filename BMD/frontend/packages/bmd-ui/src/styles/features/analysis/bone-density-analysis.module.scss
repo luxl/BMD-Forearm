@@ -40,6 +40,14 @@
       .ant-table-container {
         border-bottom: 1px solid #f0f0f0;
       }
+      .selectedRow {
+        background: $lightMain;
+        &:hover {
+          & > td {
+            background-color: transparent !important;
+          }
+        }
+      }
     }
   }
   .followTable {
