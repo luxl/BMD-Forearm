@@ -20,7 +20,7 @@ namespace BMD.Controllers.Analyze
     {
         public required DateTimeOffset ScanTime { get; init; }
         public required string Type { get; init; }
-        public JObject? Result { get; init; }
+        public string? Result { get; init; }
     }
 
     public record HttpPatientAnalyzeHistory
@@ -72,7 +72,7 @@ namespace BMD.Controllers.Analyze
                 {
                     Type = scan.ScanType,
                     ScanTime = process.StartTime.Value,
-                    Result = JObject.Parse(analyzeResult.Result)
+                    Result = analyzeResult.Result
                 }).ToArrayAsync(cancel);
 
             var patientBirthday = await (
