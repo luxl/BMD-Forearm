@@ -160,14 +160,20 @@ public class AnalysisController: ControllerBase
     
     // 保存分析结果(update or insert db, not insert, at most one analysis per scan),
     // RequestBody中的参数 mask(可能为空), roi, analysis-result
-    [HttpPost("{analysisId:guid}/scan/{scanId:guid}/save")]
+    [HttpPost("{analysisId:guid}/scan/{scanId:guid}/operator/{}/save")]
     public async Task SaveAnalysisResult(Guid analysisId, Guid scanId, CancellationToken token)
     {
         // 参考 StartParamAnalysis 方法中的方式，通过MessagePack读取到对应的值，将其插入到数据库中
         var saveReq = await MessagePackSerializer.DeserializeAsync<SaveAysResultReq>(Request.Body,
             MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
         
-        // todo
+        // mask
+        
+        // roi
+        
+        // result
+        var rJson = JsonConvert.SerializeObject(saveReq.AnalysisResult);
+        
     }
     
     // 结束分析
