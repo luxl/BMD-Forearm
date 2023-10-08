@@ -1,16 +1,8 @@
-import { FC, useEffect, useState } from "react"
-import style from "@styles/features/analysis/bone-density-analysis.module.scss"
-import csn from "classnames"
-import EchartsModule from "@features/echarts/bone-analysis-charts"
-import { Select, Table } from "antd"
-import { ColumnsType } from "antd/es/table"
-import { DateTime } from "luxon"
-import { FollowCharts } from "@features/echarts/follow-charts"
-import { useAtomValue } from "jotai"
 import {
   CurrentAnalysisScanIdAtom,
   ResultAtom,
 } from "@atoms/analysis/analysis-atom"
+import { CompositionCharts } from "@features/echarts/composition-charts"
 import { D, O, pipe } from "@mobily/ts-belt"
 import {
   AllPositionType,
@@ -23,6 +15,13 @@ import {
   OrthostaticSpinePositionType,
   OrthostaticSpinePositionTypeMap,
 } from "@schema/analysis/analysis-result-schema"
+import style from "@styles/features/analysis/bone-density-analysis.module.scss"
+import { Select, Table } from "antd"
+import { ColumnsType } from "antd/es/table"
+import csn from "classnames"
+import { useAtomValue } from "jotai"
+import { DateTime } from "luxon"
+import { FC, useEffect, useState } from "react"
 
 type BoneDensity = {
   scanTime: DateTime
@@ -71,7 +70,7 @@ export const FollowUpComparison: FC<{}> = () => {
   return (
     <div className={style.main}>
       <div className={style.chart}>
-        <FollowCharts />
+        <CompositionCharts />
       </div>
       <div className={style.followTable}>
         <div className={csn(style.filter, "flex a-center")}>
@@ -92,14 +91,13 @@ export const FollowUpComparison: FC<{}> = () => {
               onChange={(e) => console.log(e)}
               options={[
                 { value: "1", label: "骨密度" },
-                { value: "2", label: "骨密度2" },
+                { value: "1", label: "骨密度2" },
               ]}
             />
           </div>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.title}>统计值</div>
             <Select
-              value={"1"}
               className={style.select}
               onChange={(e) => console.log(e)}
               options={[

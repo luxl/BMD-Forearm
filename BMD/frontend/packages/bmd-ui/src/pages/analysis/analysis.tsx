@@ -91,6 +91,7 @@ const ListenAysState: FC<{
 
   // init scan analysis state
   useEffect(() => {
+    message.loading({ key: "analysis", content: "分析中", duration: 0 })
     if (!currentScanId) return
     const getStatus = async () => {
       return await analysisApiClient.getStatus({
@@ -157,6 +158,7 @@ const ListenAysState: FC<{
     }
     match(item)
       .with({ Kind: "full-ays-ok" }, (vv) => {
+        message.destroy("analysis")
         initRoiMask(vv.ImageRoi, vv.ImageMask)
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
       })
@@ -170,6 +172,7 @@ const ListenAysState: FC<{
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
       })
       .with({ Kind: "full-ays-fail" }, (vv) => {
+        message.destroy("analysis")
         message.error("分析失败")
         // console.log(vv.ErrMsg)
       })

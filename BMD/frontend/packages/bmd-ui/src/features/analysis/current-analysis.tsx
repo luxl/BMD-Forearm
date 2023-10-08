@@ -116,12 +116,12 @@ export const CurrentAnalysis: FC<{ studyId: string; protocolId: string }> = ({
         style={currentType === "history-images" ? { margin: 0 } : {}}
       >
         {match(currentType)
-          .with("bone-density-analysis", () => <BoneDensityAnalysis />)
-          .with("follow-up-comparison", () => <FollowUpComparison />)
-          .with("fracture-risk", () => <FractureRisk studyId={studyId} />)
-          .with("composition", () => <CompositionRatio />)
-          .with("AHA", () => <AHA />)
-          .with("history-images", () => <HistoryImages studyId={studyId} />)
+          .with("bone-density-analysis", () => <BoneDensityAnalysis />) //骨密度分析
+          .with("follow-up-comparison", () => <FollowUpComparison />) //随访对比
+          .with("fracture-risk", () => <FractureRisk studyId={studyId} />) //骨折风险
+          .with("composition", () => <CompositionRatio />) //成分
+          .with("AHA", () => <AHA />) //aha
+          .with("history-images", () => <HistoryImages studyId={studyId} />) //历史图像
           .otherwise(() => (
             <div className={style.empty}>
               <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />

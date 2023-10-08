@@ -1,26 +1,37 @@
 import {
   CurrentAnalysisScanIdAtom,
   ResultAtom,
+  selectedRowDataAtom,
 } from "@atoms/analysis/analysis-atom"
-import { ReportCharts } from "@features/echarts/report-charts"
-import { D, O, pipe } from "@mobily/ts-belt"
+import { BMDAnalysisChartsBox } from "@features/echarts/bmd-analysis-charts"
+import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import {
   AllPositionType,
+  ForearmBMD_TType,
+  ForearmBMD_T_Map,
+  ForearmPositionType,
+  ForearmPositionTypeMap,
+  FullBodyBMD_TType,
+  FullBodyBMD_T_Map,
+  FullBodyPositionType,
+  FullBodyPositionTypeMap,
+  LateralSpineBMD_TType,
+  LateralSpineBMD_T_Map,
+  LeftFemurBMD_TType,
+  LeftFemurBMD_T_Map,
   LeftFemurPositionType,
   LeftFemurPositionTypeMap,
-  OrthostaticSpinePositionTypeMap,
-  FullBodyPositionTypeMap,
-  ForearmPositionTypeMap,
+  OrthostaticSpineBMD_TType,
+  OrthostaticSpineBMD_T_Map,
   OrthostaticSpinePositionType,
-  ForearmPositionType,
-  FullBodyPositionType,
+  OrthostaticSpinePositionTypeMap,
 } from "@schema/analysis/analysis-result-schema"
 import style from "@styles/features/analysis/bone-density-analysis.module.scss"
 import { Table } from "antd"
 import { ColumnsType } from "antd/es/table"
 import csn from "classnames"
-import { useAtomValue } from "jotai"
-import { FC, useEffect, useState } from "react"
+import { useAtom, useAtomValue } from "jotai"
+import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 
 type BoneDensity = {
@@ -32,14 +43,15 @@ type BoneDensity = {
   Tvalue: number | null
   Zvalue: number | null
 }
-type DataType = BoneDensity & {
-  key: React.Key
+export type BMDAnalysisDataType = BoneDensity & {
+  key: string
 }
 // 骨密度分析
 export const BoneDensityAnalysis: FC<{}> = () => {
   const result = useAtomValue(ResultAtom)
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
-  const [data, setData] = useState<DataType[]>([])
+  const [data, setData] = useState<BMDAnalysisDataType[]>([])
+  const [row, setRow] = useAtom(selectedRowDataAtom)
 
   useEffect(() => {
     const r = pipe(
@@ -48,44 +60,120 @@ export const BoneDensityAnalysis: FC<{}> = () => {
       O.flatMap(D.get(currentScanId)),
     ) as any
     if (r && r.BoneDensity) {
-      let colors = [
-        "#FA9550",
-        "#FFB9B0",
-        "#B5C7FF",
-        "#B5C7FF",
-        "#B5C7FF",
-        "#B5C7FF",
-        "#92DAB2",
-      ]
+      let colors = ["#F36F6E", "#F1B580", "#FFEE8C", "#B4EEB4", "#64CD65"]
       let list = pipe(r.BoneDensity, D.keys) as AllPositionType[]
-      let data: DataType[] = list.map((s, i) => ({
-        color: colors[i] || "#FA9550",
-        key: s,
-        name:
-          // todo 未完成
-          LeftFemurPositionTypeMap[s as LeftFemurPositionType] ||
-          OrthostaticSpinePositionTypeMap[s as OrthostaticSpinePositionType] ||
-          ForearmPositionTypeMap[s as ForearmPositionType] ||
-          FullBodyPositionTypeMap[s as FullBodyPositionType],
-        Area: r.BoneDensity[s].Area,
-        BMD: r.BoneDensity[s].BMD,
-        BMC: r.BoneDensity[s].BMC,
-        Tvalue: r.BoneDensity[s].Tvalue,
-        Zvalue: r.BoneDensity[s].Zvalue,
-      }))
+      let data: BMDAnalysisDataType[] = list.map((s, i) => {
+        let num = match(r.Kind)
+          .with(
+            "left-femur-result",
+            () => LeftFemurBMD_T_Map[s as LeftFemurBMD_TType],
+          )
+          .with(
+            "orthostatic-spine-result",
+            () => OrthostaticSpineBMD_T_Map[s as OrthostaticSpineBMD_TType],
+          )
+          .with("forearm-result", () => ForearmBMD_T_Map[s as ForearmBMD_TType])
+          .with(
+            "full-body-result",
+            () => FullBodyBMD_T_Map[s as FullBodyBMD_TType],
+          )
+          .with(
+            "lateral-spine-result",
+            () => LateralSpineBMD_T_Map[s as LateralSpineBMD_TType],
+          )
+          .otherwise(() => () => LeftFemurBMD_T_Map[s as LeftFemurBMD_TType])
+        let bmd = pipe(
+          result[currentScanId],
+          O.fromNullable,
+          O.flatMap(D.get("BmdTChartResult")),
+          O.flatMap((s) => s.BMD_T.filter((v) => v.Label === num)),
+          O.flatMap(A.head),
+          O.flatMap((s) => s.BMD),
+          O.getWithDefault([] as number[]),
+          F.toMutable,
+        )
+        let color = ""
+        for (let i = 0; i < bmd?.length; i++) {
+          let curr = bmd[i]
+          let next = bmd[i + 1]
+          if (bmd[0] && r.BoneDensity[s].BMD < Math.min(...bmd)) {
+            color = "#F36F6E"
+          }
+          if (r.BoneDensity[s].BMD > Math.max(...bmd)) {
+            color = "#64CD65"
+          }
+          if (r.BoneDensity[s].BMD === curr) {
+            color = colors[i] || ""
+          }
+          if (
+            curr &&
+            next &&
+            r.BoneDensity[s].BMD > curr &&
+            r.BoneDensity[s].BMD < next
+          ) {
+            color = colors[i] || ""
+          }
+        }
+        return {
+          color,
+          key: s,
+          name:
+            // todo 未完成
+            LeftFemurPositionTypeMap[s as LeftFemurPositionType] ||
+            OrthostaticSpinePositionTypeMap[
+              s as OrthostaticSpinePositionType
+            ] ||
+            ForearmPositionTypeMap[s as ForearmPositionType] ||
+            FullBodyPositionTypeMap[s as FullBodyPositionType],
+          Area: r.BoneDensity[s].Area,
+          BMD: r.BoneDensity[s].BMD,
+          BMC: r.BoneDensity[s].BMC,
+          Tvalue: r.BoneDensity[s].Tvalue,
+          Zvalue: r.BoneDensity[s].Zvalue,
+        }
+      })
+      if (data[0]) setRow(data[0])
       setData(data)
     }
   }, [result, currentScanId])
+
+  const setRowClassName = (record: BMDAnalysisDataType) => {
+    return row && row.key === record.key ? "selectedRow" : ""
+  }
+
+  const onClickRow = (record: BMDAnalysisDataType) => {
+    return {
+      onClick: () => {
+        if (row && record.key === row.key) return
+        setRow(record)
+      },
+    }
+  }
+  const isShowCharts = useMemo(() => {
+    const r = pipe(result, O.fromNullable, O.flatMap(D.get(currentScanId)))
+    return match(r?.Kind)
+      .with(
+        "orthostatic-spine-result",
+        "left-femur-result",
+        "right-femur-result",
+        "biFemur-result",
+        "full-body-result",
+        "lateral-spine-result",
+        "forearm-result",
+        () => true,
+      )
+      .otherwise(() => false)
+  }, [result, currentScanId])
+
   return (
     <div className={style.main}>
-      <div className={style.chart}>
-        <ReportCharts height="100%" width="100%" />
+      <div className={csn(isShowCharts ? "" : "hidden")}>
+        <BMDAnalysisChartsBox />
       </div>
       <div className={style.table}>
         <Table
-          rowClassName={() => "editable-row"}
           bordered
-          scroll={{ x: "100%", y: "calc(100vh - 85.5rem)" }}
+          scroll={isShowCharts ? { x: "100%", y: "calc(100vh - 84rem)" } : {}}
           dataSource={data}
           columns={match(result[currentScanId]?.Kind)
             // todo 未完成
@@ -98,12 +186,14 @@ export const BoneDensityAnalysis: FC<{}> = () => {
             .with("hand-result", () => HandColumns)
             .otherwise(() => LeftFemurColumns)}
           pagination={false}
+          onRow={onClickRow}
+          rowClassName={setRowClassName}
         />
       </div>
     </div>
   )
 }
-const LeftFemurColumns: ColumnsType<DataType> = [
+const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "",
     key: "color",
@@ -168,7 +258,7 @@ const LeftFemurColumns: ColumnsType<DataType> = [
     },
   },
 ]
-const OrthostaticSpineColumns: ColumnsType<DataType> = [
+const OrthostaticSpineColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "",
     key: "color",
@@ -233,7 +323,7 @@ const OrthostaticSpineColumns: ColumnsType<DataType> = [
     },
   },
 ]
-const FullBodyColumns: ColumnsType<DataType> = [
+const FullBodyColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "",
     key: "color",
@@ -298,7 +388,7 @@ const FullBodyColumns: ColumnsType<DataType> = [
     },
   },
 ]
-const ForearmColumns: ColumnsType<DataType> = [
+const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "",
     key: "color",
@@ -363,7 +453,7 @@ const ForearmColumns: ColumnsType<DataType> = [
     },
   },
 ]
-const LateralColumns: ColumnsType<DataType> = [
+const LateralColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "",
     key: "color",
@@ -410,7 +500,7 @@ const LateralColumns: ColumnsType<DataType> = [
     },
   },
 ]
-const OrthopedicKneeColumns: ColumnsType<DataType> = [
+const OrthopedicKneeColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "",
     key: "color",
@@ -457,7 +547,7 @@ const OrthopedicKneeColumns: ColumnsType<DataType> = [
     },
   },
 ]
-const HandColumns: ColumnsType<DataType> = [
+const HandColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "",
     key: "color",
