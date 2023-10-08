@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using BMD.Analysis.AnalysisType;
 using BMD.Image;
 using BMD.Recon;
@@ -6,6 +7,7 @@ using LinqToDB;
 using MessagePack;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
+using Storage;
 
 namespace BMD.Analysis.Controllers;
 
@@ -36,13 +38,15 @@ public class AnalysisController: ControllerBase
     private readonly BmdDb _db;
     private readonly ImageQueryService _imageQueryService;
     private readonly AnalysisScheduler _analysisScheduler;
+    private readonly IConfiguration _config;
 
-    public AnalysisController(BmdDb db, ImageQueryService imageQueryService, AnalysisScheduler analysisScheduler, ILogger<AnalysisController> logger)
+    public AnalysisController(BmdDb db, ImageQueryService imageQueryService, AnalysisScheduler analysisScheduler, ILogger<AnalysisController> logger, IConfiguration config)
     {
         _db = db;
         _imageQueryService = imageQueryService;
         _analysisScheduler = analysisScheduler;
         _logger = logger;
+        _config = config;
     }
 
     private async Task<T> _ParseAysReq<T>(Stream stream, CancellationToken token)
@@ -160,20 +164,140 @@ public class AnalysisController: ControllerBase
     
     // 保存分析结果(update or insert db, not insert, at most one analysis per scan),
     // RequestBody中的参数 mask(可能为空), roi, analysis-result
-    [HttpPost("{analysisId:guid}/scan/{scanId:guid}/operator/{}/save")]
-    public async Task SaveAnalysisResult(Guid analysisId, Guid scanId, CancellationToken token)
+    [HttpPost("{analysisId:guid}/scan/{scanId:guid}/operator/{operatorId:guid}/save")]
+    public async Task SaveAnalysisResult(Guid analysisId, Guid scanId, Guid operatorId, CancellationToken token)
     {
-        // 参考 StartParamAnalysis 方法中的方式，通过MessagePack读取到对应的值，将其插入到数据库中
-        var saveReq = await MessagePackSerializer.DeserializeAsync<SaveAysResultReq>(Request.Body,
-            MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
-        
-        // mask
-        
-        // roi
-        
-        // result
-        var rJson = JsonConvert.SerializeObject(saveReq.AnalysisResult);
-        
+        try
+        {
+            await _db.BeginTransactionAsync(token);
+            // get image id by scanId
+            var query = from resultEnergyImage in _db.Scan.ResultEnergyImages
+                join affine in _db.Image.ImageAffines on resultEnergyImage.HighEnergyImageId equals affine.Id
+                join sha in _db.Image.ImageShapes on resultEnergyImage.HighEnergyImageId equals sha.Id
+                join image in _db.Image.Images on resultEnergyImage.HighEnergyImageId equals image.Id
+                where resultEnergyImage.Id == scanId
+                select new { image, affine, sha };
+            var imageMeta = await query.SingleAsync(token);
+            var imageId = imageMeta.image.Id;
+            
+            // 参考 StartParamAnalysis 方法中的方式，通过MessagePack读取到对应的值，将其插入到数据库中
+            var saveReq = await MessagePackSerializer.DeserializeAsync<SaveAysResultReq>(Request.Body,
+                MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
+            
+            // mask
+            if (saveReq.ImageMask is not null)
+            {
+                // upload mask first
+                // mask meta is the same as its image meta
+                var maskImage = new ImageSchema.Image
+                {
+                    Id = saveReq.ImageMask.MaskId,
+                    DataType = imageMeta.image.DataType
+                };
+                var xAffine = imageMeta.affine;
+                var maskAffine = xAffine with { Id = saveReq.ImageMask.MaskId };
+                var maskShape = imageMeta.sha with { Id = saveReq.ImageMask.MaskId };
+                var storePath = _config
+                    .GetSection("Storage")
+                    .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
+                var storeDir = new DirectoryInfo(storePath);
+                
+                // delete previous mask first
+                var hasPreviousMask = await _db.Image.ImageMasks.AnyAsync(m => m.MaskId == saveReq.ImageMask.MaskId, token);
+                if (hasPreviousMask)
+                {
+                     var imageManager = LocalStorage.Image.storageManager(
+                        new IStorage.StorageManagerEnvironment(dB: _db, storageDirectory: storeDir));
+                     await imageManager.Delete.DeleteByIdAsync(saveReq.ImageMask.MaskId, token);
+                }
+                
+                var localStorage = new LocalStorage.LocalStorage(
+                    new(
+                        dB: _db,
+                        storageDirectory: storeDir
+                    ));
+                // upload mask, mask image id equals mask id
+                var hs = MemoryMarshal.Cast<short, byte>(saveReq.ImageMask.Data.AsSpan()).ToArray();
+                await localStorage.SubTodayDateDirectory().SubDirectory("image").Storage.Image.Save.SaveImageAsync(new(
+                    imageMeta: new IStorage.Image.ImageMeta(maskImage, maskAffine, maskShape),
+                    imageBlobParameters: new(
+                        dataStream: new MemoryStream(hs),
+                        blob: new(
+                            id: saveReq.ImageMask.MaskId,
+                            blobType: DataModel.Types.Blob.BlobType.HQLImage,
+                            description: "ImageMask"
+                        )
+                    )
+                ), new CancellationToken());
+
+                await _db.Image.ImageMasks.InsertOrUpdateAsync(() => new ImageSchema.ImageMask
+                {
+                    MaskId = saveReq.ImageMask.MaskId,
+                    ImageId = imageId
+                }, prev => new ImageSchema.ImageMask
+                {
+                    MaskId = saveReq.ImageMask.MaskId,
+                    ImageId = imageId
+                }, token);
+            }
+            
+            // roi
+            var roiJson = JsonConvert.SerializeObject(saveReq.ImageRoi);
+            await _db.Image.ImageRois.InsertOrUpdateAsync(() => new ImageSchema.ImageRoi
+            {
+                Id = imageId,
+                RoiType = "Test",
+                Roi = roiJson
+            }, prev => new ImageSchema.ImageRoi
+            {
+                Id = imageId,
+                RoiType = prev.RoiType,
+                Roi = roiJson
+            }, token);
+            
+            // result
+            var rJson = JsonConvert.SerializeObject(saveReq.AnalysisResult);
+            await _db.Analysis.Analyses.InsertOrUpdateAsync(() => new AnalysisSchema.Analysis
+            {
+                Id = analysisId,
+                OperatorId = operatorId,
+                Type = "Test"
+            }, prev => new AnalysisSchema.Analysis
+            {
+                Id = prev.Id,
+                OperatorId = operatorId,
+                Type = prev.Type
+            }, token);
+            
+            await _db.Analysis.AnalysisResults.InsertOrUpdateAsync(() => new AnalysisSchema.AnalysisResult
+            {
+                Id = analysisId,
+                Result = rJson
+            },
+            prev => new AnalysisSchema.AnalysisResult
+            {
+                Id = prev.Id,
+                Result = rJson
+            }, token);
+            
+            await _db.Analysis.ScanAnalyses.InsertOrUpdateAsync(() => new AnalysisSchema.ScanAnalysis
+            {
+                AnalysisId = analysisId,
+                ScanId = scanId,
+            }, prev => new AnalysisSchema.ScanAnalysis
+            {
+                AnalysisId = prev.AnalysisId,
+                ScanId = scanId
+            }, token);
+
+            await _db.CommitTransactionAsync(token);
+        }
+        catch (Exception e)
+        {
+            await _db.DisposeTransactionAsync();
+            throw new Exception("save analysis result to database failed", e);
+        }
+
     }
     
     // 结束分析
