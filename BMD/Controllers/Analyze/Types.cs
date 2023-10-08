@@ -1,6 +1,7 @@
 ﻿using DataModel;
 using DataModel.Types;
 using LinqToDB;
+using Newtonsoft.Json.Linq;
 
 namespace BMD.Controllers.Analyze
 {
@@ -19,7 +20,7 @@ namespace BMD.Controllers.Analyze
     {
         public required DateTimeOffset ScanTime { get; init; }
         public required string Type { get; init; }
-        public string? Result { get; init; }
+        public JObject? Result { get; init; }
     }
 
     public record HttpPatientAnalyzeHistory
@@ -71,7 +72,7 @@ namespace BMD.Controllers.Analyze
                 {
                     Type = scan.ScanType,
                     ScanTime = process.StartTime.Value,
-                    Result = analyzeResult.Result
+                    Result = JObject.Parse(analyzeResult.Result)
                 }).ToArrayAsync(cancel);
 
             var patientBirthday = await (
