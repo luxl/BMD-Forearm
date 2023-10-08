@@ -1,3 +1,27 @@
+import IconImg from "@assets/imgs/echarts/echarts-icon.png"
+import {
+  CurrentAnalysisScanIdAtom,
+  ResultAtom,
+  currentAnalysisPatientAtom,
+  selectedRowDataAtom,
+} from "@atoms/analysis/analysis-atom"
+import { A, D, F, O, S, pipe } from "@mobily/ts-belt"
+import {
+  BmdTChartResult,
+  BmdTValue,
+  ForearmBMD_TType,
+  ForearmBMD_T_Map,
+  FullBodyBMD_TType,
+  FullBodyBMD_T_Map,
+  LateralSpineBMD_TType,
+  LateralSpineBMD_T_Map,
+  LeftFemurBMD_TType,
+  LeftFemurBMD_T_Map,
+  LeftFemurPositionType,
+  OrthostaticSpineBMD_TType,
+  OrthostaticSpineBMD_T_Map,
+} from "@schema/analysis/analysis-result-schema"
+import { useSize } from "ahooks"
 import {
   LineChart,
   LineSeriesOption,
@@ -14,25 +38,9 @@ import {
 import * as echarts from "echarts/core"
 import { UniversalTransition } from "echarts/features"
 import { CanvasRenderer } from "echarts/renderers"
-import { FC, useEffect, useMemo, useRef } from "react"
-import IconImg from "@assets/imgs/echarts/echarts-icon.png"
-import {
-  CurrentAnalysisScanIdAtom,
-  ResultAtom,
-  currentAnalysisPatientAtom,
-  selectedRowDataAtom,
-} from "@atoms/analysis/analysis-atom"
 import { useAtom, useAtomValue } from "jotai"
-import { A, D, F, O, pipe } from "@mobily/ts-belt"
-import {
-  BmdTChartResult,
-  FullBodyBMD_T_Map,
-  LateralSpineBMD_T_Map,
-  LeftFemurBMD_T_Map,
-  LeftFemurPositionType,
-  OrthostaticSpineBMD_T_Map,
-} from "@schema/analysis/analysis-result-schema"
 import { DateTime } from "luxon"
+import { FC, useEffect, useMemo, useRef } from "react"
 import { match } from "ts-pattern"
 
 echarts.use([
@@ -51,10 +59,12 @@ type EChartsOption = echarts.ComposeOption<
   ScatterSeriesOption | LineSeriesOption
 >
 
-export const BMDAnalysisCharts: FC<{ width: string; height: string }> = ({
-  width,
-  height,
-}) => {
+export const BMDAnalysisCharts: FC<{
+  width: string
+  height: string
+  bmdTChart: BmdTChartResult | undefined
+  bmd: BmdTValue | undefined
+}> = ({ width, height, bmdTChart, bmd }) => {
   const chartRef = useRef<HTMLDivElement>(null)
   const result = useAtomValue(ResultAtom)
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
@@ -78,39 +88,16 @@ export const BMDAnalysisCharts: FC<{ width: string; height: string }> = ({
       .otherwise(() => 0)
   }, [patient])
 
-  const bmdTChart = pipe(
-    result[currentScanId],
-    O.fromNullable,
-    O.flatMap(D.get("BmdTChartResult")),
-    F.toMutable,
-  )
   const type = pipe(
     result[currentScanId],
     O.fromNullable,
     O.flatMap(D.get("Kind")),
     F.toMutable,
   )
-  let bmd = pipe(
-    bmdTChart,
-    O.fromNullable,
-    O.flatMap(D.get("BMD_T")),
-    O.flatMap((s) => {
-      // todo 未完成
-      let num = match(type)
-        .with("left-femur-result", () => LeftFemurBMD_T_Map[row.key])
-        .with(
-          "orthostatic-spine-result",
-          () => OrthostaticSpineBMD_T_Map[row.key],
-        )
-        .with("forearm-result", () => ForearmBMD_T_Map[row.key])
-        .with("full-body-result", () => FullBodyBMD_T_Map[row.key])
-        .with("lateral-spine-result", () => LateralSpineBMD_T_Map[row.key])
-        .otherwise(() => {})
-      return s.filter((v) => v.Label === num)
-    }),
-    O.flatMap(A.head),
-    F.toMutable,
-  )
+
+  let difference = useMemo(() => {
+    return bmd && bmd.BMD[1] && bmd.BMD[0] ? bmd.BMD[1] - bmd.BMD[0] : 0
+  }, [bmd])
 
   let middlePoint = pipe(
     bmd?.MiddlePoint,
@@ -122,25 +109,65 @@ export const BMDAnalysisCharts: FC<{ width: string; height: string }> = ({
     bmd?.MiddlePoint,
     O.fromNullable,
     O.flatMap(D.values),
-    O.map((s) => s.map((v) => [v.X, v.Y + 1])),
+    O.map((s) => s.map((v) => [v.X, v.Y + difference])),
   )
   let lowPoint = pipe(
     bmd?.MiddlePoint,
     O.fromNullable,
     O.flatMap(D.values),
-    O.map((s) => s.map((v) => [v.X, v.Y - 1])),
+    O.map((s) => s.map((v) => [v.X, v.Y - difference])),
   )
+  let colors = ["#F36F6E", "#F1B580", "#FFEE8C", "#B4EEB4", "#64CD65"]
+
+  let tValueData = useMemo(() => {
+    let list = []
+    let tValue = bmdTChart?.Tvalue || []
+    for (let i = 0; i < tValue.length; i++) {
+      let next = i + 1
+      // @ts-ignore
+      if (tValue.includes(tValue[next]))
+        list.push([
+          {
+            yAxis: tValue[i],
+            label: {
+              show: true,
+              position: i == 0 ? "insideBottomLeft" : "insideLeft",
+            },
+            itemStyle: {
+              color: colors[i] || "#64CD65",
+              opacity: 1,
+            },
+          },
+          {
+            yAxis: tValue[next],
+          },
+        ])
+    }
+    return list
+  }, [bmdTChart])
 
   let option: EChartsOption
+  // @ts-ignore
   option = useMemo(() => {
     return {
-      title: {
-        text: "骨密度仪参考：" + row.name,
-        left: "center",
-        textStyle: {
-          fontSize: 12,
+      title: [
+        {
+          text: "骨密度仪参考：" + row.name,
+          left: "center",
+          textStyle: {
+            fontSize: 14,
+          },
         },
-      },
+        {
+          text: "年龄（岁）",
+          left: "center",
+          bottom: -2,
+          textStyle: {
+            fontSize: 12,
+            fontWeight: "400",
+          },
+        },
+      ],
       tooltip: {
         show: false,
         trigger: "axis",
@@ -149,8 +176,8 @@ export const BMDAnalysisCharts: FC<{ width: string; height: string }> = ({
         },
       },
       xAxis: {
-        min: bmd?.Xrange[0],
-        max: bmd?.Xrange[1],
+        min: bmd?.Xrange[0] || 20,
+        max: bmd?.Xrange[1] || 100,
         type: "value",
         nameLocation: "middle",
         position: "bottom",
@@ -168,9 +195,9 @@ export const BMDAnalysisCharts: FC<{ width: string; height: string }> = ({
         },
       },
       grid: {
-        left: "40px",
-        right: "20px",
-        bottom: "20px",
+        left: "50px",
+        right: "30px",
+        bottom: "40px",
         top: "45px",
       },
       yAxis: [
@@ -178,8 +205,12 @@ export const BMDAnalysisCharts: FC<{ width: string; height: string }> = ({
         {
           name: "BMD(g/cm2)",
           nameTextStyle: {
-            fontSize: 8,
+            fontSize: 12,
           },
+          min: bmd ? Math.min(...bmd.BMD) : 0,
+          max: bmd ? Math.max(...bmd.BMD) : 0,
+          splitNumber: bmd?.BMD.length,
+          interval: bmd ? difference : 1,
           type: "value",
           splitLine: {
             show: false,
@@ -195,23 +226,25 @@ export const BMDAnalysisCharts: FC<{ width: string; height: string }> = ({
           },
           boundaryGap: false,
           data: bmd?.BMD,
+          axisLabel: {
+            formatter: (value: number) => {
+              return value.toFixed(3)
+            },
+          },
         },
         {
           name: "YA T值",
           nameTextStyle: {
-            fontSize: 8,
+            fontSize: 12,
           },
           data: bmdTChart?.Tvalue,
-          min: -5,
-          max: 2,
+          min: bmdTChart ? Math.min(...bmdTChart.Tvalue) : -5,
+          max: bmdTChart ? Math.max(...bmdTChart.Tvalue) : 2,
+          splitNumber: bmd?.BMD.length,
           type: "value",
           position: "right",
           splitLine: {
             show: false,
-          },
-          minorTick: {
-            show: true,
-            splitNumber: 2,
           },
         },
       ],
@@ -256,88 +289,7 @@ export const BMDAnalysisCharts: FC<{ width: string; height: string }> = ({
               color: "#333",
               fontSize: 10,
             },
-            data: [
-              [
-                {
-                  yAxis: -5,
-                  label: {
-                    show: true,
-                    position: "insideBottomLeft",
-                  },
-                  itemStyle: {
-                    color: "#F36F6E",
-                    opacity: 1,
-                  },
-                },
-                {
-                  yAxis: -4,
-                },
-              ],
-              [
-                {
-                  yAxis: -4,
-                  label: {
-                    show: true,
-                    position: "insideLeft",
-                  },
-                  itemStyle: {
-                    color: "#F1B580",
-                    opacity: 1,
-                  },
-                },
-                {
-                  yAxis: -3,
-                },
-              ],
-              [
-                {
-                  yAxis: -3,
-                  label: {
-                    show: true,
-                    position: "insideLeft",
-                  },
-                  itemStyle: {
-                    color: "#FFEE8C",
-                    opacity: 1,
-                  },
-                },
-                {
-                  yAxis: -2,
-                },
-              ],
-              [
-                {
-                  yAxis: -2,
-                  label: {
-                    show: true,
-                    position: "insideLeft",
-                  },
-                  itemStyle: {
-                    color: "#B4EEB4",
-                    opacity: 1,
-                  },
-                },
-                {
-                  yAxis: -1,
-                },
-              ],
-              [
-                {
-                  yAxis: -1,
-                  label: {
-                    show: true,
-                    position: "insideTopLeft",
-                  },
-                  itemStyle: {
-                    color: "#64CD65",
-                    opacity: 1,
-                  },
-                },
-                {
-                  yAxis: 2,
-                },
-              ],
-            ],
+            data: tValueData,
           },
         },
         {
@@ -351,6 +303,7 @@ export const BMDAnalysisCharts: FC<{ width: string; height: string }> = ({
       ],
     }
   }, [row])
+
   useEffect(() => {
     let chart: echarts.ECharts | undefined
     if (chartRef.current) {
@@ -364,13 +317,14 @@ export const BMDAnalysisCharts: FC<{ width: string; height: string }> = ({
       chart?.dispose()
       window.removeEventListener("resize", resizeChart)
     }
-  }, [currentScanId, width])
+  }, [currentScanId, height, width])
+
   useEffect(() => {
     if (chartRef.current) {
       const chart = echarts.getInstanceByDom(chartRef.current)
       if (chart) chart.setOption(option)
     }
-  }, [option, width])
+  }, [option, height, width])
 
   return (
     <div
@@ -380,5 +334,73 @@ export const BMDAnalysisCharts: FC<{ width: string; height: string }> = ({
       }}
       ref={chartRef}
     ></div>
+  )
+}
+export const BMDAnalysisChartsBox: FC<{}> = ({}) => {
+  const chartBoxRef = useRef<HTMLDivElement>(null)
+  const size = useSize(chartBoxRef)
+  const result = useAtomValue(ResultAtom)
+  const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
+  const [row, setRow] = useAtom(selectedRowDataAtom)
+
+  const bmdTChart = pipe(
+    result[currentScanId],
+    O.fromNullable,
+    O.flatMap(D.get("BmdTChartResult")),
+    F.toMutable,
+  )
+  const type = pipe(
+    result[currentScanId],
+    O.fromNullable,
+    O.flatMap(D.get("Kind")),
+    F.toMutable,
+  )
+  let bmd = pipe(
+    bmdTChart,
+    O.fromNullable,
+    O.flatMap(D.get("BMD_T")),
+    O.flatMap((s) => {
+      // todo 未完成
+      let num = match(type)
+        .with(
+          "left-femur-result",
+          () => LeftFemurBMD_T_Map[row.key as LeftFemurBMD_TType],
+        )
+        .with(
+          "orthostatic-spine-result",
+          () => OrthostaticSpineBMD_T_Map[row.key as OrthostaticSpineBMD_TType],
+        )
+        .with(
+          "forearm-result",
+          () => ForearmBMD_T_Map[row.key as ForearmBMD_TType],
+        )
+        .with(
+          "full-body-result",
+          () => FullBodyBMD_T_Map[row.key as FullBodyBMD_TType],
+        )
+        .with(
+          "lateral-spine-result",
+          () => LateralSpineBMD_T_Map[row.key as LateralSpineBMD_TType],
+        )
+        .otherwise(
+          () => () => LeftFemurBMD_T_Map[row.key as LeftFemurBMD_TType],
+        )
+      return s.filter((v) => v.Label === num)
+    }),
+    O.flatMap(A.head),
+    F.toMutable,
+  )
+  return (
+    <div
+      ref={chartBoxRef}
+      style={bmd ? { height: "20vh" } : { height: "0", overflow: "hidden" }}
+    >
+      <BMDAnalysisCharts
+        bmd={bmd || undefined}
+        bmdTChart={bmdTChart || undefined}
+        width={size ? size.width + "px" : "100%"}
+        height={size ? size.height + "px" : "100%"}
+      />
+    </div>
   )
 }

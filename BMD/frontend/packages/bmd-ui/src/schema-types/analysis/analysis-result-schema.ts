@@ -157,6 +157,8 @@ export type AllPositionType = LeftFemurPositionType | OrthostaticSpinePositionTy
 
 // BMD_T  部位对应 标签
 // 左侧股骨部位
+const LeftFemurBMD_TTypeEnum = z.enum(["Neck", "Wards", "GreaterTrochanter", "All"])
+export type LeftFemurBMD_TType = z.infer<typeof LeftFemurBMD_TTypeEnum>
 export enum LeftFemurBMD_T_Map {
   "Neck" = 0,
   "Wards" = 1,
@@ -164,6 +166,8 @@ export enum LeftFemurBMD_T_Map {
   "All" = 4,
 }
 // 正位脊柱
+const OrthostaticSpineBMD_TTypeEnum = z.enum(["L1", "L2", "L3", "L4", "L1L2", "L1L3", "L1L4", "L2L3", "L2L4", "L3L4"])
+export type OrthostaticSpineBMD_TType = z.infer<typeof OrthostaticSpineBMD_TTypeEnum>
 export enum OrthostaticSpineBMD_T_Map {
   "L1" = 19,
   "L2" = 20,
@@ -177,16 +181,22 @@ export enum OrthostaticSpineBMD_T_Map {
   "L3L4" = 31,
 }
 // 前臂
+const ForearmBMD_TTypeEnum = z.enum(["RadiusUD", "Radius33", "All"])
+export type ForearmBMD_TType = z.infer<typeof ForearmBMD_TTypeEnum>
 export enum ForearmBMD_T_Map {
   "RadiusUD" = 1,
   "Radius33" = 3,
   "All" = 27,
 }
 // 全身
+const FullBodyBMD_TTypeEnum = z.enum(["All"])
+export type FullBodyBMD_TType = z.infer<typeof FullBodyBMD_TTypeEnum>
 export enum FullBodyBMD_T_Map {
   "All" = 7
 }
 // 侧位脊柱
+const LateralSpineBMD_TTypeEnum = z.enum(["B2", "B3", "B4", "B2B3", "B3B4"])
+export type LateralSpineBMD_TType = z.infer<typeof LateralSpineBMD_TTypeEnum>
 export enum LateralSpineBMD_T_Map {
   "B2" = 20,
   "B3" = 21,
@@ -221,6 +231,7 @@ export const BmdTChartResultSchema = z.object({
   Tvalue: z.number().array(),
   BMD_T: BmdTValueSchema.array(),
 })
+export type BmdTValue = z.infer<typeof BmdTValueSchema>
 export type BmdTChartResult = z.infer<typeof BmdTChartResultSchema>
 
 const _BaseResult = z.object({
