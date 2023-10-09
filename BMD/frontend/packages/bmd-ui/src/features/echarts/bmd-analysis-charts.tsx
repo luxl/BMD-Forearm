@@ -1,6 +1,7 @@
 import IconImg from "@assets/imgs/echarts/echarts-icon.png"
 import {
   CurrentAnalysisScanIdAtom,
+  CurrentAnalysisScanTypeAtom,
   ResultAtom,
   currentAnalysisPatientAtom,
   selectedRowDataAtom,
@@ -20,6 +21,8 @@ import {
   LeftFemurPositionType,
   OrthostaticSpineBMD_TType,
   OrthostaticSpineBMD_T_Map,
+  ScanType,
+  ScanTypeMap,
 } from "@schema/analysis/analysis-result-schema"
 import { useSize } from "ahooks"
 import {
@@ -342,6 +345,7 @@ export const BMDAnalysisChartsBox: FC<{}> = ({}) => {
   const result = useAtomValue(ResultAtom)
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
   const [row, setRow] = useAtom(selectedRowDataAtom)
+  const currentScanType = useAtomValue(CurrentAnalysisScanTypeAtom)
 
   const bmdTChart = pipe(
     result[currentScanId],
@@ -364,6 +368,14 @@ export const BMDAnalysisChartsBox: FC<{}> = ({}) => {
       let num = match(type)
         .with(
           "left-femur-result",
+          () => LeftFemurBMD_T_Map[row.key as LeftFemurBMD_TType],
+        )
+        .with(
+          "right-femur-result",
+          () => LeftFemurBMD_T_Map[row.key as LeftFemurBMD_TType],
+        )
+        .with(
+          "biFemur-result",
           () => LeftFemurBMD_T_Map[row.key as LeftFemurBMD_TType],
         )
         .with(
@@ -391,16 +403,43 @@ export const BMDAnalysisChartsBox: FC<{}> = ({}) => {
     F.toMutable,
   )
   return (
-    <div
-      ref={chartBoxRef}
-      style={bmd ? { height: "20vh" } : { height: "0", overflow: "hidden" }}
-    >
-      <BMDAnalysisCharts
-        bmd={bmd || undefined}
-        bmdTChart={bmdTChart || undefined}
-        width={size ? size.width + "px" : "100%"}
-        height={size ? size.height + "px" : "100%"}
-      />
+    <div>
+      <div
+        className="flex a-center j-center"
+        style={
+          !bmdTChart || !bmd
+            ? {
+                height: "20vh",
+                background: "#F3F3F3",
+                color: "rgba(0, 0, 0, 0.26)",
+              }
+            : { overflow: "hidden", height: 0 }
+        }
+      >
+        这里是提示：
+        {!bmdTChart
+          ? ScanTypeMap[currentScanType as ScanType]
+          : !bmd
+          ? row.name
+          : ""}
+        无参考数据中国参考人群不支持
+        {!bmdTChart
+          ? ScanTypeMap[currentScanType as ScanType]
+          : !bmd
+          ? row.name
+          : ""}
+      </div>
+      <div
+        ref={chartBoxRef}
+        style={bmd ? { height: "20vh" } : { height: "0", overflow: "hidden" }}
+      >
+        <BMDAnalysisCharts
+          bmd={bmd || undefined}
+          bmdTChart={bmdTChart || undefined}
+          width={size ? size.width + "px" : "100%"}
+          height={size ? size.height + "px" : "100%"}
+        />
+      </div>
     </div>
   )
 }

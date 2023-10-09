@@ -127,6 +127,7 @@ const ListenAysState: FC<{
     })
     return () => {
       r.unsubscribe()
+      message.destroy("analysis")
     }
   }, [currentScanId])
 

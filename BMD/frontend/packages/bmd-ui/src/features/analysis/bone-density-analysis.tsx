@@ -17,6 +17,8 @@ import {
   FullBodyPositionTypeMap,
   LateralSpineBMD_TType,
   LateralSpineBMD_T_Map,
+  LateralSpinePositionType,
+  LateralSpinePositionTypeMap,
   LeftFemurBMD_TType,
   LeftFemurBMD_T_Map,
   LeftFemurPositionType,
@@ -66,6 +68,14 @@ export const BoneDensityAnalysis: FC<{}> = () => {
         let num = match(r.Kind)
           .with(
             "left-femur-result",
+            () => LeftFemurBMD_T_Map[s as LeftFemurBMD_TType],
+          )
+          .with(
+            "right-femur-result",
+            () => LeftFemurBMD_T_Map[s as LeftFemurBMD_TType],
+          )
+          .with(
+            "bif-femur-result",
             () => LeftFemurBMD_T_Map[s as LeftFemurBMD_TType],
           )
           .with(
@@ -123,6 +133,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
               s as OrthostaticSpinePositionType
             ] ||
             ForearmPositionTypeMap[s as ForearmPositionType] ||
+            LateralSpinePositionTypeMap[s as LateralSpinePositionType] ||
             FullBodyPositionTypeMap[s as FullBodyPositionType],
           Area: r.BoneDensity[s].Area,
           BMD: r.BoneDensity[s].BMD,
@@ -151,6 +162,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
       },
     }
   }
+
   const isShowCharts = useMemo(() => {
     const r = pipe(result, O.fromNullable, O.flatMap(D.get(currentScanId)))
     return match(r?.Kind)
@@ -175,18 +187,18 @@ export const BoneDensityAnalysis: FC<{}> = () => {
       <div className={style.table}>
         <Table
           bordered
-          scroll={isShowCharts ? { x: "100%", y: "calc(100vh - 84rem)" } : {}}
+          scroll={isShowCharts ? { x: "100%", y: "calc(100vh - 86.5rem)" } : {}}
           dataSource={data}
           columns={match(result[currentScanId]?.Kind)
             // todo 未完成
             .with("left-femur-result", () => LeftFemurColumns)
+            .with("right-femur-result", () => LeftFemurColumns)
             .with("orthostatic-spine-result", () => OrthostaticSpineColumns)
             .with("full-body-result", () => FullBodyColumns)
             .with("forearm-result", () => ForearmColumns)
             .with("lateral-spine-result", () => LateralColumns)
             .with("orthopedic-knee-result", () => OrthopedicKneeColumns)
-            .with("hand-result", () => HandColumns)
-            .otherwise(() => LeftFemurColumns)}
+            .otherwise(() => OtherColumns)}
           pagination={false}
           onRow={onClickRow}
           rowClassName={setRowClassName}
@@ -200,7 +212,7 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "",
     key: "color",
     dataIndex: "color",
-    width: 28,
+    width: 36,
     render: (color) => {
       return (
         <div className={csn(style.color)} style={{ background: color }}></div>
@@ -210,15 +222,13 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "区域",
     dataIndex: "name",
-    width: 100,
+    width: 80,
     key: "name",
-    align: "center",
   },
   {
     title: "BMD（g/cm²）",
     dataIndex: "BMD",
     key: "BMD",
-    align: "right",
     render: (BMD) => {
       return <div>{Math.round(BMD * 1000) / 1000 || "-"}</div>
     },
@@ -227,7 +237,6 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "BMC（g）",
     dataIndex: "BMC",
     key: "BMC",
-    align: "right",
     render: (BMC) => {
       return <div>{Math.round(BMC * 1000) / 1000 || "-"}</div>
     },
@@ -236,25 +245,25 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "面积（cm²）",
     dataIndex: "Area",
     key: "Area",
-    align: "right",
     render: (area) => {
       return <div>{Math.round(area * 1000) / 1000 || "-"}</div>
     },
   },
   {
     title: "T值",
+    width: 80,
     dataIndex: "Tvalue",
     key: "Tvalue",
-    align: "right",
+
     render: (t) => {
       return <div>{Math.round(t * 100) / 100 || "-"}</div>
     },
   },
   {
     title: "Z值",
+    width: 80,
     dataIndex: "Zvalue",
     key: "Zvalue",
-    align: "right",
     render: (z) => {
       return <div>{Math.round(z * 100) / 100 || "-"}</div>
     },
@@ -265,7 +274,7 @@ const OrthostaticSpineColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "",
     key: "color",
     dataIndex: "color",
-    width: 28,
+    width: 36,
     render: (color) => {
       return (
         <div className={csn(style.color)} style={{ background: color }}></div>
@@ -274,16 +283,14 @@ const OrthostaticSpineColumns: ColumnsType<BMDAnalysisDataType> = [
   },
   {
     title: "区域",
-    width: 100,
+    width: 80,
     dataIndex: "name",
     key: "name",
-    align: "center",
   },
   {
     title: "骨密度值（g/cm²）",
     dataIndex: "BMD",
     key: "BMD",
-    align: "right",
     render: (BMD) => {
       return <div>{Math.round(BMD * 1000) / 1000 || "-"}</div>
     },
@@ -292,7 +299,6 @@ const OrthostaticSpineColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "BMC（g）",
     dataIndex: "BMC",
     key: "BMC",
-    align: "right",
     render: (BMC) => {
       return <div>{Math.round(BMC * 1000) / 1000 || "-"}</div>
     },
@@ -301,25 +307,25 @@ const OrthostaticSpineColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "面积（cm²）",
     dataIndex: "Area",
     key: "Area",
-    align: "right",
     render: (area) => {
       return <div>{Math.round(area * 1000) / 1000 || "-"}</div>
     },
   },
   {
     title: "T值",
+    width: 80,
     dataIndex: "Tvalue",
     key: "Tvalue",
-    align: "right",
     render: (t) => {
       return <div>{Math.round(t * 100) / 100 || "-"}</div>
     },
   },
   {
     title: "Z值",
+    width: 80,
     dataIndex: "Zvalue",
     key: "Zvalue",
-    align: "right",
+
     render: (z) => {
       return <div>{Math.round(z * 100) / 100 || "-"}</div>
     },
@@ -330,7 +336,7 @@ const FullBodyColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "",
     key: "color",
     dataIndex: "color",
-    width: 28,
+    width: 36,
     render: (color) => {
       return (
         <div className={csn(style.color)} style={{ background: color }}></div>
@@ -339,16 +345,14 @@ const FullBodyColumns: ColumnsType<BMDAnalysisDataType> = [
   },
   {
     title: "区域",
-    width: 100,
+    width: 80,
     dataIndex: "name",
     key: "name",
-    align: "center",
   },
   {
     title: "骨密度值（g/cm²）",
     dataIndex: "BMD",
     key: "BMD",
-    align: "right",
     render: (BMD) => {
       return <div>{Math.round(BMD * 1000) / 1000 || "-"}</div>
     },
@@ -357,7 +361,7 @@ const FullBodyColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "骨矿盐含量（BMC）",
     dataIndex: "BMC",
     key: "BMC",
-    align: "right",
+
     render: (BMC) => {
       return <div>{Math.round(BMC * 1000) / 1000 || "-"}</div>
     },
@@ -366,25 +370,25 @@ const FullBodyColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "面积（cm²）",
     dataIndex: "Area",
     key: "Area",
-    align: "right",
     render: (area) => {
       return <div>{Math.round(area * 1000) / 1000 || "-"}</div>
     },
   },
   {
     title: "T值",
+    width: 80,
     dataIndex: "Tvalue",
     key: "Tvalue",
-    align: "right",
+
     render: (t) => {
       return <div>{Math.round(t * 100) / 100 || "-"}</div>
     },
   },
   {
     title: "Z值",
+    width: 80,
     dataIndex: "Zvalue",
     key: "Zvalue",
-    align: "right",
     render: (z) => {
       return <div>{Math.round(z * 100) / 100 || "-"}</div>
     },
@@ -395,7 +399,7 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "",
     key: "color",
     dataIndex: "color",
-    width: 28,
+    width: 36,
     render: (color) => {
       return (
         <div className={csn(style.color)} style={{ background: color }}></div>
@@ -404,16 +408,14 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
   },
   {
     title: "区域",
-    width: 100,
+    width: 80,
     dataIndex: "name",
     key: "name",
-    align: "center",
   },
   {
     title: "骨密度值（g/cm²）",
     dataIndex: "BMD",
     key: "BMD",
-    align: "right",
     render: (BMD) => {
       return <div>{Math.round(BMD * 1000) / 1000 || "-"}</div>
     },
@@ -422,7 +424,7 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "骨矿盐含量（BMC）",
     dataIndex: "BMC",
     key: "BMC",
-    align: "right",
+
     render: (BMC) => {
       return <div>{Math.round(BMC * 1000) / 1000 || "-"}</div>
     },
@@ -431,25 +433,25 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "面积（cm²）",
     dataIndex: "Area",
     key: "Area",
-    align: "right",
     render: (area) => {
       return <div>{Math.round(area * 1000) / 1000 || "-"}</div>
     },
   },
   {
     title: "T值",
+    width: 80,
     dataIndex: "Tvalue",
     key: "Tvalue",
-    align: "right",
+
     render: (t) => {
       return <div>{Math.round(t * 100) / 100 || "-"}</div>
     },
   },
   {
     title: "Z值",
+    width: 80,
     dataIndex: "Zvalue",
     key: "Zvalue",
-    align: "right",
     render: (z) => {
       return <div>{Math.round(z * 100) / 100 || "-"}</div>
     },
@@ -460,7 +462,7 @@ const LateralColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "",
     key: "color",
     dataIndex: "color",
-    width: 28,
+    width: 36,
     render: (color) => {
       return (
         <div className={csn(style.color)} style={{ background: color }}></div>
@@ -469,16 +471,14 @@ const LateralColumns: ColumnsType<BMDAnalysisDataType> = [
   },
   {
     title: "",
-    width: 100,
+    width: 80,
     dataIndex: "name",
     key: "name",
-    align: "center",
   },
   {
     title: "BMD（g/cm²）",
     dataIndex: "BMD",
     key: "BMD",
-    align: "right",
     render: (BMD) => {
       return <div>{Math.round(BMD * 1000) / 1000 || "-"}</div>
     },
@@ -487,7 +487,6 @@ const LateralColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "BMC（g）",
     dataIndex: "BMC",
     key: "BMC",
-    align: "right",
     render: (BMC) => {
       return <div>{Math.round(BMC * 1000) / 1000 || "-"}</div>
     },
@@ -496,7 +495,6 @@ const LateralColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "面积（cm²）",
     dataIndex: "Area",
     key: "Area",
-    align: "right",
     render: (area) => {
       return <div>{Math.round(area * 1000) / 1000 || "-"}</div>
     },
@@ -505,27 +503,14 @@ const LateralColumns: ColumnsType<BMDAnalysisDataType> = [
 const OrthopedicKneeColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "",
-    key: "color",
-    dataIndex: "color",
-    width: 28,
-    render: (color) => {
-      return (
-        <div className={csn(style.color)} style={{ background: color }}></div>
-      )
-    },
-  },
-  {
-    title: "",
-    width: 100,
+    width: 80,
     dataIndex: "name",
     key: "name",
-    align: "center",
   },
   {
     title: "骨密度值（g/cm²）",
     dataIndex: "BMD",
     key: "BMD",
-    align: "right",
     render: (BMD) => {
       return <div>{Math.round(BMD * 1000) / 1000 || "-"}</div>
     },
@@ -534,7 +519,6 @@ const OrthopedicKneeColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "BMC（g）",
     dataIndex: "BMC",
     key: "BMC",
-    align: "right",
     render: (BMC) => {
       return <div>{Math.round(BMC * 1000) / 1000 || "-"}</div>
     },
@@ -543,45 +527,30 @@ const OrthopedicKneeColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "面积（cm²）",
     dataIndex: "Area",
     key: "Area",
-    align: "right",
     render: (area) => {
       return <div>{Math.round(area * 1000) / 1000 || "-"}</div>
     },
   },
 ]
-const HandColumns: ColumnsType<BMDAnalysisDataType> = [
-  {
-    title: "",
-    key: "color",
-    dataIndex: "color",
-    width: 28,
-    render: (color) => {
-      return (
-        <div className={csn(style.color)} style={{ background: color }}></div>
-      )
-    },
-  },
+const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "区域",
-    width: 100,
+    width: 80,
     dataIndex: "name",
     key: "name",
-    align: "center",
   },
   {
-    title: "骨密度值（g/cm²）",
+    title: "BMD（g/cm²）",
     dataIndex: "BMD",
     key: "BMD",
-    align: "right",
     render: (BMD) => {
       return <div>{Math.round(BMD * 1000) / 1000 || "-"}</div>
     },
   },
   {
-    title: "骨矿盐含量（BMC）",
+    title: "BMC（g）",
     dataIndex: "BMC",
     key: "BMC",
-    align: "right",
     render: (BMC) => {
       return <div>{Math.round(BMC * 1000) / 1000 || "-"}</div>
     },
@@ -590,27 +559,8 @@ const HandColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "面积（cm²）",
     dataIndex: "Area",
     key: "Area",
-    align: "right",
     render: (area) => {
       return <div>{Math.round(area * 1000) / 1000 || "-"}</div>
-    },
-  },
-  {
-    title: "T值",
-    dataIndex: "Tvalue",
-    key: "Tvalue",
-    align: "right",
-    render: (t) => {
-      return <div>{Math.round(t * 100) / 100 || "-"}</div>
-    },
-  },
-  {
-    title: "Z值",
-    dataIndex: "Zvalue",
-    key: "Zvalue",
-    align: "right",
-    render: (z) => {
-      return <div>{Math.round(z * 100) / 100 || "-"}</div>
     },
   },
 ]

@@ -29,7 +29,7 @@ export const ScanControl: FC<{
   const [scanStatus, setScanStatus] = useAtom(ScanStatusAtom)
   const [location, setLocation] = useLocation()
   const refresh = useSetAtom(RefreshImageManagementPageAtom)
-  const [agreeAnalysis, setAgreeAnalysis] = useState(false)
+  const [agreeAnalysis, setAgreeAnalysis] = useState(true)
 
   const isScanning = useMemo(() => {
     return match([scanStatus[currentScanId]])
