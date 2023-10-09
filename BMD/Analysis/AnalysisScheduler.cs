@@ -114,7 +114,7 @@ public class AnalysisScheduler
             LateralSpineFullReq  => _InnerGetDetailRoi<LateralSpineRoiReq>(request),
             LeftFemurFullReq  => _InnerGetDetailRoi<LeftFemurRoiReq>(request),
             OrthopedicHipFullReq  => _InnerGetDetailRoi<OrthopedicHipRoiReq>(request),
-            OrthopedicKneeFullReq  => _InnerGetDetailRoi<BiFemurRoiReq>(request),    
+            OrthopedicKneeFullReq  => _InnerGetDetailRoi<OrthopedicKneeRoiReq>(request),    
             OrthostaticSpineFullReq  => _InnerGetDetailRoi<OrthostaticSpineRoiReq>(request),
             RightFemurFullReq  => _InnerGetDetailRoi<RightFemurRoiReq>(request),
             SmallAnimalFullReq  => _InnerGetDetailRoi<SmallAnimalRoiReq>(request),

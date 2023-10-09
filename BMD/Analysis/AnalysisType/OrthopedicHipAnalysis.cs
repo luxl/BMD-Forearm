@@ -15,17 +15,63 @@ public record OrthopedicHipFullReq : FullAnalysisRequest
     
 }
 
+public record StandardGruenBoneDensity
+{
+    public BoneDensityValue Area1 { get; init; }
+    public BoneDensityValue Area2 { get; init; }
+    public BoneDensityValue Area3 { get; init; }
+    public BoneDensityValue Area4 { get; init; }
+    public BoneDensityValue Area5 { get; init; }
+    public BoneDensityValue Area6 { get; init; }
+    public BoneDensityValue Area7 { get; init; }
+}
+
+public record EnhancedGruenBoneDensity
+{
+    public BoneDensityValue Area1A { get; init; }
+    public BoneDensityValue Area1B { get; init; }
+    public BoneDensityValue Area1C { get; init; }
+    
+    public BoneDensityValue Area2A { get; init; }
+    public BoneDensityValue Area2B { get; init; }
+    public BoneDensityValue Area2C { get; init; }
+    
+    public BoneDensityValue Area3A { get; init; }
+    public BoneDensityValue Area3B { get; init; }
+    public BoneDensityValue Area3C { get; init; }
+    
+    public BoneDensityValue Area4 { get; init; }
+    
+    public BoneDensityValue Area5A { get; init; }
+    public BoneDensityValue Area5B { get; init; }
+    public BoneDensityValue Area5C { get; init; }
+    
+    public BoneDensityValue Area6A { get; init; }
+    public BoneDensityValue Area6B { get; init; }
+    public BoneDensityValue Area6C { get; init; }
+    
+    public BoneDensityValue Area7A { get; init; }
+    public BoneDensityValue Area7B { get; init; }
+    public BoneDensityValue Area7C { get; init; }
+}
+
 public record OrthopedicHipAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = ResultKindTypes.OrthopedicHip;
     public Guid AnalysisId { get; init; }
     public BmdTChartResult? BmdTChartResult { get; init; }
+    public StandardGruenBoneDensity StandardGruenBoneDensity { get; init; }
+    public EnhancedGruenBoneDensity EnhancedGruenBoneDensity { get; init; }
+    public Orthopedic Orthopedic { get; init; }
+    public Infor Infor { get; init; }
 }
 
 public record OrthopedicHipRoi : IImageRoi
 {
     public new string Kind { get; init; } = RoiKindTypes.OrthopedicHip;
     public Guid RoiId { get; init; }
+    public Point[] StandardGruen { get; init; }
+    public Point[] EnhancedGruen { get; init; }
 }
 
 /// <summary>
@@ -45,7 +91,7 @@ public class OrthopedicHipAnalysis: IAnalysis
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
         _logger.LogInformation("roi ays start");
-        var roiAndMask = await AysRunner.CalcRoi<OrthopedicHipRoiReq>(_analyzer, request);
+        var roiAndMask = await AysRunner.CalcRoi<OrthopedicHipRoiReq>(_analyzer, request, false);
         _logger.LogInformation("roi ays done");
 
         return roiAndMask;
