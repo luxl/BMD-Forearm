@@ -83,9 +83,8 @@ export const BoneDensityAnalysis: FC<{}> = () => {
           )
           .otherwise(() => () => LeftFemurBMD_T_Map[s as LeftFemurBMD_TType])
         let bmd = pipe(
-          result[currentScanId],
+          result[currentScanId]?.BmdTChartResult,
           O.fromNullable,
-          O.flatMap(D.get("BmdTChartResult")),
           O.flatMap((s) => s.BMD_T.filter((v) => v.Label === num)),
           O.flatMap(A.head),
           O.flatMap((s) => s.BMD),
