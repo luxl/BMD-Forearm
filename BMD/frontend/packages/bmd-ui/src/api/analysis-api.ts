@@ -6,13 +6,14 @@ import {
   ImageRoi,
   ImageRoiSchema,
 } from "@schema/analysis/analysis-roi-schema.ts"
-import { pack, unpack } from "msgpackr"
+import { pack, Packr, unpack } from "msgpackr"
 import { match } from "ts-pattern"
 import {
   AnalysisResult,
   AnalysisResultKind,
   AnalysisResultSchema,
 } from "@schema/analysis/analysis-result-schema.ts"
+import { encode } from "@msgpack/msgpack"
 
 const getStatusEndpoint = makeEndpoint({
   method: "get",
@@ -54,7 +55,7 @@ const setAnalysisRoiEndpoint = makeEndpoint({
 })
 
 function RoiToMessagePackUnion(roi: ImageRoi | null) {
-  return match<ImageRoi | null, [number, ImageRoi] | null>(roi)
+  const x = match<ImageRoi | null, [number, ImageRoi] | null>(roi)
     .with({ Kind: "base-roi" }, (v) => [0, v])
     .with({ Kind: "atypical-femur-roi" }, (v) => [0, v])
     .with({ Kind: "biFemur-roi" }, (v) => [1, v])
@@ -70,6 +71,8 @@ function RoiToMessagePackUnion(roi: ImageRoi | null) {
     .with({ Kind: "right-femur-roi" }, (v) => [11, v])
     .with({ Kind: "small-animal-roi" }, (v) => [12, v])
     .otherwise(() => null)
+  console.log("roi msg-pack union: ", x)
+  return x
 }
 
 function ResultToMessagePackUnion(result: AnalysisResult) {
@@ -131,13 +134,14 @@ const saveAnalysisResultEndpoint = makeEndpoint({
           ImageMask: ImageMaskSchema.nullable(),
           AnalysisResult: AnalysisResultSchema,
         })
-        .transform((v) =>
-          pack({
+        .transform((v) => {
+          // use @msgpack/msgpack instead of msgpackr which has bug
+          return encode({
             ImageRoi: RoiToMessagePackUnion(v.ImageRoi),
             ImageMask: v.ImageMask,
             AnalysisResult: ResultToMessagePackUnion(v.AnalysisResult),
-          }),
-        ),
+          })
+        }),
     },
   ],
   response: z.any(),
