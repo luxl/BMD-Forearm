@@ -1,8 +1,5 @@
-import { O } from "@mobily/ts-belt"
-import { PatientStudyItem } from "@schema/patient/patient-item-schema"
-import { StudyItem } from "@schema/study/study-item-schema"
 import { atom } from "jotai"
-import { RESET, atomWithReset } from "jotai/utils"
+import { atomWithReset } from "jotai/utils"
 
 export type ControlStatus = "init" | "firing" | "finished"
 
@@ -68,14 +65,7 @@ export const CurrentControlListAtom = atomWithReset<ControlItem[]>(
   makeDefaultControlList(),
 )
 
-export const CurrentPatientInfoAtom = atomWithReset(
-  O.makeNone<PatientStudyItem>(),
-)
-
-export const CurrentStudyInfoAtom = atomWithReset(O.makeNone<StudyItem>())
 
 export const resetControlAtom = atom(null, (get, set) => {
-  set(CurrentControlListAtom, makeDefaultControlList()),
-    set(CurrentPatientInfoAtom, RESET),
-    set(CurrentStudyInfoAtom, RESET)
+  set(CurrentControlListAtom, makeDefaultControlList())
 })

@@ -1,10 +1,9 @@
 import { FollowCharts } from "@features/echarts/follow-charts"
 import style from "@styles/features/analysis/composition-ratio.module.scss"
-import ArmIcon from "@assets/icons/analysis/composition-ratio-arm.svg"
 import { Table } from "antd"
 import { ColumnsType } from "antd/es/table"
-import csn from "classnames"
 import { FC, useMemo, useState } from "react"
+import { BMI } from "./bmi"
 
 type Composition = {
   part: string
@@ -45,51 +44,7 @@ export const CompositionRatio: FC<{}> = () => {
       <div className={style.echarts}>
         <FollowCharts />
       </div>
-      <div className={style.bmi}>
-        <div className={style.title}>世界卫生组织BMI分类</div>
-        <div className={style.desc}> BMI={arm}（kg/cm²）</div>
-        <div className={style.group}>
-          <div
-            className={style.arm}
-            style={
-              left >= 0
-                ? { left: "calc(" + left + "% - 5.5px)" }
-                : { display: "none" }
-            }
-          >
-            <ArmIcon />
-          </div>
-          <div className={style.list}>
-            {[13, 18.5, 25, 30, 35].map((v, i) => {
-              return (
-                <div className={style.item} key={i}>
-                  {v}
-                </div>
-              )
-            })}
-          </div>
-          <div className={csn(style.colors, "flex a-center")}>
-            {["#B4EEB4", "#64CD65", "#FFEE8C", "#F36F6E"].map((v, i) => {
-              return (
-                <div
-                  className={style.item}
-                  key={i}
-                  style={{ background: v }}
-                ></div>
-              )
-            })}
-          </div>
-          <div className={style.list}>
-            {[33, 47, 64, 77, 90].map((v, i) => {
-              return (
-                <div className={style.item} key={i}>
-                  {v}
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </div>
+      <BMI arm={arm} />
       <div className={style.tableBox}>
         <div className={style.title}>成分</div>
         <Table
