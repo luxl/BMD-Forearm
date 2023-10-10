@@ -81,7 +81,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
             "lateral-spine-result",
             () => LateralSpineBMD_T_Map[s as LateralSpineBMD_TType],
           )
-          .otherwise(() => () => LeftFemurBMD_T_Map[s as LeftFemurBMD_TType])
+          .otherwise(() => {})
         let bmd = pipe(
           result[currentScanId]?.BmdTChartResult,
           O.fromNullable,
@@ -133,6 +133,9 @@ export const BoneDensityAnalysis: FC<{}> = () => {
       })
       if (data[0]) setRow(data[0])
       setData(data)
+    } else {
+      setData([])
+      setRow(D.makeEmpty())
     }
   }, [result, currentScanId])
 
