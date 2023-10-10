@@ -288,10 +288,11 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
         <Button
           className={style.btn}
           onClick={async () => {
-            // message.success("保存成功")
             saveScanAnalysisResult(currentScanId).then((r) => {
               if (O.isNone(r)) {
                 message.error("保存失败")
+              } else {
+                message.success("保存成功", 0.6)
               }
             })
           }}
