@@ -3,7 +3,7 @@ import { studyApiClient } from "@api/study-api"
 import {
   CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
-} from "@atoms/control/control-atom"
+} from "@atoms/report/report-atom"
 import { Info } from "@features/report/info"
 import { Preview } from "@features/report/preview"
 import { Template } from "@features/report/template"

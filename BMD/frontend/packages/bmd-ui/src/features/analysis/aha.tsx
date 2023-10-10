@@ -171,7 +171,7 @@ export const AHA: FC<{}> = () => {
         <div className={csn(style.group, "flex a-center")}>
           <div className={style.itemBox}>
             <div className={style.title}>
-              强度指数：{r.AHA.MechanicalAnalysis.MechanicalIndex}
+              强度指数：{r && r.AHA && r.AHA.MechanicalAnalysis.MechanicalIndex}
             </div>
             <div className={csn(style.subItem)}>
               {mechanicalAnalysis.map((v, i) => {

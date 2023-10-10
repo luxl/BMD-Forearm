@@ -5,7 +5,8 @@ import SevereOsteoporosisImg from "@assets/imgs/report/severe-osteoporosis.png"
 import {
   CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
-} from "@atoms/control/control-atom"
+} from "@atoms/report/report-atom"
+import { BMI } from "@features/analysis/bmi"
 import { ReportCharts } from "@features/echarts/report-charts"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import {
@@ -63,6 +64,14 @@ export const ReportTemplate: FC<{
     )
   }, [currenPatientStudyInfo])
 
+  const projectName = useMemo(() => {
+    return pipe(
+      currentStudyInfo?.protocols,
+      O.flatMap((s) => s.flatMap((v) => v.scans?.flatMap((i) => i.name))),
+      F.toMutable,
+    )
+  }, [currentStudyInfo])
+
   return (
     <Spin className={style.spin} size="large" tip="Loading" spinning={loading}>
       <div className={style.reportTemplate} ref={printRef}>
@@ -99,10 +108,12 @@ export const ReportTemplate: FC<{
               {currenPatientStudyInfo?.birthday
                 ? DateTime.fromISO(
                     currenPatientStudyInfo.birthday + "",
-                  ).toFormat("yyyy-LL:dd")
+                  ).toFormat("yyyy-LL-dd")
                 : ""}
             </div>
-            <div className={csn(style.item)}> 检查部位：左前臂尺桡骨远端</div>
+            <div className={csn(style.item)}>
+              检查部位： {projectName ? projectName.join(" + ") : "-"}
+            </div>
           </div>
           <div className={csn(style.base, "flex")}>
             <div className={csn(style.item, style.row, "flex")}>
@@ -158,6 +169,9 @@ export const ReportTemplate: FC<{
           <div className={csn(style.tableBox, style.tableHidden)}>
             <TableISCD />
           </div>
+        </div>
+        <div className={style.result}>
+          <BMI arm={22.9} />
         </div>
         <div className={style.result}>
           <div className={style.title}>骨密度诊断结果：</div>
