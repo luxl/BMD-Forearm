@@ -27,7 +27,7 @@ public record SaveAysResultReq
 {
     public IImageRoi? ImageRoi;
     public ImageMask? ImageMask;
-    public IAnalysis AnalysisResult;
+    public IAnalysisResult AnalysisResult;
 }
 
 [ApiController]
@@ -69,7 +69,7 @@ public class AnalysisController: ControllerBase
 
     // 获取scan的分析状态
     [HttpGet("state/scan-id/{scanId:guid}")]
-    public async Task GetAnalysisState(Guid scanId)
+    public async Task GetAnalysisState(Guid scanId, CancellationToken token)
     {
         // because writing to response should be async, but newtonsoft json has no async api and 
         // System.Text.Json currently(.NET 7) not as powerful as newtonsoft json, so using memoryStream is a trade-off
@@ -93,12 +93,42 @@ public class AnalysisController: ControllerBase
         // get from db from not found
         try
         {
+            var query = from scanResult in _db.Scan.ScanResults
+                join resultEnergyImage in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals
+                    resultEnergyImage.Id
+                join image in _db.Image.Images on resultEnergyImage.HighEnergyImageId equals image.Id
+                join scanAnalysis in _db.Analysis.ScanAnalyses on scanResult.Id equals scanAnalysis.ScanId
+                join analysisResult in _db.Analysis.AnalysisResults on scanAnalysis.AnalysisId equals analysisResult.Id
+                let roi = (from imageRoi in _db.Image.ImageRois
+                    where imageRoi.Id == image.Id
+                    select imageRoi.Roi)
+                let mask = from imageMask in _db.Image.ImageMasks
+                    join shape in _db.Image.ImageShapes on imageMask.MaskId equals shape.Id 
+                    where imageMask.ImageId == image.Id
+                    select (imageMask.MaskId, shape)
+                where scanResult.Id == scanId
+                select new { Result = analysisResult.Result, ImageId = image.Id, ImageRoi = roi.SingleOrDefault(), Mask = mask.SingleOrDefault(null) };
+            var result = await query.SingleAsync();
+            
+            var storePath = _config
+                .GetSection("Storage")
+                .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
+            var storeDir = new DirectoryInfo(storePath);
+            var blobManager =
+                LocalStorage.Blob.storageManager(
+                    new IStorage.StorageManagerEnvironment(dB: _db, storageDirectory: storeDir));
+            var maskBlob = await blobManager.Find.FindBinaryDataOnlyAsync(result.Mask.MaskId, token);
+            var maskData = await maskBlob.ToArrayAsync();
+
+            
             var sdb = await _db.Analysis.ScanAnalyses.Where(sa => sa.ScanId == scanId).SingleAsync();
             var ss = new FullAysSuccessState
             {
                 ScanId = sdb.ScanId,
                 AnalysisId = sdb.AnalysisId,
                 AnalysisDate = default,
+                ImageMask = null,
+                ImageRoi = null,
                 AnalysisResult = null
             };
             serializer.Serialize(writer, ss);
@@ -171,11 +201,12 @@ public class AnalysisController: ControllerBase
         {
             await _db.BeginTransactionAsync(token);
             // get image id by scanId
-            var query = from resultEnergyImage in _db.Scan.ResultEnergyImages
+            var query = from scanResult in _db.Scan.ScanResults 
+                join resultEnergyImage in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals resultEnergyImage.Id
                 join affine in _db.Image.ImageAffines on resultEnergyImage.HighEnergyImageId equals affine.Id
                 join sha in _db.Image.ImageShapes on resultEnergyImage.HighEnergyImageId equals sha.Id
                 join image in _db.Image.Images on resultEnergyImage.HighEnergyImageId equals image.Id
-                where resultEnergyImage.Id == scanId
+                where scanResult.Id == scanId
                 select new { image, affine, sha };
             var imageMeta = await query.SingleAsync(token);
             var imageId = imageMeta.image.Id;
@@ -201,6 +232,9 @@ public class AnalysisController: ControllerBase
                     .GetSection("Storage")
                     .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
                 var storeDir = new DirectoryInfo(storePath);
+                
+                Console.WriteLine($"image id: {imageMeta.image.Id}");
+                Console.WriteLine($"mask image id: {saveReq.ImageMask.MaskId}");
                 
                 // delete previous mask first
                 var hasPreviousMask = await _db.Image.ImageMasks.AnyAsync(m => m.MaskId == saveReq.ImageMask.MaskId, token);

@@ -188,7 +188,7 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
                 O.getWithDefault(uuid.NIL),
               ),
               scanId: scanId,
-              operatorId: "a2152cbe-d413-417d-8846-8f549e655e95",
+              operatorId: "c11bcf4c-1d93-4b9d-8bef-0b6fd9b2a324",
             },
           }),
         )

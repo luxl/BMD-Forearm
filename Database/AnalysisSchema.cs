@@ -48,7 +48,7 @@ namespace DataModel
 		[Table("analysis_result", Schema = "analysis")]
 		public class AnalysisResult
 		{
-			[Column("id"                       )] public required Guid Id     { get; set; } // uuid
+			[Column("id", IsPrimaryKey = true)] public required Guid Id     { get; set; } // uuid
 			[Column("result", CanBeNull = false, DataType = DataType.BinaryJson)] public required string Result { get; set; } = null!; // jsonb
 		}
 
