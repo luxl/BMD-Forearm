@@ -91,7 +91,7 @@ const ListenAysState: FC<{
 
   // init scan analysis state
   useEffect(() => {
-    message.loading({ key: "analysis", content: "分析中", duration: 0 })
+    message.loading({ key: "analysis", content: "正在分析中", duration: 0 })
     if (!currentScanId) return
     const getStatus = async () => {
       return await analysisApiClient.getStatus({

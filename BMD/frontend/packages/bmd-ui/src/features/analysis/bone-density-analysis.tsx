@@ -181,9 +181,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
 
   return (
     <div className={style.main}>
-      <div className={csn(isShowCharts ? "" : "hidden")}>
-        <BMDAnalysisChartsBox />
-      </div>
+      <BMDAnalysisChartsBox />
       <div className={style.table}>
         <Table
           bordered

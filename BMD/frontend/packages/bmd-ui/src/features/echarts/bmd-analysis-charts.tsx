@@ -402,12 +402,19 @@ export const BMDAnalysisChartsBox: FC<{}> = ({}) => {
     O.flatMap(A.head),
     F.toMutable,
   )
+
+  let isShowTips = useMemo(() => {
+    return match(!bmdTChart || !bmd)
+      .with(true, () => true)
+      .otherwise(() => false)
+  }, [bmdTChart, bmd])
+
   return (
     <div>
       <div
         className="flex a-center j-center"
         style={
-          !bmdTChart || !bmd
+          isShowTips
             ? {
                 height: "20vh",
                 background: "#F3F3F3",
