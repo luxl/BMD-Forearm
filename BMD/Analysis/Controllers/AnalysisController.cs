@@ -71,6 +71,7 @@ public class AnalysisController: ControllerBase
     [HttpGet("state/scan-id/{scanId:guid}")]
     public async Task GetAnalysisState(Guid scanId, CancellationToken token)
     {
+        Response.Headers.ContentType = "application/stream";
         // because writing to response should be async, but newtonsoft json has no async api and 
         // System.Text.Json currently(.NET 7) not as powerful as newtonsoft json, so using memoryStream is a trade-off
         using var stream = new MemoryStream();
@@ -82,12 +83,8 @@ public class AnalysisController: ControllerBase
         var s = _analysisScheduler.GetAnalysisStateByScanId(scanId);
         if (s is not null)
         {
-            serializer.Serialize(writer, s);
-            await writer.FlushAsync(); // must contain this code, or nothing will be written to stream
-            stream.Position = 0;
-            await stream.CopyToAsync(Response.Body);
+            await MessagePackSerializer.SerializeAsync(typeof(IAnalysisState), Response.Body, s, MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
             return;
-            // return s;
         }
         
         // get from db from not found
@@ -105,10 +102,10 @@ public class AnalysisController: ControllerBase
                 let mask = from imageMask in _db.Image.ImageMasks
                     join shape in _db.Image.ImageShapes on imageMask.MaskId equals shape.Id 
                     where imageMask.ImageId == image.Id
-                    select (imageMask.MaskId, shape)
+                    select new {imageMask.MaskId, shape} 
                 where scanResult.Id == scanId
-                select new { Result = analysisResult.Result, ImageId = image.Id, ImageRoi = roi.SingleOrDefault(), Mask = mask.SingleOrDefault(null) };
-            var result = await query.SingleAsync();
+                select new { Result = analysisResult.Result, ImageId = image.Id, ImageRoi = roi.SingleOrDefault(), Mask = mask.SingleOrDefault() };
+            var result = await query.SingleAsync(token);
             
             var storePath = _config
                 .GetSection("Storage")
@@ -117,32 +114,40 @@ public class AnalysisController: ControllerBase
             var blobManager =
                 LocalStorage.Blob.storageManager(
                     new IStorage.StorageManagerEnvironment(dB: _db, storageDirectory: storeDir));
-            var maskBlob = await blobManager.Find.FindBinaryDataOnlyAsync(result.Mask.MaskId, token);
-            var maskData = await maskBlob.ToArrayAsync();
+            var maskBlobStream = await blobManager.Find.FindBinaryDataOnlyAsync(result.Mask.MaskId, token);
+            var maskBytes = await maskBlobStream.ToArrayAsync();
+            var maskData = MemoryMarshal.Cast<byte, short>(maskBytes).ToArray();
 
+            var roiObj = JsonConvert.DeserializeObject<IImageRoi>(result.ImageRoi == String.Empty ? null : result.ImageRoi);
+            var aysResult = JsonConvert.DeserializeObject<IAnalysisResult>(result.Result);
             
-            var sdb = await _db.Analysis.ScanAnalyses.Where(sa => sa.ScanId == scanId).SingleAsync();
+            var sdb = await _db.Analysis.ScanAnalyses.Where(sa => sa.ScanId == scanId).SingleAsync(token);
             var ss = new FullAysSuccessState
             {
                 ScanId = sdb.ScanId,
                 AnalysisId = sdb.AnalysisId,
                 AnalysisDate = default,
-                ImageMask = null,
-                ImageRoi = null,
-                AnalysisResult = null
+                ImageMask = new ImageMask
+                {
+                    MaskId = result.Mask.MaskId,
+                    Width = result.Mask.shape.X,
+                    Height = result.Mask.shape.Y,
+                    Data = maskData
+                },
+                ImageRoi = roiObj,
+                AnalysisResult = aysResult
             };
-            serializer.Serialize(writer, ss);
-            await writer.FlushAsync();
-            stream.Position = 0;
-            await stream.CopyToAsync(Response.Body);
+            await MessagePackSerializer.SerializeAsync(typeof(IAnalysisState), Response.Body, ss ,MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
             return;
         }
         catch (Exception e)
         {
-            
+            _logger.LogWarning("get analysis state from db failed: {E}", e);
         }
         
         // return null if both not found
+        await MessagePackSerializer.SerializeAsync(typeof(IAnalysisState), Response.Body, null,MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
+        return;
         serializer.Serialize(writer, null);
         await writer.FlushAsync();  // must contain this code, or nothing will be written to stream
         stream.Position = 0;

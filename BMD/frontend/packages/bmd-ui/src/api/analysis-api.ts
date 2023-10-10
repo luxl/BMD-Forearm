@@ -6,7 +6,7 @@ import {
   ImageRoi,
   ImageRoiSchema,
 } from "@schema/analysis/analysis-roi-schema.ts"
-import { pack } from "msgpackr"
+import { pack, unpack } from "msgpackr"
 import { match } from "ts-pattern"
 import {
   AnalysisResult,
@@ -18,7 +18,10 @@ const getStatusEndpoint = makeEndpoint({
   method: "get",
   alias: "getStatus",
   path: "/api/analysis/state/scan-id/:scanId",
-  response: AnalysisStateSchema.nullable(),
+  response: z.any().transform((v) => {
+    const vv = unpack(v)
+    return AnalysisStateSchema.nullable().parse(vv === null ? null : vv[1])
+  }),
 })
 const analysisFullEndpoint = makeEndpoint({
   method: "post",
