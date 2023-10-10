@@ -12,10 +12,12 @@
   }
   .bmi {
     text-align: center;
+    padding: 0 0.8rem;
     .title {
       font-weight: 600;
     }
     .group {
+      position: relative;
       padding: 2rem 0;
       .list {
         position: relative;
@@ -44,10 +46,16 @@
           }
         }
       }
+      .arm {
+        position: absolute;
+        z-index: 10;
+        top: 2rem;
+      }
       .colors {
         width: 100%;
         border: 1px solid rgba(0, 0, 0, 0.9);
         .item {
+          position: relative;
           width: calc(100% / 4);
           height: 2.4rem;
           border-right: 1px solid rgba(0, 0, 0, 0.9);
