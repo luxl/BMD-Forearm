@@ -114,7 +114,7 @@ public class AnalysisController: ControllerBase
             var blobManager =
                 LocalStorage.Blob.storageManager(
                     new IStorage.StorageManagerEnvironment(dB: _db, storageDirectory: storeDir));
-            var maskBlobStream = await blobManager.Find.FindBinaryDataOnlyAsync(result.Mask.MaskId, token);
+            var maskBlobStream = await blobManager.Find.FindBinaryDataOnlyAsync(result.Mask.MaskId, token); // todo: fixme query failed
             var maskBytes = await maskBlobStream.ToArrayAsync();
             var maskData = MemoryMarshal.Cast<byte, short>(maskBytes).ToArray();
 
@@ -238,9 +238,6 @@ public class AnalysisController: ControllerBase
                     .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
                 var storeDir = new DirectoryInfo(storePath);
                 
-                Console.WriteLine($"image id: {imageMeta.image.Id}");
-                Console.WriteLine($"mask image id: {saveReq.ImageMask.MaskId}");
-                
                 // delete previous mask first
                 var hasPreviousMask = await _db.Image.ImageMasks.AnyAsync(m => m.MaskId == saveReq.ImageMask.MaskId, token);
                 if (hasPreviousMask)
@@ -281,6 +278,7 @@ public class AnalysisController: ControllerBase
             }
             
             // roi
+            Console.WriteLine($"roi kind: {saveReq.ImageRoi.Kind}");
             var roiJson = JsonConvert.SerializeObject(saveReq.ImageRoi);
             await _db.Image.ImageRois.InsertOrUpdateAsync(() => new ImageSchema.ImageRoi
             {
@@ -295,6 +293,7 @@ public class AnalysisController: ControllerBase
             }, token);
             
             // result
+            Console.WriteLine($"result kind: {saveReq.AnalysisResult.Kind}");
             var rJson = JsonConvert.SerializeObject(saveReq.AnalysisResult);
             await _db.Analysis.Analyses.InsertOrUpdateAsync(() => new AnalysisSchema.Analysis
             {
