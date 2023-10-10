@@ -1,20 +1,37 @@
 import { z } from "zod"
 
 export const ScanTypeSchema = z.enum([
-  "AtypicalFemurFracture", //非典型股骨
-  "BiFemur", //双股骨
+  "AtypicalFemurFracture",//非典型股骨
+  "BiFemur",//双股骨
   "Forearm", //前臂分析
-  "FullBody", //全身
+  "FullBody",//全身
   "Hand", //手臂
   "Kid", //儿童
   "LateralSpine", //侧位脊柱
-  "LeftFemur", //左侧股骨
-  "OrthopedicHip", //矫形髋
-  "OrthopedicKnee", //矫形膝
-  "OrthostaticSpine", //正位脊柱
+  "LeftFemur",//左侧股骨
+  "OrthopedicHip",//矫形髋
+  "OrthopedicKnee",//矫形膝
+  "OrthostaticSpine",//正位脊柱
   "RightFemur", //右侧股骨
-  "SmallAnimal", //小动物
+  "SmallAnimal",//小动物
 ])
+export type ScanType = z.infer<typeof ScanTypeSchema>
+
+export enum ScanTypeMap {
+  AtypicalFemurFracture = "非典型股骨",
+  BiFemur = "双股骨",
+  Forearm = "前臂分析",
+  FullBody = "全身",
+  Hand = "手臂",
+  Kid = "儿童",
+  LateralSpine = "侧位脊柱",
+  LeftFemur = "左侧股骨",
+  OrthopedicHip = "矫形髋",
+  OrthopedicKnee = "矫形膝",
+  OrthostaticSpine = "正位脊柱",
+  RightFemur = "右侧股骨",
+  SmallAnimal = "小动物",
+}
 
 // 左侧股骨部位
 const LeftFemurPositionTypeEnum = z.enum([
@@ -30,7 +47,7 @@ export type LeftFemurPositionType = z.infer<typeof LeftFemurPositionTypeEnum>
 export enum LeftFemurPositionTypeMap {
   "Neck" = "颈",
   "UpNeck" = "股骨颈上部",
-  "DownNeck" = "股骨颈下半部",
+  "DownNeck" = "股骨颈下部",
   "Wards" = "Wards三角",
   "GreaterTrochanter" = "大粗隆",
   "FemoralShaft" = "股骨干",
@@ -137,19 +154,8 @@ export enum HandPositionTypeMap {
   "All" = "全部",
 }
 // 侧位脊柱
-const LateralSpinePositionTypeEnum = z.enum([
-  "B1",
-  "B2",
-  "B3",
-  "B4",
-  "B1B2",
-  "B1B3",
-  "B1B4",
-  "B2B3",
-  "B2B4",
-  "B3B4",
-])
-export type LateralSpinePositionType = z.infer<typeof FullBodyPositionTypeEnum>
+const LateralSpinePositionTypeEnum = z.enum(["B1", "B2", "B3", "B4", "B1B2", "B1B3", "B1B4", "B2B3", "B2B4", "B3B4"])
+export type LateralSpinePositionType = z.infer<typeof LateralSpinePositionTypeEnum>
 export enum LateralSpinePositionTypeMap {
   "B1" = "B1",
   "B2" = "B2",
@@ -162,24 +168,26 @@ export enum LateralSpinePositionTypeMap {
   "B2B4" = "B2B4",
   "B3B4" = "B3B4",
 }
+// 矫形膝
+const OrthopedicKneePositionTypeEnum = z.enum(["All"])
+export type OrthopedicKneePositionType = z.infer<typeof OrthopedicKneePositionTypeEnum>
+export enum OrthopedicKneePositionTypeMap {
+  "All" = "全部",
+}
+
+
 // todo 未完成
 
-export type AllPositionType =
-  | LeftFemurPositionType
-  | OrthostaticSpinePositionType
-  | ForearmPositionType
-  | FullBodyPositionType
-  | HandPositionType
-  | LateralSpinePositionType
+export type AllPositionType = LeftFemurPositionType | OrthostaticSpinePositionType | ForearmPositionType | FullBodyPositionType | HandPositionType | LateralSpinePositionType
 
 // BMD_T  部位对应 标签
+// OrthostaticSpine 正位脊柱
+// LeftFemur, RightFemur, BiFemur  股骨
+// FullBody 全身
+// LateralSpine 侧位脊柱
+// Forearm 前臂
 // 左侧股骨部位
-const LeftFemurBMD_TTypeEnum = z.enum([
-  "Neck",
-  "Wards",
-  "GreaterTrochanter",
-  "All",
-])
+const LeftFemurBMD_TTypeEnum = z.enum(["Neck", "Wards", "GreaterTrochanter", "All"])
 export type LeftFemurBMD_TType = z.infer<typeof LeftFemurBMD_TTypeEnum>
 export enum LeftFemurBMD_T_Map {
   "Neck" = 0,
@@ -188,21 +196,8 @@ export enum LeftFemurBMD_T_Map {
   "All" = 4,
 }
 // 正位脊柱
-const OrthostaticSpineBMD_TTypeEnum = z.enum([
-  "L1",
-  "L2",
-  "L3",
-  "L4",
-  "L1L2",
-  "L1L3",
-  "L1L4",
-  "L2L3",
-  "L2L4",
-  "L3L4",
-])
-export type OrthostaticSpineBMD_TType = z.infer<
-  typeof OrthostaticSpineBMD_TTypeEnum
->
+const OrthostaticSpineBMD_TTypeEnum = z.enum(["L1", "L2", "L3", "L4", "L1L2", "L1L3", "L1L4", "L2L3", "L2L4", "L3L4"])
+export type OrthostaticSpineBMD_TType = z.infer<typeof OrthostaticSpineBMD_TTypeEnum>
 export enum OrthostaticSpineBMD_T_Map {
   "L1" = 19,
   "L2" = 20,
@@ -227,7 +222,7 @@ export enum ForearmBMD_T_Map {
 const FullBodyBMD_TTypeEnum = z.enum(["All"])
 export type FullBodyBMD_TType = z.infer<typeof FullBodyBMD_TTypeEnum>
 export enum FullBodyBMD_T_Map {
-  "All" = 7,
+  "All" = 7
 }
 // 侧位脊柱
 const LateralSpineBMD_TTypeEnum = z.enum(["B2", "B3", "B4", "B2B3", "B3B4"])
@@ -240,6 +235,7 @@ export enum LateralSpineBMD_T_Map {
   "B3B4" = 31,
 }
 // todo 未完成
+
 
 export const MiddlePointSchema = z.object({
   X: z.number(),
@@ -289,8 +285,6 @@ export const AnalysisResultKindSchema = z.enum([
   "forearm-result", //前臂分析
   "biFemur-result", //双股骨
 ])
-
-export type AnalysisResultKind = z.infer<typeof AnalysisResultKindSchema>
 
 // 前臂
 export const BoneDensityValue = z.object({
@@ -430,8 +424,50 @@ const LateralSpineBoneDensity = z.object({
   B3B4: BoneDensityValue,
 })
 
+// 手臂
 const HandBoneDensity = z.object({
   All: BoneDensityValue,
+})
+
+// 矫形膝
+const Orthopedic = z.object({
+  AvgTissueThickness: z.number(),
+  TissuePerFat: z.number()
+})
+const OrthopedicKneeBoneDensity = z.object({
+  All: BoneDensityValue
+})
+
+//矫形髋
+const StandardGruenBoneDensity = z.object({
+  Area1: BoneDensityValue,
+  Area2: BoneDensityValue,
+  Area3: BoneDensityValue,
+  Area4: BoneDensityValue,
+  Area5: BoneDensityValue,
+  Area6: BoneDensityValue,
+  Area7: BoneDensityValue,
+})
+const EnhancedGruenBoneDensity = z.object({
+  Area1A: BoneDensityValue,
+  Area1B: BoneDensityValue,
+  Area1C: BoneDensityValue,
+  Area2A: BoneDensityValue,
+  Area2B: BoneDensityValue,
+  Area2C: BoneDensityValue,
+  Area3A: BoneDensityValue,
+  Area3B: BoneDensityValue,
+  Area3C: BoneDensityValue,
+  Area4: BoneDensityValue,
+  Area5A: BoneDensityValue,
+  Area5B: BoneDensityValue,
+  Area5C: BoneDensityValue,
+  Area6A: BoneDensityValue,
+  Area6B: BoneDensityValue,
+  Area6C: BoneDensityValue,
+  Area7A: BoneDensityValue,
+  Area7B: BoneDensityValue,
+  Area7C: BoneDensityValue,
 })
 
 export const EvaluationValue = z.object({
@@ -500,6 +536,9 @@ export const OrthopedicKneeResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["orthopedic-knee-result"]),
     AnalysisId: z.string().uuid(),
+    BoneDensity: OrthopedicKneeBoneDensity,
+    Orthopedic: Orthopedic.nullable(),
+    Infor: Infor
   })
   .extend(_BaseResult.shape)
 
@@ -507,6 +546,10 @@ export const OrthopedicHipResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["orthopedic-hip-result"]),
     AnalysisId: z.string().uuid(),
+    StandardGruenBoneDensity: StandardGruenBoneDensity,
+    EnhancedGruenBoneDensity: EnhancedGruenBoneDensity,
+    Orthopedic: Orthopedic.nullable(),
+    Infor: Infor
   })
   .extend(_BaseResult.shape)
 
