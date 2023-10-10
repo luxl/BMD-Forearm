@@ -25,6 +25,10 @@ import {
   CurrentMouseEmpowermentAtom,
   CurrentRoiAtom,
   IsDrawRoiAtom,
+  MaskAtom,
+  ResultAtom,
+  RoiAtom,
+  ScanAnalysisResultAtom,
   UndoRedoAtom,
 } from "@atoms/analysis/analysis-atom"
 import {
@@ -36,10 +40,11 @@ import { Button, message, Radio, Slider } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { FC, useMemo } from "react"
-import { useLocation } from "wouter"
-import { D, O, pipe } from "@mobily/ts-belt"
+import { useLocation, useParams } from "wouter"
+import { AO, D, F, O, pipe } from "@mobily/ts-belt"
 import { match } from "ts-pattern"
 import { analysisApiClient } from "@api/analysis-api.ts"
+import { any } from "zod"
 
 export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   studyId,
@@ -59,6 +64,10 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
+
+  const allRoi = useAtomValue(RoiAtom)
+  const allMask = useAtomValue(MaskAtom)
+  const allScanAysResult = useAtomValue(ResultAtom)
 
   const submitRoi = () => {
     const setRoi = async () => {
@@ -151,6 +160,44 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
       })
   }
 
+  const saveScanAnalysisResult = (scanId: string) => {
+    const analysisResult = pipe(allScanAysResult, D.get(scanId))
+    const roi = pipe(allRoi, D.get(scanId))
+    const mask = pipe(allMask, D.get(scanId))
+    const p = pipe(
+      analysisResult,
+      O.zip(roi),
+      O.map(([result, roi]) => {
+        return {
+          ImageRoi: roi.ImageRoi,
+          ImageMask: pipe(
+            mask,
+            O.map((v) => v.ImageMask),
+            O.toNullable,
+          ),
+          AnalysisResult: result,
+        }
+      }),
+      O.map((v) => {
+        return AO.make(
+          analysisApiClient.saveAnalysisResult(v, {
+            params: {
+              analysisId: pipe(
+                currentAysState,
+                O.map((s) => s.AnalysisId),
+                O.getWithDefault(uuid.NIL),
+              ),
+              scanId: scanId,
+              operatorId: "a2152cbe-d413-417d-8846-8f549e655e95",
+            },
+          }),
+        )
+      }),
+      O.getWithDefault(AO.make(new Promise((resolve, reject) => {}))),
+    )
+    return p
+  }
+
   const finishedDisabled = useMemo(() => {
     return match([
       currentAysState?.Kind,
@@ -240,8 +287,13 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
       <div className={csn(style.right, "flex a-center column j-center")}>
         <Button
           className={style.btn}
-          onClick={() => {
+          onClick={async () => {
             // message.success("保存成功")
+            saveScanAnalysisResult(currentScanId).then((r) => {
+              if (O.isNone(r)) {
+                message.error("保存失败")
+              }
+            })
           }}
         >
           <SaveIcon />
