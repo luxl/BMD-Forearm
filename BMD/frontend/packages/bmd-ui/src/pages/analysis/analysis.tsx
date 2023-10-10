@@ -95,6 +95,7 @@ const ListenAysState: FC<{
     if (!currentScanId) return
     const getStatus = async () => {
       return await analysisApiClient.getStatus({
+        responseType: "arraybuffer",
         params: { scanId: currentScanId },
       })
     }
