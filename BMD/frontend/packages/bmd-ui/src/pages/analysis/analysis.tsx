@@ -430,7 +430,11 @@ export const Analysis: FC<{
               /> */}
             </div>
             <div className={style.followUp}>
-              <CurrentAnalysis studyId={studyId} protocolId={protocolId} />
+              <CurrentAnalysis
+                studyId={studyId}
+                protocolId={protocolId}
+                patientId={patientId}
+              />
             </div>
           </div>
           <div className={style.control}>
