@@ -106,10 +106,10 @@ export const BoneDensityAnalysis: FC<{}> = () => {
           let curr = bmd[i]
           let next = bmd[i + 1]
           if (bmd[0] && r.BoneDensity[s].BMD < Math.min(...bmd)) {
-            color = "#F36F6E"
+            color = "#FF0000"
           }
           if (r.BoneDensity[s].BMD > Math.max(...bmd)) {
-            color = "#64CD65"
+            color = "#008100"
           }
           if (r.BoneDensity[s].BMD === curr) {
             color = colors[i] || ""
@@ -120,7 +120,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
             r.BoneDensity[s].BMD > curr &&
             r.BoneDensity[s].BMD < next
           ) {
-            color = colors[i] || ""
+            color = colors[i] || "#64CD65"
           }
         }
         return {
@@ -468,7 +468,7 @@ const LateralColumns: ColumnsType<BMDAnalysisDataType> = [
     },
   },
   {
-    title: "",
+    title: "区域",
     width: 80,
     dataIndex: "name",
     key: "name",

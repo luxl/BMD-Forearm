@@ -47,7 +47,7 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
         </div>
         <div className={csn(style.content)}>
           <div className={style.preview}>
-            <Preview />
+            <Preview studyId={studyId} />
           </div>
         </div>
       </div>
