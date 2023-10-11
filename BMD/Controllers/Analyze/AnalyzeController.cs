@@ -62,6 +62,14 @@ public class AnalyzeController : ControllerBase
         return Ok(res);
     }
 
+    [HttpGet("study/{studyId}/results")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpScanAnalyzeResult[]))]
+    public async Task<IActionResult> GetStyudyAnalyzeResults([FromRoute] Guid studyId, CancellationToken cancel)
+    {
+        var res = await db.Study.Studies.GetHttpStudyAnalyzeResults(studyId, db, cancel);
+        return Ok(res);
+    }
+
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpAnalyze))]
     public async Task<IActionResult> AddAnalyze([FromBody] AnalysisSchema.Analysis analysis, CancellationToken cancel)
@@ -92,6 +100,7 @@ public class AnalyzeController : ControllerBase
         await transaction.CommitAsync(cancel);
         return Ok();
     }
+    
     [HttpPut("{id}/cancel")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> CancelAnalyze([FromRoute] Guid id, CancellationToken cancel)

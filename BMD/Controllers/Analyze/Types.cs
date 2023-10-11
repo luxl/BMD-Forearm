@@ -39,6 +39,14 @@ namespace BMD.Controllers.Analyze
         public string? Description { get; set; }
     }
 
+    public record HttpScanAnalyzeResult
+    {
+        public Guid ScanId { get; set; }
+        public string ScanType { get; set; }
+        public string Result { get; set; } 
+    }
+
+
     public static class Types
     {
         public static IQueryable<HttpAnalyze> GetHttpAnalyze(this IQueryable<AnalysisSchema.Analysis> analysisQuery, BmdDb db)
@@ -84,6 +92,26 @@ namespace BMD.Controllers.Analyze
                 PatientBirthday = patientBirthday,
                 AnalyzeResults = result
             };
+        }
+
+        public static async Task<HttpScanAnalyzeResult[]> GetHttpStudyAnalyzeResults(this ITable<StudySchema.Study> studyTable, Guid studyId, BmdDb db, CancellationToken cancel)
+        {
+            var result = await (
+                from study in db.Study.Studies
+                where study.Id == studyId
+                join studyProtocol in db.Protocol.StudyProtocols on study.Id equals studyProtocol.StudyId
+                join protocolScan in db.Scan.ProtocolScans on studyProtocol.ProtocolId equals protocolScan.ProtocolId
+                join scanAnalyses in db.Analysis.ScanAnalyses on protocolScan.ScanId equals scanAnalyses.ScanId
+                join scan in db.Scan.Scans on scanAnalyses.ScanId equals scan.Id
+                join analyzeResult in db.Analysis.AnalysisResults on scanAnalyses.AnalysisId equals analyzeResult.Id
+                select new HttpScanAnalyzeResult
+                {
+                    ScanId = scan.Id,
+                    ScanType = scan.ScanType,
+                    Result = analyzeResult.Result
+                }).ToArrayAsync(cancel);
+
+            return result;
         }
 
         public static HttpAnalyzeProcess ToHttpAnalyzeProcess(this ProcessSchema.AnalysisProcess analyzeProcess, ProcessSchema.Process process)
