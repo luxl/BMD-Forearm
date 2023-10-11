@@ -585,7 +585,7 @@ export const OrthopedicHipResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["orthopedic-hip-result"]),
     AnalysisId: z.string().uuid(),
-    StandardGruenBoneDensity: StandardGruenBoneDensity,
+    BoneDensity: StandardGruenBoneDensity,
     EnhancedGruenBoneDensity: EnhancedGruenBoneDensity,
     Orthopedic: Orthopedic.nullable(),
     Infor: Infor,
