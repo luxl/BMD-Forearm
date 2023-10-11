@@ -27,6 +27,7 @@ namespace BMD.Controllers.Study
         public Guid? RiskFactorId { get; init; }
         public DateTimeOffset? CreatedAt { get; init; }
         public HttpProtocolScan[]? Protocols { get; init; }
+        public required bool IsAnalysed { get; init; }
     }
 
     public static class Types
@@ -50,7 +51,11 @@ namespace BMD.Controllers.Study
                 from scanResult in srList.DefaultIfEmpty()
                 join rei in resultEnergyImageQuery on scanResult.ResultEnergyImageId equals rei.Id into reis
                 from resultEnergyImage in reis.DefaultIfEmpty()
-                select new { study, ProtocolId = protocol.Id, ScanId = scan.Id, ScanName = scan.Name, scan.ScanType , scanResult, resultEnergyImage };
+                join sa_ in db.Analysis.ScanAnalyses on scan.Id equals sa_.ScanId into saList
+                from scanAnalisis in saList.DefaultIfEmpty()
+                join ar_ in db.Analysis.AnalysisResults on scanAnalisis.AnalysisId equals ar_.Id into arList
+
+                select new { study, ProtocolId = protocol.Id, ScanId = scan.Id, ScanName = scan.Name, scan.ScanType , scanResult, resultEnergyImage, isAnalysed = arList.Any() };
 
             var result =
                  from f in fullInfo.AsEnumerable()
@@ -89,7 +94,11 @@ namespace BMD.Controllers.Study
                                     };
                                     return prev.Append(protocolScan);
 
-                                }).ToArray()
+                                }).ToArray(),
+                            nullableStudyProtocolGroup
+                                .First()
+                                .First()
+                                .isAnalysed
                      );
 
             return result.AsQueryable();
@@ -145,7 +154,7 @@ namespace BMD.Controllers.Study
             };
         }
 
-        public static HttpStudy ToHttpStudy(this StudySchema.Study study, HttpProtocolScan[]? protocolScans)
+        public static HttpStudy ToHttpStudy(this StudySchema.Study study, HttpProtocolScan[]? protocolScans, bool isAnalysed)
         {
             return new HttpStudy
             {
@@ -160,7 +169,8 @@ namespace BMD.Controllers.Study
                 RequestingDepartmentId = study.RequestingDepartmentId,
                 RiskFactorId = study.RiskFactorId,
                 CreatedAt = study.CreatedAt,
-                Protocols = protocolScans
+                Protocols = protocolScans,
+                IsAnalysed = isAnalysed
             };
         }
     }
