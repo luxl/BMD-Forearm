@@ -27,7 +27,7 @@ namespace BMD.Controllers.Study
         public Guid? RiskFactorId { get; init; }
         public DateTimeOffset? CreatedAt { get; init; }
         public HttpProtocolScan[]? Protocols { get; init; }
-        public required bool IsAnalysed { get; init; }
+        public bool? IsAnalysed { get; init; }
     }
 
     public static class Types
