@@ -99,6 +99,7 @@ export const PatientRecords: FC<{}> = () => {
           select.study_id = record.id
           if (record.protocols && record.protocols[0]) {
             select.protocol_id = record.protocols[0].protocolId
+            select.isAnalysed = record.isAnalysed
           }
         }
         setSelectedPatientIds(Object.assign({}, select))
@@ -313,13 +314,29 @@ export const PatientRecords: FC<{}> = () => {
                 className={style.btn}
                 key={i}
                 size="large"
-                disabled={
-                  v.need === "patientId"
-                    ? selectedPatientIds?.patient_id === undefined
-                    : selectedPatientIds === undefined ||
-                      selectedPatientIds?.study_id === null ||
-                      selectedPatientIds?.protocol_id === null
-                }
+                disabled={match(v.need === "patientId")
+                  .with(
+                    true,
+                    () => selectedPatientIds?.patient_id === undefined,
+                  )
+                  .otherwise(() => {
+                    return match(v.url)
+                      .with("/analysis", () =>
+                        selectedPatientIds &&
+                        selectedPatientIds?.study_id &&
+                        selectedPatientIds?.protocol_id
+                          ? false
+                          : true,
+                      )
+                      .with("/report", () =>
+                        selectedPatientIds &&
+                        selectedPatientIds?.study_id &&
+                        selectedPatientIds?.isAnalysed
+                          ? false
+                          : true,
+                      )
+                      .otherwise(() => false)
+                  })}
                 onClick={() => {
                   if (v.url) {
                     match(v.url)

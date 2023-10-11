@@ -1,3 +1,4 @@
+import { reportApiClient } from "@api/report-api"
 import NormalImg from "@assets/imgs/report/normal.png"
 import OsteopeniaImg from "@assets/imgs/report/osteopenia.png"
 import OsteoporosisImg from "@assets/imgs/report/osteoporosis.png"
@@ -18,117 +19,34 @@ import { Spin } from "antd"
 import csn from "classnames"
 import { useAtomValue } from "jotai"
 import { DateTime } from "luxon"
-import { FC, useMemo } from "react"
+import { FC, useEffect, useMemo } from "react"
 import { match } from "ts-pattern"
 
 export const ReportTemplate: FC<{
   loading: boolean
   printRef: React.RefObject<HTMLDivElement>
   params: { remarks: string; signature: string }
-}> = ({ printRef, params, loading }) => {
-  const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
+  studyId: string
+}> = ({ printRef, params, loading, studyId }) => {
   const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
 
-  const age = useMemo(() => {
-    const result = pipe(
-      currenPatientStudyInfo,
-      O.fromNullable,
-      O.map((s) =>
-        pipe(s.birthday, (s) =>
-          Math.abs(DateTime.fromISO(s as any).diffNow("year").years),
-        ),
-      ),
-      O.getWithDefault(0),
-      F.toMutable,
-    )
-    return match(result >= 1)
-      .with(true, () => Math.floor(result) + "岁")
-      .otherwise(() => Math.floor(result) + "月")
-  }, [currenPatientStudyInfo])
-
-  const riskFactorList = useMemo(() => {
-    return pipe(
-      currenPatientStudyInfo?.riskFactor,
-      O.fromNullable,
-      O.map((s) =>
-        pipe(
-          s,
-          D.mapWithKey((k, v) =>
-            v === true ? riskFactorItemMap[k as RiskFactorItem] : null,
-          ),
-          D.values,
-          A.filter((s) => s !== null),
-        ),
-      ),
-      F.toMutable,
-    )
-  }, [currenPatientStudyInfo])
-
-  const projectName = useMemo(() => {
-    return pipe(
-      currentStudyInfo?.protocols,
-      O.flatMap((s) => s.flatMap((v) => v.scans?.flatMap((i) => i.name))),
-      F.toMutable,
-    )
-  }, [currentStudyInfo])
+  useEffect(() => {
+    const getResult = async () => {
+      return await reportApiClient.getReport({ params: { studyId } })
+    }
+    getResult()
+      .then((data) => {
+        console.log(data)
+      })
+      .catch((err) => {
+        console.log(err.message)
+      })
+  }, [studyId])
 
   return (
     <Spin className={style.spin} size="large" tip="Loading" spinning={loading}>
       <div className={style.reportTemplate} ref={printRef}>
-        <div className={style.hospital}>XX医院</div>
-        <div className={style.theme}>双能X射线骨密度检测报告单</div>
-        <div className={style.info}>
-          <div className={style.title}>被检查者信息：</div>
-          <div className={csn(style.base, "flex a-center wrap")}>
-            <div className={csn(style.item)}>
-              ID：{currenPatientStudyInfo?.id}
-            </div>
-            <div className={csn(style.item)}>
-              姓名：{currenPatientStudyInfo?.name}
-            </div>
-            <div className={csn(style.item)}>
-              性别：
-              {currenPatientStudyInfo?.currentSex === "Female"
-                ? "女"
-                : currenPatientStudyInfo?.currentSex === "Male"
-                ? "男"
-                : "其他"}
-            </div>
-            <div className={csn(style.item)}>
-              族裔：
-              {currenPatientStudyInfo?.race === "Yellow"
-                ? "亚洲"
-                : currenPatientStudyInfo?.race === "White"
-                ? "欧洲"
-                : "非洲"}
-            </div>
-            <div className={csn(style.item)}> 年龄：{age}</div>
-            <div className={csn(style.item)}>
-              出生日期：
-              {currenPatientStudyInfo?.birthday
-                ? DateTime.fromISO(
-                    currenPatientStudyInfo.birthday + "",
-                  ).toFormat("yyyy-LL-dd")
-                : ""}
-            </div>
-            <div className={csn(style.item)}>
-              检查部位： {projectName ? projectName.join(" + ") : "-"}
-            </div>
-          </div>
-          <div className={csn(style.base, "flex")}>
-            <div className={csn(style.item, style.row, "flex")}>
-              <div className={style.riskTitle}>风险因素：</div>
-              <div
-                className={csn(
-                  style.riskDesc,
-                  riskFactorList?.length === 0 ? style.riskEmpty : "",
-                )}
-              >
-                {riskFactorList?.join(" + ")}
-              </div>
-            </div>
-          </div>
-        </div>
+        <PrintInfo />
         <div className={style.result}>
           <div className={style.title}>检测结果：</div>
           {currentStudyInfo &&
@@ -175,28 +93,7 @@ export const ReportTemplate: FC<{
         </div>
         <div className={style.result}>
           <div className={style.title}>骨密度诊断结果：</div>
-          <div className={csn(style.imgs, "flex a-center")}>
-            <div className={csn(style.item, style.normal)}>
-              <img className={style.img} src={NormalImg} />
-              <div className={style.desc}>骨质正常</div>
-            </div>
-            <div className={csn(style.item)}>
-              <img className={style.img} src={OsteopeniaImg} />
-              <div className={csn(style.desc, style.osteopenia)}>骨质减少</div>
-            </div>
-            <div className={csn(style.item)}>
-              <img className={style.img} src={OsteoporosisImg} />
-              <div className={csn(style.desc, style.osteoporosis)}>
-                骨质疏松
-              </div>
-            </div>
-            <div className={csn(style.item)}>
-              <img className={style.img} src={SevereOsteoporosisImg} />
-              <div className={csn(style.desc, style.severeOsteoporosis)}>
-                严重骨质疏松
-              </div>
-            </div>
-          </div>
+          <DiagnosticResults />
         </div>
         <div className={csn(style.result, style.remarks, "flex")}>
           <div className={style.title}>备注：</div>
@@ -255,6 +152,136 @@ const TableISCD: FC<{}> = ({}) => {
             </div>
           )
         })}
+      </div>
+    </div>
+  )
+}
+const PrintInfo: FC<{}> = () => {
+  const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
+  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
+
+  const age = useMemo(() => {
+    const result = pipe(
+      currenPatientStudyInfo,
+      O.fromNullable,
+      O.map((s) =>
+        pipe(s.birthday, (s) =>
+          Math.abs(DateTime.fromISO(s as any).diffNow("year").years),
+        ),
+      ),
+      O.getWithDefault(0),
+      F.toMutable,
+    )
+    return match(result >= 1)
+      .with(true, () => Math.floor(result) + "岁")
+      .otherwise(() => Math.floor(result) + "月")
+  }, [currenPatientStudyInfo])
+
+  const riskFactorList = useMemo(() => {
+    return pipe(
+      currenPatientStudyInfo?.riskFactor,
+      O.fromNullable,
+      O.map((s) =>
+        pipe(
+          s,
+          D.mapWithKey((k, v) =>
+            v === true ? riskFactorItemMap[k as RiskFactorItem] : null,
+          ),
+          D.values,
+          A.filter((s) => s !== null),
+        ),
+      ),
+      F.toMutable,
+    )
+  }, [currenPatientStudyInfo])
+
+  const projectName = useMemo(() => {
+    return pipe(
+      currentStudyInfo?.protocols,
+      O.flatMap((s) => s.flatMap((v) => v.scans?.flatMap((i) => i.name))),
+      F.toMutable,
+    )
+  }, [currentStudyInfo])
+
+  return (
+    <>
+      <div className={style.hospital}>XX医院</div>
+      <div className={style.theme}>双能X射线骨密度检测报告单</div>
+      <div className={style.info}>
+        <div className={style.title}>被检查者信息：</div>
+        <div className={csn(style.base, "flex a-center wrap")}>
+          <div className={csn(style.item)}>
+            ID：{currenPatientStudyInfo?.id}
+          </div>
+          <div className={csn(style.item)}>
+            姓名：{currenPatientStudyInfo?.name}
+          </div>
+          <div className={csn(style.item)}>
+            性别：
+            {currenPatientStudyInfo?.currentSex === "Female"
+              ? "女"
+              : currenPatientStudyInfo?.currentSex === "Male"
+              ? "男"
+              : "其他"}
+          </div>
+          <div className={csn(style.item)}>
+            族裔：
+            {currenPatientStudyInfo?.race === "Yellow"
+              ? "亚洲"
+              : currenPatientStudyInfo?.race === "White"
+              ? "欧洲"
+              : "非洲"}
+          </div>
+          <div className={csn(style.item)}> 年龄：{age}</div>
+          <div className={csn(style.item)}>
+            出生日期：
+            {currenPatientStudyInfo?.birthday
+              ? DateTime.fromISO(currenPatientStudyInfo.birthday + "").toFormat(
+                  "yyyy-LL-dd",
+                )
+              : ""}
+          </div>
+          <div className={csn(style.item)}>
+            检查部位： {projectName ? projectName.join(" + ") : "-"}
+          </div>
+        </div>
+        <div className={csn(style.base, "flex")}>
+          <div className={csn(style.item, style.row, "flex")}>
+            <div className={style.riskTitle}>风险因素：</div>
+            <div
+              className={csn(
+                style.riskDesc,
+                riskFactorList?.length === 0 ? style.riskEmpty : "",
+              )}
+            >
+              {riskFactorList?.join(" + ")}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+const DiagnosticResults: FC<{}> = () => {
+  return (
+    <div className={csn(style.imgs, "flex a-center")}>
+      <div className={csn(style.item, style.normal)}>
+        <img className={style.img} src={NormalImg} />
+        <div className={style.desc}>骨质正常</div>
+      </div>
+      <div className={csn(style.item)}>
+        <img className={style.img} src={OsteopeniaImg} />
+        <div className={csn(style.desc, style.osteopenia)}>骨质减少</div>
+      </div>
+      <div className={csn(style.item)}>
+        <img className={style.img} src={OsteoporosisImg} />
+        <div className={csn(style.desc, style.osteoporosis)}>骨质疏松</div>
+      </div>
+      <div className={csn(style.item)}>
+        <img className={style.img} src={SevereOsteoporosisImg} />
+        <div className={csn(style.desc, style.severeOsteoporosis)}>
+          严重骨质疏松
+        </div>
       </div>
     </div>
   )

@@ -2,12 +2,14 @@ import { QuestionCircleOutlined } from "@ant-design/icons"
 import style from "@styles/pages/report/report.module.scss"
 import { Button, Input, InputRef, Modal, Slider } from "antd"
 import csn from "classnames"
-import { FC, useRef, useState } from "react"
+import { FC, useEffect, useRef, useState } from "react"
 import { useReactToPrint } from "react-to-print"
 import { useLocation } from "wouter"
 import { ReportTemplate } from "./print"
+import { OperatorAtom } from "@atoms/user-atom"
+import { useAtomValue } from "jotai"
 
-export const Preview: FC<{}> = () => {
+export const Preview: FC<{ studyId: string }> = ({ studyId }) => {
   const [remarks, setRemarks] = useState("")
   const [signature, setSignature] = useState("")
   const inputRef = useRef<InputRef>(null)
@@ -16,6 +18,7 @@ export const Preview: FC<{}> = () => {
   const printRef = useRef<HTMLDivElement>(null)
   const [zoom, setZoom] = useState(50)
   const [open, setOpen] = useState(false)
+  const operator = useAtomValue(OperatorAtom)
 
   const handlePrint = useReactToPrint({
     onBeforePrint: () => {
@@ -26,6 +29,12 @@ export const Preview: FC<{}> = () => {
       setLoading(false)
     },
   })
+  useEffect(() => {
+    if (operator?.name) {
+      let name = operator.name.split("-")[0] || ""
+      setSignature(name)
+    }
+  }, [])
 
   return (
     <>
@@ -37,6 +46,7 @@ export const Preview: FC<{}> = () => {
           >
             <div className={style.pageContent}>
               <ReportTemplate
+                studyId={studyId}
                 loading={loading}
                 printRef={printRef}
                 params={{ remarks, signature }}
