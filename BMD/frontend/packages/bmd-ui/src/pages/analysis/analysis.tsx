@@ -23,7 +23,7 @@ import { ImageState } from "@features/image/base.ts"
 import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
 import { StudyInformation } from "@features/inspect/study-information"
-import { A, D, F, O, pipe } from "@mobily/ts-belt"
+import { A, AO, D, F, O, pipe } from "@mobily/ts-belt"
 import {
   AnalysisState,
   AnalysisStateSchema,
@@ -91,7 +91,6 @@ const ListenAysState: FC<{
 
   // init scan analysis state
   useEffect(() => {
-    message.loading({ key: "analysis", content: "正在分析中", duration: 0 })
     if (!currentScanId) return
     const getStatus = async () => {
       return await analysisApiClient.getStatus({
@@ -99,16 +98,18 @@ const ListenAysState: FC<{
         params: { scanId: currentScanId },
       })
     }
-    const analysisFull = async (analysisId: string) => {
-      return await analysisApiClient.analysisFull(undefined, {
-        params: {
-          patientId,
-          studyId,
-          analysisId,
-          scanId: currentScanId,
-          scanType: currentScanType,
-        },
-      })
+    const analysisFull = (analysisId: string) => {
+      return AO.make(
+        analysisApiClient.analysisFull(undefined, {
+          params: {
+            patientId,
+            studyId,
+            analysisId,
+            scanId: currentScanId,
+            scanType: currentScanType,
+          },
+        }),
+      )
     }
     const x = from(getStatus()).pipe(
       switchMap((s) => {
@@ -116,7 +117,14 @@ const ListenAysState: FC<{
           return of(s)
         } else {
           let analysisId = uuid.v4()
-          return from(analysisFull(analysisId)).pipe(switchMap((_) => EMPTY))
+          return from(analysisFull(analysisId)).pipe(
+            switchMap((v) => {
+              if (O.isNone(v)) {
+                message.error("该扫描无法分析", 1.2)
+              }
+              return EMPTY
+            }),
+          )
         }
       }),
     )
@@ -165,6 +173,7 @@ const ListenAysState: FC<{
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
       })
       .with({ Kind: "full-ays-busy" }, (vv) => {
+        message.loading({ key: "analysis", content: "正在分析中", duration: 0 })
         initRoiMask(vv.ImageRoi, vv.ImageMask)
       })
       .with({ Kind: "roi-ays-ok" }, (vv) => {
@@ -173,15 +182,20 @@ const ListenAysState: FC<{
       .with({ Kind: "params-ays-ok" }, (vv) => {
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
       })
-      .with({ Kind: "full-ays-fail" }, (vv) => {
-        message.destroy("analysis")
-        message.error("分析失败")
-        // console.log(vv.ErrMsg)
-      })
+      .with(
+        { Kind: "full-ays-fail" },
+        { Kind: "roi-ays-fail" },
+        { Kind: "params-ays-fail" },
+        (vv) => {
+          message.destroy("analysis")
+          message.error("分析失败")
+          // console.log(vv.ErrMsg)
+        },
+      )
       .otherwise(() => {})
   }
 
-  // todo Backend push data
+  // Backend push data
   useEffect(() => {
     const sub = analysisState$.subscribe({
       next(v) {
