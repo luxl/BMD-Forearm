@@ -138,7 +138,7 @@ namespace BMD.Controllers.Study
 
             var createAt = study.CreatedAt ?? DateTimeOffset.UtcNow;
 
-            return new StudySchema.Studyption
+            return new StudySchema.Study
             {
                 Id = study.Id,
                 PatientId = study.PatientId,
