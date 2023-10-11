@@ -17,14 +17,14 @@ public record SmallAnimalFullReq : FullAnalysisRequest
 
 public record SmallAnimalAysResult : IAnalysisResult
 {
-    public new string Kind { get; init; } = ResultKindTypes.SmallAnimal;
-    public Guid AnalysisId { get; init; }
+    public string Kind { get; init; } = ResultKindTypes.SmallAnimal;
+    public Guid AnalysisId { get; init; } 
     public BmdTChartResult? BmdTChartResult { get; init; }
 }
 
 public record SmallAnimalRoi : IImageRoi
 {
-    public new string Kind { get; init; } = RoiKindTypes.SmallAnimal;
+    public string Kind { get; init; } = RoiKindTypes.SmallAnimal;
     public Guid RoiId { get; init; }
 }
 

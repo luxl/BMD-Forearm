@@ -1,12 +1,16 @@
-using System.IO.Compression;
-using System.Reflection;
-using System.Security.Cryptography.X509Certificates;
+using BMD;
+using BMD.Analysis;
+using BMD.Cache;
 using BMD.DeviceControl;
+using BMD.Image;
 using BMD.Initial;
+using BMD.Recon;
 using BMD.Scan;
 using BMD.SignalRHub;
 using Database;
+using Database.Migrations;
 using DataModel;
+using FluentMigrator.Runner;
 using LinqToDB;
 using LinqToDB.AspNet;
 using LinqToDB.Data;
@@ -14,20 +18,13 @@ using MessagePack;
 using MessagePack.Resolvers;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.OpenApi.Models;
-using System.Text.Json.Serialization;
-using BMD;
-using BMD.Analysis;
-using BMD.Image;
-using BMD.Recon;
-using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.FileProviders;
-using FluentMigrator.Runner;
-using Database.Migrations;
-using Extension = BMD.Scan.Extension;
-using HQLCache;
-using BMD.Cache;
+using Microsoft.OpenApi.Models;
+using System.IO.Compression;
+using System.Reflection;
+using System.Security.Cryptography.X509Certificates;
+using System.Text.Json.Serialization;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -70,7 +67,7 @@ builder.WebHost.ConfigureKestrel(options =>
             .AsSpan(),
         new StreamReader(embeddedFile.GetFileInfo("Resources/Cert/innoary.key").CreateReadStream()).ReadToEnd().AsSpan()
     );
-    
+
     // On Windows, the certificate loading inside Kestrel assumes you are always using a PFX-format certificate - PKCS12.
     // so have to use cert.export() method, or it will fail on windows(connection closed error). stupid error in x509cert and windows
     options.ConfigureEndpointDefaults(o => o.UseHttps(new X509Certificate2(cert.Export(X509ContentType.Pkcs12))));
@@ -121,9 +118,10 @@ builder.Services.AddSwaggerGen(options =>
 
 var connStr = builder.Configuration.GetConnectionString("BMD");// ?? throw new Exception("con null");
 
-if(connStr == null)
-{ 
-    var appPath = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetEntryAssembly().Location);
+if (connStr == null)
+{
+    var entry = Assembly.GetEntryAssembly() ?? throw new Exception("entry is empty");
+    var appPath = Path.GetDirectoryName(entry.Location);
 
     var server = new MysticMind.PostgresEmbed.PgServer("15.3.0", "postgres", appPath, Guid.Parse("8af78e6c-f928-4630-8ba4-81880a2c3524"));
     Console.WriteLine($"PSQL PORT {server.PgPort}");
@@ -224,7 +222,7 @@ builder
             .WithGlobalConnectionString(connStr)
             .ScanIn(typeof(_0_initDB).Assembly)
             .For.Migrations());
-    // .AddLogging(lb => lb.AddFluentMigratorConsole());
+// .AddLogging(lb => lb.AddFluentMigratorConsole());
 
 builder.Services.AddSingleton<ImageCacheService>();
 
@@ -253,7 +251,6 @@ if (app.Environment.IsProduction())
     });
 }
 
-
 app.UseRouting();
 
 if (app.Environment.IsDevelopment())
@@ -269,9 +266,6 @@ app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
         appBuilder.UseAuthorization();
     }
 );
-
-// app.UseAuthentication();
-// app.UseAuthorization();
 
 app.MapHub<ServerEventsHub>("/events").AllowAnonymous();
 app.MapHub<DeviceStatusStreamHub>("/device-status").AllowAnonymous();
@@ -294,15 +288,12 @@ app.Services.GetService<AnalysisStatePusher>();
 
 app.MapControllers().RequireAuthorization();
 
-
 var apiRoute =
     app
         .MapGroup("api")
         .WithOpenApi();
 
-
 Storage.Apis.LocalStorage.LocalStorage.registerLocalStorageEndpoints(apiRoute);
-
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

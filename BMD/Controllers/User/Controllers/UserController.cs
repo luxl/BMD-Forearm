@@ -43,7 +43,6 @@ public class UserController : ControllerBase
         public required string Password { get; init; }
     }
 
-
     //TODO check user exist
     [HttpPost("register")]
     [Authorize(Roles = "Admin")]
@@ -118,7 +117,6 @@ public class UserController : ControllerBase
         {
             return BadRequest("Invalid login attempt.");
         }
-
     }
 
     [HttpPost("logout")]

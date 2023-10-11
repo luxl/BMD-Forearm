@@ -29,7 +29,7 @@ public class OperatorController : ControllerBase
 
         var opList =
             from op in _db.User.Operators
-            where op.UserId == user.Id
+            //where op.UserId == user.Id
             join worker in _db.User.Workers on op.OperatorId equals worker.Id
             select worker.ToHttpWorker();
 
