@@ -17,8 +17,8 @@ public record SmallAnimalFullReq : FullAnalysisRequest
 
 public record SmallAnimalAysResult : IAnalysisResult
 {
-    public new string Kind { get; init; } = ResultKindTypes.SmallAnimal;
-    public Guid AnalysisId { get; init; }
+    public string Kind { get; init; } = ResultKindTypes.SmallAnimal;
+    public Guid AnalysisId { get; init; } 
     public BmdTChartResult? BmdTChartResult { get; init; }
     public FullBodyBoneDensity BoneDensity { get; init; }
     public FullBodyAHA AHA { get; init; }
@@ -27,7 +27,7 @@ public record SmallAnimalAysResult : IAnalysisResult
 
 public record SmallAnimalRoi : IImageRoi
 {
-    public new string Kind { get; init; } = RoiKindTypes.SmallAnimal;
+    public string Kind { get; init; } = RoiKindTypes.SmallAnimal;
     public Guid RoiId { get; init; }
     public Point[] Vertices { get; init; } = new Point[19];
     public int[] Head { get; init; } = new int[5]{0,1,2,3,4};

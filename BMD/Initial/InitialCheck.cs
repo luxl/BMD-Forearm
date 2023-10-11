@@ -1,6 +1,5 @@
 ﻿using DataModel;
 using FluentMigrator.Runner;
-using LinqToDB;
 using Microsoft.AspNetCore.Identity;
 using Newtonsoft.Json;
 
@@ -17,12 +16,9 @@ namespace BMD.Initial
 
             var migration = _scope.ServiceProvider.GetRequiredService<IMigrationRunner>();
 
-
             migration.MigrateUp();
 
-        //    InitDbTypes.Run(db,cancel).Wait();
-            CreateRoles(services).Wait();
-
+            CreateRoles(services).Wait(cancel);
         }
         private async Task CreateRoles(IServiceProvider serviceProvider)
         {
