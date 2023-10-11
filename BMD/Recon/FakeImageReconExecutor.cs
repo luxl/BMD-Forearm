@@ -25,8 +25,10 @@ public class FakeImageReconExecutor: IReconExecutor
     private readonly EmbeddedFileProvider _embeddedFile;
     private readonly Dictionary<string, SliceInfo> _sliceInfos;
     private readonly ILogger<FakeImageReconExecutor> _logger;
-    private readonly ((int, int), short[]) _femurData;
-    private readonly ((int, int), short[]) _femurTsiData;
+    private readonly ((int, int), short[]) _leftFemurData;
+    private readonly ((int, int), short[]) _leftFemurTsiData;
+    private readonly ((int, int), short[]) _rightFemurData;
+    private readonly ((int, int), short[]) _rightFemurTsiData;
     private readonly ((int, int), short[]) _spinData;
     private readonly ((int, int), short[]) _fullbodyData;
     private readonly ((int, int), short[]) _fullbodyTsiData;
@@ -34,6 +36,16 @@ public class FakeImageReconExecutor: IReconExecutor
     private readonly ((int, int), short[]) _forearmTsiData;
     private readonly ((int, int), short[]) _handData;
     private readonly ((int, int), short[]) _handTsiData;
+    private readonly ((int, int), short[]) _lateralSpineData;
+    private readonly ((int, int), short[]) _lateralSpineTsiData;
+    private readonly ((int, int), short[]) _orthopedicKneeData;
+    private readonly ((int, int), short[]) _orthopedicKneeTsiData;
+    private readonly ((int, int), short[]) _orthopedicHipData;
+    private readonly ((int, int), short[]) _orthopedicHipTsiData;
+    private readonly ((int, int), short[]) _kidData;
+    private readonly ((int, int), short[]) _kidTsiData;
+    private readonly ((int, int), short[]) _animalData;
+    private readonly ((int, int), short[]) _animalTsiData;
 
     public FakeImageReconExecutor(IServiceProvider serviceProvider, ILogger<FakeImageReconExecutor> logger, IRawDataSaver dataSaver)
     {
@@ -42,8 +54,10 @@ public class FakeImageReconExecutor: IReconExecutor
         _dataSaver = dataSaver;
         _embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
         _sliceInfos = new Dictionary<string, SliceInfo>();
-        _femurData = GetImage("Resources/FakeImages/femur.png");
-        _femurTsiData = GetImage("Resources/FakeImages/femur_tsi.png");
+        _leftFemurData = GetImage("Resources/FakeImages/left_femur.png");
+        _leftFemurTsiData = GetImage("Resources/FakeImages/left_femur_tis.png");
+        _rightFemurData = GetImage("Resources/FakeImages/femur.png");
+        _rightFemurTsiData = GetImage("Resources/FakeImages/femur_tsi.png");
         _spinData = GetImage("Resources/FakeImages/spine.png");
         _fullbodyData = GetImage("Resources/FakeImages/fullbody.png");
         _fullbodyTsiData = GetImage("Resources/FakeImages/fullbody_tsi.png");
@@ -51,6 +65,16 @@ public class FakeImageReconExecutor: IReconExecutor
         _forearmTsiData = GetImage("Resources/FakeImages/forearm_tsi.png");
         _handData = GetImage("Resources/FakeImages/hand.png");
         _handTsiData = GetImage("Resources/FakeImages/hand_tis.png");
+        _lateralSpineData = GetImage("Resources/FakeImages/lateral_spine.png");
+        _lateralSpineTsiData = GetImage("Resources/FakeImages/lateral_spine_tis.png");
+        _orthopedicKneeData = GetImage("Resources/FakeImages/orthopedic_knee.png");
+        _orthopedicKneeTsiData = GetImage("Resources/FakeImages/orthopedic_knee_tis.png");
+        _orthopedicHipData = GetImage("Resources/FakeImages/orthopedic_hip.png");
+        _orthopedicHipTsiData = GetImage("Resources/FakeImages/orthopedic_hip_tis.png");
+        _kidData = GetImage("Resources/FakeImages/kid.png");
+        _kidTsiData = GetImage("Resources/FakeImages/kid_tis.png");
+        _animalData = GetImage("Resources/FakeImages/mouse.png");
+        _animalTsiData = GetImage("Resources/FakeImages/mouse_tis.png");
     }
 
     public async Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
@@ -106,24 +130,36 @@ public class FakeImageReconExecutor: IReconExecutor
         var scanType = await GetScanType(Guid.Parse(scanContext.ScanParam.ScanId));
         var templateData = scanType switch
         {
-            "LeftFemur" or "RightFemur" or "BiFemur" => _femurData,
-            "OrthostaticSpine" or "LateralSpine" => _spinData,
+            "LeftFemur" => _leftFemurData,
+            "RightFemur" or "BiFemur" => _rightFemurData,
+            "OrthostaticSpine" => _spinData,
             "FullBody" => _fullbodyData,
             "Forearm" => _forearmData,
             "Hand" => _handData,
-            _ => _femurData
+            "LateralSpine" => _lateralSpineData,
+            "OrthopedicKnee" => _orthopedicKneeData,
+            "OrthopedicHip" => _orthopedicHipData,
+            "SmallAnimal" => _animalData,
+            "Kid" => _kidData,
+            _ => _rightFemurData
         };
         var highImage = GetReconImageFromData(templateData, total, current, scanContext);
         
         
         var tsiTemplateData = scanType switch
         {
-            "LeftFemur" or "RightFemur" or "BiFemur" => _femurTsiData,
-            "OrthostaticSpine" or "LateralSpine" => _spinData,
+            "LeftFemur" => _leftFemurTsiData,
+            "RightFemur" or "BiFemur" => _rightFemurTsiData,
+            "OrthostaticSpine" => _spinData,
             "FullBody" => _fullbodyTsiData,
             "Forearm" => _forearmTsiData,
             "Hand" => _handTsiData,
-            _ => _femurTsiData
+            "LateralSpine" => _lateralSpineTsiData,
+            "OrthopedicKnee" => _orthopedicKneeTsiData,
+            "OrthopedicHip" => _orthopedicHipTsiData,
+            "SmallAnimal" => _animalTsiData,
+            "Kid" => _kidTsiData,
+            _ => _rightFemurTsiData
         };
         var lowImage = GetReconImageFromData(tsiTemplateData, total, current, scanContext);
         

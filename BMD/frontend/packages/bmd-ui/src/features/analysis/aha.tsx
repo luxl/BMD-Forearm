@@ -9,8 +9,8 @@ import { useAtomValue } from "jotai"
 import { FC, useEffect, useState } from "react"
 
 const defaultArm = {
-  value: -1.4,
-  label: "左侧",
+  value: 0,
+  label: "",
 }
 
 // 髋关节中轴长
@@ -59,12 +59,8 @@ export const AHA: FC<{}> = () => {
   const result = useAtomValue(ResultAtom)
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
 
+  const r = pipe(result, O.fromNullable, O.flatMap(D.get(currentScanId))) as any
   useEffect(() => {
-    const r = pipe(
-      result,
-      O.fromNullable,
-      O.flatMap(D.get(currentScanId)),
-    ) as any
     if (r && r.AHA) {
       setArm({
         label: pipe(r.AHA.HipJointAxisLength, D.keys, A.includes("Left"))
@@ -102,6 +98,7 @@ export const AHA: FC<{}> = () => {
       ])
     }
   }, [result, currentScanId])
+
   return (
     <div className={style.main}>
       <div className={style.compare}>
@@ -113,6 +110,9 @@ export const AHA: FC<{}> = () => {
             if ((arm.value < max && arm.value > min) || v === arm.value) {
               isExited = true
             } else {
+              isExited = false
+            }
+            if (!r || !r.AHA) {
               isExited = false
             }
             let position = (arm.value > v ? arm.value - v : arm.value) * 10
@@ -170,7 +170,9 @@ export const AHA: FC<{}> = () => {
         </div>
         <div className={csn(style.group, "flex a-center")}>
           <div className={style.itemBox}>
-            <div className={style.title}>强度指数：20</div>
+            <div className={style.title}>
+              强度指数：{r && r.AHA && r.AHA.MechanicalAnalysis.MechanicalIndex}
+            </div>
             <div className={csn(style.subItem)}>
               {mechanicalAnalysis.map((v, i) => {
                 return (

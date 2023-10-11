@@ -306,7 +306,8 @@ public class AnalysisCmdRunner
         };
         var p = Process.Start(process);
         var errMsg = await p.StandardOutput.ReadToEndAsync();
-
+        var x = await p.StandardError.ReadToEndAsync();
+        errMsg += x;
         await p.WaitForExitAsync();
         return new ProcessExitResult
         {

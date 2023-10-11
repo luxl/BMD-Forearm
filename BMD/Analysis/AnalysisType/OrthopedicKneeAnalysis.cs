@@ -15,17 +15,26 @@ public record OrthopedicKneeFullReq : FullAnalysisRequest
     
 }
 
+public record OrthopedicKneeBoneDensity
+{
+    public BoneDensityValue All { get; init; }
+}
+
 public record OrthopedicKneeAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = ResultKindTypes.OrthopedicKnee;
     public Guid AnalysisId { get; init; }
     public BmdTChartResult? BmdTChartResult { get; init; }
+    public OrthopedicKneeBoneDensity BoneDensity { get; init; }
+    public Orthopedic Orthopedic { get; init; }
+    public Infor Infor { get; init; }
 }
 
 public record OrthopedicKneeRoi : IImageRoi
 {
     public new string Kind { get; init; } = RoiKindTypes.OrthopedicKnee;
     public Guid RoiId { get; init; }
+    public Point[] Rect { get; init; }
 }
 
 /// <summary>
@@ -45,7 +54,7 @@ public class OrthopedicKneeAnalysis: IAnalysis
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
         _logger.LogInformation("roi ays start");
-        var roiAndMask = await AysRunner.CalcRoi<OrthopedicKneeRoiReq>(_analyzer, request);
+        var roiAndMask = await AysRunner.CalcRoi<OrthopedicKneeRoiReq>(_analyzer, request, false);
         _logger.LogInformation("roi ays done");
 
         return roiAndMask;

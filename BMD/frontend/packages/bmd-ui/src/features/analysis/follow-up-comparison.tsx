@@ -1,11 +1,9 @@
-import { FC, useEffect, useState } from "react"
+import React, { FC, useEffect, useMemo, useState } from "react"
 import style from "@styles/features/analysis/bone-density-analysis.module.scss"
 import csn from "classnames"
-import EchartsModule from "@features/echarts/bone-analysis-charts"
 import { Select, Table } from "antd"
 import { ColumnsType } from "antd/es/table"
 import { DateTime } from "luxon"
-import { FollowCharts } from "@features/echarts/follow-charts"
 import { useAtomValue } from "jotai"
 import {
   CurrentAnalysisScanIdAtom,
@@ -23,25 +21,137 @@ import {
   OrthostaticSpinePositionType,
   OrthostaticSpinePositionTypeMap,
 } from "@schema/analysis/analysis-result-schema"
+import { CompositionCharts } from "@features/echarts/composition-charts.tsx"
+import { analysisApiClient } from "@api/analysis-api.ts"
+import IconImg from "@assets/imgs/echarts/echarts-icon.png"
 
-type BoneDensity = {
-  scanTime: DateTime
+interface DataType {
+  scanTime: string
   age: number
-  BMD: number
+  bmd: number
   relative: number
   relativePercentage: number
-}
-type DataType = BoneDensity & {
   key: React.Key
 }
+
+interface ChartsDataTypeItem {
+  value: number
+  symbol?: string
+  symbolSize?: number
+}
+
+export type ChartsDataType = {
+  xData?: number[]
+  yData?: ChartsDataTypeItem[]
+}
+
 // 随访对比
-export const FollowUpComparison: FC<{}> = () => {
+export const FollowUpComparison: FC<{
+  patientId: string
+}> = ({ patientId }) => {
   const result = useAtomValue(ResultAtom)
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
-  const [data, setData] = useState<DataType[]>(defaultData)
+  const [tableData, setTableData] = useState<DataType[]>()
   const [areaList, setAreaList] = useState<
     { label: string; value: AllPositionType }[]
   >([])
+  const [currArea, setCurrArea] = useState<AllPositionType>()
+  const [currVariable, setCurrVariable] = useState<
+    "bmd" | "relativePercentage"
+  >("bmd")
+
+  const chartsData: ChartsDataType | null = useMemo(() => {
+    if (!tableData) return null
+    return {
+      xData: tableData.map(({ age }) => age),
+      yData: tableData.map((item, index) => {
+        if (index === tableData?.length - 1) {
+          return {
+            value: item[currVariable],
+            symbol: "image://" + IconImg,
+            symbolSize: 10,
+          }
+        }
+        return {
+          value: item[currVariable],
+        }
+      }),
+    }
+  }, [tableData, currVariable])
+
+  // getFollowUpComparisonData
+  useEffect(() => {
+    if (!currArea) return
+
+    const getData = async () => {
+      return await analysisApiClient.getFollowUpComparison({
+        params: {
+          patientId,
+        },
+      })
+    }
+    getData()
+      .then((res) => {
+        if (!res.analyzeResults) return
+
+        const currKind = pipe(
+          result,
+          O.fromNullable,
+          O.flatMap(D.get(currentScanId)),
+          O.map((x) => x.Kind),
+        )
+
+        // 分析结果
+        const analyzeResultsData = res.analyzeResults
+          .map((item) => ({
+            ...item,
+            result: JSON.parse(item.result),
+          }))
+          .filter((x) => x.result.Kind === currKind)
+        // 患者出生日期
+        const patientBirthday = res.patientBirthday
+
+        const handleData = analyzeResultsData.map((curr, index, arr) => {
+          const {
+            scanTime,
+            result: { BoneDensity },
+          } = curr
+          // bmd
+          const currValue = handleCalcAccuracy(BoneDensity[currArea]?.BMD)
+          // 上条记录的BMD值
+          const previousValue = handleCalcAccuracy(
+            arr[index + 1]?.result.BoneDensity[currArea]?.BMD,
+          )
+          // 相对变化（previousValue可能为undefined 需要特殊处理）
+          const relative = !previousValue
+            ? 0
+            : handleCalcAccuracy(currValue - previousValue)
+          // 相对变化率
+          const relativePercentage = !previousValue
+            ? 0
+            : handleCalcAccuracy((relative / previousValue) * 100)
+
+          return {
+            scanTime,
+            age: calculateAge(patientBirthday, scanTime),
+            bmd: currValue,
+            relative,
+            relativePercentage,
+            key: index,
+          }
+        })
+        console.log("originData", {
+          analyzeResults: res.analyzeResults.map((item) => ({
+            ...item,
+            result: JSON.parse(item.result),
+          })),
+          patientBirthday,
+        })
+
+        setTableData(handleData)
+      })
+      .catch((e) => console.error(e.message))
+  }, [currArea])
 
   useEffect(() => {
     const r = pipe(
@@ -65,13 +175,30 @@ export const FollowUpComparison: FC<{}> = () => {
         }),
       )
       setAreaList(area)
+      // 区域 默认选中第一个
+      if (area?.length) setCurrArea(area?.[0]?.value)
     }
   }, [result, currentScanId])
+
+  const calculateAge = (birthday: string, scanTime: string) => {
+    const ageDifMs = new Date(scanTime).getTime() - new Date(birthday).getTime()
+    const ageDate = new Date(ageDifMs)
+    const year = Math.abs(ageDate.getFullYear() - 1970)
+    const monthDiff =
+      new Date(scanTime).getUTCMonth() - new Date(birthday).getUTCMonth()
+    const month = monthDiff > 0 ? monthDiff : monthDiff + 12
+    const transformMonth = Math.round((month / 12) * 10) / 10
+
+    return year + transformMonth
+  }
+
+  const handleCalcAccuracy = (value: number) =>
+    isNaN(value) ? value : Math.round(value * 1000) / 1000
 
   return (
     <div className={style.main}>
       <div className={style.chart}>
-        <FollowCharts />
+        <CompositionCharts chartsData={chartsData} />
       </div>
       <div className={style.followTable}>
         <div className={csn(style.filter, "flex a-center")}>
@@ -79,8 +206,9 @@ export const FollowUpComparison: FC<{}> = () => {
             <div className={style.title}>区域</div>
             <Select
               placeholder="请选择"
+              value={currArea}
               className={style.select}
-              onChange={(e) => console.log(e)}
+              onChange={(e) => setCurrArea(e)}
               options={areaList}
             />
           </div>
@@ -89,29 +217,18 @@ export const FollowUpComparison: FC<{}> = () => {
             <Select
               className={style.select}
               placeholder="请选择"
-              onChange={(e) => console.log(e)}
+              value={currVariable}
+              onChange={(e) => setCurrVariable(e)}
               options={[
-                { value: "1", label: "骨密度" },
-                { value: "2", label: "骨密度2" },
-              ]}
-            />
-          </div>
-          <div className={csn(style.item, "flex a-center")}>
-            <div className={style.title}>统计值</div>
-            <Select
-              value={"1"}
-              className={style.select}
-              onChange={(e) => console.log(e)}
-              options={[
-                { value: "1", label: "数值变化对比" },
-                { value: "2", label: "数值变化对比2" },
+                { value: "bmd", label: "骨密度" },
+                { value: "relativePercentage", label: "相对变化（%）" },
               ]}
             />
           </div>
         </div>
         <Table
           scroll={{ y: "calc(100vh - 91rem)" }}
-          dataSource={data}
+          dataSource={tableData}
           columns={columns}
           pagination={false}
         />
@@ -124,74 +241,33 @@ const columns: ColumnsType<DataType> = [
     title: "扫描时间",
     dataIndex: "scanTime",
     key: "scanTime",
-    render: (time: DateTime) => {
-      return <div>{time.toFormat("yyyy-LL-dd hh:mm:ss")}</div>
+    align: "left",
+    render: (time) => {
+      return <div>{DateTime.fromISO(time).toFormat("yyyy-LL-dd hh:mm:ss")}</div>
     },
   },
-  { title: "年龄（岁）", dataIndex: "age", key: "age" },
-  { title: "骨密度值（g/cm²）", dataIndex: "BMD", key: "BMD" },
-  { title: "相对变化（g/cm²）", dataIndex: "relative", key: "relative" },
+  { title: "年龄（岁）", dataIndex: "age", key: "age", align: "left" },
+  {
+    title: "骨密度值（g/cm²）",
+    dataIndex: "bmd",
+    key: "bmd",
+    align: "left",
+    render: (bmd) => {
+      return <div>{bmd || "-"}</div>
+    },
+  },
+  {
+    title: "相对变化（g/cm²）",
+    dataIndex: "relative",
+    key: "relative",
+    align: "left",
+    render: (text) => text || "-",
+  },
   {
     title: "相对变化（%）",
     dataIndex: "relativePercentage",
     key: "relativePercentage",
-  },
-]
-const defaultData: DataType[] = [
-  {
-    key: 1,
-    scanTime: DateTime.now(),
-    age: 60,
-    BMD: 0.789,
-    relative: 0.1,
-    relativePercentage: 22,
-  },
-  {
-    key: 2,
-    scanTime: DateTime.now(),
-    age: 60,
-    BMD: 0.789,
-    relative: 0.1,
-    relativePercentage: 22,
-  },
-  {
-    key: 3,
-    scanTime: DateTime.now(),
-    age: 60,
-    BMD: 0.789,
-    relative: 0.1,
-    relativePercentage: 22,
-  },
-  {
-    key: 4,
-    scanTime: DateTime.now(),
-    age: 60,
-    BMD: 0.789,
-    relative: 0.1,
-    relativePercentage: 22,
-  },
-  {
-    key: 5,
-    scanTime: DateTime.now(),
-    age: 60,
-    BMD: 0.789,
-    relative: 0.1,
-    relativePercentage: 22,
-  },
-  {
-    key: 6,
-    scanTime: DateTime.now(),
-    age: 60,
-    BMD: 0.789,
-    relative: 0.1,
-    relativePercentage: 22,
-  },
-  {
-    key: 7,
-    scanTime: DateTime.now(),
-    age: 60,
-    BMD: 0.789,
-    relative: 0.1,
-    relativePercentage: 22,
+    align: "left",
+    render: (text) => text || "-",
   },
 ]

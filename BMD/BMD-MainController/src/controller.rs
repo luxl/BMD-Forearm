@@ -1,9 +1,3 @@
-use std::net::SocketAddr;
-use std::sync::Arc;
-use bytes::Bytes;
-use tokio::join;
-use tokio::sync::Mutex;
-use tonic::transport::Server;
 use crate::controller::bmd_control::scan_arm_server::ScanArmServer;
 use crate::controller::bmd_control::scan_table_server::ScanTableServer;
 use crate::controller::bmd_control::scanning_server::ScanningServer;
@@ -15,26 +9,33 @@ use crate::controller::scan_table_controller::ScanTableController;
 use crate::device::bmd_device::BmdDevice;
 use crate::device::mock_device::MockDevice;
 use crate::hw_comm::RowScanControl;
+use bytes::Bytes;
+use std::net::SocketAddr;
+use std::sync::Arc;
+use tokio::join;
+use tokio::sync::Mutex;
+use tonic::transport::Server;
 
 pub mod bmd_control {
     tonic::include_proto!("bmd_control");
 }
 
-pub mod scan_table_controller;
-pub mod scan_controller;
-mod scan_arm_controller;
 mod device_status_controller;
+mod scan_arm_controller;
+pub mod scan_controller;
+pub mod scan_table_controller;
 
 pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::error::Error>> {
     let mut server = Server::builder();
 
     if is_mock {
         let (cmd_tx, cmd_rx) = tokio::sync::mpsc::channel(8);
-        let (image_data_tx, image_data_rx)  = tokio::sync::mpsc::channel(8);
+        let (image_data_tx, image_data_rx) = tokio::sync::mpsc::channel(8);
         let (row_scan_result_tx, row_scan_result_rx) = tokio::sync::mpsc::channel(1);
         let (scan_result_tx, mut scan_result_rx) = tokio::sync::broadcast::channel(1);
         let (image_out_tx, mut image_out_rx) = tokio::sync::broadcast::channel(8);
-        let (row_scan_result_out_tx, mut row_scan_result_out_rx) = tokio::sync::broadcast::channel(8);
+        let (row_scan_result_out_tx, mut row_scan_result_out_rx) =
+            tokio::sync::broadcast::channel(8);
         let (device_status_tx, mut device_status_rx) = tokio::sync::broadcast::channel(8);
         let device_status_tx2 = device_status_tx.clone();
         let mut device = MockDevice::new(image_data_tx, row_scan_result_tx, scan_result_tx.clone());
@@ -50,51 +51,63 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
         tokio::spawn(async move {
             {
                 tokio::spawn(async move {
-                   join!(
-                       async move {
-                           loop {
-                               let _ = image_out_rx.recv().await;
-                           }
-                       },
-                       async move {
-                          loop {
-                               let _ = row_scan_result_out_rx.recv().await;
-                           }
-                       },
-                       async move {
-                         loop {
-                               let _ = scan_result_rx.recv().await;
-                           }
-                       },
-                       async move {
-                           loop {
-                               let _ = device_status_rx.recv().await;
-                           }
-                       }
-                   )
+                    join!(
+                        async move {
+                            loop {
+                                let _ = image_out_rx.recv().await;
+                            }
+                        },
+                        async move {
+                            loop {
+                                let _ = row_scan_result_out_rx.recv().await;
+                            }
+                        },
+                        async move {
+                            loop {
+                                let _ = scan_result_rx.recv().await;
+                            }
+                        },
+                        async move {
+                            loop {
+                                let _ = device_status_rx.recv().await;
+                            }
+                        }
+                    )
                 });
             }
-            MockDevice::serve(dev_arc, cmd_rx,
-                              image_data_rx,
-                              row_scan_result_rx,
-                              image_out_tx,
-                              row_scan_result_out_tx,
-                              device_status_tx2
-            ).await;
+            MockDevice::serve(
+                dev_arc,
+                cmd_rx,
+                image_data_rx,
+                row_scan_result_rx,
+                image_out_tx,
+                row_scan_result_out_tx,
+                device_status_tx2,
+            )
+            .await;
         });
 
         let status = DeviceStatusController::new(tx_status, device_status_tx);
         let table = ScanTableController::new(tx_table);
         let arm = ScanArmController::new(tx_arm);
-        let scan = ScanController::new(tx_scan, scan_image_out_tx, scan_row_result_out_tx, scan_result_tx);
+        let scan = ScanController::new(
+            tx_scan,
+            scan_image_out_tx,
+            scan_row_result_out_tx,
+            scan_result_tx,
+        );
         server
             .add_service(ScanTableServer::new(table))
             .add_service(ScanningServer::new(scan))
             .add_service(ScanArmServer::new(arm))
             .add_service(StatusServer::new(status))
-            .serve(addr).await?;
-    }else {
-        let device = BmdDevice::new();
+            .serve(addr)
+            .await?;
+    } else {
+        let device = BmdDevice::new("/dev/rpmsg0")?;
+        let (tx, hw_resp_tx) = device.cmd_and_resp_channels();
+
+        device.serve().await.unwrap();
     }
 
     Ok(())

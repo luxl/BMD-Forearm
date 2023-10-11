@@ -1,5 +1,5 @@
 use crate::controller::bmd_control::{CancelScanReq, PauseScanReq, RawImageData, StartScanReq};
-use crate::hw_comm::bmd_frames::{ReqCmd, RpCodec};
+use crate::hw_comm::bmd_frames::{HwResp, ReqCmd, RpCodec};
 use crate::hw_comm::rpmsg_comm::RpMsgCommunicator;
 use crate::hw_comm::{
     DetectorControl, ReturnCode, RowScanControl, RowScanParam, ScanArmControl, ScanTableControl,
@@ -11,7 +11,7 @@ use futures_core::Stream;
 use futures_util::AsyncReadExt;
 use std::fmt::{Display, Formatter};
 use std::pin::Pin;
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::{broadcast, mpsc, oneshot};
 use tokio_util::codec::Framed;
 
 enum ScanStatus {
@@ -31,26 +31,58 @@ impl Display for ScanStatus {
 }
 
 pub struct BmdDevice {
-    messenger: RpMsgCommunicator,
-    scan_status: ScanStatus,
-    is_emergency_stop: bool,
+    conn: RpMsgCommunicator,
+    hw_resp_tx: broadcast::Sender<HwResp>,
+    hw_resp_rx: broadcast::Receiver<HwResp>,
+    req_tx: mpsc::Sender<ReqCmd>,
+    req_rx: mpsc::Receiver<ReqCmd>,
 }
 
 impl BmdDevice {
-    pub fn new() -> Self {
-        todo!()
+    pub fn new(dev: &str) -> anyhow::Result<Self> {
+        let conn = RpMsgCommunicator::open(dev)?;
+        let (hw_resp_tx, hw_resp_rx) = broadcast::channel::<HwResp>(16);
+        let (req_tx, req_rx) = mpsc::channel::<ReqCmd>(32);
+        Ok(Self {
+            conn,
+            hw_resp_tx,
+            hw_resp_rx,
+            req_tx,
+            req_rx,
+        })
     }
 
-    pub async fn serve(dev: &str) -> anyhow::Result<()> {
-        let port = RpMsgCommunicator::open(dev)?;
-        let (mut writer, mut reader) = Framed::new(port, RpCodec).split::<ReqCmd>();
-        // let (tx, mut rx) = mpsc::channel(16);
+    pub fn cmd_and_resp_channels(&self) -> (mpsc::Sender<ReqCmd>, broadcast::Sender<HwResp>) {
+        (self.req_tx.clone(), self.hw_resp_tx.clone())
+    }
+
+    pub async fn serve(mut self) -> anyhow::Result<()> {
+        let (mut writer, mut reader) = Framed::new(self.conn, RpCodec).split::<ReqCmd>();
         tokio::try_join!(
             async move {
-                while let Some(msg) = reader.next().await {}
+                // drain run
+                while (self.hw_resp_rx.recv().await).is_ok() {}
+                Ok(())
+            },
+            async move {
+                // get resp and event from rpmsg
+                while let Some(msg) = reader.next().await {
+                    match msg {
+                        Ok(r) => {
+                            let _ = self.hw_resp_tx.send(r);
+                        }
+                        Err(e) => {}
+                    }
+                }
                 Result::<(), std::io::Error>::Ok(())
             },
-            async move { Ok(()) }
+            async move {
+                // write req-cmd to rpmsg
+                while let Some(cmd) = self.req_rx.recv().await {
+                    let _ = writer.send(cmd).await;
+                }
+                Ok(())
+            }
         )?;
 
         Ok(())

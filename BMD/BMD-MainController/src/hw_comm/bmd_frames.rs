@@ -36,6 +36,7 @@ impl From<ReqCmd> for Bytes {
     }
 }
 
+#[derive(Clone)]
 pub struct HwResp {
     pub id: u32,
     pub flag: u16,

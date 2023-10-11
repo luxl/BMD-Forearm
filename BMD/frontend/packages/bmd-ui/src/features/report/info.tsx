@@ -2,7 +2,7 @@ import { operatorApiClient } from "@api/operator-api"
 import {
   CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
-} from "@atoms/control/control-atom"
+} from "@atoms/report/report-atom"
 import { F, O, pipe } from "@mobily/ts-belt"
 import { OperatorItem } from "@schema/operator/operator-schema"
 import style from "@styles/pages/report/report.module.scss"

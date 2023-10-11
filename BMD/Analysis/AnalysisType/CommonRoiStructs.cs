@@ -51,6 +51,12 @@ public record struct BoneDensityValue
     public double? Zvalue { get; init; }
 }
 
+public record Orthopedic
+{
+    public double AvgTissueThickness { get; init; }
+    public double TissuePerFat { get; init; }
+}
+
 public record struct Infor
 {
     public double AvgTissueThickness { get; init; }

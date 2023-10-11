@@ -2,12 +2,14 @@ import {
   CurrentScanIdAtom,
   ProtocolType,
 } from "@atoms/study/protocol-scan-atom"
+import { BMDAnalysisDataType } from "@features/analysis/bone-density-analysis"
 import { UndoRedoState } from "@features/image/base"
 import { MouseEmpowerment } from "@features/image/empowerment/empowerment"
 import { D, F, O, pipe } from "@mobily/ts-belt"
 import { AnalysisResult } from "@schema/analysis/analysis-result-schema"
 import { ImageMask, ImageRoi } from "@schema/analysis/analysis-roi-schema"
 import { AnalysisState } from "@schema/analysis/analysis-state-schema"
+import { PatientStudyItem } from "@schema/patient/patient-item-schema"
 import { RESET, atomWithReset } from "jotai/utils"
 import { atom } from "jotai/vanilla"
 import { date, z } from "zod"
@@ -102,6 +104,9 @@ export const CurrentAysStateAtom = atom((get) => {
   )
 })
 
+export const selectedRowDataAtom = atomWithReset<BMDAnalysisDataType>(D.makeEmpty())
+export const currentAnalysisPatientAtom = atomWithReset<PatientStudyItem>(D.makeEmpty())
+
 export const resetAnalysisAtom = atom(null, (get, set) => {
   set(CurrentAnalysisScanIdAtom, RESET)
   set(CurrentAnalysisScanTypeAtom, RESET)
@@ -109,6 +114,8 @@ export const resetAnalysisAtom = atom(null, (get, set) => {
   set(ScanAnalysisResultAtom, {})
   set(MaskAtom, {})
   set(RoiAtom, {})
+  set(selectedRowDataAtom, RESET)
+  set(currentAnalysisPatientAtom, RESET)
 })
 
 export const TestAtom = atom(1)
