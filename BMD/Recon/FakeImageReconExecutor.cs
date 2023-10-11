@@ -25,8 +25,10 @@ public class FakeImageReconExecutor: IReconExecutor
     private readonly EmbeddedFileProvider _embeddedFile;
     private readonly Dictionary<string, SliceInfo> _sliceInfos;
     private readonly ILogger<FakeImageReconExecutor> _logger;
-    private readonly ((int, int), short[]) _femurData;
-    private readonly ((int, int), short[]) _femurTsiData;
+    private readonly ((int, int), short[]) _leftFemurData;
+    private readonly ((int, int), short[]) _leftFemurTsiData;
+    private readonly ((int, int), short[]) _rightFemurData;
+    private readonly ((int, int), short[]) _rightFemurTsiData;
     private readonly ((int, int), short[]) _spinData;
     private readonly ((int, int), short[]) _fullbodyData;
     private readonly ((int, int), short[]) _fullbodyTsiData;
@@ -48,8 +50,10 @@ public class FakeImageReconExecutor: IReconExecutor
         _dataSaver = dataSaver;
         _embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
         _sliceInfos = new Dictionary<string, SliceInfo>();
-        _femurData = GetImage("Resources/FakeImages/femur.png");
-        _femurTsiData = GetImage("Resources/FakeImages/femur_tsi.png");
+        _leftFemurData = GetImage("Resources/FakeImages/left_femur.png");
+        _leftFemurTsiData = GetImage("Resources/FakeImages/left_femur_tis.png");
+        _rightFemurData = GetImage("Resources/FakeImages/femur.png");
+        _rightFemurTsiData = GetImage("Resources/FakeImages/femur_tsi.png");
         _spinData = GetImage("Resources/FakeImages/spine.png");
         _fullbodyData = GetImage("Resources/FakeImages/fullbody.png");
         _fullbodyTsiData = GetImage("Resources/FakeImages/fullbody_tsi.png");
@@ -118,7 +122,8 @@ public class FakeImageReconExecutor: IReconExecutor
         var scanType = await GetScanType(Guid.Parse(scanContext.ScanParam.ScanId));
         var templateData = scanType switch
         {
-            "LeftFemur" or "RightFemur" or "BiFemur" => _femurData,
+            "LeftFemur" => _leftFemurData,
+            "RightFemur" or "BiFemur" => _rightFemurData,
             "OrthostaticSpine" => _spinData,
             "FullBody" => _fullbodyData,
             "Forearm" => _forearmData,
@@ -126,14 +131,15 @@ public class FakeImageReconExecutor: IReconExecutor
             "LateralSpine" => _lateralSpineData,
             "OrthopedicKnee" => _orthopedicKneeData,
             "OrthopedicHip" => _orthopedicHipData,
-            _ => _femurData
+            _ => _rightFemurData
         };
         var highImage = GetReconImageFromData(templateData, total, current, scanContext);
         
         
         var tsiTemplateData = scanType switch
         {
-            "LeftFemur" or "RightFemur" or "BiFemur" => _femurTsiData,
+            "LeftFemur" => _leftFemurTsiData,
+            "RightFemur" or "BiFemur" => _rightFemurTsiData,
             "OrthostaticSpine" => _spinData,
             "FullBody" => _fullbodyTsiData,
             "Forearm" => _forearmTsiData,
@@ -141,7 +147,7 @@ public class FakeImageReconExecutor: IReconExecutor
             "LateralSpine" => _lateralSpineTsiData,
             "OrthopedicKnee" => _orthopedicKneeTsiData,
             "OrthopedicHip" => _orthopedicHipTsiData,
-            _ => _femurTsiData
+            _ => _rightFemurTsiData
         };
         var lowImage = GetReconImageFromData(tsiTemplateData, total, current, scanContext);
         
