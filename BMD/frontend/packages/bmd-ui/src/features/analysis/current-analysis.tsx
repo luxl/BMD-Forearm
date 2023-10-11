@@ -15,10 +15,11 @@ import { FollowUpComparison } from "./follow-up-comparison"
 import { FractureRisk } from "./fracture-risk"
 import { HistoryImages } from "./history-images"
 
-export const CurrentAnalysis: FC<{ studyId: string; protocolId: string }> = ({
-  studyId,
-  protocolId,
-}) => {
+export const CurrentAnalysis: FC<{
+  studyId: string
+  protocolId: string
+  patientId: string
+}> = ({ studyId, protocolId, patientId }) => {
   const [currentType, setCurrentType] = useState<Type>("bone-density-analysis")
   const isDrawRoi = useAtomValue(IsDrawRoiAtom)
   const [currentScanType, setCurrentScanType] = useAtom(
@@ -117,7 +118,9 @@ export const CurrentAnalysis: FC<{ studyId: string; protocolId: string }> = ({
       >
         {match(currentType)
           .with("bone-density-analysis", () => <BoneDensityAnalysis />) //骨密度分析
-          .with("follow-up-comparison", () => <FollowUpComparison />) //随访对比
+          .with("follow-up-comparison", () => (
+            <FollowUpComparison patientId={patientId} />
+          )) //随访对比
           .with("fracture-risk", () => <FractureRisk studyId={studyId} />) //骨折风险
           .with("composition", () => <CompositionRatio />) //成分
           .with("AHA", () => <AHA />) //aha
