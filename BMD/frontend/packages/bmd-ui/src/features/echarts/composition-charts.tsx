@@ -9,6 +9,7 @@ import * as echarts from "echarts/core"
 import { UniversalTransition } from "echarts/features"
 import { CanvasRenderer } from "echarts/renderers"
 import { FC, useEffect, useRef } from "react"
+import { ChartsDataType } from "@features/analysis/follow-up-comparison.tsx"
 
 echarts.use([GridComponent, LineChart, CanvasRenderer, UniversalTransition])
 
@@ -17,8 +18,13 @@ type EChartsOption = echarts.ComposeOption<
 >
 
 // 成分图标
-export const CompositionCharts: FC<{}> = () => {
+export const CompositionCharts: FC<{
+  chartsData: ChartsDataType | null
+}> = ({ chartsData }) => {
+  if (!chartsData) return null
   const chartRef = useRef<HTMLDivElement>(null)
+  const { xData = [], yData = [] } = chartsData
+
   let option: EChartsOption
   option = {
     title: {
@@ -29,7 +35,7 @@ export const CompositionCharts: FC<{}> = () => {
       },
     },
     tooltip: {
-      show: false,
+      show: true,
     },
 
     toolbox: {
@@ -56,14 +62,13 @@ export const CompositionCharts: FC<{}> = () => {
         nameTextStyle: {
           padding: [10, 0, 0, 0],
         },
+        data: xData,
       },
     ],
     yAxis: [
       {
         type: "value",
         name: "%Change vs Baseline",
-        min: -2,
-        max: 14,
         axisLine: {
           show: true,
         },
@@ -87,17 +92,7 @@ export const CompositionCharts: FC<{}> = () => {
         itemStyle: {
           color: "#333",
         },
-        data: [
-          [41, 0],
-          [42.5, 2.4],
-          [44.5, 6.3],
-          [45.5, 8.2],
-          {
-            value: [46.5, 12, 4],
-            symbol: "image://" + IconImg,
-            symbolSize: 10,
-          },
-        ],
+        data: yData,
       },
     ],
   }
