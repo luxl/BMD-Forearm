@@ -1,6 +1,10 @@
 import { filter as doFilter, F as f$ } from "@api/db-filter"
 import { studyApiClient } from "@api/study-api"
-import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
+import {
+  IsFreshAtom,
+  RefreshAtom,
+  SelectedPatientStudyAtom,
+} from "@atoms/patient/patient-atom"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
 import { StudyInformation } from "@features/inspect/study-information"
 import { A, F, O, pipe } from "@mobily/ts-belt"
@@ -14,7 +18,7 @@ import { Button, Modal, Popconfirm, Table, Tooltip, message } from "antd"
 import { ColumnsType } from "antd/es/table"
 import { PaginationProps } from "antd/lib/pagination"
 import csn from "classnames"
-import { useAtom } from "jotai/react"
+import { useAtom, useAtomValue } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
@@ -32,6 +36,7 @@ import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
 import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import { ProtocolType } from "@atoms/study/protocol-scan-atom"
+import { PatientFilterAtom } from "@atoms/patient/patient-filter-atoms"
 
 type DataType = StudyItem & {
   key: string
@@ -59,7 +64,6 @@ export const PatientRecords: FC<{}> = () => {
           PageSize: size,
           PageIndex: page,
         })
-
       return await studyApiClient.getStudyList(data, {
         queries: { containScanResult: false },
       })
@@ -67,8 +71,13 @@ export const PatientRecords: FC<{}> = () => {
       return { totalPage: 1, totalCount: 0, value: [] }
     }
   }
+
   useEffect(() => {
     if (selectedPatientIds?.study_id !== null) return
+    message.loading({
+      key: "study-loading",
+      content: "检查记录加载中",
+    })
     getStudyList(1, 10)
       .then((data) => {
         const x = pipe(
@@ -84,8 +93,12 @@ export const PatientRecords: FC<{}> = () => {
         setData(x)
         setTotalCount(data.totalCount)
         setTotalPage(data.totalPage)
+        message.destroy("study-loading")
       })
-      .catch((err) => console.log(err.message))
+      .catch((err) => {
+        console.log(err.message)
+        message.destroy("study-loading")
+      })
   }, [selectedPatientIds])
 
   const setRowClassName = (record: DataType) => {
