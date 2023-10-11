@@ -42,6 +42,10 @@ public class FakeImageReconExecutor: IReconExecutor
     private readonly ((int, int), short[]) _orthopedicKneeTsiData;
     private readonly ((int, int), short[]) _orthopedicHipData;
     private readonly ((int, int), short[]) _orthopedicHipTsiData;
+    private readonly ((int, int), short[]) _kidData;
+    private readonly ((int, int), short[]) _kidTsiData;
+    private readonly ((int, int), short[]) _animalData;
+    private readonly ((int, int), short[]) _animalTsiData;
 
     public FakeImageReconExecutor(IServiceProvider serviceProvider, ILogger<FakeImageReconExecutor> logger, IRawDataSaver dataSaver)
     {
@@ -67,6 +71,10 @@ public class FakeImageReconExecutor: IReconExecutor
         _orthopedicKneeTsiData = GetImage("Resources/FakeImages/orthopedic_knee_tis.png");
         _orthopedicHipData = GetImage("Resources/FakeImages/orthopedic_hip.png");
         _orthopedicHipTsiData = GetImage("Resources/FakeImages/orthopedic_hip_tis.png");
+        _kidData = GetImage("Resources/FakeImages/kid.png");
+        _kidTsiData = GetImage("Resources/FakeImages/kid_tis.png");
+        _animalData = GetImage("Resources/FakeImages/mouse.png");
+        _animalTsiData = GetImage("Resources/FakeImages/mouse_tis.png");
     }
 
     public async Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
@@ -131,6 +139,8 @@ public class FakeImageReconExecutor: IReconExecutor
             "LateralSpine" => _lateralSpineData,
             "OrthopedicKnee" => _orthopedicKneeData,
             "OrthopedicHip" => _orthopedicHipData,
+            "SmallAnimal" => _animalData,
+            "Kid" => _kidData,
             _ => _rightFemurData
         };
         var highImage = GetReconImageFromData(templateData, total, current, scanContext);
@@ -147,6 +157,8 @@ public class FakeImageReconExecutor: IReconExecutor
             "LateralSpine" => _lateralSpineTsiData,
             "OrthopedicKnee" => _orthopedicKneeTsiData,
             "OrthopedicHip" => _orthopedicHipTsiData,
+            "SmallAnimal" => _animalTsiData,
+            "Kid" => _kidTsiData,
             _ => _rightFemurTsiData
         };
         var lowImage = GetReconImageFromData(tsiTemplateData, total, current, scanContext);
