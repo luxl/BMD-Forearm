@@ -106,17 +106,34 @@ public class AnalysisController: ControllerBase
                 where scanResult.Id == scanId
                 select new { Result = analysisResult.Result, ImageId = image.Id, ImageRoi = roi.SingleOrDefault(), Mask = mask.SingleOrDefault() };
             var result = await query.SingleAsync(token);
-            
-            var storePath = _config
-                .GetSection("Storage")
-                .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
-            var storeDir = new DirectoryInfo(storePath);
-            var blobManager =
-                LocalStorage.Blob.storageManager(
-                    new IStorage.StorageManagerEnvironment(dB: _db, storageDirectory: storeDir));
-            var maskBlobStream = await blobManager.Find.FindBinaryDataOnlyAsync(result.Mask.MaskId, token); // todo: fixme query failed
-            var maskBytes = await maskBlobStream.ToArrayAsync();
-            var maskData = MemoryMarshal.Cast<byte, short>(maskBytes).ToArray();
+
+            // not all analysis has mask, and we can not throw exception here
+            ImageMask? imageMask = null;
+            try
+            {
+                var storePath = _config
+                    .GetSection("Storage")
+                    .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
+                var storeDir = new DirectoryInfo(storePath);
+                var blobManager =
+                    LocalStorage.Blob.storageManager(
+                        new IStorage.StorageManagerEnvironment(dB: _db, storageDirectory: storeDir));
+                var maskBlobStream = await blobManager.Find.FindBinaryDataOnlyAsync(result.Mask.MaskId, token);
+                var maskBytes = await maskBlobStream.ToArrayAsync();
+                var maskData = MemoryMarshal.Cast<byte, short>(maskBytes).ToArray();
+                imageMask = new ImageMask
+                {
+                    MaskId = result.Mask.MaskId,
+                    Width = result.Mask.shape.X,
+                    Height = result.Mask.shape.Y,
+                    Data = maskData
+                };
+            }
+            catch (Exception e)
+            {
+                _logger.LogWarning("mask not found, it will be empty");
+            }
+
 
             var roiObj = JsonConvert.DeserializeObject<IImageRoi>(result.ImageRoi == String.Empty ? null : result.ImageRoi);
             var aysResult = JsonConvert.DeserializeObject<IAnalysisResult>(result.Result);
@@ -127,13 +144,7 @@ public class AnalysisController: ControllerBase
                 ScanId = sdb.ScanId,
                 AnalysisId = sdb.AnalysisId,
                 AnalysisDate = default,
-                ImageMask = new ImageMask
-                {
-                    MaskId = result.Mask.MaskId,
-                    Width = result.Mask.shape.X,
-                    Height = result.Mask.shape.Y,
-                    Data = maskData
-                },
+                ImageMask = imageMask,
                 ImageRoi = roiObj,
                 AnalysisResult = aysResult
             };
