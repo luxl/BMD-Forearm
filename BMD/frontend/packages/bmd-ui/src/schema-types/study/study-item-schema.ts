@@ -36,6 +36,7 @@ export const studyItemSchema = z.object({
   riskFactorId: z.string().uuid().nullable(),
   createdAt: luxonDate.nullable(),
   protocols: z.array(StudyProtocolItemSchema).nullable(),
+  isAnalysed: z.boolean()
 })
 
 export type StudyItem = z.infer<typeof studyItemSchema>
