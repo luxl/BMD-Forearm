@@ -39,12 +39,14 @@ import style from "@styles/features/analysis/roi-tools.module.scss"
 import { Button, message, Radio, Slider } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
-import { FC, useMemo } from "react"
-import { useLocation, useParams } from "wouter"
+import { FC, useEffect, useMemo } from "react"
+import { useLocation } from "wouter"
 import { AO, D, F, O, pipe } from "@mobily/ts-belt"
 import { match } from "ts-pattern"
 import { analysisApiClient } from "@api/analysis-api.ts"
 import { any } from "zod"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
+import { SelectedPatientStudy } from "@schema/patient/patient-item-schema"
 
 export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   studyId,
@@ -63,6 +65,9 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   const currentAysState = useAtomValue(CurrentAysStateAtom)
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
+  )
+  const [selectedPatientIds, setSelectedPatientIds] = useAtom(
+    SelectedPatientStudyAtom,
   )
 
   const allRoi = useAtomValue(RoiAtom)
@@ -228,6 +233,11 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
       .otherwise(() => true)
   }, [currentAysState, currentMask, currentRoi])
 
+  useEffect(() => {
+    return () => {
+      setSelectedPatientIds(O.makeNone<SelectedPatientStudy>())
+    }
+  }, [])
   return (
     <div className={csn(style.main, "flex a-center")}>
       <div className={style.left}>
@@ -302,6 +312,7 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
         </Button>
         <Button
           className={style.btn}
+          disabled={!selectedPatientIds?.isAnalysed}
           onClick={() => {
             setLocation("/report/" + studyId)
           }}

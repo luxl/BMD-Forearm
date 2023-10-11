@@ -6,6 +6,7 @@ import SevereOsteoporosisImg from "@assets/imgs/report/severe-osteoporosis.png"
 import {
   CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
+  ReportResultAtom,
 } from "@atoms/report/report-atom"
 import { BMI } from "@features/analysis/bmi"
 import { ReportCharts } from "@features/echarts/report-charts"
@@ -17,7 +18,7 @@ import {
 import style from "@styles/pages/report/report.module.scss"
 import { Spin } from "antd"
 import csn from "classnames"
-import { useAtomValue } from "jotai"
+import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo } from "react"
 import { match } from "ts-pattern"
@@ -29,6 +30,7 @@ export const ReportTemplate: FC<{
   studyId: string
 }> = ({ printRef, params, loading, studyId }) => {
   const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
+  const [reportResult, setReportResult] = useAtom(ReportResultAtom)
 
   useEffect(() => {
     const getResult = async () => {
@@ -36,12 +38,20 @@ export const ReportTemplate: FC<{
     }
     getResult()
       .then((data) => {
-        console.log(data)
+        let list = data.map((s) => {
+          return { [s.scanId]: JSON.parse(s.result) }
+        })
+        setReportResult(list)
       })
       .catch((err) => {
         console.log(err.message)
       })
   }, [studyId])
+
+  const isShowChart = useMemo(() => {}, [])
+  const isShowBoneDensity = useMemo(() => {}, [])
+  const isShowAnalysisISCD = useMemo(() => {}, [])
+  const isShowBMD = useMemo(() => {}, [])
 
   return (
     <Spin className={style.spin} size="large" tip="Loading" spinning={loading}>

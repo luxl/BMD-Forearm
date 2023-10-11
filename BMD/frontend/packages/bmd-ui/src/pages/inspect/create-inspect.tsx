@@ -416,7 +416,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                   })
                   .catch((err) => {
                     console.log(err.message)
-                    message.error("添加失败：" + err.message)
+                    message.error("绑定检查失败：" + err.message)
                   })
               }}
             >

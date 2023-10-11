@@ -34,7 +34,7 @@ export const Preview: FC<{ studyId: string }> = ({ studyId }) => {
       let name = operator.name.split("-")[0] || ""
       setSignature(name)
     }
-  }, [])
+  }, [operator])
 
   return (
     <>
