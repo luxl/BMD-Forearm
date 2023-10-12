@@ -24,6 +24,7 @@ import {
   CurrentMaskAtom,
   CurrentMouseEmpowermentAtom,
   CurrentRoiAtom,
+  FollowUpComparisonDataAtom,
   IsDrawRoiAtom,
   MaskAtom,
   ResultAtom,
@@ -69,7 +70,9 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   const [selectedPatientIds, setSelectedPatientIds] = useAtom(
     SelectedPatientStudyAtom,
   )
-
+  const [followUpComparisonData, setFollowUpComparisonData] = useAtom(
+    FollowUpComparisonDataAtom,
+  )
   const allRoi = useAtomValue(RoiAtom)
   const allMask = useAtomValue(MaskAtom)
   const allScanAysResult = useAtomValue(ResultAtom)
@@ -305,6 +308,24 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
                 message.success("保存成功", 0.6)
                 selectedPatientIds!.isAnalysed = true
                 setSelectedPatientIds(Object.assign({}, selectedPatientIds))
+                // 重新查询 随访对比数据
+                analysisApiClient
+                  .getFollowUpComparison({
+                    params: {
+                      patientId,
+                    },
+                  })
+                  .then((res) => {
+                    if (!res.analyzeResults) return
+                    setFollowUpComparisonData({
+                      ...res,
+                      analyzeResults: res.analyzeResults?.map((item) => ({
+                        ...item,
+                        result: JSON.parse(item.result),
+                      })),
+                    })
+                  })
+                  .catch((e) => console.error(e.message))
               }
             })
           }}
