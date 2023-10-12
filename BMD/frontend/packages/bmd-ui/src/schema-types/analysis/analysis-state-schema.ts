@@ -173,11 +173,15 @@ export const RoiAysFailStateSchema = z
 export const FollowUpComparisonHistorySchema = z.object({
   analyzeResults: z
     .array(
-      z.object({ result: z.string(), type: z.string(), scanTime: z.string() }),
+      z.object({ result: z.any(), type: z.string(), scanTime: z.string() }),
     )
     .nullable(),
   patientBirthday: z.string(),
 })
+
+export type FollowUpComparisonHistoryType = z.infer<
+  typeof FollowUpComparisonHistorySchema
+>
 
 export const RoiAysStateSchema = z.discriminatedUnion("Kind", [
   RoiAysFetchingStateSchema,
@@ -203,4 +207,3 @@ export const AnalysisStateSchema = z.discriminatedUnion("Kind", [
 ])
 
 export type AnalysisState = z.infer<typeof AnalysisStateSchema>
-
