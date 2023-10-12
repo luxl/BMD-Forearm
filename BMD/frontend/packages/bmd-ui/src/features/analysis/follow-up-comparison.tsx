@@ -7,6 +7,8 @@ import { DateTime } from "luxon"
 import { useAtomValue } from "jotai"
 import {
   CurrentAnalysisScanIdAtom,
+  CurrentAnalysisScanTypeAtom,
+  FollowUpComparisonDataAtom,
   ResultAtom,
 } from "@atoms/analysis/analysis-atom"
 import { D, O, pipe } from "@mobily/ts-belt"
@@ -26,6 +28,7 @@ import {
 import { CompositionCharts } from "@features/echarts/composition-charts.tsx"
 import { analysisApiClient } from "@api/analysis-api.ts"
 import IconImg from "@assets/imgs/echarts/echarts-icon.png"
+import { useAtom } from "jotai/react"
 
 interface DataType {
   scanTime: string
@@ -53,6 +56,12 @@ export const FollowUpComparison: FC<{
 }> = ({ patientId }) => {
   const result = useAtomValue(ResultAtom)
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
+  const [currentScanType, setCurrentScanType] = useAtom(
+    CurrentAnalysisScanTypeAtom,
+  )
+  const [followUpComparisonData, setFollowUpComparisonData] = useAtom(
+    FollowUpComparisonDataAtom,
+  )
   const [tableData, setTableData] = useState<DataType[]>()
   const [areaList, setAreaList] = useState<
     { label: string; value: AllPositionType }[]
@@ -83,8 +92,6 @@ export const FollowUpComparison: FC<{
 
   // getFollowUpComparisonData
   useEffect(() => {
-    if (!currArea) return
-
     const getData = async () => {
       return await analysisApiClient.getFollowUpComparison({
         params: {
@@ -95,65 +102,59 @@ export const FollowUpComparison: FC<{
     getData()
       .then((res) => {
         if (!res.analyzeResults) return
-
-        const currKind = pipe(
-          result,
-          O.fromNullable,
-          O.flatMap(D.get(currentScanId)),
-          O.map((x) => x.Kind),
-        )
-
-        // 分析结果
-        const analyzeResultsData = res.analyzeResults
-          .map((item) => ({
-            ...item,
-            result: JSON.parse(item.result),
-          }))
-          .filter((x) => x.result.Kind === currKind)
-        // 患者出生日期
-        const patientBirthday = res.patientBirthday
-
-        const handleData = analyzeResultsData.map((curr, index, arr) => {
-          const {
-            scanTime,
-            result: { BoneDensity },
-          } = curr
-          // bmd
-          const currValue = handleCalcAccuracy(BoneDensity[currArea]?.BMD)
-          // 上条记录的BMD值
-          const previousValue = handleCalcAccuracy(
-            arr[index + 1]?.result.BoneDensity[currArea]?.BMD,
-          )
-          // 相对变化（previousValue可能为undefined 需要特殊处理）
-          const relative = !previousValue
-            ? 0
-            : handleCalcAccuracy(currValue - previousValue)
-          // 相对变化率
-          const relativePercentage = !previousValue
-            ? 0
-            : handleCalcAccuracy((relative / previousValue) * 100)
-
-          return {
-            scanTime,
-            age: calculateAge(patientBirthday, scanTime),
-            bmd: currValue,
-            relative,
-            relativePercentage,
-            key: index,
-          }
-        })
-        console.log("originData", {
-          analyzeResults: res.analyzeResults.map((item) => ({
+        setFollowUpComparisonData({
+          ...res,
+          analyzeResults: res.analyzeResults?.map((item) => ({
             ...item,
             result: JSON.parse(item.result),
           })),
-          patientBirthday,
         })
-
-        setTableData(handleData)
       })
       .catch((e) => console.error(e.message))
-  }, [currArea])
+  }, [currentScanType])
+
+  // getFollowUpComparisonData
+  useEffect(() => {
+    if (!currArea || !followUpComparisonData) return
+    // 分析结果
+    const analyzeResultsData = followUpComparisonData.analyzeResults?.filter(
+      (x) => x.type === currentScanType,
+    )
+    // 患者出生日期
+    const patientBirthday = followUpComparisonData.patientBirthday
+
+    const handleData = analyzeResultsData?.map((curr, index, arr) => {
+      const {
+        scanTime,
+        result: { BoneDensity },
+      } = curr
+      // bmd
+      const currValue = handleCalcAccuracy(BoneDensity[currArea]?.BMD)
+      // 上条记录的BMD值
+      const previousValue = handleCalcAccuracy(
+        arr[index + 1]?.result.BoneDensity[currArea]?.BMD,
+      )
+      // 相对变化（previousValue可能为undefined 需要特殊处理）
+      const relative = !previousValue
+        ? 0
+        : handleCalcAccuracy(currValue - previousValue)
+      // 相对变化率
+      const relativePercentage = !previousValue
+        ? 0
+        : handleCalcAccuracy((relative / previousValue) * 100)
+
+      return {
+        scanTime,
+        age: calculateAge(patientBirthday, scanTime),
+        bmd: currValue,
+        relative,
+        relativePercentage,
+        key: index,
+      }
+    })
+
+    setTableData(handleData)
+  }, [followUpComparisonData])
 
   useEffect(() => {
     const r = pipe(
