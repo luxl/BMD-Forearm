@@ -23,6 +23,8 @@ import {
   LeftFemurBMD_T_Map,
   LeftFemurPositionType,
   LeftFemurPositionTypeMap,
+  OrthopedicHipPositionType,
+  OrthopedicHipPositionTypeMap,
   OrthostaticSpineBMD_TType,
   OrthostaticSpineBMD_T_Map,
   OrthostaticSpinePositionType,
@@ -134,6 +136,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
             ] ||
             ForearmPositionTypeMap[s as ForearmPositionType] ||
             LateralSpinePositionTypeMap[s as LateralSpinePositionType] ||
+            OrthopedicHipPositionTypeMap[s as OrthopedicHipPositionType] ||
             FullBodyPositionTypeMap[s as FullBodyPositionType],
           Area: r.BoneDensity[s].Area,
           BMD: r.BoneDensity[s].BMD,

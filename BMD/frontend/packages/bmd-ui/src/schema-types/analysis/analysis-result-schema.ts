@@ -189,6 +189,20 @@ export type OrthopedicKneePositionType = z.infer<
 export enum OrthopedicKneePositionTypeMap {
   "All" = "全部",
 }
+// 矫形髋
+const OrthopedicHipPositionTypeEnum = z.enum(["Area1", "Area2", "Area3", "Area4", "Area5", "Area6", "Area7"])
+export type OrthopedicHipPositionType = z.infer<
+  typeof OrthopedicHipPositionTypeEnum
+>
+export enum OrthopedicHipPositionTypeMap {
+  "Area1" = "外上部",
+  "Area2" = "中部外侧",
+  "Area3" = "外下部",
+  "Area4" = "假体远端",
+  "Area5" = "内下部",
+  "Area6" = "中部内侧",
+  "Area7" = "内上部",
+}
 
 // todo 未完成
 

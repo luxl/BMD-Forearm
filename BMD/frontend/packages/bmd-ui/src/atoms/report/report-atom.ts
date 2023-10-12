@@ -11,7 +11,7 @@ export const CurrentPatientInfoAtom = atomWithReset(
 )
 
 export const CurrentStudyInfoAtom = atomWithReset(O.makeNone<StudyItem>())
-export const ReportResultAtom = atomWithReset(O.makeNone<Record<string, reportResultMap>[]>())
+export const ReportResultAtom = atomWithReset(O.makeNone<Record<string, reportResultMap>>())
 
 export const resetControlAtom = atom(null, (get, set) => {
   set(CurrentPatientInfoAtom, RESET)
