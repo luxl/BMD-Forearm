@@ -100,7 +100,7 @@
     flex-direction: column;
     border: 1px solid #e7e7e7;
     margin: 0 auto;
-    padding-bottom: 1rem;
+    width: 70rem;
     .pageContent {
       flex: 1;
       height: 100%;
@@ -109,7 +109,7 @@
     .part {
       position: absolute;
       background: white;
-      padding: 0.8rem 1.6rem;
+      padding: 0.4rem 1.6rem;
       width: 100%;
       border-top: 1px solid rgba(0, 0, 0, 0.1);
       bottom: 0;
@@ -294,6 +294,7 @@
   font-size: 1.2rem;
   line-height: inherit;
   padding: 2rem 2.4rem;
+  min-height: 74.5rem;
   .hospital {
     font-size: 2.2rem;
     line-height: 3rem;
@@ -368,12 +369,19 @@
       }
     }
   }
+  .contentBox {
+    min-height: calc(74.5rem - 6rem);
+    padding-bottom: 0.5rem;
+  }
   .result {
     border-bottom: 1px solid #242424;
     margin-bottom: 0.8rem;
     margin-top: 0.4rem;
     padding-bottom: 0.8rem;
     padding: 0 0.8rem;
+    &:last-child {
+      border-bottom: none;
+    }
     .title {
       font-size: 1.4rem;
       font-weight: 600;
@@ -393,6 +401,13 @@
         font-size: 1.4rem;
         line-height: 2rem;
         margin-top: 0.4rem;
+      }
+    }
+    &.bottom {
+      border-bottom: none;
+      margin-bottom: 0;
+      .remarks {
+        border-bottom: 1px solid #242424;
       }
     }
     .item {
@@ -418,7 +433,7 @@
     .tableBox {
       flex: 1;
       .title {
-        text-align: center;
+        text-align: text;
         font-weight: 400;
         font-size: 1.2rem;
       }
@@ -431,17 +446,17 @@
           .td {
             padding: 0.4rem 0;
             text-align: center;
-            min-width: calc(calc(100% - 5.6rem) / 3);
+            min-width: calc(calc(100% - 6.6rem) / 3);
             &:first-child {
-              min-width: 5.6rem;
+              min-width: 6.6rem;
             }
           }
         }
         .body {
           .td {
-            min-width: calc(calc(100% - 5.6rem) / 3);
+            min-width: calc(calc(100% - 6.6rem) / 3);
             &:first-child {
-              min-width: 5.6rem;
+              min-width: 6.6rem;
             }
             text-align: center;
             font-size: 0.8rem;
@@ -476,6 +491,55 @@
             margin-bottom: 0.4rem;
             &:first-child {
               min-width: 7rem;
+            }
+          }
+          .list {
+            .iscd {
+              height: 2.4rem;
+              visibility: hidden;
+            }
+            &:first-child {
+              .iscd {
+                visibility: visible;
+              }
+            }
+          }
+        }
+      }
+      .tip {
+        border: 1px solid rgba(0, 0, 0, 0.9);
+        margin-top: 1.6rem;
+        padding: 0 0.6rem;
+        line-height: 2.4rem;
+        .tipTitle {
+          border-bottom: 1px solid rgba(0, 0, 0, 0.9);
+          text-align: center;
+        }
+      }
+      .tableFull {
+        padding: 0 0.6rem;
+        border: 1px solid rgba(0, 0, 0, 0.9);
+        .header {
+          border-bottom: 1px solid rgba(0, 0, 0, 0.9);
+          margin-bottom: 0.4rem;
+          .td {
+            padding: 0.4rem 0;
+            font-size: 0.8rem;
+            text-align: center;
+            min-width: calc(calc(100% - 20rem) / 8);
+            &:first-child {
+              width: 4.4rem;
+            }
+          }
+        }
+        .body {
+          .td {
+            min-width: calc(calc(100% - 20rem) / 8);
+            text-align: center;
+            font-size: 0.8rem;
+            margin-bottom: 0.4rem;
+            &:first-child {
+              width: 4.4rem;
             }
           }
         }

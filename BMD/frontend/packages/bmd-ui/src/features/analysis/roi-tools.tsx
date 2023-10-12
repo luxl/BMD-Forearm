@@ -303,6 +303,8 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
                 message.error("保存失败")
               } else {
                 message.success("保存成功", 0.6)
+                selectedPatientIds!.isAnalysed = true
+                setSelectedPatientIds(Object.assign({}, selectedPatientIds))
               }
             })
           }}

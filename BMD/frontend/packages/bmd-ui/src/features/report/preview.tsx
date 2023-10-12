@@ -16,7 +16,7 @@ export const Preview: FC<{ studyId: string }> = ({ studyId }) => {
   const [_, setLocation] = useLocation()
   const [loading, setLoading] = useState(false)
   const printRef = useRef<HTMLDivElement>(null)
-  const [zoom, setZoom] = useState(50)
+  const [zoom, setZoom] = useState(1)
   const [open, setOpen] = useState(false)
   const operator = useAtomValue(OperatorAtom)
 
@@ -40,10 +40,7 @@ export const Preview: FC<{ studyId: string }> = ({ studyId }) => {
     <>
       <div className={style.previewComponent}>
         <div className={style.pageBox}>
-          <div
-            className={style.page}
-            style={{ zoom: zoom / 100 + 0.4, width: zoom + "%" }}
-          >
+          <div className={style.page} style={{ zoom: zoom }}>
             <div className={style.pageContent}>
               <ReportTemplate
                 studyId={studyId}
@@ -76,19 +73,19 @@ export const Preview: FC<{ studyId: string }> = ({ studyId }) => {
         </div>
         <div className={csn(style.sliderBox, "flex a-center")}>
           <div className={style.title}>比例</div>
-          <div className={style.desc}>{zoom}%</div>
+          <div className={style.desc}>{((zoom - 0.8) * 100).toFixed(0)}%</div>
           <Slider
             className={style.slider}
             value={zoom}
-            max={100}
-            min={40}
-            step={10}
+            max={1.8}
+            min={1}
+            step={0.1}
             onChange={(e) => setZoom(e)}
           />
           <Button
             className={style.btn}
             type="primary"
-            onClick={() => setZoom(50)}
+            onClick={() => setZoom(0.1)}
           >
             重置
           </Button>

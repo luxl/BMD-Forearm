@@ -1,5 +1,6 @@
 import { patientApiClient } from "@api/patient-api"
 import { studyApiClient } from "@api/study-api"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import {
   CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
@@ -7,10 +8,11 @@ import {
 import { Info } from "@features/report/info"
 import { Preview } from "@features/report/preview"
 import { Template } from "@features/report/template"
+import { D } from "@mobily/ts-belt"
 import style from "@styles/pages/report/report.module.scss"
 import { Spin } from "antd"
 import csn from "classnames"
-import { useAtom } from "jotai"
+import { useAtom, useSetAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
 
 export const Report: FC<{ studyId: string }> = ({ studyId }) => {
@@ -18,6 +20,7 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
     CurrentPatientInfoAtom,
   )
   const [currentStudyInfo, setCurrentStudyInfo] = useAtom(CurrentStudyInfoAtom)
+  const setSelectedPatientIds = useSetAtom(SelectedPatientStudyAtom)
   const [spinning, setSpinning] = useState(true)
 
   useEffect(() => {
@@ -35,6 +38,12 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
       })
       .catch((err) => console.log(err.message))
   }, [studyId])
+
+  useEffect(() => {
+    return () => {
+      setSelectedPatientIds(D.makeEmpty())
+    }
+  }, [])
 
   return (
     <Spin size="large" tip="加载中..." spinning={spinning}>
