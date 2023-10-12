@@ -16,6 +16,8 @@ import {
   ForearmPositionTypeMap,
   FullBodyPositionType,
   FullBodyPositionTypeMap,
+  LateralSpinePositionType,
+  LateralSpinePositionTypeMap,
   LeftFemurPositionType,
   LeftFemurPositionTypeMap,
   OrthostaticSpinePositionType,
@@ -171,7 +173,8 @@ export const FollowUpComparison: FC<{
               s as OrthostaticSpinePositionType
             ] ||
             ForearmPositionTypeMap[s as ForearmPositionType] ||
-            FullBodyPositionTypeMap[s as FullBodyPositionType],
+            FullBodyPositionTypeMap[s as FullBodyPositionType] ||
+            LateralSpinePositionTypeMap[s as LateralSpinePositionType],
         }),
       )
       setAreaList(area)
