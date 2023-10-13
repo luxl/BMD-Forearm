@@ -1,6 +1,6 @@
 import { O } from "@mobily/ts-belt"
+import { AnalysisResult, ScanType } from "@schema/analysis/analysis-result-schema"
 import { PatientStudyItem } from "@schema/patient/patient-item-schema"
-import { reportResultMap } from "@schema/report/report-schema"
 import { StudyItem } from "@schema/study/study-item-schema"
 import { atom } from "jotai"
 import { RESET, atomWithReset } from "jotai/utils"
@@ -11,9 +11,10 @@ export const CurrentPatientInfoAtom = atomWithReset(
 )
 
 export const CurrentStudyInfoAtom = atomWithReset(O.makeNone<StudyItem>())
-export const ReportResultAtom = atomWithReset(O.makeNone<Record<string, reportResultMap>>())
+export const ReportResultAtom = atomWithReset<Record<string, { scanId: string, scanType: ScanType, result: AnalysisResult }>>({})
 
 export const resetControlAtom = atom(null, (get, set) => {
   set(CurrentPatientInfoAtom, RESET)
   set(CurrentStudyInfoAtom, RESET)
+  set(ReportResultAtom, RESET)
 })

@@ -4,8 +4,9 @@ import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import {
   CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
+  ReportResultAtom,
 } from "@atoms/report/report-atom"
-import { Info } from "@features/report/info"
+import { PatientInfo } from "@features/report/info"
 import { Preview } from "@features/report/preview"
 import { Template } from "@features/report/template"
 import { D } from "@mobily/ts-belt"
@@ -21,6 +22,7 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
   )
   const [currentStudyInfo, setCurrentStudyInfo] = useAtom(CurrentStudyInfoAtom)
   const setSelectedPatientIds = useSetAtom(SelectedPatientStudyAtom)
+  const setReportResult = useSetAtom(ReportResultAtom)
   const [spinning, setSpinning] = useState(true)
 
   useEffect(() => {
@@ -42,6 +44,7 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
   useEffect(() => {
     return () => {
       setSelectedPatientIds(D.makeEmpty())
+      setReportResult({})
     }
   }, [])
 
@@ -50,7 +53,7 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
       <div className={csn(style.main, "flex a-center")}>
         <div className={style.left}>
           <div className={style.info}>
-            <Info />
+            <PatientInfo />
           </div>
           <Template />
         </div>

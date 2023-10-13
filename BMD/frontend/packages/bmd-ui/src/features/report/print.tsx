@@ -68,7 +68,14 @@ export const ReportTemplate: FC<{
       .then((data) => {
         data.map((s) => {
           setReportResult((prev) =>
-            pipe(prev, D.set(s.scanId, JSON.parse(s.result))),
+            pipe(
+              prev,
+              D.set(s.scanId, {
+                scanId: s.scanId,
+                scanType: s.scanType,
+                result: JSON.parse(s.result),
+              }),
+            ),
           )
         })
       })
@@ -115,15 +122,18 @@ export const ReportTemplate: FC<{
   )
 }
 
-const TableCom: FC<{ currentScanId: string }> = ({ currentScanId }) => {
+const TableCom: FC<{ currentScanId: string; type: string }> = ({
+  currentScanId,
+  type,
+}) => {
   const reportResult = useAtomValue(ReportResultAtom)
   const [data, setData] = useState<BMDAnalysisDataType[]>([])
 
   useEffect(() => {
     const r = pipe(
-      reportResult,
+      reportResult[currentScanId],
       O.fromNullable,
-      O.flatMap(D.get(currentScanId)),
+      O.flatMap(D.get("result")),
     ) as any
     if (r && r.BoneDensity) {
       let list = pipe(r.BoneDensity, D.keys) as AllPositionType[]
@@ -177,13 +187,21 @@ const TableCom: FC<{ currentScanId: string }> = ({ currentScanId }) => {
       setData([])
     }
   }, [reportResult, currentScanId])
+
+  const isShowBmc = match(type)
+    .with("Hand", "OrthopedicKnee", "OrthopedicHip", "LateralSpine", () => true)
+    .otherwise(() => false)
   return (
     <div className={style.table}>
       <div className={csn(style.header, "flex a-end j-between")}>
         <div className={style.td}>区域</div>
         <div className={style.td}>骨密度值（g/cm²）</div>
-        <div className={style.td}>年轻成人T-值评分</div>
-        <div className={style.td}>与正常同龄人的Z-值评分</div>
+        <div className={isShowBmc ? style.td : "hidden"}>骨矿含量BMC</div>
+        <div className={isShowBmc ? style.td : "hidden"}>面积</div>
+        <div className={!isShowBmc ? style.td : "hidden"}>年轻成人T-值评分</div>
+        <div className={!isShowBmc ? style.td : "hidden"}>
+          与正常同龄人的Z-值评分
+        </div>
       </div>
       <div className={csn(style.body)}>
         {data.length > 0 ? (
@@ -191,11 +209,17 @@ const TableCom: FC<{ currentScanId: string }> = ({ currentScanId }) => {
             return (
               <div className={csn(style.list, "flex a-end j-between")} key={i}>
                 <div className={style.td}>{v.name || "-"}</div>
-                <div className={style.td}>{v.BMD.toFixed(3) || "-"}</div>
-                <div className={style.td}>
+                <div className={style.td}>{v.BMD ? v.BMD.toFixed(3) : "-"}</div>
+                <div className={isShowBmc ? style.td : "hidden"}>
+                  {v.BMC ? v.BMC.toFixed(3) : "-"}
+                </div>
+                <div className={isShowBmc ? style.td : "hidden"}>
+                  {v.Area ? v.Area.toFixed(3) : "-"}
+                </div>
+                <div className={!isShowBmc ? style.td : "hidden"}>
                   {v.Tvalue ? v.Tvalue.toFixed(3) : "-"}
                 </div>
-                <div className={style.td}>
+                <div className={!isShowBmc ? style.td : "hidden"}>
                   {v.Zvalue ? v.Zvalue.toFixed(3) : "-"}
                 </div>
               </div>
@@ -208,8 +232,8 @@ const TableCom: FC<{ currentScanId: string }> = ({ currentScanId }) => {
     </div>
   )
 }
-const TableISCD: FC<{ currentScanId: string; type: string }> = ({
-  currentScanId,
+const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
+  currentScanIdList,
   type,
 }) => {
   const reportResult = useAtomValue(ReportResultAtom)
@@ -218,58 +242,63 @@ const TableISCD: FC<{ currentScanId: string; type: string }> = ({
   )
   // todo 未完成
   useEffect(() => {
-    const r = pipe(
-      reportResult,
+    const rs = pipe(
+      currentScanIdList,
       O.fromNullable,
-      O.flatMap(D.get(currentScanId)),
-    ) as any
-    if (r && r.BoneDensity) {
-      let list = pipe(r.BoneDensity, D.keys) as AllPositionType[]
+      O.flatMap((s) => s.flatMap((v) => reportResult[v]?.result)),
+    )
+    if (rs) {
       let data: (BMDAnalysisDataType & { ISCD: number })[] = []
-      for (let s of list) {
-        match(s).with(
-          "L1L4",
-          "Neck",
-          "All",
-          "UlnaUD",
-          "Ulna33",
-          "RadiusUD",
-          "Radius33",
-          () => {
-            data.push({
-              color: "",
-              key: s,
-              name:
-                // todo 未完成
-                LeftFemurPositionTypeMap[s as LeftFemurPositionType] ||
-                OrthostaticSpinePositionTypeMap[
-                  s as OrthostaticSpinePositionType
-                ] ||
-                ForearmPositionTypeMap[s as ForearmPositionType] ||
-                LateralSpinePositionTypeMap[s as LateralSpinePositionType] ||
-                OrthopedicHipPositionTypeMap[s as OrthopedicHipPositionType] ||
-                FullBodyPositionTypeMap[s as FullBodyPositionType],
-              Area: r.BoneDensity[s].Area,
-              BMD: r.BoneDensity[s].BMD,
-              BMC: r.BoneDensity[s].BMC,
-              Tvalue: r.BoneDensity[s].Tvalue,
-              Zvalue: r.BoneDensity[s].Zvalue,
-              ISCD: match([r.Kind, s])
-                .with(["forearm-result", "UlnaUD"], () => 1.0)
-                .with(["forearm-result", "Ulna33"], () => -0.9)
-                .with(["forearm-result", "RadiusUD"], () => 1.0)
-                .with(["forearm-result", "Radius33"], () => -0.9)
-                .with(["forearm-result", "All"], () => 1.0)
-                .otherwise(() => 0),
-            })
-          },
-        )
+      for (let r of rs) {
+        if (!r) return
+        let list = pipe((r as any).BoneDensity, D.keys) as AllPositionType[]
+        for (let s of list) {
+          match(s).with(
+            "L1L4",
+            "Neck",
+            "All",
+            "UlnaUD",
+            "Ulna33",
+            "RadiusUD",
+            "Radius33",
+            () => {
+              data.push({
+                color: "",
+                key: s,
+                name:
+                  // todo 未完成
+                  LeftFemurPositionTypeMap[s as LeftFemurPositionType] ||
+                  OrthostaticSpinePositionTypeMap[
+                    s as OrthostaticSpinePositionType
+                  ] ||
+                  ForearmPositionTypeMap[s as ForearmPositionType] ||
+                  LateralSpinePositionTypeMap[s as LateralSpinePositionType] ||
+                  OrthopedicHipPositionTypeMap[
+                    s as OrthopedicHipPositionType
+                  ] ||
+                  FullBodyPositionTypeMap[s as FullBodyPositionType],
+                Area: (r as any).BoneDensity[s].Area,
+                BMD: (r as any).BoneDensity[s].BMD,
+                BMC: (r as any).BoneDensity[s].BMC,
+                Tvalue: (r as any).BoneDensity[s].Tvalue,
+                Zvalue: (r as any).BoneDensity[s].Zvalue,
+                ISCD: match([(r as any).Kind, s])
+                  .with(["forearm-result", "UlnaUD"], () => 1.0)
+                  .with(["forearm-result", "Ulna33"], () => -0.9)
+                  .with(["forearm-result", "RadiusUD"], () => 1.0)
+                  .with(["forearm-result", "Radius33"], () => -0.9)
+                  .with(["forearm-result", "All"], () => 1.0)
+                  .otherwise(() => 0),
+              })
+            },
+          )
+        }
       }
       setData(data)
     } else {
       setData([])
     }
-  }, [reportResult, currentScanId])
+  }, [reportResult, currentScanIdList])
 
   return (
     <>
@@ -491,6 +520,7 @@ const AllReport: FC<{ params: { remarks: string; signature: string } }> = ({
   params,
 }) => {
   const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
+
   const scans = pipe(
     currentStudyInfo?.protocols,
     O.fromNullable,
@@ -521,19 +551,27 @@ const AllReport: FC<{ params: { remarks: string; signature: string } }> = ({
                     )}
                   </div>
                   <div className={style.chart}>
-                    <ReportCharts />
+                    <ReportCharts
+                      currentScanId={(v && v.id) || ""}
+                      typeName={v ? v.name + "" : ""}
+                    />
                   </div>
                 </div>
                 <div className={csn(style.tableBox)}>
                   <div className={style.title}>{v && v.name}（骨密度）</div>
-                  <TableCom currentScanId={(v && v.id) || ""} />
+                  <TableCom
+                    currentScanId={(v && v.id) || ""}
+                    type={(scans && scans[0]?.type) || ""}
+                  />
                 </div>
               </div>
             )
           })}
         <div className={csn(style.tableBox, style.tableHidden)}>
           <TableISCD
-            currentScanId={(scans && scans[0]?.id) || ""}
+            currentScanIdList={
+              (scans && scans.flatMap((s) => s?.id || "")) || []
+            }
             type={(scans && scans[0]?.type) || ""}
           />
         </div>
@@ -590,7 +628,10 @@ const NotChartReport: FC<{
             )
           })}
         <div className={csn(style.tableBox, style.tableHidden)}>
-          <TableCom currentScanId={(scans && scans[0]?.id) || ""} />
+          <TableCom
+            currentScanId={(scans && scans[0]?.id) || ""}
+            type={(scans && scans[0]?.type) || ""}
+          />
         </div>
       </div>
     </>
@@ -632,7 +673,10 @@ const FullReport: FC<{ params: { remarks: string; signature: string } }> = ({
                 </div>
                 <div className={csn(style.tableBox)}>
                   <div className={style.title}>正常脊柱：L1~L4（骨密度）</div>
-                  <TableCom currentScanId={(scans && scans[0]?.id) || ""} />
+                  <TableCom
+                    currentScanId={(scans && scans[0]?.id) || ""}
+                    type={(scans && scans[0]?.type) || ""}
+                  />
                 </div>
               </div>
             )
