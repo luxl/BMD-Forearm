@@ -22,6 +22,10 @@ import {
   LateralSpinePositionTypeMap,
   LeftFemurPositionType,
   LeftFemurPositionTypeMap,
+  OrthopedicHipPositionType,
+  OrthopedicHipPositionTypeMap,
+  OrthopedicKneePositionType,
+  OrthopedicKneePositionTypeMap,
   OrthostaticSpinePositionType,
   OrthostaticSpinePositionTypeMap,
 } from "@schema/analysis/analysis-result-schema"
@@ -102,13 +106,17 @@ export const FollowUpComparison: FC<{
     getData()
       .then((res) => {
         if (!res.analyzeResults) return
-        setFollowUpComparisonData({
+        const handleRes = {
           ...res,
           analyzeResults: res.analyzeResults?.map((item) => ({
             ...item,
             result: JSON.parse(item.result),
           })),
-        })
+        }
+
+        console.log("originData", handleRes)
+
+        setFollowUpComparisonData(handleRes)
       })
       .catch((e) => console.error(e.message))
   }, [currentScanType])
@@ -154,7 +162,7 @@ export const FollowUpComparison: FC<{
     })
 
     setTableData(handleData)
-  }, [followUpComparisonData])
+  }, [followUpComparisonData, currArea])
 
   useEffect(() => {
     const r = pipe(
@@ -168,14 +176,15 @@ export const FollowUpComparison: FC<{
         (s, i) => ({
           value: s,
           label:
-            // todo 未完成
             LeftFemurPositionTypeMap[s as LeftFemurPositionType] ||
             OrthostaticSpinePositionTypeMap[
               s as OrthostaticSpinePositionType
             ] ||
             ForearmPositionTypeMap[s as ForearmPositionType] ||
             FullBodyPositionTypeMap[s as FullBodyPositionType] ||
-            LateralSpinePositionTypeMap[s as LateralSpinePositionType],
+            LateralSpinePositionTypeMap[s as LateralSpinePositionType] ||
+            OrthopedicHipPositionTypeMap[s as OrthopedicHipPositionType] ||
+            OrthopedicKneePositionTypeMap[s as OrthopedicKneePositionType],
         }),
       )
       setAreaList(area)
