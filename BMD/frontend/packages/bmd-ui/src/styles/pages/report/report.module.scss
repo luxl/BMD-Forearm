@@ -101,7 +101,7 @@
     border: 1px solid #e7e7e7;
     margin: 0 auto;
     width: 79.4rem;
-    padding: 1.5rem 0 3.5rem;
+    padding: 1rem 0 3.5rem 1.5rem;
     .pageContent {
       flex: 1;
       height: 100%;
@@ -302,14 +302,14 @@
     font-weight: 600;
     text-align: center;
     margin-bottom: 0.4rem;
-    margin-top: 0.6rem;
+    padding-top: 1rem;
   }
   .theme {
     margin-top: 0.4rem;
     font-size: 1.8rem;
     line-height: 2.4rem;
     text-align: center;
-    padding-bottom: 1rem;
+    padding-bottom: 0.6rem;
     border-bottom: 2px solid #242424;
   }
   .info {
@@ -321,7 +321,7 @@
       font-size: 1.4rem;
       line-height: 2.2rem;
       font-weight: 600;
-      margin: 0.6rem 0 0;
+      margin: 0.4rem 0 0;
     }
     .base {
       .item {
@@ -416,7 +416,7 @@
         .img {
           height: 10rem;
           width: 10rem;
-          background: #d9d9d9;
+          // background: #d9d9d9;
           margin-right: 1.6rem;
           img {
             width: 100%;

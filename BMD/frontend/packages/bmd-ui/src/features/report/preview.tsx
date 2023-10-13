@@ -1,6 +1,6 @@
 import { QuestionCircleOutlined } from "@ant-design/icons"
 import style from "@styles/pages/report/report.module.scss"
-import { Button, Input, InputRef, Modal, Slider } from "antd"
+import { Button, Input, InputRef, Modal, Slider, message } from "antd"
 import csn from "classnames"
 import { FC, useEffect, useRef, useState } from "react"
 import { useReactToPrint } from "react-to-print"
@@ -27,6 +27,10 @@ export const Preview: FC<{ studyId: string }> = ({ studyId }) => {
     content: () => printRef.current,
     onAfterPrint: () => {
       setLoading(false)
+    },
+    onPrintError: (e) => {
+      message.info("打印错误，尝试再次打印")
+      console.log(e)
     },
   })
   useEffect(() => {
@@ -97,7 +101,7 @@ export const Preview: FC<{ studyId: string }> = ({ studyId }) => {
             size="large"
             className={csn(style.btn, style.previewBtn)}
             onClick={() => {
-              setOpen(true)
+              setLocation("/patient-list")
             }}
           >
             退出
