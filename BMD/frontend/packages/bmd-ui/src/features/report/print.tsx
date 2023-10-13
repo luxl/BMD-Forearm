@@ -14,30 +14,18 @@ import { ReportCharts } from "@features/echarts/report-charts"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import {
   AllPositionType,
-  AnalysisResult,
-  ForearmBMD_TType,
-  ForearmBMD_T_Map,
   ForearmPositionType,
   ForearmPositionTypeMap,
-  FullBodyBMD_TType,
-  FullBodyBMD_T_Map,
   FullBodyPositionType,
   FullBodyPositionTypeMap,
-  LateralSpineBMD_TType,
-  LateralSpineBMD_T_Map,
   LateralSpinePositionType,
   LateralSpinePositionTypeMap,
-  LeftFemurBMD_TType,
-  LeftFemurBMD_T_Map,
   LeftFemurPositionType,
   LeftFemurPositionTypeMap,
   OrthopedicHipPositionType,
   OrthopedicHipPositionTypeMap,
-  OrthostaticSpineBMD_TType,
-  OrthostaticSpineBMD_T_Map,
   OrthostaticSpinePositionType,
   OrthostaticSpinePositionTypeMap,
-  ScanType,
 } from "@schema/analysis/analysis-result-schema"
 import {
   RiskFactorItem,
@@ -267,16 +255,26 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
                 key: s,
                 name:
                   // todo 未完成
-                  LeftFemurPositionTypeMap[s as LeftFemurPositionType] ||
-                  OrthostaticSpinePositionTypeMap[
-                    s as OrthostaticSpinePositionType
-                  ] ||
-                  ForearmPositionTypeMap[s as ForearmPositionType] ||
-                  LateralSpinePositionTypeMap[s as LateralSpinePositionType] ||
-                  OrthopedicHipPositionTypeMap[
-                    s as OrthopedicHipPositionType
-                  ] ||
-                  FullBodyPositionTypeMap[s as FullBodyPositionType],
+                  match([r?.Kind, s])
+                    .with(["left-femur-result", "Neck"], () => "左侧股骨颈")
+                    .with(["left-femur-result", "All"], () => "左侧关节全部")
+                    .with(["right-femur-result", "Neck"], () => "右侧股骨颈")
+                    .with(["right-femur-result", "All"], () => "右侧关节全部")
+                    .otherwise(
+                      () =>
+                        LeftFemurPositionTypeMap[s as LeftFemurPositionType] ||
+                        OrthostaticSpinePositionTypeMap[
+                          s as OrthostaticSpinePositionType
+                        ] ||
+                        ForearmPositionTypeMap[s as ForearmPositionType] ||
+                        LateralSpinePositionTypeMap[
+                          s as LateralSpinePositionType
+                        ] ||
+                        OrthopedicHipPositionTypeMap[
+                          s as OrthopedicHipPositionType
+                        ] ||
+                        FullBodyPositionTypeMap[s as FullBodyPositionType],
+                    ),
                 Area: (r as any).BoneDensity[s].Area,
                 BMD: (r as any).BoneDensity[s].BMD,
                 BMC: (r as any).BoneDensity[s].BMC,
@@ -293,8 +291,8 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
             },
           )
         }
+        setData(data)
       }
-      setData(data)
     } else {
       setData([])
     }

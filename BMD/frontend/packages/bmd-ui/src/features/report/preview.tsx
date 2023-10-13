@@ -80,12 +80,13 @@ export const Preview: FC<{ studyId: string }> = ({ studyId }) => {
             max={1.8}
             min={1}
             step={0.1}
+            tooltip={{ formatter: null }}
             onChange={(e) => setZoom(e)}
           />
           <Button
             className={style.btn}
             type="primary"
-            onClick={() => setZoom(0.1)}
+            onClick={() => setZoom(1)}
           >
             重置
           </Button>
