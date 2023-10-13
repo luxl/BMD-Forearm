@@ -104,7 +104,7 @@ public class StudyController : ControllerBase
         await study.InsertToDbAsync(db, cancel);
         await study.InitProcess(db, cancel);
 
-        var result = study.ToHttpStudy(null);
+        var result = study.ToHttpStudy(null, false);
         await transaction.CommitAsync(cancel);
 
         return Ok(result);

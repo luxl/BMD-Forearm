@@ -105,7 +105,7 @@ export enum ForearmPositionTypeMap {
   "Position33" = "桡尺骨33%",
   "RadiusAll" = "桡骨全部",
   "UlnaAll" = "尺骨全部",
-  "All" = "桡尺骨全部",
+  "All" = "全部",
 }
 
 // 全身
@@ -129,7 +129,7 @@ const FullBodyPositionTypeEnum = z.enum([
 ])
 export type FullBodyPositionType = z.infer<typeof FullBodyPositionTypeEnum>
 export enum FullBodyPositionTypeMap {
-  "Head" = "桡骨UD",
+  "Head" = "头颅",
   "LeftUpLimb" = "左上肢",
   "LeftLeg" = "左大腿",
   "LeftTrunk" = "左躯干",
@@ -170,16 +170,16 @@ export type LateralSpinePositionType = z.infer<
   typeof LateralSpinePositionTypeEnum
 >
 export enum LateralSpinePositionTypeMap {
-  "B1" = "B1",
-  "B2" = "B2",
-  "B3" = "B3",
-  "B4" = "B4",
-  "B1B2" = "B1B2",
-  "B1B3" = "B1B3",
-  "B1B4" = "B1B4",
-  "B2B3" = "B2B3",
-  "B2B4" = "B2B4",
-  "B3B4" = "B3B4",
+  "B1" = "腰椎一",
+  "B2" = "腰椎二",
+  "B3" = "腰椎三",
+  "B4" = "腰椎四",
+  "B1B2" = "B1-B2",
+  "B1B3" = "B1-B3",
+  "B1B4" = "B1-B4",
+  "B2B3" = "B2-B3",
+  "B2B4" = "B2-B4",
+  "B3B4" = "B3-B4",
 }
 // 矫形膝
 const OrthopedicKneePositionTypeEnum = z.enum(["All"])
@@ -188,6 +188,20 @@ export type OrthopedicKneePositionType = z.infer<
 >
 export enum OrthopedicKneePositionTypeMap {
   "All" = "全部",
+}
+// 矫形髋
+const OrthopedicHipPositionTypeEnum = z.enum(["Area1", "Area2", "Area3", "Area4", "Area5", "Area6", "Area7"])
+export type OrthopedicHipPositionType = z.infer<
+  typeof OrthopedicHipPositionTypeEnum
+>
+export enum OrthopedicHipPositionTypeMap {
+  "Area1" = "外上部",
+  "Area2" = "中部外侧",
+  "Area3" = "外下部",
+  "Area4" = "假体远端",
+  "Area5" = "内下部",
+  "Area6" = "中部内侧",
+  "Area7" = "内上部",
 }
 
 // todo 未完成

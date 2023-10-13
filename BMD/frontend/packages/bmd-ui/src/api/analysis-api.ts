@@ -1,4 +1,7 @@
-import { AnalysisStateSchema } from "@schema/analysis/analysis-state-schema"
+import {
+  AnalysisStateSchema,
+  FollowUpComparisonHistorySchema,
+} from "@schema/analysis/analysis-state-schema"
 import { makeApi, makeEndpoint, Zodios } from "@zodios/core"
 import { z } from "zod"
 import {
@@ -154,6 +157,14 @@ const finishedAnalysisEndpoint = makeEndpoint({
   response: z.any(),
 })
 
+// followUpComparison data
+const getFollowUpComparisonEndpoint = makeEndpoint({
+  method: "get",
+  alias: "getFollowUpComparison",
+  path: "/api/analyze/patient/:patientId/history",
+  response: FollowUpComparisonHistorySchema,
+})
+
 const analysisApi = makeApi([
   getStatusEndpoint,
   analysisFullEndpoint,
@@ -161,6 +172,7 @@ const analysisApi = makeApi([
   setAnalysisParamEndpoint,
   saveAnalysisResultEndpoint,
   finishedAnalysisEndpoint,
+  getFollowUpComparisonEndpoint,
 ])
 
 export const analysisApiClient = new Zodios(analysisApi)

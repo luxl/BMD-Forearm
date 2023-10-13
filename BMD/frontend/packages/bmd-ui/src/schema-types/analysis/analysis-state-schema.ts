@@ -170,6 +170,19 @@ export const RoiAysFailStateSchema = z
   })
   .extend(_BaseSchema.shape)
 
+export const FollowUpComparisonHistorySchema = z.object({
+  analyzeResults: z
+    .array(
+      z.object({ result: z.any(), type: z.string(), scanTime: z.string() }),
+    )
+    .nullable(),
+  patientBirthday: z.string(),
+})
+
+export type FollowUpComparisonHistoryType = z.infer<
+  typeof FollowUpComparisonHistorySchema
+>
+
 export const RoiAysStateSchema = z.discriminatedUnion("Kind", [
   RoiAysFetchingStateSchema,
   RoiAysBusyStateSchema,

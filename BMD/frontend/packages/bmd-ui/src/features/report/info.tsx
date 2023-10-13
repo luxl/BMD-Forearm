@@ -11,7 +11,7 @@ import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useState, useMemo } from "react"
 
-export const Info: FC<{}> = () => {
+export const PatientInfo: FC<{}> = () => {
   const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
   const currentPatientInfo = useAtomValue(CurrentPatientInfoAtom)
   const [operatorInfo, setOperatorInfo] = useState<OperatorItem | null>(null)

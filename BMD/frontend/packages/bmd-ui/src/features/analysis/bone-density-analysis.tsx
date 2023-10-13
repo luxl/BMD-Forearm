@@ -23,6 +23,8 @@ import {
   LeftFemurBMD_T_Map,
   LeftFemurPositionType,
   LeftFemurPositionTypeMap,
+  OrthopedicHipPositionType,
+  OrthopedicHipPositionTypeMap,
   OrthostaticSpineBMD_TType,
   OrthostaticSpineBMD_T_Map,
   OrthostaticSpinePositionType,
@@ -106,10 +108,10 @@ export const BoneDensityAnalysis: FC<{}> = () => {
           let curr = bmd[i]
           let next = bmd[i + 1]
           if (bmd[0] && r.BoneDensity[s].BMD < Math.min(...bmd)) {
-            color = "#F36F6E"
+            color = "#FF0000"
           }
           if (r.BoneDensity[s].BMD > Math.max(...bmd)) {
-            color = "#64CD65"
+            color = "#008100"
           }
           if (r.BoneDensity[s].BMD === curr) {
             color = colors[i] || ""
@@ -120,7 +122,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
             r.BoneDensity[s].BMD > curr &&
             r.BoneDensity[s].BMD < next
           ) {
-            color = colors[i] || ""
+            color = colors[i] || "#64CD65"
           }
         }
         return {
@@ -134,6 +136,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
             ] ||
             ForearmPositionTypeMap[s as ForearmPositionType] ||
             LateralSpinePositionTypeMap[s as LateralSpinePositionType] ||
+            OrthopedicHipPositionTypeMap[s as OrthopedicHipPositionType] ||
             FullBodyPositionTypeMap[s as FullBodyPositionType],
           Area: r.BoneDensity[s].Area,
           BMD: r.BoneDensity[s].BMD,
@@ -457,18 +460,7 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
 ]
 const LateralColumns: ColumnsType<BMDAnalysisDataType> = [
   {
-    title: "",
-    key: "color",
-    dataIndex: "color",
-    width: 36,
-    render: (color) => {
-      return (
-        <div className={csn(style.color)} style={{ background: color }}></div>
-      )
-    },
-  },
-  {
-    title: "",
+    title: "区域",
     width: 80,
     dataIndex: "name",
     key: "name",

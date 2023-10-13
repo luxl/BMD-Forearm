@@ -76,12 +76,6 @@ export const PatientTableComponent: FC<{}> = () => {
     setPatients(patients.value)
   }, [patients])
 
-  useEffect(() => {
-    return () => {
-      setSelectedPatientIds(O.makeNone<SelectedPatientStudy>())
-    }
-  }, [])
-
   const pageChange: PaginationProps["onChange"] = (page, pageSize) => {
     filter.current_page = page
     filter.page_size = pageSize
@@ -100,6 +94,7 @@ export const PatientTableComponent: FC<{}> = () => {
           patient_id: record.id,
           study_id: null,
           protocol_id: null,
+          isAnalysed: false,
         })
       },
     }

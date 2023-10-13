@@ -24,6 +24,7 @@ import {
   CurrentMaskAtom,
   CurrentMouseEmpowermentAtom,
   CurrentRoiAtom,
+  FollowUpComparisonDataAtom,
   IsDrawRoiAtom,
   MaskAtom,
   ResultAtom,
@@ -39,12 +40,14 @@ import style from "@styles/features/analysis/roi-tools.module.scss"
 import { Button, message, Radio, Slider } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
-import { FC, useMemo } from "react"
-import { useLocation, useParams } from "wouter"
+import { FC, useEffect, useMemo } from "react"
+import { useLocation } from "wouter"
 import { AO, D, F, O, pipe } from "@mobily/ts-belt"
 import { match } from "ts-pattern"
 import { analysisApiClient } from "@api/analysis-api.ts"
 import { any } from "zod"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
+import { SelectedPatientStudy } from "@schema/patient/patient-item-schema"
 
 export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   studyId,
@@ -64,7 +67,12 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
-
+  const [selectedPatientIds, setSelectedPatientIds] = useAtom(
+    SelectedPatientStudyAtom,
+  )
+  const [followUpComparisonData, setFollowUpComparisonData] = useAtom(
+    FollowUpComparisonDataAtom,
+  )
   const allRoi = useAtomValue(RoiAtom)
   const allMask = useAtomValue(MaskAtom)
   const allScanAysResult = useAtomValue(ResultAtom)
@@ -228,6 +236,11 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
       .otherwise(() => true)
   }, [currentAysState, currentMask, currentRoi])
 
+  useEffect(() => {
+    return () => {
+      setSelectedPatientIds(O.makeNone<SelectedPatientStudy>())
+    }
+  }, [])
   return (
     <div className={csn(style.main, "flex a-center")}>
       <div className={style.left}>
@@ -293,6 +306,26 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
                 message.error("保存失败")
               } else {
                 message.success("保存成功", 0.6)
+                selectedPatientIds!.isAnalysed = true
+                setSelectedPatientIds(Object.assign({}, selectedPatientIds))
+                // 重新查询 随访对比数据
+                analysisApiClient
+                  .getFollowUpComparison({
+                    params: {
+                      patientId,
+                    },
+                  })
+                  .then((res) => {
+                    if (!res.analyzeResults) return
+                    setFollowUpComparisonData({
+                      ...res,
+                      analyzeResults: res.analyzeResults?.map((item) => ({
+                        ...item,
+                        result: JSON.parse(item.result),
+                      })),
+                    })
+                  })
+                  .catch((e) => console.error(e.message))
               }
             })
           }}
@@ -302,6 +335,7 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
         </Button>
         <Button
           className={style.btn}
+          disabled={!selectedPatientIds?.isAnalysed}
           onClick={() => {
             setLocation("/report/" + studyId)
           }}

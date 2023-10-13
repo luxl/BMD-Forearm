@@ -1,3 +1,19 @@
+import IconImg from "@assets/imgs/echarts/echarts-icon.png"
+import {
+  CurrentPatientInfoAtom,
+  ReportResultAtom,
+} from "@atoms/report/report-atom"
+import { A, D, F, O, pipe } from "@mobily/ts-belt"
+import {
+  AnalysisResult,
+  ForearmBMD_T_Map,
+  ForearmPositionTypeMap,
+  LeftFemurBMD_T_Map,
+  LeftFemurPositionTypeMap,
+  OrthopedicHipPositionTypeMap,
+  OrthostaticSpineBMD_T_Map,
+  OrthostaticSpinePositionTypeMap,
+} from "@schema/analysis/analysis-result-schema"
 import {
   LineChart,
   LineSeriesOption,
@@ -14,8 +30,10 @@ import {
 import * as echarts from "echarts/core"
 import { UniversalTransition } from "echarts/features"
 import { CanvasRenderer } from "echarts/renderers"
-import { FC, useEffect, useRef } from "react"
-import IconImg from "@assets/imgs/echarts/echarts-icon.png"
+import { useAtomValue } from "jotai"
+import { DateTime } from "luxon"
+import { FC, useEffect, useMemo, useRef } from "react"
+import { match } from "ts-pattern"
 
 echarts.use([
   TitleComponent,
@@ -33,288 +51,314 @@ type EChartsOption = echarts.ComposeOption<
   ScatterSeriesOption | LineSeriesOption
 >
 
-export const ReportCharts: FC<{ width?: string; height?: string }> = ({
-  width,
-  height,
+export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
+  currentScanId,
+  typeName,
 }) => {
+  const reportResult = useAtomValue(ReportResultAtom)
+  const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
+
+  // todo 删除
+  console.log("result", reportResult)
+
+  const age = useMemo(() => {
+    const result = pipe(
+      currenPatientStudyInfo,
+      O.fromNullable,
+      O.map((s) =>
+        pipe(s.birthday, (s) =>
+          Math.abs(DateTime.fromISO(s as any).diffNow("year").years),
+        ),
+      ),
+      O.getWithDefault(0),
+      F.toMutable,
+    )
+    return match(result >= 1)
+      .with(true, () => Math.floor(result))
+      .otherwise(() => 0)
+  }, [currenPatientStudyInfo])
+
+  const bmdTChart = pipe(
+    reportResult[currentScanId],
+    O.fromNullable,
+    O.flatMap(D.get("result")),
+    O.flatMap(D.get("BmdTChartResult")),
+    F.toMutable,
+  )
+  const type = pipe(
+    reportResult[currentScanId],
+    O.fromNullable,
+    O.flatMap(D.get("result")),
+    O.flatMap(D.get("Kind")),
+    F.toMutable,
+  )
+
+  const bmd = pipe(
+    bmdTChart,
+    O.fromNullable,
+    O.flatMap(D.get("BMD_T")),
+    O.flatMap((s) => {
+      let num = match(type)
+        .with("left-femur-result", () => LeftFemurBMD_T_Map["Neck"])
+        .with("right-femur-result", () => LeftFemurBMD_T_Map["Neck"])
+        .with("biFemur-result", () => LeftFemurBMD_T_Map["Neck"])
+        .with(
+          "orthostatic-spine-result",
+          () => OrthostaticSpineBMD_T_Map["L1L4"],
+        )
+        .with("forearm-result", () => ForearmBMD_T_Map["All"])
+        .otherwise(() => () => LeftFemurBMD_T_Map["Neck"])
+      return s.filter((v) => v.Label === num)
+    }),
+    O.flatMap(A.head),
+    F.toMutable,
+  )
+  const scanBmd = pipe(
+    reportResult[currentScanId],
+    O.fromNullable,
+    O.flatMap(D.get("result")),
+    O.flatMap((s) => {
+      let b = match(type)
+        .with("left-femur-result", () =>
+          pipe((s as any).BoneDensity, D.get("Neck")),
+        )
+        .with("right-femur-result", () =>
+          pipe((s as any).BoneDensity, D.get("Neck")),
+        )
+        .with("biFemur-result", () =>
+          pipe((s as any).BoneDensity, D.get("Neck")),
+        )
+        .with("orthostatic-spine-result", () =>
+          pipe((s as any).BoneDensity, D.get("L1L4")),
+        )
+        .with("forearm-result", () =>
+          pipe((s as any).BoneDensity, D.get("All")),
+        )
+        .otherwise(() => () => pipe((s as any).BoneDensity, D.get("Neck")))
+      return b.BMD
+    }),
+    O.getWithDefault(0),
+    F.toMutable,
+  )
+  let difference = useMemo(() => {
+    return bmd && bmd.BMD[1] && bmd.BMD[0] ? bmd.BMD[1] - bmd.BMD[0] : 0
+  }, [bmd])
+
+  let middlePoint = pipe(
+    bmd?.MiddlePoint,
+    O.fromNullable,
+    O.flatMap(D.values),
+    O.map((s) => s.map((v) => [v.X, v.Y])),
+  )
+  let heighPoint = pipe(
+    bmd?.MiddlePoint,
+    O.fromNullable,
+    O.flatMap(D.values),
+    O.map((s) => s.map((v) => [v.X, v.Y + difference])),
+  )
+  let lowPoint = pipe(
+    bmd?.MiddlePoint,
+    O.fromNullable,
+    O.flatMap(D.values),
+    O.map((s) => s.map((v) => [v.X, v.Y - difference])),
+  )
+  let colors = ["#F36F6E", "#F1B580", "#FFEE8C", "#B4EEB4", "#64CD65"]
+  let tValueData = useMemo(() => {
+    let list = []
+    let tValue = bmdTChart?.Tvalue || []
+    for (let i = 0; i < tValue.length; i++) {
+      let next = i + 1
+      // @ts-ignore
+      if (tValue.includes(tValue[next]))
+        list.push([
+          {
+            yAxis: tValue[i],
+            label: {
+              show: true,
+              position: i == 0 ? "insideBottomLeft" : "insideLeft",
+            },
+            itemStyle: {
+              color: colors[i] || "#64CD65",
+              opacity: 1,
+            },
+          },
+          {
+            yAxis: tValue[next],
+          },
+        ])
+    }
+    return list
+  }, [bmdTChart])
+
   const chartRef = useRef<HTMLDivElement>(null)
   let option: EChartsOption
-  option = {
-    title: {
-      text: "骨密度仪参考：腰椎1",
-      left: "center",
-      textStyle: {
-        fontSize: 12,
-      },
-    },
-    tooltip: {
-      show: false,
-      trigger: "axis",
-      axisPointer: {
-        type: "line",
-      },
-    },
-    xAxis: {
-      min: 20,
-      type: "value",
-      nameLocation: "middle",
-      position: "bottom",
-      interval: 10,
-      splitLine: {
-        show: false,
-      },
-      axisLine: {
-        show: true,
-        onZero: false,
-      },
-      minorTick: {
-        show: true,
-        splitNumber: 2,
-      },
-    },
-    grid: {
-      left: "25px",
-      right: "20px",
-      bottom: "20px",
-      top: "45px",
-    },
-    yAxis: [
-      // @ts-ignore
-      {
-        name: "BMD(g/cm2)",
-        nameTextStyle: {
-          fontSize: 8,
-        },
-        type: "value",
-        min: 0.433,
-        splitLine: {
-          show: false,
-        },
-        axisLine: {
-          show: true,
-        },
-        axisPointer: {
-          snap: true,
-        },
-        axisTick: {
-          show: true,
-        },
-        boundaryGap: false,
-      },
-      {
-        name: "YA T值",
-        nameTextStyle: {
-          fontSize: 8,
-        },
-        min: -5,
-        max: 2,
-        type: "value",
-        position: "right",
-        splitLine: {
-          show: false,
-        },
-        minorTick: {
-          show: true,
-          splitNumber: 2,
-        },
-      },
-    ],
-    series: [
-      {
-        name: "HIGH",
-        type: "line",
-        symbol: "none",
-        lineStyle: {
-          color: "rgba(0,0,0,.5)",
-          width: 1,
-        },
-        data: [
-          [20, 1.156],
-          [25, 1.156],
-          [30, 1.156],
-          [35, 1.156],
-          [40, 1.156],
-          [45, 1.156],
-          [50, 1.033],
-          [55, 0.973],
-          [60, 0.898],
-          [65, 0.853],
-          [70, 0.785],
-          [75, 0.778],
-          [80, 0.771],
-          [85, 0.765],
-          [90, 0.76],
-          [95, 0.71],
-          [100, 0.68],
-        ],
-      },
-      {
-        name: "MIDDLE",
-        type: "line",
-        symbol: "none",
-        lineStyle: {
-          color: "rgba(0,0,0,.5)",
-          width: 1,
-        },
-        data: [
-          [20, 0.992],
-          [25, 0.992],
-          [30, 0.992],
-          [35, 0.992],
-          [40, 0.992],
-          [45, 0.992],
-          [50, 0.9],
-          [55, 0.85],
-          [60, 0.85],
-          [65, 0.8],
-          [70, 0.75],
-          [75, 0.7],
-          [80, 0.65],
-          [85, 0.6],
-          [90, 0.58],
-          [95, 0.5],
-          [100, 0.48],
-        ],
-      },
-      {
-        name: "LOW",
-        type: "line",
-        symbol: "none",
-        lineStyle: {
-          color: "rgba(0,0,0,.5)",
-          width: 1,
-        },
-        data: [
-          [20, 0.852],
-          [25, 0.852],
-          [30, 0.852],
-          [35, 0.852],
-          [40, 0.852],
-          [45, 0.852],
-          [50, 0.81],
-          [55, 0.79],
-          [60, 0.75],
-          [65, 0.7],
-          [70, 0.68],
-          [75, 0.62],
-          [80, 0.56],
-          [85, 0.5],
-          [90, 0.48],
-          [95, 0.47],
-          [100, 0.46],
-        ],
-      },
-      {
-        name: "YA",
-        type: "line",
-        yAxisIndex: 1,
-        data: [
-          [0, 0, -5],
-          [0, 0, -4],
-          [0, 0, -3],
-          [0, 0, -2],
-          [0, 0, -1],
-        ],
-        markArea: {
-          silent: true,
-          label: {
-            color: "#333",
-            fontSize: 10,
+  // @ts-ignore
+  option = useMemo(() => {
+    return scanBmd
+      ? {
+          title: {
+            text:
+              typeName +
+              "：" +
+              match(type)
+                .with(
+                  "left-femur-result",
+                  () => LeftFemurPositionTypeMap["Neck"],
+                )
+                .with(
+                  "right-femur-result",
+                  () => LeftFemurPositionTypeMap["Neck"],
+                )
+                .with("biFemur-result", () => LeftFemurPositionTypeMap["Neck"])
+                .with(
+                  "orthostatic-spine-result",
+                  () => OrthostaticSpinePositionTypeMap["L1L4"],
+                )
+                .with("forearm-result", () => ForearmPositionTypeMap["All"])
+                .otherwise(() => () => "") +
+              "（骨密度）",
+            left: "center",
+            textStyle: {
+              fontSize: 12,
+            },
           },
-          data: [
-            [
-              {
-                yAxis: -5,
-                label: {
-                  show: true,
-                  position: "insideBottomLeft",
-                },
-                itemStyle: {
-                  color: "#F36F6E",
-                  opacity: 1,
-                },
+          tooltip: {
+            show: false,
+            trigger: "axis",
+            axisPointer: {
+              type: "line",
+            },
+          },
+          xAxis: {
+            min: bmd?.Xrange[0] || 20,
+            max: bmd?.Xrange[1] || 100,
+            type: "value",
+            nameLocation: "middle",
+            position: "bottom",
+            interval: 10,
+            splitLine: {
+              show: false,
+            },
+            axisLine: {
+              show: true,
+              onZero: false,
+            },
+            minorTick: {
+              show: true,
+              splitNumber: 2,
+            },
+          },
+          grid: {
+            left: "35px",
+            right: "20px",
+            bottom: "20px",
+            top: "50px",
+          },
+          yAxis: [
+            // @ts-ignore
+            {
+              name: "BMD(g/cm2)",
+              nameTextStyle: {
+                fontSize: 12,
               },
-              {
-                yAxis: -4,
+              min: bmd ? Math.min(...bmd.BMD) : 0,
+              max: bmd ? Math.max(...bmd.BMD) : 0,
+              splitNumber: bmd?.BMD.length,
+              interval: bmd ? difference : 1,
+              type: "value",
+              splitLine: {
+                show: false,
               },
-            ],
-            [
-              {
-                yAxis: -4,
-                label: {
-                  show: true,
-                  position: "insideLeft",
-                },
-                itemStyle: {
-                  color: "#F1B580",
-                  opacity: 1,
-                },
+              axisLine: {
+                show: true,
               },
-              {
-                yAxis: -3,
+              axisPointer: {
+                snap: true,
               },
-            ],
-            [
-              {
-                yAxis: -3,
-                label: {
-                  show: true,
-                  position: "insideLeft",
-                },
-                itemStyle: {
-                  color: "#FFEE8C",
-                  opacity: 1,
-                },
+              axisTick: {
+                show: true,
               },
-              {
-                yAxis: -2,
-              },
-            ],
-            [
-              {
-                yAxis: -2,
-                label: {
-                  show: true,
-                  position: "insideLeft",
-                },
-                itemStyle: {
-                  color: "#B4EEB4",
-                  opacity: 1,
-                },
-              },
-              {
-                yAxis: -1,
-              },
-            ],
-            [
-              {
-                yAxis: -1,
-                label: {
-                  show: true,
-                  position: "insideTopLeft",
-                },
-                itemStyle: {
-                  color: "#64CD65",
-                  opacity: 1,
+              boundaryGap: false,
+              data: bmd?.BMD,
+              axisLabel: {
+                formatter: (value: number) => {
+                  return value.toFixed(2)
                 },
               },
-              {
-                yAxis: 2,
+            },
+            {
+              name: "YA T值",
+              nameTextStyle: {
+                fontSize: 12,
               },
-            ],
+              data: bmdTChart?.Tvalue,
+              min: bmdTChart ? Math.min(...bmdTChart.Tvalue) : -5,
+              max: bmdTChart ? Math.max(...bmdTChart.Tvalue) : 2,
+              splitNumber: bmd?.BMD.length,
+              type: "value",
+              position: "right",
+              splitLine: {
+                show: false,
+              },
+            },
           ],
-        },
-      },
-      {
-        name: "own",
-        type: "scatter",
-        data: [[60, 0.66]],
-        color: "#2563A5",
-        symbol: "image://" + IconImg,
-        symbolSize: 10,
-      },
-    ],
-  }
+          series: [
+            {
+              name: "HIGH",
+              type: "line",
+              symbol: "none",
+              lineStyle: {
+                color: "rgba(0,0,0,.5)",
+                width: 1,
+              },
+              data: heighPoint || [],
+            },
+            {
+              name: "MIDDLE",
+              type: "line",
+              symbol: "none",
+              lineStyle: {
+                color: "rgba(0,0,0,.5)",
+                width: 1,
+              },
+              data: middlePoint || [],
+            },
+            {
+              name: "LOW",
+              type: "line",
+              symbol: "none",
+              lineStyle: {
+                color: "rgba(0,0,0,.5)",
+                width: 1,
+              },
+              data: lowPoint || [],
+            },
+            {
+              name: "YA",
+              type: "line",
+              yAxisIndex: 1,
+              markArea: {
+                silent: true,
+                label: {
+                  color: "#333",
+                  fontSize: 10,
+                },
+                data: tValueData,
+              },
+            },
+            {
+              name: "own",
+              type: "scatter",
+              data: [scanBmd ? [age, scanBmd] : []],
+              color: "#2563A5",
+              symbol: "image://" + IconImg,
+              symbolSize: 8,
+            },
+          ],
+        }
+      : {}
+  }, [currentScanId, reportResult])
+
   useEffect(() => {
     let chart: echarts.ECharts | undefined
     if (chartRef.current) {
@@ -328,21 +372,37 @@ export const ReportCharts: FC<{ width?: string; height?: string }> = ({
       chart?.dispose()
       window.removeEventListener("resize", resizeChart)
     }
-  }, [])
+  }, [reportResult, currentScanId])
+
   useEffect(() => {
     if (chartRef.current) {
       const chart = echarts.getInstanceByDom(chartRef.current)
       if (chart) chart.setOption(option)
     }
-  }, [option])
+  }, [option, currentScanId])
 
   return (
-    <div
-      style={{
-        width: width ? width : "180px",
-        height: height ? height : "140px",
-      }}
-      ref={chartRef}
-    ></div>
+    <>
+      {bmdTChart ? (
+        <div
+          style={{
+            width: "220px",
+            height: "180px",
+          }}
+          ref={chartRef}
+        ></div>
+      ) : (
+        <div
+          style={{
+            width: "220px",
+            height: "180px",
+            background: "#eee",
+          }}
+          className="flex a-center j-center"
+        >
+          暂无图像
+        </div>
+      )}
+    </>
   )
 }

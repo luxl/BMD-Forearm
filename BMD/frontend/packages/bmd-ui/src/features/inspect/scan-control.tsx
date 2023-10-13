@@ -1,24 +1,21 @@
-import { FC, useMemo, useState } from "react"
-import style from "@styles/features/inspect/check-control.module.scss"
-import csn from "classnames"
-import { ScanStatusIndicator } from "./checking-control/scan-status-indicator.tsx"
-import { ExposureStatusWatcher } from "./checking-control/exposure-status-watcher.tsx"
-import { BedArm } from "./checking-control/bed-arm"
-import { ControlBtns } from "./checking-control/control-btns"
-import { Button, Checkbox, Popconfirm, message } from "antd"
-import { useAtom, useAtomValue } from "jotai"
+import { scanFlowApiClient } from "@api/scan-flow"
+import { studyApiClient } from "@api/study-api"
+import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
 import {
   CurrentScanIdAtom,
   ScanStatusAtom,
 } from "@atoms/study/protocol-scan-atom"
+import style from "@styles/features/inspect/check-control.module.scss"
+import { Button, Checkbox, Popconfirm, message } from "antd"
+import csn from "classnames"
+import { useAtom, useSetAtom } from "jotai"
+import { FC, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import { useLocation } from "wouter"
-import { patientApiClient } from "@api/patient-api"
-import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
-import { useSetAtom } from "jotai"
-import { studyApiClient } from "@api/study-api"
-import { scanFlowApiClient } from "@api/scan-flow"
-import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom.ts"
+import { BedArm } from "./checking-control/bed-arm"
+import { ControlBtns } from "./checking-control/control-btns"
+import { ExposureStatusWatcher } from "./checking-control/exposure-status-watcher.tsx"
+import { ScanStatusIndicator } from "./checking-control/scan-status-indicator.tsx"
 
 export const ScanControl: FC<{
   patientId: string
