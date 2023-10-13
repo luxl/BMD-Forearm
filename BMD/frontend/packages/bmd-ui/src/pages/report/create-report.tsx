@@ -4,6 +4,7 @@ import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import {
   CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
+  ReportResultAtom,
 } from "@atoms/report/report-atom"
 import { PatientInfo } from "@features/report/info"
 import { Preview } from "@features/report/preview"
@@ -21,6 +22,7 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
   )
   const [currentStudyInfo, setCurrentStudyInfo] = useAtom(CurrentStudyInfoAtom)
   const setSelectedPatientIds = useSetAtom(SelectedPatientStudyAtom)
+  const setReportResult = useSetAtom(ReportResultAtom)
   const [spinning, setSpinning] = useState(true)
 
   useEffect(() => {
@@ -42,6 +44,7 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
   useEffect(() => {
     return () => {
       setSelectedPatientIds(D.makeEmpty())
+      setReportResult({})
     }
   }, [])
 

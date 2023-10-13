@@ -58,6 +58,9 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
   const reportResult = useAtomValue(ReportResultAtom)
   const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
 
+  // todo 删除
+  console.log("result", reportResult)
+
   const age = useMemo(() => {
     const result = pipe(
       currenPatientStudyInfo,

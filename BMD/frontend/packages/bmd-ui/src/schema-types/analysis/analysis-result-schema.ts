@@ -105,7 +105,7 @@ export enum ForearmPositionTypeMap {
   "Position33" = "桡尺骨33%",
   "RadiusAll" = "桡骨全部",
   "UlnaAll" = "尺骨全部",
-  "All" = "桡尺骨全部",
+  "All" = "全部",
 }
 
 // 全身

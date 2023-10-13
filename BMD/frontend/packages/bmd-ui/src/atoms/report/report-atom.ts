@@ -16,4 +16,5 @@ export const ReportResultAtom = atomWithReset<Record<string, { scanId: string, s
 export const resetControlAtom = atom(null, (get, set) => {
   set(CurrentPatientInfoAtom, RESET)
   set(CurrentStudyInfoAtom, RESET)
+  set(ReportResultAtom, RESET)
 })
