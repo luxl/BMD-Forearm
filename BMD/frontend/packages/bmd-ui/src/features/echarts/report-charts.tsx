@@ -252,7 +252,7 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
             left: "35px",
             right: "20px",
             bottom: "20px",
-            top: "45px",
+            top: "50px",
           },
           yAxis: [
             // @ts-ignore
@@ -372,30 +372,30 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
       chart?.dispose()
       window.removeEventListener("resize", resizeChart)
     }
-  }, [reportResult])
+  }, [reportResult, currentScanId])
 
   useEffect(() => {
     if (chartRef.current) {
       const chart = echarts.getInstanceByDom(chartRef.current)
       if (chart) chart.setOption(option)
     }
-  }, [option])
+  }, [option, currentScanId])
 
   return (
     <>
       {bmdTChart ? (
         <div
           style={{
-            width: "180px",
-            height: "140px",
+            width: "220px",
+            height: "180px",
           }}
           ref={chartRef}
         ></div>
       ) : (
         <div
           style={{
-            width: "180px",
-            height: "140px",
+            width: "220px",
+            height: "180px",
             background: "#eee",
           }}
           className="flex a-center j-center"
