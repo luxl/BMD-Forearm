@@ -197,11 +197,16 @@ export const FollowUpComparison: FC<{
     const ageDifMs = new Date(scanTime).getTime() - new Date(birthday).getTime()
     const ageDate = new Date(ageDifMs)
     const year = Math.abs(ageDate.getFullYear() - 1970)
-    const monthDiff =
+    let monthDiff =
       new Date(scanTime).getUTCMonth() - new Date(birthday).getUTCMonth()
-    const month = monthDiff > 0 ? monthDiff : monthDiff + 12
-    const transformMonth = Math.round((month / 12) * 10) / 10
-
+    const dayDiff =
+      new Date(scanTime).getUTCDate() - new Date(birthday).getUTCDate()
+    if (monthDiff < 0) {
+      monthDiff = (dayDiff > 0 ? monthDiff : monthDiff - 1) + 12
+    } else {
+      monthDiff = dayDiff > 0 ? monthDiff : monthDiff - 1
+    }
+    const transformMonth = Math.round((monthDiff / 12) * 10) / 10
     return year + transformMonth
   }
 
