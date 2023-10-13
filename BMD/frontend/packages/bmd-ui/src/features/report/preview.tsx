@@ -77,7 +77,7 @@ export const Preview: FC<{ studyId: string }> = ({ studyId }) => {
           <Slider
             className={style.slider}
             value={zoom}
-            max={1.8}
+            max={1.6}
             min={1}
             step={0.1}
             tooltip={{ formatter: null }}
