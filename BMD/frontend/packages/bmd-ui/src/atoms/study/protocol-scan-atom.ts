@@ -16,12 +16,11 @@ export type ProtocolType =
   | "Forearm"
   | "Kid"
   | "LeftFemur"
-  | "BiFemur"
   | "Hand"
   | "OrthopedicHip"
   | "OrthostaticSpine"
   | "AtypicalFemurFracture"
-  | "LeftFemurWithOrthostaticSpine"
+  | "LeftFemurOrthostaticSpine" | "LeftFemurRightFemur"
 
 export const ProtocolTypeZh: Record<ProtocolType, string> = {
   LateralSpine: "侧位脊柱",
@@ -32,12 +31,12 @@ export const ProtocolTypeZh: Record<ProtocolType, string> = {
   Forearm: "前臂",
   Kid: "儿童",
   LeftFemur: "左侧股骨",
-  BiFemur: "双股骨",
+  LeftFemurRightFemur: "双股骨",
   Hand: "手",
   OrthopedicHip: "矫形髋",
   OrthostaticSpine: "正位脊柱",
   AtypicalFemurFracture: "非典型股骨骨折",
-  LeftFemurWithOrthostaticSpine: "左侧股骨+正位脊柱",
+  LeftFemurOrthostaticSpine: "左侧股骨+正位脊柱",
 }
 
 export type ScanStatus =

@@ -149,7 +149,7 @@ export const PatientRecords: FC<{}> = () => {
           .join("+")
         const type = protocols
           .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.type) : ""))
-          .join("with")
+          .join("")
         return (
           <div className={csn(style.checks)}>
             <Tooltip title={content} placement="topLeft">
@@ -163,16 +163,14 @@ export const PatientRecords: FC<{}> = () => {
                     .with("FullBody", () => <FullBodyIcon />)
                     .with("SmallAnimal", () => <SmallAnimalIcon />)
                     .with("Forearm", () => <ForearmIcon />)
-                    .with("BiFemur", () => <BiFemurIcon />)
+                    .with("LeftFemurRightFemur", () => <BiFemurIcon />)
                     .with("Hand", () => <HandIcon />)
                     .with("OrthopedicHip", () => <OrthopedicHipIcon />)
                     .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
                     .with("AtypicalFemurFracture", () => (
                       <AtypicalFemurFractureIcon />
                     ))
-                    .with("LeftFemurWithOrthostaticSpine", () => (
-                      <LeftFemurIcon />
-                    ))
+                    .with("LeftFemurOrthostaticSpine", () => <LeftFemurIcon />)
                     .otherwise(() => (
                       <LeftFemurIcon />
                     ))}

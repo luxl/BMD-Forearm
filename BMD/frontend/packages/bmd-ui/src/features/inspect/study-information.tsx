@@ -98,6 +98,15 @@ export const StudyInformation: FC<{
     )
   }, [patient, study])
 
+  const type = pipe(
+    study?.protocols,
+    O.fromNullable,
+    O.flatMap((s) => s.flatMap((v) => v.scans)),
+    O.flatMap((s) => s.flatMap((v) => v?.type)),
+    O.filter((s) => s !== null),
+    F.toMutable,
+  )
+
   return (
     <div className={style.information}>
       <div className={style.theme}>检查信息</div>
@@ -160,15 +169,11 @@ export const StudyInformation: FC<{
       <div className={csn(style.info, style.check, "flex wrap")}>
         <div className={csn(style.item, "flex")}>
           <div className={style.title}>检查项目</div>
-          <div
-            className={csn(style.desc, "ellipsis")}
-            title={study?.protocols
-              ?.flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.name) : ""))
-              .join("+")}
-          >
+          <div className={csn(style.desc, "ellipsis")}>
             {study?.protocols
               ?.flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.name) : ""))
               .join("+")}
+            {/* { match().with().otherwise(()=>)} */}
           </div>
         </div>
         <div className={csn(style.item, "flex")}>

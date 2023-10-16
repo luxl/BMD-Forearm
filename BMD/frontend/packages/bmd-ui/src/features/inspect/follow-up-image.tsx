@@ -355,7 +355,7 @@ const columns: ColumnsType<DataType> = [
                   .flatMap((v) =>
                     v.scans ? v.scans.flatMap((s) => s.type) : "",
                   )
-                  .join("with"),
+                  .join(""),
               )
                 .with("LeftFemur", () => <LeftFemurIcon />)
                 .with("RightFemur", () => <RightFemurIcon />)
@@ -371,7 +371,7 @@ const columns: ColumnsType<DataType> = [
                 .with("AtypicalFemurFracture", () => (
                   <AtypicalFemurFractureIcon />
                 ))
-                .with("LeftFemurWithOrthostaticSpine", () => <LeftFemurIcon />)
+                .with("LeftFemurOrthostaticSpine", () => <LeftFemurIcon />)
                 .otherwise(() => (
                   <LeftFemurIcon />
                 ))}
