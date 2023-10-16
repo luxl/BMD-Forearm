@@ -34,7 +34,7 @@ export const UndoRedoAtom = atomWithReset<{
   version: number
 }>({ state: "none", version: 0 })
 
-export type ValueState = "init" | "changed"
+export type ValueState = "init" | "changed" | "updated" | "saved"
 
 export const RoiAtom = atom<
   Record<string, { ImageRoi: ImageRoi; EditState: ValueState }>
