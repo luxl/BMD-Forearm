@@ -1,6 +1,8 @@
 use crate::hw_comm::bmd_frames::RespFlag::Ack;
+use crate::hw_comm::CmdId;
 use byteorder::{ByteOrder, LittleEndian};
 use bytes::{Bytes, BytesMut};
+use std::error::Error;
 use std::fmt::{Display, Formatter};
 use std::io::Read;
 use tokio_util::codec::{Decoder, Encoder};
@@ -17,8 +19,10 @@ impl Display for RpConnError {
     }
 }
 
+impl std::error::Error for RpConnError {}
+
 pub struct ReqCmd {
-    pub id: u32,
+    pub id: crate::hw_comm::CmdId,
     pub payload: Option<Bytes>,
 }
 
@@ -36,9 +40,9 @@ impl From<ReqCmd> for Bytes {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct HwResp {
-    pub id: u32,
+    pub id: crate::hw_comm::CmdId,
     pub flag: u16,
     pub len: u16,
     pub data: Bytes,
@@ -81,6 +85,124 @@ impl HwResp {
         }
 
         Ok(())
+    }
+}
+
+impl TryFrom<HwResp> for () {
+    type Error = RpConnError;
+
+    fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+        if value.len == 0 {
+            return Ok(());
+        }
+
+        if value.len == 4 {
+            let code = LittleEndian::read_u32(value.data[..4].as_ref());
+            if code == 0 {
+                return Ok(());
+            }
+            let err = match value.id {
+                v if (crate::hw_comm::TUBE_PING..=0x2FF).contains(&v) => match code {
+                    1 => RpConnError {
+                        code: -201,
+                        msg: "tube not connected".to_string(),
+                    },
+                    2 => RpConnError {
+                        code: -202,
+                        msg: "tube set param exceed max value".to_string(),
+                    },
+                    _ => RpConnError {
+                        code: -299,
+                        msg: "unknown error".to_string(),
+                    },
+                },
+                v if (crate::hw_comm::DTR_PING..=0x3FF).contains(&v) => match code {
+                    1 => RpConnError {
+                        code: -301,
+                        msg: "detector not connected".to_string(),
+                    },
+                    2 => RpConnError {
+                        code: -302,
+                        msg: "detector: wrong param or execute failed".to_string(),
+                    },
+                    3 => RpConnError {
+                        code: -303,
+                        msg: "detector: not allowed action under sum state".to_string(),
+                    },
+                    _ => RpConnError {
+                        code: -399,
+                        msg: "unknown error for detector".to_string(),
+                    },
+                },
+                v if (crate::hw_comm::MOTOR_PING..=0x4FF).contains(&v) => match code {
+                    1 => RpConnError {
+                        code: -401,
+                        msg: "X axial motor: not connected".to_string(),
+                    },
+                    2 => RpConnError {
+                        code: -402,
+                        msg: "X axial motor: wrong param".to_string(),
+                    },
+                    3 => RpConnError {
+                        code: -403,
+                        msg: "X axial motor: unable to execute".to_string(),
+                    },
+                    _ => RpConnError {
+                        code: -499,
+                        msg: "X axial motor: unknown error".to_string(),
+                    },
+                },
+                v if (0x500..=0x5FF).contains(&v) => match code {
+                    1 => RpConnError {
+                        code: -501,
+                        msg: "Y axial motor: not connected".to_string(),
+                    },
+                    2 => RpConnError {
+                        code: -502,
+                        msg: "Y axial motor: wrong param".to_string(),
+                    },
+                    3 => RpConnError {
+                        code: -503,
+                        msg: "Y axial motor: unable to execute".to_string(),
+                    },
+                    _ => RpConnError {
+                        code: -599,
+                        msg: "Y axial motor: unknown error".to_string(),
+                    },
+                },
+                crate::hw_comm::POWER_TUBE => match code {
+                    1 => RpConnError {
+                        code: -601,
+                        msg: "tube power: unable to shutdown, voltage not fully released"
+                            .to_string(),
+                    },
+                    _ => RpConnError {
+                        code: -699,
+                        msg: "tube power: unknown error".to_string(),
+                    },
+                },
+                crate::hw_comm::POWER_MOTOR => match code {
+                    1 => RpConnError {
+                        code: -602,
+                        msg: "motor power: unable to turn on under emergency stop".to_string(),
+                    },
+                    _ => RpConnError {
+                        code: -698,
+                        msg: "motor power: unknown error".to_string(),
+                    },
+                },
+                _ => RpConnError {
+                    code: -998,
+                    msg: format!("unknown id 0x{:#X}", value.id),
+                },
+            };
+            return Err(err);
+        }
+
+        Err(RpConnError {
+            code: -999,
+            msg: "this error should never appear, check your code".to_string(),
+        })
     }
 }
 
@@ -787,7 +909,7 @@ pub mod motor {
     }
 
     pub struct Ping {
-        direction: Direction,
+        pub direction: Direction,
     }
 
     impl From<Ping> for ReqCmd {
@@ -949,7 +1071,7 @@ pub mod motor {
 
 pub mod power {
     use crate::hw_comm::bmd_frames::{HwResp, ReqCmd, RpConnError};
-    use crate::hw_comm::{POWER_DETECTOR, POWER_MOTOR, POWER_PING, POWER_STATE, POWER_TUBE};
+    use crate::hw_comm::{POWER_LASER, POWER_MOTOR, POWER_PING, POWER_STATE, POWER_TUBE};
     use byteorder::{ByteOrder, LittleEndian};
     use bytes::{Bytes, BytesMut};
 
@@ -1030,12 +1152,12 @@ pub mod power {
         }
     }
 
-    pub struct SetDetectorPower {
+    pub struct SetLaserPower {
         pub is_on: bool,
     }
 
-    impl From<SetDetectorPower> for ReqCmd {
-        fn from(value: SetDetectorPower) -> Self {
+    impl From<SetLaserPower> for ReqCmd {
+        fn from(value: SetLaserPower) -> Self {
             let mut buf = BytesMut::with_capacity(4);
             LittleEndian::write_u32(
                 buf.as_mut(),
@@ -1045,7 +1167,7 @@ pub mod power {
                 },
             );
             Self {
-                id: POWER_DETECTOR,
+                id: POWER_LASER,
                 payload: Some(buf.freeze()),
             }
         }
@@ -1085,6 +1207,34 @@ pub mod power {
     impl From<HwResp> for EventEmergencyStopCancel {
         fn from(value: HwResp) -> Self {
             Self
+        }
+    }
+}
+
+pub mod keypad {
+    use crate::hw_comm::bmd_frames::ReqCmd;
+    use crate::hw_comm::KEY_LOCK_UNLOCK;
+    use byteorder::{ByteOrder, LittleEndian};
+    use bytes::BytesMut;
+
+    pub struct SetKeyLock {
+        pub is_lock: bool,
+    }
+
+    impl From<SetKeyLock> for ReqCmd {
+        fn from(value: SetKeyLock) -> Self {
+            let mut buf = BytesMut::with_capacity(4);
+            LittleEndian::write_u32(
+                buf.as_mut(),
+                match value.is_lock {
+                    true => 1,
+                    false => 0,
+                },
+            );
+            Self {
+                id: KEY_LOCK_UNLOCK,
+                payload: Some(buf.freeze()),
+            }
         }
     }
 }

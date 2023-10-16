@@ -31,7 +31,7 @@ public record FullBodyBoneDensity
     public BoneDensityValue Trunk { get; init; }
     public BoneDensityValue Rib { get; init; }
     public BoneDensityValue Pelvis { get; init; }
-    public BoneDensityValue Spline { get; init; }
+    public BoneDensityValue Spine { get; init; }
     public BoneDensityValue WB { get; init; }
 }
 

@@ -23,6 +23,7 @@ tonic = "0.10.1"
 futures = "0.3.28"
 byteorder = "1.4.3"
 tokio-util = {version = "0.7.9" , features = ["full"]}
+crossbeam-queue = "0.3"
 
 [build-dependencies]
 tonic-build = "0.10.1"
