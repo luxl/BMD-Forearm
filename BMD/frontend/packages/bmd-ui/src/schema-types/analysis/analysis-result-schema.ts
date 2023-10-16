@@ -435,7 +435,7 @@ export const LeftFemurBoneDensity = z.object({
 
 export const HipJointAxisLength = z.object({
   ComparAvg: z.number(),
-  Left: z.number(),
+  Length: z.number(), //todo: need to fix other place, due to this change
 })
 
 export const MechanicalAnalysis = z.object({
@@ -451,10 +451,19 @@ export const MechanicalAnalysis = z.object({
   Theta: z.number(),
 })
 
+export const HipGeometrySchema = z.object({
+  NeckCorticalBoneWidth: z.number(),
+  NeckCorticalBoneRatio: z.number(),
+  ShaftCorticalBoneWidth: z.number(),
+  ShaftCorticalBoneRatio: z.number(),
+})
+
 export const LeftFemurAHA = z.object({
   HipJointAxisLength: HipJointAxisLength,
   FemoralNeckAngle: z.number(),
+  FemoralNeckMinWidth: z.number(),
   MechanicalAnalysis: MechanicalAnalysis,
+  HipGeometry: HipGeometrySchema,
 })
 
 // 正位脊柱

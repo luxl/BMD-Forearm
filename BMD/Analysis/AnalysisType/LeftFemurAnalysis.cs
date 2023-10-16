@@ -31,7 +31,7 @@ public record LeftFemurBoneDensity
 public record HipJointAxisLength 
 {
     public double ComparAvg { get; init; }
-    public double Left { get; init; }
+    public double Length { get; init; }
 }
 
 public record MechanicalAnalysis
@@ -56,10 +56,11 @@ public record HipGeometry
     public double ShaftCorticalBoneRatio { get; init; }
 
 }
-public record LeftFemurAHA
+public record FemurAHA
 {
     public required HipJointAxisLength HipJointAxisLength { get; init; }
     public double FemoralNeckAngle { get; init; }
+    public double FemoralNeckMinWidth { get; init; }
     public required MechanicalAnalysis MechanicalAnalysis { get; init; }
     public HipGeometry HipGeometry { get; init; }
 }
@@ -70,7 +71,7 @@ public record LeftFemurAysResult : IAnalysisResult
     public Guid AnalysisId { get; init; }
     public BmdTChartResult? BmdTChartResult { get; init; }
     public LeftFemurBoneDensity BoneDensity { get; init; }
-    public LeftFemurAHA AHA { get; init; }
+    public FemurAHA AHA { get; init; }
     public Infor Infor { get; init; }
 }
 
