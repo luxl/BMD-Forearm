@@ -12,9 +12,9 @@ import {
   RoiAtom,
   ScanAnalysisResultAtom,
   resetAnalysisAtom,
-  TestAtom,
 } from "@atoms/analysis/analysis-atom"
 import { ImageData, ProtocolType } from "@atoms/study/protocol-scan-atom"
+import { OperatorAtom } from "@atoms/user-atom.ts"
 import { CurrentAnalysis } from "@features/analysis/current-analysis"
 import { CurrentImage } from "@features/analysis/current-image"
 import { Params } from "@features/analysis/params"
@@ -24,6 +24,7 @@ import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
 import { StudyInformation } from "@features/inspect/study-information"
 import { A, AO, D, F, O, pipe } from "@mobily/ts-belt"
+import { ImageMask, ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
 import {
   AnalysisState,
   AnalysisStateSchema,
@@ -40,7 +41,6 @@ import { EMPTY, from, of, switchMap } from "rxjs"
 import { match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
-import { ImageMask, ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
 
 const CurrentView: FC<{ scanId: string; image: ImageState | undefined }> = ({
   scanId,
@@ -267,11 +267,18 @@ export const Analysis: FC<{
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
+  const [] = useState("")
   const [scanAnalysisResult, setScanAnalysisResult] = useAtom(
     ScanAnalysisResultAtom,
   )
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
   const reset = useSetAtom(resetAnalysisAtom)
+  const operator = useAtomValue(OperatorAtom)
+  const [analysisOperatorId, setAnalysisOperatorId] = useState("")
+
+  useEffect(() => {
+    if (operator?.id) setAnalysisOperatorId(operator.id)
+  }, [operator])
 
   useEffect(() => {
     const getProtocolDetail = async () => {
@@ -398,7 +405,11 @@ export const Analysis: FC<{
             </div>
           </div>
           <div className={style.params}>
-            <Params scan={scan as ScanItem} />
+            <Params
+              scan={scan as ScanItem}
+              analysisOperatorId={analysisOperatorId}
+              setAnalysisOperatorId={setAnalysisOperatorId}
+            />
           </div>
         </div>
         <div className={style.content}>
@@ -421,13 +432,6 @@ export const Analysis: FC<{
                   </div>
                 )
               })}
-
-              {/* <CurrentImage
-                scanId={currentScanId}
-                image={image}
-                tileAffine={tileAffine}
-                tileEnableOptions={{ roi: true, modify: true }}
-              /> */}
             </div>
             <div className={style.followUp}>
               <CurrentAnalysis
@@ -438,7 +442,12 @@ export const Analysis: FC<{
             </div>
           </div>
           <div className={style.control}>
-            <RoiTools studyId={studyId} patientId={patientId} />
+            <RoiTools
+              studyId={studyId}
+              patientId={patientId}
+              analysisOperatorId={analysisOperatorId}
+              stepList={stepList as ScanStepItem[]}
+            />
           </div>
         </div>
       </div>

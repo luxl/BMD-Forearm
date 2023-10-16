@@ -1,10 +1,18 @@
 import { filter as doFilter, F as f$ } from "@api/db-filter"
 import { studyApiClient } from "@api/study-api"
-import {
-  IsFreshAtom,
-  RefreshAtom,
-  SelectedPatientStudyAtom,
-} from "@atoms/patient/patient-atom"
+import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
+import BiFemurIcon from "@assets/icons/body-parts/BiFemur.svg"
+import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
+import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
+import HandIcon from "@assets/icons/body-parts/Hand.svg"
+import LateralSpineIcon from "@assets/icons/body-parts/LateralSpine.svg"
+import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
+import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
+import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
+import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
+import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
+import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
 import { StudyInformation } from "@features/inspect/study-information"
 import { A, F, O, pipe } from "@mobily/ts-belt"
@@ -18,25 +26,11 @@ import { Button, Modal, Popconfirm, Table, Tooltip, message } from "antd"
 import { ColumnsType } from "antd/es/table"
 import { PaginationProps } from "antd/lib/pagination"
 import csn from "classnames"
-import { useAtom, useAtomValue } from "jotai/react"
+import { useAtom } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import { useLocation } from "wouter"
-import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
-import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
-import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
-import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
-import BiFemurIcon from "@assets/icons/body-parts/BiFemur.svg"
-import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
-import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
-import HandIcon from "@assets/icons/body-parts/Hand.svg"
-import LateralSpineIcon from "@assets/icons/body-parts/LateralSpine.svg"
-import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
-import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
-import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
-import { ProtocolType } from "@atoms/study/protocol-scan-atom"
-import { PatientFilterAtom } from "@atoms/patient/patient-filter-atoms"
 
 type DataType = StudyItem & {
   key: string
@@ -73,11 +67,6 @@ export const PatientRecords: FC<{}> = () => {
   }
 
   useEffect(() => {
-    if (selectedPatientIds?.study_id !== null) return
-    message.loading({
-      key: "study-loading",
-      content: "检查记录加载中",
-    })
     getStudyList(1, 10)
       .then((data) => {
         const x = pipe(

@@ -10,15 +10,14 @@ import { FC, useEffect, useMemo, useState } from "react"
 
 const { Option } = Select
 
-export const Params: FC<{ scan: ScanItem }> = ({ scan }) => {
+export const Params: FC<{
+  scan: ScanItem
+  analysisOperatorId: string
+  setAnalysisOperatorId: (id: string) => void
+}> = ({ scan, analysisOperatorId, setAnalysisOperatorId }) => {
   const [dateTime, setDateTime] = useState(DateTime.now())
   const operatorList = useAtomValue(OperatorListAtom)
-  const [operatorId, setOperatorId] = useState("")
   const operator = useAtomValue(OperatorAtom)
-
-  useEffect(() => {
-    operator?.id && setOperatorId(operator.id)
-  }, [operator])
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -139,9 +138,9 @@ export const Params: FC<{ scan: ScanItem }> = ({ scan }) => {
                     <div className={style.desc}>
                       <Select
                         placeholder="请选择医生"
-                        value={operatorId}
+                        value={analysisOperatorId}
                         style={{ width: 120 }}
-                        onChange={(e) => setOperatorId(e)}
+                        onChange={(e) => setAnalysisOperatorId(e)}
                         options={operatorListOptions}
                       />
                     </div>

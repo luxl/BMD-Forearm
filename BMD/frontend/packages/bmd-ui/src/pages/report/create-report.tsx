@@ -1,6 +1,5 @@
 import { patientApiClient } from "@api/patient-api"
 import { studyApiClient } from "@api/study-api"
-import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import {
   CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
@@ -9,19 +8,18 @@ import {
 import { PatientInfo } from "@features/report/info"
 import { Preview } from "@features/report/preview"
 import { Template } from "@features/report/template"
-import { D } from "@mobily/ts-belt"
+import { O, S, pipe } from "@mobily/ts-belt"
 import style from "@styles/pages/report/report.module.scss"
 import { Spin } from "antd"
 import csn from "classnames"
 import { useAtom, useSetAtom } from "jotai"
-import { FC, useEffect, useState } from "react"
+import { FC, useEffect, useMemo, useState } from "react"
 
 export const Report: FC<{ studyId: string }> = ({ studyId }) => {
   const [currentPatientInfo, setCurrentPatientInfo] = useAtom(
     CurrentPatientInfoAtom,
   )
   const [currentStudyInfo, setCurrentStudyInfo] = useAtom(CurrentStudyInfoAtom)
-  const setSelectedPatientIds = useSetAtom(SelectedPatientStudyAtom)
   const setReportResult = useSetAtom(ReportResultAtom)
   const [spinning, setSpinning] = useState(true)
 
@@ -43,7 +41,6 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
 
   useEffect(() => {
     return () => {
-      setSelectedPatientIds(D.makeEmpty())
       setReportResult({})
     }
   }, [])
@@ -55,7 +52,7 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
           <div className={style.info}>
             <PatientInfo />
           </div>
-          <Template />
+          <Template type={""} />
         </div>
         <div className={csn(style.content)}>
           <div className={style.preview}>

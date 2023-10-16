@@ -1,13 +1,15 @@
 import { DoubleLeftOutlined, DoubleRightOutlined } from "@ant-design/icons"
 import { operatorApiClient } from "@api/operator-api"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import { OperatorListAtom } from "@atoms/user-atom"
 import { Disk } from "@features/management/disk"
 import { PatientRecords } from "@features/management/patient-records"
 import { PatientTable } from "@features/management/patient-table"
+import { O } from "@mobily/ts-belt"
 import style from "@styles/pages/management/patient-list.module.scss"
 import { Button } from "antd"
 import csn from "classnames"
-import { useAtom } from "jotai"
+import { useAtom, useSetAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
 
 export const PatientList: FC<{}> = () => {
@@ -29,6 +31,7 @@ export const PatientList: FC<{}> = () => {
       .then(setOperatorList)
       .catch((err) => console.log(err.message))
   }
+
   return (
     <div className={csn(style.main, "flex")}>
       <div className={csn(style.left, open ? "" : style.hidden)}>
