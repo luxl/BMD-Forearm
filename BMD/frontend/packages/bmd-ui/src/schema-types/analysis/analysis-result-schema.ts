@@ -124,7 +124,7 @@ const FullBodyPositionTypeEnum = z.enum([
   "Trunk",
   "Rib",
   "Pelvis",
-  "Spline",
+  "Spine",
   "WB",
 ])
 export type FullBodyPositionType = z.infer<typeof FullBodyPositionTypeEnum>
@@ -143,7 +143,7 @@ export enum FullBodyPositionTypeMap {
   "Trunk" = "躯干",
   "Rib" = "肋骨",
   "Pelvis" = "骨盆",
-  "Spline" = "脊椎",
+  "Spine" = "脊椎",
   "WB" = "全身",
 }
 
@@ -190,7 +190,15 @@ export enum OrthopedicKneePositionTypeMap {
   "All" = "全部",
 }
 // 矫形髋
-const OrthopedicHipPositionTypeEnum = z.enum(["Area1", "Area2", "Area3", "Area4", "Area5", "Area6", "Area7"])
+const OrthopedicHipPositionTypeEnum = z.enum([
+  "Area1",
+  "Area2",
+  "Area3",
+  "Area4",
+  "Area5",
+  "Area6",
+  "Area7",
+])
 export type OrthopedicHipPositionType = z.infer<
   typeof OrthopedicHipPositionTypeEnum
 >
@@ -376,7 +384,7 @@ export const FullBodyBoneDensity = z.object({
   Trunk: BoneDensityValue,
   Rib: BoneDensityValue,
   Pelvis: BoneDensityValue,
-  Spline: BoneDensityValue,
+  Spine: BoneDensityValue,
   WB: BoneDensityValue,
 })
 
@@ -599,7 +607,7 @@ export const OrthopedicHipResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["orthopedic-hip-result"]),
     AnalysisId: z.string().uuid(),
-    StandardGruenBoneDensity: StandardGruenBoneDensity,
+    BoneDensity: StandardGruenBoneDensity,
     EnhancedGruenBoneDensity: EnhancedGruenBoneDensity,
     Orthopedic: Orthopedic.nullable(),
     Infor: Infor,

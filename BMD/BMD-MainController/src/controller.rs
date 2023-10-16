@@ -6,9 +6,9 @@ use crate::controller::device_status_controller::DeviceStatusController;
 use crate::controller::scan_arm_controller::ScanArmController;
 use crate::controller::scan_controller::ScanController;
 use crate::controller::scan_table_controller::ScanTableController;
-use crate::device::bmd_device::BmdDevice;
+use crate::device::bmd_device::{BmdDevice, CommandBridge, UpperCmdMsg};
 use crate::device::mock_device::MockDevice;
-use crate::hw_comm::RowScanControl;
+use crate::hw_comm::{RowScanControl, TubeRawInstructions};
 use bytes::Bytes;
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -106,8 +106,26 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
     } else {
         let device = BmdDevice::new("/dev/rpmsg0")?;
         let (tx, hw_resp_tx) = device.cmd_and_resp_channels();
+        let bridge = CommandBridge::new(tx, hw_resp_tx);
+        let cmd_tx = bridge.cmd_tx();
+        let event_brd_tx = bridge.event_broadcast_tx();
+        let data_brd_tx = bridge.data_broadcast_tx();
 
-        device.serve().await.unwrap();
+        let mut server = Server::builder();
+
+        tokio::spawn(async move {
+            tokio::join!(
+                async move {
+                    bridge.serve().await.unwrap();
+                },
+                async move {
+                    device.serve().await.unwrap();
+                },
+            )
+        });
+
+        // let status = DeviceStatusController::new(tx_status, device_status_tx);
+        // server.add_service().serve(addr).await?;
     }
 
     Ok(())
