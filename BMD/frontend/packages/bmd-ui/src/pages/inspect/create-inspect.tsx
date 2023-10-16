@@ -220,6 +220,13 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                             setProtocolType("LeftFemurWithOrthostaticSpine")
                           },
                         )
+                        .with(
+                          ["RightFemurWithLeftFemur"],
+                          ["LeftFemurWithRightFemur"],
+                          () => {
+                            setProtocolType("BiFemur")
+                          },
+                        )
                         .otherwise(() => {
                           setProtocolType(list.join("With"))
                         })
@@ -247,6 +254,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                         .with("LeftFemurWithOrthostaticSpine", () => (
                           <LeftFemurIcon />
                         ))
+                        .with("BiFemur", () => <LeftFemurIcon />)
                         .otherwise(() => (
                           <VectorIcon />
                         ))}
