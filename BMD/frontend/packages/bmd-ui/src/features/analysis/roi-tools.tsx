@@ -31,6 +31,7 @@ import {
   RoiAtom,
   ScanAnalysisResultAtom,
   UndoRedoAtom,
+  currentAnalysisPatientAtom,
 } from "@atoms/analysis/analysis-atom"
 import {
   MouseEmpowerment,
@@ -42,17 +43,21 @@ import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { FC, useEffect, useMemo } from "react"
 import { useLocation } from "wouter"
-import { AO, D, F, O, pipe } from "@mobily/ts-belt"
+import { AO, D, F, O, S, pipe } from "@mobily/ts-belt"
 import { match } from "ts-pattern"
 import { analysisApiClient } from "@api/analysis-api.ts"
 import { any } from "zod"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import { SelectedPatientStudy } from "@schema/patient/patient-item-schema"
+import { OperatorAtom } from "@atoms/user-atom"
+import { ScanStepItem } from "@features/inspect/scan-queue"
 
-export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
-  studyId,
-  patientId,
-}) => {
+export const RoiTools: FC<{
+  studyId: string
+  patientId: string
+  analysisOperatorId: string
+  stepList: ScanStepItem[]
+}> = ({ studyId, patientId, analysisOperatorId, stepList }) => {
   const [location, setLocation] = useLocation()
   const [mouseEmpowerment, setMouseEmpowerment] = useAtom(
     CurrentMouseEmpowermentAtom,
@@ -111,7 +116,6 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   }
   const submitParam = () => {
     const setParam = async () => {
-      console.log(currentScanId)
       return await analysisApiClient.calcBmdParams(
         {
           ImageRoi: pipe(
@@ -196,7 +200,7 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
                 O.getWithDefault(uuid.NIL),
               ),
               scanId: scanId,
-              operatorId: "c11bcf4c-1d93-4b9d-8bef-0b6fd9b2a324", // todo: get operator id
+              operatorId: analysisOperatorId, // todo: get operator id
             },
           }),
         )
@@ -236,11 +240,42 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
       .otherwise(() => true)
   }, [currentAysState, currentMask, currentRoi])
 
-  useEffect(() => {
-    return () => {
-      setSelectedPatientIds(O.makeNone<SelectedPatientStudy>())
+  const saveAnalysis = async () => {
+    if (S.isEmpty(analysisOperatorId)) return message.info("请选择分析医师")
+    for (let v of stepList) {
+      if (allScanAysResult[v.id]) {
+        saveScanAnalysisResult(currentScanId).then((r) => {
+          if (O.isNone(r)) {
+            message.error(v.title + "保存失败", 3)
+          } else {
+            message.success(v.title + "保存成功", 3)
+            setSelectedPatientIds((prev) =>
+              pipe(prev, D.set("isAnalysed", true)),
+            )
+            // 重新查询 随访对比数据
+            analysisApiClient
+              .getFollowUpComparison({
+                params: {
+                  patientId,
+                },
+              })
+              .then((res) => {
+                if (!res.analyzeResults) return
+                setFollowUpComparisonData({
+                  ...res,
+                  analyzeResults: res.analyzeResults?.map((item) => ({
+                    ...item,
+                    result: JSON.parse(item.result),
+                  })),
+                })
+              })
+              .catch((e) => console.error(e.message))
+          }
+        })
+      }
     }
-  }, [])
+  }
+
   return (
     <div className={csn(style.main, "flex a-center")}>
       <div className={style.left}>
@@ -298,38 +333,7 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
         </div>
       </div>
       <div className={csn(style.right, "flex a-center column j-center")}>
-        <Button
-          className={style.btn}
-          onClick={async () => {
-            saveScanAnalysisResult(currentScanId).then((r) => {
-              if (O.isNone(r)) {
-                message.error("保存失败")
-              } else {
-                message.success("保存成功", 0.6)
-                selectedPatientIds!.isAnalysed = true
-                setSelectedPatientIds(Object.assign({}, selectedPatientIds))
-                // 重新查询 随访对比数据
-                analysisApiClient
-                  .getFollowUpComparison({
-                    params: {
-                      patientId,
-                    },
-                  })
-                  .then((res) => {
-                    if (!res.analyzeResults) return
-                    setFollowUpComparisonData({
-                      ...res,
-                      analyzeResults: res.analyzeResults?.map((item) => ({
-                        ...item,
-                        result: JSON.parse(item.result),
-                      })),
-                    })
-                  })
-                  .catch((e) => console.error(e.message))
-              }
-            })
-          }}
-        >
+        <Button className={style.btn} onClick={saveAnalysis}>
           <SaveIcon />
           保存结果
         </Button>
