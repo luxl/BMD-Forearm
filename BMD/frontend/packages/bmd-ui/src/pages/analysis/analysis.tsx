@@ -12,6 +12,7 @@ import {
   RoiAtom,
   ScanAnalysisResultAtom,
   resetAnalysisAtom,
+  CurrentProtocolDetailAtom,
 } from "@atoms/analysis/analysis-atom"
 import { ImageData, ProtocolType } from "@atoms/study/protocol-scan-atom"
 import { OperatorAtom } from "@atoms/user-atom.ts"
@@ -262,7 +263,7 @@ export const Analysis: FC<{
   studyId: string
   protocolId: string
 }> = ({ patientId, studyId, protocolId }) => {
-  const [protocolDetail, setProtocolDetail] = useState<ProtocolItem>()
+  const [protocolDetail, setProtocolDetail] = useAtom(CurrentProtocolDetailAtom)
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
