@@ -173,7 +173,11 @@ export const RoiAysFailStateSchema = z
 export const FollowUpComparisonHistorySchema = z.object({
   analyzeResults: z
     .array(
-      z.object({ result: z.any(), type: z.string(), scanTime: z.string() }),
+      z.object({
+        result: z.any(),
+        type: z.string(),
+        scanTime: z.string().nullable(),
+      }),
     )
     .nullable(),
   patientBirthday: z.string(),

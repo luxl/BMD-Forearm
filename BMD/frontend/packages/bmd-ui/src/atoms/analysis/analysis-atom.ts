@@ -16,6 +16,11 @@ import { PatientStudyItem } from "@schema/patient/patient-item-schema"
 import { RESET, atomWithReset } from "jotai/utils"
 import { atom } from "jotai/vanilla"
 import { date, z } from "zod"
+import { ProtocolItem } from "@schema/protocol/protocol-schema.ts"
+
+export const CurrentProtocolDetailAtom = atomWithReset<ProtocolItem | null>(
+  null,
+)
 
 export const CurrentAnalysisScanIdAtom = atomWithReset("")
 export const CurrentAnalysisScanTypeAtom = atomWithReset<ProtocolType | "">("")

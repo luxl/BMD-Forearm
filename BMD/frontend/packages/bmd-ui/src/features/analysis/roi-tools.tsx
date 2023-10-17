@@ -252,24 +252,6 @@ export const RoiTools: FC<{
             setSelectedPatientIds((prev) =>
               pipe(prev, D.set("isAnalysed", true)),
             )
-            // 重新查询 随访对比数据
-            analysisApiClient
-              .getFollowUpComparison({
-                params: {
-                  patientId,
-                },
-              })
-              .then((res) => {
-                if (!res.analyzeResults) return
-                setFollowUpComparisonData({
-                  ...res,
-                  analyzeResults: res.analyzeResults?.map((item) => ({
-                    ...item,
-                    result: JSON.parse(item.result),
-                  })),
-                })
-              })
-              .catch((e) => console.error(e.message))
           }
         })
       }
