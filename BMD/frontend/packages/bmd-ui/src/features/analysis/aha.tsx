@@ -2,7 +2,7 @@ import {
   CurrentAnalysisScanIdAtom,
   ResultAtom,
 } from "@atoms/analysis/analysis-atom"
-import { A, D, O, pipe } from "@mobily/ts-belt"
+import { A, D, O, S, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/analysis/aha.module.scss"
 import csn from "classnames"
 import { useAtomValue } from "jotai"
@@ -15,19 +15,19 @@ const defaultArm = {
 
 // 髋关节中轴长
 const defaultHipJoint = [
-  { label: "比较均值", value: 0 },
-  { label: "左", value: 0 },
-  { label: "右", value: 0 },
+  { label: "比较均值", value: "0" },
+  { label: "左", value: " 0" },
+  { label: "右", value: "0" },
 ]
 // 股骨颈角度
 const defaultFemoralNeck = [
-  { label: "左", value: 0 },
-  { label: "右", value: 0 },
+  { label: "左", value: "0" },
+  { label: "右", value: "0" },
 ]
 // 强度指数
 const defaultMechanicalAnalysis = [
-  { label: "横截面惯性距", value: 0 },
-  { label: "股骨颈横截面面积", value: 0 },
+  { label: "横截面惯性距", value: "0" },
+  { label: "股骨颈横截面面积", value: "0" },
   { label: "d1", value: "" },
   { label: "d2", value: "" },
   { label: "d3", value: "" },
@@ -37,8 +37,8 @@ const defaultMechanicalAnalysis = [
 ]
 // 髋几何
 const defaultHipGeometry = [
-  { label: "颈皮质宽度", value: 0 },
-  { label: "颈皮质比率", value: 0 },
+  { label: "颈皮质宽度", value: "0" },
+  { label: "颈皮质比率", value: "0" },
   { label: "距骨皮质宽度", value: "" },
   { label: "距骨皮质比率", value: "" },
   { label: "股骨干皮质宽度", value: "" },
@@ -63,38 +63,63 @@ export const AHA: FC<{}> = () => {
   useEffect(() => {
     if (r && r.AHA) {
       setArm({
-        label: pipe(r.AHA.HipJointAxisLength, D.keys, A.includes("Left"))
-          ? "左侧"
-          : "右侧",
-        value: r.AHA.HipJointAxisLength.Left,
+        label: r.Kind === "left-femur-result" ? "左侧" : "右侧",
+        value: r.AHA.HipJointAxisLength.Length,
       })
       setHipJoint([
         { label: "比较均值", value: r.AHA.HipJointAxisLength.ComparAvg },
-        { label: "左", value: r.AHA.HipJointAxisLength.Left + "" },
-        { label: "右", value: 0 },
+        {
+          label: "左",
+          value:
+            r.Kind === "left-femur-result"
+              ? r.AHA.HipJointAxisLength.Length + ""
+              : "-",
+        },
+        {
+          label: "右",
+          value:
+            r.Kind === "right-femur-result"
+              ? r.AHA.HipJointAxisLength.Length + ""
+              : "-",
+        },
+      ])
+      setFemoralNeck([
+        {
+          label: "左",
+          value:
+            r.Kind === "left-femur-result" ? r.AHA.FemoralNeckAngle + "" : "-",
+        },
+        {
+          label: "右",
+          value:
+            r.Kind === "right-femur-result" ? r.AHA.FemoralNeckAngle + "" : "-",
+        },
       ])
       setMechanicalAnalysis([
         {
           label: "横截面惯性距",
-          value: r.AHA.MechanicalAnalysis.MechanicalIndex,
+          value: r.AHA.MechanicalAnalysis.CSMI + "",
         },
-        { label: "股骨颈横截面面积", value: r.AHA.MechanicalAnalysis.SideView },
-        { label: "d1", value: r.AHA.MechanicalAnalysis.D1 },
-        { label: "d2", value: r.AHA.MechanicalAnalysis.D2 },
-        { label: "d3", value: r.AHA.MechanicalAnalysis.D3 },
-        { label: "y", value: r.AHA.MechanicalAnalysis.Y },
-        { label: "α", value: r.AHA.MechanicalAnalysis.Alpha },
-        { label: "θ", value: r.AHA.MechanicalAnalysis.Theta },
+        { label: "股骨颈横截面面积", value: r.AHA.MechanicalAnalysis.CSA + "" },
+        { label: "d1", value: r.AHA.MechanicalAnalysis.D1 + "" },
+        { label: "d2", value: r.AHA.MechanicalAnalysis.D2 + "" },
+        { label: "d3", value: r.AHA.MechanicalAnalysis.D3 + "" },
+        { label: "y", value: r.AHA.MechanicalAnalysis.Y + "" },
+        { label: "α", value: r.AHA.MechanicalAnalysis.Alpha + "" },
+        { label: "θ", value: r.AHA.MechanicalAnalysis.Theta + "" },
       ])
       setHipGeometry([
-        { label: "颈皮质宽度", value: 0 },
-        { label: "颈皮质比率", value: 0 },
+        { label: "颈皮质宽度", value: "" },
+        { label: "颈皮质比率", value: "" },
         { label: "距骨皮质宽度", value: "" },
         { label: "距骨皮质比率", value: "" },
         { label: "股骨干皮质宽度", value: "" },
         { label: "股骨干皮质比率", value: "" },
-        { label: "股骨干与颈之间角度", value: r.AHA.MechanicalAnalysis.Theta },
-        { label: "股骨颈最小宽度", value: "" },
+        {
+          label: "股骨干与颈之间角度",
+          value: r.AHA.MechanicalAnalysis.Theta + "",
+        },
+        { label: "股骨颈最小宽度", value: r.AHA.FemoralNeckMinWidth + "" },
       ])
     }
   }, [result, currentScanId])
