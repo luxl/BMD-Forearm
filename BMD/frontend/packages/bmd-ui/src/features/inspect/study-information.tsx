@@ -2,6 +2,7 @@ import { operatorApiClient } from "@api/operator-api"
 import { patientApiClient } from "@api/patient-api"
 import { studyApiClient } from "@api/study-api"
 import { currentAnalysisPatientAtom } from "@atoms/analysis/analysis-atom"
+import { ProtocolType, ProtocolTypeZh } from "@atoms/study/protocol-scan-atom"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import { OperatorItem } from "@schema/operator/operator-schema"
 import {
@@ -98,14 +99,30 @@ export const StudyInformation: FC<{
     )
   }, [patient, study])
 
-  const type = pipe(
+  const types = pipe(
     study?.protocols,
     O.fromNullable,
     O.flatMap((s) => s.flatMap((v) => v.scans)),
     O.flatMap((s) => s.flatMap((v) => v?.type)),
-    O.filter((s) => s !== null),
-    F.toMutable,
+    O.filter((s) => s !== null && s !== undefined),
+    O.map(A.join("")),
+    O.getWithDefault(""),
   )
+
+  const name = useMemo(() => {
+    return match(types)
+      .with(
+        "LeftFemurRightFemur",
+        "RightFemurLeftFemur",
+        () => ProtocolTypeZh["LeftFemurRightFemur"],
+      )
+      .with(
+        "LeftFemurOrthostaticSpine",
+        "OrthostaticSpineLeftFemur",
+        () => ProtocolTypeZh["LeftFemurOrthostaticSpine"],
+      )
+      .otherwise(() => ProtocolTypeZh[types as ProtocolType])
+  }, [types])
 
   return (
     <div className={style.information}>
@@ -169,11 +186,8 @@ export const StudyInformation: FC<{
       <div className={csn(style.info, style.check, "flex wrap")}>
         <div className={csn(style.item, "flex")}>
           <div className={style.title}>检查项目</div>
-          <div className={csn(style.desc, "ellipsis")}>
-            {study?.protocols
-              ?.flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.name) : ""))
-              .join("+")}
-            {/* { match().with().otherwise(()=>)} */}
+          <div className={csn(style.desc, "ellipsis")} title={name}>
+            {name}
           </div>
         </div>
         <div className={csn(style.item, "flex")}>

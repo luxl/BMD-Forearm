@@ -36,7 +36,7 @@ export const ProtocolTypeZh: Record<ProtocolType, string> = {
   OrthopedicHip: "矫形髋",
   OrthostaticSpine: "正位脊柱",
   AtypicalFemurFracture: "非典型股骨骨折",
-  LeftFemurOrthostaticSpine: "左侧股骨+正位脊柱",
+  LeftFemurOrthostaticSpine: "左侧股骨 + 正位脊柱",
 }
 
 export type ScanStatus =

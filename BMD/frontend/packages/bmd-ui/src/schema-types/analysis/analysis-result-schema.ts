@@ -463,7 +463,7 @@ export const LeftFemurAHA = z.object({
   FemoralNeckAngle: z.number(),
   FemoralNeckMinWidth: z.number(),
   MechanicalAnalysis: MechanicalAnalysis,
-  HipGeometry: HipGeometrySchema,
+  HipGeometry: HipGeometrySchema.nullable(),
 })
 
 // 正位脊柱
@@ -563,7 +563,7 @@ export const LeftFemurResultSchema = z
     Kind: AnalysisResultKindSchema.extract(["left-femur-result"]),
     AnalysisId: z.string().uuid(),
     BoneDensity: LeftFemurBoneDensity,
-    AHA: LeftFemurAHA,
+    AHA: LeftFemurAHA.nullable(),
     Infor: Infor,
   })
   .extend(_BaseResult.shape)

@@ -13,6 +13,7 @@ import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
 import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
+import { ProtocolType, ProtocolTypeZh } from "@atoms/study/protocol-scan-atom"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
 import { StudyInformation } from "@features/inspect/study-information"
 import { A, F, O, pipe } from "@mobily/ts-belt"
@@ -144,18 +145,28 @@ export const PatientRecords: FC<{}> = () => {
       key: "protocols",
       width: "27.5%",
       render: (protocols: StudyProtocolItem[]) => {
-        const content = protocols
-          .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.name) : ""))
-          .join("+")
-        const type = protocols
+        const types = protocols
           .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.type) : ""))
           .join("")
+        const name = match(types)
+          .with(
+            "LeftFemurRightFemur",
+            "RightFemurLeftFemur",
+            () => ProtocolTypeZh["LeftFemurRightFemur"],
+          )
+          .with(
+            "LeftFemurOrthostaticSpine",
+            "OrthostaticSpineLeftFemur",
+            () => ProtocolTypeZh["LeftFemurOrthostaticSpine"],
+          )
+          .otherwise(() => ProtocolTypeZh[types as ProtocolType])
+
         return (
           <div className={csn(style.checks)}>
-            <Tooltip title={content} placement="topLeft">
+            <Tooltip title={name} placement="topLeft">
               <div className={csn(style.check, "flex a-center")}>
                 <div className={csn(style.icon, "flex a-center")}>
-                  {match(type)
+                  {match(types)
                     .with("LeftFemur", () => <LeftFemurIcon />)
                     .with("RightFemur", () => <RightFemurIcon />)
                     .with("LateralSpine", () => <LateralSpineIcon />)
@@ -175,7 +186,7 @@ export const PatientRecords: FC<{}> = () => {
                       <LeftFemurIcon />
                     ))}
                 </div>
-                <div>{content || "暂无"}</div>
+                <div>{name || "暂无"}</div>
               </div>
             </Tooltip>
           </div>
