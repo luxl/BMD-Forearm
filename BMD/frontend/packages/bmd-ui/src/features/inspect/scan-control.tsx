@@ -16,6 +16,7 @@ import { BedArm } from "./checking-control/bed-arm"
 import { ControlBtns } from "./checking-control/control-btns"
 import { ExposureStatusWatcher } from "./checking-control/exposure-status-watcher.tsx"
 import { ScanStatusIndicator } from "./checking-control/scan-status-indicator.tsx"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom.ts"
 
 export const ScanControl: FC<{
   patientId: string
@@ -27,6 +28,7 @@ export const ScanControl: FC<{
   const [location, setLocation] = useLocation()
   const refresh = useSetAtom(RefreshImageManagementPageAtom)
   const [agreeAnalysis, setAgreeAnalysis] = useState(true)
+  const setSelectedPatientIds = useSetAtom(SelectedPatientStudyAtom)
 
   const isScanning = useMemo(() => {
     return match([scanStatus[currentScanId]])
@@ -91,6 +93,12 @@ export const ScanControl: FC<{
             }
             match(agreeAnalysis)
               .with(true, () => {
+                setSelectedPatientIds({
+                  patient_id: patientId,
+                  protocol_id: protocolId,
+                  isAnalysed: false,
+                  study_id: studyId,
+                })
                 setLocation(
                   "/analysis/patient/" +
                     patientId +

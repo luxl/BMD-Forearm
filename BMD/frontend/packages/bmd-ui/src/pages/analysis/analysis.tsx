@@ -6,13 +6,14 @@ import {
   CurrentAnalysisScanTypeAtom,
   CurrentAysStateAtom,
   CurrentMaskAtom,
+  CurrentProtocolDetailAtom,
   CurrentRoiAtom,
   MaskAtom,
   ResultAtom,
   RoiAtom,
   ScanAnalysisResultAtom,
+  ValueState,
   resetAnalysisAtom,
-  CurrentProtocolDetailAtom,
 } from "@atoms/analysis/analysis-atom"
 import { ImageData, ProtocolType } from "@atoms/study/protocol-scan-atom"
 import { OperatorAtom } from "@atoms/user-atom.ts"
@@ -80,7 +81,7 @@ const ListenAysState: FC<{
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
-  const [, setRoi] = useAtom(RoiAtom)
+  const [Roi, setRoi] = useAtom(RoiAtom)
   const [, setMask] = useAtom(MaskAtom)
   const [, setResult] = useAtom(ResultAtom)
   const currentRoi = useAtomValue(CurrentRoiAtom)
@@ -143,14 +144,18 @@ const ListenAysState: FC<{
 
   // set roi, mask or result according to analysis state
   const updateResultByAysState = (item: AnalysisState) => {
-    const initRoiMask = (roi: ImageRoi | null, mask: ImageMask | null) => {
+    const initRoiMask = (
+      roi: ImageRoi | null,
+      mask: ImageMask | null,
+      EditState?: ValueState,
+    ) => {
       if (roi) {
         setRoi((prev) =>
           pipe(
             prev,
             D.set(currentScanId, {
               ImageRoi: roi,
-              EditState: "init",
+              EditState: EditState ? EditState : "init",
             }),
           ),
         )
@@ -170,7 +175,12 @@ const ListenAysState: FC<{
     match(item)
       .with({ Kind: "full-ays-ok" }, (vv) => {
         message.destroy("analysis")
-        initRoiMask(vv.ImageRoi, vv.ImageMask)
+        if (Roi[currentScanId]?.EditState === "changed") {
+          // 修改了点击完成进行分析后修改状态为saved
+          initRoiMask(vv.ImageRoi, vv.ImageMask, "saved")
+        } else {
+          initRoiMask(vv.ImageRoi, vv.ImageMask)
+        }
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
       })
       .with({ Kind: "full-ays-busy" }, (vv) => {
