@@ -8,7 +8,7 @@ pub mod mock_device;
 pub type RespSender = oneshot::Sender<CmdResp>;
 
 #[derive(Debug)]
-pub enum CmdMsg {
+pub enum GrpcRequest {
     TableMove {
         position: f32,
         speed: f32,
@@ -44,6 +44,8 @@ pub enum CmdMsg {
         length: f32,
         voltage: f32,
         current: f32,
+        speed: f32,
+        row_gap: f32,
         scan_id: String,
         resp_tx: RespSender,
     },

@@ -215,7 +215,7 @@ public class AnalysisController: ControllerBase
     {
         try
         {
-            await _db.BeginTransactionAsync(token);
+            // await _db.BeginTransactionAsync(token);
             // get image id by scanId
             var query = from scanResult in _db.Scan.ScanResults 
                 join resultEnergyImage in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals resultEnergyImage.Id
@@ -339,11 +339,11 @@ public class AnalysisController: ControllerBase
                 ScanId = scanId
             }, token);
 
-            await _db.CommitTransactionAsync(token);
+            // await _db.CommitTransactionAsync(token);
         }
         catch (Exception e)
         {
-            await _db.DisposeTransactionAsync();
+            // await _db.DisposeTransactionAsync();
             throw new Exception("save analysis result to database failed", e);
         }
 
