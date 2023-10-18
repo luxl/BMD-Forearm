@@ -150,20 +150,20 @@ export const FollowUpComparison: FC<{
           O.map((s) => s.scans),
           O.flatMap(A.find((s) => s.scan.scanType === currentScanType)),
           O.flatMap((x) => O.fromNullable(x.scan.process?.startTime)),
-          // O.map((x) => x as string),
           O.toNullable,
         ),
         type: currentScanType,
       },
     ]
 
-    const analyData = pipe(
-      [...currAnalyzeResultsData, ...analyzeResultsData],
+    // 去重当前的分析结果和保存之后的分析结果
+    const analyzeData = pipe(
+      [...analyzeResultsData, ...currAnalyzeResultsData],
       A.uniqBy((x) => x.scanTime),
     )
 
     const historyData =
-      analyData.map((curr, index, arr) => {
+      analyzeData.map((curr, index, arr) => {
         const {
           scanTime,
           result: { BoneDensity },
