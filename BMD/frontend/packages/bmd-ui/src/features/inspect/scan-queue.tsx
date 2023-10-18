@@ -148,9 +148,7 @@ export const ScanQueue: FC<{
                   .with("AtypicalFemurFracture", () => (
                     <AtypicalFemurFractureIcon />
                   ))
-                  .with("LeftFemurWithOrthostaticSpine", () => (
-                    <LeftFemurIcon />
-                  ))
+                  .with("LeftFemurOrthostaticSpine", () => <LeftFemurIcon />)
                   .otherwise(() => (
                     <LeftFemurIcon />
                   ))}
@@ -232,16 +230,14 @@ export const StepLine: FC<{
                   .with("FullBody", () => <FullBodyIcon />)
                   .with("SmallAnimal", () => <SmallAnimalIcon />)
                   .with("Forearm", () => <ForearmIcon />)
-                  .with("BiFemur", () => <BiFemurIcon />)
+                  .with("LeftFemurRightFemur", () => <BiFemurIcon />)
                   .with("Hand", () => <HandIcon />)
                   .with("OrthopedicHip", () => <OrthopedicHipIcon />)
                   .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
                   .with("AtypicalFemurFracture", () => (
                     <AtypicalFemurFractureIcon />
                   ))
-                  .with("LeftFemurWithOrthostaticSpine", () => (
-                    <LeftFemurIcon />
-                  ))
+                  .with("LeftFemurOrthostaticSpine", () => <LeftFemurIcon />)
                   .otherwise(() => (
                     <LeftFemurIcon />
                   ))}

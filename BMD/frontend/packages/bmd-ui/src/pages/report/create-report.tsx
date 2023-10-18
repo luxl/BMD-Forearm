@@ -39,6 +39,17 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
       .catch((err) => console.log(err.message))
   }, [studyId])
 
+  const type = useMemo(() => {
+    return pipe(
+      currentStudyInfo,
+      O.fromNullable,
+      O.flatMap((s) => s.protocols),
+      O.flatMap((s) => s.flatMap((v) => v.scans)),
+      O.flatMap((s) => s.flatMap((v) => v?.type)),
+      O.filter((s) => s !== null && s !== undefined),
+    )
+  }, [currentStudyInfo])
+
   useEffect(() => {
     return () => {
       setReportResult({})
@@ -52,7 +63,7 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
           <div className={style.info}>
             <PatientInfo />
           </div>
-          <Template type={""} />
+          <Template type={type ? type.join("") : ""} />
         </div>
         <div className={csn(style.content)}>
           <div className={style.preview}>

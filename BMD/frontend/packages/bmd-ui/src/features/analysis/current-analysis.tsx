@@ -49,7 +49,7 @@ export const CurrentAnalysis: FC<{
         type: "fracture-risk",
         isDrawRoi: false,
         isShow: match(currentScanType)
-          .with("LeftFemur", "RightFemur", "BiFemur", () => true)
+          .with("LeftFemur", "RightFemur", () => true)
           .otherwise(() => false),
       },
       {
@@ -60,7 +60,6 @@ export const CurrentAnalysis: FC<{
           .with(
             "LeftFemur",
             "RightFemur",
-            "BiFemur",
             "OrthostaticSpine",
             "FullBody",
             () => true,
@@ -72,7 +71,7 @@ export const CurrentAnalysis: FC<{
         type: "AHA",
         isDrawRoi: false,
         isShow: match(currentScanType)
-          .with("LeftFemur", "RightFemur", "BiFemur", () => true)
+          .with("LeftFemur", "RightFemur", () => true)
           .otherwise(() => false),
       },
       {

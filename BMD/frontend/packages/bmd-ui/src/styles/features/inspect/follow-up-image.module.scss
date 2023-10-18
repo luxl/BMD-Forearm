@@ -14,13 +14,13 @@
     margin: 1.6rem;
     height: calc(100vh - 39.2rem);
     overflow: hidden;
+    position: relative;
     .left {
       position: relative;
-      height: 5.6rem;
+      height: 5rem;
       overflow: hidden;
       transition: all 0.2s linear;
       border-bottom: 1px solid #e7e7e7;
-      z-index: 10;
       &.show {
         overflow: visible;
         border-bottom-color: transparent;
@@ -32,13 +32,15 @@
         top: 0;
         background-color: white;
         border-bottom: 1px solid #e7e7e7;
+        z-index: 10;
         &.showTable {
           height: auto;
         }
         .table {
           flex: 1;
-          overflow-y: scroll;
+          overflow-y: auto;
           max-height: calc(100vh - 38.9rem);
+          border-right: 1px solid #e7e7e7;
           .scanName {
             width: 15rem;
             .icon {
@@ -50,18 +52,43 @@
           }
         }
         .hiddenScrollbar {
-          max-height: 5.6rem;
+          max-height: 5rem;
         }
       }
       .btn {
-        height: 5.6rem;
-        width: 5.6rem;
+        height: 5rem;
+        width: 5rem;
       }
     }
     .image {
-      height: calc(100% - 5.6rem);
+      height: calc(100% - 5rem);
       .imageBox {
         height: 100%;
+      }
+    }
+    .select {
+      position: absolute;
+      width: calc(100% - 5rem);
+      height: 4.9rem;
+      left: 0;
+      top: 0;
+      background: white;
+      z-index: 11;
+      font-size: 1.4rem;
+      background: $lightMain;
+      border-right: 1px solid #e7e7e7;
+      .selectItem {
+        padding: 13.5px 8px;
+        flex: 1;
+        &:first-child {
+          min-width: 160.83px;
+        }
+        .icon {
+          margin-right: 0.8rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
       }
     }
   }

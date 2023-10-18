@@ -3,6 +3,7 @@
   border: 1px solid #dcdcdc;
   border-radius: 6px;
   height: 100%;
+  width: 100%;
   overflow: hidden;
   .theme {
     height: 5.4rem;
@@ -42,7 +43,6 @@
   }
   .image {
     height: calc(100% - 8.6rem);
-    width: calc(100% - 3.2rem);
     margin: 1.6rem;
     border-radius: 6px;
     overflow: hidden;

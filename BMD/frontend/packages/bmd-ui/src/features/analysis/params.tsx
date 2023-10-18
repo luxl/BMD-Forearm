@@ -1,5 +1,10 @@
+import {
+  CurrentAnalysisScanIdAtom,
+  ScanAnalysisResultAtom,
+} from "@atoms/analysis/analysis-atom"
 import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
-import { F, O, pipe } from "@mobily/ts-belt"
+import { A, F, O, S, pipe } from "@mobily/ts-belt"
+import { luxonDate } from "@schema/custom-schema"
 import { ScanItem } from "@schema/protocol/scan-schema"
 import style from "@styles/features/analysis/params.module.scss"
 import { Select } from "antd"
@@ -7,6 +12,8 @@ import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
+import * as dayjs from "dayjs"
+import { match } from "ts-pattern"
 
 const { Option } = Select
 
@@ -15,18 +22,10 @@ export const Params: FC<{
   analysisOperatorId: string
   setAnalysisOperatorId: (id: string) => void
 }> = ({ scan, analysisOperatorId, setAnalysisOperatorId }) => {
-  const [dateTime, setDateTime] = useState(DateTime.now())
   const operatorList = useAtomValue(OperatorListAtom)
   const operator = useAtomValue(OperatorAtom)
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setDateTime(DateTime.now())
-    }, 1000)
-    return () => {
-      clearInterval(timer)
-    }
-  }, [dateTime])
+  const result = useAtomValue(ScanAnalysisResultAtom)
+  const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
 
   const getThickness = () => {
     return 19.0
@@ -81,7 +80,21 @@ export const Params: FC<{
     return [
       {
         label: "分析日期",
-        value: dateTime.toFormat("yyyy-LL-dd HH:mm:ss "),
+        value: match(
+          pipe(
+            result[currentScanId],
+            O.fromNullable,
+            O.map((s) => s.AnalysisDate.toString()),
+            O.map(S.isNotEmpty),
+            O.getWithDefault(false),
+          ),
+        )
+          .with(true, () =>
+            DateTime.local(result[currentScanId]?.AnalysisDate as any)
+              .toUTC()
+              .toFormat("yyyy-LL-dd"),
+          )
+          .otherwise(() => "-"),
       },
       {
         label: "分析医师",
@@ -96,7 +109,7 @@ export const Params: FC<{
         value: getTissueFat() + "（cm）",
       },
     ]
-  }, [scan, dateTime])
+  }, [scan])
 
   const operatorListOptions = useMemo(() => {
     return pipe(
