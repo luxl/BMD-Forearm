@@ -39,7 +39,7 @@ import {
 import { ScanStepItem } from "@features/inspect/scan-queue"
 import { A, AO, D, O, S, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/analysis/roi-tools.module.scss"
-import { Button, Radio, Slider, message } from "antd"
+import { Button, Popconfirm, Radio, Slider, message } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { FC, useEffect, useMemo } from "react"
@@ -85,7 +85,7 @@ export const RoiTools: FC<{
   const [followUpComparisonData, setFollowUpComparisonData] = useAtom(
     FollowUpComparisonDataAtom,
   )
-  const allRoi = useAtomValue(RoiAtom)
+  const [allRoi, setRoi] = useAtom(RoiAtom)
   const allMask = useAtomValue(MaskAtom)
   const allScanAysResult = useAtomValue(ResultAtom)
 
@@ -221,38 +221,26 @@ export const RoiTools: FC<{
       .with(
         ["full-ays-ok", "changed", "init"],
         ["full-ays-ok", "init", "changed"],
-        ["full-ays-ok", "init", "saved"],
         ["full-ays-ok", "changed", "changed"],
-        ["full-ays-ok", "changed", "saved"],
         ["full-ays-fail", "changed", "init"],
         ["full-ays-fail", "init", "changed"],
-        ["full-ays-fail", "init", "saved"],
         ["full-ays-fail", "changed", "changed"],
-        ["full-ays-fail", "changed", "saved"],
         ["roi-ays-ok", "changed", "init"],
         ["roi-ays-ok", "init", "changed"],
-        ["roi-ays-ok", "init", "saved"],
         ["roi-ays-ok", "changed", "changed"],
-        ["roi-ays-ok", "changed", "saved"],
         ["roi-ays-fail", "changed", "init"],
         ["roi-ays-fail", "init", "changed"],
-        ["roi-ays-fail", "init", "saved"],
         ["roi-ays-fail", "changed", "changed"],
-        ["roi-ays-fail", "changed", "saved"],
         ["params-ays-ok", "changed", "init"],
         ["params-ays-ok", "init", "changed"],
-        ["params-ays-ok", "init", "saved"],
         ["params-ays-ok", "changed", "changed"],
-        ["params-ays-ok", "changed", "saved"],
         ["params-ays-fail", "changed", "init"],
         ["params-ays-fail", "init", "changed"],
-        ["params-ays-fail", "init", "saved"],
         ["params-ays-fail", "changed", "changed"],
-        ["params-ays-fail", "changed", "saved"],
         () => false,
       )
       .otherwise(() => true)
-  }, [currentAysState, currentMask, currentRoi])
+  }, [currentAysState, currentMask?.EditState, currentRoi?.EditState])
 
   const saveAnalysis = async () => {
     if (S.isEmpty(analysisOperatorId)) return message.info("请选择分析医师")
@@ -267,6 +255,15 @@ export const RoiTools: FC<{
         console.log("sdfdfs", v)
         if (O.isNone(v)) {
           message.error("保存失败", 3)
+          // 修改了点击保存进行分析后修改状态为saved
+          setRoi((prev) =>
+            pipe(
+              prev,
+              D.set(currentScanId, {
+                EditState: "saved",
+              }),
+            ),
+          )
         } else {
           message.success("保存成功", 3)
           setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
@@ -307,6 +304,20 @@ export const RoiTools: FC<{
       saveAnalysis()
     }
   }, [allRoi, selectedPatientIds, analysisOperatorId])
+
+  const cancelTitle = useMemo(() => {
+    console.log(allMask[currentScanId]?.EditState)
+    return match(allMask[currentScanId]?.EditState)
+      .with("changed", () => "未点击完成，是否结束分析？")
+      .with("updated", () => "未点击保存，是否结束分析？")
+      .otherwise(() => "是否结束分析？")
+  }, [allMask[currentScanId]?.EditState, currentScanId])
+
+  const onCancel = () => {
+    console.log(allMask[currentScanId])
+    console.log(allRoi[currentScanId])
+    // setLocation("/patient-list")
+  }
 
   return (
     <div className={csn(style.main, "flex a-center")}>
@@ -383,15 +394,17 @@ export const RoiTools: FC<{
           <ReportIcon />
           打印报告
         </Button>
-        <Button
-          className={style.btn}
-          onClick={() => {
-            setLocation("/patient-list")
-          }}
+        <Popconfirm
+          title={cancelTitle}
+          onConfirm={onCancel}
+          okText="确认"
+          cancelText="取消"
         >
-          <EndIcon />
-          结束分析
-        </Button>
+          <Button className={style.btn}>
+            <EndIcon />
+            结束分析
+          </Button>
+        </Popconfirm>
       </div>
     </div>
   )

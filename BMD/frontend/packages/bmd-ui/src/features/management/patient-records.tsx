@@ -68,7 +68,7 @@ export const PatientRecords: FC<{}> = () => {
   }
 
   useEffect(() => {
-    getStudyList(1, 10)
+    getStudyList(currentPage, 10)
       .then((data) => {
         const x = pipe(
           data.value,
@@ -314,6 +314,7 @@ export const PatientRecords: FC<{}> = () => {
       F.toMutable,
     )
   }, [studyIds.protocolId])
+
   return (
     <div className={style.main}>
       <div className={csn(style.theme, "flex a-center j-between ")}>

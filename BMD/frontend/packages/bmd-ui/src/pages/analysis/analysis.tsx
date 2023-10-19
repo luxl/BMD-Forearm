@@ -82,8 +82,8 @@ const ListenAysState: FC<{
     CurrentAnalysisScanTypeAtom,
   )
   const [Roi, setRoi] = useAtom(RoiAtom)
-  const [, setMask] = useAtom(MaskAtom)
-  const [, setResult] = useAtom(ResultAtom)
+  const [Mask, setMask] = useAtom(MaskAtom)
+  const [Result, setResult] = useAtom(ResultAtom)
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
   const currentAysState = useAtomValue(CurrentAysStateAtom)
@@ -175,12 +175,7 @@ const ListenAysState: FC<{
     match(item)
       .with({ Kind: "full-ays-ok" }, (vv) => {
         message.destroy("analysis")
-        if (Roi[currentScanId]?.EditState === "changed") {
-          // 修改了点击完成进行分析后修改状态为saved
-          initRoiMask(vv.ImageRoi, vv.ImageMask, "saved")
-        } else {
-          initRoiMask(vv.ImageRoi, vv.ImageMask)
-        }
+        initRoiMask(vv.ImageRoi, vv.ImageMask)
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
       })
       .with({ Kind: "full-ays-busy" }, (vv) => {
@@ -188,9 +183,33 @@ const ListenAysState: FC<{
         initRoiMask(vv.ImageRoi, vv.ImageMask)
       })
       .with({ Kind: "roi-ays-ok" }, (vv) => {
-        initRoiMask(vv.ImageRoi, vv.ImageMask)
+        if (Roi[currentScanId]?.EditState === "changed") {
+          initRoiMask(vv.ImageRoi, vv.ImageMask, "updated")
+        } else {
+          initRoiMask(vv.ImageRoi, vv.ImageMask)
+        }
       })
       .with({ Kind: "params-ays-ok" }, (vv) => {
+        if (Mask[currentScanId]?.EditState === "changed") {
+          setMask((prev) =>
+            pipe(
+              prev,
+              D.set(currentScanId, {
+                EditState: "updated",
+              }),
+            ),
+          )
+        }
+        if (Roi[currentScanId]?.EditState === "changed") {
+          setRoi((prev) =>
+            pipe(
+              prev,
+              D.set(currentScanId, {
+                EditState: "updated",
+              }),
+            ),
+          )
+        }
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
       })
       .with(
