@@ -118,7 +118,8 @@ export const ParamOnlyAysSucceedStateSchema = z
   .object({
     // Kind: AnalysisStateKindSchema.extract(["params-ays-ok"]),
     Kind: z.literal("params-ays-ok"),
-
+    ImageMask: ImageMaskSchema.nullable(),
+    ImageRoi: ShitImageRoiSchema.or(ImageRoiSchema),
     AnalysisResult: ShitResultSchema.or(AnalysisResultSchema),
   })
   .extend(_BaseSchema.shape)

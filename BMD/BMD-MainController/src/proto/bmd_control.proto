@@ -61,6 +61,8 @@ message StartScanReq {
     float scan_width = 3;
     float tube_voltage = 4;
     float tube_current = 5;
+    float speed = 6;
+    float row_gap = 7;
 }
 
 message PauseScanReq {

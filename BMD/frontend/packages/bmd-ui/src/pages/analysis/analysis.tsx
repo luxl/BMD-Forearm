@@ -191,6 +191,11 @@ const ListenAysState: FC<{
         initRoiMask(vv.ImageRoi, vv.ImageMask)
       })
       .with({ Kind: "params-ays-ok" }, (vv) => {
+        // init roi and mask if not exist
+        if (!Roi[currentScanId]) {
+          initRoiMask(vv.ImageRoi, vv.ImageMask)
+        }
+
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
       })
       .with(

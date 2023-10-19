@@ -1,6 +1,6 @@
 use crate::controller::bmd_control::{CancelScanReq, PauseScanReq, RawImageData, StartScanReq};
 use crate::hw_comm::bmd_frames::detector::{DetectorParam, DetectorState, Pong, SetEnabledBins};
-use crate::hw_comm::bmd_frames::motor::Direction;
+use crate::hw_comm::bmd_frames::motor::{Direction, MotorState};
 use crate::hw_comm::bmd_frames::power::PowerState;
 use crate::hw_comm::bmd_frames::tube::{TubeParam, TubeState};
 use crate::hw_comm::bmd_frames::{
@@ -412,31 +412,37 @@ impl DetectorRawInstructions for mpsc::Sender<UpperCmdMsg> {
 
 #[async_trait]
 impl MotorRawInstructions for mpsc::Sender<UpperCmdMsg> {
-    async fn ping_motor(&self, direction: Direction) -> anyhow::Result<()> {
+    async fn ping_motor(&self, direction: Direction) -> Result<(), RpConnError> {
         let cmd = motor::Ping { direction };
         let (tx, rx) = oneshot::channel();
         self.send(UpperCmdMsg {
             payload: cmd.into(),
             tx,
         })
-        .await?;
+        .await
+        .unwrap();
         let resp = rx.await.unwrap().try_into()?;
         Ok(resp)
     }
 
-    async fn get_motor_state(&self, direction: Direction) -> anyhow::Result<()> {
+    async fn get_motor_state(&self, direction: Direction) -> Result<MotorState, RpConnError> {
         let cmd = motor::GetState { direction };
         let (tx, rx) = oneshot::channel();
         self.send(UpperCmdMsg {
             payload: cmd.into(),
             tx,
         })
-        .await?;
+        .await
+        .unwrap();
         let resp = rx.await.unwrap().try_into()?;
         Ok(resp)
     }
 
-    async fn set_motor_position(&self, position: f32, direction: Direction) -> anyhow::Result<()> {
+    async fn set_motor_position(
+        &self,
+        position: f32,
+        direction: Direction,
+    ) -> Result<(), RpConnError> {
         let cmd = motor::SetPosition {
             direction,
             position,
@@ -446,43 +452,47 @@ impl MotorRawInstructions for mpsc::Sender<UpperCmdMsg> {
             payload: cmd.into(),
             tx,
         })
-        .await?;
+        .await
+        .unwrap();
         let resp = rx.await.unwrap().try_into()?;
         Ok(resp)
     }
 
-    async fn set_motor_speed(&self, speed: f32, direction: Direction) -> anyhow::Result<()> {
+    async fn set_motor_speed(&self, speed: f32, direction: Direction) -> Result<(), RpConnError> {
         let cmd = motor::SetSpeed { direction, speed };
         let (tx, rx) = oneshot::channel();
         self.send(UpperCmdMsg {
             payload: cmd.into(),
             tx,
         })
-        .await?;
+        .await
+        .unwrap();
         let resp = rx.await.unwrap().try_into()?;
         Ok(resp)
     }
 
-    async fn motor_auto_reset(&self, direction: Direction) -> anyhow::Result<()> {
+    async fn motor_auto_reset(&self, direction: Direction) -> Result<(), RpConnError> {
         let cmd = motor::AutoReset { direction };
         let (tx, rx) = oneshot::channel();
         self.send(UpperCmdMsg {
             payload: cmd.into(),
             tx,
         })
-        .await?;
+        .await
+        .unwrap();
         let resp = rx.await.unwrap().try_into()?;
         Ok(resp)
     }
 
-    async fn release_motor(&self, direction: Direction) -> anyhow::Result<()> {
+    async fn release_motor(&self, direction: Direction) -> Result<(), RpConnError> {
         let cmd = motor::Release { direction };
         let (tx, rx) = oneshot::channel();
         self.send(UpperCmdMsg {
             payload: cmd.into(),
             tx,
         })
-        .await?;
+        .await
+        .unwrap();
         let resp = rx.await.unwrap().try_into()?;
         Ok(resp)
     }

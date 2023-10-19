@@ -164,6 +164,8 @@ public record BmdParamsOnlyAysBusyState : IAnalysisState
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }
+    public ImageMask? ImageMask { get; init; }
+    public IImageRoi? ImageRoi { get; init; }
 }
 
 [SignalRSubject("analysis-state")]
@@ -173,6 +175,8 @@ public record BmdParamsOnlyAysSucceedState : IAnalysisState
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }
+    public ImageMask? ImageMask { get; init; }
+    public IImageRoi? ImageRoi { get; init; }
     public IAnalysisResult? AnalysisResult { get; init; }
 }
 
@@ -183,5 +187,7 @@ public record BmdParamsOnlyAysFailState : IAnalysisState
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }
+    public ImageMask? ImageMask { get; init; }
+    public IImageRoi? ImageRoi { get; init; }
     public string? ErrMsg { get; init; }
 }
