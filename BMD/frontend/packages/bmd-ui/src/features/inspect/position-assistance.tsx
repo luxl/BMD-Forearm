@@ -1,5 +1,6 @@
 import OrthostaticSpineImg from "@assets/imgs/inspect/sketch-map/OrthostaticSpine.jpg"
 import LeftFemurImg from "@assets/imgs/inspect/sketch-map/LeftFemur.jpg"
+import RightFemurImg from "@assets/imgs/inspect/sketch-map/RightFemur.png"
 import ForearmImg from "@assets/imgs/inspect/sketch-map/Forearm.jpg"
 import FullBodyImg from "@assets/imgs/inspect/sketch-map/FullBody.jpg"
 import HandImg from "@assets/imgs/inspect/sketch-map/Hand.jpg"
@@ -238,10 +239,10 @@ const CurrentImage: FC<{
 const SketchMap: FC<{ type: string | null }> = ({ type }) => {
   return (
     <div className={style.sketchMap}>
-      {/* todo 图片更换 */}
       {match(type)
         .with("OrthostaticSpine", () => <img src={OrthostaticSpineImg} />)
         .with("LeftFemur", () => <img src={LeftFemurImg} />)
+        .with("RightFemur", () => <img src={RightFemurImg} />)
         .with("Forearm", () => <img src={ForearmImg} />)
         .with("FullBody", () => <img src={FullBodyImg} />)
         .with("Hand", () => <img src={HandImg} />)

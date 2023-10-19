@@ -43,6 +43,7 @@ import { EMPTY, from, of, switchMap } from "rxjs"
 import { match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom.ts"
 
 const CurrentView: FC<{ scanId: string; image: ImageState | undefined }> = ({
   scanId,
@@ -76,14 +77,13 @@ const ListenAysState: FC<{
   protocolId: string
 }> = ({ patientId, studyId, protocolId }) => {
   const analysisState$ = useServerEventsR("analysis-state", AnalysisStateSchema)
-  const [protocolDetail, setProtocolDetail] = useState<ProtocolItem>()
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
   const [Roi, setRoi] = useAtom(RoiAtom)
-  const [, setMask] = useAtom(MaskAtom)
-  const [, setResult] = useAtom(ResultAtom)
+  const [Mask, setMask] = useAtom(MaskAtom)
+  const [Result, setResult] = useAtom(ResultAtom)
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
   const currentAysState = useAtomValue(CurrentAysStateAtom)
@@ -147,7 +147,8 @@ const ListenAysState: FC<{
     const initRoiMask = (
       roi: ImageRoi | null,
       mask: ImageMask | null,
-      EditState?: ValueState,
+      RoiEditState?: ValueState,
+      MaskEditState?: ValueState,
     ) => {
       if (roi) {
         setRoi((prev) =>
@@ -155,7 +156,7 @@ const ListenAysState: FC<{
             prev,
             D.set(currentScanId, {
               ImageRoi: roi,
-              EditState: EditState ? EditState : "init",
+              EditState: RoiEditState ? RoiEditState : "init",
             }),
           ),
         )
@@ -166,7 +167,7 @@ const ListenAysState: FC<{
             prev,
             D.set(currentScanId, {
               ImageMask: mask,
-              EditState: "init",
+              EditState: MaskEditState ? MaskEditState : "init",
             }),
           ),
         )
@@ -175,12 +176,7 @@ const ListenAysState: FC<{
     match(item)
       .with({ Kind: "full-ays-ok" }, (vv) => {
         message.destroy("analysis")
-        if (Roi[currentScanId]?.EditState === "changed") {
-          // 修改了点击完成进行分析后修改状态为saved
-          initRoiMask(vv.ImageRoi, vv.ImageMask, "saved")
-        } else {
-          initRoiMask(vv.ImageRoi, vv.ImageMask)
-        }
+        initRoiMask(vv.ImageRoi, vv.ImageMask)
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
       })
       .with({ Kind: "full-ays-busy" }, (vv) => {
@@ -188,14 +184,19 @@ const ListenAysState: FC<{
         initRoiMask(vv.ImageRoi, vv.ImageMask)
       })
       .with({ Kind: "roi-ays-ok" }, (vv) => {
+        if (Roi[currentScanId]?.EditState === "changed") {
+          initRoiMask(vv.ImageRoi, vv.ImageMask, "updated")
+        }
         initRoiMask(vv.ImageRoi, vv.ImageMask)
       })
       .with({ Kind: "params-ays-ok" }, (vv) => {
+        if (Mask[currentScanId]?.EditState === "changed") {
+          initRoiMask(vv.ImageRoi, vv.ImageMask, "init", "updated")
+        }
         // init roi and mask if not exist
         if (!Roi[currentScanId]) {
           initRoiMask(vv.ImageRoi, vv.ImageMask)
         }
-
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
       })
       .with(
@@ -212,6 +213,7 @@ const ListenAysState: FC<{
   }
 
   // Backend push data
+
   useEffect(() => {
     const sub = analysisState$.subscribe({
       next(v) {
@@ -221,11 +223,15 @@ const ListenAysState: FC<{
           .with("roi-ays-ok", () => {
             submitParam()
           })
+          .with("params-ays-ok", () => {
+            message.destroy("renal-analyzing")
+            message.success("提交分析成功")
+          })
           .otherwise(() => {})
       },
     })
     return () => sub.unsubscribe()
-  }, [analysisState$, currentScanId])
+  }, [analysisState$, currentScanId, Mask, Roi])
 
   // kind is roi-ays-ok, submit param
   const submitParam = () => {
@@ -283,7 +289,6 @@ export const Analysis: FC<{
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
-  const [] = useState("")
   const [scanAnalysisResult, setScanAnalysisResult] = useAtom(
     ScanAnalysisResultAtom,
   )
@@ -291,6 +296,10 @@ export const Analysis: FC<{
   const reset = useSetAtom(resetAnalysisAtom)
   const operator = useAtomValue(OperatorAtom)
   const [analysisOperatorId, setAnalysisOperatorId] = useState("")
+  const selectedPatientIds = useAtomValue(SelectedPatientStudyAtom)
+  const [currentScanIsAnalysed, setCurrentScanIsAnalysed] = useState<
+    Record<string, boolean>
+  >(D.makeEmpty())
 
   useEffect(() => {
     if (operator?.id) setAnalysisOperatorId(operator.id)
@@ -384,6 +393,18 @@ export const Analysis: FC<{
     )
   }, [protocolDetail, currentScanId])
 
+  useEffect(() => {
+    if (selectedPatientIds) {
+      stepList.map((s: any) => {
+        if (s.id) {
+          setCurrentScanIsAnalysed((prev) =>
+            pipe(prev, D.set(currentScanId, selectedPatientIds?.isAnalysed)),
+          )
+        }
+      })
+    }
+  }, [stepList])
+
   const scan = useMemo(() => {
     return pipe(
       protocolDetail,
@@ -398,9 +419,6 @@ export const Analysis: FC<{
       F.toMutable,
     )
   }, [protocolDetail, currentScanId])
-
-  // const test = useAtomValue(TestAtom)
-  console.log("analysis page refreshed")
 
   return (
     <Spin size="large" tip="加载中..." spinning={!protocolDetail}>
@@ -459,6 +477,8 @@ export const Analysis: FC<{
           </div>
           <div className={style.control}>
             <RoiTools
+              setCurrentScanIsAnalysed={setCurrentScanIsAnalysed}
+              currentScanIsAnalysed={currentScanIsAnalysed}
               studyId={studyId}
               patientId={patientId}
               analysisOperatorId={analysisOperatorId}
