@@ -42,29 +42,29 @@ import style from "@styles/features/analysis/roi-tools.module.scss"
 import { Button, Popconfirm, Radio, Slider, message } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
-import { FC, useEffect, useMemo } from "react"
-import {
-  catchError,
-  concat,
-  concatAll,
-  concatMap,
-  delay,
-  from,
-  merge,
-  mergeMap,
-  of,
-} from "rxjs"
-import { match } from "ts-pattern"
+import { FC, useEffect, useMemo, useState } from "react"
+import { concat, concatAll, from } from "rxjs"
+import { P, match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useLocation } from "wouter"
-import { Observable } from "rxjs"
 
 export const RoiTools: FC<{
   studyId: string
   patientId: string
   analysisOperatorId: string
   stepList: ScanStepItem[]
-}> = ({ studyId, patientId, analysisOperatorId, stepList }) => {
+  currentScanIsAnalysed: Record<string, boolean>
+  setCurrentScanIsAnalysed: (
+    value: React.SetStateAction<Record<string, boolean>>,
+  ) => void
+}> = ({
+  studyId,
+  patientId,
+  analysisOperatorId,
+  stepList,
+  currentScanIsAnalysed,
+  setCurrentScanIsAnalysed,
+}) => {
   const [location, setLocation] = useLocation()
   const [mouseEmpowerment, setMouseEmpowerment] = useAtom(
     CurrentMouseEmpowermentAtom,
@@ -85,9 +85,10 @@ export const RoiTools: FC<{
   const [followUpComparisonData, setFollowUpComparisonData] = useAtom(
     FollowUpComparisonDataAtom,
   )
-  const [allRoi, setRoi] = useAtom(RoiAtom)
-  const allMask = useAtomValue(MaskAtom)
+  const [allRoi, setAllRoi] = useAtom(RoiAtom)
+  const [allMask, setAllMask] = useAtom(MaskAtom)
   const allScanAysResult = useAtomValue(ResultAtom)
+  const [isToReport, setIsToReport] = useState(false)
 
   const submitRoi = () => {
     const setRoi = async () => {
@@ -153,8 +154,7 @@ export const RoiTools: FC<{
     }
     setParam()
       .then(() => {
-        message.destroy("renal-analyzing")
-        message.success("提交分析成功")
+        // console.log("提交参数成功")
       })
       .catch((err) => {
         message.destroy("renal-analyzing")
@@ -165,6 +165,11 @@ export const RoiTools: FC<{
 
   //when roi or mask is changed, submit roi; or submit param only
   const submit = () => {
+    message.loading({
+      key: "renal-analyzing",
+      content: "提交分析中",
+      duration: 0,
+    })
     match([currentScanType, currentRoi?.EditState])
       .with(["LeftFemur", "changed"], ["RightFemur", "changed"], () => {
         submitRoi()
@@ -252,61 +257,53 @@ export const RoiTools: FC<{
 
     lx.subscribe({
       next: (v) => {
-        console.log("sdfdfs", v)
         if (O.isNone(v)) {
           message.error("保存失败", 3)
           // 修改了点击保存进行分析后修改状态为saved
-          setRoi((prev) =>
-            pipe(
-              prev,
-              D.set(currentScanId, {
-                EditState: "saved",
-              }),
-            ),
-          )
         } else {
           message.success("保存成功", 3)
           setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
+          if (allRoi && allRoi[currentScanId]?.EditState === "updated") {
+            setAllRoi((prev) =>
+              pipe(
+                prev,
+                D.set(currentScanId, {
+                  ImageRoi: prev[currentScanId]?.ImageRoi,
+                  EditState: "saved",
+                }),
+              ),
+            )
+          }
+          if (allMask && allMask[currentScanId]?.EditState === "updated") {
+            setAllMask((prev) =>
+              pipe(
+                prev,
+                D.set(currentScanId, {
+                  ImageMask: prev[currentScanId]?.ImageMask,
+                  EditState: "saved",
+                }),
+              ),
+            )
+          }
         }
       },
     })
-
-    // const list = from(stepList)
-    // const s1 = list.pipe(mergeMap((v) => from(saveScanAnalysisResult(v.id))))
-    // s1.subscribe({
-    //   next: (v) => {
-    //     console.log(v)
-    //     // console.log(v.id)
-    //     // saveScanAnalysisResult(v.id).then((r) => {
-    //     //   if (O.isNone(r)) {
-    //     //     message.error(v.title + "保存失败", 3)
-    //     //   } else {
-    //     //     message.success(v.title + "保存成功", 3)
-    //     //     setSelectedPatientIds((prev) =>
-    //     //       pipe(prev, D.set("isAnalysed", true)),
-    //     //     )
-    //     //   }
-    //     // })
-    //   },
-    //   error: (e) => {},
-    // })
   }
 
   // first analysis and saved
   useEffect(() => {
     if (
       allRoi[currentScanId]?.EditState === "init" &&
-      !selectedPatientIds?.isAnalysed &&
+      currentScanIsAnalysed[currentScanId] === false &&
       analysisOperatorId
     ) {
-      setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
       console.log("first saved")
       saveAnalysis()
+      setCurrentScanIsAnalysed((prev) => pipe(prev, D.set(currentScanId, true)))
     }
   }, [allRoi, selectedPatientIds, analysisOperatorId])
 
   const cancelTitle = useMemo(() => {
-    console.log(allMask[currentScanId]?.EditState)
     return match(allMask[currentScanId]?.EditState)
       .with("changed", () => "未点击完成，是否结束分析？")
       .with("updated", () => "未点击保存，是否结束分析？")
@@ -314,10 +311,27 @@ export const RoiTools: FC<{
   }, [allMask[currentScanId]?.EditState, currentScanId])
 
   const onCancel = () => {
-    console.log(allMask[currentScanId])
-    console.log(allRoi[currentScanId])
-    // setLocation("/patient-list")
+    setLocation("/patient-list")
   }
+
+  useEffect(() => {
+    if (!isToReport) return
+    match([currentMask?.EditState, currentRoi?.EditState])
+      .with(["changed", P._], [P._, "changed"], () => {
+        submit()
+      })
+      .with(["updated", P._], [P._, "updated"], () => {
+        saveAnalysis()
+      })
+      .with(["saved", P._], [P._, "saved"], () => {
+        setIsToReport(false)
+        setTimeout(() => setLocation("/report/" + studyId), 1500)
+      })
+      .otherwise(() => {
+        setIsToReport(false)
+        setLocation("/report/" + studyId)
+      })
+  }, [currentMask, currentRoi, isToReport])
 
   return (
     <div className={csn(style.main, "flex a-center")}>
@@ -379,17 +393,21 @@ export const RoiTools: FC<{
         <Button
           className={style.btn}
           onClick={saveAnalysis}
-          disabled={!selectedPatientIds?.isAnalysed}
+          disabled={
+            currentScanIsAnalysed[currentScanId] === false ||
+            allMask[currentScanId]?.EditState === "changed" ||
+            allMask[currentScanId]?.EditState === "saved" ||
+            allRoi[currentScanId]?.EditState === "changed" ||
+            allRoi[currentScanId]?.EditState === "saved"
+          }
         >
           <SaveIcon />
           保存结果
         </Button>
         <Button
           className={style.btn}
-          disabled={!selectedPatientIds?.isAnalysed}
-          onClick={() => {
-            setLocation("/report/" + studyId)
-          }}
+          disabled={currentScanIsAnalysed[currentScanId] === false}
+          onClick={() => setIsToReport(true)}
         >
           <ReportIcon />
           打印报告
@@ -409,6 +427,7 @@ export const RoiTools: FC<{
     </div>
   )
 }
+
 const ImageSetting = ({
   mouseEmpowerment,
   setMouseEmpowerment,
