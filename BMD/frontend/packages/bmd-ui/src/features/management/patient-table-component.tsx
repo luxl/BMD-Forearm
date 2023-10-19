@@ -260,6 +260,7 @@ export const PatientTableComponent: FC<{}> = () => {
                   })
                   message.success("删除成功")
                   refresh()
+                  setSelectedPatientIds(O.makeNone())
                 } catch (err: any) {
                   message.error("删除失败，" + err.message)
                 }
