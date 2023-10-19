@@ -305,7 +305,9 @@ public class AnalysisScheduler
             {
                 ScanId = request.ScanId,
                 AnalysisId = request.AnalysisId,
-                AnalysisDate = DateTime.Now
+                AnalysisDate = DateTime.Now,
+                ImageRoi = request.ImageMaskAndRoi?.ImageRoi,
+                ImageMask = request.ImageMaskAndRoi?.ImageMask
             };
         }
 
@@ -330,6 +332,8 @@ public class AnalysisScheduler
                     ScanId = request.ScanId,
                     AnalysisId = request.AnalysisId,
                     AnalysisDate = DateTime.Now,
+                    ImageRoi = request.ImageMaskAndRoi?.ImageRoi,
+                    ImageMask = request.ImageMaskAndRoi?.ImageMask,
                     AnalysisResult = result
                 }
             };
