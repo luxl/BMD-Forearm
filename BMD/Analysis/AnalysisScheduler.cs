@@ -55,6 +55,12 @@ public class AnalysisScheduler
         _analysisStates.TryGetValue(scanId, out var state);
         return state;
     }
+    
+    // todo: need a stop running analysis method
+    public void RemoveCachedStateByScanId(Guid scanId)
+    {
+        _analysisStates.TryRemove(scanId, out _);
+    }
 
     public async Task<bool> StartAnalysis(AnalysisRequest request)
     {
@@ -299,7 +305,9 @@ public class AnalysisScheduler
             {
                 ScanId = request.ScanId,
                 AnalysisId = request.AnalysisId,
-                AnalysisDate = DateTime.Now
+                AnalysisDate = DateTime.Now,
+                ImageRoi = request.ImageMaskAndRoi?.ImageRoi,
+                ImageMask = request.ImageMaskAndRoi?.ImageMask
             };
         }
 
@@ -324,6 +332,8 @@ public class AnalysisScheduler
                     ScanId = request.ScanId,
                     AnalysisId = request.AnalysisId,
                     AnalysisDate = DateTime.Now,
+                    ImageRoi = request.ImageMaskAndRoi?.ImageRoi,
+                    ImageMask = request.ImageMaskAndRoi?.ImageMask,
                     AnalysisResult = result
                 }
             };

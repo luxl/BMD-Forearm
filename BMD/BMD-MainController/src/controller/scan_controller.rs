@@ -3,7 +3,7 @@ use crate::controller::bmd_control::{
     CancelScanReq, CmdResp, PauseScanReq, RawImageData, ResumeScanReq, RowScanFinished, ScanResult,
     StartScanReq,
 };
-use crate::device::CmdMsg;
+use crate::device::GrpcRequest;
 use crate::hw_comm::RowScanControl;
 use async_trait::async_trait;
 use bytes::Bytes;
@@ -16,7 +16,7 @@ use tonic::codegen::BoxStream;
 use tonic::{Request, Response, Status};
 
 pub struct ScanController {
-    cmd_tx: mpsc::Sender<CmdMsg>,
+    cmd_tx: mpsc::Sender<GrpcRequest>,
     scan_exec: ScanExecutor,
     // image_rx: broadcast::Receiver<Bytes>,
     image_tx: broadcast::Sender<Bytes>,
@@ -27,7 +27,7 @@ pub struct ScanController {
 
 impl ScanController {
     pub fn new(
-        cmd_tx: mpsc::Sender<CmdMsg>,
+        cmd_tx: mpsc::Sender<GrpcRequest>,
         // image_rx: broadcast::Receiver<Bytes>,
         image_tx: broadcast::Sender<Bytes>,
         // row_result_rx: broadcast::Receiver<i32>,
@@ -206,22 +206,24 @@ impl Scanning for ScanController {
 }
 
 struct ScanExecutor {
-    cmd_tx: mpsc::Sender<CmdMsg>,
+    cmd_tx: mpsc::Sender<GrpcRequest>,
 }
 
 impl ScanExecutor {
-    pub fn new(cmd_tx: mpsc::Sender<CmdMsg>) -> Self {
+    pub fn new(cmd_tx: mpsc::Sender<GrpcRequest>) -> Self {
         Self { cmd_tx }
     }
 
     pub async fn start_scan(&self, req: StartScanReq) -> CmdResp {
         let (resp_tx, resp_rx) = tokio::sync::oneshot::channel();
         self.cmd_tx
-            .send(CmdMsg::StartScan {
+            .send(GrpcRequest::StartScan {
                 width: req.scan_width,
                 length: req.scan_length,
                 voltage: req.tube_voltage,
                 current: req.tube_current,
+                speed: req.speed,
+                row_gap: req.row_gap,
                 scan_id: req.scan_id,
                 resp_tx,
             })
@@ -233,7 +235,7 @@ impl ScanExecutor {
     pub async fn pause_scan(&self) -> CmdResp {
         let (resp_tx, resp_rx) = tokio::sync::oneshot::channel();
         self.cmd_tx
-            .send(CmdMsg::PauseScan { resp_tx })
+            .send(GrpcRequest::PauseScan { resp_tx })
             .await
             .unwrap();
         resp_rx.await.unwrap()
@@ -242,7 +244,7 @@ impl ScanExecutor {
     pub async fn resume_scan(&self) -> CmdResp {
         let (resp_tx, resp_rx) = tokio::sync::oneshot::channel();
         self.cmd_tx
-            .send(CmdMsg::ResumeScan { resp_tx })
+            .send(GrpcRequest::ResumeScan { resp_tx })
             .await
             .unwrap();
         resp_rx.await.unwrap()
@@ -251,7 +253,7 @@ impl ScanExecutor {
     pub async fn stop_scan(&self) -> CmdResp {
         let (resp_tx, resp_rx) = tokio::sync::oneshot::channel();
         self.cmd_tx
-            .send(CmdMsg::StopScan { resp_tx })
+            .send(GrpcRequest::StopScan { resp_tx })
             .await
             .unwrap();
         resp_rx.await.unwrap()

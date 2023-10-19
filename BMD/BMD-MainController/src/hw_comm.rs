@@ -1,5 +1,6 @@
 use crate::controller::bmd_control::{CancelScanReq, PauseScanReq, RawImageData, StartScanReq};
-use crate::hw_comm::bmd_frames::{detector, motor, power, tube, HwResp};
+use crate::hw_comm::bmd_frames::motor::MotorState;
+use crate::hw_comm::bmd_frames::{detector, motor, power, tube, HwResp, RpConnError};
 use async_trait::async_trait;
 use futures_core::stream::Stream;
 use futures_util::pin_mut;
@@ -186,16 +187,21 @@ pub trait DetectorRawInstructions {
 
 #[async_trait]
 pub trait MotorRawInstructions {
-    async fn ping_motor(&self, direction: motor::Direction) -> anyhow::Result<()>;
-    async fn get_motor_state(&self, direction: motor::Direction) -> anyhow::Result<()>;
+    async fn ping_motor(&self, direction: motor::Direction) -> Result<(), RpConnError>;
+    async fn get_motor_state(&self, direction: motor::Direction)
+        -> Result<MotorState, RpConnError>;
     async fn set_motor_position(
         &self,
         position: f32,
         direction: motor::Direction,
-    ) -> anyhow::Result<()>;
-    async fn set_motor_speed(&self, speed: f32, direction: motor::Direction) -> anyhow::Result<()>;
-    async fn motor_auto_reset(&self, direction: motor::Direction) -> anyhow::Result<()>;
-    async fn release_motor(&self, direction: motor::Direction) -> anyhow::Result<()>;
+    ) -> Result<(), RpConnError>;
+    async fn set_motor_speed(
+        &self,
+        speed: f32,
+        direction: motor::Direction,
+    ) -> Result<(), RpConnError>;
+    async fn motor_auto_reset(&self, direction: motor::Direction) -> Result<(), RpConnError>;
+    async fn release_motor(&self, direction: motor::Direction) -> Result<(), RpConnError>;
 }
 
 #[async_trait]
