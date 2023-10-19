@@ -1,3 +1,4 @@
+import { analysisApiClient } from "@api/analysis-api.ts"
 import BrushIcon from "@assets/icons/analysis/brush.svg"
 import CompleteIcon from "@assets/icons/analysis/complete.svg"
 import DefaultIcon from "@assets/icons/analysis/default.svg"
@@ -15,7 +16,6 @@ import RoiRideIcon from "@assets/icons/analysis/roi-ride.svg"
 import RoiTextIcon from "@assets/icons/analysis/roi-text.svg"
 import SaveIcon from "@assets/icons/analysis/save.svg"
 import SizeIcon from "@assets/icons/analysis/size.svg"
-import * as uuid from "uuid"
 import {
   BrushSizeAtom,
   CurrentAnalysisScanIdAtom,
@@ -29,28 +29,35 @@ import {
   MaskAtom,
   ResultAtom,
   RoiAtom,
-  ScanAnalysisResultAtom,
   UndoRedoAtom,
-  currentAnalysisPatientAtom,
 } from "@atoms/analysis/analysis-atom"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import {
   MouseEmpowerment,
   mouseEmpowermentOnBrushMap,
 } from "@features/image/empowerment/empowerment"
+import { ScanStepItem } from "@features/inspect/scan-queue"
+import { A, AO, D, O, S, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/analysis/roi-tools.module.scss"
-import { Button, message, Radio, Slider } from "antd"
+import { Button, Radio, Slider, message } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { FC, useEffect, useMemo } from "react"
-import { useLocation } from "wouter"
-import { AO, D, F, O, S, pipe } from "@mobily/ts-belt"
+import {
+  catchError,
+  concat,
+  concatAll,
+  concatMap,
+  delay,
+  from,
+  merge,
+  mergeMap,
+  of,
+} from "rxjs"
 import { match } from "ts-pattern"
-import { analysisApiClient } from "@api/analysis-api.ts"
-import { any } from "zod"
-import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
-import { SelectedPatientStudy } from "@schema/patient/patient-item-schema"
-import { OperatorAtom } from "@atoms/user-atom"
-import { ScanStepItem } from "@features/inspect/scan-queue"
+import * as uuid from "uuid"
+import { useLocation } from "wouter"
+import { Observable } from "rxjs"
 
 export const RoiTools: FC<{
   studyId: string
@@ -159,14 +166,9 @@ export const RoiTools: FC<{
   //when roi or mask is changed, submit roi; or submit param only
   const submit = () => {
     match([currentScanType, currentRoi?.EditState])
-      .with(
-        ["LeftFemur", "changed"],
-        ["RightFemur", "changed"],
-        ["BiFemur", "changed"],
-        () => {
-          submitRoi()
-        },
-      )
+      .with(["LeftFemur", "changed"], ["RightFemur", "changed"], () => {
+        submitRoi()
+      })
       .otherwise(() => {
         submitParam()
       })
@@ -219,22 +221,34 @@ export const RoiTools: FC<{
       .with(
         ["full-ays-ok", "changed", "init"],
         ["full-ays-ok", "init", "changed"],
+        ["full-ays-ok", "init", "saved"],
         ["full-ays-ok", "changed", "changed"],
+        ["full-ays-ok", "changed", "saved"],
         ["full-ays-fail", "changed", "init"],
         ["full-ays-fail", "init", "changed"],
+        ["full-ays-fail", "init", "saved"],
         ["full-ays-fail", "changed", "changed"],
+        ["full-ays-fail", "changed", "saved"],
         ["roi-ays-ok", "changed", "init"],
         ["roi-ays-ok", "init", "changed"],
+        ["roi-ays-ok", "init", "saved"],
         ["roi-ays-ok", "changed", "changed"],
+        ["roi-ays-ok", "changed", "saved"],
         ["roi-ays-fail", "changed", "init"],
         ["roi-ays-fail", "init", "changed"],
+        ["roi-ays-fail", "init", "saved"],
         ["roi-ays-fail", "changed", "changed"],
+        ["roi-ays-fail", "changed", "saved"],
         ["params-ays-ok", "changed", "init"],
         ["params-ays-ok", "init", "changed"],
+        ["params-ays-ok", "init", "saved"],
         ["params-ays-ok", "changed", "changed"],
+        ["params-ays-ok", "changed", "saved"],
         ["params-ays-fail", "changed", "init"],
         ["params-ays-fail", "init", "changed"],
+        ["params-ays-fail", "init", "saved"],
         ["params-ays-fail", "changed", "changed"],
+        ["params-ays-fail", "changed", "saved"],
         () => false,
       )
       .otherwise(() => true)
@@ -242,21 +256,57 @@ export const RoiTools: FC<{
 
   const saveAnalysis = async () => {
     if (S.isEmpty(analysisOperatorId)) return message.info("请选择分析医师")
-    for (let v of stepList) {
-      if (allScanAysResult[v.id]) {
-        saveScanAnalysisResult(v.id).then((r) => {
-          if (O.isNone(r)) {
-            message.error(v.title + "保存失败", 3)
-          } else {
-            message.success(v.title + "保存成功", 3)
-            setSelectedPatientIds((prev) =>
-              pipe(prev, D.set("isAnalysed", true)),
-            )
-          }
-        })
-      }
-    }
+    const lx = pipe(
+      stepList,
+      A.map((v) => from(saveScanAnalysisResult(v.id))),
+      (v) => concat([...v]).pipe(concatAll()),
+    )
+
+    lx.subscribe({
+      next: (v) => {
+        console.log("sdfdfs", v)
+        if (O.isNone(v)) {
+          message.error("保存失败", 3)
+        } else {
+          message.success("保存成功", 3)
+          setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
+        }
+      },
+    })
+
+    // const list = from(stepList)
+    // const s1 = list.pipe(mergeMap((v) => from(saveScanAnalysisResult(v.id))))
+    // s1.subscribe({
+    //   next: (v) => {
+    //     console.log(v)
+    //     // console.log(v.id)
+    //     // saveScanAnalysisResult(v.id).then((r) => {
+    //     //   if (O.isNone(r)) {
+    //     //     message.error(v.title + "保存失败", 3)
+    //     //   } else {
+    //     //     message.success(v.title + "保存成功", 3)
+    //     //     setSelectedPatientIds((prev) =>
+    //     //       pipe(prev, D.set("isAnalysed", true)),
+    //     //     )
+    //     //   }
+    //     // })
+    //   },
+    //   error: (e) => {},
+    // })
   }
+
+  // first analysis and saved
+  useEffect(() => {
+    if (
+      allRoi[currentScanId]?.EditState === "init" &&
+      !selectedPatientIds?.isAnalysed &&
+      analysisOperatorId
+    ) {
+      setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
+      console.log("first saved")
+      saveAnalysis()
+    }
+  }, [allRoi, selectedPatientIds, analysisOperatorId])
 
   return (
     <div className={csn(style.main, "flex a-center")}>
@@ -315,7 +365,11 @@ export const RoiTools: FC<{
         </div>
       </div>
       <div className={csn(style.right, "flex a-center column j-center")}>
-        <Button className={style.btn} onClick={saveAnalysis}>
+        <Button
+          className={style.btn}
+          onClick={saveAnalysis}
+          disabled={!selectedPatientIds?.isAnalysed}
+        >
           <SaveIcon />
           保存结果
         </Button>
@@ -435,14 +489,6 @@ const BonesSetting = ({
               label: k,
               value: mouseEmpowermentOnBrushMap[k]!.type,
             }))}
-            // options={[
-            //   { label: "骨骼", value: "1" },
-            //   { label: "组织", value: "2" },
-            //   { label: "异物", value: "3" },
-            //   { label: "异物", value: "4" },
-            //   { label: "空气", value: "5" },
-            //   { label: "中性样本", value: "6" },
-            // ]}
           />
         </div>
         <div className={style.brushItem}>

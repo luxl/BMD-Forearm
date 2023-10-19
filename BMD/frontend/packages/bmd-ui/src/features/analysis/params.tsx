@@ -3,16 +3,14 @@ import {
   ScanAnalysisResultAtom,
 } from "@atoms/analysis/analysis-atom"
 import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
-import { A, F, O, S, pipe } from "@mobily/ts-belt"
-import { luxonDate } from "@schema/custom-schema"
+import { F, O, S, pipe } from "@mobily/ts-belt"
 import { ScanItem } from "@schema/protocol/scan-schema"
 import style from "@styles/features/analysis/params.module.scss"
 import { Select } from "antd"
 import csn from "classnames"
-import { useAtom, useAtomValue } from "jotai"
+import { useAtomValue } from "jotai"
 import { DateTime } from "luxon"
-import { FC, useEffect, useMemo, useState } from "react"
-import * as dayjs from "dayjs"
+import { FC, useEffect, useMemo } from "react"
 import { match } from "ts-pattern"
 
 const { Option } = Select
@@ -77,24 +75,25 @@ export const Params: FC<{
     label: string
     value: string
   }[] = useMemo(() => {
+    const analysisDate = match(
+      pipe(
+        result[currentScanId],
+        O.fromNullable,
+        O.map((s) => s.AnalysisDate.toString()),
+        O.map(S.isNotEmpty),
+        O.getWithDefault(false),
+      ),
+    )
+      .with(true, () =>
+        DateTime.local(result[currentScanId]?.AnalysisDate as any)
+          .toUTC()
+          .toFormat("yyyy-LL-dd"),
+      )
+      .otherwise(() => "-")
     return [
       {
         label: "分析日期",
-        value: match(
-          pipe(
-            result[currentScanId],
-            O.fromNullable,
-            O.map((s) => s.AnalysisDate.toString()),
-            O.map(S.isNotEmpty),
-            O.getWithDefault(false),
-          ),
-        )
-          .with(true, () =>
-            DateTime.local(result[currentScanId]?.AnalysisDate as any)
-              .toUTC()
-              .toFormat("yyyy-LL-dd"),
-          )
-          .otherwise(() => "-"),
+        value: analysisDate,
       },
       {
         label: "分析医师",
@@ -109,7 +108,7 @@ export const Params: FC<{
         value: getTissueFat() + "（cm）",
       },
     ]
-  }, [scan])
+  }, [scan, result, currentScanId])
 
   const operatorListOptions = useMemo(() => {
     return pipe(
@@ -121,6 +120,10 @@ export const Params: FC<{
       O.getWithDefault([] as { value: string; label: string }[]),
       F.toMutable,
     )
+  }, [operatorList])
+
+  useEffect(() => {
+    if (operatorList[0]) setAnalysisOperatorId(operatorList[0]?.id)
   }, [operatorList])
 
   return (
