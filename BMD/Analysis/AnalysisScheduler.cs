@@ -55,6 +55,12 @@ public class AnalysisScheduler
         _analysisStates.TryGetValue(scanId, out var state);
         return state;
     }
+    
+    // todo: need a stop running analysis method
+    public void RemoveCachedStateByScanId(Guid scanId)
+    {
+        _analysisStates.TryRemove(scanId, out _);
+    }
 
     public async Task<bool> StartAnalysis(AnalysisRequest request)
     {

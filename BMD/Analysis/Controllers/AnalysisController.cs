@@ -226,6 +226,7 @@ public class AnalysisController: ControllerBase
                 select new { image, affine, sha };
             var imageMeta = await query.SingleAsync(token);
             var imageId = imageMeta.image.Id;
+            Console.WriteLine($"image id: {imageId}");
             
             // 参考 StartParamAnalysis 方法中的方式，通过MessagePack读取到对应的值，将其插入到数据库中
             var saveReq = await MessagePackSerializer.DeserializeAsync<SaveAysResultReq>(Request.Body,
@@ -249,13 +250,23 @@ public class AnalysisController: ControllerBase
                     .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
                 var storeDir = new DirectoryInfo(storePath);
                 
+                Console.WriteLine($"mask id: {maskImage.Id}");
                 // delete previous mask first
                 var hasPreviousMask = await _db.Image.ImageMasks.AnyAsync(m => m.MaskId == saveReq.ImageMask.MaskId, token);
                 if (hasPreviousMask)
                 {
-                     var imageManager = LocalStorage.Image.storageManager(
-                        new IStorage.StorageManagerEnvironment(dB: _db, storageDirectory: storeDir));
-                     await imageManager.Delete.DeleteByIdAsync(saveReq.ImageMask.MaskId, token);
+                    Console.WriteLine("has previous mask");
+                    try
+                    {
+                         var imageManager = LocalStorage.Image.storageManager(
+                            new IStorage.StorageManagerEnvironment(dB: _db, storageDirectory: storeDir));
+                         await imageManager.Delete.DeleteByIdAsync(saveReq.ImageMask.MaskId, token);
+                    }
+                    catch (Exception e)
+                    {
+                        _logger.LogWarning("delete previous mask error");
+                    }
+                    Console.WriteLine("previous mask deleted");
                 }
                 
                 var localStorage = new LocalStorage.LocalStorage(
@@ -351,9 +362,9 @@ public class AnalysisController: ControllerBase
     
     // 结束分析
     [HttpPost("{analysisId:guid}/scan/{scanId:guid}/finish")]
-    public async Task EndAnalysis(Guid scanId, Guid analysisId, string scanType, CancellationToken token)
+    public async Task EndAnalysis(Guid scanId, Guid analysisId, CancellationToken token)
     {
-        //todo: end analysis process
+        _analysisScheduler.RemoveCachedStateByScanId(scanId);
     }
 
     private T _InnerGetDetailFullReq<T>(Guid patientId, Guid studyId, Guid scanId, Guid aysId, BmdAndCompositionImage image) where T: AnalysisRequest, new()

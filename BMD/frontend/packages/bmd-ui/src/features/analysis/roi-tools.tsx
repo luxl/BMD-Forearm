@@ -244,7 +244,7 @@ export const RoiTools: FC<{
     if (S.isEmpty(analysisOperatorId)) return message.info("请选择分析医师")
     for (let v of stepList) {
       if (allScanAysResult[v.id]) {
-        saveScanAnalysisResult(currentScanId).then((r) => {
+        saveScanAnalysisResult(v.id).then((r) => {
           if (O.isNone(r)) {
             message.error(v.title + "保存失败", 3)
           } else {
