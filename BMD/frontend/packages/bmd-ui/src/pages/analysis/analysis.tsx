@@ -15,6 +15,7 @@ import {
   ValueState,
   resetAnalysisAtom,
 } from "@atoms/analysis/analysis-atom"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom.ts"
 import { ImageData, ProtocolType } from "@atoms/study/protocol-scan-atom"
 import { OperatorAtom } from "@atoms/user-atom.ts"
 import { CurrentAnalysis } from "@features/analysis/current-analysis"
@@ -31,7 +32,6 @@ import {
   AnalysisState,
   AnalysisStateSchema,
 } from "@schema/analysis/analysis-state-schema.ts"
-import { ProtocolItem } from "@schema/protocol/protocol-schema"
 import { ScanItem } from "@schema/protocol/scan-schema"
 import style from "@styles/pages/analysis/create-analysis.module.scss"
 import { Spin, message } from "antd"
@@ -43,7 +43,6 @@ import { EMPTY, from, of, switchMap } from "rxjs"
 import { match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
-import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom.ts"
 
 const CurrentView: FC<{ scanId: string; image: ImageState | undefined }> = ({
   scanId,
@@ -398,7 +397,13 @@ export const Analysis: FC<{
       stepList.map((s: any) => {
         if (s.id) {
           setCurrentScanIsAnalysed((prev) =>
-            pipe(prev, D.set(currentScanId, selectedPatientIds?.isAnalysed)),
+            pipe(
+              prev,
+              D.set(
+                s.id,
+                selectedPatientIds?.isAnalysed === true ? true : false,
+              ),
+            ),
           )
         }
       })

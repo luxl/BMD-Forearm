@@ -297,11 +297,21 @@ export const RoiTools: FC<{
       currentScanIsAnalysed[currentScanId] === false &&
       analysisOperatorId
     ) {
-      console.log("first saved")
-      saveAnalysis()
-      setCurrentScanIsAnalysed((prev) => pipe(prev, D.set(currentScanId, true)))
+      saveScanAnalysisResult(currentScanId)
+        .then(() => {
+          setCurrentScanIsAnalysed((prev) =>
+            pipe(prev, D.set(currentScanId, true)),
+          )
+          console.log("first saved")
+        })
+        .catch((err) => console.log("first saved error" + err.msg))
     }
-  }, [allRoi, selectedPatientIds, analysisOperatorId])
+  }, [
+    allRoi[currentScanId],
+    currentScanIsAnalysed,
+    currentScanId,
+    analysisOperatorId,
+  ])
 
   const cancelTitle = useMemo(() => {
     return match(allMask[currentScanId]?.EditState)
@@ -311,6 +321,7 @@ export const RoiTools: FC<{
   }, [allMask[currentScanId]?.EditState, currentScanId])
 
   const onCancel = () => {
+    setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
     setLocation("/patient-list")
   }
 
@@ -328,6 +339,7 @@ export const RoiTools: FC<{
         setTimeout(() => setLocation("/report/" + studyId), 1500)
       })
       .otherwise(() => {
+        setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
         setIsToReport(false)
         setLocation("/report/" + studyId)
       })
