@@ -68,7 +68,7 @@ export const PatientRecords: FC<{}> = () => {
   }
 
   useEffect(() => {
-    getStudyList(currentPage, 10)
+    getStudyList(1, 10)
       .then((data) => {
         const x = pipe(
           data.value,
@@ -89,11 +89,12 @@ export const PatientRecords: FC<{}> = () => {
         console.log(err.message)
         message.destroy("study-loading")
       })
-  }, [selectedPatientIds])
+  }, [selectedPatientIds?.patient_id])
 
   const setRowClassName = (record: DataType) => {
     return selectedPatientIds?.study_id === record.id ? "selectedRow" : ""
   }
+
   const onClickRow = (record: DataType) => {
     return {
       onClick: () => {
@@ -269,8 +270,31 @@ export const PatientRecords: FC<{}> = () => {
                   if (select) {
                     select.study_id = null
                   }
-                  setCurrentPage(1)
+                  if (data.length === 1) {
+                    setCurrentPage(1)
+                  }
                   setSelectedPatientIds(Object.assign({}, select))
+                  getStudyList(data.length === 1 ? 1 : currentPage, 10)
+                    .then((data) => {
+                      const x = pipe(
+                        data.value,
+                        A.map((s) => {
+                          return {
+                            key: s.id,
+                            ...s,
+                          }
+                        }),
+                        F.toMutable,
+                      )
+                      setData(x)
+                      setTotalCount(data.totalCount)
+                      setTotalPage(data.totalPage)
+                      message.destroy("study-loading")
+                    })
+                    .catch((err) => {
+                      console.log(err.message)
+                      message.destroy("study-loading")
+                    })
                 } catch (err: any) {
                   message.error("删除失败，" + err.message)
                 }
@@ -315,6 +339,31 @@ export const PatientRecords: FC<{}> = () => {
     )
   }, [studyIds.protocolId])
 
+  const btnList: {
+    label: string
+    need: "studyId" | "patientId"
+    url: string
+  }[] = useMemo(
+    () => [
+      {
+        label: "新建检查",
+        need: "patientId",
+        url: "/inspect",
+      },
+      {
+        label: "查看分析",
+        need: "studyId",
+        url: "/analysis",
+      },
+      {
+        label: "创建报告",
+        need: "studyId",
+        url: "/report",
+      },
+    ],
+    [selectedPatientIds],
+  )
+
   return (
     <div className={style.main}>
       <div className={csn(style.theme, "flex a-center j-between ")}>
@@ -343,7 +392,7 @@ export const PatientRecords: FC<{}> = () => {
                       .with("/report", () =>
                         selectedPatientIds &&
                         selectedPatientIds?.study_id &&
-                        selectedPatientIds?.isAnalysed
+                        selectedPatientIds?.isAnalysed === true
                           ? false
                           : true,
                       )
@@ -430,24 +479,3 @@ export const PatientRecords: FC<{}> = () => {
     </div>
   )
 }
-const btnList: {
-  label: string
-  need: "studyId" | "patientId"
-  url: string
-}[] = [
-  {
-    label: "新建检查",
-    need: "patientId",
-    url: "/inspect",
-  },
-  {
-    label: "查看分析",
-    need: "studyId",
-    url: "/analysis",
-  },
-  {
-    label: "创建报告",
-    need: "studyId",
-    url: "/report",
-  },
-]
