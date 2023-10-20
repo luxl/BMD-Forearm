@@ -416,11 +416,7 @@ export const RoiTools: FC<{
           <SaveIcon />
           保存结果
         </Button>
-        <Button
-          className={style.btn}
-          disabled={currentScanIsAnalysed[currentScanId] === false}
-          onClick={() => setIsToReport(true)}
-        >
+        <Button className={style.btn} onClick={() => setIsToReport(true)}>
           <ReportIcon />
           打印报告
         </Button>
