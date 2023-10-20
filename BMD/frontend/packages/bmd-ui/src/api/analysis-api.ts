@@ -17,6 +17,10 @@ import {
   AnalysisResultSchema,
 } from "@schema/analysis/analysis-result-schema.ts"
 import { encode } from "@msgpack/msgpack"
+import {
+  FractureResultSchema,
+  TenYearFractureRequestSchema,
+} from "@schema/analysis/ten-year-fracture-schema.ts"
 
 const getStatusEndpoint = makeEndpoint({
   method: "get",
@@ -165,6 +169,20 @@ const getFollowUpComparisonEndpoint = makeEndpoint({
   response: FollowUpComparisonHistorySchema,
 })
 
+const calcTenYearFractureRiskEndpoint = makeEndpoint({
+  method: "post",
+  alias: "calcTenYearFractureRisk",
+  path: "/api/analysis/fracture-risk",
+  parameters: [
+    {
+      name: "fracture-risk",
+      type: "Body",
+      schema: TenYearFractureRequestSchema,
+    },
+  ],
+  response: FractureResultSchema,
+})
+
 const analysisApi = makeApi([
   getStatusEndpoint,
   analysisFullEndpoint,
@@ -173,6 +191,7 @@ const analysisApi = makeApi([
   saveAnalysisResultEndpoint,
   finishedAnalysisEndpoint,
   getFollowUpComparisonEndpoint,
+  calcTenYearFractureRiskEndpoint,
 ])
 
 export const analysisApiClient = new Zodios(analysisApi)

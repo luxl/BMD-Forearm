@@ -39,14 +39,16 @@ public class AnalysisController: ControllerBase
     private readonly ImageQueryService _imageQueryService;
     private readonly AnalysisScheduler _analysisScheduler;
     private readonly IConfiguration _config;
+    private readonly TenYearFractureAnalysis _tenYearFractureAnalysis;
 
-    public AnalysisController(BmdDb db, ImageQueryService imageQueryService, AnalysisScheduler analysisScheduler, ILogger<AnalysisController> logger, IConfiguration config)
+    public AnalysisController(BmdDb db, ImageQueryService imageQueryService, AnalysisScheduler analysisScheduler, ILogger<AnalysisController> logger, IConfiguration config, TenYearFractureAnalysis tenYearFractureAnalysis)
     {
         _db = db;
         _imageQueryService = imageQueryService;
         _analysisScheduler = analysisScheduler;
         _logger = logger;
         _config = config;
+        _tenYearFractureAnalysis = tenYearFractureAnalysis;
     }
 
     private async Task<T> _ParseAysReq<T>(Stream stream, CancellationToken token)
@@ -206,6 +208,12 @@ public class AnalysisController: ControllerBase
         };
         var req = await GetParamReqByScan(patientId, studyId, scanId, analysisId, maskAndRoi, scanType, token);
         return await _analysisScheduler.StartAnalysis(req);
+    }
+
+    [HttpPost("fracture-risk")]
+    public async Task<FractureProbability> TenYearFractureAnalysis(FractureAysConfig config)
+    {
+        return await _tenYearFractureAnalysis.CalcFractureProbability(config);
     }
     
     // 保存分析结果(update or insert db, not insert, at most one analysis per scan),
