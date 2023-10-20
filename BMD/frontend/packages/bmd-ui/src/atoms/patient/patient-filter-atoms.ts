@@ -18,7 +18,7 @@ export const PatientFilterAtom = atom<PatientStudyFilter>(
 )
 
 export const RefreshImageManagementPageAtom = atom(
-  null,
+  get => get(RefreshAtom),
   (get, set) => {
     set(RefreshAtom, (prev) => prev + 1)
   }
