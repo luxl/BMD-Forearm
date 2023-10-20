@@ -1,4 +1,5 @@
-﻿using DataModel;
+﻿using BMD.Activation;
+using DataModel;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -14,15 +15,17 @@ public class UserController : ControllerBase
     private readonly SignInManager<UserSchema.IdentityUser> _signInManager;
     private readonly UserManager<UserSchema.IdentityUser> _userManager;
 
-
-    public UserController(SignInManager<UserSchema.IdentityUser> signInManager, UserManager<UserSchema.IdentityUser> userManager)
+    public UserController(
+        SignInManager<UserSchema.IdentityUser> signInManager, 
+        UserManager<UserSchema.IdentityUser> userManager,
+        ActivationService activationService)
     {
         _signInManager = signInManager;
         _userManager = userManager;
         ExternalLogins = _signInManager.GetExternalAuthenticationSchemesAsync().Result.ToList();
     }
-    public List<AuthenticationScheme> ExternalLogins { get; set; }
 
+    public List<AuthenticationScheme> ExternalLogins { get; set; }
 
     [HttpPost("check")]
     public IActionResult Check()
@@ -42,6 +45,8 @@ public class UserController : ControllerBase
         public required string UserName { get; init; }
         public required string Password { get; init; }
     }
+
+
 
     //TODO check user exist
     [HttpPost("register")]
@@ -127,5 +132,7 @@ public class UserController : ControllerBase
         return Ok();
 
     }
+
+
 }
 
