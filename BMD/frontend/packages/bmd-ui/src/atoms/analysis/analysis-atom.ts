@@ -8,11 +8,19 @@ import { MouseEmpowerment } from "@features/image/empowerment/empowerment"
 import { D, F, O, pipe } from "@mobily/ts-belt"
 import { AnalysisResult } from "@schema/analysis/analysis-result-schema"
 import { ImageMask, ImageRoi } from "@schema/analysis/analysis-roi-schema"
-import { AnalysisState } from "@schema/analysis/analysis-state-schema"
+import {
+  AnalysisState,
+  FollowUpComparisonHistoryType,
+} from "@schema/analysis/analysis-state-schema"
 import { PatientStudyItem } from "@schema/patient/patient-item-schema"
 import { RESET, atomWithReset } from "jotai/utils"
 import { atom } from "jotai/vanilla"
 import { date, z } from "zod"
+import { ProtocolItem } from "@schema/protocol/protocol-schema.ts"
+
+export const CurrentProtocolDetailAtom = atomWithReset<ProtocolItem | null>(
+  null,
+)
 
 export const CurrentAnalysisScanIdAtom = atomWithReset("")
 export const CurrentAnalysisScanTypeAtom = atomWithReset<ProtocolType | "">("")
@@ -31,7 +39,7 @@ export const UndoRedoAtom = atomWithReset<{
   version: number
 }>({ state: "none", version: 0 })
 
-export type ValueState = "init" | "changed"
+export type ValueState = "init" | "changed" | "updated" | "saved"
 
 export const RoiAtom = atom<
   Record<string, { ImageRoi: ImageRoi; EditState: ValueState }>
@@ -104,8 +112,12 @@ export const CurrentAysStateAtom = atom((get) => {
   )
 })
 
-export const selectedRowDataAtom = atomWithReset<BMDAnalysisDataType>(D.makeEmpty())
-export const currentAnalysisPatientAtom = atomWithReset<PatientStudyItem>(D.makeEmpty())
+export const selectedRowDataAtom = atomWithReset<BMDAnalysisDataType>(
+  D.makeEmpty(),
+)
+export const currentAnalysisPatientAtom = atomWithReset<PatientStudyItem>(
+  D.makeEmpty(),
+)
 
 export const resetAnalysisAtom = atom(null, (get, set) => {
   set(CurrentAnalysisScanIdAtom, RESET)
@@ -117,5 +129,8 @@ export const resetAnalysisAtom = atom(null, (get, set) => {
   set(selectedRowDataAtom, RESET)
   set(currentAnalysisPatientAtom, RESET)
 })
+
+export const FollowUpComparisonDataAtom =
+  atom<FollowUpComparisonHistoryType | null>(null)
 
 export const TestAtom = atom(1)

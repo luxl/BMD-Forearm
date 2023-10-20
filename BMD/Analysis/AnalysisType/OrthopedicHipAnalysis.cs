@@ -60,7 +60,7 @@ public record OrthopedicHipAysResult : IAnalysisResult
     public new string Kind { get; init; } = ResultKindTypes.OrthopedicHip;
     public Guid AnalysisId { get; init; }
     public BmdTChartResult? BmdTChartResult { get; init; }
-    public StandardGruenBoneDensity StandardGruenBoneDensity { get; init; }
+    public StandardGruenBoneDensity BoneDensity { get; init; }
     public EnhancedGruenBoneDensity EnhancedGruenBoneDensity { get; init; }
     public Orthopedic Orthopedic { get; init; }
     public Infor Infor { get; init; }
@@ -70,6 +70,7 @@ public record OrthopedicHipRoi : IImageRoi
 {
     public new string Kind { get; init; } = RoiKindTypes.OrthopedicHip;
     public Guid RoiId { get; init; }
+    public int LOR { get; init; }
     public Point[] StandardGruen { get; init; }
     public Point[] EnhancedGruen { get; init; }
 }

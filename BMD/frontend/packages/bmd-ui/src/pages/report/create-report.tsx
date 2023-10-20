@@ -3,21 +3,24 @@ import { studyApiClient } from "@api/study-api"
 import {
   CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
+  ReportResultAtom,
 } from "@atoms/report/report-atom"
-import { Info } from "@features/report/info"
+import { PatientInfo } from "@features/report/info"
 import { Preview } from "@features/report/preview"
 import { Template } from "@features/report/template"
+import { O, S, pipe } from "@mobily/ts-belt"
 import style from "@styles/pages/report/report.module.scss"
 import { Spin } from "antd"
 import csn from "classnames"
-import { useAtom } from "jotai"
-import { FC, useEffect, useState } from "react"
+import { useAtom, useSetAtom } from "jotai"
+import { FC, useEffect, useMemo, useState } from "react"
 
 export const Report: FC<{ studyId: string }> = ({ studyId }) => {
   const [currentPatientInfo, setCurrentPatientInfo] = useAtom(
     CurrentPatientInfoAtom,
   )
   const [currentStudyInfo, setCurrentStudyInfo] = useAtom(CurrentStudyInfoAtom)
+  const setReportResult = useSetAtom(ReportResultAtom)
   const [spinning, setSpinning] = useState(true)
 
   useEffect(() => {
@@ -36,18 +39,35 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
       .catch((err) => console.log(err.message))
   }, [studyId])
 
+  const type = useMemo(() => {
+    return pipe(
+      currentStudyInfo,
+      O.fromNullable,
+      O.flatMap((s) => s.protocols),
+      O.flatMap((s) => s.flatMap((v) => v.scans)),
+      O.flatMap((s) => s.flatMap((v) => v?.type)),
+      O.filter((s) => s !== null && s !== undefined),
+    )
+  }, [currentStudyInfo])
+
+  useEffect(() => {
+    return () => {
+      setReportResult({})
+    }
+  }, [])
+
   return (
     <Spin size="large" tip="加载中..." spinning={spinning}>
       <div className={csn(style.main, "flex a-center")}>
         <div className={style.left}>
           <div className={style.info}>
-            <Info />
+            <PatientInfo />
           </div>
-          <Template />
+          <Template type={type ? type.join("") : ""} />
         </div>
         <div className={csn(style.content)}>
           <div className={style.preview}>
-            <Preview />
+            <Preview studyId={studyId} />
           </div>
         </div>
       </div>

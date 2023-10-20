@@ -1,21 +1,24 @@
 import { QuestionCircleOutlined } from "@ant-design/icons"
 import style from "@styles/pages/report/report.module.scss"
-import { Button, Input, InputRef, Modal, Slider } from "antd"
+import { Button, Input, InputRef, Modal, Slider, message } from "antd"
 import csn from "classnames"
-import { FC, useRef, useState } from "react"
+import { FC, useEffect, useRef, useState } from "react"
 import { useReactToPrint } from "react-to-print"
 import { useLocation } from "wouter"
 import { ReportTemplate } from "./print"
+import { OperatorAtom } from "@atoms/user-atom"
+import { useAtomValue } from "jotai"
 
-export const Preview: FC<{}> = () => {
+export const Preview: FC<{ studyId: string }> = ({ studyId }) => {
   const [remarks, setRemarks] = useState("")
   const [signature, setSignature] = useState("")
   const inputRef = useRef<InputRef>(null)
   const [_, setLocation] = useLocation()
   const [loading, setLoading] = useState(false)
   const printRef = useRef<HTMLDivElement>(null)
-  const [zoom, setZoom] = useState(50)
+  const [zoom, setZoom] = useState(1)
   const [open, setOpen] = useState(false)
+  const operator = useAtomValue(OperatorAtom)
 
   const handlePrint = useReactToPrint({
     onBeforePrint: () => {
@@ -25,18 +28,26 @@ export const Preview: FC<{}> = () => {
     onAfterPrint: () => {
       setLoading(false)
     },
+    onPrintError: (e) => {
+      message.info("打印错误，尝试再次打印")
+      console.log(e)
+    },
   })
+  useEffect(() => {
+    if (operator?.name) {
+      let name = operator.name.split("-")[0] || ""
+      setSignature(name)
+    }
+  }, [operator])
 
   return (
     <>
       <div className={style.previewComponent}>
         <div className={style.pageBox}>
-          <div
-            className={style.page}
-            style={{ zoom: zoom / 100 + 0.4, width: zoom + "%" }}
-          >
+          <div className={style.page} style={{ zoom: zoom }}>
             <div className={style.pageContent}>
               <ReportTemplate
+                studyId={studyId}
                 loading={loading}
                 printRef={printRef}
                 params={{ remarks, signature }}
@@ -66,19 +77,20 @@ export const Preview: FC<{}> = () => {
         </div>
         <div className={csn(style.sliderBox, "flex a-center")}>
           <div className={style.title}>比例</div>
-          <div className={style.desc}>{zoom}%</div>
+          <div className={style.desc}>{((zoom - 0.8) * 100).toFixed(0)}%</div>
           <Slider
             className={style.slider}
             value={zoom}
-            max={100}
-            min={40}
-            step={10}
+            max={1.6}
+            min={1}
+            step={0.1}
+            tooltip={{ formatter: null }}
             onChange={(e) => setZoom(e)}
           />
           <Button
             className={style.btn}
             type="primary"
-            onClick={() => setZoom(50)}
+            onClick={() => setZoom(1)}
           >
             重置
           </Button>
@@ -89,7 +101,7 @@ export const Preview: FC<{}> = () => {
             size="large"
             className={csn(style.btn, style.previewBtn)}
             onClick={() => {
-              setOpen(true)
+              setLocation("/patient-list")
             }}
           >
             退出

@@ -69,6 +69,7 @@ export const SelectedPatientStudySchema = z.object({
   patient_id: z.string().uuid().nullable(),
   study_id: z.string().uuid().nullable(),
   protocol_id: z.string().uuid().nullable(),
+  isAnalysed: z.boolean().nullable()
 })
 export type SelectedPatientStudy = z.infer<typeof SelectedPatientStudySchema>
 

@@ -1,33 +1,29 @@
+import {
+  CurrentAnalysisScanIdAtom,
+  ScanAnalysisResultAtom,
+} from "@atoms/analysis/analysis-atom"
 import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
-import { F, O, pipe } from "@mobily/ts-belt"
+import { F, O, S, pipe } from "@mobily/ts-belt"
 import { ScanItem } from "@schema/protocol/scan-schema"
 import style from "@styles/features/analysis/params.module.scss"
 import { Select } from "antd"
 import csn from "classnames"
-import { useAtom, useAtomValue } from "jotai"
+import { useAtomValue } from "jotai"
 import { DateTime } from "luxon"
-import { FC, useEffect, useMemo, useState } from "react"
+import { FC, useEffect, useMemo } from "react"
+import { match } from "ts-pattern"
 
 const { Option } = Select
 
-export const Params: FC<{ scan: ScanItem }> = ({ scan }) => {
-  const [dateTime, setDateTime] = useState(DateTime.now())
+export const Params: FC<{
+  scan: ScanItem
+  analysisOperatorId: string
+  setAnalysisOperatorId: (id: string) => void
+}> = ({ scan, analysisOperatorId, setAnalysisOperatorId }) => {
   const operatorList = useAtomValue(OperatorListAtom)
-  const [operatorId, setOperatorId] = useState("")
   const operator = useAtomValue(OperatorAtom)
-
-  useEffect(() => {
-    operator?.id && setOperatorId(operator.id)
-  }, [operator])
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setDateTime(DateTime.now())
-    }, 1000)
-    return () => {
-      clearInterval(timer)
-    }
-  }, [dateTime])
+  const result = useAtomValue(ScanAnalysisResultAtom)
+  const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
 
   const getThickness = () => {
     return 19.0
@@ -79,10 +75,25 @@ export const Params: FC<{ scan: ScanItem }> = ({ scan }) => {
     label: string
     value: string
   }[] = useMemo(() => {
+    const analysisDate = match(
+      pipe(
+        result[currentScanId],
+        O.fromNullable,
+        O.map((s) => s.AnalysisDate.toString()),
+        O.map(S.isNotEmpty),
+        O.getWithDefault(false),
+      ),
+    )
+      .with(true, () =>
+        DateTime.local(result[currentScanId]?.AnalysisDate as any)
+          .toUTC()
+          .toFormat("yyyy-LL-dd"),
+      )
+      .otherwise(() => "-")
     return [
       {
         label: "分析日期",
-        value: dateTime.toFormat("yyyy-LL-dd HH:mm:ss "),
+        value: analysisDate,
       },
       {
         label: "分析医师",
@@ -97,7 +108,7 @@ export const Params: FC<{ scan: ScanItem }> = ({ scan }) => {
         value: getTissueFat() + "（cm）",
       },
     ]
-  }, [scan, dateTime])
+  }, [scan, result, currentScanId])
 
   const operatorListOptions = useMemo(() => {
     return pipe(
@@ -109,6 +120,10 @@ export const Params: FC<{ scan: ScanItem }> = ({ scan }) => {
       O.getWithDefault([] as { value: string; label: string }[]),
       F.toMutable,
     )
+  }, [operatorList])
+
+  useEffect(() => {
+    if (operatorList[0]) setAnalysisOperatorId(operatorList[0]?.id)
   }, [operatorList])
 
   return (
@@ -139,9 +154,9 @@ export const Params: FC<{ scan: ScanItem }> = ({ scan }) => {
                     <div className={style.desc}>
                       <Select
                         placeholder="请选择医生"
-                        value={operatorId}
+                        value={analysisOperatorId}
                         style={{ width: 120 }}
-                        onChange={(e) => setOperatorId(e)}
+                        onChange={(e) => setAnalysisOperatorId(e)}
                         options={operatorListOptions}
                       />
                     </div>

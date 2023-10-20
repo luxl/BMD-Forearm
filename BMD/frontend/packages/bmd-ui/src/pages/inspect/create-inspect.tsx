@@ -169,11 +169,11 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       protocolList,
       A.filter(
         (v) =>
-          v.scans.flatMap((s) => s.scan.scanType).join("With") === types ||
+          v.scans.flatMap((s) => s.scan.scanType).join("") === types ||
           v.scans
             .flatMap((s) => s.scan.scanType)
             .reverse()
-            .join("With") === types,
+            .join("") === types,
       ),
     )
     if (protocol[0]) {
@@ -212,16 +212,23 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                         A.filter((s) => s !== null),
                         F.toMutable,
                       )
-                      match([list.join("With")])
+                      match([list.join("")])
                         .with(
-                          ["OrthostaticSpineWithLeftFemur"],
-                          ["LeftFemurWithOrthostaticSpine"],
+                          ["OrthostaticSpineLeftFemur"],
+                          ["LeftFemurOrthostaticSpine"],
                           () => {
-                            setProtocolType("LeftFemurWithOrthostaticSpine")
+                            setProtocolType("LeftFemurOrthostaticSpine")
+                          },
+                        )
+                        .with(
+                          ["RightFemurLeftFemur"],
+                          ["LeftFemurRightFemur"],
+                          () => {
+                            setProtocolType("LeftFemurRightFemur")
                           },
                         )
                         .otherwise(() => {
-                          setProtocolType(list.join("With"))
+                          setProtocolType(list.join(""))
                         })
                       setProtocolId(v.id)
                     }}
@@ -235,7 +242,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                         .with("FullBody", () => <FullBodyIcon />)
                         .with("SmallAnimal", () => <SmallAnimalIcon />)
                         .with("Forearm", () => <ForearmIcon />)
-                        .with("BiFemur", () => <BiFemurIcon />)
+                        .with("LeftFemurRightFemur", () => <BiFemurIcon />)
                         .with("Hand", () => <HandIcon />)
                         .with("OrthopedicHip", () => <OrthopedicHipIcon />)
                         .with("OrthostaticSpine", () => (
@@ -244,7 +251,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                         .with("AtypicalFemurFracture", () => (
                           <AtypicalFemurFractureIcon />
                         ))
-                        .with("LeftFemurWithOrthostaticSpine", () => (
+                        .with("LeftFemurOrthostaticSpine", () => (
                           <LeftFemurIcon />
                         ))
                         .otherwise(() => (
@@ -416,7 +423,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                   })
                   .catch((err) => {
                     console.log(err.message)
-                    message.error("添加失败：" + err.message)
+                    message.error("绑定检查失败：" + err.message)
                   })
               }}
             >

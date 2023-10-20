@@ -6,15 +6,18 @@ import {
   CurrentAnalysisScanTypeAtom,
   CurrentAysStateAtom,
   CurrentMaskAtom,
+  CurrentProtocolDetailAtom,
   CurrentRoiAtom,
   MaskAtom,
   ResultAtom,
   RoiAtom,
   ScanAnalysisResultAtom,
+  ValueState,
   resetAnalysisAtom,
-  TestAtom,
 } from "@atoms/analysis/analysis-atom"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom.ts"
 import { ImageData, ProtocolType } from "@atoms/study/protocol-scan-atom"
+import { OperatorAtom } from "@atoms/user-atom.ts"
 import { CurrentAnalysis } from "@features/analysis/current-analysis"
 import { CurrentImage } from "@features/analysis/current-image"
 import { Params } from "@features/analysis/params"
@@ -24,11 +27,11 @@ import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
 import { StudyInformation } from "@features/inspect/study-information"
 import { A, AO, D, F, O, pipe } from "@mobily/ts-belt"
+import { ImageMask, ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
 import {
   AnalysisState,
   AnalysisStateSchema,
 } from "@schema/analysis/analysis-state-schema.ts"
-import { ProtocolItem } from "@schema/protocol/protocol-schema"
 import { ScanItem } from "@schema/protocol/scan-schema"
 import style from "@styles/pages/analysis/create-analysis.module.scss"
 import { Spin, message } from "antd"
@@ -40,7 +43,6 @@ import { EMPTY, from, of, switchMap } from "rxjs"
 import { match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
-import { ImageMask, ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
 
 const CurrentView: FC<{ scanId: string; image: ImageState | undefined }> = ({
   scanId,
@@ -74,14 +76,13 @@ const ListenAysState: FC<{
   protocolId: string
 }> = ({ patientId, studyId, protocolId }) => {
   const analysisState$ = useServerEventsR("analysis-state", AnalysisStateSchema)
-  const [protocolDetail, setProtocolDetail] = useState<ProtocolItem>()
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
-  const [, setRoi] = useAtom(RoiAtom)
-  const [, setMask] = useAtom(MaskAtom)
-  const [, setResult] = useAtom(ResultAtom)
+  const [Roi, setRoi] = useAtom(RoiAtom)
+  const [Mask, setMask] = useAtom(MaskAtom)
+  const [Result, setResult] = useAtom(ResultAtom)
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
   const currentAysState = useAtomValue(CurrentAysStateAtom)
@@ -142,14 +143,19 @@ const ListenAysState: FC<{
 
   // set roi, mask or result according to analysis state
   const updateResultByAysState = (item: AnalysisState) => {
-    const initRoiMask = (roi: ImageRoi | null, mask: ImageMask | null) => {
+    const initRoiMask = (
+      roi: ImageRoi | null,
+      mask: ImageMask | null,
+      RoiEditState?: ValueState,
+      MaskEditState?: ValueState,
+    ) => {
       if (roi) {
         setRoi((prev) =>
           pipe(
             prev,
             D.set(currentScanId, {
               ImageRoi: roi,
-              EditState: "init",
+              EditState: RoiEditState ? RoiEditState : "init",
             }),
           ),
         )
@@ -160,7 +166,7 @@ const ListenAysState: FC<{
             prev,
             D.set(currentScanId, {
               ImageMask: mask,
-              EditState: "init",
+              EditState: MaskEditState ? MaskEditState : "init",
             }),
           ),
         )
@@ -177,9 +183,19 @@ const ListenAysState: FC<{
         initRoiMask(vv.ImageRoi, vv.ImageMask)
       })
       .with({ Kind: "roi-ays-ok" }, (vv) => {
+        if (Roi[currentScanId]?.EditState === "changed") {
+          initRoiMask(vv.ImageRoi, vv.ImageMask, "updated")
+        }
         initRoiMask(vv.ImageRoi, vv.ImageMask)
       })
       .with({ Kind: "params-ays-ok" }, (vv) => {
+        if (Mask[currentScanId]?.EditState === "changed") {
+          initRoiMask(vv.ImageRoi, vv.ImageMask, "init", "updated")
+        }
+        // init roi and mask if not exist
+        if (!Roi[currentScanId]) {
+          initRoiMask(vv.ImageRoi, vv.ImageMask)
+        }
         setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
       })
       .with(
@@ -196,6 +212,7 @@ const ListenAysState: FC<{
   }
 
   // Backend push data
+
   useEffect(() => {
     const sub = analysisState$.subscribe({
       next(v) {
@@ -205,11 +222,15 @@ const ListenAysState: FC<{
           .with("roi-ays-ok", () => {
             submitParam()
           })
+          .with("params-ays-ok", () => {
+            message.destroy("renal-analyzing")
+            message.success("提交分析成功")
+          })
           .otherwise(() => {})
       },
     })
     return () => sub.unsubscribe()
-  }, [analysisState$, currentScanId])
+  }, [analysisState$, currentScanId, Mask, Roi])
 
   // kind is roi-ays-ok, submit param
   const submitParam = () => {
@@ -262,7 +283,7 @@ export const Analysis: FC<{
   studyId: string
   protocolId: string
 }> = ({ patientId, studyId, protocolId }) => {
-  const [protocolDetail, setProtocolDetail] = useState<ProtocolItem>()
+  const [protocolDetail, setProtocolDetail] = useAtom(CurrentProtocolDetailAtom)
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
@@ -272,6 +293,16 @@ export const Analysis: FC<{
   )
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
   const reset = useSetAtom(resetAnalysisAtom)
+  const operator = useAtomValue(OperatorAtom)
+  const [analysisOperatorId, setAnalysisOperatorId] = useState("")
+  const selectedPatientIds = useAtomValue(SelectedPatientStudyAtom)
+  const [currentScanIsAnalysed, setCurrentScanIsAnalysed] = useState<
+    Record<string, boolean>
+  >(D.makeEmpty())
+
+  useEffect(() => {
+    if (operator?.id) setAnalysisOperatorId(operator.id)
+  }, [operator])
 
   useEffect(() => {
     const getProtocolDetail = async () => {
@@ -361,6 +392,24 @@ export const Analysis: FC<{
     )
   }, [protocolDetail, currentScanId])
 
+  useEffect(() => {
+    if (selectedPatientIds) {
+      stepList.map((s: any) => {
+        if (s.id) {
+          setCurrentScanIsAnalysed((prev) =>
+            pipe(
+              prev,
+              D.set(
+                s.id,
+                selectedPatientIds?.isAnalysed === true ? true : false,
+              ),
+            ),
+          )
+        }
+      })
+    }
+  }, [stepList])
+
   const scan = useMemo(() => {
     return pipe(
       protocolDetail,
@@ -375,9 +424,6 @@ export const Analysis: FC<{
       F.toMutable,
     )
   }, [protocolDetail, currentScanId])
-
-  // const test = useAtomValue(TestAtom)
-  console.log("analysis page refreshed")
 
   return (
     <Spin size="large" tip="加载中..." spinning={!protocolDetail}>
@@ -398,7 +444,11 @@ export const Analysis: FC<{
             </div>
           </div>
           <div className={style.params}>
-            <Params scan={scan as ScanItem} />
+            <Params
+              scan={scan as ScanItem}
+              analysisOperatorId={analysisOperatorId}
+              setAnalysisOperatorId={setAnalysisOperatorId}
+            />
           </div>
         </div>
         <div className={style.content}>
@@ -421,13 +471,6 @@ export const Analysis: FC<{
                   </div>
                 )
               })}
-
-              {/* <CurrentImage
-                scanId={currentScanId}
-                image={image}
-                tileAffine={tileAffine}
-                tileEnableOptions={{ roi: true, modify: true }}
-              /> */}
             </div>
             <div className={style.followUp}>
               <CurrentAnalysis
@@ -438,7 +481,14 @@ export const Analysis: FC<{
             </div>
           </div>
           <div className={style.control}>
-            <RoiTools studyId={studyId} patientId={patientId} />
+            <RoiTools
+              setCurrentScanIsAnalysed={setCurrentScanIsAnalysed}
+              currentScanIsAnalysed={currentScanIsAnalysed}
+              studyId={studyId}
+              patientId={patientId}
+              analysisOperatorId={analysisOperatorId}
+              stepList={stepList as ScanStepItem[]}
+            />
           </div>
         </div>
       </div>

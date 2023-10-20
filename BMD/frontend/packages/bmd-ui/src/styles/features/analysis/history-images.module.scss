@@ -1,9 +1,10 @@
 @import "../../global/colors.scss";
 .main {
   height: 100%;
+  width: 100%;
   .left {
     position: relative;
-    height: 5.6rem;
+    height: 5.5rem;
     overflow: hidden;
     transition: all 0.2s linear;
     border-bottom: 1px solid #e7e7e7;
@@ -26,6 +27,7 @@
         flex: 1;
         overflow: auto;
         max-height: calc(100vh - 57rem);
+        border-right: 1px solid #e7e7e7;
         .scanName {
           width: 15rem;
           .icon {
@@ -37,16 +39,41 @@
         }
       }
       .hiddenScrollbar {
-        max-height: 5.4rem;
+        max-height: 5.5rem;
       }
     }
     .btn {
-      height: 5.4rem;
-      width: 5.4rem;
+      height: 5.5rem;
+      width: 5.5rem;
+    }
+  }
+  .select {
+    position: absolute;
+    width: calc(100% - 5.5rem);
+    height: 5.4rem;
+    left: 0;
+    top: 0;
+    background: white;
+    z-index: 11;
+    font-size: 1.4rem;
+    background: $lightMain;
+    border-right: 1px solid #e7e7e7;
+    .selectItem {
+      padding: 16px 16px;
+      flex: 1;
+      &:first-child {
+        min-width: 159.58px;
+      }
+      .icon {
+        margin-right: 0.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
     }
   }
   .image {
-    height: calc(100% - 5.4rem);
+    height: calc(100% - 2rem);
     .empty {
       height: 100%;
       display: flex;
