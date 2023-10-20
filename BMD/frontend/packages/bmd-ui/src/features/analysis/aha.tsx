@@ -101,25 +101,43 @@ export const AHA: FC<{}> = () => {
           value: r.AHA.MechanicalAnalysis.CSMI + "",
         },
         { label: "股骨颈横截面面积", value: r.AHA.MechanicalAnalysis.CSA + "" },
-        { label: "d1", value: r.AHA.MechanicalAnalysis.D1 + "" },
-        { label: "d2", value: r.AHA.MechanicalAnalysis.D2 + "" },
-        { label: "d3", value: r.AHA.MechanicalAnalysis.D3 + "" },
-        { label: "y", value: r.AHA.MechanicalAnalysis.Y + "" },
-        { label: "α", value: r.AHA.MechanicalAnalysis.Alpha + "" },
-        { label: "θ", value: r.AHA.MechanicalAnalysis.Theta + "" },
+        { label: "d1", value: r.AHA.MechanicalAnalysis.D1 + "mm" },
+        { label: "d2", value: r.AHA.MechanicalAnalysis.D2 + "mm" },
+        { label: "d3", value: r.AHA.MechanicalAnalysis.D3 + "mm" },
+        { label: "y", value: r.AHA.MechanicalAnalysis.Y + "mm" },
+        { label: "α", value: r.AHA.MechanicalAnalysis.Alpha + "deg" },
+        { label: "θ", value: r.AHA.MechanicalAnalysis.Theta + "deg" },
       ])
       setHipGeometry([
-        { label: "颈皮质宽度", value: "" },
-        { label: "颈皮质比率", value: "" },
-        { label: "距骨皮质宽度", value: "" },
-        { label: "距骨皮质比率", value: "" },
-        { label: "股骨干皮质宽度", value: "" },
-        { label: "股骨干皮质比率", value: "" },
+        {
+          label: "颈皮质宽度",
+          value: r.AHA.HipGeometry
+            ? r.AHA.HipGeometry.NeckCorticalBoneWidth + ""
+            : "",
+        },
+        {
+          label: "颈皮质比率",
+          value: r.AHA.HipGeometry
+            ? r.AHA.HipGeometry.NeckCorticalBoneRatio + ""
+            : "",
+        },
+        {
+          label: "股骨干皮质宽度",
+          value: r.AHA.HipGeometry
+            ? r.AHA.HipGeometry.ShaftCorticalBoneWidth + "mm"
+            : "",
+        },
+        {
+          label: "股骨干皮质比率",
+          value: r.AHA.HipGeometry
+            ? r.AHA.HipGeometry.ShaftCorticalBoneRatio + "%"
+            : "",
+        },
         {
           label: "股骨干与颈之间角度",
-          value: r.AHA.MechanicalAnalysis.Theta + "",
+          value: r.AHA.MechanicalAnalysis.Theta + "deg",
         },
-        { label: "股骨颈最小宽度", value: r.AHA.FemoralNeckMinWidth + "" },
+        { label: "股骨颈最小宽度", value: r.AHA.FemoralNeckMinWidth + "mm" },
       ])
     }
   }, [result, currentScanId])
@@ -193,7 +211,7 @@ export const AHA: FC<{}> = () => {
             </div>
           </div>
         </div>
-        <div className={csn(style.group, "flex a-center")}>
+        <div className={csn(style.group, "flex")}>
           <div className={style.itemBox}>
             <div className={style.title}>
               强度指数：{r && r.AHA && r.AHA.MechanicalAnalysis.MechanicalIndex}
