@@ -1,3 +1,5 @@
+using BMD.Analysis.AnalysisType;
+
 namespace BMD.Analysis;
 
 public static class Extension
@@ -7,6 +9,7 @@ public static class Extension
         services.AddSingleton<AnalysisScheduler>();
         services.AddSingleton<AnalysisStatePusher>();
         services.AddSingleton<AnalysisCmdRunner>();
+        services.AddScoped<TenYearFractureAnalysis>();
         return services;
     }
 }
