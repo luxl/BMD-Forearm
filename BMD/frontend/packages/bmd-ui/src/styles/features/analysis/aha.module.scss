@@ -67,7 +67,6 @@
     color: rgba(0, 0, 0, 0.9);
     .group {
       margin-bottom: 1.6rem;
-      border-left: 1px solid#E7E7E7;
       &:last-child {
         margin-bottom: 0;
       }
@@ -76,17 +75,15 @@
         text-align: center;
         &.marginLeft {
           margin-left: 1.6rem;
-          border-left: 1px solid#E7E7E7;
         }
         .title {
           background: #e3f9e9;
           height: 3.8rem;
           line-height: 3.8rem;
-          border-bottom: 1px solid#E7E7E7;
-          border-right: 1px solid#E7E7E7;
-          border-top: 1px solid#E7E7E7;
+          border: 1px solid#E7E7E7;
         }
         .subItem {
+          border-left: 1px solid#E7E7E7;
           .item {
             flex: 1;
             .label,

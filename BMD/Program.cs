@@ -1,4 +1,5 @@
 using BMD;
+using BMD.Activation;
 using BMD.Analysis;
 using BMD.Cache;
 using BMD.DeviceControl;
@@ -185,7 +186,7 @@ builder.Services.ConfigureApplicationCookie(options =>
             return Task.FromResult(0);
         },
         OnRedirectToLogin = context =>
-        {
+        {  
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
             return Task.FromResult(0);
         }
@@ -193,6 +194,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
     options.SlidingExpiration = true;
 });
+
 
 builder.Services.AddSingleton<InitialCheck>();
 
@@ -202,8 +204,10 @@ builder.Services.AddScanControlService();
 builder.Services.AddReconService();
 builder.Services.AddImageQueryService();
 builder.Services.AddAnalysisService();
+builder.Services.AddActivationService();
 
 builder.Services.AddSingleton<ImageFormatTransformService>();
+
 // signalR
 builder.Services.AddSignalR().AddMessagePackProtocol(options =>
 {
@@ -285,6 +289,7 @@ app.Services.GetService<ImagePusher>();
 app.Services.GetService<ScanEventPusher>();
 app.Services.GetService<ScanDataHandler>();
 app.Services.GetService<AnalysisStatePusher>();
+app.Services.InitActivationService();
 
 app.MapControllers().RequireAuthorization();
 

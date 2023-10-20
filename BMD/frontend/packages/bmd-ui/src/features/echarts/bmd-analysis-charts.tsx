@@ -91,13 +91,6 @@ export const BMDAnalysisCharts: FC<{
       .otherwise(() => 0)
   }, [patient])
 
-  const type = pipe(
-    result[currentScanId],
-    O.fromNullable,
-    O.flatMap(D.get("Kind")),
-    F.toMutable,
-  )
-
   let difference = useMemo(() => {
     return bmd && bmd.BMD[1] && bmd.BMD[0] ? bmd.BMD[1] - bmd.BMD[0] : 0
   }, [bmd])
@@ -305,7 +298,7 @@ export const BMDAnalysisCharts: FC<{
         },
       ],
     }
-  }, [row])
+  }, [row, age])
 
   useEffect(() => {
     let chart: echarts.ECharts | undefined
@@ -327,7 +320,7 @@ export const BMDAnalysisCharts: FC<{
       const chart = echarts.getInstanceByDom(chartRef.current)
       if (chart) chart.setOption(option)
     }
-  }, [option, height, width])
+  }, [option, height, width, row])
 
   return (
     <div
