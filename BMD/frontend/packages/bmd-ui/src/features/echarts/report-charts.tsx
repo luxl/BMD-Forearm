@@ -352,7 +352,7 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
               data: [scanBmd ? [age, scanBmd] : []],
               color: "#2563A5",
               symbol: "image://" + IconImg,
-              symbolSize: 8,
+              symbolSize: 8.5,
             },
           ],
         }
