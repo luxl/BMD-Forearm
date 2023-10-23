@@ -19,9 +19,15 @@ public class SystemController : ControllerBase
     {
         _activationService = activationService;
     }
+    [HttpGet("test-a")]
+    [ActivationAuthorization(AdvanceFunctionality.A)]
+    public IActionResult TestA()
+    {
+        return Ok();
+    }
 
     [HttpGet("test")]
-    [Authorize(Policy = "ActivatedOnly")]
+    [ActivationAuthorization]
     public IActionResult Test()
     {
         return Ok();

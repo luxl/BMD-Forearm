@@ -79,9 +79,10 @@ namespace DataModel
 			[Column("system_version"		, CanBeNull = false                     )] public required string SystemVersion			{ get; set; } = null!; // text
             [Column("product_serial_number"	, CanBeNull = false						)] public required string ProductSerialNumber	{ get; set; } = null!; // text
             [Column("product_unique_number" , CanBeNull = false						)] public required Guid ProductUniqueNumber { get; set; } // uuid
+			[Column("system_activation_secure_time_record", CanBeNull = false)] public DateTimeOffset SystemActivationSecureTimeRecord { get; set; }
 
-            [Column("activation_code"		, CanBeNull = true						)] public string?		  ActivationCode		{ get; set; }		   // text
-        }
+            [Column("activation_code"		, CanBeNull = true						)] public string?		  ActivationCode		{ get; set; }          // text            
+		}
 
         [Table("report_template_setting", Schema = "system")]
 		public class ReportTemplateSetting

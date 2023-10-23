@@ -86,6 +86,10 @@ namespace BMD.Activation
         //Return a hardware identifier
         private static string identifier(string wmiClass, string wmiProperty)
         {
+            if (OperatingSystem.IsWindows() is false)
+            {
+                return Guid.Empty.ToString();
+            }
             string result = "";
             System.Management.ManagementClass mc = new System.Management.ManagementClass(wmiClass);
             System.Management.ManagementObjectCollection moc = mc.GetInstances();

@@ -5,7 +5,9 @@ using Microsoft.IdentityModel.Tokens;
 using STAN.Client;
 using System.IdentityModel.Tokens.Jwt;
 using System.Management;
+using System.Reflection;
 using System.Security.Cryptography;
+using System.Text;
 
 namespace BMD.Activation
 {
@@ -14,11 +16,11 @@ namespace BMD.Activation
         private readonly IServiceProvider _service;
         public static ActivationStatus Status { get; private set; } = new();
 
-        private readonly string publicKeyFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Activation", "rsa.pem.pub");
 
         public ActivationService(IServiceProvider service)
         {
             _service = service;
+
             CheckActivationHourly();
         }
 
@@ -27,7 +29,19 @@ namespace BMD.Activation
             return Task.Run(async delegate {
                 while(true)
                 {
+                    var db = _service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+
+                    var systemInfo = await db.System.Infos.SingleAsync();
+
+                    if(systemInfo.SystemActivationSecureTimeRecord < DateTimeOffset.Now)
+                    {
+                        systemInfo.SystemActivationSecureTimeRecord = DateTimeOffset.Now;
+                        await db.UpdateAsync(systemInfo);
+                    }
+                    await db.DisposeAsync();
+
                     await CheckActivationStatus();
+
                     Thread.Sleep(TimeSpan.FromHours(1));
                 }
             });
@@ -51,6 +65,19 @@ namespace BMD.Activation
             await db.UpdateAsync(info);
         }
 
+        public ActivationStatus BuildActivationStatus(ActivationState state, JwtSecurityToken token, SystemSchema.Info info, List<AdvanceFunctionality> advanceFunctionalities)
+        {
+            return new ActivationStatus
+            {
+                Subject = token.Subject,
+                SerialNumber = info.ProductSerialNumber,
+                State = state,
+                NotBeforeTime = token.ValidFrom,
+                ExpirationTime = token.ValidTo,
+                AdvanceFunctionalities = advanceFunctionalities
+            };
+        }
+
         public async Task<ActivationStatus> CheckActivationStatus()
         {
             await ResetSerialNumber();
@@ -61,11 +88,21 @@ namespace BMD.Activation
 
             if (activationToken == null)
             {
-                return new ActivationStatus { State = ActivationState.Unactivated };
+                Status = new ActivationStatus { State = ActivationState.Unactivated };
+                return Status;
+            }
+
+            if(systemInfo.SystemActivationSecureTimeRecord > DateTimeOffset.Now)
+            {
+                Status = new ActivationStatus { State = ActivationState.InvalidToken };
+                return Status;
             }
 
             var pubrsa = RSA.Create();
-            var pubpem = File.ReadAllText(publicKeyFilePath);
+            await using var publicKeyFileStream = GetType().Assembly.GetManifestResourceStream("BMD.Activation.rsa.pem.pub") ?? throw new Exception("public key not found");
+            using var sr = new StreamReader(publicKeyFileStream, Encoding.UTF8);
+
+            var pubpem = sr.ReadToEnd();
 
             pubrsa.ImportFromPem(pubpem);
 
@@ -82,6 +119,8 @@ namespace BMD.Activation
 
             var readToken = new JwtSecurityTokenHandler().ReadJwtToken(activationToken);
             var expirationTime = readToken.ValidTo;
+            var getStatus = (ActivationState state, List<AdvanceFunctionality> advanceFunctionalities) => BuildActivationStatus(state, readToken, systemInfo, advanceFunctionalities);
+
             try
             {
                 // This will throw if the signature is invalid
@@ -96,44 +135,28 @@ namespace BMD.Activation
 
                 if (tokenSerialNumber == null || systemInfo.ProductSerialNumber != tokenSerialNumber.Value)
                 {
-                    Status = new ActivationStatus
-                    {
-                        SerialNumber = systemInfo.ProductSerialNumber,
-                        State = ActivationState.InvalidToken,
-                        ExpirationTime = expirationTime,
-                    };
+                    Status = getStatus(ActivationState.InvalidToken, advanceFunctionalities);
+                    return Status;
+                }
+                if(readToken.ValidFrom > DateTime.Now)
+                {
+                    Status = getStatus(ActivationState.Blocked, advanceFunctionalities);
                     return Status;
                 }
 
-                Status = new ActivationStatus
-                {
-                    SerialNumber = systemInfo.ProductSerialNumber,
-                    State = ActivationState.Activated,
-                    ExpirationTime = expirationTime,
-                    AdvanceFunctionalities = advanceFunctionalities
-                };
+                Status = getStatus(ActivationState.Activated, advanceFunctionalities);
 
                 return Status;
             }
             catch (SecurityTokenExpiredException)
             {
-                Status = new ActivationStatus
-                {
-                    SerialNumber = systemInfo.ProductSerialNumber,
-                    State = ActivationState.Expired,
-                    ExpirationTime = expirationTime
-                };
+                Status = getStatus(ActivationState.Expired, new List<AdvanceFunctionality>());
                 return Status;
             }
             catch (SecurityTokenException e)
             {
                 Console.WriteLine(e.Message);
-                Status =  new ActivationStatus
-                {
-                    SerialNumber = systemInfo.ProductSerialNumber,
-                    State = ActivationState.InvalidToken,
-                    ExpirationTime = expirationTime
-                };
+                Status = getStatus(ActivationState.InvalidToken, new List<AdvanceFunctionality>());
                 return Status;
             }
         }
