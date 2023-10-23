@@ -19,8 +19,8 @@ const FemoralNeck = z.object({
   BMD: z.number(),
   BMC: z.number(),
   Area: z.number(),
-  Tvalue: z.number(),
-  Zvalue: z.number(),
+  Tvalue: z.number().nullable(),
+  Zvalue: z.number().nullable(),
 })
 
 const Patient = z.object({
@@ -34,7 +34,7 @@ const Patient = z.object({
 
 export const TenYearFractureRequestSchema = z.object({
   RiskFactors: RiskFactors,
-  NofIscd: NOF_ISCD,
+  NOF_ISCD: NOF_ISCD,
   FemoralNeck: FemoralNeck,
   FRAX: z.string(),
   Patient: Patient,
