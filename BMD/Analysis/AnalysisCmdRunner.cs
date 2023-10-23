@@ -251,7 +251,7 @@ public class AnalysisCmdRunner
         
         // write config file and start calc process
         var configPath = _generateNewConfigPath(workDir, "bmd-t-config.json");
-        await using (var stream = File.Open(configPath, FileMode.OpenOrCreate))
+        await using (var stream = File.Open(configPath, FileMode.Create))
         {
             await using var sw = new StreamWriter(stream);
             await using var writer = new JsonTextWriter(sw);
@@ -319,7 +319,7 @@ public class AnalysisCmdRunner
     private async Task<ProcessExitResult> _doRoiCalc(RoiCalcConfig config, string configPath)
     {
         // write config to file
-        await using (var stream = File.Open(configPath, FileMode.OpenOrCreate))
+        await using (var stream = File.Open(configPath, FileMode.Create))
         {
             await using var sw = new StreamWriter(stream);
             await using var writer = new JsonTextWriter(sw);
@@ -337,7 +337,7 @@ public class AnalysisCmdRunner
     private async Task<ProcessExitResult> _doParamCalc(ParamsCalcConfig config, string configPath)
     {
         // write config to file
-        await using (var stream = File.Open(configPath, FileMode.OpenOrCreate))
+        await using (var stream = File.Open(configPath, FileMode.Create))
         {
             await using var sw = new StreamWriter(stream);
             await using var writer = new JsonTextWriter(sw);
@@ -465,7 +465,7 @@ public class AnalysisCmdRunner
             return "";
         }
         var maskPath = Path.Join(aysDir, $"{mask.MaskId}.mask");
-        await using var f = File.Open(maskPath, FileMode.OpenOrCreate);
+        await using var f = File.Open(maskPath, FileMode.Create);
         var x = new ReadOnlyMemory<short>(mask.Data);
         await f.WriteAsync(x.AsBytes());
 
