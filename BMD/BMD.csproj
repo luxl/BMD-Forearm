@@ -93,9 +93,9 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Content Include="Activation\rsa.pem.pub">
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </Content>
+      <EmbeddedResource Include="Activation\rsa.pem.pub">
+        <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      </EmbeddedResource>
     </ItemGroup>
 
     <ItemGroup>
