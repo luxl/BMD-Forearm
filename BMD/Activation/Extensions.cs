@@ -8,15 +8,15 @@ namespace BMD.Activation
         public static IServiceCollection AddActivationService(this IServiceCollection services) 
         {
             services.AddSingleton<ActivationService>();
-            services.AddSingleton<IAuthorizationHandler, NeedActivatedHandler>();
+            //services.AddSingleton<IAuthorizationHandler, NeedActivatedHandler>();
 
-            services.AddAuthorization(options =>
+/*            services.AddAuthorization(options =>
             {
                 options.AddPolicy("ActivatedOnly",
                     policy => {
                         policy.Requirements.Add(new ActivationRequirement());
                     });
-            });
+            });*/
             return services;
         }
 

@@ -39,7 +39,8 @@ namespace BMD.Initial
                     DeviceModelNumber = "1.0.0.0.0",
                     SystemVersion = "0.0.0.0",
                     ProductUniqueNumber = uniqueId,
-                    ProductSerialNumber = FingerPrint.Value(uniqueId.ToString())
+                    ProductSerialNumber = FingerPrint.Value(uniqueId.ToString()),
+                    SystemActivationSecureTimeRecord = DateTimeOffset.Now
                 };
                 await db.InsertAsync(info);
             }
