@@ -316,7 +316,7 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
     }
     return await analysisApiClient.calcTenYearFractureRisk(data)
   }
-  console.log(fractureResult)
+
   return (
     <div className={style.main}>
       <div className={style.riskFactor}>
