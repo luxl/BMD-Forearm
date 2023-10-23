@@ -110,7 +110,7 @@ public class TenYearFractureAnalysis
         var newConfig = config with{Result = riskOutPath};
         
         // write config to file
-        await using (var stream = File.Open(configPath, FileMode.OpenOrCreate))
+        await using (var stream = File.Open(configPath, FileMode.Create))
         {
             await using var sw = new StreamWriter(stream);
             await using var writer = new JsonTextWriter(sw);
