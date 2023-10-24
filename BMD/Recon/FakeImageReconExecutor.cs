@@ -88,7 +88,7 @@ public class FakeImageReconExecutor: IReconExecutor
 
         var filePath = Path.Join(path, $"{reconId}.parquet");
         var isAppend = File.Exists(filePath);
-        await using (var stream = File.Open(filePath, FileMode.Create))
+        await using (var stream = File.Open(filePath, FileMode.OpenOrCreate))
         {
             using (var writer = await ParquetWriter.CreateAsync(_dataSaver.Schema, stream, append:isAppend))
             {
