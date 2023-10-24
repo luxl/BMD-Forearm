@@ -49,23 +49,25 @@ namespace DataModel
 			[Column("name"       , CanBeNull    = false)] public required string  Name        { get; set; } = null!; // text
 			[Column("description"                      )] public string? Description		  { get; set; } // text
 		}
-
-		[Table("original_protocol_template", Schema = "protocol")]
-		public class OriginalProtocolTemplate
+		
+		public class ProtocolTemplate
 		{
-			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-		}
-
-        [Table("custom_protocol_template", Schema = "protocol")]
-        public class CustomProtocolTemplate
-        {
             [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
         }
 
-        [Table("displayable_protocol_template", Schema = "protocol")]
-        public class DisplayableProtocolTemplate
+
+        [Table("original_protocol_template", Schema = "protocol")]
+		public class OriginalProtocolTemplate : ProtocolTemplate
+		{ }
+
+        [Table("custom_protocol_template", Schema = "protocol")]
+        public class CustomProtocolTemplate : ProtocolTemplate
         {
-            [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+        }
+
+        [Table("displayable_protocol_template", Schema = "protocol")]
+        public class DisplayableProtocolTemplate : ProtocolTemplate
+        {
         }
 
         /// <summary>
