@@ -9,6 +9,7 @@ namespace BMD.Controllers.Study
     public record HttpProtocolScan
     {
         public required Guid ProtocolId { get; set; }
+        public required string ProtocolName { get; set; }
         public HttpScanImageResult[]? Scans { get; init; }
 
     }
@@ -55,7 +56,18 @@ namespace BMD.Controllers.Study
                 from scanAnalisis in saList.DefaultIfEmpty()
                 join ar_ in db.Analysis.AnalysisResults on scanAnalisis.AnalysisId equals ar_.Id into arList
 
-                select new { study, ProtocolId = protocol.Id, ScanId = scan.Id, ScanName = scan.Name, scan.ScanType , scanResult, resultEnergyImage, isAnalysed = arList.Any() };
+                select new 
+                { 
+                    study, 
+                    ProtocolId = protocol.Id, 
+                    ProtocolName = protocol.Name, 
+                    ScanId = scan.Id, 
+                    ScanName = scan.Name, 
+                    scan.ScanType , 
+                    scanResult, 
+                    resultEnergyImage, 
+                    isAnalysed = arList.Any() 
+                };
 
             var result =
                  from f in fullInfo.AsEnumerable()
@@ -90,6 +102,7 @@ namespace BMD.Controllers.Study
                                             }));
                                     var protocolScan = new HttpProtocolScan {
                                         ProtocolId = curr.First().ProtocolId,
+                                        ProtocolName = curr.First().ProtocolName,
                                         Scans = scans?.ToArray()
                                     };
                                     return prev.Append(protocolScan);

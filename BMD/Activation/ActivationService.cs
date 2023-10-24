@@ -102,7 +102,7 @@ namespace BMD.Activation
             await using var publicKeyFileStream = GetType().Assembly.GetManifestResourceStream("BMD.Activation.rsa.pem.pub") ?? throw new Exception("public key not found");
             using var sr = new StreamReader(publicKeyFileStream, Encoding.UTF8);
 
-            var pubpem = sr.ReadToEnd();
+            var pubpem = await sr.ReadToEndAsync();
 
             pubrsa.ImportFromPem(pubpem);
 

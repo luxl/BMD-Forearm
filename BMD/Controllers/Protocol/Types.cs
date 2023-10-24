@@ -19,6 +19,13 @@ namespace BMD.Controllers.Protocol
         public string? Description { get; init; }
         public HttpProtocolScan[]? Scans { get; init; }
     }
+
+    public record HttpFullProtocolTemplates
+    {
+        public required IEnumerable<ProtocolSchema.Protocol> Originals { get; init; }
+        public required IEnumerable<ProtocolSchema.Protocol> Customs { get; init; }
+    }
+
     public static class Types
     {
         public static IQueryable<HttpHQLProtocol> GetHttpProtocols(this IQueryable<ProtocolSchema.Protocol> protocolQuery, BmdDb db)
