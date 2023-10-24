@@ -87,22 +87,6 @@ public class ProtocolController : ControllerBase
         }
     }
 
-    [HttpGet("all-templates")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpFullProtocolTemplates))]
-    public async Task<IActionResult> GetAllTemplates(CancellationToken cancel)
-    {
-        var templateQuery = await db.Protocol.GetFullProtocolTemplates(cancel);
-        var originals = await ProtocolTemplateQuery(templateQuery.Originals.Select(t => t.Id)).ToArrayAsync(cancel);//.GetHttpProtocols(db).ToArrayAsync(cancel);
-        var customs = await ProtocolTemplateQuery(templateQuery.Customs.Select(t => t.Id)).ToArrayAsync(cancel);
-        var result = new HttpFullProtocolTemplates
-        {
-            Originals = originals,
-            Customs = customs
-
-        };
-        return Ok(result);
-    }
-
     [HttpPost("add")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpHQLProtocol))]
     public async Task<IActionResult> AddProtocol([FromBody] HttpHQLProtocol httpHqlProtocol, CancellationToken cancel)
@@ -196,41 +180,6 @@ public class ProtocolController : ControllerBase
         await protocol.FullDeleteDbAsync(db, cancel);
         await transaction.CommitAsync(cancel);
         return Ok();
-    }
-
-    [HttpPost("template/{id}/display")]
-    public async Task<IActionResult> SetProtocolTemplateToDisplay([FromRoute] Guid id, CancellationToken cancel)
-    {
-        var originalTemplate = await db.Protocol.OriginalProtocolTemplates.FindAsync(id, cancel);
-        if(originalTemplate != null)
-        {
-            await originalTemplate.SetToDiaplay(db,cancel);
-            return Ok();
-        }
-        var customTemplate = await db.Protocol.CustomProtocolTemplates.FindAsync(id, cancel);
-        if(customTemplate != null) {
-            await customTemplate.SetToDiaplay(db, cancel);
-            return Ok();
-        }
-        return NotFound();
-    }
-
-    [HttpPost("template/{id}/hide")]
-    public async Task<IActionResult> SetProtocolTemplateToHide([FromRoute] Guid id, CancellationToken cancel)
-    {
-        var originalTemplate = await db.Protocol.OriginalProtocolTemplates.FindAsync(id, cancel);
-        if (originalTemplate != null)
-        {
-            await originalTemplate.SetToHide(db, cancel);
-            return Ok();
-        }
-        var customTemplate = await db.Protocol.CustomProtocolTemplates.FindAsync(id, cancel);
-        if (customTemplate != null)
-        {
-            await customTemplate.SetToHide(db, cancel);
-            return Ok();
-        }
-        return NotFound();
     }
 
     [HttpDelete("template/{id}")]
