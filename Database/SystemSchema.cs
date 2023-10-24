@@ -25,8 +25,9 @@ namespace DataModel
 		{
 			private readonly IDataContext _dataContext;
 
-			public ITable<AnalyseResultSetting>  AnalyseResultSettings  => _dataContext.GetTable<AnalyseResultSetting>();
-			public ITable<AvailableLanguage>     AvailableLanguages     => _dataContext.GetTable<AvailableLanguage>();
+			public ITable<AnalyzeSetting>  AnalyzeSettings  => _dataContext.GetTable<AnalyzeSetting>();
+            public ITable<ReportSetting> ReportSettings => _dataContext.GetTable<ReportSetting>();
+            public ITable<AvailableLanguage>     AvailableLanguages     => _dataContext.GetTable<AvailableLanguage>();
 			public ITable<DefaultSetting>        DefaultSettings        => _dataContext.GetTable<DefaultSetting>();
 			public ITable<DicomSetting>          DicomSettings          => _dataContext.GetTable<DicomSetting>();
 			public ITable<HisSetting>            HisSettings            => _dataContext.GetTable<HisSetting>();
@@ -40,13 +41,23 @@ namespace DataModel
 			}
 		}
 
-		[Table("analyse_result_setting", Schema = "system")]
-		public class AnalyseResultSetting
+        [Table("report_setting", Schema = "system")]
+        public class ReportSetting
+        {
+            [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+            [Column("save_path", CanBeNull = false)] public required string SavePath { get; set; }
+        }
+
+        [Table("analyze_setting", Schema = "system")]
+		public class AnalyzeSetting
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-		}
+            [Column("aha_result", CanBeNull = false)] public required bool AHAResult { get; set; }
+            [Column("orthopedic_hip_enhancement_analysis", CanBeNull = false)] public required bool OrthopedicHipEnhancementAnalysis { get; set; }
+            [Column("body_composition_imaging", CanBeNull = false)] public required bool BodyCompositionImaging { get; set; }
+        }
 
-		[Table("available_language", Schema = "system")]
+        [Table("available_language", Schema = "system")]
 		public class AvailableLanguage
 		{
 			[Column("language", CanBeNull = false, IsPrimaryKey = true)] public required string Language { get; set; } = null!; // text
@@ -97,17 +108,25 @@ namespace DataModel
         }
 
         #region Table Extensions
-        public static AnalyseResultSetting? Find(this ITable<AnalyseResultSetting> table, Guid id)
+        public static AnalyzeSetting? Find(this ITable<AnalyzeSetting> table, Guid id)
 		{
 			return table.FirstOrDefault(e => e.Id == id);
 		}
 
-		public static Task<AnalyseResultSetting?> FindAsync(this ITable<AnalyseResultSetting> table, Guid id, CancellationToken cancellationToken = default)
+		public static Task<AnalyzeSetting?> FindAsync(this ITable<AnalyzeSetting> table, Guid id, CancellationToken cancellationToken = default)
 		{
 			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 		}
+        public static ReportSetting? Find(this ITable<ReportSetting> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
 
-		public static AvailableLanguage? Find(this ITable<AvailableLanguage> table, string language)
+        public static Task<ReportSetting?> FindAsync(this ITable<ReportSetting> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
+        public static AvailableLanguage? Find(this ITable<AvailableLanguage> table, string language)
 		{
 			return table.FirstOrDefault(e => e.Language == language);
 		}
