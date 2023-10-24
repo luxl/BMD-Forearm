@@ -13,6 +13,7 @@ import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
 import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
+import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
 import { ProtocolType, ProtocolTypeZh } from "@atoms/study/protocol-scan-atom"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
 import { StudyInformation } from "@features/inspect/study-information"
@@ -27,7 +28,8 @@ import { Button, Modal, Popconfirm, Table, Tooltip, message } from "antd"
 import { ColumnsType } from "antd/es/table"
 import { PaginationProps } from "antd/lib/pagination"
 import csn from "classnames"
-import { useAtom } from "jotai/react"
+import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
+import { useAtomCallback } from "jotai/utils"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
@@ -49,6 +51,7 @@ export const PatientRecords: FC<{}> = () => {
   const [totalCount, setTotalCount] = useState(0)
   const [openDetail, setOpenDetail] = useState(false)
   const [studyIds, setStudyIds] = useState({ studyId: "", protocolId: "" })
+  const refresh = useAtomValue(RefreshImageManagementPageAtom)
 
   const getStudyList = async (page = 1, size = 10) => {
     if (selectedPatientIds && selectedPatientIds.patient_id) {
@@ -89,7 +92,7 @@ export const PatientRecords: FC<{}> = () => {
         console.log(err.message)
         message.destroy("study-loading")
       })
-  }, [selectedPatientIds?.patient_id])
+  }, [selectedPatientIds?.patient_id, refresh])
 
   const setRowClassName = (record: DataType) => {
     return selectedPatientIds?.study_id === record.id ? "selectedRow" : ""

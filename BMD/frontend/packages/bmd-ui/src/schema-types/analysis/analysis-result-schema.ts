@@ -356,6 +356,8 @@ export const BoneDensityValue = z.object({
   Zvalue: z.number().nullable(),
 })
 
+export type BoneDensity = z.infer<typeof BoneDensityValue>
+
 export const ForearmBoneDensity = z.object({
   RadiusUD: BoneDensityValue,
   UlnaUD: BoneDensityValue,
@@ -568,6 +570,8 @@ export const LeftFemurResultSchema = z
   })
   .extend(_BaseResult.shape)
 
+export type LeftFemurResult = z.infer<typeof LeftFemurResultSchema>
+
 export const AtypicalFemurResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["atypical-femur-result"]),
@@ -594,6 +598,8 @@ export const RightFemurResultSchema = z
     Infor: Infor,
   })
   .extend(_BaseResult.shape)
+
+export type RightFemurResult = z.infer<typeof RightFemurResultSchema>
 
 export const SmallAnimalResultSchema = z
   .object({
