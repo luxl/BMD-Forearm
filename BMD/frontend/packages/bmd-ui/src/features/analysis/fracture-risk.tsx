@@ -2,12 +2,11 @@ import { analysisApiClient } from "@api/analysis-api"
 import { patientApiClient } from "@api/patient-api"
 import { studyApiClient } from "@api/study-api"
 import {
-  CurrentAnalysisScanIdAtom,
   CurrentProtocolDetailAtom,
   ResultAtom,
   currentAnalysisPatientAtom,
 } from "@atoms/analysis/analysis-atom"
-import { A, D, F, O, S, pipe } from "@mobily/ts-belt"
+import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import {
   BoneDensity,
   LeftFemurResult,
@@ -78,7 +77,6 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
   const currentAnalysisPatient = useAtomValue(currentAnalysisPatientAtom)
   const result = useAtomValue(ResultAtom)
   const protocolDetail = useAtomValue(CurrentProtocolDetailAtom)
-  const current = useAtomValue(CurrentAnalysisScanIdAtom)
 
   const stepList = useMemo(() => {
     return pipe(
@@ -94,128 +92,111 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
   }, [protocolDetail])
 
   useEffect(() => {
-    const types = stepList.flatMap((s) => s.type).join("")
-    let bmdLeft: BoneDensity | null = null
-    let bmdRight: BoneDensity | null = null
+    let bmdLeft: BoneDensity = D.makeEmpty()
+    let bmdRight: BoneDensity = D.makeEmpty()
     let options = femoralNeckOptions
     stepList.map((s) => {
       if (s.type === "LeftFemur") {
-        bmdLeft = (result[s.id] as LeftFemurResult)?.BoneDensity["Neck"]
+        bmdLeft =
+          (result[s.id] as LeftFemurResult)?.BoneDensity["Neck"] ||
+          D.makeEmpty()
       }
       if (s.type === "RightFemur") {
-        bmdRight = (result[s.id] as RightFemurResult)?.BoneDensity["Neck"]
+        bmdRight =
+          (result[s.id] as RightFemurResult)?.BoneDensity["Neck"] ||
+          D.makeEmpty()
       }
     })
-    stepList.map((s) => {
-      match([
-        types,
-        pipe(
-          result[s.id],
-          O.fromNullable,
-          O.map(D.isNotEmpty),
-          O.getWithDefault(false),
-        ),
-      ])
-        .with(["LeftFemur", true], () => {
-          options = [
-            {
-              label: "左",
-              value: "left",
-              Area: bmdLeft?.Area || 0,
-              BMC: bmdLeft?.BMC || 0,
-              BMD: bmdLeft?.BMD || 0,
-              Tvalue: bmdLeft?.Tvalue || 0,
-              Zvalue: bmdLeft?.Zvalue || 0,
-              desc:
-                bmdLeft && bmdLeft.BMD ? bmdLeft.BMD + " g/cm²" : "正在计算中",
-              isDisabled: bmdLeft && bmdLeft.BMD ? false : true,
-            },
-          ]
-        })
-        .with(["RightFemur", true], () => {
-          options = [
-            {
-              label: "右",
-              value: "right",
-              Area: bmdRight?.Area || 0,
-              BMC: bmdRight?.BMC || 0,
-              BMD: bmdRight?.BMD || 0,
-              Tvalue: bmdRight?.Tvalue || 0,
-              Zvalue: bmdRight?.Zvalue || 0,
-              desc:
-                bmdRight && bmdRight.BMD
-                  ? bmdRight.BMD + " g/cm²"
-                  : "正在计算中",
-              isDisabled: bmdRight && bmdRight.BMD ? false : true,
-            },
-          ]
-        })
-        .with(
-          ["LeftFemurRightFemur", true],
-          ["RightFemurLeftFemur", true],
-          () => {
-            options = [
-              {
-                label: "左",
-                value: "left",
-                Area: bmdLeft?.Area || 0,
-                BMC: bmdLeft?.BMC || 0,
-                BMD: bmdLeft?.BMD || 0,
-                Tvalue: bmdLeft?.Tvalue || 0,
-                Zvalue: bmdLeft?.Zvalue || 0,
-                desc:
-                  bmdLeft && bmdLeft.BMD
-                    ? bmdLeft.BMD + " g/cm²"
-                    : "正在计算中",
-                isDisabled: bmdLeft && bmdLeft.BMD ? false : true,
-              },
-              {
-                label: "右",
-                value: "right",
-                Area: bmdRight?.Area || 0,
-                BMC: bmdRight?.BMC || 0,
-                BMD: bmdRight?.BMD || 0,
-                Tvalue: bmdRight?.Tvalue || 0,
-                Zvalue: bmdRight?.Zvalue || 0,
-                desc:
-                  bmdRight && bmdRight.BMD
-                    ? bmdRight.BMD + " g/cm²"
-                    : "正在计算中",
-                isDisabled: bmdRight && bmdRight.BMD ? false : true,
-              },
-              {
-                label: "平均值",
-                value: "average",
-                Area:
-                  bmdLeft && bmdRight
-                    ? (bmdRight?.Area + bmdLeft?.Area) / 2
-                    : 0,
-                BMC:
-                  bmdLeft && bmdRight ? (bmdRight?.BMC + bmdLeft.BMC) / 2 : 0,
-                BMD:
-                  bmdLeft && bmdRight ? (bmdRight?.BMD + bmdLeft.BMD) / 2 : 0,
-                Tvalue:
-                  bmdLeft && bmdRight && bmdLeft.Tvalue && bmdRight.Tvalue
-                    ? (bmdRight?.Tvalue + bmdLeft?.Tvalue) / 2
-                    : 0,
-                Zvalue:
-                  bmdLeft && bmdRight && bmdLeft.Zvalue && bmdRight.Zvalue
-                    ? (bmdRight?.Zvalue + bmdLeft?.Zvalue) / 2
-                    : 0,
-                desc:
-                  bmdLeft && bmdRight
-                    ? ((bmdRight.BMD + bmdLeft.BMD) / 2).toFixed(3) + " g/cm²"
-                    : "正在计算中",
-                isDisabled:
-                  bmdLeft && bmdRight && bmdRight.BMD && bmdLeft.BMD
-                    ? false
-                    : true,
-              },
-            ]
+    match([pipe(bmdLeft, D.isNotEmpty), pipe(bmdRight, D.isNotEmpty)])
+      .with([true, true], () => {
+        options = [
+          {
+            label: "左",
+            value: "left",
+            Area: bmdLeft?.Area || 0,
+            BMC: bmdLeft?.BMC || 0,
+            BMD: bmdLeft?.BMD || 0,
+            Tvalue: bmdLeft?.Tvalue || 0,
+            Zvalue: bmdLeft?.Zvalue || 0,
+            desc:
+              bmdLeft && bmdLeft?.BMD ? bmdLeft?.BMD + " g/cm²" : "正在计算中",
+            isDisabled: bmdLeft && bmdLeft?.BMD ? false : true,
           },
-        )
-        .otherwise(() => {})
-    })
+          {
+            label: "右",
+            value: "right",
+            Area: bmdRight?.Area || 0,
+            BMC: bmdRight?.BMC || 0,
+            BMD: bmdRight?.BMD || 0,
+            Tvalue: bmdRight?.Tvalue || 0,
+            Zvalue: bmdRight?.Zvalue || 0,
+            desc:
+              bmdRight && bmdRight?.BMD
+                ? bmdRight?.BMD + " g/cm²"
+                : "正在计算中",
+            isDisabled: bmdRight && bmdRight?.BMD ? false : true,
+          },
+          {
+            label: "平均值",
+            value: "average",
+            Area:
+              bmdLeft && bmdRight ? (bmdRight?.Area + bmdRight?.Area) / 2 : 0,
+            BMC: bmdLeft && bmdRight ? (bmdRight?.BMC + bmdRight?.BMC) / 2 : 0,
+            BMD: bmdLeft && bmdRight ? (bmdRight?.BMD + bmdRight?.BMD) / 2 : 0,
+            Tvalue:
+              bmdLeft && bmdRight && bmdRight?.Tvalue && bmdRight?.Tvalue
+                ? (bmdRight?.Tvalue + bmdRight?.Tvalue) / 2
+                : 0,
+            Zvalue:
+              bmdLeft && bmdRight && bmdRight?.Zvalue && bmdRight?.Zvalue
+                ? (bmdRight?.Zvalue + bmdRight?.Zvalue) / 2
+                : 0,
+            desc:
+              bmdLeft && bmdRight
+                ? ((bmdRight?.BMD + bmdRight?.BMD) / 2).toFixed(3) + " g/cm²"
+                : "正在计算中",
+            isDisabled:
+              bmdLeft && bmdRight && bmdRight?.BMD && bmdRight?.BMD
+                ? false
+                : true,
+          },
+        ]
+      })
+      .with([true, false], () => {
+        options = [
+          {
+            label: "左",
+            value: "left",
+            Area: bmdLeft?.Area || 0,
+            BMC: bmdLeft?.BMC || 0,
+            BMD: bmdLeft?.BMD || 0,
+            Tvalue: bmdLeft?.Tvalue || 0,
+            Zvalue: bmdLeft?.Zvalue || 0,
+            desc:
+              bmdLeft && bmdLeft?.BMD ? bmdLeft?.BMD + " g/cm²" : "正在计算中",
+            isDisabled: bmdLeft && bmdLeft?.BMD ? false : true,
+          },
+        ]
+      })
+      .with([false, true], () => {
+        options = [
+          {
+            label: "右",
+            value: "right",
+            Area: bmdRight?.Area || 0,
+            BMC: bmdRight?.BMC || 0,
+            BMD: bmdRight?.BMD || 0,
+            Tvalue: bmdRight?.Tvalue || 0,
+            Zvalue: bmdRight?.Zvalue || 0,
+            desc:
+              bmdRight && bmdRight?.BMD
+                ? bmdRight?.BMD + " g/cm²"
+                : "正在计算中",
+            isDisabled: bmdRight && bmdRight?.BMD ? false : true,
+          },
+        ]
+      })
+      .otherwise(() => {})
     setFemoralNeckOptions([...options])
   }, [stepList, result])
 
@@ -247,6 +228,8 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
   }, [studyId])
 
   const analysisFractureRisk = () => {
+    const femoral = femoralNeckOptions.filter((s) => s.value === femoralNeck)
+    if (femoral.length === 0) return message.info("请选择股骨颈BMD最低区域")
     calcTenYearFractureRisk()
       .then((data) => {
         message.destroy("analysis-fracture-risk-loading")
@@ -275,14 +258,13 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
       O.getWithDefault(0),
       F.toMutable,
     )
-    const femoral = femoralNeckOptions.filter((s) => s.value === femoralNeck)
-    if (femoral.length === 0) return message.info("请选择股骨颈BMD最低区域")
     message.open({
       key: "analysis-fracture-risk-loading",
       type: "loading",
       content: "正在计算中",
       duration: 0,
     })
+    const femoral = femoralNeckOptions.filter((s) => s.value === femoralNeck)
     const data = {
       Patient: {
         Age: age,

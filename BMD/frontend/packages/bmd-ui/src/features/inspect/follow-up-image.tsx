@@ -285,39 +285,57 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
         const types = protocols
           .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.type) : ""))
           .join("")
-        const name = match(scanItems?.type)
-          .with(
-            "LeftFemurRightFemur",
-            "RightFemurLeftFemur",
-            () => ProtocolTypeZh["LeftFemurRightFemur"],
-          )
-          .with(
-            "LeftFemurOrthostaticSpine",
-            "OrthostaticSpineLeftFemur",
-            () => ProtocolTypeZh["LeftFemurOrthostaticSpine"],
-          )
-          .otherwise(() => ProtocolTypeZh[scanItems?.type as ProtocolType])
+        const name = ProtocolTypeZh[scanItems?.type as ProtocolType]
         return (
           <div>
             <Tooltip title={name}>
               <div className={csn(style.scanName, "flex a-center")}>
                 <div className={style.icon}>
                   {match(types)
-                    .with("LeftFemur", () => <LeftFemurIcon />)
-                    .with("RightFemur", () => <RightFemurIcon />)
-                    .with("LateralSpine", () => <LateralSpineIcon />)
-                    .with("OrthopedicKnee", () => <OrthopedicKneeIcon />)
-                    .with("FullBody", () => <FullBodyIcon />)
-                    .with("SmallAnimal", () => <SmallAnimalIcon />)
-                    .with("Forearm", () => <ForearmIcon />)
-                    .with("BiFemur", () => <BiFemurIcon />)
-                    .with("Hand", () => <HandIcon />)
-                    .with("OrthopedicHip", () => <OrthopedicHipIcon />)
-                    .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
-                    .with("AtypicalFemurFracture", () => (
-                      <AtypicalFemurFractureIcon />
-                    ))
-                    .with("LeftFemurOrthostaticSpine", () => <LeftFemurIcon />)
+                    .with(
+                      P.when((s) => s.includes("LeftFemur")),
+                      () => <LeftFemurIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("RightFemur")),
+                      () => <RightFemurIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("LateralSpine")),
+                      () => <LateralSpineIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("OrthopedicKnee")),
+                      () => <OrthopedicKneeIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("FullBody")),
+                      () => <FullBodyIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("SmallAnimal")),
+                      () => <SmallAnimalIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("Forearm")),
+                      () => <ForearmIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("Hand")),
+                      () => <HandIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("OrthopedicHip")),
+                      () => <OrthopedicHipIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("OrthostaticSpine")),
+                      () => <OrthostaticSpineIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("AtypicalFemurFracture")),
+                      () => <AtypicalFemurFractureIcon />,
+                    )
                     .otherwise(() => (
                       <LeftFemurIcon />
                     ))}
@@ -458,36 +476,56 @@ const ShowTable: FC<{ data: DataType | null; scanType: string }> = ({
     data.protocols
       .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.type) : ""))
       .join("")
-  const name = match(scanType)
-    .with(
-      "LeftFemurRightFemur",
-      "RightFemurLeftFemur",
-      () => ProtocolTypeZh["LeftFemurRightFemur"],
-    )
-    .with(
-      "LeftFemurOrthostaticSpine",
-      "OrthostaticSpineLeftFemur",
-      () => ProtocolTypeZh["LeftFemurOrthostaticSpine"],
-    )
-    .otherwise(() => ProtocolTypeZh[scanType as ProtocolType])
+  const name = ProtocolTypeZh[scanType as ProtocolType]
   return (
     <div className={csn(style.select, "flex a-center j-center")}>
       <div className={csn(style.selectItem, "flex a-center ")}>
         <div className={style.icon}>
           {match(types)
-            .with("LeftFemur", () => <LeftFemurIcon />)
-            .with("RightFemur", () => <RightFemurIcon />)
-            .with("LateralSpine", () => <LateralSpineIcon />)
-            .with("OrthopedicKnee", () => <OrthopedicKneeIcon />)
-            .with("FullBody", () => <FullBodyIcon />)
-            .with("SmallAnimal", () => <SmallAnimalIcon />)
-            .with("Forearm", () => <ForearmIcon />)
-            .with("BiFemur", () => <BiFemurIcon />)
-            .with("Hand", () => <HandIcon />)
-            .with("OrthopedicHip", () => <OrthopedicHipIcon />)
-            .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
-            .with("AtypicalFemurFracture", () => <AtypicalFemurFractureIcon />)
-            .with("LeftFemurOrthostaticSpine", () => <LeftFemurIcon />)
+            .with(
+              P.when((s) => s && s.includes("LeftFemur")),
+              () => <LeftFemurIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("RightFemur")),
+              () => <RightFemurIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("LateralSpine")),
+              () => <LateralSpineIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("OrthopedicKnee")),
+              () => <OrthopedicKneeIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("FullBody")),
+              () => <FullBodyIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("SmallAnimal")),
+              () => <SmallAnimalIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("Forearm")),
+              () => <ForearmIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("Hand")),
+              () => <HandIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("OrthopedicHip")),
+              () => <OrthopedicHipIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("OrthostaticSpine")),
+              () => <OrthostaticSpineIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("AtypicalFemurFracture")),
+              () => <AtypicalFemurFractureIcon />,
+            )
             .otherwise(() => (
               <LeftFemurIcon />
             ))}

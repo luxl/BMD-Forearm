@@ -26,11 +26,15 @@ namespace DataModel
 			private readonly IDataContext _dataContext;
 
 			public ITable<Protocol>         Protocols         => _dataContext.GetTable<Protocol>();
-			public ITable<ProtocolTemplate> ProtocolTemplates => _dataContext.GetTable<ProtocolTemplate>();
-			/// <summary>
-			/// ProtocolId
-			/// </summary>
-			public ITable<StudyProtocol>    StudyProtocols    => _dataContext.GetTable<StudyProtocol>();
+			public ITable<OriginalProtocolTemplate> OriginalProtocolTemplates => _dataContext.GetTable<OriginalProtocolTemplate>();
+            public ITable<CustomProtocolTemplate> CustomProtocolTemplates => _dataContext.GetTable<CustomProtocolTemplate>();
+            public ITable<DisplayableProtocolTemplate> DisplayableProtocolTemplates => _dataContext.GetTable<DisplayableProtocolTemplate>();
+
+
+            /// <summary>
+            /// ProtocolId
+            /// </summary>
+            public ITable<StudyProtocol>    StudyProtocols    => _dataContext.GetTable<StudyProtocol>();
 
 			public DataContext(IDataContext dataContext)
 			{
@@ -46,16 +50,28 @@ namespace DataModel
 			[Column("description"                      )] public string? Description		  { get; set; } // text
 		}
 
-		[Table("protocol_template", Schema = "protocol")]
-		public class ProtocolTemplate
+		[Table("original_protocol_template", Schema = "protocol")]
+		public class OriginalProtocolTemplate
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 		}
 
-		/// <summary>
-		/// ProtocolId
-		/// </summary>
-		[Table("study_protocol", Schema = "protocol")]
+        [Table("custom_protocol_template", Schema = "protocol")]
+        public class CustomProtocolTemplate
+        {
+            [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+        }
+
+        [Table("displayable_protocol_template", Schema = "protocol")]
+        public class DisplayableProtocolTemplate
+        {
+            [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+        }
+
+        /// <summary>
+        /// ProtocolId
+        /// </summary>
+        [Table("study_protocol", Schema = "protocol")]
 		public class StudyProtocol
 		{
 			/// <summary>
@@ -80,17 +96,34 @@ namespace DataModel
 			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 		}
 
-		public static ProtocolTemplate? Find(this ITable<ProtocolTemplate> table, Guid id)
+		public static OriginalProtocolTemplate? Find(this ITable<OriginalProtocolTemplate> table, Guid id)
 		{
 			return table.FirstOrDefault(e => e.Id == id);
 		}
 
-		public static Task<ProtocolTemplate?> FindAsync(this ITable<ProtocolTemplate> table, Guid id, CancellationToken cancellationToken = default)
+		public static Task<OriginalProtocolTemplate?> FindAsync(this ITable<OriginalProtocolTemplate> table, Guid id, CancellationToken cancellationToken = default)
 		{
 			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 		}
+        public static CustomProtocolTemplate? Find(this ITable<CustomProtocolTemplate> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
 
-		public static StudyProtocol? Find(this ITable<StudyProtocol> table, Guid protocolId)
+        public static Task<CustomProtocolTemplate?> FindAsync(this ITable<CustomProtocolTemplate> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
+        public static DisplayableProtocolTemplate? Find(this ITable<DisplayableProtocolTemplate> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
+
+        public static Task<DisplayableProtocolTemplate?> FindAsync(this ITable<DisplayableProtocolTemplate> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
+        public static StudyProtocol? Find(this ITable<StudyProtocol> table, Guid protocolId)
 		{
 			return table.FirstOrDefault(e => e.ProtocolId == protocolId);
 		}

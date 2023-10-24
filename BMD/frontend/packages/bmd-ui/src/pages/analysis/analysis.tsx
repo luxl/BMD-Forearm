@@ -39,7 +39,7 @@ import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { unpack } from "msgpackr"
 import { FC, useEffect, useMemo, useState } from "react"
-import { EMPTY, from, of, switchMap } from "rxjs"
+import { EMPTY, concat, concatAll, from, of, switchMap } from "rxjs"
 import { match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
@@ -74,7 +74,8 @@ const ListenAysState: FC<{
   patientId: string
   studyId: string
   protocolId: string
-}> = ({ patientId, studyId, protocolId }) => {
+  allScanIdTypeList: { id: string; type: string }[]
+}> = ({ patientId, studyId, protocolId, allScanIdTypeList }) => {
   const analysisState$ = useServerEventsR("analysis-state", AnalysisStateSchema)
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
   const [currentScanType, setCurrentScanType] = useAtom(
@@ -89,14 +90,15 @@ const ListenAysState: FC<{
   const [scanAnalysisResult, setScanAnalysisResult] = useAtom(
     ScanAnalysisResultAtom,
   )
+  const selectedPatientIds = useAtomValue(SelectedPatientStudyAtom)
 
   // init scan analysis state
-  useEffect(() => {
-    if (!currentScanId) return
+  const initAnalysis = (id: string, type: string) => {
+    if (!id) return "分析失败"
     const getStatus = async () => {
       return await analysisApiClient.getStatus({
         responseType: "arraybuffer",
-        params: { scanId: currentScanId },
+        params: { scanId: id },
       })
     }
     const analysisFull = (analysisId: string) => {
@@ -106,8 +108,8 @@ const ListenAysState: FC<{
             patientId,
             studyId,
             analysisId,
-            scanId: currentScanId,
-            scanType: currentScanType,
+            scanId: id,
+            scanType: type,
           },
         }),
       )
@@ -129,10 +131,71 @@ const ListenAysState: FC<{
         }
       }),
     )
+    x.subscribe({
+      next: (v) => {
+        setScanAnalysisResult((prev) => pipe(prev, D.set(id, v)))
+        updateResultByAysState(id, v)
+      },
+    })
+    return "分析成功"
+  }
+
+  useEffect(() => {
+    if (allScanIdTypeList.length === 0) return
+    if (selectedPatientIds?.isAnalysed === false) return
+    const x = pipe(
+      allScanIdTypeList,
+      A.map((s) => s.id && s.type && from(initAnalysis(s.id, s.type))),
+      (s) => concat(s).pipe(concatAll()),
+    )
+    x.subscribe({
+      next: (v) => {},
+    })
+  }, [allScanIdTypeList])
+
+  useEffect(() => {
+    if (!currentScanId) return
+    const getStatus = async () => {
+      return await analysisApiClient.getStatus({
+        responseType: "arraybuffer",
+        params: { scanId: currentScanId },
+      })
+    }
+    const analysisFull = (analysisId: string) => {
+      return AO.make(
+        analysisApiClient.analysisFull(undefined, {
+          params: {
+            patientId,
+            studyId,
+            analysisId,
+            scanId: currentScanId,
+            scanType: currentScanType,
+          },
+        }),
+      )
+    }
+
+    const x = from(getStatus()).pipe(
+      switchMap((s) => {
+        if (s) {
+          return of(s)
+        } else {
+          let analysisId = uuid.v4()
+          return from(analysisFull(analysisId)).pipe(
+            switchMap((v) => {
+              if (O.isNone(v)) {
+                message.error("该扫描无法分析", 1.2)
+              }
+              return EMPTY
+            }),
+          )
+        }
+      }),
+    )
     const r = x.subscribe({
       next: (v) => {
         setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
-        updateResultByAysState(v)
+        updateResultByAysState(currentScanId, v)
       },
     })
     return () => {
@@ -142,7 +205,7 @@ const ListenAysState: FC<{
   }, [currentScanId])
 
   // set roi, mask or result according to analysis state
-  const updateResultByAysState = (item: AnalysisState) => {
+  const updateResultByAysState = (id: string, item: AnalysisState) => {
     const initRoiMask = (
       roi: ImageRoi | null,
       mask: ImageMask | null,
@@ -153,7 +216,7 @@ const ListenAysState: FC<{
         setRoi((prev) =>
           pipe(
             prev,
-            D.set(currentScanId, {
+            D.set(id, {
               ImageRoi: roi,
               EditState: RoiEditState ? RoiEditState : "init",
             }),
@@ -164,7 +227,7 @@ const ListenAysState: FC<{
         setMask((prev) =>
           pipe(
             prev,
-            D.set(currentScanId, {
+            D.set(id, {
               ImageMask: mask,
               EditState: MaskEditState ? MaskEditState : "init",
             }),
@@ -176,27 +239,27 @@ const ListenAysState: FC<{
       .with({ Kind: "full-ays-ok" }, (vv) => {
         message.destroy("analysis")
         initRoiMask(vv.ImageRoi, vv.ImageMask)
-        setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
+        setResult((prev) => pipe(prev, D.set(id, vv.AnalysisResult)))
       })
       .with({ Kind: "full-ays-busy" }, (vv) => {
         message.loading({ key: "analysis", content: "正在分析中", duration: 0 })
         initRoiMask(vv.ImageRoi, vv.ImageMask)
       })
       .with({ Kind: "roi-ays-ok" }, (vv) => {
-        if (Roi[currentScanId]?.EditState === "changed") {
+        if (Roi[id]?.EditState === "changed") {
           initRoiMask(vv.ImageRoi, vv.ImageMask, "updated")
         }
         initRoiMask(vv.ImageRoi, vv.ImageMask)
       })
       .with({ Kind: "params-ays-ok" }, (vv) => {
-        if (Mask[currentScanId]?.EditState === "changed") {
+        if (Mask[id]?.EditState === "changed") {
           initRoiMask(vv.ImageRoi, vv.ImageMask, "init", "updated")
         }
         // init roi and mask if not exist
-        if (!Roi[currentScanId]) {
+        if (!Roi[id]) {
           initRoiMask(vv.ImageRoi, vv.ImageMask)
         }
-        setResult((prev) => pipe(prev, D.set(currentScanId, vv.AnalysisResult)))
+        setResult((prev) => pipe(prev, D.set(id, vv.AnalysisResult)))
       })
       .with(
         { Kind: "full-ays-fail" },
@@ -212,12 +275,11 @@ const ListenAysState: FC<{
   }
 
   // Backend push data
-
   useEffect(() => {
     const sub = analysisState$.subscribe({
       next(v) {
         setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
-        updateResultByAysState(v as AnalysisState)
+        updateResultByAysState(currentScanId, v as AnalysisState)
         match(v.Kind)
           .with("roi-ays-ok", () => {
             submitParam()
@@ -295,10 +357,6 @@ export const Analysis: FC<{
   const reset = useSetAtom(resetAnalysisAtom)
   const operator = useAtomValue(OperatorAtom)
   const [analysisOperatorId, setAnalysisOperatorId] = useState("")
-  const selectedPatientIds = useAtomValue(SelectedPatientStudyAtom)
-  const [currentScanIsAnalysed, setCurrentScanIsAnalysed] = useState<
-    Record<string, boolean>
-  >(D.makeEmpty())
 
   useEffect(() => {
     if (operator?.id) setAnalysisOperatorId(operator.id)
@@ -392,23 +450,21 @@ export const Analysis: FC<{
     )
   }, [protocolDetail, currentScanId])
 
-  useEffect(() => {
-    if (selectedPatientIds) {
-      stepList.map((s: any) => {
-        if (s.id) {
-          setCurrentScanIsAnalysed((prev) =>
-            pipe(
-              prev,
-              D.set(
-                s.id,
-                selectedPatientIds?.isAnalysed === true ? true : false,
-              ),
-            ),
-          )
-        }
-      })
-    }
-  }, [stepList])
+  const allScanIdTypeList = useMemo(() => {
+    return pipe(
+      protocolDetail,
+      O.fromNullable,
+      O.flatMap((s) =>
+        s.scans.map((v) => ({
+          id: v.scan.id,
+          type: v.scan.scanType ? v.scan.scanType : "",
+        })),
+      ),
+      O.getWithDefault([] as { id: string; type: string }[]),
+      A.deepFlat,
+      F.toMutable,
+    )
+  }, [protocolDetail])
 
   const scan = useMemo(() => {
     return pipe(
@@ -482,8 +538,6 @@ export const Analysis: FC<{
           </div>
           <div className={style.control}>
             <RoiTools
-              setCurrentScanIsAnalysed={setCurrentScanIsAnalysed}
-              currentScanIsAnalysed={currentScanIsAnalysed}
               studyId={studyId}
               patientId={patientId}
               analysisOperatorId={analysisOperatorId}
@@ -493,6 +547,7 @@ export const Analysis: FC<{
         </div>
       </div>
       <ListenAysState
+        allScanIdTypeList={allScanIdTypeList}
         patientId={patientId}
         studyId={studyId}
         protocolId={protocolId}

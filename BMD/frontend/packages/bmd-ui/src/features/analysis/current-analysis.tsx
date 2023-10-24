@@ -25,6 +25,7 @@ export const CurrentAnalysis: FC<{
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
+
   const list: {
     label: string
     type: Type
@@ -89,6 +90,13 @@ export const CurrentAnalysis: FC<{
       .with(true, () => setCurrentType("history-images"))
       .otherwise(() => setCurrentType("bone-density-analysis"))
   }, [isDrawRoi])
+
+  useEffect(() => {
+    let curr = list.filter((s) => s.type === currentType)
+    if (curr[0] && curr[0].isShow === false) {
+      setCurrentType("bone-density-analysis")
+    }
+  }, [currentScanType])
 
   return (
     <div className={style.main}>

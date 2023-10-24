@@ -2,7 +2,6 @@ import { patientApiClient } from "@api/patient-api"
 import { protocolApiClient } from "@api/protocol-api"
 import { studyApiClient } from "@api/study-api"
 import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
-import BiFemurIcon from "@assets/icons/body-parts/BiFemur.svg"
 import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
 import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
 import HandIcon from "@assets/icons/body-parts/Hand.svg"
@@ -13,7 +12,6 @@ import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
 import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
 import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
-import VectorIcon from "@assets/icons/inspect/vector.svg"
 import { AllProtocolTemplateAtom } from "@atoms/study/protocol-scan-atom"
 import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
 import { ProtocolSelect } from "@features/inspect/create-inspect/protocol-select"
@@ -31,7 +29,7 @@ import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
-import { match } from "ts-pattern"
+import { P, match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 
@@ -182,6 +180,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       setProtocolId("")
     }
   }
+
   return (
     <Spin
       size="large"
@@ -234,28 +233,55 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                     }}
                   >
                     <div className={style.icon}>
-                      {match(v.scans[0]?.scan.scanType)
-                        .with("LeftFemur", () => <LeftFemurIcon />)
-                        .with("RightFemur", () => <RightFemurIcon />)
-                        .with("LateralSpine", () => <LateralSpineIcon />)
-                        .with("OrthopedicKnee", () => <OrthopedicKneeIcon />)
-                        .with("FullBody", () => <FullBodyIcon />)
-                        .with("SmallAnimal", () => <SmallAnimalIcon />)
-                        .with("Forearm", () => <ForearmIcon />)
-                        .with("LeftFemurRightFemur", () => <BiFemurIcon />)
-                        .with("Hand", () => <HandIcon />)
-                        .with("OrthopedicHip", () => <OrthopedicHipIcon />)
-                        .with("OrthostaticSpine", () => (
-                          <OrthostaticSpineIcon />
-                        ))
-                        .with("AtypicalFemurFracture", () => (
-                          <AtypicalFemurFractureIcon />
-                        ))
-                        .with("LeftFemurOrthostaticSpine", () => (
-                          <LeftFemurIcon />
-                        ))
+                      {match(v.scans.map((s) => s.scan.scanType).join(""))
+                        .with(
+                          P.when((s) => s && s.includes("LeftFemur")),
+                          () => <LeftFemurIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("RightFemur")),
+                          () => <RightFemurIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("LateralSpine")),
+                          () => <LateralSpineIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("OrthopedicKnee")),
+                          () => <OrthopedicKneeIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("FullBody")),
+                          () => <FullBodyIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("SmallAnimal")),
+                          () => <SmallAnimalIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("Forearm")),
+                          () => <ForearmIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("Hand")),
+                          () => <HandIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("OrthopedicHip")),
+                          () => <OrthopedicHipIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("OrthostaticSpine")),
+                          () => <OrthostaticSpineIcon />,
+                        )
+                        .with(
+                          P.when(
+                            (s) => s && s.includes("AtypicalFemurFracture"),
+                          ),
+                          () => <AtypicalFemurFractureIcon />,
+                        )
                         .otherwise(() => (
-                          <VectorIcon />
+                          <LeftFemurIcon />
                         ))}
                     </div>
                     <div className={style.title}>{v.name}</div>

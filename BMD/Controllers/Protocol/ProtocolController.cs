@@ -10,7 +10,6 @@ using static DataModel.PatientSchema;
 using static DataModel.ProtocolSchema;
 using static DataModel.StudySchema;
 
-
 namespace BMD.Controllers.Protocol;
 
 [ApiController]
@@ -54,17 +53,23 @@ public class ProtocolController : ControllerBase
         }
     }
 
-    private IQueryable<ProtocolSchema.Protocol> ProtocolTemplateQuery() =>
-        from t in db.Protocol.ProtocolTemplates
+    private IQueryable<ProtocolSchema.Protocol> ProtocolTemplateQuery(IEnumerable<Guid> templateIds) =>
+        from t in templateIds.AsQueryable()
+        join p in db.Protocol.Protocols on t equals p.Id into pg
+        from protocol in pg.DefaultIfEmpty()
+        select protocol;
+
+    private IQueryable<ProtocolSchema.Protocol> DisplayableProtocolTemplateQuery() =>
+        from t in db.Protocol.DisplayableProtocolTemplates
         join p in db.Protocol.Protocols on t.Id equals p.Id into pg
         from protocol in pg.DefaultIfEmpty()
         select protocol;
 
     [HttpGet("template")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpHQLProtocol[]))]
-    public async Task<IActionResult> GetTemplates(CancellationToken cancel)
+    public async Task<IActionResult> GetDisplayableTemplates(CancellationToken cancel)
     {
-        var templateQuery = ProtocolTemplateQuery();
+        var templateQuery = DisplayableProtocolTemplateQuery();
         var result = await templateQuery.OrderBy(p => p.Name).GetHttpProtocols(db).ToArrayAsync(cancel);
         return Ok(result);
     }
@@ -72,14 +77,30 @@ public class ProtocolController : ControllerBase
     [HttpPost("template/filter")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(DbPage<HttpHQLProtocol[]>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
-    public async Task<IActionResult> TemplateFilter(CancellationToken cancel)
+    public async Task<IActionResult> DisplayableTemplatesFilter(CancellationToken cancel)
     {
         using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
         {
-            var templateQuery = ProtocolTemplateQuery();
+            var templateQuery = DisplayableProtocolTemplateQuery();
             var listToFilter = await templateQuery.GetHttpProtocols(db).ToArrayAsync();
             return await ControllerTool.FilterMethod(reader, listToFilter.AsQueryable(), q => q.OrderBy(p => p.Name), cancel);
         }
+    }
+
+    [HttpGet("all-templates")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpFullProtocolTemplates))]
+    public async Task<IActionResult> GetAllTemplates(CancellationToken cancel)
+    {
+        var templateQuery = await db.Protocol.GetFullProtocolTemplates(cancel);
+        var originals = await ProtocolTemplateQuery(templateQuery.Originals.Select(t => t.Id)).ToArrayAsync(cancel);//.GetHttpProtocols(db).ToArrayAsync(cancel);
+        var customs = await ProtocolTemplateQuery(templateQuery.Customs.Select(t => t.Id)).ToArrayAsync(cancel);
+        var result = new HttpFullProtocolTemplates
+        {
+            Originals = originals,
+            Customs = customs
+
+        };
+        return Ok(result);
     }
 
     [HttpPost("add")]
@@ -117,6 +138,7 @@ public class ProtocolController : ControllerBase
         await transaction.CommitAsync(cancel);
         return Ok();
     }
+
     [HttpPost("{id}/add/scan/last")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> AddScanToProtocolLast([FromRoute] Guid id, [FromBody] ScanSchema.Scan scan, CancellationToken cancel)
@@ -144,6 +166,7 @@ public class ProtocolController : ControllerBase
         await transaction.CommitAsync(cancel);
         return Ok(copy);
     }
+
     [HttpPut]
     public async Task<IActionResult> UpdateProtocol([FromBody] HttpHQLProtocol httpHqlProtocol, CancellationToken cancel)
     {
@@ -175,10 +198,45 @@ public class ProtocolController : ControllerBase
         return Ok();
     }
 
-    [HttpDelete("template/{id}")]
-    public async Task<IActionResult> DeleteProtocolTemplate([FromRoute] Guid id, CancellationToken cancel)
+    [HttpPost("template/{id}/display")]
+    public async Task<IActionResult> SetProtocolTemplateToDisplay([FromRoute] Guid id, CancellationToken cancel)
     {
-        var protocol = await db.Protocol.ProtocolTemplates.FindAsync(id, cancel);
+        var originalTemplate = await db.Protocol.OriginalProtocolTemplates.FindAsync(id, cancel);
+        if(originalTemplate != null)
+        {
+            await originalTemplate.SetToDiaplay(db,cancel);
+            return Ok();
+        }
+        var customTemplate = await db.Protocol.CustomProtocolTemplates.FindAsync(id, cancel);
+        if(customTemplate != null) {
+            await customTemplate.SetToDiaplay(db, cancel);
+            return Ok();
+        }
+        return NotFound();
+    }
+
+    [HttpPost("template/{id}/hide")]
+    public async Task<IActionResult> SetProtocolTemplateToHide([FromRoute] Guid id, CancellationToken cancel)
+    {
+        var originalTemplate = await db.Protocol.OriginalProtocolTemplates.FindAsync(id, cancel);
+        if (originalTemplate != null)
+        {
+            await originalTemplate.SetToHide(db, cancel);
+            return Ok();
+        }
+        var customTemplate = await db.Protocol.CustomProtocolTemplates.FindAsync(id, cancel);
+        if (customTemplate != null)
+        {
+            await customTemplate.SetToHide(db, cancel);
+            return Ok();
+        }
+        return NotFound();
+    }
+
+    [HttpDelete("template/{id}")]
+    public async Task<IActionResult> DeleteCustomProtocolTemplate([FromRoute] Guid id, CancellationToken cancel)
+    {
+        var protocol = await db.Protocol.CustomProtocolTemplates.FindAsync(id, cancel);
 
         if (protocol == null)
         {
@@ -191,4 +249,3 @@ public class ProtocolController : ControllerBase
         return Ok();
     }
 }
-
