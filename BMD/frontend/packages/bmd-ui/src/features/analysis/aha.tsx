@@ -61,7 +61,7 @@ export const AHA: FC<{}> = () => {
 
   const r = pipe(result, O.fromNullable, O.flatMap(D.get(currentScanId))) as any
   useEffect(() => {
-    if (r && r.AHA) {
+    if (r && r.AHA && r.AHA.HipJointAxisLength) {
       setArm({
         label: r.Kind === "left-femur-result" ? "左侧" : "右侧",
         value: r.AHA.HipJointAxisLength.Length,
@@ -214,7 +214,8 @@ export const AHA: FC<{}> = () => {
         <div className={csn(style.group, "flex")}>
           <div className={style.itemBox}>
             <div className={style.title}>
-              强度指数：{r && r.AHA && r.AHA.MechanicalAnalysis.MechanicalIndex}
+              强度指数：
+              {(r && r.AHA && r.AHA.MechanicalAnalysis?.MechanicalIndex) || 0}
             </div>
             <div className={csn(style.subItem)}>
               {mechanicalAnalysis.map((v, i) => {

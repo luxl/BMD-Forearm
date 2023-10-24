@@ -1,7 +1,6 @@
 import { filter as doFilter, F as f$ } from "@api/db-filter"
 import { studyApiClient } from "@api/study-api"
 import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
-import BiFemurIcon from "@assets/icons/body-parts/BiFemur.svg"
 import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
 import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
 import HandIcon from "@assets/icons/body-parts/Hand.svg"
@@ -14,7 +13,6 @@ import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
-import { ProtocolType, ProtocolTypeZh } from "@atoms/study/protocol-scan-atom"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
 import { StudyInformation } from "@features/inspect/study-information"
 import { A, F, O, pipe } from "@mobily/ts-belt"
@@ -28,11 +26,10 @@ import { Button, Modal, Popconfirm, Table, Tooltip, message } from "antd"
 import { ColumnsType } from "antd/es/table"
 import { PaginationProps } from "antd/lib/pagination"
 import csn from "classnames"
-import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
-import { useAtomCallback } from "jotai/utils"
+import { useAtom, useAtomValue } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
-import { match } from "ts-pattern"
+import { P, match } from "ts-pattern"
 import { useLocation } from "wouter"
 
 type DataType = StudyItem & {
@@ -152,40 +149,57 @@ export const PatientRecords: FC<{}> = () => {
         const types = protocols
           .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.type) : ""))
           .join("")
-        const name = match(types)
-          .with(
-            "LeftFemurRightFemur",
-            "RightFemurLeftFemur",
-            () => ProtocolTypeZh["LeftFemurRightFemur"],
-          )
-          .with(
-            "LeftFemurOrthostaticSpine",
-            "OrthostaticSpineLeftFemur",
-            () => ProtocolTypeZh["LeftFemurOrthostaticSpine"],
-          )
-          .otherwise(() => ProtocolTypeZh[types as ProtocolType])
-
+        const name = protocols.flatMap((s) => s.protocolName)
         return (
           <div className={csn(style.checks)}>
             <Tooltip title={name} placement="topLeft">
               <div className={csn(style.check, "flex a-center")}>
                 <div className={csn(style.icon, "flex a-center")}>
                   {match(types)
-                    .with("LeftFemur", () => <LeftFemurIcon />)
-                    .with("RightFemur", () => <RightFemurIcon />)
-                    .with("LateralSpine", () => <LateralSpineIcon />)
-                    .with("OrthopedicKnee", () => <OrthopedicKneeIcon />)
-                    .with("FullBody", () => <FullBodyIcon />)
-                    .with("SmallAnimal", () => <SmallAnimalIcon />)
-                    .with("Forearm", () => <ForearmIcon />)
-                    .with("LeftFemurRightFemur", () => <BiFemurIcon />)
-                    .with("Hand", () => <HandIcon />)
-                    .with("OrthopedicHip", () => <OrthopedicHipIcon />)
-                    .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
-                    .with("AtypicalFemurFracture", () => (
-                      <AtypicalFemurFractureIcon />
-                    ))
-                    .with("LeftFemurOrthostaticSpine", () => <LeftFemurIcon />)
+                    .with(
+                      P.when((s) => s.includes("LeftFemur")),
+                      () => <LeftFemurIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("RightFemur")),
+                      () => <RightFemurIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("LateralSpine")),
+                      () => <LateralSpineIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("OrthopedicKnee")),
+                      () => <OrthopedicKneeIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("FullBody")),
+                      () => <FullBodyIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("SmallAnimal")),
+                      () => <SmallAnimalIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("Forearm")),
+                      () => <ForearmIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("Hand")),
+                      () => <HandIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("OrthopedicHip")),
+                      () => <OrthopedicHipIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("OrthostaticSpine")),
+                      () => <OrthostaticSpineIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("AtypicalFemurFracture")),
+                      () => <AtypicalFemurFractureIcon />,
+                    )
                     .otherwise(() => (
                       <LeftFemurIcon />
                     ))}
@@ -272,6 +286,7 @@ export const PatientRecords: FC<{}> = () => {
                   let select = selectedPatientIds
                   if (select) {
                     select.study_id = null
+                    select.isAnalysed = false
                   }
                   if (data.length === 1) {
                     setCurrentPage(1)

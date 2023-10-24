@@ -99,30 +99,7 @@ export const StudyInformation: FC<{
     )
   }, [patient, study])
 
-  const types = pipe(
-    study?.protocols,
-    O.fromNullable,
-    O.flatMap((s) => s.flatMap((v) => v.scans)),
-    O.flatMap((s) => s.flatMap((v) => v?.type)),
-    O.filter((s) => s !== null && s !== undefined),
-    O.map(A.join("")),
-    O.getWithDefault(""),
-  )
-
-  const name = useMemo(() => {
-    return match(types)
-      .with(
-        "LeftFemurRightFemur",
-        "RightFemurLeftFemur",
-        () => ProtocolTypeZh["LeftFemurRightFemur"],
-      )
-      .with(
-        "LeftFemurOrthostaticSpine",
-        "OrthostaticSpineLeftFemur",
-        () => ProtocolTypeZh["LeftFemurOrthostaticSpine"],
-      )
-      .otherwise(() => ProtocolTypeZh[types as ProtocolType])
-  }, [types])
+  const name = study?.protocols?.flatMap((v) => v.protocolName)
 
   return (
     <div className={style.information}>
@@ -186,7 +163,10 @@ export const StudyInformation: FC<{
       <div className={csn(style.info, style.check, "flex wrap")}>
         <div className={csn(style.item, "flex")}>
           <div className={style.title}>检查项目</div>
-          <div className={csn(style.desc, "ellipsis")} title={name}>
+          <div
+            className={csn(style.desc, "ellipsis")}
+            title={name ? name.toString() : "暂无"}
+          >
             {name}
           </div>
         </div>

@@ -23,6 +23,7 @@ import {
   CurrentAysStateAtom,
   CurrentMaskAtom,
   CurrentMouseEmpowermentAtom,
+  CurrentProtocolDetailAtom,
   CurrentRoiAtom,
   FollowUpComparisonDataAtom,
   IsDrawRoiAtom,
@@ -53,18 +54,7 @@ export const RoiTools: FC<{
   patientId: string
   analysisOperatorId: string
   stepList: ScanStepItem[]
-  currentScanIsAnalysed: Record<string, boolean>
-  setCurrentScanIsAnalysed: (
-    value: React.SetStateAction<Record<string, boolean>>,
-  ) => void
-}> = ({
-  studyId,
-  patientId,
-  analysisOperatorId,
-  stepList,
-  currentScanIsAnalysed,
-  setCurrentScanIsAnalysed,
-}) => {
+}> = ({ studyId, patientId, analysisOperatorId, stepList }) => {
   const [location, setLocation] = useLocation()
   const [mouseEmpowerment, setMouseEmpowerment] = useAtom(
     CurrentMouseEmpowermentAtom,
@@ -89,6 +79,35 @@ export const RoiTools: FC<{
   const [allMask, setAllMask] = useAtom(MaskAtom)
   const allScanAysResult = useAtomValue(ResultAtom)
   const [isToReport, setIsToReport] = useState(false)
+  const [protocolDetail, setProtocolDetail] = useAtom(CurrentProtocolDetailAtom)
+  const [currentScanIsAnalysed, setCurrentScanIsAnalysed] = useState<
+    Record<string, boolean>
+  >(D.makeEmpty())
+
+  useEffect(() => {
+    pipe(
+      protocolDetail,
+      O.fromNullable,
+      O.flatMap((s) =>
+        s.scans.map((v) => {
+          if (
+            v.scan.id &&
+            !pipe(currentScanIsAnalysed, D.keys, A.includes(currentScanId))
+          ) {
+            setCurrentScanIsAnalysed((prev) =>
+              pipe(
+                prev,
+                D.set(
+                  v.scan.id,
+                  selectedPatientIds?.isAnalysed === true ? true : false,
+                ),
+              ),
+            )
+          }
+        }),
+      ),
+    )
+  }, [protocolDetail, currentScanId])
 
   const submitRoi = () => {
     const setRoi = async () => {
@@ -302,6 +321,7 @@ export const RoiTools: FC<{
           setCurrentScanIsAnalysed((prev) =>
             pipe(prev, D.set(currentScanId, true)),
           )
+          setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
           console.log("first saved")
         })
         .catch((err) => console.log("first saved error" + err.msg))

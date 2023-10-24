@@ -4,6 +4,7 @@ import { Sex } from "@schema/patient/patient-item-schema"
 
 export const StudyProtocolItemSchema = z.object({
   protocolId: z.string().uuid(),
+  protocolName: z.string(),
   scans: z
     .array(
       z.object({

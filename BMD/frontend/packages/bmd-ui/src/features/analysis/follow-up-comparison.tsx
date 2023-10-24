@@ -123,8 +123,6 @@ export const FollowUpComparison: FC<{
           })),
         }
 
-        console.log("originData", handleRes)
-
         setFollowUpComparisonData(handleRes)
       })
       .catch((e) => console.error(e.message))
