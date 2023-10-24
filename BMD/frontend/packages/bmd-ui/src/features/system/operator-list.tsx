@@ -16,7 +16,7 @@ const tailLayout = {
   wrapperCol: { offset: 8, span: 16 },
 }
 
-export const AddOperator: FC<{}> = () => {
+export const OperatorList: FC<{}> = () => {
   const formRef = useRef<FormInstance>(null)
   const [operatorList, setOperatorList] = useAtom(OperatorListAtom)
 
