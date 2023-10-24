@@ -4,23 +4,16 @@ use crate::controller::bmd_control::{
     StartScanReq,
 };
 use crate::device::GrpcRequest;
-use crate::hw_comm::RowScanControl;
 use async_trait::async_trait;
 use bytes::Bytes;
-use std::pin::Pin;
-use std::sync::Arc;
-use std::time::Duration;
-use tokio::sync::{broadcast, mpsc, Mutex};
-use tokio_stream::{wrappers::ReceiverStream, StreamExt};
+use tokio::sync::{broadcast, mpsc};
+use tokio_stream::wrappers::ReceiverStream;
 use tonic::codegen::BoxStream;
 use tonic::{Request, Response, Status};
 
 pub struct ScanController {
-    cmd_tx: mpsc::Sender<GrpcRequest>,
     scan_exec: ScanExecutor,
-    // image_rx: broadcast::Receiver<Bytes>,
     image_tx: broadcast::Sender<Bytes>,
-    // row_result_rx: broadcast::Receiver<i32>,
     row_result_tx: broadcast::Sender<RowScanFinished>,
     scan_result_tx: broadcast::Sender<ScanResult>,
 }
@@ -28,19 +21,14 @@ pub struct ScanController {
 impl ScanController {
     pub fn new(
         cmd_tx: mpsc::Sender<GrpcRequest>,
-        // image_rx: broadcast::Receiver<Bytes>,
         image_tx: broadcast::Sender<Bytes>,
-        // row_result_rx: broadcast::Receiver<i32>,
         row_result_tx: broadcast::Sender<RowScanFinished>,
         scan_result_tx: broadcast::Sender<ScanResult>,
     ) -> Self {
-        let scan_exec = ScanExecutor::new(cmd_tx.clone());
+        let scan_exec = ScanExecutor::new(cmd_tx);
         Self {
-            cmd_tx,
             scan_exec,
-            // image_rx,
             image_tx,
-            // row_result_rx,
             row_result_tx,
             scan_result_tx,
         }
