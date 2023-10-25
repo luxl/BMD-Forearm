@@ -9,6 +9,8 @@ namespace BMD.Controllers.Operator
         public required string WorkId { get; init; }
 
         public required string Name { get; init; }
+        public required bool ActiveState { get; init; }
+        public required string Department { get; init; }
         public string? Detail { get; init; }
 
     }
@@ -21,6 +23,8 @@ namespace BMD.Controllers.Operator
             Id = worker.Id,
             WorkId = worker.WorkId,
             Name = worker.Name,
+            ActiveState = worker.ActiveState,
+            Department = worker.Department,
             Detail = worker.Detail,
         };
 
@@ -30,6 +34,8 @@ namespace BMD.Controllers.Operator
                 Id = worker.Id,
                 WorkId = worker.WorkId,
                 Name = worker.Name,
+                ActiveState = worker.ActiveState,
+                Department = worker.Department,
                 Detail = worker.Detail,
             };
 

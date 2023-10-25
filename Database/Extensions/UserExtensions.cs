@@ -71,7 +71,13 @@ namespace DataModel
             return await worker.AddToOperator(user.Id, db, cancel);
         }
         #endregion
+        #region Update to Operator
 
+        public static async Task<int> UpdateOperator(this IdentityUser user, Worker worker, IDataContext db, CancellationToken cancel = default)
+        {
+            return await worker.InsertOrReplaceToDbAsync(db, cancel);
+        }
+        #endregion
         // TODO: GetSetting, UpdateSetting
         #region Login User Setting
 
