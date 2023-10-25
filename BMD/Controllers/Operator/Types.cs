@@ -11,6 +11,8 @@ namespace BMD.Controllers.Operator
         public required string Name { get; init; }
         public required bool ActiveState { get; init; }
         public required string Department { get; init; }
+        public DateTimeOffset? RegisteredAt { get; init; }
+
         public string? Detail { get; init; }
 
     }
@@ -25,10 +27,11 @@ namespace BMD.Controllers.Operator
             Name = worker.Name,
             ActiveState = worker.ActiveState,
             Department = worker.Department,
+            RegisteredAt = worker.RegisteredAt,
             Detail = worker.Detail,
         };
 
-        public static UserSchema.Worker ToWorker(this HttpWorker worker)
+        public static UserSchema.Worker ToWorker(this HttpWorker worker, DateTimeOffset registeredAt)
             => new UserSchema.Worker
             {
                 Id = worker.Id,
@@ -36,6 +39,7 @@ namespace BMD.Controllers.Operator
                 Name = worker.Name,
                 ActiveState = worker.ActiveState,
                 Department = worker.Department,
+                RegisteredAt = registeredAt,
                 Detail = worker.Detail,
             };
 
