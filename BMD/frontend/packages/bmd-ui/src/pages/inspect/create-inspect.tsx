@@ -180,6 +180,14 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       setProtocolId("")
     }
   }
+  const protocolTypes = useMemo(() => {
+    return pipe(
+      protocolList,
+      A.map((s) => s.scans.map((v) => v.scan.scanType)),
+      A.map((s) => s.join("")),
+      F.toMutable,
+    )
+  }, [protocolList])
 
   return (
     <Spin
@@ -191,7 +199,11 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
         <div className={style.protocol}>
           <div className={style.theme}>选择检查项目</div>
           <div className={csn(style.bodyContent, "flex")}>
-            <ProtocolSelect types={protocolType} onChange={selectProtocol} />
+            <ProtocolSelect
+              types={protocolType}
+              onChange={selectProtocol}
+              protocolTypes={protocolTypes}
+            />
             <div className={csn(style.list)}>
               {protocolList.map((v, i) => {
                 return (
