@@ -1,5 +1,6 @@
 ﻿using DataModel;
 using LinqToDB;
+using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Reflection.PortableExecutable;
 using System.Threading.Channels;
@@ -11,6 +12,10 @@ namespace Database.Tools
         public required int PageSize { get; init; }
         public required int PageIndex { get; init; }
     }
+
+    //TODO : Merge two fuzzy 
+    // make Key a list of string as target to fuzzy search
+    // make Value a list of string 
     public record FuzzyMap
     {
         public required string Key { get; init; }
@@ -19,7 +24,9 @@ namespace Database.Tools
     public record PostDbFilter
     {
         public string[]? Where { get; init; }
+        //TODO : Merge two fuzzy 
         public FuzzyMap[]? Fuzzy { get; init; }
+        public string? FuzzyAll { get; init; }
         public string[]? OrderBy { get; init; }
         public PostDbFilterPage? Page { get; init; }
 
@@ -27,7 +34,6 @@ namespace Database.Tools
     public record DbPage<T>
     {
         public required int TotalCount  { get; init; }
-
         public required int TotalPage { get; init; }
         public required T Value { get; init; }
     }
@@ -68,36 +74,77 @@ namespace Database.Tools
                 Value = targetPageArray
             };
         }
+        private static IQueryable<A> ApplyWhere<A>(this IQueryable<A> last, PostDbFilter postDbFilter) => 
+            postDbFilter.Where == null || postDbFilter.Where.Length == 0
+               ? last
+               : postDbFilter.Where.Aggregate(last, (prev, curr) => prev.Where(curr));
 
-
-        public static IQueryable<A> StartFilter<A>(IQueryable<A> last, PostDbFilter postDbFilter)
+        private static IQueryable<A> ApplyFuzzy<A>(this IQueryable<A> last, PostDbFilter postDbFilter)
         {
-
-            var doWhere =
-                postDbFilter.Where == null || postDbFilter.Where.Length == 0
-                ? last
-                : postDbFilter.Where.Aggregate(last, (prev, curr) => prev.Where(curr));
-
             var fuzzyExp =
                 postDbFilter.Fuzzy == null || postDbFilter.Fuzzy.Length == 0 ? null : postDbFilter.Fuzzy.Aggregate("false", (prev, curr) =>
                 {
                     var expSentence = $"{curr.Key}.toString().Contains(\"{curr.Value}\")";
                     //var exp = getLambda(expSentence);
-                    return $"{prev} || {expSentence}";
+                    return $"{prev} && {expSentence}";
                 });
 
-            var doFuzzy = fuzzyExp == null ? doWhere : doWhere.Where(fuzzyExp);
+            var doFuzzy = fuzzyExp == null ? last : last.Where(fuzzyExp);
+            return doFuzzy;
+        }
+        private static IQueryable<A> ApplyFuzzyAll<A>(this IQueryable<A> last, PostDbFilter postDbFilter)
+        {
+            if(postDbFilter.FuzzyAll == null)
+            {
+                return last;
+            }
 
+            var aTypeProperties = typeof(A).GetProperties();
+
+            var fuzzyKeys = postDbFilter.FuzzyAll.Split(" ");
+
+            var x =
+                last
+                    .Select(a => aTypeProperties.Aggregate("",(l,c) => l + " " + c.GetValue(a).ToString()))
+                    .Select(a => fuzzyKeys.Where(k => !a.Contains(k))).ToArray();
+
+            var result =
+                last
+                    .AsEnumerable()
+                    .Where(a =>
+                    {
+                        var fullText = aTypeProperties.Aggregate("", (l, c) => l + " " + c.GetValue(a).ToString());
+                        return
+                            !fuzzyKeys
+                                .Where(k => !fullText.Contains(k))
+                                .Any();
+                    });
+
+            return result.AsQueryable();
+        }
+        private static IQueryable<A> ApplyOrder<A>(this IQueryable<A> last, PostDbFilter postDbFilter)
+        {
             if (postDbFilter.OrderBy == null || postDbFilter.OrderBy.Length == 0)
             {
-                return doFuzzy;
+                return last;
             }
             else
             {
-                var doFirstOrder = doFuzzy.OrderBy(postDbFilter.OrderBy.First());
+                var doFirstOrder = last.OrderBy(postDbFilter.OrderBy.First());
                 var thenOrder = postDbFilter.OrderBy.Skip(1).Aggregate(doFirstOrder, (prev, curr) => prev.ThenBy(curr));
                 return thenOrder;
             }
+        }
+
+
+        public static IQueryable<A> StartFilter<A>(IQueryable<A> last, PostDbFilter postDbFilter)
+        { 
+            return
+                last
+                    .ApplyWhere(postDbFilter)
+                    .ApplyFuzzy(postDbFilter)
+                    .ApplyFuzzyAll(postDbFilter)
+                    .ApplyOrder(postDbFilter);
         }
     }
 }
