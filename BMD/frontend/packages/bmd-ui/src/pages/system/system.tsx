@@ -1,22 +1,20 @@
-import { TeamOutlined, SettingOutlined, BulbOutlined } from "@ant-design/icons"
-import { SelectedSystemTypeAtom, SystemType } from "@atoms/system/system-atom"
+import { BulbOutlined, SettingOutlined, TeamOutlined } from "@ant-design/icons"
 import { Page404 } from "@features/global/404"
-import { SettingsDFunction } from "@features/system/settings-function"
+import { HelpContactUs } from "@features/system/heip-contact-us"
+import { HelpInstructions } from "@features/system/heip-instructions"
 import { OperatorList } from "@features/system/operator-list"
+import { SettingsDFunction } from "@features/system/settings-function"
 import { SettingsOther } from "@features/system/settings-other"
 import style from "@styles/pages/system/system.module.scss"
 import { Menu, MenuProps } from "antd"
 import csn from "classnames"
-import { useAtom } from "jotai"
-import { FC } from "react"
-import { Redirect, Route, Switch, useLocation } from "wouter"
-import { HelpInstructions } from "@features/system/heip-instructions"
-import { HelpContactUs } from "@features/system/heip-contact-us"
+import { FC, useState } from "react"
+import { Route, Switch, useLocation } from "wouter"
 
 type MenuItem = Required<MenuProps>["items"][number]
 
 export const System: FC<{}> = () => {
-  const [openKeys, setOpenKeys] = useAtom(SelectedSystemTypeAtom)
+  const [selectedKeys, setSelectedKeys] = useState("operate-list")
   const [location, setLocation] = useLocation()
 
   return (
@@ -25,11 +23,11 @@ export const System: FC<{}> = () => {
         <Menu
           className={style.menu}
           onClick={(e) => {
-            setOpenKeys(e.key as SystemType)
+            setSelectedKeys(e.key)
             setLocation("/" + e.key)
           }}
-          selectedKeys={[openKeys, "admin"]}
-          defaultOpenKeys={[openKeys, "admin"]}
+          defaultOpenKeys={["operate"]}
+          selectedKeys={[selectedKeys]}
           mode="inline"
           items={items}
         />
