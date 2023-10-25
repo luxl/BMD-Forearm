@@ -220,6 +220,8 @@ namespace DataModel
 			[Column("name"   ,      CanBeNull    = false)] public required string	Name        { get; set; } = null!; // text
             [Column("active_state", CanBeNull    = false)] public required bool     ActiveState { get; set; } 
             [Column("department",   CanBeNull    = false)] public required string   Department  { get; set; } = null!; // text
+            [Column("registered_at")] public required DateTimeOffset RegisteredAt { get; set; } // text
+
             [Column("detail"                            )] public string?			Detail      { get; set; } // text
         }
 
