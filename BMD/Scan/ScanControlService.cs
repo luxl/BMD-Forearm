@@ -115,9 +115,10 @@ public class ScanControlService : IScanFlow
 
         // insert or update scan-process to db
         var s = await _deviceControl.GetDeviceStatus(token);
+        var tablePosition = s.Table?.TablePosition;
         using var scope = _serviceProvider.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
-        await UpsertScanProcess(db, scanId, s.TablePosition, token);
+        await UpsertScanProcess(db, scanId, tablePosition??0.0, token);
 
         _startScanEvents.OnNext(((scanId, reconId), scanParams));
     }

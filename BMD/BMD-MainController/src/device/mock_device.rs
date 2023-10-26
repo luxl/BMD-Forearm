@@ -5,8 +5,8 @@ mod mock_table;
 mod mock_tube;
 
 use crate::controller::bmd_control::{
-    CancelScanReq, CmdResp, DeviceStatus, PauseScanReq, RawImageData, RowScanFinished, ScanResult,
-    StartScanReq,
+    device_status, CancelScanReq, CmdResp, DeviceStatus, PauseScanReq, RawImageData,
+    RowScanFinished, ScanResult, StartScanReq,
 };
 use crate::device::mock_device::mock_arm::MockArm;
 use crate::device::mock_device::mock_beam::MockBeam;
@@ -383,16 +383,43 @@ impl MockDevice {
         let arm = self.mock_arm.lock().await;
 
         DeviceStatus {
-            table_position: table.current_position(),
-            table_speed: table.current_speed(),
-            arm_position: arm.current_position(),
-            arm_speed: arm.current_speed(),
-            is_tube_on: self.mock_tube.lock().await.is_exp().await,
-            tube_voltage: voltage,
-            tube_current: current,
-            is_beam_limiter_on: self.mock_beam.lock().await.is_open().await,
-            is_scanning: self.is_scanning,
-            is_emergency_stop: self.is_emergency_stop,
+            // table_position: table.current_position(),
+            // table_speed: table.current_speed(),
+            // arm_position: arm.current_position(),
+            // arm_speed: arm.current_speed(),
+            // is_tube_on: self.mock_tube.lock().await.is_exp().await,
+            // tube_voltage: voltage,
+            // tube_current: current,
+            // is_beam_limiter_on: self.mock_beam.lock().await.is_open().await,
+            // is_scanning: self.is_scanning,
+            machine: Some(device_status::Machine {
+                machine_state: "normal".to_string(),
+            }),
+            arm: Some(device_status::Motor {
+                state: "connected".to_string(),
+                table_position: arm.current_position(),
+                table_speed: arm.current_speed(),
+            }),
+            table: Some(device_status::Motor {
+                state: "connected".to_string(),
+                table_position: table.current_position(),
+                table_speed: table.current_speed(),
+            }),
+            tube: Some(device_status::Tube {
+                state: "ok".to_string(),
+                is_tube_on: self.mock_tube.lock().await.is_exp().await,
+                tube_voltage: voltage,
+                tube_current: current,
+                temperature: 55.5,
+            }),
+            scan: Some(match self.is_scanning {
+                true => device_status::Scan {
+                    state: "scanning".to_string(),
+                },
+                false => device_status::Scan {
+                    state: "idle".to_string(),
+                },
+            }),
         }
     }
 }

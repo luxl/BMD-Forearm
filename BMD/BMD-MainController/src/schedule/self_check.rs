@@ -23,6 +23,18 @@ pub enum MachineState {
     EmergencyStop,
 }
 
+impl ToString for MachineState {
+    fn to_string(&self) -> String {
+        match self {
+            MachineState::UnInit => "not_init".to_string(),
+            MachineState::SelfChecking => "self_checking".to_string(),
+            MachineState::Fatal(e) => format!("fatal: {}", e).to_string(),
+            MachineState::Normal => "normal".to_string(),
+            MachineState::EmergencyStop => "emergency_stop".to_string()
+        }
+    }
+}
+
 pub struct SelfCheck {
     upper_cmd_tx: mpsc::Sender<UpperCmdMsg>,
     event_tx: broadcast::Sender<HwResp>,
@@ -102,7 +114,7 @@ impl SelfCheck {
                         log::info!(
                             "get emergency stop signal, set machine state to emergency-stop"
                         );
-                        time::sleep(Duration::from_millis(50)).await;
+                        time::sleep(Duration::from_millis(10)).await;
                         state_tx2.send(MachineState::EmergencyStop).unwrap();
                     }
                 },

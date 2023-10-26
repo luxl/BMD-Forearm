@@ -381,18 +381,34 @@ pub mod tube {
         }
     }
 
+    impl ToString for TubeConnectionState {
+        fn to_string(&self) -> String {
+            match self {
+                TubeConnectionState::NotConnected => "disconnected".to_string(),
+                TubeConnectionState::HangUp => "hang_up".to_string(),
+                TubeConnectionState::QueryingParam => "querying_param".to_string(),
+                TubeConnectionState::Working => "ok".to_string(),
+                TubeConnectionState::Unknown(u) => "unknown".to_string(),
+            }
+        }
+    }
+
     pub enum XRayState {
         ON,
         OFF,
-        Unknown(u32),
+    }
+
+    impl XRayState {
+        pub fn is_on(&self) -> bool {
+            matches!(self, XRayState::ON)
+        }
     }
 
     impl From<u32> for XRayState {
         fn from(value: u32) -> Self {
             match value {
-                0 => XRayState::ON,
-                1 => XRayState::OFF,
-                _ => XRayState::Unknown(value),
+                0 => XRayState::OFF,
+                1.. => XRayState::ON,
             }
         }
     }
@@ -1041,6 +1057,16 @@ pub mod motor {
                 0 => ConnectionState::Disconnected,
                 1 => ConnectionState::Connected,
                 _ => ConnectionState::Fault,
+            }
+        }
+    }
+
+    impl ToString for ConnectionState {
+        fn to_string(&self) -> String {
+            match self {
+                ConnectionState::Disconnected => "disconnected".to_string(),
+                ConnectionState::Connected => "connected".to_string(),
+                ConnectionState::Fault => "fault".to_string(),
             }
         }
     }

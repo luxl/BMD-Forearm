@@ -38,6 +38,8 @@ pub struct ScanScheduler {
     scan_result_tx: broadcast::Sender<ScanResult>,
     scan_result_rx: broadcast::Receiver<ScanResult>,
     data_buff: Arc<Mutex<BytesMut>>,
+    scan_state_tx: broadcast::Sender<ScanState>,
+    scan_state_rx: broadcast::Receiver<ScanState>,
 }
 
 impl ScanScheduler {
@@ -52,6 +54,7 @@ impl ScanScheduler {
         let (stop_scan_tx, stop_scan_rx) = broadcast::channel(2);
         let (row_scan_result_tx, row_scan_result_rx) = broadcast::channel(2);
         let (scan_result_tx, scan_result_rx) = broadcast::channel(2);
+        let (scan_state_tx, scan_state_rx) = broadcast::channel(2);
         Self {
             grpc_req_tx,
             grpc_req_rx,
@@ -70,11 +73,17 @@ impl ScanScheduler {
             scan_result_tx,
             scan_result_rx,
             data_buff: Arc::new(Mutex::new(BytesMut::new())),
+            scan_state_tx,
+            scan_state_rx,
         }
     }
 
     pub fn get_grpc_req_tx(&self) -> mpsc::Sender<GrpcRequest> {
         self.grpc_req_tx.clone()
+    }
+
+    pub fn get_scan_state_tx(&self) -> broadcast::Sender<ScanState> {
+        self.scan_state_tx.clone()
     }
 
     pub fn get_row_scan_result_tx(&self) -> broadcast::Sender<RowScanFinished> {
@@ -143,6 +152,7 @@ impl ScanScheduler {
                 async move { while (self.resume_scan_rx.recv().await).is_ok() {} },
                 async move { while (self.row_scan_result_rx.recv().await).is_ok() {} },
                 async move { while (self.scan_result_rx.recv().await).is_ok() {} },
+                async move { while self.scan_state_rx.recv().await.is_ok() {} },
             );
         });
 
@@ -207,6 +217,7 @@ impl ScanScheduler {
                             .unwrap();
                         continue;
                     }
+                    // response to request
                     resp_tx
                         .send(CmdResp {
                             code: 0,
@@ -214,6 +225,7 @@ impl ScanScheduler {
                         })
                         .unwrap();
 
+                    // start a new scan progress
                     let upper_cmd_tx = self.upper_cmd_tx.clone();
                     let event_broadcast_tx = self.event_broadcast_tx.clone();
                     let row_scan_result_tx = self.row_scan_result_tx.clone();
@@ -221,11 +233,13 @@ impl ScanScheduler {
                     let pause_rx = self.pause_scan_tx.subscribe();
                     let stop_rx = self.stop_scan_tx.subscribe();
                     let resume_rx = self.resume_scan_tx.subscribe();
-                    let (state_tx, state_rx) = mpsc::channel::<ScanState>(2);
+                    // let (state_tx, state_rx) = mpsc::channel::<ScanState>(2);
                     let state_clone = self.scan_state.clone();
                     // subscribe tube fail event, abort scan if received
                     let scan_result_tx2 = self.scan_result_tx.clone();
-                    let state_tx2 = state_tx.clone();
+                    let state_tx = self.scan_state_tx.clone();
+                    let state_rx = self.scan_state_tx.subscribe();
+                    let state_tx2 = self.scan_state_tx.clone();
                     let tube_disconnected_stream = self
                         .event_broadcast_tx
                         .tube_disconnected_event()
@@ -263,7 +277,7 @@ impl ScanScheduler {
                                 let _ = upper_cmd_tx2.stop_acquisition().await;
 
                                 // scan state to idle
-                                state_tx2.send(ScanState::Idle).await.unwrap();
+                                state_tx2.send(ScanState::Idle).unwrap();
 
                                 // send scan result
                                 scan_result_tx2.send(ScanResult{scan_id: scan_id_clone, code: -1}).unwrap();
@@ -374,20 +388,20 @@ impl ScanScheduler {
         mut pause_rx: broadcast::Receiver<()>,
         mut stop_rx: broadcast::Receiver<()>,
         mut resume_rx: broadcast::Receiver<()>,
-        state_tx: mpsc::Sender<ScanState>,
-        mut state_rx: mpsc::Receiver<ScanState>,
+        state_tx: broadcast::Sender<ScanState>,
+        mut state_rx: broadcast::Receiver<ScanState>,
         state_clone: Arc<Mutex<ScanState>>,
         buff: Arc<Mutex<BytesMut>>,
     ) {
         tokio::join!(
             async move {
-                while let Some(s) = state_rx.recv().await {
+                while let Ok(s) = state_rx.recv().await {
                     *state_clone.lock().await = s;
                 }
             },
             async move {
                 log::info!("==== scan start ====");
-                state_tx.send(ScanState::Scanning).await.unwrap();
+                state_tx.send(ScanState::Scanning).unwrap();
                 time::sleep(Duration::from_millis(50)).await;
 
                 // prepare detectors
@@ -536,11 +550,11 @@ impl ScanScheduler {
                     // if nothing got after 50ms, continue next scan
                     tokio::select! {
                         _ = pause_rx.recv() => {
-                            state_tx.send(ScanState::Paused).await.unwrap();
+                            state_tx.send(ScanState::Paused).unwrap();
                             // when paused, wait for resume or stop event to continue
                             tokio::select! {
                                 _ = resume_rx.recv() => {
-                                    state_tx.send(ScanState::Scanning).await.unwrap();
+                                    state_tx.send(ScanState::Scanning).unwrap();
                                     continue;
                                 },
                                 _ = stop_rx.recv() => {break;}
@@ -558,7 +572,7 @@ impl ScanScheduler {
                 let _ = upper_cmd_tx.set_x_ray_on_off(false).await;
                 let _ = upper_cmd_tx.stop_acquisition().await;
 
-                state_tx.send(ScanState::Idle).await.unwrap();
+                state_tx.send(ScanState::Idle).unwrap();
                 time::sleep(Duration::from_millis(50)).await;
                 scan_result_tx
                     .send(ScanResult {
@@ -608,10 +622,21 @@ impl RowScanPlan {
     }
 }
 
-enum ScanState {
+#[derive(Clone, Copy, Debug)]
+pub enum ScanState {
     Idle,
     Scanning,
     Paused,
+}
+
+impl ToString for ScanState {
+    fn to_string(&self) -> String {
+        match self {
+            ScanState::Idle => "idle".to_string(),
+            ScanState::Scanning => "scanning".to_string(),
+            ScanState::Paused => "paused".to_string(),
+        }
+    }
 }
 
 impl ScanState {
