@@ -155,17 +155,17 @@ impl CommandBridge {
 
     pub async fn serve(mut self) -> anyhow::Result<()> {
         let mut cmd_resp_rx = self.device_commander_hw_resp_tx.subscribe();
-        let mut event_rx = self.device_commander_hw_resp_tx.subscribe();
-        let mut data_rx = self.device_commander_hw_resp_tx.subscribe();
+        // let mut event_rx = self.device_commander_hw_resp_tx.subscribe();
+        // let mut data_rx = self.device_commander_hw_resp_tx.subscribe();
         let route = &self.cmd_route;
         tokio::join!(
             async move {
                 // listen for events, drain run
-                while let Ok(hw_resp) = event_rx.recv().await {}
+                while let Ok(hw_resp) = self.event_rx.recv().await {}
             },
             async move {
                 // listen for data, drain run
-                while let Ok(hw_resp) = data_rx.recv().await {}
+                while let Ok(hw_resp) = self.data_rx.recv().await {}
             },
             async move {
                 // listen for upper command and then sent to device
@@ -174,6 +174,7 @@ impl CommandBridge {
                     if let Some(queue) = queue_opt {
                         let _ = queue.push(cmd.tx);
                     }
+                    // todo: handle unregistered cmd id
                     let _ = self.device_commander_tx.send(cmd.payload).await;
                 }
             },
@@ -189,6 +190,7 @@ impl CommandBridge {
                             }
                         }
                         crate::hw_comm::CmdIdType::Event => {
+                            log::info!("get event with id: 0x{:X}", hw_resp.id);
                             self.event_tx.send(hw_resp).unwrap();
                         }
                         crate::hw_comm::CmdIdType::Data => {

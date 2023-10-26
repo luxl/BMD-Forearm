@@ -19,6 +19,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .filter_level(LevelFilter::Info)
         .init();
     let addr = "[::1]:9900".parse()?;
-    serve(addr, true).await?;
+    serve(addr, false).await?;
     Ok(())
 }

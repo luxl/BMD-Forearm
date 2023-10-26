@@ -94,17 +94,17 @@ impl TryFrom<HwResp> for () {
     fn try_from(value: HwResp) -> Result<Self, Self::Error> {
         let resp_type: RespFlag = value.flag.try_into()?;
         let is_err = matches!(resp_type, RespFlag::Err);
+        if is_err {
+            return Err(RpConnError {
+                code: -101,
+                msg: "flag is error".to_string(),
+            });
+        }
         if value.len == 0 {
-            if is_err {
-                return Err(RpConnError {
-                    code: -101,
-                    msg: "flag is error".to_string(),
-                });
-            }
             return Ok(());
         }
 
-        if is_err && value.len >= 4 {
+        if !is_err && value.len >= 4 {
             let code = LittleEndian::read_u32(value.data[..4].as_ref());
             if code == 0 {
                 return Ok(());
@@ -327,7 +327,7 @@ pub mod tube {
     use byteorder::{ByteOrder, LittleEndian};
     use bytes::{Bytes, BytesMut};
 
-    pub struct Ping {}
+    pub struct Ping;
 
     impl From<Ping> for ReqCmd {
         fn from(value: Ping) -> Self {
@@ -337,13 +337,15 @@ pub mod tube {
             }
         }
     }
-    pub struct Pong {}
+    pub struct Pong;
 
     impl TryFrom<HwResp> for Pong {
         type Error = RpConnError;
 
         fn try_from(value: HwResp) -> Result<Self, Self::Error> {
-            todo!()
+            value.validate_flag("tube: ping failed")?;
+
+            Ok(Self)
         }
     }
 
@@ -492,6 +494,7 @@ pub mod tube {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventTubeConnected;
 
     impl TryFrom<HwResp> for EventTubeConnected {
@@ -508,6 +511,7 @@ pub mod tube {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventUnableConnect;
     impl TryFrom<HwResp> for EventUnableConnect {
         type Error = RpConnError;
@@ -523,6 +527,7 @@ pub mod tube {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventConnLost;
     impl TryFrom<HwResp> for EventConnLost {
         type Error = RpConnError;
@@ -538,6 +543,7 @@ pub mod tube {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventRuntimeError;
     impl TryFrom<HwResp> for EventRuntimeError {
         type Error = RpConnError;
@@ -553,6 +559,7 @@ pub mod tube {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventTubeErr {
         pub arc: bool,
         pub over_temp: bool,
@@ -852,6 +859,7 @@ pub mod detector {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventConnected;
 
     impl TryFrom<HwResp> for EventConnected {
@@ -868,6 +876,7 @@ pub mod detector {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventScanDone;
 
     impl TryFrom<HwResp> for EventScanDone {
@@ -884,6 +893,7 @@ pub mod detector {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventScanAborted;
 
     impl TryFrom<HwResp> for EventScanAborted {
@@ -900,6 +910,7 @@ pub mod detector {
         }
     }
 
+    #[derive(Debug)]
     pub struct ErrUnableConnect;
 
     impl TryFrom<HwResp> for ErrUnableConnect {
@@ -916,6 +927,7 @@ pub mod detector {
         }
     }
 
+    #[derive(Debug)]
     pub struct ErrConnLost;
 
     impl TryFrom<HwResp> for ErrConnLost {
@@ -932,6 +944,7 @@ pub mod detector {
         }
     }
 
+    #[derive(Debug)]
     pub struct ErrLVDS;
 
     impl TryFrom<HwResp> for ErrLVDS {
@@ -1015,6 +1028,7 @@ pub mod motor {
         }
     }
 
+    #[derive(Debug)]
     pub enum ConnectionState {
         Disconnected,
         Connected,
@@ -1031,6 +1045,7 @@ pub mod motor {
         }
     }
 
+    #[derive(Debug)]
     pub struct MotorState {
         pub state: ConnectionState,
         pub current_pos: f32,
@@ -1126,6 +1141,7 @@ pub mod motor {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventXPositionReached;
 
     impl TryFrom<HwResp> for EventXPositionReached {
@@ -1142,6 +1158,7 @@ pub mod motor {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventYPositionReached;
     impl TryFrom<HwResp> for EventYPositionReached {
         type Error = RpConnError;
@@ -1158,6 +1175,7 @@ pub mod motor {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventXPositionUnreachable;
     impl TryFrom<HwResp> for EventXPositionUnreachable {
         type Error = RpConnError;
@@ -1173,6 +1191,7 @@ pub mod motor {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventYPositionUnreachable;
     impl TryFrom<HwResp> for EventYPositionUnreachable {
         type Error = RpConnError;
@@ -1188,6 +1207,7 @@ pub mod motor {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventXTorqueTooHigh;
     impl TryFrom<HwResp> for EventXTorqueTooHigh {
         type Error = RpConnError;
@@ -1203,6 +1223,7 @@ pub mod motor {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventYTorqueTooHigh;
     impl TryFrom<HwResp> for EventYTorqueTooHigh {
         type Error = RpConnError;
@@ -1218,6 +1239,7 @@ pub mod motor {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventXResetDone;
     impl TryFrom<HwResp> for EventXResetDone {
         type Error = RpConnError;
@@ -1233,6 +1255,7 @@ pub mod motor {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventYResetDone;
     impl TryFrom<HwResp> for EventYResetDone {
         type Error = RpConnError;
@@ -1248,6 +1271,7 @@ pub mod motor {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventXConnected;
     impl TryFrom<HwResp> for EventXConnected {
         type Error = RpConnError;
@@ -1263,6 +1287,7 @@ pub mod motor {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventYConnected;
     impl TryFrom<HwResp> for EventYConnected {
         type Error = RpConnError;
@@ -1278,6 +1303,7 @@ pub mod motor {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventXDisconnect;
     impl TryFrom<HwResp> for EventXDisconnect {
         type Error = RpConnError;
@@ -1293,6 +1319,7 @@ pub mod motor {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventYDisconnect;
     impl TryFrom<HwResp> for EventYDisconnect {
         type Error = RpConnError;
@@ -1308,6 +1335,7 @@ pub mod motor {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventXFault;
     impl TryFrom<HwResp> for EventXFault {
         type Error = RpConnError;
@@ -1323,6 +1351,7 @@ pub mod motor {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventYFault;
     impl TryFrom<HwResp> for EventYFault {
         type Error = RpConnError;
@@ -1382,6 +1411,7 @@ pub mod power {
         }
     }
 
+    #[derive(Debug)]
     pub struct PowerState {
         pub x_motor_on: bool,
         pub y_motor_on: bool,
@@ -1394,12 +1424,14 @@ pub mod power {
 
         fn try_from(value: HwResp) -> Result<Self, Self::Error> {
             value.validate_flag("power: get state failed")?;
+            value.validate_payload_len(4)?;
 
+            let code = LittleEndian::read_u32(value.data[..4].as_ref());
             Ok(Self {
-                x_motor_on: LittleEndian::read_u32(value.data[..4].as_ref()) == 1,
-                y_motor_on: LittleEndian::read_u32(value.data[4..8].as_ref()) == 1,
-                tube_on: LittleEndian::read_u32(value.data[8..12].as_ref()) == 1,
-                laser_on: LittleEndian::read_u32(value.data[16..20].as_ref()) == 1,
+                x_motor_on: code & 0x01 > 0,
+                y_motor_on: code & 0x02 > 0,
+                tube_on: code & 0x04 > 0,
+                laser_on: code & 0x10 > 0,
             })
         }
     }
@@ -1467,6 +1499,7 @@ pub mod power {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventEmergencyStop;
 
     impl TryFrom<HwResp> for EventEmergencyStop {
@@ -1483,6 +1516,7 @@ pub mod power {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventEmergencyStopCancel;
 
     impl TryFrom<HwResp> for EventEmergencyStopCancel {
@@ -1499,6 +1533,7 @@ pub mod power {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventLaserState {
         pub is_on: bool,
     }

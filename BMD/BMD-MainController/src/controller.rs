@@ -10,6 +10,7 @@ use crate::device::bmd_device::{BmdDevice, CommandBridge, UpperCmdMsg};
 use crate::device::mock_device::MockDevice;
 use crate::hw_comm::{RowScanControl, TubeRawInstructions};
 use crate::schedule::scan::ScanScheduler;
+use crate::schedule::self_check::SelfCheck;
 use bytes::Bytes;
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -112,15 +113,22 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
         let event_brd_tx = bridge.event_broadcast_tx();
         let data_brd_tx = bridge.data_broadcast_tx();
 
-        let scan_scheduler = ScanScheduler::new(cmd_tx, event_brd_tx, data_brd_tx);
+        let scan_scheduler = ScanScheduler::new(cmd_tx.clone(), event_brd_tx.clone(), data_brd_tx);
         let grpc_tx = scan_scheduler.get_grpc_req_tx();
         let data_tx = scan_scheduler.get_scan_data_tx().await;
         let row_result_tx = scan_scheduler.get_row_scan_result_tx();
         let scan_result_tx = scan_scheduler.get_scan_result_tx();
 
+        let self_checker = SelfCheck::new(cmd_tx, event_brd_tx.clone());
+        let self_check_state_tx = self_checker.get_state_tx();
+        let do_self_check_tx = self_checker.get_do_check_tx();
+
         let scan_controller = ScanController::new(grpc_tx, data_tx, row_result_tx, scan_result_tx);
 
         let mut server = Server::builder();
+        tokio::spawn(async move {
+            self_checker.serve().await;
+        });
 
         tokio::spawn(async move {
             scan_scheduler.serve().await.unwrap();

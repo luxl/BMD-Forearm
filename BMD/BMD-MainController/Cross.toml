@@ -1,2 +1,5 @@
 [target.x86_64-unknown-linux-gnu]
 pre-build = ["apt update && apt upgrade && apt install -y protobuf-compiler"]
+
+[target.armv7-unknown-linux-gnueabihf]
+pre-build = ["apt update && apt upgrade -y && apt install -y protobuf-compiler"]

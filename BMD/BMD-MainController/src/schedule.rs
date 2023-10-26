@@ -3,6 +3,7 @@ use crate::hw_comm::bmd_frames::{detector, motor, power, tube, HwResp, RpConnErr
 use crate::hw_comm::{DetectorEvents, MotorEvents, PowerEvents, TubeEvents};
 use async_trait::async_trait;
 use futures_core::Stream;
+use std::fmt::Debug;
 use std::pin::Pin;
 use tokio::sync::{broadcast, mpsc};
 use tokio_stream::wrappers::{BroadcastStream, ReceiverStream};
@@ -11,6 +12,7 @@ use tokio_stream::StreamExt;
 pub mod scan;
 pub mod self_check;
 pub mod shutdown;
+pub mod status_watcher;
 
 impl From<()> for CmdResp {
     fn from(_value: ()) -> Self {
@@ -32,26 +34,31 @@ impl From<RpConnError> for CmdResp {
 
 fn map_event<T>(tx: &broadcast::Sender<HwResp>) -> mpsc::Receiver<T>
 where
-    T: TryFrom<HwResp, Error = RpConnError> + Send + 'static,
+    T: TryFrom<HwResp, Error = RpConnError> + Debug + Send + 'static,
 {
     let recv = tx.subscribe();
-    let mut reached_stream = BroadcastStream::new(recv)
-        .map(|e| -> Option<T> {
-            if let Ok(resp) = e {
-                let event: Result<T, RpConnError> = resp.try_into();
-                match event {
-                    Ok(v) => Some(v),
-                    _ => None,
-                };
-            }
-
-            None
-        })
-        .filter(|o| Option::is_some(o));
+    let reached_stream = BroadcastStream::new(recv);
     let (tx, rx) = mpsc::channel::<T>(2);
     tokio::spawn(async move {
-        while let Some(v) = reached_stream.next().await {
+        let mut x = reached_stream
+            .map(|e| -> Option<T> {
+                if let Ok(resp) = e {
+                    let event: Result<T, RpConnError> = resp.try_into();
+                    return match event {
+                        Ok(v) => {
+                            log::info!("map_event to {:?}", v);
+                            Some(v)
+                        }
+                        Err(_) => None,
+                    };
+                }
+
+                None
+            })
+            .filter(|o| Option::is_some(o));
+        while let Some(v) = x.next().await {
             if let Some(vv) = v {
+                log::info!("event: {:?}", vv);
                 let r = tx.send(vv).await;
                 if r.is_err() {
                     return;
