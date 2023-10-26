@@ -1,17 +1,32 @@
-import { operatorApiClient } from "@api/operator-api"
-import { OperatorListAtom } from "@atoms/user-atom"
-import style from "@styles/pages/system/system.module.scss"
-import { Button, Form, Input, message } from "antd"
-import { FormInstance } from "antd/lib/form/Form"
-import { useAtom } from "jotai"
-import { FC, useRef } from "react"
-import * as uuid from "uuid"
+import style from "@styles/features/system/settings-function.module.scss"
+import { FC } from "react"
+import { SettingsProtocolTemplate } from "./settings-protocol-template"
+import { SettingsAnalysis } from "./settings-analysis"
+import { SettingsReport } from "./settings-report"
+import csn from "classnames"
+import { Button } from "antd"
 
-export const SettingsDFunction: FC<{}> = () => {
+export const SettingsFunction: FC<{}> = () => {
+  const onSave = () => {}
   return (
-    <div className={style.addAdmin}>
-      <div className={style.theme}>添加医师</div>
-      <div className={style.list}></div>
+    <div className={style.main}>
+      <div className={style.group}>
+        <SettingsProtocolTemplate />
+      </div>
+      <div className={style.group}>
+        <SettingsAnalysis />
+      </div>
+      <div className={style.group}>
+        <SettingsReport />
+      </div>
+      <div className={csn(style.save, "flex a-center j-end")}>
+        <Button type="default" size="large" className={style.btn}>
+          取消
+        </Button>
+        <Button type="primary" size="large" className={style.btn}>
+          保存
+        </Button>
+      </div>
     </div>
   )
 }

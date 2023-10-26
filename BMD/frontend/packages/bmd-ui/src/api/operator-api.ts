@@ -38,14 +38,20 @@ const operatorFilterEndPoint = makeEndpoint({
   parameters: [{ name: "addOperator", type: "Body", schema: dBFilterSchema }],
   response: z.object({ totalCount: z.number(), totalPage: z.number(), value: z.array(operatorItemSchema).nullable() }),
 })
-
+const deleteOperatorEndPoint = makeEndpoint({
+  method: "delete",
+  alias: "deleteOperator",
+  path: "/api/Operator/:id",
+  response: z.any(),
+})
 
 const operatorApi = makeApi([
   getOperatorListEndPoint,
   getOperatorEndPoint,
   addOperatorEndPoint,
   editOperatorEndPoint,
-  operatorFilterEndPoint
+  operatorFilterEndPoint,
+  deleteOperatorEndPoint
 ])
 
 export const operatorApiClient = new Zodios(operatorApi)
