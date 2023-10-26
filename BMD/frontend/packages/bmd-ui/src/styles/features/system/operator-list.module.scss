@@ -4,6 +4,7 @@
   padding: 3.2rem;
   font-size: 1.6rem;
   color: rgba(0, 0, 0, 0.9);
+  background-color: white;
   .tableBox {
     .filter {
       .item {
@@ -30,6 +31,26 @@
       .control {
         & > button {
           font-size: 1.6rem;
+        }
+      }
+      .isEffective {
+        position: relative;
+        padding-left: 1.6rem;
+        &::before {
+          position: absolute;
+          left: 4px;
+          top: 50%;
+          transform: translate(-3px, -1px);
+          content: "";
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: #dcdcdc;
+        }
+        &.active {
+          &::before {
+            background-color: $main;
+          }
         }
       }
     }

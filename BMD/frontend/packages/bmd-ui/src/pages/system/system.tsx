@@ -3,7 +3,7 @@ import { Page404 } from "@features/global/404"
 import { HelpContactUs } from "@features/system/heip-contact-us"
 import { HelpInstructions } from "@features/system/heip-instructions"
 import { OperatorList } from "@features/system/operator-list"
-import { SettingsDFunction } from "@features/system/settings-function"
+import { SettingsFunction } from "@features/system/settings-function"
 import { SettingsOther } from "@features/system/settings-other"
 import style from "@styles/pages/system/system.module.scss"
 import { Menu, MenuProps } from "antd"
@@ -26,7 +26,7 @@ export const System: FC<{}> = () => {
             setSelectedKeys(e.key)
             setLocation("/" + e.key)
           }}
-          defaultOpenKeys={["operate"]}
+          defaultOpenKeys={["operate", "settings", "help"]}
           selectedKeys={[selectedKeys]}
           mode="inline"
           items={items}
@@ -38,7 +38,7 @@ export const System: FC<{}> = () => {
             <OperatorList />
           </Route>
           <Route path="/function">
-            <SettingsDFunction />
+            <SettingsFunction />
           </Route>
           <Route path="/other">
             <SettingsOther />

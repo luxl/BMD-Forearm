@@ -224,18 +224,20 @@ export const OperatorList: FC<{}> = () => {
   }
 
   const onDelete = (id: string) => {
-    // const register = async () => {
-    //   return await operatorApiClient.editOperator(data)
-    // }
-    // register()
-    //   .then(() => {
-    //     message.success("修改成功")
-    //     getOperators()
-    //   })
-    //   .catch((err) => {
-    //     console.log(err)
-    //     message.error("修改失败：" + err.response.data)
-    //   })
+    const register = async () => {
+      return await operatorApiClient.deleteOperator(undefined, {
+        params: { id },
+      })
+    }
+    register()
+      .then(() => {
+        message.success("删除成功")
+        getOperators()
+      })
+      .catch((err) => {
+        console.log(err)
+        message.error("删除失败：" + err.response.data)
+      })
   }
 
   const columns: ColumnsType<DataType> = [
