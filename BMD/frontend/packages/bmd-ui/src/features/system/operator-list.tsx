@@ -35,6 +35,7 @@ import {
 } from "@schema/operator/operator-schema"
 import { z } from "zod"
 import { match } from "ts-pattern"
+import { or } from "@mobily/ts-belt/dist/types/Bool"
 
 const layout = {
   labelCol: { span: 5 },
@@ -50,7 +51,9 @@ export const OperatorList: FC<{}> = () => {
   const [open, setOpen] = useState(false)
   const [type, setType] = useState<"add" | "edit">("add")
   const formRef = useRef<FormInstance>(null)
-  const [selectedOperateId, setSelectedOperateId] = useState("")
+  const [selectedOperate, setSelectedOperate] = useState<DataType>(
+    D.makeEmpty(),
+  )
   const [operatorFilter, setOperatorFilter] = useAtom(OperatorFilterAtom)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
@@ -62,84 +65,67 @@ export const OperatorList: FC<{}> = () => {
   }, [operatorFilter, currentPage])
 
   const setRowClassName = (record: DataType) => {
-    return selectedOperateId === record.key ? "selectedRow" : ""
+    return selectedOperate.id === record.key ? "selectedRow" : ""
   }
 
   const onClickRow = (record: DataType) => {
     return {
       onClick: () => {
-        if (record.key === selectedOperateId) return
-        setSelectedOperateId(record.key)
+        if (record.key === selectedOperate.id) return
+        setSelectedOperate(record)
       },
     }
   }
 
   const getOperators = () => {
     const getOperatorList = async () => {
-      const data: dBFilter = {
-        Pname: "operator",
-        Page: {
+      const filter = doFilter(operatorItemSchema)
+        .IfNotEmpty(operatorFilter.name, (nameFilter, f) =>
+          f.Fuzzy((op) => op.name, nameFilter),
+        )
+        .IfNotEmpty(operatorFilter.workId, (nameFilter, f) =>
+          f.Fuzzy((op) => op.workId, nameFilter),
+        )
+        .IfNotEmpty(operatorFilter.order, (order, f) => {
+          let orderName = (
+            k: SimpleKeyGetter<z.infer<typeof operatorItemSchema>>,
+          ) => k.name
+          match(order.name)
+            .with("workId", () => {
+              orderName = (
+                k: SimpleKeyGetter<z.infer<typeof operatorItemSchema>>,
+              ) => k.workId
+            })
+            .with("name", () => {
+              orderName = (
+                k: SimpleKeyGetter<z.infer<typeof operatorItemSchema>>,
+              ) => k.name
+            })
+            .with("department", () => {
+              orderName = (
+                k: SimpleKeyGetter<z.infer<typeof operatorItemSchema>>,
+              ) => k.department
+            })
+            .with("registeredAt", () => {
+              // @ts-ignore
+              orderName = (
+                k: SimpleKeyGetter<z.infer<typeof operatorItemSchema>>,
+              ) => k.registeredAt
+            })
+            .otherwise(() => {})
+
+          if (order.sort == "asc" || order.sort == "default") {
+            return f.OrderBy(orderName)
+          } else {
+            return f.OrderByDesc(orderName)
+          }
+        })
+        .Done({
           PageIndex: operatorFilter.current_page,
           PageSize: operatorFilter.page_size,
-        },
-      }
-      if (operatorFilter.name) {
-        if (data.Fuzzy) {
-          data.Fuzzy.push({
-            Key: "name",
-            Value: operatorFilter.name,
-          })
-        } else {
-          data.Fuzzy = [{ Key: "name", Value: operatorFilter.name }]
-        }
-      }
-      if (operatorFilter.workId) {
-        if (data.Fuzzy) {
-          data.Fuzzy.push({
-            Key: "workId",
-            Value: operatorFilter.workId,
-          })
-        } else {
-          data.Fuzzy = [{ Key: "workId", Value: operatorFilter.workId }]
-        }
-      }
-      if (operatorFilter.order) {
-        const orderData = doFilter(operatorItemSchema)
-        let orderName = (
-          k: SimpleKeyGetter<z.infer<typeof operatorItemSchema>>,
-        ) => k.name
-        match(operatorFilter.order.name)
-          .with("workId", () => {
-            orderName = (
-              k: SimpleKeyGetter<z.infer<typeof operatorItemSchema>>,
-            ) => k.workId
-          })
-          .with("name", () => {
-            orderName = (
-              k: SimpleKeyGetter<z.infer<typeof operatorItemSchema>>,
-            ) => k.name
-          })
-          .with("department", () => {
-            orderName = (
-              k: SimpleKeyGetter<z.infer<typeof operatorItemSchema>>,
-            ) => k.department
-          })
-          .with("registeredAt", () => {
-            // @ts-ignore
-            orderName = (
-              k: SimpleKeyGetter<z.infer<typeof operatorItemSchema>>,
-            ) => k.registeredAt
-          })
-          .otherwise(() => {})
-        const doOrder =
-          operatorFilter.order.sort === "desc"
-            ? orderData.OrderByDesc(orderName).Done()
-            : orderData.OrderBy(orderName).Done()
-        if (operatorFilter.order.sort !== "default") {
-          data.OrderBy = doOrder.OrderBy
-        }
-      }
-      return await operatorApiClient.filterOperator(data)
+        })
+
+      return await operatorApiClient.filterOperator(filter)
     }
     getOperatorList()
       .then((data) => {
@@ -184,29 +170,72 @@ export const OperatorList: FC<{}> = () => {
   }
 
   const onFinish = (values: any) => {
-    values.id = uuid.v4()
-    if (values.detail === undefined) {
-      values.detail = ""
+    if (type === "add") {
+      let data: OperatorItem = {
+        id: uuid.v4(),
+        activeState: values.activeState === "true" ? true : false,
+        department: values.department,
+        detail: values.detail || "",
+        name: values.name,
+        workId: values.workId,
+        registeredAt: DateTime.now(),
+      }
+      const register = async () => {
+        return await operatorApiClient.addOperator(data)
+      }
+      register()
+        .then(() => {
+          message.success("添加成功")
+          getOperators()
+          formRef.current?.resetFields()
+        })
+        .catch((err) => {
+          console.log(err)
+          message.error("添加失败：" + err.response.data)
+        })
+    } else {
+      let data: OperatorItem = {
+        id: selectedOperate.id,
+        activeState: values.activeState === "true" ? true : false,
+        department: values.department,
+        detail: values.detail || "",
+        name: values.name,
+        workId: values.workId,
+        registeredAt: selectedOperate.registeredAt,
+      }
+      const register = async () => {
+        return await operatorApiClient.editOperator(data)
+      }
+      register()
+        .then(() => {
+          message.success("修改成功")
+          getOperators()
+        })
+        .catch((err) => {
+          console.log(err)
+          message.error("修改失败：" + err.response.data)
+        })
     }
-    const register = async () => {
-      return await operatorApiClient.addOperator(values)
-    }
-    register()
-      .then(() => {
-        message.success("添加成功")
-        getOperators()
-        formRef.current?.resetFields()
-        setOpen(false)
-      })
-      .catch((err) => {
-        console.log(err)
-        message.error("添加失败：" + err.response.data)
-      })
   }
 
   const onReset = () => {
     formRef.current?.resetFields()
     setOpen(false)
+  }
+
+  const onDelete = (id: string) => {
+    // const register = async () => {
+    //   return await operatorApiClient.editOperator(data)
+    // }
+    // register()
+    //   .then(() => {
+    //     message.success("修改成功")
+    //     getOperators()
+    //   })
+    //   .catch((err) => {
+    //     console.log(err)
+    //     message.error("修改失败：" + err.response.data)
+    //   })
   }
 
   const columns: ColumnsType<DataType> = [
@@ -265,13 +294,20 @@ export const OperatorList: FC<{}> = () => {
               onClick={() => {
                 setOpen(true)
                 setType("edit")
+                formRef.current?.setFieldsValue({
+                  name: record.name,
+                  workId: record.workId,
+                  department: record.department,
+                  activeState: record.activeState ? "true" : "false",
+                  detail: record.detail,
+                })
               }}
             >
               修改
             </Button>
             <Popconfirm
               title="是否删除该医生？"
-              onConfirm={() => {}}
+              onConfirm={() => onDelete(record.id)}
               onCancel={() => {}}
               okText="确认"
               cancelText="取消"
@@ -378,10 +414,10 @@ const AddEditOperator: FC<{
     <Modal
       centered
       open={open}
-      onOk={onFinish}
       onCancel={onReset}
       maskClosable={false}
       title={type === "add" ? "添加医生" : "编辑医生"}
+      footer={false}
     >
       <Form
         {...layout}
@@ -390,7 +426,7 @@ const AddEditOperator: FC<{
         onFinish={onFinish}
         style={{ maxWidth: 600 }}
         initialValues={{
-          isEffective: "effective",
+          activeState: "true",
         }}
       >
         <Form.Item name="workId" label="工作号" rules={[{ required: true }]}>
@@ -399,18 +435,31 @@ const AddEditOperator: FC<{
         <Form.Item name="name" label="用户名" rules={[{ required: true }]}>
           <Input size="large" placeholder="请输入" />
         </Form.Item>
-        <Form.Item
-          name="department"
-          label="用户名"
-          rules={[{ required: true }]}
-        >
+        <Form.Item name="department" label="科室" rules={[{ required: true }]}>
           <Input size="large" placeholder="请输入" />
         </Form.Item>
-        <Form.Item name="isEffective" label="状态">
+        <Form.Item name="detail" label="描述">
+          <Input.TextArea size="large" placeholder="请输入" />
+        </Form.Item>
+        <Form.Item name="activeState" label="状态">
           <Radio.Group>
-            <Radio value="effective">有效</Radio>
-            <Radio value="deactivate">停用</Radio>
+            <Radio value="true">有效</Radio>
+            <Radio value="false">停用</Radio>
           </Radio.Group>
+        </Form.Item>
+        <Form.Item wrapperCol={{ span: 12, offset: 7 }}>
+          <Button
+            type="primary"
+            htmlType="submit"
+            style={{ marginRight: "2.4rem" }}
+          >
+            提交
+          </Button>
+          {type === "add" ? (
+            <Button htmlType="reset">重置</Button>
+          ) : (
+            <Button onClick={onReset}>取消</Button>
+          )}
         </Form.Item>
       </Form>
     </Modal>
