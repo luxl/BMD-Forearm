@@ -31,12 +31,13 @@ namespace BMD.Controllers.Operator
             Detail = worker.Detail,
         };
 
-        public static UserSchema.Worker ToWorker(this HttpWorker worker, DateTimeOffset registeredAt)
+        public static UserSchema.Worker ToWorker(this HttpWorker worker, DateTimeOffset registeredAt, bool isDeleted)
             => new UserSchema.Worker
             {
                 Id = worker.Id,
                 WorkId = worker.WorkId,
                 Name = worker.Name,
+                IsDeleted = isDeleted,
                 ActiveState = worker.ActiveState,
                 Department = worker.Department,
                 RegisteredAt = registeredAt,

@@ -27,7 +27,7 @@ public class OperatorController : ControllerBase
 
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpWorker[]))]
-    public async Task<IActionResult> GetUserOperators(CancellationToken cancellation)
+    public async Task<IActionResult> GetUserActiveOperators(CancellationToken cancellation)
     {
         var user = (await _userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
 
@@ -35,6 +35,8 @@ public class OperatorController : ControllerBase
             from op in _db.User.Operators
             //where op.UserId == user.Id
             join worker in _db.User.Workers on op.OperatorId equals worker.Id
+            where worker.ActiveState == true
+            where worker.IsDeleted == false
             select worker.ToHttpWorker();
 
         var result = await opList.ToArrayAsync(cancellation);
@@ -50,6 +52,7 @@ public class OperatorController : ControllerBase
             from op in _db.User.Operators
                 //where op.UserId == user.Id
             join worker in _db.User.Workers on op.OperatorId equals worker.Id
+            where worker.IsDeleted == false
             select worker.ToHttpWorker();
 
         using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
@@ -88,19 +91,29 @@ public class OperatorController : ControllerBase
         var opList =
             from _operator in _db.User.Operators
             join _worker in _db.User.Workers on _operator.OperatorId equals _worker.Id
-            select new { _operator.OperatorId, _worker.WorkId };
+            select new { _operator.OperatorId, _worker };
 
-        var checkExist = await opList.Where(op => op.WorkId == worker.WorkId || op.OperatorId == worker.Id).AnyAsync(cancellation);
-
-        if (checkExist)
-        {
-            return BadRequest("operator exist");
-
-        }
-
+        var checkExist = await opList.Where(op => op._worker.WorkId == worker.WorkId || op.OperatorId == worker.Id).ToArrayAsync(cancellation);
         var user = (await _userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
+
         using var transaction = await _db.BeginTransactionAsync(cancellation);
-        await user.AddOperator(worker.ToWorker(DateTimeOffset.Now), _db, cancellation);
+        if (checkExist.Any())
+        {
+            if(checkExist.Where(c => !c._worker.IsDeleted).Any())
+            {
+                return BadRequest("operator exist");
+            }
+            else
+            {
+                var op = checkExist.Where(op => op._worker.WorkId == worker.WorkId).Single();
+                var updateWorker = worker with { Id = op._worker.Id };
+                await user.AddOperator(worker.ToWorker(op._worker.RegisteredAt, false), _db, cancellation);
+            }
+        }
+        else
+        {
+            await user.AddOperator(worker.ToWorker(DateTimeOffset.Now, false), _db, cancellation);
+        }
         await transaction.CommitAsync(cancellation);
         return Ok();
     }
@@ -109,13 +122,16 @@ public class OperatorController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> UpdateOperator([FromBody] HttpWorker worker, CancellationToken cancellation)
     {
-        var opList =
+        var opList = await (
             from _operator in _db.User.Operators
             join _worker in _db.User.Workers on _operator.OperatorId equals _worker.Id
-            select new { _operator.OperatorId, _worker.WorkId, _worker.RegisteredAt };
+            where _worker.IsDeleted == false
+            where _worker.WorkId == worker.WorkId 
+            where _operator.OperatorId == worker.Id
+            select new { _operator.OperatorId, _worker.WorkId, _worker.RegisteredAt })
+            .ToArrayAsync(cancellation);
         
-        var targetOp = await opList.Where(op => op.WorkId == worker.WorkId || op.OperatorId == worker.Id).ToArrayAsync(cancellation);
-        var checkExist = targetOp.Any();
+        var checkExist = opList.Any();
 
         if (!checkExist)
         {
@@ -124,8 +140,35 @@ public class OperatorController : ControllerBase
 
         var user = (await _userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
         using var transaction = await _db.BeginTransactionAsync(cancellation);
-        await user.UpdateOperator(worker.ToWorker(targetOp.Single().RegisteredAt), _db, cancellation);
+        await user.UpdateOperator(worker.ToWorker(opList.Single().RegisteredAt,false), _db, cancellation);
         await transaction.CommitAsync(cancellation);
         return Ok();
     }
+
+    [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
+    public async Task<IActionResult> DeleteOperator([FromRoute] Guid id, CancellationToken cancellation)
+    {
+        var opList = await (
+            from _operator in _db.User.Operators
+            join _worker in _db.User.Workers on _operator.OperatorId equals _worker.Id
+            where _worker.IsDeleted == false
+            where _worker.Id == id
+            select _worker).ToArrayAsync(cancellation);
+
+        var checkExist = opList.Any();
+
+        if (!checkExist)
+        {
+            return NotFound();
+        }
+
+        var worker = opList.Single();
+        worker.IsDeleted = true;
+        await worker.UpdateDbAsync(_db, cancellation);
+
+        return Ok();
+    }
+
+
 }
