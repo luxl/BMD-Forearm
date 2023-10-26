@@ -218,7 +218,9 @@ namespace DataModel
 			[Column("id"     ,      IsPrimaryKey = true )] public required Guid		Id          { get; set; } // uuid
 			[Column("work_id",      CanBeNull    = false)] public required string	WorkId      { get; set; } = null!; // text
 			[Column("name"   ,      CanBeNull    = false)] public required string	Name        { get; set; } = null!; // text
-            [Column("active_state", CanBeNull    = false)] public required bool     ActiveState { get; set; } 
+            [Column("active_state", CanBeNull    = false)] public required bool     ActiveState { get; set; }
+            [Column("is_deleted", CanBeNull = false)] public required bool IsDeleted { get; set; }
+
             [Column("department",   CanBeNull    = false)] public required string   Department  { get; set; } = null!; // text
             [Column("registered_at")] public required DateTimeOffset RegisteredAt { get; set; } // text
 
