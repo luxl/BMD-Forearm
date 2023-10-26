@@ -137,6 +137,7 @@ type Filter$<T> = {
   Fuzzy: <K>(f: (k: SimpleKeyGetter<T>) => SimpleKeyGetter<K>, val: string) => Filter$<T>
   OrderBy: <K>(f: (k: SimpleKeyGetter<T>) => SimpleKeyGetter<K>) => Filter$<T>
   OrderByDesc: <K>(f: (k: SimpleKeyGetter<T>) => SimpleKeyGetter<K>) => Filter$<T>
+  Optional:(check: boolean, f : (self : Filter$<T>) => Filter$<T>) => Filter$<T>
   Done: (page?: DBPage) => DBFilter$
 }
 
@@ -187,6 +188,15 @@ export const filter$ = <A>(ti: z.ZodType<A>) => (last: DBFilter$): Filter$<A> =>
         ...last,
         OrderBy: newOrder
       })
+    },
+    Optional: (b,f) => {
+      const self = filter$<A>(t)(last)
+      if(b) {
+        return filter$<A>(t)(f(self).Done(undefined))
+      }
+      else{
+        return self
+      }
     },
     Done: page => page ? ({
       ...last,

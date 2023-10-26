@@ -82,7 +82,7 @@ namespace Database.Tools
         private static IQueryable<A> ApplyFuzzy<A>(this IQueryable<A> last, PostDbFilter postDbFilter)
         {
             var fuzzyExp =
-                postDbFilter.Fuzzy == null || postDbFilter.Fuzzy.Length == 0 ? null : postDbFilter.Fuzzy.Aggregate("false", (prev, curr) =>
+                postDbFilter.Fuzzy == null || postDbFilter.Fuzzy.Length == 0 ? null : postDbFilter.Fuzzy.Aggregate("true", (prev, curr) =>
                 {
                     var expSentence = $"{curr.Key}.toString().Contains(\"{curr.Value}\")";
                     //var exp = getLambda(expSentence);
