@@ -156,10 +156,10 @@ namespace DataModel
             /// <summary>
             /// ID
             /// </summary>
-            [Column("id", IsPrimaryKey = true)] public override required int Id { get; set; } // integer
-            [Column("user_id")] public override required Guid UserId { get; set; } // uuid
-            [Column("claim_type", CanBeNull = false)] public override required string ClaimType { get; set; } = null!; // text
-            [Column("claim_value", CanBeNull = false)] public override required string ClaimValue { get; set; } = null!; // text
+            [Column("id",           IsPrimaryKey = true)] public override required int    Id         { get; set; } // integer
+            [Column("user_id"                          )] public override required Guid   UserId     { get; set; } // uuid
+            [Column("claim_type",   CanBeNull = false  )] public override required string ClaimType  { get; set; } = null!; // text
+            [Column("claim_value",  CanBeNull = false  )] public override required string ClaimValue { get; set; } = null!; // text
         }
 
         /// <summary>
@@ -171,9 +171,9 @@ namespace DataModel
             /// <summary>
             /// ID
             /// </summary>
-            [Column("user_id")] public override required Guid UserId { get; set; } // uuid
-            [Column("login_provider", CanBeNull = false)] public override required string LoginProvider { get; set; } = null!; // text
-            [Column("provider_key", CanBeNull = false)] public override required string ProviderKey { get; set; } = null!; // text
+            [Column("user_id"                                 )] public override required Guid   UserId { get; set; } // uuid
+            [Column("login_provider",        CanBeNull = false)] public override required string LoginProvider { get; set; } = null!; // text
+            [Column("provider_key",          CanBeNull = false)] public override required string ProviderKey { get; set; } = null!; // text
             [Column("provider_display_name", CanBeNull = false)] public override required string ProviderDisplayName { get; set; } = null!; // text
         }
 
@@ -186,8 +186,8 @@ namespace DataModel
             /// <summary>
             /// ID
             /// </summary>
-            [Column("user_id", IsPrimaryKey = true)] public override required Guid UserId { get; set; } // uuid
-            [Column("role_id")] public override required Guid RoleId { get; set; } // uuid
+            [Column("user_id",   IsPrimaryKey = true)] public override required Guid UserId { get; set; } // uuid
+            [Column("role_id"                       )] public override required Guid RoleId { get; set; } // uuid
         }
 
         /// <summary>
@@ -199,26 +199,30 @@ namespace DataModel
             /// <summary>
             /// ID
             /// </summary>
-            [Column("user_id", IsPrimaryKey = true)] public override required Guid UserId { get; set; } // uuid
-            [Column("login_provider", CanBeNull = false)] public override required string LoginProvider { get; set; } = null!; // text
-            [Column("name", CanBeNull = false)] public override required string Name { get; set; } = null!; // text
-            [Column("value", CanBeNull = false)] public override required string Value { get; set; } = null!; // text
+            [Column("user_id",          IsPrimaryKey    = true )] public override required Guid     UserId          { get; set; } // uuid
+            [Column("login_provider",   CanBeNull       = false)] public override required string   LoginProvider   { get; set; } = null!; // text
+            [Column("name",             CanBeNull       = false)] public override required string   Name            { get; set; } = null!; // text
+            [Column("value",            CanBeNull       = false)] public override required string   Value           { get; set; } = null!; // text
         }
 
         [Table("operator", Schema = "user")]
         public class Operator
         {
-            [Column("operator_id")] public Guid OperatorId { get; set; } // uuid
-            [Column("user_id")] public Guid? UserId { get; set; } // uuid
+            [Column("operator_id"   )] public Guid  OperatorId  { get; set; } // uuid
+            [Column("user_id"       )] public Guid? UserId      { get; set; } // uuid
         }
 
         [Table("worker", Schema = "user")]
 		public class Worker
 		{
-			[Column("id"     , IsPrimaryKey = true )] public required Guid		Id     { get; set; } // uuid
-			[Column("work_id", CanBeNull    = false)] public required string	WorkId { get; set; } = null!; // text
-			[Column("name"   , CanBeNull    = false)] public required string	Name   { get; set; } = null!; // text
-			[Column("detail"                       )] public string?			Detail { get; set; } // text
+			[Column("id"     ,      IsPrimaryKey = true )] public required Guid		Id          { get; set; } // uuid
+			[Column("work_id",      CanBeNull    = false)] public required string	WorkId      { get; set; } = null!; // text
+			[Column("name"   ,      CanBeNull    = false)] public required string	Name        { get; set; } = null!; // text
+            [Column("active_state", CanBeNull    = false)] public required bool     ActiveState { get; set; } 
+            [Column("department",   CanBeNull    = false)] public required string   Department  { get; set; } = null!; // text
+            [Column("registered_at")] public required DateTimeOffset RegisteredAt { get; set; } // text
+
+            [Column("detail"                            )] public string?			Detail      { get; set; } // text
         }
 
         #region Table Extensions

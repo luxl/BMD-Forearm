@@ -51,6 +51,11 @@ export const PatientRecords: FC<{}> = () => {
   const refresh = useAtomValue(RefreshImageManagementPageAtom)
 
   const getStudyList = async (page = 1, size = 10) => {
+    message.loading({
+      key: "study-loading",
+      content: "加载检查记录中",
+      duration: 0,
+    })
     if (selectedPatientIds && selectedPatientIds.patient_id) {
       const id = selectedPatientIds.patient_id
       const data = doFilter(studyItemSchema)

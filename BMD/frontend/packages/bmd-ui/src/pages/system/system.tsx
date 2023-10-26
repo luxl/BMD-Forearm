@@ -1,19 +1,20 @@
-import { AppstoreOutlined, UserOutlined } from "@ant-design/icons"
-import { SelectedSystemTypeAtom, SystemType } from "@atoms/system/system-atom"
+import { BulbOutlined, SettingOutlined, TeamOutlined } from "@ant-design/icons"
 import { Page404 } from "@features/global/404"
-import { AddAdmin } from "@features/system/add-admin"
-import { AddOperator } from "@features/system/add-operator"
+import { HelpContactUs } from "@features/system/heip-contact-us"
+import { HelpInstructions } from "@features/system/heip-instructions"
+import { OperatorList } from "@features/system/operator-list"
+import { SettingsDFunction } from "@features/system/settings-function"
+import { SettingsOther } from "@features/system/settings-other"
 import style from "@styles/pages/system/system.module.scss"
 import { Menu, MenuProps } from "antd"
 import csn from "classnames"
-import { useAtom } from "jotai"
-import { FC } from "react"
-import { Redirect, Route, Switch, useLocation } from "wouter"
+import { FC, useState } from "react"
+import { Route, Switch, useLocation } from "wouter"
 
 type MenuItem = Required<MenuProps>["items"][number]
 
 export const System: FC<{}> = () => {
-  const [openKeys, setOpenKeys] = useAtom(SelectedSystemTypeAtom)
+  const [selectedKeys, setSelectedKeys] = useState("operate-list")
   const [location, setLocation] = useLocation()
 
   return (
@@ -22,22 +23,31 @@ export const System: FC<{}> = () => {
         <Menu
           className={style.menu}
           onClick={(e) => {
-            setOpenKeys(e.key as SystemType)
+            setSelectedKeys(e.key)
             setLocation("/" + e.key)
           }}
-          selectedKeys={[openKeys, "admin"]}
-          defaultOpenKeys={[openKeys, "admin"]}
+          defaultOpenKeys={["operate"]}
+          selectedKeys={[selectedKeys]}
           mode="inline"
           items={items}
         />
       </div>
       <div className={style.content}>
         <Switch>
-          <Route path="/add-admin">
-            <AddAdmin />
+          <Route path="/operate-list">
+            <OperatorList />
           </Route>
-          <Route path="/add-operate">
-            <AddOperator />
+          <Route path="/function">
+            <SettingsDFunction />
+          </Route>
+          <Route path="/other">
+            <SettingsOther />
+          </Route>
+          <Route path="/instructions">
+            <HelpInstructions />
+          </Route>
+          <Route path="/contact-us">
+            <HelpContactUs />
           </Route>
           <Route>
             <Page404 />
@@ -63,10 +73,15 @@ function getItem(
   } as MenuItem
 }
 const items: MenuProps["items"] = [
-  getItem("用户管理", "admin", <AppstoreOutlined />, [
-    getItem("添加用户", "add-admin"),
+  getItem("人员管理", "operate", <TeamOutlined />, [
+    getItem("医生管理", "operate-list"),
   ]),
-  getItem("医师管理", "operate", <UserOutlined />, [
-    getItem("添加医师", "add-operate"),
+  getItem("设置", "settings", <SettingOutlined />, [
+    getItem("功能设置", "function"),
+    getItem("其他", "other"),
+  ]),
+  getItem("帮助", "help", <BulbOutlined />, [
+    getItem("使用说明书", "instructions"),
+    getItem("联系我们", "contact-us"),
   ]),
 ]

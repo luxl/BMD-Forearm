@@ -19,13 +19,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-  }
-
-  .left,
-  .right {
-    .item {
       transition: all 0.2s linear;
+      cursor: pointer;
       .desc {
         position: absolute;
         padding: 0.8rem 0;
@@ -39,7 +34,6 @@
         z-index: 1;
       }
       &:hover {
-        cursor: pointer;
         .desc {
           opacity: 1;
         }
@@ -47,7 +41,6 @@
       &.active {
         background: $protocolActive;
         border-color: $main;
-        cursor: pointer;
         .desc {
           background: $tintMain;
           opacity: 1;
@@ -87,7 +80,6 @@
       background: rgba(231, 232, 235, 0.6);
       border: 1px solid #dcdcdc;
       border-radius: 3px;
-      cursor: pointer;
       .desc {
         position: absolute;
         padding: 0.8rem 0;
@@ -108,7 +100,6 @@
       &.active {
         background: rgba(227, 249, 233, 0.6);
         border-color: $main;
-        cursor: pointer;
         .desc {
           background: $tintMain;
           opacity: 1;
@@ -186,6 +177,14 @@
           width: 8rem;
         }
       }
+    }
+  }
+  .left,
+  .right,
+  .center {
+    .disabled {
+      background: #c6c6c6;
+      cursor: not-allowed;
     }
   }
 }
