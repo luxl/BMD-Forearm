@@ -15,12 +15,12 @@ namespace DataModel
     {
         #region Inserts
         public static Task<int> InsertToDbAsync(this Study study, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(study, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(study, token: cancel);
         #endregion
 
         #region Update
         public static Task<int> UpdateDbAsync(this Study study, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(study, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(study, token: cancel);
         #endregion
 
         #region Copy
@@ -86,7 +86,7 @@ namespace DataModel
         #region Delete
         #region Study
         public static Task<int> DeleteDbAsync(this Study study, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(study, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(study, token: cancel);
 
         public static Task<int> DeleteByIdAsync(this ITable<Study> table, Guid studyId, CancellationToken cancel = default)
             => table.Where(s => s.Id == studyId).DeleteAsync(cancel);
