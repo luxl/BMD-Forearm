@@ -63,6 +63,7 @@ namespace DataModel
         [Table("custom_protocol_template", Schema = "protocol")]
         public class CustomProtocolTemplate : ProtocolTemplate
         {
+			[Column("created_at", CanBeNull =false)] public required DateTimeOffset CreatedAt { get; set; }
         }
 
         [Table("displayable_protocol_template", Schema = "protocol")]

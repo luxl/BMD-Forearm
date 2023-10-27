@@ -66,7 +66,9 @@ namespace BMD.Controllers.Protocol
                                     {
                                         Index = curr.Index,
                                         Scan = curr.scan.ToHttpScan(curr.scanMode,curr.scanProcess?.ToHttpScanProcess(curr.process), curr.scanResult, curr.resultEnergyImage)
-                                    })).ToArray()
+                                    }))
+                                    .OrderBy(s => s.Index)
+                                    .ToArray()
                         );
             return result.AsQueryable();
         }

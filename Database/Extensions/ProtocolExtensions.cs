@@ -77,6 +77,7 @@ namespace DataModel
             var template = new CustomProtocolTemplate
             {
                 Id = copyProtocol.Id,
+                CreatedAt = DateTimeOffset.UtcNow
             };
 
             await template.InsertToDbAsync(db, cancel);
@@ -93,6 +94,7 @@ namespace DataModel
             var template = new CustomProtocolTemplate
             {
                 Id = copyProtocol.Id,
+                CreatedAt = DateTimeOffset.Now
             };
 
             await template.InsertToDbAsync(db, cancel);
