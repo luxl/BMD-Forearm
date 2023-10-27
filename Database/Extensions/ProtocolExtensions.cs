@@ -72,20 +72,7 @@ namespace DataModel
         }
         public static async Task<CustomProtocolTemplate> AddToTemplateAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
         {
-            var copyProtocol = await protocol.CopyAsync(Guid.NewGuid(), db, cancel);
-
-            var template = new CustomProtocolTemplate
-            {
-                Id = copyProtocol.Id,
-                CreatedAt = DateTimeOffset.UtcNow
-            };
-
-            await template.InsertToDbAsync(db, cancel);
-            
-            var displayTemplate = new DisplayableProtocolTemplate { Id = copyProtocol.Id, };
-            await displayTemplate.InsertToDbAsync(db, cancel);
-
-            return template;
+            return await protocol.AddToTemplateAsync(Guid.NewGuid(),db,cancel);
         }
         public static async Task<CustomProtocolTemplate> AddToTemplateAsync(this Protocol protocol, Guid newTmpId,IDataContext db, CancellationToken cancel = default)
         {
@@ -396,7 +383,7 @@ namespace DataModel
             await protocolTemplate.DeleteDbAsync(db, cancel);
             var protocolContext = new ProtocolSchema.DataContext(db);
             await protocolContext.DisplayableProtocolTemplates.DeleteByIdAsync(protocolTemplate.Id, cancel);
-            await protocolContext.Protocols.DeleteByIdAsync(protocolTemplate.Id, cancel);
+            await protocolContext.Protocols.FullDeleteByIdAsync(protocolTemplate.Id, cancel);
         }
 
         public static async Task FullDeleteAsync(this ITable<CustomProtocolTemplate> table, Guid protocolTemplateId, CancellationToken cancel = default)
@@ -404,7 +391,7 @@ namespace DataModel
             await table.DeleteByIdAsync(protocolTemplateId, cancel);
             var protocolContext = new ProtocolSchema.DataContext(table.DataContext);
             await protocolContext.DisplayableProtocolTemplates.DeleteByIdAsync(protocolTemplateId, cancel);
-            await protocolContext.Protocols.DeleteByIdAsync(protocolTemplateId, cancel);
+            await protocolContext.Protocols.FullDeleteByIdAsync(protocolTemplateId, cancel);
         }
         #endregion
 
@@ -428,6 +415,11 @@ namespace DataModel
             {
                 await scanContext.Scans.FullDeleteByIdAsync(sid, cancel);
             }
+        }
+
+        public static async Task DeleteRelatedAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
+        {
+            await ProtocolDeleteRelatedAsync(protocol.Id,db,cancel);
         }
 
         public static async Task FullDeleteDbAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)

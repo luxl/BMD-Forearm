@@ -205,12 +205,16 @@ namespace DataModel
             return newMode;
         }
 
-/*        public static async Task<Guid?> CopyScanModeToAsync(this Scan scan, Guid newScanId, IDataContext db, CancellationToken cancel = default)
-        {
+        /*        public static async Task<Guid?> CopyScanModeToAsync(this Scan scan, Guid newScanId, IDataContext db, CancellationToken cancel = default)
+                {
 
 
-            return scanFinalModeId;
-        }*/
+                    return scanFinalModeId;
+                }*/
+
+        public static Task<Scan> CopyAsync(this Scan scan, IDataContext db, CancellationToken cancel = default) 
+            => scan.CopyAsync(Guid.NewGuid(),db, cancel);
+
 
         public static async Task<Scan> CopyAsync(this Scan scan, Guid newId, IDataContext db, CancellationToken cancel = default)
         {
