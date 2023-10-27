@@ -104,7 +104,7 @@ export const ProtocolSelect: FC<{
       position: "center",
       img: OrthopedicKneeImg,
       class: csn(style.item, style.orthopedicKnee),
-      isDisabled: protocolTypes.includes("OrthostaticSpine") ? false : true,
+      isDisabled: protocolTypes.includes("OrthopedicKnee") ? false : true,
       descClass: csn(style.desc),
     },
     {
