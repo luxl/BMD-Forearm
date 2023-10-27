@@ -17,17 +17,17 @@ namespace DataModel
     {
         #region Inserts
         public static Task<int> InsertToDbAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(protocol, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(protocol, token: cancel);
 
         public static Task<int> InsertToDbAsync(this OriginalProtocolTemplate protocolTemplate, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(protocolTemplate, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(protocolTemplate, token: cancel);
         public static Task<int> InsertToDbAsync(this DisplayableProtocolTemplate protocolTemplate, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(protocolTemplate, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(protocolTemplate, token: cancel);
         public static Task<int> InsertToDbAsync(this CustomProtocolTemplate protocolTemplate, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(protocolTemplate, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(protocolTemplate, token: cancel);
 
         public static Task<int> InsertToDbAsync(this StudyProtocol studyProtocol, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(studyProtocol, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(studyProtocol, token: cancel);
 
         private static async Task BindStudyAsync(this Protocol protocol, Guid studyId, int index, IDataContext db, CancellationToken cancel = default)
         {
@@ -77,6 +77,7 @@ namespace DataModel
             var template = new CustomProtocolTemplate
             {
                 Id = copyProtocol.Id,
+                CreatedAt = DateTimeOffset.UtcNow
             };
 
             await template.InsertToDbAsync(db, cancel);
@@ -93,6 +94,7 @@ namespace DataModel
             var template = new CustomProtocolTemplate
             {
                 Id = copyProtocol.Id,
+                CreatedAt = DateTimeOffset.Now
             };
 
             await template.InsertToDbAsync(db, cancel);
@@ -251,10 +253,10 @@ namespace DataModel
 
         #region Update
         public static Task<int> UpdateDbAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(protocol, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(protocol, token: cancel);
 
         public static Task<int> UpdateDbAsync(this StudyProtocol studyProtocol, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(studyProtocol, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(studyProtocol, token: cancel);
 
         #endregion
 

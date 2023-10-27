@@ -6,7 +6,7 @@ namespace DataModel
     {
         #region Inserts
         public static Task<int> InsertToDbAsync(this Blob blob, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(blob, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(blob, token: cancel);
 
         public static async Task InsertImageBlobToDbAsync(
             this Blob blob,
@@ -25,12 +25,12 @@ namespace DataModel
 
         #region Update
         public static Task<int> UpdateDbAsync(this Blob blob, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(blob, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(blob, token: cancel);
         #endregion
 
         #region Delete
         public static Task<int> DeleteDbAsync(this Blob blob, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(blob, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(blob, token: cancel);
 
         public static Task<int> DeleteByIdAsync(this ITable<Blob> table, Guid bid, CancellationToken cancel = default)
             => table.Where(b => b.Id == bid).DeleteAsync(cancel);
