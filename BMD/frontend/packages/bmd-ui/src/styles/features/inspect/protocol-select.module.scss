@@ -65,7 +65,7 @@
         width: 11.2rem;
       }
       .lateralSpineOrthostaticSpineImg {
-        width: 20.2rem;
+        width: 16.5rem;
       }
     }
   }
@@ -80,6 +80,7 @@
       background: rgba(231, 232, 235, 0.6);
       border: 1px solid #dcdcdc;
       border-radius: 3px;
+      cursor: pointer;
       .desc {
         position: absolute;
         padding: 0.8rem 0;
@@ -93,6 +94,7 @@
         z-index: 1;
       }
       &:hover {
+        z-index: 10;
         .desc {
           opacity: 1;
         }
@@ -183,7 +185,7 @@
   .right,
   .center {
     .disabled {
-      background: #c6c6c6;
+      background: rgba(198, 198, 198, 0.85);
       cursor: not-allowed;
     }
   }
