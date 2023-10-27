@@ -1,6 +1,8 @@
 ﻿using BMD.Activation;
+using BMD.Controllers.Scan;
 using BMD.Controllers.System;
 using DataModel;
+using DataModel.Types.Scan;
 using LinqToDB;
 using LinqToDB.Data;
 using Microsoft.AspNetCore.Authentication;
@@ -73,7 +75,7 @@ public class SystemController : ControllerBase
         var templateSetting = await
             (from template in
                  _db.Protocol.OriginalProtocolTemplates
-                    .Select(t => new CustomProtocolTemplate { Id = t.Id, CreatedAt = DateTimeOffset.MinValue})
+                    .Select(t => new CustomProtocolTemplate { Id = t.Id, CreatedAt = DateTimeOffset.MinValue })
                     .Concat(
                         _db.Protocol.CustomProtocolTemplates.OrderBy(t => t.CreatedAt))
              join disTemplate in _db.Protocol.DisplayableProtocolTemplates on template.Id equals disTemplate.Id into dts
@@ -117,4 +119,23 @@ public class SystemController : ControllerBase
         await trans.CommitAsync(token);
         return Ok();
     }
+
+    [HttpGet("setting/template/available-scans")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpScan[]))]
+    public async Task<IActionResult> GetAvailableScans(CancellationToken token)
+    {
+        var originalTemplate =
+            from template in _db.Protocol.OriginalProtocolTemplates
+            join protocol in _db.Protocol.Protocols on template.Id equals protocol.Id
+            join protocolScan in _db.Scan.ProtocolScans on protocol.Id equals protocolScan.ProtocolId
+            join scan in _db.Scan.Scans on protocolScan.ScanId equals scan.Id
+            select scan;
+
+        var scans = await originalTemplate.GetHttpScans(_db).ToArrayAsync(token);
+
+        var scanSet = scans.DistinctBy(s => s.ScanType).ToArray();
+        return Ok(scanSet);
+    }
+
+
 }
