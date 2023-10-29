@@ -23,6 +23,7 @@ import {
   DeviceStatus,
   useDeviceStatusR,
 } from "../../signalr/device-status-hook.ts"
+import { O, pipe } from "@mobily/ts-belt"
 
 export const Footer: FC<{}> = () => {
   const [dateTime, setDateTime] = useState(DateTime.now())
@@ -91,10 +92,26 @@ export const StatusWatcher: FC = () => {
           content={
             <div style={{ minWidth: 80 }}>
               <div className={"footer-popover"}>
-                电压：{status ? status.TubeVoltage : "-"} kV
+                电压：
+                {pipe(
+                  O.fromNullable(status),
+                  O.flatMap((s) => O.fromNullable(s.Tube?.TubeVoltage)),
+                  O.map((s) => s.toFixed(2)),
+                  O.getWithDefault("--"),
+                  (s) => s.concat(" "),
+                )}
+                kV
               </div>
               <div className={"footer-popover"}>
-                电流：{status ? status.TubeCurrent : "-"} mA
+                电流：
+                {pipe(
+                  O.fromNullable(status),
+                  O.flatMap((s) => O.fromNullable(s.Tube?.TubeCurrent)),
+                  O.map((s) => s.toFixed(2)),
+                  O.getWithDefault("--"),
+                  (s) => s.concat(" "),
+                )}{" "}
+                mA
               </div>
             </div>
           }
@@ -112,7 +129,12 @@ export const StatusWatcher: FC = () => {
                 className={"footer-popover flex j-center"}
                 style={{ width: 80 }}
               >
-                {status?.TableSpeed !== 0 ? " 运动中 " : " 静止 "}
+                {pipe(
+                  O.fromNullable(status),
+                  O.flatMap((s) => O.fromNullable(s.Table?.TableSpeed)),
+                  O.map((s) => (Math.abs(s) > 0 ? "运动中" : "静止")),
+                  O.getWithDefault("静止"),
+                )}
               </div>
             </div>
           }

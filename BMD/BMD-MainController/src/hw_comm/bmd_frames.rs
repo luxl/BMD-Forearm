@@ -63,7 +63,7 @@ impl Display for HwResp {
 
 impl HwResp {
     pub fn validate_flag(&self, err_hint: &str) -> Result<(), RpConnError> {
-        if let RespFlag::Err = self.flag.into() {
+        if let RespFlag::Err = self.flag.try_into()? {
             return Err(RpConnError {
                 code: self.data[0] as i32,
                 msg: format!("{}, code 0x{:X}", err_hint, self.data[0]),
@@ -92,11 +92,23 @@ impl TryFrom<HwResp> for () {
     type Error = RpConnError;
 
     fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+        let resp_type: RespFlag = value.flag.try_into()?;
+        let is_err = matches!(resp_type, RespFlag::Err);
+        if is_err {
+            return Err(RpConnError {
+                code: -101,
+                msg: format!(
+                    "resp flag is error with value: 0x{:X}, cmd id: 0x{:X}",
+                    value.flag, value.id
+                )
+                .to_string(),
+            });
+        }
         if value.len == 0 {
             return Ok(());
         }
 
-        if value.len == 4 {
+        if !is_err && value.len >= 4 {
             let code = LittleEndian::read_u32(value.data[..4].as_ref());
             if code == 0 {
                 return Ok(());
@@ -139,9 +151,15 @@ impl TryFrom<HwResp> for () {
                         code: -401,
                         msg: "X axial motor: not connected".to_string(),
                     },
-                    2 => RpConnError {
-                        code: -402,
-                        msg: "X axial motor: wrong param".to_string(),
+                    2 => match v {
+                        0x403 => RpConnError {
+                            code: -502,
+                            msg: "X axial motor: unable to execute".to_string(),
+                        },
+                        _ => RpConnError {
+                            code: -502,
+                            msg: "X axial motor: wrong param".to_string(),
+                        },
                     },
                     3 => RpConnError {
                         code: -403,
@@ -157,9 +175,15 @@ impl TryFrom<HwResp> for () {
                         code: -501,
                         msg: "Y axial motor: not connected".to_string(),
                     },
-                    2 => RpConnError {
-                        code: -502,
-                        msg: "Y axial motor: wrong param".to_string(),
+                    2 => match v {
+                        0x503 => RpConnError {
+                            code: -502,
+                            msg: "Y axial motor: unable to execute".to_string(),
+                        },
+                        _ => RpConnError {
+                            code: -502,
+                            msg: "Y axial motor: wrong param".to_string(),
+                        },
                     },
                     3 => RpConnError {
                         code: -503,
@@ -211,17 +235,21 @@ pub enum RespFlag {
     Err,
     StreamEnd,
     EventOrStream,
-    Unknown(u16),
 }
 
-impl From<u16> for RespFlag {
-    fn from(value: u16) -> Self {
+impl TryFrom<u16> for RespFlag {
+    type Error = RpConnError;
+
+    fn try_from(value: u16) -> Result<Self, Self::Error> {
         match value {
-            0x01 => Ack,
-            0x03 => RespFlag::Err,
-            0x04 => RespFlag::StreamEnd,
-            0x08 => RespFlag::EventOrStream,
-            _ => RespFlag::Unknown(value),
+            0x01 => Ok(RespFlag::Ack),
+            0x02 | 0x03 => Ok(RespFlag::Err),
+            0x04 | 0x0C => Ok(RespFlag::StreamEnd),
+            0x08 => Ok(RespFlag::EventOrStream),
+            _ => Err(RpConnError {
+                code: -110,
+                msg: "unknown resp flag".to_string(),
+            }),
         }
     }
 }
@@ -271,7 +299,6 @@ impl Decoder for RpCodec {
 
     fn decode(&mut self, src: &mut BytesMut) -> Result<Option<Self::Item>, Self::Error> {
         if src.len() < 8 {
-            src.reserve(8);
             return Ok(None);
         }
 
@@ -281,12 +308,14 @@ impl Decoder for RpCodec {
             return Ok(None);
         }
 
-        Ok(Some(HwResp {
+        let r = Ok(Some(HwResp {
             id: LittleEndian::read_u32(src.split_to(4).as_ref()),
             flag: LittleEndian::read_u16(src.split_to(2).as_ref()),
             len: LittleEndian::read_u16(src.split_to(2).as_ref()),
             data: src.split_to(len as usize).freeze(),
-        }))
+        }));
+        src.reserve(4096);
+        r
     }
 }
 
@@ -308,14 +337,14 @@ where
 pub mod tube {
     use crate::hw_comm::bmd_frames::{CmdExecResult, HwResp, ReqCmd, RespFlag, RpConnError};
     use crate::hw_comm::{
-        TUBE_EVENT_CONNECTED, TUBE_EVENT_ERROR, TUBE_EVENT_LOST_CONNECT, TUBE_EVENT_SET_ERROR,
+        TUBE_EVENT_CONNECTED, TUBE_EVENT_ERROR, TUBE_EVENT_LOST_CONNECT, TUBE_EVENT_RUNNING_ERROR,
         TUBE_EVENT_UNABLE_CONNECT, TUBE_ON_OFF, TUBE_PARAM, TUBE_PING, TUBE_STATE,
         TUBE_VOL_CURRENT,
     };
     use byteorder::{ByteOrder, LittleEndian};
     use bytes::{Bytes, BytesMut};
 
-    pub struct Ping {}
+    pub struct Ping;
 
     impl From<Ping> for ReqCmd {
         fn from(value: Ping) -> Self {
@@ -325,11 +354,15 @@ pub mod tube {
             }
         }
     }
-    pub struct Pong {}
+    pub struct Pong;
 
-    impl From<HwResp> for Pong {
-        fn from(value: HwResp) -> Self {
-            Self {}
+    impl TryFrom<HwResp> for Pong {
+        type Error = RpConnError;
+
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            value.validate_flag("tube: ping failed")?;
+
+            Ok(Self)
         }
     }
 
@@ -345,6 +378,7 @@ pub mod tube {
         }
     }
 
+    #[derive(Debug)]
     pub enum TubeConnectionState {
         NotConnected,
         HangUp,
@@ -365,22 +399,40 @@ pub mod tube {
         }
     }
 
+    impl ToString for TubeConnectionState {
+        fn to_string(&self) -> String {
+            match self {
+                TubeConnectionState::NotConnected => "disconnected".to_string(),
+                TubeConnectionState::HangUp => "hang_up".to_string(),
+                TubeConnectionState::QueryingParam => "querying_param".to_string(),
+                TubeConnectionState::Working => "ok".to_string(),
+                TubeConnectionState::Unknown(u) => "unknown".to_string(),
+            }
+        }
+    }
+
+    #[derive(Debug)]
     pub enum XRayState {
         ON,
         OFF,
-        Unknown(u32),
+    }
+
+    impl XRayState {
+        pub fn is_on(&self) -> bool {
+            matches!(self, XRayState::ON)
+        }
     }
 
     impl From<u32> for XRayState {
         fn from(value: u32) -> Self {
             match value {
-                0 => XRayState::ON,
-                1 => XRayState::OFF,
-                _ => XRayState::Unknown(value),
+                0 => XRayState::OFF,
+                _ => XRayState::ON,
             }
         }
     }
 
+    #[derive(Debug)]
     pub struct TubeState {
         pub conn_state: TubeConnectionState,
         pub voltage: f32,
@@ -446,7 +498,7 @@ pub mod tube {
 
     impl From<SetVoltageCurrent> for ReqCmd {
         fn from(value: SetVoltageCurrent) -> Self {
-            let mut body = BytesMut::with_capacity(4 * 2);
+            let mut body = BytesMut::zeroed(4 * 2);
             LittleEndian::write_u32(body[0..4].as_mut(), (value.voltage * 100.0) as u32);
             LittleEndian::write_u32(body[4..8].as_mut(), (value.voltage * 100.0) as u32);
 
@@ -464,7 +516,7 @@ pub mod tube {
 
     impl From<SetXRaySwitch> for ReqCmd {
         fn from(value: SetXRaySwitch) -> Self {
-            let mut body = BytesMut::with_capacity(4);
+            let mut body = BytesMut::zeroed(4);
             let state = match value.is_open {
                 true => 1u32,
                 false => 0u32,
@@ -478,6 +530,7 @@ pub mod tube {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventTubeConnected;
 
     impl TryFrom<HwResp> for EventTubeConnected {
@@ -494,6 +547,7 @@ pub mod tube {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventUnableConnect;
     impl TryFrom<HwResp> for EventUnableConnect {
         type Error = RpConnError;
@@ -509,6 +563,7 @@ pub mod tube {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventConnLost;
     impl TryFrom<HwResp> for EventConnLost {
         type Error = RpConnError;
@@ -524,21 +579,23 @@ pub mod tube {
         }
     }
 
-    pub struct EventVoltageSetFail;
-    impl TryFrom<HwResp> for EventVoltageSetFail {
+    #[derive(Debug)]
+    pub struct EventRuntimeError;
+    impl TryFrom<HwResp> for EventRuntimeError {
         type Error = RpConnError;
 
         fn try_from(value: HwResp) -> Result<Self, Self::Error> {
             match value.id {
-                TUBE_EVENT_SET_ERROR => Ok(EventVoltageSetFail),
+                TUBE_EVENT_RUNNING_ERROR => Ok(EventRuntimeError),
                 _ => Err(RpConnError {
                     code: -109,
-                    msg: "not a tube voltage set fail event".to_string(),
+                    msg: "not a runtime error event".to_string(),
                 }),
             }
         }
     }
 
+    #[derive(Debug)]
     pub struct EventTubeErr {
         pub arc: bool,
         pub over_temp: bool,
@@ -569,7 +626,9 @@ pub mod tube {
 
         fn try_from(value: HwResp) -> Result<Self, Self::Error> {
             match value.id {
-                TUBE_EVENT_SET_ERROR => Ok(LittleEndian::read_u32(value.data[..4].as_ref()).into()),
+                TUBE_EVENT_RUNNING_ERROR => {
+                    Ok(LittleEndian::read_u32(value.data[..4].as_ref()).into())
+                }
                 _ => Err(RpConnError {
                     code: -109,
                     msg: "not a tube error event".to_string(),
@@ -582,8 +641,9 @@ pub mod tube {
 pub mod detector {
     use crate::hw_comm::bmd_frames::{HwResp, ReqCmd, RpConnError};
     use crate::hw_comm::{
-        DTR_BIN_ENABLE, DTR_BIN_VALUE, DTR_DEAD_TIME, DTR_HIGH_VOL, DTR_PARAM, DTR_PING, DTR_RESET,
-        DTR_START, DTR_STATE, DTR_STOP, DTR_SUM_TIME,
+        DTR_BIN_ENABLE, DTR_BIN_VALUE, DTR_DEAD_TIME, DTR_ERR_CONN_LOST, DTR_ERR_LVDS,
+        DTR_ERR_UNABLE_CONNECT, DTR_EVENT_CONNECTED, DTR_EVENT_SCAN_ABORTED, DTR_EVENT_SCAN_DONE,
+        DTR_HIGH_VOL, DTR_PARAM, DTR_PING, DTR_RESET, DTR_START, DTR_STATE, DTR_STOP, DTR_SUM_TIME,
     };
     use byteorder::{ByteOrder, LittleEndian};
     use bytes::BytesMut;
@@ -607,7 +667,7 @@ pub mod detector {
 
         fn try_from(value: HwResp) -> Result<Self, Self::Error> {
             value.validate_flag("detector: ping failed")?;
-            todo!()
+            Ok(Self)
         }
     }
 
@@ -654,6 +714,7 @@ pub mod detector {
 
         fn try_from(value: HwResp) -> Result<Self, Self::Error> {
             value.validate_flag("detector: get state failed")?;
+            value.validate_payload_len(value.len)?;
 
             Ok(Self {
                 state: LittleEndian::read_u32(value.data[..4].as_ref()).into(),
@@ -700,8 +761,8 @@ pub mod detector {
 
     impl From<SetSumTime> for ReqCmd {
         fn from(value: SetSumTime) -> Self {
-            let mut buf = BytesMut::with_capacity(4);
-            LittleEndian::write_u32(buf.as_mut(), (value.sum_time_us * 100.0) as u32);
+            let mut buf = BytesMut::zeroed(4);
+            LittleEndian::write_u32(buf.as_mut(), (value.sum_time_us * 10.0) as u32);
             Self {
                 id: DTR_SUM_TIME,
                 payload: Some(buf.freeze()),
@@ -715,7 +776,7 @@ pub mod detector {
 
     impl From<SetStart> for ReqCmd {
         fn from(value: SetStart) -> Self {
-            let mut buf = BytesMut::with_capacity(4);
+            let mut buf = BytesMut::zeroed(4);
             LittleEndian::write_u32(buf.as_mut(), value.count);
             Self {
                 id: DTR_START,
@@ -730,7 +791,7 @@ pub mod detector {
 
     impl From<SetDeadTime> for ReqCmd {
         fn from(value: SetDeadTime) -> Self {
-            let mut buf = BytesMut::with_capacity(4);
+            let mut buf = BytesMut::zeroed(4);
             LittleEndian::write_u32(buf.as_mut(), (value.dead_time_us * 10.0) as u32);
             Self {
                 id: DTR_DEAD_TIME,
@@ -745,7 +806,7 @@ pub mod detector {
 
     impl From<SetHighVol> for ReqCmd {
         fn from(value: SetHighVol) -> Self {
-            let mut buf = BytesMut::with_capacity(4);
+            let mut buf = BytesMut::zeroed(4);
             LittleEndian::write_u32(buf.as_mut(), (value.voltage * 10.0) as u32);
 
             Self {
@@ -786,7 +847,7 @@ pub mod detector {
                 false => 0x00u32,
             };
             let r = bin0 | bin1 | bin2 | bin3 | bin4;
-            let mut buf = BytesMut::with_capacity(4);
+            let mut buf = BytesMut::zeroed(4);
             LittleEndian::write_u32(buf.as_mut(), r);
             Self {
                 id: DTR_BIN_ENABLE,
@@ -813,7 +874,7 @@ pub mod detector {
 
     impl From<SetBinValue> for ReqCmd {
         fn from(value: SetBinValue) -> Self {
-            let mut buf = BytesMut::with_capacity(8);
+            let mut buf = BytesMut::zeroed(8);
             LittleEndian::write_u32(buf.as_mut(), value.value);
             LittleEndian::write_u32(buf[4..8].as_mut(), value.id);
             Self {
@@ -834,62 +895,104 @@ pub mod detector {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventConnected;
 
-    impl From<HwResp> for EventConnected {
-        fn from(value: HwResp) -> Self {
-            Self {}
+    impl TryFrom<HwResp> for EventConnected {
+        type Error = RpConnError;
+
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            match value.id == DTR_EVENT_CONNECTED {
+                true => Ok(EventConnected),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a detector connected event".to_string(),
+                }),
+            }
         }
     }
 
+    #[derive(Debug)]
     pub struct EventScanDone;
 
-    impl From<HwResp> for EventScanDone {
-        fn from(value: HwResp) -> Self {
-            Self {}
+    impl TryFrom<HwResp> for EventScanDone {
+        type Error = RpConnError;
+
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            match value.id == DTR_EVENT_SCAN_DONE {
+                true => Ok(EventScanDone),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a detector scan done event".to_string(),
+                }),
+            }
         }
     }
 
+    #[derive(Debug)]
     pub struct EventScanAborted;
 
-    impl From<HwResp> for EventScanAborted {
-        fn from(value: HwResp) -> Self {
-            Self {}
+    impl TryFrom<HwResp> for EventScanAborted {
+        type Error = RpConnError;
+
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            match value.id == DTR_EVENT_SCAN_ABORTED {
+                true => Ok(EventScanAborted),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a detector scan aborted event".to_string(),
+                }),
+            }
         }
     }
 
+    #[derive(Debug)]
     pub struct ErrUnableConnect;
 
-    impl From<HwResp> for ErrUnableConnect {
-        fn from(value: HwResp) -> Self {
-            Self {}
+    impl TryFrom<HwResp> for ErrUnableConnect {
+        type Error = RpConnError;
+
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            match value.id == DTR_ERR_UNABLE_CONNECT {
+                true => Ok(ErrUnableConnect),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a detector unable connect event".to_string(),
+                }),
+            }
         }
     }
 
+    #[derive(Debug)]
     pub struct ErrConnLost;
 
-    impl From<HwResp> for ErrConnLost {
-        fn from(value: HwResp) -> Self {
-            Self {}
+    impl TryFrom<HwResp> for ErrConnLost {
+        type Error = RpConnError;
+
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            match value.id == DTR_ERR_CONN_LOST {
+                true => Ok(ErrConnLost),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a detector conn lost event".to_string(),
+                }),
+            }
         }
     }
 
+    #[derive(Debug)]
     pub struct ErrLVDS;
 
-    impl From<HwResp> for ErrLVDS {
-        fn from(value: HwResp) -> Self {
-            Self {}
-        }
-    }
+    impl TryFrom<HwResp> for ErrLVDS {
+        type Error = RpConnError;
 
-    pub struct ErrExec {
-        pub code: i32,
-    }
-
-    impl From<HwResp> for ErrExec {
-        fn from(value: HwResp) -> Self {
-            Self {
-                code: LittleEndian::read_i32(value.data.as_ref()),
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            match value.id == DTR_ERR_LVDS {
+                true => Ok(ErrLVDS),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a detector lvds error event".to_string(),
+                }),
             }
         }
     }
@@ -898,11 +1001,15 @@ pub mod detector {
 pub mod motor {
     use crate::hw_comm::bmd_frames::{HwResp, ReqCmd, RpConnError};
     use crate::hw_comm::{
-        MOTOR_AUTO_RESET, MOTOR_PING, MOTOR_RELEASE, MOTOR_SET_POS_SPEED, MOTOR_STATE, MOTOR_XY_GAP,
+        MOTOR_AUTO_RESET, MOTOR_EVENT_CONNECTED, MOTOR_EVENT_DISCONNECTED, MOTOR_EVENT_FAULT,
+        MOTOR_EVENT_RESET_DONE, MOTOR_EVENT_TARGET_REACHED, MOTOR_EVENT_TORQUE_TOO_HIGH,
+        MOTOR_EVENT_UNREACHABLE, MOTOR_PING, MOTOR_RELEASE, MOTOR_SET_POS_SPEED, MOTOR_STATE,
+        MOTOR_XY_GAP,
     };
     use byteorder::{ByteOrder, LittleEndian};
     use bytes::BytesMut;
 
+    #[derive(Clone, Copy)]
     pub enum Direction {
         X,
         Y,
@@ -957,6 +1064,7 @@ pub mod motor {
         }
     }
 
+    #[derive(Debug)]
     pub enum ConnectionState {
         Disconnected,
         Connected,
@@ -973,6 +1081,17 @@ pub mod motor {
         }
     }
 
+    impl ToString for ConnectionState {
+        fn to_string(&self) -> String {
+            match self {
+                ConnectionState::Disconnected => "disconnected".to_string(),
+                ConnectionState::Connected => "connected".to_string(),
+                ConnectionState::Fault => "fault".to_string(),
+            }
+        }
+    }
+
+    #[derive(Debug)]
     pub struct MotorState {
         pub state: ConnectionState,
         pub current_pos: f32,
@@ -996,12 +1115,12 @@ pub mod motor {
 
     pub struct SetPosition {
         pub direction: Direction,
-        pub position: f32,
+        pub position: f32, // unit is mm
     }
 
     impl From<SetPosition> for ReqCmd {
         fn from(value: SetPosition) -> Self {
-            let mut buf = BytesMut::with_capacity(8);
+            let mut buf = BytesMut::zeroed(8);
             LittleEndian::write_u32(buf[..4].as_mut(), 2);
             LittleEndian::write_u32(buf[4..8].as_mut(), (value.position * 100.0) as u32);
             match value.direction {
@@ -1024,7 +1143,8 @@ pub mod motor {
 
     impl From<SetSpeed> for ReqCmd {
         fn from(value: SetSpeed) -> Self {
-            let mut buf = BytesMut::with_capacity(8);
+            let mut buf = BytesMut::zeroed(8);
+            buf.resize(8, 0);
             LittleEndian::write_u32(buf[..4].as_mut(), 1);
             LittleEndian::write_u32(buf[4..8].as_mut(), (value.speed * 100.0) as u32);
             match value.direction {
@@ -1047,9 +1167,15 @@ pub mod motor {
 
     impl From<AutoReset> for ReqCmd {
         fn from(value: AutoReset) -> Self {
-            Self {
-                id: MOTOR_AUTO_RESET,
-                payload: None,
+            match value.direction {
+                Direction::X => Self {
+                    id: MOTOR_AUTO_RESET,
+                    payload: None,
+                },
+                Direction::Y => Self {
+                    id: MOTOR_AUTO_RESET + MOTOR_XY_GAP,
+                    payload: None,
+                },
             }
         }
     }
@@ -1061,9 +1187,241 @@ pub mod motor {
 
     impl From<Release> for ReqCmd {
         fn from(value: Release) -> Self {
-            Self {
-                id: MOTOR_RELEASE,
-                payload: None,
+            match value.direction {
+                Direction::X => Self {
+                    id: MOTOR_RELEASE,
+                    payload: None,
+                },
+                Direction::Y => Self {
+                    id: MOTOR_RELEASE + MOTOR_XY_GAP,
+                    payload: None,
+                },
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct EventXPositionReached;
+
+    impl TryFrom<HwResp> for EventXPositionReached {
+        type Error = RpConnError;
+
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            match value.id == MOTOR_EVENT_TARGET_REACHED {
+                true => Ok(EventXPositionReached),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a x position reached event".to_string(),
+                }),
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct EventYPositionReached;
+    impl TryFrom<HwResp> for EventYPositionReached {
+        type Error = RpConnError;
+
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            let code = MOTOR_EVENT_TARGET_REACHED + MOTOR_XY_GAP;
+            match value.id == code {
+                true => Ok(EventYPositionReached),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a y position reached event".to_string(),
+                }),
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct EventXPositionUnreachable;
+    impl TryFrom<HwResp> for EventXPositionUnreachable {
+        type Error = RpConnError;
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            let code = MOTOR_EVENT_UNREACHABLE;
+            match value.id == code {
+                true => Ok(EventXPositionUnreachable),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a x position unreachable event".to_string(),
+                }),
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct EventYPositionUnreachable;
+    impl TryFrom<HwResp> for EventYPositionUnreachable {
+        type Error = RpConnError;
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            let code = MOTOR_EVENT_UNREACHABLE + MOTOR_XY_GAP;
+            match value.id == code {
+                true => Ok(EventYPositionUnreachable),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a y position unreachable event".to_string(),
+                }),
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct EventXTorqueTooHigh;
+    impl TryFrom<HwResp> for EventXTorqueTooHigh {
+        type Error = RpConnError;
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            let code = MOTOR_EVENT_TORQUE_TOO_HIGH;
+            match value.id == code {
+                true => Ok(EventXTorqueTooHigh),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a x torque too high event".to_string(),
+                }),
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct EventYTorqueTooHigh;
+    impl TryFrom<HwResp> for EventYTorqueTooHigh {
+        type Error = RpConnError;
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            let code = MOTOR_EVENT_TORQUE_TOO_HIGH + MOTOR_XY_GAP;
+            match value.id == code {
+                true => Ok(EventYTorqueTooHigh),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a y torque too high event".to_string(),
+                }),
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct EventXResetDone;
+    impl TryFrom<HwResp> for EventXResetDone {
+        type Error = RpConnError;
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            let code = MOTOR_EVENT_RESET_DONE;
+            match value.id == code {
+                true => Ok(EventXResetDone),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a x reset done event".to_string(),
+                }),
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct EventYResetDone;
+    impl TryFrom<HwResp> for EventYResetDone {
+        type Error = RpConnError;
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            let code = MOTOR_EVENT_RESET_DONE + MOTOR_XY_GAP;
+            match value.id == code {
+                true => Ok(EventYResetDone),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a y reset done event".to_string(),
+                }),
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct EventXConnected;
+    impl TryFrom<HwResp> for EventXConnected {
+        type Error = RpConnError;
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            let code = MOTOR_EVENT_CONNECTED;
+            match value.id == code {
+                true => Ok(EventXConnected),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a x connected event".to_string(),
+                }),
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct EventYConnected;
+    impl TryFrom<HwResp> for EventYConnected {
+        type Error = RpConnError;
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            let code = MOTOR_EVENT_CONNECTED + MOTOR_XY_GAP;
+            match value.id == code {
+                true => Ok(EventYConnected),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a y connected event".to_string(),
+                }),
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct EventXDisconnect;
+    impl TryFrom<HwResp> for EventXDisconnect {
+        type Error = RpConnError;
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            let code = MOTOR_EVENT_DISCONNECTED;
+            match value.id == code {
+                true => Ok(EventXDisconnect),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a x disconnected event".to_string(),
+                }),
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct EventYDisconnect;
+    impl TryFrom<HwResp> for EventYDisconnect {
+        type Error = RpConnError;
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            let code = MOTOR_EVENT_DISCONNECTED + MOTOR_XY_GAP;
+            match value.id == code {
+                true => Ok(EventYDisconnect),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a y disconnected event".to_string(),
+                }),
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct EventXFault;
+    impl TryFrom<HwResp> for EventXFault {
+        type Error = RpConnError;
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            let code = MOTOR_EVENT_FAULT;
+            match value.id == code {
+                true => Ok(EventXFault),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a x fault event".to_string(),
+                }),
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct EventYFault;
+    impl TryFrom<HwResp> for EventYFault {
+        type Error = RpConnError;
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            let code = MOTOR_EVENT_FAULT + MOTOR_XY_GAP;
+            match value.id == code {
+                true => Ok(EventYFault),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a y fault event".to_string(),
+                }),
             }
         }
     }
@@ -1071,7 +1429,10 @@ pub mod motor {
 
 pub mod power {
     use crate::hw_comm::bmd_frames::{HwResp, ReqCmd, RpConnError};
-    use crate::hw_comm::{POWER_LASER, POWER_MOTOR, POWER_PING, POWER_STATE, POWER_TUBE};
+    use crate::hw_comm::{
+        POWER_EVENT_EMERGENCY_STOP, POWER_EVENT_EMERGENCY_STOP_CANCEL, POWER_EVENT_LASER_STATE,
+        POWER_LASER, POWER_MOTOR, POWER_PING, POWER_STATE, POWER_TUBE,
+    };
     use byteorder::{ByteOrder, LittleEndian};
     use bytes::{Bytes, BytesMut};
 
@@ -1109,6 +1470,7 @@ pub mod power {
         }
     }
 
+    #[derive(Debug)]
     pub struct PowerState {
         pub x_motor_on: bool,
         pub y_motor_on: bool,
@@ -1121,12 +1483,14 @@ pub mod power {
 
         fn try_from(value: HwResp) -> Result<Self, Self::Error> {
             value.validate_flag("power: get state failed")?;
+            value.validate_payload_len(4)?;
 
+            let code = LittleEndian::read_u32(value.data[..4].as_ref());
             Ok(Self {
-                x_motor_on: LittleEndian::read_u32(value.data[..4].as_ref()) == 1,
-                y_motor_on: LittleEndian::read_u32(value.data[4..8].as_ref()) == 1,
-                tube_on: LittleEndian::read_u32(value.data[8..12].as_ref()) == 1,
-                laser_on: LittleEndian::read_u32(value.data[16..20].as_ref()) == 1,
+                x_motor_on: code & 0x01 > 0,
+                y_motor_on: code & 0x02 > 0,
+                tube_on: code & 0x04 > 0,
+                laser_on: code & 0x10 > 0,
             })
         }
     }
@@ -1137,7 +1501,7 @@ pub mod power {
 
     impl From<SetTubePower> for ReqCmd {
         fn from(value: SetTubePower) -> Self {
-            let mut buf = BytesMut::with_capacity(4);
+            let mut buf = BytesMut::zeroed(4);
             LittleEndian::write_u32(
                 buf.as_mut(),
                 match value.is_on {
@@ -1158,7 +1522,7 @@ pub mod power {
 
     impl From<SetLaserPower> for ReqCmd {
         fn from(value: SetLaserPower) -> Self {
-            let mut buf = BytesMut::with_capacity(4);
+            let mut buf = BytesMut::zeroed(4);
             LittleEndian::write_u32(
                 buf.as_mut(),
                 match value.is_on {
@@ -1179,7 +1543,7 @@ pub mod power {
 
     impl From<SetMotorPower> for ReqCmd {
         fn from(value: SetMotorPower) -> Self {
-            let mut buf = BytesMut::with_capacity(4);
+            let mut buf = BytesMut::zeroed(4);
             LittleEndian::write_u32(
                 buf.as_mut(),
                 match value.is_on {
@@ -1194,19 +1558,58 @@ pub mod power {
         }
     }
 
+    #[derive(Debug)]
     pub struct EventEmergencyStop;
 
-    impl From<HwResp> for EventEmergencyStop {
-        fn from(value: HwResp) -> Self {
-            Self
+    impl TryFrom<HwResp> for EventEmergencyStop {
+        type Error = RpConnError;
+
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            match value.id == POWER_EVENT_EMERGENCY_STOP {
+                true => Ok(EventEmergencyStop),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a emergency stop event".to_string(),
+                }),
+            }
         }
     }
 
+    #[derive(Debug)]
     pub struct EventEmergencyStopCancel;
 
-    impl From<HwResp> for EventEmergencyStopCancel {
-        fn from(value: HwResp) -> Self {
-            Self
+    impl TryFrom<HwResp> for EventEmergencyStopCancel {
+        type Error = RpConnError;
+
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            match value.id == POWER_EVENT_EMERGENCY_STOP_CANCEL {
+                true => Ok(EventEmergencyStopCancel),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a emergency stop removed event".to_string(),
+                }),
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct EventLaserState {
+        pub is_on: bool,
+    }
+
+    impl TryFrom<HwResp> for EventLaserState {
+        type Error = RpConnError;
+
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            match value.id == POWER_EVENT_LASER_STATE {
+                true => Ok(EventLaserState {
+                    is_on: LittleEndian::read_u32(value.data[..4].as_ref()) > 0,
+                }),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a laser state event".to_string(),
+                }),
+            }
         }
     }
 }
@@ -1223,7 +1626,7 @@ pub mod keypad {
 
     impl From<SetKeyLock> for ReqCmd {
         fn from(value: SetKeyLock) -> Self {
-            let mut buf = BytesMut::with_capacity(4);
+            let mut buf = BytesMut::zeroed(4);
             LittleEndian::write_u32(
                 buf.as_mut(),
                 match value.is_lock {

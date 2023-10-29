@@ -1,6 +1,7 @@
-use crate::controller::bmd_control::{CancelScanReq, PauseScanReq, RawImageData, StartScanReq};
 use crate::hw_comm::bmd_frames::detector::{DetectorParam, DetectorState, Pong, SetEnabledBins};
-use crate::hw_comm::bmd_frames::motor::{Direction, MotorState};
+use crate::hw_comm::bmd_frames::motor::{
+    ConnectionState, Direction, EventXPositionReached, MotorState,
+};
 use crate::hw_comm::bmd_frames::power::PowerState;
 use crate::hw_comm::bmd_frames::tube::{TubeParam, TubeState};
 use crate::hw_comm::bmd_frames::{
@@ -8,19 +9,19 @@ use crate::hw_comm::bmd_frames::{
 };
 use crate::hw_comm::rpmsg_comm::RpMsgCommunicator;
 use crate::hw_comm::{
-    DetectorControl, DetectorRawInstructions, KeypadRawInstructions, MotorRawInstructions,
-    PowerRawInstructions, ReturnCode, RowScanControl, RowScanParam, ScanArmControl,
-    ScanTableControl, TubeControl, TubeEvents, TubeRawInstructions,
+    bmd_frames, AdvancedMotorOperations, DetectorControl, DetectorRawInstructions,
+    KeypadRawInstructions, MotorEvents, MotorRawInstructions, PowerRawInstructions, ReturnCode,
+    RowScanControl, RowScanParam, ScanArmControl, ScanTableControl, SendAndWaitResp, TubeControl,
+    TubeEvents, TubeRawInstructions, DATA_ARR,
 };
 use async_trait::async_trait;
 use futures::{SinkExt, StreamExt};
-use futures_core::Stream;
-use futures_util::AsyncReadExt;
 use std::collections::HashMap;
 use std::fmt::{Display, Formatter};
 use std::pin::Pin;
+use std::time::Duration;
 use tokio::sync::{broadcast, mpsc, oneshot};
-use tokio_stream::wrappers::ReceiverStream;
+use tokio::time;
 use tokio_util::codec::Framed;
 
 enum ScanStatus {
@@ -155,17 +156,17 @@ impl CommandBridge {
 
     pub async fn serve(mut self) -> anyhow::Result<()> {
         let mut cmd_resp_rx = self.device_commander_hw_resp_tx.subscribe();
-        let mut event_rx = self.device_commander_hw_resp_tx.subscribe();
-        let mut data_rx = self.device_commander_hw_resp_tx.subscribe();
+        // let mut event_rx = self.device_commander_hw_resp_tx.subscribe();
+        // let mut data_rx = self.device_commander_hw_resp_tx.subscribe();
         let route = &self.cmd_route;
         tokio::join!(
             async move {
                 // listen for events, drain run
-                while let Ok(hw_resp) = event_rx.recv().await {}
+                while let Ok(hw_resp) = self.event_rx.recv().await {}
             },
             async move {
                 // listen for data, drain run
-                while let Ok(hw_resp) = data_rx.recv().await {}
+                while let Ok(hw_resp) = self.data_rx.recv().await {}
             },
             async move {
                 // listen for upper command and then sent to device
@@ -173,28 +174,57 @@ impl CommandBridge {
                     let queue_opt = route.get(&cmd.payload.id);
                     if let Some(queue) = queue_opt {
                         let _ = queue.push(cmd.tx);
+                    } else {
+                        log::error!(
+                            "un-register cmd id--0x{:X} in queue, fix-me!!!",
+                            cmd.payload.id
+                        );
                     }
+                    // todo: handle unregistered cmd id
                     let _ = self.device_commander_tx.send(cmd.payload).await;
                 }
             },
             async move {
                 while let Ok(hw_resp) = cmd_resp_rx.recv().await {
                     // handle resp
-                    match hw_resp.id.into() {
-                        crate::hw_comm::CmdIdType::Command => {
-                            if let Some(queue) = route.get(&hw_resp.id) {
+                    let is_ack = hw_resp.flag & 0x01 == 0x01;
+                    if is_ack {
+                        if let Some(queue) = route.get(&hw_resp.id) {
+                            let id = hw_resp.id;
+                            loop {
                                 if let Some(tx) = queue.pop() {
-                                    tx.send(hw_resp).unwrap();
+                                    if id != 0x201
+                                        && id != 0x301
+                                        && id != 0x401
+                                        && id != 0x501
+                                        && id != 0x601
+                                    {
+                                        log::info!("get ack for cmd: 0x{:X}", id);
+                                    }
+
+                                    // it is possible that last cmd timeout, but it's tx is still in the queue,
+                                    // so we need to ignore it
+                                    if tx.is_closed() {
+                                        continue;
+                                    } else {
+                                        tx.send(hw_resp).unwrap();
+                                        break;
+                                    }
                                 }
                             }
                         }
-                        crate::hw_comm::CmdIdType::Event => {
-                            self.event_tx.send(hw_resp).unwrap();
-                        }
-                        crate::hw_comm::CmdIdType::Data => {
-                            self.data_tx.send(hw_resp).unwrap();
-                        }
+                        continue;
                     }
+
+                    let is_data = DATA_ARR.contains(&hw_resp.id);
+                    if is_data {
+                        self.data_tx.send(hw_resp).unwrap();
+                        continue;
+                    }
+
+                    // if it is not ack or data, then it is event
+                    log::info!("get event with id: 0x{:X}", hw_resp.id);
+                    self.event_tx.send(hw_resp).unwrap();
                 }
             },
         );
@@ -204,209 +234,160 @@ impl CommandBridge {
 }
 
 #[async_trait]
-impl TubeRawInstructions for mpsc::Sender<UpperCmdMsg> {
-    async fn ping_tube(&self) -> anyhow::Result<tube::Pong> {
-        let req = ReqCmd {
-            id: crate::hw_comm::TUBE_PING,
-            payload: None,
-        };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg { payload: req, tx }).await?;
-        Ok(rx.await.unwrap().into())
-    }
-
-    async fn get_tube_state(&self) -> anyhow::Result<TubeState> {
-        let cmd = tube::GetState {};
+impl SendAndWaitResp for mpsc::Sender<UpperCmdMsg> {
+    async fn send_wait_resp_with_timeout<T, V>(
+        &self,
+        cmd: T,
+        err_msg: String,
+    ) -> Result<V, RpConnError>
+    where
+        T: Send + Into<ReqCmd>,
+        V: TryFrom<HwResp, Error = RpConnError>,
+    {
         let (tx, rx) = oneshot::channel();
         self.send(UpperCmdMsg {
             payload: cmd.into(),
             tx,
         })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
-    }
-
-    async fn get_tube_param(&self) -> anyhow::Result<TubeParam> {
-        let cmd = tube::GetTubeParam {};
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
-    }
-
-    async fn set_tube_voltage_current(&self, voltage: f32, current: f32) -> anyhow::Result<()> {
-        let cmd = tube::SetVoltageCurrent { voltage, current };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
-    }
-
-    async fn set_x_ray_on_off(&self, is_on: bool) -> anyhow::Result<()> {
-        let cmd = tube::SetXRaySwitch { is_open: is_on };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        .await
+        .map_err(|_e| RpConnError {
+            code: -999,
+            msg: "internal send error, this is bug, should be fixed".to_string(),
+        })?;
+        tokio::select! {
+            v = rx => {
+                return match v {
+                    Ok(v) => v.try_into(),
+                    Err(e) => {
+                        log::error!("recv error in {}, tx dropped", err_msg);
+                        Err(RpConnError {
+                            code: -999,
+                            msg: format!("{:?}", e).to_string(),
+                        })
+                    }
+                 }
+            },
+            _ = time::sleep(Duration::from_millis(500)) => {
+                return Err(RpConnError{
+                    code: -999,
+                    msg: "timeout".to_string()
+                })
+            }
+        }
     }
 }
 
 #[async_trait]
-impl TubeEvents for broadcast::Sender<HwResp> {
-    async fn tube_connected(&self) -> Box<dyn Stream<Item = ()>> {
-        let rx = self.subscribe();
+impl TubeRawInstructions for mpsc::Sender<UpperCmdMsg> {
+    async fn ping_tube(&self) -> Result<tube::Pong, RpConnError> {
+        let req = ReqCmd {
+            id: crate::hw_comm::TUBE_PING,
+            payload: None,
+        };
+        self.send_wait_resp_with_timeout(req, "ping_tube".to_string())
+            .await
+    }
 
-        todo!()
+    async fn get_tube_state(&self) -> Result<TubeState, RpConnError> {
+        let cmd = tube::GetState {};
+        self.send_wait_resp_with_timeout(cmd, "get_tube_state".to_string())
+            .await
+    }
+
+    async fn get_tube_param(&self) -> Result<TubeParam, RpConnError> {
+        let cmd = tube::GetTubeParam {};
+        self.send_wait_resp_with_timeout(cmd, "get_tube_param".to_string())
+            .await
+    }
+
+    async fn set_tube_voltage_current(
+        &self,
+        voltage: f32,
+        current: f32,
+    ) -> Result<(), RpConnError> {
+        let cmd = tube::SetVoltageCurrent { voltage, current };
+        self.send_wait_resp_with_timeout(cmd, "set_tube_voltage_current".to_string())
+            .await
+    }
+
+    async fn set_x_ray_on_off(&self, is_on: bool) -> Result<(), RpConnError> {
+        let cmd = tube::SetXRaySwitch { is_open: is_on };
+        self.send_wait_resp_with_timeout(cmd, "set_x_ray_on_off".to_string())
+            .await
     }
 }
 
 #[async_trait]
 impl DetectorRawInstructions for mpsc::Sender<UpperCmdMsg> {
-    async fn ping_detector(&self) -> anyhow::Result<Pong> {
+    async fn ping_detector(&self) -> Result<Pong, RpConnError> {
         let cmd = detector::Ping {};
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "ping_detector".to_string())
+            .await
     }
 
-    async fn get_detector_state(&self) -> anyhow::Result<DetectorState> {
+    async fn get_detector_state(&self) -> Result<DetectorState, RpConnError> {
         let cmd = detector::GetState {};
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "get_detector_state".to_string())
+            .await
     }
 
-    async fn get_detector_param(&self) -> anyhow::Result<DetectorParam> {
+    async fn get_detector_param(&self) -> Result<DetectorParam, RpConnError> {
         let cmd = detector::GetParam {};
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "get_detector_param".to_string())
+            .await
     }
 
-    async fn set_detector_sum_time(&self, sum_time_us: f32) -> anyhow::Result<()> {
+    async fn set_detector_sum_time(&self, sum_time_us: f32) -> Result<(), RpConnError> {
         let cmd = detector::SetSumTime { sum_time_us };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "set_detector_sum_time".to_string())
+            .await
     }
 
-    async fn set_detector_dead_time(&self, dead_time_us: f32) -> anyhow::Result<()> {
+    async fn set_detector_dead_time(&self, dead_time_us: f32) -> Result<(), RpConnError> {
         let cmd = detector::SetDeadTime { dead_time_us };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "set_detector_dead_time".to_string())
+            .await
     }
 
-    async fn set_detector_high_voltage(&self, high_voltage: f32) -> anyhow::Result<()> {
+    async fn set_detector_high_voltage(&self, high_voltage: f32) -> Result<(), RpConnError> {
         let cmd = detector::SetHighVol {
             voltage: high_voltage,
         };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "set_detector_high_voltage".to_string())
+            .await
     }
 
-    async fn set_detector_start(&self, count: u32) -> anyhow::Result<()> {
+    async fn set_detector_start(&self, count: u32) -> Result<(), RpConnError> {
         let cmd = detector::SetStart { count };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "set_detector_start".to_string())
+            .await
     }
 
-    async fn set_detector_enabled_bins(&self, bin_config: SetEnabledBins) -> anyhow::Result<()> {
+    async fn set_detector_enabled_bins(
+        &self,
+        bin_config: SetEnabledBins,
+    ) -> Result<(), RpConnError> {
         let cmd = bin_config;
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "set_detector_enabled_bins".to_string())
+            .await
     }
 
-    async fn set_detector_bin_value(&self, id: u32, value: u32) -> anyhow::Result<()> {
+    async fn set_detector_bin_value(&self, id: u32, value: u32) -> Result<(), RpConnError> {
         let cmd = detector::SetBinValue { value, id };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "set_detector_bin_value".to_string())
+            .await
     }
 
-    async fn stop_acquisition(&self) -> anyhow::Result<()> {
+    async fn stop_acquisition(&self) -> Result<(), RpConnError> {
         let cmd = detector::AbortScan {};
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "stop_acquisition".to_string())
+            .await
     }
 
-    async fn reset_detector(&self) -> anyhow::Result<()> {
+    async fn reset_detector(&self) -> Result<(), RpConnError> {
         let cmd = detector::Reset {};
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "reset_detector".to_string())
+            .await
     }
 }
 
@@ -414,28 +395,25 @@ impl DetectorRawInstructions for mpsc::Sender<UpperCmdMsg> {
 impl MotorRawInstructions for mpsc::Sender<UpperCmdMsg> {
     async fn ping_motor(&self, direction: Direction) -> Result<(), RpConnError> {
         let cmd = motor::Ping { direction };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await
-        .unwrap();
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "ping_motor".to_string())
+            .await
     }
 
     async fn get_motor_state(&self, direction: Direction) -> Result<MotorState, RpConnError> {
         let cmd = motor::GetState { direction };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
+        self.send_wait_resp_with_timeout(cmd, "get_motor_state".to_string())
+            .await
+    }
+
+    async fn get_motor_pos_speed(&self, direction: Direction) -> Result<(f32, f32), RpConnError> {
+        let state = self.get_motor_state(direction).await;
+        state.and_then(|e| match e.state {
+            ConnectionState::Connected => Ok((e.current_pos, e.current_speed)),
+            _ => Err(RpConnError {
+                code: -1,
+                msg: "unable get state, motor is fault or not connected".to_string(),
+            }),
         })
-        .await
-        .unwrap();
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
     }
 
     async fn set_motor_position(
@@ -447,191 +425,67 @@ impl MotorRawInstructions for mpsc::Sender<UpperCmdMsg> {
             direction,
             position,
         };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await
-        .unwrap();
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "set_motor_position".to_string())
+            .await
     }
 
     async fn set_motor_speed(&self, speed: f32, direction: Direction) -> Result<(), RpConnError> {
         let cmd = motor::SetSpeed { direction, speed };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await
-        .unwrap();
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "set_motor_speed".to_string())
+            .await
     }
 
     async fn motor_auto_reset(&self, direction: Direction) -> Result<(), RpConnError> {
         let cmd = motor::AutoReset { direction };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await
-        .unwrap();
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "motor_auto_reset".to_string())
+            .await
     }
 
     async fn release_motor(&self, direction: Direction) -> Result<(), RpConnError> {
         let cmd = motor::Release { direction };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await
-        .unwrap();
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "release_motor".to_string())
+            .await
     }
 }
 
 #[async_trait]
 impl PowerRawInstructions for mpsc::Sender<UpperCmdMsg> {
-    async fn ping_power(&self) -> anyhow::Result<crate::hw_comm::bmd_frames::power::Pong> {
+    async fn ping_power(&self) -> Result<power::Pong, RpConnError> {
         let cmd = power::Ping {};
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "ping_power".to_string())
+            .await
     }
 
-    async fn get_power_state(&self) -> anyhow::Result<PowerState> {
+    async fn get_power_state(&self) -> Result<PowerState, RpConnError> {
         let cmd = power::GetState {};
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "get_power_state".to_string())
+            .await
     }
 
-    async fn set_tube_power(&self, is_on: bool) -> anyhow::Result<()> {
+    async fn set_tube_power(&self, is_on: bool) -> Result<(), RpConnError> {
         let cmd = power::SetTubePower { is_on };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "set_tube_power".to_string())
+            .await
     }
 
-    async fn set_motor_power(&self, is_on: bool) -> anyhow::Result<()> {
+    async fn set_motor_power(&self, is_on: bool) -> Result<(), RpConnError> {
         let cmd = power::SetMotorPower { is_on };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "set_motor_power".to_string())
+            .await
     }
 
-    async fn set_laser_power(&self, is_on: bool) -> anyhow::Result<()> {
+    async fn set_laser_power(&self, is_on: bool) -> Result<(), RpConnError> {
         let cmd = power::SetLaserPower { is_on };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
+        self.send_wait_resp_with_timeout(cmd, "set_laser_power".to_string())
+            .await
     }
 }
 
 #[async_trait]
 impl KeypadRawInstructions for mpsc::Sender<UpperCmdMsg> {
-    async fn set_keypad_lock_unlock(&self, is_lock: bool) -> anyhow::Result<()> {
+    async fn set_keypad_lock_unlock(&self, is_lock: bool) -> Result<(), RpConnError> {
         let cmd = keypad::SetKeyLock { is_lock };
-        let (tx, rx) = oneshot::channel();
-        self.send(UpperCmdMsg {
-            payload: cmd.into(),
-            tx,
-        })
-        .await?;
-        let resp = rx.await.unwrap().try_into()?;
-        Ok(resp)
-    }
-}
-
-#[async_trait]
-impl ScanTableControl for BmdDevice {
-    async fn move_to(&mut self, position: f32) -> ReturnCode {
-        todo!()
-    }
-
-    async fn stop(&mut self) -> ReturnCode {
-        todo!()
-    }
-}
-
-#[async_trait]
-impl TubeControl for BmdDevice {
-    async fn exposure(&mut self, voltage: f32, current: f32) -> ReturnCode {
-        todo!()
-    }
-
-    async fn stop_exp(&mut self) -> ReturnCode {
-        todo!()
-    }
-}
-
-#[async_trait]
-impl DetectorControl for BmdDevice {
-    async fn set_bin_threshold(&mut self, index: u8, threshold: u16) -> ReturnCode {
-        todo!()
-    }
-
-    async fn set_bin_enable(&mut self, index: u8, enabled: bool) -> ReturnCode {
-        todo!()
-    }
-}
-
-#[async_trait]
-impl RowScanControl for BmdDevice {
-    async fn start_row_scan(&mut self, scan: RowScanParam) -> ReturnCode {
-        todo!()
-    }
-
-    async fn pause_row_scan(&mut self) -> ReturnCode {
-        todo!()
-    }
-
-    async fn resume_row_scan(&mut self) -> ReturnCode {
-        todo!()
-    }
-
-    async fn cancel_row_scan(&mut self) -> ReturnCode {
-        todo!()
-    }
-
-    async fn image_data(&self) -> Pin<Box<dyn Stream<Item = RawImageData>>> {
-        todo!()
-    }
-
-    async fn row_scan_finished(&self) -> ReturnCode {
-        todo!()
+        self.send_wait_resp_with_timeout(cmd, "set_keypad_lock_unlock".to_string())
+            .await
     }
 }
