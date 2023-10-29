@@ -6,15 +6,15 @@ namespace DataModel
     {
         #region Inserts
         public static Task<int> InsertToDbAsync(this Process process, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(process, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(process, token: cancel);
 
         public static Task<int> InsertToDbAsync(this AnalysisProcess analysisProcess, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(analysisProcess, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(analysisProcess, token: cancel);
 
         public static Task<int> InsertToDbAsync(this StudyProcess studyProcess, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(studyProcess, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(studyProcess, token: cancel);
         public static Task<int> InsertToDbAsync(this ScanProcess scanProcess, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(scanProcess, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(scanProcess, token: cancel);
 
         public static async Task InsertAndCreateProcessToDbAsync(this StudyProcess studyProcess, IDataContext db, CancellationToken cancel = default)
         {
@@ -61,15 +61,15 @@ namespace DataModel
 
         #region Update
         public static Task<int> UpdateDbAsync(this Process process, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(process, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(process, token: cancel);
 
         public static Task<int> UpdateDbAsync(this AnalysisProcess analysisProcess, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(analysisProcess, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(analysisProcess, token: cancel);
 
         public static Task<int> UpdateDbAsync(this ScanProcess scanProcess, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(scanProcess, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(scanProcess, token: cancel);
         public static Task<int> UpdateDbAsync(this StudyProcess studyProcess, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(studyProcess, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(studyProcess, token: cancel);
 
         #endregion
 
@@ -242,7 +242,7 @@ namespace DataModel
         #region Delete
         #region Process
         public static Task<int> DeleteDbAsync(this Process process, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(process, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(process, token: cancel);
 
         public static Task<int> DeleteByIdAsync(this ITable<Process> table, Guid processId, CancellationToken cancel = default)
             => table.Where(p => p.Id == processId).DeleteAsync(cancel);
@@ -250,7 +250,7 @@ namespace DataModel
 
         #region StudyProcess
         public static Task<int> DeleteDbAsync(this StudyProcess studyProcess, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(studyProcess, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(studyProcess, token: cancel);
 
         public static Task<int> DeleteByProcessIdAsync(this ITable<StudyProcess> table, Guid processId, CancellationToken cancel = default)
             => table.Where(p => p.Id == processId).DeleteAsync(cancel);
@@ -287,7 +287,7 @@ namespace DataModel
 
         #region AnalysisProcess
         public static Task<int> DeleteDbAsync(this AnalysisProcess analysisProcess, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(analysisProcess, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(analysisProcess, token: cancel);
 
         public static Task<int> DeleteByProcessIdAsync(this ITable<AnalysisProcess> table, Guid processId, CancellationToken cancel = default)
             => table.Where(p => p.Id == processId).DeleteAsync(cancel);
@@ -324,7 +324,7 @@ namespace DataModel
 
         #region ScanProcess
         public static Task<int> DeleteDbAsync(this ScanProcess scanProcess, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(scanProcess, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(scanProcess, token: cancel);
 
         public static Task<int> DeleteByProcessIdAsync(this ITable<ScanProcess> table, Guid processId, CancellationToken cancel = default)
             => table.Where(p => p.Id == processId).DeleteAsync(cancel);

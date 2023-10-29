@@ -6,53 +6,53 @@ namespace DataModel
     {
         #region Inserts
         public static Task<int> InsertToDbAsync(this Image image, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(image, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(image, token: cancel);
 
         public static Task<int> InsertToDbAsync(this ImageAffine imageAffine, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(imageAffine, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(imageAffine, token: cancel);
 
         public static Task<int> InsertToDbAsync(this ImageShape imageShape, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(imageShape, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(imageShape, token: cancel);
 
         public static Task<int> InsertToDbAsync(this ImageRoi imageRoi, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(imageRoi, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(imageRoi, token: cancel);
 
         public static Task<int> InsertToDbAsync(this ImageMask mask, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(mask, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(mask, token: cancel);
         #endregion
 
         #region Update
         public static Task<int> UpdateDbAsync(this Image image, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(image, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(image, token: cancel);
 
         public static Task<int> UpdateDbAsync(this ImageAffine imageAffine, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(imageAffine, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(imageAffine, token: cancel);
 
         public static Task<int> UpdateDbAsync(this ImageShape imageShape, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(imageShape, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(imageShape, token: cancel);
 
         public static Task<int> UpdateDbAsync(this ImageRoi imageRoi, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(imageRoi, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(imageRoi, token: cancel);
 
         public static Task<int> UpdateDbAsync(this ImageMask mask, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(mask, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(mask, token: cancel);
         #endregion
 
         #region Delete
         public static Task<int> DeleteDbAsync(this Image image, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(image, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(image, token: cancel);
 
         public static Task<int> DeleteDbAsync(this ImageAffine imageAffine, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(imageAffine, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(imageAffine, token: cancel);
 
         public static Task<int> DeleteDbAsync(this ImageShape imageShape, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(imageShape, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(imageShape, token: cancel);
 
         public static Task<int> DeleteDbAsync(this ImageRoi imageRoi, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(imageRoi, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(imageRoi, token: cancel);
 
         public static Task<int> DeleteDbAsync(this ImageMask mask, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(mask, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(mask, token: cancel);
 
         public static Task<int> DeleteByIdAsync(this ITable<Image> table, Guid imgId, CancellationToken cancel = default)
             => table.Where(img => img.Id == imgId).DeleteAsync(cancel);

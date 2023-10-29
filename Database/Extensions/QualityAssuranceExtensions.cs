@@ -6,61 +6,61 @@ namespace DataModel
     {
         #region Inserts
         public static Task<int> InsertToDbAsync(this Calibration calibration, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(calibration, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(calibration, token: cancel);
 
         public static Task<int> InsertToDbAsync(this DetectorTest detectorTest, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(detectorTest, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(detectorTest, token: cancel);
 
         public static Task<int> InsertToDbAsync(this InitialTest initialTest, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(initialTest, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(initialTest, token: cancel);
 
         public static Task<int> InsertToDbAsync(this MechanicTest mechanicTest, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(mechanicTest, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(mechanicTest, token: cancel);
 
         public static Task<int> InsertToDbAsync(this Model model, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(model, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(model, token: cancel);
 
         public static Task<int> InsertToDbAsync(this QualityAssurance qualityAssurance, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(qualityAssurance, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(qualityAssurance, token: cancel);
 
         public static Task<int> InsertToDbAsync(this Report report, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(report, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(report, token: cancel);
 
         public static Task<int> InsertToDbAsync(this Result result, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(result, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(result, token: cancel);
 
         public static Task<int> InsertToDbAsync(this WaterModelMeasurement waterModelMeasurement, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(waterModelMeasurement, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(waterModelMeasurement, token: cancel);
 
         #endregion
 
         #region Update
         public static Task<int> UpdateDbAsync(this Calibration calibration, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(calibration, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(calibration, token: cancel);
 
         public static Task<int> UpdateDbAsync(this DetectorTest detectorTest, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(detectorTest, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(detectorTest, token: cancel);
 
         public static Task<int> UpdateDbAsync(this InitialTest initialTest, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(initialTest, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(initialTest, token: cancel);
 
         public static Task<int> UpdateDbAsync(this MechanicTest mechanicTest, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(mechanicTest, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(mechanicTest, token: cancel);
 
         public static Task<int> UpdateDbAsync(this Model model, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(model, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(model, token: cancel);
 
         public static Task<int> UpdateDbAsync(this QualityAssurance qualityAssurance, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(qualityAssurance, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(qualityAssurance, token: cancel);
 
         public static Task<int> UpdateDbAsync(this Report report, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(report, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(report, token: cancel);
 
         public static Task<int> UpdateDbAsync(this Result result, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(result, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(result, token: cancel);
 
         public static Task<int> UpdateDbAsync(this WaterModelMeasurement waterModelMeasurement, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(waterModelMeasurement, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(waterModelMeasurement, token: cancel);
         #endregion
     }
 }

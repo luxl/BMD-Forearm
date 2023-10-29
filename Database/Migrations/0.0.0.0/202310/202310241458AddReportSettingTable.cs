@@ -1,10 +1,4 @@
 ﻿using FluentMigrator;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static DataModel.SystemSchema;
 
 namespace Database.Migrations._0._0._0._0
 {
@@ -31,7 +25,7 @@ namespace Database.Migrations._0._0._0._0
                 .InSchema("system")
                 .Row(new { id = reportSettingId });
 
-            var defSavePath = Path.Combine($"{Path.GetDirectoryName(System.Reflection.Assembly.GetEntryAssembly().Location)}","reports");
+            var defSavePath = Path.Combine($"{Path.GetDirectoryName(System.Reflection.Assembly.GetEntryAssembly().Location)}", "reports");
             Directory.CreateDirectory(defSavePath);
 
             Insert
@@ -40,7 +34,7 @@ namespace Database.Migrations._0._0._0._0
                 .Row(new { id = reportSettingId, save_path = defSavePath });
         }
 
-        public override void Down() 
+        public override void Down()
         {
             Delete
                 .FromTable("setting")

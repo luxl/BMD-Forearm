@@ -90,7 +90,7 @@ namespace BMD.Controllers.Study
                                         return prev;
                                     }
 
-                                    var scans = 
+                                    var scans =
                                         curr.Aggregate(
                                             Array.Empty<HttpScanImageResult>().AsEnumerable(),
                                             (prev, curr) => curr.ScanType == null || curr.ScanName == null ? prev : prev.Append(new HttpScanImageResult

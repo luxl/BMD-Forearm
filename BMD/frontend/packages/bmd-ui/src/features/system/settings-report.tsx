@@ -2,8 +2,12 @@ import { FC, useRef, useState } from "react"
 import style from "@styles/features/system/settings-function.module.scss"
 import csn from "classnames"
 import { Button, Input } from "antd"
+import { useAtom } from "jotai"
+import { FunctionAtom } from "@atoms/system/system-atom"
+import { D, pipe } from "@mobily/ts-belt"
 
 export const SettingsReport: FC<{}> = () => {
+  const [functions, setFunctions] = useAtom(FunctionAtom)
   return (
     <div className={style.report}>
       <div className={csn(style.header, "flex a-center")}>
@@ -16,8 +20,21 @@ export const SettingsReport: FC<{}> = () => {
         <Input
           className={style.input}
           placeholder="文件保存路径"
+          value={
+            functions && functions.reportSetting
+              ? functions.reportSetting.savePath + ""
+              : ""
+          }
           onChange={(e) => {
-            console.log(e.target.files)
+            setFunctions((prev) =>
+              pipe(
+                prev,
+                D.set("reportSetting", {
+                  id: functions.reportSetting.id,
+                  savePath: e.target.value,
+                }),
+              ),
+            )
           }}
         />
       </div>

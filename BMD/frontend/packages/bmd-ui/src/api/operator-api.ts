@@ -36,7 +36,11 @@ const operatorFilterEndPoint = makeEndpoint({
   alias: "filterOperator",
   path: "/api/Operator/filter",
   parameters: [{ name: "addOperator", type: "Body", schema: dBFilterSchema }],
-  response: z.object({ totalCount: z.number(), totalPage: z.number(), value: z.array(operatorItemSchema).nullable() }),
+  response: z.object({
+    totalCount: z.number(),
+    totalPage: z.number(),
+    value: z.array(operatorItemSchema).nullable()
+  }),
 })
 const deleteOperatorEndPoint = makeEndpoint({
   method: "delete",

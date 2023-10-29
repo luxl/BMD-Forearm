@@ -87,7 +87,8 @@ public class ProtocolController : ControllerBase
         }
     }
 
-    [HttpPost("add")]
+    //NEED FIX
+/*    [HttpPost("add")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpHQLProtocol))]
     public async Task<IActionResult> AddProtocol([FromBody] HttpHQLProtocol httpHqlProtocol, CancellationToken cancel)
     {
@@ -98,8 +99,8 @@ public class ProtocolController : ControllerBase
         await protocol.InsertToDbAsync(db, cancel);
         await transaction.CommitAsync(cancel);
         return Ok(protocol.ToHttpProtocol(null));
-    }
-
+    }*/
+/*
     [HttpPost("template/add")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Guid))]
     public async Task<IActionResult> AddProtocolTemplate([FromBody] HttpHQLProtocol httpHqlProtocol, CancellationToken cancel)
@@ -111,6 +112,19 @@ public class ProtocolController : ControllerBase
         await transaction.CommitAsync(cancel);
         return Ok(templateId);
     }
+
+    [HttpPost("template/update")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Guid))]
+    public async Task<IActionResult> UpdateProtocolTemplate([FromBody] HttpHQLProtocol httpHqlProtocol, CancellationToken cancel)
+    {
+        var protocol = httpHqlProtocol.ToProtocol().FullDeleteDbAsync();
+        using var transaction = await db.BeginTransactionAsync(cancel);
+
+        var templateId = await protocol.AddToTemplateAsync(db, cancel);
+        await transaction.CommitAsync(cancel);
+        return Ok(templateId);
+    }*/
+
 
     [HttpPost("{id}/add/scan/{index}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]

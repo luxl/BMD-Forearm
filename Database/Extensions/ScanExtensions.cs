@@ -9,7 +9,7 @@ namespace DataModel
     {
         #region Inserts
         public static Task<int> InsertToDbAsync(this Scan scan, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(scan, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(scan, token: cancel);
 
         private static async Task BindProtocolAsync(this Scan scan, Guid protocolId, int index, IDataContext db, CancellationToken cancel = default)
         {
@@ -67,13 +67,13 @@ namespace DataModel
         }
 
         public static Task<int> InsertToDbAsync(this ProtocolScan protocolScan, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(protocolScan, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(protocolScan, token: cancel);
 
         public static Task<int> InsertToDbAsync(this ScanResult scanResult, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(scanResult, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(scanResult, token: cancel);
 
         public static Task<int> InsertToDbAsync(this ScanMode scanMode, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(scanMode, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(scanMode, token: cancel);
 
         public static async Task<int> BindToScanDbAsync(this ScanMode scanMode, Guid scanId, IDataContext db, CancellationToken cancel = default)
         {
@@ -83,7 +83,7 @@ namespace DataModel
 
         public static async Task InsertToAndBindToScanDbAsync(this ScanMode scanMode, Guid scanId, IDataContext db, CancellationToken cancel = default)
         {
-            await db.InsertAsync(scanMode, null, null, null, null, TableOptions.NotSet, cancel);
+            await db.InsertAsync(scanMode, token: cancel);
             await scanMode.BindToScanDbAsync(scanId, db, cancel);
         }
 
@@ -93,7 +93,7 @@ namespace DataModel
         }
 
         public static Task<int> InsertToDbAsync(this ScanScanMode scanScanMode, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(scanScanMode, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(scanScanMode, token: cancel);
         #endregion
 
         #region props
@@ -158,19 +158,19 @@ namespace DataModel
         
         #region Update
         public static Task<int> UpdateDbAsync(this Scan scan, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(scan, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(scan, token: cancel);
 
         public static Task<int> UpdateDbAsync(this ProtocolScan protocolScan, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(protocolScan, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(protocolScan, token: cancel);
 
         public static Task<int> UpdateDbAsync(this ScanResult scanResult, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(scanResult, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(scanResult, token: cancel);
 
         public static Task<int> UpdateDbAsync(this ScanMode scanMode, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(scanMode, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(scanMode, token: cancel);
 
         public static Task<int> UpdateDbAsync(this ScanScanMode scanScanMode, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(scanScanMode, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(scanScanMode, token: cancel);
         #endregion
 
         #region Copy
@@ -205,12 +205,16 @@ namespace DataModel
             return newMode;
         }
 
-/*        public static async Task<Guid?> CopyScanModeToAsync(this Scan scan, Guid newScanId, IDataContext db, CancellationToken cancel = default)
-        {
+        /*        public static async Task<Guid?> CopyScanModeToAsync(this Scan scan, Guid newScanId, IDataContext db, CancellationToken cancel = default)
+                {
 
 
-            return scanFinalModeId;
-        }*/
+                    return scanFinalModeId;
+                }*/
+
+        public static Task<Scan> CopyAsync(this Scan scan, IDataContext db, CancellationToken cancel = default) 
+            => scan.CopyAsync(Guid.NewGuid(),db, cancel);
+
 
         public static async Task<Scan> CopyAsync(this Scan scan, Guid newId, IDataContext db, CancellationToken cancel = default)
         {
@@ -340,14 +344,14 @@ namespace DataModel
 
         #region Delete
         public static Task<int> DeleteDbAsync(this ScanMode scanMode, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(scanMode, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(scanMode, token: cancel);
 
         public static Task<int> DeleteDbAsync(this ScanScanMode scanScanMode, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(scanScanMode, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(scanScanMode, token: cancel);
         #region ProtocolScan
         public static async Task<int> DeleteDbAsync(this ProtocolScan protocolScan, IDataContext db, CancellationToken cancel = default)
         {
-            var i = await db.DeleteAsync(protocolScan, null, null, null, null, TableOptions.NotSet, cancel);
+            var i = await db.DeleteAsync(protocolScan, token: cancel);
             var scanContext = new ScanSchema.DataContext(db);
             await scanContext.ProtocolScans.DeleteOneIndexAsync(protocolScan.ProtocolId, protocolScan.Index, cancel);
             return i;
@@ -370,7 +374,7 @@ namespace DataModel
 
         #region ScanResult
         public static Task<int> DeleteDbAsync(this ScanResult scanResult, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(scanResult, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(scanResult, token: cancel);
 
         public static Task<int> DeleteByIdAsync(this ITable<ScanResult> table, Guid scanId, CancellationToken cancel = default)
             => table.Where(s => s.Id == scanId).DeleteAsync(cancel);
@@ -378,7 +382,7 @@ namespace DataModel
 
         #region Scan
         public static Task<int> DeleteDbAsync(this Scan scan, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(scan, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(scan, token: cancel);
 
         public static Task<int> DeleteByIdAsync(this ITable<Scan> table, Guid analysisId, CancellationToken cancel = default)
             => table.Where(a => a.Id == analysisId).DeleteAsync(cancel);
