@@ -2,10 +2,12 @@ use crate::controller::bmd_control::scan_arm_server::ScanArmServer;
 use crate::controller::bmd_control::scan_table_server::ScanTableServer;
 use crate::controller::bmd_control::scanning_server::ScanningServer;
 use crate::controller::bmd_control::status_server::StatusServer;
+use crate::controller::bmd_control::tube_server::TubeServer;
 use crate::controller::device_status_controller::DeviceStatusController;
 use crate::controller::scan_arm_controller::ScanArmController;
 use crate::controller::scan_controller::ScanController;
 use crate::controller::scan_table_controller::ScanTableController;
+use crate::controller::tube_controller::TubeController;
 use crate::device::bmd_device::{BmdDevice, CommandBridge, UpperCmdMsg};
 use crate::device::mock_device::MockDevice;
 use crate::hw_comm::{RowScanControl, TubeRawInstructions};
@@ -27,6 +29,7 @@ mod device_status_controller;
 mod scan_arm_controller;
 pub mod scan_controller;
 pub mod scan_table_controller;
+mod tube_controller;
 
 pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::error::Error>> {
     let mut server = Server::builder();
@@ -134,7 +137,11 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
         let status_grpc_tx = status_watcher.get_grpc_req_tx();
         let status_tx = status_watcher.get_status_tx();
 
-        let scan_controller = ScanController::new(grpc_tx, data_tx, row_result_tx, scan_result_tx);
+        let scan_controller =
+            ScanController::new(grpc_tx.clone(), data_tx, row_result_tx, scan_result_tx);
+        let arm_controller = ScanArmController::new(grpc_tx.clone());
+        let table_controller = ScanTableController::new(grpc_tx.clone());
+        let tube_controller = TubeController::new(grpc_tx);
         let status_controller = DeviceStatusController::new(status_grpc_tx, status_tx);
 
         let mut server = Server::builder();
@@ -144,6 +151,7 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
 
         tokio::spawn(async move {
             status_watcher.serve().await;
+            log::info!("status watcher exit");
         });
 
         tokio::spawn(async move {
@@ -165,6 +173,9 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
         server
             .add_service(ScanningServer::new(scan_controller))
             .add_service(StatusServer::new(status_controller))
+            .add_service(ScanArmServer::new(arm_controller))
+            .add_service(ScanTableServer::new(table_controller))
+            .add_service(TubeServer::new(tube_controller))
             .serve(addr)
             .await?;
     }

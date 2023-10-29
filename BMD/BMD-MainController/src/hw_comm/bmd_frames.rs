@@ -97,7 +97,11 @@ impl TryFrom<HwResp> for () {
         if is_err {
             return Err(RpConnError {
                 code: -101,
-                msg: "flag is error".to_string(),
+                msg: format!(
+                    "resp flag is error with value: 0x{:X}, cmd id: 0x{:X}",
+                    value.flag, value.id
+                )
+                .to_string(),
             });
         }
         if value.len == 0 {
@@ -147,9 +151,15 @@ impl TryFrom<HwResp> for () {
                         code: -401,
                         msg: "X axial motor: not connected".to_string(),
                     },
-                    2 => RpConnError {
-                        code: -402,
-                        msg: "X axial motor: wrong param".to_string(),
+                    2 => match v {
+                        0x403 => RpConnError {
+                            code: -502,
+                            msg: "X axial motor: unable to execute".to_string(),
+                        },
+                        _ => RpConnError {
+                            code: -502,
+                            msg: "X axial motor: wrong param".to_string(),
+                        },
                     },
                     3 => RpConnError {
                         code: -403,
@@ -165,9 +175,15 @@ impl TryFrom<HwResp> for () {
                         code: -501,
                         msg: "Y axial motor: not connected".to_string(),
                     },
-                    2 => RpConnError {
-                        code: -502,
-                        msg: "Y axial motor: wrong param".to_string(),
+                    2 => match v {
+                        0x503 => RpConnError {
+                            code: -502,
+                            msg: "Y axial motor: unable to execute".to_string(),
+                        },
+                        _ => RpConnError {
+                            code: -502,
+                            msg: "Y axial motor: wrong param".to_string(),
+                        },
                     },
                     3 => RpConnError {
                         code: -503,
@@ -283,7 +299,6 @@ impl Decoder for RpCodec {
 
     fn decode(&mut self, src: &mut BytesMut) -> Result<Option<Self::Item>, Self::Error> {
         if src.len() < 8 {
-            src.reserve(8);
             return Ok(None);
         }
 
@@ -293,12 +308,14 @@ impl Decoder for RpCodec {
             return Ok(None);
         }
 
-        Ok(Some(HwResp {
+        let r = Ok(Some(HwResp {
             id: LittleEndian::read_u32(src.split_to(4).as_ref()),
             flag: LittleEndian::read_u16(src.split_to(2).as_ref()),
             len: LittleEndian::read_u16(src.split_to(2).as_ref()),
             data: src.split_to(len as usize).freeze(),
-        }))
+        }));
+        src.reserve(4096);
+        r
     }
 }
 
@@ -361,6 +378,7 @@ pub mod tube {
         }
     }
 
+    #[derive(Debug)]
     pub enum TubeConnectionState {
         NotConnected,
         HangUp,
@@ -393,6 +411,7 @@ pub mod tube {
         }
     }
 
+    #[derive(Debug)]
     pub enum XRayState {
         ON,
         OFF,
@@ -408,11 +427,12 @@ pub mod tube {
         fn from(value: u32) -> Self {
             match value {
                 0 => XRayState::OFF,
-                1.. => XRayState::ON,
+                _ => XRayState::ON,
             }
         }
     }
 
+    #[derive(Debug)]
     pub struct TubeState {
         pub conn_state: TubeConnectionState,
         pub voltage: f32,
@@ -478,7 +498,7 @@ pub mod tube {
 
     impl From<SetVoltageCurrent> for ReqCmd {
         fn from(value: SetVoltageCurrent) -> Self {
-            let mut body = BytesMut::with_capacity(4 * 2);
+            let mut body = BytesMut::zeroed(4 * 2);
             LittleEndian::write_u32(body[0..4].as_mut(), (value.voltage * 100.0) as u32);
             LittleEndian::write_u32(body[4..8].as_mut(), (value.voltage * 100.0) as u32);
 
@@ -496,7 +516,7 @@ pub mod tube {
 
     impl From<SetXRaySwitch> for ReqCmd {
         fn from(value: SetXRaySwitch) -> Self {
-            let mut body = BytesMut::with_capacity(4);
+            let mut body = BytesMut::zeroed(4);
             let state = match value.is_open {
                 true => 1u32,
                 false => 0u32,
@@ -741,7 +761,7 @@ pub mod detector {
 
     impl From<SetSumTime> for ReqCmd {
         fn from(value: SetSumTime) -> Self {
-            let mut buf = BytesMut::with_capacity(4);
+            let mut buf = BytesMut::zeroed(4);
             LittleEndian::write_u32(buf.as_mut(), (value.sum_time_us * 10.0) as u32);
             Self {
                 id: DTR_SUM_TIME,
@@ -756,7 +776,7 @@ pub mod detector {
 
     impl From<SetStart> for ReqCmd {
         fn from(value: SetStart) -> Self {
-            let mut buf = BytesMut::with_capacity(4);
+            let mut buf = BytesMut::zeroed(4);
             LittleEndian::write_u32(buf.as_mut(), value.count);
             Self {
                 id: DTR_START,
@@ -771,7 +791,7 @@ pub mod detector {
 
     impl From<SetDeadTime> for ReqCmd {
         fn from(value: SetDeadTime) -> Self {
-            let mut buf = BytesMut::with_capacity(4);
+            let mut buf = BytesMut::zeroed(4);
             LittleEndian::write_u32(buf.as_mut(), (value.dead_time_us * 10.0) as u32);
             Self {
                 id: DTR_DEAD_TIME,
@@ -786,7 +806,7 @@ pub mod detector {
 
     impl From<SetHighVol> for ReqCmd {
         fn from(value: SetHighVol) -> Self {
-            let mut buf = BytesMut::with_capacity(4);
+            let mut buf = BytesMut::zeroed(4);
             LittleEndian::write_u32(buf.as_mut(), (value.voltage * 10.0) as u32);
 
             Self {
@@ -827,7 +847,7 @@ pub mod detector {
                 false => 0x00u32,
             };
             let r = bin0 | bin1 | bin2 | bin3 | bin4;
-            let mut buf = BytesMut::with_capacity(4);
+            let mut buf = BytesMut::zeroed(4);
             LittleEndian::write_u32(buf.as_mut(), r);
             Self {
                 id: DTR_BIN_ENABLE,
@@ -854,7 +874,7 @@ pub mod detector {
 
     impl From<SetBinValue> for ReqCmd {
         fn from(value: SetBinValue) -> Self {
-            let mut buf = BytesMut::with_capacity(8);
+            let mut buf = BytesMut::zeroed(8);
             LittleEndian::write_u32(buf.as_mut(), value.value);
             LittleEndian::write_u32(buf[4..8].as_mut(), value.id);
             Self {
@@ -1095,12 +1115,12 @@ pub mod motor {
 
     pub struct SetPosition {
         pub direction: Direction,
-        pub position: f32,
+        pub position: f32, // unit is mm
     }
 
     impl From<SetPosition> for ReqCmd {
         fn from(value: SetPosition) -> Self {
-            let mut buf = BytesMut::with_capacity(8);
+            let mut buf = BytesMut::zeroed(8);
             LittleEndian::write_u32(buf[..4].as_mut(), 2);
             LittleEndian::write_u32(buf[4..8].as_mut(), (value.position * 100.0) as u32);
             match value.direction {
@@ -1123,7 +1143,8 @@ pub mod motor {
 
     impl From<SetSpeed> for ReqCmd {
         fn from(value: SetSpeed) -> Self {
-            let mut buf = BytesMut::with_capacity(8);
+            let mut buf = BytesMut::zeroed(8);
+            buf.resize(8, 0);
             LittleEndian::write_u32(buf[..4].as_mut(), 1);
             LittleEndian::write_u32(buf[4..8].as_mut(), (value.speed * 100.0) as u32);
             match value.direction {
@@ -1146,9 +1167,15 @@ pub mod motor {
 
     impl From<AutoReset> for ReqCmd {
         fn from(value: AutoReset) -> Self {
-            Self {
-                id: MOTOR_AUTO_RESET,
-                payload: None,
+            match value.direction {
+                Direction::X => Self {
+                    id: MOTOR_AUTO_RESET,
+                    payload: None,
+                },
+                Direction::Y => Self {
+                    id: MOTOR_AUTO_RESET + MOTOR_XY_GAP,
+                    payload: None,
+                },
             }
         }
     }
@@ -1160,9 +1187,15 @@ pub mod motor {
 
     impl From<Release> for ReqCmd {
         fn from(value: Release) -> Self {
-            Self {
-                id: MOTOR_RELEASE,
-                payload: None,
+            match value.direction {
+                Direction::X => Self {
+                    id: MOTOR_RELEASE,
+                    payload: None,
+                },
+                Direction::Y => Self {
+                    id: MOTOR_RELEASE + MOTOR_XY_GAP,
+                    payload: None,
+                },
             }
         }
     }
@@ -1468,7 +1501,7 @@ pub mod power {
 
     impl From<SetTubePower> for ReqCmd {
         fn from(value: SetTubePower) -> Self {
-            let mut buf = BytesMut::with_capacity(4);
+            let mut buf = BytesMut::zeroed(4);
             LittleEndian::write_u32(
                 buf.as_mut(),
                 match value.is_on {
@@ -1489,7 +1522,7 @@ pub mod power {
 
     impl From<SetLaserPower> for ReqCmd {
         fn from(value: SetLaserPower) -> Self {
-            let mut buf = BytesMut::with_capacity(4);
+            let mut buf = BytesMut::zeroed(4);
             LittleEndian::write_u32(
                 buf.as_mut(),
                 match value.is_on {
@@ -1510,7 +1543,7 @@ pub mod power {
 
     impl From<SetMotorPower> for ReqCmd {
         fn from(value: SetMotorPower) -> Self {
-            let mut buf = BytesMut::with_capacity(4);
+            let mut buf = BytesMut::zeroed(4);
             LittleEndian::write_u32(
                 buf.as_mut(),
                 match value.is_on {
@@ -1593,7 +1626,7 @@ pub mod keypad {
 
     impl From<SetKeyLock> for ReqCmd {
         fn from(value: SetKeyLock) -> Self {
-            let mut buf = BytesMut::with_capacity(4);
+            let mut buf = BytesMut::zeroed(4);
             LittleEndian::write_u32(
                 buf.as_mut(),
                 match value.is_lock {

@@ -18,7 +18,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     Builder::from_default_env()
         .filter_level(LevelFilter::Info)
         .init();
-    let addr = "[::1]:9900".parse()?;
-    serve(addr, true).await?;
+    let addr = "0.0.0.0:9900".parse()?;
+    serve(addr, false).await?;
     Ok(())
 }

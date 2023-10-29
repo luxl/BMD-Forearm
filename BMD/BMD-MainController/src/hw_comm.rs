@@ -1,5 +1,5 @@
 use crate::controller::bmd_control::{CancelScanReq, PauseScanReq, RawImageData, StartScanReq};
-use crate::hw_comm::bmd_frames::{detector, motor, power, tube, HwResp, RpConnError};
+use crate::hw_comm::bmd_frames::{detector, motor, power, tube, HwResp, ReqCmd, RpConnError};
 use async_trait::async_trait;
 // use futures_core::stream::Stream;
 use nix::libc::dirent;
@@ -161,6 +161,18 @@ impl From<CmdId> for CmdIdType {
 
         CmdIdType::Event
     }
+}
+
+#[async_trait]
+pub trait SendAndWaitResp {
+    async fn send_wait_resp_with_timeout<T, V>(
+        &self,
+        cmd: T,
+        err_msg: String,
+    ) -> Result<V, RpConnError>
+    where
+        T: Send + Into<ReqCmd>,
+        V: TryFrom<HwResp, Error = RpConnError>;
 }
 
 #[async_trait]

@@ -26,7 +26,7 @@ impl ScanArm for ScanArmController {
         self.tx
             .send(GrpcRequest::ArmMove {
                 position: request.get_ref().position,
-                speed: 1.0,
+                speed: 20.0,
                 resp_tx,
             })
             .await

@@ -75,19 +75,16 @@ impl StatusWatcher {
         let tube_state = self.tube_state.clone();
         tokio::spawn(async move {
             while let Some(req) = self.grpc_req_rx.recv().await {
-                match req {
-                    GrpcRequest::GetStatus { resp_tx } => {
-                        resp_tx
-                            .send(DeviceStatus {
-                                machine: (*machine_clone1.lock().await).clone(),
-                                arm: (*arm_state.lock().await).clone(),
-                                table: (*table_state.lock().await).clone(),
-                                tube: (*tube_state.lock().await).clone(),
-                                scan: (scan_clone1.lock().await).clone(),
-                            })
-                            .unwrap();
-                    }
-                    _ => {}
+                if let GrpcRequest::GetStatus { resp_tx } = req {
+                    resp_tx
+                        .send(DeviceStatus {
+                            machine: (*machine_clone1.lock().await).clone(),
+                            arm: (*arm_state.lock().await).clone(),
+                            table: (*table_state.lock().await).clone(),
+                            tube: (*tube_state.lock().await).clone(),
+                            scan: (scan_clone1.lock().await).clone(),
+                        })
+                        .unwrap();
                 }
             }
         });
@@ -115,24 +112,27 @@ impl StatusWatcher {
 
         // get state and send every 100ms
         loop {
-            let table_state = self.upper_cmd_tx.get_motor_state(Direction::Y).await;
-            if let Ok(s) = table_state {
-                *self.table_state.lock().await = Some(s.into());
-            } else {
-                *self.table_state.lock().await = None;
-            }
-
             let arm_state = self.upper_cmd_tx.get_motor_state(Direction::X).await;
             if let Ok(s) = arm_state {
                 *self.arm_state.lock().await = Some(s.into());
             } else {
+                log::warn!("get x motor state failed");
                 *self.arm_state.lock().await = None;
+            }
+
+            let table_state = self.upper_cmd_tx.get_motor_state(Direction::Y).await;
+            if let Ok(s) = table_state {
+                *self.table_state.lock().await = Some(s.into());
+            } else {
+                log::warn!("get y motor state failed");
+                *self.table_state.lock().await = None;
             }
 
             let tube_state = self.upper_cmd_tx.get_tube_state().await;
             if let Ok(s) = tube_state {
                 *self.tube_state.lock().await = Some(s.into());
             } else {
+                log::warn!("get tube state failed");
                 *self.tube_state.lock().await = None;
             }
 

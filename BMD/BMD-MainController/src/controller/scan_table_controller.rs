@@ -34,7 +34,7 @@ impl ScanTable for ScanTableController {
         self.tx
             .send(GrpcRequest::TableMove {
                 position: pos,
-                speed: 0.0,
+                speed: 20.0,
                 resp_tx,
             })
             .await

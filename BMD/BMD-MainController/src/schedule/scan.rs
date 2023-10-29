@@ -163,38 +163,121 @@ impl ScanScheduler {
                     speed,
                     resp_tx,
                 } => {
-                    let r0 = self
-                        .upper_cmd_tx
-                        .set_motor_position(position, Direction::Y)
-                        .await;
-                    if let Err(e) = r0 {
+                    log::info!("get set Y motor speed and position request");
+                    let r = tokio::select! {
+                        v = self.upper_cmd_tx.set_motor_speed(speed, Direction::Y) => v,
+                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set y motor speed timeout".to_string()})
+                    };
+                    if let Err(e) = r {
+                        log::error!("set Y motor speed failed with error: {}", e.msg);
                         resp_tx.send(e.into()).unwrap();
                         continue;
                     }
 
-                    let r = self.upper_cmd_tx.set_motor_speed(speed, Direction::Y).await;
-                    match r {
-                        Ok(()) => {
-                            let _ = resp_tx.send(().into());
+                    let r0 = tokio::select! {
+                        v = self.upper_cmd_tx.set_motor_position(position, Direction::Y) => v,
+                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set y position timeout".to_string()})
+                    };
+                    match r0 {
+                        Ok(_) => {
+                            log::info!("set Y motor position and speed success");
+                            resp_tx.send(().into()).unwrap();
                         }
                         Err(e) => {
+                            log::error!("set Y motor position failed with error: {}", e.msg);
                             resp_tx.send(e.into()).unwrap();
                         }
                     }
                 }
-                GrpcRequest::TableStop { resp_tx } => {}
+                GrpcRequest::TableStop { resp_tx } => {
+                    log::info!("get stop Y motor request");
+                    let r = tokio::select! {
+                        v = self.upper_cmd_tx.set_motor_speed(0.0, Direction::Y) => v,
+                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set y motor speed timeout".to_string()})
+                    };
+                    match r {
+                        Ok(_) => {
+                            log::info!("stop Y motor command send success");
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("stop Y motor command send failed with error: {}", e.msg);
+                            resp_tx.send(().into()).unwrap();
+                        }
+                    }
+                }
                 GrpcRequest::ArmMove {
                     position,
                     speed,
                     resp_tx,
-                } => {}
-                GrpcRequest::ArmStop { resp_tx } => {}
+                } => {
+                    log::info!("get set X motor speed and position request");
+                    let r = tokio::select! {
+                        v = self.upper_cmd_tx.set_motor_speed(speed, Direction::X) => v,
+                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set x motor speed timeout".to_string()})
+                    };
+                    if let Err(e) = r {
+                        log::error!("set X motor speed failed with error: {}", e.msg);
+                        resp_tx.send(e.into()).unwrap();
+                        continue;
+                    }
+
+                    let r1 = tokio::select! {
+                        v = self.upper_cmd_tx.set_motor_position(position, Direction::X) => v,
+                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set x motor position timeout".to_string()})
+                    };
+                    match r1 {
+                        Ok(_) => {
+                            log::info!("set X motor position and speed success");
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("set X motor position failed with error: {}", e.msg);
+                            resp_tx.send(e.into()).unwrap();
+                        }
+                    }
+                }
+                GrpcRequest::ArmStop { resp_tx } => {
+                    log::info!("get stop X motor request");
+                    let r = tokio::select! {
+                        v = self.upper_cmd_tx.set_motor_speed(0.0, Direction::X) => v,
+                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "timeout".to_string()})
+                    };
+                    match r {
+                        Ok(_) => {
+                            log::info!("stop X motor command send success");
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("stop X motor command send failed with error: {}", e.msg);
+                            resp_tx.send(e.into()).unwrap();
+                        }
+                    }
+                }
                 GrpcRequest::TubeStartExp {
                     voltage,
                     current,
                     resp_tx,
                 } => {}
-                GrpcRequest::TubeStopExp { resp_tx } => {}
+                GrpcRequest::TubeStopExp { resp_tx } => {
+                    log::info!("get stop x-ray request");
+                    let r = tokio::select! {
+                        v = self.upper_cmd_tx.set_x_ray_on_off(false) => v,
+                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "stop x-ray timeout".to_string()})
+                    };
+                    match r {
+                        Ok(_) => {
+                            log::info!("stop x-ray send success");
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("{}", format!("stop x-ray failed with error: {}", e.msg));
+                            if resp_tx.send(e.into()).is_err() {
+                                log::error!("send resp failed, rx dropped")
+                            }
+                        }
+                    }
+                }
                 GrpcRequest::BeamOpen { .. } => {}
                 GrpcRequest::BeamClose { .. } => {}
                 GrpcRequest::StartScan {
@@ -207,6 +290,8 @@ impl ScanScheduler {
                     scan_id,
                     resp_tx,
                 } => {
+                    log::info!("get start scan request: with--{width}, length--{length}, voltage--{voltage}, current--{current}\n\t\
+                        speed--{speed}, row_gap--{row_gap}, scan_id--{scan_id}");
                     // do not start scan if we are in scanning state
                     if self.scan_state.lock().await.is_scanning() {
                         resp_tx
@@ -286,18 +371,21 @@ impl ScanScheduler {
                     });
                 }
                 GrpcRequest::PauseScan { resp_tx } => {
+                    log::info!("get pause scan request");
                     self.pause_scan_tx.send(()).unwrap();
                     resp_tx.send(().into()).unwrap();
                 }
                 GrpcRequest::ResumeScan { resp_tx } => {
+                    log::info!("get resume scan request");
                     self.resume_scan_tx.send(()).unwrap();
                     resp_tx.send(().into()).unwrap();
                 }
                 GrpcRequest::StopScan { resp_tx } => {
+                    log::info!("get stop scan request");
                     self.stop_scan_tx.send(()).unwrap();
                     resp_tx.send(().into()).unwrap();
                 }
-                GrpcRequest::GetStatus { .. } => {}
+                _ => {}
             }
         }
 
@@ -721,7 +809,26 @@ impl AdvancedTubeOperations for mpsc::Sender<UpperCmdMsg> {
         target_voltage: f32,
         target_current: f32,
     ) -> Result<(), RpConnError> {
-        todo!()
+        let check = async {
+            loop {
+                if let Ok(s) = self.get_tube_state().await {
+                    let voltage_ok = (s.voltage - target_voltage).abs() < 0.01;
+                    let current_ok = (s.current - target_current).abs() < 0.01;
+                    if voltage_ok && current_ok {
+                        return;
+                    }
+                }
+
+                time::sleep(Duration::from_millis(100)).await;
+            }
+        };
+
+        tokio::select! {
+            _ = check => {Ok(())},
+            _ = time::sleep(Duration::from_secs(2)) => {
+                return Err(RpConnError{code: -601, msg: "wait tube reach target voltage and current timeout".to_string()})
+            }
+        }
     }
 
     async fn x_ray_on_and_wait_stable(
@@ -730,7 +837,17 @@ impl AdvancedTubeOperations for mpsc::Sender<UpperCmdMsg> {
         target_current: f32,
     ) -> Result<(), RpConnError> {
         // check state first, if already satisfied, just return
-        todo!()
+        if let Ok(s) = self.get_tube_state().await {
+            let voltage_ok = (s.voltage - target_voltage).abs() < 0.01;
+            let current_ok = (s.current - target_current).abs() < 0.01;
+            if voltage_ok && current_ok {
+                return Ok(());
+            }
+        }
+
+        self.set_tube_voltage_current(target_voltage, target_current)
+            .await?;
+        self.wait_tube_stable(target_voltage, target_current).await
     }
 }
 
