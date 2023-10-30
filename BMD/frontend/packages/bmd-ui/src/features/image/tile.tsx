@@ -298,6 +298,8 @@ export const TileComponent = ({
 
   const camera = useMemo(() => cameras[tileId], [cameras])
 
+  const [tools2, setTools2] = useState<Tools2>({})
+
   const camera$ = useObservable(
     (input$) =>
       input$.pipe(
@@ -316,6 +318,14 @@ export const TileComponent = ({
     down$.pipe(switchMap(createDrag)),
   )
 
+  // useSubscription(drag$, {
+  //   next: (x) => {
+  //     console.log("drag", x)
+  //   },
+  //   error: (e) => {
+  //     console.error(e)
+  //   },
+  // })
   const updateProtocolByScanParital = useSetAtom(
     updateProtocolByScanParitalAtom,
   )
@@ -680,19 +690,23 @@ export const TileComponent = ({
           match([tileEnableOptions])
             .with([P.when((t) => t.fov)], () =>
               drag$.pipe(
+                tap((x) => console.log("xxxxx", x)),
                 withLatestFrom(
                   fov$,
                   // fov$.pipe(startWith(new Fov(new BoxLRTB(1, 100, 1, 100)))),
                 ),
                 scan(
                   (acc: { fov: Fov; zone: FovZone }, [cur, f]: [Drag, Fov]) => {
+                    console.log(acc, cur)
                     return match(cur.tag)
                       .with("mousedown", () => {
                         const zone = f.hotZone(cur.current)
+                        console.log("down", zone)
                         return { fov: f, zone }
                       })
                       .with("mousemove", () => {
                         const fov = acc.fov.editOnMove(acc.zone, cur)
+                        console.log("move", fov)
                         return { ...acc, fov }
                       })
                       .with(P.union("mouseup", "mouseleave"), () => {

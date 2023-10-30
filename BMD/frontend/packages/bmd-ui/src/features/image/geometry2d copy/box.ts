@@ -1,0 +1,155 @@
+import { vec2 } from "gl-matrix"
+import { P, match } from "ts-pattern"
+import { isInRange } from "./utils"
+import { fcompose } from "@chongming/fp"
+
+export class BoxCenterSize {
+  constructor(public readonly center: vec2, public readonly size: vec2) {}
+}
+
+export class BoxLRTB {
+  constructor(
+    public readonly left: number,
+    public readonly right: number,
+    public readonly top: number,
+    public readonly bottom: number
+  ) {}
+}
+
+export class BoxDiagonal {
+  constructor(
+    public readonly leftTop: vec2,
+    public readonly rightBottom: vec2
+  ) {}
+}
+
+export type Box = BoxCenterSize | BoxLRTB | BoxDiagonal
+
+export const boxCenterSizeToLRTB = (cs: BoxCenterSize): BoxLRTB =>
+  new BoxLRTB(
+    cs.center[0] - cs.size[0] * 0.5,
+    cs.center[0] + cs.size[0] * 0.5,
+    cs.center[1] - cs.size[1] * 0.5,
+    cs.center[1] + cs.size[1] * 0.5
+  )
+export const boxLRTBToCenterSize = (lftb: BoxLRTB): BoxCenterSize =>
+  new BoxCenterSize(
+    vec2.fromValues(
+      (lftb.left + lftb.right) * 0.5,
+      (lftb.top + lftb.bottom) * 0.5
+    ),
+    vec2.fromValues(lftb.right - lftb.left, lftb.bottom - lftb.top)
+  )
+export const boxDiagonalToLRTB = (diagnal: BoxDiagonal): BoxLRTB =>
+  new BoxLRTB(
+    diagnal.leftTop[0],
+    diagnal.rightBottom[0],
+    diagnal.leftTop[1],
+    diagnal.rightBottom[1]
+  )
+
+export const boxLRTBToDiagonal = (lftb: BoxLRTB): BoxDiagonal =>
+  new BoxDiagonal(
+    vec2.fromValues(lftb.left, lftb.top),
+    vec2.fromValues(lftb.right, lftb.bottom)
+  )
+
+export const boxCenterSizePoints = (b: BoxCenterSize) =>
+  [
+    [-0.5, -0.5],
+    [0.5, -0.5],
+    [0.5, 0.5],
+    [-0.5, 0.5],
+  ]
+    .map((x) => vec2.fromValues(x[0]!, x[1]!))
+    .map((x) =>
+      vec2.add(vec2.create(), b.center, vec2.mul(vec2.create(), b.size, x))
+    )
+export const boxLRTBPoints = (b: BoxLRTB) => [
+  vec2.fromValues(b.left, b.top),
+  vec2.fromValues(b.right, b.top),
+  vec2.fromValues(b.right, b.bottom),
+  vec2.fromValues(b.left, b.bottom),
+]
+
+export const boxPoints = (b: Box) => {
+  return match(b)
+    .with(P.instanceOf(BoxLRTB), boxLRTBPoints)
+    .with(
+      P.instanceOf(BoxCenterSize),
+      fcompose(boxCenterSizeToLRTB, boxLRTBPoints)
+    )
+    .with(P.instanceOf(BoxDiagonal), fcompose(boxDiagonalToLRTB, boxLRTBPoints))
+    .exhaustive()
+}
+export const onBoxLRTB = (b: BoxLRTB) => (p: vec2) =>
+  isInRange(b.left, b.right)(p[0]) && isInRange(b.bottom, b.top)(p[1])
+
+export const onBox = (b: Box) => (p: vec2) => {
+  const vertexs = boxPoints(b)
+  const lines: [vec2, vec2][] = vertexs.map((v, i) =>
+    match(i)
+      .with(vertexs.length - 1, () => [v, vertexs[0]!] as [vec2, vec2])
+      .otherwise(() => [v, vertexs[i + 1]!] as [vec2, vec2])
+  )
+  const inside = lines.reduce((pre: boolean, cur: vec2[]) => {
+    const a = cur[0]!
+    const b = cur[1]!
+    const i = isIntersect(a, b, p)
+    return i ? !pre : pre
+  }, false)
+  return inside
+}
+
+const identity = <T>(x: T) => x
+// export const onBox = (b: Box) =>
+//   match(b)
+//     .with(P.instanceOf(BoxLRTB), onBoxLRTB)
+//     .with(P.instanceOf(BoxCenterSize), fcompose(boxCenterSizeToLRTB, onBoxLRTB))
+//     .with(P.instanceOf(BoxDiagonal), fcompose(boxDiagonalToLRTB, onBoxLRTB))
+//     .exhaustive();
+
+export const boxToDiagonal = (b: Box) => {
+  return match(b)
+    .with(
+      P.instanceOf(BoxCenterSize),
+      fcompose(boxCenterSizeToLRTB, boxLRTBToDiagonal)
+    )
+    .with(P.instanceOf(BoxLRTB), boxLRTBToDiagonal)
+    .with(P.instanceOf(BoxDiagonal), identity)
+    .exhaustive()
+}
+
+export const boxToLRTB = (b: Box) => {
+  return match(b)
+    .with(P.instanceOf(BoxCenterSize), boxCenterSizeToLRTB)
+    .with(P.instanceOf(BoxLRTB), identity)
+    .with(P.instanceOf(BoxDiagonal), boxDiagonalToLRTB)
+    .exhaustive()
+}
+export const boxToCenterSize = (b: Box) => {
+  return match(b)
+    .with(P.instanceOf(BoxCenterSize), identity)
+    .with(P.instanceOf(BoxLRTB), boxLRTBToCenterSize)
+    .with(
+      P.instanceOf(BoxDiagonal),
+      fcompose(boxDiagonalToLRTB, boxLRTBToCenterSize)
+    )
+    .exhaustive()
+}
+
+export const isIntersect = (a: vec2, b: vec2, p: vec2): boolean => {
+  const epsilon = 0.000001 // 用于处理浮点数比较的精度问题
+  const xi = a[0],
+    yi = a[1]
+  const xj = b[0],
+    yj = b[1]
+  // 判断点P是否在边界的左侧
+  const intersect =
+    yi > p[1] !== yj > p[1] &&
+    (p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi ||
+      Math.abs(p[0] - (((xj - xi) * (p[1] - yi)) / (yj - yi) + xi)) < epsilon ||
+      Math.abs(p[0] - xi) < epsilon ||
+      Math.abs(p[0] - xj) < epsilon)
+  return intersect
+}
