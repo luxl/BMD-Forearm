@@ -1,15 +1,11 @@
 import { vec2 } from "gl-matrix"
 import { in2PI, isInRange } from "./utils"
-const generalPointSize = 10
+const generalPointSize = 20
 
 export class Point {
   constructor(
     public readonly position: vec2,
-    public readonly xRadiusRange: { start: number; end: number } = {
-      start: 0,
-      end: generalPointSize,
-    },
-    public readonly yRadiusRange: { start: number; end: number } = {
+    public readonly radiusRange: { start: number; end: number } = {
       start: 0,
       end: generalPointSize,
     },
@@ -36,7 +32,7 @@ export const onPoint = (m: Point) => (p: vec2) => {
         (radians >= radiansRangeStart && radians < Math.PI * 2)
 
   const distance = vec2.distance(p, m.position)
-  const inRadius = isInRange(m.xRadiusRange.start, m.xRadiusRange.end)(distance)
+  const inRadius = isInRange(m.radiusRange.start, m.radiusRange.end)(distance)
 
   return inRadianRange && inRadius
 }
