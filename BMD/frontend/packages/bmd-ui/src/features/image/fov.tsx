@@ -10,14 +10,14 @@ import {
   boxLRTBPoints,
   boxLRTBToCenterSize,
   boxToDiagonal,
-} from "./geometry2d/box"
-import { Point } from "./geometry2d/point"
-import { Line } from "./geometry2d/line"
+} from "./geometry2d-bak/box"
+import { Point } from "./geometry2d-bak/point"
+import { Line } from "./geometry2d-bak/line"
 import { pipe } from "@mobily/ts-belt"
 import { fcompose } from "@chongming/fp"
-import { BaseModel, GeneralZones, isOnModel } from "./geometry2d/base"
-import { Drag } from "./interaction/drag"
-import { updateClass } from "./geometry2d/utils"
+import { BaseModel, GeneralZones, isOnModel } from "./geometry2d-bak/base"
+import { Drag } from "./interaction-bak/drag"
+import { updateClass } from "./geometry2d-bak/utils"
 
 type FovOtherZone =
   | "point0"

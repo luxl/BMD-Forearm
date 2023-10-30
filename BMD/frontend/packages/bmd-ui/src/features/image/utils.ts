@@ -10,11 +10,11 @@ import {
 } from "./base"
 import { mat4, vec2, vec3 } from "gl-matrix"
 import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
-import { Drag } from "./interaction/drag"
+import { Drag } from "./interaction-bak/drag"
 import { SampleCamera } from "@chongming/imagew/dist/camera"
 import { v2ToV3 } from "./points"
 import { Fov, FovZone } from "./fov"
-import { boxToDiagonal } from "./geometry2d/box"
+import { boxToDiagonal } from "./geometry2d-bak/box"
 import { pipe } from "@mobily/ts-belt"
 
 export const unitBytesLength = (type: DataType) => {

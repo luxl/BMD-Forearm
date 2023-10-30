@@ -1,3 +1,5 @@
+import { mat4, vec2, vec3 } from "gl-matrix"
+
 export const isInRange = (start: number, end: number) => (n: number) => {
   const [min, max] = start > end ? [end, start] : [start, end]
   return n >= min && n <= max
@@ -11,14 +13,38 @@ export function in2PI(radians: number) {
 export function updateClassMaker<T extends { constructor: Function }>(
   cons: (x: T) => T,
   source: T,
-  update: Partial<T>,
+  update: Partial<T>
 ) {
   return cons({ ...source, ...update })
 }
 
 export function updateClass<T extends { constructor: Function }>(
-  cons: (x: T) => T,
+  cons: (x: T) => T
 ) {
   return (source: T, update: Partial<T>) =>
     updateClassMaker(cons, source, update)
+}
+export function vec2ToFloat32(v: vec2[], clientWorld: mat4) {
+  const result: number[] = []
+
+  const vs: vec2[] = []
+  v.forEach((x, i) => {
+    if (i === v.length - 1) {
+      vs.push(x)
+      vs.push(v[0]!)
+    } else {
+      vs.push(x)
+      vs.push(v[i + 1]!)
+    }
+  })
+  vs.forEach((x) => {
+    const s = vec3.create()
+    vec3.transformMat4(s, vec3.fromValues(x[0], x[1], 0), clientWorld)
+    result.push(s[0])
+    result.push(s[1])
+    result.push(s[2])
+  })
+
+  const float32Result = new Float32Array(result)
+  return float32Result
 }
