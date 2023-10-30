@@ -51,6 +51,12 @@ public record struct BoneDensityValue
     public double? Zvalue { get; init; }
 }
 
+public record Orthopedic
+{
+    public double AvgTissueThickness { get; init; }
+    public double TissuePerFat { get; init; }
+}
+
 public record struct Infor
 {
     public double AvgTissueThickness { get; init; }
@@ -59,7 +65,7 @@ public record struct Infor
 
 public static class AysRunner
 {
-    public static async Task<ImageMaskAndRoi>  CalcRoi<T>(AnalysisCmdRunner runner, MaskAndRoiAnalysisRequest request) where T : MaskAndRoiAnalysisRequest
+    public static async Task<ImageMaskAndRoi>  CalcRoi<T>(AnalysisCmdRunner runner, MaskAndRoiAnalysisRequest request, bool hasMask = true) where T : MaskAndRoiAnalysisRequest
     {
         var req = request switch
         {
@@ -67,8 +73,8 @@ public static class AysRunner
             _ => throw new Exception($"Request must be {typeof(T)} request to start {typeof(T)} analysis")
         };
 
-        var roiAndMask = await runner.CalcImageMaskAndRoi(req.Images, req.ImageRoi, req.PatientId, req.StudyId,
-            req.ScanId, req.AnalysisId);
+        var roiAndMask = await runner.CalcImageMaskAndRoi(req.Images, req.ImageRoi, req.ImageMask, req.PatientId, req.StudyId,
+            req.ScanId, req.AnalysisId, hasMask);
         
         return roiAndMask;
     }

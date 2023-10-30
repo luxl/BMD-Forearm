@@ -1,69 +1,73 @@
-use std::pin::Pin;
-use std::sync::Arc;
-use std::time::Duration;
+use crate::controller::bmd_control::scanning_server::Scanning;
+use crate::controller::bmd_control::{
+    CancelScanReq, CmdResp, PauseScanReq, RawImageData, ResumeScanReq, RowScanFinished, ScanResult,
+    StartScanReq,
+};
+use crate::device::GrpcRequest;
 use async_trait::async_trait;
 use bytes::Bytes;
-use tokio::sync::{mpsc, Mutex, broadcast};
-use tokio_stream::{wrappers::ReceiverStream, StreamExt};
-use tonic::{Request, Response, Status};
+use tokio::sync::{broadcast, mpsc};
+use tokio_stream::wrappers::ReceiverStream;
 use tonic::codegen::BoxStream;
-use crate::controller::bmd_control::scanning_server::Scanning;
-use crate::controller::bmd_control::{CancelScanReq, CmdResp, PauseScanReq, RawImageData, ResumeScanReq, RowScanFinished, ScanResult, StartScanReq};
-use crate::device::CmdMsg;
-use crate::hw_comm::RowScanControl;
+use tonic::{Request, Response, Status};
 
 pub struct ScanController {
-    cmd_tx: mpsc::Sender<CmdMsg>,
     scan_exec: ScanExecutor,
-    // image_rx: broadcast::Receiver<Bytes>,
     image_tx: broadcast::Sender<Bytes>,
-    // row_result_rx: broadcast::Receiver<i32>,
     row_result_tx: broadcast::Sender<RowScanFinished>,
-    scan_result_tx: broadcast::Sender<ScanResult>
+    scan_result_tx: broadcast::Sender<ScanResult>,
 }
 
 impl ScanController {
-    pub fn new(cmd_tx: mpsc::Sender<CmdMsg>,
-               // image_rx: broadcast::Receiver<Bytes>,
-               image_tx: broadcast::Sender<Bytes>,
-               // row_result_rx: broadcast::Receiver<i32>,
-               row_result_tx: broadcast::Sender<RowScanFinished>,
-               scan_result_tx: broadcast::Sender<ScanResult>
+    pub fn new(
+        cmd_tx: mpsc::Sender<GrpcRequest>,
+        image_tx: broadcast::Sender<Bytes>,
+        row_result_tx: broadcast::Sender<RowScanFinished>,
+        scan_result_tx: broadcast::Sender<ScanResult>,
     ) -> Self {
-        let scan_exec = ScanExecutor::new(cmd_tx.clone());
-        Self{
-            cmd_tx,
+        let scan_exec = ScanExecutor::new(cmd_tx);
+        Self {
             scan_exec,
-            // image_rx,
             image_tx,
-            // row_result_rx,
             row_result_tx,
-            scan_result_tx
+            scan_result_tx,
         }
     }
 }
 
 #[async_trait]
 impl Scanning for ScanController {
-    async fn start_scan(&self, request: Request<StartScanReq>) -> Result<Response<CmdResp>, Status> {
+    async fn start_scan(
+        &self,
+        request: Request<StartScanReq>,
+    ) -> Result<Response<CmdResp>, Status> {
         info!("get start scan request");
         let resp = self.scan_exec.start_scan(request.into_inner()).await;
         Ok(Response::new(resp))
     }
 
-    async fn pause_scan(&self, request: Request<PauseScanReq>) -> Result<Response<CmdResp>, Status> {
+    async fn pause_scan(
+        &self,
+        request: Request<PauseScanReq>,
+    ) -> Result<Response<CmdResp>, Status> {
         info!("get pause scan request");
         let resp = self.scan_exec.pause_scan().await;
         Ok(Response::new(resp))
     }
 
-    async fn resume_scan(&self, request: Request<ResumeScanReq>) -> Result<Response<CmdResp>, Status> {
+    async fn resume_scan(
+        &self,
+        request: Request<ResumeScanReq>,
+    ) -> Result<Response<CmdResp>, Status> {
         info!("get resume scan request");
         let resp = self.scan_exec.resume_scan().await;
         Ok(Response::new(resp))
     }
 
-    async fn cancel_scan(&self, request: Request<CancelScanReq>) -> Result<Response<CmdResp>, Status> {
+    async fn cancel_scan(
+        &self,
+        request: Request<CancelScanReq>,
+    ) -> Result<Response<CmdResp>, Status> {
         info!("get stop scan request");
         let resp = self.scan_exec.stop_scan().await;
         Ok(Response::new(resp))
@@ -72,23 +76,27 @@ impl Scanning for ScanController {
     // type ImageDataStream = Pin<Box<dyn Stream<Item = Result<RawImageData, Status>> + Send>>;
     type ImageDataStream = BoxStream<RawImageData>;
 
-
-    async fn image_data(&self, request: Request<()>) -> Result<Response<Self::ImageDataStream>, Status> {
+    async fn image_data(
+        &self,
+        request: Request<()>,
+    ) -> Result<Response<Self::ImageDataStream>, Status> {
         println!("EchoServer::server_streaming_echo");
         println!("\tclient connected from: {:?}", request.remote_addr());
         let mut data_rx = self.image_tx.subscribe();
         let (img_tx, img_rx) = mpsc::channel(8);
         tokio::spawn(async move {
             while let d = data_rx.recv().await.unwrap() {
-                match img_tx.send(Result::<_, Status>::Ok(RawImageData{data: d.to_vec()})).await {
-                    Ok(_) => {
-
-                    }
+                match img_tx
+                    .send(Result::<_, Status>::Ok(RawImageData { data: d.to_vec() }))
+                    .await
+                {
+                    Ok(_) => {}
                     Err(_) => {
                         break;
                     }
                 };
             }
+            drop(data_rx);
             println!("client disconnected.");
         });
         let out_img_stream = ReceiverStream::new(img_rx);
@@ -134,7 +142,10 @@ impl Scanning for ScanController {
 
     type RowScanResultStream = BoxStream<RowScanFinished>;
 
-    async fn row_scan_result(&self, request: Request<()>) -> Result<Response<Self::RowScanResultStream>, Status> {
+    async fn row_scan_result(
+        &self,
+        request: Request<()>,
+    ) -> Result<Response<Self::RowScanResultStream>, Status> {
         let mut row_result_rx = self.row_result_tx.subscribe();
         let (out_row_tx, out_row_rx) = mpsc::channel(2);
         tokio::spawn(async move {
@@ -157,7 +168,10 @@ impl Scanning for ScanController {
 
     type ScanFinishedMessagesStream = BoxStream<ScanResult>;
 
-    async fn scan_finished_messages(&self, request: Request<()>) -> Result<Response<Self::ScanFinishedMessagesStream>, Status> {
+    async fn scan_finished_messages(
+        &self,
+        request: Request<()>,
+    ) -> Result<Response<Self::ScanFinishedMessagesStream>, Status> {
         let mut result_rx = self.scan_result_tx.subscribe();
         let (tx, rx) = mpsc::channel(1);
         tokio::spawn(async move {
@@ -165,7 +179,9 @@ impl Scanning for ScanController {
                 let r = result_rx.recv().await.unwrap();
                 match tx.send(Result::<_, Status>::Ok(r)).await {
                     Ok(_) => {}
-                    Err(_) => {break;}
+                    Err(_) => {
+                        break;
+                    }
                 }
             }
         });
@@ -178,44 +194,56 @@ impl Scanning for ScanController {
 }
 
 struct ScanExecutor {
-    cmd_tx: mpsc::Sender<CmdMsg>,
-
+    cmd_tx: mpsc::Sender<GrpcRequest>,
 }
 
 impl ScanExecutor {
-    pub fn new(cmd_tx: mpsc::Sender<CmdMsg>) -> Self{
-        Self{
-            cmd_tx
-        }
+    pub fn new(cmd_tx: mpsc::Sender<GrpcRequest>) -> Self {
+        Self { cmd_tx }
     }
 
     pub async fn start_scan(&self, req: StartScanReq) -> CmdResp {
         let (resp_tx, resp_rx) = tokio::sync::oneshot::channel();
-        self.cmd_tx.send(CmdMsg::StartScan {
-            width: req.scan_width,
-            length: req.scan_length,
-            voltage: req.tube_voltage,
-            current: req.tube_current,
-            scan_id: req.scan_id,
-            resp_tx}).await.unwrap();
+        self.cmd_tx
+            .send(GrpcRequest::StartScan {
+                width: req.scan_width,
+                length: req.scan_length,
+                voltage: req.tube_voltage,
+                current: req.tube_current,
+                speed: req.speed,
+                row_gap: req.row_gap,
+                scan_id: req.scan_id,
+                resp_tx,
+            })
+            .await
+            .unwrap();
         resp_rx.await.unwrap()
     }
 
     pub async fn pause_scan(&self) -> CmdResp {
         let (resp_tx, resp_rx) = tokio::sync::oneshot::channel();
-        self.cmd_tx.send(CmdMsg::PauseScan {resp_tx}).await.unwrap();
+        self.cmd_tx
+            .send(GrpcRequest::PauseScan { resp_tx })
+            .await
+            .unwrap();
         resp_rx.await.unwrap()
     }
 
     pub async fn resume_scan(&self) -> CmdResp {
         let (resp_tx, resp_rx) = tokio::sync::oneshot::channel();
-        self.cmd_tx.send(CmdMsg::ResumeScan {resp_tx}).await.unwrap();
+        self.cmd_tx
+            .send(GrpcRequest::ResumeScan { resp_tx })
+            .await
+            .unwrap();
         resp_rx.await.unwrap()
     }
 
     pub async fn stop_scan(&self) -> CmdResp {
         let (resp_tx, resp_rx) = tokio::sync::oneshot::channel();
-        self.cmd_tx.send(CmdMsg::StopScan {resp_tx}).await.unwrap();
+        self.cmd_tx
+            .send(GrpcRequest::StopScan { resp_tx })
+            .await
+            .unwrap();
         resp_rx.await.unwrap()
     }
 }

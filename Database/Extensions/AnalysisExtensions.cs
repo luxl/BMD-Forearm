@@ -6,13 +6,13 @@ namespace DataModel
     {
         #region Inserts
         public static Task<int> InsertToDbAsync(this ScanAnalysis scanAnalysis, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(scanAnalysis, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(scanAnalysis, token: cancel);
 
         public static Task<int> InsertToDbAsync(this AnalysisResult analysisResult, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(analysisResult, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(analysisResult, token: cancel);
 
         public static Task<int> InsertToDbAsync(this Analysis analysis, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(analysis, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(analysis, token: cancel);
 
         public static async Task BindScanAsync(Guid analysisId, Guid scanId, IDataContext db, CancellationToken cancel = default)
         {
@@ -38,13 +38,13 @@ namespace DataModel
 
         #region Update
         public static Task<int> UpdateDbAsync(this ScanAnalysis scanAnalysis, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(scanAnalysis, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(scanAnalysis, token: cancel);
 
         public static Task<int> UpdateDbAsync(this AnalysisResult analysisResult, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(analysisResult, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(analysisResult, token: cancel);
 
         public static Task<int> UpdateDbAsync(this Analysis analysis, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(analysis, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(analysis, token: cancel);
         #endregion
 
         #region Save Results
@@ -93,7 +93,7 @@ namespace DataModel
         #region Delete
         #region ScanAnalysis
         public static Task<int> DeleteDbAsync(this ScanAnalysis scanAnalysis, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(scanAnalysis, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(scanAnalysis, token: cancel);
 
         public static Task<int> DeleteByAnalysisIdAsync(this ITable<ScanAnalysis> table, Guid analysisId, CancellationToken cancel = default)
             => table.Where(sa => sa.AnalysisId == analysisId).DeleteAsync(cancel);
@@ -104,7 +104,7 @@ namespace DataModel
 
         #region AnalysisResult
         public static Task<int> DeleteDbAsync(this AnalysisResult analysisResult, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(analysisResult, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(analysisResult, token: cancel);
 
         public static Task<int> DeleteByIdAsync(this ITable<AnalysisResult> table, Guid analysisId, CancellationToken cancel = default)
             => table.Where(a => a.Id == analysisId).DeleteAsync(cancel);
@@ -112,7 +112,7 @@ namespace DataModel
         
         #region Analysis
         public static Task<int> DeleteDbAsync(this Analysis analysis, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(analysis, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(analysis, token: cancel);
 
         public static Task<int> DeleteByIdAsync(this ITable<Analysis> table, Guid analysisId, CancellationToken cancel = default)
             => table.Where(a => a.Id == analysisId).DeleteAsync(cancel);
@@ -135,7 +135,7 @@ namespace DataModel
         public static async Task FullDeleteByAnalysisIdAsync(this ITable<Analysis> table, Guid analysisId, CancellationToken cancel = default)
         {
             await AnalysisDeleteRelatedAsync(analysisId, table.DataContext, cancel);
-            await table.DeleteByIdAsync(analysisId, cancel);
+            await table.DeleteByIdAsync(analysisId, cancel); 
         }
  
         #endregion

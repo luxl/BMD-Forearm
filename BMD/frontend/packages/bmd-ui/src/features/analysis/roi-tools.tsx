@@ -1,3 +1,4 @@
+import { analysisApiClient } from "@api/analysis-api.ts"
 import BrushIcon from "@assets/icons/analysis/brush.svg"
 import CompleteIcon from "@assets/icons/analysis/complete.svg"
 import DefaultIcon from "@assets/icons/analysis/default.svg"
@@ -15,7 +16,6 @@ import RoiRideIcon from "@assets/icons/analysis/roi-ride.svg"
 import RoiTextIcon from "@assets/icons/analysis/roi-text.svg"
 import SaveIcon from "@assets/icons/analysis/save.svg"
 import SizeIcon from "@assets/icons/analysis/size.svg"
-import * as uuid from "uuid"
 import {
   BrushSizeAtom,
   CurrentAnalysisScanIdAtom,
@@ -23,34 +23,38 @@ import {
   CurrentAysStateAtom,
   CurrentMaskAtom,
   CurrentMouseEmpowermentAtom,
+  CurrentProtocolDetailAtom,
   CurrentRoiAtom,
+  FollowUpComparisonDataAtom,
   IsDrawRoiAtom,
   MaskAtom,
   ResultAtom,
   RoiAtom,
-  ScanAnalysisResultAtom,
   UndoRedoAtom,
 } from "@atoms/analysis/analysis-atom"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import {
   MouseEmpowerment,
   mouseEmpowermentOnBrushMap,
 } from "@features/image/empowerment/empowerment"
+import { ScanStepItem } from "@features/inspect/scan-queue"
+import { A, AO, D, O, S, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/analysis/roi-tools.module.scss"
-import { Button, message, Radio, Slider } from "antd"
+import { Button, Popconfirm, Radio, Slider, message } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
-import { FC, useMemo } from "react"
+import { FC, useEffect, useMemo, useState } from "react"
+import { concat, concatAll, from } from "rxjs"
+import { P, match } from "ts-pattern"
+import * as uuid from "uuid"
 import { useLocation } from "wouter"
-import { D, O, pipe } from "@mobily/ts-belt"
-import { match } from "ts-pattern"
-import { analysisApiClient } from "@api/analysis-api.ts"
-import { ImageMask, ImageRoi } from "@schema/analysis/analysis-roi-schema"
-import { ConsoleLogger } from "@microsoft/signalr/dist/esm/Utils"
 
-export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
-  studyId,
-  patientId,
-}) => {
+export const RoiTools: FC<{
+  studyId: string
+  patientId: string
+  analysisOperatorId: string
+  stepList: ScanStepItem[]
+}> = ({ studyId, patientId, analysisOperatorId, stepList }) => {
   const [location, setLocation] = useLocation()
   const [mouseEmpowerment, setMouseEmpowerment] = useAtom(
     CurrentMouseEmpowermentAtom,
@@ -65,6 +69,45 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
+  const [selectedPatientIds, setSelectedPatientIds] = useAtom(
+    SelectedPatientStudyAtom,
+  )
+  const [followUpComparisonData, setFollowUpComparisonData] = useAtom(
+    FollowUpComparisonDataAtom,
+  )
+  const [allRoi, setAllRoi] = useAtom(RoiAtom)
+  const [allMask, setAllMask] = useAtom(MaskAtom)
+  const allScanAysResult = useAtomValue(ResultAtom)
+  const [isToReport, setIsToReport] = useState(false)
+  const [protocolDetail, setProtocolDetail] = useAtom(CurrentProtocolDetailAtom)
+  const [currentScanIsAnalysed, setCurrentScanIsAnalysed] = useState<
+    Record<string, boolean>
+  >(D.makeEmpty())
+
+  useEffect(() => {
+    pipe(
+      protocolDetail,
+      O.fromNullable,
+      O.flatMap((s) =>
+        s.scans.map((v) => {
+          if (
+            v.scan.id &&
+            !pipe(currentScanIsAnalysed, D.keys, A.includes(currentScanId))
+          ) {
+            setCurrentScanIsAnalysed((prev) =>
+              pipe(
+                prev,
+                D.set(
+                  v.scan.id,
+                  selectedPatientIds?.isAnalysed === true ? true : false,
+                ),
+              ),
+            )
+          }
+        }),
+      ),
+    )
+  }, [protocolDetail, currentScanId])
 
   const submitRoi = () => {
     const setRoi = async () => {
@@ -73,6 +116,11 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
           ImageRoi: pipe(
             currentRoi,
             O.flatMap((s) => O.fromNullable(s.ImageRoi)),
+            O.toNullable,
+          ),
+          ImageMask: pipe(
+            currentMask,
+            O.map((s) => s.ImageMask),
             O.toNullable,
           ),
         },
@@ -95,7 +143,6 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
   }
   const submitParam = () => {
     const setParam = async () => {
-      console.log(currentScanId)
       return await analysisApiClient.calcBmdParams(
         {
           ImageRoi: pipe(
@@ -126,8 +173,7 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
     }
     setParam()
       .then(() => {
-        message.destroy("renal-analyzing")
-        message.success("提交分析成功")
+        // console.log("提交参数成功")
       })
       .catch((err) => {
         message.destroy("renal-analyzing")
@@ -138,18 +184,56 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
 
   //when roi or mask is changed, submit roi; or submit param only
   const submit = () => {
+    message.loading({
+      key: "renal-analyzing",
+      content: "提交分析中",
+      duration: 0,
+    })
     match([currentScanType, currentRoi?.EditState])
-      .with(
-        ["LeftFemur", "changed"],
-        ["RightFemur", "changed"],
-        ["BiFemur", "changed"],
-        () => {
-          submitRoi()
-        },
-      )
+      .with(["LeftFemur", "changed"], ["RightFemur", "changed"], () => {
+        submitRoi()
+      })
       .otherwise(() => {
         submitParam()
       })
+  }
+
+  const saveScanAnalysisResult = (scanId: string) => {
+    const analysisResult = pipe(allScanAysResult, D.get(scanId))
+    const roi = pipe(allRoi, D.get(scanId))
+    const mask = pipe(allMask, D.get(scanId))
+    const p = pipe(
+      analysisResult,
+      O.zip(roi),
+      O.map(([result, roi]) => {
+        return {
+          ImageRoi: roi.ImageRoi,
+          ImageMask: pipe(
+            mask,
+            O.map((v) => v.ImageMask),
+            O.toNullable,
+          ),
+          AnalysisResult: result,
+        }
+      }),
+      O.map((v) => {
+        return AO.make(
+          analysisApiClient.saveAnalysisResult(v, {
+            params: {
+              analysisId: pipe(
+                currentAysState,
+                O.map((s) => s.AnalysisId),
+                O.getWithDefault(uuid.NIL),
+              ),
+              scanId: scanId,
+              operatorId: analysisOperatorId, // todo: get operator id
+            },
+          }),
+        )
+      }),
+      O.getWithDefault(AO.make(new Promise((resolve, reject) => {}))),
+    )
+    return p
   }
 
   const finishedDisabled = useMemo(() => {
@@ -180,7 +264,106 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
         () => false,
       )
       .otherwise(() => true)
-  }, [currentAysState, currentMask, currentRoi])
+  }, [currentAysState, currentMask?.EditState, currentRoi?.EditState])
+
+  const saveAnalysis = async () => {
+    if (S.isEmpty(analysisOperatorId)) return message.info("请选择分析医师")
+    const lx = pipe(
+      stepList,
+      A.map((v) => from(saveScanAnalysisResult(v.id))),
+      (v) => concat([...v]).pipe(concatAll()),
+    )
+
+    lx.subscribe({
+      next: (v) => {
+        if (O.isNone(v)) {
+          message.error("保存失败", 3)
+          // 修改了点击保存进行分析后修改状态为saved
+        } else {
+          message.success("保存成功", 3)
+          setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
+          if (allRoi && allRoi[currentScanId]?.EditState === "updated") {
+            setAllRoi((prev) =>
+              pipe(
+                prev,
+                D.set(currentScanId, {
+                  ImageRoi: prev[currentScanId]?.ImageRoi,
+                  EditState: "saved",
+                }),
+              ),
+            )
+          }
+          if (allMask && allMask[currentScanId]?.EditState === "updated") {
+            setAllMask((prev) =>
+              pipe(
+                prev,
+                D.set(currentScanId, {
+                  ImageMask: prev[currentScanId]?.ImageMask,
+                  EditState: "saved",
+                }),
+              ),
+            )
+          }
+        }
+      },
+    })
+  }
+
+  // first analysis and saved
+  useEffect(() => {
+    if (
+      allRoi[currentScanId]?.EditState === "init" &&
+      currentScanIsAnalysed[currentScanId] === false &&
+      analysisOperatorId
+    ) {
+      saveScanAnalysisResult(currentScanId)
+        .then(() => {
+          setCurrentScanIsAnalysed((prev) =>
+            pipe(prev, D.set(currentScanId, true)),
+          )
+          setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
+          console.log("first saved")
+        })
+        .catch((err) => console.log("first saved error" + err.msg))
+    }
+  }, [
+    allRoi[currentScanId],
+    currentScanIsAnalysed,
+    currentScanId,
+    analysisOperatorId,
+  ])
+
+  const cancelTitle = useMemo(() => {
+    return match(allMask[currentScanId]?.EditState)
+      .with("changed", () => "未点击完成，是否结束分析？")
+      .with("updated", () => "未点击保存，是否结束分析？")
+      .otherwise(() => "是否结束分析？")
+  }, [allMask[currentScanId]?.EditState, currentScanId])
+
+  const onCancel = () => {
+    setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
+    setLocation("/patient-list")
+  }
+
+  useEffect(() => {
+    if (!isToReport) return
+    match([currentMask?.EditState, currentRoi?.EditState])
+      .with(["changed", P._], [P._, "changed"], () => {
+        submit()
+      })
+      .with(["updated", P._], [P._, "updated"], () => {
+        saveAnalysis()
+      })
+      .with(["saved", P._], [P._, "saved"], () => {
+        setIsToReport(false)
+        setTimeout(() => setLocation("/report/" + studyId), 1500)
+      })
+      .otherwise(() => {
+        setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
+        setIsToReport(false)
+        setLocation("/report/" + studyId)
+      })
+  }, [currentMask, currentRoi, isToReport])
 
   return (
     <div className={csn(style.main, "flex a-center")}>
@@ -241,35 +424,38 @@ export const RoiTools: FC<{ studyId: string; patientId: string }> = ({
       <div className={csn(style.right, "flex a-center column j-center")}>
         <Button
           className={style.btn}
-          onClick={() => {
-            // message.success("保存成功")
-          }}
+          onClick={saveAnalysis}
+          disabled={
+            currentScanIsAnalysed[currentScanId] === false ||
+            allMask[currentScanId]?.EditState === "changed" ||
+            allMask[currentScanId]?.EditState === "saved" ||
+            allRoi[currentScanId]?.EditState === "changed" ||
+            allRoi[currentScanId]?.EditState === "saved"
+          }
         >
           <SaveIcon />
           保存结果
         </Button>
-        <Button
-          className={style.btn}
-          onClick={() => {
-            setLocation("/report/" + studyId)
-          }}
-        >
+        <Button className={style.btn} onClick={() => setIsToReport(true)}>
           <ReportIcon />
           打印报告
         </Button>
-        <Button
-          className={style.btn}
-          onClick={() => {
-            setLocation("/patient-list")
-          }}
+        <Popconfirm
+          title={cancelTitle}
+          onConfirm={onCancel}
+          okText="确认"
+          cancelText="取消"
         >
-          <EndIcon />
-          结束分析
-        </Button>
+          <Button className={style.btn}>
+            <EndIcon />
+            结束分析
+          </Button>
+        </Popconfirm>
       </div>
     </div>
   )
 }
+
 const ImageSetting = ({
   mouseEmpowerment,
   setMouseEmpowerment,
@@ -363,14 +549,6 @@ const BonesSetting = ({
               label: k,
               value: mouseEmpowermentOnBrushMap[k]!.type,
             }))}
-            // options={[
-            //   { label: "骨骼", value: "1" },
-            //   { label: "组织", value: "2" },
-            //   { label: "异物", value: "3" },
-            //   { label: "异物", value: "4" },
-            //   { label: "空气", value: "5" },
-            //   { label: "中性样本", value: "6" },
-            // ]}
           />
         </div>
         <div className={style.brushItem}>

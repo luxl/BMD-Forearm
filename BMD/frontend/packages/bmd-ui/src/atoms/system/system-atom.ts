@@ -1,10 +1,32 @@
+import { D } from "@mobily/ts-belt";
+import { ProtocolItem } from "@schema/protocol/protocol-schema";
+import { OperatorFilter } from "@schema/system/system-operate-schema";
+import { Function, ProtocolTemplatesSetting } from "@schema/system/system-schema";
 import { atom } from "jotai";
 import { RESET, atomWithReset } from "jotai/utils";
+import { z } from "zod";
 
-export type SystemType = "add-admin" | "add-operate" | ""
+const BoneDensityNotContainTZ = z.enum(["Hand", "OrthopedicKnee", "OrthopedicHip", "LateralSpine"])
 
-export const SelectedSystemTypeAtom = atomWithReset<SystemType>("add-admin")
+export function emptyFilter(): OperatorFilter {
+  return {
+    workId: null,
+    name: null,
+    current_page: 1,
+    page_size: 10,
+    order: null
+  }
+}
+export const OperatorFilterAtom = atom<OperatorFilter>(
+  emptyFilter()
+)
 
-export const resetValveAtom = atom(null, (_, set) => {
-  set(SelectedSystemTypeAtom, RESET)
+export const FunctionAtom = atomWithReset<Function>(D.makeEmpty())
+
+export const ProtocolTemplateAtom = atomWithReset<ProtocolTemplatesSetting[]>([])
+
+export const resetScanAtom = atom(null, (get, set) => {
+  set(FunctionAtom, RESET)
+  set(ProtocolTemplateAtom, RESET)
+
 })

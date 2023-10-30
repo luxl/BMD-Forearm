@@ -2,7 +2,7 @@ import { operatorApiClient } from "@api/operator-api"
 import {
   CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
-} from "@atoms/control/control-atom"
+} from "@atoms/report/report-atom"
 import { F, O, pipe } from "@mobily/ts-belt"
 import { OperatorItem } from "@schema/operator/operator-schema"
 import style from "@styles/pages/report/report.module.scss"
@@ -11,7 +11,7 @@ import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useState, useMemo } from "react"
 
-export const Info: FC<{}> = () => {
+export const PatientInfo: FC<{}> = () => {
   const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
   const currentPatientInfo = useAtomValue(CurrentPatientInfoAtom)
   const [operatorInfo, setOperatorInfo] = useState<OperatorItem | null>(null)

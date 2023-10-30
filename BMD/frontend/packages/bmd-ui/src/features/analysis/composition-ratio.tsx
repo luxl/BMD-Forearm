@@ -1,9 +1,9 @@
-import { FC } from "react"
+import { FollowCharts } from "@features/echarts/follow-charts"
 import style from "@styles/features/analysis/composition-ratio.module.scss"
-import csn from "classnames"
 import { Table } from "antd"
 import { ColumnsType } from "antd/es/table"
-import { CompositionCharts } from "@features/echarts/composition-charts"
+import { FC, useMemo, useState } from "react"
+import { BMI } from "./bmi"
 
 type Composition = {
   part: string
@@ -17,46 +17,34 @@ type DataType = Composition & {
 }
 // 成分
 export const CompositionRatio: FC<{}> = () => {
+  const [arm, setArm] = useState(18.9)
+
+  const left = useMemo(() => {
+    let list = [13, 18.5, 25, 30, 35]
+    let num = -1
+    let min = Math.min(...list)
+    let max = Math.max(...list)
+    for (let i = 0; i < list.length; i++) {
+      let curr = list[i]
+      let next = list[i + 1]
+      if (curr && curr === arm) {
+        num = 25 * i
+      }
+      if (curr && next && arm > curr && arm < next) {
+        num = 25 * i + ((arm - curr) / (next - curr)) * 25
+      }
+      if (min && max && arm < min && arm > max) {
+        num = -1
+      }
+    }
+    return num
+  }, [arm])
   return (
     <div className={style.main}>
       <div className={style.echarts}>
-        <CompositionCharts />
+        <FollowCharts />
       </div>
-      <div className={style.bmi}>
-        <div className={style.title}>世界卫生组织BMI分类</div>
-        <div className={style.desc}> BMI=19.9（kg/cm²）</div>
-        <div className={style.group}>
-          <div className={style.list}>
-            {[13, 18.5, 25, 30, 35].map((v, i) => {
-              return (
-                <div className={style.item} key={i}>
-                  {v}
-                </div>
-              )
-            })}
-          </div>
-          <div className={csn(style.colors, "flex a-center")}>
-            {["#B4EEB4", "#64CD65", "#FFEE8C", "#F36F6E"].map((v, i) => {
-              return (
-                <div
-                  className={style.item}
-                  key={i}
-                  style={{ background: v }}
-                ></div>
-              )
-            })}
-          </div>
-          <div className={style.list}>
-            {[33, 47, 64, 77, 90].map((v, i) => {
-              return (
-                <div className={style.item} key={i}>
-                  {v}
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </div>
+      <BMI arm={arm} />
       <div className={style.tableBox}>
         <div className={style.title}>成分</div>
         <Table

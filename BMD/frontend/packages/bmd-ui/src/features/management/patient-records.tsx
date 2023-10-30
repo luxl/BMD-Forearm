@@ -1,6 +1,18 @@
 import { filter as doFilter, F as f$ } from "@api/db-filter"
 import { studyApiClient } from "@api/study-api"
+import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
+import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
+import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
+import HandIcon from "@assets/icons/body-parts/Hand.svg"
+import LateralSpineIcon from "@assets/icons/body-parts/LateralSpine.svg"
+import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
+import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
+import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
+import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
+import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
+import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
+import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
 import { StudyInformation } from "@features/inspect/study-information"
 import { A, F, O, pipe } from "@mobily/ts-belt"
@@ -14,24 +26,11 @@ import { Button, Modal, Popconfirm, Table, Tooltip, message } from "antd"
 import { ColumnsType } from "antd/es/table"
 import { PaginationProps } from "antd/lib/pagination"
 import csn from "classnames"
-import { useAtom } from "jotai/react"
+import { useAtom, useAtomValue } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
-import { match } from "ts-pattern"
+import { P, match } from "ts-pattern"
 import { useLocation } from "wouter"
-import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
-import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
-import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
-import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
-import BiFemurIcon from "@assets/icons/body-parts/BiFemur.svg"
-import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
-import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
-import HandIcon from "@assets/icons/body-parts/Hand.svg"
-import LateralSpineIcon from "@assets/icons/body-parts/LateralSpine.svg"
-import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
-import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
-import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
-import { ProtocolType } from "@atoms/study/protocol-scan-atom"
 
 type DataType = StudyItem & {
   key: string
@@ -49,8 +48,14 @@ export const PatientRecords: FC<{}> = () => {
   const [totalCount, setTotalCount] = useState(0)
   const [openDetail, setOpenDetail] = useState(false)
   const [studyIds, setStudyIds] = useState({ studyId: "", protocolId: "" })
+  const refresh = useAtomValue(RefreshImageManagementPageAtom)
 
   const getStudyList = async (page = 1, size = 10) => {
+    message.loading({
+      key: "study-loading",
+      content: "加载检查记录中",
+      duration: 0,
+    })
     if (selectedPatientIds && selectedPatientIds.patient_id) {
       const id = selectedPatientIds.patient_id
       const data = doFilter(studyItemSchema)
@@ -59,7 +64,6 @@ export const PatientRecords: FC<{}> = () => {
           PageSize: size,
           PageIndex: page,
         })
-
       return await studyApiClient.getStudyList(data, {
         queries: { containScanResult: false },
       })
@@ -67,8 +71,8 @@ export const PatientRecords: FC<{}> = () => {
       return { totalPage: 1, totalCount: 0, value: [] }
     }
   }
+
   useEffect(() => {
-    if (selectedPatientIds?.study_id !== null) return
     getStudyList(1, 10)
       .then((data) => {
         const x = pipe(
@@ -84,13 +88,18 @@ export const PatientRecords: FC<{}> = () => {
         setData(x)
         setTotalCount(data.totalCount)
         setTotalPage(data.totalPage)
+        message.destroy("study-loading")
       })
-      .catch((err) => console.log(err.message))
-  }, [selectedPatientIds])
+      .catch((err) => {
+        console.log(err.message)
+        message.destroy("study-loading")
+      })
+  }, [selectedPatientIds?.patient_id, refresh])
 
   const setRowClassName = (record: DataType) => {
     return selectedPatientIds?.study_id === record.id ? "selectedRow" : ""
   }
+
   const onClickRow = (record: DataType) => {
     return {
       onClick: () => {
@@ -99,6 +108,7 @@ export const PatientRecords: FC<{}> = () => {
           select.study_id = record.id
           if (record.protocols && record.protocols[0]) {
             select.protocol_id = record.protocols[0].protocolId
+            select.isAnalysed = record.isAnalysed
           }
         }
         setSelectedPatientIds(Object.assign({}, select))
@@ -141,40 +151,65 @@ export const PatientRecords: FC<{}> = () => {
       key: "protocols",
       width: "27.5%",
       render: (protocols: StudyProtocolItem[]) => {
-        const content = protocols
-          .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.name) : ""))
-          .join("+")
-        const type = protocols
+        const types = protocols
           .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.type) : ""))
-          .join("with")
+          .join("")
+        const name = protocols.flatMap((s) => s.protocolName)
         return (
           <div className={csn(style.checks)}>
-            <Tooltip title={content} placement="topLeft">
+            <Tooltip title={name} placement="topLeft">
               <div className={csn(style.check, "flex a-center")}>
                 <div className={csn(style.icon, "flex a-center")}>
-                  {match(type)
-                    .with("LeftFemur", () => <LeftFemurIcon />)
-                    .with("RightFemur", () => <RightFemurIcon />)
-                    .with("LateralSpine", () => <LateralSpineIcon />)
-                    .with("OrthopedicKnee", () => <OrthopedicKneeIcon />)
-                    .with("FullBody", () => <FullBodyIcon />)
-                    .with("SmallAnimal", () => <SmallAnimalIcon />)
-                    .with("Forearm", () => <ForearmIcon />)
-                    .with("BiFemur", () => <BiFemurIcon />)
-                    .with("Hand", () => <HandIcon />)
-                    .with("OrthopedicHip", () => <OrthopedicHipIcon />)
-                    .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
-                    .with("AtypicalFemurFracture", () => (
-                      <AtypicalFemurFractureIcon />
-                    ))
-                    .with("LeftFemurWithOrthostaticSpine", () => (
-                      <LeftFemurIcon />
-                    ))
+                  {match(types)
+                    .with(
+                      P.when((s) => s.includes("LeftFemur")),
+                      () => <LeftFemurIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("RightFemur")),
+                      () => <RightFemurIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("LateralSpine")),
+                      () => <LateralSpineIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("OrthopedicKnee")),
+                      () => <OrthopedicKneeIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("FullBody")),
+                      () => <FullBodyIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("SmallAnimal")),
+                      () => <SmallAnimalIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("Forearm")),
+                      () => <ForearmIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("Hand")),
+                      () => <HandIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("OrthopedicHip")),
+                      () => <OrthopedicHipIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("OrthostaticSpine")),
+                      () => <OrthostaticSpineIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("AtypicalFemurFracture")),
+                      () => <AtypicalFemurFractureIcon />,
+                    )
                     .otherwise(() => (
                       <LeftFemurIcon />
                     ))}
                 </div>
-                <div>{content || "暂无"}</div>
+                <div>{name || "暂无"}</div>
               </div>
             </Tooltip>
           </div>
@@ -256,9 +291,33 @@ export const PatientRecords: FC<{}> = () => {
                   let select = selectedPatientIds
                   if (select) {
                     select.study_id = null
+                    select.isAnalysed = false
                   }
-                  setCurrentPage(1)
+                  if (data.length === 1) {
+                    setCurrentPage(1)
+                  }
                   setSelectedPatientIds(Object.assign({}, select))
+                  getStudyList(data.length === 1 ? 1 : currentPage, 10)
+                    .then((data) => {
+                      const x = pipe(
+                        data.value,
+                        A.map((s) => {
+                          return {
+                            key: s.id,
+                            ...s,
+                          }
+                        }),
+                        F.toMutable,
+                      )
+                      setData(x)
+                      setTotalCount(data.totalCount)
+                      setTotalPage(data.totalPage)
+                      message.destroy("study-loading")
+                    })
+                    .catch((err) => {
+                      console.log(err.message)
+                      message.destroy("study-loading")
+                    })
                 } catch (err: any) {
                   message.error("删除失败，" + err.message)
                 }
@@ -302,6 +361,32 @@ export const PatientRecords: FC<{}> = () => {
       F.toMutable,
     )
   }, [studyIds.protocolId])
+
+  const btnList: {
+    label: string
+    need: "studyId" | "patientId"
+    url: string
+  }[] = useMemo(
+    () => [
+      {
+        label: "新建检查",
+        need: "patientId",
+        url: "/inspect",
+      },
+      {
+        label: "查看分析",
+        need: "studyId",
+        url: "/analysis",
+      },
+      {
+        label: "创建报告",
+        need: "studyId",
+        url: "/report",
+      },
+    ],
+    [selectedPatientIds],
+  )
+
   return (
     <div className={style.main}>
       <div className={csn(style.theme, "flex a-center j-between ")}>
@@ -313,13 +398,29 @@ export const PatientRecords: FC<{}> = () => {
                 className={style.btn}
                 key={i}
                 size="large"
-                disabled={
-                  v.need === "patientId"
-                    ? selectedPatientIds?.patient_id === undefined
-                    : selectedPatientIds === undefined ||
-                      selectedPatientIds?.study_id === null ||
-                      selectedPatientIds?.protocol_id === null
-                }
+                disabled={match(v.need === "patientId")
+                  .with(
+                    true,
+                    () => selectedPatientIds?.patient_id === undefined,
+                  )
+                  .otherwise(() => {
+                    return match(v.url)
+                      .with("/analysis", () =>
+                        selectedPatientIds &&
+                        selectedPatientIds?.study_id &&
+                        selectedPatientIds?.protocol_id
+                          ? false
+                          : true,
+                      )
+                      .with("/report", () =>
+                        selectedPatientIds &&
+                        selectedPatientIds?.study_id &&
+                        selectedPatientIds?.isAnalysed === true
+                          ? false
+                          : true,
+                      )
+                      .otherwise(() => false)
+                  })}
                 onClick={() => {
                   if (v.url) {
                     match(v.url)
@@ -401,24 +502,3 @@ export const PatientRecords: FC<{}> = () => {
     </div>
   )
 }
-const btnList: {
-  label: string
-  need: "studyId" | "patientId"
-  url: string
-}[] = [
-  {
-    label: "新建检查",
-    need: "patientId",
-    url: "/inspect",
-  },
-  {
-    label: "查看分析",
-    need: "studyId",
-    url: "/analysis",
-  },
-  {
-    label: "创建报告",
-    need: "studyId",
-    url: "/report",
-  },
-]

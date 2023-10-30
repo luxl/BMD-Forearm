@@ -7,32 +7,32 @@ namespace DataModel
         //TODO: add default setting for user
         #region Inserts
         public static Task<int> InsertToDbAsync(this Worker user, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(user, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(user, token: cancel);
         public static Task<int> InsertOrReplaceToDbAsync(this Worker user, IDataContext db, CancellationToken cancel = default)
-            => db.InsertOrReplaceAsync(user, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertOrReplaceAsync(user, token: cancel);
 
         public static Task<int> InsertToDbAsync(this Department department, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(department, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(department, token: cancel);
 
         public static Task<int> InsertToDbAsync(this Doctor doctor, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(doctor, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(doctor, token: cancel);
 
         public static Task<int> InsertToDbAsync(this Operator @operator, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(@operator, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(@operator, token: cancel);
         #endregion
 
         #region Update
         public static Task<int> UpdateDbAsync(this Worker user, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(user, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(user, token: cancel);
 
         public static Task<int> UpdateDbAsync(this Department department, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(department, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(department, token: cancel);
 
         public static Task<int> UpdateDbAsync(this Doctor doctor, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(doctor, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(doctor, token: cancel);
 
         public static Task<int> UpdateDbAsyncc(this Operator @operator, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(@operator, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(@operator, token: cancel);
         #endregion
         #region Check Operator Valid
         public static async Task<bool> CheckOperatorExistByOpId(this IdentityUser user, Guid operatorId, IDataContext db, CancellationToken cancel = default)
@@ -71,7 +71,13 @@ namespace DataModel
             return await worker.AddToOperator(user.Id, db, cancel);
         }
         #endregion
+        #region Update to Operator
 
+        public static async Task<int> UpdateOperator(this IdentityUser user, Worker worker, IDataContext db, CancellationToken cancel = default)
+        {
+            return await worker.InsertOrReplaceToDbAsync(db, cancel);
+        }
+        #endregion
         // TODO: GetSetting, UpdateSetting
         #region Login User Setting
 

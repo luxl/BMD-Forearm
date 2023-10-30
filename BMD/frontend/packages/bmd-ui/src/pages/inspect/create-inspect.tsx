@@ -2,7 +2,6 @@ import { patientApiClient } from "@api/patient-api"
 import { protocolApiClient } from "@api/protocol-api"
 import { studyApiClient } from "@api/study-api"
 import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
-import BiFemurIcon from "@assets/icons/body-parts/BiFemur.svg"
 import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
 import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
 import HandIcon from "@assets/icons/body-parts/Hand.svg"
@@ -13,7 +12,6 @@ import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
 import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
 import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
-import VectorIcon from "@assets/icons/inspect/vector.svg"
 import { AllProtocolTemplateAtom } from "@atoms/study/protocol-scan-atom"
 import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
 import { ProtocolSelect } from "@features/inspect/create-inspect/protocol-select"
@@ -31,7 +29,7 @@ import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
-import { match } from "ts-pattern"
+import { P, match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 
@@ -169,11 +167,11 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       protocolList,
       A.filter(
         (v) =>
-          v.scans.flatMap((s) => s.scan.scanType).join("With") === types ||
+          v.scans.flatMap((s) => s.scan.scanType).join("") === types ||
           v.scans
             .flatMap((s) => s.scan.scanType)
             .reverse()
-            .join("With") === types,
+            .join("") === types,
       ),
     )
     if (protocol[0]) {
@@ -182,6 +180,15 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       setProtocolId("")
     }
   }
+  const protocolTypes = useMemo(() => {
+    return pipe(
+      protocolList,
+      A.map((s) => s.scans.map((v) => v.scan.scanType)),
+      A.map((s) => s.join("")),
+      F.toMutable,
+    )
+  }, [protocolList])
+
   return (
     <Spin
       size="large"
@@ -192,7 +199,11 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
         <div className={style.protocol}>
           <div className={style.theme}>选择检查项目</div>
           <div className={csn(style.bodyContent, "flex")}>
-            <ProtocolSelect types={protocolType} onChange={selectProtocol} />
+            <ProtocolSelect
+              types={protocolType}
+              onChange={selectProtocol}
+              protocolTypes={protocolTypes}
+            />
             <div className={csn(style.list)}>
               {protocolList.map((v, i) => {
                 return (
@@ -212,43 +223,77 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                         A.filter((s) => s !== null),
                         F.toMutable,
                       )
-                      match([list.join("With")])
+                      match([list.join("")])
                         .with(
-                          ["OrthostaticSpineWithLeftFemur"],
-                          ["LeftFemurWithOrthostaticSpine"],
+                          ["OrthostaticSpineLeftFemur"],
+                          ["LeftFemurOrthostaticSpine"],
                           () => {
-                            setProtocolType("LeftFemurWithOrthostaticSpine")
+                            setProtocolType("LeftFemurOrthostaticSpine")
+                          },
+                        )
+                        .with(
+                          ["RightFemurLeftFemur"],
+                          ["LeftFemurRightFemur"],
+                          () => {
+                            setProtocolType("LeftFemurRightFemur")
                           },
                         )
                         .otherwise(() => {
-                          setProtocolType(list.join("With"))
+                          setProtocolType(list.join(""))
                         })
                       setProtocolId(v.id)
                     }}
                   >
                     <div className={style.icon}>
-                      {match(v.scans[0]?.scan.scanType)
-                        .with("LeftFemur", () => <LeftFemurIcon />)
-                        .with("RightFemur", () => <RightFemurIcon />)
-                        .with("LateralSpine", () => <LateralSpineIcon />)
-                        .with("OrthopedicKnee", () => <OrthopedicKneeIcon />)
-                        .with("FullBody", () => <FullBodyIcon />)
-                        .with("SmallAnimal", () => <SmallAnimalIcon />)
-                        .with("Forearm", () => <ForearmIcon />)
-                        .with("BiFemur", () => <BiFemurIcon />)
-                        .with("Hand", () => <HandIcon />)
-                        .with("OrthopedicHip", () => <OrthopedicHipIcon />)
-                        .with("OrthostaticSpine", () => (
-                          <OrthostaticSpineIcon />
-                        ))
-                        .with("AtypicalFemurFracture", () => (
-                          <AtypicalFemurFractureIcon />
-                        ))
-                        .with("LeftFemurWithOrthostaticSpine", () => (
-                          <LeftFemurIcon />
-                        ))
+                      {match(v.scans.map((s) => s.scan.scanType).join(""))
+                        .with(
+                          P.when((s) => s && s.includes("LeftFemur")),
+                          () => <LeftFemurIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("RightFemur")),
+                          () => <RightFemurIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("LateralSpine")),
+                          () => <LateralSpineIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("OrthopedicKnee")),
+                          () => <OrthopedicKneeIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("FullBody")),
+                          () => <FullBodyIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("SmallAnimal")),
+                          () => <SmallAnimalIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("Forearm")),
+                          () => <ForearmIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("Hand")),
+                          () => <HandIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("OrthopedicHip")),
+                          () => <OrthopedicHipIcon />,
+                        )
+                        .with(
+                          P.when((s) => s && s.includes("OrthostaticSpine")),
+                          () => <OrthostaticSpineIcon />,
+                        )
+                        .with(
+                          P.when(
+                            (s) => s && s.includes("AtypicalFemurFracture"),
+                          ),
+                          () => <AtypicalFemurFractureIcon />,
+                        )
                         .otherwise(() => (
-                          <VectorIcon />
+                          <LeftFemurIcon />
                         ))}
                     </div>
                     <div className={style.title}>{v.name}</div>
@@ -416,7 +461,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                   })
                   .catch((err) => {
                     console.log(err.message)
-                    message.error("添加失败：" + err.message)
+                    message.error("绑定检查失败：" + err.message)
                   })
               }}
             >

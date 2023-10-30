@@ -55,6 +55,12 @@ public class AnalysisScheduler
         _analysisStates.TryGetValue(scanId, out var state);
         return state;
     }
+    
+    // todo: need a stop running analysis method
+    public void RemoveCachedStateByScanId(Guid scanId)
+    {
+        _analysisStates.TryRemove(scanId, out _);
+    }
 
     public async Task<bool> StartAnalysis(AnalysisRequest request)
     {
@@ -114,7 +120,7 @@ public class AnalysisScheduler
             LateralSpineFullReq  => _InnerGetDetailRoi<LateralSpineRoiReq>(request),
             LeftFemurFullReq  => _InnerGetDetailRoi<LeftFemurRoiReq>(request),
             OrthopedicHipFullReq  => _InnerGetDetailRoi<OrthopedicHipRoiReq>(request),
-            OrthopedicKneeFullReq  => _InnerGetDetailRoi<BiFemurRoiReq>(request),    
+            OrthopedicKneeFullReq  => _InnerGetDetailRoi<OrthopedicKneeRoiReq>(request),    
             OrthostaticSpineFullReq  => _InnerGetDetailRoi<OrthostaticSpineRoiReq>(request),
             RightFemurFullReq  => _InnerGetDetailRoi<RightFemurRoiReq>(request),
             SmallAnimalFullReq  => _InnerGetDetailRoi<SmallAnimalRoiReq>(request),
@@ -198,7 +204,6 @@ public class AnalysisScheduler
                     };
                     break;
                 case RoiOnlyAysFailState x:
-                    Console.WriteLine("cc");
                     yield return new FullAysFailState
                     {
                         ScanId = x.ScanId,
@@ -213,15 +218,15 @@ public class AnalysisScheduler
             }
         }
 
-        if (roi is null || mask is null)
+        if (roi is null)
         {
-            _logger.LogError("roi or mask is null, unable to calc params");
+            _logger.LogError("roi, unable to calc params");
             yield return new FullAysFailState
             {
                 ScanId = request.ScanId,
                 AnalysisId = request.AnalysisId,
                 AnalysisDate = DateTime.Now,
-                ErrMsg = "both roi and mask is null, unable to calc params"
+                ErrMsg = "roi is null, unable to calc params"
             };
             yield break;
         }
@@ -300,7 +305,9 @@ public class AnalysisScheduler
             {
                 ScanId = request.ScanId,
                 AnalysisId = request.AnalysisId,
-                AnalysisDate = DateTime.Now
+                AnalysisDate = DateTime.Now,
+                ImageRoi = request.ImageMaskAndRoi?.ImageRoi,
+                ImageMask = request.ImageMaskAndRoi?.ImageMask
             };
         }
 
@@ -325,6 +332,8 @@ public class AnalysisScheduler
                     ScanId = request.ScanId,
                     AnalysisId = request.AnalysisId,
                     AnalysisDate = DateTime.Now,
+                    ImageRoi = request.ImageMaskAndRoi?.ImageRoi,
+                    ImageMask = request.ImageMaskAndRoi?.ImageMask,
                     AnalysisResult = result
                 }
             };

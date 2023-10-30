@@ -12,7 +12,7 @@ namespace Database.Migrations
             if (!Schema.Schema("system").Exists())
             {
                // var appPath = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().CodeBase);
-                var initSQLPath = Path.Combine($"{System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetEntryAssembly().Location)}/Migrations/0.0.0.0/init.sql");
+                var initSQLPath = Path.Combine($"{Path.GetDirectoryName(System.Reflection.Assembly.GetEntryAssembly().Location)}","Migrations/0.0.0.0/init.sql");
                 Execute.Script(initSQLPath);
             }
         }

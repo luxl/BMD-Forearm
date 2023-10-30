@@ -54,7 +54,7 @@ const initList: Item[] = [
     detail: "用户管理、功能选项、偏好设置",
     disabled: false,
     hasFault: false,
-    url: "/system/add-admin",
+    url: "/system/operate-list",
   },
 ]
 export const Home: FC<{}> = () => {

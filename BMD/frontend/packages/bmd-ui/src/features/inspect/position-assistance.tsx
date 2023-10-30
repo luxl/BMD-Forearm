@@ -1,12 +1,23 @@
-import LeftFemurImg from "@assets/imgs/inspect/sketch-map/LeftFemur.jpg"
 import OrthostaticSpineImg from "@assets/imgs/inspect/sketch-map/OrthostaticSpine.jpg"
+import LeftFemurImg from "@assets/imgs/inspect/sketch-map/LeftFemur.jpg"
+import RightFemurImg from "@assets/imgs/inspect/sketch-map/RightFemur.png"
+import ForearmImg from "@assets/imgs/inspect/sketch-map/Forearm.jpg"
+import FullBodyImg from "@assets/imgs/inspect/sketch-map/FullBody.jpg"
+import HandImg from "@assets/imgs/inspect/sketch-map/Hand.jpg"
+import LateralSpineImg from "@assets/imgs/inspect/sketch-map/LateralSpine.jpg"
+import OrthopedicHipImg from "@assets/imgs/inspect/sketch-map/OrthopedicHip.jpg"
+import OrthopedicKneeImg from "@assets/imgs/inspect/sketch-map/OrthopedicKnee.jpg"
+import SmallAnimalImg from "@assets/imgs/inspect/sketch-map/SmallAnimal.jpg"
 import {
   ImageDataAtom,
   ProtocolDetailsAtom,
   ScanStatusAtom,
   SelectedScanIdAtom,
 } from "@atoms/study/protocol-scan-atom"
-import { doubleEnergyImageToImageState, tileAffineByScanLength } from "@features/image/utils"
+import {
+  doubleEnergyImageToImageState,
+  tileAffineByScanLength,
+} from "@features/image/utils"
 
 import { Viewer } from "@features/image/viewer"
 import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
@@ -228,10 +239,17 @@ const CurrentImage: FC<{
 const SketchMap: FC<{ type: string | null }> = ({ type }) => {
   return (
     <div className={style.sketchMap}>
-      {/* todo 图片更换 */}
       {match(type)
         .with("OrthostaticSpine", () => <img src={OrthostaticSpineImg} />)
         .with("LeftFemur", () => <img src={LeftFemurImg} />)
+        .with("RightFemur", () => <img src={RightFemurImg} />)
+        .with("Forearm", () => <img src={ForearmImg} />)
+        .with("FullBody", () => <img src={FullBodyImg} />)
+        .with("Hand", () => <img src={HandImg} />)
+        .with("LateralSpine", () => <img src={LateralSpineImg} />)
+        .with("OrthopedicHip", () => <img src={OrthopedicHipImg} />)
+        .with("OrthopedicKnee", () => <img src={OrthopedicKneeImg} />)
+        .with("SmallAnimal", () => <img src={SmallAnimalImg} />)
         .otherwise(() => (
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
         ))}

@@ -31,7 +31,7 @@ public record FullBodyBoneDensity
     public BoneDensityValue Trunk { get; init; }
     public BoneDensityValue Rib { get; init; }
     public BoneDensityValue Pelvis { get; init; }
-    public BoneDensityValue Spline { get; init; }
+    public BoneDensityValue Spine { get; init; }
     public BoneDensityValue WB { get; init; }
 }
 
@@ -73,6 +73,7 @@ public record FullBodyAysResult : IAnalysisResult
 {
     public string Kind { get; init; } = ResultKindTypes.FullBody;
     public Guid AnalysisId { get; init; }
+    public BmdTChartResult? BmdTChartResult { get; init; }
     public FullBodyBoneDensity BoneDensity { get; init; }
     public FullBodyAHA AHA { get; init; }
     public Infor Infor { get; init; }
@@ -127,7 +128,7 @@ public class FullBodyAnalysis: IAnalysis
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
         _logger.LogInformation("roi ays start");
-        var roiAndMask = await AysRunner.CalcRoi<FullBodyRoiReq>(_analyzer, request);
+        var roiAndMask = await AysRunner.CalcRoi<FullBodyRoiReq>(_analyzer, request, false);
         _logger.LogInformation("roi ays done");
 
         return roiAndMask;

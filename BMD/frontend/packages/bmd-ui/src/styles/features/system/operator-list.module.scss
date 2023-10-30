@@ -1,0 +1,101 @@
+@import "../../global/colors.scss";
+.main {
+  position: relative;
+  padding: 3.2rem;
+  font-size: 1.6rem;
+  color: rgba(0, 0, 0, 0.9);
+  background-color: white;
+  .tableBox {
+    .filter {
+      .item {
+        margin-right: 2.4rem;
+        .label {
+          min-width: 3.2rem;
+          margin-right: 1.6rem;
+        }
+        .input {
+          height: 4rem;
+          width: 24rem;
+        }
+      }
+    }
+    .table {
+      margin-top: 2.4rem;
+      .header {
+        padding: 2rem 1.6rem;
+        .title {
+          color: rgba(0, 0, 0, 0.9);
+          font-weight: 600;
+        }
+      }
+      .control {
+        & > button {
+          font-size: 1.6rem;
+        }
+      }
+      .isEffective {
+        position: relative;
+        padding-left: 1.6rem;
+        &::before {
+          position: absolute;
+          left: 4px;
+          top: 50%;
+          transform: translate(-3px, -1px);
+          content: "";
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: #dcdcdc;
+        }
+        &.active {
+          &::before {
+            background-color: $main;
+          }
+        }
+      }
+    }
+  }
+
+  :global {
+    .ant-table-wrapper .ant-table-thead > tr > th {
+      background-color: transparent;
+      &:hover {
+        background-color: transparent;
+      }
+    }
+    .ant-table-wrapper
+      .ant-table-thead
+      > tr
+      > th:not(:last-child):not(.ant-table-selection-column):not(
+        .ant-table-row-expand-icon-cell
+      ):not([colspan])::before {
+      background-color: transparent;
+    }
+    .ant-table-wrapper .ant-table-column-sorters {
+      justify-content: start;
+      .ant-table-column-title {
+        flex: none;
+      }
+    }
+    .ant-table-wrapper .ant-table {
+      font-size: 1.6rem;
+    }
+    .ant-pagination .ant-pagination-total-text {
+      flex: 1 !important;
+    }
+    .ant-table-wrapper .ant-table-pagination.ant-pagination {
+      margin: 2.1rem 2.4rem;
+    }
+    .selectedRow {
+      background: $lightMain;
+      &:hover {
+        & > td {
+          background-color: transparent !important;
+        }
+      }
+    }
+    .ant-table-wrapper td.ant-table-column-sort {
+      background-color: transparent;
+    }
+  }
+}

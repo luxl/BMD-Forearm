@@ -31,7 +31,7 @@ public record LeftFemurBoneDensity
 public record HipJointAxisLength 
 {
     public double ComparAvg { get; init; }
-    public double Left { get; init; }
+    public double Length { get; init; }
 }
 
 public record MechanicalAnalysis
@@ -47,19 +47,31 @@ public record MechanicalAnalysis
     public double Alpha { get; init; }
     public double Theta { get; init; }
 }
-public record LeftFemurAHA
+
+public record HipGeometry
+{
+    public double NeckCorticalBoneWidth { get; init; }
+    public double NeckCorticalBoneRatio { get; init; }
+    public double ShaftCorticalBoneWidth { get; init; }
+    public double ShaftCorticalBoneRatio { get; init; }
+
+}
+public record FemurAHA
 {
     public required HipJointAxisLength HipJointAxisLength { get; init; }
     public double FemoralNeckAngle { get; init; }
+    public double FemoralNeckMinWidth { get; init; }
     public required MechanicalAnalysis MechanicalAnalysis { get; init; }
+    public HipGeometry HipGeometry { get; init; }
 }
 
 public record LeftFemurAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = ResultKindTypes.LeftFemur;
     public Guid AnalysisId { get; init; }
+    public BmdTChartResult? BmdTChartResult { get; init; }
     public LeftFemurBoneDensity BoneDensity { get; init; }
-    public LeftFemurAHA AHA { get; init; }
+    public FemurAHA AHA { get; init; }
     public Infor Infor { get; init; }
 }
 
@@ -68,8 +80,9 @@ public record LeftFemurRoi: IImageRoi
     public new string Kind { get; init; } = RoiKindTypes.LeftFemur;
     public Guid RoiId { get; init; }
     public Rectangle EditableFemoralNeck { get; init; }
-    public StraightLine EditableCentralLine { get; init; }
-    public StraightLine ShownCentralLine { get; init; }
+    public StraightLine EditableFemoralNeckCentralLine { get; init; }
+    public StraightLine EditableFemoralShaftCentralLine { get; init; }
+    public StraightLine ShownFemoralNeckCentralLine { get; init; }
     public Triangle4 UpTriangle { get; init; }
     public Triangle DownTriangle { get; init; }
     public Rectangle MiddleSquare { get; init; }

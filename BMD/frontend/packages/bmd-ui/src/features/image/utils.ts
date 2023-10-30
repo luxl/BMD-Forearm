@@ -16,7 +16,6 @@ import { v2ToV3 } from "./points"
 import { Fov, FovZone } from "./fov"
 import { boxToDiagonal } from "./geometry2d/box"
 import { pipe } from "@mobily/ts-belt"
-import { m } from "million/dist/block-66d65920"
 
 export const unitBytesLength = (type: DataType) => {
   switch (type) {

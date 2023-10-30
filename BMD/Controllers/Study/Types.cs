@@ -9,6 +9,7 @@ namespace BMD.Controllers.Study
     public record HttpProtocolScan
     {
         public required Guid ProtocolId { get; set; }
+        public required string ProtocolName { get; set; }
         public HttpScanImageResult[]? Scans { get; init; }
 
     }
@@ -16,11 +17,8 @@ namespace BMD.Controllers.Study
     {
         public required Guid Id { get; init; }
         public required Guid PatientId { get; init; }
-
         public byte? PatientAge { get; init; }
-
         public string? PatientSex { get; init; }
-
         //public required DataModel.Types.Patient.Sex? PatientSex { get; init; }
         public float? PatientHight { get; init; }
         public float? PatientWeight { get; init; }
@@ -30,7 +28,9 @@ namespace BMD.Controllers.Study
         public Guid? RiskFactorId { get; init; }
         public DateTimeOffset? CreatedAt { get; init; }
         public HttpProtocolScan[]? Protocols { get; init; }
+        public bool? IsAnalysed { get; init; }
     }
+
     public static class Types
     {
         public static IQueryable<HttpStudy> GetHttpStudys(this IQueryable<StudySchema.Study> studyQuery, BmdDb db, bool containScanResult)
@@ -52,7 +52,22 @@ namespace BMD.Controllers.Study
                 from scanResult in srList.DefaultIfEmpty()
                 join rei in resultEnergyImageQuery on scanResult.ResultEnergyImageId equals rei.Id into reis
                 from resultEnergyImage in reis.DefaultIfEmpty()
-                select new { study, ProtocolId = protocol.Id, ScanId = scan.Id, ScanName = scan.Name, scan.ScanType , scanResult, resultEnergyImage };
+                join sa_ in db.Analysis.ScanAnalyses on scan.Id equals sa_.ScanId into saList
+                from scanAnalisis in saList.DefaultIfEmpty()
+                join ar_ in db.Analysis.AnalysisResults on scanAnalisis.AnalysisId equals ar_.Id into arList
+
+                select new 
+                { 
+                    study, 
+                    ProtocolId = protocol.Id, 
+                    ProtocolName = protocol.Name, 
+                    ScanId = scan.Id, 
+                    ScanName = scan.Name, 
+                    scan.ScanType , 
+                    scanResult, 
+                    resultEnergyImage, 
+                    isAnalysed = arList.Any() 
+                };
 
             var result =
                  from f in fullInfo.AsEnumerable()
@@ -75,7 +90,7 @@ namespace BMD.Controllers.Study
                                         return prev;
                                     }
 
-                                    var scans = 
+                                    var scans =
                                         curr.Aggregate(
                                             Array.Empty<HttpScanImageResult>().AsEnumerable(),
                                             (prev, curr) => curr.ScanType == null || curr.ScanName == null ? prev : prev.Append(new HttpScanImageResult
@@ -87,11 +102,16 @@ namespace BMD.Controllers.Study
                                             }));
                                     var protocolScan = new HttpProtocolScan {
                                         ProtocolId = curr.First().ProtocolId,
+                                        ProtocolName = curr.First().ProtocolName,
                                         Scans = scans?.ToArray()
                                     };
                                     return prev.Append(protocolScan);
 
-                                }).ToArray()
+                                }).ToArray(),
+                            nullableStudyProtocolGroup
+                                .First()
+                                .First()
+                                .isAnalysed
                      );
 
             return result.AsQueryable();
@@ -125,7 +145,6 @@ namespace BMD.Controllers.Study
             return result;
         }
 
-
         public static async Task<StudySchema.Study> ToStudy(this HttpStudy study, BmdDb db, CancellationToken cancel = default)
         {
             var patient = await db.Patient.Patients.Where(p => p.Id == study.PatientId).SingleAsync(cancel);
@@ -148,7 +167,7 @@ namespace BMD.Controllers.Study
             };
         }
 
-        public static HttpStudy ToHttpStudy(this StudySchema.Study study, HttpProtocolScan[]? protocolScans)
+        public static HttpStudy ToHttpStudy(this StudySchema.Study study, HttpProtocolScan[]? protocolScans, bool isAnalysed)
         {
             return new HttpStudy
             {
@@ -163,7 +182,8 @@ namespace BMD.Controllers.Study
                 RequestingDepartmentId = study.RequestingDepartmentId,
                 RiskFactorId = study.RiskFactorId,
                 CreatedAt = study.CreatedAt,
-                Protocols = protocolScans
+                Protocols = protocolScans,
+                IsAnalysed = isAnalysed
             };
         }
     }

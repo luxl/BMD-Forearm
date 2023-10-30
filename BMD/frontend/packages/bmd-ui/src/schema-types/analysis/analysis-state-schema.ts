@@ -118,7 +118,8 @@ export const ParamOnlyAysSucceedStateSchema = z
   .object({
     // Kind: AnalysisStateKindSchema.extract(["params-ays-ok"]),
     Kind: z.literal("params-ays-ok"),
-
+    ImageMask: ImageMaskSchema.nullable(),
+    ImageRoi: ShitImageRoiSchema.or(ImageRoiSchema),
     AnalysisResult: ShitResultSchema.or(AnalysisResultSchema),
   })
   .extend(_BaseSchema.shape)
@@ -169,6 +170,23 @@ export const RoiAysFailStateSchema = z
     Kind: z.literal("roi-ays-fail"),
   })
   .extend(_BaseSchema.shape)
+
+export const FollowUpComparisonHistorySchema = z.object({
+  analyzeResults: z
+    .array(
+      z.object({
+        result: z.any(),
+        type: z.string(),
+        scanTime: z.string().nullable(),
+      }),
+    )
+    .nullable(),
+  patientBirthday: z.string(),
+})
+
+export type FollowUpComparisonHistoryType = z.infer<
+  typeof FollowUpComparisonHistorySchema
+>
 
 export const RoiAysStateSchema = z.discriminatedUnion("Kind", [
   RoiAysFetchingStateSchema,

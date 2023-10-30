@@ -1,4 +1,5 @@
-﻿using DataModel;
+﻿using BMD.Activation;
+using DataModel;
 using FluentMigrator.Runner;
 using LinqToDB;
 using Microsoft.AspNetCore.Identity;
@@ -17,18 +18,40 @@ namespace BMD.Initial
 
             var migration = _scope.ServiceProvider.GetRequiredService<IMigrationRunner>();
 
-
             migration.MigrateUp();
 
-        //    InitDbTypes.Run(db,cancel).Wait();
-            CreateRoles(services).Wait();
-
+            CreateRoles(services).Wait(cancel);
+            InitSystemInfo(services).Wait(cancel);
         }
+
+        private async Task InitSystemInfo(IServiceProvider serviceProvider)
+        {
+            await using var db = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+
+            var checkInfoExist = await db.System.Infos.AnyAsync();
+
+            if(!checkInfoExist)
+            {
+                var uniqueId = Guid.NewGuid();
+                var info = new SystemSchema.Info
+                {
+                    DeviceName = "Innoray Bone Densitometer",
+                    DeviceModelNumber = "1.0.0.0.0",
+                    SystemVersion = "0.0.0.0",
+                    ProductUniqueNumber = uniqueId,
+                    ProductSerialNumber = FingerPrint.Value(uniqueId.ToString()),
+                    SystemActivationSecureTimeRecord = DateTimeOffset.Now
+                };
+                await db.InsertAsync(info);
+            }
+        }
+
         private async Task CreateRoles(IServiceProvider serviceProvider)
         {
             //initializing custom roles 
-            var RoleManager = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<RoleManager<UserSchema.IdentityRole>>();
-            var UserManager = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<UserManager<UserSchema.IdentityUser>>();
+            using var RoleManager = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<RoleManager<UserSchema.IdentityRole>>();
+            using var UserManager = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<UserManager<UserSchema.IdentityUser>>();
+            
             string[] roleNames = { "Admin", "Manager", "Member" };
             IdentityResult roleResult;
 

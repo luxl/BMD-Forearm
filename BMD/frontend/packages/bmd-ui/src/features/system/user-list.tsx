@@ -14,7 +14,7 @@ const tailLayout = {
   wrapperCol: { offset: 8, span: 16 },
 }
 
-export const AddAdmin: FC<{}> = () => {
+export const UserList: FC<{}> = () => {
   const formRef = useRef<FormInstance>(null)
 
   const onFinish = (values: any) => {

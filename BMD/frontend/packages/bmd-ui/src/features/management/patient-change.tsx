@@ -157,8 +157,8 @@ export const PatientChange: FC<{
     register()
       .then((e) => {
         message.success("修改成功")
-        refresh()
         setOpen(false)
+        refresh()
       })
       .catch((err) => {
         console.log(err)

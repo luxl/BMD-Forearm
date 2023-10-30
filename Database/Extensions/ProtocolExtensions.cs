@@ -1,5 +1,6 @@
 ﻿using DataModel;
 using LinqToDB;
+using System.Linq.Dynamic.Core.Tokenizer;
 
 namespace DataModel.ScanWithIndex
 {
@@ -16,13 +17,17 @@ namespace DataModel
     {
         #region Inserts
         public static Task<int> InsertToDbAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(protocol, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(protocol, token: cancel);
 
-        public static Task<int> InsertToDbAsync(this ProtocolTemplate protocolTemplate, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(protocolTemplate, null, null, null, null, TableOptions.NotSet, cancel);
+        public static Task<int> InsertToDbAsync(this OriginalProtocolTemplate protocolTemplate, IDataContext db, CancellationToken cancel = default)
+            => db.InsertAsync(protocolTemplate, token: cancel);
+        public static Task<int> InsertToDbAsync(this DisplayableProtocolTemplate protocolTemplate, IDataContext db, CancellationToken cancel = default)
+            => db.InsertAsync(protocolTemplate, token: cancel);
+        public static Task<int> InsertToDbAsync(this CustomProtocolTemplate protocolTemplate, IDataContext db, CancellationToken cancel = default)
+            => db.InsertAsync(protocolTemplate, token: cancel);
 
         public static Task<int> InsertToDbAsync(this StudyProtocol studyProtocol, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(studyProtocol, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.InsertAsync(studyProtocol, token: cancel);
 
         private static async Task BindStudyAsync(this Protocol protocol, Guid studyId, int index, IDataContext db, CancellationToken cancel = default)
         {
@@ -65,29 +70,72 @@ namespace DataModel
             await protocol.InsertToDbAsync(db, cancel);
             await protocol.BindStudyToDbAsync(studyId, 1, db, cancel);
         }
-        public static async Task<ProtocolTemplate> AddToTemplateAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
+        public static async Task<CustomProtocolTemplate> AddToTemplateAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
         {
-            var copyProtocol = await protocol.CopyAsync(Guid.NewGuid(), db, cancel);
-
-            var template = new ProtocolTemplate
-            {
-                Id = copyProtocol.Id,
-            };
-
-            await template.InsertToDbAsync(db, cancel);
-            return template;
+            return await protocol.AddToTemplateAsync(Guid.NewGuid(),db,cancel);
         }
-        public static async Task<ProtocolTemplate> AddToTemplateAsync(this Protocol protocol, Guid newTmpId,IDataContext db, CancellationToken cancel = default)
+        public static async Task<CustomProtocolTemplate> AddToTemplateAsync(this Protocol protocol, Guid newTmpId,IDataContext db, CancellationToken cancel = default)
         {
             var copyProtocol = await protocol.CopyAsync(newTmpId, db, cancel);
 
-            var template = new ProtocolTemplate
+            var template = new CustomProtocolTemplate
             {
                 Id = copyProtocol.Id,
+                CreatedAt = DateTimeOffset.Now
             };
 
             await template.InsertToDbAsync(db, cancel);
+            var displayTemplate = new DisplayableProtocolTemplate { Id = copyProtocol.Id, };
+            await displayTemplate.InsertToDbAsync(db, cancel);
             return template;
+        }
+
+        #endregion
+
+        #region SetTemplateDisplay
+        public static async Task SetToDiaplay(this OriginalProtocolTemplate template, IDataContext db, CancellationToken cancellation)
+        {
+            var display = new DisplayableProtocolTemplate { Id=template.Id, };
+            await display.InsertToDbAsync(db, cancellation);
+        }
+        public static async Task SetToDiaplay(this CustomProtocolTemplate template, IDataContext db, CancellationToken cancellation)
+        {
+            var display = new DisplayableProtocolTemplate { Id = template.Id, };
+            await display.InsertToDbAsync(db, cancellation);
+        }
+        public static async Task SetToHide(this OriginalProtocolTemplate template, IDataContext db, CancellationToken cancellation)
+        {
+            var protocolContext = new DataContext(db);
+
+            await protocolContext.DisplayableProtocolTemplates.DeleteByIdAsync(template.Id,cancellation);
+
+        }
+        public static async Task SetToHide(this CustomProtocolTemplate template, IDataContext db, CancellationToken cancellation)
+        {
+            var protocolContext = new DataContext(db);
+
+            await protocolContext.DisplayableProtocolTemplates.DeleteByIdAsync(template.Id, cancellation);
+        }
+
+        #endregion
+
+        #region GetFullProtocolTemplates
+
+        public record FullTemplates
+        {
+            public required IEnumerable<OriginalProtocolTemplate> Originals { get; init; }
+            public required IEnumerable<CustomProtocolTemplate> Customs { get; init; } 
+        }
+
+        public static async Task<FullTemplates> GetFullProtocolTemplates(this ProtocolSchema.DataContext dataContext, CancellationToken cancellation)
+        {
+            var originalTemplates = await dataContext.OriginalProtocolTemplates.ToArrayAsync(cancellation);
+            var customTemplates = await dataContext.CustomProtocolTemplates.ToArrayAsync(cancellation);
+            return new FullTemplates
+            {
+                Originals = originalTemplates,
+                Customs = customTemplates,
+            };
         }
 
         #endregion
@@ -192,10 +240,10 @@ namespace DataModel
 
         #region Update
         public static Task<int> UpdateDbAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(protocol, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(protocol, token: cancel);
 
         public static Task<int> UpdateDbAsync(this StudyProtocol studyProtocol, IDataContext db, CancellationToken cancel = default)
-            => db.UpdateAsync(studyProtocol, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.UpdateAsync(studyProtocol, token: cancel);
 
         #endregion
 
@@ -289,7 +337,7 @@ namespace DataModel
         #region StudyProtocol
         public static async Task<int> DeleteDbAsync(this StudyProtocol studyProtocol, IDataContext db, CancellationToken cancel = default)
         {
-            var i = await db.DeleteAsync(studyProtocol, null, null, null, null, TableOptions.NotSet, cancel);
+            var i = await db.DeleteAsync(studyProtocol, token: cancel);
             var protocolContext = new ProtocolSchema.DataContext(db);
             await protocolContext.StudyProtocols.DeleteOneIndexAsync(studyProtocol.StudyId, studyProtocol.Index, cancel);
             return i;
@@ -315,31 +363,41 @@ namespace DataModel
         }
         #endregion
 
-        #region ProtocolTemplate
-        public static Task<int> DeleteDbAsync(this ProtocolTemplate protocolTemplate, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(protocolTemplate, null, null, null, null, TableOptions.NotSet, cancel);
+        #region DisplayableProtocolTemplate
+        public static Task<int> DeleteDbAsync(this DisplayableProtocolTemplate protocolTemplate, IDataContext db, CancellationToken cancel = default)
+            => db.DeleteAsync(protocolTemplate, token: cancel);
 
-        public static Task<int> DeleteByIdAsync(this ITable<ProtocolTemplate> table, Guid protocolTemplateId, CancellationToken cancel = default)
+        public static Task<int> DeleteByIdAsync(this ITable<DisplayableProtocolTemplate> table, Guid protocolTemplateId, CancellationToken cancel = default)
+            => table.Where(s => s.Id == protocolTemplateId).DeleteAsync(cancel);
+        #endregion
+
+        #region CustomProtocolTemplate
+        public static Task<int> DeleteDbAsync(this CustomProtocolTemplate protocolTemplate, IDataContext db, CancellationToken cancel = default)
+            => db.DeleteAsync(protocolTemplate, token: cancel);
+
+        public static Task<int> DeleteByIdAsync(this ITable<CustomProtocolTemplate> table, Guid protocolTemplateId, CancellationToken cancel = default)
             => table.Where(s => s.Id == protocolTemplateId).DeleteAsync(cancel);
 
-        public static async Task FullDeleteAsync(this ProtocolTemplate protocolTemplate, IDataContext db, CancellationToken cancel = default)
+        public static async Task FullDeleteAsync(this CustomProtocolTemplate protocolTemplate, IDataContext db, CancellationToken cancel = default)
         {
             await protocolTemplate.DeleteDbAsync(db, cancel);
             var protocolContext = new ProtocolSchema.DataContext(db);
-            await protocolContext.Protocols.DeleteByIdAsync(protocolTemplate.Id, cancel);
+            await protocolContext.DisplayableProtocolTemplates.DeleteByIdAsync(protocolTemplate.Id, cancel);
+            await protocolContext.Protocols.FullDeleteByIdAsync(protocolTemplate.Id, cancel);
         }
 
-        public static async Task FullDeleteAsync(this ITable<ProtocolTemplate> table, Guid protocolTemplateId, CancellationToken cancel = default)
+        public static async Task FullDeleteAsync(this ITable<CustomProtocolTemplate> table, Guid protocolTemplateId, CancellationToken cancel = default)
         {
             await table.DeleteByIdAsync(protocolTemplateId, cancel);
             var protocolContext = new ProtocolSchema.DataContext(table.DataContext);
-            await protocolContext.Protocols.DeleteByIdAsync(protocolTemplateId, cancel);
+            await protocolContext.DisplayableProtocolTemplates.DeleteByIdAsync(protocolTemplateId, cancel);
+            await protocolContext.Protocols.FullDeleteByIdAsync(protocolTemplateId, cancel);
         }
         #endregion
 
         #region Protocol
         public static Task<int> DeleteDbAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(protocol, null, null, null, null, TableOptions.NotSet, cancel);
+            => db.DeleteAsync(protocol, token: cancel);
 
         public static Task<int> DeleteByIdAsync(this ITable<Protocol> table, Guid protocolId, CancellationToken cancel = default)
             => table.Where(a => a.Id == protocolId).DeleteAsync(cancel);
@@ -357,6 +415,11 @@ namespace DataModel
             {
                 await scanContext.Scans.FullDeleteByIdAsync(sid, cancel);
             }
+        }
+
+        public static async Task DeleteRelatedAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
+        {
+            await ProtocolDeleteRelatedAsync(protocol.Id,db,cancel);
         }
 
         public static async Task FullDeleteDbAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)

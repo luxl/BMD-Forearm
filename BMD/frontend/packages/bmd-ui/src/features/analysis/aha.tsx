@@ -2,32 +2,32 @@ import {
   CurrentAnalysisScanIdAtom,
   ResultAtom,
 } from "@atoms/analysis/analysis-atom"
-import { AnalysisResult } from "@schema/analysis/analysis-result-schema"
+import { A, D, O, S, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/analysis/aha.module.scss"
 import csn from "classnames"
 import { useAtomValue } from "jotai"
 import { FC, useEffect, useState } from "react"
 
 const defaultArm = {
-  value: -1.4,
-  label: "左侧",
+  value: 0,
+  label: "",
 }
 
 // 髋关节中轴长
 const defaultHipJoint = [
-  { label: "比较均值", value: 0 },
-  { label: "左", value: 0 },
-  { label: "右", value: 0 },
+  { label: "比较均值", value: "0" },
+  { label: "左", value: " 0" },
+  { label: "右", value: "0" },
 ]
 // 股骨颈角度
 const defaultFemoralNeck = [
-  { label: "左", value: 0 },
-  { label: "右", value: 0 },
+  { label: "左", value: "0" },
+  { label: "右", value: "0" },
 ]
 // 强度指数
 const defaultMechanicalAnalysis = [
-  { label: "横截面惯性距", value: 0 },
-  { label: "股骨颈横截面面积", value: 0 },
+  { label: "横截面惯性距", value: "0" },
+  { label: "股骨颈横截面面积", value: "0" },
   { label: "d1", value: "" },
   { label: "d2", value: "" },
   { label: "d3", value: "" },
@@ -37,8 +37,8 @@ const defaultMechanicalAnalysis = [
 ]
 // 髋几何
 const defaultHipGeometry = [
-  { label: "颈皮质宽度", value: 0 },
-  { label: "颈皮质比率", value: 0 },
+  { label: "颈皮质宽度", value: "0" },
+  { label: "颈皮质比率", value: "0" },
   { label: "距骨皮质宽度", value: "" },
   { label: "距骨皮质比率", value: "" },
   { label: "股骨干皮质宽度", value: "" },
@@ -59,118 +59,89 @@ export const AHA: FC<{}> = () => {
   const result = useAtomValue(ResultAtom)
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
 
+  const r = pipe(result, O.fromNullable, O.flatMap(D.get(currentScanId))) as any
   useEffect(() => {
-    // const r = pipe(result, O.fromNullable, O.flatMap(D.get(currentScanId)))
-    // todo 删除
-    const r: AnalysisResult = {
-      Kind: "left-femur-result",
-      AnalysisId: "asdfasf",
-      AHA: {
-        FemoralNeckAngle: 1,
-        HipJointAxisLength: {
-          ComparAvg: 2,
-          Left: 3,
-        },
-        MechanicalAnalysis: {
-          Alpha: 2,
-          CSA: 3,
-          CSMI: 4,
-          D1: 1,
-          D2: 2,
-          D3: 3,
-          MechanicalIndex: 4,
-          SideView: "aaaa",
-          Theta: 5,
-          Y: 5,
-        },
-      },
-      BoneDensity: {
-        All: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        DownNeck: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        FemoralShaft: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        GreaterTrochanter: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        Neck: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        UpNeck: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-        Wards: {
-          Area: 1,
-          BMC: 2,
-          BMD: 3,
-          Tvalue: 4,
-          Zvalue: 6,
-        },
-      },
-      Infor: {
-        AvgTissueThickness: 55,
-        TissuePerFat: 56,
-      },
-    }
-    if (r && r.AHA) {
+    if (r && r.AHA && r.AHA.HipJointAxisLength) {
+      setArm({
+        label: r.Kind === "left-femur-result" ? "左侧" : "右侧",
+        value: r.AHA.HipJointAxisLength.Length,
+      })
       setHipJoint([
         { label: "比较均值", value: r.AHA.HipJointAxisLength.ComparAvg },
-        { label: "左", value: r.AHA.HipJointAxisLength.Left },
-        { label: "右", value: 0 },
+        {
+          label: "左",
+          value:
+            r.Kind === "left-femur-result"
+              ? r.AHA.HipJointAxisLength.Length + ""
+              : "-",
+        },
+        {
+          label: "右",
+          value:
+            r.Kind === "right-femur-result"
+              ? r.AHA.HipJointAxisLength.Length + ""
+              : "-",
+        },
+      ])
+      setFemoralNeck([
+        {
+          label: "左",
+          value:
+            r.Kind === "left-femur-result" ? r.AHA.FemoralNeckAngle + "" : "-",
+        },
+        {
+          label: "右",
+          value:
+            r.Kind === "right-femur-result" ? r.AHA.FemoralNeckAngle + "" : "-",
+        },
       ])
       setMechanicalAnalysis([
         {
           label: "横截面惯性距",
-          value: r.AHA.MechanicalAnalysis.MechanicalIndex,
+          value: r.AHA.MechanicalAnalysis.CSMI + "",
         },
-        { label: "股骨颈横截面面积", value: r.AHA.MechanicalAnalysis.SideView },
-        { label: "d1", value: r.AHA.MechanicalAnalysis.D1 },
-        { label: "d2", value: r.AHA.MechanicalAnalysis.D2 },
-        { label: "d3", value: r.AHA.MechanicalAnalysis.D3 },
-        { label: "y", value: r.AHA.MechanicalAnalysis.Y },
-        { label: "α", value: r.AHA.MechanicalAnalysis.Alpha },
-        { label: "θ", value: r.AHA.MechanicalAnalysis.Theta },
+        { label: "股骨颈横截面面积", value: r.AHA.MechanicalAnalysis.CSA + "" },
+        { label: "d1", value: r.AHA.MechanicalAnalysis.D1 + "mm" },
+        { label: "d2", value: r.AHA.MechanicalAnalysis.D2 + "mm" },
+        { label: "d3", value: r.AHA.MechanicalAnalysis.D3 + "mm" },
+        { label: "y", value: r.AHA.MechanicalAnalysis.Y + "mm" },
+        { label: "α", value: r.AHA.MechanicalAnalysis.Alpha + "deg" },
+        { label: "θ", value: r.AHA.MechanicalAnalysis.Theta + "deg" },
       ])
       setHipGeometry([
-        { label: "颈皮质宽度", value: 0 },
-        { label: "颈皮质比率", value: 0 },
-        { label: "距骨皮质宽度", value: "" },
-        { label: "距骨皮质比率", value: "" },
-        { label: "股骨干皮质宽度", value: "" },
-        { label: "股骨干皮质比率", value: "" },
-        { label: "股骨干与颈之间角度", value: r.AHA.MechanicalAnalysis.Theta },
-        { label: "股骨颈最小宽度", value: "" },
+        {
+          label: "颈皮质宽度",
+          value: r.AHA.HipGeometry
+            ? r.AHA.HipGeometry.NeckCorticalBoneWidth + ""
+            : "",
+        },
+        {
+          label: "颈皮质比率",
+          value: r.AHA.HipGeometry
+            ? r.AHA.HipGeometry.NeckCorticalBoneRatio + ""
+            : "",
+        },
+        {
+          label: "股骨干皮质宽度",
+          value: r.AHA.HipGeometry
+            ? r.AHA.HipGeometry.ShaftCorticalBoneWidth + "mm"
+            : "",
+        },
+        {
+          label: "股骨干皮质比率",
+          value: r.AHA.HipGeometry
+            ? r.AHA.HipGeometry.ShaftCorticalBoneRatio + "%"
+            : "",
+        },
+        {
+          label: "股骨干与颈之间角度",
+          value: r.AHA.MechanicalAnalysis.Theta + "deg",
+        },
+        { label: "股骨颈最小宽度", value: r.AHA.FemoralNeckMinWidth + "mm" },
       ])
     }
   }, [result, currentScanId])
+
   return (
     <div className={style.main}>
       <div className={style.compare}>
@@ -182,6 +153,9 @@ export const AHA: FC<{}> = () => {
             if ((arm.value < max && arm.value > min) || v === arm.value) {
               isExited = true
             } else {
+              isExited = false
+            }
+            if (!r || !r.AHA) {
               isExited = false
             }
             let position = (arm.value > v ? arm.value - v : arm.value) * 10
@@ -237,9 +211,12 @@ export const AHA: FC<{}> = () => {
             </div>
           </div>
         </div>
-        <div className={csn(style.group, "flex a-center")}>
+        <div className={csn(style.group, "flex")}>
           <div className={style.itemBox}>
-            <div className={style.title}>强度指数：20</div>
+            <div className={style.title}>
+              强度指数：
+              {(r && r.AHA && r.AHA.MechanicalAnalysis?.MechanicalIndex) || 0}
+            </div>
             <div className={csn(style.subItem)}>
               {mechanicalAnalysis.map((v, i) => {
                 return (

@@ -17,7 +17,7 @@ Project("{6EC3EE1D-3C4E-46DD-8F32-0CC8E7565705}") = "HQLHKTLibrary", "HQLHKTLibr
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BMDApp", "BMDApp\BMDApp.csproj", "{1885F899-4117-45BA-A8D4-3DFCDF55F20C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HQLCache", "HQLCache\HQLCache.csproj", "{D51BA725-910D-4AD2-BAF8-62B2D761FB58}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "HQLCache", "HQLCache\HQLCache.csproj", "{D51BA725-910D-4AD2-BAF8-62B2D761FB58}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

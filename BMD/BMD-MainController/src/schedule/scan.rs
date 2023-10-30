@@ -1,0 +1,876 @@
+use crate::controller::bmd_control::{CmdResp, RowScanFinished, ScanResult};
+use crate::device::bmd_device::UpperCmdMsg;
+use crate::device::GrpcRequest;
+use crate::hw_comm::bmd_frames::motor::Direction;
+use crate::hw_comm::bmd_frames::{detector, motor, HwResp, RespFlag, RpConnError};
+use crate::hw_comm::{
+    bmd_frames, AdvancedDetectorOperations, AdvancedMotorOperations, AdvancedTubeOperations,
+    DetectorRawInstructions, MotorEvents, MotorRawInstructions, PowerEvents, PowerRawInstructions,
+    TubeEvents, TubeRawInstructions, DETECTOR_LENGTH,
+};
+use async_trait::async_trait;
+use std::io::Read;
+
+use bytes::{BufMut, Bytes, BytesMut};
+
+use std::sync::Arc;
+use std::time::Duration;
+use tokio::sync::{broadcast, mpsc, Mutex};
+use tokio::time;
+use tokio_stream::wrappers::BroadcastStream;
+use tokio_stream::StreamExt;
+
+pub struct ScanScheduler {
+    grpc_req_tx: mpsc::Sender<GrpcRequest>,
+    grpc_req_rx: mpsc::Receiver<GrpcRequest>,
+    upper_cmd_tx: mpsc::Sender<UpperCmdMsg>,
+    event_broadcast_tx: broadcast::Sender<HwResp>,
+    data_broadcast_tx: broadcast::Sender<HwResp>,
+    pause_scan_tx: broadcast::Sender<()>,
+    pause_scan_rx: broadcast::Receiver<()>,
+    resume_scan_tx: broadcast::Sender<()>,
+    resume_scan_rx: broadcast::Receiver<()>,
+    stop_scan_tx: broadcast::Sender<()>,
+    stop_scan_rx: broadcast::Receiver<()>,
+    scan_state: Arc<Mutex<ScanState>>,
+    row_scan_result_tx: broadcast::Sender<RowScanFinished>,
+    row_scan_result_rx: broadcast::Receiver<RowScanFinished>,
+    scan_result_tx: broadcast::Sender<ScanResult>,
+    scan_result_rx: broadcast::Receiver<ScanResult>,
+    data_buff: Arc<Mutex<BytesMut>>,
+    scan_state_tx: broadcast::Sender<ScanState>,
+    scan_state_rx: broadcast::Receiver<ScanState>,
+}
+
+impl ScanScheduler {
+    pub fn new(
+        upper_cmd_tx: mpsc::Sender<UpperCmdMsg>,
+        event_broadcast_tx: broadcast::Sender<HwResp>,
+        data_broadcast_tx: broadcast::Sender<HwResp>,
+    ) -> Self {
+        let (grpc_req_tx, grpc_req_rx) = mpsc::channel(8);
+        let (pause_scan_tx, pause_scan_rx) = broadcast::channel(2);
+        let (resume_scan_tx, resume_scan_rx) = broadcast::channel(2);
+        let (stop_scan_tx, stop_scan_rx) = broadcast::channel(2);
+        let (row_scan_result_tx, row_scan_result_rx) = broadcast::channel(2);
+        let (scan_result_tx, scan_result_rx) = broadcast::channel(2);
+        let (scan_state_tx, scan_state_rx) = broadcast::channel(2);
+        Self {
+            grpc_req_tx,
+            grpc_req_rx,
+            upper_cmd_tx,
+            event_broadcast_tx,
+            data_broadcast_tx,
+            pause_scan_tx,
+            pause_scan_rx,
+            resume_scan_tx,
+            resume_scan_rx,
+            stop_scan_tx,
+            stop_scan_rx,
+            scan_state: Arc::new(Mutex::new(ScanState::Idle)),
+            row_scan_result_tx,
+            row_scan_result_rx,
+            scan_result_tx,
+            scan_result_rx,
+            data_buff: Arc::new(Mutex::new(BytesMut::new())),
+            scan_state_tx,
+            scan_state_rx,
+        }
+    }
+
+    pub fn get_grpc_req_tx(&self) -> mpsc::Sender<GrpcRequest> {
+        self.grpc_req_tx.clone()
+    }
+
+    pub fn get_scan_state_tx(&self) -> broadcast::Sender<ScanState> {
+        self.scan_state_tx.clone()
+    }
+
+    pub fn get_row_scan_result_tx(&self) -> broadcast::Sender<RowScanFinished> {
+        self.row_scan_result_tx.clone()
+    }
+
+    pub fn get_scan_result_tx(&self) -> broadcast::Sender<ScanResult> {
+        self.scan_result_tx.clone()
+    }
+
+    pub async fn get_scan_data_tx(&self) -> broadcast::Sender<Bytes> {
+        let data = self.data_broadcast_tx.subscribe();
+        let mut resp_stream = BroadcastStream::new(data);
+        let (tx, mut rx) = broadcast::channel::<Bytes>(2);
+        let tx_clone = tx.clone();
+        let buff = self.data_buff.clone();
+        tokio::spawn(async move { while rx.recv().await.is_ok() {} });
+        // only send data when we are in scan/paused progress
+        tokio::spawn(async move {
+            // let mut buff = BytesMut::new();
+            while let Some(v) = resp_stream.next().await {
+                match v {
+                    Ok(resp) => {
+                        let flag: Result<bmd_frames::RespFlag, RpConnError> = resp.flag.try_into();
+                        match flag {
+                            Ok(ff) => match ff {
+                                RespFlag::StreamEnd => {
+                                    buff.lock().await.extend_from_slice(resp.data.as_ref());
+                                    let r = tx.send(
+                                        buff.lock()
+                                            .await
+                                            .split_to(buff.lock().await.len())
+                                            .freeze(),
+                                    );
+                                    if r.is_err() {
+                                        break;
+                                    }
+                                }
+                                RespFlag::EventOrStream => {
+                                    buff.lock().await.extend_from_slice(resp.data.as_ref());
+                                }
+                                _ => {
+                                    log::warn!("not a data resp, something is wrong, fix-me");
+                                }
+                            },
+                            Err(e) => {
+                                log::warn!("resp flag error for data resp, something is wrong");
+                            }
+                        }
+                    }
+                    Err(e) => {
+                        log::warn!("broadcast error in data stream, which should be avoid");
+                    }
+                }
+            }
+        });
+
+        tx_clone
+    }
+
+    pub async fn serve(mut self) -> anyhow::Result<()> {
+        tokio::spawn(async move {
+            tokio::join!(
+                async move { while (self.pause_scan_rx.recv().await).is_ok() {} },
+                async move { while (self.stop_scan_rx.recv().await).is_ok() {} },
+                async move { while (self.resume_scan_rx.recv().await).is_ok() {} },
+                async move { while (self.row_scan_result_rx.recv().await).is_ok() {} },
+                async move { while (self.scan_result_rx.recv().await).is_ok() {} },
+                async move { while self.scan_state_rx.recv().await.is_ok() {} },
+            );
+        });
+
+        while let Some(grpc_req) = self.grpc_req_rx.recv().await {
+            match grpc_req {
+                GrpcRequest::TableMove {
+                    position,
+                    speed,
+                    resp_tx,
+                } => {
+                    log::info!("get set Y motor speed and position request");
+                    let r = tokio::select! {
+                        v = self.upper_cmd_tx.set_motor_speed(speed, Direction::Y) => v,
+                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set y motor speed timeout".to_string()})
+                    };
+                    if let Err(e) = r {
+                        log::error!("set Y motor speed failed with error: {}", e.msg);
+                        resp_tx.send(e.into()).unwrap();
+                        continue;
+                    }
+
+                    let r0 = tokio::select! {
+                        v = self.upper_cmd_tx.set_motor_position(position, Direction::Y) => v,
+                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set y position timeout".to_string()})
+                    };
+                    match r0 {
+                        Ok(_) => {
+                            log::info!("set Y motor position and speed success");
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("set Y motor position failed with error: {}", e.msg);
+                            resp_tx.send(e.into()).unwrap();
+                        }
+                    }
+                }
+                GrpcRequest::TableStop { resp_tx } => {
+                    log::info!("get stop Y motor request");
+                    let r = tokio::select! {
+                        v = self.upper_cmd_tx.set_motor_speed(0.0, Direction::Y) => v,
+                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set y motor speed timeout".to_string()})
+                    };
+                    match r {
+                        Ok(_) => {
+                            log::info!("stop Y motor command send success");
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("stop Y motor command send failed with error: {}", e.msg);
+                            resp_tx.send(().into()).unwrap();
+                        }
+                    }
+                }
+                GrpcRequest::ArmMove {
+                    position,
+                    speed,
+                    resp_tx,
+                } => {
+                    log::info!("get set X motor speed and position request");
+                    let r = tokio::select! {
+                        v = self.upper_cmd_tx.set_motor_speed(speed, Direction::X) => v,
+                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set x motor speed timeout".to_string()})
+                    };
+                    if let Err(e) = r {
+                        log::error!("set X motor speed failed with error: {}", e.msg);
+                        resp_tx.send(e.into()).unwrap();
+                        continue;
+                    }
+
+                    let r1 = tokio::select! {
+                        v = self.upper_cmd_tx.set_motor_position(position, Direction::X) => v,
+                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set x motor position timeout".to_string()})
+                    };
+                    match r1 {
+                        Ok(_) => {
+                            log::info!("set X motor position and speed success");
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("set X motor position failed with error: {}", e.msg);
+                            resp_tx.send(e.into()).unwrap();
+                        }
+                    }
+                }
+                GrpcRequest::ArmStop { resp_tx } => {
+                    log::info!("get stop X motor request");
+                    let r = tokio::select! {
+                        v = self.upper_cmd_tx.set_motor_speed(0.0, Direction::X) => v,
+                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "timeout".to_string()})
+                    };
+                    match r {
+                        Ok(_) => {
+                            log::info!("stop X motor command send success");
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("stop X motor command send failed with error: {}", e.msg);
+                            resp_tx.send(e.into()).unwrap();
+                        }
+                    }
+                }
+                GrpcRequest::TubeStartExp {
+                    voltage,
+                    current,
+                    resp_tx,
+                } => {}
+                GrpcRequest::TubeStopExp { resp_tx } => {
+                    log::info!("get stop x-ray request");
+                    let r = tokio::select! {
+                        v = self.upper_cmd_tx.set_x_ray_on_off(false) => v,
+                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "stop x-ray timeout".to_string()})
+                    };
+                    match r {
+                        Ok(_) => {
+                            log::info!("stop x-ray send success");
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("{}", format!("stop x-ray failed with error: {}", e.msg));
+                            if resp_tx.send(e.into()).is_err() {
+                                log::error!("send resp failed, rx dropped")
+                            }
+                        }
+                    }
+                }
+                GrpcRequest::BeamOpen { .. } => {}
+                GrpcRequest::BeamClose { .. } => {}
+                GrpcRequest::StartScan {
+                    width,
+                    length,
+                    voltage,
+                    current,
+                    speed,
+                    row_gap,
+                    scan_id,
+                    resp_tx,
+                } => {
+                    log::info!("get start scan request: with--{width}, length--{length}, voltage--{voltage}, current--{current}\n\t\
+                        speed--{speed}, row_gap--{row_gap}, scan_id--{scan_id}");
+                    // do not start scan if we are in scanning state
+                    if self.scan_state.lock().await.is_scanning() {
+                        resp_tx
+                            .send(CmdResp {
+                                code: -1,
+                                desc: "already in scan state, unable to start new scan".to_string(),
+                            })
+                            .unwrap();
+                        continue;
+                    }
+                    // response to request
+                    resp_tx
+                        .send(CmdResp {
+                            code: 0,
+                            desc: "success".to_string(),
+                        })
+                        .unwrap();
+
+                    // start a new scan progress
+                    let upper_cmd_tx = self.upper_cmd_tx.clone();
+                    let event_broadcast_tx = self.event_broadcast_tx.clone();
+                    let row_scan_result_tx = self.row_scan_result_tx.clone();
+                    let scan_result_tx = self.scan_result_tx.clone();
+                    let pause_rx = self.pause_scan_tx.subscribe();
+                    let stop_rx = self.stop_scan_tx.subscribe();
+                    let resume_rx = self.resume_scan_tx.subscribe();
+                    // let (state_tx, state_rx) = mpsc::channel::<ScanState>(2);
+                    let state_clone = self.scan_state.clone();
+                    // subscribe tube fail event, abort scan if received
+                    let scan_result_tx2 = self.scan_result_tx.clone();
+                    let state_tx = self.scan_state_tx.clone();
+                    let state_rx = self.scan_state_tx.subscribe();
+                    let state_tx2 = self.scan_state_tx.clone();
+                    let tube_disconnected_stream = self
+                        .event_broadcast_tx
+                        .tube_disconnected_event()
+                        .map(|e| ());
+                    let tube_runtime_error = self
+                        .event_broadcast_tx
+                        .tube_runtime_error_event()
+                        .map(|e| ());
+                    let tube_fatal_stream =
+                        self.event_broadcast_tx.tube_fatal_error_event().map(|e| ());
+                    let emergency_stop_stream =
+                        self.event_broadcast_tx.emergency_stop_event().map(|e| ());
+                    let mut error_stream = tube_runtime_error
+                        .merge(tube_fatal_stream)
+                        .merge(tube_disconnected_stream)
+                        .merge(emergency_stop_stream);
+                    let scan_id_clone = scan_id.clone();
+                    let upper_cmd_tx2 = self.upper_cmd_tx.clone();
+                    let buff = self.data_buff.clone();
+
+                    tokio::spawn(async move {
+                        tokio::select! {
+                            _ = ScanScheduler::do_scan(
+                                width, length, voltage, current, speed, row_gap, scan_id, upper_cmd_tx, event_broadcast_tx,
+                                    row_scan_result_tx, scan_result_tx, pause_rx, stop_rx, resume_rx, state_tx, state_rx, state_clone, buff) => {},
+                            // if fatal error happened during scan, need to stop scan
+                            _ = error_stream.next() => {
+                                // stop move
+                                let _ = upper_cmd_tx2.set_motor_speed(0.0, Direction::X).await;
+
+                                // stop tube
+                                let _ = upper_cmd_tx2.set_x_ray_on_off(false).await;
+
+                                // stop detector
+                                let _ = upper_cmd_tx2.stop_acquisition().await;
+
+                                // scan state to idle
+                                state_tx2.send(ScanState::Idle).unwrap();
+
+                                // send scan result
+                                scan_result_tx2.send(ScanResult{scan_id: scan_id_clone, code: -1}).unwrap();
+                            }
+                        }
+                    });
+                }
+                GrpcRequest::PauseScan { resp_tx } => {
+                    log::info!("get pause scan request");
+                    self.pause_scan_tx.send(()).unwrap();
+                    resp_tx.send(().into()).unwrap();
+                }
+                GrpcRequest::ResumeScan { resp_tx } => {
+                    log::info!("get resume scan request");
+                    self.resume_scan_tx.send(()).unwrap();
+                    resp_tx.send(().into()).unwrap();
+                }
+                GrpcRequest::StopScan { resp_tx } => {
+                    log::info!("get stop scan request");
+                    self.stop_scan_tx.send(()).unwrap();
+                    resp_tx.send(().into()).unwrap();
+                }
+                _ => {}
+            }
+        }
+
+        Ok(())
+    }
+
+    async fn send_row_scan_result(
+        tx: &broadcast::Sender<RowScanFinished>,
+        result: Result<(), RpConnError>,
+        scan_id: &str,
+    ) {
+        match result {
+            Ok(_) => {
+                tx.send(RowScanFinished {
+                    scan_id: scan_id.to_string(),
+                    code: 0,
+                    arm_start_pos: 0.0,
+                    arm_end_pos: 0.0,
+                    table_pos: 0.0,
+                    desc: "row scan success".to_string(),
+                })
+                .unwrap();
+            }
+            Err(e) => {
+                tx.send(RowScanFinished {
+                    scan_id: scan_id.to_string(),
+                    code: -1,
+                    arm_start_pos: 0.0,
+                    arm_end_pos: 0.0,
+                    table_pos: 0.0,
+                    desc: e.msg,
+                })
+                .unwrap();
+            }
+        }
+    }
+
+    fn create_scan_plan(
+        init_x: f32,
+        inti_y: f32,
+        width: f32,
+        length: f32,
+        row_gap: f32,
+        x_speed: f32,
+        y_speed: f32,
+    ) -> Vec<RowScanPlan> {
+        let mut plan: Vec<RowScanPlan> = Vec::new();
+        let mut left_scan_length = length;
+        let row_middle_x = init_x;
+        let mut row_middle_y = inti_y;
+        let mut index = 0;
+        while left_scan_length > 0.0 {
+            let sign = match index % 2 == 0 {
+                true => -1.0,
+                false => 1.0,
+            };
+            let x_start_pos = row_middle_x + width / 2.0 * (-sign);
+            let x_end_pos = row_middle_x + width / 2.0 * (sign);
+            let x_speed = sign * x_speed.abs();
+            let y_pos = row_middle_y;
+            plan.push(RowScanPlan {
+                x_start_pos,
+                x_end_pos,
+                x_speed,
+                y_pos,
+                y_speed,
+            });
+
+            left_scan_length -= (DETECTOR_LENGTH - row_gap);
+            row_middle_y += (DETECTOR_LENGTH - row_gap);
+            index += 1;
+        }
+        plan
+    }
+
+    async fn do_scan(
+        width: f32,
+        length: f32,
+        voltage: f32,
+        current: f32,
+        speed: f32,
+        row_gap: f32,
+        scan_id: String,
+        upper_cmd_tx: mpsc::Sender<UpperCmdMsg>,
+        event_broadcast_tx: broadcast::Sender<HwResp>,
+        row_scan_result_tx: broadcast::Sender<RowScanFinished>,
+        scan_result_tx: broadcast::Sender<ScanResult>,
+        mut pause_rx: broadcast::Receiver<()>,
+        mut stop_rx: broadcast::Receiver<()>,
+        mut resume_rx: broadcast::Receiver<()>,
+        state_tx: broadcast::Sender<ScanState>,
+        mut state_rx: broadcast::Receiver<ScanState>,
+        state_clone: Arc<Mutex<ScanState>>,
+        buff: Arc<Mutex<BytesMut>>,
+    ) {
+        tokio::join!(
+            async move {
+                while let Ok(s) = state_rx.recv().await {
+                    *state_clone.lock().await = s;
+                }
+            },
+            async move {
+                log::info!("==== scan start ====");
+                state_tx.send(ScanState::Scanning).unwrap();
+                time::sleep(Duration::from_millis(50)).await;
+
+                // prepare detectors
+                let r = upper_cmd_tx.prepare_detector(1000.0, 1.0, 700.0).await;
+                if r.is_err() {
+                    log::error!(
+                        "{}",
+                        format!(
+                            "failed start scan, prepare detector failed: {}",
+                            r.err().unwrap()
+                        )
+                    );
+                    scan_result_tx
+                        .send(ScanResult {
+                            scan_id,
+                            code: -1001,
+                        })
+                        .unwrap();
+                    return;
+                }
+
+                // create scan plans
+                let curr_x_pos_result = upper_cmd_tx.get_motor_pos_speed(Direction::X).await;
+                if curr_x_pos_result.is_err() {
+                    scan_result_tx
+                        .send(ScanResult {
+                            scan_id,
+                            code: -1002,
+                        })
+                        .unwrap();
+                    return;
+                }
+                let curr_x_pos = curr_x_pos_result.unwrap().0;
+
+                let curr_y_pos_result = upper_cmd_tx.get_motor_pos_speed(Direction::Y).await;
+                if curr_y_pos_result.is_err() {
+                    scan_result_tx
+                        .send(ScanResult {
+                            scan_id,
+                            code: -1003,
+                        })
+                        .unwrap();
+                    return;
+                }
+                let curr_y_pos = curr_y_pos_result.unwrap().0;
+
+                let plans = ScanScheduler::create_scan_plan(
+                    curr_x_pos, curr_y_pos, width, length, row_gap, speed, 100.0,
+                );
+
+                let mut scan_result_code = 0;
+                // iterate over plans, every plan is a row scan
+                for plan in plans {
+                    // move and wait x to target position
+                    let r1 = plan
+                        .move_to_x_start(&upper_cmd_tx, &event_broadcast_tx)
+                        .await;
+                    if r1.is_err() {
+                        ScanScheduler::send_row_scan_result(&row_scan_result_tx, r1, &scan_id)
+                            .await;
+                        scan_result_code = -1004;
+                        break;
+                    }
+
+                    // move and wait y to target position
+                    let r2 = plan.move_to_y_pos(&upper_cmd_tx, &event_broadcast_tx).await;
+                    if r2.is_err() {
+                        ScanScheduler::send_row_scan_result(&row_scan_result_tx, r2, &scan_id)
+                            .await;
+                        scan_result_code = -1005;
+                        break;
+                    }
+
+                    // set tube voltage and current, tube exposure, turn on if it is off
+                    let r3 = upper_cmd_tx
+                        .x_ray_on_and_wait_stable(voltage, current)
+                        .await;
+                    if r3.is_err() {
+                        ScanScheduler::send_row_scan_result(&row_scan_result_tx, r3, &scan_id)
+                            .await;
+                        scan_result_code = -1006;
+                        break;
+                    }
+
+                    // detector on
+                    let r4 = upper_cmd_tx.set_detector_start(2000).await;
+                    if r4.is_err() {
+                        ScanScheduler::send_row_scan_result(&row_scan_result_tx, r4, &scan_id)
+                            .await;
+                        scan_result_code = -1007;
+                        break;
+                    }
+
+                    // move to x end (the actual scan progress),
+                    // need to stop this progress if stop event received
+                    tokio::select! {
+                        v = plan.move_to_x_end(&upper_cmd_tx, &event_broadcast_tx) => {},
+                        _ = stop_rx.recv() => {
+                            // stop x move
+                            let _ = upper_cmd_tx.set_motor_speed(0.0, Direction::X).await;
+                            // send row scan result
+                            ScanScheduler::send_row_scan_result(
+                                &row_scan_result_tx,
+                                Err(RpConnError{code: -1, msg: "row scan aborted by stop scan".to_string()}),
+                                &scan_id,
+                            )
+                            .await;
+                            break;
+                        }
+                    }
+                    if let Err(e) = plan.move_to_x_end(&upper_cmd_tx, &event_broadcast_tx).await {
+                        ScanScheduler::send_row_scan_result(
+                            &row_scan_result_tx,
+                            Result::Err(e),
+                            &scan_id,
+                        )
+                        .await;
+                        scan_result_code = -1008;
+                        break;
+                    }
+
+                    // detector off
+                    if let Err(e) = upper_cmd_tx.stop_acquisition().await {
+                        ScanScheduler::send_row_scan_result(
+                            &row_scan_result_tx,
+                            Result::Err(e),
+                            &scan_id,
+                        )
+                        .await;
+                        scan_result_code = -1009;
+                        break;
+                    }
+
+                    // send row scan finished event
+                    time::sleep(Duration::from_millis(10)).await;
+                    ScanScheduler::send_row_scan_result(
+                        &row_scan_result_tx,
+                        Result::Ok(()),
+                        &scan_id,
+                    )
+                    .await;
+                    // clear cached scan data to make sure no last row data is used
+                    buff.lock().await.clear();
+
+                    // check if paused or stop, if stop, break scan; if pause, wait resume or stop
+                    // if nothing got after 50ms, continue next scan
+                    tokio::select! {
+                        _ = pause_rx.recv() => {
+                            state_tx.send(ScanState::Paused).unwrap();
+                            // when paused, wait for resume or stop event to continue
+                            tokio::select! {
+                                _ = resume_rx.recv() => {
+                                    state_tx.send(ScanState::Scanning).unwrap();
+                                    continue;
+                                },
+                                _ = stop_rx.recv() => {break;}
+                            }
+                        },
+                        _ = stop_rx.recv() => {
+                            break;
+                        },
+                        _ = resume_rx.recv() => {continue},
+                        _ = time::sleep(Duration::from_millis(50)) => {continue},
+                    }
+                }
+                // when all row scan plan finished (possible success or failed), send scan finished event
+                // make sure tube and detector are turned off
+                let _ = upper_cmd_tx.set_x_ray_on_off(false).await;
+                let _ = upper_cmd_tx.stop_acquisition().await;
+
+                state_tx.send(ScanState::Idle).unwrap();
+                time::sleep(Duration::from_millis(50)).await;
+                scan_result_tx
+                    .send(ScanResult {
+                        code: scan_result_code,
+                        scan_id,
+                    })
+                    .unwrap();
+            }
+        );
+    }
+}
+
+struct RowScanPlan {
+    x_start_pos: f32,
+    x_end_pos: f32,
+    x_speed: f32,
+    y_pos: f32,
+    y_speed: f32,
+}
+
+impl RowScanPlan {
+    pub async fn move_to_x_start(
+        &self,
+        tx: &mpsc::Sender<UpperCmdMsg>,
+        event: &broadcast::Sender<HwResp>,
+    ) -> Result<(), RpConnError> {
+        tx.move_x_motor_and_wait(self.x_start_pos, self.x_speed, event.clone())
+            .await
+    }
+
+    pub async fn move_to_x_end(
+        &self,
+        tx: &mpsc::Sender<UpperCmdMsg>,
+        event: &broadcast::Sender<HwResp>,
+    ) -> Result<(), RpConnError> {
+        tx.move_x_motor_and_wait(self.x_end_pos, self.x_speed, event.clone())
+            .await
+    }
+
+    pub async fn move_to_y_pos(
+        &self,
+        tx: &mpsc::Sender<UpperCmdMsg>,
+        event: &broadcast::Sender<HwResp>,
+    ) -> Result<(), RpConnError> {
+        tx.move_y_motor_and_wait(self.y_pos, self.y_speed, event.clone())
+            .await
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum ScanState {
+    Idle,
+    Scanning,
+    Paused,
+}
+
+impl ToString for ScanState {
+    fn to_string(&self) -> String {
+        match self {
+            ScanState::Idle => "idle".to_string(),
+            ScanState::Scanning => "scanning".to_string(),
+            ScanState::Paused => "paused".to_string(),
+        }
+    }
+}
+
+impl ScanState {
+    pub fn is_scanning(&self) -> bool {
+        !matches!(self, ScanState::Idle)
+    }
+}
+
+#[async_trait]
+impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
+    async fn move_x_motor_and_wait(
+        &self,
+        pos: f32,
+        speed: f32,
+        event: broadcast::Sender<HwResp>,
+    ) -> Result<(), RpConnError> {
+        let mut reached_stream = event.get_x_position_reached_event();
+        let mut unreachable_stream = event.get_x_position_unreachable_event();
+        let mut torque_too_high = event.get_x_torque_too_high_event();
+        let mut disconnect = event.get_x_disconnect_event();
+        let mut fault = event.get_x_fault_event();
+
+        self.set_motor_position(pos, Direction::X).await?;
+        self.set_motor_speed(speed, Direction::X).await?;
+        tokio::select! {
+            _ = reached_stream.next() => {
+                Ok(())
+            },
+            _ = unreachable_stream.next() => {
+                Err(RpConnError{code: -1, msg: "x position unreachable".to_string()})
+            },
+            _ = torque_too_high.next() => {
+                Err(RpConnError{code: -1, msg: "x torque too high".to_string()})
+            },
+            _ = disconnect.next() => {
+                Err(RpConnError{code: -1, msg: "x disconnected".to_string()})
+            },
+            _ = fault.next() => {
+                Err(RpConnError{code: -1, msg: "x fault".to_string()})
+            }
+        }
+    }
+
+    async fn move_y_motor_and_wait(
+        &self,
+        pos: f32,
+        speed: f32,
+        event: broadcast::Sender<HwResp>,
+    ) -> Result<(), RpConnError> {
+        let mut reached_stream = event.get_y_position_reached_event();
+        let mut unreachable_stream = event.get_y_position_unreachable_event();
+        let mut torque_too_high = event.get_y_torque_too_high_event();
+        let mut disconnect = event.get_y_disconnect_event();
+        let mut fault = event.get_y_fault_event();
+
+        self.set_motor_position(pos, Direction::Y).await?;
+        self.set_motor_speed(speed, Direction::Y).await?;
+        tokio::select! {
+            _ = reached_stream.next() => {
+                Ok(())
+            },
+            _ = unreachable_stream.next() => {
+                Err(RpConnError{code: -1, msg: "y position unreachable".to_string()})
+            },
+            _ = torque_too_high.next() => {
+                Err(RpConnError{code: -1, msg: "y torque too high".to_string()})
+            },
+            _ = disconnect.next() => {
+                Err(RpConnError{code: -1, msg: "y disconnected".to_string()})
+            },
+            _ = fault.next() => {
+                Err(RpConnError{code: -1, msg: "y fault".to_string()})
+            }
+        }
+    }
+}
+
+#[async_trait]
+impl AdvancedTubeOperations for mpsc::Sender<UpperCmdMsg> {
+    async fn wait_tube_stable(
+        &self,
+        target_voltage: f32,
+        target_current: f32,
+    ) -> Result<(), RpConnError> {
+        let check = async {
+            loop {
+                if let Ok(s) = self.get_tube_state().await {
+                    let voltage_ok = (s.voltage - target_voltage).abs() < 0.01;
+                    let current_ok = (s.current - target_current).abs() < 0.01;
+                    if voltage_ok && current_ok {
+                        return;
+                    }
+                }
+
+                time::sleep(Duration::from_millis(100)).await;
+            }
+        };
+
+        tokio::select! {
+            _ = check => {Ok(())},
+            _ = time::sleep(Duration::from_secs(2)) => {
+                return Err(RpConnError{code: -601, msg: "wait tube reach target voltage and current timeout".to_string()})
+            }
+        }
+    }
+
+    async fn x_ray_on_and_wait_stable(
+        &self,
+        target_voltage: f32,
+        target_current: f32,
+    ) -> Result<(), RpConnError> {
+        // check state first, if already satisfied, just return
+        if let Ok(s) = self.get_tube_state().await {
+            let voltage_ok = (s.voltage - target_voltage).abs() < 0.01;
+            let current_ok = (s.current - target_current).abs() < 0.01;
+            if voltage_ok && current_ok {
+                return Ok(());
+            }
+        }
+
+        self.set_tube_voltage_current(target_voltage, target_current)
+            .await?;
+        self.wait_tube_stable(target_voltage, target_current).await
+    }
+}
+
+#[async_trait]
+impl AdvancedDetectorOperations for mpsc::Sender<UpperCmdMsg> {
+    async fn prepare_detector(
+        &self,
+        sum_time: f32,
+        dead_time: f32,
+        high_voltage: f32,
+    ) -> Result<(), RpConnError> {
+        self.set_detector_sum_time(sum_time).await?;
+        self.set_detector_dead_time(dead_time).await?;
+        self.set_detector_high_voltage(high_voltage).await?;
+        self.set_detector_enabled_bins(detector::SetEnabledBins {
+            bin0: true,
+            bin1: true,
+            bin2: true,
+            bin3: true,
+            bin4: false,
+        })
+        .await?;
+
+        Ok(())
+    }
+}

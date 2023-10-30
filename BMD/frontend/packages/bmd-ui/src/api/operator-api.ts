@@ -2,6 +2,7 @@ import { operatorItemSchema, operatorListSchema } from "@schema/operator/operato
 import { Zodios, makeApi, makeEndpoint } from "@zodios/core";
 import { z } from "zod";
 import { RedirectToLoginPlugin } from "./redirect-to-login-plugin";
+import { dBFilterSchema } from "./db-filter";
 
 const getOperatorListEndPoint = makeEndpoint({
   method: "get",
@@ -23,12 +24,38 @@ const addOperatorEndPoint = makeEndpoint({
   parameters: [{ name: "addOperator", type: "Body", schema: operatorItemSchema }],
   response: z.any(),
 })
-
+const editOperatorEndPoint = makeEndpoint({
+  method: "put",
+  alias: "editOperator",
+  path: "/api/Operator",
+  parameters: [{ name: "addOperator", type: "Body", schema: operatorItemSchema }],
+  response: z.any(),
+})
+const operatorFilterEndPoint = makeEndpoint({
+  method: "post",
+  alias: "filterOperator",
+  path: "/api/Operator/filter",
+  parameters: [{ name: "addOperator", type: "Body", schema: dBFilterSchema }],
+  response: z.object({
+    totalCount: z.number(),
+    totalPage: z.number(),
+    value: z.array(operatorItemSchema).nullable()
+  }),
+})
+const deleteOperatorEndPoint = makeEndpoint({
+  method: "delete",
+  alias: "deleteOperator",
+  path: "/api/Operator/:id",
+  response: z.any(),
+})
 
 const operatorApi = makeApi([
   getOperatorListEndPoint,
   getOperatorEndPoint,
-  addOperatorEndPoint
+  addOperatorEndPoint,
+  editOperatorEndPoint,
+  operatorFilterEndPoint,
+  deleteOperatorEndPoint
 ])
 
 export const operatorApiClient = new Zodios(operatorApi)

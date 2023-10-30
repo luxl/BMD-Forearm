@@ -132,18 +132,25 @@ export const SmallAnimalRoiSchema = z
 export const OrthopedicKneeRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["orthopedic-knee-roi"]),
+    Rect: z.array(Point)
   })
   .extend(_RoiBase.shape)
 
 export const OrthopedicHipRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["orthopedic-hip-roi"]),
+    StandardGruen: z.array(Point),
+    EnhancedGruen: z.array(Point),
   })
   .extend(_RoiBase.shape)
 
 export const LateralSpineRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["lateral-spine-roi"]),
+    B1: z.array(Point),
+    B2: z.array(Point),
+    B3: z.array(Point),
+    B4: z.array(Point),
   })
   .extend(_RoiBase.shape)
 
@@ -156,6 +163,7 @@ export const KidRoiSchema = z
 export const HandRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["hand-roi"]),
+    All: z.array(Point),
   })
   .extend(_RoiBase.shape)
 
@@ -187,6 +195,7 @@ export const ForearmRoiSchema = z
     UdDividingLine: StraightLine,
     Rect33: Rectangle,
     Rect33DividingLine: StraightLine,
+    LOR: z.string(),
   })
   .extend(_RoiBase.shape)
 

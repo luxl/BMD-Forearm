@@ -36,17 +36,46 @@ interface SignalrStream<T> {
   subscribe(subscriber: IStreamSubscriber<T>): Unsubscribable
 }
 
-const deviceStatusSchema = z.object({
+const MotorStatus = z.object({
+  State: z.enum(["disconnected", "connected", "fault"]),
   TablePosition: z.number(),
   TableSpeed: z.number(),
-  ArmPosition: z.number(),
-  ArmSpeed: z.number(),
+})
+
+const TubeStatus = z.object({
+  State: z.enum(["disconnected", "hang_up", "querying_param", "ok", "unknown"]),
   IsTubeOn: z.boolean(),
   TubeVoltage: z.number(),
   TubeCurrent: z.number(),
-  IsBeamLimiterOn: z.boolean(),
-  IsScanning: z.boolean(),
-  IsEmergencyStop: z.boolean(),
+  Temperature: z.number(),
+})
+
+const ScanStatus = z.object({
+  State: z.enum(["idle", "scanning", "paused"]),
+})
+
+const MachineStatus = z.object({
+  MachineState: z
+    .enum(["not_init", "self_checking", "normal", "emergency_stop"])
+    .or(z.string()),
+})
+
+const deviceStatusSchema = z.object({
+  // TablePosition: z.number(),
+  // TableSpeed: z.number(),
+  // ArmPosition: z.number(),
+  // ArmSpeed: z.number(),
+  // IsTubeOn: z.boolean(),
+  // TubeVoltage: z.number(),
+  // TubeCurrent: z.number(),
+  // IsBeamLimiterOn: z.boolean(),
+  // IsScanning: z.boolean(),
+  // IsEmergencyStop: z.boolean(),
+  Machine: MachineStatus.nullable(),
+  Arm: MotorStatus.nullable(),
+  Table: MotorStatus.nullable(),
+  Tube: TubeStatus.nullable(),
+  Scan: ScanStatus.nullable(),
 })
 
 const StatusStreamAtom = atom((get) => {

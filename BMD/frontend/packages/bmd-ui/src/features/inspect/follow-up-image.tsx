@@ -5,6 +5,8 @@ import { studyApiClient } from "@api/study-api"
 import {
   ImageData,
   ProtocolDetailsAtom,
+  ProtocolType,
+  ProtocolTypeZh,
   SelectedScanIdAtom,
 } from "@atoms/study/protocol-scan-atom"
 import { doubleEnergyImageToImageState } from "@features/image/utils"
@@ -56,8 +58,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
   const [selectedStudyScanId, setSelectedStudyScanId] = useState(
     O.makeNone<string>(),
   )
-  const [scanTypes, setScanTypes] = useState<string[]>([])
-
+  const [scanTypes, setScanTypes] = useState<string>("")
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
   const image = useMemo(
     () => (selectedStudyScanId ? images[selectedStudyScanId] : undefined),
@@ -105,6 +106,25 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
     )
   }, [selectedStudyScanImageId, selectedStudyScanId, images])
 
+  const scanItems = useMemo(() => {
+    return match(protocolDetails)
+      .with(ADR.CompleteOk(P.select()), (p) => {
+        return pipe(
+          p.scans,
+          A.filter((s) => s.scan.id === selectedScanId),
+          A.map((s) => ({
+            scanId: s.scan.id,
+            type: s.scan.scanType,
+          })),
+          A.head,
+        )
+      })
+      .with(ADR.CompleteError(P.select()), (e) => {
+        return D.makeEmpty<ScanQueueItem>()
+      })
+      .otherwise(() => D.makeEmpty<ScanQueueItem>())
+  }, [protocolDetails, selectedScanId])
+
   useEffect(() => {
     const getStudyItem = async () => {
       return await studyApiClient.getStudyItem({ params: { id: studyId } })
@@ -114,31 +134,18 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
         const scanTypes = pipe(
           data.protocols,
           O.fromNullable,
+          O.flatMap((s) =>
+            s.flatMap((v) => v.scans?.filter((a) => a.id === selectedScanId)),
+          ),
           O.flatMap(A.head),
-          O.flatMap((s) => s.scans?.flatMap((v) => (v.type ? v.type : ""))),
-          O.getWithDefault([] as string[]),
+          O.flatMap((s) => s?.type),
+          O.getWithDefault(""),
           F.toMutable,
         )
         setScanTypes(scanTypes)
       })
       .catch((err) => console.log(err.message))
-  }, [studyId])
-
-  const scanItems = useMemo(() => {
-    return match(protocolDetails)
-      .with(ADR.CompleteOk(P.select()), (p) => {
-        return p.scans
-          .filter((s) => s.scan.id === selectedScanId)
-          .map((s) => ({
-            scanId: s.scan.id,
-            type: s.scan.scanType,
-          }))
-      })
-      .with(ADR.CompleteError(P.select()), (e) => {
-        return A.makeEmpty<ScanQueueItem>()
-      })
-      .otherwise(() => A.makeEmpty<ScanQueueItem>())
-  }, [protocolDetails, selectedScanId])
+  }, [studyId, selectedScanId])
 
   useEffect(() => {
     const getStudyList = async () => {
@@ -164,7 +171,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
             )
             if (!scanModes) return false
             return match(
-              pipe(scanTypes, A.intersection(scanModes), A.isNotEmpty),
+              pipe([scanTypes], A.intersection(scanModes), A.isNotEmpty),
             )
               .with(true, () => true)
               .otherwise(() => false)
@@ -186,15 +193,13 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
   }, [patientId, scanTypes])
 
   useEffect(() => {
-    if (!selectedStudyScanId && studyList[0]) {
+    if (studyList[0]) {
       setSelectedStudyId(studyList[0].id)
       const scan = pipe(
         studyList[0].protocols,
         O.fromNullable,
         O.flatMap((v) =>
-          v.flatMap(
-            (s) => s.scans?.filter((v) => v.type === scanItems[0]?.type),
-          ),
+          v.flatMap((s) => s.scans?.filter((v) => v.type === scanItems?.type)),
         ),
         (s) =>
           s
@@ -211,18 +216,19 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
         setSelectedStudyScanId(scan.id)
       }
     }
-  }, [studyList, scanItems])
+  }, [studyList, scanItems, selectedScanId])
 
   const setRowClassName = (record: DataType) => {
     return selectedStudyId === record.id ? "selectedRow" : ""
   }
+
   const onClickRow = (record: DataType) => {
     return {
       onClick: () => {
         setSelectedStudyId(record.id)
-        if (scanItems && scanItems[0] && scanItems[0].type) {
+        if (scanItems && scanItems && scanItems.type) {
           const scan = record.protocols?.flatMap(
-            (s) => s.scans?.filter((v) => v.type === scanItems[0]!.type),
+            (s) => s.scans?.filter((v) => v.type === scanItems.type),
           )
           if (scan && scan[0] && scan[0].result?.highEnergyImage) {
             setSelectedStudyScanImageId(scan[0].result.highEnergyImage)
@@ -236,6 +242,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
       },
     }
   }
+
   useEffect(() => {
     const scanList = pipe(
       studyList,
@@ -248,18 +255,14 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
     const imageId = pipe(
       scanList,
       O.fromNullable,
-      O.flatMap((s) =>
-        s.filter((v) => (v ? v.type === scanItems[0]?.type : "")),
-      ),
+      O.flatMap((s) => s.filter((v) => (v ? v.type === scanItems?.type : ""))),
       (s) => s?.flatMap((v) => v?.result?.highEnergyImage),
       (s) => (s ? s[0] : null),
     )
     const scanId = pipe(
       scanList,
       O.fromNullable,
-      O.flatMap((s) =>
-        s.filter((v) => (v ? v.type === scanItems[0]?.type : "")),
-      ),
+      O.flatMap((s) => s.filter((v) => (v ? v.type === scanItems?.type : ""))),
       (s) => s?.flatMap((v) => v?.id),
       (s) => (s ? s[0] : null),
     )
@@ -270,6 +273,128 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
       setSelectedStudyScanImageId("")
     }
   }, [selectedScanId])
+
+  const columns: ColumnsType<DataType> = [
+    {
+      title: "检查项目",
+      dataIndex: "protocols",
+      key: "protocols",
+      width: "26%",
+      ellipsis: true,
+      render: (protocols: StudyProtocolItem[]) => {
+        const types = protocols
+          .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.type) : ""))
+          .join("")
+        const name = ProtocolTypeZh[scanItems?.type as ProtocolType]
+        return (
+          <div>
+            <Tooltip title={name}>
+              <div className={csn(style.scanName, "flex a-center")}>
+                <div className={style.icon}>
+                  {match(types)
+                    .with(
+                      P.when((s) => s.includes("LeftFemur")),
+                      () => <LeftFemurIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("RightFemur")),
+                      () => <RightFemurIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("LateralSpine")),
+                      () => <LateralSpineIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("OrthopedicKnee")),
+                      () => <OrthopedicKneeIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("FullBody")),
+                      () => <FullBodyIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("SmallAnimal")),
+                      () => <SmallAnimalIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("Forearm")),
+                      () => <ForearmIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("Hand")),
+                      () => <HandIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("OrthopedicHip")),
+                      () => <OrthopedicHipIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("OrthostaticSpine")),
+                      () => <OrthostaticSpineIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("AtypicalFemurFracture")),
+                      () => <AtypicalFemurFractureIcon />,
+                    )
+                    .otherwise(() => (
+                      <LeftFemurIcon />
+                    ))}
+                </div>
+                {name}
+              </div>
+            </Tooltip>
+          </div>
+        )
+      },
+    },
+    {
+      title: "受检时间",
+      dataIndex: "createdAt",
+      key: "createdAt",
+      width: "19%",
+      ellipsis: true,
+      render: (createdAt) => {
+        return (
+          <div>
+            {createdAt
+              ? DateTime.fromISO(createdAt).toFormat("yyyy/LL/dd")
+              : "_"}
+          </div>
+        )
+      },
+    },
+    {
+      title: "受检年龄",
+      dataIndex: "patientAge",
+      key: "patientAge",
+      width: "19%",
+      ellipsis: true,
+      render: (age) => {
+        return <div>{age + "Y"}</div>
+      },
+    },
+    {
+      title: "身高",
+      dataIndex: "patientHight",
+      key: "patientHight",
+      width: "19%",
+      ellipsis: true,
+      render: (patientHight) => {
+        return <div>{patientHight + "cm"}</div>
+      },
+    },
+    {
+      title: "体重",
+      dataIndex: "patientWeight",
+      key: "patientWeight",
+      width: "19%",
+      ellipsis: true,
+      render: (patientWeight) => {
+        return <div>{patientWeight + "kg"}</div>
+      },
+    },
+  ]
+
   return (
     <div className={style.main}>
       <div className={style.theme}>随访影像</div>
@@ -281,6 +406,16 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
             studyList.length === 0 ? "hidden" : "",
           )}
         >
+          <div className={showStudyListStatus ? "hidden" : ""}>
+            <ShowTable
+              data={
+                studyList.filter((s) => s.id === selectedStudyId)[0] ||
+                studyList[0] ||
+                null
+              }
+              scanType={scanTypes}
+            />
+          </div>
           <div
             className={csn(
               style.tableBox,
@@ -288,12 +423,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
               "flex ",
             )}
           >
-            <div
-              className={csn(
-                style.table,
-                !showStudyListStatus ? style.hiddenScrollbar : "",
-              )}
-            >
+            <div className={csn(style.table)}>
               <Table
                 columns={columns}
                 dataSource={studyList}
@@ -306,6 +436,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
             </div>
             <Button
               className={style.btn}
+              disabled={studyList.length === 1}
               type="text"
               onClick={() => setStudyListStatus(!showStudyListStatus)}
             >
@@ -335,89 +466,81 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
     </div>
   )
 }
-const columns: ColumnsType<DataType> = [
-  {
-    title: "检查项目",
-    dataIndex: "protocols",
-    key: "protocols",
-    width: 180,
-    render: (protocols: StudyProtocolItem[]) => (
-      <div>
-        <Tooltip
-          title={protocols
-            .flatMap((v) => v.scans?.flatMap((v) => v.name))
-            .join("+")}
-        >
-          <div className={csn(style.scanName, "flex a-center")}>
-            <div className={style.icon}>
-              {match(
-                protocols
-                  .flatMap((v) =>
-                    v.scans ? v.scans.flatMap((s) => s.type) : "",
-                  )
-                  .join("with"),
-              )
-                .with("LeftFemur", () => <LeftFemurIcon />)
-                .with("RightFemur", () => <RightFemurIcon />)
-                .with("LateralSpine", () => <LateralSpineIcon />)
-                .with("OrthopedicKnee", () => <OrthopedicKneeIcon />)
-                .with("FullBody", () => <FullBodyIcon />)
-                .with("SmallAnimal", () => <SmallAnimalIcon />)
-                .with("Forearm", () => <ForearmIcon />)
-                .with("BiFemur", () => <BiFemurIcon />)
-                .with("Hand", () => <HandIcon />)
-                .with("OrthopedicHip", () => <OrthopedicHipIcon />)
-                .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
-                .with("AtypicalFemurFracture", () => (
-                  <AtypicalFemurFractureIcon />
-                ))
-                .with("LeftFemurWithOrthostaticSpine", () => <LeftFemurIcon />)
-                .otherwise(() => (
-                  <LeftFemurIcon />
-                ))}
-            </div>
-            {protocols
-              .flatMap((v) => v.scans?.flatMap((v) => v.name))
-              .join("+")}
-          </div>
-        </Tooltip>
-      </div>
-    ),
-  },
-  {
-    title: "受检时间",
-    dataIndex: "createdAt",
-    key: "createdAt",
-    render: (createdAt) => {
-      return (
-        <div>
-          {createdAt ? DateTime.fromISO(createdAt).toFormat("yyyy/LL/dd") : "_"}
+const ShowTable: FC<{ data: DataType | null; scanType: string }> = ({
+  data,
+  scanType,
+}) => {
+  const types =
+    data &&
+    data.protocols &&
+    data.protocols
+      .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.type) : ""))
+      .join("")
+  const name = ProtocolTypeZh[scanType as ProtocolType]
+  return (
+    <div className={csn(style.select, "flex a-center j-center")}>
+      <div className={csn(style.selectItem, "flex a-center ")}>
+        <div className={style.icon}>
+          {match(types)
+            .with(
+              P.when((s) => s && s.includes("LeftFemur")),
+              () => <LeftFemurIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("RightFemur")),
+              () => <RightFemurIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("LateralSpine")),
+              () => <LateralSpineIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("OrthopedicKnee")),
+              () => <OrthopedicKneeIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("FullBody")),
+              () => <FullBodyIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("SmallAnimal")),
+              () => <SmallAnimalIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("Forearm")),
+              () => <ForearmIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("Hand")),
+              () => <HandIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("OrthopedicHip")),
+              () => <OrthopedicHipIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("OrthostaticSpine")),
+              () => <OrthostaticSpineIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("AtypicalFemurFracture")),
+              () => <AtypicalFemurFractureIcon />,
+            )
+            .otherwise(() => (
+              <LeftFemurIcon />
+            ))}
         </div>
-      )
-    },
-  },
-  {
-    title: "受检年龄",
-    dataIndex: "patientAge",
-    key: "patientAge",
-    render: (age) => {
-      return <div>{age + "Y"}</div>
-    },
-  },
-  {
-    title: "身高",
-    dataIndex: "patientHight",
-    key: "patientHight",
-    render: (patientHight) => {
-      return <div>{patientHight + "cm"}</div>
-    },
-  },
-  {
-    title: "体重",
-    dataIndex: "patientWeight",
-    key: "patientWeight",
-    render: (patientWeight) => {
-      return <div>{patientWeight + "kg"}</div>
-    },
-  },
-]
+        {name}
+      </div>
+      <div className={style.selectItem}>
+        {" "}
+        {data && data.createdAt
+          ? DateTime.fromISO(data.createdAt.toString()).toFormat("yyyy/LL/dd")
+          : "_"}
+      </div>
+      <div className={style.selectItem}>{data?.patientAge}Y</div>
+      <div className={style.selectItem}>{data?.patientHight}cm</div>
+      <div className={style.selectItem}>{data?.patientWeight}kg</div>
+    </div>
+  )
+}

@@ -19,13 +19,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-  }
-
-  .left,
-  .right {
-    .item {
       transition: all 0.2s linear;
+      cursor: pointer;
       .desc {
         position: absolute;
         padding: 0.8rem 0;
@@ -39,7 +34,6 @@
         z-index: 1;
       }
       &:hover {
-        cursor: pointer;
         .desc {
           opacity: 1;
         }
@@ -47,7 +41,6 @@
       &.active {
         background: $protocolActive;
         border-color: $main;
-        cursor: pointer;
         .desc {
           background: $tintMain;
           opacity: 1;
@@ -72,7 +65,7 @@
         width: 11.2rem;
       }
       .lateralSpineOrthostaticSpineImg {
-        width: 20.2rem;
+        width: 16.5rem;
       }
     }
   }
@@ -101,6 +94,7 @@
         z-index: 1;
       }
       &:hover {
+        z-index: 10;
         .desc {
           opacity: 1;
         }
@@ -108,7 +102,6 @@
       &.active {
         background: rgba(227, 249, 233, 0.6);
         border-color: $main;
-        cursor: pointer;
         .desc {
           background: $tintMain;
           opacity: 1;
@@ -186,6 +179,14 @@
           width: 8rem;
         }
       }
+    }
+  }
+  .left,
+  .right,
+  .center {
+    .disabled {
+      background: rgba(198, 198, 198, 0.85);
+      cursor: not-allowed;
     }
   }
 }

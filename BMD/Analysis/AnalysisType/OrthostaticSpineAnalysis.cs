@@ -51,6 +51,7 @@ public record OrthostaticSpineAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = ResultKindTypes.OrthostaticSpine;
     public Guid AnalysisId { get; init; }
+    public BmdTChartResult? BmdTChartResult { get; init; }
     public OrthSpinBoneDensity BoneDensity { get; init; }
     public OrthSpinAHA AHA { get; init; }
     public Infor Infor { get; init; }

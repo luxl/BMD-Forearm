@@ -1,6 +1,8 @@
 import { operatorApiClient } from "@api/operator-api"
 import { patientApiClient } from "@api/patient-api"
 import { studyApiClient } from "@api/study-api"
+import { currentAnalysisPatientAtom } from "@atoms/analysis/analysis-atom"
+import { ProtocolType, ProtocolTypeZh } from "@atoms/study/protocol-scan-atom"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import { OperatorItem } from "@schema/operator/operator-schema"
 import {
@@ -12,6 +14,7 @@ import { StudyItem } from "@schema/study/study-item-schema"
 import style from "@styles/features/inspect/checking-information.module.scss"
 import { Empty } from "antd"
 import csn from "classnames"
+import { useAtom } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
@@ -20,7 +23,7 @@ export const StudyInformation: FC<{
   studyId: string
   closeSpin: () => void
 }> = ({ studyId, closeSpin }) => {
-  const [patient, setPatient] = useState<PatientStudyItem>()
+  const [patient, setPatient] = useAtom(currentAnalysisPatientAtom)
   const [study, setStudy] = useState<StudyItem>()
   const [operator, setOperator] = useState<OperatorItem>()
 
@@ -96,6 +99,8 @@ export const StudyInformation: FC<{
     )
   }, [patient, study])
 
+  const name = study?.protocols?.flatMap((v) => v.protocolName)
+
   return (
     <div className={style.information}>
       <div className={style.theme}>检查信息</div>
@@ -160,13 +165,9 @@ export const StudyInformation: FC<{
           <div className={style.title}>检查项目</div>
           <div
             className={csn(style.desc, "ellipsis")}
-            title={study?.protocols
-              ?.flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.name) : ""))
-              .join("+")}
+            title={name ? name.toString() : "暂无"}
           >
-            {study?.protocols
-              ?.flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.name) : ""))
-              .join("+")}
+            {name}
           </div>
         </div>
         <div className={csn(style.item, "flex")}>

@@ -1,0 +1,128 @@
+@import "../../global/colors.scss";
+.main {
+  position: relative;
+  font-size: 1.6rem;
+  color: rgba(0, 0, 0, 0.9);
+  .group {
+    padding: 3.2rem;
+    background: white;
+    margin-bottom: 1.6rem;
+  }
+  .save {
+    margin-top: 1.6rem;
+    padding: 0 3.2rem;
+    .btn {
+      margin-left: 1.6rem;
+    }
+  }
+  .header {
+    width: 100%;
+    margin-bottom: 3.2rem;
+    .title {
+      font-size: 2rem;
+      line-height: 2.8rem;
+      flex: 1;
+    }
+  }
+  .checkbox {
+    width: 100%;
+    & > label {
+      width: calc(calc(100% - 3.2rem) / 4);
+      margin-bottom: 2.4rem;
+    }
+  }
+  .report {
+    .path {
+      .input {
+        height: 4rem;
+        width: 50rem;
+        margin-right: 1.6rem;
+      }
+    }
+  }
+}
+.protocolAdd {
+  .list {
+    padding: 1.2rem 1.6rem;
+    border: 1px solid #dcdcdc;
+    .item {
+      position: relative;
+      margin-right: 0.8rem;
+      border: 1px solid #dcdcdc;
+      padding-right: 8px;
+      height: 3.2rem;
+      width: calc(calc(100% - 15rem) / 5);
+      &.custom {
+        border: none;
+        width: 14rem;
+        & > input {
+          width: 14rem;
+        }
+      }
+      .desc {
+        padding: 0 0.8rem;
+        border-width: 0;
+      }
+      .del {
+        margin-left: 0.8rem;
+        opacity: 0;
+        cursor: pointer;
+        transition: all 0.2s linear;
+      }
+      &:not(.custom):not(.active):hover {
+        border: 1px solid #dcdcdc;
+        .del {
+          opacity: 1;
+        }
+      }
+      &.active {
+        border-color: $main;
+        .del {
+          opacity: 1;
+        }
+      }
+      .input {
+        width: 80%;
+        position: absolute;
+        left: 0;
+        top: 0;
+        &:disabled {
+          opacity: 0;
+          z-index: -1;
+        }
+      }
+    }
+  }
+  .addPagination {
+    min-width: 12rem;
+    .ant-pagination .ant-pagination-slash {
+      margin: 0;
+    }
+  }
+  .transfer {
+    width: 100%;
+    height: 40rem;
+    margin-top: 1.6rem;
+  }
+  :global {
+    .ant-pagination.ant-pagination-simple .ant-pagination-simple-pager input {
+      width: 10px;
+      padding: 0;
+      border: 0;
+      margin: 0;
+      background-color: transparent;
+    }
+    .ant-modal-content {
+      min-height: 40vh;
+      padding: 3.2rem;
+      .ant-modal-close {
+        top: 10px;
+        right: 9px;
+      }
+    }
+    .ant-transfer .ant-transfer-list {
+      width: calc(calc(100% - 3.8rem) / 2);
+      height: 100%;
+    }
+  }
+}

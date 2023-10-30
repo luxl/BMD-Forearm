@@ -1,40 +1,47 @@
-use std::net::SocketAddr;
-use std::sync::Arc;
-use bytes::Bytes;
-use tokio::join;
-use tokio::sync::Mutex;
-use tonic::transport::Server;
 use crate::controller::bmd_control::scan_arm_server::ScanArmServer;
 use crate::controller::bmd_control::scan_table_server::ScanTableServer;
 use crate::controller::bmd_control::scanning_server::ScanningServer;
 use crate::controller::bmd_control::status_server::StatusServer;
+use crate::controller::bmd_control::tube_server::TubeServer;
 use crate::controller::device_status_controller::DeviceStatusController;
 use crate::controller::scan_arm_controller::ScanArmController;
 use crate::controller::scan_controller::ScanController;
 use crate::controller::scan_table_controller::ScanTableController;
-use crate::device::bmd_device::BmdDevice;
+use crate::controller::tube_controller::TubeController;
+use crate::device::bmd_device::{BmdDevice, CommandBridge, UpperCmdMsg};
 use crate::device::mock_device::MockDevice;
-use crate::hw_comm::RowScanControl;
+use crate::hw_comm::{RowScanControl, TubeRawInstructions};
+use crate::schedule::scan::ScanScheduler;
+use crate::schedule::self_check::SelfCheck;
+use crate::schedule::status_watcher::StatusWatcher;
+use bytes::Bytes;
+use std::net::SocketAddr;
+use std::sync::Arc;
+use tokio::join;
+use tokio::sync::Mutex;
+use tonic::transport::Server;
 
 pub mod bmd_control {
     tonic::include_proto!("bmd_control");
 }
 
-pub mod scan_table_controller;
-pub mod scan_controller;
-mod scan_arm_controller;
 mod device_status_controller;
+mod scan_arm_controller;
+pub mod scan_controller;
+pub mod scan_table_controller;
+mod tube_controller;
 
 pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::error::Error>> {
     let mut server = Server::builder();
 
     if is_mock {
         let (cmd_tx, cmd_rx) = tokio::sync::mpsc::channel(8);
-        let (image_data_tx, image_data_rx)  = tokio::sync::mpsc::channel(8);
+        let (image_data_tx, image_data_rx) = tokio::sync::mpsc::channel(8);
         let (row_scan_result_tx, row_scan_result_rx) = tokio::sync::mpsc::channel(1);
         let (scan_result_tx, mut scan_result_rx) = tokio::sync::broadcast::channel(1);
         let (image_out_tx, mut image_out_rx) = tokio::sync::broadcast::channel(8);
-        let (row_scan_result_out_tx, mut row_scan_result_out_rx) = tokio::sync::broadcast::channel(8);
+        let (row_scan_result_out_tx, mut row_scan_result_out_rx) =
+            tokio::sync::broadcast::channel(8);
         let (device_status_tx, mut device_status_rx) = tokio::sync::broadcast::channel(8);
         let device_status_tx2 = device_status_tx.clone();
         let mut device = MockDevice::new(image_data_tx, row_scan_result_tx, scan_result_tx.clone());
@@ -50,51 +57,127 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
         tokio::spawn(async move {
             {
                 tokio::spawn(async move {
-                   join!(
-                       async move {
-                           loop {
-                               let _ = image_out_rx.recv().await;
-                           }
-                       },
-                       async move {
-                          loop {
-                               let _ = row_scan_result_out_rx.recv().await;
-                           }
-                       },
-                       async move {
-                         loop {
-                               let _ = scan_result_rx.recv().await;
-                           }
-                       },
-                       async move {
-                           loop {
-                               let _ = device_status_rx.recv().await;
-                           }
-                       }
-                   )
+                    join!(
+                        async move {
+                            loop {
+                                let _ = image_out_rx.recv().await;
+                            }
+                        },
+                        async move {
+                            loop {
+                                let _ = row_scan_result_out_rx.recv().await;
+                            }
+                        },
+                        async move {
+                            loop {
+                                let _ = scan_result_rx.recv().await;
+                            }
+                        },
+                        async move {
+                            loop {
+                                let _ = device_status_rx.recv().await;
+                            }
+                        }
+                    )
                 });
             }
-            MockDevice::serve(dev_arc, cmd_rx,
-                              image_data_rx,
-                              row_scan_result_rx,
-                              image_out_tx,
-                              row_scan_result_out_tx,
-                              device_status_tx2
-            ).await;
+            MockDevice::serve(
+                dev_arc,
+                cmd_rx,
+                image_data_rx,
+                row_scan_result_rx,
+                image_out_tx,
+                row_scan_result_out_tx,
+                device_status_tx2,
+            )
+            .await;
         });
 
         let status = DeviceStatusController::new(tx_status, device_status_tx);
         let table = ScanTableController::new(tx_table);
         let arm = ScanArmController::new(tx_arm);
-        let scan = ScanController::new(tx_scan, scan_image_out_tx, scan_row_result_out_tx, scan_result_tx);
+        let scan = ScanController::new(
+            tx_scan,
+            scan_image_out_tx,
+            scan_row_result_out_tx,
+            scan_result_tx,
+        );
         server
             .add_service(ScanTableServer::new(table))
             .add_service(ScanningServer::new(scan))
             .add_service(ScanArmServer::new(arm))
             .add_service(StatusServer::new(status))
-            .serve(addr).await?;
-    }else {
-        let device = BmdDevice::new();
+            .serve(addr)
+            .await?;
+    } else {
+        let device = BmdDevice::new("/dev/rpmsg0")?;
+        let (tx, hw_resp_tx) = device.cmd_and_resp_channels();
+        let bridge = CommandBridge::new(tx, hw_resp_tx);
+        let cmd_tx = bridge.cmd_tx();
+        let event_brd_tx = bridge.event_broadcast_tx();
+        let data_brd_tx = bridge.data_broadcast_tx();
+
+        let scan_scheduler = ScanScheduler::new(cmd_tx.clone(), event_brd_tx.clone(), data_brd_tx);
+        let grpc_tx = scan_scheduler.get_grpc_req_tx();
+        let data_tx = scan_scheduler.get_scan_data_tx().await;
+        let row_result_tx = scan_scheduler.get_row_scan_result_tx();
+        let scan_result_tx = scan_scheduler.get_scan_result_tx();
+        let scan_state_tx = scan_scheduler.get_scan_state_tx();
+
+        let self_checker = SelfCheck::new(cmd_tx.clone(), event_brd_tx.clone());
+        let self_check_state_tx = self_checker.get_state_tx();
+        let do_self_check_tx = self_checker.get_do_check_tx();
+
+        let status_watcher = StatusWatcher::new(
+            cmd_tx,
+            event_brd_tx.clone(),
+            scan_state_tx,
+            self_check_state_tx,
+        );
+        let status_grpc_tx = status_watcher.get_grpc_req_tx();
+        let status_tx = status_watcher.get_status_tx();
+
+        let scan_controller =
+            ScanController::new(grpc_tx.clone(), data_tx, row_result_tx, scan_result_tx);
+        let arm_controller = ScanArmController::new(grpc_tx.clone());
+        let table_controller = ScanTableController::new(grpc_tx.clone());
+        let tube_controller = TubeController::new(grpc_tx);
+        let status_controller = DeviceStatusController::new(status_grpc_tx, status_tx);
+
+        let mut server = Server::builder();
+        tokio::spawn(async move {
+            self_checker.serve().await;
+        });
+
+        tokio::spawn(async move {
+            status_watcher.serve().await;
+            log::info!("status watcher exit");
+        });
+
+        tokio::spawn(async move {
+            scan_scheduler.serve().await.unwrap();
+        });
+
+        tokio::spawn(async move {
+            tokio::join!(
+                async move {
+                    bridge.serve().await.unwrap();
+                },
+                async move {
+                    device.serve().await.unwrap();
+                },
+            )
+        });
+
+        // let status = DeviceStatusController::new(tx_status, device_status_tx);
+        server
+            .add_service(ScanningServer::new(scan_controller))
+            .add_service(StatusServer::new(status_controller))
+            .add_service(ScanArmServer::new(arm_controller))
+            .add_service(ScanTableServer::new(table_controller))
+            .add_service(TubeServer::new(tube_controller))
+            .serve(addr)
+            .await?;
     }
 
     Ok(())

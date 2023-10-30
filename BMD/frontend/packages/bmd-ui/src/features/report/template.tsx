@@ -1,45 +1,76 @@
-import { FC, useState } from "react";
-import style from "@styles/pages/report/report.module.scss"
-import csn from "classnames"
-import Search from "antd/es/input/Search";
-import { Menu, MenuProps } from "antd";
-import CommonIcon from "@assets/icons/report/common.svg"
 import BoneMineralDensityIcon from "@assets/icons/report/bone-mineral-density.svg"
+import CommonIcon from "@assets/icons/report/common.svg"
+import { ProtocolType, ProtocolTypeZh } from "@atoms/study/protocol-scan-atom"
+import style from "@styles/pages/report/report.module.scss"
+import { Menu, MenuProps } from "antd"
+import Search from "antd/es/input/Search"
+import { FC, useEffect, useState } from "react"
+import { match } from "ts-pattern"
 
-type MenuItem = Required<MenuProps>['items'][number];
+type MenuItem = Required<MenuProps>["items"][number]
 
-export const Template: FC<{}> = () => {
-  const [openKeys, setOpenKeys] = useState('common1');
-  const items: MenuItem[] = [
-    getItem('常用模板', 'common', <CommonIcon />, [
-      getItem('股骨骨密度检查报告', 'common1'),
-      getItem('脊柱骨密度检查报告', 'common2'),
-    ]),
+export const Template: FC<{ type: string }> = ({ type }) => {
+  const [selectedKeys, setSelectedKeys] = useState(type)
+  const [items, setItems] = useState<MenuItem[]>([])
 
-    getItem('股骨骨密度检查报告', 'femur', <BoneMineralDensityIcon />, [
-      getItem('股骨骨密度检查报告', 'femur1'),
-      getItem('脊柱骨密度检查报告', 'femur2'),
-    ]),
+  useEffect(() => {
+    let lists: MenuItem[] = match(type)
+      .with("LeftFemurRightFemur", "RightFemurLeftFemur", () => {
+        return [
+          getItem("常用模板", "LeftFemurRightFemur-par", <CommonIcon />, [
+            getItem(
+              "（左侧股骨 + 右侧股骨）骨密度检查报告",
+              "LeftFemurRightFemur",
+            ),
+          ]),
+        ]
+      })
+      .with("LeftFemurOrthostaticSpine", "OrthostaticSpineLeftFemur", () => {
+        return [
+          getItem("常用模板", type + "-par", <CommonIcon />, [
+            getItem("（正位脊柱 + 左侧股骨）骨密度检查报告", type),
+          ]),
+        ]
+      })
+      .otherwise(() => {
+        return [
+          getItem(
+            ProtocolTypeZh[type as ProtocolType],
+            type + "-par",
+            <BoneMineralDensityIcon />,
+            [
+              getItem(
+                ProtocolTypeZh[type as ProtocolType] + "骨密度检查报告",
+                type,
+              ),
+            ],
+          ),
+        ]
+      })
+    setItems(lists)
+    setSelectedKeys(type)
+  }, [type])
 
-    getItem('脊柱骨密度检查报告', 'spinal-bone', <BoneMineralDensityIcon />, [
-      getItem('股骨骨密度检查报告', 'spinal-bone1'),
-      getItem('脊柱骨密度检查报告', 'spinal-bone2'),
-    ]),
-  ]
-
-  return <div className={style.template}>
-    <div className={style.search}>
-      <Search className={style.input} placeholder="搜索" allowClear size="large"
-        onSearch={e => console.log(e)} />
+  return (
+    <div className={style.template}>
+      <div className={style.search}>
+        <Search
+          className={style.input}
+          placeholder="搜索"
+          allowClear
+          size="large"
+          onSearch={(e) => console.log(e)}
+        />
+      </div>
+      <Menu
+        openKeys={[type + "-par"]}
+        selectedKeys={[selectedKeys]}
+        onClick={(e) => setSelectedKeys(e.key)}
+        mode="inline"
+        items={items}
+      />
     </div>
-    <Menu
-      defaultOpenKeys={["common"]}
-      selectedKeys={[openKeys]}
-      onClick={e => setOpenKeys(e.key)}
-      mode="inline"
-      items={items}
-    />
-  </div>
+  )
 }
 
 function getItem(
@@ -47,7 +78,7 @@ function getItem(
   key?: React.Key | null,
   icon?: React.ReactNode,
   children?: MenuItem[],
-  type?: 'group',
+  type?: "group",
 ): MenuItem {
   return {
     key,
@@ -55,5 +86,5 @@ function getItem(
     children,
     label,
     type,
-  } as MenuItem;
+  } as MenuItem
 }

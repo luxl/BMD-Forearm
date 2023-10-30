@@ -15,16 +15,25 @@ public record HandFullReq : FullAnalysisRequest
     
 }
 
+public record HandBoneDensity
+{
+    public BoneDensityValue All { get; init; }
+}
+
 public record HandAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = ResultKindTypes.Hand;
     public Guid AnalysisId { get; init; }
+    public BmdTChartResult? BmdTChartResult { get; init; }
+    public HandBoneDensity BoneDensity { get; init; }
+    public Infor Infor { get; init; }
 }
 
 public record HandRoi : IImageRoi
 {
     public new string Kind { get; init; } = "hand-roi";
     public Guid RoiId { get; init; }
+    public Point[] All { get; init; }
 }
 
 /// <summary>
