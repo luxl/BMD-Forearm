@@ -51,6 +51,7 @@ namespace DataModel
 			Study = new StudySchema.DataContext(this);
 			System = new SystemSchema.DataContext(this);
 			User = new UserSchema.DataContext(this);
+			Report = new ReportSchema.DataContext(this);
 		}
 
 		public AnalysisSchema.DataContext         Analysis         { get; set; } = null!;
@@ -64,6 +65,8 @@ namespace DataModel
 		public StudySchema.DataContext            Study            { get; set; } = null!;
 		public SystemSchema.DataContext           System           { get; set; } = null!;
 		public UserSchema.DataContext             User             { get; set; } = null!;
-		#endregion
-	}
+        public ReportSchema.DataContext			  Report		   { get; set; } = null!;
+
+        #endregion
+    }
 }
