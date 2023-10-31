@@ -159,7 +159,7 @@ public class SystemController : ControllerBase
             join protocolScan in db.Scan.ProtocolScans on protocol.Id equals protocolScan.ProtocolId
             join scan in db.Scan.Scans on protocolScan.ScanId equals scan.Id
             join protocolReportTemplate in db.Report.ProtocolReportTemplates on protocol.Id equals protocolReportTemplate.ProtocolId
-            join reportTemplate in db.Report.ReportTemplates on protocolReportTemplate.ReportId equals reportTemplate.Id
+            join reportTemplate in db.Report.ReportTemplates on protocolReportTemplate.TemplateId equals reportTemplate.Id
             select new HelpTemplate { 
                 Protocol = protocol,
                 CreatedAt = t.CreatedAt,

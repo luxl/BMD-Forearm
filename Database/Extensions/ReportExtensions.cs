@@ -21,7 +21,7 @@ namespace DataModel
         {
             var protocolReportTemplate = new ProtocolReportTemplate
             {
-                ReportId = reportId,
+                TemplateId = reportId,
                 ProtocolId = protocolId,
             };
             await protocolReportTemplate.InsertToDbAsync(db, cancel);
@@ -55,7 +55,7 @@ namespace DataModel
         public static async Task<int> FullDeleteDbAsync(this ReportTemplate report, IDataContext db, CancellationToken cancel = default)
         {
             var context = new ReportSchema.DataContext(db);
-            await context.ProtocolReportTemplates.Where(r => r.ReportId == report.Id).DeleteAsync(cancel);
+            await context.ProtocolReportTemplates.Where(r => r.TemplateId == report.Id).DeleteAsync(cancel);
             return await report.DeleteDbAsync(db,cancel);
         }
         #endregion
