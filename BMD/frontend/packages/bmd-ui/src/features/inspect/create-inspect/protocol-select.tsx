@@ -9,14 +9,18 @@ import LateralSpineOrthostaticSpineImg from "@assets/imgs/inspect/body/lateral-s
 import BiFemurImg from "@assets/imgs/inspect/body/bi-femur.png"
 import OrthopedicHipImg from "@assets/imgs/inspect/body/orthopedic-hip.png"
 import OrthopedicKneeImg from "@assets/imgs/inspect/body/orthopedic-knee.png"
-import { ProtocolType, ProtocolTypeZh } from "@atoms/study/protocol-scan-atom"
+import {
+  ProtocolTemplateIdMap,
+  ProtocolType,
+  ProtocolTypeZh,
+} from "@atoms/study/protocol-scan-atom"
 import { A, pipe } from "@mobily/ts-belt"
 
 export const ProtocolSelect: FC<{
   types: string
-  protocolTypes: string[]
+  protocolIds: string[]
   onChange: (type: string) => void
-}> = ({ types, onChange, protocolTypes }) => {
+}> = ({ types, onChange, protocolIds }) => {
   const list: {
     type: ProtocolType
     name: string
@@ -32,14 +36,18 @@ export const ProtocolSelect: FC<{
       position: "left",
       img: FullBodySelectImg,
       class: csn(style.item),
-      isDisabled: protocolTypes.includes("FullBody") ? false : true,
+      isDisabled: protocolIds.includes(ProtocolTemplateIdMap["FullBody"])
+        ? false
+        : true,
       descClass: csn(style.fullBody, style.desc),
     },
     {
       type: "LateralSpine",
       name: ProtocolTypeZh["LateralSpine"],
       position: "left",
-      isDisabled: protocolTypes.includes("LateralSpine") ? false : true,
+      isDisabled: protocolIds.includes(ProtocolTemplateIdMap["LateralSpine"])
+        ? false
+        : true,
       img: LateralSpineImg,
       class: csn(style.item),
       descClass: csn(style.lateralSpine, style.desc),
@@ -48,7 +56,9 @@ export const ProtocolSelect: FC<{
       type: "SmallAnimal",
       name: ProtocolTypeZh["SmallAnimal"],
       position: "left",
-      isDisabled: protocolTypes.includes("SmallAnimal") ? false : true,
+      isDisabled: protocolIds.includes(ProtocolTemplateIdMap["SmallAnimal"])
+        ? false
+        : true,
       img: SmallAnimalImg,
       class: csn(style.item),
       descClass: csn(style.smallAnimalImg, style.desc),
@@ -57,7 +67,11 @@ export const ProtocolSelect: FC<{
       type: "OrthostaticSpine",
       name: ProtocolTypeZh["OrthostaticSpine"],
       position: "center",
-      isDisabled: protocolTypes.includes("OrthostaticSpine") ? false : true,
+      isDisabled: protocolIds.includes(
+        ProtocolTemplateIdMap["OrthostaticSpine"],
+      )
+        ? false
+        : true,
       img: null,
       class: csn(style.item, style.orthostaticSpine),
       descClass: csn(style.desc),
@@ -66,7 +80,9 @@ export const ProtocolSelect: FC<{
       type: "Hand",
       name: ProtocolTypeZh["Hand"],
       position: "center",
-      isDisabled: protocolTypes.includes("Hand") ? false : true,
+      isDisabled: protocolIds.includes(ProtocolTemplateIdMap["Hand"])
+        ? false
+        : true,
       img: null,
       class: csn(style.item, style.hand),
       descClass: csn(style.desc),
@@ -74,7 +90,9 @@ export const ProtocolSelect: FC<{
     {
       type: "RightFemur",
       name: ProtocolTypeZh["RightFemur"],
-      isDisabled: protocolTypes.includes("RightFemur") ? false : true,
+      isDisabled: protocolIds.includes(ProtocolTemplateIdMap["RightFemur"])
+        ? false
+        : true,
       position: "center",
       img: null,
       class: csn(style.item, style.leftFemur),
@@ -85,7 +103,9 @@ export const ProtocolSelect: FC<{
       name: ProtocolTypeZh["LeftFemur"],
       position: "center",
       img: null,
-      isDisabled: protocolTypes.includes("LeftFemur") ? false : true,
+      isDisabled: protocolIds.includes(ProtocolTemplateIdMap["LeftFemur"])
+        ? false
+        : true,
       class: csn(style.item, style.rightFemur),
       descClass: csn(style.desc),
     },
@@ -94,7 +114,9 @@ export const ProtocolSelect: FC<{
       name: ProtocolTypeZh["Forearm"],
       position: "center",
       img: null,
-      isDisabled: protocolTypes.includes("Forearm") ? false : true,
+      isDisabled: protocolIds.includes(ProtocolTemplateIdMap["Forearm"])
+        ? false
+        : true,
       class: csn(style.item, style.forearm),
       descClass: csn(style.desc),
     },
@@ -104,7 +126,9 @@ export const ProtocolSelect: FC<{
       position: "center",
       img: OrthopedicKneeImg,
       class: csn(style.item, style.orthopedicKnee),
-      isDisabled: protocolTypes.includes("OrthopedicKnee") ? false : true,
+      isDisabled: protocolIds.includes(ProtocolTemplateIdMap["OrthopedicKnee"])
+        ? false
+        : true,
       descClass: csn(style.desc),
     },
     {
@@ -112,7 +136,9 @@ export const ProtocolSelect: FC<{
       name: ProtocolTypeZh["OrthopedicHip"],
       position: "right",
       img: OrthopedicHipImg,
-      isDisabled: protocolTypes.includes("OrthopedicHip") ? false : true,
+      isDisabled: protocolIds.includes(ProtocolTemplateIdMap["OrthopedicHip"])
+        ? false
+        : true,
       class: csn(style.item),
       descClass: csn(style.orthopedicHipImg, style.desc),
     },
@@ -121,11 +147,11 @@ export const ProtocolSelect: FC<{
       name: ProtocolTypeZh["LeftFemurOrthostaticSpine"],
       position: "right",
       img: LateralSpineOrthostaticSpineImg,
-      isDisabled:
-        protocolTypes.includes("LeftFemurOrthostaticSpine") ||
-        protocolTypes.includes("OrthostaticSpineLeftFemur")
-          ? false
-          : true,
+      isDisabled: protocolIds.includes(
+        ProtocolTemplateIdMap["LeftFemurOrthostaticSpine"],
+      )
+        ? false
+        : true,
       class: csn(style.item),
       descClass: csn(style.lateralSpineOrthostaticSpineImg, style.desc),
     },
@@ -134,11 +160,11 @@ export const ProtocolSelect: FC<{
       name: ProtocolTypeZh["LeftFemurRightFemur"],
       position: "right",
       img: BiFemurImg,
-      isDisabled:
-        protocolTypes.includes("LeftFemurRightFemur") ||
-        protocolTypes.includes("RightFemurLeftFemur")
-          ? false
-          : true,
+      isDisabled: protocolIds.includes(
+        ProtocolTemplateIdMap["LeftFemurRightFemur"],
+      )
+        ? false
+        : true,
       class: csn(style.item),
       descClass: csn(style.biFemurImg, style.desc),
     },

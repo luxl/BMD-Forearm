@@ -1,6 +1,6 @@
+import { ProtocolTypeEnum } from "@atoms/study/protocol-scan-atom"
 import { z } from "zod"
 import { luxonDate } from "../custom-schema"
-import { Sex } from "@schema/patient/patient-item-schema"
 
 export const ProtocolTemplatesSettingSchema = z.object({
   protocol: z.object({
@@ -25,4 +25,46 @@ export const FunctionSchema = z.object({
     savePath: z.string().nullable()
   })
 })
+
 export type Function = z.infer<typeof FunctionSchema>
+
+
+export const SettingTemplateSchema = z.object({
+  protocol: z.object({
+    id: z.string().uuid(),
+    name: z.string().nullable(),
+    description: z.string().nullable()
+  }),
+  templateScans: z.array(z.object({
+    index: z.number(),
+    scan: ProtocolTypeEnum
+  })).nullable(),
+  createdAt: luxonDate,
+  reportTemplate: z.string().nullable()
+})
+export type SettingTemplate = z.infer<typeof SettingTemplateSchema>
+
+export const ReportTemplateSchema = z.object({
+  hospital_name: z.string(),
+  report_name: z.string(),
+  patient_detail: z.object(
+    {
+      id: z.boolean(),
+      name: z.boolean(),
+      sex: z.boolean(),
+      race: z.boolean(),
+      age: z.boolean(),
+      birthday: z.boolean(),
+      check_parts: z.boolean(),
+      risk_factors: z.boolean(),
+    },
+  ),
+  reports: z.array(z.object({
+    type: ProtocolTypeEnum,
+    image: z.boolean(),
+    result_table: z.boolean(),
+  })),
+  remark: z.string()
+})
+
+export type ReportTemplate = z.infer<typeof ReportTemplateSchema>

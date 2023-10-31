@@ -5,7 +5,7 @@ import { InitialDirection } from "@atoms/viewing/view-template-atoms"
 import { match } from "ts-pattern"
 import { ImageMeta, ImageOrder } from "./base"
 import { Endo } from "@chongming/fp"
-import { createDrag } from "./interaction/drag"
+import { createDrag } from "./interaction-bak/drag"
 
 const radonCameraScale = 1.1
 export const addCameraPositionSlice =

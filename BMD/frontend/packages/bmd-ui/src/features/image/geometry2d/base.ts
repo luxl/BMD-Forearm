@@ -1,11 +1,23 @@
-import { vec2 } from "gl-matrix"
+import { mat3, vec2 } from "gl-matrix"
 import { Box, BoxCenterSize, BoxDiagonal, BoxLRTB, onBox } from "./box"
 import { Line, onLine } from "./line"
 import { Point, onPoint } from "./point"
 import { P, match } from "ts-pattern"
 
 export type GeneralZones = "move" | "scale" | "rotate" | "none"
+// export enum BaseModelName {
+//   box = "box",
+//   point = "point",
+//   line = "line",
+// }
+
+// export const farPoint = vec2.fromValues(Infinity, Infinity)
+export const farPoint = vec2.fromValues(1000, 1000)
 export type BaseModel = Line | Point | Box
+
+const circleRadius = 10
+const lineWidth = 2
+const generalPointSize = 20
 
 export const isOnModel = (model: BaseModel) => {
   return match(model)
@@ -15,9 +27,43 @@ export const isOnModel = (model: BaseModel) => {
       P.union(
         P.instanceOf(BoxCenterSize),
         P.instanceOf(BoxDiagonal),
-        P.instanceOf(BoxLRTB),
+        P.instanceOf(BoxLRTB)
       ),
-      onBox,
+      onBox
     )
     .exhaustive()
 }
+
+export function outerHalfRoundRadiansRange(
+  p1: vec2,
+  p2: vec2
+  // modelMatrix: mat3
+) {
+  // const p1Client = vec2.transformMat3(vec2.create(), p1, modelMatrix);
+  // const p2Client = vec2.transformMat3(vec2.create(), p2, modelMatrix);
+
+  const vector = vec2.sub(vec2.create(), p2, p1)
+  const angle = Math.atan2(-vector[1], -vector[0]) + Math.PI
+  return { start: angle + Math.PI * 0.5, end: angle + Math.PI * 1.5 }
+}
+
+export const getPoint = (
+  p: vec2,
+  pointSize: number = generalPointSize
+): Point =>
+  new Point(p, { start: 0, end: pointSize }, { start: 0, end: Math.PI * 2 })
+
+export const getPointRotation = (
+  p1: vec2,
+  p2: vec2,
+  pointSize: number = generalPointSize
+) =>
+  new Point(
+    p1,
+    { start: 10, end: pointSize + 10 },
+    { start: 10, end: pointSize + 10 },
+    // outerHalfRoundRadiansRange(p1, p2)
+    { start: 0, end: Math.PI * 2 }
+  )
+
+export const getLine = (p1: vec2, p2: vec2) => new Line(p1, p2, lineWidth)

@@ -2,6 +2,8 @@
 using BMD.Controllers.Protocol;
 using BMD.Controllers.Scan;
 using BMD.Controllers.System;
+using BMD.Controllers.Tool;
+using Database.Tools;
 using DataModel;
 using DataModel.Types.Scan;
 using HQLHttpLibrary;
@@ -9,11 +11,14 @@ using LinqToDB;
 using LinqToDB.Data;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using SharpCompress;
+using System.Text;
 using static DataModel.ProtocolSchema;
+using static LinqToDB.Reflection.Methods.LinqToDB.Insert;
 
 namespace BMD.Controllers.User.Controllers;
 
@@ -141,8 +146,10 @@ public class SystemController : ControllerBase
     private record HelpTemplate
     {
         public required ProtocolSchema.Protocol Protocol { get; set; }
+        public required DateTimeOffset CreatedAt { get; set; }
         public required int Index { get; set; }
         public required ScanSchema.Scan Scan { get; set; }
+        public required string ReportTemplate { get; set; }
     }
     private IQueryable<Template> GetCustomTemplateQuery(BmdDb db)
     {
@@ -151,10 +158,14 @@ public class SystemController : ControllerBase
             join protocol in db.Protocol.Protocols on t.Id equals protocol.Id
             join protocolScan in db.Scan.ProtocolScans on protocol.Id equals protocolScan.ProtocolId
             join scan in db.Scan.Scans on protocolScan.ScanId equals scan.Id
+            join protocolReportTemplate in db.Report.ProtocolReportTemplates on protocol.Id equals protocolReportTemplate.ProtocolId
+            join reportTemplate in db.Report.ReportTemplates on protocolReportTemplate.TemplateId equals reportTemplate.Id
             select new HelpTemplate { 
-                Protocol = protocol, 
+                Protocol = protocol,
+                CreatedAt = t.CreatedAt,
                 Index = protocolScan.Index, 
-                Scan = scan 
+                Scan = scan,
+                ReportTemplate = reportTemplate.TemplateJson
             };
 
         var result = 
@@ -163,6 +174,8 @@ public class SystemController : ControllerBase
             select new Template 
             {
                 Protocol = templateGroup.First().Protocol,
+                CreatedAt = templateGroup.First().CreatedAt,
+                ReportTemplate = templateGroup.First().ReportTemplate,
                 TemplateScans = templateGroup.Select(t => new TemplateScan
                 {
                     Index = t.Index,
@@ -172,17 +185,20 @@ public class SystemController : ControllerBase
         return result.AsQueryable();
     }
 
-    [HttpGet("setting/template")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Template[]))]
+    [HttpPost("setting/template/filter")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(DbPage<Template[]>))]
     public async Task<IActionResult> GetCustomProtocolTemplate(CancellationToken cancel)
     {
-        var temps = await GetCustomTemplateQuery(_db).ToArrayAsync(cancel);
-        return Ok(temps);
+        using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
+        {
+            var temps = await GetCustomTemplateQuery(_db).ToArrayAsync(cancel);
+            return await ControllerTool.FilterMethod(reader, temps.AsQueryable(), fl => fl.OrderByDescending(f => f.CreatedAt), cancel);
+        }
     }
 
     [HttpPost("setting/template")]
     public async Task<IActionResult> AddProtocolTemplate([FromBody] Template template, CancellationToken cancel)
-    {
+    {        
         await using var trans = await _db.BeginTransactionAsync(cancel);
         await template.AddToDb(_db, cancel);
         await trans.CommitAsync(cancel);
@@ -194,6 +210,47 @@ public class SystemController : ControllerBase
     {
         await using var trans = await _db.BeginTransactionAsync(cancel);
         await template.UpdateToDb(_db, cancel);
+        await trans.CommitAsync(cancel);
+        return Ok();
+    }
+    private async Task<OtherSettingsReader> GetOtherSetting(BmdDb db, CancellationToken cancel)
+    {
+        var defSetting = await db.System.DefaultSettings.SingleAsync(cancel);
+        var hisSetting = await db.System.HisSettings.SingleAsync(cancel);
+        var dicomSetting = await db.System.DicomSettings.SingleAsync(cancel);
+        var info = await db.System.Infos.SingleAsync(cancel);
+
+        return new OtherSettingsReader
+        {
+            SystemParameters = new HttpSystemSettingsReader
+            {
+                ProductSerialNumber = info.ProductSerialNumber,
+                HospitalName = defSetting.HospitalName,
+                AutoQaReportPrint = defSetting.QaAutoPrintReport,
+                AutoQaLogSave = defSetting.QaAutoSaveLog,
+                QaLogSavePath = defSetting.QaLogSavePath,
+            },
+            HisSettings = new HttpHisSettings
+            {
+                ConnectionString = hisSetting.ConnectionString
+            },
+            DicomSettings = new HttpDicomSettings
+            {
+                DicomSavePath = dicomSetting.DicomSavePath
+            }
+        };
+    }
+    [HttpGet("setting/other")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpSystemSettingsReader))]
+    public async Task<IActionResult> GetOtherSettings(CancellationToken cancel)
+    {
+        return Ok(await GetOtherSetting(_db, cancel));
+    }
+    [HttpPut("setting/other")]
+    public async Task<IActionResult> UpdateOtherSetting([FromBody] OtherSettingsSaver otherSettingsSaver, CancellationToken cancel)
+    {
+        await using var trans = await _db.BeginTransactionAsync(cancel);
+        await otherSettingsSaver.SaveToDbAsync(_db, cancel);
         await trans.CommitAsync(cancel);
         return Ok();
     }

@@ -11,6 +11,7 @@ export interface Drag {
   second: vec2
   current: vec2
   tag: MouseTag
+  button: number
 }
 
 export const initialDrag = (): Drag => ({
@@ -19,8 +20,12 @@ export const initialDrag = (): Drag => ({
   second: vec2.create(),
   current: vec2.create(),
   tag: "mouseup",
+  button: 0,
 })
-export const createDrag = (downClient: vec2): Rx.Observable<Drag> => {
+export const createDrag = (
+  downClient: vec2,
+  button = 0,
+): Rx.Observable<Drag> => {
   const cancel$ = Rx.merge(
     Rx.fromEvent<PointerEvent>(window, "mouseup"),
     Rx.fromEvent<PointerEvent>(window, "mouseleave"),
@@ -35,6 +40,7 @@ export const createDrag = (downClient: vec2): Rx.Observable<Drag> => {
           current: vec2
           tag: MouseTag
           second: vec2
+          button: number
         },
         cur: PointerEvent,
       ) => {
@@ -47,6 +53,7 @@ export const createDrag = (downClient: vec2): Rx.Observable<Drag> => {
             acc.tag === "mousedown" && cur.type === "mousemove"
               ? vec2.fromValues(cur.clientX, cur.clientY)
               : acc.second,
+          button: cur.type === "mousedown" ? cur.button : acc.button,
         }
         return r
       },
@@ -56,6 +63,7 @@ export const createDrag = (downClient: vec2): Rx.Observable<Drag> => {
         tag: "mousedown" as MouseTag,
         origin: downClient,
         second: downClient,
+        button: button,
       },
     ),
 
@@ -65,6 +73,7 @@ export const createDrag = (downClient: vec2): Rx.Observable<Drag> => {
       tag: "mousedown" as MouseTag,
       origin: downClient,
       second: downClient,
+      button: button,
     }),
   )
   const last$ = body$.pipe(

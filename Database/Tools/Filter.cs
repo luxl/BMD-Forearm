@@ -1,5 +1,6 @@
 ﻿using DataModel;
 using LinqToDB;
+using System.Collections;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Reflection.PortableExecutable;
@@ -31,7 +32,7 @@ namespace Database.Tools
         public PostDbFilterPage? Page { get; init; }
 
     }
-    public record DbPage<T>
+    public record DbPage<T> where T : IEnumerable
     {
         public required int TotalCount  { get; init; }
         public required int TotalPage { get; init; }
