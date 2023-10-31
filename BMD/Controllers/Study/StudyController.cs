@@ -70,8 +70,6 @@ public class StudyController : ControllerBase
         using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
         {
             var listToFilter = await GetHttpStudys(containScanResult ?? false).ToArrayAsync();
-
-
             return await ControllerTool.FilterMethod(reader, listToFilter.AsQueryable(), fl => fl.OrderByDescending(f => f.CreatedAt), cancel);
         }
     }

@@ -1,6 +1,9 @@
 ﻿using DataModel;
 using DataModel.Types.Scan;
+using FSharpPlus.Control;
 using LinqToDB;
+using static DataModel.ProtocolSchema;
+using static DataModel.ReportSchema;
 
 namespace BMD.Controllers.System
 {
@@ -8,13 +11,14 @@ namespace BMD.Controllers.System
     {
         public required int Index { get; set; }
         public required ScanType Scan { get; set; }
-
     }
 
     public record Template
     {
         public required ProtocolSchema.Protocol Protocol { get; set; }
+        public required DateTimeOffset CreatedAt { get; set; }
         public required IEnumerable<TemplateScan> TemplateScans { get; set; }
+        public required string ReportTemplate { get; set; }
     }
 
     public static class TemplateSettingExtensions
@@ -68,6 +72,15 @@ namespace BMD.Controllers.System
             await template.Protocol.UpdateDbAsync(db, cancel);
             await template.Protocol.DeleteRelatedAsync(db, cancel);
             await template.AddScans(db, cancel);
+            var targetReportTemplate = await (
+                from protocolReportTemplate in db.Report.ProtocolReportTemplates
+                where protocolReportTemplate.ProtocolId == template.Protocol.Id
+                join reportTemplate in db.Report.ReportTemplates on protocolReportTemplate.ReportId equals reportTemplate.Id
+                select reportTemplate).SingleAsync(cancel);
+
+            targetReportTemplate.TemplateJson = template.ReportTemplate;
+
+            await targetReportTemplate.UpdateDbAsync(db, cancel);
         }
         public static async Task DeleteToDb(this Guid templateID, BmdDb db, CancellationToken cancel)
         {
