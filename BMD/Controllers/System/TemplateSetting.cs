@@ -75,7 +75,7 @@ namespace BMD.Controllers.System
             var targetReportTemplate = await (
                 from protocolReportTemplate in db.Report.ProtocolReportTemplates
                 where protocolReportTemplate.ProtocolId == template.Protocol.Id
-                join reportTemplate in db.Report.ReportTemplates on protocolReportTemplate.ReportId equals reportTemplate.Id
+                join reportTemplate in db.Report.ReportTemplates on protocolReportTemplate.TemplateId equals reportTemplate.Id
                 select reportTemplate).SingleAsync(cancel);
 
             targetReportTemplate.TemplateJson = template.ReportTemplate;
