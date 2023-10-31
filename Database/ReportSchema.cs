@@ -27,7 +27,7 @@ namespace DataModel
         [Table("protocol_report_template", Schema = "report")]
         public class ProtocolReportTemplate
         {
-            [Column("report_id", IsPrimaryKey = true)] public required Guid ReportId { get; set; } // uuid
+            [Column("template_id", IsPrimaryKey = true)] public required Guid ReportId { get; set; } // uuid
             [Column("protocol_id", CanBeNull = false)] public required Guid ProtocolId { get; set; } // uuid
         }
     }
