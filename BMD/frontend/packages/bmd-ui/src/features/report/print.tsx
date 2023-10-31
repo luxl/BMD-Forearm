@@ -76,6 +76,7 @@ export const ReportTemplate: FC<{
     return pipe(
       currentStudyInfo?.protocols,
       O.flatMap((s) => s.flatMap((v) => v.scans?.flatMap((i) => i.type))),
+      O.filter((s) => s !== null || s !== undefined),
       F.toMutable,
     )
   }, [currentStudyInfo])
@@ -84,19 +85,10 @@ export const ReportTemplate: FC<{
     <Spin className={style.spin} size="large" tip="Loading" spinning={loading}>
       <div className={style.reportTemplate} ref={printRef}>
         <div className={style.contentBox}>
-          <PrintInfo />
-          {match(projectType && projectType.length > 0 ? projectType[0] : "")
-            .with(
-              "LeftFemur",
-              "RightFemur",
-              "OrthostaticSpine",
-              "Forearm",
-              () => <AllReport params={params} />,
-            )
-            .with("FullBody", () => <FullReport params={params} />)
-            .otherwise(() => (
-              <NotChartReport params={params} />
-            ))}
+          <MoreFourReport
+            projectType={projectType as string[]}
+            params={params}
+          />
         </div>
         <div className={csn(style.result, style.bottom)}>
           <div className={csn(style.remarks, "flex")}>
@@ -107,6 +99,28 @@ export const ReportTemplate: FC<{
         </div>
       </div>
     </Spin>
+  )
+}
+
+const MoreFourReport: FC<{
+  projectType: string[]
+  params: {
+    remarks: string
+    signature: string
+  }
+}> = ({ projectType, params }) => {
+  return (
+    <>
+      <PrintInfo />
+      {match(projectType && projectType.length > 0 ? projectType[0] : "")
+        .with("LeftFemur", "RightFemur", "OrthostaticSpine", "Forearm", () => (
+          <AllReport params={params} />
+        ))
+        .with("FullBody", () => <FullReport params={params} />)
+        .otherwise(() => (
+          <NotChartReport params={params} />
+        ))}
+    </>
   )
 }
 

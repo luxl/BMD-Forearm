@@ -180,11 +180,10 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       setProtocolId("")
     }
   }
-  const protocolTypes = useMemo(() => {
+  const protocolIds = useMemo(() => {
     return pipe(
       protocolList,
-      A.map((s) => s.scans.map((v) => v.scan.scanType)),
-      A.map((s) => s.join("")),
+      A.flatMap((s) => s.id),
       F.toMutable,
     )
   }, [protocolList])
@@ -202,7 +201,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
             <ProtocolSelect
               types={protocolType}
               onChange={selectProtocol}
-              protocolTypes={protocolTypes}
+              protocolIds={protocolIds}
             />
             <div className={csn(style.list)}>
               {protocolList.map((v, i) => {
