@@ -1,9 +1,7 @@
 ﻿using DataModel;
 using DataModel.Types.Scan;
-using FSharpPlus.Control;
 using LinqToDB;
 using static DataModel.ProtocolSchema;
-using static DataModel.ReportSchema;
 
 namespace BMD.Controllers.System
 {
@@ -30,7 +28,7 @@ namespace BMD.Controllers.System
                 join protocol in db.Protocol.Protocols on t.Id equals protocol.Id
                 join protocolScan in db.Scan.ProtocolScans on protocol.Id equals protocolScan.ProtocolId
                 join scan in db.Scan.Scans on protocolScan.ScanId equals scan.Id
-            //    join st in template.TemplateScans on scan.ScanType equals st.Scan.ToString()
+                //    join st in template.TemplateScans on scan.ScanType equals st.Scan.ToString()
                 select scan).ToArrayAsync(cancel);
 
             var tempScan =
@@ -53,7 +51,8 @@ namespace BMD.Controllers.System
 
             await template.AddScans(db, cancel);
 
-            var customTemplate = new ProtocolSchema.CustomProtocolTemplate {
+            var customTemplate = new ProtocolSchema.CustomProtocolTemplate
+            {
                 Id = template.Protocol.Id,
                 CreatedAt = DateTime.UtcNow
             };
