@@ -26,7 +26,7 @@ namespace Database.Migrations._0._0._0._0._202310
                 .WithColumn("template_id")
                 .AsGuid()
                 .PrimaryKey()
-                .ForeignKey(null, "report", "report", "id")
+                .ForeignKey(null, "report", "report_template", "id")
                 .WithColumn("protocol_id")
                 .AsGuid()
                 .NotNullable()
