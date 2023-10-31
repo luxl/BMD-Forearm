@@ -213,5 +213,45 @@ public class SystemController : ControllerBase
         await trans.CommitAsync(cancel);
         return Ok();
     }
+    private async Task<OtherSettingsReader> GetOtherSetting(BmdDb db, CancellationToken cancel)
+    {
+        var defSetting = await db.System.DefaultSettings.SingleAsync(cancel);
+        var hisSetting = await db.System.HisSettings.SingleAsync(cancel);
+        var dicomSetting = await db.System.DicomSettings.SingleAsync(cancel);
+        var info = await db.System.Infos.SingleAsync(cancel);
 
+        return new OtherSettingsReader
+        {
+            SystemParameters = new HttpSystemSettingsReader
+            {
+                ProductSerialNumber = info.ProductSerialNumber,
+                HospitalName = defSetting.HospitalName,
+                AutoQaReportPrint = defSetting.QaAutoPrintReport,
+                AutoQaLogSave = defSetting.QaAutoSaveLog,
+                QaLogSavePath = defSetting.QaLogSavePath,
+            },
+            HisSettings = new HttpHisSettings
+            {
+                ConnectionString = hisSetting.ConnectionString
+            },
+            DicomSettings = new HttpDicomSettings
+            {
+                DicomSavePath = dicomSetting.DicomSavePath
+            }
+        };
+    }
+    [HttpGet("setting/other")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpSystemSettingsReader))]
+    public async Task<IActionResult> GetOtherSettings(CancellationToken cancel)
+    {
+        return Ok(await GetOtherSetting(_db, cancel));
+    }
+    [HttpPut("setting/other")]
+    public async Task<IActionResult> UpdateOtherSetting([FromBody] OtherSettingsSaver otherSettingsSaver, CancellationToken cancel)
+    {
+        await using var trans = await _db.BeginTransactionAsync(cancel);
+        await otherSettingsSaver.SaveToDbAsync(_db, cancel);
+        await trans.CommitAsync(cancel);
+        return Ok();
+    }
 }
