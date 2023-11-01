@@ -17,11 +17,12 @@ import {
 import { A, pipe } from "@mobily/ts-belt"
 
 export const ProtocolSelect: FC<{
-  types: string
   protocolIds: string[]
-  onChange: (type: string) => void
-}> = ({ types, onChange, protocolIds }) => {
+  protocolId: string
+  onChange: (id: string) => void
+}> = ({ onChange, protocolIds, protocolId }) => {
   const list: {
+    id: string
     type: ProtocolType
     name: string
     position: "left" | "center" | "right"
@@ -31,6 +32,7 @@ export const ProtocolSelect: FC<{
     descClass: string
   }[] = [
     {
+      id: ProtocolTemplateIdMap["FullBody"],
       type: "FullBody",
       name: ProtocolTypeZh["FullBody"],
       position: "left",
@@ -42,6 +44,7 @@ export const ProtocolSelect: FC<{
       descClass: csn(style.fullBody, style.desc),
     },
     {
+      id: ProtocolTemplateIdMap["LateralSpine"],
       type: "LateralSpine",
       name: ProtocolTypeZh["LateralSpine"],
       position: "left",
@@ -53,6 +56,7 @@ export const ProtocolSelect: FC<{
       descClass: csn(style.lateralSpine, style.desc),
     },
     {
+      id: ProtocolTemplateIdMap["SmallAnimal"],
       type: "SmallAnimal",
       name: ProtocolTypeZh["SmallAnimal"],
       position: "left",
@@ -64,6 +68,7 @@ export const ProtocolSelect: FC<{
       descClass: csn(style.smallAnimalImg, style.desc),
     },
     {
+      id: ProtocolTemplateIdMap["OrthostaticSpine"],
       type: "OrthostaticSpine",
       name: ProtocolTypeZh["OrthostaticSpine"],
       position: "center",
@@ -77,6 +82,7 @@ export const ProtocolSelect: FC<{
       descClass: csn(style.desc),
     },
     {
+      id: ProtocolTemplateIdMap["Hand"],
       type: "Hand",
       name: ProtocolTypeZh["Hand"],
       position: "center",
@@ -88,6 +94,7 @@ export const ProtocolSelect: FC<{
       descClass: csn(style.desc),
     },
     {
+      id: ProtocolTemplateIdMap["RightFemur"],
       type: "RightFemur",
       name: ProtocolTypeZh["RightFemur"],
       isDisabled: protocolIds.includes(ProtocolTemplateIdMap["RightFemur"])
@@ -99,6 +106,7 @@ export const ProtocolSelect: FC<{
       descClass: csn(style.desc),
     },
     {
+      id: ProtocolTemplateIdMap["LeftFemur"],
       type: "LeftFemur",
       name: ProtocolTypeZh["LeftFemur"],
       position: "center",
@@ -110,6 +118,7 @@ export const ProtocolSelect: FC<{
       descClass: csn(style.desc),
     },
     {
+      id: ProtocolTemplateIdMap["Forearm"],
       type: "Forearm",
       name: ProtocolTypeZh["Forearm"],
       position: "center",
@@ -121,6 +130,7 @@ export const ProtocolSelect: FC<{
       descClass: csn(style.desc),
     },
     {
+      id: ProtocolTemplateIdMap["OrthopedicKnee"],
       type: "OrthopedicKnee",
       name: ProtocolTypeZh["OrthopedicKnee"],
       position: "center",
@@ -132,6 +142,7 @@ export const ProtocolSelect: FC<{
       descClass: csn(style.desc),
     },
     {
+      id: ProtocolTemplateIdMap["OrthopedicHip"],
       type: "OrthopedicHip",
       name: ProtocolTypeZh["OrthopedicHip"],
       position: "right",
@@ -143,6 +154,7 @@ export const ProtocolSelect: FC<{
       descClass: csn(style.orthopedicHipImg, style.desc),
     },
     {
+      id: ProtocolTemplateIdMap["LeftFemurOrthostaticSpine"],
       type: "LeftFemurOrthostaticSpine",
       name: ProtocolTypeZh["LeftFemurOrthostaticSpine"],
       position: "right",
@@ -156,6 +168,7 @@ export const ProtocolSelect: FC<{
       descClass: csn(style.lateralSpineOrthostaticSpineImg, style.desc),
     },
     {
+      id: ProtocolTemplateIdMap["LeftFemurRightFemur"],
       type: "LeftFemurRightFemur",
       name: ProtocolTypeZh["LeftFemurRightFemur"],
       position: "right",
@@ -179,13 +192,13 @@ export const ProtocolSelect: FC<{
             return (
               <div
                 className={csn(
-                  v.type === types ? csn(style.active) : "",
+                  v.id === protocolId ? csn(style.active) : "",
                   v.class,
                   v.isDisabled ? style.disabled : "",
                 )}
                 key={i}
                 onClick={() => {
-                  if (!v.isDisabled) onChange(v.type)
+                  if (!v.isDisabled) onChange(v.id)
                 }}
               >
                 {v.img ? <img src={v.img} /> : ""}
@@ -202,13 +215,13 @@ export const ProtocolSelect: FC<{
             return (
               <div
                 className={csn(
-                  v.type === types ? csn(style.active) : "",
+                  v.id === protocolId ? csn(style.active) : "",
                   v.class,
                   v.isDisabled ? style.disabled : "",
                 )}
                 key={i}
                 onClick={() => {
-                  if (!v.isDisabled) onChange(v.type)
+                  if (!v.isDisabled) onChange(v.id)
                 }}
               >
                 {v.img ? (
@@ -231,13 +244,13 @@ export const ProtocolSelect: FC<{
             return (
               <div
                 className={csn(
-                  v.type === types ? csn(style.active) : "",
+                  v.id === protocolId ? csn(style.active) : "",
                   v.class,
                   v.isDisabled ? style.disabled : "",
                 )}
                 key={i}
                 onClick={() => {
-                  if (!v.isDisabled) onChange(v.type)
+                  if (!v.isDisabled) onChange(v.id)
                 }}
               >
                 {v.img ? <img src={v.img} /> : ""}
