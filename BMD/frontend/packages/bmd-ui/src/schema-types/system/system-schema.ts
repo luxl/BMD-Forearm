@@ -62,9 +62,13 @@ export const ReportTemplateSchema = z.object({
   reports: z.array(z.object({
     type: ProtocolTypeEnum,
     image: z.boolean(),
+    echarts: z.boolean(),
     result_table: z.boolean(),
   })),
-  remark: z.string()
+  images: z.boolean(),
+  echarts: z.boolean(),
+  remark: z.boolean(),
+  remarkDesc: z.string()
 })
 
 export type ReportTemplate = z.infer<typeof ReportTemplateSchema>

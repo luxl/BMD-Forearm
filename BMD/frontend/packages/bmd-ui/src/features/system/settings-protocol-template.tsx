@@ -7,8 +7,11 @@ import { filter as doFilter } from "@api/db-filter"
 import { systemApiClient } from "@api/system-api"
 import { ProtocolType, ProtocolTypeZh } from "@atoms/study/protocol-scan-atom"
 import {
+  AddReportTemplateAtom,
   AddSettingTemplateAtom,
+  BoneDensityNotContainTZ,
   ProtocolTemplateAtom,
+  RefreshAtom,
 } from "@atoms/system/system-atom"
 import { A, D, F, pipe } from "@mobily/ts-belt"
 import {
@@ -32,12 +35,14 @@ import { CheckboxValueType } from "antd/es/checkbox/Group"
 import { TransferDirection } from "antd/es/transfer"
 import { PaginationProps } from "antd/lib"
 import csn from "classnames"
-import { useAtom } from "jotai"
-import { FC, useEffect, useRef, useState } from "react"
-import { match } from "ts-pattern"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { FC, ReactNode, useEffect, useMemo, useRef, useState } from "react"
+import { P, match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
 import { ReportModeHasTZ } from "./report-mode-has-tz"
 import { ReportModeNotTZ } from "./report-mode-not-tz"
+import { ReportModeOther } from "./report-mode-other"
+import { DateTime } from "luxon"
 
 export const SettingsProtocolTemplate: FC<{}> = ({}) => {
   const [protocolTemplate, setProtocolTemplate] = useAtom(ProtocolTemplateAtom)
@@ -137,13 +142,15 @@ const AddOrEditTemplate: FC<{
   const inputRefList = useRef<any>({})
   const [currentPage, setCurrentPage] = useState(1)
   const [total, setTotal] = useState(1)
+  const [pageSize, setPageSize] = useState(5)
   const newTemplateId = uuidv4()
+  const [refresh, setRefresh] = useAtom(RefreshAtom)
 
-  const getTemplateList = (page = 1, size = 5) => {
+  const getTemplateList = (page = 1, size = pageSize) => {
     const getList = async () => {
       const data = doFilter(SettingTemplateSchema).Done({
         PageIndex: page ? page : currentPage,
-        PageSize: size ? size : 5,
+        PageSize: size ? size : pageSize,
       })
       return await systemApiClient.getSettingTemplate(data)
     }
@@ -151,6 +158,7 @@ const AddOrEditTemplate: FC<{
       .then((data) => {
         if (data.value) {
           setTemplateData(data.value)
+          setTotal(data.totalCount)
         }
       })
       .catch((err) => console.log(err))
@@ -167,7 +175,7 @@ const AddOrEditTemplate: FC<{
   useEffect(() => {
     getTemplateList()
     getOriginalList()
-  }, [])
+  }, [refresh])
 
   useEffect(() => {
     const list = pipe(
@@ -216,23 +224,45 @@ const AddOrEditTemplate: FC<{
 
   const changePagination: PaginationProps["onChange"] = (page) => {
     getTemplateList(page)
+    setCurrentPage(page)
   }
   const onSave = () => {
-    if (pipe(newTemplate, D.isEmpty)) return message.info("你未做任何操作")
-    if (!newTemplate.templateScans || newTemplate.templateScans?.length === 0) {
-      return message.info("协议未添加内容")
+    if (type === "look") {
+      onBack()
+    } else {
+      if (
+        !newTemplate.templateScans ||
+        newTemplate.templateScans?.length === 0
+      ) {
+        return message.info("协议未添加内容")
+      }
+      Modal.success({
+        content: "保存成功，前往报告模板",
+        okText: "查看报告模板",
+        centered: true,
+        onOk: () => {
+          setReportOpen(true)
+          setAddOpen(false)
+        },
+      })
     }
-    Modal.success({
-      content: "保存成功，前往报告模板",
-      okText: "查看报告模板",
-      centered: true,
-      onOk: () => {
-        setReportOpen(true)
-        setAddOpen(false)
-      },
-    })
   }
   const onCancel = () => {
+    if (type === "add") {
+      Modal.confirm({
+        title: "提示未保存,是否退出",
+        centered: true,
+        className: style.tips,
+        onCancel: () => {},
+        onOk: () => {
+          onBack()
+        },
+      })
+    } else {
+      onBack()
+    }
+  }
+  const onBack = () => {
     setType("look")
     setAddOpen(false)
     setNewTemplate(D.makeEmpty())
@@ -240,7 +270,11 @@ const AddOrEditTemplate: FC<{
     setSelectedKeys([])
     setSelectedProtocolId("")
     setCurrentPage(1)
+    setPageSize(5)
   }
+  useEffect(() => {
+    onBack()
+  }, [refresh])
 
   const changeTemplateName = async (
     newName: string,
@@ -275,104 +309,113 @@ const AddOrEditTemplate: FC<{
       maskClosable={false}
       onOk={onSave}
     >
-      <div className={csn(style.list, "flex a-center")}>
-        <div
-          className={csn(
-            style.custom,
-            style.item,
-            type === "add" ? "" : "hidden",
-          )}
-          onDoubleClick={() => {
-            if (inputRefList && inputRefList.current[6])
-              inputRefList.current[6].focus()
-          }}
-        >
-          <div className={csn(style.desc, "ellipsis")}>
-            {(newTemplate && newTemplate.protocol?.name) || "新建协议"}
-          </div>
-          <Input
-            ref={(element) => (inputRefList.current[6] = element)}
-            className={style.input}
-            placeholder="新建协议"
-            value={(newTemplate && newTemplate.protocol?.name) || ""}
-            onChange={(e) => {
-              setNewTemplate((prev) =>
-                pipe(
-                  prev,
-                  D.set("protocol", {
-                    id: newTemplateId,
-                    name: e.target.value,
-                    description: "",
-                  }),
-                ),
-              )
+      <div className={csn(style.listBox, "flex a-center")}>
+        <div className={csn(style.list, "flex a-center")}>
+          <div
+            className={csn(
+              style.custom,
+              style.item,
+              type === "add" ? style.active : "hidden",
+            )}
+            onDoubleClick={() => {
+              if (inputRefList && inputRefList.current[6])
+                inputRefList.current[6].focus()
             }}
-          />
-        </div>
-        {templateData.map((v, k) => {
-          return (
-            <div
-              className={csn(
-                style.item,
-                v.protocol.id === selectedProtocolId ? style.active : "",
-                "flex a-center",
-              )}
-              key={k}
-              onDoubleClick={() => {
-                if (inputRefList && inputRefList.current[k])
-                  inputRefList.current[k].focus()
+          >
+            <div className={csn(style.desc, "ellipsis")}>
+              {(newTemplate && newTemplate.protocol?.name) || "新建协议"}
+            </div>
+            <Input
+              ref={(element) => (inputRefList.current[6] = element)}
+              className={style.input}
+              placeholder="新建协议"
+              value={(newTemplate && newTemplate.protocol?.name) || ""}
+              onChange={(e) => {
+                setNewTemplate((prev) =>
+                  pipe(
+                    prev,
+                    D.set("protocol", {
+                      id: newTemplateId,
+                      name: e.target.value,
+                      description: "",
+                    }),
+                  ),
+                )
               }}
-              onClick={() => {
-                setSelectedProtocolId(v.protocol.id)
-                setSelectedProtocolName(v.protocol.name)
-              }}
-            >
-              <div className={csn(style.desc, "ellipsis")}>
-                {v.protocol.name}
-              </div>
-              <Popconfirm
-                title="是否确认删除？"
-                onConfirm={() => {
-                  systemApiClient
-                    .deleteProtocolTemplate(undefined, {
-                      params: { id: v.protocol.id },
-                    })
-                    .then(() => {
-                      message.success("删除成功")
-                      getTemplateList()
-                      setTargetKeys([])
-                      setSelectedKeys([])
-                      setType("look")
-                      setSelectedProtocolId("")
-                    })
-                    .catch((err) => {
-                      message.error("删除失败，" + err.message)
-                      console.log(err)
-                    })
+            />
+          </div>
+          {templateData.map((v, k) => {
+            return (
+              <div
+                className={csn(
+                  style.item,
+                  v.protocol.id === selectedProtocolId ? style.active : "",
+                  "flex a-center",
+                )}
+                key={k}
+                onDoubleClick={() => {
+                  if (inputRefList && inputRefList.current[k])
+                    inputRefList.current[k].focus()
+                }}
+                onClick={() => {
+                  if (type === "look") {
+                    setSelectedProtocolId(v.protocol.id)
+                    setSelectedProtocolName(v.protocol.name)
+                  } else {
+                    message.info("新建协议未完成，请继续完成添加")
+                  }
                 }}
               >
-                <div className={style.del}>
-                  <CloseOutlined />
+                <div className={csn(style.desc, "ellipsis")}>
+                  {v.protocol.name}
                 </div>
-              </Popconfirm>
-              <Input
-                ref={(element) => (inputRefList.current[k] = element)}
-                className={style.input}
-                value={selectedProtocolName || ""}
-                onChange={(e) => setSelectedProtocolName(e.target.value)}
-                onBlur={(e) => {
-                  changeTemplateName(e.target.value, v)
-                }}
-              />
-            </div>
-          )
-        })}
+                <Popconfirm
+                  title="是否确认删除？"
+                  description="注意：删除检查协议后，对应的报告模板也会被删除！！！"
+                  onConfirm={() => {
+                    systemApiClient
+                      .deleteProtocolTemplate(undefined, {
+                        params: { id: v.protocol.id },
+                      })
+                      .then(() => {
+                        message.success("删除成功")
+                        getTemplateList()
+                        setTargetKeys([])
+                        setSelectedKeys([])
+                        setType("look")
+                        setSelectedProtocolId("")
+                        setRefresh((prev) => prev + 1)
+                      })
+                      .catch((err) => {
+                        message.error("删除失败，" + err.message)
+                        console.log(err)
+                      })
+                  }}
+                >
+                  <div className={style.del}>
+                    <CloseOutlined />
+                  </div>
+                </Popconfirm>
+                <Input
+                  ref={(element) => (inputRefList.current[k] = element)}
+                  className={style.input}
+                  value={selectedProtocolName || ""}
+                  onChange={(e) => setSelectedProtocolName(e.target.value)}
+                  onBlur={(e) => {
+                    changeTemplateName(e.target.value, v)
+                  }}
+                />
+              </div>
+            )
+          })}
+        </div>
         <div className={csn(style.btns, "flex a-center")}>
           <Button
             type="link"
             className={type === "add" ? "hidden" : ""}
             onClick={() => {
               getTemplateList(1, 4)
+              setPageSize(4)
               setType("add")
               setTargetKeys([])
               setSelectedKeys([])
@@ -382,7 +425,7 @@ const AddOrEditTemplate: FC<{
                   prev,
                   D.set("protocol", {
                     id: newTemplateId,
-                    name: "新建检查",
+                    name: "新建协议",
                     description: "",
                   }),
                 ),
@@ -396,8 +439,9 @@ const AddOrEditTemplate: FC<{
           <Pagination
             className={style.addPagination}
             simple
-            defaultCurrent={currentPage}
+            current={currentPage}
             total={total}
+            pageSize={pageSize}
             onChange={changePagination}
           />
         </div>
@@ -438,20 +482,92 @@ const AddReport: FC<{
   setTemplateOpen: (value: boolean) => void
 }> = ({ addOpen, setAddOpen, setTemplateOpen }) => {
   const [newTemplate, setNewTemplate] = useAtom(AddSettingTemplateAtom)
+  const [newReportTemplate, setReportTemplate] = useAtom(AddReportTemplateAtom)
+  const [checkList, setCheckList] = useState<string[]>([])
+  const setRefresh = useSetAtom(RefreshAtom)
 
+  useEffect(() => {
+    setReportTemplate({
+      hospital_name: "",
+      report_name: "",
+      patient_detail: {
+        id: true,
+        name: true,
+        sex: true,
+        race: true,
+        age: true,
+        birthday: true,
+        check_parts: true,
+        risk_factors: true,
+      },
+      reports:
+        newTemplate?.templateScans?.map((s) => ({
+          type: s.scan,
+          image: true,
+          echarts: true,
+          result_table: true,
+        })) || [],
+      remark: true,
+      remarkDesc: "",
+      images: true,
+      echarts: true,
+    })
+    setCheckList([
+      "id",
+      "name",
+      "age",
+      "sex",
+      "race",
+      "birthday",
+      "check_parts",
+      "risk_factors",
+    ])
+  }, [])
   const onCancel = () => {
     setAddOpen(false)
     setTemplateOpen(true)
   }
 
-  const onSave = () => {
-    setAddOpen(false)
+  const onSave = async () => {
+    let data = newTemplate
+    data.reportTemplate = JSON.stringify(newReportTemplate)
+    data.createdAt = DateTime.now()
+    await systemApiClient
+      .postSettingTemplate(data)
+      .then(() => {
+        message.success("添加成功")
+        setAddOpen(false)
+        setReportTemplate(D.makeEmpty())
+        setNewTemplate(D.makeEmpty())
+        setRefresh((prev) => prev + 1)
+      })
+      .catch((err) => {
+        console.log(err)
+        message.error("添加失败，" + err.message)
+      })
   }
   const items: MenuItem[] = [
     getItem("新增模板", "sub", <PicRightOutlined />, [
-      getItem("新增模板", "sub-1"),
+      getItem(newTemplate?.protocol?.name || "新增模板", "sub-1"),
     ]),
   ]
+
+  const hasTz = useMemo(() => {
+    const hasTzList = newTemplate?.templateScans?.filter((s) =>
+      match(s.scan)
+        .with(
+          "Hand",
+          "OrthopedicKnee",
+          "OrthopedicHip",
+          "LateralSpine",
+          () => false,
+        )
+        .otherwise(() => true),
+    )
+    return match(hasTzList && hasTzList?.length > 0)
+      .with(true, () => true)
+      .otherwise(() => false)
+  }, [newTemplate])
   return (
     <Modal
       centered
@@ -473,62 +589,84 @@ const AddReport: FC<{
           />
         </div>
         <div className={csn(style.content)}>
-          <div className={style.hospital}>医院名称</div>
-          <div className={style.reportTitle}>报告名称</div>
-          <div className={style.patient}>
-            <div className={style.title}>患者信息</div>
-            <div className={csn(style.list, "flex a-center wrap")}>
-              {[1, 2, 3, 4, 5, 6].map((v) => {
+          {newTemplate.templateScans && newTemplate.templateScans.length > 4 ? (
+            <div className={style.otherMode}>
+              {newTemplate.templateScans?.map((s, k) => {
                 return (
-                  <div className={csn(style.item, "flex a-center")} key={v}>
-                    <div className={style.label}>姓名</div>
-                    <div className={style.desc}>xxxxx</div>
+                  <div key={k}>
+                    <BaseInfo
+                      type={s.scan}
+                      children={<ReportModeOther type={s.scan} />}
+                    />
                   </div>
                 )
               })}
-              <div className={csn(style.item, style.risk, "flex")}>
-                <div className={style.label}>风险因素:</div>
-                <div className={style.desc}></div>
-              </div>
             </div>
-          </div>
-          <div className={style.mode1}>
-            <ReportModeNotTZ />
-          </div>
-          <div className={style.mode2}>
-            <ReportModeHasTZ />
-          </div>
-          <div className={style.remark}></div>
-          <div className={style.signature}></div>
+          ) : (
+            <div className={style.modeBox}>
+              {hasTz ? (
+                <BaseInfo children={<ReportModeHasTZ />} />
+              ) : (
+                <BaseInfo children={<ReportModeNotTZ />} />
+              )}
+            </div>
+          )}
         </div>
         <div className={csn(style.right)}>
           <div className={style.list}>
             <div className={csn(style.item, "flex a-center")}>
               <div className={style.label}>医院名称：</div>
               <div className={style.desc}>
-                <Input className={style.input} placeholder="请输入内容" />
+                <Input
+                  className={style.input}
+                  placeholder="请输入内容"
+                  value={newReportTemplate.hospital_name}
+                  onChange={(e) => {
+                    setReportTemplate((prev) =>
+                      pipe(prev, D.set("hospital_name", e.target.value)),
+                    )
+                  }}
+                />
               </div>
             </div>
             <div className={csn(style.item, "flex a-center")}>
               <div className={style.label}>报告名称：</div>
               <div className={style.desc}>
-                <Input className={style.input} placeholder="请输入内容" />
+                <Input
+                  className={style.input}
+                  value={newReportTemplate.report_name}
+                  placeholder="请输入内容"
+                  onChange={(e) => {
+                    setReportTemplate((prev) =>
+                      pipe(prev, D.set("report_name", e.target.value)),
+                    )
+                  }}
+                />
               </div>
             </div>
             <div className={csn(style.item)}>
               <div className={style.title}>患者信息</div>
               <div className={style.group}>
                 <Checkbox.Group
-                  defaultValue={[
-                    "id",
-                    "name",
-                    "age",
-                    "sex",
-                    "race",
-                    "birthday",
-                    "check_parts",
-                    "risk_factors",
-                  ]}
+                  value={checkList}
+                  onChange={(e) => {
+                    setCheckList(e as string[])
+                    setReportTemplate((prev) =>
+                      pipe(
+                        prev,
+                        D.set("patient_detail", {
+                          id: e.includes("id"),
+                          name: e.includes("name"),
+                          sex: e.includes("sex"),
+                          race: e.includes("race"),
+                          age: e.includes("age"),
+                          birthday: e.includes("birthday"),
+                          check_parts: e.includes("check_parts"),
+                          risk_factors: e.includes("risk_factors"),
+                        }),
+                      ),
+                    )
+                  }}
                   options={[
                     { label: "ID", value: "id" },
                     { label: "姓名", value: "name" },
@@ -542,19 +680,117 @@ const AddReport: FC<{
                 />
               </div>
             </div>
-            <div className={csn(style.item, "flex a-center")}>
+            <div
+              className={csn(
+                style.item,
+                "flex a-center",
+                newTemplate.templateScans &&
+                  newTemplate.templateScans.length > 4
+                  ? "hidden"
+                  : "",
+              )}
+            >
               <div className={style.groupTitle}>影像</div>
-              <Button className={style.del} type="text">
-                <CloseOutlined />
+              <Button
+                className={style.del}
+                type="text"
+                onClick={() => {
+                  setReportTemplate((prev) =>
+                    pipe(prev, D.set("images", !prev.images)),
+                  )
+                  setReportTemplate((prev) =>
+                    pipe(
+                      prev,
+                      D.set(
+                        "reports",
+                        prev.reports.map((s) => ({
+                          type: s.type,
+                          image: !s.image,
+                          echarts: s.echarts,
+                          result_table: s.result_table,
+                        })),
+                      ),
+                    ),
+                  )
+                }}
+              >
+                {newReportTemplate.images ? (
+                  <CloseOutlined />
+                ) : (
+                  <PlusOutlined />
+                )}
+              </Button>
+            </div>
+            <div
+              className={csn(
+                style.item,
+                "flex a-center",
+                hasTz ? "" : "hidden",
+                newTemplate.templateScans &&
+                  newTemplate.templateScans.length > 4
+                  ? "hidden"
+                  : "",
+              )}
+            >
+              <div className={style.groupTitle}>图表</div>
+              <Button
+                className={style.del}
+                type="text"
+                onClick={() => {
+                  setReportTemplate((prev) =>
+                    pipe(prev, D.set("echarts", !prev.echarts)),
+                  )
+                  setReportTemplate((prev) =>
+                    pipe(
+                      prev,
+                      D.set(
+                        "reports",
+                        prev.reports.map((s) => ({
+                          type: s.type,
+                          image: s.image,
+                          echarts: !s.echarts,
+                          result_table: s.result_table,
+                        })),
+                      ),
+                    ),
+                  )
+                }}
+              >
+                {newReportTemplate.echarts ? (
+                  <CloseOutlined />
+                ) : (
+                  <PlusOutlined />
+                )}
               </Button>
             </div>
             <div className={csn(style.item, "flex a-center")}>
               <div className={style.label}>备注</div>
               <div className={style.desc}>
-                <Input className={style.input} placeholder="请输入内容" />
+                <Input
+                  className={style.input}
+                  placeholder="请输入内容"
+                  value={newReportTemplate.remarkDesc}
+                  onChange={(e) => {
+                    setReportTemplate((prev) =>
+                      pipe(prev, D.set("remarkDesc", e.target.value)),
+                    )
+                  }}
+                />
               </div>
-              <Button className={style.del} type="text">
-                <CloseOutlined />
+              <Button
+                className={style.del}
+                type="text"
+                onClick={() => {
+                  setReportTemplate((prev) =>
+                    pipe(prev, D.set("remark", !prev.remark)),
+                  )
+                }}
+              >
+                {newReportTemplate.remark ? (
+                  <CloseOutlined />
+                ) : (
+                  <PlusOutlined />
+                )}
               </Button>
             </div>
           </div>
@@ -569,5 +805,91 @@ const AddReport: FC<{
         </div>
       </div>
     </Modal>
+  )
+}
+export const BaseInfo: FC<{
+  children: ReactNode
+  type?: ProtocolType
+}> = ({ children, type }) => {
+  const [newTemplate, setNewTemplate] = useAtom(AddSettingTemplateAtom)
+  const [newReportTemplate, setReportTemplate] = useAtom(AddReportTemplateAtom)
+  const options = [
+    { label: "ID", value: "20231212121212", key: "id" },
+    { label: "姓名", value: "张三", key: "name" },
+    { label: "性别", value: "男", key: "sex" },
+    { label: "族裔", value: "XX", key: "race" },
+    { label: "年龄", value: "28岁", key: "age" },
+    { label: "出生日期", value: "1991-01-02", key: "birthday" },
+    {
+      label: "检查部位",
+      value: type
+        ? ProtocolTypeZh[type]
+        : newTemplate.templateScans
+            ?.map((s) => ProtocolTypeZh[s.scan])
+            .join("+"),
+      key: "check_parts",
+    },
+  ]
+  return (
+    <>
+      <div className={style.hospital}>
+        {newReportTemplate.hospital_name || "医院名称"}
+      </div>
+      <div className={style.reportTitle}>
+        {newReportTemplate.report_name || "报告名称"}
+      </div>
+      <div className={style.patient}>
+        <div className={style.title}>患者信息</div>
+        <div className={csn(style.list, "flex a-center wrap")}>
+          {options.map((v) => {
+            return (
+              <div
+                key={v.key}
+                className={csn(
+                  style.item,
+                  "flex a-center",
+                  match([v.key, newReportTemplate?.patient_detail])
+                    .with(["id", P.when((s) => s?.id === true)], () => true)
+                    .with(["name", P.when((s) => s?.name === true)], () => true)
+                    .with(["sex", P.when((s) => s?.sex === true)], () => true)
+                    .with(["race", P.when((s) => s?.race === true)], () => true)
+                    .with(["age", P.when((s) => s?.age === true)], () => true)
+                    .with(
+                      ["birthday", P.when((s) => s?.birthday === true)],
+                      () => true,
+                    )
+                    .with(
+                      ["check_parts", P.when((s) => s?.check_parts === true)],
+                      () => true,
+                    )
+                    .otherwise(() => false)
+                    ? ""
+                    : "hidden",
+                )}
+              >
+                <div className={style.label}>{v.label}: </div>
+                <div className={style.desc}>{v.value}</div>
+              </div>
+            )
+          })}
+          <div
+            className={csn(
+              style.item,
+              style.risk,
+              newReportTemplate?.patient_detail?.risk_factors ? "" : "hidden",
+              "flex",
+            )}
+          >
+            <div className={style.label}>风险因素:</div>
+            <div className={style.desc}></div>
+          </div>
+        </div>
+      </div>
+      <div className={style.mode}>{children}</div>
+      <div className={newReportTemplate?.remark ? style.remark : "hidden"}>
+        备注：<span>{newReportTemplate.remarkDesc}</span>
+      </div>
+      <div className={style.signature}>签名：</div>
+    </>
   )
 }
