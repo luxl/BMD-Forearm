@@ -58,6 +58,15 @@ namespace DataModel
             await context.ProtocolReportTemplates.Where(r => r.TemplateId == report.Id).DeleteAsync(cancel);
             return await report.DeleteDbAsync(db,cancel);
         }
+
+        public static async Task<int> FullDeleteDbAsync(this ProtocolReportTemplate report, IDataContext db, CancellationToken cancel = default)
+        {
+            var context = new ReportSchema.DataContext(db);
+
+            await report.DeleteDbAsync(db,cancel);
+            return await context.ReportTemplates.Where(r => r.Id == report.TemplateId).DeleteAsync(cancel);
+        }
+
         #endregion
     }
 }
