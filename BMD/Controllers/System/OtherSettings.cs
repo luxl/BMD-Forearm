@@ -1,6 +1,5 @@
 ﻿using DataModel;
 using LinqToDB;
-using System.Runtime.CompilerServices;
 
 namespace BMD.Controllers.System
 {
@@ -37,6 +36,7 @@ namespace BMD.Controllers.System
         public required bool AutoQaLogSave { get; set; }
         public required string QaLogSavePath { get; set; }
     }
+
     public record OtherSettingsReader
     {
         public required HttpSystemSettingsReader SystemParameters { get; set; }

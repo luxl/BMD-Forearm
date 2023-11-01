@@ -11,12 +11,10 @@ using System.Text;
 using static DataModel.PatientSchema;
 using static DataModel.StudySchema;
 
-
 namespace BMD.Controllers.Study;
 
 [ApiController]
 [Route("api/[controller]")]
-
 public class StudyController : ControllerBase
 {
     private readonly BmdDb db;
@@ -163,6 +161,7 @@ public class StudyController : ControllerBase
         await transaction.CommitAsync(cancel);
         return Ok(copy);
     }
+
     [HttpPut]
     public async Task<IActionResult> UpdateStudy([FromBody] HttpStudy httpStudy, CancellationToken cancel)
     {
@@ -238,4 +237,3 @@ public class StudyController : ControllerBase
         return Ok();
     }
 }
-
