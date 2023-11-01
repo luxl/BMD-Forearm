@@ -1,6 +1,4 @@
 ﻿using BMD.Activation;
-using BMD.Controllers.Protocol;
-using BMD.Controllers.Scan;
 using BMD.Controllers.System;
 using BMD.Controllers.Tool;
 using Database.Tools;
@@ -9,16 +7,11 @@ using DataModel.Types.Scan;
 using HQLHttpLibrary;
 using LinqToDB;
 using LinqToDB.Data;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
 using SharpCompress;
 using System.Text;
 using static DataModel.ProtocolSchema;
-using static LinqToDB.Reflection.Methods.LinqToDB.Insert;
 
 namespace BMD.Controllers.User.Controllers;
 
@@ -28,12 +21,14 @@ public class SystemController : ControllerBase
 {
     private readonly ActivationService _activationService;
     private readonly BmdDb _db;
+
     public SystemController(
         ActivationService activationService, BmdDb db)
     {
         _activationService = activationService;
         _db = db;
     }
+
     [HttpGet("test-a")]
     [ActivationAuthorization(AdvanceFunctionality.A)]
     public IActionResult TestA()
@@ -132,7 +127,7 @@ public class SystemController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ScanType[]))]
     public async Task<IActionResult> GetAvailableScans(CancellationToken token)
     {
-        var scans = await(
+        var scans = await (
             from template in _db.Protocol.OriginalProtocolTemplates
             join protocol in _db.Protocol.Protocols on template.Id equals protocol.Id
             join protocolScan in _db.Scan.ProtocolScans on protocol.Id equals protocolScan.ProtocolId
@@ -151,6 +146,7 @@ public class SystemController : ControllerBase
         public required ScanSchema.Scan Scan { get; set; }
         public required string ReportTemplate { get; set; }
     }
+
     private IQueryable<Template> GetCustomTemplateQuery(BmdDb db)
     {
         var temp =
@@ -160,18 +156,19 @@ public class SystemController : ControllerBase
             join scan in db.Scan.Scans on protocolScan.ScanId equals scan.Id
             join protocolReportTemplate in db.Report.ProtocolReportTemplates on protocol.Id equals protocolReportTemplate.ProtocolId
             join reportTemplate in db.Report.ReportTemplates on protocolReportTemplate.TemplateId equals reportTemplate.Id
-            select new HelpTemplate { 
+            select new HelpTemplate
+            {
                 Protocol = protocol,
                 CreatedAt = t.CreatedAt,
-                Index = protocolScan.Index, 
+                Index = protocolScan.Index,
                 Scan = scan,
                 ReportTemplate = reportTemplate.TemplateJson
             };
 
-        var result = 
+        var result =
             from t in temp.AsEnumerable<HelpTemplate>()
             group t by t.Protocol.Id into templateGroup
-            select new Template 
+            select new Template
             {
                 Protocol = templateGroup.First().Protocol,
                 CreatedAt = templateGroup.First().CreatedAt,
@@ -180,7 +177,7 @@ public class SystemController : ControllerBase
                 {
                     Index = t.Index,
                     Scan = Enum.Parse<ScanType>(t.Scan.ScanType)
-                }).OrderBy(t=> t.Index)
+                }).OrderBy(t => t.Index)
             };
         return result.AsQueryable();
     }
@@ -198,7 +195,7 @@ public class SystemController : ControllerBase
 
     [HttpPost("setting/template")]
     public async Task<IActionResult> AddProtocolTemplate([FromBody] Template template, CancellationToken cancel)
-    {        
+    {
         await using var trans = await _db.BeginTransactionAsync(cancel);
         await template.AddToDb(_db, cancel);
         await trans.CommitAsync(cancel);
@@ -213,6 +210,7 @@ public class SystemController : ControllerBase
         await trans.CommitAsync(cancel);
         return Ok();
     }
+
     private async Task<OtherSettingsReader> GetOtherSetting(BmdDb db, CancellationToken cancel)
     {
         var defSetting = await db.System.DefaultSettings.SingleAsync(cancel);
@@ -240,6 +238,7 @@ public class SystemController : ControllerBase
             }
         };
     }
+
     [HttpGet("setting/other")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpSystemSettingsReader))]
     public async Task<IActionResult> GetOtherSettings(CancellationToken cancel)
