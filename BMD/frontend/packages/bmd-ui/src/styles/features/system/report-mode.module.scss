@@ -1,5 +1,5 @@
 @import "../../global/colors.scss";
-.main {
+.notTz {
   position: relative;
   font-size: 1.4rem;
   color: rgba(0, 0, 0, 0.9);
@@ -13,9 +13,13 @@
   .list {
     .item {
       flex: 1;
-      height: 20rem;
-      background: gray;
+      height: 13.6rem;
+      background: #ccc;
       margin-right: 1.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
       &:last-child {
         margin-right: 0;
       }
@@ -26,27 +30,74 @@
     width: 100%;
     column-count: 2;
     column-gap: 1.6rem;
+    &.noneItem {
+      column-count: 1;
+      column-gap: 0;
+    }
     .tableItem {
       break-inside: avoid;
       margin-bottom: 1.6rem;
       .table {
         width: 100%;
-        border: 1px solid #222;
+        height: 13.6rem;
+        background: #ccc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
       }
     }
   }
-  :global {
-    .ant-table-wrapper .ant-table-thead > tr > th {
-      background: transparent;
-      border-bottom: 1px solid #222;
+}
+.hasTz {
+  position: relative;
+  font-size: 1.4rem;
+  color: rgba(0, 0, 0, 0.9);
+  border-top: 2px solid #222;
+  margin-top: 0.4rem;
+  padding-top: 1.6rem;
+  .theme {
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+  }
+  .list {
+    .item {
+      margin-bottom: 1.6rem;
+      width: 100%;
+      .img {
+        width: 20rem;
+        height: 10.6rem;
+        background: #ccc;
+        margin-right: 1.6rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+      }
+      .echarts {
+        margin-right: 1.6rem;
+        width: 20rem;
+        background: #ccc;
+        height: 10.6rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+      }
+      .table {
+        flex: 1;
+        height: 10.6rem;
+        background: #ccc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+      }
     }
-    .ant-table-wrapper
-      .ant-table-thead
-      > tr
-      > th:not(:last-child):not(.ant-table-selection-column):not(
-        .ant-table-row-expand-icon-cell
-      ):not([colspan])::before {
-      background-color: transparent;
-    }
+  }
+}
+.other {
+  img {
+    width: 100%;
   }
 }
