@@ -395,7 +395,7 @@ namespace DataModel
 
             var protocolContext = new ProtocolSchema.DataContext(db);
             await protocolContext.DisplayableProtocolTemplates.DeleteByIdAsync(protocolTemplate.Id, cancel);
-
+            await protocolTemplate.DeleteDbAsync(db, cancel);
             await protocolContext.Protocols.FullDeleteByIdAsync(protocolTemplate.Id, cancel);
         }
 
