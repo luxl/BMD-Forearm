@@ -1,0 +1,726 @@
+import NormalImg from "@assets/imgs/report/normal.png"
+import OsteopeniaImg from "@assets/imgs/report/osteopenia.png"
+import OsteoporosisImg from "@assets/imgs/report/osteoporosis.png"
+import SevereOsteoporosisImg from "@assets/imgs/report/severe-osteoporosis.png"
+import {
+  CurrentPatientInfoAtom,
+  CurrentStudyInfoAtom,
+  ReportResultAtom,
+  ReportTemplateAtom,
+} from "@atoms/report/report-atom"
+import { BMI } from "@features/analysis/bmi"
+import { BMDAnalysisDataType } from "@features/analysis/bone-density-analysis"
+import { ReportCharts } from "@features/echarts/report-charts"
+import { A, D, F, O, pipe } from "@mobily/ts-belt"
+import {
+  AllPositionType,
+  ForearmPositionType,
+  ForearmPositionTypeMap,
+  FullBodyPositionType,
+  FullBodyPositionTypeMap,
+  LateralSpinePositionType,
+  LateralSpinePositionTypeMap,
+  LeftFemurPositionType,
+  LeftFemurPositionTypeMap,
+  OrthopedicHipPositionType,
+  OrthopedicHipPositionTypeMap,
+  OrthostaticSpinePositionType,
+  OrthostaticSpinePositionTypeMap,
+} from "@schema/analysis/analysis-result-schema"
+import {
+  RiskFactorItem,
+  riskFactorItemMap,
+} from "@schema/patient/patient-item-schema"
+import {
+  StudyProtocolItem,
+  StudyProtocolScan,
+} from "@schema/study/study-item-schema"
+import style from "@styles/pages/report/report.module.scss"
+import { Empty } from "antd"
+import csn from "classnames"
+import { useAtom, useAtomValue } from "jotai"
+import { DateTime } from "luxon"
+import { FC, useEffect, useMemo, useState } from "react"
+import { match } from "ts-pattern"
+
+export const PrintOther: FC<{
+  params: { remarks: string; signature: string }
+}> = ({ params }) => {
+  const [reportResult, setReportResult] = useAtom(ReportResultAtom)
+  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
+  const template = useAtomValue(ReportTemplateAtom)
+
+  const projectList = useMemo(() => {
+    return pipe(
+      currentStudyInfo?.protocols,
+      O.flatMap((s) => s.flatMap((v) => v.scans)),
+      F.toMutable,
+    )
+  }, [currentStudyInfo])
+
+  console.log(projectList)
+
+  return (
+    <div className={style.other}>
+      {projectList?.map((s) => {
+        return (
+          <div className={style.contentBox}>
+            <MoreFourReport projectItem={s} params={params} />
+            <div className={csn(style.result, style.bottom)}>
+              <div
+                className={csn(
+                  style.remarks,
+                  "flex",
+                  template?.remark ? "" : "hidden",
+                )}
+              >
+                <div className={style.title}>备注：</div>
+                <div className={style.desc}>
+                  {template?.remarkDesc || ""}
+                  {params.remarks}
+                </div>
+              </div>
+              <div className={style.name}>姓名：{params.signature}</div>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+const MoreFourReport: FC<{
+  projectItem: StudyProtocolScan | null
+  params: {
+    remarks: string
+    signature: string
+  }
+}> = ({ projectItem, params }) => {
+  return (
+    <>
+      <PrintInfo />
+      {match(projectItem?.type ? projectItem.type : "")
+        .with("LeftFemur", "RightFemur", "OrthostaticSpine", "Forearm", () => (
+          <AllReport projectItem={projectItem} params={params} />
+        ))
+        .with("FullBody", () => (
+          <FullReport projectItem={projectItem} params={params} />
+        ))
+        .otherwise(() => (
+          <NotChartReport params={params} projectItem={projectItem} />
+        ))}
+    </>
+  )
+}
+
+const TableCom: FC<{ currentScanId: string; type: string }> = ({
+  currentScanId,
+  type,
+}) => {
+  const reportResult = useAtomValue(ReportResultAtom)
+  const [data, setData] = useState<BMDAnalysisDataType[]>([])
+
+  useEffect(() => {
+    const r = pipe(
+      reportResult[currentScanId],
+      O.fromNullable,
+      O.flatMap(D.get("result")),
+    ) as any
+    if (r && r.BoneDensity) {
+      let list = pipe(r.BoneDensity, D.keys) as AllPositionType[]
+      let data: BMDAnalysisDataType[] = []
+      for (let s of list) {
+        if (r.Kind === "full-body-result") {
+          if (s === "WB")
+            data.push({
+              color: "",
+              key: s,
+              name:
+                // todo 未完成
+                LeftFemurPositionTypeMap[s as LeftFemurPositionType] ||
+                OrthostaticSpinePositionTypeMap[
+                  s as OrthostaticSpinePositionType
+                ] ||
+                ForearmPositionTypeMap[s as ForearmPositionType] ||
+                LateralSpinePositionTypeMap[s as LateralSpinePositionType] ||
+                OrthopedicHipPositionTypeMap[s as OrthopedicHipPositionType] ||
+                FullBodyPositionTypeMap[s as FullBodyPositionType],
+              Area: r.BoneDensity[s].Area,
+              BMD: r.BoneDensity[s].BMD,
+              BMC: r.BoneDensity[s].BMC,
+              Tvalue: r.BoneDensity[s].Tvalue,
+              Zvalue: r.BoneDensity[s].Zvalue,
+            })
+        } else {
+          data.push({
+            color: "",
+            key: s,
+            name:
+              // todo 未完成
+              LeftFemurPositionTypeMap[s as LeftFemurPositionType] ||
+              OrthostaticSpinePositionTypeMap[
+                s as OrthostaticSpinePositionType
+              ] ||
+              ForearmPositionTypeMap[s as ForearmPositionType] ||
+              LateralSpinePositionTypeMap[s as LateralSpinePositionType] ||
+              OrthopedicHipPositionTypeMap[s as OrthopedicHipPositionType] ||
+              FullBodyPositionTypeMap[s as FullBodyPositionType],
+            Area: r.BoneDensity[s].Area,
+            BMD: r.BoneDensity[s].BMD,
+            BMC: r.BoneDensity[s].BMC,
+            Tvalue: r.BoneDensity[s].Tvalue,
+            Zvalue: r.BoneDensity[s].Zvalue,
+          })
+        }
+      }
+      setData(data)
+    } else {
+      setData([])
+    }
+  }, [reportResult, currentScanId])
+
+  const isShowBmc = match(type)
+    .with("Hand", "OrthopedicKnee", "OrthopedicHip", "LateralSpine", () => true)
+    .otherwise(() => false)
+  return (
+    <div className={style.table}>
+      <div className={csn(style.header, "flex a-end j-between")}>
+        <div className={style.td}>区域</div>
+        <div className={style.td}>骨密度值（g/cm²）</div>
+        <div className={isShowBmc ? style.td : "hidden"}>骨矿含量BMC</div>
+        <div className={isShowBmc ? style.td : "hidden"}>面积</div>
+        <div className={!isShowBmc ? style.td : "hidden"}>年轻成人T-值评分</div>
+        <div className={!isShowBmc ? style.td : "hidden"}>
+          与正常同龄人的Z-值评分
+        </div>
+      </div>
+      <div className={csn(style.body)}>
+        {data.length > 0 ? (
+          data.map((v, i) => {
+            return (
+              <div className={csn(style.list, "flex a-end j-between")} key={i}>
+                <div className={style.td}>{v.name || "-"}</div>
+                <div className={style.td}>{v.BMD ? v.BMD.toFixed(3) : "-"}</div>
+                <div className={isShowBmc ? style.td : "hidden"}>
+                  {v.BMC ? v.BMC.toFixed(3) : "-"}
+                </div>
+                <div className={isShowBmc ? style.td : "hidden"}>
+                  {v.Area ? v.Area.toFixed(3) : "-"}
+                </div>
+                <div className={!isShowBmc ? style.td : "hidden"}>
+                  {v.Tvalue ? v.Tvalue.toFixed(3) : "-"}
+                </div>
+                <div className={!isShowBmc ? style.td : "hidden"}>
+                  {v.Zvalue ? v.Zvalue.toFixed(3) : "-"}
+                </div>
+              </div>
+            )
+          })
+        ) : (
+          <Empty />
+        )}
+      </div>
+    </div>
+  )
+}
+const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
+  currentScanIdList,
+  type,
+}) => {
+  const reportResult = useAtomValue(ReportResultAtom)
+  const [data, setData] = useState<(BMDAnalysisDataType & { ISCD: number })[]>(
+    [],
+  )
+  // todo 未完成
+  useEffect(() => {
+    const rs = pipe(
+      currentScanIdList,
+      O.fromNullable,
+      O.flatMap((s) => s.flatMap((v) => reportResult[v]?.result)),
+    )
+    if (rs) {
+      let data: (BMDAnalysisDataType & { ISCD: number })[] = []
+      for (let r of rs) {
+        if (!r) return
+        let list = pipe((r as any).BoneDensity, D.keys) as AllPositionType[]
+        for (let s of list) {
+          match(s).with(
+            "L1L4",
+            "Neck",
+            "All",
+            "UlnaUD",
+            "Ulna33",
+            "RadiusUD",
+            "Radius33",
+            () => {
+              data.push({
+                color: "",
+                key: s,
+                name:
+                  // todo 未完成
+                  match([r?.Kind, s])
+                    .with(["left-femur-result", "Neck"], () => "左侧股骨颈")
+                    .with(["left-femur-result", "All"], () => "左侧关节全部")
+                    .with(["right-femur-result", "Neck"], () => "右侧股骨颈")
+                    .with(["right-femur-result", "All"], () => "右侧关节全部")
+                    .otherwise(
+                      () =>
+                        LeftFemurPositionTypeMap[s as LeftFemurPositionType] ||
+                        OrthostaticSpinePositionTypeMap[
+                          s as OrthostaticSpinePositionType
+                        ] ||
+                        ForearmPositionTypeMap[s as ForearmPositionType] ||
+                        LateralSpinePositionTypeMap[
+                          s as LateralSpinePositionType
+                        ] ||
+                        OrthopedicHipPositionTypeMap[
+                          s as OrthopedicHipPositionType
+                        ] ||
+                        FullBodyPositionTypeMap[s as FullBodyPositionType],
+                    ),
+                Area: (r as any).BoneDensity[s].Area,
+                BMD: (r as any).BoneDensity[s].BMD,
+                BMC: (r as any).BoneDensity[s].BMC,
+                Tvalue: (r as any).BoneDensity[s].Tvalue,
+                Zvalue: (r as any).BoneDensity[s].Zvalue,
+                ISCD: match([(r as any).Kind, s])
+                  .with(["forearm-result", "UlnaUD"], () => 1.0)
+                  .with(["forearm-result", "Ulna33"], () => -0.9)
+                  .with(["forearm-result", "RadiusUD"], () => 1.0)
+                  .with(["forearm-result", "Radius33"], () => -0.9)
+                  .with(["forearm-result", "All"], () => 1.0)
+                  .otherwise(() => 0),
+              })
+            },
+          )
+        }
+        setData(data)
+      }
+    } else {
+      setData([])
+    }
+  }, [reportResult, currentScanIdList])
+
+  return (
+    <>
+      <div className={csn(style.tableISCD, data.length > 0 ? "" : "hidden")}>
+        <div className={csn(style.header, "flex a-end j-between")}>
+          <div className={style.td}>区域</div>
+          <div className={style.td}>骨密度值（g/cm²）</div>
+          <div className={style.td}>年轻成人T-值评分</div>
+          <div className={style.td}>与正常同龄人的Z-值评分</div>
+          <div className={style.td}>ISCD诊断标准</div>
+        </div>
+        <div className={csn(style.body)}>
+          {data.map((v, i) => {
+            return (
+              <div className={csn(style.list, "flex a-end j-between")} key={i}>
+                <div className={style.td}>{v.name}</div>
+                <div className={style.td}>{v.BMD ? v.BMD.toFixed(3) : "-"}</div>
+                <div className={style.td}>
+                  {v.Tvalue ? v.Tvalue.toFixed(3) : "-"}
+                </div>
+                <div className={style.td}>
+                  {v.Zvalue ? v.Zvalue.toFixed(3) : "-"}
+                </div>
+                {v.ISCD !== 0 ? (
+                  <div className={style.td}>
+                    {v.ISCD !== 0 ? v.ISCD.toFixed(1) : "-"}
+                  </div>
+                ) : (
+                  <div className={style.iscd}>
+                    <div>若z值&gt;-2.0;则骨密度在同龄人范围</div>
+                    <div>若z值&lt;=-2.0;则骨密度低于同龄人</div>
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </div>
+      <div className={type === "Forearm" ? style.tip : "hidden"}>
+        <div className={style.tipTitle}>ISCD诊断标准</div>
+        <div className={style.list}>
+          <div>
+            当T值&gt;-1;代表骨密度是正常的，建议患者保持日常的饮食和运动即可；
+          </div>
+          <div>
+            当T值&gt;-2.5，而≤-1时，代表骨量减少，建议患者多食用富含钙的食物；
+          </div>
+          <div>当T值≤-2.5时，考虑骨质疏松；</div>
+        </div>
+      </div>
+    </>
+  )
+}
+const TableFull: FC<{ currentScanId: string }> = ({ currentScanId }) => {
+  const reportResult = useAtomValue(ReportResultAtom)
+  const [data, setData] = useState([])
+
+  return (
+    <div className={csn(style.tableFull)}>
+      <div className={csn(style.header, "flex a-end j-between")}>
+        <div className={style.td}>区域</div>
+        <div className={style.td}>组织脂肪比(%)</div>
+        <div className={style.td}>质量合计(kg)</div>
+        <div className={style.td}>区域脂肪比(%)</div>
+        <div className={style.td}>组织(g)</div>
+        <div className={style.td}>脂肪(g)</div>
+        <div className={style.td}>肌肉(g)</div>
+        <div className={style.td}>骨矿盐含量(g)</div>
+      </div>
+      <div className={csn(style.body)}>
+        {[1, 2].map((v, i) => {
+          return (
+            <div className={csn(style.list, "flex a-end j-between")} key={i}>
+              <div className={style.td}>左侧股</div>
+              <div className={style.td}>1.050</div>
+              <div className={style.td}>-3.4</div>
+              <div className={style.td}></div>
+              <div className={style.td}></div>
+              <div className={style.td}></div>
+              <div className={style.td}></div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+export const PrintInfo: FC<{}> = () => {
+  const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
+  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
+  const template = useAtomValue(ReportTemplateAtom)
+
+  const age = useMemo(() => {
+    const result = pipe(
+      currenPatientStudyInfo,
+      O.fromNullable,
+      O.map((s) =>
+        pipe(s.birthday, (s) =>
+          Math.abs(DateTime.fromISO(s as any).diffNow("year").years),
+        ),
+      ),
+      O.getWithDefault(0),
+      F.toMutable,
+    )
+    return match(result >= 1)
+      .with(true, () => Math.floor(result) + "岁")
+      .otherwise(() => Math.floor(result) + "月")
+  }, [currenPatientStudyInfo])
+
+  const riskFactorList = useMemo(() => {
+    return pipe(
+      currenPatientStudyInfo?.riskFactor,
+      O.fromNullable,
+      O.map((s) =>
+        pipe(
+          s,
+          D.mapWithKey((k, v) =>
+            v === true ? riskFactorItemMap[k as RiskFactorItem] : null,
+          ),
+          D.values,
+          A.filter((s) => s !== null),
+        ),
+      ),
+      F.toMutable,
+    )
+  }, [currenPatientStudyInfo])
+
+  const projectName = useMemo(() => {
+    return pipe(
+      currentStudyInfo?.protocols,
+      O.flatMap((s) => s.flatMap((v) => v.scans?.flatMap((i) => i.name))),
+      F.toMutable,
+    )
+  }, [currentStudyInfo])
+
+  return (
+    <>
+      <div className={style.hospital}>{template.hospital_name || "XX医院"}</div>
+      <div className={style.theme}>
+        {template.report_name || "双能X射线骨密度检测报告单"}
+      </div>
+      <div className={style.info}>
+        <div className={style.title}>被检查者信息：</div>
+        <div className={csn(style.base, "flex a-center wrap")}>
+          <div
+            className={csn(
+              style.item,
+              template?.patient_detail?.id ? "" : "hidden",
+            )}
+          >
+            ID：{currenPatientStudyInfo?.id}
+          </div>
+          <div
+            className={csn(
+              style.item,
+              template?.patient_detail?.name ? "" : "hidden",
+            )}
+          >
+            姓名：{currenPatientStudyInfo?.name}
+          </div>
+          <div
+            className={csn(
+              style.item,
+              template?.patient_detail?.sex ? "" : "hidden",
+            )}
+          >
+            性别：
+            {currenPatientStudyInfo?.currentSex === "Female"
+              ? "女"
+              : currenPatientStudyInfo?.currentSex === "Male"
+              ? "男"
+              : "其他"}
+          </div>
+          <div
+            className={csn(
+              style.item,
+              template?.patient_detail?.race ? "" : "hidden",
+            )}
+          >
+            族裔：
+            {currenPatientStudyInfo?.race === "Yellow"
+              ? "亚洲"
+              : currenPatientStudyInfo?.race === "White"
+              ? "欧洲"
+              : "非洲"}
+          </div>
+          <div
+            className={csn(
+              style.item,
+              template?.patient_detail?.age ? "" : "hidden",
+            )}
+          >
+            {" "}
+            年龄：{age}
+          </div>
+          <div
+            className={csn(
+              style.item,
+              template?.patient_detail?.birthday ? "" : "hidden",
+            )}
+          >
+            出生日期：
+            {currenPatientStudyInfo?.birthday
+              ? DateTime.fromISO(currenPatientStudyInfo.birthday + "").toFormat(
+                  "yyyy-LL-dd",
+                )
+              : ""}
+          </div>
+          <div
+            className={csn(
+              style.item,
+              template?.patient_detail?.check_parts ? "" : "hidden",
+            )}
+          >
+            检查部位： {projectName ? projectName.join(" + ") : "-"}
+          </div>
+        </div>
+        <div
+          className={csn(
+            style.base,
+            "flex",
+            template?.patient_detail?.risk_factors ? "" : "hidden",
+          )}
+        >
+          <div className={csn(style.item, style.row, "flex")}>
+            <div className={style.riskTitle}>风险因素：</div>
+            <div
+              className={csn(
+                style.riskDesc,
+                riskFactorList?.length === 0 ? style.riskEmpty : "",
+              )}
+            >
+              {riskFactorList?.join(" + ")}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+const DiagnosticResults: FC<{}> = () => {
+  return (
+    <div className={csn(style.imgs, "flex a-center")}>
+      <div className={csn(style.item, style.normal)}>
+        <img className={style.img} src={NormalImg} />
+        <div className={style.desc}>骨质正常</div>
+      </div>
+      <div className={csn(style.item)}>
+        <img className={style.img} src={OsteopeniaImg} />
+        <div className={csn(style.desc, style.osteopenia)}>骨质减少</div>
+      </div>
+      <div className={csn(style.item)}>
+        <img className={style.img} src={OsteoporosisImg} />
+        <div className={csn(style.desc, style.osteoporosis)}>骨质疏松</div>
+      </div>
+      <div className={csn(style.item)}>
+        <img className={style.img} src={SevereOsteoporosisImg} />
+        <div className={csn(style.desc, style.severeOsteoporosis)}>
+          严重骨质疏松
+        </div>
+      </div>
+    </div>
+  )
+}
+const AllReport: FC<{
+  params: { remarks: string; signature: string }
+  projectItem: StudyProtocolScan | null
+}> = ({ params, projectItem }) => {
+  const template = useAtomValue(ReportTemplateAtom)
+
+  return (
+    <>
+      <div className={style.result}>
+        <div className={style.title}>检测结果：</div>
+        {projectItem ? (
+          <div className={csn(style.item, "flex a-start")}>
+            <div className={csn(style.itemLeft, "flex a-center")}>
+              <div className={csn(style.img, template?.images ? "" : "hidden")}>
+                {projectItem.result ? (
+                  <img
+                    alt="暂无图片"
+                    src={
+                      "/api/ImageFormatTransform/scan/" +
+                      projectItem.id +
+                      "/high-energy/png"
+                    }
+                  />
+                ) : (
+                  ""
+                )}
+              </div>
+              <div
+                className={csn(style.chart, template?.echarts ? "" : "hidden")}
+              >
+                <ReportCharts
+                  currentScanId={projectItem.id || ""}
+                  typeName={projectItem.name + "" || ""}
+                />
+              </div>
+            </div>
+            <div className={csn(style.tableBox)}>
+              <div className={style.title}>{projectItem.name}（骨密度）</div>
+              <TableCom
+                currentScanId={projectItem.id || ""}
+                type={projectItem?.type || ""}
+              />
+            </div>
+          </div>
+        ) : (
+          ""
+        )}
+        <div className={csn(style.tableBox, style.tableHidden)}>
+          <TableISCD
+            currentScanIdList={
+              projectItem && projectItem.id ? [projectItem.id] : []
+            }
+            type={projectItem?.type || ""}
+          />
+        </div>
+      </div>
+      <div className={style.result}>
+        <div className={style.title}>骨密度诊断结果：</div>
+        <DiagnosticResults />
+      </div>
+    </>
+  )
+}
+const NotChartReport: FC<{
+  params: { remarks: string; signature: string }
+  projectItem: StudyProtocolScan | null
+}> = ({ params, projectItem }) => {
+  const template = useAtomValue(ReportTemplateAtom)
+
+  return (
+    <>
+      <div className={style.result}>
+        <div className={style.title}>检测结果：</div>
+        {projectItem && (
+          <div className={csn(style.item, "flex a-start")}>
+            <div
+              className={csn(style.itemLeft, "flex a-center")}
+              style={{ width: "100%", height: "300px" }}
+            >
+              <div
+                className={csn(style.img, template?.images ? "" : "hidden")}
+                style={{ width: "100%", height: "100%" }}
+              >
+                {projectItem.result ? (
+                  <img
+                    alt="暂无图片"
+                    src={
+                      "/api/ImageFormatTransform/scan/" +
+                      projectItem.id +
+                      "/high-energy/png"
+                    }
+                  />
+                ) : (
+                  ""
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+        <div className={csn(style.tableBox, style.tableHidden)}>
+          <TableCom
+            currentScanId={(projectItem && projectItem.id) || ""}
+            type={projectItem?.type || ""}
+          />
+        </div>
+      </div>
+    </>
+  )
+}
+const FullReport: FC<{
+  params: { remarks: string; signature: string }
+  projectItem: StudyProtocolScan | null
+}> = ({ params, projectItem }) => {
+  const template = useAtomValue(ReportTemplateAtom)
+  return (
+    <>
+      <div className={style.result}>
+        <div className={style.title}>检测结果：</div>
+        {projectItem && projectItem ? (
+          <div className={csn(style.item, "flex a-start")}>
+            <div className={csn(style.itemLeft, "flex a-center")}>
+              <div className={csn(style.img, template?.images ? "" : "hidden")}>
+                {projectItem.result ? (
+                  <img
+                    alt="暂无图片"
+                    src={
+                      "/api/ImageFormatTransform/scan/" +
+                      projectItem.id +
+                      "/high-energy/png"
+                    }
+                  />
+                ) : (
+                  ""
+                )}
+              </div>
+            </div>
+            <div className={csn(style.tableBox)}>
+              <div className={style.title}>正常脊柱：L1~L4（骨密度）</div>
+              <TableCom
+                currentScanId={projectItem.id || ""}
+                type={projectItem.type || ""}
+              />
+            </div>
+          </div>
+        ) : (
+          ""
+        )}
+        <div className={csn(style.tableBox, style.tableHidden)}>
+          <div className={style.title} style={{ textAlign: "left" }}>
+            全身成分分析：
+          </div>
+          <TableFull currentScanId={projectItem?.id || ""} />
+        </div>
+      </div>
+      <div className={style.result}>
+        <BMI arm={22.9} />
+      </div>
+    </>
+  )
+}
