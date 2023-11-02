@@ -11,8 +11,8 @@ use tokio_stream::wrappers::BroadcastStream;
 pub mod bmd_frames;
 pub mod rpmsg_comm;
 
-pub const DETECTOR_LENGTH: f32 = 64.0;
-pub const DETECTOR_WIDTH: f32 = 4.6;
+pub const DETECTOR_LENGTH: f64 = 64.0;
+pub const DETECTOR_WIDTH: f64 = 4.6;
 
 pub type CmdId = u32;
 
@@ -180,7 +180,7 @@ pub trait TubeRawInstructions {
     async fn ping_tube(&self) -> Result<tube::Pong, RpConnError>;
     async fn get_tube_state(&self) -> Result<tube::TubeState, RpConnError>;
     async fn get_tube_param(&self) -> Result<tube::TubeParam, RpConnError>;
-    async fn set_tube_voltage_current(&self, voltage: f32, current: f32)
+    async fn set_tube_voltage_current(&self, voltage: f64, current: f64)
         -> Result<(), RpConnError>;
     async fn set_x_ray_on_off(&self, is_on: bool) -> Result<(), RpConnError>;
 }
@@ -208,9 +208,9 @@ pub trait DetectorRawInstructions {
     async fn ping_detector(&self) -> Result<detector::Pong, RpConnError>;
     async fn get_detector_state(&self) -> Result<detector::DetectorState, RpConnError>;
     async fn get_detector_param(&self) -> Result<detector::DetectorParam, RpConnError>;
-    async fn set_detector_sum_time(&self, sum_time_us: f32) -> Result<(), RpConnError>;
-    async fn set_detector_dead_time(&self, dead_time_us: f32) -> Result<(), RpConnError>;
-    async fn set_detector_high_voltage(&self, high_voltage: f32) -> Result<(), RpConnError>;
+    async fn set_detector_sum_time(&self, sum_time_us: f64) -> Result<(), RpConnError>;
+    async fn set_detector_dead_time(&self, dead_time_us: f64) -> Result<(), RpConnError>;
+    async fn set_detector_high_voltage(&self, high_voltage: f64) -> Result<(), RpConnError>;
     async fn set_detector_start(&self, count: u32) -> Result<(), RpConnError>;
     async fn set_detector_enabled_bins(
         &self,
@@ -246,15 +246,15 @@ pub trait MotorRawInstructions {
     async fn get_motor_pos_speed(
         &self,
         direction: motor::Direction,
-    ) -> Result<(f32, f32), RpConnError>;
+    ) -> Result<(f64, f64), RpConnError>;
     async fn set_motor_position(
         &self,
-        position: f32,
+        position: f64,
         direction: motor::Direction,
     ) -> Result<(), RpConnError>;
     async fn set_motor_speed(
         &self,
-        speed: f32,
+        speed: f64,
         direction: motor::Direction,
     ) -> Result<(), RpConnError>;
     async fn motor_auto_reset(&self, direction: motor::Direction) -> Result<(), RpConnError>;
@@ -337,14 +337,14 @@ pub trait KeypadRawInstructions {
 pub trait AdvancedMotorOperations {
     async fn move_x_motor_and_wait(
         &self,
-        pos: f32,
-        speed: f32,
+        pos: f64,
+        speed: f64,
         event: broadcast::Sender<HwResp>,
     ) -> Result<(), RpConnError>;
     async fn move_y_motor_and_wait(
         &self,
-        pos: f32,
-        speed: f32,
+        pos: f64,
+        speed: f64,
         event: broadcast::Sender<HwResp>,
     ) -> Result<(), RpConnError>;
 }
@@ -354,14 +354,14 @@ pub trait AdvancedTubeOperations {
     /// wait tube voltage and current reach the target value
     async fn wait_tube_stable(
         &self,
-        target_voltage: f32,
-        target_current: f32,
+        target_voltage: f64,
+        target_current: f64,
     ) -> Result<(), RpConnError>;
 
     async fn x_ray_on_and_wait_stable(
         &self,
-        target_voltage: f32,
-        target_current: f32,
+        target_voltage: f64,
+        target_current: f64,
     ) -> Result<(), RpConnError>;
 }
 
@@ -369,9 +369,10 @@ pub trait AdvancedTubeOperations {
 pub trait AdvancedDetectorOperations {
     async fn prepare_detector(
         &self,
-        sum_time: f32,
-        dead_time: f32,
-        high_voltage: f32,
+        sum_time: f64,
+        dead_time: f64,
+        high_voltage: f64,
+        bin_values: Vec<detector::SetBinValue>,
     ) -> Result<(), RpConnError>;
 }
 
@@ -379,19 +380,19 @@ pub type ReturnCode = i32;
 
 #[async_trait]
 pub trait ScanTableControl {
-    async fn move_to(&mut self, position: f32) -> ReturnCode;
+    async fn move_to(&mut self, position: f64) -> ReturnCode;
     async fn stop(&mut self) -> ReturnCode;
 }
 
 #[async_trait]
 pub trait ScanArmControl {
-    async fn move_to(&mut self, position: f32) -> ReturnCode;
+    async fn move_to(&mut self, position: f64) -> ReturnCode;
     async fn stop(&mut self) -> ReturnCode;
 }
 
 #[async_trait]
 pub trait TubeControl {
-    async fn exposure(&mut self, voltage: f32, current: f32) -> ReturnCode;
+    async fn exposure(&mut self, voltage: f64, current: f64) -> ReturnCode;
     async fn stop_exp(&mut self) -> ReturnCode;
 }
 
@@ -408,9 +409,9 @@ pub trait DetectorControl {
 }
 
 pub struct RowScanParam {
-    pub scan_width: f32,
-    pub tube_voltage: f32,
-    pub tube_current: f32,
+    pub scan_width: f64,
+    pub tube_voltage: f64,
+    pub tube_current: f64,
 }
 
 #[async_trait]

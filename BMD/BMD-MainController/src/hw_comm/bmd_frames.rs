@@ -435,9 +435,9 @@ pub mod tube {
     #[derive(Debug)]
     pub struct TubeState {
         pub conn_state: TubeConnectionState,
-        pub voltage: f32,
-        pub current: f32,
-        pub oil_temp: f32,
+        pub voltage: f64,
+        pub current: f64,
+        pub oil_temp: f64,
         pub filament_current: u32,
         pub xray_state: XRayState,
     }
@@ -450,9 +450,9 @@ pub mod tube {
             value.validate_payload_len(4 * 6)?;
             Ok(Self {
                 conn_state: LittleEndian::read_u32(value.data[0..4].as_ref()).into(),
-                voltage: LittleEndian::read_u32(value.data[4..8].as_ref()) as f32 / 100.0,
-                current: LittleEndian::read_u32(value.data[8..12].as_ref()) as f32 / 100.0,
-                oil_temp: LittleEndian::read_u32(value.data[12..16].as_ref()) as f32 / 100.0,
+                voltage: LittleEndian::read_u32(value.data[4..8].as_ref()) as f64 / 100.0,
+                current: LittleEndian::read_u32(value.data[8..12].as_ref()) as f64 / 100.0,
+                oil_temp: LittleEndian::read_u32(value.data[12..16].as_ref()) as f64 / 100.0,
                 filament_current: LittleEndian::read_u32(value.data[16..20].as_ref()),
                 xray_state: LittleEndian::read_u32(value.data[16..20].as_ref()).into(),
             })
@@ -472,8 +472,8 @@ pub mod tube {
     }
 
     pub struct TubeParam {
-        pub max_voltage: f32, // kV
-        pub max_current: f32, // mA
+        pub max_voltage: f64, // kV
+        pub max_current: f64, // mA
     }
 
     impl TryFrom<HwResp> for TubeParam {
@@ -484,16 +484,16 @@ pub mod tube {
             value.validate_payload_len(4 * 2)?;
 
             Ok(Self {
-                max_voltage: (LittleEndian::read_u32(value.data[0..4].as_ref()) as f32 / 100.0),
-                max_current: (LittleEndian::read_u32(value.data[4..8].as_ref()) as f32 / 1000.0),
+                max_voltage: (LittleEndian::read_u32(value.data[0..4].as_ref()) as f64 / 100.0),
+                max_current: (LittleEndian::read_u32(value.data[4..8].as_ref()) as f64 / 1000.0),
             })
         }
     }
 
     /// 设置球管电流电压
     pub struct SetVoltageCurrent {
-        pub voltage: f32, // kV
-        pub current: f32, // mA
+        pub voltage: f64, // kV
+        pub current: f64, // mA
     }
 
     impl From<SetVoltageCurrent> for ReqCmd {
@@ -703,10 +703,10 @@ pub mod detector {
 
     pub struct DetectorState {
         pub state: DetectorConnState,
-        pub pfb_temp: f32,
-        pub pcm0_temp: f32,
-        pub pcm1_temp: f32,
-        pub high_vol: f32,
+        pub pfb_temp: f64,
+        pub pcm0_temp: f64,
+        pub pcm1_temp: f64,
+        pub high_vol: f64,
     }
 
     impl TryFrom<HwResp> for DetectorState {
@@ -718,10 +718,10 @@ pub mod detector {
 
             Ok(Self {
                 state: LittleEndian::read_u32(value.data[..4].as_ref()).into(),
-                pfb_temp: LittleEndian::read_u32(value.data[4..8].as_ref()) as f32 / 100.0,
-                pcm0_temp: LittleEndian::read_u32(value.data[8..12].as_ref()) as f32 / 100.0,
-                pcm1_temp: LittleEndian::read_u32(value.data[12..16].as_ref()) as f32 / 100.0,
-                high_vol: LittleEndian::read_u32(value.data[16..20].as_ref()) as f32 / 10.0,
+                pfb_temp: LittleEndian::read_u32(value.data[4..8].as_ref()) as f64 / 100.0,
+                pcm0_temp: LittleEndian::read_u32(value.data[8..12].as_ref()) as f64 / 100.0,
+                pcm1_temp: LittleEndian::read_u32(value.data[12..16].as_ref()) as f64 / 100.0,
+                high_vol: LittleEndian::read_u32(value.data[16..20].as_ref()) as f64 / 10.0,
             })
         }
     }
@@ -738,8 +738,8 @@ pub mod detector {
     }
 
     pub struct DetectorParam {
-        pub sum_time_us: f32,
-        pub dead_time_us: f32,
+        pub sum_time_us: f64,
+        pub dead_time_us: f64,
     }
 
     impl TryFrom<HwResp> for DetectorParam {
@@ -749,14 +749,14 @@ pub mod detector {
             value.validate_flag("detector: get param failed")?;
 
             Ok(Self {
-                sum_time_us: LittleEndian::read_u32(value.data[..4].as_ref()) as f32 / 10.0,
-                dead_time_us: LittleEndian::read_u32(value.data[4..8].as_ref()) as f32 / 10.0,
+                sum_time_us: LittleEndian::read_u32(value.data[..4].as_ref()) as f64 / 10.0,
+                dead_time_us: LittleEndian::read_u32(value.data[4..8].as_ref()) as f64 / 10.0,
             })
         }
     }
 
     pub struct SetSumTime {
-        pub sum_time_us: f32,
+        pub sum_time_us: f64,
     }
 
     impl From<SetSumTime> for ReqCmd {
@@ -786,7 +786,7 @@ pub mod detector {
     }
 
     pub struct SetDeadTime {
-        pub dead_time_us: f32,
+        pub dead_time_us: f64,
     }
 
     impl From<SetDeadTime> for ReqCmd {
@@ -801,7 +801,7 @@ pub mod detector {
     }
 
     pub struct SetHighVol {
-        pub voltage: f32,
+        pub voltage: f64,
     }
 
     impl From<SetHighVol> for ReqCmd {
@@ -1094,8 +1094,8 @@ pub mod motor {
     #[derive(Debug)]
     pub struct MotorState {
         pub state: ConnectionState,
-        pub current_pos: f32,
-        pub current_speed: f32,
+        pub current_pos: f64,
+        pub current_speed: f64,
         pub update_time: u64,
     }
 
@@ -1106,8 +1106,8 @@ pub mod motor {
             value.validate_flag("motor: get motor state failed")?;
             Ok(Self {
                 state: LittleEndian::read_u32(value.data[..4].as_ref()).into(),
-                current_pos: LittleEndian::read_i32(value.data[4..8].as_ref()) as f32 * 0.01,
-                current_speed: LittleEndian::read_i32(value.data[8..12].as_ref()) as f32 * 0.01,
+                current_pos: LittleEndian::read_i32(value.data[4..8].as_ref()) as f64 * 0.01,
+                current_speed: LittleEndian::read_i32(value.data[8..12].as_ref()) as f64 * 0.01,
                 update_time: LittleEndian::read_u64(value.data[12..].as_ref()),
             })
         }
@@ -1115,7 +1115,7 @@ pub mod motor {
 
     pub struct SetPosition {
         pub direction: Direction,
-        pub position: f32, // unit is mm
+        pub position: f64, // unit is mm
     }
 
     impl From<SetPosition> for ReqCmd {
@@ -1138,7 +1138,7 @@ pub mod motor {
 
     pub struct SetSpeed {
         pub direction: Direction,
-        pub speed: f32,
+        pub speed: f64,
     }
 
     impl From<SetSpeed> for ReqCmd {

@@ -425,20 +425,20 @@ impl MockDevice {
 }
 
 struct RowScanPlan {
-    width: f32,
-    voltage: f32,
-    current: f32,
-    table_position: f32,
+    width: f64,
+    voltage: f64,
+    current: f64,
+    table_position: f64,
 }
 
-const DETECTOR_LENGTH: f32 = 64.0;
+const DETECTOR_LENGTH: f64 = 64.0;
 
 fn create_scan_plan(
-    scan_length: f32,
-    scan_width: f32,
-    voltage: f32,
-    current: f32,
-    initial_table_position: f32,
+    scan_length: f64,
+    scan_width: f64,
+    voltage: f64,
+    current: f64,
+    initial_table_position: f64,
 ) -> Vec<RowScanPlan> {
     let mut plan = Vec::new();
     let mut left_scan_length = scan_length;

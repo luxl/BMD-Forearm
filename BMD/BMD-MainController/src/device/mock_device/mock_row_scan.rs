@@ -13,14 +13,14 @@ use tokio::time::sleep;
 
 type MsgResp = tokio::sync::oneshot::Sender<i32>;
 
-const DETECTOR_WIDTH: f32 = 4.0;
+const DETECTOR_WIDTH: f64 = 4.0;
 
 #[derive(Debug)]
 pub enum MockRowScanMsg {
     Start {
-        width: f32,
-        voltage: f32,
-        current: f32,
+        width: f64,
+        voltage: f64,
+        current: f64,
         result_tx: MsgResp,
     },
     Pause {},
@@ -155,7 +155,7 @@ impl MockRowScan {
         !self.is_stop
     }
 
-    pub async fn start(&self, width: f32, voltage: f32, current: f32, result_tx: MsgResp) -> i32 {
+    pub async fn start(&self, width: f64, voltage: f64, current: f64, result_tx: MsgResp) -> i32 {
         if self.is_scanning().await {
             return -1;
         }

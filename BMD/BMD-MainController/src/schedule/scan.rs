@@ -424,13 +424,13 @@ impl ScanScheduler {
     }
 
     fn create_scan_plan(
-        init_x: f32,
-        inti_y: f32,
-        width: f32,
-        length: f32,
-        row_gap: f32,
-        x_speed: f32,
-        y_speed: f32,
+        init_x: f64,
+        inti_y: f64,
+        width: f64,
+        length: f64,
+        row_gap: f64,
+        x_speed: f64,
+        y_speed: f64,
     ) -> Vec<RowScanPlan> {
         let mut plan: Vec<RowScanPlan> = Vec::new();
         let mut left_scan_length = length;
@@ -442,6 +442,8 @@ impl ScanScheduler {
                 true => -1.0,
                 false => 1.0,
             };
+            // first row scan is always from left to right
+            // the positive direction of X is from right to left
             let x_start_pos = row_middle_x + width / 2.0 * (-sign);
             let x_end_pos = row_middle_x + width / 2.0 * (sign);
             let x_speed = sign * x_speed.abs();
@@ -462,12 +464,12 @@ impl ScanScheduler {
     }
 
     async fn do_scan(
-        width: f32,
-        length: f32,
-        voltage: f32,
-        current: f32,
-        speed: f32,
-        row_gap: f32,
+        width: f64,
+        length: f64,
+        voltage: f64,
+        current: f64,
+        speed: f64,
+        row_gap: f64,
         scan_id: String,
         upper_cmd_tx: mpsc::Sender<UpperCmdMsg>,
         event_broadcast_tx: broadcast::Sender<HwResp>,
@@ -499,7 +501,16 @@ impl ScanScheduler {
                     1,
                     700
                 );
-                let r = upper_cmd_tx.prepare_detector(1000.0, 1.0, 700.0).await;
+                let bin_values = vec![
+                    detector::SetBinValue { value: 170, id: 0 },
+                    detector::SetBinValue { value: 250, id: 1 },
+                    detector::SetBinValue { value: 300, id: 2 },
+                    detector::SetBinValue { value: 550, id: 3 },
+                    detector::SetBinValue { value: 0, id: 4 },
+                ];
+                let r = upper_cmd_tx
+                    .prepare_detector(1000.0, 1.0, 700.0, bin_values)
+                    .await;
                 if r.is_err() {
                     log::error!(
                         "{}",
@@ -517,6 +528,8 @@ impl ScanScheduler {
                     return;
                 }
                 log::info!("prepare detector success");
+
+                // todo: set detector bin value
 
                 // create scan plans
                 log::info!("creating scan plans...");
@@ -714,11 +727,11 @@ impl ScanScheduler {
 
 #[derive(Debug)]
 struct RowScanPlan {
-    x_start_pos: f32,
-    x_end_pos: f32,
-    x_speed: f32,
-    y_pos: f32,
-    y_speed: f32,
+    x_start_pos: f64,
+    x_end_pos: f64,
+    x_speed: f64,
+    y_pos: f64,
+    y_speed: f64,
 }
 
 impl RowScanPlan {
@@ -777,8 +790,8 @@ impl ScanState {
 impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
     async fn move_x_motor_and_wait(
         &self,
-        pos: f32,
-        speed: f32,
+        pos: f64,
+        speed: f64,
         event: broadcast::Sender<HwResp>,
     ) -> Result<(), RpConnError> {
         let mut reached_stream = event.get_x_position_reached_event();
@@ -810,8 +823,8 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
 
     async fn move_y_motor_and_wait(
         &self,
-        pos: f32,
-        speed: f32,
+        pos: f64,
+        speed: f64,
         event: broadcast::Sender<HwResp>,
     ) -> Result<(), RpConnError> {
         let mut reached_stream = event.get_y_position_reached_event();
@@ -846,8 +859,8 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
 impl AdvancedTubeOperations for mpsc::Sender<UpperCmdMsg> {
     async fn wait_tube_stable(
         &self,
-        target_voltage: f32,
-        target_current: f32,
+        target_voltage: f64,
+        target_current: f64,
     ) -> Result<(), RpConnError> {
         let check = async {
             loop {
@@ -873,8 +886,8 @@ impl AdvancedTubeOperations for mpsc::Sender<UpperCmdMsg> {
 
     async fn x_ray_on_and_wait_stable(
         &self,
-        target_voltage: f32,
-        target_current: f32,
+        target_voltage: f64,
+        target_current: f64,
     ) -> Result<(), RpConnError> {
         // check state first, if already satisfied, just return
         if let Ok(s) = self.get_tube_state().await {
@@ -895,9 +908,10 @@ impl AdvancedTubeOperations for mpsc::Sender<UpperCmdMsg> {
 impl AdvancedDetectorOperations for mpsc::Sender<UpperCmdMsg> {
     async fn prepare_detector(
         &self,
-        sum_time: f32,
-        dead_time: f32,
-        high_voltage: f32,
+        sum_time: f64,
+        dead_time: f64,
+        high_voltage: f64,
+        bin_values: Vec<detector::SetBinValue>,
     ) -> Result<(), RpConnError> {
         self.set_detector_sum_time(sum_time).await?;
         self.set_detector_dead_time(dead_time).await?;
@@ -910,6 +924,10 @@ impl AdvancedDetectorOperations for mpsc::Sender<UpperCmdMsg> {
             bin4: false,
         })
         .await?;
+        for bin_value in bin_values {
+            self.set_detector_bin_value(bin_value.id, bin_value.value)
+                .await?;
+        }
 
         Ok(())
     }

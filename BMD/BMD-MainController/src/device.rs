@@ -10,24 +10,24 @@ pub type RespSender = oneshot::Sender<CmdResp>;
 #[derive(Debug)]
 pub enum GrpcRequest {
     TableMove {
-        position: f32,
-        speed: f32,
+        position: f64,
+        speed: f64,
         resp_tx: RespSender,
     },
     TableStop {
         resp_tx: RespSender,
     },
     ArmMove {
-        position: f32,
-        speed: f32,
+        position: f64,
+        speed: f64,
         resp_tx: RespSender,
     },
     ArmStop {
         resp_tx: RespSender,
     },
     TubeStartExp {
-        voltage: f32,
-        current: f32,
+        voltage: f64,
+        current: f64,
         resp_tx: RespSender,
     },
     TubeStopExp {
@@ -40,12 +40,12 @@ pub enum GrpcRequest {
         resp_tx: RespSender,
     },
     StartScan {
-        width: f32,
-        length: f32,
-        voltage: f32,
-        current: f32,
-        speed: f32,
-        row_gap: f32,
+        width: f64,
+        length: f64,
+        voltage: f64,
+        current: f64,
+        speed: f64,
+        row_gap: f64,
         scan_id: String,
         resp_tx: RespSender,
     },

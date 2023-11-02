@@ -40,7 +40,7 @@ message CmdResp {
 }
 
 message MoveScanTableReq {
-    float position = 1;
+    double position = 1;
 }
 
 message StopMoveScanTableReq {
@@ -48,7 +48,7 @@ message StopMoveScanTableReq {
 }
 
 message MoveScanArmReq {
-    float position = 1;
+    double position = 1;
 }
 
 message StopMoveScanArmReq {
@@ -57,12 +57,12 @@ message StopMoveScanArmReq {
 
 message StartScanReq {
     string scan_id = 1;
-    float scan_length = 2;
-    float scan_width = 3;
-    float tube_voltage = 4;
-    float tube_current = 5;
-    float speed = 6;
-    float row_gap = 7;
+    double scan_length = 2;
+    double scan_width = 3;
+    double tube_voltage = 4;
+    double tube_current = 5;
+    double speed = 6;
+    double row_gap = 7;
 }
 
 message PauseScanReq {
@@ -84,9 +84,9 @@ message RawImageData {
 message RowScanFinished {
     string scan_id = 1;
     int32 code = 2;
-    float arm_start_pos = 3;
-    float arm_end_pos = 4;
-    float table_pos = 5;
+    double arm_start_pos = 3;
+    double arm_end_pos = 4;
+    double table_pos = 5;
     string desc = 6;
 }
 
@@ -96,8 +96,8 @@ message ScanResult {
 }
 
 message StartExposureReq {
-    float tube_voltage = 1;
-    float tube_current = 2;
+    double tube_voltage = 1;
+    double tube_current = 2;
 }
 
 message StopExposureReq {
@@ -122,16 +122,16 @@ message StopExposureReq {
 message DeviceStatus {
     message Motor{
         string state = 1;
-        float table_position = 2;
-        float table_speed = 3;
+        double table_position = 2;
+        double table_speed = 3;
     }
 
     message Tube{
         string state = 1;
         bool is_tube_on = 2;
-        float tube_voltage = 3;
-        float tube_current = 4;
-        float temperature = 5;
+        double tube_voltage = 3;
+        double tube_current = 4;
+        double temperature = 5;
     }
 
     message Scan{

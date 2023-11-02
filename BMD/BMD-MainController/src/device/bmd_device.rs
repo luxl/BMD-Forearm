@@ -302,8 +302,8 @@ impl TubeRawInstructions for mpsc::Sender<UpperCmdMsg> {
 
     async fn set_tube_voltage_current(
         &self,
-        voltage: f32,
-        current: f32,
+        voltage: f64,
+        current: f64,
     ) -> Result<(), RpConnError> {
         let cmd = tube::SetVoltageCurrent { voltage, current };
         self.send_wait_resp_with_timeout(cmd, "set_tube_voltage_current".to_string())
@@ -337,19 +337,19 @@ impl DetectorRawInstructions for mpsc::Sender<UpperCmdMsg> {
             .await
     }
 
-    async fn set_detector_sum_time(&self, sum_time_us: f32) -> Result<(), RpConnError> {
+    async fn set_detector_sum_time(&self, sum_time_us: f64) -> Result<(), RpConnError> {
         let cmd = detector::SetSumTime { sum_time_us };
         self.send_wait_resp_with_timeout(cmd, "set_detector_sum_time".to_string())
             .await
     }
 
-    async fn set_detector_dead_time(&self, dead_time_us: f32) -> Result<(), RpConnError> {
+    async fn set_detector_dead_time(&self, dead_time_us: f64) -> Result<(), RpConnError> {
         let cmd = detector::SetDeadTime { dead_time_us };
         self.send_wait_resp_with_timeout(cmd, "set_detector_dead_time".to_string())
             .await
     }
 
-    async fn set_detector_high_voltage(&self, high_voltage: f32) -> Result<(), RpConnError> {
+    async fn set_detector_high_voltage(&self, high_voltage: f64) -> Result<(), RpConnError> {
         let cmd = detector::SetHighVol {
             voltage: high_voltage,
         };
@@ -405,7 +405,7 @@ impl MotorRawInstructions for mpsc::Sender<UpperCmdMsg> {
             .await
     }
 
-    async fn get_motor_pos_speed(&self, direction: Direction) -> Result<(f32, f32), RpConnError> {
+    async fn get_motor_pos_speed(&self, direction: Direction) -> Result<(f64, f64), RpConnError> {
         let state = self.get_motor_state(direction).await;
         state.and_then(|e| match e.state {
             ConnectionState::Connected => Ok((e.current_pos, e.current_speed)),
@@ -418,7 +418,7 @@ impl MotorRawInstructions for mpsc::Sender<UpperCmdMsg> {
 
     async fn set_motor_position(
         &self,
-        position: f32,
+        position: f64,
         direction: Direction,
     ) -> Result<(), RpConnError> {
         let cmd = motor::SetPosition {
@@ -429,7 +429,7 @@ impl MotorRawInstructions for mpsc::Sender<UpperCmdMsg> {
             .await
     }
 
-    async fn set_motor_speed(&self, speed: f32, direction: Direction) -> Result<(), RpConnError> {
+    async fn set_motor_speed(&self, speed: f64, direction: Direction) -> Result<(), RpConnError> {
         let cmd = motor::SetSpeed { direction, speed };
         self.send_wait_resp_with_timeout(cmd, "set_motor_speed".to_string())
             .await
