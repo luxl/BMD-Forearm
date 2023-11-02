@@ -65,6 +65,8 @@ import {
   BrushSizeAtom,
   CurrentMaskAtom,
   CurrentMouseEmpowermentAtom,
+  CurrentRoiAtom,
+  RoiAtom,
   TestAtom,
   TileMaskAtom,
   UndoRedoAtom,
@@ -308,9 +310,12 @@ export const TileComponent = ({
   const camera = useMemo(() => cameras[tileId], [cameras])
 
   const [tools2, setTools2] = useState<Tools2>({})
+
   const [currentTool, setCurrentTool] = useState<Entity2d>()
   const tools2$ = useObservable(pluckFirst, [tools2])
   const roiStateHistory = useHistoryTravel<Tools2>({}, 20)
+
+  useEffect(() => {}, [])
 
   useEffect(() => {
     setTools2({
@@ -385,6 +390,7 @@ export const TileComponent = ({
 
   const [dragName, setDragName] = useState(EntityName.roiDemo)
   const dragName$ = useObservable(pluckFirst, [dragName])
+
   const entityEvent$ = useObservable(
     (input$) =>
       input$.pipe(
@@ -596,6 +602,14 @@ export const TileComponent = ({
     return undefined
   }, [gl, image])
 
+  const [roi, setRoi] = useAtom(RoiAtom)
+  const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
+
+  useEffect(() => {
+    console.log("roi", roi, currentRoi)
+  }, [roi, currentRoi])
+
+  
   // const [mask, setMask] = useState(() => new Int16Array(0))
   const [mask, setMask] = useAtom(TileMaskAtom)
 
