@@ -9,7 +9,10 @@ import { ReportTemplate } from "./print"
 import { OperatorAtom } from "@atoms/user-atom"
 import { useAtomValue } from "jotai"
 
-export const Preview: FC<{ studyId: string }> = ({ studyId }) => {
+export const Preview: FC<{ studyId: string; protocolId: string }> = ({
+  studyId,
+  protocolId,
+}) => {
   const [remarks, setRemarks] = useState("")
   const [signature, setSignature] = useState("")
   const inputRef = useRef<InputRef>(null)
@@ -50,6 +53,7 @@ export const Preview: FC<{ studyId: string }> = ({ studyId }) => {
                 studyId={studyId}
                 loading={loading}
                 printRef={printRef}
+                protocolId={protocolId}
                 params={{ remarks, signature }}
               />
             </div>

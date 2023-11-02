@@ -354,6 +354,7 @@ const AddOrEditTemplate: FC<{
                 )}
                 key={k}
                 onDoubleClick={() => {
+                  if (type === "add") return
                   if (inputRefList && inputRefList.current[k])
                     inputRefList.current[k].focus()
                 }}
@@ -528,12 +529,14 @@ const AddReport: FC<{
     setTemplateOpen(true)
   }
 
-  const onSave = async () => {
+  const onSave = () => {
     let data = newTemplate
     data.reportTemplate = JSON.stringify(newReportTemplate)
     data.createdAt = DateTime.now()
-    await systemApiClient
-      .postSettingTemplate(data)
+    const addTemplate = async () => {
+      return await systemApiClient.postSettingTemplate(data)
+    }
+    addTemplate()
       .then(() => {
         message.success("添加成功")
         setAddOpen(false)
