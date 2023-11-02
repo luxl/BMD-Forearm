@@ -303,7 +303,7 @@ const AddOrEditTemplate: FC<{
     <Modal
       className={style.protocolAdd}
       open={addOpen}
-      width={"50vw"}
+      width={960}
       centered
       onCancel={onCancel}
       maskClosable={false}
@@ -573,7 +573,7 @@ const AddReport: FC<{
       centered
       className={style.addReport}
       open={addOpen}
-      width={"80vw"}
+      width={1536}
       maskClosable={false}
       footer={false}
       onCancel={onCancel}
@@ -831,7 +831,7 @@ export const BaseInfo: FC<{
     },
   ]
   return (
-    <>
+    <div className={style.info}>
       <div className={style.hospital}>
         {newReportTemplate.hospital_name || "医院名称"}
       </div>
@@ -885,11 +885,11 @@ export const BaseInfo: FC<{
           </div>
         </div>
       </div>
-      <div className={style.mode}>{children}</div>
+      <div className={style.child}>{children}</div>
       <div className={newReportTemplate?.remark ? style.remark : "hidden"}>
         备注：<span>{newReportTemplate.remarkDesc}</span>
       </div>
       <div className={style.signature}>签名：</div>
-    </>
+    </div>
   )
 }

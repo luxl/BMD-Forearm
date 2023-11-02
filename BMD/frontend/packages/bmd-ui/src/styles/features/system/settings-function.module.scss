@@ -178,6 +178,13 @@
     .modeBox {
       border: 1px solid #dcdcdc;
       padding: 1.6rem;
+      height: 100%;
+      .info {
+        height: 100%;
+        .child {
+          min-height: calc(100% - 27rem);
+        }
+      }
     }
     .hospital {
       text-align: center;
