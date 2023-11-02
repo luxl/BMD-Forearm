@@ -68,21 +68,28 @@ namespace DataModel
 		{
 			[Column("id"      , IsPrimaryKey = true )] public required Guid   Id       { get; set; } // uuid
 			[Column("language", CanBeNull    = false)] public required string Language { get; set; } = null!; // text
-		}
+            [Column("hospital_name", CanBeNull = true)] public required string? HospitalName { get; set; } // text
+            [Column("qa_auto_print_report", CanBeNull = false)] public required bool QaAutoPrintReport { get; set; } // boolean
+            [Column("qa_auto_save_log", CanBeNull = false)] public required bool QaAutoSaveLog { get; set; } // boolean
+			[Column("qa_log_save_path", CanBeNull = false)] public required string QaLogSavePath { get; set; } = null!; // text
+        }
 
-		[Table("dicom_setting", Schema = "system")]
+        [Table("dicom_setting", Schema = "system")]
 		public class DicomSetting
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-		}
+            [Column("dicom_save_path", CanBeNull = false)] public required string DicomSavePath { get; set; } = null!; // text
+        }
 
-		[Table("his_setting", Schema = "system")]
+        [Table("his_setting", Schema = "system")]
 		public class HisSetting
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-		}
+            [Column("connection_string", CanBeNull = true)] public required string? ConnectionString { get; set; } // text
 
-		[Table("info", Schema = "system")]
+        }
+
+        [Table("info", Schema = "system")]
 		public class Info
 		{
 			[Column("device_name"			, CanBeNull = false, IsPrimaryKey = true)] public required string DeviceName			{ get; set; } = null!; // text

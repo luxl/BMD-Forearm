@@ -1,17 +1,22 @@
-import style from "@styles/features/system/settings-function.module.scss"
-import { FC, useEffect, useState } from "react"
-import { SettingsProtocolTemplate } from "./settings-protocol-template"
-import { SettingsAnalysis } from "./settings-analysis"
-import { SettingsReport } from "./settings-report"
-import csn from "classnames"
-import { Button, message } from "antd"
 import { systemApiClient } from "@api/system-api"
-import { useAtom } from "jotai"
-import { FunctionAtom, ProtocolTemplateAtom } from "@atoms/system/system-atom"
+import {
+  FunctionAtom,
+  ProtocolTemplateAtom,
+  RefreshAtom,
+} from "@atoms/system/system-atom"
+import style from "@styles/features/system/settings-function.module.scss"
+import { Button, message } from "antd"
+import csn from "classnames"
+import { useAtom, useAtomValue } from "jotai"
+import { FC, useEffect } from "react"
+import { SettingsAnalysis } from "./settings-analysis"
+import { SettingsProtocolTemplate } from "./settings-protocol-template"
+import { SettingsReport } from "./settings-report"
 
 export const SettingsFunction: FC<{}> = () => {
   const [functions, setFunctions] = useAtom(FunctionAtom)
   const [protocolTemplate, setProtocolTemplate] = useAtom(ProtocolTemplateAtom)
+  const refresh = useAtomValue(RefreshAtom)
 
   const getProtocolTemplate = async () => {
     return await systemApiClient.getFunctional(undefined)
@@ -24,7 +29,7 @@ export const SettingsFunction: FC<{}> = () => {
         setProtocolTemplate(data.protocolTemplatesSetting)
       })
       .catch((err) => console.log(err))
-  }, [])
+  }, [refresh])
 
   const onSave = () => {
     const setFunction = async () => {
@@ -39,6 +44,15 @@ export const SettingsFunction: FC<{}> = () => {
       })
   }
 
+  const onReset = () => {
+    getProtocolTemplate()
+      .then((data) => {
+        setFunctions(data)
+        setProtocolTemplate(data.protocolTemplatesSetting)
+      })
+      .catch((err) => console.log(err))
+  }
+
   return (
     <div className={style.main}>
       <div className={style.group}>
@@ -51,8 +65,13 @@ export const SettingsFunction: FC<{}> = () => {
         <SettingsReport />
       </div>
       <div className={csn(style.save, "flex a-center j-end")}>
-        <Button type="default" size="large" className={style.btn}>
-          取消
+        <Button
+          type="default"
+          size="large"
+          className={style.btn}
+          onClick={onReset}
+        >
+          重置
         </Button>
         <Button
           type="primary"

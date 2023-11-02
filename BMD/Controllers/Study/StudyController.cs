@@ -11,12 +11,10 @@ using System.Text;
 using static DataModel.PatientSchema;
 using static DataModel.StudySchema;
 
-
 namespace BMD.Controllers.Study;
 
 [ApiController]
 [Route("api/[controller]")]
-
 public class StudyController : ControllerBase
 {
     private readonly BmdDb db;
@@ -70,8 +68,6 @@ public class StudyController : ControllerBase
         using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
         {
             var listToFilter = await GetHttpStudys(containScanResult ?? false).ToArrayAsync();
-
-
             return await ControllerTool.FilterMethod(reader, listToFilter.AsQueryable(), fl => fl.OrderByDescending(f => f.CreatedAt), cancel);
         }
     }
@@ -165,6 +161,7 @@ public class StudyController : ControllerBase
         await transaction.CommitAsync(cancel);
         return Ok(copy);
     }
+
     [HttpPut]
     public async Task<IActionResult> UpdateStudy([FromBody] HttpStudy httpStudy, CancellationToken cancel)
     {
@@ -240,4 +237,3 @@ public class StudyController : ControllerBase
         return Ok();
     }
 }
-

@@ -39,7 +39,6 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
   const [dateTime, setDateTime] = useState(DateTime.now())
   const [studyId, setStudyId] = useState(uuidv4())
   const [protocolId, setProtocolId] = useState("")
-  const [protocolType, setProtocolType] = useState("")
   const [protocolList, setProtocolList] = useState<protocolTemplate>([])
   const [operatorId, setOperatorId] = useState("")
   const operatorList = useAtomValue(OperatorListAtom)
@@ -161,30 +160,13 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
     )
   }, [protocolId])
 
-  const selectProtocol = (types: string) => {
-    setProtocolType(types)
-    let protocol = pipe(
-      protocolList,
-      A.filter(
-        (v) =>
-          v.scans.flatMap((s) => s.scan.scanType).join("") === types ||
-          v.scans
-            .flatMap((s) => s.scan.scanType)
-            .reverse()
-            .join("") === types,
-      ),
-    )
-    if (protocol[0]) {
-      setProtocolId(protocol[0].id)
-    } else {
-      setProtocolId("")
-    }
+  const selectProtocol = (id: string) => {
+    setProtocolId(id)
   }
-  const protocolTypes = useMemo(() => {
+  const protocolIds = useMemo(() => {
     return pipe(
       protocolList,
-      A.map((s) => s.scans.map((v) => v.scan.scanType)),
-      A.map((s) => s.join("")),
+      A.flatMap((s) => s.id),
       F.toMutable,
     )
   }, [protocolList])
@@ -200,9 +182,9 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
           <div className={style.theme}>选择检查项目</div>
           <div className={csn(style.bodyContent, "flex")}>
             <ProtocolSelect
-              types={protocolType}
+              protocolId={protocolId}
               onChange={selectProtocol}
-              protocolTypes={protocolTypes}
+              protocolIds={protocolIds}
             />
             <div className={csn(style.list)}>
               {protocolList.map((v, i) => {
@@ -215,32 +197,6 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                     )}
                     key={i}
                     onClick={() => {
-                      const list = pipe(
-                        v.scans,
-                        A.flatMap((s) =>
-                          s.scan.scanType ? s.scan.scanType : "",
-                        ),
-                        A.filter((s) => s !== null),
-                        F.toMutable,
-                      )
-                      match([list.join("")])
-                        .with(
-                          ["OrthostaticSpineLeftFemur"],
-                          ["LeftFemurOrthostaticSpine"],
-                          () => {
-                            setProtocolType("LeftFemurOrthostaticSpine")
-                          },
-                        )
-                        .with(
-                          ["RightFemurLeftFemur"],
-                          ["LeftFemurRightFemur"],
-                          () => {
-                            setProtocolType("LeftFemurRightFemur")
-                          },
-                        )
-                        .otherwise(() => {
-                          setProtocolType(list.join(""))
-                        })
                       setProtocolId(v.id)
                     }}
                   >

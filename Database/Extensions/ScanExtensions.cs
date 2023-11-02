@@ -220,7 +220,6 @@ namespace DataModel
         {
             var newScan = scan.Clone(newId);
 
-
             await newScan.InsertToDbAsync(db, cancel);
 
             var scanContext = new ScanSchema.DataContext(db);
