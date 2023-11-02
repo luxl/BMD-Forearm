@@ -31,10 +31,7 @@ import {
   RiskFactorItem,
   riskFactorItemMap,
 } from "@schema/patient/patient-item-schema"
-import {
-  StudyProtocolItem,
-  StudyProtocolScan,
-} from "@schema/study/study-item-schema"
+import { StudyProtocolScan } from "@schema/study/study-item-schema"
 import style from "@styles/pages/report/report.module.scss"
 import { Empty } from "antd"
 import csn from "classnames"
@@ -58,15 +55,13 @@ export const PrintOther: FC<{
     )
   }, [currentStudyInfo])
 
-  console.log(projectList)
-
   return (
     <div className={style.other}>
       {projectList?.map((s) => {
         return (
           <div className={style.contentBox}>
             <MoreFourReport projectItem={s} params={params} />
-            <div className={csn(style.result, style.bottom)}>
+            <div className={csn(style.remarkBox)}>
               <div
                 className={csn(
                   style.remarks,
