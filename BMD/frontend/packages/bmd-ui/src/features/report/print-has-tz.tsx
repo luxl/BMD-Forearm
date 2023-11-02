@@ -1,17 +1,12 @@
-import NormalImg from "@assets/imgs/report/normal.png"
-import OsteopeniaImg from "@assets/imgs/report/osteopenia.png"
-import OsteoporosisImg from "@assets/imgs/report/osteoporosis.png"
-import SevereOsteoporosisImg from "@assets/imgs/report/severe-osteoporosis.png"
 import {
-  CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
   ReportResultAtom,
   ReportTemplateAtom,
 } from "@atoms/report/report-atom"
-import { BMI } from "@features/analysis/bmi"
+import { ProtocolType, ProtocolTypeZh } from "@atoms/study/protocol-scan-atom"
 import { BMDAnalysisDataType } from "@features/analysis/bone-density-analysis"
 import { ReportCharts } from "@features/echarts/report-charts"
-import { A, D, F, O, pipe } from "@mobily/ts-belt"
+import { D, O, pipe } from "@mobily/ts-belt"
 import {
   AllPositionType,
   ForearmPositionType,
@@ -26,22 +21,14 @@ import {
   OrthopedicHipPositionTypeMap,
   OrthostaticSpinePositionType,
   OrthostaticSpinePositionTypeMap,
-  ScanType,
-  ScanTypeMap,
 } from "@schema/analysis/analysis-result-schema"
-import {
-  RiskFactorItem,
-  riskFactorItemMap,
-} from "@schema/patient/patient-item-schema"
 import style from "@styles/pages/report/report.module.scss"
 import { Empty } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
-import { DateTime } from "luxon"
-import { FC, useEffect, useMemo, useState } from "react"
+import { FC, useMemo } from "react"
 import { match } from "ts-pattern"
 import { PrintInfo } from "./print-other"
-import { ProtocolType, ProtocolTypeZh } from "@atoms/study/protocol-scan-atom"
 
 export const PrintHasTZ: FC<{
   params: { remarks: string; signature: string }
@@ -137,6 +124,15 @@ export const PrintHasTZ: FC<{
           <div className={style.list}>
             {list?.map((v) => {
               if (!v) return
+              const notTz = match(v.scanType)
+                .with(
+                  "Hand",
+                  "OrthopedicKnee",
+                  "OrthopedicHip",
+                  "LateralSpine",
+                  () => false,
+                )
+                .otherwise(() => true)
               return (
                 <div className={csn(style.item, "flex")} key={v.id}>
                   <div
@@ -153,17 +149,7 @@ export const PrintHasTZ: FC<{
                   </div>
                   <div
                     className={csn(
-                      match(v.scanType)
-                        .with(
-                          "Hand",
-                          "OrthopedicKnee",
-                          "OrthopedicHip",
-                          "LateralSpine",
-                          () => true,
-                        )
-                        .otherwise(() => false)
-                        ? "hidden"
-                        : style.echarts,
+                      notTz ? style.echarts : "hidden",
                       template?.echarts ? "" : "hidden",
                     )}
                   >
@@ -180,8 +166,16 @@ export const PrintHasTZ: FC<{
                     <div className={csn(style.header, "flex a-end j-between")}>
                       <div className={style.td}>区域</div>
                       <div className={style.td}>骨密度值（g/cm²）</div>
-                      <div className={style.td}>年轻成人T-值评分</div>
-                      <div className={style.td}>与正常同龄人的Z-值评分</div>
+                      <div className={notTz ? style.td : "hidden"}>
+                        年轻成人T-值评分
+                      </div>
+                      <div className={notTz ? style.td : "hidden"}>
+                        与正常同龄人的Z-值评分
+                      </div>
+                      <div className={!notTz ? style.td : "hidden"}>
+                        骨矿含量BMC
+                      </div>
+                      <div className={!notTz ? style.td : "hidden"}>面积</div>
                     </div>
                     <div className={csn(style.body)}>
                       {v.table.length > 0 ? (
@@ -198,11 +192,17 @@ export const PrintHasTZ: FC<{
                               <div className={style.td}>
                                 {s?.BMD ? s.BMD.toFixed(3) : "-"}
                               </div>
-                              <div className={style.td}>
+                              <div className={notTz ? style.td : "hidden"}>
                                 {s.Tvalue ? s.Tvalue.toFixed(3) : "-"}
                               </div>
-                              <div className={style.td}>
+                              <div className={notTz ? style.td : "hidden"}>
                                 {s.Zvalue ? s.Zvalue.toFixed(3) : "-"}
+                              </div>
+                              <div className={!notTz ? style.td : "hidden"}>
+                                {s.BMC ? s.BMC.toFixed(3) : "-"}
+                              </div>
+                              <div className={!notTz ? style.td : "hidden"}>
+                                {s.Area ? s.Area.toFixed(3) : "-"}
                               </div>
                             </div>
                           )

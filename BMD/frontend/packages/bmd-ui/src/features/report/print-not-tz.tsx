@@ -1,17 +1,10 @@
-import NormalImg from "@assets/imgs/report/normal.png"
-import OsteopeniaImg from "@assets/imgs/report/osteopenia.png"
-import OsteoporosisImg from "@assets/imgs/report/osteoporosis.png"
-import SevereOsteoporosisImg from "@assets/imgs/report/severe-osteoporosis.png"
 import {
-  CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
   ReportResultAtom,
   ReportTemplateAtom,
 } from "@atoms/report/report-atom"
-import { BMI } from "@features/analysis/bmi"
 import { BMDAnalysisDataType } from "@features/analysis/bone-density-analysis"
-import { ReportCharts } from "@features/echarts/report-charts"
-import { A, D, F, O, pipe } from "@mobily/ts-belt"
+import { D, O, pipe } from "@mobily/ts-belt"
 import {
   AllPositionType,
   ForearmPositionType,
@@ -27,17 +20,11 @@ import {
   OrthostaticSpinePositionType,
   OrthostaticSpinePositionTypeMap,
 } from "@schema/analysis/analysis-result-schema"
-import {
-  RiskFactorItem,
-  riskFactorItemMap,
-} from "@schema/patient/patient-item-schema"
 import style from "@styles/pages/report/report.module.scss"
 import { Empty } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
-import { DateTime } from "luxon"
-import { FC, useEffect, useMemo, useState } from "react"
-import { match } from "ts-pattern"
+import { FC, useMemo } from "react"
 import { PrintInfo } from "./print-other"
 
 export const PrintNotTZ: FC<{
