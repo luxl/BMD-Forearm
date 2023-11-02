@@ -2,6 +2,7 @@
 using LinqToDB;
 using System.Linq.Dynamic.Core;
 using System.Linq.Dynamic.Core.Tokenizer;
+using static DataModel.ProtocolSchema;
 
 namespace DataModel.ScanWithIndex
 {
@@ -391,9 +392,7 @@ namespace DataModel
 
         public static async Task FullDeleteAsync(this CustomProtocolTemplate protocolTemplate, IDataContext db, CancellationToken cancel = default)
         {
-            var reportContext = new ReportSchema.DataContext(db);
-            await reportContext.ProtocolReportTemplates.Where(r => r.ProtocolId == protocolTemplate.Id).Single().FullDeleteDbAsync(db,cancel);
-            await protocolTemplate.DeleteDbAsync(db, cancel);
+
             var protocolContext = new ProtocolSchema.DataContext(db);
             await protocolContext.DisplayableProtocolTemplates.DeleteByIdAsync(protocolTemplate.Id, cancel);
 
@@ -429,6 +428,9 @@ namespace DataModel
             {
                 await scanContext.Scans.FullDeleteByIdAsync(sid, cancel);
             }
+
+            var reportContext = new ReportSchema.DataContext(db);
+            await reportContext.ProtocolReportTemplates.Where(r => r.ProtocolId == protocolId).Single().FullDeleteDbAsync(db, cancel);
         }
 
         public static async Task DeleteRelatedAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
