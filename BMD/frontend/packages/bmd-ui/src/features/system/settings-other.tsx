@@ -1,17 +1,210 @@
-import { operatorApiClient } from "@api/operator-api"
-import { OperatorListAtom } from "@atoms/user-atom"
-import style from "@styles/pages/system/system.module.scss"
-import { Button, Form, Input, message } from "antd"
-import { FormInstance } from "antd/lib/form/Form"
+import { systemApiClient } from "@api/system-api"
+import { SettingOtherAtom } from "@atoms/system/system-atom"
+import { D, pipe } from "@mobily/ts-belt"
+import { SettingOther } from "@schema/system/system-schema"
+import style from "@styles/features/system/settings-other.module.scss"
+import { Button, Checkbox, Input, message } from "antd"
+import csn from "classnames"
 import { useAtom } from "jotai"
-import { FC, useRef } from "react"
-import * as uuid from "uuid"
+import { FC, useEffect, useState } from "react"
 
 export const SettingsOther: FC<{}> = () => {
+  const [settingOther, setSettingOther] = useAtom(SettingOtherAtom)
+  const [data, setData] = useState<SettingOther>(D.makeEmpty())
+
+  useEffect(() => {
+    const getSetting = async () => {
+      return await systemApiClient.getSettingOther()
+    }
+    getSetting()
+      .then((data) => {
+        setSettingOther(data)
+        setData(data)
+      })
+      .catch((err) => console.log(err))
+  }, [])
+
+  const onSave = () => {
+    const addSetting = async () => {
+      return await systemApiClient.putSettingOther(data)
+    }
+    addSetting()
+      .then(() => message.success("设置成功"))
+      .catch((err) => {
+        message.error("设置失败，" + err.message)
+        console.log(err)
+      })
+  }
+
   return (
-    <div className={style.addAdmin}>
-      <div className={style.theme}>添加医师</div>
-      <div className={style.list}></div>
+    <div className={style.main}>
+      <div className={style.group}>
+        <div className={style.theme}>系统参数设置</div>
+        <div className={csn(style.list, "flex a-center")}>
+          <div className={csn(style.item, "flex a-center")}>
+            <div className={style.label}>特征编码</div>
+            <div className={style.desc}>
+              <Input
+                size="large"
+                value={data.systemParameters?.productSerialNumber || ""}
+                onChange={(e) => {
+                  setData((prev) =>
+                    pipe(
+                      prev,
+                      D.set("systemParameters", {
+                        ...data.systemParameters,
+                        productSerialNumber: e.target.value,
+                      }),
+                    ),
+                  )
+                }}
+              />
+            </div>
+          </div>
+          <div className={csn(style.item, "flex a-center")}>
+            <div className={style.label}>医院名称</div>
+            <div className={style.desc}>
+              <Input
+                size="large"
+                value={data.systemParameters?.hospitalName || ""}
+                onChange={(e) => {
+                  setData((prev) =>
+                    pipe(
+                      prev,
+                      D.set("systemParameters", {
+                        ...data.systemParameters,
+                        hospitalName: e.target.value,
+                      }),
+                    ),
+                  )
+                }}
+              />
+            </div>
+          </div>
+        </div>
+        <div className={style.title}>QA</div>
+        <div className={csn(style.list)}>
+          <div className={csn(style.item, style.qa, "flex a-center")}>
+            <Checkbox
+              className={style.checkbox}
+              checked={data.systemParameters?.autoQaReportPrint}
+              onChange={(e) => {
+                setData((prev) =>
+                  pipe(
+                    prev,
+                    D.set("systemParameters", {
+                      ...data.systemParameters,
+                      autoQaReportPrint: e.target.checked,
+                    }),
+                  ),
+                )
+              }}
+            >
+              自动打印QA报告
+            </Checkbox>
+          </div>
+          <div className={csn(style.item, "flex a-center")}>
+            <Checkbox
+              className={style.checkbox}
+              checked={data.systemParameters?.autoQaLogSave}
+              onChange={(e) => {
+                setData((prev) =>
+                  pipe(
+                    prev,
+                    D.set("systemParameters", {
+                      ...data.systemParameters,
+                      autoQaLogSave: e.target.checked,
+                    }),
+                  ),
+                )
+              }}
+            >
+              自动保存QA日志
+            </Checkbox>
+            <Input
+              disabled={!data.systemParameters?.autoQaLogSave}
+              className={style.input}
+              size="large"
+              value={data.systemParameters?.qaLogSavePath || ""}
+              onChange={(e) => {
+                setData((prev) =>
+                  pipe(
+                    prev,
+                    D.set("systemParameters", {
+                      ...data.systemParameters,
+                      qaLogSavePath: e.target.value,
+                    }),
+                  ),
+                )
+              }}
+            />
+            <Button type="primary">选择</Button>
+          </div>
+        </div>
+      </div>
+      <div className={style.group}>
+        <div className={style.theme}>HIS设置</div>
+        <div className={csn(style.list, "flex a-center")}>
+          <div className={csn(style.item, "flex a-center")}>
+            <div className={style.label}>连接字符串</div>
+            <div className={style.desc}>
+              <Input
+                className={style.input}
+                size="large"
+                value={data.hisSettings?.connectionString || ""}
+                onChange={(e) => {
+                  setData((prev) =>
+                    pipe(
+                      prev,
+                      D.set("hisSettings", {
+                        ...data.hisSettings,
+                        connectionString: e.target.value,
+                      }),
+                    ),
+                  )
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className={style.group}>
+        <div className={style.theme}>DICOM设置</div>
+        <div className={csn(style.list, "flex a-center")}>
+          <div className={csn(style.item, "flex a-center")}>
+            <div className={style.label}>DICOM保存路径</div>
+            <Input
+              className={style.input}
+              size="large"
+              value={data.dicomSettings?.dicomSavePath || ""}
+              onChange={(e) => {
+                setData((prev) =>
+                  pipe(
+                    prev,
+                    D.set("dicomSettings", {
+                      ...data.dicomSettings,
+                      dicomSavePath: e.target.value,
+                    }),
+                  ),
+                )
+              }}
+            />
+            <Button type="primary">选择</Button>
+          </div>
+        </div>
+      </div>
+      <div className={csn(style.btns, "flex a-center j-end")}>
+        <Button
+          type="default"
+          className={style.btn}
+          onClick={() => setData(settingOther)}
+        >
+          重置
+        </Button>
+        <Button type="primary" className={style.btn} onClick={onSave}>
+          确认
+        </Button>
+      </div>
     </div>
   )
 }

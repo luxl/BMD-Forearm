@@ -8,6 +8,7 @@ import {
   ReportResultAtom,
   ReportTemplateAtom,
 } from "@atoms/report/report-atom"
+import { SettingOtherAtom } from "@atoms/system/system-atom"
 import { BMI } from "@features/analysis/bmi"
 import { BMDAnalysisDataType } from "@features/analysis/bone-density-analysis"
 import { ReportCharts } from "@features/echarts/report-charts"
@@ -386,6 +387,7 @@ export const PrintInfo: FC<{}> = () => {
   const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
   const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
   const template = useAtomValue(ReportTemplateAtom)
+  const settingOther = useAtomValue(SettingOtherAtom)
 
   const age = useMemo(() => {
     const result = pipe(
@@ -432,7 +434,13 @@ export const PrintInfo: FC<{}> = () => {
 
   return (
     <>
-      <div className={style.hospital}>{template.hospital_name || "XX医院"}</div>
+      <div className={style.hospital}>
+        {template.hospital_name
+          ? template.hospital_name
+          : settingOther.systemParameters.hospitalName
+          ? settingOther.systemParameters.hospitalName
+          : "XX医院"}
+      </div>
       <div className={style.theme}>
         {template.report_name || "双能X射线骨密度检测报告单"}
       </div>
