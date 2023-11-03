@@ -108,7 +108,7 @@ export const PrintNotTZ: FC<{
                   })
                 }
               }
-              return { data }
+              return { data, scanName: r.name }
             }),
         ),
       ),
@@ -154,7 +154,7 @@ export const PrintNotTZ: FC<{
                 return (
                   <div className={style.tableItem} key={k}>
                     <div className={csn(style.header, "flex a-end j-between")}>
-                      <div className={style.td}>区域</div>
+                      <div className={style.td}>{v?.scanName}区域</div>
                       <div className={style.td}>骨密度值（g/cm²）</div>
                       <div className={style.td}>骨矿含量BMC</div>
                       <div className={style.td}>面积</div>

@@ -59,7 +59,7 @@ export const PrintOther: FC<{
     <div className={style.other}>
       {projectList?.map((s) => {
         return (
-          <div className={style.contentBox}>
+          <div className={style.contentBox} key={s?.id}>
             <MoreFourReport projectItem={s} params={params} />
             <div className={csn(style.remarkBox)}>
               <div
@@ -487,7 +487,6 @@ export const PrintInfo: FC<{}> = () => {
               template?.patient_detail?.age ? "" : "hidden",
             )}
           >
-            {" "}
             年龄：{age}
           </div>
           <div
