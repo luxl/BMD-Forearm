@@ -13,18 +13,18 @@ export function in2PI(radians: number) {
 export function updateClassMaker<T extends { constructor: Function }>(
   cons: (x: T) => T,
   source: T,
-  update: Partial<T>
+  update: Partial<T>,
 ) {
   return cons({ ...source, ...update })
 }
 
 export function updateClass<T extends { constructor: Function }>(
-  cons: (x: T) => T
+  cons: (x: T) => T,
 ) {
   return (source: T, update: Partial<T>) =>
     updateClassMaker(cons, source, update)
 }
-export function vec2ToFloat32(v: vec2[], clientWorld: mat4) {
+export function vec2ToFloat32(v: vec2[], toWorld3: (p: vec2) => vec3) {
   const result: number[] = []
 
   const vs: vec2[] = []
@@ -38,8 +38,7 @@ export function vec2ToFloat32(v: vec2[], clientWorld: mat4) {
     }
   })
   vs.forEach((x) => {
-    const s = vec3.create()
-    vec3.transformMat4(s, vec3.fromValues(x[0], x[1], 0), clientWorld)
+    const s = toWorld3(x)
     result.push(s[0])
     result.push(s[1])
     result.push(s[2])

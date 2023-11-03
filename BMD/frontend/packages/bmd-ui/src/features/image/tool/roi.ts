@@ -1,0 +1,155 @@
+import { ImageRoi } from "@schema/analysis/analysis-roi-schema"
+import { RoiDemo } from "./roiDemo"
+import { match } from "ts-pattern"
+import { mat3, mat4, vec2 } from "gl-matrix"
+import { RoiLeftFemur } from "./roi-left-femur"
+import { Entity2d, EntityName, RoiLeftFemurBase } from "./entity2d"
+import { Box, BoxCenterSize, boxPoints } from "../geometry2d/box"
+import { LeftFemurRoi } from "@schema/analysis/analysis-roi-schema"
+import { Measureline } from "./measureline"
+
+type V2 = { X: number; Y: number }
+
+const defaultEntity = new Measureline(
+  {
+    name: EntityName.measureline,
+    point1: vec2.create(),
+    point2: vec2.create(),
+  },
+  "default",
+)
+const toVec2 = (v: V2) => vec2.fromValues(v.X, v.Y)
+export const fourPointsToBoxAndMatrix = (rect: {
+  p1: vec2
+  p2: vec2
+  p3: vec2
+  p4: vec2
+}): { box: Box; modelMatrix: mat3 } => {
+  const center = vec2.fromValues(
+    (rect.p1[0] + rect.p2[0] + rect.p3[0] + rect.p4[0]) * 0.5,
+    (rect.p1[1] + rect.p2[1] + rect.p3[1] + rect.p4[1]) * 0.5,
+  )
+  const size = vec2.fromValues(
+    vec2.distance(rect.p2, rect.p3),
+    vec2.distance(rect.p1, rect.p2),
+  )
+  const box = new BoxCenterSize(center, size)
+
+  const angle = vec2.angle(rect.p2, rect.p3)
+
+  const translation = mat3.fromTranslation(mat3.create(), center)
+  const translationInverse = mat3.invert(mat3.create(), translation)
+  const rotation = mat3.fromRotation(mat3.create(), angle)
+
+  const modelMatrix = mat3.create()
+  mat3.multiply(modelMatrix, translation, rotation)
+  mat3.multiply(modelMatrix, modelMatrix, translationInverse)
+
+  return { box, modelMatrix }
+}
+
+const toPoints = (rect: { R1: V2; R2: V2; R3: V2; R4: V2 }) => {
+  return {
+    p1: toVec2(rect.R1),
+    p2: toVec2(rect.R2),
+    p3: toVec2(rect.R3),
+    p4: toVec2(rect.R4),
+  }
+}
+
+export const boxAndModelMatrixToPoints = (
+  box: Box,
+  modelMatrix: mat3,
+): [vec2, vec2, vec2, vec2] => {
+  const points = boxPoints(box).map(vec2InvertMat3(modelMatrix))
+  return points as [vec2, vec2, vec2, vec2]
+}
+
+const vec2InvertMat3 = (m: mat3) => (v: vec2) =>
+  vec2.transformMat3(vec2.create(), v, mat3.invert(mat3.create(), m))
+
+export const roiToEntity = (roi: ImageRoi): Entity2d => {
+  return match(roi)
+    .with({ Kind: "left-femur-roi" }, leftFemurRoiToEntity)
+    .otherwise(() => defaultEntity)
+
+  // .with({ Kind: "atypical-femur-roi" }, (r) => {})
+  // .with({ Kind: "base-roi" }, (r) => {})
+  // .with({ Kind: "biFemur-roi" }, (r) => {})
+  // .with({ Kind: "forearm-roi" }, (r) => {})
+  // .with({ Kind: "full-body-roi" }, (r) => {})
+  // .with({ Kind: "hand-roi" }, (r) => {})
+  // .with({ Kind: "kid-roi" }, (r) => {})
+  // .with({ Kind: "lateral-spine-roi" }, (r) => {})
+  // .with({ Kind: "orthopedic-hip-roi" }, (r) => {})
+  // .with({ Kind: "orthopedic-knee-roi" }, (r) => {})
+  // .with({ Kind: "orthostatic-spine-roi" }, (r) => {})
+  // .with({ Kind: "right-femur-roi" }, (r) => {})
+  // .with({ Kind: "small-animal-roi" }, (r) => {})
+  // .exhaustive()
+}
+
+export const leftFemurRoiToEntity = (r: LeftFemurRoi) => {
+  const { box, modelMatrix } = fourPointsToBoxAndMatrix(
+    toPoints(r.EditableFemoralNeck),
+  )
+  const base: RoiLeftFemurBase = {
+    name: EntityName.roiLeftFemur,
+    editableNeckHead: {
+      editableFemoraHeadCircle: {
+        position: vec2InvertMat3(modelMatrix)(
+          toVec2(r.EditableFemoralHeadCircle.Center),
+        ),
+        radius: r.EditableFemoralHeadCircle.Radius,
+      },
+
+      editableFemoralNeck: { box },
+      modelMatrix,
+      editableFemoralNeckCentralLine: {
+        point1: vec2InvertMat3(modelMatrix)(
+          toVec2(r.EditableFemoralNeckCentralLine.L1),
+        ),
+        point2: vec2InvertMat3(modelMatrix)(
+          toVec2(r.EditableFemoralNeckCentralLine.L2),
+        ),
+      },
+    },
+
+    editableFemoraShaftCentralLine: {
+      point1: toVec2(r.EditableFemoralShaftCentralLine.L1),
+      point2: toVec2(r.EditableFemoralShaftCentralLine.L2),
+    },
+
+    upTriangle: {
+      point1: toVec2(r.UpTriangle.T1),
+      point2: toVec2(r.UpTriangle.T2),
+      point3: toVec2(r.UpTriangle.T3),
+    },
+    downTriangle: {
+      point1: toVec2(r.DownTriangle.T1),
+      point2: toVec2(r.DownTriangle.T2),
+      point3: toVec2(r.DownTriangle.T3),
+    },
+    middleSquare: {
+      point1: toVec2(r.MiddleSquare.R1),
+      point2: toVec2(r.MiddleSquare.R2),
+      point3: toVec2(r.MiddleSquare.R3),
+      point4: toVec2(r.MiddleSquare.R4),
+    },
+
+    shownFemoralNeckCentralLine: {
+      point1: toVec2(r.ShownFemoralNeckCentralLine.L1),
+      point2: toVec2(r.ShownFemoralNeckCentralLine.L2),
+    },
+    shownFemoralNeckNarrowLine: {
+      point1: toVec2(r.ShownFemoralNeckNarrowLine.L1),
+      point2: toVec2(r.ShownFemoralNeckNarrowLine.L2),
+    },
+    shownFemoralNeckNarrowWholeLine: {
+      point1: toVec2(r.ShownFemoralNeckNarrowWholeLine.L1),
+      point2: toVec2(r.ShownFemoralNeckNarrowWholeLine.L2),
+    },
+  }
+
+  return new RoiLeftFemur(base, r.RoiId)
+}

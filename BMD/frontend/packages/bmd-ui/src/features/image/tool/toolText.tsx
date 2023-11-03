@@ -1,13 +1,13 @@
 import { mat3, mat4, vec2, vec3 } from "gl-matrix"
 import { P, match } from "ts-pattern"
 import TextArea from "antd/es/input/TextArea"
-import { Tools2 } from "../interaction-bak/edit"
 import { Measureline } from "./measureline"
 import { EntityName } from "./entity2d"
 import { Roi } from "./roi-rectangle"
 import { boxPoints } from "../geometry2d/box"
 import { CobeAngle } from "./cobe-angle"
 import { Angle } from "./angle"
+import { Tools2 } from "../interaction/edit"
 
 const precisionNumber = 2
 
@@ -28,7 +28,7 @@ const toText = (text: { content: string; position: vec2 }) => (
 export const tools2Text = (
   tools: Tools2,
   clientWorld: (p: vec2) => vec3,
-  clientLayer: (p: vec2) => vec2
+  clientLayer: (p: vec2) => vec2,
 ) => {
   const baseToClient = (t: mat3) => (b: vec2) =>
     vec2.transformMat3(vec2.create(), b, t)
@@ -48,17 +48,17 @@ export const tools2Text = (
         return [
           {
             content: `${clientWorld(p1)[0].toFixed(
-              precisionNumber
+              precisionNumber,
             )}, ${clientWorld(p1)[1].toFixed(precisionNumber)}, ${clientWorld(
-              p1
+              p1,
             )[2].toFixed(precisionNumber)}}`,
             position: clientLayer(p1),
           },
           {
             content: `${clientWorld(p2)[0].toFixed(
-              precisionNumber
+              precisionNumber,
             )}, ${clientWorld(p2)[1].toFixed(precisionNumber)},${clientWorld(
-              p2
+              p2,
             )[2].toFixed(precisionNumber)}}`,
             position: clientLayer(p2),
           },
@@ -75,7 +75,7 @@ export const tools2Text = (
           vec2,
           vec2,
           vec2,
-          vec2
+          vec2,
         ]
 
         const w = vec3.distance(clientWorld(p0), clientWorld(p1))
@@ -83,23 +83,23 @@ export const tools2Text = (
         return [
           {
             content: `center:${clientWorld(center)[0].toFixed(
-              precisionNumber
+              precisionNumber,
             )},${clientWorld(center)[1].toFixed(precisionNumber)},${clientWorld(
-              center
+              center,
             )[2].toFixed(precisionNumber)}
             \r\n size:${w.toFixed(2)}mm x ${l.toFixed(precisionNumber)}mm
             \r\n area: ${(w * l).toFixed(2)}mm²
             \r\n average value: ${(Math.random() * 15).toFixed(
-              precisionNumber
+              precisionNumber,
             )}`,
 
             position: clientLayer(center),
           },
           {
             content: `${clientWorld(p1)[0].toFixed(
-              precisionNumber
+              precisionNumber,
             )},${clientWorld(p1)[1].toFixed(precisionNumber)},${clientWorld(
-              p1
+              p1,
             )[2].toFixed(precisionNumber)}}`,
             position: clientLayer(p1),
           },
@@ -114,9 +114,9 @@ export const tools2Text = (
         return [
           {
             content: `center:${clientWorld(center)[0].toFixed(
-              precisionNumber
+              precisionNumber,
             )},${clientWorld(center)[1].toFixed(precisionNumber)},${clientWorld(
-              center
+              center,
             )[2].toFixed(precisionNumber)}
             \r\n angel:${angle}° `,
 
@@ -133,9 +133,9 @@ export const tools2Text = (
         return [
           {
             content: `position:${clientWorld(center)[0].toFixed(
-              precisionNumber
+              precisionNumber,
             )},${clientWorld(center)[1].toFixed(precisionNumber)},${clientWorld(
-              center
+              center,
             )[2].toFixed(precisionNumber)}
             \r\n angel:${angle}° `,
 

@@ -1,4 +1,4 @@
-import { mat3, vec2, vec4 } from "gl-matrix"
+import { mat3, mat4, vec2, vec4 } from "gl-matrix"
 import { Box } from "../geometry2d/box"
 import { BaseModel, GeneralZones, isOnModel } from "../geometry2d/base"
 import { Drag } from "../geometry2d/drag"
@@ -21,6 +21,7 @@ export enum EntityName {
   none = "none",
 
   roiDemo = "roiDemo",
+  roiLeftFemur = "roiLeftFemur",
 }
 
 export interface RoiDemoBase {
@@ -28,6 +29,25 @@ export interface RoiDemoBase {
   box: Box
   point1: vec2
   point2: vec2
+}
+export interface RoiLeftFemurBase {
+  name: EntityName.roiLeftFemur
+  editableNeckHead: {
+    editableFemoralNeck: {
+      box: Box
+    }
+    editableFemoralNeckCentralLine: { point1: vec2; point2: vec2 }
+    editableFemoraHeadCircle: { position: vec2; radius: number }
+    modelMatrix: mat3
+  }
+  editableFemoraShaftCentralLine: { point1: vec2; point2: vec2 }
+  upTriangle: { point1: vec2; point2: vec2; point3: vec2 }
+  downTriangle: { point1: vec2; point2: vec2; point3: vec2}
+  middleSquare: { point1: vec2; point2: vec2; point3: vec2; point4: vec2 }
+
+  shownFemoralNeckCentralLine: { point1: vec2; point2: vec2 }
+  shownFemoralNeckNarrowLine: { point1: vec2; point2: vec2 }
+  shownFemoralNeckNarrowWholeLine: { point1: vec2; point2: vec2 }
 }
 export interface FovBase {
   name: EntityName.fov
@@ -99,6 +119,7 @@ export type EntitylBase =
   | TextInputBase
   | PolyBase
   | RoiDemoBase
+  | RoiLeftFemurBase
 
 export abstract class Entity2d {
   constructor(

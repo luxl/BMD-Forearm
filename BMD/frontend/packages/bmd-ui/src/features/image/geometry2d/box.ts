@@ -4,7 +4,10 @@ import { isInRange } from "./utils"
 import { fcompose } from "@chongming/fp"
 
 export class BoxCenterSize {
-  constructor(public readonly center: vec2, public readonly size: vec2) {}
+  constructor(
+    public readonly center: vec2,
+    public readonly size: vec2,
+  ) {}
 }
 
 export class BoxLRTB {
@@ -12,14 +15,14 @@ export class BoxLRTB {
     public readonly left: number,
     public readonly right: number,
     public readonly top: number,
-    public readonly bottom: number
+    public readonly bottom: number,
   ) {}
 }
 
 export class BoxDiagonal {
   constructor(
     public readonly leftTop: vec2,
-    public readonly rightBottom: vec2
+    public readonly rightBottom: vec2,
   ) {}
 }
 
@@ -30,28 +33,28 @@ export const boxCenterSizeToLRTB = (cs: BoxCenterSize): BoxLRTB =>
     cs.center[0] - cs.size[0] * 0.5,
     cs.center[0] + cs.size[0] * 0.5,
     cs.center[1] - cs.size[1] * 0.5,
-    cs.center[1] + cs.size[1] * 0.5
+    cs.center[1] + cs.size[1] * 0.5,
   )
 export const boxLRTBToCenterSize = (lftb: BoxLRTB): BoxCenterSize =>
   new BoxCenterSize(
     vec2.fromValues(
       (lftb.left + lftb.right) * 0.5,
-      (lftb.top + lftb.bottom) * 0.5
+      (lftb.top + lftb.bottom) * 0.5,
     ),
-    vec2.fromValues(lftb.right - lftb.left, lftb.bottom - lftb.top)
+    vec2.fromValues(lftb.right - lftb.left, lftb.bottom - lftb.top),
   )
 export const boxDiagonalToLRTB = (diagnal: BoxDiagonal): BoxLRTB =>
   new BoxLRTB(
     diagnal.leftTop[0],
     diagnal.rightBottom[0],
     diagnal.leftTop[1],
-    diagnal.rightBottom[1]
+    diagnal.rightBottom[1],
   )
 
 export const boxLRTBToDiagonal = (lftb: BoxLRTB): BoxDiagonal =>
   new BoxDiagonal(
     vec2.fromValues(lftb.left, lftb.top),
-    vec2.fromValues(lftb.right, lftb.bottom)
+    vec2.fromValues(lftb.right, lftb.bottom),
   )
 
 export const boxCenterSizePoints = (b: BoxCenterSize) =>
@@ -63,21 +66,21 @@ export const boxCenterSizePoints = (b: BoxCenterSize) =>
   ]
     .map((x) => vec2.fromValues(x[0]!, x[1]!))
     .map((x) =>
-      vec2.add(vec2.create(), b.center, vec2.mul(vec2.create(), b.size, x))
+      vec2.add(vec2.create(), b.center, vec2.mul(vec2.create(), b.size, x)),
     )
-export const boxLRTBPoints = (b: BoxLRTB) => [
+export const boxLRTBPoints = (b: BoxLRTB): [vec2, vec2, vec2, vec2] => [
   vec2.fromValues(b.left, b.top),
   vec2.fromValues(b.right, b.top),
   vec2.fromValues(b.right, b.bottom),
   vec2.fromValues(b.left, b.bottom),
 ]
 
-export const boxPoints = (b: Box) => {
+export const boxPoints = (b: Box): [vec2, vec2, vec2, vec2] => {
   return match(b)
     .with(P.instanceOf(BoxLRTB), boxLRTBPoints)
     .with(
       P.instanceOf(BoxCenterSize),
-      fcompose(boxCenterSizeToLRTB, boxLRTBPoints)
+      fcompose(boxCenterSizeToLRTB, boxLRTBPoints),
     )
     .with(P.instanceOf(BoxDiagonal), fcompose(boxDiagonalToLRTB, boxLRTBPoints))
     .exhaustive()
@@ -90,7 +93,7 @@ export const onBox = (b: Box) => (p: vec2) => {
   const lines: [vec2, vec2][] = vertexs.map((v, i) =>
     match(i)
       .with(vertexs.length - 1, () => [v, vertexs[0]!] as [vec2, vec2])
-      .otherwise(() => [v, vertexs[i + 1]!] as [vec2, vec2])
+      .otherwise(() => [v, vertexs[i + 1]!] as [vec2, vec2]),
   )
   const inside = lines.reduce((pre: boolean, cur: vec2[]) => {
     const a = cur[0]!
@@ -113,7 +116,7 @@ export const boxToDiagonal = (b: Box) => {
   return match(b)
     .with(
       P.instanceOf(BoxCenterSize),
-      fcompose(boxCenterSizeToLRTB, boxLRTBToDiagonal)
+      fcompose(boxCenterSizeToLRTB, boxLRTBToDiagonal),
     )
     .with(P.instanceOf(BoxLRTB), boxLRTBToDiagonal)
     .with(P.instanceOf(BoxDiagonal), identity)
@@ -133,7 +136,7 @@ export const boxToCenterSize = (b: Box) => {
     .with(P.instanceOf(BoxLRTB), boxLRTBToCenterSize)
     .with(
       P.instanceOf(BoxDiagonal),
-      fcompose(boxDiagonalToLRTB, boxLRTBToCenterSize)
+      fcompose(boxDiagonalToLRTB, boxLRTBToCenterSize),
     )
     .exhaustive()
 }
