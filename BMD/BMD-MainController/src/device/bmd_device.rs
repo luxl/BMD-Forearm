@@ -218,6 +218,7 @@ impl CommandBridge {
 
                     let is_data = DATA_ARR.contains(&hw_resp.id);
                     if is_data {
+                        log::info!("get data with id: 0x{:X}", hw_resp.id);
                         self.data_tx.send(hw_resp).unwrap();
                         continue;
                     }

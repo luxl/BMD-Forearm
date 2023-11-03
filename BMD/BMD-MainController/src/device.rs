@@ -1,4 +1,6 @@
-use crate::controller::bmd_control::{CmdResp, DeviceStatus};
+use crate::controller::bmd_control::{
+    CmdResp, DetectorBinEnable, DetectorBinValue, DetectorParam, DetectorState, DeviceStatus,
+};
 use async_trait::async_trait;
 use tokio::sync::oneshot;
 
@@ -60,5 +62,35 @@ pub enum GrpcRequest {
     },
     GetStatus {
         resp_tx: oneshot::Sender<DeviceStatus>,
+    },
+    DetectorGetState {
+        resp_tx: oneshot::Sender<DetectorState>,
+    },
+    DetectorSetParam {
+        sum_time: f64,
+        dead_time: f64,
+        high_voltage: f64,
+        resp_tx: RespSender,
+    },
+    DetectorGetParam {
+        resp_tx: oneshot::Sender<DetectorParam>,
+    },
+    DetectorStart {
+        count: i32,
+        resp_tx: RespSender,
+    },
+    DetectorStop {
+        resp_tx: RespSender,
+    },
+    DetectorSetBinEnable {
+        config: DetectorBinEnable,
+        resp_tx: RespSender,
+    },
+    DetectorSetBinValue {
+        value: DetectorBinValue,
+        resp_tx: RespSender,
+    },
+    DetectorReset {
+        resp_tx: RespSender,
     },
 }

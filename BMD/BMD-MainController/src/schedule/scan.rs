@@ -9,10 +9,11 @@ use crate::hw_comm::{
     TubeEvents, TubeRawInstructions, DETECTOR_LENGTH,
 };
 use async_trait::async_trait;
-use std::io::Read;
 
-use bytes::{BufMut, Bytes, BytesMut};
+use bytes::{Bytes, BytesMut};
 
+use crate::controller::bmd_control;
+use crate::hw_comm::bmd_frames::detector::SetEnabledBins;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::{broadcast, mpsc, Mutex};
@@ -258,7 +259,30 @@ impl ScanScheduler {
                     voltage,
                     current,
                     resp_tx,
-                } => {}
+                } => {
+                    log::info!("get set tube and start x-ray request");
+                    match self
+                        .upper_cmd_tx
+                        .set_tube_voltage_current(voltage, current)
+                        .await
+                    {
+                        Ok(_) => match self.upper_cmd_tx.set_x_ray_on_off(true).await {
+                            Ok(_) => {
+                                resp_tx.send(().into()).unwrap();
+                            }
+                            Err(e) => {
+                                log::error!("set x-ray ON failed: {}", e);
+                                resp_tx.send(e.into()).unwrap();
+                                continue;
+                            }
+                        },
+                        Err(e) => {
+                            log::error!("set tube current-voltage failed: {}", e);
+                            resp_tx.send(e.into()).unwrap();
+                            continue;
+                        }
+                    }
+                }
                 GrpcRequest::TubeStopExp { resp_tx } => {
                     log::info!("get stop x-ray request");
                     let r = tokio::select! {
@@ -278,8 +302,157 @@ impl ScanScheduler {
                         }
                     }
                 }
-                GrpcRequest::BeamOpen { .. } => {}
-                GrpcRequest::BeamClose { .. } => {}
+                GrpcRequest::DetectorGetState { resp_tx } => {
+                    match self.upper_cmd_tx.get_detector_state().await {
+                        Ok(r) => {
+                            resp_tx
+                                .send(bmd_control::DetectorState {
+                                    state: r.state.to_string(),
+                                    pfb_temp: r.pfb_temp,
+                                    pcm0_temp: r.pcm0_temp,
+                                    pcm1_temp: r.pcm1_temp,
+                                    high_voltage: r.high_vol,
+                                })
+                                .unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("get detector state with error: {}", e);
+                        }
+                    }
+                }
+                GrpcRequest::DetectorSetParam {
+                    sum_time,
+                    dead_time,
+                    high_voltage,
+                    resp_tx,
+                } => {
+                    let r = self
+                        .upper_cmd_tx
+                        .prepare_detector(sum_time, dead_time, high_voltage, vec![])
+                        .await;
+                    match r {
+                        Ok(_) => {
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("prepare detector failed");
+                            resp_tx.send(e.into()).unwrap();
+                        }
+                    }
+                }
+                GrpcRequest::DetectorGetParam { resp_tx } => {
+                    match self.upper_cmd_tx.get_detector_param().await {
+                        Ok(r) => {
+                            resp_tx
+                                .send(bmd_control::DetectorParam {
+                                    sum_time: r.sum_time_us,
+                                    dead_time: r.dead_time_us,
+                                })
+                                .unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("get detector param failed: {}", e);
+                        }
+                    }
+                }
+                GrpcRequest::DetectorStart { count, resp_tx } => {
+                    match self.upper_cmd_tx.set_detector_start(count as u32).await {
+                        Ok(_) => {
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("set detector start failed");
+                            resp_tx.send(e.into()).unwrap();
+                        }
+                    }
+                }
+                GrpcRequest::DetectorStop { resp_tx } => {
+                    match self.upper_cmd_tx.stop_acquisition().await {
+                        Ok(_) => {
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("set detector stop failed");
+                            resp_tx.send(e.into()).unwrap();
+                        }
+                    }
+                }
+                GrpcRequest::DetectorSetBinEnable { config, resp_tx } => {
+                    match self
+                        .upper_cmd_tx
+                        .set_detector_enabled_bins(SetEnabledBins {
+                            bin0: config.bin0,
+                            bin1: config.bin1,
+                            bin2: config.bin2,
+                            bin3: config.bin3,
+                            bin4: config.bin4,
+                        })
+                        .await
+                    {
+                        Ok(_) => {
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("set detector bin enable failed");
+                            resp_tx.send(e.into()).unwrap();
+                        }
+                    }
+                }
+                GrpcRequest::DetectorSetBinValue { value, resp_tx } => {
+                    let r0 = self
+                        .upper_cmd_tx
+                        .set_detector_bin_value(0, value.bin0)
+                        .await;
+                    if let Err(e) = r0 {
+                        resp_tx.send(e.into()).unwrap();
+                        continue;
+                    }
+                    let r1 = self
+                        .upper_cmd_tx
+                        .set_detector_bin_value(1, value.bin0)
+                        .await;
+                    if let Err(e) = r1 {
+                        resp_tx.send(e.into()).unwrap();
+                        continue;
+                    }
+                    let r2 = self
+                        .upper_cmd_tx
+                        .set_detector_bin_value(2, value.bin0)
+                        .await;
+                    if let Err(e) = r2 {
+                        resp_tx.send(e.into()).unwrap();
+                        continue;
+                    }
+                    let r3 = self
+                        .upper_cmd_tx
+                        .set_detector_bin_value(3, value.bin0)
+                        .await;
+                    if let Err(e) = r3 {
+                        resp_tx.send(e.into()).unwrap();
+                        continue;
+                    }
+                    let r4 = self
+                        .upper_cmd_tx
+                        .set_detector_bin_value(4, value.bin0)
+                        .await;
+                    if let Err(e) = r4 {
+                        resp_tx.send(e.into()).unwrap();
+                        continue;
+                    }
+                    resp_tx.send(().into()).unwrap();
+                }
+                GrpcRequest::DetectorReset { resp_tx } => {
+                    match self.upper_cmd_tx.reset_detector().await {
+                        Ok(_) => {
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("reset detector failed: {}", e);
+                            resp_tx.send(e.into()).unwrap();
+                        }
+                    }
+                }
+
                 GrpcRequest::StartScan {
                     width,
                     length,
@@ -595,12 +768,12 @@ impl ScanScheduler {
 
                     // set tube voltage and current, tube exposure, turn on if it is off
                     log::info!("x-ray ON and wait tube-current stable");
-                    let r3 = upper_cmd_tx
+                    if let Err(e) = upper_cmd_tx
                         .x_ray_on_and_wait_stable(voltage, current)
-                        .await;
-                    if r3.is_err() {
-                        log::error!("x-ray ON and wait failed");
-                        ScanScheduler::send_row_scan_result(&row_scan_result_tx, r3, &scan_id)
+                        .await
+                    {
+                        log::error!("x-ray ON and wait failed: {}", e);
+                        ScanScheduler::send_row_scan_result(&row_scan_result_tx, Err(e), &scan_id)
                             .await;
                         scan_result_code = -1006;
                         break;
@@ -651,6 +824,7 @@ impl ScanScheduler {
                     // detector off
                     log::info!("set detector OFF");
                     if let Err(e) = upper_cmd_tx.stop_acquisition().await {
+                        log::error!("stop detector failed");
                         ScanScheduler::send_row_scan_result(
                             &row_scan_result_tx,
                             Result::Err(e),
@@ -800,8 +974,8 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
         let mut disconnect = event.get_x_disconnect_event();
         let mut fault = event.get_x_fault_event();
 
-        self.set_motor_position(pos, Direction::X).await?;
         self.set_motor_speed(speed, Direction::X).await?;
+        self.set_motor_position(pos, Direction::X).await?;
         tokio::select! {
             _ = reached_stream.next() => {
                 Ok(())
@@ -833,8 +1007,9 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
         let mut disconnect = event.get_y_disconnect_event();
         let mut fault = event.get_y_fault_event();
 
-        self.set_motor_position(pos, Direction::Y).await?;
         self.set_motor_speed(speed, Direction::Y).await?;
+        self.set_motor_position(pos, Direction::Y).await?;
+
         tokio::select! {
             _ = reached_stream.next() => {
                 Ok(())
@@ -865,8 +1040,13 @@ impl AdvancedTubeOperations for mpsc::Sender<UpperCmdMsg> {
         let check = async {
             loop {
                 if let Ok(s) = self.get_tube_state().await {
-                    let voltage_ok = (s.voltage - target_voltage).abs() < 0.01;
-                    let current_ok = (s.current - target_current).abs() < 0.01;
+                    log::info!(
+                        "-- tube state, current: {}mA, voltage: {}kV --",
+                        s.current,
+                        s.voltage
+                    );
+                    let voltage_ok = (s.voltage - target_voltage).abs() < 0.5;
+                    let current_ok = (s.current - target_current).abs() < 0.05;
                     if voltage_ok && current_ok {
                         return;
                     }
@@ -891,8 +1071,8 @@ impl AdvancedTubeOperations for mpsc::Sender<UpperCmdMsg> {
     ) -> Result<(), RpConnError> {
         // check state first, if already satisfied, just return
         if let Ok(s) = self.get_tube_state().await {
-            let voltage_ok = (s.voltage - target_voltage).abs() < 0.01;
-            let current_ok = (s.current - target_current).abs() < 0.01;
+            let voltage_ok = (s.voltage - target_voltage).abs() < 0.5;
+            let current_ok = (s.current - target_current).abs() < 0.05;
             if voltage_ok && current_ok {
                 return Ok(());
             }
@@ -900,6 +1080,8 @@ impl AdvancedTubeOperations for mpsc::Sender<UpperCmdMsg> {
 
         self.set_tube_voltage_current(target_voltage, target_current)
             .await?;
+        // must set x-ray on, then the current and voltage will increase, or nothing will happen
+        self.set_x_ray_on_off(true).await?;
         self.wait_tube_stable(target_voltage, target_current).await
     }
 }

@@ -29,6 +29,17 @@ service Tube {
     rpc StopExposure(StopExposureReq) returns (CmdResp);
 }
 
+service Detector{
+    rpc GetDetectorState(google.protobuf.Empty) returns (DetectorState);
+    rpc SetDetectorParam(DetectorSetParam) returns (CmdResp);
+    rpc GetDetectorParam(google.protobuf.Empty) returns (DetectorParam);
+    rpc SetDetectorStart(DetectorStart) returns (CmdResp);
+    rpc SetDetectorStop(google.protobuf.Empty) returns (CmdResp);
+    rpc SetDetectorBinEnabled(DetectorBinEnable) returns (CmdResp);
+    rpc SetDetectorBinValue(DetectorBinValue) returns (CmdResp);
+    rpc ResetDetector(google.protobuf.Empty) returns (CmdResp);
+}
+
 service Status {
     rpc GetStatus(google.protobuf.Empty) returns (DeviceStatus);
     rpc ListenStatus(google.protobuf.Empty) returns (stream DeviceStatus);
@@ -152,4 +163,43 @@ message DeviceStatus {
 message Event {
     int32 code = 1;
     string desc = 2;
+}
+
+message DetectorSetParam{
+    double sum_time = 1;
+    double dead_time = 2;
+    double high_voltage = 3;
+}
+
+message DetectorStart{
+    int32 count = 1;
+}
+
+message DetectorBinEnable{
+    bool bin0 = 1;
+    bool bin1 = 2;
+    bool bin2 = 3;
+    bool bin3 = 4;
+    bool bin4 = 5;
+}
+
+message DetectorBinValue{
+    uint32 bin0 = 1;
+    uint32 bin1 = 2;
+    uint32 bin2 = 3;
+    uint32 bin3 = 4;
+    uint32 bin4 = 5;
+}
+
+message DetectorState{
+    string state = 1;
+    double pfb_temp = 2;
+    double pcm0_temp = 3;
+    double pcm1_temp = 4;
+    double high_voltage = 5;
+}
+
+message DetectorParam{
+    double sum_time = 1;
+    double dead_time = 2;
 }

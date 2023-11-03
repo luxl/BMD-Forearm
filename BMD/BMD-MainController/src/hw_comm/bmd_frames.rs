@@ -451,7 +451,7 @@ pub mod tube {
             Ok(Self {
                 conn_state: LittleEndian::read_u32(value.data[0..4].as_ref()).into(),
                 voltage: LittleEndian::read_u32(value.data[4..8].as_ref()) as f64 / 100.0,
-                current: LittleEndian::read_u32(value.data[8..12].as_ref()) as f64 / 100.0,
+                current: LittleEndian::read_u32(value.data[8..12].as_ref()) as f64 / 1000.0,
                 oil_temp: LittleEndian::read_u32(value.data[12..16].as_ref()) as f64 / 100.0,
                 filament_current: LittleEndian::read_u32(value.data[16..20].as_ref()),
                 xray_state: LittleEndian::read_u32(value.data[16..20].as_ref()).into(),
@@ -499,8 +499,11 @@ pub mod tube {
     impl From<SetVoltageCurrent> for ReqCmd {
         fn from(value: SetVoltageCurrent) -> Self {
             let mut body = BytesMut::zeroed(4 * 2);
-            LittleEndian::write_u32(body[0..4].as_mut(), (value.voltage * 100.0) as u32);
-            LittleEndian::write_u32(body[4..8].as_mut(), (value.voltage * 100.0) as u32);
+            LittleEndian::write_u32(
+                body[0..4].as_mut(),
+                ((value.voltage + 0.22) * 1000.0 / 10.0) as u32,
+            );
+            LittleEndian::write_u32(body[4..8].as_mut(), (value.current * 1000.0) as u32);
 
             Self {
                 id: TUBE_VOL_CURRENT,
@@ -682,11 +685,23 @@ pub mod detector {
         }
     }
 
+    #[derive(Copy, Clone)]
     pub enum DetectorConnState {
         Disconnected,
         HangUp,
         Idle,
         Busy,
+    }
+
+    impl ToString for DetectorConnState {
+        fn to_string(&self) -> String {
+            match self {
+                DetectorConnState::Disconnected => "disconnected".to_string(),
+                DetectorConnState::HangUp => "hang_up".to_string(),
+                DetectorConnState::Idle => "idle".to_string(),
+                DetectorConnState::Busy => "busy".to_string(),
+            }
+        }
     }
 
     impl From<u32> for DetectorConnState {

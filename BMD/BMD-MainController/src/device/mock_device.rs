@@ -354,6 +354,9 @@ impl MockDevice {
                             let status = device.lock().await.get_status().await;
                             resp_tx.send(status).unwrap();
                         }
+                        _ => {
+                            log::warn!("ignore request in mock device");
+                        }
                     }
                 }
             },

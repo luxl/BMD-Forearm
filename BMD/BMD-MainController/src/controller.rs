@@ -29,7 +29,8 @@ mod device_status_controller;
 mod scan_arm_controller;
 pub mod scan_controller;
 pub mod scan_table_controller;
-mod tube_controller;
+pub mod tube_controller;
+pub mod detector_controller;
 
 pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::error::Error>> {
     let mut server = Server::builder();
