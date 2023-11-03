@@ -298,24 +298,25 @@ impl Decoder for RpCodec {
     type Error = std::io::Error;
 
     fn decode(&mut self, src: &mut BytesMut) -> Result<Option<Self::Item>, Self::Error> {
+        src.reserve(1024 * 4);
+        // println!("data buff length: {}", src.len());
         if src.len() < 8 {
             return Ok(None);
         }
 
         let len = LittleEndian::read_u16(src[6..8].as_ref());
         if src.len() < (8 + len) as usize {
-            src.reserve((8 + len) as usize);
             return Ok(None);
         }
 
-        let r = Ok(Some(HwResp {
+        let x = HwResp {
             id: LittleEndian::read_u32(src.split_to(4).as_ref()),
             flag: LittleEndian::read_u16(src.split_to(2).as_ref()),
             len: LittleEndian::read_u16(src.split_to(2).as_ref()),
             data: src.split_to(len as usize).freeze(),
-        }));
-        src.reserve(4096);
-        r
+        };
+        // println!("resp id 0x{:X}, flag: 0x{:X}, len: {}", x.id, x.flag, x.len);
+        Ok(Some(x))
     }
 }
 

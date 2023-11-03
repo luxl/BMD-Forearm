@@ -1,7 +1,7 @@
 use crate::controller::bmd_control::{device_status, DeviceStatus};
 use crate::device::bmd_device::UpperCmdMsg;
 use crate::device::GrpcRequest;
-use crate::hw_comm::bmd_frames::motor::Direction;
+use crate::hw_comm::bmd_frames::motor::{Direction, MotorState};
 use crate::hw_comm::bmd_frames::tube::TubeState;
 use crate::hw_comm::bmd_frames::{motor, tube, HwResp, RpConnError};
 use crate::hw_comm::{MotorRawInstructions, TubeRawInstructions};
@@ -113,27 +113,36 @@ impl StatusWatcher {
         // get state and send every 100ms
         loop {
             let arm_state = self.upper_cmd_tx.get_motor_state(Direction::X).await;
-            if let Ok(s) = arm_state {
-                *self.arm_state.lock().await = Some(s.into());
-            } else {
-                log::warn!("get x motor state failed");
-                *self.arm_state.lock().await = None;
+            match arm_state {
+                Ok(s) => {
+                    *self.arm_state.lock().await = Some(s.into());
+                }
+                Err(e) => {
+                    log::warn!("get x motor state failed: {}", e);
+                    *self.arm_state.lock().await = None;
+                }
             }
 
             let table_state = self.upper_cmd_tx.get_motor_state(Direction::Y).await;
-            if let Ok(s) = table_state {
-                *self.table_state.lock().await = Some(s.into());
-            } else {
-                log::warn!("get y motor state failed");
-                *self.table_state.lock().await = None;
+            match table_state {
+                Ok(s) => {
+                    *self.table_state.lock().await = Some(s.into());
+                }
+                Err(e) => {
+                    log::warn!("get y motor state failed: {}", e);
+                    *self.table_state.lock().await = None;
+                }
             }
 
             let tube_state = self.upper_cmd_tx.get_tube_state().await;
-            if let Ok(s) = tube_state {
-                *self.tube_state.lock().await = Some(s.into());
-            } else {
-                log::warn!("get tube state failed");
-                *self.tube_state.lock().await = None;
+            match tube_state {
+                Ok(s) => {
+                    *self.tube_state.lock().await = Some(s.into());
+                }
+                Err(e) => {
+                    log::warn!("get tube state failed: {}", e);
+                    *self.tube_state.lock().await = None;
+                }
             }
 
             self.status_tx

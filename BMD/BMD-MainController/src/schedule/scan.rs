@@ -250,7 +250,7 @@ impl ScanScheduler {
                             resp_tx.send(().into()).unwrap();
                         }
                         Err(e) => {
-                            log::error!("stop X motor command send failed with error: {}", e.msg);
+                            log::error!("stop X motor command send failed: {}", e.msg);
                             resp_tx.send(e.into()).unwrap();
                         }
                     }
@@ -295,7 +295,7 @@ impl ScanScheduler {
                             resp_tx.send(().into()).unwrap();
                         }
                         Err(e) => {
-                            log::error!("{}", format!("stop x-ray failed with error: {}", e.msg));
+                            log::error!("{}", format!("stop x-ray failed: {}", e.msg));
                             if resp_tx.send(e.into()).is_err() {
                                 log::error!("send resp failed, rx dropped")
                             }
@@ -335,7 +335,7 @@ impl ScanScheduler {
                             resp_tx.send(().into()).unwrap();
                         }
                         Err(e) => {
-                            log::error!("prepare detector failed");
+                            log::error!("prepare detector failed: {}", e);
                             resp_tx.send(e.into()).unwrap();
                         }
                     }
@@ -361,7 +361,7 @@ impl ScanScheduler {
                             resp_tx.send(().into()).unwrap();
                         }
                         Err(e) => {
-                            log::error!("set detector start failed");
+                            log::error!("set detector start failed: {}", e);
                             resp_tx.send(e.into()).unwrap();
                         }
                     }
@@ -372,7 +372,7 @@ impl ScanScheduler {
                             resp_tx.send(().into()).unwrap();
                         }
                         Err(e) => {
-                            log::error!("set detector stop failed");
+                            log::error!("set detector stop failed: {}", e);
                             resp_tx.send(e.into()).unwrap();
                         }
                     }
@@ -393,7 +393,7 @@ impl ScanScheduler {
                             resp_tx.send(().into()).unwrap();
                         }
                         Err(e) => {
-                            log::error!("set detector bin enable failed");
+                            log::error!("set detector bin enable failed: {}", e);
                             resp_tx.send(e.into()).unwrap();
                         }
                     }
