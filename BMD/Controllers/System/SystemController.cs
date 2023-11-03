@@ -240,7 +240,7 @@ public class SystemController : ControllerBase
     }
 
     [HttpGet("setting/other")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpSystemSettingsReader))]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(OtherSettingsReader))]
     public async Task<IActionResult> GetOtherSettings(CancellationToken cancel)
     {
         return Ok(await GetOtherSetting(_db, cancel));
