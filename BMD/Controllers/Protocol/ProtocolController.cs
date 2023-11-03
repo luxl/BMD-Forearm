@@ -211,4 +211,18 @@ public class ProtocolController : ControllerBase
         await transaction.CommitAsync(cancel);
         return Ok();
     }
+
+    [HttpGet("{id}/report-template")]
+    public async Task<IActionResult> GetProtocolReportTemplate([FromRoute] Guid id, CancellationToken cancel)
+    {
+        var protocol = await db.Protocol.Protocols.FindAsync(id,cancel);
+
+        if (protocol == null) 
+        { 
+            return NotFound(nameof(protocol));
+        }
+        var result = await protocol.GetReportTemplate(db,cancel);
+
+        return Ok(result.TemplateJson);
+    }
 }

@@ -1,9 +1,13 @@
 import { systemApiClient } from "@api/system-api"
-import { FunctionAtom, ProtocolTemplateAtom } from "@atoms/system/system-atom"
+import {
+  FunctionAtom,
+  ProtocolTemplateAtom,
+  RefreshAtom,
+} from "@atoms/system/system-atom"
 import style from "@styles/features/system/settings-function.module.scss"
 import { Button, message } from "antd"
 import csn from "classnames"
-import { useAtom } from "jotai"
+import { useAtom, useAtomValue } from "jotai"
 import { FC, useEffect } from "react"
 import { SettingsAnalysis } from "./settings-analysis"
 import { SettingsProtocolTemplate } from "./settings-protocol-template"
@@ -12,6 +16,7 @@ import { SettingsReport } from "./settings-report"
 export const SettingsFunction: FC<{}> = () => {
   const [functions, setFunctions] = useAtom(FunctionAtom)
   const [protocolTemplate, setProtocolTemplate] = useAtom(ProtocolTemplateAtom)
+  const refresh = useAtomValue(RefreshAtom)
 
   const getProtocolTemplate = async () => {
     return await systemApiClient.getFunctional(undefined)
@@ -24,7 +29,7 @@ export const SettingsFunction: FC<{}> = () => {
         setProtocolTemplate(data.protocolTemplatesSetting)
       })
       .catch((err) => console.log(err))
-  }, [])
+  }, [refresh])
 
   const onSave = () => {
     const setFunction = async () => {

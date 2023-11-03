@@ -21,7 +21,6 @@
             return _cache.ContainsKey(key);
         }
 
-
         public FSharpOption<V> Get(K key) 
         {
             if (!ContainsKey(key))
@@ -29,11 +28,12 @@
                 return FSharpOption<V>.None;
             }
 
-
             var node = _cache[key];
-            _list.Remove(node.node);
-            _list.AddFirst(node.node);
-
+            lock (_list)
+            {
+                _list.Remove(node.node);
+                _list.AddFirst(node.node);
+            }
             return FSharpOption<V>.Some(node.value);
         }
 
@@ -45,33 +45,39 @@
             }
 
             var node = _cache[key];
-            _list.Remove(node.node);
-            _list.AddFirst(node.node);
+            lock (_list)
+            {
+                _list.Remove(node.node);
+                _list.AddFirst(node.node);
+            }
 
             return node.value;
         }
 
         public void Set(K key, V value)
         {
-            if (_cache.ContainsKey(key))
+            lock (_list)
             {
-                var node = _cache[key];
-                _list.Remove(node.node);
-                _list.AddFirst(node.node);
-
-                _cache[key] = (node.node, value);
-            }
-            else
-            {
-                if (_cache.Count >= _capacity)
+                if (_cache.ContainsKey(key))
                 {
-                    var removeKey = _list.Last!.Value;
-                    _cache.Remove(removeKey);
-                    _list.RemoveLast();
-                }
+                    var node = _cache[key];
+                    _list.Remove(node.node);
+                    _list.AddFirst(node.node);
 
-                // add cache
-                _cache.Add(key, (_list.AddFirst(key), value));
+                    _cache[key] = (node.node, value);
+                }
+                else
+                {
+                    if (_cache.Count >= _capacity)
+                    {
+                        var removeKey = _list.Last!.Value;
+                        _cache.Remove(removeKey);
+                        _list.RemoveLast();
+                    }
+
+                    // add cache
+                    _cache.Add(key, (_list.AddFirst(key), value));
+                }
             }
         }
     }

@@ -2,6 +2,7 @@
 using LinqToDB;
 using System.Linq.Dynamic.Core;
 using System.Linq.Dynamic.Core.Tokenizer;
+using static DataModel.ProtocolSchema;
 
 namespace DataModel.ScanWithIndex
 {
@@ -271,38 +272,48 @@ namespace DataModel
                 }
             }
         }
+        public static async Task CopyReportTemplatesAndBindNewProtocol(this Protocol protocol, Guid newId, IDataContext db, CancellationToken cancel = default)
+        {
+            var temp = await protocol.GetReportTemplate(db, cancel);
+            temp.Id = Guid.NewGuid();
+            await temp.InsertAndBindProtocolToDbAsync(newId, db, cancel);
+        }
+
         public static async Task<Protocol> CopyAsync(this Protocol protocol, Guid newId, IDataContext db, CancellationToken cancel = default)
         {
-
             var newProtocol = protocol.Clone(newId);
             await newProtocol.InsertToDbAsync(db, cancel);
             await protocol.CopyScansAndBindNewProtocol(newId, db, cancel);
-
+            await protocol.CopyReportTemplatesAndBindNewProtocol(newId, db, cancel);
             return newProtocol;
         }
         public static async Task<Protocol> CopyAndBindStudyAsync(this Protocol protocol, Guid newId, Guid studyId, int index, IDataContext db, CancellationToken cancel = default)
         {
-            var newProtocol = protocol.Clone(newId);
-            await newProtocol.InsertAndBindStudyToDbAsync(studyId, index, db, cancel);
-
-            await protocol.CopyScansAndBindNewProtocol(newId, db, cancel);
-
+            var newProtocol = await protocol.CopyAsync(newId, db, cancel);
+            await newProtocol.BindStudyAsync(studyId, index, db, cancel);
             return newProtocol;
         }
 
         public static async Task<Protocol> CopyAndBindStudyAsLastAsync(this Protocol protocol, Guid newId, Guid studyId, IDataContext db, CancellationToken cancel = default)
         {
-            var newProtocol = protocol.Clone(newId);
             var protocolContext = new ProtocolSchema.DataContext(db);
-
             var index = await protocolContext.StudyProtocols.GetLastIndexAsync(studyId, cancel);
-
-            await newProtocol.InsertAndBindStudyToDbAsync(studyId, index + 1, db, cancel);
-
-            await protocol.CopyScansAndBindNewProtocol(newId, db, cancel);
-
-            return newProtocol;
+            return await CopyAndBindStudyAsync(protocol,newId,studyId,index,db,cancel);
         }
+
+        #endregion
+        #region GetReportTemplate
+        public static async Task<ReportSchema.ReportTemplate> GetReportTemplate(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
+        {
+            var reportContext = new ReportSchema.DataContext(db);
+            var template =
+                from protoTemp in reportContext.ProtocolReportTemplates
+                where protoTemp.ProtocolId == protocol.Id
+                join report in reportContext.ReportTemplates on protoTemp.TemplateId equals report.Id
+                select report;
+            return await template.SingleAsync(cancel);
+        }
+
         #endregion
 
         #region GetScans
@@ -381,12 +392,10 @@ namespace DataModel
 
         public static async Task FullDeleteAsync(this CustomProtocolTemplate protocolTemplate, IDataContext db, CancellationToken cancel = default)
         {
-            var reportContext = new ReportSchema.DataContext(db);
-            await reportContext.ProtocolReportTemplates.Where(r => r.ProtocolId == protocolTemplate.Id).Single().FullDeleteDbAsync(db,cancel);
-            await protocolTemplate.DeleteDbAsync(db, cancel);
+
             var protocolContext = new ProtocolSchema.DataContext(db);
             await protocolContext.DisplayableProtocolTemplates.DeleteByIdAsync(protocolTemplate.Id, cancel);
-
+            await protocolTemplate.DeleteDbAsync(db, cancel);
             await protocolContext.Protocols.FullDeleteByIdAsync(protocolTemplate.Id, cancel);
         }
 
@@ -419,6 +428,9 @@ namespace DataModel
             {
                 await scanContext.Scans.FullDeleteByIdAsync(sid, cancel);
             }
+
+            var reportContext = new ReportSchema.DataContext(db);
+            await reportContext.ProtocolReportTemplates.Where(r => r.ProtocolId == protocolId).Single().FullDeleteDbAsync(db, cancel);
         }
 
         public static async Task DeleteRelatedAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
