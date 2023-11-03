@@ -12,9 +12,6 @@ export const SettingsReport: FC<{}> = () => {
     <div className={style.report}>
       <div className={csn(style.header, "flex a-center")}>
         <div className={style.title}>检查项目配置</div>
-        <Button type="primary" size="large">
-          模板设置
-        </Button>
       </div>
       <div className={csn(style.path, "flex a-center")}>
         <Input
@@ -37,6 +34,9 @@ export const SettingsReport: FC<{}> = () => {
             )
           }}
         />
+        <Button type="primary" size="large">
+          选择
+        </Button>
       </div>
     </div>
   )

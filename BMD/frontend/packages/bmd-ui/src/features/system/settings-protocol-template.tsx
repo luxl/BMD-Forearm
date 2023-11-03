@@ -12,6 +12,7 @@ import {
   BoneDensityNotContainTZ,
   ProtocolTemplateAtom,
   RefreshAtom,
+  SettingOtherAtom,
 } from "@atoms/system/system-atom"
 import { A, D, F, pipe } from "@mobily/ts-belt"
 import {
@@ -484,6 +485,7 @@ const AddReport: FC<{
 }> = ({ addOpen, setAddOpen, setTemplateOpen }) => {
   const [newTemplate, setNewTemplate] = useAtom(AddSettingTemplateAtom)
   const [newReportTemplate, setReportTemplate] = useAtom(AddReportTemplateAtom)
+  const [settingOther, setSettingOther] = useAtom(SettingOtherAtom)
   const [checkList, setCheckList] = useState<string[]>([])
   const setRefresh = useSetAtom(RefreshAtom)
 
@@ -523,6 +525,22 @@ const AddReport: FC<{
       "check_parts",
       "risk_factors",
     ])
+    const getSetting = async () => {
+      return await systemApiClient.getSettingOther()
+    }
+    getSetting()
+      .then((data) => {
+        setSettingOther(data)
+        if (data.systemParameters.hospitalName) {
+          setReportTemplate((prev) =>
+            pipe(
+              prev,
+              D.set("hospital_name", data.systemParameters.hospitalName),
+            ),
+          )
+        }
+      })
+      .catch((err) => console.log(err))
   }, [])
   const onCancel = () => {
     setAddOpen(false)
