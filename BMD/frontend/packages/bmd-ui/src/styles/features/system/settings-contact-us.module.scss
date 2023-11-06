@@ -1,0 +1,29 @@
+@import "../../global/colors.scss";
+.main {
+  font-size: 1.6rem;
+  color: rgba(0, 0, 0, 0.9);
+  background: white;
+  border-radius: 6px;
+  height: 100%;
+  padding: 3.2rem;
+  .logo {
+    margin-bottom: 3.2rem;
+    width: 13.7rem;
+    height: 13.7rem;
+    img {
+      width: 13.7rem;
+      object-fit: contain;
+    }
+  }
+  .list {
+    flex: 1;
+    .item {
+      margin-bottom: 0.8rem;
+    }
+  }
+  .bottom {
+    .item {
+      margin-right: 10rem;
+    }
+  }
+}

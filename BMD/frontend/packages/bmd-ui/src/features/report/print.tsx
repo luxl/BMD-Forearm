@@ -12,8 +12,12 @@ import { FC, useEffect, useMemo } from "react"
 import { PrintOther } from "./print-other"
 import { PrintHasTZ } from "./print-has-tz"
 import { PrintNotTZ } from "./print-not-tz"
-import { BoneDensityNotContainTZ } from "@atoms/system/system-atom"
+import {
+  BoneDensityNotContainTZ,
+  SettingOtherAtom,
+} from "@atoms/system/system-atom"
 import { match } from "ts-pattern"
+import { systemApiClient } from "@api/system-api"
 
 export const ReportTemplate: FC<{
   loading: boolean
@@ -24,7 +28,19 @@ export const ReportTemplate: FC<{
 }> = ({ printRef, params, loading, studyId, protocolId }) => {
   const [reportResult, setReportResult] = useAtom(ReportResultAtom)
   const [template, setTemplate] = useAtom(ReportTemplateAtom)
+  const [settingOther, setSettingOther] = useAtom(SettingOtherAtom)
   const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
+
+  useEffect(() => {
+    const getSetting = async () => {
+      return await systemApiClient.getSettingOther()
+    }
+    getSetting()
+      .then((data) => {
+        setSettingOther(data)
+      })
+      .catch((err) => console.log(err))
+  }, [])
 
   useEffect(() => {
     const getResult = async () => {

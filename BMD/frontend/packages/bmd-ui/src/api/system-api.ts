@@ -1,5 +1,5 @@
 import { ProtocolTypeEnum } from "@atoms/study/protocol-scan-atom"
-import { FunctionSchema, SettingTemplateSchema } from "@schema/system/system-schema"
+import { FunctionSchema, SettingOtherSchema, SettingTemplateSchema } from "@schema/system/system-schema"
 import { Zodios, makeApi, makeEndpoint } from "@zodios/core"
 import { z } from "zod"
 import { dBFilterSchema } from "./db-filter"
@@ -66,6 +66,21 @@ const putSettingTemplateEndpoint = makeEndpoint({
   parameters: [{ name: "putSettingTemplate", type: "Body", schema: SettingTemplateSchema }],
   response: z.any(),
 })
+// 获取设置其他
+const getSettingOtherEndpoint = makeEndpoint({
+  method: "get",
+  alias: "getSettingOther",
+  path: "/api/System/setting/other",
+  response: SettingOtherSchema,
+})
+// 修改设置其他
+const putSettingOtherEndpoint = makeEndpoint({
+  method: "put",
+  alias: "putSettingOther",
+  path: "/api/System/setting/other",
+  parameters: [{ name: "putSettingOther", type: "Body", schema: SettingOtherSchema }],
+  response: z.any(),
+})
 
 const SystemApi = makeApi([
   getFunctionalEndpoint,
@@ -75,6 +90,8 @@ const SystemApi = makeApi([
   postSettingTemplateEndpoint,
   putSettingTemplateEndpoint,
   getAvailableScansEndpoint,
+  putSettingOtherEndpoint,
+  getSettingOtherEndpoint,
 ])
 
 export const systemApiClient = new Zodios(SystemApi)

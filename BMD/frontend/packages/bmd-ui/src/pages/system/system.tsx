@@ -1,14 +1,17 @@
 import { BulbOutlined, SettingOutlined, TeamOutlined } from "@ant-design/icons"
+import { resetScanAtom } from "@atoms/system/system-atom"
 import { Page404 } from "@features/global/404"
-import { HelpContactUs } from "@features/system/heip-contact-us"
-import { HelpInstructions } from "@features/system/heip-instructions"
+import { HelpContactUs } from "@features/system/help-contact-us"
+import { HelpInstructions } from "@features/system/help-instructions"
 import { OperatorList } from "@features/system/operator-list"
 import { SettingsFunction } from "@features/system/settings-function"
 import { SettingsOther } from "@features/system/settings-other"
 import style from "@styles/pages/system/system.module.scss"
 import { Menu, MenuProps } from "antd"
 import csn from "classnames"
-import { FC, useState } from "react"
+import { useSetAtom } from "jotai"
+import { FC, useEffect, useState } from "react"
+import { P, match } from "ts-pattern"
 import { Route, Switch, useLocation } from "wouter"
 
 type MenuItem = Required<MenuProps>["items"][number]
@@ -16,6 +19,33 @@ type MenuItem = Required<MenuProps>["items"][number]
 export const System: FC<{}> = () => {
   const [selectedKeys, setSelectedKeys] = useState("operate-list")
   const [location, setLocation] = useLocation()
+  const refresh = useSetAtom(resetScanAtom)
+
+  useEffect(() => {
+    match(location)
+      .with(
+        P.when((s) => s.match("function")),
+        () => setSelectedKeys("function"),
+      )
+      .with(
+        P.when((s) => s.match("other")),
+        () => setSelectedKeys("other"),
+      )
+      .with(
+        P.when((s) => s.match("instructions")),
+        () => setSelectedKeys("instructions"),
+      )
+      .with(
+        P.when((s) => s.match("contact-us")),
+        () => setSelectedKeys("contact-us"),
+      )
+      .otherwise(() => {
+        setSelectedKeys("operate-list")
+      })
+    return () => {
+      refresh()
+    }
+  }, [])
 
   return (
     <div className={csn(style.main, "flex a-center")}>
