@@ -51,7 +51,7 @@ pub struct BmdDevice {
 impl BmdDevice {
     pub fn new(dev: &str) -> anyhow::Result<Self> {
         let conn = RpMsgCommunicator::open(dev)?;
-        let (hw_resp_tx, hw_resp_rx) = broadcast::channel::<HwResp>(16);
+        let (hw_resp_tx, hw_resp_rx) = broadcast::channel::<HwResp>(5000);
         let (req_tx, req_rx) = mpsc::channel::<ReqCmd>(32);
         Ok(Self {
             conn,
@@ -123,7 +123,7 @@ impl CommandBridge {
     ) -> Self {
         let (upper_commander_tx, upper_commander_rx) = mpsc::channel(8);
         let (event_tx, event_rx) = broadcast::channel(8);
-        let (data_tx, data_rx) = broadcast::channel(8);
+        let (data_tx, data_rx) = broadcast::channel(4000);
         let mut cmd_route = HashMap::new();
         for cmd in crate::hw_comm::COMMAND_ARR {
             cmd_route.insert(*cmd, crossbeam_queue::ArrayQueue::new(4));
@@ -162,18 +162,20 @@ impl CommandBridge {
         tokio::join!(
             async move {
                 // listen for events, drain run
-                while let Ok(hw_resp) = self.event_rx.recv().await {}
+                while let Ok(_) = self.event_rx.recv().await {}
             },
             async move {
                 // listen for data, drain run
-                while let Ok(hw_resp) = self.data_rx.recv().await {}
+                while let Ok(_) = self.data_rx.recv().await {}
             },
             async move {
                 // listen for upper command and then sent to device
                 while let Some(cmd) = self.upper_commander_rx.recv().await {
                     let queue_opt = route.get(&cmd.payload.id);
                     if let Some(queue) = queue_opt {
-                        let _ = queue.push(cmd.tx);
+                        // if queue is full, remove the oldest one
+                        // this will happen when cmd resp timeout, so it is OK to ignore old ones
+                        let _ = queue.force_push(cmd.tx);
                     } else {
                         log::error!(
                             "un-register cmd id--0x{:X} in queue, fix-me!!!",
@@ -191,25 +193,24 @@ impl CommandBridge {
                     if is_ack {
                         if let Some(queue) = route.get(&hw_resp.id) {
                             let id = hw_resp.id;
-                            loop {
-                                if let Some(tx) = queue.pop() {
-                                    if id != 0x201
-                                        && id != 0x301
-                                        && id != 0x401
-                                        && id != 0x501
-                                        && id != 0x601
-                                    {
-                                        log::info!("get ack for cmd: 0x{:X}", id);
-                                    }
+                            while let Some(tx) = queue.pop() {
+                                if id != 0x201
+                                    && id != 0x301
+                                    && id != 0x401
+                                    && id != 0x501
+                                    && id != 0x601
+                                {
+                                    log::info!("get ack for cmd: 0x{:X}", id);
+                                }
 
-                                    // it is possible that last cmd timeout, but it's tx is still in the queue,
-                                    // so we need to ignore it
-                                    if tx.is_closed() {
-                                        continue;
-                                    } else {
-                                        tx.send(hw_resp).unwrap();
-                                        break;
-                                    }
+                                // it is possible that last cmd timeout, but it's tx is still in the queue,
+                                // so we need to ignore it
+                                if tx.is_closed() {
+                                    continue;
+                                } else {
+                                    tx.send(hw_resp).unwrap();
+                                    // find the first opened tx and the break
+                                    break;
                                 }
                             }
                         }
@@ -218,6 +219,7 @@ impl CommandBridge {
 
                     let is_data = DATA_ARR.contains(&hw_resp.id);
                     if is_data {
+                        // log::info!("get data with id: 0x{:X}", hw_resp.id);
                         self.data_tx.send(hw_resp).unwrap();
                         continue;
                     }
@@ -302,8 +304,8 @@ impl TubeRawInstructions for mpsc::Sender<UpperCmdMsg> {
 
     async fn set_tube_voltage_current(
         &self,
-        voltage: f32,
-        current: f32,
+        voltage: f64,
+        current: f64,
     ) -> Result<(), RpConnError> {
         let cmd = tube::SetVoltageCurrent { voltage, current };
         self.send_wait_resp_with_timeout(cmd, "set_tube_voltage_current".to_string())
@@ -337,19 +339,19 @@ impl DetectorRawInstructions for mpsc::Sender<UpperCmdMsg> {
             .await
     }
 
-    async fn set_detector_sum_time(&self, sum_time_us: f32) -> Result<(), RpConnError> {
+    async fn set_detector_sum_time(&self, sum_time_us: f64) -> Result<(), RpConnError> {
         let cmd = detector::SetSumTime { sum_time_us };
         self.send_wait_resp_with_timeout(cmd, "set_detector_sum_time".to_string())
             .await
     }
 
-    async fn set_detector_dead_time(&self, dead_time_us: f32) -> Result<(), RpConnError> {
+    async fn set_detector_dead_time(&self, dead_time_us: f64) -> Result<(), RpConnError> {
         let cmd = detector::SetDeadTime { dead_time_us };
         self.send_wait_resp_with_timeout(cmd, "set_detector_dead_time".to_string())
             .await
     }
 
-    async fn set_detector_high_voltage(&self, high_voltage: f32) -> Result<(), RpConnError> {
+    async fn set_detector_high_voltage(&self, high_voltage: f64) -> Result<(), RpConnError> {
         let cmd = detector::SetHighVol {
             voltage: high_voltage,
         };
@@ -405,7 +407,7 @@ impl MotorRawInstructions for mpsc::Sender<UpperCmdMsg> {
             .await
     }
 
-    async fn get_motor_pos_speed(&self, direction: Direction) -> Result<(f32, f32), RpConnError> {
+    async fn get_motor_pos_speed(&self, direction: Direction) -> Result<(f64, f64), RpConnError> {
         let state = self.get_motor_state(direction).await;
         state.and_then(|e| match e.state {
             ConnectionState::Connected => Ok((e.current_pos, e.current_speed)),
@@ -418,7 +420,7 @@ impl MotorRawInstructions for mpsc::Sender<UpperCmdMsg> {
 
     async fn set_motor_position(
         &self,
-        position: f32,
+        position: f64,
         direction: Direction,
     ) -> Result<(), RpConnError> {
         let cmd = motor::SetPosition {
@@ -429,7 +431,7 @@ impl MotorRawInstructions for mpsc::Sender<UpperCmdMsg> {
             .await
     }
 
-    async fn set_motor_speed(&self, speed: f32, direction: Direction) -> Result<(), RpConnError> {
+    async fn set_motor_speed(&self, speed: f64, direction: Direction) -> Result<(), RpConnError> {
         let cmd = motor::SetSpeed { direction, speed };
         self.send_wait_resp_with_timeout(cmd, "set_motor_speed".to_string())
             .await

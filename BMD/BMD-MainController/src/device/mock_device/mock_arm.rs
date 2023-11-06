@@ -4,47 +4,47 @@ use tokio::sync::mpsc::{Receiver, Sender};
 use tokio::sync::Mutex;
 use tokio::time::sleep;
 
-const ARM_SPEED: f32 = 2.0;
+const ARM_SPEED: f64 = 2.0;
 
 type MsgResp = tokio::sync::oneshot::Sender<i32>;
 
 #[derive(Debug)]
-pub enum ArmMsg{
-    Move{target: f32, resp_tx: MsgResp},
-    Stop{resp_tx: MsgResp}
+pub enum ArmMsg {
+    Move { target: f64, resp_tx: MsgResp },
+    Stop { resp_tx: MsgResp },
 }
 
-pub struct MockArm{
-    position: f32,
-    speed: f32,
+pub struct MockArm {
+    position: f64,
+    speed: f64,
     is_stop: bool,
-    target_pos: f32,
-    tx: Sender<ArmMsg>
+    target_pos: f64,
+    tx: Sender<ArmMsg>,
 }
 
 impl MockArm {
-    pub fn new(tx: Sender<ArmMsg>) -> Self{
-        Self{
+    pub fn new(tx: Sender<ArmMsg>) -> Self {
+        Self {
             position: 0.0,
             speed: 0.0,
             is_stop: false,
             target_pos: 0.0,
-            tx
+            tx,
         }
     }
 
-    pub fn current_position(&self) -> f32 {
+    pub fn current_position(&self) -> f64 {
         self.position
     }
 
-    pub fn current_speed(&self) -> f32 {
+    pub fn current_speed(&self) -> f64 {
         self.speed
     }
 
     pub async fn serve(arm: Arc<Mutex<MockArm>>, mut rx: Receiver<ArmMsg>) {
-        while let Some(msg) = rx.recv().await{
+        while let Some(msg) = rx.recv().await {
             match msg {
-                ArmMsg::Move { target , resp_tx} => {
+                ArmMsg::Move { target, resp_tx } => {
                     arm.lock().await.is_stop = true;
                     sleep(Duration::from_millis(5)).await;
 
@@ -52,7 +52,7 @@ impl MockArm {
                     arm.lock().await.target_pos = target;
                     let t1 = arm.clone();
 
-                    tokio::spawn(async move{
+                    tokio::spawn(async move {
                         let speed = match (t1.lock().await.position - target) < 0.0 {
                             true => ARM_SPEED,
                             false => -ARM_SPEED,
@@ -65,16 +65,17 @@ impl MockArm {
                                 break;
                             }
 
-                            if t1.lock().await.is_stop { break; }
+                            if t1.lock().await.is_stop {
+                                break;
+                            }
                             sleep(Duration::from_millis(5)).await;
                             t1.lock().await.position += speed;
                         }
                         t1.lock().await.speed = 0.0;
                         resp_tx.send(0).unwrap();
                     });
-
                 }
-                ArmMsg::Stop{resp_tx} => {
+                ArmMsg::Stop { resp_tx } => {
                     arm.lock().await.is_stop = true;
                     resp_tx.send(0).unwrap();
                 }
@@ -82,15 +83,21 @@ impl MockArm {
         }
     }
 
-    pub async fn move_to(&self, target: f32) -> i32 {
+    pub async fn move_to(&self, target: f64) -> i32 {
         let (tx, rx) = tokio::sync::oneshot::channel();
-        self.tx.send(ArmMsg::Move {target, resp_tx: tx}).await.unwrap();
+        self.tx
+            .send(ArmMsg::Move {
+                target,
+                resp_tx: tx,
+            })
+            .await
+            .unwrap();
         rx.await.unwrap()
     }
 
     pub async fn stop(&self) -> i32 {
         let (tx, rx) = tokio::sync::oneshot::channel();
-        self.tx.send(ArmMsg::Stop {resp_tx: tx}).await.unwrap();
+        self.tx.send(ArmMsg::Stop { resp_tx: tx }).await.unwrap();
         rx.await.unwrap()
     }
 }

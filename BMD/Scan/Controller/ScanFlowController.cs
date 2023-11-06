@@ -36,19 +36,46 @@ public class ScanFlowController: ControllerBase
         {
             throw new Exception("Failed to get scan mode, not exit", e);
         }
-        
+
+        var (speed, gap) = GetScanSpeedAndGapByScanType(scan.ScanType);
         var scanReq = new StartScanReq
         {
             ScanId = scanId.ToString(),
             ScanWidth = (float)scan.ScanWidthMm,
             ScanLength = (float)scan.ScanLengthMm,
             TubeVoltage = (float)mode.TubeVoltageKv,
-            TubeCurrent = (float)mode.TubeCurrentMa
+            TubeCurrent = (float)mode.TubeCurrentMa,
+            Speed = speed,
+            RowGap = gap,
         };
+        //test purpose
+        scanReq.TubeVoltage = 70;
+        scanReq.TubeCurrent = 1;
+        
         // because one scan can be re-scan for any times, to identify each scan, using a uuid, and call it reconId
         // the 'reconId' can also be used as the actual recon id if necessary
         var reconId = Guid.NewGuid();
         await _scanControlService.StartScan(scanId, reconId, scanReq, cancellationToken);
+    }
+
+    (float, float) GetScanSpeedAndGapByScanType(string scanType)
+    {
+        return scanType switch
+        {
+            "AtypicalFemurFracture" => (100, 0),
+            "Forearm" => (100, 0),
+            "FullBody" => (100, 0),
+            "Hand" => (100, 0),
+            "Kid" => (100, 0),
+            "LateralSpine" => (100, 0),
+            "LeftFemur" => (100, 0),
+            "OrthopedicHip" => (100, 0),
+            "OrthopedicKnee" => (100, 0),
+            "OrthostaticSpine" => (100, 0),
+            "RightFemur" => (100, 0),
+            "SmallAnimal" => (100, 0),
+            _ => throw new ArgumentOutOfRangeException(nameof(scanType), scanType, null)
+        };
     }
 
     [HttpPost("{scanId:guid}/pause")]

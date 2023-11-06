@@ -42,7 +42,8 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=allen;Password=1221;Database=bmd",
-        "Storage__LocalStoragePath": "/tmp/bmd"
+        "Storage__LocalStoragePath": "/tmp/bmd",
+        "BmdGrpc__addr": "http://10.20.22.10:9604"
       },
       "commandName": "Project"
     },
