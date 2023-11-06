@@ -41,10 +41,10 @@ public class ScanFlowController: ControllerBase
         var scanReq = new StartScanReq
         {
             ScanId = scanId.ToString(),
-            ScanWidth = (float)scan.ScanWidthMm,
-            ScanLength = (float)scan.ScanLengthMm,
-            TubeVoltage = (float)mode.TubeVoltageKv,
-            TubeCurrent = (float)mode.TubeCurrentMa,
+            ScanWidth = scan.ScanWidthMm,
+            ScanLength = scan.ScanLengthMm,
+            TubeVoltage = mode.TubeVoltageKv,
+            TubeCurrent = mode.TubeCurrentMa,
             Speed = speed,
             RowGap = gap,
         };
@@ -60,20 +60,22 @@ public class ScanFlowController: ControllerBase
 
     (float, float) GetScanSpeedAndGapByScanType(string scanType)
     {
+        var normalSpeed = 50;
+        var fasterSpeed = 100;
         return scanType switch
         {
-            "AtypicalFemurFracture" => (100, 0),
-            "Forearm" => (100, 0),
-            "FullBody" => (100, 0),
-            "Hand" => (100, 0),
-            "Kid" => (100, 0),
-            "LateralSpine" => (100, 0),
-            "LeftFemur" => (100, 0),
-            "OrthopedicHip" => (100, 0),
-            "OrthopedicKnee" => (100, 0),
-            "OrthostaticSpine" => (100, 0),
-            "RightFemur" => (100, 0),
-            "SmallAnimal" => (100, 0),
+            "AtypicalFemurFracture" => (normalSpeed, 0),
+            "Forearm" => (normalSpeed, 0),
+            "FullBody" => (normalSpeed, 0),
+            "Hand" => (normalSpeed, 0),
+            "Kid" => (normalSpeed, 0),
+            "LateralSpine" => (normalSpeed, 0),
+            "LeftFemur" => (normalSpeed, 0),
+            "OrthopedicHip" => (normalSpeed, 0),
+            "OrthopedicKnee" => (normalSpeed, 0),
+            "OrthostaticSpine" => (normalSpeed, 0),
+            "RightFemur" => (normalSpeed, 0),
+            "SmallAnimal" => (normalSpeed, 0),
             _ => throw new ArgumentOutOfRangeException(nameof(scanType), scanType, null)
         };
     }
