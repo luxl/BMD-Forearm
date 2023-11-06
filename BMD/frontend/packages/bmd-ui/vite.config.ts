@@ -1,5 +1,4 @@
 import { defineConfig } from "vite"
-// import react from "@vitejs/plugin-react"
 import react from "@vitejs/plugin-react-swc"
 import path from "path"
 import glsl from "vite-plugin-glsl"
@@ -10,7 +9,7 @@ import tsconfigPaths from "vite-tsconfig-paths"
 export default defineConfig({
   build: {
     outDir: path.resolve("../../..", "frontend_ui_dist"),
-    emptyOutDir: true,
+    emptyOutDir: false,
   },
   plugins: [
     react(),

@@ -67,6 +67,7 @@
     "typescript": "^5.2.2",
     "vite": "^4.5.0",
     "vite-plugin-glsl": "^1.1.2",
+    "vite-plugin-static-copy": "^0.17.0",
     "vite-plugin-svgr": "^3.3.0",
     "vite-tsconfig-paths": "^4.2.1"
   }
