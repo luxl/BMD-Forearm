@@ -5,8 +5,8 @@ use crate::hw_comm::bmd_frames::motor::Direction;
 use crate::hw_comm::bmd_frames::{detector, motor, HwResp, RespFlag, RpConnError};
 use crate::hw_comm::{
     bmd_frames, AdvancedDetectorOperations, AdvancedMotorOperations, AdvancedTubeOperations,
-    DetectorRawInstructions, MotorEvents, MotorRawInstructions, PowerEvents, PowerRawInstructions,
-    TubeEvents, TubeRawInstructions, DETECTOR_LENGTH,
+    DetectorEvents, DetectorRawInstructions, MotorEvents, MotorRawInstructions, PowerEvents,
+    PowerRawInstructions, TubeEvents, TubeRawInstructions, DETECTOR_LENGTH,
 };
 use async_trait::async_trait;
 
@@ -749,21 +749,21 @@ impl ScanScheduler {
                 let plans = ScanScheduler::create_scan_plan(
                     curr_x_pos, curr_y_pos, width, length, row_gap, speed, 100.0,
                 );
-                log::info!("scan plan created: {:?}", plans);
+                log::info!("++ scan plan created: {:?} ++", plans);
 
                 // todo: handle detector 0x333 error event
 
                 let mut scan_result_code = 0;
                 // iterate over plans, every plan is a row scan
                 for plan in plans {
-                    log::info!("begin one row scan");
+                    log::info!("++ begin one row scan ++");
                     // move and wait x to target position
-                    log::info!("move x to scan start position: {}", plan.x_start_pos);
+                    log::info!("-- move x to scan start position: {} --", plan.x_start_pos);
                     let r1 = plan
                         .move_to_x_start(&upper_cmd_tx, &event_broadcast_tx)
                         .await;
                     if r1.is_err() {
-                        log::error!("move x to scan start position failed");
+                        log::error!("!!! move x to scan start position failed !!!");
                         ScanScheduler::send_row_scan_result(&row_scan_result_tx, r1, &scan_id)
                             .await;
                         scan_result_code = -1004;
@@ -781,12 +781,12 @@ impl ScanScheduler {
                     // }
 
                     // set tube voltage and current, tube exposure, turn on if it is off
-                    log::info!("x-ray ON and wait tube-current stable");
+                    log::info!("-- x-ray ON and wait tube-current stable --");
                     if let Err(e) = upper_cmd_tx
                         .x_ray_on_and_wait_stable(voltage, current)
                         .await
                     {
-                        log::error!("x-ray ON and wait failed: {}", e);
+                        log::error!("!!! x-ray ON and wait failed: {} !!!", e);
                         ScanScheduler::send_row_scan_result(&row_scan_result_tx, Err(e), &scan_id)
                             .await;
                         scan_result_code = -1006;
@@ -794,23 +794,26 @@ impl ScanScheduler {
                     }
 
                     // detector on
-                    log::info!("set detector ON");
-                    let r4 = upper_cmd_tx.set_detector_start(ideal_count).await;
-                    if r4.is_err() {
-                        log::info!("set detector ON failed");
-                        ScanScheduler::send_row_scan_result(&row_scan_result_tx, r4, &scan_id)
+                    log::info!("-- set detector ON --");
+                    if let Err(e) = upper_cmd_tx.set_detector_start(ideal_count).await {
+                        log::info!("!!! set detector ON failed: {} !!!", e);
+                        ScanScheduler::send_row_scan_result(&row_scan_result_tx, Err(e), &scan_id)
                             .await;
                         scan_result_code = -1007;
                         break;
                     }
+                    let mut detector_done_event = event_broadcast_tx.detector_acquisition_done();
 
                     // move to x end (the actual scan progress),
                     // need to stop this progress if stop event received
-                    log::info!("move x motor to end position {}, scanning", plan.x_end_pos);
+                    log::info!(
+                        "-- move x motor to end position {}, scanning --",
+                        plan.x_end_pos
+                    );
                     tokio::select! {
                         v = plan.move_to_x_end(&upper_cmd_tx, &event_broadcast_tx) => {
                             if let Err(e) = v {
-                                log::error!("move x motor to end failed");
+                                log::error!("!!! move x motor to end failed !!!");
                                 ScanScheduler::send_row_scan_result(
                                     &row_scan_result_tx,
                                     Result::Err(e),
@@ -821,16 +824,28 @@ impl ScanScheduler {
                             }
                         },
                         _ = stop_rx.recv() => {
-                            log::info!("get stop scan signal, stop current scan");
+                            log::info!("** get stop scan signal, stop current scan **");
                             // stop x move
                             let _ = upper_cmd_tx.set_motor_speed(0.0, Direction::X).await;
                             // send row scan result
                             ScanScheduler::send_row_scan_result(
                                 &row_scan_result_tx,
-                                Err(RpConnError{code: -1, msg: "row scan aborted by stop scan".to_string()}),
+                                Err(RpConnError{code: -1, msg: "** row scan aborted by stop scan **".to_string()}),
                                 &scan_id,
                             )
                             .await;
+                            break;
+                        }
+                    }
+
+                    // wait for detector finish
+                    tokio::select! {
+                        _ = detector_done_event.next() => {
+                            log::info!("** detector acq done **");
+                        }
+                        _ = time::sleep(Duration::from_secs(15)) => {
+                            scan_result_code = -1010;
+                            log::error!("!!! wait for detector acq done timeout !!!");
                             break;
                         }
                     }
@@ -857,7 +872,7 @@ impl ScanScheduler {
                         &scan_id,
                     )
                     .await;
-                    log::info!("send row scan result");
+                    log::info!("== send row scan result ==");
                     // clear cached scan data to make sure no last row data is used
                     buff.lock().await.clear();
 
@@ -865,27 +880,27 @@ impl ScanScheduler {
                     // if nothing got after 50ms, continue next scan
                     tokio::select! {
                         _ = pause_rx.recv() => {
-                            log::info!("get pause scan signal, pause scan");
+                            log::info!("&& get pause scan signal, pause scan &&");
                             state_tx.send(ScanState::Paused).unwrap();
                             // when paused, wait for resume or stop event to continue
                             tokio::select! {
                                 _ = resume_rx.recv() => {
-                                    log::info!("get resume scan signal");
+                                    log::info!("&& get resume scan signal &&");
                                     state_tx.send(ScanState::Scanning).unwrap();
                                     continue;
                                 },
                                 _ = stop_rx.recv() => {
-                                    log::info!("get stop scan signal");
+                                    log::info!("&& get stop scan signal &&");
                                     break;
                                 }
                             }
                         },
                         _ = stop_rx.recv() => {
-                            log::info!("get stop scan signal");
+                            log::info!("&& get stop scan signal &&");
                             break;
                         },
                         _ = resume_rx.recv() => {
-                            log::info!("get resume scan signal");
+                            log::info!("&& get resume scan signal &&");
                             continue
                         },
                         _ = time::sleep(Duration::from_millis(50)) => {continue},
@@ -907,7 +922,7 @@ impl ScanScheduler {
                         scan_id,
                     })
                     .unwrap();
-                log::info!("send scan result: {}", scan_result_code);
+                log::info!("## send scan result: {} ##", scan_result_code);
             }
         );
     }
