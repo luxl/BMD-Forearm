@@ -201,7 +201,13 @@ const AddOrEditTemplate: FC<{
     direction: TransferDirection,
     moveKeys: string[],
   ) => {
-    setTargetKeys(nextTargetKeys)
+    if (direction === "right") {
+      let list = targetKeys
+      list.push(...moveKeys)
+      setTargetKeys([...list])
+    } else {
+      setTargetKeys(nextTargetKeys)
+    }
     setNewTemplate((prev) =>
       pipe(
         prev,
