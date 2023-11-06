@@ -47,6 +47,7 @@ export type SettingTemplate = z.infer<typeof SettingTemplateSchema>
 export const ReportTemplateSchema = z.object({
   hospital_name: z.string(),
   report_name: z.string(),
+  is_original: z.boolean(),
   patient_detail: z.object(
     {
       id: z.boolean(),

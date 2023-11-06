@@ -499,6 +499,7 @@ const AddReport: FC<{
     setReportTemplate({
       hospital_name: "",
       report_name: "",
+      is_original: false,
       patient_detail: {
         id: true,
         name: true,
