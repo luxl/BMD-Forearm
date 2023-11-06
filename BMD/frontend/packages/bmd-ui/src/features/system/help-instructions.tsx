@@ -1,6 +1,6 @@
 import style from "@styles/features/system/settings-help-instructions.module.scss"
 import { Pagination, Spin } from "antd"
-import { FC, useState } from "react"
+import { FC, useCallback, useState } from "react"
 import Pdf from "@assets/imgs/system/test.pdf"
 import { Document, Page, pdfjs } from "react-pdf"
 import csn from "classnames"
@@ -14,9 +14,12 @@ export const HelpInstructions: FC<{}> = () => {
   const [totalPages, setTotalPage] = useState(0)
   const [currentPage, setCurrentPage] = useState(1)
 
-  const onDocumentLoadSuccess = ({ numPages }: any) => {
-    setTotalPage(numPages)
-  }
+  const onDocumentLoadSuccess = useCallback(
+    ({ numPages }: any) => {
+      setTotalPage(numPages)
+    },
+    [setTotalPage],
+  )
 
   return (
     <div className={csn(style.main, "flex column")}>
