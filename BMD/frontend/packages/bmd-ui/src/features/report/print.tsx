@@ -79,6 +79,7 @@ export const ReportTemplate: FC<{
   }, [protocolId])
 
   const isShowMoreFour = useMemo(() => {
+    if (template.is_original) return true
     return pipe(
       currentStudyInfo?.protocols,
       O.flatMap((s) => s.flatMap((v) => v.scans)),
