@@ -32,7 +32,7 @@ export const HelpInstructions: FC<{}> = () => {
         }
         onLoadSuccess={onDocumentLoadSuccess}
       >
-        {Array(2 || [])
+        {Array(2)
           .fill(0)
           .map((ele, i) => {
             return (
@@ -40,7 +40,7 @@ export const HelpInstructions: FC<{}> = () => {
                 className={style.page}
                 key={i + 1}
                 pageNumber={currentPage + i + 1}
-                width={580}
+                width={600}
                 loading={
                   <div className={csn(style.lading, "flex a-center j-center")}>
                     <Spin size="large" />
