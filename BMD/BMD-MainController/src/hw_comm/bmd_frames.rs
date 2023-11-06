@@ -298,7 +298,7 @@ impl Decoder for RpCodec {
     type Error = std::io::Error;
 
     fn decode(&mut self, src: &mut BytesMut) -> Result<Option<Self::Item>, Self::Error> {
-        src.reserve(1024 * 4);
+        src.reserve(1024);
         // println!("data buff length: {}", src.len());
         if src.len() < 8 {
             return Ok(None);

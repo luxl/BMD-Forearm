@@ -142,7 +142,7 @@ public class Kev351dwDataSaver: IRawDataSaver
         }
 
         frame.Status = BinaryPrimitives.ReadUInt16BigEndian(data.Slice(data.Length - 4, 2));
-        frame.CheckSum = BinaryPrimitives.ReadUInt16BigEndian(data.Slice(data.Length - 4, 2));
+        frame.CheckSum = BinaryPrimitives.ReadUInt16BigEndian(data.Slice(data.Length - 2, 2));
 
         return frame;
     }

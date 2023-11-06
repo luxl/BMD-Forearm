@@ -73,7 +73,7 @@ impl ScanScheduler {
             row_scan_result_rx,
             scan_result_tx,
             scan_result_rx,
-            data_buff: Arc::new(Mutex::new(BytesMut::new())),
+            data_buff: Arc::new(Mutex::new(BytesMut::with_capacity(1024))),
             scan_state_tx,
             scan_state_rx,
         }
@@ -98,7 +98,7 @@ impl ScanScheduler {
     pub async fn get_scan_data_tx(&self) -> broadcast::Sender<Bytes> {
         let data = self.data_broadcast_tx.subscribe();
         let mut resp_stream = BroadcastStream::new(data);
-        let (tx, mut rx) = broadcast::channel::<Bytes>(2);
+        let (tx, mut rx) = broadcast::channel::<Bytes>(5000);
         let tx_clone = tx.clone();
         let buff = self.data_buff.clone();
         tokio::spawn(async move { while rx.recv().await.is_ok() {} });
@@ -113,14 +113,11 @@ impl ScanScheduler {
                             Ok(ff) => match ff {
                                 RespFlag::StreamEnd => {
                                     buff.lock().await.extend_from_slice(resp.data.as_ref());
-                                    let r = tx.send(
-                                        buff.lock()
-                                            .await
-                                            .split_to(buff.lock().await.len())
-                                            .freeze(),
-                                    );
+                                    let len = buff.lock().await.len();
+                                    let r = tx.send(buff.lock().await.split_to(len).freeze());
                                     if r.is_err() {
-                                        break;
+                                        log::error!("send combined data failed");
+                                        continue;
                                     }
                                 }
                                 RespFlag::EventOrStream => {
@@ -131,7 +128,10 @@ impl ScanScheduler {
                                 }
                             },
                             Err(e) => {
-                                log::warn!("resp flag error for data resp, something is wrong");
+                                log::warn!(
+                                    "resp flag error for data resp, something is wrong: {}",
+                                    e
+                                );
                             }
                         }
                     }
@@ -140,6 +140,7 @@ impl ScanScheduler {
                     }
                 }
             }
+            log::error!("send combined data stream exit, this is bug, fix me");
         });
 
         tx_clone
@@ -619,7 +620,7 @@ impl ScanScheduler {
             // the positive direction of X is from right to left
             let x_start_pos = row_middle_x + width / 2.0 * (-sign);
             let x_end_pos = row_middle_x + width / 2.0 * (sign);
-            let x_speed = sign * x_speed.abs();
+            let x_speed = x_speed.abs();
             let y_pos = row_middle_y;
             plan.push(RowScanPlan {
                 x_start_pos,
@@ -668,9 +669,20 @@ impl ScanScheduler {
                 time::sleep(Duration::from_millis(50)).await;
 
                 // prepare detectors
+                // because detector can only acquire 2000 data at a time, to make sure the data acquire
+                // won't finished earlier than scan, need to calculate the sum-time
+                let pre_set_sum_time_ms = 5.0; // pre set 5ms sum time
+                let total_time_ms = width / speed * 1000.0;
+                let mut ideal_count = (total_time_ms / pre_set_sum_time_ms).ceil() as u32;
+                if ideal_count > 2000 {
+                    ideal_count = 2000;
+                    log::warn!("acquire count {} is more than 2000", ideal_count);
+                }
+
                 log::info!(
-                    "prepare detector, sum-time:{}us, dead-time:{}us, high-voltage:{}v",
-                    1000,
+                    "prepare detector, count: {} ,sum-time:{}us, dead-time:{}us, high-voltage:{}v",
+                    ideal_count,
+                    pre_set_sum_time_ms * 1000.0,
                     1,
                     700
                 );
@@ -682,7 +694,7 @@ impl ScanScheduler {
                     detector::SetBinValue { value: 0, id: 4 },
                 ];
                 let r = upper_cmd_tx
-                    .prepare_detector(1000.0, 1.0, 700.0, bin_values)
+                    .prepare_detector(pre_set_sum_time_ms * 1000.0, 1.0, 700.0, bin_values)
                     .await;
                 if r.is_err() {
                     log::error!(
@@ -739,6 +751,8 @@ impl ScanScheduler {
                 );
                 log::info!("scan plan created: {:?}", plans);
 
+                // todo: handle detector 0x333 error event
+
                 let mut scan_result_code = 0;
                 // iterate over plans, every plan is a row scan
                 for plan in plans {
@@ -781,7 +795,7 @@ impl ScanScheduler {
 
                     // detector on
                     log::info!("set detector ON");
-                    let r4 = upper_cmd_tx.set_detector_start(2000).await;
+                    let r4 = upper_cmd_tx.set_detector_start(ideal_count).await;
                     if r4.is_err() {
                         log::info!("set detector ON failed");
                         ScanScheduler::send_row_scan_result(&row_scan_result_tx, r4, &scan_id)
@@ -796,7 +810,7 @@ impl ScanScheduler {
                     tokio::select! {
                         v = plan.move_to_x_end(&upper_cmd_tx, &event_broadcast_tx) => {
                             if let Err(e) = v {
-                                log::info!("move x motor to end failed");
+                                log::error!("move x motor to end failed");
                                 ScanScheduler::send_row_scan_result(
                                     &row_scan_result_tx,
                                     Result::Err(e),
@@ -822,18 +836,18 @@ impl ScanScheduler {
                     }
 
                     // detector off
-                    log::info!("set detector OFF");
-                    if let Err(e) = upper_cmd_tx.stop_acquisition().await {
-                        log::error!("stop detector failed");
-                        ScanScheduler::send_row_scan_result(
-                            &row_scan_result_tx,
-                            Result::Err(e),
-                            &scan_id,
-                        )
-                        .await;
-                        scan_result_code = -1009;
-                        break;
-                    }
+                    // log::info!("set detector OFF");
+                    // if let Err(e) = upper_cmd_tx.stop_acquisition().await {
+                    //     log::error!("stop detector failed");
+                    //     ScanScheduler::send_row_scan_result(
+                    //         &row_scan_result_tx,
+                    //         Result::Err(e),
+                    //         &scan_id,
+                    //     )
+                    //     .await;
+                    //     scan_result_code = -1009;
+                    //     break;
+                    // }
 
                     // send row scan finished event
                     time::sleep(Duration::from_millis(10)).await;
@@ -893,7 +907,7 @@ impl ScanScheduler {
                         scan_id,
                     })
                     .unwrap();
-                log::info!("send scan result");
+                log::info!("send scan result: {}", scan_result_code);
             }
         );
     }
