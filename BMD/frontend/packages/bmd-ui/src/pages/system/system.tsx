@@ -1,4 +1,5 @@
 import { BulbOutlined, SettingOutlined, TeamOutlined } from "@ant-design/icons"
+import { resetScanAtom } from "@atoms/system/system-atom"
 import { Page404 } from "@features/global/404"
 import { HelpContactUs } from "@features/system/help-contact-us"
 import { HelpInstructions } from "@features/system/help-instructions"
@@ -8,6 +9,7 @@ import { SettingsOther } from "@features/system/settings-other"
 import style from "@styles/pages/system/system.module.scss"
 import { Menu, MenuProps } from "antd"
 import csn from "classnames"
+import { useSetAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
 import { P, match } from "ts-pattern"
 import { Route, Switch, useLocation } from "wouter"
@@ -17,6 +19,7 @@ type MenuItem = Required<MenuProps>["items"][number]
 export const System: FC<{}> = () => {
   const [selectedKeys, setSelectedKeys] = useState("operate-list")
   const [location, setLocation] = useLocation()
+  const refresh = useSetAtom(resetScanAtom)
 
   useEffect(() => {
     match(location)
@@ -39,6 +42,9 @@ export const System: FC<{}> = () => {
       .otherwise(() => {
         setSelectedKeys("operate-list")
       })
+    return () => {
+      refresh()
+    }
   }, [])
 
   return (

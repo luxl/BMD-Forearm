@@ -17,6 +17,7 @@ import { RESET, atomWithReset } from "jotai/utils"
 import { atom } from "jotai/vanilla"
 import { date, z } from "zod"
 import { ProtocolItem } from "@schema/protocol/protocol-schema.ts"
+import { Function } from "@schema/system/system-schema"
 
 export const CurrentProtocolDetailAtom = atomWithReset<ProtocolItem | null>(
   null,
@@ -119,6 +120,13 @@ export const currentAnalysisPatientAtom = atomWithReset<PatientStudyItem>(
   D.makeEmpty(),
 )
 
+export const FollowUpComparisonDataAtom =
+  atom<FollowUpComparisonHistoryType | null>(null)
+
+export const TestAtom = atom(1)
+
+export const SettingFunctionAtom = atomWithReset<Function>(D.makeEmpty())
+
 export const resetAnalysisAtom = atom(null, (get, set) => {
   set(CurrentAnalysisScanIdAtom, RESET)
   set(CurrentAnalysisScanTypeAtom, RESET)
@@ -128,9 +136,5 @@ export const resetAnalysisAtom = atom(null, (get, set) => {
   set(RoiAtom, {})
   set(selectedRowDataAtom, RESET)
   set(currentAnalysisPatientAtom, RESET)
+  set(SettingFunctionAtom, RESET)
 })
-
-export const FollowUpComparisonDataAtom =
-  atom<FollowUpComparisonHistoryType | null>(null)
-
-export const TestAtom = atom(1)

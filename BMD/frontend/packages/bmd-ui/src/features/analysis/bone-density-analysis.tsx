@@ -177,6 +177,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
         "full-body-result",
         "lateral-spine-result",
         "forearm-result",
+        "orthopedic-hip-result",
         () => true,
       )
       .otherwise(() => false)
@@ -188,7 +189,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
       <div className={style.table}>
         <Table
           bordered
-          scroll={isShowCharts ? { x: "100%", y: "calc(100vh - 86.5rem)" } : {}}
+          scroll={isShowCharts ? { x: "100%", y: "calc(100vh - 87rem)" } : {}}
           dataSource={data}
           columns={match(result[currentScanId]?.Kind)
             // todo 未完成

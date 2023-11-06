@@ -437,7 +437,7 @@ export const PrintInfo: FC<{}> = () => {
       <div className={style.hospital}>
         {template.hospital_name
           ? template.hospital_name
-          : settingOther.systemParameters.hospitalName
+          : settingOther?.systemParameters?.hospitalName
           ? settingOther.systemParameters.hospitalName
           : "XX医院"}
       </div>
