@@ -22,6 +22,7 @@ export enum EntityName {
 
   roiDemo = "roiDemo",
   roiLeftFemur = "roiLeftFemur",
+  roiOrthostatic = "roiOrthostatic",
 }
 
 export interface RoiDemoBase {
@@ -48,6 +49,11 @@ export interface RoiLeftFemurBase {
   shownFemoralNeckCentralLine: { point1: vec2; point2: vec2 }
   shownFemoralNeckNarrowLine: { point1: vec2; point2: vec2 }
   shownFemoralNeckNarrowWholeLine: { point1: vec2; point2: vec2 }
+}
+
+export interface RoiOrthostaticBase {
+  name: EntityName.roiOrthostatic
+  spines: { point1: vec2; point2: vec2 }[]
 }
 export interface FovBase {
   name: EntityName.fov
