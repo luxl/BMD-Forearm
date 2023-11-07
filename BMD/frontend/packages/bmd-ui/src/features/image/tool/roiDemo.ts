@@ -51,10 +51,11 @@ export class RoiDemo extends Entity2d {
     )
   }
 
-  baseModels(): { model: BaseModel; zone: RoiDemoZone }[] {
+  baseModels(): { model: BaseModel; zone: RoiDemoZone; isHiden: boolean }[] {
+    const isHiden = false
     return [
-      { model: new Point(this.base.point1), zone: "point1" },
-      { model: new Point(this.base.point2), zone: "point2" },
+      { model: new Point(this.base.point1), zone: "point1", isHiden },
+      { model: new Point(this.base.point2), zone: "point2", isHiden },
       {
         model: new Point(
           this.gravitPoint(),
@@ -62,17 +63,24 @@ export class RoiDemo extends Entity2d {
           { start: 0, end: 100 },
         ),
         zone: "move",
+        isHiden,
       },
       {
         model: getPointRotation(this.base.point1, this.base.point2),
         zone: "rotate",
+        isHiden,
       },
       {
         model: getPointRotation(this.base.point2, this.base.point1),
         zone: "rotate",
+        isHiden,
       },
-      { model: this.base.box, zone: "move" },
-      { model: new Line(this.base.point1, this.base.point2), zone: "move" },
+      { model: this.base.box, zone: "move", isHiden },
+      {
+        model: new Line(this.base.point1, this.base.point2),
+        zone: "move",
+        isHiden,
+      },
     ]
   }
 
@@ -116,7 +124,7 @@ export class RoiDemo extends Entity2d {
         this.setOptions({
           base: {
             ...this.base,
-            point1: current,
+            point1: this.base.point1,
           },
         }),
       )
@@ -134,6 +142,7 @@ export class RoiDemo extends Entity2d {
       .with(P.union("none", "scale"), () => this as RoiDemo)
       .otherwise(() => this as RoiDemo)
   }
+
   drawingStates(): DrawingState[] {
     return ["complete", 0]
   }

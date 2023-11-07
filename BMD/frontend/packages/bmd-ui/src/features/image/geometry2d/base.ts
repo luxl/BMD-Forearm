@@ -67,3 +67,4 @@ export const getPointRotation = (
   )
 
 export const getLine = (p1: vec2, p2: vec2) => new Line(p1, p2, lineWidth)
+

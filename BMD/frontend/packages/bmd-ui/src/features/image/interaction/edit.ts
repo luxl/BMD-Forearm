@@ -27,6 +27,7 @@ import { CobeAngle } from "../tool/cobe-angle"
 import { Roi } from "../tool/roi-rectangle"
 import { TextInput, getRowsAndColumns } from "../tool/textInput"
 import { Poly } from "../tool/poly"
+import { TileTransform } from "../base"
 
 export type Tools2 = Record<string, Entity2d>
 const onE = (es: Tools2) => (p: vec2) =>
@@ -120,6 +121,7 @@ export const editEntities$ = (
               ) => {
                 const mouseOn =
                   d.tag === "mousedown" ? onE(es)(d.origin) : acc.mouseOn
+
                 return mouseOn
                   ? editEntity(acc.operationOn, acc.hotZone, mouseOn, d)
                   : acc
@@ -316,7 +318,10 @@ const createEntity = (name: EntityName, current: vec2) => {
       EntityName.fov,
       () =>
         new Fov(
-          { name: EntityName.fov, box: new BoxDiagonal(current, current) },
+          {
+            name: EntityName.fov,
+            box: new BoxDiagonal(current, current, mat3.create()),
+          },
           origin.id,
           origin.index,
           origin.modelMatrix,

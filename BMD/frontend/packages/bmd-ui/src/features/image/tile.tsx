@@ -65,6 +65,8 @@ import {
   BrushSizeAtom,
   CurrentMaskAtom,
   CurrentMouseEmpowermentAtom,
+  CurrentRoiAtom,
+  RoiAtom,
   TestAtom,
   TileMaskAtom,
   UndoRedoAtom,
@@ -100,6 +102,7 @@ import { RoiDemo } from "./tool/roiDemo"
 import { BoxCenterSize } from "./geometry2d/box"
 import { Measureline } from "./tool/measureline"
 import { createContiuouseDrag, createSingleDrag } from "./geometry2d/drag"
+import { roiToEntity } from "./tool/roi"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -125,6 +128,9 @@ const colormapUrl = (name: ColorMapType) => {
   const u = colorize.find((c) => c.name === name)!.url
   return u!
 }
+
+const world2ToWorld3 = (w2: vec2) => vec3.fromValues(w2[0], 800, w2[1])
+const world3ToWorld2 = (w3: vec3) => vec2.fromValues(w3[0], w3[2])
 
 const fovPoints = [
   vec3.fromValues(-0.5, 0, -0.5),
@@ -308,37 +314,55 @@ export const TileComponent = ({
   const camera = useMemo(() => cameras[tileId], [cameras])
 
   const [tools2, setTools2] = useState<Tools2>({})
+
   const [currentTool, setCurrentTool] = useState<Entity2d>()
   const tools2$ = useObservable(pluckFirst, [tools2])
   const roiStateHistory = useHistoryTravel<Tools2>({}, 20)
 
+  const [roi, setRoi] = useAtom(RoiAtom)
+  const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
   useEffect(() => {
-    setTools2({
-      ["demo"]: new RoiDemo(
-        {
-          name: EntityName.roiDemo,
-          box: new BoxCenterSize(
-            vec2.fromValues(1000, 600),
-            vec2.fromValues(100, 100),
-          ),
-          point1: vec2.fromValues(1200, 300),
-          point2: vec2.fromValues(1400, 400),
-        },
-        "demo",
-        0,
-        mat3.create(),
-      ),
-      ["line"]: new Measureline(
-        {
-          name: EntityName.measureline,
-          point1: vec2.fromValues(1000, 200),
-          point2: vec2.fromValues(1100, 300),
-        },
-        "line",
-        1,
-      ),
-    })
-  }, [])
+    O.fold(
+      currentRoi,
+      (r) => {
+        const roi = roiToEntity(r.ImageRoi)
+        setTools2((ts) => ({ ...ts, [roi.id]: roi }))
+      },
+      () => {},
+    )
+  }, [currentRoi])
+
+  useEffect(() => {
+    console.log("roi", roi, currentRoi)
+  }, [roi, currentRoi])
+
+  // useEffect(() => {
+  //   setTools2({
+  //     ["demo"]: new RoiDemo(
+  //       {
+  //         name: EntityName.roiDemo,
+  //         box: new BoxCenterSize(
+  //           vec2.fromValues(300, 200),
+  //           vec2.fromValues(100, 100),
+  //         ),
+  //         point1: vec2.fromValues(500, 100),
+  //         point2: vec2.fromValues(400, 100),
+  //       },
+  //       "demo",
+  //       0,
+  //       mat3.create(),
+  //     ),
+  //     ["line"]: new Measureline(
+  //       {
+  //         name: EntityName.measureline,
+  //         point1: vec2.fromValues(1000, 200),
+  //         point2: vec2.fromValues(1100, 300),
+  //       },
+  //       "line",
+  //       1,
+  //     ),
+  //   })
+  // }, [])
 
   const ref = useRef<HTMLDivElement>(null)
   const size = useSize(ref)
@@ -355,7 +379,60 @@ export const TileComponent = ({
     camera?: SampleCamera
     mask?: Int16Array
   }>(undefined, 20)
+  const tileTransform$ = useObservable(
+    (input$) =>
+      input$.pipe(
+        map(([gl, camera, tileId]) => {
+          if (!gl) {
+            return undefined
+          }
+          if (!camera) {
+            return undefined
+          }
+          const t = DrawTargetTile.fromId(gl, tileId)
+          if (!t) {
+            return undefined
+          }
+          t.asDrawTarget()
 
+          const clipClient = t.clipClientMatrix()
+          // console.log(clipClient, t)
+          const clipWorld = camera.clipWorld(t)
+          if (!clipClient) {
+            return undefined
+          }
+          const clientClip = mat4.invert(mat4.create(), clipClient)
+          if (!clientClip) {
+            return undefined
+          }
+          // console.log(clientClip)
+          const clientWorld = mat4.mul(mat4.create(), clipWorld, clientClip)
+          if (!clientWorld) {
+            return undefined
+          }
+          const worldClip = mat4.invert(mat4.create(), clipWorld)
+          if (!worldClip) {
+            return undefined
+          }
+          const worldClient = mat4.mul(mat4.create(), clipClient, worldClip)
+          if (!worldClient) {
+            return undefined
+          }
+
+          return {
+            clipClient,
+            clipWorld,
+            clientClip,
+            worldClip,
+            worldClient,
+            clientWorld,
+          }
+        }),
+        filter((x) => !!x),
+      ) as Observable<TileTransform>,
+    [gl, camera, tileId, refreshConcern, size],
+  )
+  const tileTransform = useObservableState(tileTransform$)
   const [onDrag, drag$] = useObservableCallback<Drag, vec2>((down$) =>
     down$.pipe(switchMap(createDrag)),
   )
@@ -369,6 +446,34 @@ export const TileComponent = ({
         ),
       ),
     [ref],
+  )
+  const dragWorld2$ = useObservable(
+    (input$) =>
+      input$.pipe(
+        switchMap(([d$, t$]) =>
+          d$.pipe(
+            withLatestFrom(t$),
+            map(([d, t]) => {
+              const toWorld = (c: vec2) =>
+                vec3.transformMat4(
+                  vec3.create(),
+                  vec3.fromValues(c[0], c[1], 0),
+                  t.clientWorld,
+                )
+
+              const x = {
+                ...d,
+                current: world3ToWorld2(toWorld(d.current)),
+                second: world3ToWorld2(toWorld(d.second)),
+                last: world3ToWorld2(toWorld(d.last)),
+                origin: world3ToWorld2(toWorld(d.origin)),
+              }
+              return x
+            }),
+          ),
+        ),
+      ),
+    [singleDrag$, tileTransform$],
   )
   const continuousDrag$ = useObservable(
     (input$) =>
@@ -385,6 +490,7 @@ export const TileComponent = ({
 
   const [dragName, setDragName] = useState(EntityName.roiDemo)
   const dragName$ = useObservable(pluckFirst, [dragName])
+
   const entityEvent$ = useObservable(
     (input$) =>
       input$.pipe(
@@ -394,7 +500,7 @@ export const TileComponent = ({
             : EMPTY,
         ),
       ),
-    [singleDrag$, continuousDrag$, tools2$, gl],
+    [dragWorld2$, continuousDrag$, tools2$, gl],
   )
 
   // useEffect(() => {
@@ -468,61 +574,6 @@ export const TileComponent = ({
     },
     20,
   )
-
-  const tileTransform$ = useObservable(
-    (input$) =>
-      input$.pipe(
-        map(([gl, camera, tileId]) => {
-          if (!gl) {
-            return undefined
-          }
-          if (!camera) {
-            return undefined
-          }
-          const t = DrawTargetTile.fromId(gl, tileId)
-          if (!t) {
-            return undefined
-          }
-          t.asDrawTarget()
-
-          const clipClient = t.clipClientMatrix()
-          // console.log(clipClient, t)
-          const clipWorld = camera.clipWorld(t)
-          if (!clipClient) {
-            return undefined
-          }
-          const clientClip = mat4.invert(mat4.create(), clipClient)
-          if (!clientClip) {
-            return undefined
-          }
-          // console.log(clientClip)
-          const clientWorld = mat4.mul(mat4.create(), clipWorld, clientClip)
-          if (!clientWorld) {
-            return undefined
-          }
-          const worldClip = mat4.invert(mat4.create(), clipWorld)
-          if (!worldClip) {
-            return undefined
-          }
-          const worldClient = mat4.mul(mat4.create(), clipClient, worldClip)
-          if (!worldClient) {
-            return undefined
-          }
-
-          return {
-            clipClient,
-            clipWorld,
-            clientClip,
-            worldClip,
-            worldClient,
-            clientWorld,
-          }
-        }),
-        filter((x) => !!x),
-      ) as Observable<TileTransform>,
-    [gl, camera, tileId, refreshConcern, size],
-  )
-  const tileTransform = useObservableState(tileTransform$)
 
   const [setFov, fov$] = useObservableCallback<Fov>(identity)
   const fov = useObservableState(fov$)
@@ -981,12 +1032,14 @@ export const TileComponent = ({
       const modality = image.modality
       const o = parseImageOrder(image.meta, modality, image.buffer.byteLength)
       const s = image.meta.shape
-      const shape =
-        o.orderNumber === 2
-          ? `Size: ${s[0]} * ${s[1]}`
-          : o.orderNumber === 1
-          ? `Size: ${s[0]} * ${s[2]}`
-          : `Size: ${s[1]} * ${s[2]}`
+      // const shape =
+      //   o.orderNumber === 2
+      //     ? `Size: ${s[0]} * ${s[1]}`
+      //     : o.orderNumber === 1
+      //     ? `Size: ${s[0]} * ${s[2]}`
+      //     : `Size: ${s[1]} * ${s[2]}`
+      const shape = `Size: ${s[0]} * ${s[2]}`
+      console.log(s)
       setInfoState((s) => ({ ...s, modality, shape }))
     } else {
       setInfoState((s) => pipe(s, D.deleteKeys(["modality", "shape"])))
@@ -1084,7 +1137,8 @@ export const TileComponent = ({
               : vec4.fromValues(255, 255.0, 0.0, 1.0)
           model.baseModels().forEach((m) => {
             const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
-            const pArray = vec2ToFloat32(points, tileTransform.clientWorld)
+
+            const pArray = vec2ToFloat32(points, world2ToWorld3)
             fovDraw.draw(t, camera, pArray, color)
           })
         })

@@ -1,4 +1,4 @@
-import { mat3, vec2, vec4 } from "gl-matrix"
+import { mat3, mat4, vec2, vec4 } from "gl-matrix"
 import { Box } from "../geometry2d/box"
 import { BaseModel, GeneralZones, isOnModel } from "../geometry2d/base"
 import { Drag } from "../geometry2d/drag"
@@ -21,6 +21,8 @@ export enum EntityName {
   none = "none",
 
   roiDemo = "roiDemo",
+  roiLeftFemur = "roiLeftFemur",
+  roiOrthostatic = "roiOrthostatic",
 }
 
 export interface RoiDemoBase {
@@ -28,6 +30,30 @@ export interface RoiDemoBase {
   box: Box
   point1: vec2
   point2: vec2
+}
+export interface RoiLeftFemurBase {
+  name: EntityName.roiLeftFemur
+  editableNeckHead: {
+    editableFemoralNeck: {
+      box: Box
+    }
+    editableFemoralNeckCentralLine: { point1: vec2; point2: vec2 }
+    editableFemoralHeadCircle: { position: vec2; radius: number }
+    modelMatrix: mat3
+  }
+  editableFemoralShaftCentralLine: { point1: vec2; point2: vec2 }
+  upTriangle: { point1: vec2; point2: vec2; point3: vec2 }
+  downTriangle: { point1: vec2; point2: vec2; point3: vec2 }
+  middleSquare: { point1: vec2; point2: vec2; point3: vec2; point4: vec2 }
+
+  shownFemoralNeckCentralLine: { point1: vec2; point2: vec2 }
+  shownFemoralNeckNarrowLine: { point1: vec2; point2: vec2 }
+  shownFemoralNeckNarrowWholeLine: { point1: vec2; point2: vec2 }
+}
+
+export interface RoiOrthostaticBase {
+  name: EntityName.roiOrthostatic
+  spines: { point1: vec2; point2: vec2 }[]
 }
 export interface FovBase {
   name: EntityName.fov
@@ -99,7 +125,38 @@ export type EntitylBase =
   | TextInputBase
   | PolyBase
   | RoiDemoBase
+  | RoiLeftFemurBase
 
+export const rotate = (current: vec2, last: vec2, rotationPoint: vec2) => {
+  const current_beam = vec2.clone(current)
+  vec2.sub(current_beam, current_beam, rotationPoint)
+  const last_beam = vec2.clone(last)
+  vec2.sub(last_beam, last_beam, rotationPoint)
+  const lastAngle = Math.atan2(-last_beam[1], -last_beam[0]) + Math.PI
+  const currentAngle = Math.atan2(-current_beam[1], -current_beam[0]) + Math.PI
+  const delta_angle = -(lastAngle - currentAngle)
+
+  const rotation = mat3.fromRotation(mat3.create(), delta_angle)
+  const translation = mat3.fromTranslation(
+    mat3.create(),
+    vec2.fromValues(-rotationPoint[0], -rotationPoint[1]),
+  )
+
+  const transInverse = mat3.invert(mat3.create(), translation)
+  const affine = mat3.create()
+  mat3.multiply(affine, transInverse, rotation)
+  mat3.multiply(affine, affine, translation)
+
+  return affine
+}
+
+export const projection = (target: vec2, vector: vec2) => {
+  const normal = vec2.normalize(vec2.create(), target)
+  const angle = vec2.angle(vector, target)
+  const length = vec2.length(vector) * Math.cos(angle)
+  const d = vec2.scale(vec2.create(), normal, length)
+  return d
+}
 export abstract class Entity2d {
   constructor(
     public readonly base: EntitylBase,
@@ -161,6 +218,7 @@ export abstract class Entity2d {
   }
   editOnRotationOnMove(drag: Drag) {
     const rotationPoint = this.gravitPoint()
+
     const current = vec2.transformMat3(
       vec2.create(),
       drag.current,
@@ -171,26 +229,7 @@ export abstract class Entity2d {
       drag.last,
       mat3.invert(mat3.create(), this.modelMatrix),
     )
-
-    const current_beam = vec2.clone(current)
-    vec2.sub(current_beam, current_beam, rotationPoint)
-    const last_beam = vec2.clone(last)
-    vec2.sub(last_beam, last_beam, rotationPoint)
-    const lastAngle = Math.atan2(-last_beam[1], -last_beam[0]) + Math.PI
-    const currentAngle =
-      Math.atan2(-current_beam[1], -current_beam[0]) + Math.PI
-    const delta_angle = -(lastAngle - currentAngle)
-
-    const rotation = mat3.fromRotation(mat3.create(), delta_angle)
-    const translation = mat3.fromTranslation(
-      mat3.create(),
-      vec2.fromValues(-rotationPoint[0], -rotationPoint[1]),
-    )
-
-    const transInverse = mat3.invert(mat3.create(), translation)
-    const affine = mat3.create()
-    mat3.multiply(affine, transInverse, rotation)
-    mat3.multiply(affine, affine, translation)
+    const affine = rotate(current, last, rotationPoint)
 
     const modelMatix = mat3.multiply(mat3.create(), this.modelMatrix, affine)
     return this.setOptions({ modelMatrix: modelMatix })
