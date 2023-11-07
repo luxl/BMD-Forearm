@@ -1,7 +1,7 @@
 import style from "@styles/features/system/settings-help-instructions.module.scss"
 import { Pagination, Spin } from "antd"
 import { FC, useCallback, useEffect, useState } from "react"
-import PdfSrc from "@assets/imgs/system/test.pdf"
+import PdfSrc from "@assets/imgs/system/bmd.pdf"
 import { Document, Outline, Page, Thumbnail, pdfjs } from "react-pdf"
 import csn from "classnames"
 import "react-pdf/dist/esm/Page/AnnotationLayer.css"
@@ -34,7 +34,7 @@ export const HelpInstructions: FC<{}> = () => {
         file={PdfSrc}
         loading={
           <div className={csn(style.lading, "flex a-center j-center")}>
-            <Spin size="large" tip="数据加载中..." />
+            <Spin size="large" />
           </div>
         }
         onLoadSuccess={onDocumentLoadSuccess}
@@ -43,18 +43,21 @@ export const HelpInstructions: FC<{}> = () => {
           <Outline
             className={csn(style.outline, "custom-classname-outline")}
             onItemClick={({ dest, pageIndex, pageNumber }) => {
-              setCurrentPage(pageIndex)
+              setCurrentPage(Math.ceil(pageNumber / 2))
             }}
           />
         ) : null}
         {Array(2)
           .fill(0)
           .map((ele, i) => {
+            const page = currentPage * 2 + i - 1
+            if (page > totalPages || page < 1)
+              return <div style={{ flex: 1, border: "none" }}></div>
             return (
               <Page
                 className={csn(style.page)}
                 key={i + 1}
-                pageNumber={currentPage + i + 1}
+                pageNumber={page}
                 width={600}
                 loading={
                   <div className={csn(style.lading, "flex a-center j-center")}>
