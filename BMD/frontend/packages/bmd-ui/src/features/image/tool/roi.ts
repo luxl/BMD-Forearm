@@ -24,16 +24,15 @@ export const fourPointsToBoxAndMatrix = (rect: {
   p2: vec2
   p3: vec2
   p4: vec2
-}): { box: Box; modelMatrix: mat3 } => {
+}): Box => {
   const center = vec2.fromValues(
-    (rect.p1[0] + rect.p2[0] + rect.p3[0] + rect.p4[0]) * 0.5,
-    (rect.p1[1] + rect.p2[1] + rect.p3[1] + rect.p4[1]) * 0.5,
+    (rect.p1[0] + rect.p2[0] + rect.p3[0] + rect.p4[0]) * 0.25,
+    (rect.p1[1] + rect.p2[1] + rect.p3[1] + rect.p4[1]) * 0.25,
   )
   const size = vec2.fromValues(
     vec2.distance(rect.p2, rect.p3),
     vec2.distance(rect.p1, rect.p2),
   )
-  const box = new BoxCenterSize(center, size)
 
   const angle = vec2.angle(rect.p2, rect.p3)
 
@@ -44,8 +43,9 @@ export const fourPointsToBoxAndMatrix = (rect: {
   const modelMatrix = mat3.create()
   mat3.multiply(modelMatrix, translation, rotation)
   mat3.multiply(modelMatrix, modelMatrix, translationInverse)
+  const box = new BoxCenterSize(center, size, modelMatrix)
 
-  return { box, modelMatrix }
+  return box
 }
 
 const toPoints = (rect: { R1: V2; R2: V2; R3: V2; R4: V2 }) => {
@@ -61,12 +61,14 @@ export const boxAndModelMatrixToPoints = (
   box: Box,
   modelMatrix: mat3,
 ): [vec2, vec2, vec2, vec2] => {
-  const points = boxPoints(box).map(vec2InvertMat3(modelMatrix))
+  const points = boxPoints(box).map(vec2ApplyInverMat3(modelMatrix))
   return points as [vec2, vec2, vec2, vec2]
 }
 
-const vec2InvertMat3 = (m: mat3) => (v: vec2) =>
+export const vec2ApplyInverMat3 = (m: mat3) => (v: vec2) =>
   vec2.transformMat3(vec2.create(), v, mat3.invert(mat3.create(), m))
+export const vec2ApplyMat3 = (m: mat3) => (v: vec2) =>
+  vec2.transformMat3(vec2.create(), v, m)
 
 export const roiToEntity = (roi: ImageRoi): Entity2d => {
   return match(roi)
@@ -90,32 +92,26 @@ export const roiToEntity = (roi: ImageRoi): Entity2d => {
 }
 
 export const leftFemurRoiToEntity = (r: LeftFemurRoi) => {
-  const { box, modelMatrix } = fourPointsToBoxAndMatrix(
-    toPoints(r.EditableFemoralNeck),
-  )
+  const box = fourPointsToBoxAndMatrix(toPoints(r.EditableFemoralNeck))
   const base: RoiLeftFemurBase = {
     name: EntityName.roiLeftFemur,
     editableNeckHead: {
-      editableFemoraHeadCircle: {
-        position: vec2InvertMat3(modelMatrix)(
-          toVec2(r.EditableFemoralHeadCircle.Center),
-        ),
+      editableFemoralHeadCircle: {
+        position: toVec2(r.EditableFemoralHeadCircle.Center),
+
         radius: r.EditableFemoralHeadCircle.Radius,
       },
 
       editableFemoralNeck: { box },
-      modelMatrix,
+      modelMatrix: mat3.create(),
       editableFemoralNeckCentralLine: {
-        point1: vec2InvertMat3(modelMatrix)(
-          toVec2(r.EditableFemoralNeckCentralLine.L1),
-        ),
-        point2: vec2InvertMat3(modelMatrix)(
-          toVec2(r.EditableFemoralNeckCentralLine.L2),
-        ),
+        point1: toVec2(r.EditableFemoralNeckCentralLine.L1),
+
+        point2: toVec2(r.EditableFemoralNeckCentralLine.L2),
       },
     },
 
-    editableFemoraShaftCentralLine: {
+    editableFemoralShaftCentralLine: {
       point1: toVec2(r.EditableFemoralShaftCentralLine.L1),
       point2: toVec2(r.EditableFemoralShaftCentralLine.L2),
     },

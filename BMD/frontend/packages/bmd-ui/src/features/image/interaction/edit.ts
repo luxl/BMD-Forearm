@@ -318,7 +318,10 @@ const createEntity = (name: EntityName, current: vec2) => {
       EntityName.fov,
       () =>
         new Fov(
-          { name: EntityName.fov, box: new BoxDiagonal(current, current) },
+          {
+            name: EntityName.fov,
+            box: new BoxDiagonal(current, current, mat3.create()),
+          },
           origin.id,
           origin.index,
           origin.modelMatrix,

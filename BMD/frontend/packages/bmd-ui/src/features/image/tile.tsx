@@ -336,33 +336,33 @@ export const TileComponent = ({
     console.log("roi", roi, currentRoi)
   }, [roi, currentRoi])
 
-  useEffect(() => {
-    setTools2({
-      ["demo"]: new RoiDemo(
-        {
-          name: EntityName.roiDemo,
-          box: new BoxCenterSize(
-            vec2.fromValues(300, 200),
-            vec2.fromValues(100, 100),
-          ),
-          point1: vec2.fromValues(500, 100),
-          point2: vec2.fromValues(400, 100),
-        },
-        "demo",
-        0,
-        mat3.create(),
-      ),
-      ["line"]: new Measureline(
-        {
-          name: EntityName.measureline,
-          point1: vec2.fromValues(1000, 200),
-          point2: vec2.fromValues(1100, 300),
-        },
-        "line",
-        1,
-      ),
-    })
-  }, [])
+  // useEffect(() => {
+  //   setTools2({
+  //     ["demo"]: new RoiDemo(
+  //       {
+  //         name: EntityName.roiDemo,
+  //         box: new BoxCenterSize(
+  //           vec2.fromValues(300, 200),
+  //           vec2.fromValues(100, 100),
+  //         ),
+  //         point1: vec2.fromValues(500, 100),
+  //         point2: vec2.fromValues(400, 100),
+  //       },
+  //       "demo",
+  //       0,
+  //       mat3.create(),
+  //     ),
+  //     ["line"]: new Measureline(
+  //       {
+  //         name: EntityName.measureline,
+  //         point1: vec2.fromValues(1000, 200),
+  //         point2: vec2.fromValues(1100, 300),
+  //       },
+  //       "line",
+  //       1,
+  //     ),
+  //   })
+  // }, [])
 
   const ref = useRef<HTMLDivElement>(null)
   const size = useSize(ref)
@@ -1032,12 +1032,14 @@ export const TileComponent = ({
       const modality = image.modality
       const o = parseImageOrder(image.meta, modality, image.buffer.byteLength)
       const s = image.meta.shape
-      const shape =
-        o.orderNumber === 2
-          ? `Size: ${s[0]} * ${s[1]}`
-          : o.orderNumber === 1
-          ? `Size: ${s[0]} * ${s[2]}`
-          : `Size: ${s[1]} * ${s[2]}`
+      // const shape =
+      //   o.orderNumber === 2
+      //     ? `Size: ${s[0]} * ${s[1]}`
+      //     : o.orderNumber === 1
+      //     ? `Size: ${s[0]} * ${s[2]}`
+      //     : `Size: ${s[1]} * ${s[2]}`
+      const shape = `Size: ${s[0]} * ${s[2]}`
+      console.log(s)
       setInfoState((s) => ({ ...s, modality, shape }))
     } else {
       setInfoState((s) => pipe(s, D.deleteKeys(["modality", "shape"])))
