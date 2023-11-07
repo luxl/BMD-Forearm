@@ -8,7 +8,7 @@ import {
 import { PatientInfo } from "@features/report/info"
 import { Preview } from "@features/report/preview"
 import { Template } from "@features/report/template"
-import { O, S, pipe } from "@mobily/ts-belt"
+import { A, F, O, S, pipe } from "@mobily/ts-belt"
 import style from "@styles/pages/report/report.module.scss"
 import { Spin } from "antd"
 import csn from "classnames"
@@ -50,6 +50,28 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
     )
   }, [currentStudyInfo])
 
+  const protocolNames = useMemo(() => {
+    return pipe(
+      currentStudyInfo,
+      O.fromNullable,
+      O.flatMap((s) => s.protocols),
+      O.flatMap((s) => s.flatMap((v) => v.protocolName)),
+      O.map(A.join("")),
+      F.toMutable,
+    )
+  }, [currentStudyInfo])
+
+  const protocolId = useMemo(() => {
+    return pipe(
+      currentStudyInfo,
+      O.fromNullable,
+      O.flatMap((s) => s.protocols),
+      O.flatMap(A.head),
+      O.flatMap((s) => s.protocolId),
+      F.toMutable,
+    )
+  }, [currentStudyInfo])
+
   useEffect(() => {
     return () => {
       setReportResult({})
@@ -63,11 +85,14 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
           <div className={style.info}>
             <PatientInfo />
           </div>
-          <Template type={type ? type.join("") : ""} />
+          <Template
+            type={type ? type.join("") : ""}
+            protocolNames={protocolNames || ""}
+          />
         </div>
         <div className={csn(style.content)}>
           <div className={style.preview}>
-            <Preview studyId={studyId} />
+            <Preview studyId={studyId} protocolId={protocolId || ""} />
           </div>
         </div>
       </div>

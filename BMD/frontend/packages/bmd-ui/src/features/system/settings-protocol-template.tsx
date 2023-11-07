@@ -12,6 +12,7 @@ import {
   BoneDensityNotContainTZ,
   ProtocolTemplateAtom,
   RefreshAtom,
+  SettingOtherAtom,
 } from "@atoms/system/system-atom"
 import { A, D, F, pipe } from "@mobily/ts-belt"
 import {
@@ -200,7 +201,13 @@ const AddOrEditTemplate: FC<{
     direction: TransferDirection,
     moveKeys: string[],
   ) => {
-    setTargetKeys(nextTargetKeys)
+    if (direction === "right") {
+      let list = targetKeys
+      list.push(...moveKeys)
+      setTargetKeys([...list])
+    } else {
+      setTargetKeys(nextTargetKeys)
+    }
     setNewTemplate((prev) =>
       pipe(
         prev,
@@ -303,7 +310,7 @@ const AddOrEditTemplate: FC<{
     <Modal
       className={style.protocolAdd}
       open={addOpen}
-      width={"50vw"}
+      width={960}
       centered
       onCancel={onCancel}
       maskClosable={false}
@@ -354,6 +361,7 @@ const AddOrEditTemplate: FC<{
                 )}
                 key={k}
                 onDoubleClick={() => {
+                  if (type === "add") return
                   if (inputRefList && inputRefList.current[k])
                     inputRefList.current[k].focus()
                 }}
@@ -483,6 +491,7 @@ const AddReport: FC<{
 }> = ({ addOpen, setAddOpen, setTemplateOpen }) => {
   const [newTemplate, setNewTemplate] = useAtom(AddSettingTemplateAtom)
   const [newReportTemplate, setReportTemplate] = useAtom(AddReportTemplateAtom)
+  const [settingOther, setSettingOther] = useAtom(SettingOtherAtom)
   const [checkList, setCheckList] = useState<string[]>([])
   const setRefresh = useSetAtom(RefreshAtom)
 
@@ -490,6 +499,7 @@ const AddReport: FC<{
     setReportTemplate({
       hospital_name: "",
       report_name: "",
+      is_original: false,
       patient_detail: {
         id: true,
         name: true,
@@ -522,18 +532,36 @@ const AddReport: FC<{
       "check_parts",
       "risk_factors",
     ])
+    const getSetting = async () => {
+      return await systemApiClient.getSettingOther()
+    }
+    getSetting()
+      .then((data) => {
+        setSettingOther(data)
+        if (data.systemParameters.hospitalName) {
+          setReportTemplate((prev) =>
+            pipe(
+              prev,
+              D.set("hospital_name", data.systemParameters.hospitalName),
+            ),
+          )
+        }
+      })
+      .catch((err) => console.log(err))
   }, [])
   const onCancel = () => {
     setAddOpen(false)
     setTemplateOpen(true)
   }
 
-  const onSave = async () => {
+  const onSave = () => {
     let data = newTemplate
     data.reportTemplate = JSON.stringify(newReportTemplate)
     data.createdAt = DateTime.now()
-    await systemApiClient
-      .postSettingTemplate(data)
+    const addTemplate = async () => {
+      return await systemApiClient.postSettingTemplate(data)
+    }
+    addTemplate()
       .then(() => {
         message.success("添加成功")
         setAddOpen(false)
@@ -573,7 +601,7 @@ const AddReport: FC<{
       centered
       className={style.addReport}
       open={addOpen}
-      width={"80vw"}
+      width={1536}
       maskClosable={false}
       footer={false}
       onCancel={onCancel}
@@ -831,7 +859,7 @@ export const BaseInfo: FC<{
     },
   ]
   return (
-    <>
+    <div className={style.info}>
       <div className={style.hospital}>
         {newReportTemplate.hospital_name || "医院名称"}
       </div>
@@ -885,11 +913,11 @@ export const BaseInfo: FC<{
           </div>
         </div>
       </div>
-      <div className={style.mode}>{children}</div>
+      <div className={style.child}>{children}</div>
       <div className={newReportTemplate?.remark ? style.remark : "hidden"}>
         备注：<span>{newReportTemplate.remarkDesc}</span>
       </div>
       <div className={style.signature}>签名：</div>
-    </>
+    </div>
   )
 }

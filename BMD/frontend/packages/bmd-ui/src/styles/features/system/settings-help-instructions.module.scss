@@ -1,0 +1,42 @@
+@import "../../global/colors.scss";
+.main {
+  font-size: 1.6rem;
+  color: rgba(0, 0, 0, 0.9);
+  background: white;
+  border-radius: 6px;
+  height: 100%;
+  .box {
+    position: relative;
+    margin: 1.6rem;
+    margin-bottom: 1.6rem;
+    max-width: 100vw;
+    overflow: hidden;
+    height: calc(100% - 8.5rem);
+  }
+  .page {
+    flex: 1;
+    position: relative;
+    border: 1px solid #ccc;
+    margin-right: 1.6rem;
+    &:last-child {
+      margin-right: 0;
+    }
+    &.active {
+      border-color: $main;
+    }
+  }
+  .outline {
+    height: 78vh;
+    max-width: 34rem;
+    overflow-y: auto;
+  }
+  .pagination {
+    padding: 0 2.4rem;
+    display: flex;
+  }
+  :global {
+    .ant-pagination .ant-pagination-total-text {
+      flex: 1;
+    }
+  }
+}

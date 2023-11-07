@@ -34,7 +34,8 @@ public class ScanDataHandler: IDisposable
     private readonly IDisposable _rawDataHandler;
     private readonly ILogger<ScanDataHandler> _logger;
     private readonly IMemoryCache _cache;
-    private Dictionary<string, CachedScanData> _innerCache = new();
+    private Dictionary<string, CachedScanData> _innerCache = new();  // key is recon-id
+    private Dictionary<string, string> _scanReconMap = new();  // scan id and its current recon-id
 
     public ScanDataHandler(IScanFlow scanService, ILogger<ScanDataHandler> logger, IMemoryCache cache, IServiceProvider serviceProvider, IRawDataSaver rawDataSaver)
     {
@@ -54,7 +55,10 @@ public class ScanDataHandler: IDisposable
         {
             try
             {
-                await SaveRawData(r.ScanId);
+                await SaveRawData(r.ScanId, _scanReconMap[r.ScanId]);
+                // clear cached raw data
+                _innerCache.Clear();
+                _scanReconMap.Clear();
             }
             catch (Exception e)
             {
@@ -69,16 +73,27 @@ public class ScanDataHandler: IDisposable
         // cache key can not be scan-id, as the same scan can be scan for multiple times
         // if you must use scan-id, remember to clear the cache when scan data is saved
         var (oneRowData, ((reconId, result), scanParam)) = data;
+        
+        // add scan-id and recon-id map
+        if (_scanReconMap.ContainsKey(result.ScanId))
+        {
+            _scanReconMap[result.ScanId] = reconId.ToString();
+        }
+        else
+        {
+            _scanReconMap.Add(result.ScanId, reconId.ToString());
+        }
+        
         try
         {
-            var key = result.ScanId;
+            var key = reconId.ToString();
             if (_innerCache.ContainsKey(key))
             {
-                _innerCache[key].Data = _innerCache[key].Data.Append(data.Item1);
+                _innerCache[key].Data = _innerCache[key].Data.Append(oneRowData);
             }
             else
             {
-                _innerCache.Add(key, new CachedScanData{Data = Enumerable.Empty<List<RawImageData>>().Append(data.Item1)});
+                _innerCache.Add(key, new CachedScanData{Data = Enumerable.Empty<List<RawImageData>>().Append(oneRowData)});
             }
         }
         catch (Exception e)
@@ -89,26 +104,26 @@ public class ScanDataHandler: IDisposable
         
     }
 
-    private async Task SaveRawData(string scanId)
+    private async Task SaveRawData(string scanId, string reconId)
     {
         using var scope = _serviceProvider.CreateScope();
         await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
-        if (!_innerCache.ContainsKey(scanId))
+        if (!_innerCache.ContainsKey(reconId))
         {
-            _logger.LogWarning("save raw data error, key {Key} is not fount in cache", scanId);
+            _logger.LogWarning("save raw data error, key {Key} is not fount in cache", reconId);
             return;
         }
 
-        var data = _innerCache[scanId].Data;
+        var data = _innerCache[reconId].Data;
 
         var blobId = Guid.NewGuid();
         try
         {
             await _rawDataSaver.SaveWholeRawData(blobId, data);
+            _innerCache.Remove(reconId);  // delete cached data after saved
         }
         catch (Exception e)
         {
-            _innerCache.Remove(scanId);  // delete cached data after saved
             _logger.LogError("save raw data failed, {E}", e);
         }
         

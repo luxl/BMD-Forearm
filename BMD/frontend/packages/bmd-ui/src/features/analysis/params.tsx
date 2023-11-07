@@ -62,11 +62,11 @@ export const Params: FC<{
       },
       {
         label: "宽度",
-        value: scan?.scanWidthMm / 10 + "（cm）",
+        value: (scan?.scanWidthMm / 10).toFixed(3) + "（cm）",
       },
       {
         label: "长度",
-        value: scan?.scanLengthMm / 10 + "（cm）",
+        value: (scan?.scanLengthMm / 10).toFixed(3) + "（cm）",
       },
     ]
   }, [scan])

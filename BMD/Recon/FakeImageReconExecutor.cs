@@ -251,13 +251,13 @@ public class FakeImageReconExecutor: IReconExecutor
             M43 = 0,
             M44 = 1
         };
-        affine.M11 = scanContext.ScanParam.ScanWidth;
+        affine.M11 = (float)scanContext.ScanParam.ScanWidth;
         affine.M22 = 1;
         affine.M33 = DetectorFactors.Length;
 
-        affine.M14 = (scanContext.RowScanResult.ArmStartPos + scanContext.RowScanResult.ArmEndPos) / 2;
+        affine.M14 = (float)(scanContext.RowScanResult.ArmStartPos + scanContext.RowScanResult.ArmEndPos) / 2;
         affine.M24 = 800;
-        affine.M34 = scanContext.RowScanResult.TablePos;
+        affine.M34 = (float)scanContext.RowScanResult.TablePos;
 
         return affine;
     }

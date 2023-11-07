@@ -194,7 +194,7 @@ public class ScanControlService : IScanFlow
             return _deviceControl.ImageDataObservable
                 .Window(_deviceControl.RowScanFinishedObservable)
                 .Select(s =>
-                    // todo: need to reverse array if the arm move direction is positive(right to left)
+                    // todo: need to reverse array if the arm move direction is positive(right to left), or let algorithm do it. The First row doesn't need reverse, second need, third doesn't, fourth need...
                     s.Aggregate(new List<RawImageData>(), (acc, curr) =>
                         {
                             acc.Add(curr);

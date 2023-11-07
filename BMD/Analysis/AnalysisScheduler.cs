@@ -72,7 +72,7 @@ public class AnalysisScheduler
     private IObservable<IAnalysisState> _AnalysisStateStream()
     {
         var s = _reqSub.Select(r => _Start(r).ToObservable())
-            .Switch()
+            .Merge()
             .StartWith(new AnalysisState())
             .Publish().RefCount();
 

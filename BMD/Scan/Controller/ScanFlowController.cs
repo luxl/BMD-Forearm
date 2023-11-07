@@ -36,19 +36,48 @@ public class ScanFlowController: ControllerBase
         {
             throw new Exception("Failed to get scan mode, not exit", e);
         }
-        
+
+        var (speed, gap) = GetScanSpeedAndGapByScanType(scan.ScanType);
         var scanReq = new StartScanReq
         {
             ScanId = scanId.ToString(),
-            ScanWidth = (float)scan.ScanWidthMm,
-            ScanLength = (float)scan.ScanLengthMm,
-            TubeVoltage = (float)mode.TubeVoltageKv,
-            TubeCurrent = (float)mode.TubeCurrentMa
+            ScanWidth = scan.ScanWidthMm,
+            ScanLength = scan.ScanLengthMm,
+            TubeVoltage = mode.TubeVoltageKv,
+            TubeCurrent = mode.TubeCurrentMa,
+            Speed = speed,
+            RowGap = gap,
         };
+        //test purpose
+        scanReq.TubeVoltage = 70;
+        scanReq.TubeCurrent = 1;
+        
         // because one scan can be re-scan for any times, to identify each scan, using a uuid, and call it reconId
         // the 'reconId' can also be used as the actual recon id if necessary
         var reconId = Guid.NewGuid();
         await _scanControlService.StartScan(scanId, reconId, scanReq, cancellationToken);
+    }
+
+    (float, float) GetScanSpeedAndGapByScanType(string scanType)
+    {
+        var normalSpeed = 50;
+        var fasterSpeed = 100;
+        return scanType switch
+        {
+            "AtypicalFemurFracture" => (normalSpeed, 0),
+            "Forearm" => (normalSpeed, 0),
+            "FullBody" => (normalSpeed, 0),
+            "Hand" => (normalSpeed, 0),
+            "Kid" => (normalSpeed, 0),
+            "LateralSpine" => (normalSpeed, 0),
+            "LeftFemur" => (normalSpeed, 0),
+            "OrthopedicHip" => (normalSpeed, 0),
+            "OrthopedicKnee" => (normalSpeed, 0),
+            "OrthostaticSpine" => (normalSpeed, 0),
+            "RightFemur" => (normalSpeed, 0),
+            "SmallAnimal" => (normalSpeed, 0),
+            _ => throw new ArgumentOutOfRangeException(nameof(scanType), scanType, null)
+        };
     }
 
     [HttpPost("{scanId:guid}/pause")]

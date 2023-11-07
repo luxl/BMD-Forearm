@@ -58,9 +58,6 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
   const reportResult = useAtomValue(ReportResultAtom)
   const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
 
-  // todo 删除
-  console.log("result", reportResult)
-
   const age = useMemo(() => {
     const result = pipe(
       currenPatientStudyInfo,
@@ -369,8 +366,10 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
     }
     window.addEventListener("resize", resizeChart)
     return () => {
-      chart?.dispose()
-      window.removeEventListener("resize", resizeChart)
+      if (chart) {
+        chart?.dispose()
+        window.removeEventListener("resize", resizeChart)
+      }
     }
   }, [reportResult, currentScanId])
 

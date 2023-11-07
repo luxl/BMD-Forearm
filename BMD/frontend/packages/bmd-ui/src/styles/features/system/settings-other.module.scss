@@ -1,0 +1,49 @@
+@import "../../global/colors.scss";
+.main {
+  font-size: 1.6rem;
+  .group {
+    background: white;
+    border-radius: 6px;
+    padding: 3.2rem;
+    margin-bottom: 1.6rem;
+    .theme {
+      font-size: 2rem;
+      margin-bottom: 3.2rem;
+    }
+    .title {
+      font-size: 1.6rem;
+      margin: 1.6rem 0;
+    }
+    .list {
+      .item {
+        margin-right: 3.2rem;
+        &.qa {
+          margin-bottom: 1.6rem;
+        }
+        .label {
+          margin-right: 1.6rem;
+        }
+        .checkbox {
+          margin-right: 1.6rem;
+          min-width: 14rem;
+        }
+        .input {
+          width: 30rem;
+          margin-right: 1.6rem;
+        }
+        .desc {
+          .input {
+            width: 40rem;
+          }
+        }
+      }
+    }
+  }
+  .btns {
+    padding: 3.2rem;
+    padding-top: 1.6rem;
+    .btn {
+      margin-left: 1.6rem;
+    }
+  }
+}

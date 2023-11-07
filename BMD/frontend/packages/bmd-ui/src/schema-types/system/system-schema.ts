@@ -47,6 +47,7 @@ export type SettingTemplate = z.infer<typeof SettingTemplateSchema>
 export const ReportTemplateSchema = z.object({
   hospital_name: z.string(),
   report_name: z.string(),
+  is_original: z.boolean(),
   patient_detail: z.object(
     {
       id: z.boolean(),
@@ -72,3 +73,21 @@ export const ReportTemplateSchema = z.object({
 })
 
 export type ReportTemplate = z.infer<typeof ReportTemplateSchema>
+
+export const SettingOtherSchema = z.object({
+  systemParameters: z.object({
+    productSerialNumber: z.string().nullable(),
+    hospitalName: z.string().nullable(),
+    autoQaReportPrint: z.boolean(),
+    autoQaLogSave: z.boolean(),
+    qaLogSavePath: z.string().nullable()
+  }),
+  hisSettings: z.object({
+    connectionString: z.string().nullable()
+  }),
+  dicomSettings: z.object({
+    dicomSavePath: z.string().nullable()
+  })
+})
+
+export type SettingOther = z.infer<typeof SettingOtherSchema>

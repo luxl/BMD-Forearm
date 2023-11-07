@@ -1,7 +1,7 @@
 import { D } from "@mobily/ts-belt";
 import { ProtocolItem } from "@schema/protocol/protocol-schema";
 import { OperatorFilter } from "@schema/system/system-operate-schema";
-import { Function, ProtocolTemplatesSetting, ReportTemplate, SettingTemplate } from "@schema/system/system-schema";
+import { Function, ProtocolTemplatesSetting, ReportTemplate, SettingOther, SettingTemplate } from "@schema/system/system-schema";
 import { atom } from "jotai";
 import { RESET, atomWithReset } from "jotai/utils";
 import { z } from "zod";
@@ -30,6 +30,8 @@ export const ProtocolTemplateAtom = atomWithReset<ProtocolTemplatesSetting[]>([]
 export const AddSettingTemplateAtom = atomWithReset<SettingTemplate>(D.makeEmpty())
 
 export const AddReportTemplateAtom = atomWithReset<ReportTemplate>(D.makeEmpty())
+
+export const SettingOtherAtom = atomWithReset<SettingOther>(D.makeEmpty())
 
 
 export const resetScanAtom = atom(null, (get, set) => {

@@ -1,11 +1,12 @@
 import {
   CurrentAnalysisScanTypeAtom,
   IsDrawRoiAtom,
+  SettingFunctionAtom,
 } from "@atoms/analysis/analysis-atom"
 import style from "@styles/features/analysis/current-image.module.scss"
 import { Empty } from "antd"
 import csn from "classnames"
-import { useAtom, useAtomValue } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import { AHA } from "./aha"
@@ -14,6 +15,7 @@ import { CompositionRatio } from "./composition-ratio"
 import { FollowUpComparison } from "./follow-up-comparison"
 import { FractureRisk } from "./fracture-risk"
 import { HistoryImages } from "./history-images"
+import { systemApiClient } from "@api/system-api"
 
 export const CurrentAnalysis: FC<{
   studyId: string
@@ -25,6 +27,16 @@ export const CurrentAnalysis: FC<{
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
+  const [settingFunction, setSettingFunction] = useAtom(SettingFunctionAtom)
+
+  useEffect(() => {
+    const getProtocolTemplate = async () => {
+      return await systemApiClient.getFunctional(undefined)
+    }
+    getProtocolTemplate()
+      .then(setSettingFunction)
+      .catch((err) => console.log(err))
+  }, [])
 
   const list: {
     label: string
@@ -71,8 +83,11 @@ export const CurrentAnalysis: FC<{
         label: "AHA",
         type: "AHA",
         isDrawRoi: false,
-        isShow: match(currentScanType)
-          .with("LeftFemur", "RightFemur", () => true)
+        isShow: match([
+          currentScanType,
+          settingFunction?.analyzeSetting?.ahaResult,
+        ])
+          .with(["LeftFemur", true], ["RightFemur", true], () => true)
           .otherwise(() => false),
       },
       {

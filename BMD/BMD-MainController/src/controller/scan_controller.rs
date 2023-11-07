@@ -6,8 +6,9 @@ use crate::controller::bmd_control::{
 use crate::device::GrpcRequest;
 use async_trait::async_trait;
 use bytes::Bytes;
+use futures_util::StreamExt;
 use tokio::sync::{broadcast, mpsc};
-use tokio_stream::wrappers::ReceiverStream;
+use tokio_stream::wrappers::{BroadcastStream, ReceiverStream};
 use tonic::codegen::BoxStream;
 use tonic::{Request, Response, Status};
 
@@ -80,29 +81,33 @@ impl Scanning for ScanController {
         &self,
         request: Request<()>,
     ) -> Result<Response<Self::ImageDataStream>, Status> {
-        println!("EchoServer::server_streaming_echo");
+        println!("BmdServer::Data Streaming");
         println!("\tclient connected from: {:?}", request.remote_addr());
-        let mut data_rx = self.image_tx.subscribe();
-        let (img_tx, img_rx) = mpsc::channel(8);
-        tokio::spawn(async move {
-            while let d = data_rx.recv().await.unwrap() {
-                match img_tx
-                    .send(Result::<_, Status>::Ok(RawImageData { data: d.to_vec() }))
-                    .await
-                {
-                    Ok(_) => {}
-                    Err(_) => {
-                        break;
-                    }
-                };
-            }
-            drop(data_rx);
-            println!("client disconnected.");
+        let data_rx = self.image_tx.subscribe();
+        // let (img_tx, img_rx) = mpsc::channel(8);
+        // tokio::spawn(async move {
+        //     while let d = data_rx.recv().await.unwrap() {
+        //         match img_tx
+        //             .send(Result::<_, Status>::Ok(RawImageData { data: d.to_vec() }))
+        //             .await
+        //         {
+        //             Ok(_) => {}
+        //             Err(_) => {
+        //                 break;
+        //             }
+        //         };
+        //     }
+        //     drop(data_rx);
+        //     println!("client disconnected.");
+        // });
+        let s = BroadcastStream::new(data_rx);
+        let ss = s.map(|e| {
+            Result::<_, Status>::Ok(RawImageData {
+                data: e.unwrap().to_vec(),
+            })
         });
-        let out_img_stream = ReceiverStream::new(img_rx);
-        Ok(Response::new(
-            Box::pin(out_img_stream) as Self::ImageDataStream
-        ))
+        // let out_img_stream = ReceiverStream::new(ss);
+        Ok(Response::new(Box::pin(ss) as Self::ImageDataStream))
 
         // println!("EchoServer::server_streaming_echo");
         // println!("\tclient connected from: {:?}", request.remote_addr());

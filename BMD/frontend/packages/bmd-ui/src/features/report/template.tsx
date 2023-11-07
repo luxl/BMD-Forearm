@@ -9,7 +9,10 @@ import { match } from "ts-pattern"
 
 type MenuItem = Required<MenuProps>["items"][number]
 
-export const Template: FC<{ type: string }> = ({ type }) => {
+export const Template: FC<{ type: string; protocolNames: string }> = ({
+  type,
+  protocolNames,
+}) => {
   const [selectedKeys, setSelectedKeys] = useState(type)
   const [items, setItems] = useState<MenuItem[]>([])
 
@@ -19,7 +22,7 @@ export const Template: FC<{ type: string }> = ({ type }) => {
         return [
           getItem("常用模板", "LeftFemurRightFemur-par", <CommonIcon />, [
             getItem(
-              "（左侧股骨 + 右侧股骨）骨密度检查报告",
+              `（ ${protocolNames ? protocolNames : ""} ）骨密度检查报告`,
               "LeftFemurRightFemur",
             ),
           ]),
@@ -28,19 +31,24 @@ export const Template: FC<{ type: string }> = ({ type }) => {
       .with("LeftFemurOrthostaticSpine", "OrthostaticSpineLeftFemur", () => {
         return [
           getItem("常用模板", type + "-par", <CommonIcon />, [
-            getItem("（正位脊柱 + 左侧股骨）骨密度检查报告", type),
+            getItem(
+              `（ ${protocolNames ? protocolNames : ""} ）骨密度检查报告`,
+              "LeftFemurOrthostaticSpine",
+            ),
           ]),
         ]
       })
       .otherwise(() => {
         return [
           getItem(
-            ProtocolTypeZh[type as ProtocolType],
+            ProtocolTypeZh[type as ProtocolType] || "新增模板",
             type + "-par",
             <BoneMineralDensityIcon />,
             [
               getItem(
-                ProtocolTypeZh[type as ProtocolType] + "骨密度检查报告",
+                `（ ${
+                  ProtocolTypeZh[type as ProtocolType] || protocolNames
+                } ）骨密度检查报告`,
                 type,
               ),
             ],
