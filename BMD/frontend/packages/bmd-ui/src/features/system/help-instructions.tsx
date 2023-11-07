@@ -52,7 +52,7 @@ export const HelpInstructions: FC<{}> = () => {
           .map((ele, i) => {
             const page = currentPage * 2 + i - 1
             if (page > totalPages || page < 1)
-              return <div style={{ flex: 1, border: "none" }}></div>
+              return <div style={{ flex: 1, border: "none" }} key={i + 1}></div>
             return (
               <Page
                 className={csn(style.page)}
