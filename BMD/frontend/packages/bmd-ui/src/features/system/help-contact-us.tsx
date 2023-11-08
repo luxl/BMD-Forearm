@@ -16,34 +16,11 @@ export const HelpContactUs: FC<{}> = () => {
         <img className={style.img} src={LogoImg} />
       </div>
       <div className={style.list}>
+        <h4 className={style.item}>英纳瑞医疗科技(上海)有限公司 </h4>
         <div className={style.item}>
-          通用电气公司，即美国通用电气公司（General Electric
-          Company，简称GE，创立于1892年，又称奇异公司，NYSE：GE），
-        </div>
-        <div className={style.item}>
-          是世界上最大的提供技术和服务业务的跨国公司，总部位于美国波士顿。自从托马斯·阿尔瓦·爱迪生创建了通用电气公司以来，GE在公司多元化发展当中逐步成长为出色的跨国公司，业务遍及世界上100多个国家，拥有员工315,000人。 
-        </div>
-        <div className={style.item}>
-           [1]  2016年10月，通用电气公司排2016年全球100大最有价值品牌第十名。
-        </div>
-        <div className={style.item}>
-           [2]  2017年6月1日宣布，在天津空港经济区启用其首个美国以外、服务于多个业务部门的智能制造技术中心。
-        </div>
-        <div className={style.item}>
-           [3]  在2019年7月22日发布的2019年《财富》世界500强排行榜中，排名第48。
-        </div>
-        <div className={style.item}>
-           [4]  2017年6月，《2017年BrandZ最具价值全球品牌100强》公布，通用电气公司排名第19位。
-        </div>
-        <div className={style.item}>
-           [5]  2018年12月18日，世界品牌实验室编制的《2018世界品牌500强》揭晓，通用电气公司排名第14位。
-        </div>
-        <div className={style.item}> [6]  2019年财富世界500强排行第48位。 </div>
-        <div className={style.item}>
-           [7]  2019年10月，Interbrand发布的全球品牌百强榜排名19。
-        </div>
-        <div className={style.item}>
-           [8] 2020年7月，福布斯2020全球品牌价值100强发布，通用电气公司排名第20位。
+          本实用新型公开了一种可移动的骨密度仪，涉及骨密度仪技术领域。
+          <br />
+          本实用新型包括箱体的顶部设置有检测架，检测架的内部开设有第一滑槽和第二滑槽，检测架的内部设置有齿轮，齿轮的一侧设置有第一滑杆，第一滑杆与第一滑槽滑动连接。本实用新型通过齿轮、第一滑杆、第二滑杆、第一握杆和第二握杆的配合使用，可以通过齿轮同时使第一滑杆和第二滑杆移动，且第一滑杆与第二滑杆移动方向相反，进而可以在被检测人员手握第一握杆或者第二握杆时使第一握杆和第二握杆相互靠近或者远离，进而可以通过第一握杆和第二握杆固定被检测人员的手臂，同时还可以适用手臂长度不同的人员进行固定，有效的提高了该专利的适用范围。
         </div>
       </div>
       <div className={csn(style.bottom, "flex a-center")}>
