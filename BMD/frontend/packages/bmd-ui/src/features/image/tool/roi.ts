@@ -1,12 +1,21 @@
-import { ImageRoi } from "@schema/analysis/analysis-roi-schema"
+import {
+  ImageRoi,
+  OrthostaticSpineRoi,
+} from "@schema/analysis/analysis-roi-schema"
 import { RoiDemo } from "./roiDemo"
 import { match } from "ts-pattern"
 import { mat3, mat4, vec2 } from "gl-matrix"
 import { RoiLeftFemur } from "./roi-left-femur"
-import { Entity2d, EntityName, RoiLeftFemurBase } from "./entity2d"
+import {
+  Entity2d,
+  EntityName,
+  RoiLeftFemurBase,
+  RoiOrthostaticBase,
+} from "./entity2d"
 import { Box, BoxCenterSize, boxPoints } from "../geometry2d/box"
 import { LeftFemurRoi } from "@schema/analysis/analysis-roi-schema"
 import { Measureline } from "./measureline"
+import { RoiOrthostatic } from "@features/image/tool/roi-orthostatic-spine.ts"
 
 type V2 = { X: number; Y: number }
 
@@ -73,6 +82,7 @@ export const vec2ApplyMat3 = (m: mat3) => (v: vec2) =>
 export const roiToEntity = (roi: ImageRoi): Entity2d => {
   return match(roi)
     .with({ Kind: "left-femur-roi" }, leftFemurRoiToEntity)
+    .with({ Kind: "orthostatic-spine-roi" }, orthostaticSpineRoiToEntity)
     .otherwise(() => defaultEntity)
 
   // .with({ Kind: "atypical-femur-roi" }, (r) => {})
@@ -148,4 +158,16 @@ export const leftFemurRoiToEntity = (r: LeftFemurRoi) => {
   }
 
   return new RoiLeftFemur(base, r.RoiId)
+}
+export const orthostaticSpineRoiToEntity = (r: OrthostaticSpineRoi) => {
+  const base: RoiOrthostaticBase = {
+    name: EntityName.roiOrthostatic,
+    spines: r.SpineLines.map((curr) => ({
+      point1: toVec2(curr.L1),
+      point2: toVec2(curr.L2),
+      modelMatrix: mat3.create(),
+    })),
+  }
+
+  return new RoiOrthostatic(base, r.RoiId)
 }

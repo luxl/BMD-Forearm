@@ -53,7 +53,7 @@ export interface RoiLeftFemurBase {
 
 export interface RoiOrthostaticBase {
   name: EntityName.roiOrthostatic
-  spines: { point1: vec2; point2: vec2 }[]
+  spines: { point1: vec2; point2: vec2; modelMatrix: mat3 }[]
 }
 export interface FovBase {
   name: EntityName.fov
@@ -126,6 +126,7 @@ export type EntitylBase =
   | PolyBase
   | RoiDemoBase
   | RoiLeftFemurBase
+  | RoiOrthostaticBase
 
 export const rotate = (current: vec2, last: vec2, rotationPoint: vec2) => {
   const current_beam = vec2.clone(current)

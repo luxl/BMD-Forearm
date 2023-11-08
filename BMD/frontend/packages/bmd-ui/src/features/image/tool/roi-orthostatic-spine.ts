@@ -8,47 +8,17 @@ import { Drag } from "../geometry2d/drag"
 import {
   DrawingState,
   Entity2d,
-  MeasurelineBase,
-  RoiLeftFemurBase,
   defaultColor,
-  projection,
   rotate,
+  RoiOrthostaticBase,
 } from "./entity2d"
-import {
-  BoxDiagonal,
-  boxPoints,
-  boxToCenterSize,
-  boxToDiagonal,
-  modifyBoxModelMatrix,
-} from "../geometry2d/box"
-import { optic } from "optics-ts"
+
 import { vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
 
-type RoiOrthostaticOtherZone =
-  | "headMove"
-  | "neckMove"
-  | "femoralMove"
-  | "neckRotate"
-  | "femoralRotate"
-  | "femoralPoint1"
-  | "femoralPoint2"
-  | "neckPoint1"
-  | "neckPoint2"
-  | "neckPoint3"
-  | "neckPoint4"
-  | "neckLine12"
-  | "neckLine23"
-  | "neckLine34"
-  | "neckLine41"
-  | "shaftMove"
-  | "shaftPoint1"
-  | "shaftPoint2"
-  | "shaftRotate"
-
-export type RoiOrthostaticZone = RoiOrthostaticOtherZone | GeneralZones
+export type RoiOrthostaticZone = string | GeneralZones
 export class RoiOrthostatic extends Entity2d {
   constructor(
-    public readonly base: RoiLeftFemurBase,
+    public readonly base: RoiOrthostaticBase,
     public readonly id: string,
     public readonly index = 0,
     public readonly modelMatrix: mat3 = mat3.create(),
@@ -59,113 +29,37 @@ export class RoiOrthostatic extends Entity2d {
   ) {
     super(base, id, index, modelMatrix, hovering, editing, drawing, color)
   }
-
   gravitPoint() {
-    const p1 = this.base.editableFemoralShaftCentralLine.point1
-    const p2 = this.base.editableFemoralShaftCentralLine.point2
-    return vec2.multiply(
-      vec2.create(),
-      vec2.fromValues(0.5, 0.5),
-      vec2.add(vec2.create(), p1, p2),
-    )
+    return vec2.create()
   }
-
   baseModels(): {
     model: BaseModel
     zone: RoiOrthostaticZone
   }[] {
-    const circle = this.base.editableNeckHead.editableFemoralHeadCircle
-    const box = boxToDiagonal(
-      this.base.editableNeckHead.editableFemoralNeck.box,
-    )
+    const toRotate = (p: vec2, modelMatrix: mat3) =>
+      vec2.transformMat3(vec2.create(), p, modelMatrix)
 
-    const toNeckHead = (p: vec2) =>
-      vec2.transformMat3(
-        vec2.create(),
-        p,
-        this.base.editableNeckHead.modelMatrix,
-      )
-
-    const newBox = modifyBoxModelMatrix((m) =>
-      mat3.mul(mat3.create(), this.base.editableNeckHead.modelMatrix, m),
-    )(box)
-    const bPoints = boxPoints(newBox)
-
-    const femoral = this.base.editableNeckHead.editableFemoralNeckCentralLine
-    const shaft = this.base.editableFemoralShaftCentralLine
-    const isHiden = true
-    return [
-      {
-        model: new Point(
-          toNeckHead(circle.position),
-          { start: 0, end: circle.radius },
-          { start: 0, end: circle.radius },
-        ),
-        zone: "headMove",
-      },
-      {
-        model: newBox,
-        zone: "neckMove",
-      },
-
-      { model: new Point(toNeckHead(femoral.point1)), zone: "femoralPoint1" },
-      { model: new Point(toNeckHead(femoral.point2)), zone: "femoralPoint2" },
-      {
-        model: getPointRotation(
-          toNeckHead(femoral.point1),
-          toNeckHead(femoral.point2),
-        ),
-        zone: "femoralRotate",
-      },
-      {
-        model: getPointRotation(
-          toNeckHead(femoral.point2),
-          toNeckHead(femoral.point1),
-        ),
-        zone: "femoralRotate",
-      },
-      {
-        model: new Line(toNeckHead(femoral.point1), toNeckHead(femoral.point2)),
-        zone: "femoralMove",
-      },
-
-      { model: new Point(bPoints[0]), zone: "neckPoint1" },
-      { model: new Point(bPoints[1]), zone: "neckPoint2" },
-      { model: new Point(bPoints[2]), zone: "neckPoint3" },
-      { model: new Point(bPoints[3]), zone: "neckPoint4" },
-      {
-        model: getPointRotation(bPoints[0], bPoints[2]),
-        zone: "neckRotate",
-      },
-      {
-        model: getPointRotation(bPoints[1], bPoints[3]),
-        zone: "neckRotate",
-      },
-      {
-        model: getPointRotation(bPoints[2], bPoints[0]),
-        zone: "neckRotate",
-      },
-      {
-        model: getPointRotation(bPoints[3], bPoints[1]),
-        zone: "neckRotate",
-      },
-      { model: new Line(bPoints[0], bPoints[1]), zone: "neckLine12" },
-      { model: new Line(bPoints[1], bPoints[2]), zone: "neckLine23" },
-      { model: new Line(bPoints[2], bPoints[3]), zone: "neckLine34" },
-      { model: new Line(bPoints[3], bPoints[0]), zone: "neckLine41" },
-
-      { model: new Point(shaft.point1), zone: "shaftPoint1" },
-      { model: new Point(shaft.point2), zone: "shaftPoint2" },
-      {
-        model: getPointRotation(shaft.point1, shaft.point2),
-        zone: "shaftRotate",
-      },
-      {
-        model: getPointRotation(shaft.point2, shaft.point1),
-        zone: "shaftRotate",
-      },
-      { model: new Line(shaft.point1, shaft.point2), zone: "shaftMove" },
-    ]
+    const points = this.base.spines
+      .map((v, index) => {
+        const point1 = {
+          model: new Point(toRotate(v.point1, v.modelMatrix)),
+          zone: `point${index * 2 + 1}`,
+        }
+        const point2 = {
+          model: new Point(toRotate(v.point2, v.modelMatrix)),
+          zone: `point${index * 2 + 2}`,
+        }
+        return [point1, point2]
+      })
+      .flat()
+    const lines = this.base.spines.map((v, index) => ({
+      model: new Line(
+        toRotate(v.point1, v.modelMatrix),
+        toRotate(v.point2, v.modelMatrix),
+      ),
+      zone: `line${index + 1}`,
+    }))
+    return [...points, ...lines]
   }
 
   setOptions(o: Partial<RoiOrthostatic>) {
@@ -202,395 +96,79 @@ export class RoiOrthostatic extends Entity2d {
     const last = vec2ApplyInverMat3(this.modelMatrix)(drag.last)
     const delta = vec2.sub(vec2.create(), current, last)
 
-    const neckHeadCurrent = vec2ApplyInverMat3(
-      this.base.editableNeckHead.modelMatrix,
-    )(current)
-    const neckHeadLast = vec2ApplyInverMat3(
-      this.base.editableNeckHead.modelMatrix,
-    )(last)
-    const neckHeadDelta = vec2.sub(vec2.create(), neckHeadCurrent, neckHeadLast)
-
-    const neckBox = this.base.editableNeckHead.editableFemoralNeck.box
-    const femoral = this.base.editableNeckHead.editableFemoralNeckCentralLine
-    const femoralLline = vec2.sub(vec2.create(), femoral.point2, femoral.point1)
-    const shaft = this.base.editableFemoralShaftCentralLine
-    const neckBoxDiagnal = boxToDiagonal(neckBox)
-    
-    const neckCurrent = vec2ApplyInverMat3(neckBox.modelMatrix)(neckHeadCurrent)
-    const neckLast = vec2ApplyInverMat3(neckBox.modelMatrix)(neckHeadLast)
-    const neckDelta = vec2.sub(vec2.create(), neckCurrent, neckLast)
-
     return match(hotZone)
-      .with("femoralMove", () => {
-        const modelMatrix = mat3.translate(
-          mat3.create(),
-          this.base.editableNeckHead.modelMatrix,
-          neckHeadDelta,
-        )
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableNeckHead: { ...this.base.editableNeckHead, modelMatrix },
-          },
-        })
-      })
-      .with("neckMove", () => {
-        const boxModelMatrix = mat3.translate(
-          mat3.create(),
-          neckBox.modelMatrix,
-          neckDelta,
-        )
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableNeckHead: {
-              ...this.base.editableNeckHead,
-              editableFemoralNeck: {
-                ...this.base.editableNeckHead.editableFemoralNeck,
-                box: modifyBoxModelMatrix((m) => boxModelMatrix)(neckBox),
-              },
-            },
-          },
-        })
-      })
-      .with("headMove", () => {
-        // const normal = vec2.normalize(vec2.create(), femoralLline)
-        // const angle = vec2.angle(neckHeadDelta, femoralLline)
-        // const length = vec2.length(neckHeadDelta) * Math.cos(angle)
-        // const d = vec2.scale(vec2.create(), normal, length)
-        const d = projection(femoralLline, neckHeadDelta)
-        const position = vec2.add(
-          vec2.create(),
-          this.base.editableNeckHead.editableFemoralHeadCircle.position,
-          d,
-        )
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableNeckHead: {
-              ...this.base.editableNeckHead,
-              editableFemoralHeadCircle: {
-                ...this.base.editableNeckHead.editableFemoralHeadCircle,
-                position,
-              },
-            },
-          },
-        })
-      })
-      .with("neckRotate", () => {
-        const b = boxToCenterSize(neckBox)
-        // const r = rotate(neckCurrent, neckLast, b.center)
-        const rotationPoint = vec2ApplyMat3(b.modelMatrix)(b.center)
-        const r = rotate(neckHeadCurrent, neckHeadLast, rotationPoint)
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableNeckHead: {
-              ...this.base.editableNeckHead,
-              modelMatrix: mat3.mul(
-                mat3.create(),
-                this.base.editableNeckHead.modelMatrix,
-                r,
-              ),
-            },
-          },
-        })
+      .with(
+        P.when((s) => s.slice(0, 4) === "line"),
+        () => {
+          const index = parseInt(
+            (hotZone.match(/\d+/g)?.map(Number) || []).join(""),
+          )
+          const points = this.base.spines.slice()
+          const pointsIndex = points[index - 1]!
+          //
+          // const currentLine = vec2ApplyInverMat3(pointsIndex.modelMatrix)(
+          //   vec2.fromValues(0, current[1]),
+          // )
+          // const lastLine = vec2ApplyInverMat3(pointsIndex.modelMatrix)(
+          //   vec2.fromValues(0, last[1]),
+          // )
+          // const delta = vec2.sub(vec2.create(), currentLine, lastLine)
+          // pointsIndex.point1 = vec2.add(
+          //   vec2.create(),
+          //   pointsIndex.point1!,
+          //   delta,
+          // )
+          // pointsIndex.point2 = vec2.add(
+          //   vec2.create(),
+          //   pointsIndex.point2!,
+          //   delta,
+          // )
 
-        // return this.setOptions({
-        //   base: {
-        //     ...this.base,
-        //     editableNeckHead: {
-        //       ...this.base.editableNeckHead,
-        //       editableFemoralNeck: {
-        //         ...this.base.editableNeckHead.editableFemoralNeck,
-        //         box: modifyBoxModelMatrix((m) =>
-        //           mat3.multiply(mat3.create(), m, r),
-        //         )(b),
-        //       },
-        //     },
-        //   },
-        // })
-        // const b = boxToCenterSize(neckBox)
-        // const r = rotate(neckCurrent, neckLast, b.center)
-        // const modelMatrix = mat3.mul(
-        //   mat3.create(),
-        //   this.base.editableNeckHead.modelMatrix,
-        //   r,
-        // )
-        // return this.setOptions({
-        //   base: {
-        //     ...this.base,
-        //     editableNeckHead: { ...this.base.editableNeckHead, modelMatrix },
-        //   },
-        // })
-      })
-      .with("femoralRotate", () => {
-        const rotationPoint = vec2.fromValues(
-          (femoral.point1[0] + femoral.point2[0]) * 0.5,
-          (femoral.point1[1] + femoral.point2[1]) * 0.5,
-        )
-        const r = rotate(neckHeadCurrent, neckHeadLast, rotationPoint)
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableNeckHead: {
-              ...this.base.editableNeckHead,
-              modelMatrix: mat3.mul(
-                mat3.create(),
-                this.base.editableNeckHead.modelMatrix,
-                r,
-              ),
-            },
-          },
-        })
-      })
-      .with("femoralPoint1", () => {
-        const d = projection(femoralLline, neckHeadDelta)
+          pointsIndex.modelMatrix = mat3.mul(
+            mat3.create(),
+            mat3.fromTranslation(mat3.create(), vec2.fromValues(0, delta[1])),
+            pointsIndex.modelMatrix,
+          )
 
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableNeckHead: {
-              ...this.base.editableNeckHead,
-              editableFemoralNeckCentralLine: {
-                ...this.base.editableNeckHead.editableFemoralNeckCentralLine,
-                point1: vec2.add(vec2.create(), femoral.point1, d),
-              },
+          return this.setOptions({
+            base: {
+              ...this.base,
+              spines: points,
             },
-          },
-        })
-      })
-      .with("femoralPoint2", () => {
-        const d = projection(femoralLline, neckHeadDelta)
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableNeckHead: {
-              ...this.base.editableNeckHead,
-              editableFemoralNeckCentralLine: {
-                ...this.base.editableNeckHead.editableFemoralNeckCentralLine,
-                point2: vec2.add(vec2.create(), femoral.point2, d),
-              },
-            },
-          },
-        })
-      })
-      .with("neckPoint1", () => {
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableNeckHead: {
-              ...this.base.editableNeckHead,
-              editableFemoralNeck: {
-                box: new BoxDiagonal(
-                  vec2.add(vec2.create(), neckBoxDiagnal.leftTop, neckDelta),
-                  neckBoxDiagnal.rightBottom,
-                  neckBoxDiagnal.modelMatrix,
-                ),
-              },
-            },
-          },
-        })
-      })
-      .with("neckPoint2", () => {
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableNeckHead: {
-              ...this.base.editableNeckHead,
-              editableFemoralNeck: {
-                box: new BoxDiagonal(
-                  vec2.fromValues(
-                    neckBoxDiagnal.leftTop[0],
-                    neckBoxDiagnal.leftTop[1] + neckDelta[1],
-                  ),
-                  vec2.fromValues(
-                    neckBoxDiagnal.rightBottom[0] + neckDelta[0],
-                    neckBoxDiagnal.rightBottom[1],
-                  ),
-                  neckBoxDiagnal.modelMatrix,
-                ),
-              },
-            },
-          },
-        })
-      })
-      .with("neckPoint3", () => {
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableNeckHead: {
-              ...this.base.editableNeckHead,
-              editableFemoralNeck: {
-                box: new BoxDiagonal(
-                  neckBoxDiagnal.leftTop,
-                  vec2.add(
-                    vec2.create(),
-                    neckBoxDiagnal.rightBottom,
-                    neckDelta,
-                  ),
-                  neckBoxDiagnal.modelMatrix,
-                ),
-              },
-            },
-          },
-        })
-      })
-      .with("neckPoint4", () => {
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableNeckHead: {
-              ...this.base.editableNeckHead,
-              editableFemoralNeck: {
-                box: new BoxDiagonal(
-                  vec2.fromValues(
-                    neckBoxDiagnal.leftTop[0] + neckDelta[0],
-                    neckBoxDiagnal.leftTop[1],
-                  ),
-                  vec2.fromValues(
-                    neckBoxDiagnal.rightBottom[0],
-                    neckBoxDiagnal.rightBottom[1] + neckDelta[1],
-                  ),
-                  neckBoxDiagnal.modelMatrix,
-                ),
-              },
-            },
-          },
-        })
-      })
-      .with("neckLine12", () => {
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableNeckHead: {
-              ...this.base.editableNeckHead,
-              editableFemoralNeck: {
-                box: new BoxDiagonal(
-                  vec2.fromValues(
-                    neckBoxDiagnal.leftTop[0],
-                    neckBoxDiagnal.leftTop[1] + neckDelta[1],
-                  ),
-                  neckBoxDiagnal.rightBottom,
-                  neckBoxDiagnal.modelMatrix,
-                ),
-              },
-            },
-          },
-        })
-      })
-      .with("neckLine23", () => {
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableNeckHead: {
-              ...this.base.editableNeckHead,
-              editableFemoralNeck: {
-                box: new BoxDiagonal(
-                  neckBoxDiagnal.leftTop,
-                  vec2.fromValues(
-                    neckBoxDiagnal.rightBottom[0] + neckDelta[0],
-                    neckBoxDiagnal.rightBottom[1],
-                  ),
-                  neckBoxDiagnal.modelMatrix,
-                ),
-              },
-            },
-          },
-        })
-      })
-      .with("neckLine34", () => {
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableNeckHead: {
-              ...this.base.editableNeckHead,
-              editableFemoralNeck: {
-                box: new BoxDiagonal(
-                  neckBoxDiagnal.leftTop,
-                  vec2.fromValues(
-                    neckBoxDiagnal.rightBottom[0],
-                    neckBoxDiagnal.rightBottom[1] + neckDelta[1],
-                  ),
-                  neckBoxDiagnal.modelMatrix,
-                ),
-              },
-            },
-          },
-        })
-      })
-      .with("neckLine41", () => {
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableNeckHead: {
-              ...this.base.editableNeckHead,
-              editableFemoralNeck: {
-                box: new BoxDiagonal(
-                  vec2.fromValues(
-                    neckBoxDiagnal.leftTop[0] + neckDelta[0],
-                    neckBoxDiagnal.leftTop[1],
-                  ),
-                  neckBoxDiagnal.rightBottom,
-                  neckBoxDiagnal.modelMatrix,
-                ),
-              },
-            },
-          },
-        })
-      })
+          })
+        },
+      )
+      .with(
+        P.when((s) => s.slice(0, 5) === "point"),
+        () => {
+          const index = parseInt(
+            (hotZone.match(/\d+/g)?.map(Number) || []).join(""),
+          )
+          const points = this.base.spines.slice()
+          const currIndexPoint = points[Math.round(index / 2) - 1]!
 
-      .with("shaftPoint1", () => {
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableFemoralShaftCentralLine: {
-              ...this.base.editableFemoralShaftCentralLine,
-              point1: current,
+          const rotationPoint = vec2.fromValues(
+            (currIndexPoint.point1[0] + currIndexPoint.point2[0]) * 0.5,
+            (currIndexPoint.point1[1] + currIndexPoint.point2[1]) * 0.5,
+          )
+
+          const curr = vec2ApplyInverMat3(currIndexPoint.modelMatrix)(current)
+          const la = vec2ApplyInverMat3(currIndexPoint.modelMatrix)(last)
+          const r = rotate(curr, la, rotationPoint)
+          currIndexPoint.modelMatrix = mat3.mul(
+            mat3.create(),
+            currIndexPoint.modelMatrix,
+            r,
+          )
+          return this.setOptions({
+            base: {
+              ...this.base,
+              spines: points,
             },
-          },
-        })
-      })
-      .with("shaftPoint2", () => {
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableFemoralShaftCentralLine: {
-              ...this.base.editableFemoralShaftCentralLine,
-              point2: current,
-            },
-          },
-        })
-      })
-      .with("shaftRotate", () => {
-        const rotationPoint = vec2.fromValues(
-          (shaft.point1[0] + shaft.point2[0]) * 0.5,
-          (shaft.point1[1] + shaft.point2[1]) * 0.5,
-        )
-        const r = rotate(current, last, rotationPoint)
-        const point1 = vec2ApplyMat3(r)(shaft.point1)
-        const point2 = vec2ApplyMat3(r)(shaft.point2)
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableFemoralShaftCentralLine: { point1, point2 },
-          },
-        })
-      })
-      .with("shaftMove", () => {
-        const point1 = vec2.add(vec2.create(), shaft.point1, delta)
-        const point2 = vec2.add(vec2.create(), shaft.point2, delta)
-        return this.setOptions({
-          base: {
-            ...this.base,
-            editableFemoralShaftCentralLine: { point1, point2 },
-          },
-        })
-      })
-      .with("move", () => this.editOnMoveOnMove(drag))
-      .with("rotate", () => this.editOnRotationOnMove(drag))
-      .with(P.union("none", "scale"), () => this as RoiOrthostatic)
-      .otherwise(() => this)
+          })
+        },
+      )
+      .otherwise(() => this as RoiOrthostatic)
   }
   drawingStates(): DrawingState[] {
     return ["complete", 0]
