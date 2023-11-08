@@ -432,6 +432,7 @@ export const doubleEnergyImageToImageState = (
   const buffer = d.BmdImage.ImageData
   const meta = parseToImageMeta(d)
   const modality = "ct"
+  console.log(d)
   return { meta, buffer, modality }
 }
 

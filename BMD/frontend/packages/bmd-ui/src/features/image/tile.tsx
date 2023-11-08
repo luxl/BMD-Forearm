@@ -102,7 +102,7 @@ import { RoiDemo } from "./tool/roiDemo"
 import { BoxCenterSize } from "./geometry2d/box"
 import { Measureline } from "./tool/measureline"
 import { createContiuouseDrag, createSingleDrag } from "./geometry2d/drag"
-import { roiToEntity } from "./tool/roi"
+import { roiToEntity, world2ToWorld3, world3ToWorld2 } from "./tool/roi"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -128,9 +128,6 @@ const colormapUrl = (name: ColorMapType) => {
   const u = colorize.find((c) => c.name === name)!.url
   return u!
 }
-
-const world2ToWorld3 = (w2: vec2) => vec3.fromValues(w2[0], 800, w2[1])
-const world3ToWorld2 = (w3: vec3) => vec2.fromValues(w3[0], w3[2])
 
 const fovPoints = [
   vec3.fromValues(-0.5, 0, -0.5),
@@ -325,12 +322,14 @@ export const TileComponent = ({
     O.fold(
       currentRoi,
       (r) => {
-        const roi = roiToEntity(r.ImageRoi)
-        setTools2((ts) => ({ ...ts, [roi.id]: roi }))
+        if (image) {
+          const roi = roiToEntity(r.ImageRoi, image.meta)
+          setTools2((ts) => ({ ...ts, [roi.id]: roi }))
+        }
       },
       () => {},
     )
-  }, [currentRoi])
+  }, [currentRoi, image])
 
   useEffect(() => {
     console.log("roi", roi, currentRoi)
