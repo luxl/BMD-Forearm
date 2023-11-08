@@ -73,6 +73,7 @@ export class RoiLeftFemur extends Entity2d {
   baseModels(): {
     model: BaseModel
     zone: RoiLeftFemurZone
+    isHiden: boolean
   }[] {
     const circle = this.base.editableNeckHead.editableFemoralHeadCircle
     const box = boxToDiagonal(
@@ -93,7 +94,8 @@ export class RoiLeftFemur extends Entity2d {
 
     const femoral = this.base.editableNeckHead.editableFemoralNeckCentralLine
     const shaft = this.base.editableFemoralShaftCentralLine
-    const isHiden = true
+    const shown = false
+    const hiden = true
     return [
       {
         model: new Point(
@@ -102,20 +104,31 @@ export class RoiLeftFemur extends Entity2d {
           { start: 0, end: circle.radius },
         ),
         zone: "headMove",
+        isHiden: shown,
       },
       {
         model: newBox,
         zone: "neckMove",
+        isHiden: shown,
       },
 
-      { model: new Point(toNeckHead(femoral.point1)), zone: "femoralPoint1" },
-      { model: new Point(toNeckHead(femoral.point2)), zone: "femoralPoint2" },
+      {
+        model: new Point(toNeckHead(femoral.point1)),
+        zone: "femoralPoint1",
+        isHiden: hiden,
+      },
+      {
+        model: new Point(toNeckHead(femoral.point2)),
+        zone: "femoralPoint2",
+        isHiden: hiden,
+      },
       {
         model: getPointRotation(
           toNeckHead(femoral.point1),
           toNeckHead(femoral.point2),
         ),
         zone: "femoralRotate",
+        isHiden: hiden,
       },
       {
         model: getPointRotation(
@@ -123,48 +136,76 @@ export class RoiLeftFemur extends Entity2d {
           toNeckHead(femoral.point1),
         ),
         zone: "femoralRotate",
+        isHiden: hiden,
       },
       {
         model: new Line(toNeckHead(femoral.point1), toNeckHead(femoral.point2)),
         zone: "femoralMove",
+        isHiden: shown,
       },
 
-      { model: new Point(bPoints[0]), zone: "neckPoint1" },
-      { model: new Point(bPoints[1]), zone: "neckPoint2" },
-      { model: new Point(bPoints[2]), zone: "neckPoint3" },
-      { model: new Point(bPoints[3]), zone: "neckPoint4" },
+      { model: new Point(bPoints[0]), zone: "neckPoint1", isHiden: hiden },
+      { model: new Point(bPoints[1]), zone: "neckPoint2", isHiden: hiden },
+      { model: new Point(bPoints[2]), zone: "neckPoint3", isHiden: hiden },
+      { model: new Point(bPoints[3]), zone: "neckPoint4", isHiden: hiden },
       {
         model: getPointRotation(bPoints[0], bPoints[2]),
         zone: "neckRotate",
+        isHiden: hiden,
       },
       {
         model: getPointRotation(bPoints[1], bPoints[3]),
         zone: "neckRotate",
+        isHiden: hiden,
       },
       {
         model: getPointRotation(bPoints[2], bPoints[0]),
         zone: "neckRotate",
+        isHiden: hiden,
       },
       {
         model: getPointRotation(bPoints[3], bPoints[1]),
         zone: "neckRotate",
+        isHiden: hiden,
       },
-      { model: new Line(bPoints[0], bPoints[1]), zone: "neckLine12" },
-      { model: new Line(bPoints[1], bPoints[2]), zone: "neckLine23" },
-      { model: new Line(bPoints[2], bPoints[3]), zone: "neckLine34" },
-      { model: new Line(bPoints[3], bPoints[0]), zone: "neckLine41" },
+      {
+        model: new Line(bPoints[0], bPoints[1]),
+        zone: "neckLine12",
+        isHiden: hiden,
+      },
+      {
+        model: new Line(bPoints[1], bPoints[2]),
+        zone: "neckLine23",
+        isHiden: hiden,
+      },
+      {
+        model: new Line(bPoints[2], bPoints[3]),
+        zone: "neckLine34",
+        isHiden: hiden,
+      },
+      {
+        model: new Line(bPoints[3], bPoints[0]),
+        zone: "neckLine41",
+        isHiden: hiden,
+      },
 
-      { model: new Point(shaft.point1), zone: "shaftPoint1" },
-      { model: new Point(shaft.point2), zone: "shaftPoint2" },
+      { model: new Point(shaft.point1), zone: "shaftPoint1", isHiden: hiden },
+      { model: new Point(shaft.point2), zone: "shaftPoint2", isHiden: hiden },
       {
         model: getPointRotation(shaft.point1, shaft.point2),
         zone: "shaftRotate",
+        isHiden: hiden,
       },
       {
         model: getPointRotation(shaft.point2, shaft.point1),
         zone: "shaftRotate",
+        isHiden: hiden,
       },
-      { model: new Line(shaft.point1, shaft.point2), zone: "shaftMove" },
+      {
+        model: new Line(shaft.point1, shaft.point2),
+        zone: "shaftMove",
+        isHiden: shown,
+      },
     ]
   }
 
@@ -215,7 +256,7 @@ export class RoiLeftFemur extends Entity2d {
     const femoralLline = vec2.sub(vec2.create(), femoral.point2, femoral.point1)
     const shaft = this.base.editableFemoralShaftCentralLine
     const neckBoxDiagnal = boxToDiagonal(neckBox)
-    
+
     const neckCurrent = vec2ApplyInverMat3(neckBox.modelMatrix)(neckHeadCurrent)
     const neckLast = vec2ApplyInverMat3(neckBox.modelMatrix)(neckHeadLast)
     const neckDelta = vec2.sub(vec2.create(), neckCurrent, neckLast)

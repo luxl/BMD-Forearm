@@ -420,6 +420,7 @@ export const Analysis: FC<{
           .then((img) => {
             try {
               const t = doubleEnergyImageToImageState(unpack(img))
+              console.log('t',t,img,unpack(img))
               setImages((prev) => pipe(prev, D.set(scanId, t)))
             } catch (e) {
               console.error("parse double energy failed", e)
