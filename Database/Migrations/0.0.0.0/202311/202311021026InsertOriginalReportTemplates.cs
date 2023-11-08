@@ -10,7 +10,7 @@ namespace Database.Migrations._0._0._0._0._202311
     [Migration(202311021026)]
     public class _202311021026InsertOriginalReportTemplates : Migration
     {
-        private readonly string defTemplate = "{\"hospital_name\":\"\",\"report_name\":\"\",\"patient_detail\":{\"id\":true,\"name\":true,\"sex\":true,\"race\":true,\"age\":true,\"birthday\":true,\"check_parts\":true,\"risk_factors\":true},\"reports\":[],\"remark\":true,\"remarkDesc\":\"\",\"images\":true,\"echarts\":true}";
+        private readonly string defTemplate = "{\"is_original\":true,\"hospital_name\":\"\",\"report_name\":\"\",\"patient_detail\":{\"id\":true,\"name\":true,\"sex\":true,\"race\":true,\"age\":true,\"birthday\":true,\"check_parts\":true,\"risk_factors\":true},\"reports\":[],\"remark\":true,\"remarkDesc\":\"\",\"images\":true,\"echarts\":true}";
 
         private void AddTemplate(Guid protocolId)
         {

@@ -163,7 +163,7 @@ export const Header: FC<{}> = () => {
               selectedKeys: operator?.id ? [operator.id] : [],
               onSelect: (e) => {
                 if (e.key === "add") {
-                  setLocation("/system/add-operate")
+                  setLocation("/system/operate-list")
                 } else if (!e.selectedKeys.includes("logout")) {
                   setOperator({
                     id: e.selectedKeys[0] || "",
