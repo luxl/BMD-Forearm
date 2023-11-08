@@ -548,7 +548,8 @@ const AddReport: FC<{
         }
       })
       .catch((err) => console.log(err))
-  }, [])
+  }, [setTemplateOpen])
+
   const onCancel = () => {
     setAddOpen(false)
     setTemplateOpen(true)
@@ -731,7 +732,7 @@ const AddReport: FC<{
                       prev,
                       D.set(
                         "reports",
-                        prev.reports.map((s) => ({
+                        prev.reports?.map((s) => ({
                           type: s.type,
                           image: !s.image,
                           echarts: s.echarts,
@@ -773,7 +774,7 @@ const AddReport: FC<{
                       prev,
                       D.set(
                         "reports",
-                        prev.reports.map((s) => ({
+                        prev.reports?.map((s) => ({
                           type: s.type,
                           image: s.image,
                           echarts: !s.echarts,

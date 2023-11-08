@@ -151,6 +151,7 @@ export const PrintHasTZ: FC<{
                     className={csn(
                       notTz ? style.echarts : "hidden",
                       template?.echarts ? "" : "hidden",
+                      v.scanType === "FullBody" ? "hidden" : "",
                     )}
                   >
                     <ReportCharts

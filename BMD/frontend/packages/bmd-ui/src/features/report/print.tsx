@@ -18,6 +18,7 @@ import {
 } from "@atoms/system/system-atom"
 import { match } from "ts-pattern"
 import { systemApiClient } from "@api/system-api"
+import { PrintOriginal } from "./print-original"
 
 export const ReportTemplate: FC<{
   loading: boolean
@@ -79,14 +80,21 @@ export const ReportTemplate: FC<{
   }, [protocolId])
 
   const isShowMoreFour = useMemo(() => {
-    if (template.is_original) return true
     return pipe(
       currentStudyInfo?.protocols,
       O.flatMap((s) => s.flatMap((v) => v.scans)),
       O.flatMap(A.length),
       (s) => (s && s > 4 ? true : false),
     )
-  }, [currentStudyInfo])
+  }, [currentStudyInfo, template.is_original])
+
+  const isShowOriginal = useMemo(() => {
+    if (template.is_original) {
+      return true
+    } else {
+      return false
+    }
+  }, [currentStudyInfo, template.is_original])
 
   const isHasTz = useMemo(() => {
     let list = pipe(
@@ -115,7 +123,9 @@ export const ReportTemplate: FC<{
   return (
     <Spin className={style.spin} size="large" tip="Loading" spinning={loading}>
       <div className={style.reportTemplate} ref={printRef}>
-        {isShowMoreFour ? (
+        {isShowOriginal ? (
+          <PrintOriginal params={params} />
+        ) : isShowMoreFour ? (
           <PrintOther params={params} />
         ) : (
           <>

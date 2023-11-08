@@ -730,10 +730,15 @@
 }
 .other {
   .contentBox {
-    min-height: calc(112.3rem - 4rem);
+    min-height: calc(112.3rem - 2rem);
   }
   .result {
     padding-bottom: 0.8rem;
+  }
+  &.original {
+    .result {
+      padding-bottom: 0;
+    }
   }
   .remarkBox {
     position: absolute;
