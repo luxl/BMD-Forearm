@@ -1,13 +1,25 @@
-import { ImageRoi } from "@schema/analysis/analysis-roi-schema"
-import { RoiDemo } from "./roiDemo"
+import {
+  ForearmRoi,
+  ForearmRoiSchema,
+  ImageRoi,
+  LeftFemurRoi,
+  OrthostaticSpineRoi,
+} from "@schema/analysis/analysis-roi-schema"
 import { match } from "ts-pattern"
-import { mat3, mat4, vec2, vec3 } from "gl-matrix"
+import { mat3, vec2, vec3 } from "gl-matrix"
 import { RoiLeftFemur } from "./roi-left-femur"
-import { Entity2d, EntityName, RoiLeftFemurBase } from "./entity2d"
+import {
+  Entity2d,
+  EntityName,
+  RoiForearmBase,
+  RoiLeftFemurBase,
+  RoiOrthostaticBase,
+} from "./entity2d"
 import { Box, BoxCenterSize, boxPoints } from "../geometry2d/box"
-import { LeftFemurRoi } from "@schema/analysis/analysis-roi-schema"
 import { Measureline } from "./measureline"
 import { ImageMeta } from "../base"
+import { RoiOrthostatic } from "@features/image/tool/roi-orthostatic-spine.ts"
+import { RoiForearm } from "@features/image/tool/roi-forearm.ts"
 
 type V2 = { X: number; Y: number }
 
@@ -48,7 +60,6 @@ export const fourPointsToBoxAndMatrix = (rect: {
   mat3.multiply(modelMatrix, translation, rotation)
   mat3.multiply(modelMatrix, modelMatrix, translationInverse)
   const box = new BoxCenterSize(center, size, modelMatrix)
-
   return box
 }
 
@@ -77,6 +88,10 @@ export const vec2ApplyMat3 = (m: mat3) => (v: vec2) =>
 export const roiToEntity = (roi: ImageRoi, meta: ImageMeta): Entity2d => {
   return match(roi)
     .with({ Kind: "left-femur-roi" }, (r) => leftFemurRoiToEntity(r, meta))
+    .with({ Kind: "orthostatic-spine-roi" }, (r) =>
+      orthostaticSpineRoiToEntity(r, meta),
+    )
+    .with({ Kind: "forearm-roi" }, (r) => forearmRoiToEntity(r, meta))
     .otherwise(() => defaultEntity)
 
   // .with({ Kind: "atypical-femur-roi" }, (r) => {})
@@ -163,4 +178,45 @@ export const leftFemurRoiToEntity = (r: LeftFemurRoi, meta: ImageMeta) => {
   }
 
   return new RoiLeftFemur(base, r.RoiId)
+}
+export const orthostaticSpineRoiToEntity = (
+  r: OrthostaticSpineRoi,
+  meta: ImageMeta,
+) => {
+  const toWorld2 = (p: V2) => imageCoordToWorld(toVec2(p), meta)
+
+  const base: RoiOrthostaticBase = {
+    name: EntityName.roiOrthostatic,
+    spines: r.SpineLines.map((curr) => ({
+      point1: toWorld2(curr.L1),
+      point2: toWorld2(curr.L2),
+      modelMatrix: mat3.create(),
+    })),
+  }
+
+  return new RoiOrthostatic(base, r.RoiId)
+}
+
+export const forearmRoiToEntity = (r: ForearmRoi, meta: ImageMeta) => {
+  const udBox = fourPointsToBoxAndMatrix(toPoints(r.Ud))
+  const rectBox = fourPointsToBoxAndMatrix(toPoints(r.Rect33))
+  const toWorld2 = (p: V2) => imageCoordToWorld(toVec2(p), meta)
+  const base: RoiForearmBase = {
+    name: EntityName.forearm,
+    topLine: {
+      point1: toWorld2(r.TopLine.L1),
+      point2: toWorld2(r.TopLine.L2),
+    },
+    ud: udBox,
+    udDividingLine: {
+      point1: toWorld2(r.UdDividingLine.L1),
+      point2: toWorld2(r.UdDividingLine.L2),
+    },
+    rect33: rectBox,
+    rect33DividingLine: {
+      point1: toWorld2(r.Rect33DividingLine.L1),
+      point2: toWorld2(r.Rect33DividingLine.L2),
+    },
+  }
+  return new RoiForearm(base, r.RoiId)
 }

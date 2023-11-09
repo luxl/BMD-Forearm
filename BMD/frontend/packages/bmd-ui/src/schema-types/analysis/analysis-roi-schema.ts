@@ -106,6 +106,7 @@ export const OrthostaticSpineRoiSchema = z
     SpineLines: z.array(StraightLine),
   })
   .extend(_RoiBase.shape)
+export type OrthostaticSpineRoi = z.infer<typeof OrthostaticSpineRoiSchema>
 
 export const RightFemurRoiSchema = z
   .object({
@@ -132,7 +133,7 @@ export const SmallAnimalRoiSchema = z
 export const OrthopedicKneeRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["orthopedic-knee-roi"]),
-    Rect: z.array(Point)
+    Rect: z.array(Point),
   })
   .extend(_RoiBase.shape)
 
@@ -198,6 +199,8 @@ export const ForearmRoiSchema = z
     LOR: z.string(),
   })
   .extend(_RoiBase.shape)
+
+export type ForearmRoi = z.infer<typeof ForearmRoiSchema>
 
 export const BiFemurRoiSchema = z
   .object({
