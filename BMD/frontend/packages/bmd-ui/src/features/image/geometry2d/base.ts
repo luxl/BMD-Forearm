@@ -17,7 +17,7 @@ export type BaseModel = Line | Point | Box
 
 const circleRadius = 10
 const lineWidth = 2
-const generalPointSize = 20
+const generalPointSize = 10
 
 export const isOnModel = (model: BaseModel) => {
   return match(model)
