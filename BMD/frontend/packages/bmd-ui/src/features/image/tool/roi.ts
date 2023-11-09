@@ -40,12 +40,7 @@ export const fourPointsToBoxAndMatrix = (rect: {
   )
   const beam = vec2.sub(vec2.create(), rect.p3, rect.p2)
 
-  const angle = vec2.angle(beam, vec2.fromValues(0, 1)) 
-  console.log(beam, angle, (angle * 180) / Math.PI, rect, center, size)
-  console.log(
-    "angle: ",
-    vec2.angle(vec2.fromValues(0, 0), vec2.fromValues(0.5, 1)),
-  )
+  const angle = vec2.angle(beam, vec2.fromValues(0, 1))
 
   const translation = mat3.fromTranslation(mat3.create(), center)
   const translationInverse = mat3.invert(mat3.create(), translation)

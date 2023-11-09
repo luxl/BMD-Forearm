@@ -305,6 +305,63 @@ export class RoiLeftFemur extends Entity2d {
           this.base.editableNeckHead.editableFemoralHeadCircle.position,
           d,
         )
+        const r = this.base.editableNeckHead.editableFemoralHeadCircle.radius
+        const angle = vec2.angle(femoralLline, vec2.fromValues(0, 1))
+        // const xRange =
+        //   femoral.point1[0] < femoral.point2[0]
+        //     ? {
+        //         start: vec2.add(
+        //           vec2.create(),
+        //           femoral.point1,
+        //           vec2.fromValues(r * Math.cos(angle), r * Math.sin(angle)),
+        //         ),
+        //         end: vec2.sub(
+        //           vec2.create(),
+        //           femoral.point2,
+        //           vec2.fromValues(r * Math.cos(angle), r * Math.sin(angle)),
+        //         ),
+        //       }
+        //     : {
+        //         start: vec2.add(
+        //           vec2.create(),
+        //           femoral.point2,
+        //           vec2.fromValues(r * Math.cos(angle), r * Math.sin(angle)),
+        //         ),
+        //         end: vec2.sub(
+        //           vec2.create(),
+        //           femoral.point1,
+        //           vec2.fromValues(r * Math.cos(angle), r * Math.sin(angle)),
+        //         ),
+        //       }
+
+        const xRange =
+          femoral.point1[0] < femoral.point2[0]
+            ? {
+                start: femoral.point1,
+                end: femoral.point2,
+              }
+            : {
+                start: femoral.point2,
+                end: femoral.point1,
+              }
+        // const yRange =
+        //   femoral.point1[1] < femoral.point2[1]
+        //     ? {
+        //         start: femoral.point1[1] + r * Math.sin(angle),
+        //         end: femoral.point2[1] - r * Math.sin(angle),
+        //       }
+        //     : {
+        //         start: femoral.point2[1] + r * Math.sin(angle),
+        //         end: femoral.point1[1] - r * Math.sin(angle),
+        //       }
+        //
+        const p =
+          position[0] < xRange.start[0]
+            ? xRange.start
+            : position[0] > xRange.end[0]
+            ? xRange.end
+            : position
+
         return this.setOptions({
           base: {
             ...this.base,
@@ -312,7 +369,7 @@ export class RoiLeftFemur extends Entity2d {
               ...this.base.editableNeckHead,
               editableFemoralHeadCircle: {
                 ...this.base.editableNeckHead.editableFemoralHeadCircle,
-                position,
+                position: p,
               },
             },
           },
