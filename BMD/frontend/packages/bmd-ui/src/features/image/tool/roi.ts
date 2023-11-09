@@ -41,16 +41,18 @@ export const fourPointsToBoxAndMatrix = (rect: {
   p3: vec2
   p4: vec2
 }): Box => {
+  console.log(rect)
   const center = vec2.fromValues(
     (rect.p1[0] + rect.p2[0] + rect.p3[0] + rect.p4[0]) * 0.25,
     (rect.p1[1] + rect.p2[1] + rect.p3[1] + rect.p4[1]) * 0.25,
   )
   const size = vec2.fromValues(
-    vec2.distance(rect.p2, rect.p3),
     vec2.distance(rect.p1, rect.p2),
+    vec2.distance(rect.p2, rect.p3),
   )
+  const beam = vec2.sub(vec2.create(), rect.p3, rect.p2)
 
-  const angle = vec2.angle(rect.p2, rect.p3)
+  const angle = vec2.angle(beam, vec2.fromValues(0, 1))
 
   const translation = mat3.fromTranslation(mat3.create(), center)
   const translationInverse = mat3.invert(mat3.create(), translation)
@@ -121,7 +123,15 @@ export const imageCoordToWorld = (i: vec2, meta: ImageMeta) => {
   return world3ToWorld2(result)
 }
 export const leftFemurRoiToEntity = (r: LeftFemurRoi, meta: ImageMeta) => {
-  const box = fourPointsToBoxAndMatrix(toPoints(r.EditableFemoralNeck))
+  const points = toPoints(r.EditableFemoralNeck)
+  const x = (points: { p1: vec2; p2: vec2; p3: vec2; p4: vec2 }) => ({
+    p1: imageCoordToWorld(points.p1, meta),
+    p2: imageCoordToWorld(points.p2, meta),
+    p3: imageCoordToWorld(points.p3, meta),
+    p4: imageCoordToWorld(points.p4, meta),
+  })
+  const box = fourPointsToBoxAndMatrix(x(points))
+
   const toWorld2 = (p: V2) => imageCoordToWorld(toVec2(p), meta)
   const base: RoiLeftFemurBase = {
     name: EntityName.roiLeftFemur,
