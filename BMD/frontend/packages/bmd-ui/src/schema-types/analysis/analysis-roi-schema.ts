@@ -200,6 +200,8 @@ export const ForearmRoiSchema = z
   })
   .extend(_RoiBase.shape)
 
+export type ForearmRoi = z.infer<typeof ForearmRoiSchema>
+
 export const BiFemurRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["biFemur-roi"]),

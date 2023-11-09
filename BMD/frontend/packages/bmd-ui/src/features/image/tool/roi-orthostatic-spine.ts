@@ -35,6 +35,7 @@ export class RoiOrthostatic extends Entity2d {
   baseModels(): {
     model: BaseModel
     zone: RoiOrthostaticZone
+    isHiden?: boolean
   }[] {
     const toRotate = (p: vec2, modelMatrix: mat3) =>
       vec2.transformMat3(vec2.create(), p, modelMatrix)
@@ -44,10 +45,12 @@ export class RoiOrthostatic extends Entity2d {
         const point1 = {
           model: new Point(toRotate(v.point1, v.modelMatrix)),
           zone: `point${index * 2 + 1}`,
+          isHiden: true,
         }
         const point2 = {
           model: new Point(toRotate(v.point2, v.modelMatrix)),
           zone: `point${index * 2 + 2}`,
+          isHiden: true,
         }
         return [point1, point2]
       })
