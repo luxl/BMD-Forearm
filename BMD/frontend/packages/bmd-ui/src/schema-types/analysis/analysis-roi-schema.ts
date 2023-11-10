@@ -136,6 +136,7 @@ export const OrthopedicKneeRoiSchema = z
     Rect: z.array(Point),
   })
   .extend(_RoiBase.shape)
+export type OrthopedicKneeRoi = z.infer<typeof OrthopedicKneeRoiSchema>
 
 export const OrthopedicHipRoiSchema = z
   .object({
@@ -144,6 +145,8 @@ export const OrthopedicHipRoiSchema = z
     EnhancedGruen: z.array(Point),
   })
   .extend(_RoiBase.shape)
+
+export type OrthopedicHipRoi = z.infer<typeof OrthopedicHipRoiSchema>
 
 export const LateralSpineRoiSchema = z
   .object({
