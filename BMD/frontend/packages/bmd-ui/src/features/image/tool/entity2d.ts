@@ -24,6 +24,7 @@ export enum EntityName {
   roiLeftFemur = "roiLeftFemur",
   roiOrthostatic = "roiOrthostatic",
   forearm = "forearm",
+  orthopedicKnee = "orthopedicKnee",
 }
 
 export interface RoiDemoBase {
@@ -73,6 +74,11 @@ export interface RoiForearmBase {
     point1: vec2
     point2: vec2
   }
+}
+
+export interface RoiOrthopedicKneeBase {
+  name: EntityName.orthopedicKnee
+  box: Box
 }
 export interface FovBase {
   name: EntityName.fov
@@ -147,6 +153,7 @@ export type EntitylBase =
   | RoiLeftFemurBase
   | RoiOrthostaticBase
   | RoiForearmBase
+  | RoiOrthopedicKneeBase
 
 export const rotate = (current: vec2, last: vec2, rotationPoint: vec2) => {
   const current_beam = vec2.clone(current)

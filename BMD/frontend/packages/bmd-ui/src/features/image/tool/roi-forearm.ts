@@ -61,52 +61,49 @@ export class RoiForearm extends Entity2d {
 
     const rectPoints = boxPoints(rectBox)
 
+    const isHiden = true
     return [
       {
         model: new Point(this.base.topLine.point1),
         zone: "rotate",
-        isHiden: true,
+        isHiden,
       },
       {
         model: new Point(this.base.topLine.point2),
         zone: "rotate",
-        isHiden: true,
+        isHiden,
       },
       {
         model: new Line(this.base.topLine.point1, this.base.topLine.point2),
         zone: "move",
       },
-      {
-        model: udBox,
-        zone: "udMove",
-      },
+
       { model: new Point(udPoints[0]), zone: "udPoint1", isHiden: true },
       { model: new Point(udPoints[1]), zone: "udPoint2", isHiden: true },
       { model: new Point(udPoints[2]), zone: "udPoint3", isHiden: true },
       { model: new Point(udPoints[3]), zone: "udPoint4", isHiden: true },
-      {
-        model: new Line(udPoints[0], udPoints[1]),
-        zone: "line1",
-      },
+      // {
+      //   model: new Line(udPoints[0], udPoints[1]),
+      //   zone: "line1",
+      // },
       {
         model: new Point(this.base.udDividingLine.point1),
         zone: "udDividingLineP1",
+        isHiden,
       },
       {
         model: new Point(this.base.udDividingLine.point2),
         zone: "udDividingLineP2",
+        isHiden,
       },
       {
         model: new Line(
           this.base.udDividingLine.point1,
           this.base.udDividingLine.point2,
         ),
-        zone: "udDividingLine",
+        zone: "udDividingLineMove",
       },
-      {
-        model: rectBox,
-        zone: "rectBoxMove",
-      },
+
       { model: new Point(rectPoints[0]), zone: "rectBox1", isHiden: true },
       { model: new Point(rectPoints[1]), zone: "rectBox2", isHiden: true },
       { model: new Point(rectPoints[2]), zone: "rectBox3", isHiden: true },
@@ -114,17 +111,28 @@ export class RoiForearm extends Entity2d {
       {
         model: new Point(this.base.rect33DividingLine.point1),
         zone: "rectDividingLineP1",
+        isHiden,
       },
       {
         model: new Point(this.base.rect33DividingLine.point2),
         zone: "rectDividingLineP2",
+        isHiden,
       },
       {
         model: new Line(
           this.base.rect33DividingLine.point1,
           this.base.rect33DividingLine.point2,
         ),
-        zone: "rectDividingLine",
+        zone: "rectDividingLineMove",
+      },
+
+      {
+        model: udBox,
+        zone: "udMove",
+      },
+      {
+        model: rectBox,
+        zone: "rectBoxMove",
       },
     ]
   }
@@ -159,6 +167,7 @@ export class RoiForearm extends Entity2d {
   }
 
   editOnMove(hotZone: RoiForearmZone, drag: Drag): Entity2d {
+    console.log("hotZone", hotZone)
     const current = vec2ApplyInverMat3(this.modelMatrix)(drag.current)
     const last = vec2ApplyInverMat3(this.modelMatrix)(drag.last)
     const delta = vec2.sub(vec2.create(), current, last)
@@ -176,175 +185,324 @@ export class RoiForearm extends Entity2d {
     const rectLast = vec2ApplyInverMat3(this.base.rect33.modelMatrix)(last)
     const rectDelta = vec2.sub(vec2.create(), rectCurrent, rectLast)
 
-    return (
-      match(hotZone)
-        // .with("udMove", () => {
-        //   const newModelMatrix = mat3.mul(
-        //     mat3.create(),
-        //     mat3.fromTranslation(mat3.create(), delta),
-        //     this.base.ud.modelMatrix,
-        //   )
-        //   return this.setOptions({
-        //     base: {
-        //       ...this.base,
-        //       ud: { ...this.base.ud, modelMatrix: newModelMatrix },
-        //     },
-        //   })
-        // })
-        .with("rectBoxMove", () => {
-          const newModelMatrix = mat3.mul(
-            mat3.create(),
-            mat3.fromTranslation(mat3.create(), delta),
-            this.base.rect33.modelMatrix,
-          )
-          return this.setOptions({
-            base: {
-              ...this.base,
-              rect33: { ...this.base.rect33, modelMatrix: newModelMatrix },
-            },
-          })
-        })
-        .with("udPoint1", () => {
-          return this.setOptions({
-            base: {
-              ...this.base,
-              ud: new BoxDiagonal(
-                vec2.add(vec2.create(), udBox.leftTop, udDelta),
-                udBox.rightBottom,
-                udBox.modelMatrix,
+    return match(hotZone)
+      .with("udMove", () => {
+        const newModelMatrix = mat3.mul(
+          mat3.create(),
+          mat3.fromTranslation(mat3.create(), delta),
+          this.base.ud.modelMatrix,
+        )
+        return this.setOptions({
+          base: {
+            ...this.base,
+            ud: modifyBoxModelMatrix((m) => newModelMatrix)(udBox),
+            udDividingLine: {
+              point1: vec2.add(
+                vec2.create(),
+                this.base.udDividingLine.point1,
+                delta,
+              ),
+              point2: vec2.add(
+                vec2.create(),
+                this.base.udDividingLine.point2,
+                delta,
               ),
             },
-          })
+          },
         })
-        .with("udPoint2", () => {
-          return this.setOptions({
-            base: {
-              ...this.base,
-              ud: new BoxDiagonal(
-                vec2.fromValues(
-                  udBox.leftTop[0],
-                  udBox.leftTop[1] + udDelta[1],
-                ),
-                vec2.fromValues(
-                  udBox.rightBottom[0] + udDelta[0],
-                  udBox.rightBottom[1],
-                ),
-                udBox.modelMatrix,
+      })
+      .with("rectBoxMove", () => {
+        const newModelMatrix = mat3.mul(
+          mat3.create(),
+          mat3.fromTranslation(mat3.create(), delta),
+          this.base.rect33.modelMatrix,
+        )
+        return this.setOptions({
+          base: {
+            ...this.base,
+            rect33: modifyBoxModelMatrix((m) => newModelMatrix)(rectBox),
+            rect33DividingLine: {
+              point1: vec2.add(
+                vec2.create(),
+                this.base.rect33DividingLine.point1,
+                delta,
+              ),
+              point2: vec2.add(
+                vec2.create(),
+                this.base.rect33DividingLine.point2,
+                delta,
               ),
             },
-          })
+          },
         })
-        .with("udPoint3", () => {
-          return this.setOptions({
-            base: {
-              ...this.base,
-              ud: new BoxDiagonal(
+      })
+      .with("udPoint1", () => {
+        return this.setOptions({
+          base: {
+            ...this.base,
+            ud: new BoxDiagonal(
+              vec2.add(vec2.create(), udBox.leftTop, udDelta),
+              udBox.rightBottom,
+              udBox.modelMatrix,
+            ),
+            udDividingLine: {
+              point1: vec2.add(
+                vec2.create(),
+                this.base.udDividingLine.point1,
+                vec2.fromValues(0, delta[1]),
+              ),
+              point2: this.base.udDividingLine.point2,
+            },
+          },
+        })
+      })
+      .with("udPoint2", () => {
+        return this.setOptions({
+          base: {
+            ...this.base,
+            ud: new BoxDiagonal(
+              vec2.fromValues(udBox.leftTop[0], udBox.leftTop[1] + udDelta[1]),
+              vec2.fromValues(
+                udBox.rightBottom[0] + udDelta[0],
+                udBox.rightBottom[1],
+              ),
+              udBox.modelMatrix,
+            ),
+            udDividingLine: {
+              point1: vec2.add(
+                vec2.create(),
+                this.base.udDividingLine.point1,
+                vec2.fromValues(0, delta[1]),
+              ),
+              point2: this.base.udDividingLine.point2,
+            },
+          },
+        })
+      })
+      .with("udPoint3", () => {
+        return this.setOptions({
+          base: {
+            ...this.base,
+            ud: new BoxDiagonal(
+              udBox.leftTop,
+              vec2.add(vec2.create(), udBox.rightBottom, udDelta),
+              udBox.modelMatrix,
+            ),
+            udDividingLine: {
+              point1: this.base.udDividingLine.point1,
+              point2: vec2.add(
+                vec2.create(),
+                this.base.udDividingLine.point2,
+                vec2.fromValues(0, delta[1]),
+              ),
+            },
+          },
+        })
+      })
+      .with("udPoint4", () => {
+        return this.setOptions({
+          base: {
+            ...this.base,
+            ud: new BoxDiagonal(
+              vec2.fromValues(udBox.leftTop[0] + udDelta[0], udBox.leftTop[1]),
+              vec2.fromValues(
+                udBox.rightBottom[0],
+                udBox.rightBottom[1] + udDelta[1],
+              ),
+              udBox.modelMatrix,
+            ),
+            udDividingLine: {
+              point1: this.base.udDividingLine.point1,
+              point2: vec2.add(
+                vec2.create(),
+                this.base.udDividingLine.point2,
+                vec2.fromValues(0, delta[1]),
+              ),
+            },
+          },
+        })
+      })
+      .with("rectBox1", () => {
+        return this.setOptions({
+          base: {
+            ...this.base,
+            rect33: new BoxDiagonal(
+              vec2.add(vec2.create(), rectBox.leftTop, rectDelta),
+              rectBox.rightBottom,
+              rectBox.modelMatrix,
+            ),
+            rect33DividingLine: {
+              point1: vec2.add(
+                vec2.create(),
+                this.base.rect33DividingLine.point1,
+                vec2.fromValues(0, delta[1]),
+              ),
+              point2: this.base.rect33DividingLine.point2,
+            },
+          },
+        })
+      })
+      .with("rectBox2", () => {
+        return this.setOptions({
+          base: {
+            ...this.base,
+            rect33: new BoxDiagonal(
+              vec2.fromValues(
+                rectBox.leftTop[0],
+                rectBox.leftTop[1] + rectDelta[1],
+              ),
+              vec2.fromValues(
+                rectBox.rightBottom[0] + rectDelta[0],
+                rectBox.rightBottom[1],
+              ),
+              rectBox.modelMatrix,
+            ),
+            rect33DividingLine: {
+              point1: vec2.add(
+                vec2.create(),
+                this.base.rect33DividingLine.point1,
+                vec2.fromValues(0, delta[1]),
+              ),
+              point2: this.base.rect33DividingLine.point2,
+            },
+          },
+        })
+      })
+      .with("rectBox3", () => {
+        return this.setOptions({
+          base: {
+            ...this.base,
+            rect33: new BoxDiagonal(
+              rectBox.leftTop,
+              vec2.add(vec2.create(), rectBox.rightBottom, rectDelta),
+              rectBox.modelMatrix,
+            ),
+            rect33DividingLine: {
+              point1: this.base.rect33DividingLine.point1,
+              point2: vec2.add(
+                vec2.create(),
+                this.base.rect33DividingLine.point2,
+                vec2.fromValues(0, delta[1]),
+              ),
+            },
+          },
+        })
+      })
+      .with("rectBox4", () => {
+        return this.setOptions({
+          base: {
+            ...this.base,
+            rect33: new BoxDiagonal(
+              vec2.fromValues(
+                rectBox.leftTop[0] + rectDelta[0],
+                rectBox.leftTop[1],
+              ),
+              vec2.fromValues(
+                rectBox.rightBottom[0],
+                rectBox.rightBottom[1] + rectDelta[1],
+              ),
+              rectBox.modelMatrix,
+            ),
+            rect33DividingLine: {
+              point1: this.base.rect33DividingLine.point1,
+              point2: vec2.add(
+                vec2.create(),
+                this.base.rect33DividingLine.point2,
+                vec2.fromValues(0, delta[1]),
+              ),
+            },
+          },
+        })
+      })
+      .with("line1", () => {
+        return this.setOptions({
+          base: {
+            ...this.base,
+            ud: new BoxDiagonal(
+              vec2.add(
+                vec2.create(),
                 udBox.leftTop,
-                vec2.add(vec2.create(), udBox.rightBottom, udDelta),
-                udBox.modelMatrix,
+                vec2.fromValues(0, udDelta[1]),
+              ),
+              udBox.rightBottom,
+              udBox.modelMatrix,
+            ),
+            udDividingLine: {
+              point1: vec2.add(
+                vec2.create(),
+                this.base.udDividingLine.point1,
+                vec2.fromValues(0, delta[1]),
+              ),
+              point2: this.base.udDividingLine.point2,
+            },
+          },
+        })
+      })
+      .with("udDividingLineP2", () => {
+        return this.setOptions({
+          base: {
+            ...this.base,
+            ud: new BoxDiagonal(
+              vec2.fromValues(udBox.leftTop[0] + 0, udBox.leftTop[1]),
+              vec2.fromValues(
+                udBox.rightBottom[0],
+                udBox.rightBottom[1] + udDelta[1],
+              ),
+              udBox.modelMatrix,
+            ),
+            udDividingLine: {
+              point1: this.base.udDividingLine.point1,
+              point2: vec2.add(
+                vec2.create(),
+                this.base.udDividingLine.point2,
+                vec2.fromValues(0, delta[1]),
               ),
             },
-          })
+          },
         })
-        .with("udPoint4", () => {
-          return this.setOptions({
-            base: {
-              ...this.base,
-              ud: new BoxDiagonal(
-                vec2.fromValues(
-                  udBox.leftTop[0] + udDelta[0],
-                  udBox.leftTop[1],
-                ),
-                vec2.fromValues(
-                  udBox.rightBottom[0],
-                  udBox.rightBottom[1] + udDelta[1],
-                ),
-                udBox.modelMatrix,
+      })
+      .with("udDividingLineMove", () => {
+        return this.setOptions({
+          base: {
+            ...this.base,
+            udDividingLine: {
+              point1: vec2.add(
+                vec2.create(),
+                this.base.udDividingLine.point1,
+                vec2.fromValues(delta[0], 0),
+              ),
+              point2: vec2.add(
+                vec2.create(),
+                this.base.udDividingLine.point2,
+                vec2.fromValues(delta[0], 0),
               ),
             },
-          })
+          },
         })
-        .with("rectBox1", () => {
-          return this.setOptions({
-            base: {
-              ...this.base,
-              rect33: new BoxDiagonal(
-                vec2.add(vec2.create(), rectBox.leftTop, rectDelta),
-                rectBox.rightBottom,
-                rectBox.modelMatrix,
+      })
+      .with("rectDividingLineMove", () => {
+        return this.setOptions({
+          base: {
+            ...this.base,
+            rect33DividingLine: {
+              point1: vec2.add(
+                vec2.create(),
+                this.base.rect33DividingLine.point1,
+                vec2.fromValues(delta[0], 0),
+              ),
+              point2: vec2.add(
+                vec2.create(),
+                this.base.rect33DividingLine.point2,
+                vec2.fromValues(delta[0], 0),
               ),
             },
-          })
+          },
         })
-        .with("rectBox2", () => {
-          return this.setOptions({
-            base: {
-              ...this.base,
-              rect33: new BoxDiagonal(
-                vec2.fromValues(
-                  rectBox.leftTop[0],
-                  rectBox.leftTop[1] + rectDelta[1],
-                ),
-                vec2.fromValues(
-                  rectBox.rightBottom[0] + rectDelta[0],
-                  rectBox.rightBottom[1],
-                ),
-                rectBox.modelMatrix,
-              ),
-            },
-          })
-        })
-        .with("rectBox3", () => {
-          return this.setOptions({
-            base: {
-              ...this.base,
-              rect33: new BoxDiagonal(
-                rectBox.leftTop,
-                vec2.add(vec2.create(), rectBox.rightBottom, rectDelta),
-                rectBox.modelMatrix,
-              ),
-            },
-          })
-        })
-        .with("rectBox4", () => {
-          return this.setOptions({
-            base: {
-              ...this.base,
-              rect33: new BoxDiagonal(
-                vec2.fromValues(
-                  rectBox.leftTop[0] + rectDelta[0],
-                  rectBox.leftTop[1],
-                ),
-                vec2.fromValues(
-                  rectBox.rightBottom[0],
-                  rectBox.rightBottom[1] + rectDelta[1],
-                ),
-                rectBox.modelMatrix,
-              ),
-            },
-          })
-        })
-        .with("line1", () => {
-          return this.setOptions({
-            base: {
-              ...this.base,
-              ud: new BoxDiagonal(
-                vec2.add(
-                  vec2.create(),
-                  udBox.leftTop,
-                  vec2.fromValues(0, udDelta[1]),
-                ),
-                udBox.rightBottom,
-                udBox.modelMatrix,
-              ),
-            },
-          })
-        })
-        .with("move", () => this.editOnMoveOnMove(drag))
-        .with("rotate", () => this.editOnRotationOnMove(drag))
+      })
+      .with("move", () => this.editOnMoveOnMove(drag))
+      .with("rotate", () => this.editOnRotationOnMove(drag))
 
-        .otherwise(() => this as RoiForearm)
-    )
+      .otherwise(() => this as RoiForearm)
   }
   drawingStates(): DrawingState[] {
     return ["complete", 0]
