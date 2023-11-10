@@ -37,15 +37,7 @@ export class RoiForearm extends Entity2d {
     super(base, id, index, modelMatrix, hovering, editing, drawing, color)
   }
   gravitPoint() {
-    return vec2.multiply(
-      vec2.create(),
-      vec2.fromValues(0.5, 0.5),
-      vec2.add(
-        vec2.create(),
-        this.base.topLine.point1,
-        this.base.topLine.point2,
-      ),
-    )
+    return vec2.create()
   }
   baseModels(): {
     model: BaseModel
@@ -65,12 +57,12 @@ export class RoiForearm extends Entity2d {
     return [
       {
         model: new Point(this.base.topLine.point1),
-        zone: "rotate",
+        zone: "topLineRotate",
         isHiden,
       },
       {
         model: new Point(this.base.topLine.point2),
-        zone: "rotate",
+        zone: "topLineRotate",
         isHiden,
       },
       {
@@ -78,14 +70,46 @@ export class RoiForearm extends Entity2d {
         zone: "move",
       },
 
-      { model: new Point(udPoints[0]), zone: "udPoint1", isHiden: true },
-      { model: new Point(udPoints[1]), zone: "udPoint2", isHiden: true },
-      { model: new Point(udPoints[2]), zone: "udPoint3", isHiden: true },
-      { model: new Point(udPoints[3]), zone: "udPoint4", isHiden: true },
-      // {
-      //   model: new Line(udPoints[0], udPoints[1]),
-      //   zone: "line1",
-      // },
+      { model: new Point(udPoints[0]), zone: "udPoint1", isHiden },
+      { model: new Point(udPoints[1]), zone: "udPoint2", isHiden },
+      { model: new Point(udPoints[2]), zone: "udPoint3", isHiden },
+      { model: new Point(udPoints[3]), zone: "udPoint4", isHiden },
+      {
+        model: getPointRotation(udPoints[0], udPoints[1]),
+        zone: "udRotate1",
+        isHiden,
+      },
+      {
+        model: getPointRotation(udPoints[3], udPoints[0]),
+        zone: "udRotate1",
+        isHiden,
+      },
+      {
+        model: getPointRotation(
+          this.base.udDividingLine.point1,
+          this.base.udDividingLine.point2,
+        ),
+        zone: "udRotate1",
+        isHiden,
+      },
+      {
+        model: getPointRotation(
+          this.base.udDividingLine.point2,
+          this.base.udDividingLine.point1,
+        ),
+        zone: "udRotate1",
+        isHiden,
+      },
+      {
+        model: getPointRotation(udPoints[1], udPoints[2]),
+        zone: "udRotate2",
+        isHiden,
+      },
+      {
+        model: getPointRotation(udPoints[2], udPoints[3]),
+        zone: "udRotate2",
+        isHiden,
+      },
       {
         model: new Point(this.base.udDividingLine.point1),
         zone: "udDividingLineP1",
@@ -109,15 +133,51 @@ export class RoiForearm extends Entity2d {
       { model: new Point(rectPoints[2]), zone: "rectBox3", isHiden: true },
       { model: new Point(rectPoints[3]), zone: "rectBox4", isHiden: true },
       {
-        model: new Point(this.base.rect33DividingLine.point1),
-        zone: "rectDividingLineP1",
+        model: getPointRotation(rectPoints[0], rectPoints[1]),
+        zone: "rectRotate1",
         isHiden,
       },
       {
-        model: new Point(this.base.rect33DividingLine.point2),
-        zone: "rectDividingLineP2",
+        model: getPointRotation(rectPoints[3], rectPoints[0]),
+        zone: "rectRotate1",
         isHiden,
       },
+      {
+        model: getPointRotation(
+          this.base.rect33DividingLine.point1,
+          this.base.rect33DividingLine.point2,
+        ),
+        zone: "rectRotate1",
+        isHiden,
+      },
+      {
+        model: getPointRotation(
+          this.base.rect33DividingLine.point2,
+          this.base.rect33DividingLine.point1,
+        ),
+        zone: "rectRotate1",
+        isHiden,
+      },
+      {
+        model: getPointRotation(rectPoints[1], rectPoints[2]),
+        zone: "rectRotate2",
+        isHiden,
+      },
+      {
+        model: getPointRotation(rectPoints[2], rectPoints[3]),
+        zone: "rectRotate2",
+        isHiden,
+      },
+      // {
+      //   model: new Point(this.base.rect33DividingLine.point1),
+      //   zone: "rectDividingLineP1",
+      //   isHiden,
+      // },
+      // {
+      //   model: new Point(this.base.rect33DividingLine.point2),
+      //   zone: "rectDividingLineP2",
+      //   isHiden,
+      // },
       {
         model: new Line(
           this.base.rect33DividingLine.point1,
@@ -166,18 +226,44 @@ export class RoiForearm extends Entity2d {
     )
   }
 
+  rotateByPoint(drag: Drag, rotationPoint: vec2) {
+    const current = vec2.transformMat3(
+      vec2.create(),
+      drag.current,
+      mat3.invert(mat3.create(), this.modelMatrix),
+    )
+    const last = vec2.transformMat3(
+      vec2.create(),
+      drag.last,
+      mat3.invert(mat3.create(), this.modelMatrix),
+    )
+    const affine = rotate(current, last, rotationPoint)
+
+    const modelMatix = mat3.multiply(mat3.create(), this.modelMatrix, affine)
+    return this.setOptions({ modelMatrix: modelMatix })
+  }
+
+  calcRotationCenter(p1: vec2, p2: vec2, p3: vec2, p4: vec2) {
+    return vec2.fromValues(
+      (p1[0] + p2[0] + p3[0] + p4[0]) * 0.25,
+      (p1[1] + p2[1] + p3[1] + p4[1]) * 0.25,
+    )
+  }
+
   editOnMove(hotZone: RoiForearmZone, drag: Drag): Entity2d {
     console.log("hotZone", hotZone)
     const current = vec2ApplyInverMat3(this.modelMatrix)(drag.current)
     const last = vec2ApplyInverMat3(this.modelMatrix)(drag.last)
     const delta = vec2.sub(vec2.create(), current, last)
     const udBox = boxToDiagonal(this.base.ud)
+    const udPoints = boxPoints(this.base.ud)
 
     const udCurrent = vec2ApplyInverMat3(this.base.ud.modelMatrix)(current)
     const udLast = vec2ApplyInverMat3(this.base.ud.modelMatrix)(last)
     const udDelta = vec2.sub(vec2.create(), udCurrent, udLast)
 
     const rectBox = boxToDiagonal(this.base.rect33)
+    const rectPoints = boxPoints(this.base.rect33)
 
     const rectCurrent = vec2ApplyInverMat3(this.base.rect33.modelMatrix)(
       current,
@@ -498,6 +584,56 @@ export class RoiForearm extends Entity2d {
             },
           },
         })
+      })
+      .with("topLineRotate", () => {
+        return this.rotateByPoint(
+          drag,
+          vec2.multiply(
+            vec2.create(),
+            vec2.fromValues(0.5, 0.5),
+            vec2.add(
+              vec2.create(),
+              this.base.topLine.point1,
+              this.base.topLine.point2,
+            ),
+          ),
+        )
+      })
+      .with("udRotate1", () => {
+        const rotationPoint = this.calcRotationCenter(
+          udPoints[0],
+          this.base.udDividingLine.point1,
+          this.base.udDividingLine.point2,
+          udPoints[3],
+        )
+        return this.rotateByPoint(drag, rotationPoint)
+      })
+      .with("udRotate2", () => {
+        const rotationPoint = this.calcRotationCenter(
+          this.base.udDividingLine.point1,
+          udPoints[1],
+          udPoints[2],
+          this.base.udDividingLine.point2,
+        )
+        return this.rotateByPoint(drag, rotationPoint)
+      })
+      .with("rectRotate1", () => {
+        const rotationPoint = this.calcRotationCenter(
+          rectPoints[0],
+          this.base.rect33DividingLine.point1,
+          this.base.rect33DividingLine.point2,
+          rectPoints[3],
+        )
+        return this.rotateByPoint(drag, rotationPoint)
+      })
+      .with("rectRotate2", () => {
+        const rotationPoint = this.calcRotationCenter(
+          this.base.rect33DividingLine.point1,
+          rectPoints[1],
+          rectPoints[2],
+          this.base.rect33DividingLine.point2,
+        )
+        return this.rotateByPoint(drag, rotationPoint)
       })
       .with("move", () => this.editOnMoveOnMove(drag))
       .with("rotate", () => this.editOnRotationOnMove(drag))

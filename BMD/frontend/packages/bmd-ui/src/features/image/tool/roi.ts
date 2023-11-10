@@ -2,6 +2,7 @@ import {
   ForearmRoi,
   ImageRoi,
   LeftFemurRoi,
+  OrthopedicHipRoi,
   OrthopedicKneeRoi,
   OrthostaticSpineRoi,
 } from "@schema/analysis/analysis-roi-schema"
@@ -13,6 +14,7 @@ import {
   EntityName,
   RoiForearmBase,
   RoiLeftFemurBase,
+  RoiOrthopedicHipBase,
   RoiOrthopedicKneeBase,
   RoiOrthostaticBase,
 } from "./entity2d"
@@ -90,16 +92,21 @@ export const vec2ApplyMat3 = (m: mat3) => (v: vec2) =>
   vec2.transformMat3(vec2.create(), v, m)
 
 export const roiToEntity = (roi: ImageRoi, meta: ImageMeta): Entity2d => {
-  return match(roi)
-    .with({ Kind: "left-femur-roi" }, (r) => leftFemurRoiToEntity(r, meta))
-    .with({ Kind: "orthostatic-spine-roi" }, (r) =>
-      orthostaticSpineRoiToEntity(r, meta),
-    )
-    .with({ Kind: "forearm-roi" }, (r) => forearmRoiToEntity(r, meta))
-    .with({ Kind: "orthopedic-knee-roi" }, (r) =>
-      orthopedicKneeRoiToEntity(r, meta),
-    )
-    .otherwise(() => defaultEntity)
+  return (
+    match(roi)
+      .with({ Kind: "left-femur-roi" }, (r) => leftFemurRoiToEntity(r, meta))
+      .with({ Kind: "orthostatic-spine-roi" }, (r) =>
+        orthostaticSpineRoiToEntity(r, meta),
+      )
+      .with({ Kind: "forearm-roi" }, (r) => forearmRoiToEntity(r, meta))
+      .with({ Kind: "orthopedic-knee-roi" }, (r) =>
+        orthopedicKneeRoiToEntity(r, meta),
+      )
+      // .with({ Kind: "orthopedic-hip-roi" }, (r) =>
+      //   orthopedicHipRoiToEntity(r, meta),
+      // )
+      .otherwise(() => defaultEntity)
+  )
 
   // .with({ Kind: "atypical-femur-roi" }, (r) => {})
   // .with({ Kind: "base-roi" }, (r) => {})
@@ -194,6 +201,7 @@ export const leftFemurRoiToEntity = (r: LeftFemurRoi, meta: ImageMeta) => {
 
   return new RoiLeftFemur(base, r.RoiId)
 }
+// 正位脊柱
 export const orthostaticSpineRoiToEntity = (
   r: OrthostaticSpineRoi,
   meta: ImageMeta,
@@ -212,6 +220,7 @@ export const orthostaticSpineRoiToEntity = (
   return new RoiOrthostatic(base, r.RoiId)
 }
 
+// 前臂
 export const forearmRoiToEntity = (r: ForearmRoi, meta: ImageMeta) => {
   const rectPointToWorld = (points: {
     p1: vec2
@@ -246,7 +255,7 @@ export const forearmRoiToEntity = (r: ForearmRoi, meta: ImageMeta) => {
   }
   return new RoiForearm(base, r.RoiId)
 }
-
+// 矫形膝
 export const orthopedicKneeRoiToEntity = (
   r: OrthopedicKneeRoi,
   meta: ImageMeta,
@@ -264,4 +273,22 @@ export const orthopedicKneeRoiToEntity = (
   }
 
   return new RoiOrthopedicKnee(base, r.RoiId)
+}
+// 矫形髋
+export const orthopedicHipRoiToEntity = (
+  r: OrthopedicHipRoi,
+  meta: ImageMeta,
+) => {
+  // // const rectObj = {
+  // //   p1: imageCoordToWorld(toVec2(r.Rect[0]!), meta),
+  // //   p2: imageCoordToWorld(toVec2(r.Rect[1]!), meta),
+  // //   p3: imageCoordToWorld(toVec2(r.Rect[2]!), meta),
+  // //   p4: imageCoordToWorld(toVec2(r.Rect[3]!), meta),
+  // // }
+  // // const box = fourPointsToBoxAndMatrix(rectObj)
+  // const base: RoiOrthopedicHipBase = {
+  //   name: EntityName.orthopedicKnee,
+  // }
+  //
+  // return new RoiOrthopedicKnee(base, r.RoiId)
 }
