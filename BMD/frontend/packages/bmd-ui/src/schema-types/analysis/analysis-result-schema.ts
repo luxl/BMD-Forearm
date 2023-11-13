@@ -211,6 +211,52 @@ export enum OrthopedicHipPositionTypeMap {
   "Area6" = "中部内侧",
   "Area7" = "内上部",
 }
+// 矫形髋增强信息
+const OrthopedicHipEnhancedPositionTypeEnum = z.enum([
+  "Area1A",
+  "Area1B",
+  "Area1C",
+  "Area2A",
+  "Area2B",
+  "Area2C",
+  "Area3A",
+  "Area3B",
+  "Area3C",
+  "Area4",
+  "Area5A",
+  "Area5B",
+  "Area5C",
+  "Area6A",
+  "Area6B",
+  "Area6C",
+  "Area7A",
+  "Area7B",
+  "Area7C"
+])
+export type OrthopedicHipEnhancedPositionType = z.infer<
+  typeof OrthopedicHipEnhancedPositionTypeEnum
+>
+export enum OrthopedicHipEnhancedPositionTypeMap {
+  "Area1A" = "1A",
+  "Area1B" = "1B",
+  "Area1C" = "1C",
+  "Area2A" = "2A",
+  "Area2B" = "2B",
+  "Area2C" = "2C",
+  "Area3A" = "3A",
+  "Area3B" = "3C",
+  "Area3C" = "3B",
+  "Area4" = "4",
+  "Area5A" = "5A",
+  "Area5B" = "5B",
+  "Area5C" = "5C",
+  "Area6A" = "6A",
+  "Area6B" = "6B",
+  "Area6C" = "6C",
+  "Area7A" = "7A",
+  "Area7B" = "7B",
+  "Area7C" = "7C"
+}
 
 // todo 未完成
 

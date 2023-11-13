@@ -16,6 +16,7 @@ import { FollowUpComparison } from "./follow-up-comparison"
 import { FractureRisk } from "./fracture-risk"
 import { HistoryImages } from "./history-images"
 import { systemApiClient } from "@api/system-api"
+import { EnhancedInformation } from "./enhanced-information"
 
 export const CurrentAnalysis: FC<{
   studyId: string
@@ -66,7 +67,7 @@ export const CurrentAnalysis: FC<{
           .otherwise(() => false),
       },
       {
-        label: "成分",
+        label: "成份",
         type: "composition",
         isDrawRoi: false,
         isShow: match(currentScanType)
@@ -95,6 +96,14 @@ export const CurrentAnalysis: FC<{
         type: "history-images",
         isDrawRoi: true,
         isShow: true,
+      },
+      {
+        label: "增强信息",
+        type: "enhanced-information",
+        isDrawRoi: false,
+        isShow: match(currentScanType)
+          .with("OrthopedicHip", () => true)
+          .otherwise(() => false),
       },
     ],
     [currentScanType],
@@ -147,6 +156,7 @@ export const CurrentAnalysis: FC<{
           .with("composition", () => <CompositionRatio />) //成分
           .with("AHA", () => <AHA />) //aha
           .with("history-images", () => <HistoryImages studyId={studyId} />) //历史图像
+          .with("enhanced-information", () => <EnhancedInformation />) //增强信息
           .otherwise(() => (
             <div className={style.empty}>
               <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
@@ -163,3 +173,4 @@ type Type =
   | "composition"
   | "AHA"
   | "history-images"
+  | "enhanced-information"
