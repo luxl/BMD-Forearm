@@ -101,8 +101,11 @@ export const CurrentAnalysis: FC<{
         label: "增强信息",
         type: "enhanced-information",
         isDrawRoi: false,
-        isShow: match(currentScanType)
-          .with("OrthopedicHip", () => true)
+        isShow: match([
+          currentScanType,
+          settingFunction?.analyzeSetting?.orthopedicHipEnhancementAnalysis,
+        ])
+          .with(["OrthopedicHip", true], () => true)
           .otherwise(() => false),
       },
     ],
