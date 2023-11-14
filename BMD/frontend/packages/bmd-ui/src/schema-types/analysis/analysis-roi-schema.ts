@@ -171,6 +171,8 @@ export const HandRoiSchema = z
   })
   .extend(_RoiBase.shape)
 
+export type HandRoi = z.infer<typeof HandRoiSchema>
+
 export const FullBodyRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["full-body-roi"]),

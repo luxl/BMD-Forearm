@@ -17,7 +17,7 @@ export type BaseModel = Line | Point | Box
 
 const circleRadius = 10
 const lineWidth = 2
-const generalPointSize = 10
+const generalPointSize = 2
 
 export const isOnModel = (model: BaseModel) => {
   return match(model)
@@ -27,16 +27,16 @@ export const isOnModel = (model: BaseModel) => {
       P.union(
         P.instanceOf(BoxCenterSize),
         P.instanceOf(BoxDiagonal),
-        P.instanceOf(BoxLRTB)
+        P.instanceOf(BoxLRTB),
       ),
-      onBox
+      onBox,
     )
     .exhaustive()
 }
 
 export function outerHalfRoundRadiansRange(
   p1: vec2,
-  p2: vec2
+  p2: vec2,
   // modelMatrix: mat3
 ) {
   // const p1Client = vec2.transformMat3(vec2.create(), p1, modelMatrix);
@@ -49,22 +49,21 @@ export function outerHalfRoundRadiansRange(
 
 export const getPoint = (
   p: vec2,
-  pointSize: number = generalPointSize
+  pointSize: number = generalPointSize,
 ): Point =>
   new Point(p, { start: 0, end: pointSize }, { start: 0, end: Math.PI * 2 })
 
 export const getPointRotation = (
   p1: vec2,
   p2: vec2,
-  pointSize: number = generalPointSize
+  pointSize: number = generalPointSize,
 ) =>
   new Point(
     p1,
-    { start: 10, end: pointSize + 10 },
-    { start: 10, end: pointSize + 10 },
+    { start: 0, end: pointSize + 4 },
+    { start: 0, end: pointSize + 4 },
     // outerHalfRoundRadiansRange(p1, p2)
-    { start: 0, end: Math.PI * 2 }
+    { start: 0, end: Math.PI * 2 },
   )
 
 export const getLine = (p1: vec2, p2: vec2) => new Line(p1, p2, lineWidth)
-

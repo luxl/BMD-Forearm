@@ -1,6 +1,6 @@
 import { vec2 } from "gl-matrix"
 import { in2PI, isInRange } from "./utils"
-const generalPointSize = 10
+const generalPointSize = 2
 
 export class Point {
   constructor(
