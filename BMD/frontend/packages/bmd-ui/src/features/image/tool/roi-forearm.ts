@@ -44,7 +44,6 @@ export class RoiForearm extends Entity2d {
     zone: RoiForearmZone
     isHiden?: boolean
   }[] {
-    console.log("this.base", this.base)
     const udBox = boxToDiagonal(this.base.ud)
 
     const udPoints = boxPoints(udBox)
@@ -69,7 +68,6 @@ export class RoiForearm extends Entity2d {
         model: new Line(this.base.topLine.point1, this.base.topLine.point2),
         zone: "move",
       },
-
       { model: new Point(udPoints[0]), zone: "udPoint1", isHiden },
       { model: new Point(udPoints[1]), zone: "udPoint2", isHiden },
       { model: new Point(udPoints[2]), zone: "udPoint3", isHiden },
@@ -128,10 +126,10 @@ export class RoiForearm extends Entity2d {
         zone: "udDividingLineMove",
       },
 
-      { model: new Point(rectPoints[0]), zone: "rectBox1", isHiden: true },
-      { model: new Point(rectPoints[1]), zone: "rectBox2", isHiden: true },
-      { model: new Point(rectPoints[2]), zone: "rectBox3", isHiden: true },
-      { model: new Point(rectPoints[3]), zone: "rectBox4", isHiden: true },
+      { model: new Point(rectPoints[0]), zone: "rectBox1", isHiden },
+      { model: new Point(rectPoints[1]), zone: "rectBox2", isHiden },
+      { model: new Point(rectPoints[2]), zone: "rectBox3", isHiden },
+      { model: new Point(rectPoints[3]), zone: "rectBox4", isHiden },
       {
         model: getPointRotation(rectPoints[0], rectPoints[1]),
         zone: "rectRotate1",
@@ -251,7 +249,6 @@ export class RoiForearm extends Entity2d {
   }
 
   editOnMove(hotZone: RoiForearmZone, drag: Drag): Entity2d {
-    console.log("hotZone", hotZone)
     const current = vec2ApplyInverMat3(this.modelMatrix)(drag.current)
     const last = vec2ApplyInverMat3(this.modelMatrix)(drag.last)
     const delta = vec2.sub(vec2.create(), current, last)

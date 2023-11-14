@@ -1,5 +1,6 @@
 import {
   ForearmRoi,
+  HandRoi,
   ImageRoi,
   LeftFemurRoi,
   OrthopedicHipRoi,
@@ -13,6 +14,7 @@ import {
   Entity2d,
   EntityName,
   RoiForearmBase,
+  RoiHandBase,
   RoiLeftFemurBase,
   RoiOrthopedicHipBase,
   RoiOrthopedicKneeBase,
@@ -24,6 +26,7 @@ import { ImageMeta } from "../base"
 import { RoiOrthostatic } from "@features/image/tool/roi-orthostatic-spine.ts"
 import { RoiForearm } from "@features/image/tool/roi-forearm.ts"
 import { RoiOrthopedicKnee } from "@features/image/tool/roi-orthopedic-knee.ts"
+import { RoiHand } from "@features/image/tool/roi-hand.ts"
 
 type V2 = { X: number; Y: number }
 
@@ -105,6 +108,8 @@ export const roiToEntity = (roi: ImageRoi, meta: ImageMeta): Entity2d => {
       // .with({ Kind: "orthopedic-hip-roi" }, (r) =>
       //   orthopedicHipRoiToEntity(r, meta),
       // )
+      .with({ Kind: "hand-roi" }, (r) => handRoiToEntity(r, meta))
+
       .otherwise(() => defaultEntity)
   )
 
@@ -114,6 +119,7 @@ export const roiToEntity = (roi: ImageRoi, meta: ImageMeta): Entity2d => {
   // .with({ Kind: "forearm-roi" }, (r) => {})
   // .with({ Kind: "full-body-roi" }, (r) => {})
   // .with({ Kind: "hand-roi" }, (r) => {})
+
   // .with({ Kind: "kid-roi" }, (r) => {})
   // .with({ Kind: "lateral-spine-roi" }, (r) => {})
   // .with({ Kind: "orthopedic-hip-roi" }, (r) => {})
@@ -291,4 +297,13 @@ export const orthopedicHipRoiToEntity = (
   // }
   //
   // return new RoiOrthopedicKnee(base, r.RoiId)
+}
+
+export const handRoiToEntity = (r: HandRoi, meta: ImageMeta) => {
+  const toWorld2 = (p: V2) => imageCoordToWorld(toVec2(p), meta)
+  const base: RoiHandBase = {
+    name: EntityName.hand,
+    points: r.All.map((i) => toWorld2(i)),
+  }
+  return new RoiHand(base, r.RoiId)
 }

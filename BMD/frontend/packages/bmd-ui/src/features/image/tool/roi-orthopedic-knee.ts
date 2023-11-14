@@ -45,8 +45,6 @@ export class RoiOrthopedicKnee extends Entity2d {
     zone: RoiOrthopedicKneeZone
     isHiden?: boolean
   }[] {
-    console.log("this.base", this.base)
-
     const box = boxToDiagonal(this.base.box)
     const bPoints = boxPoints(box)
 
