@@ -141,7 +141,13 @@ export type OrthopedicKneeRoi = z.infer<typeof OrthopedicKneeRoiSchema>
 export const OrthopedicHipRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["orthopedic-hip-roi"]),
-    StandardGruen: z.array(Point),
+    A1: z.array(Point),
+    A2: z.array(Point),
+    A3: z.array(Point),
+    A4: z.array(Point),
+    A5: z.array(Point),
+    A6: z.array(Point),
+    A7: z.array(Point),
     EnhancedGruen: z.array(Point),
   })
   .extend(_RoiBase.shape)
