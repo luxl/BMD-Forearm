@@ -71,7 +71,13 @@ public record OrthopedicHipRoi : IImageRoi
     public new string Kind { get; init; } = RoiKindTypes.OrthopedicHip;
     public Guid RoiId { get; init; }
     public int LOR { get; init; }
-    public Point[] StandardGruen { get; init; }
+    public Point[] A1 { get; init; }
+    public Point[] A2 { get; init; }
+    public Point[] A3 { get; init; }
+    public Point[] A4 { get; init; }
+    public Point[] A5 { get; init; }
+    public Point[] A6 { get; init; }
+    public Point[] A7 { get; init; }
     public Point[] EnhancedGruen { get; init; }
 }
 
