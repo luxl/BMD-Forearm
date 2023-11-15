@@ -30,7 +30,7 @@ public class ImageQueryService
             ));
     }
 
-    public async Task<ReconImage> GetBmdImageByImageId(Guid imageId, CancellationToken? token)
+    public async Task<ReconImage> GetBmdImageByImageId(Guid imageId, CancellationToken token = default)
     {
         // get from cache first
         var tryGetCache = _imageCache.BmdImageCache.Get(imageId);
@@ -43,7 +43,7 @@ public class ImageQueryService
         try
         {
             var wrapper = await _storage.Storage.Image.Find.FindImageByIdAsync(imageId, token);
-            var imgBytes = await wrapper.Blob.Stream.ToArrayAsync();
+            var imgBytes = await wrapper.Blob.Stream.ToArrayAsync(token);
             var imgShorts = MemoryMarshal.Cast<byte, short>(imgBytes).ToArray();
             var bmdImage = new ReconImage
             {
@@ -59,10 +59,9 @@ public class ImageQueryService
 
     }
 
-    public async Task<BmdAndCompositionImage> GetDoubleEnergyImageByScanId(Guid scanId, CancellationToken? token)
+    public async Task<BmdAndCompositionImage> GetDoubleEnergyImageByScanId(Guid scanId, CancellationToken token = default)
     {
 
-        var t = token ?? new CancellationToken();
         ValueTuple<Guid, Guid> images;
         try
         {
@@ -70,7 +69,7 @@ public class ImageQueryService
                 join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
                 where scanResult.Id == scanId
                 select new {image.HighEnergyImageId, image.LowEnergyImageId};
-            var qq = await q.SingleAsync(t);
+            var qq = await q.SingleAsync(token);
             images = new ValueTuple<Guid, Guid>(qq.HighEnergyImageId, qq.LowEnergyImageId);
         }
         catch (Exception e)
@@ -88,9 +87,8 @@ public class ImageQueryService
         };
     }
 
-    public async Task<ReconImage> GetHighEnergyImageByScanId(Guid scanId, CancellationToken? token)
+    public async Task<ReconImage> GetHighEnergyImageByScanId(Guid scanId, CancellationToken token = default)
     {
-        var t = token ?? new CancellationToken();
         ValueTuple<Guid, Guid> images;
         try
         {
@@ -98,7 +96,7 @@ public class ImageQueryService
                 join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
                 where scanResult.Id == scanId
                 select new {image.HighEnergyImageId, image.LowEnergyImageId};
-            var qq = await q.SingleAsync(t);
+            var qq = await q.SingleAsync(token);
             images = new ValueTuple<Guid, Guid>(qq.HighEnergyImageId, qq.LowEnergyImageId);
         }
         catch (Exception e)
@@ -112,10 +110,10 @@ public class ImageQueryService
 
 public static class StreamExtensions
 {
-    public static async Task<byte[]> ToArrayAsync(this Stream stream)
+    public static async Task<byte[]> ToArrayAsync(this Stream stream, CancellationToken cancellation = default)
     {
-        var memoryStream = new MemoryStream();
-        await stream.CopyToAsync(memoryStream);
+        await using var memoryStream = new MemoryStream();
+        await stream.CopyToAsync(memoryStream, cancellation);
         return memoryStream.ToArray();
     }
 }

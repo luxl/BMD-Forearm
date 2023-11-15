@@ -35,6 +35,7 @@ namespace BMD.Initial
                 var uniqueId = Guid.NewGuid();
                 var info = new SystemSchema.Info
                 {
+                    Manufacturer = "Innoray",
                     DeviceName = "Innoray Bone Densitometer",
                     DeviceModelNumber = "1.0.0.0.0",
                     SystemVersion = "0.0.0.0",

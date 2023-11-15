@@ -40,7 +40,7 @@ namespace DataModel
 			[Column("patient_id"                                    )] public required Guid				PatientId              { get; set; } // uuid
             [Column("patient_age"									)] public required byte				PatientAge			   { get; set; } // smallnumber
             [Column("patient_sex"             , CanBeNull    = false)] public required string			PatientSex             { get; set; } = null!; // character varying(8)
-			[Column("patient_high"                                  )] public required float			PatientHigh            { get; set; } // real
+			[Column("patient_height"                                )] public required float			PatientHeight          { get; set; } // real
 			[Column("patient_weight"                                )] public required float			PatientWeight          { get; set; } // real
 			[Column("operator_id"                                   )] public required Guid				OperatorId             { get; set; } // uuid
 			[Column("requesting_doctor_id"                          )] public required Guid?			RequestingDoctorId     { get; set; } // uuid

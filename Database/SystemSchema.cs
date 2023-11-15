@@ -92,13 +92,13 @@ namespace DataModel
         [Table("info", Schema = "system")]
 		public class Info
 		{
-			[Column("device_name"			, CanBeNull = false, IsPrimaryKey = true)] public required string DeviceName			{ get; set; } = null!; // text
+            [Column("manufacturer", CanBeNull = false)] public required string Manufacturer { get; set; }
+            [Column("device_name"			, CanBeNull = false, IsPrimaryKey = true)] public required string DeviceName			{ get; set; } = null!; // text
 			[Column("device_model_number"	, CanBeNull = false                     )] public required string DeviceModelNumber		{ get; set; } = null!; // text
 			[Column("system_version"		, CanBeNull = false                     )] public required string SystemVersion			{ get; set; } = null!; // text
             [Column("product_serial_number"	, CanBeNull = false						)] public required string ProductSerialNumber	{ get; set; } = null!; // text
             [Column("product_unique_number" , CanBeNull = false						)] public required Guid ProductUniqueNumber { get; set; } // uuid
 			[Column("system_activation_secure_time_record", CanBeNull = false)] public DateTimeOffset SystemActivationSecureTimeRecord { get; set; }
-
             [Column("activation_code"		, CanBeNull = true						)] public string?		  ActivationCode		{ get; set; }          // text            
 		}
 

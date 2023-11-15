@@ -20,7 +20,7 @@ namespace BMD.Controllers.Study
         public byte? PatientAge { get; init; }
         public string? PatientSex { get; init; }
         //public required DataModel.Types.Patient.Sex? PatientSex { get; init; }
-        public float? PatientHight { get; init; }
+        public float? PatientHeight { get; init; }
         public float? PatientWeight { get; init; }
         public required Guid OperatorId { get; init; }
         public Guid? RequestingDoctorId { get; init; }
@@ -157,7 +157,7 @@ namespace BMD.Controllers.Study
                 PatientId = study.PatientId,
                 PatientAge = study.PatientAge ?? (byte)(createAt.UtcDateTime.Year - patient.Birthday.UtcDateTime.Year),
                 PatientSex = study.PatientSex ?? patient.CurrentSex,
-                PatientHigh = study.PatientHight ?? patient.CurrentHeight,
+                PatientHeight = study.PatientHeight ?? patient.CurrentHeight,
                 PatientWeight = study.PatientWeight ?? patient.CurrentWeight,
                 OperatorId = study.OperatorId,
                 RequestingDoctorId = study.RequestingDoctorId,
@@ -175,7 +175,7 @@ namespace BMD.Controllers.Study
                 PatientId = study.PatientId,
                 PatientAge = study.PatientAge,
                 PatientSex = study.PatientSex,
-                PatientHight = study.PatientHigh,
+                PatientHeight = study.PatientHeight,
                 PatientWeight = study.PatientWeight,
                 OperatorId = study.OperatorId,
                 RequestingDoctorId = study.RequestingDoctorId,
