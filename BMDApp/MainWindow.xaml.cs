@@ -35,6 +35,9 @@ namespace BMDApp
         {
             InitializeComponent();
 
+            Title = "Ó¢ÄÉÈð¹ÇÃÜ¶ÈÒÇ";
+            ExtendsContentIntoTitleBar = true;
+            
             var bmdProcessPath = ConfigurationManager.AppSettings.Get("BmdExePath");
             var bmdUriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("BmdUri"));
             bmdUri = bmdUriBuilder.Uri;
@@ -42,7 +45,6 @@ namespace BMDApp
             _appWindow = GetAppWindowForCurrentWindow();
 
             InitBmd();
-
         }
 
         private Process InitBmdProcess(string bmdPath, Uri uri)
@@ -124,6 +126,7 @@ namespace BMDApp
             _presenter.IsMaximizable = false;
             _presenter.IsMinimizable = false;
             _presenter.SetBorderAndTitleBar(false, false);
+            _presenter.IsResizable = false;
             //_appWindow.TitleBar.ExtendsContentIntoTitleBar = true;
             //_appWindow.TitleBar.IconShowOptions = IconShowOptions.HideIconAndSystemMenu;
 

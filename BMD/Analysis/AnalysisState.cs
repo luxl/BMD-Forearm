@@ -118,7 +118,7 @@ public record FullAysSuccessState : IAnalysisState
 [SignalRSubject("analysis-state")]
 public record FullAysFailState : IAnalysisState
 {
-    public new string Kind { get; init; } = AysStateKindTypes.FullAysFail;
+    public string Kind { get; init; } = AysStateKindTypes.FullAysFail;
     public Guid ScanId { get; init; }
     public Guid AnalysisId { get; init; }
     public DateTime AnalysisDate { get; init; }
