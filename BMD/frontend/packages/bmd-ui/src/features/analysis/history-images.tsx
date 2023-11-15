@@ -330,12 +330,12 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
     },
     {
       title: "身高",
-      dataIndex: "patientHight",
-      key: "patientHight",
+      dataIndex: "patientHeight",
+      key: "patientHeight",
       width: "19%",
       ellipsis: true,
-      render: (patientHight) => {
-        return <div>{patientHight + "cm"}</div>
+      render: (patientHeight) => {
+        return <div>{patientHeight + "cm"}</div>
       },
     },
     {
@@ -489,7 +489,7 @@ const ShowTable: FC<{ data: DataType | null; scanType: string }> = ({
           : "_"}
       </div>
       <div className={style.selectItem}>{data?.patientAge}Y</div>
-      <div className={style.selectItem}>{data?.patientHight}cm</div>
+      <div className={style.selectItem}>{data?.patientHeight}cm</div>
       <div className={style.selectItem}>{data?.patientWeight}kg</div>
     </div>
   )
