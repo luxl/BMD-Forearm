@@ -61,10 +61,15 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
               <div className={csn(style.partItem, "flex a-center")}>
                 <div className={style.title}>备注：</div>
                 <Input
+                  placeholder="不超过50个文字"
                   className={style.input}
                   ref={!remarks ? inputRef : null}
                   value={remarks}
-                  onChange={(e) => setRemarks(e.target.value)}
+                  maxLength={50}
+                  showCount={true}
+                  onChange={(e) => {
+                    setRemarks(e.target.value)
+                  }}
                 />
               </div>
               <div className={csn(style.partItem, "flex a-center")}>
