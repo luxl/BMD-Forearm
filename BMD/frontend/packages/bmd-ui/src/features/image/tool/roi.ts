@@ -6,8 +6,9 @@ import {
   OrthopedicHipRoi,
   OrthopedicKneeRoi,
   OrthostaticSpineRoi,
+  RightFemurRoi,
 } from "@schema/analysis/analysis-roi-schema"
-import { match } from "ts-pattern"
+import { P, match } from "ts-pattern"
 import { mat3, vec2, vec3 } from "gl-matrix"
 import { RoiLeftFemur } from "./roi-left-femur"
 import {
@@ -27,8 +28,16 @@ import { RoiOrthostatic } from "@features/image/tool/roi-orthostatic-spine.ts"
 import { RoiForearm } from "@features/image/tool/roi-forearm.ts"
 import { RoiOrthopedicKnee } from "@features/image/tool/roi-orthopedic-knee.ts"
 import { RoiHand } from "@features/image/tool/roi-hand.ts"
+import { RoiRightFemur } from "./roi-right-femur"
 
 type V2 = { X: number; Y: number }
+
+export type EntityRoi =
+  | RoiLeftFemur
+  | RoiForearm
+  | RoiHand
+  | RoiOrthopedicKnee
+  | RoiOrthostatic
 
 export const world2ToWorld3 = (w2: vec2) => vec3.fromValues(w2[0], 800, w2[1])
 export const world3ToWorld2 = (w3: vec3) => vec2.fromValues(w3[0], w3[2])
@@ -42,20 +51,40 @@ const defaultEntity = new Measureline(
   "default",
 )
 const toVec2 = (v: V2) => vec2.fromValues(v.X, v.Y)
-export const fourPointsToBoxAndMatrix = (rect: {
+const toV2 = (v: vec2): V2 => ({ X: v[0], Y: v[1] })
+
+export const sortBoxPoints = (rect: {
+  p1: vec2
+  p2: vec2
+  p3: vec2
+  p4: vec2
+}) => {
+  // 左上，右上，左下，右下
+  const ps: [vec2, vec2, vec2, vec2] = [
+    rect.p1,
+    rect.p2,
+    rect.p3,
+    rect.p4,
+  ].sort((a, b) => a[1] - b[1]) as [vec2, vec2, vec2, vec2]
+
+  const [p1, p2] = [ps[0], ps[1]].sort((a, b) => a[0] - b[0]) as [vec2, vec2]
+  const [p3, p4] = [ps[2], ps[3]].sort((a, b) => a[0] - b[0]) as [vec2, vec2]
+  return { p1, p2, p3, p4 }
+}
+export const fourPointsToBox = (r: {
   p1: vec2
   p2: vec2
   p3: vec2
   p4: vec2
 }): Box => {
-  console.log(rect)
+  const rect = sortBoxPoints(r)
   const center = vec2.fromValues(
     (rect.p1[0] + rect.p2[0] + rect.p3[0] + rect.p4[0]) * 0.25,
     (rect.p1[1] + rect.p2[1] + rect.p3[1] + rect.p4[1]) * 0.25,
   )
   const size = vec2.fromValues(
-    vec2.distance(rect.p2, rect.p3),
     vec2.distance(rect.p1, rect.p2),
+    vec2.distance(rect.p3, rect.p2),
   )
   const beam = vec2.sub(vec2.create(), rect.p2, rect.p1)
 
@@ -81,11 +110,19 @@ const toPoints = (rect: { R1: V2; R2: V2; R3: V2; R4: V2 }) => {
   }
 }
 
+const toRect = (
+  points: [vec2, vec2, vec2, vec2],
+): { R1: V2; R2: V2; R3: V2; R4: V2 } => ({
+  R1: { X: points[0][0], Y: points[0][1] },
+  R2: { X: points[1][0], Y: points[1][1] },
+  R3: { X: points[2][0], Y: points[2][1] },
+  R4: { X: points[3][0], Y: points[3][1] },
+})
 export const boxAndModelMatrixToPoints = (
   box: Box,
   modelMatrix: mat3,
 ): [vec2, vec2, vec2, vec2] => {
-  const points = boxPoints(box).map(vec2ApplyInverMat3(modelMatrix))
+  const points = boxPoints(box).map(vec2ApplyMat3(modelMatrix))
   return points as [vec2, vec2, vec2, vec2]
 }
 
@@ -97,7 +134,10 @@ export const vec2ApplyMat3 = (m: mat3) => (v: vec2) =>
 export const roiToEntity = (roi: ImageRoi, meta: ImageMeta): Entity2d => {
   return (
     match(roi)
-      .with({ Kind: "left-femur-roi" }, (r) => leftFemurRoiToEntity(r, meta))
+      .with(
+        P.union({ Kind: "left-femur-roi" }, { Kind: "right-femur-roi" }),
+        (r) => leftAndRightFemurRoiToEntity(r, meta),
+      )
       .with({ Kind: "orthostatic-spine-roi" }, (r) =>
         orthostaticSpineRoiToEntity(r, meta),
       )
@@ -129,8 +169,9 @@ export const roiToEntity = (roi: ImageRoi, meta: ImageMeta): Entity2d => {
   // .with({ Kind: "small-animal-roi" }, (r) => {})
   // .exhaustive()
 }
+// export const entityToRoi=(entity:)
 
-export const imageCoordToWorld = (i: vec2, meta: ImageMeta) => {
+export const imageCoordToWorld = (i: vec2, meta: ImageMeta): vec2 => {
   const relative = vec3.divide(
     vec3.create(),
     vec3.fromValues(i[0], 0.5, i[1]),
@@ -140,7 +181,23 @@ export const imageCoordToWorld = (i: vec2, meta: ImageMeta) => {
   const result = vec3.transformMat4(vec3.create(), relative, meta.affine)
   return world3ToWorld2(result)
 }
-export const leftFemurRoiToEntity = (r: LeftFemurRoi, meta: ImageMeta) => {
+export const worldToImageCoord = (w: vec2, meta: ImageMeta) => {
+  const relative = vec3.transformMat4(
+    vec3.create(),
+    world2ToWorld3(w),
+    meta.affine,
+  )
+  const i = vec3.mul(
+    vec3.create(),
+    vec3.add(vec3.create(), relative, vec3.fromValues(0.5, 0.5, 0.5)),
+    meta.shape,
+  )
+  return vec2.fromValues(i[0], i[2])
+}
+export const leftAndRightFemurRoiToEntity = (
+  r: LeftFemurRoi | RightFemurRoi,
+  meta: ImageMeta,
+) => {
   const points = toPoints(r.EditableFemoralNeck)
   const x = (points: { p1: vec2; p2: vec2; p3: vec2; p4: vec2 }) => ({
     p1: imageCoordToWorld(points.p1, meta),
@@ -148,16 +205,15 @@ export const leftFemurRoiToEntity = (r: LeftFemurRoi, meta: ImageMeta) => {
     p3: imageCoordToWorld(points.p3, meta),
     p4: imageCoordToWorld(points.p4, meta),
   })
-  const box = fourPointsToBoxAndMatrix(x(points))
+  const box = fourPointsToBox(x(points))
 
   const toWorld2 = (p: V2) => imageCoordToWorld(toVec2(p), meta)
-  const base: RoiLeftFemurBase = {
-    name: EntityName.roiLeftFemur,
+  const base = {
     editableNeckHead: {
       editableFemoralHeadCircle: {
         position: toWorld2(r.EditableFemoralHeadCircle.Center),
 
-        radius: r.EditableFemoralHeadCircle.Radius,
+        radius: r.EditableFemoralHeadCircle.Radius * meta.pixelSize[0],
       },
 
       editableFemoralNeck: { box },
@@ -178,6 +234,7 @@ export const leftFemurRoiToEntity = (r: LeftFemurRoi, meta: ImageMeta) => {
       point1: toWorld2(r.UpTriangle.T1),
       point2: toWorld2(r.UpTriangle.T2),
       point3: toWorld2(r.UpTriangle.T3),
+      point4: toWorld2(r.UpTriangle.T4),
     },
     downTriangle: {
       point1: toWorld2(r.DownTriangle.T1),
@@ -205,7 +262,9 @@ export const leftFemurRoiToEntity = (r: LeftFemurRoi, meta: ImageMeta) => {
     },
   }
 
-  return new RoiLeftFemur(base, r.RoiId)
+  return r.Kind === "left-femur-roi"
+    ? new RoiLeftFemur({ ...base, name: EntityName.roiLeftFemur }, r.RoiId)
+    : new RoiRightFemur({ ...base, name: EntityName.roiRightFemur }, r.RoiId)
 }
 // 正位脊柱
 export const orthostaticSpineRoiToEntity = (
@@ -239,11 +298,11 @@ export const forearmRoiToEntity = (r: ForearmRoi, meta: ImageMeta) => {
     p3: imageCoordToWorld(points.p3, meta),
     p4: imageCoordToWorld(points.p4, meta),
   })
-  const udBox = fourPointsToBoxAndMatrix(rectPointToWorld(toPoints(r.Ud)))
-  const rectBox = fourPointsToBoxAndMatrix(rectPointToWorld(toPoints(r.Rect33)))
+  const udBox = fourPointsToBox(rectPointToWorld(toPoints(r.Ud)))
+  const rectBox = fourPointsToBox(rectPointToWorld(toPoints(r.Rect33)))
   const toWorld2 = (p: V2) => imageCoordToWorld(toVec2(p), meta)
   const base: RoiForearmBase = {
-    name: EntityName.forearm,
+    name: EntityName.roiForearm,
     topLine: {
       point1: toWorld2(r.TopLine.L1),
       point2: toWorld2(r.TopLine.L2),
@@ -272,9 +331,9 @@ export const orthopedicKneeRoiToEntity = (
     p3: imageCoordToWorld(toVec2(r.Rect[2]!), meta),
     p4: imageCoordToWorld(toVec2(r.Rect[3]!), meta),
   }
-  const box = fourPointsToBoxAndMatrix(rectObj)
+  const box = fourPointsToBox(rectObj)
   const base: RoiOrthopedicKneeBase = {
-    name: EntityName.orthopedicKnee,
+    name: EntityName.roiOrthopedicKnee,
     box,
   }
 
@@ -302,8 +361,117 @@ export const orthopedicHipRoiToEntity = (
 export const handRoiToEntity = (r: HandRoi, meta: ImageMeta) => {
   const toWorld2 = (p: V2) => imageCoordToWorld(toVec2(p), meta)
   const base: RoiHandBase = {
-    name: EntityName.hand,
+    name: EntityName.roiHand,
     points: r.All.map((i) => toWorld2(i)),
   }
   return new RoiHand(base, r.RoiId)
 }
+
+export const EntityToLeftFemurRoi = (
+  entity: RoiLeftFemur,
+  meta: ImageMeta,
+  Kind: "left-femur-roi" | "right-femur-roi",
+): LeftFemurRoi | RightFemurRoi => {
+  // const Kind = "left-femur-roi"
+  const RoiId = entity.id
+  const neckPoints = boxAndModelMatrixToPoints(
+    entity.base.editableNeckHead.editableFemoralNeck.box,
+    entity.base.editableNeckHead.modelMatrix,
+  )
+    .map(vec2ApplyMat3(entity.modelMatrix))
+    .map((p) => worldToImageCoord(p, meta)) as [vec2, vec2, vec2, vec2]
+
+  const EditableFemoralNeck = toRect(neckPoints)
+  const EditableFemoralNeckCentralLine = toLine(
+    entity.base.editableNeckHead.editableFemoralNeckCentralLine,
+  )((p) =>
+    worldToImageCoord(
+      vec2ApplyMat3(entity.modelMatrix)(
+        vec2ApplyMat3(entity.base.editableNeckHead.modelMatrix)(p),
+      ),
+      meta,
+    ),
+  )
+  const EditableFemoralShaftCentralLine = toLine(
+    entity.base.editableFemoralShaftCentralLine,
+  )((p) => worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta))
+  const ShownFemoralNeckCentralLine = toLine(
+    entity.base.shownFemoralNeckCentralLine,
+  )((p) => worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta))
+
+  const UpTriangle = toTriangle4(entity.base.upTriangle)((p) =>
+    worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta),
+  )
+  const DownTriangle = toTriangle(entity.base.downTriangle)((p) =>
+    worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta),
+  )
+  const MiddleSquare = toRect4(entity.base.middleSquare)((p) =>
+    worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta),
+  )
+  const EditableFemoralHeadCircle = toCircle(
+    entity.base.editableNeckHead.editableFemoralHeadCircle,
+    meta,
+  )((p) =>
+    worldToImageCoord(
+      vec2ApplyInverMat3(entity.modelMatrix)(
+        vec2ApplyMat3(entity.base.editableNeckHead.modelMatrix)(p),
+      ),
+      meta,
+    ),
+  )
+  const ShownFemoralNeckNarrowLine = toLine(
+    entity.base.shownFemoralNeckNarrowLine,
+  )((p) => worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta))
+  const ShownFemoralNeckNarrowWholeLine = toLine(
+    entity.base.shownFemoralNeckNarrowWholeLine,
+  )((p) => worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta))
+  return {
+    Kind,
+    RoiId,
+    EditableFemoralNeck,
+    EditableFemoralNeckCentralLine,
+    EditableFemoralHeadCircle,
+    ShownFemoralNeckCentralLine,
+    UpTriangle,
+    DownTriangle,
+    MiddleSquare,
+    EditableFemoralShaftCentralLine,
+    ShownFemoralNeckNarrowLine,
+    ShownFemoralNeckNarrowWholeLine,
+  }
+}
+
+const toCircle =
+  (e: { position: vec2; radius: number }, meta: ImageMeta) =>
+  (f: (p: vec2) => vec2) => ({
+    Center: toV2(f(e.position)),
+    Radius: e.radius / meta.pixelSize[0],
+  })
+const toLine =
+  (l: { point1: vec2; point2: vec2 }) => (f: (p: vec2) => vec2) => ({
+    L1: toV2(f(l.point1)),
+    L2: toV2(f(l.point2)),
+  })
+const toTriangle4 =
+  (l: { point1: vec2; point2: vec2; point3: vec2; point4: vec2 }) =>
+  (f: (p: vec2) => vec2) => ({
+    T1: toV2(f(l.point1)),
+    T2: toV2(f(l.point2)),
+    T3: toV2(f(l.point3)),
+    T4: toV2(f(l.point4)),
+  })
+const toTriangle =
+  (l: { point1: vec2; point2: vec2; point3: vec2 }) =>
+  (f: (p: vec2) => vec2) => ({
+    T1: toV2(f(l.point1)),
+    T2: toV2(f(l.point2)),
+    T3: toV2(f(l.point3)),
+  })
+const toRect4 =
+  (l: { point1: vec2; point2: vec2; point3: vec2; point4: vec2 }) =>
+  (f: (p: vec2) => vec2) => ({
+    R1: toV2(f(l.point1)),
+    R2: toV2(f(l.point2)),
+    R3: toV2(f(l.point3)),
+    R4: toV2(f(l.point4)),
+  })
