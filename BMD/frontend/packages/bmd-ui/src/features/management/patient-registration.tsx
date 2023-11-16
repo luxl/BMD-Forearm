@@ -133,7 +133,7 @@ export const PatientRegistration: FC<{}> = () => {
         size="large"
         onClick={() => setOpen(true)}
       >
-        <UserAddOutlined />
+        <UserAddOutlined className={style.icon} />
         患者登记
       </Button>
       <Modal
