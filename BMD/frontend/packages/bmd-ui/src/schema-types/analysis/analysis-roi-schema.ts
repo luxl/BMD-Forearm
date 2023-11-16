@@ -124,6 +124,8 @@ export const RightFemurRoiSchema = z
   })
   .extend(_RoiBase.shape)
 
+export type RightFemurRoi = z.infer<typeof RightFemurRoiSchema>
+
 export const SmallAnimalRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["small-animal-roi"]),

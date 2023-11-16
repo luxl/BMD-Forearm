@@ -23,10 +23,11 @@ export enum EntityName {
   roiDemo = "roiDemo",
   roiLeftFemur = "roiLeftFemur",
   roiOrthostatic = "roiOrthostatic",
-  forearm = "forearm",
-  orthopedicKnee = "orthopedicKnee",
-  orthopedicHip = "orthopedicHip",
-  hand = "hand",
+  roiForearm = "forearm",
+  roiOrthopedicKnee = "orthopedicKnee",
+  roiOrthopedicHip = "orthopedicHip",
+  roiHand = "hand",
+  roiRightFemur = "roiRightFemur",
 }
 
 export interface RoiDemoBase {
@@ -46,7 +47,27 @@ export interface RoiLeftFemurBase {
     modelMatrix: mat3
   }
   editableFemoralShaftCentralLine: { point1: vec2; point2: vec2 }
-  upTriangle: { point1: vec2; point2: vec2; point3: vec2 }
+  upTriangle: { point1: vec2; point2: vec2; point3: vec2; point4: vec2 }
+  downTriangle: { point1: vec2; point2: vec2; point3: vec2 }
+  middleSquare: { point1: vec2; point2: vec2; point3: vec2; point4: vec2 }
+
+  shownFemoralNeckCentralLine: { point1: vec2; point2: vec2 }
+  shownFemoralNeckNarrowLine: { point1: vec2; point2: vec2 }
+  shownFemoralNeckNarrowWholeLine: { point1: vec2; point2: vec2 }
+}
+
+export interface RoiRightFemurBase {
+  name: EntityName.roiRightFemur
+  editableNeckHead: {
+    editableFemoralNeck: {
+      box: Box
+    }
+    editableFemoralNeckCentralLine: { point1: vec2; point2: vec2 }
+    editableFemoralHeadCircle: { position: vec2; radius: number }
+    modelMatrix: mat3
+  }
+  editableFemoralShaftCentralLine: { point1: vec2; point2: vec2 }
+  upTriangle: { point1: vec2; point2: vec2; point3: vec2; point4: vec2 }
   downTriangle: { point1: vec2; point2: vec2; point3: vec2 }
   middleSquare: { point1: vec2; point2: vec2; point3: vec2; point4: vec2 }
 
@@ -61,7 +82,7 @@ export interface RoiOrthostaticBase {
 }
 
 export interface RoiForearmBase {
-  name: EntityName.forearm
+  name: EntityName.roiForearm
   topLine: {
     point1: vec2
     point2: vec2
@@ -79,19 +100,19 @@ export interface RoiForearmBase {
 }
 
 export interface RoiOrthopedicKneeBase {
-  name: EntityName.orthopedicKnee
+  name: EntityName.roiOrthopedicKnee
   box: Box
 }
 export interface RoiOrthopedicKneeBase {
-  name: EntityName.orthopedicKnee
+  name: EntityName.roiOrthopedicKnee
   box: Box
 }
 export interface RoiOrthopedicHipBase {
-  name: EntityName.orthopedicHip
+  name: EntityName.roiOrthopedicHip
   box: Box
 }
 export interface RoiHandBase {
-  name: EntityName.hand
+  name: EntityName.roiHand
   points: vec2[]
 }
 export interface FovBase {
@@ -170,6 +191,7 @@ export type EntitylBase =
   | RoiOrthopedicKneeBase
   | RoiOrthopedicHipBase
   | RoiHandBase
+  | RoiRightFemurBase
 
 export const rotate = (current: vec2, last: vec2, rotationPoint: vec2) => {
   const current_beam = vec2.clone(current)
