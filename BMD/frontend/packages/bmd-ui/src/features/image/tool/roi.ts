@@ -89,7 +89,7 @@ export const fourPointsToBox = (r: {
     vec2.distance(rect.p1, rect.p2),
     vec2.distance(rect.p3, rect.p2),
   )
-  const beam = vec2.sub(vec2.create(), rect.p1, rect.p2)
+  const beam = vec2.sub(vec2.create(), rect.p2, rect.p1)
 
   const angle = vec2.angle(beam, vec2.fromValues(1, 0))
   const translation = mat3.fromTranslation(mat3.create(), center)
