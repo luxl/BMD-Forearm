@@ -23,10 +23,10 @@ export enum EntityName {
   roiDemo = "roiDemo",
   roiLeftFemur = "roiLeftFemur",
   roiOrthostatic = "roiOrthostatic",
-  roiForearm = "forearm",
-  roiOrthopedicKnee = "orthopedicKnee",
-  roiOrthopedicHip = "orthopedicHip",
-  roiHand = "hand",
+  roiForearm = "roiForearm",
+  roiOrthopedicKnee = "roiOrthopedicKnee",
+  roiOrthopedicHip = "roiOrthopedicHip",
+  roiHand = "roiHand",
   roiRightFemur = "roiRightFemur",
 }
 
@@ -109,7 +109,7 @@ export interface RoiOrthopedicKneeBase {
 }
 export interface RoiOrthopedicHipBase {
   name: EntityName.roiOrthopedicHip
-  box: Box
+  boxes: Box[]
 }
 export interface RoiHandBase {
   name: EntityName.roiHand

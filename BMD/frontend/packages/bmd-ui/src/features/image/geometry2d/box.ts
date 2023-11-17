@@ -192,3 +192,10 @@ export const isIntersect = (a: vec2, b: vec2, p: vec2): boolean => {
       Math.abs(p[0] - xj) < epsilon)
   return intersect
 }
+
+export const calcRotationCenter = (p1: vec2, p2: vec2, p3: vec2, p4: vec2) => {
+  return vec2.fromValues(
+    (p1[0] + p2[0] + p3[0] + p4[0]) * 0.25,
+    (p1[1] + p2[1] + p3[1] + p4[1]) * 0.25,
+  )
+}
