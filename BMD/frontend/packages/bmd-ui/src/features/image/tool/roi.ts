@@ -68,7 +68,7 @@ export const sortBoxPoints = (rect: {
   ].sort((a, b) => a[1] - b[1]) as [vec2, vec2, vec2, vec2]
 
   const [p1, p2] = [ps[0], ps[1]].sort((a, b) => a[0] - b[0]) as [vec2, vec2]
-  const [p3, p4] = [ps[2], ps[3]].sort((a, b) => a[0] - b[0]) as [vec2, vec2]
+  const [p3, p4] = [ps[2], ps[3]].sort((a, b) => b[0] - a[0]) as [vec2, vec2]
   return { p1, p2, p3, p4 }
 }
 export const fourPointsToBox = (r: {
@@ -78,6 +78,7 @@ export const fourPointsToBox = (r: {
   p4: vec2
 }): Box => {
   const rect = sortBoxPoints(r)
+  console.log("81", rect)
   const center = vec2.fromValues(
     (rect.p1[0] + rect.p2[0] + rect.p3[0] + rect.p4[0]) * 0.25,
     (rect.p1[1] + rect.p2[1] + rect.p3[1] + rect.p4[1]) * 0.25,
@@ -86,10 +87,10 @@ export const fourPointsToBox = (r: {
     vec2.distance(rect.p1, rect.p2),
     vec2.distance(rect.p3, rect.p2),
   )
-  const beam = vec2.sub(vec2.create(), rect.p2, rect.p1)
+  const beam = vec2.sub(vec2.create(), rect.p1, rect.p2)
 
-  const angle = vec2.angle(beam, vec2.fromValues(0, 1))
-
+  const angle = vec2.angle(beam, vec2.fromValues(1, 0))
+  console.log("93", angle)
   const translation = mat3.fromTranslation(mat3.create(), center)
   const translationInverse = mat3.invert(mat3.create(), translation)
   const rotation = mat3.fromRotation(mat3.create(), angle)
