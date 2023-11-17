@@ -51,6 +51,7 @@ export class RoiOrthopedicKnee extends Entity2d {
     const isHiden = true
     return [
       { model: box, zone: "boxMove" },
+      
       { model: new Point(bPoints[0]), zone: "boxPoint1", isHiden },
       { model: new Point(bPoints[1]), zone: "boxPoint2", isHiden },
       { model: new Point(bPoints[2]), zone: "boxPoint3", isHiden },

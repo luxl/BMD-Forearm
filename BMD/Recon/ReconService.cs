@@ -98,7 +98,7 @@ public class ReconService: IReconFlow
                 Id = curr.ImageMeta.Image.Id,
                 X = currShape.X,
                 Y = currShape.Y,
-                Z = preShape.Z + currShape.Z
+                Z = (ushort)(preShape.Z + currShape.Z)
             }
         );
 

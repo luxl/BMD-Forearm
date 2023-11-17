@@ -267,9 +267,9 @@ public class FakeImageReconExecutor: IReconExecutor
         var shape = new ImageSchema.ImageShape
         {
             Id = imgId,
-            X = x ,
+            X = (ushort)x ,
             Y = 1,
-            Z = z
+            Z = (ushort)z
         };
         
         return shape;
