@@ -5,7 +5,9 @@ using FellowOakDicom;
 using LinqToDB;
 using Storage;
 using System.Collections.Generic;
+using System.IO;
 using System.IO.Compression;
+using static DataModel.ProtocolSchema;
 using static DataModel.StudySchema;
 
 namespace BMD.Dicom
@@ -37,24 +39,38 @@ namespace BMD.Dicom
                 select studyProtocol.ProtocolId
                 ).ToArrayAsync(cancel);
 
-            foreach (var p in protocols)
+            var dicoms = new List<SingleDicomFileInfo>();
+
+            foreach(var protocol in protocols)
             {
-                await ExportDicomByProtocol(p, stream, cancel);
+                dicoms = dicoms.Concat(await ExportDicomByProtocol(protocol, studyId.ToString(), cancel)).ToList();
             }
+
+            await ZipDicomFilesToStream(stream, dicoms);
+        }
+        public async Task ExportDicomByProtocol(Guid protocolId, Stream outStream, CancellationToken cancel)
+        {
+            await ZipDicomFilesToStream(outStream, await ExportDicomByProtocol(protocolId, "", cancel));
         }
 
-        public async Task ExportDicomByProtocol(Guid protocolId, Stream stream, CancellationToken cancel)
+
+        private async Task<IEnumerable<SingleDicomFileInfo>> ExportDicomByProtocol(Guid protocolId, string dirName, CancellationToken cancel)
         {
-            var scans = await (
-                from protoScan in db.Scan.ProtocolScans
+            var target = await (
+                from protocol in db.Protocol.Protocols
+                where protocol.Id == protocolId
+                join protoScan in db.Scan.ProtocolScans on protocol.Id equals protoScan.ProtocolId
                 where protoScan.ProtocolId == protocolId
-                select protoScan.ScanId
+                select new { protocol.Name, protoScan.ScanId }
                 ).ToArrayAsync(cancel);
 
-            foreach(var s in scans )
+            var dicoms = new List<SingleDicomFileInfo>();
+
+            foreach (var t in target)
             {
-                await ExportFullDicomsByScan(s, stream, cancel);
+                dicoms = dicoms.Concat(await ExportFullDicomsByScan(t.ScanId, Path.Combine(dirName, $"protocol-{t.Name}-{protocolId}"), cancel)).ToList();
             }
+            return dicoms;
         }
 
         private static DicomDataset InitDicomDataset(ImageSchema.Image image3D)
@@ -72,7 +88,7 @@ namespace BMD.Dicom
 
         private static async Task ZipDicomFilesToStream(Stream outStream, IEnumerable<SingleDicomFileInfo> files)
         {
-            using var archive = new ZipArchive(outStream, ZipArchiveMode.Update, true);
+            using var archive = new ZipArchive(outStream, ZipArchiveMode.Create, true);
             foreach (var item in files)
             {
                 var file = archive.CreateEntry(item.FileName);
@@ -85,19 +101,25 @@ namespace BMD.Dicom
 
         public async Task ExportFullDicomsByScan(Guid scanId, Stream outStream, CancellationToken cancel)
         {
-            var highDicom = await ExportDicomByScan(scanId, true, cancel);
-            var lowDicom = await ExportDicomByScan(scanId, false , cancel);
+            await ZipDicomFilesToStream(outStream, await ExportFullDicomsByScan(scanId, "", cancel));
+        }
+        
+        private async Task<SingleDicomFileInfo[]> ExportFullDicomsByScan(Guid scanId, string dirName, CancellationToken cancel)
+        {
+            var highDicom = await ExportDicomByScan(scanId, true, dirName,  cancel);
+            var lowDicom = await ExportDicomByScan(scanId, false, dirName, cancel);
 
-            await ZipDicomFilesToStream(outStream, new SingleDicomFileInfo[] { highDicom, lowDicom });
+            return [highDicom, lowDicom];
         }
 
         public async Task ExportDicomByScan(Guid scanId, Stream outStream, bool isHigh, CancellationToken cancel)
         {
-            var dicom = await ExportDicomByScan(scanId, isHigh, cancel);
-            await ZipDicomFilesToStream(outStream,new SingleDicomFileInfo[] { dicom });
+            var dicom = await ExportDicomByScan(scanId, isHigh, "", cancel);
+
+            await ZipDicomFilesToStream(outStream, new SingleDicomFileInfo[] { dicom });
         }
 
-        private async Task<SingleDicomFileInfo> ExportDicomByScan(Guid scanId, bool isHighEnergy, CancellationToken cancel)
+        private async Task<SingleDicomFileInfo> ExportDicomByScan(Guid scanId, bool isHighEnergy, string dirName, CancellationToken cancel)
         {
             var resImageQuery = 
                 from scanResult in db.Scan.ScanResults
@@ -137,6 +159,7 @@ namespace BMD.Dicom
 
             var dataset =
                 InitDicomDataset(targetImage.image)
+                .AddSOP()
                 .AddPatientInfo(requiredData.study, requiredData.patient)
                 .AddStudyInfo(requiredData.study, requiredData.studyProcess)
                 .AddSeriesInfo(requiredData.protocol, requiredData.scan, requiredData.index, requiredData.scanProcess, requiredData.@operator)
@@ -145,9 +168,11 @@ namespace BMD.Dicom
                 .AddImagePixel(targetImage.image, targetImage.affine, targetImage.shape, imgData);
 
             var file = new DicomFile(dataset);
+            var scanDir = Path.Combine(dirName, $"scan-{requiredData.scan.ScanType}-{scanId}");
+
             return new SingleDicomFileInfo
             {
-                FileName = $"{requiredData.study.Id}/{requiredData.protocol.Id}/{scanId}/{(isHighEnergy ? "high" : "low")}.dcm",
+                FileName = Path.Combine(scanDir, $"{requiredData.patient.Name}-{DateTime.Now.ToString("yyyymmddhhmmss")}-{(isHighEnergy ? "骨密度" : "身体成分")}.dcm"),
                 FileContent = file
             };
         }

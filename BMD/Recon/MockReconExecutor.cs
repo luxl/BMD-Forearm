@@ -124,7 +124,7 @@ public class MockReconExecutor: IReconExecutor
         var shape = new ImageSchema.ImageShape
         {
             Id = imgId,
-            X = (int)Math.Floor(Math.Abs((scanContext.RowScanResult.ArmEndPos - scanContext.RowScanResult.ArmStartPos)) / DetectorFactors.Width) + 1 ,
+            X = (ushort)(Math.Floor(Math.Abs((scanContext.RowScanResult.ArmEndPos - scanContext.RowScanResult.ArmStartPos)) / DetectorFactors.Width) + 1),
             Y = 1,
             Z = 64
         };
