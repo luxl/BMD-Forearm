@@ -36,16 +36,23 @@ namespace BMD.Dicom
         {
             return dateTime.Date.ToString("hhmmss.ffffff");
         }
+        public static DicomDataset AddSOP(this DicomDataset dataset)
+        {
+            return
+                dataset
+                    .AddOrUpdate(DicomTag.SOPClassUID, DicomUID.SecondaryCaptureImageStorage)
+                    .AddOrUpdate(DicomTag.SOPInstanceUID, DicomUIDGenerator.GenerateDerivedFromUUID());
+        }
 
         public static DicomDataset AddPatientInfo(this DicomDataset dataset, StudySchema.Study study, PatientSchema.Patient patient)
         {
-            return
+            return 
                 dataset
                 .AddOrUpdate(DicomTag.PatientName, patient.Name)
                 .AddOrUpdate(DicomTag.PatientID, patient.Id.ConvertGuidToUuidInteger())
                 .AddOrUpdate(DicomTag.PatientBirthDate, patient.Birthday.FormatToDicomDate())
                 .AddOrUpdate(DicomTag.PatientBirthTime, patient.Birthday.FormatToDicomTime())
-                .AddOrUpdate(DicomTag.PatientSex, study.PatientSex.ToString().ToUpper().First())
+                .AddOrUpdate(DicomTag.PatientSex, study.PatientSex.ToString().ToUpper().First().ToString())
                 .AddOrUpdate(DicomTag.PatientSize, study.PatientHeight)
                 .AddOrUpdate(DicomTag.PatientWeight, study.PatientWeight)
                 .AddOrUpdate(DicomTag.EthnicGroup, patient.Race);
@@ -57,11 +64,11 @@ namespace BMD.Dicom
                 dataset
                     .AddOrUpdate(DicomTag.StudyDate, studyProcess.StartTime?.FormatToDicomDate())
                     .AddOrUpdate(DicomTag.StudyTime, studyProcess.StartTime?.FormatToDicomTime())
-                    .AddOrUpdate(DicomTag.AccessionNumber, studyProcess.CreatedAt.ToString())
+                    .AddOrUpdate(DicomTag.AccessionNumber, studyProcess.CreatedAt?.DateTime.ToString("yyyymmddhhmmss"))
                     //   .AddOrUpdate(DicomTag.ReferringPhysicianName, @operator.Name)
                     //   .AddOrUpdate(DicomTag.StudyDescription, study.Description)
-                    .AddOrUpdate(DicomTag.StudyInstanceUID, study.Id.ConvertGuidToUuidInteger())
-                    .AddOrUpdate(DicomTag.StudyID, study.Id.ToString());
+                    .AddOrUpdate(DicomTag.StudyInstanceUID, study.Id.ConvertGuidToUuidInteger());
+                    //.AddOrUpdate(DicomTag.StudyID, study.Id.ToString());
         }
 
         public static string GetModality(ScanSchema.Scan scan)
@@ -91,7 +98,7 @@ namespace BMD.Dicom
                     .AddOrUpdate(DicomTag.SeriesNumber, scanIndex)
                     .AddOrUpdate(DicomTag.PerformedProcedureStepStartDate, scanProcess.StartTime?.FormatToDicomDate())
                     .AddOrUpdate(DicomTag.PerformedProcedureStepStartTime, scanProcess.StartTime?.FormatToDicomTime())
-                    .AddOrUpdate(DicomTag.PerformedProcedureStepID, scanProcess.Id.ConvertGuidToUuidInteger())
+                    //.AddOrUpdate(DicomTag.PerformedProcedureStepID, scanProcess.Id.ConvertGuidToUuidInteger())
                     .AddOrUpdate(DicomTag.PerformedProcedureStepEndDate, scanProcess.EndTime?.FormatToDicomDate())
                     .AddOrUpdate(DicomTag.PerformedProcedureStepEndTime, scanProcess.EndTime?.FormatToDicomTime());
         }
@@ -125,7 +132,8 @@ namespace BMD.Dicom
                     .AddOrUpdate(DicomTag.ImageType, new string[] {
                         isOriginal ? "ORIGINAL" : "DERIVED ",
                         isPrimary ? "PRIMARY " : "SECONDARY",
-                    }.Concat(modalitySpecificCharacteristics ?? []))
+                    }.Concat(modalitySpecificCharacteristics ?? [])
+                    .ToArray())
                     .AddOrUpdate(DicomTag.AcquisitionDate, scanProcess.StartTime?.FormatToDicomDate())
                     .AddOrUpdate(DicomTag.AcquisitionTime, scanProcess.StartTime?.FormatToDicomTime())
                     .AddOrUpdate(DicomTag.InstanceNumber, 1);
@@ -136,8 +144,8 @@ namespace BMD.Dicom
             ImageSchema.Image image3D)
         {
             var endian = image3D.DataType.First();
-            var @type = image3D.DataType.Last();
-            var bit = int.Parse(image3D.DataType[1..^1]);
+            var @type = image3D.DataType.Skip(1).First();
+            var bit = (ushort)(ushort.Parse(image3D.DataType[2..]) * 8);
 
             //var syntax = endian == '<' ? DicomTransferSyntax.ExplicitVRLittleEndian : DicomTransferSyntax.ExplicitVRBigEndian;
             
@@ -145,8 +153,8 @@ namespace BMD.Dicom
                 dataset
                     .AddOrUpdate(DicomTag.BitsAllocated, bit)
                     .AddOrUpdate(DicomTag.BitsStored, bit)
-                    .AddOrUpdate(DicomTag.HighBit, bit - 1)
-                    .AddOrUpdate(DicomTag.PixelRepresentation, @type == 'u' ? 0 : 1);
+                    .AddOrUpdate(DicomTag.HighBit, (ushort)(bit - 1))
+                    .AddOrUpdate(DicomTag.PixelRepresentation,(ushort)(@type == 'u' ? 0 : 1));
         }
 
         public static DicomDataset AddImagePixel(
@@ -156,20 +164,30 @@ namespace BMD.Dicom
             ImageSchema.ImageShape imageShape,
             byte[] imageData)
         {
-            var pixelData = DicomPixelData.Create(dataset, true);
+            dataset.AddOrUpdate<ushort>(DicomTag.SamplesPerPixel, 1);
+            dataset.AddOrUpdate(DicomTag.PhotometricInterpretation, "MONOCHROME2");
+            dataset.AddOrUpdate(DicomTag.Rows, imageShape.Z);
+            dataset.AddOrUpdate(DicomTag.Columns, imageShape.X);
+            dataset.AddImageDataType(image3D);
+            dataset.AddOrUpdate(DicomTag.NumberOfFrames, imageShape.Y);
+            DicomPixelData pixelData = DicomPixelData.Create(dataset, true);
             pixelData.AddFrame(new MemoryByteBuffer(imageData));
 
+
+//            dataset.AddOrUpdate(DicomTag.PixelData, new MemoryByteBuffer(imageData));
+
             return
-                dataset
-                    //For monochrome (gray scale) and palette color images, the number of planes is 1. For RGB and other three vector color models, the value of this Attribute is 3.
+                dataset;
+/*                    //For monochrome (gray scale) and palette color images, the number of planes is 1. For RGB and other three vector color models, the value of this Attribute is 3.
                     .AddOrUpdate(DicomTag.SamplesPerPixel, 1)
                     .AddOrUpdate(DicomTag.PhotometricInterpretation, "MONOCHROME2")
                     .AddOrUpdate(DicomTag.Rows, imageShape.X)
                     .AddOrUpdate(DicomTag.Columns, imageShape.Y)
                     .AddImageDataType(image3D)
-                    .AddOrUpdate(DicomTag.SamplesPerPixel, 1)
                     // .AddOrUpdate(DicomTag.PixelSpacing, pixelSize == null ? null : new float[] { pixelSize.X, pixelSize.Y })
-                    .AddOrUpdate(DicomTag.NumberOfFrames, imageShape.Z);
+                    .AddOrUpdate(DicomTag.NumberOfFrames, imageShape.Z)
+
+                    .AddOrUpdate(DicomTag.PixelData, new MemoryByteBuffer(imageData));*/
         }
 
         public static T? NullOr<T>(this object? obj, T t) => obj == null ? default : t;

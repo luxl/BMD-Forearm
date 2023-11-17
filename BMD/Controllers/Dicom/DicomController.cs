@@ -27,40 +27,43 @@ public class DicomController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(void))]
     public async Task<IActionResult> GetDicomByStudy([FromRoute] Guid id, CancellationToken cancel)
     {
-        Response.ContentType = "application/octet-stream";
-        Response.Headers.Append("Content-Disposition", $"attachment; filename=\"study_dicom_{id}.zip\"");
-        await _dicomService.ExportDicomByStudy(id, Response.BodyWriter.AsStream(), cancel);
-        return Ok();
+        var stream = new MemoryStream();
+        await _dicomService.ExportDicomByStudy(id, stream, cancel);
+        stream.Position = 0;
+        return File(stream, "application/octet-stream", $"study_dicom_{id}.zip" );
     }
+
     [HttpGet("protocol/{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(byte[]))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(void))]
     public async Task<IActionResult> GetDicomByProtocol([FromRoute] Guid id, CancellationToken cancel)
     {
-        Response.ContentType = "application/octet-stream";
-        Response.Headers.Append("Content-Disposition", $"attachment; filename=\"protocol_dicom_{id}.zip\"");
-        await _dicomService.ExportDicomByProtocol(id, Response.BodyWriter.AsStream(), cancel);
-        return Ok();
+        var stream = new MemoryStream();
+        await _dicomService.ExportDicomByProtocol(id, stream, cancel);
+        stream.Position = 0;
+        return File(stream, "application/octet-stream", $"protocol_dicom_{id}.zip");
     }
+
     [HttpGet("scan/{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(byte[]))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(void))]
     public async Task<IActionResult> GetDicomByScan([FromRoute] Guid id, CancellationToken cancel)
     {
-        Response.ContentType = "application/octet-stream";
-        Response.Headers.Append("Content-Disposition", $"attachment; filename=\"scan_dicom_{id}.zip\"");
-        await _dicomService.ExportFullDicomsByScan(id, Response.BodyWriter.AsStream(), cancel);
-        return Ok();
+        var stream = new MemoryStream();
+        await _dicomService.ExportFullDicomsByScan(id, stream, cancel);
+        stream.Position = 0;
+        return File(stream, "application/octet-stream", $"scan_dicom_{id}.zip");
     }
+
     [HttpGet("scan/high/{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(byte[]))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(void))]
     public async Task<IActionResult> GetDicomByScanHigh([FromRoute] Guid id, CancellationToken cancel)
     {
-        Response.ContentType = "application/octet-stream";
-        Response.Headers.Append("Content-Disposition", $"attachment; filename=\"scan_high-result_dicom_{id}.zip\"");
-        await _dicomService.ExportDicomByScan(id, Response.BodyWriter.AsStream(), true, cancel);
-        return Ok();
+        var stream = new MemoryStream();
+        await _dicomService.ExportDicomByScan(id, stream, true, cancel);
+        stream.Position = 0;
+        return File(stream, "application/octet-stream", $"scan-high_dicom_{id}.zip");
     }
 
     [HttpGet("scan/low/{id}")]
@@ -68,10 +71,10 @@ public class DicomController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(void))]
     public async Task<IActionResult> GetDicomByScanLow([FromRoute] Guid id, CancellationToken cancel)
     {
-        Response.ContentType = "application/octet-stream";
-        Response.Headers.Append("Content-Disposition", $"attachment; filename=\"scan_low-result_dicom_{id}.zip\"");
-        await _dicomService.ExportDicomByScan(id, Response.BodyWriter.AsStream(), false, cancel);
-        return Ok();
+        var stream = new MemoryStream();
+        await _dicomService.ExportDicomByScan(id, stream, false, cancel);
+        stream.Position = 0;
+        return File(stream, "application/octet-stream", $"scan-low_dicom_{id}.zip");
     }
 
 }

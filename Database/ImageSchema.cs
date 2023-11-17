@@ -94,9 +94,9 @@ namespace DataModel
 		public record ImageShape
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-			[Column("x"                      )] public required int  X  { get; set; } // integer
-			[Column("y"                      )] public required int  Y  { get; set; } // integer
-			[Column("z"                      )] public required int  Z  { get; set; } // integer
+			[Column("x"                      )] public required ushort X  { get; set; } // integer
+			[Column("y"                      )] public required int Y  { get; set; } // integer
+			[Column("z"                      )] public required ushort Z  { get; set; } // integer
 		}
 
 		[Table("roi_type", Schema = "image")]
