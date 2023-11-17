@@ -3,6 +3,7 @@ using BMD.Activation;
 using BMD.Analysis;
 using BMD.Cache;
 using BMD.DeviceControl;
+using BMD.Dicom;
 using BMD.Image;
 using BMD.Initial;
 using BMD.Recon;
@@ -34,7 +35,7 @@ Console.WriteLine("Start");
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
     Args = args,
-    WebRootPath = "frontend_ui_dist"
+//    WebRootPath = "frontend_ui_dist"
 });
 
 builder.Services.AddResponseCompression(options =>
@@ -59,6 +60,7 @@ builder.Services.Configure<GzipCompressionProviderOptions>(options =>
 
 // Add services to the container.
 builder.Services.AddMemoryCache();
+builder.Services.AddDicomService();
 
 builder.WebHost.ConfigureKestrel(options =>
 {

@@ -200,23 +200,60 @@ public class StudyController : ControllerBase
         return Ok();
     }
 
+    public record StudyEndResult
+    {
+        public bool IsDeleted { get; init; }
+    }
+
     [HttpPut("{id}/end")]
-    public async Task<IActionResult> EndStudy([FromRoute] Guid id, CancellationToken cancel)
+    public async Task<StudyEndResult?> EndStudy([FromRoute] Guid id, CancellationToken cancel)
     {
         var study = await db.Study.Studies.FindAsync(id, cancel);
         if (study == null)
         {
-            return NotFound();
+            Response.StatusCode = 404;
+            return null;
         }
+        
+        // delete study if no scan is done
+        var q = from studyProtocol in db.Protocol.StudyProtocols
+            join protocolScan in db.Scan.ProtocolScans on studyProtocol.ProtocolId equals protocolScan.ProtocolId
+            join scanResult in db.Scan.ScanResults on protocolScan.ScanId equals scanResult.Id
+            where studyProtocol.StudyId == id
+            select new { scanResult };
+        var scanResults = await q.ToArrayAsync(cancel);
+        if (scanResults.Length == 0)
+        {
+            await using var trans = await db.BeginTransactionAsync(cancel);
+            try
+            {
+                await study.FullDeleteDbAsync(db, cancel);
+                await trans.CommitAsync(cancel);
+                return new StudyEndResult
+                {
+                    IsDeleted = true
+                };
+            }
+            catch (Exception e)
+            {
+                await trans.DisposeAsync();
+                throw;
+            }
+        }
+        
+
 
         var p = await study.GetStudyProcess(db, cancel);
 
-        using var transaction = await db.BeginTransactionAsync(cancel);
+        await using var transaction = await db.BeginTransactionAsync(cancel);
 
         await p.SetFinishedAsync(db, cancel);
 
         await transaction.CommitAsync(cancel);
-        return Ok();
+        return new StudyEndResult
+        {
+            IsDeleted = false
+        };
     }
 
     [HttpDelete("{id}")]

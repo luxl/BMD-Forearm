@@ -29,7 +29,7 @@ import { RoiForearm } from "@features/image/tool/roi-forearm.ts"
 import { RoiOrthopedicKnee } from "@features/image/tool/roi-orthopedic-knee.ts"
 import { RoiHand } from "@features/image/tool/roi-hand.ts"
 import { RoiRightFemur } from "./roi-right-femur"
-import { RoiOrthopedicHip } from "./roi-orthopedic-hip"
+import { RoiOrthopedicHip } from "@features/image/tool/roi-orthopedic-hip.ts"
 
 type V2 = { X: number; Y: number }
 
@@ -137,27 +137,41 @@ export const vec2ApplyMat3 = (m: mat3) => (v: vec2) =>
   vec2.transformMat3(vec2.create(), v, m)
 
 export const roiToEntity = (roi: ImageRoi, meta: ImageMeta): Entity2d => {
-  return (
-    match(roi)
-      .with(
-        P.union({ Kind: "left-femur-roi" }, { Kind: "right-femur-roi" }),
-        (r) => leftAndRightFemurRoiToEntity(r, meta),
-      )
-      .with({ Kind: "orthostatic-spine-roi" }, (r) =>
-        orthostaticSpineRoiToEntity(r, meta),
-      )
-      .with({ Kind: "forearm-roi" }, (r) => forearmRoiToEntity(r, meta))
-      .with({ Kind: "orthopedic-knee-roi" }, (r) =>
-        orthopedicKneeRoiToEntity(r, meta),
-      )
-      // .with({ Kind: "orthopedic-hip-roi" }, (r) =>
-      //   orthopedicHipRoiToEntity(r, meta),
-      // )
-      .with({ Kind: "hand-roi" }, (r) => handRoiToEntity(r, meta))
+  return match(roi)
+    .with(
+      P.union({ Kind: "left-femur-roi" }, { Kind: "right-femur-roi" }),
+      (r) => leftAndRightFemurRoiToEntity(r, meta),
+    )
+    .with({ Kind: "orthostatic-spine-roi" }, (r) =>
+      orthostaticSpineRoiToEntity(r, meta),
+    )
+    .with({ Kind: "forearm-roi" }, (r) => forearmRoiToEntity(r, meta))
+    .with({ Kind: "orthopedic-knee-roi" }, (r) =>
+      orthopedicKneeRoiToEntity(r, meta),
+    )
+    .with({ Kind: "orthopedic-hip-roi" }, (r) =>
+      orthopedicHipRoiToEntity(r, meta),
+    )
+    .with({ Kind: "hand-roi" }, (r) => handRoiToEntity(r, meta))
 
-      .otherwise(() => defaultEntity)
-  )
+    .otherwise(() => defaultEntity)
 }
+
+// .with({ Kind: "atypical-femur-roi" }, (r) => {})
+// .with({ Kind: "base-roi" }, (r) => {})
+// .with({ Kind: "biFemur-roi" }, (r) => {})
+// .with({ Kind: "forearm-roi" }, (r) => {})
+// .with({ Kind: "full-body-roi" }, (r) => {})
+// .with({ Kind: "hand-roi" }, (r) => {})
+
+// .with({ Kind: "kid-roi" }, (r) => {})
+// .with({ Kind: "lateral-spine-roi" }, (r) => {})
+// .with({ Kind: "orthopedic-hip-roi" }, (r) => {})
+// .with({ Kind: "orthopedic-knee-roi" }, (r) => {})
+// .with({ Kind: "orthostatic-spine-roi" }, (r) => {})
+// .with({ Kind: "right-femur-roi" }, (r) => {})
+// .with({ Kind: "small-animal-roi" }, (r) => {})
+// .exhaustive()
 export const entityToRoi = (entity: EntityRoi, meta: ImageMeta) => {
   match(entity)
     .with({ base: { name: EntityName.roiLeftFemur } }, (e) => {
@@ -348,18 +362,35 @@ export const orthopedicHipRoiToEntity = (
   r: OrthopedicHipRoi,
   meta: ImageMeta,
 ) => {
-  // // const rectObj = {
-  // //   p1: imageCoordToWorld(toVec2(r.Rect[0]!), meta),
-  // //   p2: imageCoordToWorld(toVec2(r.Rect[1]!), meta),
-  // //   p3: imageCoordToWorld(toVec2(r.Rect[2]!), meta),
-  // //   p4: imageCoordToWorld(toVec2(r.Rect[3]!), meta),
-  // // }
-  // // const box = fourPointsToBoxAndMatrix(rectObj)
-  // const base: RoiOrthopedicHipBase = {
-  //   name: EntityName.orthopedicKnee,
-  // }
-  //
-  // return new RoiOrthopedicKnee(base, r.RoiId)
+  const getPointsFromRectArray = (arr: V2[]) => {
+    return {
+      p1: imageCoordToWorld(toVec2(arr[0]!), meta),
+      p2: imageCoordToWorld(toVec2(arr[1]!), meta),
+      p3: imageCoordToWorld(toVec2(arr[2]!), meta),
+      p4: imageCoordToWorld(toVec2(arr[3]!), meta),
+    }
+  }
+  const rect1 = getPointsFromRectArray(r.A1!)
+  const rect2 = getPointsFromRectArray(r.A2!)
+  const rect3 = getPointsFromRectArray(r.A3!)
+  const rect4 = getPointsFromRectArray(r.A4!)
+  const rect5 = getPointsFromRectArray(r.A5!)
+  const rect6 = getPointsFromRectArray(r.A6!)
+  const rect7 = getPointsFromRectArray(r.A7!)
+  const box1 = fourPointsToBox(rect1)
+  const box2 = fourPointsToBox(rect2)
+  const box3 = fourPointsToBox(rect3)
+  const box4 = fourPointsToBox(rect4)
+  const box5 = fourPointsToBox(rect5)
+  const box6 = fourPointsToBox(rect6)
+  const box7 = fourPointsToBox(rect7)
+
+  const base: RoiOrthopedicHipBase = {
+    name: EntityName.roiOrthopedicHip,
+    boxes: [box1, box2, box3, box4, box5, box6, box7],
+  }
+
+  return new RoiOrthopedicHip(base, r.RoiId)
 }
 
 export const handRoiToEntity = (r: HandRoi, meta: ImageMeta) => {

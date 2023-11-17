@@ -91,26 +91,35 @@ export const ScanControl: FC<{
                 .scanFlowStop(undefined, { params: { scanId: currentScanId } })
                 .catch((err: any) => console.log(err.message))
             }
-            match(agreeAnalysis)
-              .with(true, () => {
-                setSelectedPatientIds({
-                  patient_id: patientId,
-                  protocol_id: protocolId,
-                  isAnalysed: false,
-                  study_id: studyId,
-                })
-                setLocation(
-                  "/analysis/patient/" +
-                    patientId +
-                    "/study/" +
-                    studyId +
-                    "/protocol/" +
-                    protocolId,
-                )
+            const end = async () => {
+              return await studyApiClient
+                .putStudyEnd(undefined, { params: { id: studyId } })
+                .catch((err: any) => console.log(err.message))
+            }
+            end()
+              .then((data) => {
+                match([agreeAnalysis, data?.isDeleted])
+                  .with([true, false], () => {
+                    setSelectedPatientIds({
+                      patient_id: patientId,
+                      protocol_id: protocolId,
+                      isAnalysed: false,
+                      study_id: studyId,
+                    })
+                    setLocation(
+                      "/analysis/patient/" +
+                        patientId +
+                        "/study/" +
+                        studyId +
+                        "/protocol/" +
+                        protocolId,
+                    )
+                  })
+                  .otherwise(() => {
+                    setLocation("/patient-list")
+                  })
               })
-              .otherwise(() => {
-                setLocation("/patient-list")
-              })
+              .catch((err) => console.log(err))
           }}
         >
           结束检查

@@ -418,7 +418,7 @@ public class AnalysisCmdRunner
             Sex = study.PatientSex,
             Age = age,
             Weight = study.PatientWeight,
-            Height = study.PatientHigh,
+            Height = study.PatientHeight,
             Race = patient.Race
         };
         _patientCache.TryAdd(patientId, patientInfo);
