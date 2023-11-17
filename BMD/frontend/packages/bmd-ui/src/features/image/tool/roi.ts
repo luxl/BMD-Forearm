@@ -39,6 +39,8 @@ export type EntityRoi =
   | RoiHand
   | RoiOrthopedicKnee
   | RoiOrthostatic
+  | RoiRightFemur
+  | RoiOrthopedicHip
 
 export const world2ToWorld3 = (w2: vec2) => vec3.fromValues(w2[0], 800, w2[1])
 export const world3ToWorld2 = (w3: vec3) => vec2.fromValues(w3[0], w3[2])
@@ -79,7 +81,6 @@ export const fourPointsToBox = (r: {
   p4: vec2
 }): Box => {
   const rect = sortBoxPoints(r)
-  console.log("81", rect)
   const center = vec2.fromValues(
     (rect.p1[0] + rect.p2[0] + rect.p3[0] + rect.p4[0]) * 0.25,
     (rect.p1[1] + rect.p2[1] + rect.p3[1] + rect.p4[1]) * 0.25,
@@ -91,10 +92,12 @@ export const fourPointsToBox = (r: {
   const beam = vec2.sub(vec2.create(), rect.p1, rect.p2)
 
   const angle = vec2.angle(beam, vec2.fromValues(1, 0))
-  console.log("93", angle)
   const translation = mat3.fromTranslation(mat3.create(), center)
   const translationInverse = mat3.invert(mat3.create(), translation)
-  const rotation = mat3.fromRotation(mat3.create(), angle)
+  const rotation = mat3.fromRotation(
+    mat3.create(),
+    beam[1] >= 0 ? angle : -angle,
+  )
 
   const modelMatrix = mat3.create()
   mat3.multiply(modelMatrix, translation, rotation)
@@ -152,22 +155,37 @@ export const roiToEntity = (roi: ImageRoi, meta: ImageMeta): Entity2d => {
     .with({ Kind: "hand-roi" }, (r) => handRoiToEntity(r, meta))
 
     .otherwise(() => defaultEntity)
+}
 
-  // .with({ Kind: "atypical-femur-roi" }, (r) => {})
-  // .with({ Kind: "base-roi" }, (r) => {})
-  // .with({ Kind: "biFemur-roi" }, (r) => {})
-  // .with({ Kind: "forearm-roi" }, (r) => {})
-  // .with({ Kind: "full-body-roi" }, (r) => {})
-  // .with({ Kind: "hand-roi" }, (r) => {})
+// .with({ Kind: "atypical-femur-roi" }, (r) => {})
+// .with({ Kind: "base-roi" }, (r) => {})
+// .with({ Kind: "biFemur-roi" }, (r) => {})
+// .with({ Kind: "forearm-roi" }, (r) => {})
+// .with({ Kind: "full-body-roi" }, (r) => {})
+// .with({ Kind: "hand-roi" }, (r) => {})
 
-  // .with({ Kind: "kid-roi" }, (r) => {})
-  // .with({ Kind: "lateral-spine-roi" }, (r) => {})
-  // .with({ Kind: "orthopedic-hip-roi" }, (r) => {})
-  // .with({ Kind: "orthopedic-knee-roi" }, (r) => {})
-  // .with({ Kind: "orthostatic-spine-roi" }, (r) => {})
-  // .with({ Kind: "right-femur-roi" }, (r) => {})
-  // .with({ Kind: "small-animal-roi" }, (r) => {})
-  // .exhaustive()
+// .with({ Kind: "kid-roi" }, (r) => {})
+// .with({ Kind: "lateral-spine-roi" }, (r) => {})
+// .with({ Kind: "orthopedic-hip-roi" }, (r) => {})
+// .with({ Kind: "orthopedic-knee-roi" }, (r) => {})
+// .with({ Kind: "orthostatic-spine-roi" }, (r) => {})
+// .with({ Kind: "right-femur-roi" }, (r) => {})
+// .with({ Kind: "small-animal-roi" }, (r) => {})
+// .exhaustive()
+export const entityToRoi = (entity: EntityRoi, meta: ImageMeta) => {
+  match(entity)
+    .with({ base: { name: EntityName.roiLeftFemur } }, (e) => {
+      return EntityToLeftFemurRoi(e, meta, "left-femur-roi")
+    })
+    .with({ base: { name: EntityName.roiRightFemur } }, (e) => {
+      return EntityToLeftFemurRoi(e, meta, "right-femur-roi")
+    })
+    .with({ base: { name: EntityName.roiForearm } }, (e) => {})
+    .with({ base: { name: EntityName.roiOrthopedicHip } }, (e) => {})
+    .with({ base: { name: EntityName.roiOrthopedicKnee } }, (e) => {})
+    .with({ base: { name: EntityName.roiHand } }, (e) => {})
+    .with({ base: { name: EntityName.roiOrthostatic } }, (e) => {})
+    .exhaustive()
 }
 // export const entityToRoi=(entity:)
 
@@ -385,7 +403,7 @@ export const handRoiToEntity = (r: HandRoi, meta: ImageMeta) => {
 }
 
 export const EntityToLeftFemurRoi = (
-  entity: RoiLeftFemur,
+  entity: RoiLeftFemur | RoiRightFemur,
   meta: ImageMeta,
   Kind: "left-femur-roi" | "right-femur-roi",
 ): LeftFemurRoi | RightFemurRoi => {
