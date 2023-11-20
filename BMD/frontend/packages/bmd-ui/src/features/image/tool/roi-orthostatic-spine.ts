@@ -62,7 +62,39 @@ export class RoiOrthostatic extends Entity2d {
       ),
       zone: `line${index + 1}`,
     }))
-    return [...points, ...lines]
+
+    const showLines = this.base.spines.flatMap((v, index) => {
+      if (index === this.base.spines.length - 1) {
+        return []
+      }
+      if (!this.base.spines[index + 1]) {
+        return []
+      }
+      return [
+        {
+          model: new Line(
+            toRotate(v.point1, v.modelMatrix),
+            toRotate(
+              this.base.spines[index + 1]!.point1,
+              this.base.spines[index + 1]!.modelMatrix,
+            ),
+          ),
+          zone: `none`,
+        },
+        {
+          model: new Line(
+            toRotate(v.point2, v.modelMatrix),
+            toRotate(
+              this.base.spines[index + 1]!.point2,
+              this.base.spines[index + 1]!.modelMatrix,
+            ),
+          ),
+          zone: `none`,
+        },
+      ]
+    })
+
+    return [...points, ...lines, ...showLines]
   }
 
   setOptions(o: Partial<RoiOrthostatic>) {
