@@ -24,7 +24,7 @@ import {
   modifyBoxModelMatrix,
 } from "../geometry2d/box"
 import { optic } from "optics-ts"
-import { vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
+import { fourPointsToBox, vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
 
 type RoiLeftFemurOtherZone =
   | "headMove"
@@ -214,7 +214,144 @@ export class RoiLeftFemur extends Entity2d {
       },
     ]
 
-    const shownModels: BaseModelResult[] = []
+    const midSquare = {
+      p1: this.base.middleSquare.point1,
+      p2: this.base.middleSquare.point2,
+      p3: this.base.middleSquare.point3,
+      p4: this.base.middleSquare.point4,
+    }
+    const shownModels: BaseModelResult[] = [
+      // { model: fourPointsToBox(midSquare), zone: "none", isHiden: shown },
+// mid square
+      {
+        model: new Line(
+          this.base.middleSquare.point1,
+          this.base.middleSquare.point2,
+        ),
+        zone: "none",
+        isHiden: shown,
+      },
+      {
+        model: new Line(
+          this.base.middleSquare.point2,
+          this.base.middleSquare.point3,
+        ),
+        zone: "none",
+        isHiden: shown,
+      },
+      {
+        model: new Line(
+          this.base.middleSquare.point3,
+          this.base.middleSquare.point4,
+        ),
+        zone: "none",
+        isHiden: shown,
+      },
+      {
+        model: new Line(
+          this.base.middleSquare.point4,
+          this.base.middleSquare.point1,
+        ),
+        zone: "none",
+        isHiden: shown,
+      },
+
+      {
+        model: new Line(
+          this.base.shownFemoralNeckCentralLine.point1,
+          this.base.shownFemoralNeckCentralLine.point2,
+        ),
+        zone: "none",
+        isHiden: shown,
+      },
+      {
+        model: new Line(
+          this.base.shownFemoralNeckNarrowLine.point1,
+          this.base.shownFemoralNeckNarrowLine.point2,
+        ),
+        zone: "none",
+        isHiden: shown,
+      },
+      {
+        model: new Line(
+          this.base.shownFemoralNeckNarrowWholeLine.point1,
+          this.base.shownFemoralNeckNarrowWholeLine.point2,
+        ),
+        zone: "none",
+        isHiden: shown,
+      },
+      {
+        model: newBox,
+        zone: "none",
+        isHiden: shown,
+      },
+      // {
+      //   model: new Line(),
+      //   zone: "none",
+      //   isHiden: shown,
+      // },
+
+      // down triangle
+      {
+        model: new Line(
+          this.base.downTriangle.point1,
+          this.base.downTriangle.point2,
+        ),
+        zone: "none",
+        isHiden: shown,
+      },
+      {
+        model: new Line(
+          this.base.downTriangle.point2,
+          this.base.downTriangle.point3,
+        ),
+        zone: "none",
+        isHiden: shown,
+      },
+      {
+        model: new Line(
+          this.base.downTriangle.point3,
+          this.base.downTriangle.point1,
+        ),
+        zone: "none",
+        isHiden: shown,
+      },
+
+      // up triangle
+      {
+        model: new Line(
+          this.base.upTriangle.point1,
+          this.base.upTriangle.point2,
+        ),
+        zone: "none",
+        isHiden: shown,
+      },
+      {
+        model: new Line(
+          this.base.upTriangle.point2,
+          this.base.upTriangle.point3,
+        ),
+        zone: "none",
+        isHiden: shown,
+      },
+      {
+        model: new Line(
+          this.base.upTriangle.point3,
+          this.base.upTriangle.point4,
+        ),
+        zone: "none",
+        isHiden: shown,
+      },
+      {
+        model: new Line(
+          this.base.upTriangle.point4,
+          this.base.upTriangle.point1,
+        ),
+        zone: "none",
+        isHiden: shown,
+      },
+
+    ]
     return match(mode)
       .with("general", () => [...rotateModels, ...moveModels])
       .with("move", () => [
@@ -227,8 +364,8 @@ export class RoiLeftFemur extends Entity2d {
       ])
       .with("shown", () => [
         ...shownModels,
-        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
-        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+        // ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        // ...moveModels.map((m) => ({ ...m, zone: "none" })),
       ])
       .exhaustive()
   }

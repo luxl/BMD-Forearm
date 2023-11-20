@@ -28,6 +28,9 @@ uniform mat4 clip_world;
 uniform vec4 color1;
 uniform highp ${sampler} image; // need isampler/usampler
 uniform float region_value;
+uniform float showEdge;
+uniform float showRegion;
+
 
   void main() {
 
@@ -54,11 +57,22 @@ uniform float region_value;
         // color = color1;
 
         if((region_value >rValue- 0.000001) && ((region_value < rValue + 0.000001))  ) {
-          color = color1;
+          if(showRegion == 1.0) 
+            {
+              color = color1;
+            }
+          
         }
+
+        if(rValue == 100.0 && showEdge == 1.0) {
+          color = vec4(198.0/255.0,195.0/255.0,0.0,1.0);
+        }
+
         // if(rValue == region_value ) {
         //   color = color1;
         // }
+
+        // color = vec4(showEdge,0.0,0.0,1.0);
   }
 `
 
@@ -80,6 +94,8 @@ export class DrawRoiRegion {
     tileAffine: mat4,
     color: vec4,
     regionValue: number,
+    showEdge: boolean,
+    showRegion: boolean,
   ) => void
   unsubscribe: () => void
 
@@ -170,6 +186,8 @@ export class DrawRoiRegion {
     const tileAffineUnitform = gl.getUniformLocation(program, "tile_affine")
     const color1Uniform = gl.getUniformLocation(program, "color1")
     const regionValueUniform = gl.getUniformLocation(program, "region_value")
+    const shownEdgeUniform = gl.getUniformLocation(program, "showEdge")
+    const shownRegionUniform = gl.getUniformLocation(program, "showRegion")
 
     gl.useProgram(null)
 
@@ -181,6 +199,8 @@ export class DrawRoiRegion {
       tileAffine: mat4,
       color1: vec4,
       regionValue: number,
+      showEdge: boolean,
+      showRegion: boolean,
     ) => {
       tile.asDrawTarget()
       const clip2World = camera.clipWorld(tile)
@@ -197,6 +217,9 @@ export class DrawRoiRegion {
       gl.uniformMatrix4fv(tileAffineUnitform, false, tileAffine)
       gl.uniform4fv(color1Uniform, color1)
       gl.uniform1f(regionValueUniform, regionValue)
+      console.log(showEdge, showRegion)
+      gl.uniform1f(shownEdgeUniform, showEdge ? 1.0 : 0.0)
+      gl.uniform1f(shownRegionUniform, showRegion ? 1.0 : 0.0)
 
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_3D, texture)
