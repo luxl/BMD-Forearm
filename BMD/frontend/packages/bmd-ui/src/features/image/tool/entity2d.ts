@@ -193,6 +193,13 @@ export type EntitylBase =
   | RoiHandBase
   | RoiRightFemurBase
 
+export type EntityOperationMode = "shown" | "move" | "rotate" | "general"
+export interface BaseModelResult {
+  model: BaseModel
+  zone: GeneralZones | string
+  isHiden?: boolean
+}
+
 export const rotate = (current: vec2, last: vec2, rotationPoint: vec2) => {
   const current_beam = vec2.clone(current)
   vec2.sub(current_beam, current_beam, rotationPoint)
@@ -235,11 +242,7 @@ export abstract class Entity2d {
     public readonly color: vec4 = vec4.fromValues(0, 128, 0, 1),
   ) {}
   abstract gravitPoint(): vec2
-  abstract baseModels(): {
-    model: BaseModel
-    zone: GeneralZones | string
-    isHiden?: boolean
-  }[]
+  abstract baseModels(mode: EntityOperationMode): BaseModelResult[]
   // abstract hotZone(p: vec2): GeneralZones | T;
 
   abstract clone(): Entity2d
@@ -252,20 +255,22 @@ export abstract class Entity2d {
     entity: Entity2d
     hitCancel?: boolean
   }
-  hotZone(p: vec2): GeneralZones | string {
-    const baseModels = this.baseModels()
+  hotZone(p: vec2, mode: EntityOperationMode = "move"): GeneralZones | string {
+    const baseModels = this.baseModels(mode)
     const position = vec2.transformMat3(
       vec2.create(),
       p,
       mat3.invert(mat3.create(), this.modelMatrix),
     )
-    return baseModels
+    const z = baseModels
       .map((m) => ({ isOn: isOnModel(m.model)(position), zone: m.zone }))
       .reduce(
         (pre: GeneralZones | string, cur) =>
           pre !== "none" ? pre : cur.isOn ? cur.zone : "none",
         "none",
       )
+    console.log("z", z)
+    return z
   }
   editOnMoveOnMove(drag: Drag): Entity2d {
     const current = vec2.transformMat3(
