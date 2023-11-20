@@ -84,7 +84,6 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
         return
       }
     }
-
     pipe(
       selectedStudyScanId,
       O.match(async (scanId) => {

@@ -75,7 +75,8 @@ const ListenAysState: FC<{
   studyId: string
   protocolId: string
   allScanIdTypeList: { id: string; type: string }[]
-}> = ({ patientId, studyId, protocolId, allScanIdTypeList }) => {
+  setShowMask: (value: boolean) => void
+}> = ({ patientId, studyId, protocolId, allScanIdTypeList, setShowMask }) => {
   const analysisState$ = useServerEventsR("analysis-state", AnalysisStateSchema)
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
   const [currentScanType, setCurrentScanType] = useAtom(
@@ -201,6 +202,7 @@ const ListenAysState: FC<{
     return () => {
       r.unsubscribe()
       message.destroy("analysis")
+      setShowMask(false)
     }
   }, [currentScanId])
 
@@ -238,11 +240,13 @@ const ListenAysState: FC<{
     match(item)
       .with({ Kind: "full-ays-ok" }, (vv) => {
         message.destroy("analysis")
+        setShowMask(false)
         initRoiMask(vv.ImageRoi, vv.ImageMask)
         setResult((prev) => pipe(prev, D.set(id, vv.AnalysisResult)))
       })
       .with({ Kind: "full-ays-busy" }, (vv) => {
         message.loading({ key: "analysis", content: "正在分析中", duration: 0 })
+        setShowMask(true)
         initRoiMask(vv.ImageRoi, vv.ImageMask)
       })
       .with({ Kind: "roi-ays-ok" }, (vv) => {
@@ -267,6 +271,7 @@ const ListenAysState: FC<{
         { Kind: "params-ays-fail" },
         (vv) => {
           message.destroy("analysis")
+          setShowMask(false)
           message.error("分析失败")
           // console.log(vv.ErrMsg)
         },
@@ -336,7 +341,6 @@ const ListenAysState: FC<{
         console.log(err)
       })
   }
-
   return <></>
 }
 
@@ -353,6 +357,7 @@ export const Analysis: FC<{
   const [scanAnalysisResult, setScanAnalysisResult] = useAtom(
     ScanAnalysisResultAtom,
   )
+  const [showMask, setShowMask] = useState(true)
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
   const reset = useSetAtom(resetAnalysisAtom)
   const operator = useAtomValue(OperatorAtom)
@@ -420,7 +425,7 @@ export const Analysis: FC<{
           .then((img) => {
             try {
               const t = doubleEnergyImageToImageState(unpack(img))
-              console.log('t',t,img,unpack(img))
+              console.log("t", t, img, unpack(img))
               setImages((prev) => pipe(prev, D.set(scanId, t)))
             } catch (e) {
               console.error("parse double energy failed", e)
@@ -539,6 +544,7 @@ export const Analysis: FC<{
           </div>
           <div className={style.control}>
             <RoiTools
+              showMask={showMask}
               studyId={studyId}
               patientId={patientId}
               analysisOperatorId={analysisOperatorId}
@@ -552,6 +558,7 @@ export const Analysis: FC<{
         patientId={patientId}
         studyId={studyId}
         protocolId={protocolId}
+        setShowMask={setShowMask}
       />
     </Spin>
   )
