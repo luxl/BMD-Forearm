@@ -225,13 +225,17 @@ export const leftAndRightFemurRoiToEntity = (
   })
   const box = fourPointsToBox(x(points))
 
+  console.log("228", x(points))
+
   const toWorld2 = (p: V2) => imageCoordToWorld(toVec2(p), meta)
   const base = {
     editableNeckHead: {
       editableFemoralHeadCircle: {
         position: toWorld2(r.EditableFemoralHeadCircle.Center),
 
-        radius: r.EditableFemoralHeadCircle.Radius * meta.pixelSize[0],
+        radius: Math.abs(
+          r.EditableFemoralHeadCircle.Radius * meta.pixelSize[2],
+        ),
       },
 
       editableFemoralNeck: { box },
