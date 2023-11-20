@@ -1,11 +1,23 @@
 @import "../../global/colors.scss";
 .main {
+  position: relative;
   height: 100%;
   .left {
     flex: 1;
     background: white;
     height: 100%;
     border-radius: 6px;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    .mask {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      background-color: rgba(0, 0, 0, 0.1);
+      cursor: not-allowed;
+    }
     .top {
       height: calc(100% - 7.2rem);
       padding: 1.6rem;
