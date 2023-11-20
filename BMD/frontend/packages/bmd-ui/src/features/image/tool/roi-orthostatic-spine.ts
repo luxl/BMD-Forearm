@@ -11,6 +11,8 @@ import {
   defaultColor,
   rotate,
   RoiOrthostaticBase,
+  EntityOperationMode,
+  BaseModelResult,
 } from "./entity2d"
 
 import { vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
@@ -32,7 +34,7 @@ export class RoiOrthostatic extends Entity2d {
   gravitPoint() {
     return vec2.create()
   }
-  baseModels(): {
+  baseModels(mode: EntityOperationMode): {
     model: BaseModel
     zone: RoiOrthostaticZone
     isHiden?: boolean
@@ -94,7 +96,25 @@ export class RoiOrthostatic extends Entity2d {
       ]
     })
 
-    return [...points, ...lines, ...showLines]
+    const rotateModels: BaseModelResult[] = [...points]
+    const moveModels: BaseModelResult[] = [...lines]
+    const shownModels: BaseModelResult[] = [...showLines]
+    return match(mode)
+      .with("general", () => [...rotateModels, ...moveModels])
+      .with("move", () => [
+        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveModels,
+      ])
+      .with("rotate", () => [
+        ...rotateModels,
+        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+      ])
+      .with("shown", () => [
+        ...shownModels,
+        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+      ])
+      .exhaustive()
   }
 
   setOptions(o: Partial<RoiOrthostatic>) {
