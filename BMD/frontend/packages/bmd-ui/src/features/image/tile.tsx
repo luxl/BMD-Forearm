@@ -93,6 +93,7 @@ import {
   brushColor,
   brushValue,
   isMouseOnBrush,
+  isMouseOnRoi,
 } from "./empowerment/empowerment"
 import { Tools2, editEntities$ } from "./interaction/edit"
 import { Entity2d, EntityName } from "./tool/entity2d"
@@ -297,6 +298,8 @@ export const TileComponent = ({
   const roiRegionDraw = useDrawable(gl, roiRegionDrawable)
 
   const mouseEmpowerment = useAtomValue(CurrentMouseEmpowermentAtom)
+  const mouseEmpowerment$ = useObservable(pluckFirst, [mouseEmpowerment])
+
   const brushSize = useAtomValue(BrushSizeAtom)
   const brushSize$ = useObservable(pluckFirst, [brushSize])
   // const [fovEnable, setFovEnable] = useState(false)
@@ -493,13 +496,20 @@ export const TileComponent = ({
   const entityEvent$ = useObservable(
     (input$) =>
       input$.pipe(
-        switchMap(([singleDrag$, continuousDrag$, tools2$, gl]) =>
-          gl
-            ? editEntities$(tools2$, dragName$, singleDrag$, continuousDrag$)
-            : EMPTY,
+        switchMap(
+          ([singleDrag$, continuousDrag$, tools2$, gl, mouseEmpowerment$]) =>
+            gl
+              ? editEntities$(
+                  tools2$,
+                  dragName$,
+                  singleDrag$,
+                  continuousDrag$,
+                  mouseEmpowerment$,
+                )
+              : EMPTY,
         ),
       ),
-    [dragWorld2$, continuousDrag$, tools2$, gl],
+    [dragWorld2$, continuousDrag$, tools2$, gl, mouseEmpowerment$],
   )
 
   // useEffect(() => {
@@ -1127,19 +1137,28 @@ export const TileComponent = ({
         )
       }
 
-      if (fovDraw && tileTransform) {
+      if (fovDraw && tileTransform && !isMouseOnBrush(mouseEmpowerment)) {
         Object.keys(tools2).forEach((k) => {
           const model = tools2[k]!
           const color =
             model.id === currentTool?.id
               ? vec4.fromValues(0, 0, 255, 1.0)
               : vec4.fromValues(255, 255.0, 0.0, 1.0)
-          model.baseModels().forEach((m) => {
-            const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
 
-            const pArray = vec2ToFloat32(points, world2ToWorld3)
-            fovDraw.draw(t, camera, pArray, color)
-          })
+          model
+            .baseModels(
+              isMouseOnRoi(mouseEmpowerment)
+                ? mouseEmpowerment === "rotate"
+                  ? "rotate"
+                  : "move"
+                : "shown",
+            )
+            .forEach((m) => {
+              const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
+
+              const pArray = vec2ToFloat32(points, world2ToWorld3)
+              fovDraw.draw(t, camera, pArray, color)
+            })
         })
       }
     }
