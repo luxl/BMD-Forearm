@@ -28,7 +28,13 @@ export type MouseOnBrush =
   | "air"
   | "others"
   | "neutral"
-export type MouseOnRoi = "add" | "delete" | "update" | "search" | "copy"
+export type MouseOnRoi =
+  | "add"
+  | "delete"
+  | "update"
+  | "search"
+  | "copy"
+  | "rotate"
 
 export type MouseEmpowerment = MouseOnImage | MouseOnBrush | MouseOnRoi | "edge"
 
@@ -49,6 +55,7 @@ export const mouseEmpowermentMap: Record<MouseEmpowerment, string> = {
   search: "search",
   copy: "copy",
   scale: "scale",
+  rotate: "rotate",
 }
 
 export const mouseEmpowermentOnBrushMap: Record<
@@ -69,6 +76,7 @@ export const mouseEmpowermentOnRoiMap: Record<MouseOnRoi, string> = {
   update: "update",
   search: "search",
   copy: "copy",
+  rotate: "rotate",
 }
 
 export const mouseEmpowermentOnImageMap: Record<MouseOnImage, string> = {
@@ -104,4 +112,14 @@ export const isMouseOnBrush = (t: MouseEmpowerment) =>
       P.union("bone", "boundry", "tissue", "others", "air", "neutral"),
       () => true,
     )
+    .otherwise(() => false)
+
+export const isMouseOnRoi = (t: MouseEmpowerment) =>
+  match(t)
+    .with(P.union("add", "update", "delete", "search", "rotate"), () => true)
+    .otherwise(() => false)
+
+export const isMouseOnView = (t: MouseEmpowerment) =>
+  match(t)
+    .with(P.union("move", "pointer", "scale", "default"), () => true)
     .otherwise(() => false)

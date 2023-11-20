@@ -587,22 +587,52 @@ const InterestSetting = ({
     >
       <div className={style.theme}>感兴趣区调整</div>
       <div className={csn(style.btns, "flex a-center wrap j-between")}>
-        <Button className={csn(style.btn, style.active)}>
+        <Button
+          className={csn(style.btn, style.active)}
+          onClick={(e) => {
+            setMouseEmpowerment((x) => "update")
+          }}
+        >
           <RoiCrosshairIcon />
         </Button>
-        <Button className={style.btn}>
+        <Button
+          className={style.btn}
+          onClick={(e) => {
+            setMouseEmpowerment((x) => "update")
+          }}
+        >
           <RoiRideIcon />
         </Button>
-        <Button className={style.btn}>
+        <Button
+          className={style.btn}
+          onClick={(e) => {
+            setMouseEmpowerment((x) => "update")
+          }}
+        >
           <RoiMoveIcon />
         </Button>
-        <Button className={csn(style.btn, style.btnHiddenBottom)}>
+        <Button
+          className={csn(style.btn, style.btnHiddenBottom)}
+          onClick={(e) => {
+            setMouseEmpowerment((x) => "rotate")
+          }}
+        >
           <RoiRelodingIcon />
         </Button>
-        <Button className={csn(style.btn, style.btnHiddenBottom)}>
+        <Button
+          className={csn(style.btn, style.btnHiddenBottom)}
+          onClick={(e) => {
+            setMouseEmpowerment((x) => "update")
+          }}
+        >
           <RoiNotAllowedIcon />
         </Button>
-        <Button className={csn(style.btn, style.btnHiddenBottom)}>
+        <Button
+          className={csn(style.btn, style.btnHiddenBottom)}
+          onClick={(e) => {
+            setMouseEmpowerment((x) => "update")
+          }}
+        >
           <RoiTextIcon />
         </Button>
       </div>
