@@ -322,6 +322,7 @@ export const TileComponent = ({
   const [roi, setRoi] = useAtom(RoiAtom)
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
   useEffect(() => {
+    setTools2({})
     O.fold(
       currentRoi,
       (r) => {
