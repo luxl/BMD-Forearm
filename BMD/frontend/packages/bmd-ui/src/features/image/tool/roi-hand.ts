@@ -20,6 +20,8 @@ import {
   MeasurelineBase,
   RoiHandBase,
   defaultColor,
+  EntityOperationMode,
+  BaseModelResult,
 } from "./entity2d"
 import { BoxLRTB, boxToCenterSize } from "../geometry2d/box"
 
@@ -62,10 +64,10 @@ export class RoiHand extends Entity2d {
     return box.center
   }
 
-  baseModels(): {
+  baseModels(mode: EntityOperationMode): {
     model: BaseModel
     zone: RoiHandZone
-    isHiden: boolean
+    isHiden?: boolean
   }[] {
     const hidePoint = true
     const points = this.base.points.map((p, index) => ({
@@ -80,11 +82,25 @@ export class RoiHand extends Entity2d {
       const line = new Line(p, this.base.points[i]!)
       return { model: line, zone: `line${index + 1}to${i + 1}`, isHiden: false }
     })
-    return [
-      ...points,
-      ...lines,
-      { model: this.getBox(), zone: "move", isHiden: true },
-    ]
+    const rotateModels: BaseModelResult[] = []
+    const moveModels: BaseModelResult[] = [...points, ...lines]
+    const shownModels: BaseModelResult[] = []
+    return match(mode)
+      .with("general", () => [...rotateModels, ...moveModels])
+      .with("move", () => [
+        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveModels,
+      ])
+      .with("rotate", () => [
+        ...rotateModels,
+        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+      ])
+      .with("shown", () => [
+        ...shownModels,
+        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+      ])
+      .exhaustive()
   }
 
   setOptions(o: Partial<RoiHand>) {

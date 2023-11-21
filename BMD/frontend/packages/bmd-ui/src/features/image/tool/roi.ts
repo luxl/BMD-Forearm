@@ -9,7 +9,7 @@ import {
   RightFemurRoi,
 } from "@schema/analysis/analysis-roi-schema"
 import { P, match } from "ts-pattern"
-import { mat3, vec2, vec3 } from "gl-matrix"
+import { mat3, mat4, vec2, vec3 } from "gl-matrix"
 import { RoiLeftFemur } from "./roi-left-femur"
 import {
   Entity2d,
@@ -180,11 +180,19 @@ export const entityToRoi = (entity: EntityRoi, meta: ImageMeta) => {
     .with({ base: { name: EntityName.roiRightFemur } }, (e) => {
       return EntityToLeftFemurRoi(e, meta, "right-femur-roi")
     })
-    .with({ base: { name: EntityName.roiForearm } }, (e) => {})
-    .with({ base: { name: EntityName.roiOrthopedicHip } }, (e) => {})
-    .with({ base: { name: EntityName.roiOrthopedicKnee } }, (e) => {})
+    .with({ base: { name: EntityName.roiForearm } }, (e) => {
+      return EntityToForearmRoi(e, meta, "forearm-roi")
+    })
+    .with({ base: { name: EntityName.roiOrthopedicHip } }, (e) => {
+      return EntityToOrthopedicHipRoi(e, meta, "orthopedic-hip-roi")
+    })
+    .with({ base: { name: EntityName.roiOrthopedicKnee } }, (e) => {
+      return EntityToOrthopedicKneeRoi(e, meta, "orthopedic-knee-roi")
+    })
     .with({ base: { name: EntityName.roiHand } }, (e) => {})
-    .with({ base: { name: EntityName.roiOrthostatic } }, (e) => {})
+    .with({ base: { name: EntityName.roiOrthostatic } }, (e) => {
+      return EntityToOrthostaticSpineRoi(e, meta, "orthostatic-spine-roi")
+    })
     .exhaustive()
 }
 // export const entityToRoi=(entity:)
@@ -203,7 +211,7 @@ export const worldToImageCoord = (w: vec2, meta: ImageMeta) => {
   const relative = vec3.transformMat4(
     vec3.create(),
     world2ToWorld3(w),
-    meta.affine,
+    mat4.invert(mat4.create(), meta.affine),
   )
   const i = vec3.mul(
     vec3.create(),
@@ -477,6 +485,120 @@ export const EntityToLeftFemurRoi = (
     EditableFemoralShaftCentralLine,
     ShownFemoralNeckNarrowLine,
     ShownFemoralNeckNarrowWholeLine,
+  }
+}
+
+export const EntityToForearmRoi = (
+  entity: RoiForearm,
+  meta: ImageMeta,
+  Kind: "forearm-roi",
+) => {
+  const TopLine = toLine(entity.base.topLine)((p) =>
+    worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta),
+  )
+
+  const Ud = toRect(
+    boxAndModelMatrixToPoints(entity.base.ud, entity.base.ud.modelMatrix)
+      .map(vec2ApplyMat3(entity.modelMatrix))
+      .map((p) => worldToImageCoord(p, meta)) as [vec2, vec2, vec2, vec2],
+  )
+  const UdDividingLine = toLine(entity.base.udDividingLine)((p) =>
+    worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta),
+  )
+  const Rect33 = toRect(
+    boxAndModelMatrixToPoints(
+      entity.base.rect33,
+      entity.base.rect33.modelMatrix,
+    )
+      .map(vec2ApplyMat3(entity.modelMatrix))
+      .map((p) => worldToImageCoord(p, meta)) as [vec2, vec2, vec2, vec2],
+  )
+  const Rect33DividingLine = toLine(entity.base.rect33DividingLine)((p) =>
+    worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta),
+  )
+
+  return {
+    Kind,
+    RoiId: entity.id,
+    TopLine,
+    Ud,
+    UdDividingLine,
+    Rect33,
+    Rect33DividingLine,
+  }
+}
+
+export const EntityToOrthostaticSpineRoi = (
+  entity: RoiOrthostatic,
+  meta: ImageMeta,
+  Kind: "orthostatic-spine-roi",
+) => {
+  const RoiId = entity.id
+
+  const SpineLines = entity?.base.spines.map((item) => {
+    return toLine(item)((p) =>
+      worldToImageCoord(
+        vec2ApplyMat3(entity.modelMatrix)(vec2ApplyMat3(item.modelMatrix)(p)),
+        meta,
+      ),
+    )
+  })
+
+  return { Kind, RoiId, SpineLines }
+}
+
+export const EntityToOrthopedicHipRoi = (
+  entity: RoiOrthopedicHip,
+  meta: ImageMeta,
+  Kind: "orthopedic-hip-roi",
+) => {
+  const RoiId = entity.id
+  const res = entity.base.boxes
+    .map((item) => {
+      return toRect(
+        boxAndModelMatrixToPoints(item, item.modelMatrix)
+          .map(vec2ApplyMat3(entity.modelMatrix))
+          .map((p) => worldToImageCoord(p, meta)) as [vec2, vec2, vec2, vec2],
+      )
+    })
+    .reduce(
+      (
+        prev: {
+          [key: string]: V2[]
+        },
+        curr,
+        index,
+      ) => {
+        prev["A" + (index + 1)] = Object.values(curr)
+        return prev
+      },
+      {},
+    )
+
+  return {
+    Kind,
+    RoiId,
+    ...res,
+  }
+}
+
+export const EntityToOrthopedicKneeRoi = (
+  entity: RoiOrthopedicKnee,
+  meta: ImageMeta,
+  Kind: "orthopedic-knee-roi",
+) => {
+  const RoiId = entity.id
+
+  const Rect = toRect(
+    boxAndModelMatrixToPoints(entity.base.box, entity.base.box.modelMatrix)
+      .map(vec2ApplyMat3(entity.modelMatrix))
+      .map((p) => worldToImageCoord(p, meta)) as [vec2, vec2, vec2, vec2],
+  )
+
+  return {
+    Kind,
+    Rect,
+    RoiId,
   }
 }
 
