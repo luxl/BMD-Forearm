@@ -322,6 +322,7 @@ export const TileComponent = ({
   const [roi, setRoi] = useAtom(RoiAtom)
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
   useEffect(() => {
+    setTools2({})
     O.fold(
       currentRoi,
       (r) => {
@@ -659,6 +660,9 @@ export const TileComponent = ({
   // const [mask, setMask] = useState(() => new Int16Array(0))
   const [mask, setMask] = useAtom(TileMaskAtom)
 
+  useEffect(() => {
+    console.log("mask", mask)
+  }, [mask])
   // const maskSubject = useMemo(() => new ReplaySubject<ImageMeta>(), [])
   const mask$ = useObservable(pluckFirst, [mask])
 
@@ -1100,12 +1104,14 @@ export const TileComponent = ({
         colorMap,
         tAffine,
       )
-      if (
-        maskTexture &&
-        roiRegionDraw &&
-        tileEnableOptions.roi &&
-        isMouseOnBrush(mouseEmpowerment)
-      ) {
+      if (maskTexture && roiRegionDraw && tileEnableOptions.roi) {
+        const isOnBrush = isMouseOnBrush(mouseEmpowerment)
+        const color = isOnBrush
+          ? brushColor(mouseEmpowerment as MouseOnBrush)
+          : vec4.fromValues(0.0, 0.0, 0.0, 1.0)
+        const value = isOnBrush
+          ? brushValue(mouseEmpowerment as MouseOnBrush)
+          : -1
         roiRegionDraw.draw(
           t,
           camera,
@@ -1113,8 +1119,10 @@ export const TileComponent = ({
           maskTexture.texture,
           tAffine,
           // vec4.fromValues(0.0, 1.0, 0, 0.2),
-          brushColor(mouseEmpowerment as MouseOnBrush),
-          brushValue(mouseEmpowerment as MouseOnBrush),
+          color,
+          value,
+          !isOnBrush,
+          isOnBrush,
         )
       }
 
@@ -1142,8 +1150,8 @@ export const TileComponent = ({
           const model = tools2[k]!
           const color =
             model.id === currentTool?.id
-              ? vec4.fromValues(0, 0, 255, 1.0)
-              : vec4.fromValues(255, 255.0, 0.0, 1.0)
+              ? vec4.fromValues(0, 255, 255, 1.0)
+              : vec4.fromValues(0, 255.0, 255.0, 0.5)
 
           model
             .baseModels(
