@@ -189,7 +189,9 @@ export const entityToRoi = (entity: EntityRoi, meta: ImageMeta) => {
     .with({ base: { name: EntityName.roiOrthopedicKnee } }, (e) => {
       return EntityToOrthopedicKneeRoi(e, meta, "orthopedic-knee-roi")
     })
-    .with({ base: { name: EntityName.roiHand } }, (e) => {})
+    .with({ base: { name: EntityName.roiHand } }, (e) => {
+      return EntityToHandRoi(e, meta, "hand-roi")
+    })
     .with({ base: { name: EntityName.roiOrthostatic } }, (e) => {
       return EntityToOrthostaticSpineRoi(e, meta, "orthostatic-spine-roi")
     })
@@ -599,6 +601,24 @@ export const EntityToOrthopedicKneeRoi = (
     Kind,
     Rect,
     RoiId,
+  }
+}
+
+export const EntityToHandRoi = (
+  entity: RoiHand,
+  meta: ImageMeta,
+  Kind: "hand-roi",
+) => {
+  const RoiId = entity.id
+
+  return {
+    Kind,
+    RoiId,
+    All: entity.base.points.map((item) => {
+      return toV2(
+        worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(item), meta),
+      )
+    }),
   }
 }
 
