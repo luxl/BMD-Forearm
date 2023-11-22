@@ -11,6 +11,8 @@ import {
   defaultColor,
   rotate,
   RoiOrthopedicHipBase,
+  BaseModelResult,
+  EntityOperationMode,
 } from "./entity2d"
 
 import { vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
@@ -42,7 +44,7 @@ export class RoiOrthopedicHip extends Entity2d {
   gravitPoint() {
     return vec2.create()
   }
-  baseModels(): {
+  baseModels(mode: EntityOperationMode): {
     model: BaseModel
     zone: RoiOrthopedicHipZone
     isHiden?: boolean
@@ -74,7 +76,25 @@ export class RoiOrthopedicHip extends Entity2d {
       })
       .flat()
 
-    return [...points, ...moveBoxes, ...rotateBoxes]
+    const rotateModels: BaseModelResult[] = [...rotateBoxes]
+    const moveModels: BaseModelResult[] = [...points, ...moveBoxes]
+    const shownModels: BaseModelResult[] = []
+    return match(mode)
+      .with("general", () => [...rotateModels, ...moveModels])
+      .with("move", () => [
+        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveModels,
+      ])
+      .with("rotate", () => [
+        ...rotateModels,
+        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+      ])
+      .with("shown", () => [
+        ...shownModels,
+        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+      ])
+      .exhaustive()
   }
 
   setOptions(o: Partial<RoiOrthopedicHip>) {
