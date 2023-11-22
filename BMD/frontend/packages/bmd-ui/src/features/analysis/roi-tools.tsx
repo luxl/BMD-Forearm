@@ -221,11 +221,7 @@ export const RoiTools: FC<{
         return AO.make(
           analysisApiClient.saveAnalysisResult(v, {
             params: {
-              analysisId: pipe(
-                currentAysState,
-                O.map((s) => s.AnalysisId),
-                O.getWithDefault(uuid.NIL),
-              ),
+              analysisId: v.AnalysisResult.AnalysisId,
               scanId: scanId,
               operatorId: analysisOperatorId, // todo: get operator id
             },
