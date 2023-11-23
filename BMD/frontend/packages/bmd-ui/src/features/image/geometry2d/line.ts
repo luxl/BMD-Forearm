@@ -14,7 +14,9 @@ export const onLine = (m: Line) => (p: vec2) => {
   const normal = vec2.sub(vec2.create(), m.end, m.start)
   // const xAxis = new Vector2(1,0);
 
-  const angle = vec2.angle(normal, vec2.fromValues(1, 0))
+  const a = vec2.angle(normal, vec2.fromValues(1, 0))
+  const angle = normal[1] < 0 ? a : -a
+
   const center = vec2.fromValues(
     (m.start[0] + m.end[0]) * 0.5,
     (m.start[1] + m.end[1]) * 0.5,
