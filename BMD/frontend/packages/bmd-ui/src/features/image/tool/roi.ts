@@ -310,7 +310,6 @@ export const orthostaticSpineRoiToEntity = (
     spines: r.SpineLines.map((curr) => ({
       point1: toWorld2(curr.L1),
       point2: toWorld2(curr.L2),
-      modelMatrix: mat3.create(),
     })),
   }
 
@@ -539,10 +538,7 @@ export const EntityToOrthostaticSpineRoi = (
 
   const SpineLines = entity?.base.spines.map((item) => {
     return toLine(item)((p) =>
-      worldToImageCoord(
-        vec2ApplyMat3(entity.modelMatrix)(vec2ApplyMat3(item.modelMatrix)(p)),
-        meta,
-      ),
+      worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta),
     )
   })
 
