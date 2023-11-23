@@ -11,6 +11,8 @@ import {
   defaultColor,
   rotate,
   RoiOrthopedicHipBase,
+  BaseModelResult,
+  EntityOperationMode,
 } from "./entity2d"
 
 import { vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
@@ -42,7 +44,7 @@ export class RoiOrthopedicHip extends Entity2d {
   gravitPoint() {
     return vec2.create()
   }
-  baseModels(): {
+  baseModels(mode: EntityOperationMode): {
     model: BaseModel
     zone: RoiOrthopedicHipZone
     isHiden?: boolean
@@ -74,7 +76,33 @@ export class RoiOrthopedicHip extends Entity2d {
       })
       .flat()
 
-    return [...points, ...moveBoxes, ...rotateBoxes]
+    const rotateModels: BaseModelResult[] = [...rotateBoxes]
+    const moveModels: BaseModelResult[] = [
+      {
+        model: new Point(boxToCenterSize(this.base.boxes[0]!)?.center),
+        zone: "move",
+        isHiden: false,
+      },
+      ...points,
+      ...moveBoxes,
+    ]
+    const shownModels: BaseModelResult[] = []
+    return match(mode)
+      .with("general", () => [...rotateModels, ...moveModels])
+      .with("move", () => [
+        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveModels,
+      ])
+      .with("rotate", () => [
+        ...rotateModels,
+        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+      ])
+      .with("shown", () => [
+        ...shownModels,
+        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+      ])
+      .exhaustive()
   }
 
   setOptions(o: Partial<RoiOrthopedicHip>) {
@@ -103,6 +131,47 @@ export class RoiOrthopedicHip extends Entity2d {
       this.editing,
       this.drawing,
       this.color,
+    )
+  }
+
+  isRectOverlap(rect1: Box, rect2: Box): boolean {
+    const A = boxPoints(rect1)
+    const B = boxPoints(rect2)
+
+    // 计算 A 和 B 在 x 轴和 y 轴上的投影区间
+    const Ax = [A[0][0], A[1][0], A[2][0], A[3][0]]
+    const Ay = [A[0][1], A[1][1], A[2][1], A[3][1]]
+    const Bx = [B[0][0], B[1][0], B[2][0], B[3][0]]
+    const By = [B[0][1], B[1][1], B[2][1], B[3][1]]
+    const projAx = vec2.fromValues(Math.min(...Ax), Math.max(...Ax))
+    const projAy = vec2.fromValues(Math.min(...Ay), Math.max(...Ay))
+    const projBx = vec2.fromValues(Math.min(...Bx), Math.max(...Bx))
+    const projBy = vec2.fromValues(Math.min(...By), Math.max(...By))
+
+    // 比较投影区间是否重叠
+    const overlapX = projAx[1] >= projBx[0] && projAx[0] <= projBx[1]
+    const overlapY = projAy[1] >= projBy[0] && projAy[0] <= projBy[1]
+    return overlapX && overlapY
+  }
+
+  isPointInRect(rect: vec2[], point: vec2): boolean {
+    const ab = vec2.create()
+    const bc = vec2.create()
+    const ap = vec2.create()
+    const bp = vec2.create()
+
+    vec2.sub(ab, rect[1]!, rect[0]!)
+    vec2.sub(bc, rect[2]!, rect[1]!)
+    vec2.sub(ap, point, rect[0]!)
+    vec2.sub(bp, point, rect[1]!)
+
+    const dotABAP = vec2.dot(ab, ap)
+    const dotABAB = vec2.dot(ab, ab)
+    const dotBCBP = vec2.dot(bc, bp)
+    const dotBCBC = vec2.dot(bc, bc)
+
+    return (
+      0 <= dotABAP && dotABAP <= dotABAB && 0 <= dotBCBP && dotBCBP <= dotBCBC
     )
   }
 

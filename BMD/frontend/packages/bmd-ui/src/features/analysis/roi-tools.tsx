@@ -54,7 +54,8 @@ export const RoiTools: FC<{
   patientId: string
   analysisOperatorId: string
   stepList: ScanStepItem[]
-}> = ({ studyId, patientId, analysisOperatorId, stepList }) => {
+  showMask: boolean
+}> = ({ studyId, patientId, analysisOperatorId, stepList, showMask }) => {
   const [location, setLocation] = useLocation()
   const [mouseEmpowerment, setMouseEmpowerment] = useAtom(
     CurrentMouseEmpowermentAtom,
@@ -220,11 +221,7 @@ export const RoiTools: FC<{
         return AO.make(
           analysisApiClient.saveAnalysisResult(v, {
             params: {
-              analysisId: pipe(
-                currentAysState,
-                O.map((s) => s.AnalysisId),
-                O.getWithDefault(uuid.NIL),
-              ),
+              analysisId: v.AnalysisResult.AnalysisId,
               scanId: scanId,
               operatorId: analysisOperatorId, // todo: get operator id
             },
@@ -367,7 +364,8 @@ export const RoiTools: FC<{
 
   return (
     <div className={csn(style.main, "flex a-center")}>
-      <div className={style.left}>
+      <div className={csn(style.left)}>
+        <div className={showMask ? style.mask : "hidden"}></div>
         <div className={csn(style.top, "flex a-center")}>
           <ImageSetting
             mouseEmpowerment={mouseEmpowerment}

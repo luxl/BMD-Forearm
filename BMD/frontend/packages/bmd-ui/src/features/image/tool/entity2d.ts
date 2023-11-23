@@ -78,7 +78,7 @@ export interface RoiRightFemurBase {
 
 export interface RoiOrthostaticBase {
   name: EntityName.roiOrthostatic
-  spines: { point1: vec2; point2: vec2; modelMatrix: mat3 }[]
+  spines: { point1: vec2; point2: vec2 }[]
 }
 
 export interface RoiForearmBase {
