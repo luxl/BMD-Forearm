@@ -39,18 +39,15 @@ export class RoiOrthostatic extends Entity2d {
     zone: RoiOrthostaticZone
     isHiden?: boolean
   }[] {
-    const toRotate = (p: vec2, modelMatrix: mat3) =>
-      vec2.transformMat3(vec2.create(), p, modelMatrix)
-
     const points = this.base.spines
       .map((v, index) => {
         const point1 = {
-          model: new Point(toRotate(v.point1, v.modelMatrix)),
+          model: new Point(v.point1),
           zone: `point${index * 2 + 1}`,
           isHiden: true,
         }
         const point2 = {
-          model: new Point(toRotate(v.point2, v.modelMatrix)),
+          model: new Point(v.point2),
           zone: `point${index * 2 + 2}`,
           isHiden: true,
         }
@@ -58,11 +55,8 @@ export class RoiOrthostatic extends Entity2d {
       })
       .flat()
     const lines = this.base.spines.map((v, index) => ({
-      model: new Line(
-        toRotate(v.point1, v.modelMatrix),
-        toRotate(v.point2, v.modelMatrix),
-      ),
-      zone: `line${index + 1}`,
+      model: new Line(v.point1, v.point2),
+      zone: `line${index}`,
     }))
 
     const showLines = this.base.spines.flatMap((v, index) => {
@@ -74,23 +68,11 @@ export class RoiOrthostatic extends Entity2d {
       }
       return [
         {
-          model: new Line(
-            toRotate(v.point1, v.modelMatrix),
-            toRotate(
-              this.base.spines[index + 1]!.point1,
-              this.base.spines[index + 1]!.modelMatrix,
-            ),
-          ),
+          model: new Line(v.point1, v.point2),
           zone: `none`,
         },
         {
-          model: new Line(
-            toRotate(v.point2, v.modelMatrix),
-            toRotate(
-              this.base.spines[index + 1]!.point2,
-              this.base.spines[index + 1]!.modelMatrix,
-            ),
-          ),
+          model: new Line(v.point2, this.base.spines[index + 1]!.point2),
           zone: `none`,
         },
       ]
@@ -159,31 +141,70 @@ export class RoiOrthostatic extends Entity2d {
             (hotZone.match(/\d+/g)?.map(Number) || []).join(""),
           )
           const points = this.base.spines.slice()
-          const pointsIndex = points[index - 1]!
-          //
-          // const currentLine = vec2ApplyInverMat3(pointsIndex.modelMatrix)(
-          //   vec2.fromValues(0, current[1]),
-          // )
-          // const lastLine = vec2ApplyInverMat3(pointsIndex.modelMatrix)(
-          //   vec2.fromValues(0, last[1]),
-          // )
-          // const delta = vec2.sub(vec2.create(), currentLine, lastLine)
-          // pointsIndex.point1 = vec2.add(
-          //   vec2.create(),
-          //   pointsIndex.point1!,
-          //   delta,
-          // )
-          // pointsIndex.point2 = vec2.add(
-          //   vec2.create(),
-          //   pointsIndex.point2!,
-          //   delta,
-          // )
+          const pointsIndex = points[index]!
+          const nextPoints = points[index + 1]
+          const lastPoints = points[index - 1]
 
-          pointsIndex.modelMatrix = mat3.mul(
-            mat3.create(),
-            mat3.fromTranslation(mat3.create(), vec2.fromValues(0, delta[1])),
-            pointsIndex.modelMatrix,
+          const p1 = vec2.add(
+            vec2.create(),
+            pointsIndex.point1!,
+            vec2.fromValues(0, delta[1]),
           )
+          const p2 = vec2.add(
+            vec2.create(),
+            pointsIndex.point2!,
+            vec2.fromValues(0, delta[1]),
+          )
+
+          pointsIndex.point1 = p1
+          pointsIndex.point2 = p2
+
+          const currCenter: vec2 = vec2.create()
+          vec2.add(currCenter, p1, p2)
+          vec2.scale(currCenter, currCenter, 0.5)
+
+          const lastCenter = vec2.create()
+
+          const nextCenter: vec2 = vec2.create()
+
+          if (lastPoints) {
+            vec2.add(lastCenter, lastPoints!.point1, lastPoints!.point2)
+            vec2.scale(lastCenter, lastCenter, 0.5)
+          }
+          if (nextPoints) {
+            vec2.add(nextCenter, nextPoints!.point1, nextPoints!.point2)
+            vec2.scale(nextCenter, nextCenter, 0.5)
+          }
+
+          const [min, max] = [
+            lastPoints ? lastCenter[1] + 5 : -Infinity,
+            nextPoints ? nextCenter[1] - 5 : Infinity,
+          ]
+
+          if (nextPoints || lastPoints) {
+            const centerY = Math.min(Math.max(currCenter[1], min), max)
+            const transformedCenter: vec2 = vec2.fromValues(
+              currCenter[0],
+              centerY,
+            )
+            const point1AfterTransform: vec2 = vec2.create()
+            const point2AfterTransform: vec2 = vec2.create()
+            vec2.sub(point1AfterTransform, p1, currCenter)
+            vec2.add(
+              point1AfterTransform,
+              point1AfterTransform,
+              transformedCenter,
+            )
+
+            vec2.sub(point2AfterTransform, p2, currCenter)
+            vec2.add(
+              point2AfterTransform,
+              point2AfterTransform,
+              transformedCenter,
+            )
+            pointsIndex.point1 = point1AfterTransform
+            pointsIndex.point2 = point2AfterTransform
+          }
 
           return this.setOptions({
             base: {
@@ -207,14 +228,9 @@ export class RoiOrthostatic extends Entity2d {
             (currIndexPoint.point1[1] + currIndexPoint.point2[1]) * 0.5,
           )
 
-          const curr = vec2ApplyInverMat3(currIndexPoint.modelMatrix)(current)
-          const la = vec2ApplyInverMat3(currIndexPoint.modelMatrix)(last)
-          const r = rotate(curr, la, rotationPoint)
-          currIndexPoint.modelMatrix = mat3.mul(
-            mat3.create(),
-            currIndexPoint.modelMatrix,
-            r,
-          )
+          const r = rotate(current, last, rotationPoint)
+          currIndexPoint.point1 = vec2ApplyMat3(r)(currIndexPoint.point1)
+          currIndexPoint.point2 = vec2ApplyMat3(r)(currIndexPoint.point2)
           return this.setOptions({
             base: {
               ...this.base,
