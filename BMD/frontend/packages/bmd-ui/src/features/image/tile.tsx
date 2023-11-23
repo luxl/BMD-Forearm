@@ -1162,11 +1162,47 @@ export const TileComponent = ({
                 : "shown",
             )
             .forEach((m) => {
-              const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
+              const points = toGeometry2(m.model, model.modelMatrix, false)
 
               const pArray = vec2ToFloat32(points, world2ToWorld3)
               fovDraw.draw(t, camera, pArray, color)
             })
+          // function mergeFloat32Arrays(
+          //   arr1: Float32Array,
+          //   arr2: Float32Array,
+          // ): Float32Array {
+          //   const mergedArray = new Float32Array(arr1.length + arr2.length)
+          //   mergedArray.set(arr1, 0)
+          //   mergedArray.set(arr2, arr1.length)
+          //   return mergedArray
+          // }
+          // const a = model
+          //   .baseModels(
+          //     isMouseOnRoi(mouseEmpowerment)
+          //       ? mouseEmpowerment === "rotate"
+          //         ? "rotate"
+          //         : "move"
+          //       : "shown",
+          //   )
+          //   .map((cur) => {
+          //     const points = toGeometry2(
+          //       cur.model,
+          //       model.modelMatrix,
+          //       cur.isHiden,
+          //     )
+          //     const pArray = vec2ToFloat32(points, world2ToWorld3)
+          //     return pArray
+          //   })
+          // const l = a.reduce((acc, cur) => acc + cur.length, 0)
+          // const pointsToDraw = new Float32Array(l)
+
+          // let i = 0
+          // a.forEach((m) => {
+          //   pointsToDraw.set(m, i)
+          //   i = i + m.length
+          // })
+
+
         })
       }
     }
@@ -1246,3 +1282,6 @@ export const TileComponent = ({
     </div>
   )
 }
+
+
+
