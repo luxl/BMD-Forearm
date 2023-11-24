@@ -6,10 +6,43 @@ open System.IO
 open System.Threading
 open DataModel
 open HQLHttpLibrary.Raise
-
+open System.Security.Cryptography
+open System.Threading.Tasks
 
 module LocalStorage =
     open IStorage
+
+    let aesKey = Convert.FromBase64String("wTPtqEEKy/BpYi0dPBJeUKj82j8JsCMYI9lYjsIoTlY=")
+
+    let getAes (id : Guid) = 
+        let aes = Aes.Create()
+        do aes.Key <- aesKey
+        do aes.IV <- id.ToByteArray()
+        aes
+
+    let getEncryptor (aes : Aes) cryptoStreamMode = 
+        match cryptoStreamMode with
+        | CryptoStreamMode.Write -> aes.CreateEncryptor(aes.Key, aes.IV)
+        | CryptoStreamMode.Read -> aes.CreateDecryptor(aes.Key,aes.IV)
+        | o -> failwith $"unknown CryptoStreamMode {o}"
+
+    type LocalStorageEncryptStreamWrapper(aes, fileStream, cryptoStreamMode) =
+        inherit CryptoStream(fileStream,getEncryptor aes cryptoStreamMode,cryptoStreamMode) with
+            override _.Dispose(disposing) =
+                base.Dispose(disposing)
+                fileStream.Dispose(disposing)
+                aes.Dispose()
+
+            override this.DisposeAsync() = 
+                let selfDispose = base.DisposeAsync()
+                let res = 
+                    task {
+                        do! selfDispose
+                        do! fileStream.DisposeAsync()
+                        do aes.Dispose()
+                    } 
+                    |> ValueTask
+                res
 
     module Blob = 
         open Blob
@@ -41,7 +74,10 @@ module LocalStorage =
                         if File.Exists fileToWriteTo then
                             failwith $"File with name {fileToWriteTo} already exist!"  
                         
-                        let streamToWriteTo = fun () -> File.Open(fileToWriteTo, FileMode.Create) :> Stream
+                        let aes = getAes id
+                        let streamToWriteTo = fun () -> 
+                            new LocalStorageEncryptStreamWrapper(aes, File.Open(fileToWriteTo, FileMode.Create), CryptoStreamMode.Write)
+                            :> Stream
                         let! meta = initBlobToDbAsync blob fileToWriteTo cancel
                         return {
                             Stream = streamToWriteTo 
@@ -58,7 +94,10 @@ module LocalStorage =
                             failwith $"File with name {fileToWriteTo} already exist!"
                         
                         try
-                            use streamToWriteTo = File.Open(fileToWriteTo, FileMode.Create)
+                            let aes = getAes id
+                            use streamToWriteTo = 
+                                new LocalStorageEncryptStreamWrapper(aes, File.Open(fileToWriteTo, FileMode.Create), CryptoStreamMode.Write)
+
                             do! param.DataStream.CopyToAsync(streamToWriteTo, cancel.GetValueOrDefault())
                             return! initBlobToDbAsync blob fileToWriteTo cancel
                         with
@@ -97,13 +136,18 @@ module LocalStorage =
                 member _.FindBinaryDataOnlyAsync (blobId,cancel) =
                     task {
                         let! blob = storageContext.Blobs.FindSingleAsync((fun b -> b.Id = blobId), cancel.GetValueOrDefault())
-                        return File.OpenRead(blob.StorageLocation) :> Stream
+                        let aes = getAes blob.Id
+                        return 
+                            new LocalStorageEncryptStreamWrapper(aes, File.OpenRead(blob.StorageLocation), CryptoStreamMode.Read)
+                            :> Stream
                     }
 
                 member _.FindBinaryByBlobIdAsync (blobId,cancel) =
                     task {
                         let! blob = storageContext.Blobs.FindSingleAsync((fun b -> b.Id = blobId), cancel.GetValueOrDefault())
-                        let fileStream = File.OpenRead(blob.StorageLocation)
+                        let aes = getAes blob.Id
+                        let fileStream = 
+                            new LocalStorageEncryptStreamWrapper(aes, File.OpenRead(blob.StorageLocation), CryptoStreamMode.Read)
                         return {
                             Meta = blob
                             Stream = fileStream :> Stream
