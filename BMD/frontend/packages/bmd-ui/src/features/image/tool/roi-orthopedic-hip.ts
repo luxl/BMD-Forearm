@@ -15,7 +15,14 @@ import {
   EntityOperationMode,
 } from "./entity2d"
 
-import { vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
+import {
+  boxPoint1Limit,
+  boxPoint2Limit,
+  boxPoint3Limit,
+  boxPoint4Limit,
+  vec2ApplyInverMat3,
+  vec2ApplyMat3,
+} from "./roi"
 import {
   Box,
   BoxCenterSize,
@@ -26,6 +33,7 @@ import {
   calcRotationCenter,
   modifyBoxModelMatrix,
 } from "@features/image/geometry2d/box.ts"
+import { RoiOrthostaticZone } from "@features/image/tool/roi-orthostatic-spine.ts"
 
 export type RoiOrthopedicHipZone = string | GeneralZones
 export class RoiOrthopedicHip extends Entity2d {
@@ -48,33 +56,40 @@ export class RoiOrthopedicHip extends Entity2d {
     model: BaseModel
     zone: RoiOrthopedicHipZone
     isHiden?: boolean
+    group?: RoiOrthostaticZone[]
   }[] {
     const isHiden = true
     const points = this.base.boxes
       .map((currBox, index) => boxPoints(currBox))
-      .map((item, pIndex) => {
+      .flatMap((item, pIndex) => {
         return item.map((elm, idx) => ({
           model: new Point(elm),
           zone: `scaleBox${pIndex}_point${idx}`,
           isHiden,
         }))
       })
-      .flat()
 
     const moveBoxes = this.base.boxes.map((currBox, index) => {
-      return { model: boxToDiagonal(currBox), zone: `moveBox${index}` }
+      const zoneStr = boxPoints(currBox).flatMap((_, idx) => [
+        `rotateBox${index}_point${idx}`,
+        `scaleBox${index}_point${idx}`,
+      ])
+      return {
+        model: boxToDiagonal(currBox),
+        zone: `moveBox${index}`,
+        group: [`moveBox${index}`, ...zoneStr],
+      }
     })
 
     const rotateBoxes = this.base.boxes
       .map((currBox, index) => boxPoints(currBox))
-      .map((item, pIndex) => {
+      .flatMap((item, pIndex) => {
         return item.map((elm, idx) => ({
           model: getPointRotation(elm),
           zone: `rotateBox${pIndex}_point${idx}`,
           isHiden,
         }))
       })
-      .flat()
 
     const rotateModels: BaseModelResult[] = [...rotateBoxes]
     const moveModels: BaseModelResult[] = [
@@ -184,7 +199,6 @@ export class RoiOrthopedicHip extends Entity2d {
     const boxIndex = parseInt(str[0]?.charAt(str[0].length - 1)!)
     const pointIndex = parseInt(str[1]?.charAt(str[1].length - 1)!)
 
-    console.log("hotZone", hotZone)
     return match(hotZone)
       .with(
         P.when((s) => s.startsWith("scaleBox")),
@@ -196,49 +210,35 @@ export class RoiOrthopedicHip extends Entity2d {
             const boxDelta = vec2.sub(vec2.create(), boxCurrent, boxLast)
             return match(pointIndex)
               .with(0, () => {
+                const currPoint = boxPoint1Limit(box, boxDelta)
                 return idx === boxIndex
-                  ? new BoxDiagonal(
-                      vec2.add(vec2.create(), box.leftTop, boxDelta),
-                      box.rightBottom,
-                      box.modelMatrix,
-                    )
+                  ? new BoxDiagonal(currPoint, box.rightBottom, box.modelMatrix)
                   : b
               })
               .with(1, () => {
+                const currPoint = boxPoint2Limit(box, boxDelta)
                 return idx === boxIndex
                   ? new BoxDiagonal(
-                      vec2.fromValues(
-                        box.leftTop[0],
-                        box.leftTop[1] + boxDelta[1],
-                      ),
-                      vec2.fromValues(
-                        box.rightBottom[0] + boxDelta[0],
-                        box.rightBottom[1],
-                      ),
+                      vec2.fromValues(box.leftTop[0], currPoint[1]),
+                      vec2.fromValues(currPoint[0], box.rightBottom[1]),
                       box.modelMatrix,
                     )
                   : b
               })
               .with(2, () => {
+                const currPoint = boxPoint3Limit(box, boxDelta)
+
                 return idx === boxIndex
-                  ? new BoxDiagonal(
-                      box.leftTop,
-                      vec2.add(vec2.create(), box.rightBottom, boxDelta),
-                      box.modelMatrix,
-                    )
+                  ? new BoxDiagonal(box.leftTop, currPoint, box.modelMatrix)
                   : b
               })
               .with(3, () => {
+                const currPoint = boxPoint4Limit(box, boxDelta)
+
                 return idx === boxIndex
                   ? new BoxDiagonal(
-                      vec2.fromValues(
-                        box.leftTop[0] + boxDelta[0],
-                        box.leftTop[1],
-                      ),
-                      vec2.fromValues(
-                        box.rightBottom[0],
-                        box.rightBottom[1] + boxDelta[1],
-                      ),
+                      vec2.fromValues(currPoint[0], box.leftTop[1]),
+                      vec2.fromValues(box.rightBottom[0], currPoint[1]),
                       box.modelMatrix,
                     )
                   : b

@@ -15,7 +15,7 @@ import {
   BaseModelResult,
 } from "./entity2d"
 
-import { vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
+import { fourPointsToBox, vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
 import {
   BoxCenterSize,
   BoxDiagonal,
@@ -24,6 +24,7 @@ import {
   calcRotationCenter,
   modifyBoxModelMatrix,
 } from "@features/image/geometry2d/box.ts"
+import { RoiOrthostaticZone } from "@features/image/tool/roi-orthostatic-spine.ts"
 
 export type RoiForearmZone = string | GeneralZones
 export class RoiForearm extends Entity2d {
@@ -46,6 +47,7 @@ export class RoiForearm extends Entity2d {
     model: BaseModel
     zone: RoiForearmZone
     isHiden?: boolean
+    group?: RoiOrthostaticZone[]
   }[] {
     const udBox = boxToDiagonal(this.base.ud)
 
@@ -145,6 +147,7 @@ export class RoiForearm extends Entity2d {
       {
         model: new Line(this.base.topLine.point1, this.base.topLine.point2),
         zone: "move",
+        group: ["move", "topLineRotate"],
       },
       { model: new Point(udPoints[0]), zone: "udPoint1", isHiden },
       { model: new Point(udPoints[1]), zone: "udPoint2", isHiden },
@@ -156,6 +159,14 @@ export class RoiForearm extends Entity2d {
           this.base.udDividingLine.point2,
         ),
         zone: "udDividingLineMove",
+        group: [
+          "udDividingLineMove",
+          "udBoxMove",
+          "udPoint1",
+          "udPoint2",
+          "udPoint3",
+          "udPoint4",
+        ],
       },
       { model: new Point(rectPoints[0]), zone: "rectPoint1", isHiden },
       { model: new Point(rectPoints[1]), zone: "rectPoint2", isHiden },
@@ -167,14 +178,99 @@ export class RoiForearm extends Entity2d {
           this.base.rect33DividingLine.point2,
         ),
         zone: "rectDividingLineMove",
+        group: [
+          "rectDividingLineMove",
+          "rectBoxMove",
+          "rectPoint1",
+          "rectPoint2",
+          "rectPoint3",
+          "rectPoint4",
+        ],
       },
       {
         model: udBox,
-        zone: "udMove",
+        zone: "udBoxMove",
+        group: ["udBoxMove", "udPoint1", "udPoint2", "udPoint3", "udPoint4"],
       },
       {
         model: rectBox,
         zone: "rectBoxMove",
+        group: [
+          "rectBoxMove",
+          "rectPoint1",
+          "rectPoint2",
+          "rectPoint3",
+          "rectPoint4",
+        ],
+      },
+    ]
+    const highlightModel: BaseModelResult[] = [
+      // 用于显示高亮区域的model
+
+      {
+        model: boxToDiagonal(
+          fourPointsToBox({
+            p1: udPoints[0],
+            p2: this.base.udDividingLine.point1,
+            p3: this.base.udDividingLine.point2,
+            p4: udPoints[3],
+          }),
+        ),
+        zone: "highlightUdBox1",
+        group: ["udRotate1"],
+      },
+      {
+        model: boxToDiagonal(
+          fourPointsToBox({
+            p1: this.base.udDividingLine.point1,
+            p2: udPoints[1],
+            p3: udPoints[2],
+            p4: this.base.udDividingLine.point2,
+          }),
+        ),
+        zone: "highlightUdBox2",
+        group: ["udRotate2"],
+      },
+      {
+        model: new Line(
+          this.base.udDividingLine.point1,
+          this.base.udDividingLine.point2,
+        ),
+        zone: "highlightUdDividingLine",
+        group: ["udRotate1", "udRotate2"],
+      },
+
+      {
+        model: boxToDiagonal(
+          fourPointsToBox({
+            p1: rectPoints[0],
+            p2: this.base.rect33DividingLine.point1,
+            p3: this.base.rect33DividingLine.point2,
+            p4: rectPoints[3],
+          }),
+        ),
+        zone: "highlightUdBox1",
+        group: ["rectRotate1"],
+      },
+      {
+        model: boxToDiagonal(
+          fourPointsToBox({
+            p1: this.base.rect33DividingLine.point1,
+            p2: rectPoints[1],
+            p3: rectPoints[2],
+            p4: this.base.rect33DividingLine.point2,
+          }),
+        ),
+        zone: "highlightUdBox2",
+        group: ["rectRotate2"],
+      },
+      {
+        model: new Line(
+          this.base.rect33DividingLine.point1,
+          this.base.rect33DividingLine.point2,
+        ),
+        zone: "highlightRectDividingLine",
+        group: ["rectRotate1", "rectRotate2"],
       },
     ]
     const shownModels: BaseModelResult[] = [
@@ -203,6 +299,7 @@ export class RoiForearm extends Entity2d {
       .with("rotate", () => [
         ...rotateModels,
         ...moveModels.map((m) => ({ ...m, zone: "none" })),
+        ...highlightModel,
       ])
       .with("shown", () => [
         ...shownModels,
@@ -271,7 +368,6 @@ export class RoiForearm extends Entity2d {
   }
 
   editOnMove(hotZone: RoiForearmZone, drag: Drag): Entity2d {
-    console.log("hotZone", hotZone)
     const current = vec2ApplyInverMat3(this.modelMatrix)(drag.current)
     const last = vec2ApplyInverMat3(this.modelMatrix)(drag.last)
     const delta = vec2.sub(vec2.create(), current, last)
@@ -292,7 +388,7 @@ export class RoiForearm extends Entity2d {
     const rectDelta = vec2.sub(vec2.create(), rectCurrent, rectLast)
 
     return match(hotZone)
-      .with("udMove", () => {
+      .with("udBoxMove", () => {
         const newModelMatrix = mat3.mul(
           mat3.create(),
           mat3.fromTranslation(mat3.create(), delta),

@@ -154,11 +154,20 @@ export class RoiLeftFemur extends Entity2d {
         ),
         zone: "headMove",
         isHiden: shown,
+        group: ["headMove"],
       },
       {
         model: newBox,
         zone: "neckMove",
         isHiden: shown,
+        group: [
+          "neckMove",
+          "neckPoint1",
+          "neckPoint2",
+          "neckPoint3",
+          "neckPoint4",
+          "neckRotate",
+        ],
       },
 
       {
@@ -176,6 +185,12 @@ export class RoiLeftFemur extends Entity2d {
         model: new Line(toNeckHead(femoral.point1), toNeckHead(femoral.point2)),
         zone: "femoralMove",
         isHiden: shown,
+        group: [
+          "femoralMove",
+          "femoralPoint1",
+          "femoralPoint2",
+          "femoralRotate",
+        ],
       },
 
       { model: new Point(bPoints[0]), zone: "neckPoint1", isHiden: hiden },
@@ -211,6 +226,7 @@ export class RoiLeftFemur extends Entity2d {
         model: new Line(shaft.point1, shaft.point2),
         zone: "shaftMove",
         isHiden: shown,
+        group: ["shaftMove", "shaftRotate"],
       },
     ]
 
@@ -222,7 +238,7 @@ export class RoiLeftFemur extends Entity2d {
     }
     const shownModels: BaseModelResult[] = [
       // { model: fourPointsToBox(midSquare), zone: "none", isHiden: shown },
-// mid square
+      // mid square
       {
         model: new Line(
           this.base.middleSquare.point1,
@@ -350,7 +366,6 @@ export class RoiLeftFemur extends Entity2d {
         zone: "none",
         isHiden: shown,
       },
-
     ]
     return match(mode)
       .with("general", () => [...rotateModels, ...moveModels])
