@@ -8,7 +8,7 @@ import {
   ViewWindowRebuildAtom,
 } from "@atoms/viewing/view-template-atoms"
 import { ReplaySubject } from "rxjs"
-import { mat4, vec2 } from "gl-matrix"
+import { mat4, vec2, vec3 } from "gl-matrix"
 import { css } from "emotion"
 import { CameraRecord, CameraRecordAtom } from "@atoms/study/protocol-scan-atom"
 import { useWebGL2RenderingContext } from "./rx-hook"
@@ -97,6 +97,16 @@ export const Viewer: FC<{
   const windowRebuild = useAtomValue(ViewWindowRebuildAtom)
 
   const [tileAreaRef, { width, height }] = useElementSize()
+  const i = useMemo(
+    () =>
+      image
+        ? {
+            ...image,
+            meta: { ...image.meta, pixelSize: vec3.fromValues(1, 1, 1) },
+          }
+        : undefined,
+    [image],
+  )
 
   const cameras$ = useMemo(() => {
     return new ReplaySubject<CameraRecord>()
@@ -140,7 +150,7 @@ export const Viewer: FC<{
             <TileComponent
               tileId={tileId}
               gl={gl}
-              image={image}
+              image={i}
               tileAffine={tileAffine}
               defaultDirection={"Y"}
               refreshConcern={refreshConcern}

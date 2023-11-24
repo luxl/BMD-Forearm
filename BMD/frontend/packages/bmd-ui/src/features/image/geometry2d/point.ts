@@ -1,6 +1,6 @@
 import { vec2 } from "gl-matrix"
 import { in2PI, isInRange } from "./utils"
-const generalPointSize = 2
+const generalPointSize = 5
 
 export class Point {
   constructor(
@@ -37,6 +37,6 @@ export const onPoint = (m: Point) => (p: vec2) => {
 
   const distance = vec2.distance(p, m.position)
   const inRadius = isInRange(m.xRadiusRange.start, m.xRadiusRange.end)(distance)
-
+  console.log("40", m, p, inRadianRange, inRadius)
   return inRadianRange && inRadius
 }

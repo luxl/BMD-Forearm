@@ -90,6 +90,7 @@ export const PatientRegistration: FC<{}> = () => {
     setIndeterminate(false)
     setCheckAll(e.target.checked)
   }
+
   const handleOk = () => {
     if (!formData.name) return message.info("请输入姓名")
     if (!formData.birthday) return message.info("请选择出生日期")
@@ -111,6 +112,7 @@ export const PatientRegistration: FC<{}> = () => {
         message.error("", err.message)
       })
   }
+
   const handleCancel = (e: React.MouseEvent<HTMLElement>) => {
     setOpen(false)
     defaultPatientItem.id = uuidv4()
@@ -121,6 +123,7 @@ export const PatientRegistration: FC<{}> = () => {
     setCheckedList([])
     setFormData(Object.assign({}, defaultPatientItem))
   }
+
   const disabledDate: RangePickerProps["disabledDate"] = (current) => {
     // Can not select days before today and today
     return current && current > dayjs().endOf("day")
@@ -133,7 +136,7 @@ export const PatientRegistration: FC<{}> = () => {
         size="large"
         onClick={() => setOpen(true)}
       >
-        <UserAddOutlined />
+        <UserAddOutlined className={style.icon} />
         患者登记
       </Button>
       <Modal

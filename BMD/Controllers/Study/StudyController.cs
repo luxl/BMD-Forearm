@@ -200,13 +200,19 @@ public class StudyController : ControllerBase
         return Ok();
     }
 
+    public record StudyEndResult
+    {
+        public bool IsDeleted { get; init; }
+    }
+
     [HttpPut("{id}/end")]
-    public async Task<IActionResult> EndStudy([FromRoute] Guid id, CancellationToken cancel)
+    public async Task<StudyEndResult?> EndStudy([FromRoute] Guid id, CancellationToken cancel)
     {
         var study = await db.Study.Studies.FindAsync(id, cancel);
         if (study == null)
         {
-            return NotFound();
+            Response.StatusCode = 404;
+            return null;
         }
         
         // delete study if no scan is done
@@ -223,7 +229,10 @@ public class StudyController : ControllerBase
             {
                 await study.FullDeleteDbAsync(db, cancel);
                 await trans.CommitAsync(cancel);
-                return Ok();
+                return new StudyEndResult
+                {
+                    IsDeleted = true
+                };
             }
             catch (Exception e)
             {
@@ -241,7 +250,10 @@ public class StudyController : ControllerBase
         await p.SetFinishedAsync(db, cancel);
 
         await transaction.CommitAsync(cancel);
-        return Ok();
+        return new StudyEndResult
+        {
+            IsDeleted = false
+        };
     }
 
     [HttpDelete("{id}")]

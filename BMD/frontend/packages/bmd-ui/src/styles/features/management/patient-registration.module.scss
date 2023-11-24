@@ -3,6 +3,9 @@
   .btn {
     background: $main;
     width: 14rem;
+    .icon {
+      font-size: 2rem;
+    }
   }
 }
 :global {

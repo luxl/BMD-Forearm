@@ -17,7 +17,7 @@ export type BaseModel = Line | Point | Box
 
 const circleRadius = 10
 const lineWidth = 2
-const generalPointSize = 2
+const generalPointSize = 5
 
 export const isOnModel = (model: BaseModel) => {
   return match(model)
@@ -55,13 +55,13 @@ export const getPoint = (
 
 export const getPointRotation = (
   p1: vec2,
-  p2: vec2,
+  p2: vec2 = vec2.create(),
   pointSize: number = generalPointSize,
 ) =>
   new Point(
     p1,
-    { start: 0, end: pointSize + 4 },
-    { start: 0, end: pointSize + 4 },
+    { start: 0, end: pointSize + 5 },
+    { start: 0, end: pointSize + 5 },
     // outerHalfRoundRadiansRange(p1, p2)
     { start: 0, end: Math.PI * 2 },
   )

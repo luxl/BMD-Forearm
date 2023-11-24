@@ -23,10 +23,11 @@ export enum EntityName {
   roiDemo = "roiDemo",
   roiLeftFemur = "roiLeftFemur",
   roiOrthostatic = "roiOrthostatic",
-  forearm = "forearm",
-  orthopedicKnee = "orthopedicKnee",
-  orthopedicHip = "orthopedicHip",
-  hand = "hand",
+  roiForearm = "roiForearm",
+  roiOrthopedicKnee = "roiOrthopedicKnee",
+  roiOrthopedicHip = "roiOrthopedicHip",
+  roiHand = "roiHand",
+  roiRightFemur = "roiRightFemur",
 }
 
 export interface RoiDemoBase {
@@ -46,7 +47,27 @@ export interface RoiLeftFemurBase {
     modelMatrix: mat3
   }
   editableFemoralShaftCentralLine: { point1: vec2; point2: vec2 }
-  upTriangle: { point1: vec2; point2: vec2; point3: vec2 }
+  upTriangle: { point1: vec2; point2: vec2; point3: vec2; point4: vec2 }
+  downTriangle: { point1: vec2; point2: vec2; point3: vec2 }
+  middleSquare: { point1: vec2; point2: vec2; point3: vec2; point4: vec2 }
+
+  shownFemoralNeckCentralLine: { point1: vec2; point2: vec2 }
+  shownFemoralNeckNarrowLine: { point1: vec2; point2: vec2 }
+  shownFemoralNeckNarrowWholeLine: { point1: vec2; point2: vec2 }
+}
+
+export interface RoiRightFemurBase {
+  name: EntityName.roiRightFemur
+  editableNeckHead: {
+    editableFemoralNeck: {
+      box: Box
+    }
+    editableFemoralNeckCentralLine: { point1: vec2; point2: vec2 }
+    editableFemoralHeadCircle: { position: vec2; radius: number }
+    modelMatrix: mat3
+  }
+  editableFemoralShaftCentralLine: { point1: vec2; point2: vec2 }
+  upTriangle: { point1: vec2; point2: vec2; point3: vec2; point4: vec2 }
   downTriangle: { point1: vec2; point2: vec2; point3: vec2 }
   middleSquare: { point1: vec2; point2: vec2; point3: vec2; point4: vec2 }
 
@@ -57,11 +78,11 @@ export interface RoiLeftFemurBase {
 
 export interface RoiOrthostaticBase {
   name: EntityName.roiOrthostatic
-  spines: { point1: vec2; point2: vec2; modelMatrix: mat3 }[]
+  spines: { point1: vec2; point2: vec2 }[]
 }
 
 export interface RoiForearmBase {
-  name: EntityName.forearm
+  name: EntityName.roiForearm
   topLine: {
     point1: vec2
     point2: vec2
@@ -79,19 +100,19 @@ export interface RoiForearmBase {
 }
 
 export interface RoiOrthopedicKneeBase {
-  name: EntityName.orthopedicKnee
+  name: EntityName.roiOrthopedicKnee
   box: Box
 }
 export interface RoiOrthopedicKneeBase {
-  name: EntityName.orthopedicKnee
+  name: EntityName.roiOrthopedicKnee
   box: Box
 }
 export interface RoiOrthopedicHipBase {
-  name: EntityName.orthopedicHip
-  box: Box
+  name: EntityName.roiOrthopedicHip
+  boxes: Box[]
 }
 export interface RoiHandBase {
-  name: EntityName.hand
+  name: EntityName.roiHand
   points: vec2[]
 }
 export interface FovBase {
@@ -170,6 +191,14 @@ export type EntitylBase =
   | RoiOrthopedicKneeBase
   | RoiOrthopedicHipBase
   | RoiHandBase
+  | RoiRightFemurBase
+
+export type EntityOperationMode = "shown" | "move" | "rotate" | "general"
+export interface BaseModelResult {
+  model: BaseModel
+  zone: GeneralZones | string
+  isHiden?: boolean
+}
 
 export const rotate = (current: vec2, last: vec2, rotationPoint: vec2) => {
   const current_beam = vec2.clone(current)
@@ -213,11 +242,7 @@ export abstract class Entity2d {
     public readonly color: vec4 = vec4.fromValues(0, 128, 0, 1),
   ) {}
   abstract gravitPoint(): vec2
-  abstract baseModels(): {
-    model: BaseModel
-    zone: GeneralZones | string
-    isHiden?: boolean
-  }[]
+  abstract baseModels(mode: EntityOperationMode): BaseModelResult[]
   // abstract hotZone(p: vec2): GeneralZones | T;
 
   abstract clone(): Entity2d
@@ -230,20 +255,22 @@ export abstract class Entity2d {
     entity: Entity2d
     hitCancel?: boolean
   }
-  hotZone(p: vec2): GeneralZones | string {
-    const baseModels = this.baseModels()
+  hotZone(p: vec2, mode: EntityOperationMode = "move"): GeneralZones | string {
+    const baseModels = this.baseModels(mode)
     const position = vec2.transformMat3(
       vec2.create(),
       p,
       mat3.invert(mat3.create(), this.modelMatrix),
     )
-    return baseModels
+    const z = baseModels
       .map((m) => ({ isOn: isOnModel(m.model)(position), zone: m.zone }))
       .reduce(
         (pre: GeneralZones | string, cur) =>
           pre !== "none" ? pre : cur.isOn ? cur.zone : "none",
         "none",
       )
+    console.log("z", z)
+    return z
   }
   editOnMoveOnMove(drag: Drag): Entity2d {
     const current = vec2.transformMat3(

@@ -54,6 +54,14 @@ const getStudyImageEndPoint = makeEndpoint({
   path: "/api/Study/:id/result-images",
   response: studyImagesSchema,
 })
+const putStudyEndEndPoint = makeEndpoint({
+  method: "put",
+  alias: "putStudyEnd",
+  path: "/api/Study/:id/end",
+  response: z.object({
+    isDeleted: z.boolean()
+  }),
+})
 
 const StudyApi = makeApi([
   getStudyByPatientEndPoint,
@@ -61,6 +69,7 @@ const StudyApi = makeApi([
   addStudyInspectEndPoint,
   getStudyItemEndPoint,
   getStudyImageEndPoint,
+  putStudyEndEndPoint,
 ])
 
 export const studyApiClient = new Zodios(StudyApi)

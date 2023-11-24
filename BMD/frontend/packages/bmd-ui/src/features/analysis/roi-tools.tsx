@@ -54,7 +54,8 @@ export const RoiTools: FC<{
   patientId: string
   analysisOperatorId: string
   stepList: ScanStepItem[]
-}> = ({ studyId, patientId, analysisOperatorId, stepList }) => {
+  showMask: boolean
+}> = ({ studyId, patientId, analysisOperatorId, stepList, showMask }) => {
   const [location, setLocation] = useLocation()
   const [mouseEmpowerment, setMouseEmpowerment] = useAtom(
     CurrentMouseEmpowermentAtom,
@@ -220,11 +221,7 @@ export const RoiTools: FC<{
         return AO.make(
           analysisApiClient.saveAnalysisResult(v, {
             params: {
-              analysisId: pipe(
-                currentAysState,
-                O.map((s) => s.AnalysisId),
-                O.getWithDefault(uuid.NIL),
-              ),
+              analysisId: v.AnalysisResult.AnalysisId,
               scanId: scanId,
               operatorId: analysisOperatorId, // todo: get operator id
             },
@@ -367,7 +364,8 @@ export const RoiTools: FC<{
 
   return (
     <div className={csn(style.main, "flex a-center")}>
-      <div className={style.left}>
+      <div className={csn(style.left)}>
+        <div className={showMask ? style.mask : "hidden"}></div>
         <div className={csn(style.top, "flex a-center")}>
           <ImageSetting
             mouseEmpowerment={mouseEmpowerment}
@@ -587,22 +585,52 @@ const InterestSetting = ({
     >
       <div className={style.theme}>感兴趣区调整</div>
       <div className={csn(style.btns, "flex a-center wrap j-between")}>
-        <Button className={csn(style.btn, style.active)}>
+        <Button
+          className={csn(style.btn, style.active)}
+          onClick={(e) => {
+            setMouseEmpowerment((x) => "update")
+          }}
+        >
           <RoiCrosshairIcon />
         </Button>
-        <Button className={style.btn}>
+        <Button
+          className={style.btn}
+          onClick={(e) => {
+            setMouseEmpowerment((x) => "update")
+          }}
+        >
           <RoiRideIcon />
         </Button>
-        <Button className={style.btn}>
+        <Button
+          className={style.btn}
+          onClick={(e) => {
+            setMouseEmpowerment((x) => "update")
+          }}
+        >
           <RoiMoveIcon />
         </Button>
-        <Button className={csn(style.btn, style.btnHiddenBottom)}>
+        <Button
+          className={csn(style.btn, style.btnHiddenBottom)}
+          onClick={(e) => {
+            setMouseEmpowerment((x) => "rotate")
+          }}
+        >
           <RoiRelodingIcon />
         </Button>
-        <Button className={csn(style.btn, style.btnHiddenBottom)}>
+        <Button
+          className={csn(style.btn, style.btnHiddenBottom)}
+          onClick={(e) => {
+            setMouseEmpowerment((x) => "update")
+          }}
+        >
           <RoiNotAllowedIcon />
         </Button>
-        <Button className={csn(style.btn, style.btnHiddenBottom)}>
+        <Button
+          className={csn(style.btn, style.btnHiddenBottom)}
+          onClick={(e) => {
+            setMouseEmpowerment((x) => "update")
+          }}
+        >
           <RoiTextIcon />
         </Button>
       </div>

@@ -11,6 +11,8 @@ import {
   defaultColor,
   rotate,
   RoiOrthopedicKneeBase,
+  BaseModelResult,
+  EntityOperationMode,
 } from "./entity2d"
 
 import { vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
@@ -40,21 +42,17 @@ export class RoiOrthopedicKnee extends Entity2d {
   gravitPoint() {
     return vec2.create()
   }
-  baseModels(): {
+  baseModels(mode: EntityOperationMode): {
     model: BaseModel
     zone: RoiOrthopedicKneeZone
     isHiden?: boolean
   }[] {
+    console.log("矫形膝", this)
     const box = boxToDiagonal(this.base.box)
     const bPoints = boxPoints(box)
 
     const isHiden = true
-    return [
-      { model: box, zone: "boxMove" },
-      { model: new Point(bPoints[0]), zone: "boxPoint1", isHiden },
-      { model: new Point(bPoints[1]), zone: "boxPoint2", isHiden },
-      { model: new Point(bPoints[2]), zone: "boxPoint3", isHiden },
-      { model: new Point(bPoints[3]), zone: "boxPoint4", isHiden },
+    const rotateModels: BaseModelResult[] = [
       {
         model: getPointRotation(bPoints[0], bPoints[1]),
         zone: "boxPointRotate",
@@ -76,6 +74,31 @@ export class RoiOrthopedicKnee extends Entity2d {
         isHiden,
       },
     ]
+    const moveModels: BaseModelResult[] = [
+      { model: box, zone: "boxMove" },
+
+      { model: new Point(bPoints[0]), zone: "boxPoint1", isHiden },
+      { model: new Point(bPoints[1]), zone: "boxPoint2", isHiden },
+      { model: new Point(bPoints[2]), zone: "boxPoint3", isHiden },
+      { model: new Point(bPoints[3]), zone: "boxPoint4", isHiden },
+    ]
+    const shownModels: BaseModelResult[] = []
+    return match(mode)
+      .with("general", () => [...rotateModels, ...moveModels])
+      .with("move", () => [
+        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveModels,
+      ])
+      .with("rotate", () => [
+        ...rotateModels,
+        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+      ])
+      .with("shown", () => [
+        ...shownModels,
+        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+      ])
+      .exhaustive()
   }
 
   setOptions(o: Partial<RoiOrthopedicKnee>) {

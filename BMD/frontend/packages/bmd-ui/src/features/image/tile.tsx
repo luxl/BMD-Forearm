@@ -93,6 +93,7 @@ import {
   brushColor,
   brushValue,
   isMouseOnBrush,
+  isMouseOnRoi,
 } from "./empowerment/empowerment"
 import { Tools2, editEntities$ } from "./interaction/edit"
 import { Entity2d, EntityName } from "./tool/entity2d"
@@ -297,6 +298,8 @@ export const TileComponent = ({
   const roiRegionDraw = useDrawable(gl, roiRegionDrawable)
 
   const mouseEmpowerment = useAtomValue(CurrentMouseEmpowermentAtom)
+  const mouseEmpowerment$ = useObservable(pluckFirst, [mouseEmpowerment])
+
   const brushSize = useAtomValue(BrushSizeAtom)
   const brushSize$ = useObservable(pluckFirst, [brushSize])
   // const [fovEnable, setFovEnable] = useState(false)
@@ -319,6 +322,7 @@ export const TileComponent = ({
   const [roi, setRoi] = useAtom(RoiAtom)
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
   useEffect(() => {
+    setTools2({})
     O.fold(
       currentRoi,
       (r) => {
@@ -493,13 +497,20 @@ export const TileComponent = ({
   const entityEvent$ = useObservable(
     (input$) =>
       input$.pipe(
-        switchMap(([singleDrag$, continuousDrag$, tools2$, gl]) =>
-          gl
-            ? editEntities$(tools2$, dragName$, singleDrag$, continuousDrag$)
-            : EMPTY,
+        switchMap(
+          ([singleDrag$, continuousDrag$, tools2$, gl, mouseEmpowerment$]) =>
+            gl
+              ? editEntities$(
+                  tools2$,
+                  dragName$,
+                  singleDrag$,
+                  continuousDrag$,
+                  mouseEmpowerment$,
+                )
+              : EMPTY,
         ),
       ),
-    [dragWorld2$, continuousDrag$, tools2$, gl],
+    [dragWorld2$, continuousDrag$, tools2$, gl, mouseEmpowerment$],
   )
 
   // useEffect(() => {
@@ -649,6 +660,9 @@ export const TileComponent = ({
   // const [mask, setMask] = useState(() => new Int16Array(0))
   const [mask, setMask] = useAtom(TileMaskAtom)
 
+  useEffect(() => {
+    console.log("mask", mask)
+  }, [mask])
   // const maskSubject = useMemo(() => new ReplaySubject<ImageMeta>(), [])
   const mask$ = useObservable(pluckFirst, [mask])
 
@@ -1090,12 +1104,14 @@ export const TileComponent = ({
         colorMap,
         tAffine,
       )
-      if (
-        maskTexture &&
-        roiRegionDraw &&
-        tileEnableOptions.roi &&
-        isMouseOnBrush(mouseEmpowerment)
-      ) {
+      if (maskTexture && roiRegionDraw && tileEnableOptions.roi) {
+        const isOnBrush = isMouseOnBrush(mouseEmpowerment)
+        const color = isOnBrush
+          ? brushColor(mouseEmpowerment as MouseOnBrush)
+          : vec4.fromValues(0.0, 0.0, 0.0, 1.0)
+        const value = isOnBrush
+          ? brushValue(mouseEmpowerment as MouseOnBrush)
+          : -1
         roiRegionDraw.draw(
           t,
           camera,
@@ -1103,8 +1119,10 @@ export const TileComponent = ({
           maskTexture.texture,
           tAffine,
           // vec4.fromValues(0.0, 1.0, 0, 0.2),
-          brushColor(mouseEmpowerment as MouseOnBrush),
-          brushValue(mouseEmpowerment as MouseOnBrush),
+          color,
+          value,
+          !isOnBrush,
+          isOnBrush,
         )
       }
 
@@ -1127,19 +1145,64 @@ export const TileComponent = ({
         )
       }
 
-      if (fovDraw && tileTransform) {
+      if (fovDraw && tileTransform && !isMouseOnBrush(mouseEmpowerment)) {
         Object.keys(tools2).forEach((k) => {
           const model = tools2[k]!
           const color =
             model.id === currentTool?.id
-              ? vec4.fromValues(0, 0, 255, 1.0)
-              : vec4.fromValues(255, 255.0, 0.0, 1.0)
-          model.baseModels().forEach((m) => {
-            const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
+              ? vec4.fromValues(0, 255, 255, 1.0)
+              : vec4.fromValues(0, 255.0, 255.0, 0.5)
 
-            const pArray = vec2ToFloat32(points, world2ToWorld3)
-            fovDraw.draw(t, camera, pArray, color)
-          })
+          model
+            .baseModels(
+              isMouseOnRoi(mouseEmpowerment)
+                ? mouseEmpowerment === "rotate"
+                  ? "rotate"
+                  : "move"
+                : "shown",
+            )
+            .forEach((m) => {
+              const points = toGeometry2(m.model, model.modelMatrix, false)
+
+              const pArray = vec2ToFloat32(points, world2ToWorld3)
+              fovDraw.draw(t, camera, pArray, color)
+            })
+          // function mergeFloat32Arrays(
+          //   arr1: Float32Array,
+          //   arr2: Float32Array,
+          // ): Float32Array {
+          //   const mergedArray = new Float32Array(arr1.length + arr2.length)
+          //   mergedArray.set(arr1, 0)
+          //   mergedArray.set(arr2, arr1.length)
+          //   return mergedArray
+          // }
+          // const a = model
+          //   .baseModels(
+          //     isMouseOnRoi(mouseEmpowerment)
+          //       ? mouseEmpowerment === "rotate"
+          //         ? "rotate"
+          //         : "move"
+          //       : "shown",
+          //   )
+          //   .map((cur) => {
+          //     const points = toGeometry2(
+          //       cur.model,
+          //       model.modelMatrix,
+          //       cur.isHiden,
+          //     )
+          //     const pArray = vec2ToFloat32(points, world2ToWorld3)
+          //     return pArray
+          //   })
+          // const l = a.reduce((acc, cur) => acc + cur.length, 0)
+          // const pointsToDraw = new Float32Array(l)
+
+          // let i = 0
+          // a.forEach((m) => {
+          //   pointsToDraw.set(m, i)
+          //   i = i + m.length
+          // })
+
+
         })
       }
     }
@@ -1219,3 +1282,6 @@ export const TileComponent = ({
     </div>
   )
 }
+
+
+

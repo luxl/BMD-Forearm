@@ -152,7 +152,13 @@ export const Header: FC<{}> = () => {
         </div>
       </div>
       <div className={csn(style.right, "flex a-center")}>
-        <div className={style.help} onClick={() => setOpen(true)}>
+        <div
+          className={style.help}
+          onClick={() => {
+            // setOpen(true)
+            setLocation("/system/instructions")
+          }}
+        >
           帮助
         </div>
         <div className={csn(style.user)}>

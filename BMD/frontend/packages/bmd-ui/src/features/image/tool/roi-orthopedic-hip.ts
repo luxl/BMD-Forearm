@@ -11,15 +11,19 @@ import {
   defaultColor,
   rotate,
   RoiOrthopedicHipBase,
+  BaseModelResult,
+  EntityOperationMode,
 } from "./entity2d"
 
 import { vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
 import {
+  Box,
   BoxCenterSize,
   BoxDiagonal,
   boxPoints,
   boxToCenterSize,
   boxToDiagonal,
+  calcRotationCenter,
   modifyBoxModelMatrix,
 } from "@features/image/geometry2d/box.ts"
 
@@ -40,44 +44,65 @@ export class RoiOrthopedicHip extends Entity2d {
   gravitPoint() {
     return vec2.create()
   }
-  baseModels(): {
+  baseModels(mode: EntityOperationMode): {
     model: BaseModel
     zone: RoiOrthopedicHipZone
     isHiden?: boolean
   }[] {
-    console.log("this.base", this.base)
-
-    const box = boxToDiagonal(this.base.box)
-    const bPoints = boxPoints(box)
-
     const isHiden = true
-    return [
-      { model: box, zone: "boxMove" },
-      { model: new Point(bPoints[0]), zone: "boxPoint1", isHiden },
-      { model: new Point(bPoints[1]), zone: "boxPoint2", isHiden },
-      { model: new Point(bPoints[2]), zone: "boxPoint3", isHiden },
-      { model: new Point(bPoints[3]), zone: "boxPoint4", isHiden },
+    const points = this.base.boxes
+      .map((currBox, index) => boxPoints(currBox))
+      .map((item, pIndex) => {
+        return item.map((elm, idx) => ({
+          model: new Point(elm),
+          zone: `scaleBox${pIndex}_point${idx}`,
+          isHiden,
+        }))
+      })
+      .flat()
+
+    const moveBoxes = this.base.boxes.map((currBox, index) => {
+      return { model: boxToDiagonal(currBox), zone: `moveBox${index}` }
+    })
+
+    const rotateBoxes = this.base.boxes
+      .map((currBox, index) => boxPoints(currBox))
+      .map((item, pIndex) => {
+        return item.map((elm, idx) => ({
+          model: getPointRotation(elm),
+          zone: `rotateBox${pIndex}_point${idx}`,
+          isHiden,
+        }))
+      })
+      .flat()
+
+    const rotateModels: BaseModelResult[] = [...rotateBoxes]
+    const moveModels: BaseModelResult[] = [
       {
-        model: getPointRotation(bPoints[0], bPoints[1]),
-        zone: "boxPointRotate",
-        isHiden,
+        model: new Point(boxToCenterSize(this.base.boxes[0]!)?.center),
+        zone: "move",
+        isHiden: false,
       },
-      {
-        model: getPointRotation(bPoints[1], bPoints[1]),
-        zone: "boxPointRotate",
-        isHiden,
-      },
-      {
-        model: getPointRotation(bPoints[2], bPoints[1]),
-        zone: "boxPointRotate",
-        isHiden,
-      },
-      {
-        model: getPointRotation(bPoints[3], bPoints[1]),
-        zone: "boxPointRotate",
-        isHiden,
-      },
+      ...points,
+      ...moveBoxes,
     ]
+    const shownModels: BaseModelResult[] = []
+    return match(mode)
+      .with("general", () => [...rotateModels, ...moveModels])
+      .with("move", () => [
+        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveModels,
+      ])
+      .with("rotate", () => [
+        ...rotateModels,
+        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+      ])
+      .with("shown", () => [
+        ...shownModels,
+        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+      ])
+      .exhaustive()
   }
 
   setOptions(o: Partial<RoiOrthopedicHip>) {
@@ -109,102 +134,177 @@ export class RoiOrthopedicHip extends Entity2d {
     )
   }
 
+  isRectOverlap(rect1: Box, rect2: Box): boolean {
+    const A = boxPoints(rect1)
+    const B = boxPoints(rect2)
+
+    // 计算 A 和 B 在 x 轴和 y 轴上的投影区间
+    const Ax = [A[0][0], A[1][0], A[2][0], A[3][0]]
+    const Ay = [A[0][1], A[1][1], A[2][1], A[3][1]]
+    const Bx = [B[0][0], B[1][0], B[2][0], B[3][0]]
+    const By = [B[0][1], B[1][1], B[2][1], B[3][1]]
+    const projAx = vec2.fromValues(Math.min(...Ax), Math.max(...Ax))
+    const projAy = vec2.fromValues(Math.min(...Ay), Math.max(...Ay))
+    const projBx = vec2.fromValues(Math.min(...Bx), Math.max(...Bx))
+    const projBy = vec2.fromValues(Math.min(...By), Math.max(...By))
+
+    // 比较投影区间是否重叠
+    const overlapX = projAx[1] >= projBx[0] && projAx[0] <= projBx[1]
+    const overlapY = projAy[1] >= projBy[0] && projAy[0] <= projBy[1]
+    return overlapX && overlapY
+  }
+
+  isPointInRect(rect: vec2[], point: vec2): boolean {
+    const ab = vec2.create()
+    const bc = vec2.create()
+    const ap = vec2.create()
+    const bp = vec2.create()
+
+    vec2.sub(ab, rect[1]!, rect[0]!)
+    vec2.sub(bc, rect[2]!, rect[1]!)
+    vec2.sub(ap, point, rect[0]!)
+    vec2.sub(bp, point, rect[1]!)
+
+    const dotABAP = vec2.dot(ab, ap)
+    const dotABAB = vec2.dot(ab, ab)
+    const dotBCBP = vec2.dot(bc, bp)
+    const dotBCBC = vec2.dot(bc, bc)
+
+    return (
+      0 <= dotABAP && dotABAP <= dotABAB && 0 <= dotBCBP && dotBCBP <= dotBCBC
+    )
+  }
+
   editOnMove(hotZone: RoiOrthopedicHipZone, drag: Drag): Entity2d {
     const current = vec2ApplyInverMat3(this.modelMatrix)(drag.current)
     const last = vec2ApplyInverMat3(this.modelMatrix)(drag.last)
     const delta = vec2.sub(vec2.create(), current, last)
-    const box = boxToDiagonal(this.base.box)
 
-    const boxCurrent = vec2ApplyInverMat3(this.base.box.modelMatrix)(current)
-    const boxLast = vec2ApplyInverMat3(this.base.box.modelMatrix)(last)
-    const boxDelta = vec2.sub(vec2.create(), boxCurrent, boxLast)
+    const str = hotZone.split("_")
+    const boxIndex = parseInt(str[0]?.charAt(str[0].length - 1)!)
+    const pointIndex = parseInt(str[1]?.charAt(str[1].length - 1)!)
 
+    console.log("hotZone", hotZone)
     return match(hotZone)
-      .with("boxMove", () => {
-        const newModelMatrix = mat3.mul(
-          mat3.create(),
-          mat3.fromTranslation(mat3.create(), delta),
-          this.base.box.modelMatrix,
-        )
-        return this.setOptions({
-          base: {
-            ...this.base,
-            box: modifyBoxModelMatrix((m) => newModelMatrix)(box),
-          },
-        })
-      })
+      .with(
+        P.when((s) => s.startsWith("scaleBox")),
+        () => {
+          const newBoxes = this.base.boxes.map((b, idx) => {
+            const box = boxToDiagonal(b)
+            const boxCurrent = vec2ApplyInverMat3(b.modelMatrix)(current)
+            const boxLast = vec2ApplyInverMat3(b.modelMatrix)(last)
+            const boxDelta = vec2.sub(vec2.create(), boxCurrent, boxLast)
+            return match(pointIndex)
+              .with(0, () => {
+                return idx === boxIndex
+                  ? new BoxDiagonal(
+                      vec2.add(vec2.create(), box.leftTop, boxDelta),
+                      box.rightBottom,
+                      box.modelMatrix,
+                    )
+                  : b
+              })
+              .with(1, () => {
+                return idx === boxIndex
+                  ? new BoxDiagonal(
+                      vec2.fromValues(
+                        box.leftTop[0],
+                        box.leftTop[1] + boxDelta[1],
+                      ),
+                      vec2.fromValues(
+                        box.rightBottom[0] + boxDelta[0],
+                        box.rightBottom[1],
+                      ),
+                      box.modelMatrix,
+                    )
+                  : b
+              })
+              .with(2, () => {
+                return idx === boxIndex
+                  ? new BoxDiagonal(
+                      box.leftTop,
+                      vec2.add(vec2.create(), box.rightBottom, boxDelta),
+                      box.modelMatrix,
+                    )
+                  : b
+              })
+              .with(3, () => {
+                return idx === boxIndex
+                  ? new BoxDiagonal(
+                      vec2.fromValues(
+                        box.leftTop[0] + boxDelta[0],
+                        box.leftTop[1],
+                      ),
+                      vec2.fromValues(
+                        box.rightBottom[0],
+                        box.rightBottom[1] + boxDelta[1],
+                      ),
+                      box.modelMatrix,
+                    )
+                  : b
+              })
+              .otherwise(() => b)
+          })
 
-      .with("boxPoint1", () => {
-        return this.setOptions({
-          base: {
-            ...this.base,
-            box: new BoxDiagonal(
-              vec2.add(vec2.create(), box.leftTop, boxDelta),
-              box.rightBottom,
-              box.modelMatrix,
-            ),
-          },
-        })
-      })
-      .with("boxPoint2", () => {
-        return this.setOptions({
-          base: {
-            ...this.base,
-            box: new BoxDiagonal(
-              vec2.fromValues(box.leftTop[0], box.leftTop[1] + boxDelta[1]),
-              vec2.fromValues(
-                box.rightBottom[0] + boxDelta[0],
-                box.rightBottom[1],
-              ),
-              box.modelMatrix,
-            ),
-          },
-        })
-      })
-      .with("boxPoint3", () => {
-        return this.setOptions({
-          base: {
-            ...this.base,
-            box: new BoxDiagonal(
-              box.leftTop,
-              vec2.add(vec2.create(), box.rightBottom, boxDelta),
-              box.modelMatrix,
-            ),
-          },
-        })
-      })
-      .with("boxPoint4", () => {
-        return this.setOptions({
-          base: {
-            ...this.base,
-            box: new BoxDiagonal(
-              vec2.fromValues(box.leftTop[0] + boxDelta[0], box.leftTop[1]),
-              vec2.fromValues(
-                box.rightBottom[0],
-                box.rightBottom[1] + boxDelta[1],
-              ),
-              box.modelMatrix,
-            ),
-          },
-        })
-      })
-      .with("boxPointRotate", () => {
-        const rotationPoint = vec2ApplyMat3(this.base.box.modelMatrix)(
-          boxToCenterSize(this.base.box).center,
-        )
-        const r = rotate(current, last, rotationPoint)
-        const newModelMatrix = mat3.mul(
-          mat3.create(),
-          r,
-          this.base.box.modelMatrix,
-        )
-        return this.setOptions({
-          base: {
-            ...this.base,
-            box: modifyBoxModelMatrix((m) => newModelMatrix)(box),
-          },
-        })
-      })
+          return this.setOptions({
+            base: {
+              ...this.base,
+              boxes: newBoxes,
+            },
+          })
+        },
+      )
+      .with(
+        P.when((s) => s.startsWith("moveBox")),
+        () => {
+          const newBoxes = this.base.boxes.map((item, idx) => {
+            if (idx === boxIndex) {
+              const newModelMatrix = mat3.mul(
+                mat3.create(),
+                mat3.fromTranslation(mat3.create(), delta),
+                item.modelMatrix,
+              )
+              const currBox = boxToDiagonal(item)
+
+              return modifyBoxModelMatrix((m) => newModelMatrix)(currBox)
+            }
+            return item
+          })
+
+          return this.setOptions({
+            base: {
+              ...this.base,
+              boxes: newBoxes,
+            },
+          })
+        },
+      )
+      .with(
+        P.when((s) => s.startsWith("rotateBox")),
+        () => {
+          const newBoxes = this.base.boxes.map((item, idx) => {
+            if (idx === boxIndex) {
+              const rotationPoint = calcRotationCenter(...boxPoints(item))
+              const affine = rotate(current, last, rotationPoint)
+              const newModelMatrix = mat3.multiply(
+                mat3.create(),
+                affine,
+                item.modelMatrix,
+              )
+              const currBox = boxToDiagonal(item)
+
+              return modifyBoxModelMatrix((m) => newModelMatrix)(currBox)
+            }
+            return item
+          })
+          return this.setOptions({
+            base: {
+              ...this.base,
+              boxes: newBoxes,
+            },
+          })
+        },
+      )
 
       .with("move", () => this.editOnMoveOnMove(drag))
       .with("rotate", () => this.editOnRotationOnMove(drag))

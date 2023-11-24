@@ -11,6 +11,8 @@ import {
   defaultColor,
   rotate,
   RoiForearmBase,
+  EntityOperationMode,
+  BaseModelResult,
 } from "./entity2d"
 
 import { vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
@@ -19,6 +21,7 @@ import {
   BoxDiagonal,
   boxPoints,
   boxToDiagonal,
+  calcRotationCenter,
   modifyBoxModelMatrix,
 } from "@features/image/geometry2d/box.ts"
 
@@ -39,7 +42,7 @@ export class RoiForearm extends Entity2d {
   gravitPoint() {
     return vec2.create()
   }
-  baseModels(): {
+  baseModels(mode: EntityOperationMode): {
     model: BaseModel
     zone: RoiForearmZone
     isHiden?: boolean
@@ -53,7 +56,7 @@ export class RoiForearm extends Entity2d {
     const rectPoints = boxPoints(rectBox)
 
     const isHiden = true
-    return [
+    const rotateModels: BaseModelResult[] = [
       {
         model: new Point(this.base.topLine.point1),
         zone: "topLineRotate",
@@ -65,18 +68,11 @@ export class RoiForearm extends Entity2d {
         isHiden,
       },
       {
-        model: new Line(this.base.topLine.point1, this.base.topLine.point2),
-        zone: "move",
-      },
-      { model: new Point(udPoints[0]), zone: "udPoint1", isHiden },
-      { model: new Point(udPoints[1]), zone: "udPoint2", isHiden },
-      { model: new Point(udPoints[2]), zone: "udPoint3", isHiden },
-      { model: new Point(udPoints[3]), zone: "udPoint4", isHiden },
-      {
         model: getPointRotation(udPoints[0], udPoints[1]),
         zone: "udRotate1",
         isHiden,
       },
+
       {
         model: getPointRotation(udPoints[3], udPoints[0]),
         zone: "udRotate1",
@@ -108,28 +104,6 @@ export class RoiForearm extends Entity2d {
         zone: "udRotate2",
         isHiden,
       },
-      {
-        model: new Point(this.base.udDividingLine.point1),
-        zone: "udDividingLineP1",
-        isHiden,
-      },
-      {
-        model: new Point(this.base.udDividingLine.point2),
-        zone: "udDividingLineP2",
-        isHiden,
-      },
-      {
-        model: new Line(
-          this.base.udDividingLine.point1,
-          this.base.udDividingLine.point2,
-        ),
-        zone: "udDividingLineMove",
-      },
-
-      { model: new Point(rectPoints[0]), zone: "rectBox1", isHiden },
-      { model: new Point(rectPoints[1]), zone: "rectBox2", isHiden },
-      { model: new Point(rectPoints[2]), zone: "rectBox3", isHiden },
-      { model: new Point(rectPoints[3]), zone: "rectBox4", isHiden },
       {
         model: getPointRotation(rectPoints[0], rectPoints[1]),
         zone: "rectRotate1",
@@ -166,16 +140,27 @@ export class RoiForearm extends Entity2d {
         zone: "rectRotate2",
         isHiden,
       },
-      // {
-      //   model: new Point(this.base.rect33DividingLine.point1),
-      //   zone: "rectDividingLineP1",
-      //   isHiden,
-      // },
-      // {
-      //   model: new Point(this.base.rect33DividingLine.point2),
-      //   zone: "rectDividingLineP2",
-      //   isHiden,
-      // },
+    ]
+    const moveModels: BaseModelResult[] = [
+      {
+        model: new Line(this.base.topLine.point1, this.base.topLine.point2),
+        zone: "move",
+      },
+      { model: new Point(udPoints[0]), zone: "udPoint1", isHiden },
+      { model: new Point(udPoints[1]), zone: "udPoint2", isHiden },
+      { model: new Point(udPoints[2]), zone: "udPoint3", isHiden },
+      { model: new Point(udPoints[3]), zone: "udPoint4", isHiden },
+      {
+        model: new Line(
+          this.base.udDividingLine.point1,
+          this.base.udDividingLine.point2,
+        ),
+        zone: "udDividingLineMove",
+      },
+      { model: new Point(rectPoints[0]), zone: "rectPoint1", isHiden },
+      { model: new Point(rectPoints[1]), zone: "rectPoint2", isHiden },
+      { model: new Point(rectPoints[2]), zone: "rectPoint3", isHiden },
+      { model: new Point(rectPoints[3]), zone: "rectPoint4", isHiden },
       {
         model: new Line(
           this.base.rect33DividingLine.point1,
@@ -183,7 +168,6 @@ export class RoiForearm extends Entity2d {
         ),
         zone: "rectDividingLineMove",
       },
-
       {
         model: udBox,
         zone: "udMove",
@@ -193,6 +177,39 @@ export class RoiForearm extends Entity2d {
         zone: "rectBoxMove",
       },
     ]
+    const shownModels: BaseModelResult[] = [
+      {
+        model: new Line(udPoints[3], rectPoints[0]),
+        zone: "none",
+      },
+      {
+        model: new Line(udPoints[2], rectPoints[1]),
+        zone: "none",
+      },
+      {
+        model: new Line(
+          this.base.udDividingLine.point2,
+          this.base.rect33DividingLine.point1,
+        ),
+        zone: "none",
+      },
+    ]
+    return match(mode)
+      .with("general", () => [...rotateModels, ...moveModels])
+      .with("move", () => [
+        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveModels,
+      ])
+      .with("rotate", () => [
+        ...rotateModels,
+        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+      ])
+      .with("shown", () => [
+        ...shownModels,
+        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+      ])
+      .exhaustive()
   }
 
   setOptions(o: Partial<RoiForearm>) {
@@ -241,14 +258,20 @@ export class RoiForearm extends Entity2d {
     return this.setOptions({ modelMatrix: modelMatix })
   }
 
-  calcRotationCenter(p1: vec2, p2: vec2, p3: vec2, p4: vec2) {
-    return vec2.fromValues(
-      (p1[0] + p2[0] + p3[0] + p4[0]) * 0.25,
-      (p1[1] + p2[1] + p3[1] + p4[1]) * 0.25,
-    )
+  getXRange = (p1: vec2, p2: vec2) => {
+    return p1[0] < p2[0]
+      ? {
+          start: vec2.fromValues(p1[0] + 5, p1[1]),
+          end: vec2.fromValues(p2[0] - 5, p2[1]),
+        }
+      : {
+          start: vec2.fromValues(p2[0] + 5, p2[1]),
+          end: vec2.fromValues(p1[0] - 5, p1[1]),
+        }
   }
 
   editOnMove(hotZone: RoiForearmZone, drag: Drag): Entity2d {
+    console.log("hotZone", hotZone)
     const current = vec2ApplyInverMat3(this.modelMatrix)(drag.current)
     const last = vec2ApplyInverMat3(this.modelMatrix)(drag.last)
     const delta = vec2.sub(vec2.create(), current, last)
@@ -257,7 +280,7 @@ export class RoiForearm extends Entity2d {
 
     const udCurrent = vec2ApplyInverMat3(this.base.ud.modelMatrix)(current)
     const udLast = vec2ApplyInverMat3(this.base.ud.modelMatrix)(last)
-    const udDelta = vec2.sub(vec2.create(), udCurrent, udLast)
+    let udDelta = vec2.sub(vec2.create(), udCurrent, udLast)
 
     const rectBox = boxToDiagonal(this.base.rect33)
     const rectPoints = boxPoints(this.base.rect33)
@@ -320,19 +343,37 @@ export class RoiForearm extends Entity2d {
         })
       })
       .with("udPoint1", () => {
+        let point1 = vec2.add(vec2.create(), udBox.leftTop, udDelta)
+        let tranDividingPoint1 = vec2ApplyInverMat3(this.base.ud.modelMatrix)(
+          vec2.add(
+            vec2.create(),
+            this.base.udDividingLine.point1,
+            vec2.fromValues(0, delta[1]),
+          ),
+        )
+        const tranDividingPoint2 = vec2ApplyInverMat3(this.base.ud.modelMatrix)(
+          this.base.udDividingLine.point2,
+        )
+
+        if (point1[0] > tranDividingPoint1[0] - 5) {
+          point1 = vec2.fromValues(tranDividingPoint1[0] - 5, point1[1])
+        }
+
+        if (point1[1] > tranDividingPoint2[1] - 5) {
+          point1 = vec2.fromValues(point1[0], tranDividingPoint2[1] - 5)
+          tranDividingPoint1 = vec2.fromValues(
+            tranDividingPoint2[0],
+            tranDividingPoint2[1] - 5,
+          )
+        }
+
         return this.setOptions({
           base: {
             ...this.base,
-            ud: new BoxDiagonal(
-              vec2.add(vec2.create(), udBox.leftTop, udDelta),
-              udBox.rightBottom,
-              udBox.modelMatrix,
-            ),
+            ud: new BoxDiagonal(point1, udBox.rightBottom, udBox.modelMatrix),
             udDividingLine: {
-              point1: vec2.add(
-                vec2.create(),
-                this.base.udDividingLine.point1,
-                vec2.fromValues(0, delta[1]),
+              point1: vec2ApplyMat3(this.base.ud.modelMatrix)(
+                tranDividingPoint1,
               ),
               point2: this.base.udDividingLine.point2,
             },
@@ -340,22 +381,45 @@ export class RoiForearm extends Entity2d {
         })
       })
       .with("udPoint2", () => {
+        let point2 = vec2.add(
+          vec2.create(),
+          vec2ApplyInverMat3(udBox.modelMatrix)(udPoints[1]),
+          udDelta,
+        )
+        let tranDividingPoint1 = vec2ApplyInverMat3(udBox.modelMatrix)(
+          vec2.add(
+            vec2.create(),
+            this.base.udDividingLine.point1,
+            vec2.fromValues(0, delta[1]),
+          ),
+        )
+        const tranDividingPoint2 = vec2ApplyInverMat3(udBox.modelMatrix)(
+          this.base.udDividingLine.point2,
+        )
+
+        if (point2[0] < tranDividingPoint1[0] + 5) {
+          point2 = vec2.fromValues(tranDividingPoint1[0] + 5, point2[1])
+        }
+
+        if (point2[1] > tranDividingPoint2[1] - 5) {
+          point2 = vec2.fromValues(point2[0], tranDividingPoint2[1] - 5)
+          tranDividingPoint1 = vec2.fromValues(
+            tranDividingPoint2[0],
+            tranDividingPoint2[1] - 5,
+          )
+        }
+
         return this.setOptions({
           base: {
             ...this.base,
             ud: new BoxDiagonal(
-              vec2.fromValues(udBox.leftTop[0], udBox.leftTop[1] + udDelta[1]),
-              vec2.fromValues(
-                udBox.rightBottom[0] + udDelta[0],
-                udBox.rightBottom[1],
-              ),
+              vec2.fromValues(udBox.leftTop[0], point2[1]),
+              vec2.fromValues(point2[0], udBox.rightBottom[1]),
               udBox.modelMatrix,
             ),
             udDividingLine: {
-              point1: vec2.add(
-                vec2.create(),
-                this.base.udDividingLine.point1,
-                vec2.fromValues(0, delta[1]),
+              point1: vec2ApplyMat3(this.base.ud.modelMatrix)(
+                tranDividingPoint1,
               ),
               point2: this.base.udDividingLine.point2,
             },
@@ -363,160 +427,255 @@ export class RoiForearm extends Entity2d {
         })
       })
       .with("udPoint3", () => {
+        let point3 = vec2.add(
+          vec2.create(),
+          vec2ApplyInverMat3(udBox.modelMatrix)(udPoints[2]),
+          udDelta,
+        )
+        let tranDividingPoint1 = vec2ApplyInverMat3(udBox.modelMatrix)(
+          this.base.udDividingLine.point1,
+        )
+        let tranDividingPoint2 = vec2ApplyInverMat3(udBox.modelMatrix)(
+          vec2.add(
+            vec2.create(),
+            this.base.udDividingLine.point2,
+            vec2.fromValues(0, delta[1]),
+          ),
+        )
+
+        if (point3[0] < tranDividingPoint1[0] + 5) {
+          point3 = vec2.fromValues(tranDividingPoint1[0] + 5, point3[1])
+        }
+
+        if (point3[1] < tranDividingPoint1[1] + 5) {
+          point3 = vec2.fromValues(point3[0], tranDividingPoint1[1] + 5)
+          tranDividingPoint2 = vec2.fromValues(
+            tranDividingPoint2[0],
+            tranDividingPoint1[1] + 5,
+          )
+        }
         return this.setOptions({
           base: {
             ...this.base,
-            ud: new BoxDiagonal(
-              udBox.leftTop,
-              vec2.add(vec2.create(), udBox.rightBottom, udDelta),
-              udBox.modelMatrix,
-            ),
+            ud: new BoxDiagonal(udBox.leftTop, point3, udBox.modelMatrix),
             udDividingLine: {
               point1: this.base.udDividingLine.point1,
-              point2: vec2.add(
-                vec2.create(),
-                this.base.udDividingLine.point2,
-                vec2.fromValues(0, delta[1]),
+              point2: vec2ApplyMat3(this.base.ud.modelMatrix)(
+                tranDividingPoint2,
               ),
             },
           },
         })
       })
       .with("udPoint4", () => {
+        let point4 = vec2.add(
+          vec2.create(),
+          vec2ApplyInverMat3(udBox.modelMatrix)(udPoints[3]),
+          udDelta,
+        )
+        let tranDividingPoint1 = vec2ApplyInverMat3(udBox.modelMatrix)(
+          this.base.udDividingLine.point1,
+        )
+        let tranDividingPoint2 = vec2ApplyInverMat3(udBox.modelMatrix)(
+          vec2.add(
+            vec2.create(),
+            this.base.udDividingLine.point2,
+            vec2.fromValues(0, delta[1]),
+          ),
+        )
+
+        if (point4[0] > tranDividingPoint1[0] - 5) {
+          point4 = vec2.fromValues(tranDividingPoint1[0] - 5, point4[1])
+        }
+
+        if (point4[1] < tranDividingPoint1[1] + 5) {
+          point4 = vec2.fromValues(point4[0], tranDividingPoint1[1] + 5)
+          tranDividingPoint2 = vec2.fromValues(
+            tranDividingPoint2[0],
+            tranDividingPoint1[1] + 5,
+          )
+        }
         return this.setOptions({
           base: {
             ...this.base,
             ud: new BoxDiagonal(
-              vec2.fromValues(udBox.leftTop[0] + udDelta[0], udBox.leftTop[1]),
-              vec2.fromValues(
-                udBox.rightBottom[0],
-                udBox.rightBottom[1] + udDelta[1],
-              ),
+              vec2.fromValues(point4[0], udBox.leftTop[1]),
+              vec2.fromValues(udBox.rightBottom[0], point4[1]),
               udBox.modelMatrix,
             ),
             udDividingLine: {
               point1: this.base.udDividingLine.point1,
-              point2: vec2.add(
-                vec2.create(),
-                this.base.udDividingLine.point2,
-                vec2.fromValues(0, delta[1]),
+              point2: vec2ApplyMat3(this.base.ud.modelMatrix)(
+                tranDividingPoint2,
               ),
             },
           },
         })
       })
-      .with("rectBox1", () => {
+      .with("rectPoint1", () => {
+        let point1 = vec2.add(vec2.create(), rectBox.leftTop, udDelta)
+        let tranDividingPoint1 = vec2ApplyInverMat3(rectBox.modelMatrix)(
+          vec2.add(
+            vec2.create(),
+            this.base.rect33DividingLine.point1,
+            vec2.fromValues(0, delta[1]),
+          ),
+        )
+        const tranDividingPoint2 = vec2ApplyInverMat3(rectBox.modelMatrix)(
+          this.base.rect33DividingLine.point2,
+        )
+
+        if (point1[0] > tranDividingPoint1[0] - 5) {
+          point1 = vec2.fromValues(tranDividingPoint1[0] - 5, point1[1])
+        }
+
+        if (point1[1] > tranDividingPoint2[1] - 5) {
+          point1 = vec2.fromValues(point1[0], tranDividingPoint2[1] - 5)
+          tranDividingPoint1 = vec2.fromValues(
+            tranDividingPoint2[0],
+            tranDividingPoint2[1] - 5,
+          )
+        }
         return this.setOptions({
           base: {
             ...this.base,
             rect33: new BoxDiagonal(
-              vec2.add(vec2.create(), rectBox.leftTop, rectDelta),
+              point1,
               rectBox.rightBottom,
               rectBox.modelMatrix,
             ),
             rect33DividingLine: {
-              point1: vec2.add(
-                vec2.create(),
-                this.base.rect33DividingLine.point1,
-                vec2.fromValues(0, delta[1]),
-              ),
+              point1: vec2ApplyMat3(rectBox.modelMatrix)(tranDividingPoint1),
               point2: this.base.rect33DividingLine.point2,
             },
           },
         })
       })
-      .with("rectBox2", () => {
+      .with("rectPoint2", () => {
+        let point2 = vec2.add(
+          vec2.create(),
+          vec2ApplyInverMat3(rectBox.modelMatrix)(rectPoints[1]),
+          udDelta,
+        )
+        let tranDividingPoint1 = vec2ApplyInverMat3(rectBox.modelMatrix)(
+          vec2.add(
+            vec2.create(),
+            this.base.rect33DividingLine.point1,
+            vec2.fromValues(0, delta[1]),
+          ),
+        )
+        const tranDividingPoint2 = vec2ApplyInverMat3(rectBox.modelMatrix)(
+          this.base.rect33DividingLine.point2,
+        )
+
+        if (point2[0] < tranDividingPoint1[0] + 5) {
+          point2 = vec2.fromValues(tranDividingPoint1[0] + 5, point2[1])
+        }
+
+        if (point2[1] > tranDividingPoint2[1] - 5) {
+          point2 = vec2.fromValues(point2[0], tranDividingPoint2[1] - 5)
+          tranDividingPoint1 = vec2.fromValues(
+            tranDividingPoint2[0],
+            tranDividingPoint2[1] - 5,
+          )
+        }
         return this.setOptions({
           base: {
             ...this.base,
             rect33: new BoxDiagonal(
-              vec2.fromValues(
-                rectBox.leftTop[0],
-                rectBox.leftTop[1] + rectDelta[1],
-              ),
-              vec2.fromValues(
-                rectBox.rightBottom[0] + rectDelta[0],
-                rectBox.rightBottom[1],
-              ),
+              vec2.fromValues(rectBox.leftTop[0], point2[1]),
+              vec2.fromValues(point2[0], rectBox.rightBottom[1]),
               rectBox.modelMatrix,
             ),
             rect33DividingLine: {
-              point1: vec2.add(
-                vec2.create(),
-                this.base.rect33DividingLine.point1,
-                vec2.fromValues(0, delta[1]),
-              ),
+              point1: vec2ApplyMat3(rectBox.modelMatrix)(tranDividingPoint1),
               point2: this.base.rect33DividingLine.point2,
             },
           },
         })
       })
-      .with("rectBox3", () => {
+      .with("rectPoint3", () => {
+        let point3 = vec2.add(
+          vec2.create(),
+          vec2ApplyInverMat3(rectBox.modelMatrix)(rectPoints[2]),
+          udDelta,
+        )
+        let tranDividingPoint1 = vec2ApplyInverMat3(rectBox.modelMatrix)(
+          this.base.rect33DividingLine.point1,
+        )
+        let tranDividingPoint2 = vec2ApplyInverMat3(rectBox.modelMatrix)(
+          vec2.add(
+            vec2.create(),
+            this.base.rect33DividingLine.point2,
+            vec2.fromValues(0, delta[1]),
+          ),
+        )
+
+        if (point3[0] < tranDividingPoint1[0] + 5) {
+          point3 = vec2.fromValues(tranDividingPoint1[0] + 5, point3[1])
+        }
+
+        if (point3[1] < tranDividingPoint1[1] + 5) {
+          point3 = vec2.fromValues(point3[0], tranDividingPoint1[1] + 5)
+          tranDividingPoint2 = vec2.fromValues(
+            tranDividingPoint2[0],
+            tranDividingPoint1[1] + 5,
+          )
+        }
         return this.setOptions({
           base: {
             ...this.base,
             rect33: new BoxDiagonal(
               rectBox.leftTop,
-              vec2.add(vec2.create(), rectBox.rightBottom, rectDelta),
+              point3,
               rectBox.modelMatrix,
             ),
             rect33DividingLine: {
               point1: this.base.rect33DividingLine.point1,
-              point2: vec2.add(
-                vec2.create(),
-                this.base.rect33DividingLine.point2,
-                vec2.fromValues(0, delta[1]),
-              ),
+              point2: vec2ApplyMat3(rectBox.modelMatrix)(tranDividingPoint2),
             },
           },
         })
       })
-      .with("rectBox4", () => {
+      .with("rectPoint4", () => {
+        let point4 = vec2.add(
+          vec2.create(),
+          vec2ApplyInverMat3(rectBox.modelMatrix)(rectPoints[3]),
+          udDelta,
+        )
+        let tranDividingPoint1 = vec2ApplyInverMat3(rectBox.modelMatrix)(
+          this.base.rect33DividingLine.point1,
+        )
+        let tranDividingPoint2 = vec2ApplyInverMat3(rectBox.modelMatrix)(
+          vec2.add(
+            vec2.create(),
+            this.base.rect33DividingLine.point2,
+            vec2.fromValues(0, delta[1]),
+          ),
+        )
+
+        if (point4[0] > tranDividingPoint1[0] - 5) {
+          point4 = vec2.fromValues(tranDividingPoint1[0] - 5, point4[1])
+        }
+
+        if (point4[1] < tranDividingPoint1[1] + 5) {
+          point4 = vec2.fromValues(point4[0], tranDividingPoint1[1] + 5)
+          tranDividingPoint2 = vec2.fromValues(
+            tranDividingPoint2[0],
+            tranDividingPoint1[1] + 5,
+          )
+        }
         return this.setOptions({
           base: {
             ...this.base,
             rect33: new BoxDiagonal(
-              vec2.fromValues(
-                rectBox.leftTop[0] + rectDelta[0],
-                rectBox.leftTop[1],
-              ),
-              vec2.fromValues(
-                rectBox.rightBottom[0],
-                rectBox.rightBottom[1] + rectDelta[1],
-              ),
+              vec2.fromValues(point4[0], rectBox.leftTop[1]),
+              vec2.fromValues(rectBox.rightBottom[0], point4[1]),
               rectBox.modelMatrix,
             ),
             rect33DividingLine: {
               point1: this.base.rect33DividingLine.point1,
-              point2: vec2.add(
-                vec2.create(),
-                this.base.rect33DividingLine.point2,
-                vec2.fromValues(0, delta[1]),
-              ),
-            },
-          },
-        })
-      })
-      .with("line1", () => {
-        return this.setOptions({
-          base: {
-            ...this.base,
-            ud: new BoxDiagonal(
-              vec2.add(
-                vec2.create(),
-                udBox.leftTop,
-                vec2.fromValues(0, udDelta[1]),
-              ),
-              udBox.rightBottom,
-              udBox.modelMatrix,
-            ),
-            udDividingLine: {
-              point1: vec2.add(
-                vec2.create(),
-                this.base.udDividingLine.point1,
-                vec2.fromValues(0, delta[1]),
-              ),
-              point2: this.base.udDividingLine.point2,
+              point2: vec2ApplyMat3(rectBox.modelMatrix)(tranDividingPoint2),
             },
           },
         })
@@ -545,39 +704,79 @@ export class RoiForearm extends Entity2d {
         })
       })
       .with("udDividingLineMove", () => {
+        // 移动后的point1位置
+        const movedPoint1 = vec2.add(
+          vec2.create(),
+          this.base.udDividingLine.point1,
+          vec2.fromValues(delta[0], 0),
+        )
+
+        const p1XRange = this.getXRange(udPoints[0], udPoints[1])
+        const p1 =
+          movedPoint1[0] < p1XRange.start[0]
+            ? p1XRange.start
+            : movedPoint1[0] > p1XRange.end[0]
+            ? p1XRange.end
+            : movedPoint1
+
+        // 移动后的point2位置
+        const movedPoint2 = vec2.add(
+          vec2.create(),
+          this.base.udDividingLine.point2,
+          vec2.fromValues(delta[0], 0),
+        )
+
+        const p2XRange = this.getXRange(udPoints[3], udPoints[2])
+        const p2 =
+          movedPoint2[0] < p2XRange.start[0]
+            ? p2XRange.start
+            : movedPoint2[0] > p2XRange.end[0]
+            ? p2XRange.end
+            : movedPoint2
+
         return this.setOptions({
           base: {
             ...this.base,
             udDividingLine: {
-              point1: vec2.add(
-                vec2.create(),
-                this.base.udDividingLine.point1,
-                vec2.fromValues(delta[0], 0),
-              ),
-              point2: vec2.add(
-                vec2.create(),
-                this.base.udDividingLine.point2,
-                vec2.fromValues(delta[0], 0),
-              ),
+              point1: p1,
+              point2: p2,
             },
           },
         })
       })
       .with("rectDividingLineMove", () => {
+        const movedPoint1 = vec2.add(
+          vec2.create(),
+          this.base.rect33DividingLine.point1,
+          vec2.fromValues(delta[0], 0),
+        )
+        const p1XRange = this.getXRange(rectPoints[0], rectPoints[1])
+        const p1 =
+          movedPoint1[0] < p1XRange.start[0]
+            ? p1XRange.start
+            : movedPoint1[0] > p1XRange.end[0]
+            ? p1XRange.end
+            : movedPoint1
+
+        const movedPoint2 = vec2.add(
+          vec2.create(),
+          this.base.rect33DividingLine.point2,
+          vec2.fromValues(delta[0], 0),
+        )
+        const p2XRange = this.getXRange(rectPoints[3], rectPoints[2])
+        const p2 =
+          movedPoint2[0] < p2XRange.start[0]
+            ? p2XRange.start
+            : movedPoint2[0] > p2XRange.end[0]
+            ? p2XRange.end
+            : movedPoint2
+
         return this.setOptions({
           base: {
             ...this.base,
             rect33DividingLine: {
-              point1: vec2.add(
-                vec2.create(),
-                this.base.rect33DividingLine.point1,
-                vec2.fromValues(delta[0], 0),
-              ),
-              point2: vec2.add(
-                vec2.create(),
-                this.base.rect33DividingLine.point2,
-                vec2.fromValues(delta[0], 0),
-              ),
+              point1: p1,
+              point2: p2,
             },
           },
         })
@@ -597,7 +796,7 @@ export class RoiForearm extends Entity2d {
         )
       })
       .with("udRotate1", () => {
-        const rotationPoint = this.calcRotationCenter(
+        const rotationPoint = calcRotationCenter(
           udPoints[0],
           this.base.udDividingLine.point1,
           this.base.udDividingLine.point2,
@@ -606,7 +805,7 @@ export class RoiForearm extends Entity2d {
         return this.rotateByPoint(drag, rotationPoint)
       })
       .with("udRotate2", () => {
-        const rotationPoint = this.calcRotationCenter(
+        const rotationPoint = calcRotationCenter(
           this.base.udDividingLine.point1,
           udPoints[1],
           udPoints[2],
@@ -615,7 +814,7 @@ export class RoiForearm extends Entity2d {
         return this.rotateByPoint(drag, rotationPoint)
       })
       .with("rectRotate1", () => {
-        const rotationPoint = this.calcRotationCenter(
+        const rotationPoint = calcRotationCenter(
           rectPoints[0],
           this.base.rect33DividingLine.point1,
           this.base.rect33DividingLine.point2,
@@ -624,7 +823,7 @@ export class RoiForearm extends Entity2d {
         return this.rotateByPoint(drag, rotationPoint)
       })
       .with("rectRotate2", () => {
-        const rotationPoint = this.calcRotationCenter(
+        const rotationPoint = calcRotationCenter(
           this.base.rect33DividingLine.point1,
           rectPoints[1],
           rectPoints[2],

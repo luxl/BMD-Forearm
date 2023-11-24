@@ -61,10 +61,16 @@ export const AHA: FC<{}> = () => {
 
   const r = pipe(result, O.fromNullable, O.flatMap(D.get(currentScanId))) as any
   useEffect(() => {
-    if (r && r.AHA && r.AHA.HipJointAxisLength) {
+    if (
+      r &&
+      r.AHA &&
+      r.AHA.HipJointAxisLength &&
+      r.AHA.HipJointAxisLength.ComparAvg
+    ) {
       setArm({
         label: r.Kind === "left-femur-result" ? "左侧" : "右侧",
-        value: r.AHA.HipJointAxisLength.Length,
+        value:
+          r.AHA.HipJointAxisLength.Length - r.AHA.HipJointAxisLength.ComparAvg,
       })
       setHipJoint([
         { label: "比较均值", value: r.AHA.HipJointAxisLength.ComparAvg },
