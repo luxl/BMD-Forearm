@@ -25,6 +25,7 @@ import {
   CurrentMouseEmpowermentAtom,
   CurrentProtocolDetailAtom,
   CurrentRoiAtom,
+  CurrentZone,
   FollowUpComparisonDataAtom,
   IsDrawRoiAtom,
   MaskAtom,
@@ -575,6 +576,7 @@ const InterestSetting = ({
 }: {
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
 }) => {
+  const [currZone, setCurrZone] = useAtom(CurrentZone)
   return (
     <div
       className={csn(
@@ -588,6 +590,7 @@ const InterestSetting = ({
         <Button
           className={csn(style.btn, style.active)}
           onClick={(e) => {
+            setCurrZone("")
             setMouseEmpowerment((x) => "update")
           }}
         >
@@ -596,6 +599,7 @@ const InterestSetting = ({
         <Button
           className={style.btn}
           onClick={(e) => {
+            setCurrZone("")
             setMouseEmpowerment((x) => "update")
           }}
         >
@@ -604,6 +608,7 @@ const InterestSetting = ({
         <Button
           className={style.btn}
           onClick={(e) => {
+            setCurrZone("")
             setMouseEmpowerment((x) => "update")
           }}
         >
@@ -612,6 +617,7 @@ const InterestSetting = ({
         <Button
           className={csn(style.btn, style.btnHiddenBottom)}
           onClick={(e) => {
+            setCurrZone("")
             setMouseEmpowerment((x) => "rotate")
           }}
         >
@@ -620,6 +626,7 @@ const InterestSetting = ({
         <Button
           className={csn(style.btn, style.btnHiddenBottom)}
           onClick={(e) => {
+            setCurrZone("")
             setMouseEmpowerment((x) => "update")
           }}
         >
@@ -628,6 +635,7 @@ const InterestSetting = ({
         <Button
           className={csn(style.btn, style.btnHiddenBottom)}
           onClick={(e) => {
+            setCurrZone("")
             setMouseEmpowerment((x) => "update")
           }}
         >

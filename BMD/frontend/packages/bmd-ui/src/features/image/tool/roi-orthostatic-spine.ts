@@ -38,27 +38,26 @@ export class RoiOrthostatic extends Entity2d {
     model: BaseModel
     zone: RoiOrthostaticZone
     isHiden?: boolean
+    group?: RoiOrthostaticZone[]
   }[] {
-    const points = this.base.spines
-      .map((v, index) => {
-        const point1 = {
-          model: new Point(v.point1),
-          zone: `point${index * 2 + 1}`,
-          isHiden: true,
-        }
-        const point2 = {
-          model: new Point(v.point2),
-          zone: `point${index * 2 + 2}`,
-          isHiden: true,
-        }
-        return [point1, point2]
-      })
-      .flat()
+    const points = this.base.spines.flatMap((v, index) => {
+      const point1 = {
+        model: new Point(v.point1),
+        zone: `point${index * 2 + 1}`,
+        isHiden: true,
+      }
+      const point2 = {
+        model: new Point(v.point2),
+        zone: `point${index * 2 + 2}`,
+        isHiden: true,
+      }
+      return [point1, point2]
+    })
     const lines = this.base.spines.map((v, index) => ({
       model: new Line(v.point1, v.point2),
       zone: `line${index}`,
+      group: [`line${index}`, `point${index * 2 + 1}`, `point${index * 2 + 2}`],
     }))
-
     const showLines = this.base.spines.flatMap((v, index) => {
       if (index === this.base.spines.length - 1) {
         return []
@@ -68,7 +67,7 @@ export class RoiOrthostatic extends Entity2d {
       }
       return [
         {
-          model: new Line(v.point1, v.point2),
+          model: new Line(v.point1, this.base.spines[index + 1]!.point1),
           zone: `none`,
         },
         {

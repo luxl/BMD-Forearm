@@ -66,6 +66,7 @@ import {
   CurrentMaskAtom,
   CurrentMouseEmpowermentAtom,
   CurrentRoiAtom,
+  CurrentZone,
   RoiAtom,
   TestAtom,
   TileMaskAtom,
@@ -316,6 +317,7 @@ export const TileComponent = ({
   const [tools2, setTools2] = useState<Tools2>({})
 
   const [currentTool, setCurrentTool] = useState<Entity2d>()
+  const [currZone, setCurrZone] = useAtom(CurrentZone)
   const tools2$ = useObservable(pluckFirst, [tools2])
   const roiStateHistory = useHistoryTravel<Tools2>({}, 20)
 
@@ -546,6 +548,7 @@ export const TileComponent = ({
           return v
         })
       }
+      currZone !== r.hotZone && setCurrZone(r.hotZone)
     },
     error: (e) => {
       console.error(e)
@@ -1153,20 +1156,30 @@ export const TileComponent = ({
               ? vec4.fromValues(0, 255, 255, 1.0)
               : vec4.fromValues(0, 255.0, 255.0, 0.5)
 
-          model
-            .baseModels(
-              isMouseOnRoi(mouseEmpowerment)
-                ? mouseEmpowerment === "rotate"
-                  ? "rotate"
-                  : "move"
-                : "shown",
-            )
-            .forEach((m) => {
-              const points = toGeometry2(m.model, model.modelMatrix, false)
+          const operationMode = isMouseOnRoi(mouseEmpowerment)
+            ? mouseEmpowerment === "rotate"
+              ? "rotate"
+              : "move"
+            : "shown"
 
-              const pArray = vec2ToFloat32(points, world2ToWorld3)
-              fovDraw.draw(t, camera, pArray, color)
-            })
+          model.baseModels(operationMode).forEach((m) => {
+            const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
+            const pArray = vec2ToFloat32(points, world2ToWorld3)
+
+            // 高亮当前操作的model
+            const isHighlight =
+              operationMode !== "shown" &&
+              m.group?.includes(currZone) &&
+              currZone !== "none"
+
+            fovDraw.draw(
+              t,
+              camera,
+              pArray,
+              isHighlight ? vec4.fromValues(180, 0, 170, 1) : color,
+            )
+          })
+
           // function mergeFloat32Arrays(
           //   arr1: Float32Array,
           //   arr2: Float32Array,
@@ -1201,8 +1214,6 @@ export const TileComponent = ({
           //   pointsToDraw.set(m, i)
           //   i = i + m.length
           // })
-
-
         })
       }
     }
@@ -1282,6 +1293,3 @@ export const TileComponent = ({
     </div>
   )
 }
-
-
-
