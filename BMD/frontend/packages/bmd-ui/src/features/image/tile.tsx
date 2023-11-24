@@ -104,6 +104,7 @@ import { BoxCenterSize } from "./geometry2d/box"
 import { Measureline } from "./tool/measureline"
 import { createContiuouseDrag, createSingleDrag } from "./geometry2d/drag"
 import { roiToEntity, world2ToWorld3, world3ToWorld2 } from "./tool/roi"
+import { FunctionAtom } from "@atoms/system/system-atom"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -321,6 +322,9 @@ export const TileComponent = ({
 
   const [roi, setRoi] = useAtom(RoiAtom)
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
+
+  const analysisFunctions = useAtomValue(FunctionAtom)
+  
   useEffect(() => {
     setTools2({})
     O.fold(
@@ -1162,7 +1166,7 @@ export const TileComponent = ({
                 : "shown",
             )
             .forEach((m) => {
-              const points = toGeometry2(m.model, model.modelMatrix, false)
+              const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
 
               const pArray = vec2ToFloat32(points, world2ToWorld3)
               fovDraw.draw(t, camera, pArray, color)
@@ -1201,8 +1205,6 @@ export const TileComponent = ({
           //   pointsToDraw.set(m, i)
           //   i = i + m.length
           // })
-
-
         })
       }
     }
@@ -1282,6 +1284,3 @@ export const TileComponent = ({
     </div>
   )
 }
-
-
-
