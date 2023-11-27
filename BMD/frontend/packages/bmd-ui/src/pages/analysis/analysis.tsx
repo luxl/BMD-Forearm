@@ -257,6 +257,7 @@ const ListenAysState: FC<{
           initRoiMask(vv.ImageRoi, vv.ImageMask, "updated")
         }
         initRoiMask(vv.ImageRoi, vv.ImageMask)
+        setShowMask(false)
       })
       .with({ Kind: "params-ays-ok" }, (vv) => {
         if (Mask[id]?.EditState === "changed") {
@@ -267,6 +268,7 @@ const ListenAysState: FC<{
           initRoiMask(vv.ImageRoi, vv.ImageMask)
         }
         setResult((prev) => pipe(prev, D.set(id, vv.AnalysisResult)))
+        setShowMask(false)
       })
       .with(
         { Kind: "full-ays-fail" },
