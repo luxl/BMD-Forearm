@@ -1,5 +1,6 @@
 import {
   ForearmRoi,
+  FullBodyRoi,
   HandRoi,
   ImageRoi,
   LeftFemurRoi,
@@ -15,6 +16,7 @@ import {
   Entity2d,
   EntityName,
   RoiForearmBase,
+  RoiFullBodyBase,
   RoiHandBase,
   RoiLeftFemurBase,
   RoiOrthopedicHipBase,
@@ -23,13 +25,14 @@ import {
 } from "./entity2d"
 import { Box, BoxCenterSize, boxPoints } from "../geometry2d/box"
 import { Measureline } from "./measureline"
-import { ImageMeta } from "../base"
+import { ImageMeta, Tuple19, Tuple2, Tuple3, Tuple5 } from "../base"
 import { RoiOrthostatic } from "@features/image/tool/roi-orthostatic-spine.ts"
 import { RoiForearm } from "@features/image/tool/roi-forearm.ts"
 import { RoiOrthopedicKnee } from "@features/image/tool/roi-orthopedic-knee.ts"
 import { RoiHand } from "@features/image/tool/roi-hand.ts"
 import { RoiRightFemur } from "./roi-right-femur"
 import { RoiOrthopedicHip } from "@features/image/tool/roi-orthopedic-hip.ts"
+import { RoiFullBody } from "./roi-full-body"
 
 type V2 = { X: number; Y: number }
 
@@ -153,7 +156,7 @@ export const roiToEntity = (roi: ImageRoi, meta: ImageMeta): Entity2d => {
       orthopedicHipRoiToEntity(r, meta),
     )
     .with({ Kind: "hand-roi" }, (r) => handRoiToEntity(r, meta))
-
+    .with({ Kind: "full-body-roi" }, (r) => fullBodyRoiToEntity(r, meta))
     .otherwise(() => defaultEntity)
 }
 
@@ -221,6 +224,32 @@ export const worldToImageCoord = (w: vec2, meta: ImageMeta) => {
     meta.shape,
   )
   return vec2.fromValues(i[0], i[2])
+}
+
+export const fullBodyRoiToEntity = (
+  r: FullBodyRoi,
+  meta: ImageMeta,
+): RoiFullBody => {
+  const toWorld2 = (p: V2) => imageCoordToWorld(toVec2(p), meta)
+  const base: RoiFullBodyBase = {
+    name: EntityName.RoiFullBody,
+    head: r.Head as Tuple5<number>,
+    upLeftLimb: r.UpLeftLimb as Tuple2<number>,
+    leftForearm: r.LeftForearm as Tuple2<number>,
+    upRightLimb: r.UpRightLimb as Tuple2<number>,
+    rightLimb: r.RightLimb as Tuple2<number>,
+    leftSpine: r.LeftSpine as Tuple2<number>,
+    rightSpine: r.RightSpine as Tuple2<number>,
+    leftFemur: r.LeftFemur as Tuple2<number>,
+    rightFemur: r.RightFemur as Tuple2<number>,
+    upperFemur: r.UpperFemur as Tuple5<number>,
+    leftThigh: r.LeftThigh as Tuple3<number>,
+    rightThigh: r.RightThigh as Tuple3<number>,
+    middleThigh: r.MiddleThigh as Tuple2<number>,
+    vertices: r.Vertices.map((p) => toWorld2(p)) as Tuple19<vec2>,
+  }
+
+  return new RoiFullBody(base, r.RoiId)
 }
 export const leftAndRightFemurRoiToEntity = (
   r: LeftFemurRoi | RightFemurRoi,

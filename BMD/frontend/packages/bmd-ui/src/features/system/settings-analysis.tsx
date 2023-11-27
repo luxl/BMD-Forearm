@@ -24,6 +24,9 @@ export const SettingsAnalysis: FC<{}> = () => {
   const [checkList, setCheckList] = useState<string[]>([])
 
   useEffect(() => {
+    console.log("27", functions)
+  }, [functions])
+  useEffect(() => {
     let list: string[] = []
     if (functions && functions.analyzeSetting) {
       if (functions.analyzeSetting.bodyCompositionImaging) {

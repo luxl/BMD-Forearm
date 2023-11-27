@@ -9,7 +9,7 @@ import {
   order3DNumbers,
 } from "./base"
 import { mat4, vec2, vec3 } from "gl-matrix"
-import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
+import { BmdImage, DoubleEnergyImage } from "@schema/protocol/scan-schema"
 import { Drag } from "./interaction-bak/drag"
 import { SampleCamera } from "@chongming/imagew/dist/camera"
 import { v2ToV3 } from "./points"
@@ -386,8 +386,8 @@ export const tileAffineByScanLength = (meta: ImageMeta, scanLength: number) => {
   return affine
 }
 
-const parseToImageMeta = (d: DoubleEnergyImage): ImageMeta => {
-  const response = d.BmdImage.ImageMeta
+const parseToImageMeta = (d: BmdImage): ImageMeta => {
+  const response = d.ImageMeta
   const shape = vec3.fromValues(
     response.Shape.X,
     response.Shape.Y,
@@ -428,12 +428,20 @@ const parseToImageMeta = (d: DoubleEnergyImage): ImageMeta => {
 
 export const doubleEnergyImageToImageState = (
   d: DoubleEnergyImage,
-): ImageState => {
-  const buffer = d.BmdImage.ImageData
-  const meta = parseToImageMeta(d)
+): { bmd: ImageState; composition: ImageState } => {
   const modality = "ct"
-  console.log(d)
-  return { meta, buffer, modality }
+  return {
+    bmd: {
+      meta: parseToImageMeta(d.BmdImage),
+      buffer: d.BmdImage.ImageData,
+      modality,
+    },
+    composition: {
+      meta: parseToImageMeta(d.CompositionImage),
+      buffer: d.CompositionImage.ImageData,
+      modality,
+    },
+  }
 }
 
 export function isPowerOfTwo(num: number): boolean {

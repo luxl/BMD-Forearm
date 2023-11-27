@@ -201,6 +201,7 @@ export const FullBodyRoiSchema = z
   })
   .extend(_RoiBase.shape)
 
+export type FullBodyRoi = z.infer<typeof FullBodyRoiSchema>
 export const ForearmRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["forearm-roi"]),

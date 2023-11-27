@@ -1,29 +1,68 @@
-import { FC } from "react"
+import { FC, useEffect } from "react"
 import style from "@styles/features/analysis/current-image.module.scss"
 import csn from "classnames"
 import { Viewer } from "@features/image/viewer"
 import { ImageState, TileEnableOptions } from "@features/image/base.ts"
 import { mat4 } from "gl-matrix"
+import { useAtomValue } from "jotai"
+import { FunctionAtom } from "@atoms/system/system-atom"
 
 export const CurrentImage: FC<{
   scanId: string
   image: ImageState | undefined
   tileAffine: mat4 | undefined
   tileEnableOptions: TileEnableOptions
-}> = ({ scanId, image, tileAffine, tileEnableOptions }) => {
+  compositionImage: ImageState | undefined
+  isFullBody: boolean
+}> = ({
+  scanId,
+  image,
+  tileAffine,
+  tileEnableOptions,
+  compositionImage,
+  isFullBody,
+}) => {
+  const analysisFunctions = useAtomValue(FunctionAtom)
+  useEffect(() => {
+    console.log("27", analysisFunctions)
+  }, [analysisFunctions])
   return (
     <div className={style.main}>
       <div className={style.theme}>
         <div className={csn(style.title, style.active)}>当前影像</div>
       </div>
       <div className={csn(style.image, style.border)}>
-        <Viewer
-          tileId={scanId}
-          image={image}
-          tileAffine={tileAffine}
-          refreshConcern={0}
-          tileEnableOptions={tileEnableOptions}
-        />
+        {isFullBody &&
+        analysisFunctions.analyzeSetting?.bodyCompositionImaging ? (
+          <>
+            <div className={style.child}>
+              <Viewer
+                tileId={scanId}
+                image={image}
+                tileAffine={tileAffine}
+                refreshConcern={0}
+                tileEnableOptions={tileEnableOptions}
+              />
+            </div>
+            <div className={style.child}>
+              <Viewer
+                tileId={scanId}
+                image={compositionImage}
+                tileAffine={tileAffine}
+                refreshConcern={0}
+                tileEnableOptions={{ ...tileEnableOptions, composition: true }}
+              />
+            </div>
+          </>
+        ) : (
+          <Viewer
+            tileId={scanId}
+            image={image}
+            tileAffine={tileAffine}
+            refreshConcern={0}
+            tileEnableOptions={tileEnableOptions}
+          />
+        )}
       </div>
     </div>
   )

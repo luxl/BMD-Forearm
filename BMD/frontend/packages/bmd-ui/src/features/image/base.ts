@@ -76,6 +76,7 @@ export interface TileEnableOptions {
   roi?: boolean
   cornerInfo?: boolean
   modify?: boolean
+  composition?: boolean
 }
 
 export interface CommandHistoryState {
@@ -89,4 +90,30 @@ export interface CommandHistoryState {
   }
 }
 
-export type UndoRedoState = 'none' | 'redo' | 'undo'
+export type UndoRedoState = "none" | "redo" | "undo"
+
+export type Tuple2<T> = [T, T]
+export type Tuple3<T> = [T, T, T]
+export type Tuple4<T> = [T, T, T, T]
+export type Tuple5<T> = [T, T, T, T, T]
+export type Tuple19<T> = [
+  T,
+  T,
+  T,
+  T,
+  T,
+  T,
+  T,
+  T,
+  T,
+  T,
+  T,
+  T,
+  T,
+  T,
+  T,
+  T,
+  T,
+  T,
+  T,
+]

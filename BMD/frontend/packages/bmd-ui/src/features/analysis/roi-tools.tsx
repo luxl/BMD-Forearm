@@ -36,6 +36,7 @@ import {
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import {
   MouseEmpowerment,
+  isMouseOnBrush,
   mouseEmpowermentOnBrushMap,
 } from "@features/image/empowerment/empowerment"
 import { ScanStepItem } from "@features/inspect/scan-queue"
@@ -376,8 +377,12 @@ export const RoiTools: FC<{
             setMouseEmpowerment={setMouseEmpowerment}
             brushSize={brushSize}
             setBrushSize={setBrushSize}
+            mouseEmpowerment={mouseEmpowerment}
           />
-          <InterestSetting setMouseEmpowerment={setMouseEmpowerment} />
+          <InterestSetting
+            mouseEmpowerment={mouseEmpowerment}
+            setMouseEmpowerment={setMouseEmpowerment}
+          />
         </div>
         <div className={csn(style.bottom, "flex a-center j-center")}>
           <Button
@@ -513,10 +518,12 @@ const BonesSetting = ({
   setMouseEmpowerment,
   setBrushSize,
   brushSize,
+  mouseEmpowerment,
 }: {
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
   setBrushSize: (u: (a: number) => number) => void
   brushSize: number
+  mouseEmpowerment: MouseEmpowerment
 }) => {
   return (
     <div
@@ -528,7 +535,14 @@ const BonesSetting = ({
     >
       <div className={style.theme}>骨骼区域调整</div>
       <div className={csn(style.btns, "flex a-center")}>
-        <Button className={csn(style.btn, style.outline, style.active)}>
+        <Button
+          className={csn(
+            style.btn,
+            style.outline,
+            style.active,
+            isMouseOnBrush(mouseEmpowerment),
+          )}
+        >
           <BrushIcon />
         </Button>
         <Button className={style.btn}>
@@ -538,12 +552,14 @@ const BonesSetting = ({
       <div className={csn(style.brush, "flex a-center")}>
         <div className={style.brushItem}>
           <div className={style.title}>笔刷类型</div>
+
           <Radio.Group
             className={style.radio}
             onChange={(e) => {
               console.log(e.target.value)
               setMouseEmpowerment((x) => e.target.value)
             }}
+            value={mouseEmpowerment}
             options={Object.keys(mouseEmpowermentOnBrushMap).map((k) => ({
               label: k,
               value: mouseEmpowermentOnBrushMap[k]!.type,
@@ -573,7 +589,9 @@ const BonesSetting = ({
 
 const InterestSetting = ({
   setMouseEmpowerment,
+  mouseEmpowerment,
 }: {
+  mouseEmpowerment: MouseEmpowerment
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
 }) => {
   const [currZone, setCurrZone] = useAtom(CurrentZone)
@@ -588,7 +606,10 @@ const InterestSetting = ({
       <div className={style.theme}>感兴趣区调整</div>
       <div className={csn(style.btns, "flex a-center wrap j-between")}>
         <Button
-          className={csn(style.btn, style.active)}
+          className={csn(
+            style.btn,
+            mouseEmpowerment === "update" ? style.active : "",
+          )}
           onClick={(e) => {
             setCurrZone("")
             setMouseEmpowerment((x) => "update")
@@ -597,7 +618,10 @@ const InterestSetting = ({
           <RoiCrosshairIcon />
         </Button>
         <Button
-          className={style.btn}
+          className={csn(
+            style.btn,
+            mouseEmpowerment === "update" ? style.active : "",
+          )}
           onClick={(e) => {
             setCurrZone("")
             setMouseEmpowerment((x) => "update")
@@ -606,7 +630,10 @@ const InterestSetting = ({
           <RoiRideIcon />
         </Button>
         <Button
-          className={style.btn}
+          className={csn(
+            style.btn,
+            mouseEmpowerment === "update" ? style.active : "",
+          )}
           onClick={(e) => {
             setCurrZone("")
             setMouseEmpowerment((x) => "update")
@@ -615,7 +642,11 @@ const InterestSetting = ({
           <RoiMoveIcon />
         </Button>
         <Button
-          className={csn(style.btn, style.btnHiddenBottom)}
+          className={csn(
+            style.btn,
+            style.btnHiddenBottom,
+            mouseEmpowerment === "rotate" ? style.active : "",
+          )}
           onClick={(e) => {
             setCurrZone("")
             setMouseEmpowerment((x) => "rotate")
@@ -624,7 +655,11 @@ const InterestSetting = ({
           <RoiRelodingIcon />
         </Button>
         <Button
-          className={csn(style.btn, style.btnHiddenBottom)}
+          className={csn(
+            style.btn,
+            style.btnHiddenBottom,
+            mouseEmpowerment === "update" ? style.active : "",
+          )}
           onClick={(e) => {
             setCurrZone("")
             setMouseEmpowerment((x) => "update")
@@ -633,7 +668,11 @@ const InterestSetting = ({
           <RoiNotAllowedIcon />
         </Button>
         <Button
-          className={csn(style.btn, style.btnHiddenBottom)}
+          className={csn(
+            style.btn,
+            style.btnHiddenBottom,
+            mouseEmpowerment === "update" ? style.active : "",
+          )}
           onClick={(e) => {
             setCurrZone("")
             setMouseEmpowerment((x) => "update")
@@ -643,7 +682,10 @@ const InterestSetting = ({
         </Button>
       </div>
       <Button
-        className={style.roi}
+        className={csn(
+          style.roi,
+          mouseEmpowerment === "copy" ? style.active : "",
+        )}
         onClick={(e) => {
           setMouseEmpowerment((x) => "copy")
         }}

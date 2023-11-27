@@ -46,10 +46,12 @@ import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
 import { systemApiClient } from "@api/system-api.ts"
 
-const CurrentView: FC<{ scanId: string; image: ImageState | undefined }> = ({
-  scanId,
-  image,
-}) => {
+const CurrentView: FC<{
+  scanId: string
+  image: ImageState | undefined
+  compositionImage: ImageState | undefined
+  isFullBody: boolean
+}> = ({ scanId, image, isFullBody, compositionImage }) => {
   // const image = useMemo(() => images[scanId], [images, scanId])
   const tileAffine = useMemo(() => {
     if (!!image) {
@@ -58,9 +60,6 @@ const CurrentView: FC<{ scanId: string; image: ImageState | undefined }> = ({
       return undefined
     }
   }, [image])
-  useEffect(() => {
-    // console.log(image)
-  }, [image])
 
   return (
     <CurrentImage
@@ -68,6 +67,8 @@ const CurrentView: FC<{ scanId: string; image: ImageState | undefined }> = ({
       image={image}
       tileAffine={tileAffine}
       tileEnableOptions={{ roi: true, modify: true }}
+      compositionImage={compositionImage}
+      isFullBody={isFullBody}
     />
   )
 }
@@ -439,7 +440,14 @@ export const Analysis: FC<{
             try {
               const t = doubleEnergyImageToImageState(unpack(img))
               console.log("t", t, img, unpack(img))
-              setImages((prev) => pipe(prev, D.set(scanId, t)))
+              setImages((prev) =>
+                pipe(
+                  prev,
+                  D.set(scanId, t.bmd),
+                  D.set(scanId + "composition", t.composition),
+                ),
+              )
+              // setImages((prev) => pipe(prev, D.set(scanId + "composition", t)))
             } catch (e) {
               console.error("parse double energy failed", e)
             }
@@ -530,6 +538,8 @@ export const Analysis: FC<{
           <div className={csn(style.top, "flex a-center")}>
             <div className={style.auxiliary}>
               {protocolDetail?.scans.map((s) => {
+                console.log(s)
+                const isFullBody = s.scan.scanType === "FullBody"
                 return (
                   <div
                     key={s.scan.id}
@@ -542,6 +552,8 @@ export const Analysis: FC<{
                     <CurrentView
                       scanId={s.scan.id}
                       image={images[s.scan.id]}
+                      isFullBody={isFullBody}
+                      compositionImage={images[s.scan.id + "composition"]}
                     ></CurrentView>
                   </div>
                 )

@@ -2,6 +2,7 @@ import { mat3, mat4, vec2, vec4 } from "gl-matrix"
 import { Box } from "../geometry2d/box"
 import { BaseModel, GeneralZones, isOnModel } from "../geometry2d/base"
 import { Drag } from "../geometry2d/drag"
+import { Tuple19, Tuple2, Tuple3, Tuple5 } from "../base"
 
 export const defaultColor = vec4.fromValues(0, 128, 0, 1)
 export type DrawingState = "unstart" | "complete" | number
@@ -28,6 +29,7 @@ export enum EntityName {
   roiOrthopedicHip = "roiOrthopedicHip",
   roiHand = "roiHand",
   roiRightFemur = "roiRightFemur",
+  RoiFullBody = "roiFullBody",
 }
 
 export interface RoiDemoBase {
@@ -76,6 +78,23 @@ export interface RoiRightFemurBase {
   shownFemoralNeckNarrowWholeLine: { point1: vec2; point2: vec2 }
 }
 
+export interface RoiFullBodyBase {
+  name: EntityName.RoiFullBody
+  vertices: Tuple19<vec2>
+  head: Tuple5<number>
+  upLeftLimb: Tuple2<number>
+  leftForearm: Tuple2<number>
+  upRightLimb: Tuple2<number>
+  rightLimb: Tuple2<number>
+  leftSpine: Tuple2<number>
+  rightSpine: Tuple2<number>
+  leftFemur: Tuple2<number>
+  rightFemur: Tuple2<number>
+  upperFemur: Tuple5<number>
+  leftThigh: Tuple3<number>
+  rightThigh: Tuple3<number>
+  middleThigh: Tuple2<number>
+}
 export interface RoiOrthostaticBase {
   name: EntityName.roiOrthostatic
   spines: { point1: vec2; point2: vec2 }[]
@@ -192,6 +211,7 @@ export type EntitylBase =
   | RoiOrthopedicHipBase
   | RoiHandBase
   | RoiRightFemurBase
+  | RoiFullBodyBase
 
 export type EntityOperationMode = "shown" | "move" | "rotate" | "general"
 export interface BaseModelResult {

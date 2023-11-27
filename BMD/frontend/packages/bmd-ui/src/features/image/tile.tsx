@@ -100,9 +100,6 @@ import { Tools2, editEntities$ } from "./interaction/edit"
 import { Entity2d, EntityName } from "./tool/entity2d"
 import { toGeometry2 } from "./tool/geometry"
 import { vec2ToFloat32 } from "./geometry2d/utils"
-import { RoiDemo } from "./tool/roiDemo"
-import { BoxCenterSize } from "./geometry2d/box"
-import { Measureline } from "./tool/measureline"
 import { createContiuouseDrag, createSingleDrag } from "./geometry2d/drag"
 import { roiToEntity, world2ToWorld3, world3ToWorld2 } from "./tool/roi"
 
@@ -297,7 +294,7 @@ export const TileComponent = ({
   // const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT)
   const fovDraw = useDrawable(gl, fovDrawable)
   const roiRegionDraw = useDrawable(gl, roiRegionDrawable)
-
+  const [mouseOn, setMouseOn] = useState<boolean>(false)
   const mouseEmpowerment = useAtomValue(CurrentMouseEmpowermentAtom)
   const mouseEmpowerment$ = useObservable(pluckFirst, [mouseEmpowerment])
 
@@ -323,6 +320,7 @@ export const TileComponent = ({
 
   const [roi, setRoi] = useAtom(RoiAtom)
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
+
   useEffect(() => {
     setTools2({})
     O.fold(
@@ -330,6 +328,7 @@ export const TileComponent = ({
       (r) => {
         if (image) {
           const roi = roiToEntity(r.ImageRoi, image.meta)
+          console.log(roi)
           setTools2((ts) => ({ ...ts, [roi.id]: roi }))
         }
       },
@@ -1066,11 +1065,11 @@ export const TileComponent = ({
     if (!gl) {
       return
     }
+    const t = DrawTargetTile.fromId(gl, tileId)
+    if (!t) {
+      return
+    }
     const draw = (gl: WebGL2RenderingContext) => {
-      const t = DrawTargetTile.fromId(gl, tileId)
-      if (!t) {
-        return
-      }
       // if (!MPRU2SPECT || !MPRI2SPECT || !MPRI2CT || !MPRU2CT) {
       //   return
       // }
@@ -1178,48 +1177,46 @@ export const TileComponent = ({
               pArray,
               isHighlight ? vec4.fromValues(180, 0, 170, 1) : color,
             )
+            // .forEach((m) => {
+            //   const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
+
+            // function mergeFloat32Arrays(
+            //   arr1: Float32Array,
+            //   arr2: Float32Array,
+            // ): Float32Array {
+            //   const mergedArray = new Float32Array(arr1.length + arr2.length)
+            //   mergedArray.set(arr1, 0)
+            //   mergedArray.set(arr2, arr1.length)
+            //   return mergedArray
+            // }
+            // const a = model
+            //   .baseModels(
+            //     isMouseOnRoi(mouseEmpowerment)
+            //       ? mouseEmpowerment === "rotate"
+            //         ? "rotate"
+            //         : "move"
+            //       : "shown",
+            //   )
+            //   .map((cur) => {
+            //     const points = toGeometry2(
+            //       cur.model,
+            //       model.modelMatrix,
+            //       cur.isHiden,
+            //     )
+            //     const pArray = vec2ToFloat32(points, world2ToWorld3)
+            //     return pArray
+            //   })
+            // const l = a.reduce((acc, cur) => acc + cur.length, 0)
+            // const pointsToDraw = new Float32Array(l)
+
+            // let i = 0
+            // a.forEach((m) => {
+            //   pointsToDraw.set(m, i)
+            //   i = i + m.length
+            // })
           })
-
-          // function mergeFloat32Arrays(
-          //   arr1: Float32Array,
-          //   arr2: Float32Array,
-          // ): Float32Array {
-          //   const mergedArray = new Float32Array(arr1.length + arr2.length)
-          //   mergedArray.set(arr1, 0)
-          //   mergedArray.set(arr2, arr1.length)
-          //   return mergedArray
-          // }
-          // const a = model
-          //   .baseModels(
-          //     isMouseOnRoi(mouseEmpowerment)
-          //       ? mouseEmpowerment === "rotate"
-          //         ? "rotate"
-          //         : "move"
-          //       : "shown",
-          //   )
-          //   .map((cur) => {
-          //     const points = toGeometry2(
-          //       cur.model,
-          //       model.modelMatrix,
-          //       cur.isHiden,
-          //     )
-          //     const pArray = vec2ToFloat32(points, world2ToWorld3)
-          //     return pArray
-          //   })
-          // const l = a.reduce((acc, cur) => acc + cur.length, 0)
-          // const pointsToDraw = new Float32Array(l)
-
-          // let i = 0
-          // a.forEach((m) => {
-          //   pointsToDraw.set(m, i)
-          //   i = i + m.length
-          // })
         })
       }
-    }
-    const t = DrawTargetTile.fromId(gl, tileId)
-    if (!t) {
-      return
     }
 
     t.asDrawTarget()
@@ -1266,7 +1263,11 @@ export const TileComponent = ({
           ),
         )
       }}
+      onPointerLeave={(x) => {
+        setMouseOn(false)
+      }}
       onPointerMove={(move) => {
+        setMouseOn(true)
         if (!tileTransform) {
           return
         }
@@ -1282,7 +1283,14 @@ export const TileComponent = ({
     >
       {infosElement(infoCollection.bottomLeft)}
       {infosElement(infoCollection.bottomRight)}
-      {infosElement(infoCollection.bottom)}
+
+      <div
+        style={{
+          display: mouseOn ? "block" : "none",
+        }}
+      >
+        {infosElement(infoCollection.bottom)}
+      </div>
 
       {/* {infosElement(infoCollection.topLeft)}
       {infosElement(infoCollection.topRight)}

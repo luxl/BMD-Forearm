@@ -1,13 +1,16 @@
 @import "../../global/colors.scss";
+
 .main {
   border: 1px solid #dcdcdc;
   border-radius: 6px;
   height: 100%;
   width: 100%;
   overflow: hidden;
+
   .theme {
     height: 5.4rem;
     border-bottom: 1px solid #dcdcdc;
+
     .title {
       height: 5.4rem;
       width: 11.2rem;
@@ -18,9 +21,11 @@
       background: #f3f3f3;
       cursor: pointer;
       transition: all 0.2s linear;
+
       &:hover {
         background: #eeeeee;
       }
+
       &::before {
         width: 100%;
         height: 1px;
@@ -32,28 +37,39 @@
         z-index: 1;
         transition: all 0.2s linear;
       }
+
       &.active {
         background: white;
         color: $main;
+
         &::before {
           background: white;
         }
       }
     }
   }
+
   .image {
     height: calc(100% - 8.6rem);
     margin: 1.6rem;
     border-radius: 6px;
     overflow: hidden;
+    display: flex;
+
     &.border {
       border: 1px solid #e7e7e7;
     }
+
     .empty {
       height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .child {
+      width: 50%;
+      height: 100%
     }
   }
 }
