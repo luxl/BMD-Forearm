@@ -93,11 +93,11 @@ export class RoiOrthopedicHip extends Entity2d {
 
     const rotateModels: BaseModelResult[] = [...rotateBoxes]
     const moveModels: BaseModelResult[] = [
-      {
-        model: new Point(boxToCenterSize(this.base.boxes[0]!)?.center),
-        zone: "move",
-        isHiden: false,
-      },
+      // {
+      //   model: new Point(boxToCenterSize(this.base.boxes[0]!)?.center),
+      //   zone: "move",
+      //   isHiden: false,
+      // },
       ...points,
       ...moveBoxes,
     ]
