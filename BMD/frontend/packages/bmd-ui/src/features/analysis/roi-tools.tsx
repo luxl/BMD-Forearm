@@ -507,9 +507,10 @@ const ImageSetting = ({
           <MoveIcon />
         </Button>
       </div>
-      <Button className={style.settings} onClick={() => setDrawRoi(!isDrawRoi)}>
+      <div></div>
+      {/* <Button className={style.settings} onClick={() => setDrawRoi(!isDrawRoi)}>
         高级设置
-      </Button>
+      </Button> */}
     </div>
   )
 }
@@ -545,9 +546,9 @@ const BonesSetting = ({
         >
           <BrushIcon />
         </Button>
-        <Button className={style.btn}>
+        {/* <Button className={style.btn}>
           <SizeIcon />
-        </Button>
+        </Button> */}
       </div>
       <div className={csn(style.brush, "flex a-center")}>
         <div className={style.brushItem}>
