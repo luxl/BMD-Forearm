@@ -231,7 +231,7 @@ const OrthopedicHipEnhancedPositionTypeEnum = z.enum([
   "Area6C",
   "Area7A",
   "Area7B",
-  "Area7C"
+  "Area7C",
 ])
 export type OrthopedicHipEnhancedPositionType = z.infer<
   typeof OrthopedicHipEnhancedPositionTypeEnum
@@ -255,7 +255,7 @@ export enum OrthopedicHipEnhancedPositionTypeMap {
   "Area6C" = "6C",
   "Area7A" = "7A",
   "Area7B" = "7B",
-  "Area7C" = "7C"
+  "Area7C" = "7C",
 }
 
 // todo 未完成
@@ -267,6 +267,7 @@ export type AllPositionType =
   | FullBodyPositionType
   | HandPositionType
   | LateralSpinePositionType
+  | OrthopedicHipPositionTypeMap
 
 // BMD_T  部位对应 标签
 // OrthostaticSpine 正位脊柱
@@ -622,8 +623,13 @@ export const AtypicalFemurResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["atypical-femur-result"]),
     AnalysisId: z.string().uuid(),
+    BoneDensity: z.object({
+      ToDo: BoneDensityValue,
+    }),
   })
   .extend(_BaseResult.shape)
+
+const SpineLabelSchema = z.enum(["L1", "L2", "L3", "L4"])
 
 export const OrthostaticSpineResultSchema = z
   .object({
@@ -631,6 +637,7 @@ export const OrthostaticSpineResultSchema = z
     AnalysisId: z.string().uuid(),
     BoneDensity: OrthSpinBoneDensity,
     AHA: OrthSpinAHA,
+    IgnoredSpines: z.array(SpineLabelSchema).optional(),
     Infor: Infor,
   })
   .extend(_BaseResult.shape)
@@ -651,6 +658,7 @@ export const SmallAnimalResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["small-animal-result"]),
     AnalysisId: z.string().uuid(),
+    BoneDensity: FullBodyBoneDensity,
   })
   .extend(_BaseResult.shape)
 
@@ -668,7 +676,7 @@ export const OrthopedicHipResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["orthopedic-hip-result"]),
     AnalysisId: z.string().uuid(),
-    BoneDensity: StandardGruenBoneDensity.nullable(),
+    BoneDensity: StandardGruenBoneDensity,
     EnhancedGruenBoneDensity: EnhancedGruenBoneDensity,
     Orthopedic: Orthopedic.nullable(),
     Infor: Infor,
@@ -687,6 +695,7 @@ export const KidResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["kid-result"]),
     AnalysisId: z.string().uuid(),
+    BoneDensity: FullBodyBoneDensity,
   })
   .extend(_BaseResult.shape)
 
