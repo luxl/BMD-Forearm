@@ -1,0 +1,11 @@
+.cornerstone-view{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 600px;
+}
+/*.cornerstone-canvas-xx{*/
+/*    height: 800px;*/
+/*    width: 800px;*/
+/*    border: 2px solid #2ba471;*/
+/*}*/

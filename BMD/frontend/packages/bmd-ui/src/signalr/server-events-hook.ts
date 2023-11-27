@@ -21,6 +21,8 @@ import {
 } from "rxjs"
 import { pipe } from "@mobily/ts-belt"
 import { retryPolicy } from "./signalr.ts"
+import { Simulate } from "react-dom/test-utils"
+import select = Simulate.select
 
 const EventConnAtom = atom((get) => {
   const conn = new HubConnectionBuilder()
@@ -42,11 +44,22 @@ export function useServerEventsR<T>(subject: string, schema: ZodSchema<T>) {
         return conn.start()
       }
       return Promise.resolve()
-    })
+    }).pipe(
+      retry({
+        delay: (error, retryCount) =>
+          pipe(
+            EMPTY.pipe(startWith(error)),
+            delay(500),
+            tap((e) =>
+              console.error("server event connection error, ", e.toString()),
+            ),
+          ),
+      }),
+    )
     const s = fromEvent<T>(conn, subject)
     const y = pipe(
       s,
-      map((t) => schema.parse(t)),
+      map((t) => schema.parse(t)), //todo: if parse failed, the latter data will be lost which is incorrect
       retry({
         delay: (error, retryCount) =>
           pipe(
