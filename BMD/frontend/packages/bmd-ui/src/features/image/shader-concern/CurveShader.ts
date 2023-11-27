@@ -140,6 +140,7 @@ export class DrawCurve {
         roiColor[3],
       )
       gl.bindVertexArray(vao)
+      gl.lineWidth(5)
       gl.drawArrays(gl.LINES, 0, vertexs.length / 3)
       gl.bindVertexArray(null)
       gl.bindBuffer(gl.ARRAY_BUFFER, null)
