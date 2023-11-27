@@ -97,39 +97,41 @@ export const setScanItemSchema = z.object({
 
 // export type DoubleEnergyImage = z.infer<typeof DoubleEnergyImageSchema>
 
+export type BmdImageMeta = {
+  Image: {
+    Id: string
+    DataType: string
+  }
+  Affine: {
+    Id: string
+    M11: number
+    M12: number
+    M13: number
+    M14: number
+    M21: number
+    M22: number
+    M23: number
+    M24: number
+    M31: number
+    M32: number
+    M33: number
+    M34: number
+    M41: number
+    M42: number
+    M43: number
+    M44: number
+  }
+  Shape: {
+    Id: string
+    X: number
+    Y: number
+    Z: number
+  }
+}
+
 // do not use zod schema if it contains large array-buffer
 export type BmdImage = {
-  ImageMeta: {
-    Image: {
-      Id: string
-      DataType: string
-    }
-    Affine: {
-      Id: string
-      M11: number
-      M12: number
-      M13: number
-      M14: number
-      M21: number
-      M22: number
-      M23: number
-      M24: number
-      M31: number
-      M32: number
-      M33: number
-      M34: number
-      M41: number
-      M42: number
-      M43: number
-      M44: number
-    }
-    Shape: {
-      Id: string
-      X: number
-      Y: number
-      Z: number
-    }
-  }
+  ImageMeta: BmdImageMeta
 
   ImageData: ArrayBuffer
 }

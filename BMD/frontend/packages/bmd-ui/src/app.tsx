@@ -24,6 +24,7 @@ import "./app.css"
 import "./styles/global/app.scss"
 import { Page404 } from "@features/global/404"
 import { Juice } from "@pages/devlop/juice"
+import { CornerstoneView } from "@pages/devlop/cornerstone-demo/cornerstone-view.tsx"
 
 dayjs.locale("zh")
 
@@ -117,6 +118,15 @@ function App() {
       component: (params) => (
         <div className="app-content">
           <Juice />
+        </div>
+      ),
+    },
+    {
+      title: "cornerstone test",
+      url: "/develop/cornerstone/:scanId",
+      component: (params) => (
+        <div className="app-content">
+          <CornerstoneView scanId={params.scanId} />
         </div>
       ),
     },
