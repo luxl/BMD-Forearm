@@ -267,6 +267,7 @@ export type AllPositionType =
   | FullBodyPositionType
   | HandPositionType
   | LateralSpinePositionType
+  | OrthopedicHipPositionTypeMap
 
 // BMD_T  部位对应 标签
 // OrthostaticSpine 正位脊柱
@@ -622,7 +623,9 @@ export const AtypicalFemurResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["atypical-femur-result"]),
     AnalysisId: z.string().uuid(),
-    BoneDensity: z.any(),
+    BoneDensity: z.object({
+      ToDo: BoneDensityValue,
+    }),
   })
   .extend(_BaseResult.shape)
 
@@ -673,7 +676,7 @@ export const OrthopedicHipResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["orthopedic-hip-result"]),
     AnalysisId: z.string().uuid(),
-    BoneDensity: StandardGruenBoneDensity.nullable(),
+    BoneDensity: StandardGruenBoneDensity,
     EnhancedGruenBoneDensity: EnhancedGruenBoneDensity,
     Orthopedic: Orthopedic.nullable(),
     Infor: Infor,
