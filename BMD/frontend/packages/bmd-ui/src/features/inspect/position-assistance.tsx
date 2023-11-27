@@ -9,6 +9,7 @@ import OrthopedicHipImg from "@assets/imgs/inspect/sketch-map/OrthopedicHip.jpg"
 import OrthopedicKneeImg from "@assets/imgs/inspect/sketch-map/OrthopedicKnee.jpg"
 import SmallAnimalImg from "@assets/imgs/inspect/sketch-map/SmallAnimal.jpg"
 import {
+  ImageData,
   ImageDataAtom,
   ProtocolDetailsAtom,
   ScanStatusAtom,
@@ -31,6 +32,7 @@ import { useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useState } from "react"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
 import { P, match } from "ts-pattern"
+import { ImageState } from "@features/image/base"
 
 type ScanQueueItem = {
   scanId: string
@@ -52,7 +54,17 @@ export const PositionAssistance: FC<{}> = () => {
       const realTimeImageTransform =
         doubleEnergyImageToImageState(realTimeImage)
       setImages((prev) =>
-        pipe(prev, D.set(realTimeImage.ScanId, realTimeImageTransform)),
+        pipe(
+          prev,
+          D.set<ImageData, string, ImageState>(
+            realTimeImage.ScanId,
+            realTimeImageTransform.bmd,
+          ),
+          D.set<ImageData, string, ImageState>(
+            realTimeImage.ScanId + "composition",
+            realTimeImageTransform.composition,
+          ),
+        ),
       )
     }
   }, [realTimeImage])
@@ -137,6 +149,7 @@ const PositionAssistanceItem: FC<{
   )
   const tileAffine = useMemo(() => {
     if (!!image && !!scanItem.scanLength) {
+      console.log("140", image)
       return tileAffineByScanLength(image.meta, scanItem.scanLength)
     } else {
       return undefined
@@ -212,6 +225,7 @@ const CurrentImage: FC<{
 
   const tileAffine = useMemo(() => {
     if (!!image && !!scanItem) {
+      console.log("216", image)
       return tileAffineByScanLength(image.meta, scanItem.scanLength)
     } else {
       return undefined

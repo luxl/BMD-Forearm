@@ -303,6 +303,67 @@ export class RoiFullBody extends Entity2d {
         return updateVertices([this.base.leftFemur[1]])
       })
 
+      .with("rightFemurMove", () => {
+        return updateVertices(this.base.rightFemur)
+      })
+      .with("rightFemurPoint1", () => {
+        return updateVertices([this.base.rightFemur[0]])
+      })
+      .with("rightFemurPoint2", () => {
+        return updateVertices([this.base.rightFemur[1]])
+      })
+
+      .with("leftThighLine1Move", () => {
+        return updateVertices([this.base.leftThigh[0],this.base.leftThigh[1]])
+      })
+      .with('leftThighLine1Point1', () => {
+        return updateVertices([this.base.leftThigh[0]])
+      })
+      .with("leftThighLine1Point2", () => {
+        return updateVertices([this.base.leftThigh[1]])
+      })
+
+      .with("leftThighLine2Move", () => {
+        return updateVertices([this.base.leftThigh[1],this.base.leftThigh[2]])
+      })
+      .with('leftThighLine2Point1', () => {
+        return updateVertices([this.base.leftThigh[1]])
+      })
+      .with("leftThighLine2Point2", () => {
+        return updateVertices([this.base.leftThigh[2]])
+      })
+
+      .with("rightThighLine1Move", () => {
+        return updateVertices([this.base.rightThigh[0],this.base.rightThigh[1]])
+      })
+      .with('rightThighLine1Point1', () => {
+        return updateVertices([this.base.rightThigh[0]])
+      })
+      .with("rightThighLine1Point2", () => {
+        return updateVertices([this.base.rightThigh[1]])
+      })
+
+      .with("rightThighLine2Move", () => {
+        return updateVertices([this.base.rightThigh[1],this.base.rightThigh[2]])
+      })
+      .with('rightThighLine2Point1', () => {
+        return updateVertices([this.base.rightThigh[1]])
+      })
+      .with("rightThighLine2Point2", () => {
+        return updateVertices([this.base.rightThigh[2]])
+      })
+
+      .with('middleThighMove', () => {
+        return updateVertices(this.base.middleThigh)
+      })
+      .with('middleThighPoint1', () => {
+        return updateVertices([this.base.middleThigh[0]])
+      })
+      .with('middleThighPoint2', () => {
+        return updateVertices([this.base.middleThigh[1]])
+      })
+
+
       .with("move", () => this.editOnMoveOnMove(drag))
       .with("rotate", () => this.editOnRotationOnMove(drag))
       .with(P.union("none", "scale"), () => this as RoiFullBody)

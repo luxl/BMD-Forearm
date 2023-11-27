@@ -38,6 +38,7 @@ import LateralSpineIcon from "@assets/icons/body-parts/LateralSpine.svg"
 import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
 import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
+import { ImageState } from "@features/image/base"
 
 type DataType = { key: string } & StudyItem
 type ScanQueueItem = {
@@ -95,7 +96,16 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
           .then((img) => {
             try {
               const t = doubleEnergyImageToImageState(unpack(img))
-              setImages((prev) => pipe(prev, D.set(scanId, t.bmd)))
+              setImages((prev) =>
+                pipe(
+                  prev,
+                  D.set<ImageData, string, ImageState>(scanId, t.bmd),
+                  D.set<ImageData, string, ImageState>(
+                    scanId + "composition",
+                    t.composition,
+                  ),
+                ),
+              )
             } catch (e) {
               console.error("parse double energy failed", e)
             }

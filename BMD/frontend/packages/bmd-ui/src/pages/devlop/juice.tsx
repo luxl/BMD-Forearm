@@ -64,7 +64,16 @@ export const Juice: FC<{}> = () => {
     getImg()
       .then((img) => {
         const t = doubleEnergyImageToImageState(unpack(img))
-        setImages((prev) => pipe(prev, D.set(id, t)))
+        setImages((prev) =>
+          pipe(
+            prev,
+            D.set<ImageData, string, ImageState>(id, t.bmd),
+            D.set<ImageData, string, ImageState>(
+              id + "composition",
+              t.composition,
+            ),
+          ),
+        )
       })
       .catch((e) => console.log(e))
   }, [])
