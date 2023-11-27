@@ -50,9 +50,7 @@ export const CornerstoneView: FC<{ scanId: string }> = ({ scanId }) => {
       viewportInput.viewportId,
     ) as IStackViewport
 
-    renderingEngine
-      .getStackViewports()[0]
-      ?.setStack(["bmd://0d55f932-854c-4b2e-b70d-3d8f26648fac"])
+    renderingEngine.getStackViewports()[0]?.setStack(["bmd://" + scanId])
     renderingEngine.render()
   }, [isInit, viewRef])
 
