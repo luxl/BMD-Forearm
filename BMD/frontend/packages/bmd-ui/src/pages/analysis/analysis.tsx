@@ -12,6 +12,7 @@ import {
   ResultAtom,
   RoiAtom,
   ScanAnalysisResultAtom,
+  SettingFunctionAtom,
   ValueState,
   resetAnalysisAtom,
 } from "@atoms/analysis/analysis-atom"
@@ -43,6 +44,7 @@ import { EMPTY, concat, concatAll, from, of, switchMap } from "rxjs"
 import { match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
+import { systemApiClient } from "@api/system-api.ts"
 
 const CurrentView: FC<{ scanId: string; image: ImageState | undefined }> = ({
   scanId,
@@ -362,6 +364,17 @@ export const Analysis: FC<{
   const reset = useSetAtom(resetAnalysisAtom)
   const operator = useAtomValue(OperatorAtom)
   const [analysisOperatorId, setAnalysisOperatorId] = useState("")
+  const setSettingFunction = useSetAtom(SettingFunctionAtom)
+
+  // 获取system设置
+  useEffect(() => {
+    const getProtocolTemplate = async () => {
+      return await systemApiClient.getFunctional(undefined)
+    }
+    getProtocolTemplate()
+      .then(setSettingFunction)
+      .catch((err) => console.log(err))
+  }, [])
 
   useEffect(() => {
     if (operator?.id) setAnalysisOperatorId(operator.id)
