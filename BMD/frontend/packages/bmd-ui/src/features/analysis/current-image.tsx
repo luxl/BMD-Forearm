@@ -6,6 +6,7 @@ import { ImageState, TileEnableOptions } from "@features/image/base.ts"
 import { mat4 } from "gl-matrix"
 import { useAtomValue } from "jotai"
 import { FunctionAtom } from "@atoms/system/system-atom"
+import { SettingFunctionAtom } from "@atoms/analysis/analysis-atom"
 
 export const CurrentImage: FC<{
   scanId: string
@@ -22,10 +23,8 @@ export const CurrentImage: FC<{
   compositionImage,
   isFullBody,
 }) => {
-  const analysisFunctions = useAtomValue(FunctionAtom)
-  useEffect(() => {
-    console.log("27", analysisFunctions)
-  }, [analysisFunctions])
+  const analysisFunctions = useAtomValue(SettingFunctionAtom)
+
   return (
     <div className={style.main}>
       <div className={style.theme}>
