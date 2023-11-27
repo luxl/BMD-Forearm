@@ -15,7 +15,14 @@ import {
   EntityOperationMode,
 } from "./entity2d"
 
-import { vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
+import {
+  boxPoint1Limit,
+  boxPoint2Limit,
+  boxPoint3Limit,
+  boxPoint4Limit,
+  vec2ApplyInverMat3,
+  vec2ApplyMat3,
+} from "./roi"
 import {
   BoxCenterSize,
   BoxDiagonal,
@@ -47,7 +54,6 @@ export class RoiOrthopedicKnee extends Entity2d {
     zone: RoiOrthopedicKneeZone
     isHiden?: boolean
   }[] {
-    console.log("矫形膝", this)
     const box = boxToDiagonal(this.base.box)
     const bPoints = boxPoints(box)
 
@@ -136,8 +142,8 @@ export class RoiOrthopedicKnee extends Entity2d {
     const delta = vec2.sub(vec2.create(), current, last)
     const box = boxToDiagonal(this.base.box)
 
-    const boxCurrent = vec2ApplyInverMat3(this.base.box.modelMatrix)(current)
-    const boxLast = vec2ApplyInverMat3(this.base.box.modelMatrix)(last)
+    const boxCurrent = vec2ApplyInverMat3(box.modelMatrix)(current)
+    const boxLast = vec2ApplyInverMat3(box.modelMatrix)(last)
     const boxDelta = vec2.sub(vec2.create(), boxCurrent, boxLast)
 
     return match(hotZone)
@@ -156,54 +162,44 @@ export class RoiOrthopedicKnee extends Entity2d {
       })
 
       .with("boxPoint1", () => {
+        const currPoint = boxPoint1Limit(box, boxDelta)
         return this.setOptions({
           base: {
             ...this.base,
-            box: new BoxDiagonal(
-              vec2.add(vec2.create(), box.leftTop, boxDelta),
-              box.rightBottom,
-              box.modelMatrix,
-            ),
+            box: new BoxDiagonal(currPoint, box.rightBottom, box.modelMatrix),
           },
         })
       })
       .with("boxPoint2", () => {
+        const currPoint = boxPoint2Limit(box, boxDelta)
         return this.setOptions({
           base: {
             ...this.base,
             box: new BoxDiagonal(
-              vec2.fromValues(box.leftTop[0], box.leftTop[1] + boxDelta[1]),
-              vec2.fromValues(
-                box.rightBottom[0] + boxDelta[0],
-                box.rightBottom[1],
-              ),
+              vec2.fromValues(box.leftTop[0], currPoint[1]),
+              vec2.fromValues(currPoint[0], box.rightBottom[1]),
               box.modelMatrix,
             ),
           },
         })
       })
       .with("boxPoint3", () => {
+        const currPoint = boxPoint3Limit(box, boxDelta)
         return this.setOptions({
           base: {
             ...this.base,
-            box: new BoxDiagonal(
-              box.leftTop,
-              vec2.add(vec2.create(), box.rightBottom, boxDelta),
-              box.modelMatrix,
-            ),
+            box: new BoxDiagonal(box.leftTop, currPoint, box.modelMatrix),
           },
         })
       })
       .with("boxPoint4", () => {
+        const currPoint = boxPoint4Limit(box, boxDelta)
         return this.setOptions({
           base: {
             ...this.base,
             box: new BoxDiagonal(
-              vec2.fromValues(box.leftTop[0] + boxDelta[0], box.leftTop[1]),
-              vec2.fromValues(
-                box.rightBottom[0],
-                box.rightBottom[1] + boxDelta[1],
-              ),
+              vec2.fromValues(currPoint[0], box.leftTop[1]),
+              vec2.fromValues(box.rightBottom[0], currPoint[1]),
               box.modelMatrix,
             ),
           },

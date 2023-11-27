@@ -25,6 +25,7 @@ import {
   CurrentMouseEmpowermentAtom,
   CurrentProtocolDetailAtom,
   CurrentRoiAtom,
+  CurrentZone,
   FollowUpComparisonDataAtom,
   IsDrawRoiAtom,
   MaskAtom,
@@ -593,6 +594,7 @@ const InterestSetting = ({
   mouseEmpowerment: MouseEmpowerment
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
 }) => {
+  const [currZone, setCurrZone] = useAtom(CurrentZone)
   return (
     <div
       className={csn(
@@ -609,6 +611,7 @@ const InterestSetting = ({
             mouseEmpowerment === "update" ? style.active : "",
           )}
           onClick={(e) => {
+            setCurrZone("")
             setMouseEmpowerment((x) => "update")
           }}
         >
@@ -620,6 +623,7 @@ const InterestSetting = ({
             mouseEmpowerment === "update" ? style.active : "",
           )}
           onClick={(e) => {
+            setCurrZone("")
             setMouseEmpowerment((x) => "update")
           }}
         >
@@ -631,6 +635,7 @@ const InterestSetting = ({
             mouseEmpowerment === "update" ? style.active : "",
           )}
           onClick={(e) => {
+            setCurrZone("")
             setMouseEmpowerment((x) => "update")
           }}
         >
@@ -643,6 +648,7 @@ const InterestSetting = ({
             mouseEmpowerment === "rotate" ? style.active : "",
           )}
           onClick={(e) => {
+            setCurrZone("")
             setMouseEmpowerment((x) => "rotate")
           }}
         >
@@ -655,6 +661,7 @@ const InterestSetting = ({
             mouseEmpowerment === "update" ? style.active : "",
           )}
           onClick={(e) => {
+            setCurrZone("")
             setMouseEmpowerment((x) => "update")
           }}
         >
@@ -667,6 +674,7 @@ const InterestSetting = ({
             mouseEmpowerment === "update" ? style.active : "",
           )}
           onClick={(e) => {
+            setCurrZone("")
             setMouseEmpowerment((x) => "update")
           }}
         >

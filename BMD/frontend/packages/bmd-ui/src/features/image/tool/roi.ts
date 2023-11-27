@@ -683,3 +683,76 @@ const toRect4 =
     R3: toV2(f(l.point3)),
     R4: toV2(f(l.point4)),
   })
+
+// box的左上角
+export const boxPoint1Limit = (box: Box, boxDelta: vec2) => {
+  const points = boxPoints(box)
+  let currPoint = vec2.add(
+    vec2.create(),
+    vec2ApplyInverMat3(box.modelMatrix)(points[0]),
+    boxDelta,
+  )
+  const comparePointX = vec2ApplyInverMat3(box.modelMatrix)(points[1])
+  const comparePointY = vec2ApplyInverMat3(box.modelMatrix)(points[3])
+  if (currPoint[0] > comparePointX[0] - 5) {
+    currPoint = vec2.fromValues(comparePointX[0] - 5, currPoint[1])
+  }
+  if (currPoint[1] > comparePointY[1] - 5) {
+    currPoint = vec2.fromValues(currPoint[0], comparePointY[1] - 5)
+  }
+  return currPoint
+}
+// box的右上角
+export const boxPoint2Limit = (box: Box, boxDelta: vec2) => {
+  const points = boxPoints(box)
+  let currPoint = vec2.add(
+    vec2.create(),
+    vec2ApplyInverMat3(box.modelMatrix)(points[1]),
+    boxDelta,
+  )
+  const comparePointX = vec2ApplyInverMat3(box.modelMatrix)(points[0])
+  const comparePointY = vec2ApplyInverMat3(box.modelMatrix)(points[2])
+  if (currPoint[0] < comparePointX[0] + 5) {
+    currPoint = vec2.fromValues(comparePointX[0] + 5, currPoint[1])
+  }
+  if (currPoint[1] > comparePointY[1] - 5) {
+    currPoint = vec2.fromValues(currPoint[0], comparePointY[1] - 5)
+  }
+  return currPoint
+}
+// box的左下角
+export const boxPoint3Limit = (box: Box, boxDelta: vec2) => {
+  const points = boxPoints(box)
+  let currPoint = vec2.add(
+    vec2.create(),
+    vec2ApplyInverMat3(box.modelMatrix)(points[2]),
+    boxDelta,
+  )
+  const comparePointX = vec2ApplyInverMat3(box.modelMatrix)(points[3])
+  const comparePointY = vec2ApplyInverMat3(box.modelMatrix)(points[1])
+  if (currPoint[0] < comparePointX[0] + 5) {
+    currPoint = vec2.fromValues(comparePointX[0] + 5, currPoint[1])
+  }
+  if (currPoint[1] < comparePointY[1] + 5) {
+    currPoint = vec2.fromValues(currPoint[0], comparePointY[1] + 5)
+  }
+  return currPoint
+}
+// box的左下角
+export const boxPoint4Limit = (box: Box, boxDelta: vec2) => {
+  const points = boxPoints(box)
+  let currPoint = vec2.add(
+    vec2.create(),
+    vec2ApplyInverMat3(box.modelMatrix)(points[3]),
+    boxDelta,
+  )
+  const comparePointX = vec2ApplyInverMat3(box.modelMatrix)(points[2])
+  const comparePointY = vec2ApplyInverMat3(box.modelMatrix)(points[0])
+  if (currPoint[0] > comparePointX[0] - 5) {
+    currPoint = vec2.fromValues(comparePointX[0] - 5, currPoint[1])
+  }
+  if (currPoint[1] < comparePointY[1] + 5) {
+    currPoint = vec2.fromValues(currPoint[0], comparePointY[1] + 5)
+  }
+  return currPoint
+}

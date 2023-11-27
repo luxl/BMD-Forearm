@@ -32,6 +32,7 @@ export const IsDrawRoiAtom = atomWithReset(false)
 
 export const CurrentMouseEmpowermentAtom =
   atomWithReset<MouseEmpowerment>("default")
+export const CurrentZone = atomWithReset("")
 
 export const BrushSizeAtom = atomWithReset(20)
 

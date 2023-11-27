@@ -28,16 +28,7 @@ export const CurrentAnalysis: FC<{
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
-  const [settingFunction, setSettingFunction] = useAtom(SettingFunctionAtom)
-
-  useEffect(() => {
-    const getProtocolTemplate = async () => {
-      return await systemApiClient.getFunctional(undefined)
-    }
-    getProtocolTemplate()
-      .then(setSettingFunction)
-      .catch((err) => console.log(err))
-  }, [])
+  const settingFunction = useAtomValue(SettingFunctionAtom)
 
   const list: {
     label: string
