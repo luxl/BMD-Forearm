@@ -99,12 +99,8 @@ import { Tools2, editEntities$ } from "./interaction/edit"
 import { Entity2d, EntityName } from "./tool/entity2d"
 import { toGeometry2 } from "./tool/geometry"
 import { vec2ToFloat32 } from "./geometry2d/utils"
-import { RoiDemo } from "./tool/roiDemo"
-import { BoxCenterSize } from "./geometry2d/box"
-import { Measureline } from "./tool/measureline"
 import { createContiuouseDrag, createSingleDrag } from "./geometry2d/drag"
 import { roiToEntity, world2ToWorld3, world3ToWorld2 } from "./tool/roi"
-import { FunctionAtom } from "@atoms/system/system-atom"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -297,7 +293,7 @@ export const TileComponent = ({
   // const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT)
   const fovDraw = useDrawable(gl, fovDrawable)
   const roiRegionDraw = useDrawable(gl, roiRegionDrawable)
-
+  const [mouseOn, setMouseOn] = useState<boolean>(false)
   const mouseEmpowerment = useAtomValue(CurrentMouseEmpowermentAtom)
   const mouseEmpowerment$ = useObservable(pluckFirst, [mouseEmpowerment])
 
@@ -323,8 +319,6 @@ export const TileComponent = ({
   const [roi, setRoi] = useAtom(RoiAtom)
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
 
-  const analysisFunctions = useAtomValue(FunctionAtom)
-  
   useEffect(() => {
     setTools2({})
     O.fold(
@@ -332,6 +326,7 @@ export const TileComponent = ({
       (r) => {
         if (image) {
           const roi = roiToEntity(r.ImageRoi, image.meta)
+          console.log(roi)
           setTools2((ts) => ({ ...ts, [roi.id]: roi }))
         }
       },
@@ -1257,7 +1252,11 @@ export const TileComponent = ({
           ),
         )
       }}
+      onPointerLeave={(x) => {
+        setMouseOn(false)
+      }}
       onPointerMove={(move) => {
+        setMouseOn(true)
         if (!tileTransform) {
           return
         }
@@ -1273,7 +1272,14 @@ export const TileComponent = ({
     >
       {infosElement(infoCollection.bottomLeft)}
       {infosElement(infoCollection.bottomRight)}
-      {infosElement(infoCollection.bottom)}
+
+      <div
+        style={{
+          display: mouseOn ? "block" : "none",
+        }}
+      >
+        {infosElement(infoCollection.bottom)}
+      </div>
 
       {/* {infosElement(infoCollection.topLeft)}
       {infosElement(infoCollection.topRight)}

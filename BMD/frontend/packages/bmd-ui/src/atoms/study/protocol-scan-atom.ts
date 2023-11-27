@@ -9,20 +9,20 @@ import { ImageState } from "@features/image/base.ts"
 import { z } from "zod"
 
 export const ProtocolTypeEnum = z.enum([
-  "LateralSpine"
-  , "OrthopedicKnee"
-  , "RightFemur"
-  , "FullBody"
-  , "SmallAnimal"
-  , "Forearm"
-  , "Kid"
-  , "LeftFemur"
-  , "Hand"
-  , "OrthopedicHip"
-  , "OrthostaticSpine"
-  , "AtypicalFemurFracture"
-  , "LeftFemurOrthostaticSpine"
-  , "LeftFemurRightFemur"
+  "LateralSpine",
+  "OrthopedicKnee",
+  "RightFemur",
+  "FullBody",
+  "SmallAnimal",
+  "Forearm",
+  "Kid",
+  "LeftFemur",
+  "Hand",
+  "OrthopedicHip",
+  "OrthostaticSpine",
+  "AtypicalFemurFracture",
+  "LeftFemurOrthostaticSpine",
+  "LeftFemurRightFemur",
 ])
 export type ProtocolType = z.infer<typeof ProtocolTypeEnum>
 
@@ -41,7 +41,6 @@ export const ProtocolTypeZh: Record<ProtocolType, string> = {
   OrthostaticSpine: "正位脊柱",
   AtypicalFemurFracture: "非典型股骨骨折",
   LeftFemurOrthostaticSpine: "左侧股骨 + 正位脊柱",
-
 }
 
 export const ProtocolTemplateIdMap: Record<ProtocolType, string> = {
@@ -199,7 +198,11 @@ export const resetScanAtom = atom(null, (get, set) => {
   set(ImageDataAtom, RESET)
 })
 
-export type ImageData = Record<string, ImageState>
+export type ImageData = Record<
+  string,
+  // { bmd: ImaFgeState; composition: ImageState }
+  ImageState
+>
 
 export const ImageDataAtom = atomWithReset<ImageData>(D.makeEmpty())
 

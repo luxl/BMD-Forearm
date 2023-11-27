@@ -25,6 +25,7 @@ export const SettingsFunction: FC<{}> = () => {
   useEffect(() => {
     getProtocolTemplate()
       .then((data) => {
+        console.log("28", data)
         setFunctions(data)
         setProtocolTemplate(data.protocolTemplatesSetting)
       })
