@@ -19,6 +19,7 @@ import {
   ProtocolType,
   ProtocolTypeZh,
 } from "@atoms/study/protocol-scan-atom"
+import { ImageState } from "@features/image/base"
 import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { Viewer } from "@features/image/viewer"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
@@ -86,7 +87,13 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
           .then((img) => {
             try {
               const t = doubleEnergyImageToImageState(unpack(img))
-              setImages((prev) => pipe(prev, D.set(scanId, t)))
+              setImages((prev) =>
+                pipe(
+                  prev,
+                  D.set<ImageData, string, ImageState>(scanId, t.bmd),
+                  D.set<ImageData, string, ImageState>(scanId + "composition", t.composition),
+                ),
+              )
             } catch (e) {
               console.error("parse double energy failed", e)
             }

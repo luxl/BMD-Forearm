@@ -366,6 +366,7 @@ export const roundScanLength = (
 }
 
 export const tileAffineByScanLength = (meta: ImageMeta, scanLength: number) => {
+  console.log("meta", meta)
   const m = meta
 
   const center = mat4.getTranslation(vec3.create(), m.affine)
