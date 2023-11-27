@@ -279,7 +279,9 @@ const ListenAysState: FC<{
           // console.log(vv.ErrMsg)
         },
       )
-      .otherwise(() => {})
+      .otherwise(() => {
+        setShowMask(false)
+      })
   }
 
   // Backend push data
