@@ -95,7 +95,7 @@ public class AnalysisScheduler
         }
     }
     
-    private T _InnerGetDetailRoi<T>(AnalysisRequest request) where T: AnalysisRequest, new()
+    private T _InnerGetDetailRoi<T>(FullAnalysisRequest request) where T: MaskAndRoiAnalysisRequest, new()
     {
         return new T
         {
@@ -103,7 +103,9 @@ public class AnalysisScheduler
             StudyId = request.StudyId,
             AnalysisId = request.AnalysisId,
             ScanId = request.ScanId,
-            Images = request.Images
+            Images = request.Images,
+            ImageRoi = request.ImageRoi,
+            ImageMask = request.ImageMask
         };
     }
 
@@ -172,8 +174,8 @@ public class AnalysisScheduler
         }
 
         // ImageMaskAndRoi? maskAndRoi = null;
-        ImageMask? mask = null;
-        IImageRoi? roi = null;
+        ImageMask? mask = request.ImageMask;
+        IImageRoi? roi = request.ImageRoi;
         var roiSteam = _StartRoiPartAnalysis(GetDetailRoiReq(request));
         await foreach (var s in roiSteam)
         {

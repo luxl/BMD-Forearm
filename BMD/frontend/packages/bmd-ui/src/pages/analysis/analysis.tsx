@@ -109,15 +109,29 @@ const ListenAysState: FC<{
     }
     const analysisFull = (analysisId: string) => {
       return AO.make(
-        analysisApiClient.analysisFull(undefined, {
-          params: {
-            patientId,
-            studyId,
-            analysisId,
-            scanId: id,
-            scanType: type,
+        analysisApiClient.analysisFull(
+          {
+            ImageRoi: pipe(
+              currentRoi,
+              O.map((s) => s.ImageRoi),
+              O.toNullable,
+            ),
+            ImageMask: pipe(
+              currentMask,
+              O.map((s) => s.ImageMask),
+              O.toNullable,
+            ),
           },
-        }),
+          {
+            params: {
+              patientId,
+              studyId,
+              analysisId,
+              scanId: id,
+              scanType: type,
+            },
+          },
+        ),
       )
     }
     const x = from(getStatus()).pipe(
@@ -169,15 +183,29 @@ const ListenAysState: FC<{
     }
     const analysisFull = (analysisId: string) => {
       return AO.make(
-        analysisApiClient.analysisFull(undefined, {
-          params: {
-            patientId,
-            studyId,
-            analysisId,
-            scanId: currentScanId,
-            scanType: currentScanType,
+        analysisApiClient.analysisFull(
+          {
+            ImageRoi: pipe(
+              currentRoi,
+              O.map((s) => s.ImageRoi),
+              O.toNullable,
+            ),
+            ImageMask: pipe(
+              currentMask,
+              O.map((s) => s.ImageMask),
+              O.toNullable,
+            ),
           },
-        }),
+          {
+            params: {
+              patientId,
+              studyId,
+              analysisId,
+              scanId: currentScanId,
+              scanType: currentScanType,
+            },
+          },
+        ),
       )
     }
 

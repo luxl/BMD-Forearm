@@ -185,20 +185,59 @@ export const RoiTools: FC<{
       })
   }
 
+  const analysisFull = (analysisId: string) => {
+    return AO.make(
+      analysisApiClient.analysisFull(
+        {
+          ImageRoi: pipe(
+            currentRoi,
+            O.map((s) => s.ImageRoi),
+            O.toNullable,
+          ),
+          ImageMask: pipe(
+            currentMask,
+            O.map((s) => s.ImageMask),
+            O.toNullable,
+          ),
+        },
+        {
+          params: {
+            patientId,
+            studyId,
+            analysisId,
+            scanId: currentScanId,
+            scanType: currentScanType,
+          },
+        },
+      ),
+    )
+  }
+
   //when roi or mask is changed, submit roi; or submit param only
   const submit = () => {
-    message.loading({
-      key: "renal-analyzing",
-      content: "提交分析中",
-      duration: 0,
+    // console.log("ggggg")
+    // message.loading({
+    //   key: "renal-analyzing",
+    //   content: "提交分析中",
+    //   duration: 0,
+    // })
+    const analysisId = pipe(
+      currentAysState,
+      O.map((s) => s.AnalysisId),
+      O.getWithDefault(uuid.NIL),
+    )
+    analysisFull(analysisId).catch((err) => {
+      message.destroy("renal-analyzing")
+      message.error("提交分析失败")
+      console.log(err)
     })
-    match([currentScanType, currentRoi?.EditState])
-      .with(["LeftFemur", "changed"], ["RightFemur", "changed"], () => {
-        submitRoi()
-      })
-      .otherwise(() => {
-        submitParam()
-      })
+    // match([currentScanType, currentRoi?.EditState])
+    //   .with(["LeftFemur", "changed"], ["RightFemur", "changed"], () => {
+    //     submitRoi()
+    //   })
+    //   .otherwise(() => {
+    //     submitParam()
+    //   })
   }
 
   const saveScanAnalysisResult = (scanId: string) => {
