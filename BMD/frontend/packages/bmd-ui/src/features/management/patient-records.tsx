@@ -140,6 +140,7 @@ export const PatientRecords: FC<{}> = () => {
           F.toMutable,
         )
         setData(x)
+        message.destroy("study-loading")
         setTotalPage(data.totalPage)
       })
       .catch((err) => console.log(err.message))
