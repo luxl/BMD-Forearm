@@ -138,4 +138,5 @@ export const resetAnalysisAtom = atom(null, (get, set) => {
   set(selectedRowDataAtom, RESET)
   set(currentAnalysisPatientAtom, RESET)
   set(SettingFunctionAtom, RESET)
+  set(CurrentMouseEmpowermentAtom, RESET)
 })

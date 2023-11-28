@@ -35,6 +35,10 @@
       flex: 1;
     }
   }
+  .mask {
+    cursor: not-allowed;
+    background-color: rgba(0, 0, 0, 0.1);
+  }
   .content {
     flex: 1;
     padding: 1.6rem;
@@ -43,6 +47,7 @@
       height: calc(100% - 35.2rem);
       margin-bottom: 1.6rem;
       .auxiliary,
+
       .followUp {
         width: 50%;
         height: 100%;
