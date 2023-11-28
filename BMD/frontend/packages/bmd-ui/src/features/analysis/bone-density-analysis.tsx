@@ -53,7 +53,7 @@ export type BMDAnalysisDataType = BoneDensityWithColor & {
   key: string
 }
 
-const toAysDataType = (
+export const toAysDataType = (
   kind: AnalysisResultKind,
   key: AllPositionType,
   bmdChartResult: BmdTChartResult | null | undefined,

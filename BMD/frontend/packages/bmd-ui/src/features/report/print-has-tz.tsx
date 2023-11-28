@@ -4,11 +4,15 @@ import {
   ReportTemplateAtom,
 } from "@atoms/report/report-atom"
 import { ProtocolType, ProtocolTypeZh } from "@atoms/study/protocol-scan-atom"
-import { BMDAnalysisDataType } from "@features/analysis/bone-density-analysis"
+import {
+  BMDAnalysisDataType,
+  toAysDataType,
+} from "@features/analysis/bone-density-analysis"
 import { ReportCharts } from "@features/echarts/report-charts"
-import { D, O, pipe } from "@mobily/ts-belt"
+import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import {
   AllPositionType,
+  AnalysisResult,
   ForearmPositionType,
   ForearmPositionTypeMap,
   FullBodyPositionType,
@@ -45,69 +49,91 @@ export const PrintHasTZ: FC<{
         ss.flatMap(
           (v) =>
             v.scans?.flatMap((r) => {
-              const boneDensity = (reportResult[r.id]?.result as any)
-                ?.BoneDensity
-              const boneDensityKeys = boneDensity
-                ? (pipe(boneDensity, D.keys) as AllPositionType[])
-                : []
-              let data: BMDAnalysisDataType[] = []
-              for (let s of boneDensityKeys) {
-                if (reportResult[r.id]?.result.Kind === "full-body-result") {
-                  if (s === "WB")
-                    data.push({
-                      color: "",
-                      key: s,
-                      name:
-                        // todo 未完成
-                        LeftFemurPositionTypeMap[s as LeftFemurPositionType] ||
-                        OrthostaticSpinePositionTypeMap[
-                          s as OrthostaticSpinePositionType
-                        ] ||
-                        ForearmPositionTypeMap[s as ForearmPositionType] ||
-                        LateralSpinePositionTypeMap[
-                          s as LateralSpinePositionType
-                        ] ||
-                        OrthopedicHipPositionTypeMap[
-                          s as OrthopedicHipPositionType
-                        ] ||
-                        FullBodyPositionTypeMap[s as FullBodyPositionType],
-                      Area: boneDensity[s].Area,
-                      BMD: boneDensity[s].BMD,
-                      BMC: boneDensity[s].BMC,
-                      Tvalue: boneDensity[s].Tvalue,
-                      Zvalue: boneDensity[s].Zvalue,
-                    })
-                } else {
-                  data.push({
-                    color: "",
-                    key: s,
-                    name:
-                      // todo 未完成
-                      LeftFemurPositionTypeMap[s as LeftFemurPositionType] ||
-                      OrthostaticSpinePositionTypeMap[
-                        s as OrthostaticSpinePositionType
-                      ] ||
-                      ForearmPositionTypeMap[s as ForearmPositionType] ||
-                      LateralSpinePositionTypeMap[
-                        s as LateralSpinePositionType
-                      ] ||
-                      OrthopedicHipPositionTypeMap[
-                        s as OrthopedicHipPositionType
-                      ] ||
-                      FullBodyPositionTypeMap[s as FullBodyPositionType],
-                    Area: boneDensity[s].Area,
-                    BMD: boneDensity[s].BMD,
-                    BMC: boneDensity[s].BMC,
-                    Tvalue: boneDensity[s].Tvalue,
-                    Zvalue: boneDensity[s].Zvalue,
-                  })
-                }
-              }
+              const rr = pipe(
+                reportResult[r.id]?.result,
+                O.map((s) => {
+                  return match<AnalysisResult, BMDAnalysisDataType[]>(s)
+                    .with({ Kind: "orthostatic-spine-result" }, (v) =>
+                      pipe(
+                        v.BoneDensity,
+                        D.keys,
+                        A.filter((a) => {
+                          // filter ignored spines
+                          if (!v.IgnoredSpines) {
+                            return true
+                          }
+                          return pipe(
+                            v.IgnoredSpines,
+                            A.reduce(true, (acc, curr) =>
+                              a === curr ? acc : !a.includes(curr) && acc,
+                            ),
+                          )
+                        }),
+                        A.map((a) => ({ Kind: v.Kind, vv: a })),
+                        A.map(({ Kind, vv }) => {
+                          return toAysDataType(
+                            Kind,
+                            vv,
+                            s.BmdTChartResult,
+                            v.BoneDensity[vv],
+                          )
+                        }),
+                        F.toMutable,
+                      ),
+                    )
+                    .with({ Kind: "full-body-result" }, (v) =>
+                      pipe(
+                        v.BoneDensity,
+                        D.keys,
+                        A.map((a) => ({ Kind: v.Kind, vv: a })),
+                        A.filter((a) => a.vv === "WB"),
+                        A.map(({ Kind, vv }) => {
+                          return toAysDataType(
+                            Kind,
+                            vv,
+                            s.BmdTChartResult,
+                            v.BoneDensity[vv],
+                          )
+                        }),
+                        F.toMutable,
+                      ),
+                    )
+                    .with(
+                      { Kind: "left-femur-result" },
+                      { Kind: "right-femur-result" },
+                      { Kind: "forearm-result" },
+                      { Kind: "lateral-spine-result" },
+                      { Kind: "hand-result" },
+                      { Kind: "kid-result" },
+                      { Kind: "orthopedic-hip-result" },
+                      { Kind: "orthopedic-knee-result" },
+                      { Kind: "small-animal-result" },
+                      { Kind: "atypical-femur-result" },
+                      (v) =>
+                        pipe(
+                          v.BoneDensity,
+                          D.keys,
+                          A.map((a) => ({ Kind: v.Kind, vv: a })),
+                          A.map(({ Kind, vv }) => {
+                            return toAysDataType(
+                              Kind,
+                              vv,
+                              s.BmdTChartResult,
+                              v.BoneDensity[vv],
+                            )
+                          }),
+                          F.toMutable,
+                        ),
+                    )
+                    .otherwise(() => [])
+                }),
+                O.toNullable,
+              )
               return {
                 id: r.id,
                 protocolId: v.protocolId,
                 scanType: r.type,
-                table: data,
+                table: rr,
               }
             }),
         ),
@@ -179,7 +205,7 @@ export const PrintHasTZ: FC<{
                       <div className={!notTz ? style.td : "hidden"}>面积</div>
                     </div>
                     <div className={csn(style.body)}>
-                      {v.table.length > 0 ? (
+                      {v.table && v.table.length > 0 ? (
                         v.table.map((s, i) => {
                           return (
                             <div

@@ -10,11 +10,15 @@ import {
 } from "@atoms/report/report-atom"
 import { SettingOtherAtom } from "@atoms/system/system-atom"
 import { BMI } from "@features/analysis/bmi"
-import { BMDAnalysisDataType } from "@features/analysis/bone-density-analysis"
+import {
+  BMDAnalysisDataType,
+  toAysDataType,
+} from "@features/analysis/bone-density-analysis"
 import { ReportCharts } from "@features/echarts/report-charts"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import {
   AllPositionType,
+  AnalysisResult,
   ForearmPositionType,
   ForearmPositionTypeMap,
   FullBodyPositionType,
@@ -117,61 +121,90 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
   const [data, setData] = useState<BMDAnalysisDataType[]>([])
 
   useEffect(() => {
-    const r = pipe(
-      reportResult[currentScanId],
-      O.fromNullable,
+    const rr = pipe(
+      reportResult,
+      D.get(currentScanId),
       O.flatMap(D.get("result")),
-    ) as any
-    if (r && r.BoneDensity) {
-      let list = pipe(r.BoneDensity, D.keys) as AllPositionType[]
-      let data: BMDAnalysisDataType[] = []
-      for (let s of list) {
-        if (r.Kind === "full-body-result") {
-          if (s === "WB")
-            data.push({
-              color: "",
-              key: s,
-              name:
-                // todo 未完成
-                LeftFemurPositionTypeMap[s as LeftFemurPositionType] ||
-                OrthostaticSpinePositionTypeMap[
-                  s as OrthostaticSpinePositionType
-                ] ||
-                ForearmPositionTypeMap[s as ForearmPositionType] ||
-                LateralSpinePositionTypeMap[s as LateralSpinePositionType] ||
-                OrthopedicHipPositionTypeMap[s as OrthopedicHipPositionType] ||
-                FullBodyPositionTypeMap[s as FullBodyPositionType],
-              Area: r.BoneDensity[s].Area,
-              BMD: r.BoneDensity[s].BMD,
-              BMC: r.BoneDensity[s].BMC,
-              Tvalue: r.BoneDensity[s].Tvalue,
-              Zvalue: r.BoneDensity[s].Zvalue,
-            })
-        } else {
-          data.push({
-            color: "",
-            key: s,
-            name:
-              // todo 未完成
-              LeftFemurPositionTypeMap[s as LeftFemurPositionType] ||
-              OrthostaticSpinePositionTypeMap[
-                s as OrthostaticSpinePositionType
-              ] ||
-              ForearmPositionTypeMap[s as ForearmPositionType] ||
-              LateralSpinePositionTypeMap[s as LateralSpinePositionType] ||
-              OrthopedicHipPositionTypeMap[s as OrthopedicHipPositionType] ||
-              FullBodyPositionTypeMap[s as FullBodyPositionType],
-            Area: r.BoneDensity[s].Area,
-            BMD: r.BoneDensity[s].BMD,
-            BMC: r.BoneDensity[s].BMC,
-            Tvalue: r.BoneDensity[s].Tvalue,
-            Zvalue: r.BoneDensity[s].Zvalue,
-          })
-        }
-      }
-      setData(data)
-    } else {
-      setData([])
+      O.map((s) => {
+        return match<AnalysisResult, BMDAnalysisDataType[]>(s)
+          .with({ Kind: "orthostatic-spine-result" }, (v) =>
+            pipe(
+              v.BoneDensity,
+              D.keys,
+              A.filter((a) => {
+                // filter ignored spines
+                if (!v.IgnoredSpines) {
+                  return true
+                }
+                return pipe(
+                  v.IgnoredSpines,
+                  A.reduce(true, (acc, curr) =>
+                    a === curr ? acc : !a.includes(curr) && acc,
+                  ),
+                )
+              }),
+              A.map((a) => ({ Kind: v.Kind, vv: a })),
+              A.map(({ Kind, vv }) => {
+                return toAysDataType(
+                  Kind,
+                  vv,
+                  s.BmdTChartResult,
+                  v.BoneDensity[vv],
+                )
+              }),
+              F.toMutable,
+            ),
+          )
+          .with({ Kind: "full-body-result" }, (v) =>
+            pipe(
+              v.BoneDensity,
+              D.keys,
+              A.map((a) => ({ Kind: v.Kind, vv: a })),
+              A.filter((a) => a.vv === "WB"),
+              A.map(({ Kind, vv }) => {
+                return toAysDataType(
+                  Kind,
+                  vv,
+                  s.BmdTChartResult,
+                  v.BoneDensity[vv],
+                )
+              }),
+              F.toMutable,
+            ),
+          )
+          .with(
+            { Kind: "left-femur-result" },
+            { Kind: "right-femur-result" },
+            { Kind: "forearm-result" },
+            { Kind: "lateral-spine-result" },
+            { Kind: "hand-result" },
+            { Kind: "kid-result" },
+            { Kind: "orthopedic-hip-result" },
+            { Kind: "orthopedic-knee-result" },
+            { Kind: "small-animal-result" },
+            { Kind: "atypical-femur-result" },
+            (v) =>
+              pipe(
+                v.BoneDensity,
+                D.keys,
+                A.map((a) => ({ Kind: v.Kind, vv: a })),
+                A.map(({ Kind, vv }) => {
+                  return toAysDataType(
+                    Kind,
+                    vv,
+                    s.BmdTChartResult,
+                    v.BoneDensity[vv],
+                  )
+                }),
+                F.toMutable,
+              ),
+          )
+          .otherwise(() => [])
+      }),
+      O.toNullable,
+    )
+    if (rr) {
+      setData(rr)
     }
   }, [reportResult, currentScanId])
 
@@ -438,8 +471,8 @@ export const PrintInfo: FC<{}> = () => {
         {template.hospital_name
           ? template.hospital_name
           : settingOther?.systemParameters?.hospitalName
-          ? settingOther.systemParameters.hospitalName
-          : "XX医院"}
+            ? settingOther.systemParameters.hospitalName
+            : "XX医院"}
       </div>
       <div className={style.theme}>
         {template.report_name || "双能X射线骨密度检测报告单"}
@@ -473,8 +506,8 @@ export const PrintInfo: FC<{}> = () => {
             {currenPatientStudyInfo?.currentSex === "Female"
               ? "女"
               : currenPatientStudyInfo?.currentSex === "Male"
-              ? "男"
-              : "其他"}
+                ? "男"
+                : "其他"}
           </div>
           <div
             className={csn(
@@ -486,8 +519,8 @@ export const PrintInfo: FC<{}> = () => {
             {currenPatientStudyInfo?.race === "Yellow"
               ? "亚洲"
               : currenPatientStudyInfo?.race === "White"
-              ? "欧洲"
-              : "非洲"}
+                ? "欧洲"
+                : "非洲"}
           </div>
           <div
             className={csn(
