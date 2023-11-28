@@ -19,6 +19,8 @@ import {
   FullBodyBMD_TType,
   FullBodyPositionType,
   FullBodyPositionTypeMap,
+  HandPositionType,
+  HandPositionTypeMap,
   LateralSpineBMD_T_Map,
   LateralSpineBMD_TType,
   LateralSpinePositionType,
@@ -27,6 +29,10 @@ import {
   LeftFemurBMD_TType,
   LeftFemurPositionType,
   LeftFemurPositionTypeMap,
+  OrthopedicHipPositionType,
+  OrthopedicHipPositionTypeMap,
+  OrthopedicKneePositionType,
+  OrthopedicKneePositionTypeMap,
   OrthostaticSpineBMD_T_Map,
   OrthostaticSpineBMD_TType,
   OrthostaticSpinePositionType,
@@ -97,6 +103,28 @@ export const toAysDataType = (
       A.toTuple<[number, string]>([
         LateralSpineBMD_T_Map[key as LateralSpineBMD_TType] as number,
         LateralSpinePositionTypeMap[key as LateralSpinePositionType] as string,
+      ]),
+    )
+    .with("orthopedic-hip-result", () =>
+      A.toTuple<[number, string]>([
+        -1,
+        OrthopedicHipPositionTypeMap[
+          key as OrthopedicHipPositionType
+        ] as string,
+      ]),
+    )
+    .with("orthopedic-knee-result", () =>
+      A.toTuple<[number, string]>([
+        -1,
+        OrthopedicKneePositionTypeMap[
+          key as OrthopedicKneePositionType
+        ] as string,
+      ]),
+    )
+    .with("hand-result", () =>
+      A.toTuple<[number, string]>([
+        -1,
+        HandPositionTypeMap[key as HandPositionType] as string,
       ]),
     )
     .otherwise(() => [-1, ""])
@@ -221,102 +249,6 @@ export const BoneDensityAnalysis: FC<{}> = () => {
       setData(r)
     }
     return
-
-    // if (r && r.BoneDensity) {
-    //   let colors = ["#F36F6E", "#F1B580", "#FFEE8C", "#B4EEB4", "#64CD65"]
-    //   let list = pipe(r.BoneDensity, D.keys) as AllPositionType[]
-    //   let data: BMDAnalysisDataType[] = list
-    //     .filter((k) => {
-    //       return true
-    //     })
-    //     .map((s, i) => {
-    //       let num = match(r.Kind)
-    //         .with(
-    //           "left-femur-result",
-    //           () => LeftFemurBMD_T_Map[s as LeftFemurBMD_TType],
-    //         )
-    //         .with(
-    //           "right-femur-result",
-    //           () => LeftFemurBMD_T_Map[s as LeftFemurBMD_TType],
-    //         )
-    //         .with(
-    //           "bif-femur-result",
-    //           () => LeftFemurBMD_T_Map[s as LeftFemurBMD_TType],
-    //         )
-    //         .with(
-    //           "orthostatic-spine-result",
-    //           () => OrthostaticSpineBMD_T_Map[s as OrthostaticSpineBMD_TType],
-    //         )
-    //         .with(
-    //           "forearm-result",
-    //           () => ForearmBMD_T_Map[s as ForearmBMD_TType],
-    //         )
-    //         .with(
-    //           "full-body-result",
-    //           () => FullBodyBMD_T_Map[s as FullBodyBMD_TType],
-    //         )
-    //         .with(
-    //           "lateral-spine-result",
-    //           () => LateralSpineBMD_T_Map[s as LateralSpineBMD_TType],
-    //         )
-    //         .otherwise(() => {})
-    //       let bmd = pipe(
-    //         result[currentScanId]?.BmdTChartResult,
-    //         O.fromNullable,
-    //         O.flatMap((s) => s.BMD_T.filter((v) => v.Label === num)),
-    //         O.flatMap(A.head),
-    //         O.flatMap((s) => s.BMD),
-    //         O.getWithDefault([] as number[]),
-    //         F.toMutable,
-    //       )
-    //       let color = ""
-    //       for (let i = 0; i < bmd?.length; i++) {
-    //         let curr = bmd[i]
-    //         let next = bmd[i + 1]
-    //         if (bmd[0] && r.BoneDensity[s].BMD < Math.min(...bmd)) {
-    //           color = "#FF0000"
-    //         }
-    //         if (r.BoneDensity[s].BMD > Math.max(...bmd)) {
-    //           color = "#008100"
-    //         }
-    //         if (r.BoneDensity[s].BMD === curr) {
-    //           color = colors[i] || ""
-    //         }
-    //         if (
-    //           curr &&
-    //           next &&
-    //           r.BoneDensity[s].BMD > curr &&
-    //           r.BoneDensity[s].BMD < next
-    //         ) {
-    //           color = colors[i] || "#64CD65"
-    //         }
-    //       }
-    //       return {
-    //         color,
-    //         key: s,
-    //         name:
-    //           // todo 未完成
-    //           LeftFemurPositionTypeMap[s as LeftFemurPositionType] ||
-    //           OrthostaticSpinePositionTypeMap[
-    //             s as OrthostaticSpinePositionType
-    //           ] ||
-    //           ForearmPositionTypeMap[s as ForearmPositionType] ||
-    //           LateralSpinePositionTypeMap[s as LateralSpinePositionType] ||
-    //           OrthopedicHipPositionTypeMap[s as OrthopedicHipPositionType] ||
-    //           FullBodyPositionTypeMap[s as FullBodyPositionType],
-    //         Area: r.BoneDensity[s].Area,
-    //         BMD: r.BoneDensity[s].BMD,
-    //         BMC: r.BoneDensity[s].BMC,
-    //         Tvalue: r.BoneDensity[s].Tvalue,
-    //         Zvalue: r.BoneDensity[s].Zvalue,
-    //       }
-    //     })
-    //   if (data[0]) setRow(data[0])
-    //   setData(data)
-    // } else {
-    //   setData([])
-    //   setRow(D.makeEmpty())
-    // }
   }, [result, currentScanId])
 
   const setRowClassName = (record: BMDAnalysisDataType) => {
