@@ -364,7 +364,7 @@ export const Analysis: FC<{
   const [scanAnalysisResult, setScanAnalysisResult] = useAtom(
     ScanAnalysisResultAtom,
   )
-  const [showMask, setShowMask] = useState(true)
+  const [showMask, setShowMask] = useState(false)
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
   const reset = useSetAtom(resetAnalysisAtom)
   const operator = useAtomValue(OperatorAtom)
