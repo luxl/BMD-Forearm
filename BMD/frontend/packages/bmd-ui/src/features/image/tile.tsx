@@ -96,7 +96,7 @@ import {
   isMouseOnBrush,
   isMouseOnRoi,
 } from "./empowerment/empowerment"
-import { Tools2, editEntities$ } from "./interaction/edit"
+import { Tools2, editEntities$, onE } from "./interaction/edit"
 import { Entity2d, EntityName } from "./tool/entity2d"
 import { toGeometry2 } from "./tool/geometry"
 import { vec2ToFloat32 } from "./geometry2d/utils"
@@ -320,6 +320,7 @@ export const TileComponent = ({
 
   const [roi, setRoi] = useAtom(RoiAtom)
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
+  const [mouseOnHotzone, setMouseOnHotzone] = useState<string>("none")
 
   useEffect(() => {
     setTools2({})
@@ -1250,7 +1251,11 @@ export const TileComponent = ({
   return (
     <div
       data-tile-id={tileId}
-      style={{ position: "relative", height: "100%" }}
+      style={{
+        position: "relative",
+        height: "100%",
+        cursor: mouseOnHotzone === "none" ? "auto" : "move",
+      }}
       ref={ref}
       onClick={() => {
         // setSelectedTile(this.tileId);
@@ -1267,7 +1272,22 @@ export const TileComponent = ({
         setMouseOn(false)
       }}
       onPointerMove={(move) => {
+        if (tileTransform) {
+          const toWorld = (c: vec2) =>
+            vec3.transformMat4(
+              vec3.create(),
+              vec3.fromValues(c[0], c[1], 0),
+              tileTransform.clientWorld,
+            )
+          const p = world3ToWorld2(
+            toWorld(vec2.fromValues(move.clientX, move.clientY)),
+          )
+          const z = onE(tools2)(p)?.hotZone(p)
+          setMouseOnHotzone((s) => (z ? z : "none"))
+        }
+
         setMouseOn(true)
+
         if (!tileTransform) {
           return
         }
