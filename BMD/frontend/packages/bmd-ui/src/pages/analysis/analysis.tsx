@@ -51,7 +51,8 @@ const CurrentView: FC<{
   image: ImageState | undefined
   compositionImage: ImageState | undefined
   isFullBody: boolean
-}> = ({ scanId, image, isFullBody, compositionImage }) => {
+  showMask: boolean
+}> = ({ scanId, image, isFullBody, compositionImage, showMask }) => {
   // const image = useMemo(() => images[scanId], [images, scanId])
   const tileAffine = useMemo(() => {
     if (!!image) {
@@ -69,6 +70,7 @@ const CurrentView: FC<{
       tileEnableOptions={{ roi: true, modify: true }}
       compositionImage={compositionImage}
       isFullBody={isFullBody}
+      showMask={showMask}
     />
   )
 }
@@ -552,7 +554,7 @@ export const Analysis: FC<{
                     key={s.scan.id}
                     className={
                       s.scan.id === currentScanId
-                        ? csn(style.auxiliaryBox, showMask ? style.mask : "")
+                        ? csn(style.auxiliaryBox)
                         : "hidden"
                     }
                   >
@@ -561,6 +563,7 @@ export const Analysis: FC<{
                       image={images[s.scan.id]}
                       isFullBody={isFullBody}
                       compositionImage={images[s.scan.id + "composition"]}
+                      showMask={showMask}
                     ></CurrentView>
                   </div>
                 )
