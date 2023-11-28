@@ -149,7 +149,7 @@ export enum FullBodyPositionTypeMap {
 
 // 手掌
 const HandPositionTypeEnum = z.enum(["All"])
-export type HandPositionType = z.infer<typeof FullBodyPositionTypeEnum>
+export type HandPositionType = z.infer<typeof HandPositionTypeEnum>
 export enum HandPositionTypeMap {
   "All" = "全部",
 }
@@ -341,6 +341,7 @@ export enum LateralSpineBMD_T_Map {
   "B2B3" = 29,
   "B3B4" = 31,
 }
+
 // todo 未完成
 
 export const MiddlePointSchema = z.object({
