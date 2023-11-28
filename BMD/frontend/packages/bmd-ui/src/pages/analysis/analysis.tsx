@@ -552,7 +552,7 @@ export const Analysis: FC<{
                     key={s.scan.id}
                     className={
                       s.scan.id === currentScanId
-                        ? csn(style.auxiliaryBox)
+                        ? csn(style.auxiliaryBox, showMask ? style.mask : "")
                         : "hidden"
                     }
                   >
