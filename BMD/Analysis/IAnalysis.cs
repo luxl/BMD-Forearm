@@ -84,6 +84,8 @@ public record BmdParamsAnalysisRequest : AnalysisRequest
 public record FullAnalysisRequest : AnalysisRequest
 {
     public new string Kind => "full";
+    public IImageRoi? ImageRoi { get; init; }
+    public ImageMask? ImageMask { get; init; }
 }
 
 [Union(0, typeof(AtypicalFemurFractureAysResult))]

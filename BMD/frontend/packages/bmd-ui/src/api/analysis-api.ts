@@ -35,12 +35,31 @@ const analysisFullEndpoint = makeEndpoint({
   method: "post",
   alias: "analysisFull",
   path: "/api/analysis/:analysisId/patient/:patientId/study/:studyId/scan/:scanId/:scanType/full",
+  requestFormat: "binary",
+  parameters: [
+    {
+      name: "full-ays-req",
+      type: "Body",
+      schema: z
+        .object({
+          ImageRoi: ImageRoiSchema.nullable(),
+          ImageMask: ImageMaskSchema.nullable(),
+        })
+        .transform((v) =>
+          pack({
+            ImageRoi: RoiToMessagePackUnion(v.ImageRoi),
+            ImageMask: v.ImageMask,
+          }),
+        ),
+    },
+  ],
   response: z.any(),
 })
 const setAnalysisRoiEndpoint = makeEndpoint({
   method: "post",
   alias: "calcImageRoiAndMask",
   path: "/api/analysis/:analysisId/patient/:patientId/study/:studyId/scan/:scanId/:scanType/roi",
+  requestFormat: "binary",
   parameters: [
     {
       name: "roi-ays-req",
