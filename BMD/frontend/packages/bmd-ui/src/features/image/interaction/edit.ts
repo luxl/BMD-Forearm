@@ -31,7 +31,7 @@ import { TileTransform } from "../base"
 import { MouseEmpowerment } from "../empowerment/empowerment"
 
 export type Tools2 = Record<string, Entity2d>
-const onE = (es: Tools2) => (p: vec2) =>
+export const onE = (es: Tools2) => (p: vec2) =>
   Object.keys(es)
     .map((i) => es[i]!)
     .filter((e) => e.isOn(p))
