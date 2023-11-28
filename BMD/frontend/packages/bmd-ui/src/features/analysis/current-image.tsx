@@ -15,6 +15,7 @@ export const CurrentImage: FC<{
   tileEnableOptions: TileEnableOptions
   compositionImage: ImageState | undefined
   isFullBody: boolean
+  showMask: boolean
 }> = ({
   scanId,
   image,
@@ -22,6 +23,7 @@ export const CurrentImage: FC<{
   tileEnableOptions,
   compositionImage,
   isFullBody,
+  showMask,
 }) => {
   const analysisFunctions = useAtomValue(SettingFunctionAtom)
 
@@ -30,7 +32,8 @@ export const CurrentImage: FC<{
       <div className={style.theme}>
         <div className={csn(style.title, style.active)}>当前影像</div>
       </div>
-      <div className={csn(style.image, style.border)}>
+      <div className={csn(style.image, style.border, style.mask)}>
+        <div className={showMask ? style.mask : "hidden"}></div>
         {isFullBody &&
         analysisFunctions.analyzeSetting?.bodyCompositionImaging ? (
           <>
