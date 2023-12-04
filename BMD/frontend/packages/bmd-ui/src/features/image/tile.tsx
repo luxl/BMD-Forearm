@@ -97,7 +97,7 @@ import {
   isMouseOnRoi,
 } from "./empowerment/empowerment"
 import { Tools2, editEntities$, onE } from "./interaction/edit"
-import { Entity2d, EntityName } from "./tool/entity2d"
+import { Entity2d, EntityName, EntityOperationMode } from "./tool/entity2d"
 import { toGeometry2 } from "./tool/geometry"
 import { vec2ToFloat32 } from "./geometry2d/utils"
 import { createContiuouseDrag, createSingleDrag } from "./geometry2d/drag"
@@ -626,8 +626,8 @@ export const TileComponent = ({
         color: s[tileId]?.color
           ? s[tileId]!.color
           : tileId.includes("_volume")
-          ? "jet"
-          : "gray",
+            ? "jet"
+            : "gray",
         opacity: 1,
       },
     }))
@@ -1282,7 +1282,12 @@ export const TileComponent = ({
           const p = world3ToWorld2(
             toWorld(vec2.fromValues(move.clientX, move.clientY)),
           )
-          const z = onE(tools2)(p)?.hotZone(p)
+          const mode: EntityOperationMode = match(mouseEmpowerment)
+            .with("update", () => "move" as EntityOperationMode)
+            .with("rotate", () => "rotate" as EntityOperationMode)
+            .otherwise(() => "shown" as EntityOperationMode)
+          const z = onE(tools2)(p)?.hotZone(p, mode)
+
           setMouseOnHotzone((s) => (z ? z : "none"))
         }
 
