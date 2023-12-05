@@ -42,14 +42,15 @@ import {
 import { ScanStepItem } from "@features/inspect/scan-queue"
 import { A, AO, D, O, S, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/analysis/roi-tools.module.scss"
-import { Button, Popconfirm, Radio, Slider, message } from "antd"
+import { Button, Popconfirm, Radio, Slider, message, Modal } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
-import { FC, useEffect, useMemo, useState } from "react"
+import React, { FC, useEffect, useMemo, useRef, useState } from "react"
 import { concat, concatAll, from } from "rxjs"
 import { P, match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useLocation } from "wouter"
+import ExcludeRoi from "@features/analysis/excludeRoi.tsx"
 
 export const RoiTools: FC<{
   studyId: string
@@ -635,6 +636,9 @@ const InterestSetting = ({
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
 }) => {
   const [currZone, setCurrZone] = useAtom(CurrentZone)
+  const currentRoi = useAtomValue(CurrentRoiAtom)
+  const excludeRef = useRef<{ handleOpen: () => void }>(null)
+
   return (
     <div
       className={csn(
@@ -644,7 +648,7 @@ const InterestSetting = ({
       )}
     >
       <div className={style.theme}>感兴趣区调整</div>
-      <div className={csn(style.btns, "flex a-center wrap j-between")}>
+      <div className={csn(style.btns, "flex a-center wrap j-around")}>
         <Button
           className={csn(
             style.btn,
@@ -660,31 +664,6 @@ const InterestSetting = ({
         <Button
           className={csn(
             style.btn,
-            mouseEmpowerment === "update" ? style.active : "",
-          )}
-          onClick={(e) => {
-            setCurrZone("")
-            setMouseEmpowerment((x) => "update")
-          }}
-        >
-          <RoiRideIcon />
-        </Button>
-        <Button
-          className={csn(
-            style.btn,
-            mouseEmpowerment === "update" ? style.active : "",
-          )}
-          onClick={(e) => {
-            setCurrZone("")
-            setMouseEmpowerment((x) => "update")
-          }}
-        >
-          <RoiMoveIcon />
-        </Button>
-        <Button
-          className={csn(
-            style.btn,
-            style.btnHiddenBottom,
             mouseEmpowerment === "rotate" ? style.active : "",
           )}
           onClick={(e) => {
@@ -694,32 +673,24 @@ const InterestSetting = ({
         >
           <RoiRelodingIcon />
         </Button>
-        <Button
-          className={csn(
-            style.btn,
-            style.btnHiddenBottom,
-            mouseEmpowerment === "update" ? style.active : "",
-          )}
-          onClick={(e) => {
-            setCurrZone("")
-            setMouseEmpowerment((x) => "update")
-          }}
-        >
-          <RoiNotAllowedIcon />
-        </Button>
-        <Button
-          className={csn(
-            style.btn,
-            style.btnHiddenBottom,
-            mouseEmpowerment === "update" ? style.active : "",
-          )}
-          onClick={(e) => {
-            setCurrZone("")
-            setMouseEmpowerment((x) => "update")
-          }}
-        >
-          <RoiTextIcon />
-        </Button>
+        {currentRoi?.ImageRoi.Kind === "orthostatic-spine-roi" && (
+          <>
+            <Button
+              className={csn(
+                style.btn,
+                mouseEmpowerment === "exclude" ? style.active : "",
+              )}
+              onClick={(e) => {
+                excludeRef.current?.handleOpen()
+                setCurrZone("")
+                setMouseEmpowerment((x) => "exclude")
+              }}
+            >
+              <RoiNotAllowedIcon />
+            </Button>
+            <ExcludeRoi ref={excludeRef} />
+          </>
+        )}
       </div>
       <Button
         className={csn(

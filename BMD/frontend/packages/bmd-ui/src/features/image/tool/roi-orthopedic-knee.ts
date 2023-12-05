@@ -81,7 +81,18 @@ export class RoiOrthopedicKnee extends Entity2d {
       },
     ]
     const moveModels: BaseModelResult[] = [
-      { model: box, zone: "boxMove" },
+      {
+        model: box,
+        zone: "boxMove",
+        group: [
+          "boxMove",
+          "boxPointRotate",
+          "boxPoint1",
+          "boxPoint2",
+          "boxPoint3",
+          "boxPoint4",
+        ],
+      },
 
       { model: new Point(bPoints[0]), zone: "boxPoint1", isHiden },
       { model: new Point(bPoints[1]), zone: "boxPoint2", isHiden },

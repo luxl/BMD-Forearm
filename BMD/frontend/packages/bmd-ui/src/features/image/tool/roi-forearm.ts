@@ -812,8 +812,8 @@ export class RoiForearm extends Entity2d {
           movedPoint1[0] < p1XRange.start[0]
             ? p1XRange.start
             : movedPoint1[0] > p1XRange.end[0]
-            ? p1XRange.end
-            : movedPoint1
+              ? p1XRange.end
+              : movedPoint1
 
         // 移动后的point2位置
         const movedPoint2 = vec2.add(
@@ -827,8 +827,8 @@ export class RoiForearm extends Entity2d {
           movedPoint2[0] < p2XRange.start[0]
             ? p2XRange.start
             : movedPoint2[0] > p2XRange.end[0]
-            ? p2XRange.end
-            : movedPoint2
+              ? p2XRange.end
+              : movedPoint2
 
         return this.setOptions({
           base: {
@@ -851,8 +851,8 @@ export class RoiForearm extends Entity2d {
           movedPoint1[0] < p1XRange.start[0]
             ? p1XRange.start
             : movedPoint1[0] > p1XRange.end[0]
-            ? p1XRange.end
-            : movedPoint1
+              ? p1XRange.end
+              : movedPoint1
 
         const movedPoint2 = vec2.add(
           vec2.create(),
@@ -864,8 +864,8 @@ export class RoiForearm extends Entity2d {
           movedPoint2[0] < p2XRange.start[0]
             ? p2XRange.start
             : movedPoint2[0] > p2XRange.end[0]
-            ? p2XRange.end
-            : movedPoint2
+              ? p2XRange.end
+              : movedPoint2
 
         return this.setOptions({
           base: {
