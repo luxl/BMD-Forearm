@@ -1176,7 +1176,7 @@ export const TileComponent = ({
               t,
               camera,
               pArray,
-              isHighlight ? vec4.fromValues(180, 0, 170, 1) : color,
+              isHighlight ? vec4.fromValues(149, 222, 100, 1) : color,
             )
             // .forEach((m) => {
             //   const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
@@ -1247,6 +1247,34 @@ export const TileComponent = ({
     mouseEmpowerment,
     tools2,
   ])
+  const cursor = match(mouseEmpowerment)
+    .with("update", () => {
+      return match(mouseOnHotzone)
+        .with(
+          P.when((s) => s.toLowerCase().includes("point")),
+          () => {
+            return `url("/src/assets/icons/analysis/scale.svg") 10 10, default`
+          },
+        )
+        .with("none", () => "auto")
+        .otherwise(
+          () => `url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default`,
+        )
+    })
+    .with("rotate", () => {
+      return mouseOnHotzone.toLowerCase().includes("rotate")
+        ? 'url("/src/assets/icons/analysis/rotate.svg") 10 10, default'
+        : "auto"
+    })
+    .with(
+      "scale",
+      () => `url("/src/assets/icons/analysis/scale.svg") 10 10, default`,
+    )
+    .with(
+      "move",
+      () => `url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default`,
+    )
+    .otherwise(() => "auto")
 
   return (
     <div
@@ -1254,7 +1282,7 @@ export const TileComponent = ({
       style={{
         position: "relative",
         height: "100%",
-        cursor: mouseOnHotzone === "none" ? "auto" : "move",
+        cursor,
       }}
       ref={ref}
       onClick={() => {
