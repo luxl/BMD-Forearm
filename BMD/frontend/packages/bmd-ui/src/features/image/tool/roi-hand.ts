@@ -68,6 +68,7 @@ export class RoiHand extends Entity2d {
     model: BaseModel
     zone: RoiHandZone
     isHiden?: boolean
+    group?: RoiHandZone[]
   }[] {
     const hidePoint = true
     const points = this.base.points.map((p, index) => ({
@@ -80,8 +81,18 @@ export class RoiHand extends Entity2d {
       const l = this.base.points.length
       const i = l - 1 === index ? 0 : index + 1
       const line = new Line(p, this.base.points[i]!)
-      return { model: line, zone: `line${index + 1}to${i + 1}`, isHiden: false }
+      return {
+        model: line,
+        zone: `line${index + 1}to${i + 1}`,
+        isHiden: false,
+        group: [
+          `point${index + 1}`,
+          `point${i + 1}`,
+          `line${index + 1}to${i + 1}`,
+        ],
+      }
     })
+
     const rotateModels: BaseModelResult[] = []
     const moveModels: BaseModelResult[] = [...points, ...lines]
     const shownModels: BaseModelResult[] = []

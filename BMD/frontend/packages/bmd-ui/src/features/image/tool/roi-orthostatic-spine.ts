@@ -43,12 +43,12 @@ export class RoiOrthostatic extends Entity2d {
     const points = this.base.spines.flatMap((v, index) => {
       const point1 = {
         model: new Point(v.point1),
-        zone: `point${index * 2 + 1}`,
+        zone: `rotatePoint${index * 2 + 1}`,
         isHiden: true,
       }
       const point2 = {
         model: new Point(v.point2),
-        zone: `point${index * 2 + 2}`,
+        zone: `rotatePoint${index * 2 + 2}`,
         isHiden: true,
       }
       return [point1, point2]
@@ -56,7 +56,11 @@ export class RoiOrthostatic extends Entity2d {
     const lines = this.base.spines.map((v, index) => ({
       model: new Line(v.point1, v.point2),
       zone: `line${index}`,
-      group: [`line${index}`, `point${index * 2 + 1}`, `point${index * 2 + 2}`],
+      group: [
+        `line${index}`,
+        `rotatePoint${index * 2 + 1}`,
+        `rotatePoint${index * 2 + 2}`,
+      ],
     }))
     const showLines = this.base.spines.flatMap((v, index) => {
       if (index === this.base.spines.length - 1) {
@@ -134,7 +138,7 @@ export class RoiOrthostatic extends Entity2d {
 
     return match(hotZone)
       .with(
-        P.when((s) => s.slice(0, 4) === "line"),
+        P.when((s) => s.startsWith("line")),
         () => {
           const index = parseInt(
             (hotZone.match(/\d+/g)?.map(Number) || []).join(""),
@@ -214,7 +218,7 @@ export class RoiOrthostatic extends Entity2d {
         },
       )
       .with(
-        P.when((s) => s.slice(0, 5) === "point"),
+        P.when((s) => s.startsWith("rotatePoint")),
         () => {
           const index = parseInt(
             (hotZone.match(/\d+/g)?.map(Number) || []).join(""),

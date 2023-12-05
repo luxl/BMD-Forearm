@@ -176,16 +176,8 @@
         .btns {
           width: 100%;
           .btn {
-            width: calc(calc(100% - 4.8rem) / 3);
+            //width: calc(calc(100% - 4.8rem) / 3);
             height: 4rem;
-            margin-right: 2.4rem;
-            margin-bottom: 2.4rem;
-            &:nth-child(3n) {
-              margin-right: 0;
-            }
-            &.btnHiddenBottom {
-              margin-bottom: 0;
-            }
             &.active {
               border-color: $main;
               svg {
