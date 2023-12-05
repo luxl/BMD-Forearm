@@ -10,9 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@cornerstonejs/core": "1.32.1",
-    "@cornerstonejs/streaming-image-volume-loader": "1.32.1",
-    "@cornerstonejs/tools": "1.32.1",
+    "@cornerstonejs/core": "1.35.0",
+    "@cornerstonejs/streaming-image-volume-loader": "1.35.0",
+    "@cornerstonejs/tools": "1.35.0",
     "@microsoft/signalr": "^8.0.0",
     "@microsoft/signalr-protocol-msgpack": "^8.0.0",
     "@mobily/ts-belt": "^4.0.0-rc.5",

@@ -644,10 +644,10 @@
   resolved "https://registry.npmmirror.com/@bcoe/v8-coverage/-/v8-coverage-0.2.3.tgz#75a2e8b51cb758a7553d6804a5932d7aace75c39"
   integrity sha512-0hYQ8SB4Db5zvZB4axdMHGwEaQjkZzFjQiN9LVYvIFB2nSUHW9tYpxWriPrWDASIxiaXax83REcLxuSdnGPZtw==
 
-"@cornerstonejs/core@1.32.1", "@cornerstonejs/core@^1.32.1":
-  version "1.32.1"
-  resolved "https://registry.yarnpkg.com/@cornerstonejs/core/-/core-1.32.1.tgz#6f3ba19551a028f18439ee616e4b9c2d169e297f"
-  integrity sha512-XnX+gjAk8yjyn/PIR312F7DatbydazFGC38gmyHGbO9zFAiSn47IMCr2revyglIWJtBMhHa2Bs2gtrrnt6F4rw==
+"@cornerstonejs/core@1.35.0", "@cornerstonejs/core@^1.35.0":
+  version "1.35.0"
+  resolved "https://registry.yarnpkg.com/@cornerstonejs/core/-/core-1.35.0.tgz#50cc6d11cef6e1864f51f857f006b420ce0496a2"
+  integrity sha512-sdBVzBEHXqyJyPu2ofcUvM+8KLJiX6Y6R9EXooeCd9E2OBjklXVCgrVxTwV+b0Ss6+DAeOjqX8aBr7QLytAcUQ==
   dependencies:
     "@kitware/vtk.js" "27.3.1"
     comlink "^4.4.1"
@@ -655,20 +655,20 @@
     gl-matrix "^3.4.3"
     lodash.clonedeep "4.5.0"
 
-"@cornerstonejs/streaming-image-volume-loader@1.32.1":
-  version "1.32.1"
-  resolved "https://registry.yarnpkg.com/@cornerstonejs/streaming-image-volume-loader/-/streaming-image-volume-loader-1.32.1.tgz#fcc8c0756c4969b0e4a9d4a22fffd09b040395b9"
-  integrity sha512-l0aDYp7HU2jWf9ovQGP658yp6xHI1Ev5JUpM2OF6ApHXq/DfYyhq4f3ZXF9DI2sxA0hqA3j5FEl1NQBzm186Wg==
+"@cornerstonejs/streaming-image-volume-loader@1.35.0":
+  version "1.35.0"
+  resolved "https://registry.yarnpkg.com/@cornerstonejs/streaming-image-volume-loader/-/streaming-image-volume-loader-1.35.0.tgz#56fa5c2d82aa9cefa404ba445de9d392b2b169e0"
+  integrity sha512-b0FMpyUGDXNZ2W3FSRRn2/fAoaZOrHgFtgyv7qWexsjjQmAtqyjxqMQsnOfDq4eS1TTflW7erxE9QQZWkD4oyQ==
   dependencies:
-    "@cornerstonejs/core" "^1.32.1"
+    "@cornerstonejs/core" "^1.35.0"
     comlink "^4.4.1"
 
-"@cornerstonejs/tools@1.32.1":
-  version "1.32.1"
-  resolved "https://registry.yarnpkg.com/@cornerstonejs/tools/-/tools-1.32.1.tgz#941b651b4fa64a86f5470f7b3c46b340b4bbd016"
-  integrity sha512-oVLWNaK0AZ+7Yk7S0GJAPQte3qEEH7Fy0fCi75zjQu740bvAW1CD4VmP74OgURVmGSQqilwZUmANUMy8cStTuA==
+"@cornerstonejs/tools@1.35.0":
+  version "1.35.0"
+  resolved "https://registry.yarnpkg.com/@cornerstonejs/tools/-/tools-1.35.0.tgz#ffa42e9c7c66b32f1b4917dc0e35632347b9d92e"
+  integrity sha512-WtHW2nZZCbgvvtocbS77WNNsBBFTvAiZ496PqEB7Ovxr4vfdTUeSyF+t0JKVgnNJyBi/nb6vV+m0HxoGSenL5Q==
   dependencies:
-    "@cornerstonejs/core" "^1.32.1"
+    "@cornerstonejs/core" "^1.35.0"
     comlink "^4.4.1"
     lodash.clonedeep "4.5.0"
     lodash.get "^4.4.2"

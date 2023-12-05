@@ -227,7 +227,7 @@ export class RoiRightFemur extends Entity2d {
         model: new Line(shaft.point1, shaft.point2),
         zone: "shaftMove",
         isHiden: shown,
-        group: ["shaftMove", "shaftRotate"],
+        group: ["shaftMove", "shaftRotate", "shaftPoint1", "shaftPoint2"],
       },
     ]
 
@@ -496,8 +496,8 @@ export class RoiRightFemur extends Entity2d {
           position[0] < xRange.start[0]
             ? xRange.start
             : position[0] > xRange.end[0]
-            ? xRange.end
-            : position
+              ? xRange.end
+              : position
 
         return this.setOptions({
           base: {

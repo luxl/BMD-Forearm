@@ -36,7 +36,12 @@ export type MouseOnRoi =
   | "copy"
   | "rotate"
 
-export type MouseEmpowerment = MouseOnImage | MouseOnBrush | MouseOnRoi | "edge"
+export type MouseEmpowerment =
+  | MouseOnImage
+  | MouseOnBrush
+  | MouseOnRoi
+  | "edge"
+  | "exclude"
 
 export const mouseEmpowermentMap: Record<MouseEmpowerment, string> = {
   default: "default",
@@ -56,6 +61,7 @@ export const mouseEmpowermentMap: Record<MouseEmpowerment, string> = {
   copy: "copy",
   scale: "scale",
   rotate: "rotate",
+  exclude: "exclude",
 }
 
 export const mouseEmpowermentOnBrushMap: Record<
