@@ -271,8 +271,8 @@ public class AnalysisCmdRunner
 
     private async Task<short[]> _readResultBin(string binPath)
     {
-        var stream = File.OpenRead(binPath);
-        var outStream = new MemoryStream();
+        await using var stream = File.OpenRead(binPath);
+        using var outStream = new MemoryStream();
         await stream.CopyToAsync(outStream);
         outStream.Position = 0;
         var x = new ReadOnlyMemory<byte>(outStream.ToArray());
