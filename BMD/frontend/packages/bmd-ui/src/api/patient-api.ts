@@ -2,7 +2,7 @@ import { PatientFilterResponseSchema, patientItemSchema } from "@schema/patient/
 import { makeApi, makeEndpoint, Zodios } from "@zodios/core";
 import { dBFilter, dBFilterSchema } from "./db-filter";
 import { z } from "zod";
-import {RedirectToLoginPlugin} from "@api/redirect-to-login-plugin.ts";
+import { RedirectToLoginPlugin } from "@api/redirect-to-login-plugin.ts";
 
 
 const filterPatientEndPoint = makeEndpoint({
@@ -38,6 +38,7 @@ const changePatientEndPoint = makeEndpoint({
   parameters: [{ name: "put-patient", type: "Body", schema: patientItemSchema }],
   response: z.any(),
 })
+
 
 const patientStudyApi = makeApi([
   filterPatientEndPoint,
