@@ -85,7 +85,7 @@ export interface RoiFullBodyBase {
   upLeftLimb: Tuple2<number>
   leftForearm: Tuple2<number>
   upRightLimb: Tuple2<number>
-  rightLimb: Tuple2<number>
+  rightForearm: Tuple2<number>
   leftSpine: Tuple2<number>
   rightSpine: Tuple2<number>
   leftFemur: Tuple2<number>

@@ -237,7 +237,7 @@ export const fullBodyRoiToEntity = (
     upLeftLimb: r.UpLeftLimb as Tuple2<number>,
     leftForearm: r.LeftForearm as Tuple2<number>,
     upRightLimb: r.UpRightLimb as Tuple2<number>,
-    rightLimb: r.RightLimb as Tuple2<number>,
+    rightForearm: r.RightLimb as Tuple2<number>,
     leftSpine: r.LeftSpine as Tuple2<number>,
     rightSpine: r.RightSpine as Tuple2<number>,
     leftFemur: r.LeftFemur as Tuple2<number>,
