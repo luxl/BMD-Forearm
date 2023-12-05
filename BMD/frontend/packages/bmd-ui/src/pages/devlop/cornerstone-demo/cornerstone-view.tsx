@@ -11,7 +11,7 @@ import { ViewportType } from "@cornerstonejs/core/dist/cjs/enums"
 import {
   addTool,
   BidirectionalTool,
-  init as toolInit,
+  // init as toolInit,
   ToolGroupManager,
 } from "@cornerstonejs/tools"
 import { MouseBindings } from "@cornerstonejs/tools/dist/cjs/enums"
@@ -25,7 +25,7 @@ export const CornerstoneView: FC<{ scanId: string }> = ({ scanId }) => {
   useEffect(() => {
     Promise.all([renderInit()])
       .then(() => {
-        toolInit()
+        // toolInit()
         setIsInit(true)
       })
       .catch(() => setIsInit(false))
@@ -58,18 +58,18 @@ export const CornerstoneView: FC<{ scanId: string }> = ({ scanId }) => {
 
     addTool(BidirectionalTool)
 
-    const toolGroupId = "myToolGroup"
-    const toolGroup = ToolGroupManager.createToolGroup(toolGroupId)
-    toolGroup?.addTool(BidirectionalTool.toolName)
-
-    toolGroup?.addViewport(viewportId, renderingEngineId)
-    toolGroup?.setToolActive(BidirectionalTool.toolName, {
-      bindings: [
-        {
-          mouseButton: MouseBindings.Primary, // Left Click
-        },
-      ],
-    })
+    // const toolGroupId = "myToolGroup"
+    // const toolGroup = ToolGroupManager.createToolGroup(toolGroupId)
+    // toolGroup?.addTool(BidirectionalTool.toolName)
+    //
+    // toolGroup?.addViewport(viewportId, renderingEngineId)
+    // toolGroup?.setToolActive(BidirectionalTool.toolName, {
+    //   bindings: [
+    //     {
+    //       mouseButton: MouseBindings.Primary, // Left Click
+    //     },
+    //   ],
+    // })
 
     renderingEngine.getStackViewports()[0]?.setStack(["bmd://" + scanId])
     renderingEngine.render()
