@@ -681,6 +681,7 @@ export const TileComponent = ({
   const maskTexture = useMemo(() => {
     if (gl && image && mask) {
       // console.log("mak", mask)
+      const x = mask.find((x) => x === 2.0)
       return {
         meta: image.meta,
         texture: texture(

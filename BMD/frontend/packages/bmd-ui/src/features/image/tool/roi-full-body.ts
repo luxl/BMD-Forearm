@@ -28,6 +28,7 @@ import { optic } from "optics-ts"
 import { fourPointsToBox, vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
 import { Tuple19 } from "../base"
 import { follow, inRange, move, xFollow, yFollow } from "../common"
+import { doIntersect, onSegment } from "../math"
 
 type RoiFullBodyOtherZone =
   | "head"
@@ -270,30 +271,27 @@ export class RoiFullBody extends Entity2d {
     }
     const yDelta = vec2.fromValues(0, delta[1])
     const xDelta = vec2.fromValues(delta[0], 0)
-
-
-      const xMove = move(xDelta)
-      const yMove = move(yDelta)
-  
-
-    const lineCross = (line1: [vec2, vec2], line2: [vec2, vec2]) => {
-
-    }
-
+    const xMove = move(xDelta)
+    const yMove = move(yDelta)
     const update =
       (indices: number[]) =>
       (f: (p: vec2) => vec2) =>
-      (limit: (p: vec2) => vec2) => {
+      (limit: (p: vec2) => vec2 | boolean) => {
         const vertices = this.base.vertices.slice() as Tuple19<vec2>
+
         indices.forEach((i) => {
-          vertices[i] = limit(f(vertices[i]!))
+          const v = vertices[i]!
+          const first = f(vertices[i]!)
+          const second = limit(first)
+          vertices[i] = match(second)
+            .with(true, () => v)
+            .with(false, () => first)
+            .otherwise(() => second as vec2)
         })
         return this.setOptions({ base: { ...this.base, vertices } })
       }
-    console.log(hotZone)
     return match(hotZone)
       .with("head", () => {
-        // const lim = this.base.vertices[this.base.head[1]]! - this.base.vertices[]
         return update(this.base.head)(yFollow(current))((p: vec2) => {
           const yMax = this.base.vertices[5][1]
           return vec2.fromValues(p[0], Math.min(p[1], yMax))
@@ -308,9 +306,23 @@ export class RoiFullBody extends Entity2d {
       })
 
       .with("upLeftLimbMove", () => {
-        return update(this.base.upLeftLimb)(xMove)((p: vec2) => {
-          const xMin = this.base.vertices[3][0]
-          return vec2.fromValues(Math.max(p[0], xMin), p[1])
+        const f = xMove
+        return update(this.base.upLeftLimb)(f)((p: vec2) => {
+          return (
+            doIntersect(
+              f(this.base.vertices[4]),
+              f(this.base.vertices[6]),
+              this.base.vertices[3],
+              this.base.vertices[10],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[4]),
+              f(this.base.vertices[6]),
+              this.base.vertices[7],
+              this.base.vertices[11],
+            ) ||
+            f(this.base.vertices[4])[0] < this.base.vertices[3][0]
+          )
         })
       })
       .with("upLeftLimbPoint1", () => {
@@ -321,25 +333,49 @@ export class RoiFullBody extends Entity2d {
           },
         )
       })
-      .with("upLeftLimbPoint2", () => {
-        return update([this.base.upLeftLimb[1]])(follow(current))((p: vec2) => {
-          const xMin = this.base.vertices[3][0]
-          const yMin = this.base.vertices[0][1]
-          const yMax = this.base.vertices[7][1]
-          return vec2.fromValues(
-            Math.max(p[0], xMin),
-            inRange([yMin, yMax])(p[1]),
+      .with(P.union("upLeftLimbPoint2", "leftForearmPoint1"), () => {
+        return update([this.base.upLeftLimb[1]])(move(delta))((p: vec2) => {
+          return (
+            doIntersect(
+              p,
+              this.base.vertices[4],
+              this.base.vertices[10],
+              this.base.vertices[11],
+            ) ||
+            doIntersect(
+              p,
+              this.base.vertices[11],
+              this.base.vertices[3],
+              this.base.vertices[4],
+            ) ||
+            doIntersect(
+              p,
+              this.base.vertices[4],
+              this.base.vertices[3],
+              this.base.vertices[10],
+            )
           )
         })
       })
 
       .with("upRightLimbMove", () => {
-        return update(this.base.upRightLimb)(xMove)((p: vec2) => {
-          const xMax = this.base.vertices[1][0]
-
-          // const outRange =  this.base.vertices[0][0] <
-
-          return vec2.fromValues(Math.min(p[0], xMax), p[1])
+        const f = xMove
+        return update(this.base.upRightLimb)(f)((p: vec2) => {
+          return (
+            doIntersect(
+              f(this.base.vertices[0]),
+              f(this.base.vertices[5]),
+              this.base.vertices[1],
+              this.base.vertices[8],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[0]),
+              f(this.base.vertices[5]),
+              this.base.vertices[7],
+              this.base.vertices[11],
+            ) ||
+            f(this.base.vertices[0])[0] > this.base.vertices[1][0]
+          )
         })
       })
       .with("upRightLimbPoint1", () => {
@@ -348,38 +384,51 @@ export class RoiFullBody extends Entity2d {
           return vec2.fromValues(Math.min(p[0], xMax), p[1])
         })
       })
-      .with("upRightLimbPoint2", () => {
-        return update([this.base.upRightLimb[1]])(follow(current))(
-          (p: vec2) => {
-            const xMax = this.base.vertices[1][0]
-            const yMin = this.base.vertices[0][1]
-            const yMax = this.base.vertices[7][1]
-            return vec2.fromValues(
-              Math.min(p[0], xMax),
-              inRange([yMin, yMax])(p[1]),
+      .with(P.union("upRightLimbPoint2", "rightForearmPoint1"), () => {
+        return update([this.base.upRightLimb[1]])(move(delta))((p: vec2) => {
+          return (
+            doIntersect(
+              p,
+              this.base.vertices[7],
+              this.base.vertices[0],
+              this.base.vertices[1],
+            ) ||
+            doIntersect(
+              p,
+              this.base.vertices[0],
+              this.base.vertices[7],
+              this.base.vertices[8],
+            ) ||
+            doIntersect(
+              p,
+              this.base.vertices[7],
+              this.base.vertices[1],
+              this.base.vertices[8],
             )
-          },
-        )
-      })
-      .with("leftForearmMove", () => {
-        return update(this.base.leftForearm)(xMove)((p: vec2) => {
-          const xMin = this.base.vertices[10][0]
-          return vec2.fromValues(Math.max(p[0], xMin), p[1])
+          )
         })
       })
-      .with("leftForearmPoint1", () => {
-        return update([this.base.leftForearm[1]])(follow(current))(
-          (p: vec2) => {
-            const xMin = this.base.vertices[3][0]
-            const yMin = this.base.vertices[0][1]
-            const yMax = this.base.vertices[7][1]
-            return vec2.fromValues(
-              Math.max(p[0], xMin),
-              inRange([yMin, yMax])(p[1]),
-            )
-          },
-        )
+      .with("leftForearmMove", () => {
+        const f = xMove
+        return update(this.base.leftForearm)(xMove)((p: vec2) => {
+          return (
+            doIntersect(
+              f(this.base.vertices[6]),
+              f(this.base.vertices[11]),
+              this.base.vertices[3],
+              this.base.vertices[10],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[6]),
+              f(this.base.vertices[11]),
+              this.base.vertices[3],
+              this.base.vertices[4],
+            ) ||
+            f(this.base.vertices[11])[0] < this.base.vertices[10][0]
+          )
+        })
       })
+
       .with("leftForearmPoint2", () => {
         return update([this.base.leftForearm[1]])(xMove)((p: vec2) => {
           const xMin = this.base.vertices[10][0]
@@ -388,24 +437,26 @@ export class RoiFullBody extends Entity2d {
       })
 
       .with("rightForearmMove", () => {
+        const f = xMove
         return update(this.base.rightForearm)(xMove)((p: vec2) => {
-          const xMax = this.base.vertices[8][0]
-          return vec2.fromValues(Math.min(p[0], xMax), p[1])
+          return (
+            doIntersect(
+              f(this.base.vertices[5]),
+              f(this.base.vertices[7]),
+              this.base.vertices[1],
+              this.base.vertices[8],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[5]),
+              f(this.base.vertices[7]),
+              this.base.vertices[0],
+              this.base.vertices[1],
+            ) ||
+            f(this.base.vertices[7])[0] > this.base.vertices[8][0]
+          )
         })
       })
-      .with("rightForearmPoint1", () => {
-        return update([this.base.rightForearm[1]])(follow(current))(
-          (p: vec2) => {
-            const xMax = this.base.vertices[1][0]
-            const yMin = this.base.vertices[0][1]
-            const yMax = this.base.vertices[7][1]
-            return vec2.fromValues(
-              Math.min(p[0], xMax),
-              inRange([yMin, yMax])(p[1]),
-            )
-          },
-        )
-      })
+
       .with("rightForearmPoint2", () => {
         return update([this.base.rightForearm[1]])(xMove)((p: vec2) => {
           const xMax = this.base.vertices[8][0]
@@ -413,17 +464,32 @@ export class RoiFullBody extends Entity2d {
         })
       })
       .with("leftSpineMove", () => {
+        const f = xMove
         return update(this.base.leftSpine)(xMove)((p: vec2) => {
-          const xMax = Math.min(
-            this.base.vertices[4][0],
-            this.base.vertices[6][0],
-            this.base.vertices[11][0],
+          return (
+            doIntersect(
+              f(this.base.vertices[3]),
+              f(this.base.vertices[10]),
+              this.base.vertices[1],
+              this.base.vertices[8],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[3]),
+              f(this.base.vertices[10]),
+              this.base.vertices[4],
+              this.base.vertices[6],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[3]),
+              f(this.base.vertices[10]),
+              this.base.vertices[6],
+              this.base.vertices[11],
+            ) ||
+            f(this.base.vertices[3])[0] < this.base.vertices[1][0] ||
+            f(this.base.vertices[3])[0] > this.base.vertices[4][0] ||
+            f(this.base.vertices[10])[0] < this.base.vertices[8][0] ||
+            f(this.base.vertices[10])[0] > this.base.vertices[11][0]
           )
-          const xMin = Math.max(
-            this.base.vertices[2][0],
-            this.base.vertices[9][0],
-          )
-          return vec2.fromValues(inRange([xMin + 1, xMax - 1])(p[0]), p[1])
         })
       })
       .with("leftSpinePoint1", () => {
@@ -435,24 +501,39 @@ export class RoiFullBody extends Entity2d {
       })
       .with("leftSpinePoint2", () => {
         return update([this.base.leftSpine[1]])(xMove)((p: vec2) => {
-          const xMin = this.base.vertices[9][0]
+          const xMin = this.base.vertices[8][0]
           const xMax = this.base.vertices[11][0]
           return vec2.fromValues(inRange([xMin, xMax])(p[0]), p[1])
         })
       })
 
       .with("rightSpineMove", () => {
+        const f = xMove
         return update(this.base.rightSpine)(xMove)((p: vec2) => {
-          const xMin = Math.max(
-            this.base.vertices[0][0],
-            this.base.vertices[5][0],
-            this.base.vertices[7][0],
+          return (
+            doIntersect(
+              f(this.base.vertices[1]),
+              f(this.base.vertices[8]),
+              this.base.vertices[3],
+              this.base.vertices[10],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[1]),
+              f(this.base.vertices[8]),
+              this.base.vertices[0],
+              this.base.vertices[5],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[1]),
+              f(this.base.vertices[8]),
+              this.base.vertices[5],
+              this.base.vertices[7],
+            ) ||
+            f(this.base.vertices[1])[0] < this.base.vertices[0][0] ||
+            f(this.base.vertices[1])[0] > this.base.vertices[3][0] ||
+            f(this.base.vertices[8])[0] < this.base.vertices[7][0] ||
+            f(this.base.vertices[8])[0] > this.base.vertices[10][0]
           )
-          const xMax = Math.min(
-            this.base.vertices[2][0],
-            this.base.vertices[9][0],
-          )
-          return vec2.fromValues(inRange([xMin + 1, xMax - 1])(p[0]), p[1])
         })
       })
       .with("rightSpinePoint1", () => {
@@ -465,15 +546,47 @@ export class RoiFullBody extends Entity2d {
       .with("rightSpinePoint2", () => {
         return update([this.base.rightSpine[1]])(xMove)((p: vec2) => {
           const xMin = this.base.vertices[7][0]
-          const xMax = this.base.vertices[9][0]
+          const xMax = this.base.vertices[10][0]
           return vec2.fromValues(inRange([xMin, xMax])(p[0]), p[1])
         })
       })
 
       .with("leftFemurMove", () => {
+        const f = xMove
         return update(this.base.leftFemur)(xMove)((p: vec2) => {
-          const xMin = this.base.vertices[10][0]
-          return vec2.fromValues(Math.max(p[0], xMin), p[1])
+          return (
+            doIntersect(
+              f(this.base.vertices[11]),
+              f(this.base.vertices[13]),
+              this.base.vertices[7],
+              this.base.vertices[12],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[11]),
+              f(this.base.vertices[13]),
+              this.base.vertices[12],
+              this.base.vertices[15],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[11]),
+              f(this.base.vertices[13]),
+              this.base.vertices[14],
+              this.base.vertices[17],
+            ) ||
+            f(this.base.vertices[11])[0] < this.base.vertices[10][0] ||
+            doIntersect(
+              f(this.base.vertices[7]),
+              f(this.base.vertices[13]),
+              this.base.vertices[14],
+              this.base.vertices[17],
+            ) ||
+            doIntersect(
+              this.base.vertices[7],
+              f(this.base.vertices[13]),
+              this.base.vertices[12],
+              this.base.vertices[15],
+            )
+          )
         })
       })
       .with("leftFemurPoint1", () => {
@@ -482,30 +595,100 @@ export class RoiFullBody extends Entity2d {
           return vec2.fromValues(Math.max(p[0], xMin), p[1])
         })
       })
-      .with("leftFemurPoint2", () => {
-        return update([this.base.leftFemur[1]])(move(delta))((p: vec2) => {
-          const yMin = this.base.vertices[9][1]
-          const xMin = Math.max(
-            this.base.vertices[7][0],
-            this.base.vertices[12][0],
-            this.base.vertices[15][0],
-          )
-          const xMax = Math.min(
-            this.base.vertices[11][0],
-            this.base.vertices[14][0],
-            this.base.vertices[17][0],
-          )
-          return vec2.fromValues(
-            inRange([xMin, xMax])(p[0]),
-            Math.max(yMin, p[1]),
-          )
-        })
-      })
+      .with(
+        P.union("leftFemurPoint2", "rightFemurPoint2", "middleThighPoint1"),
+        () => {
+          return update([this.base.leftFemur[1]])(move(delta))((p: vec2) => {
+            return (
+              doIntersect(
+                p,
+                this.base.vertices[16],
+                this.base.vertices[7],
+                this.base.vertices[11],
+              ) ||
+              doIntersect(
+                p,
+                this.base.vertices[7],
+                this.base.vertices[11],
+                this.base.vertices[14],
+              ) ||
+              doIntersect(
+                p,
+                this.base.vertices[7],
+                this.base.vertices[14],
+                this.base.vertices[17],
+              ) ||
+              doIntersect(
+                p,
+                this.base.vertices[7],
+                this.base.vertices[12],
+                this.base.vertices[15],
+              ) ||
+              doIntersect(
+                p,
+                this.base.vertices[7],
+                this.base.vertices[15],
+                this.base.vertices[17],
+              ) ||
+              doIntersect(
+                p,
+                this.base.vertices[11],
+                this.base.vertices[7],
+                this.base.vertices[12],
+              ) ||
+              doIntersect(
+                p,
+                this.base.vertices[11],
+                this.base.vertices[12],
+                this.base.vertices[15],
+              ) ||
+              doIntersect(
+                p,
+                this.base.vertices[11],
+                this.base.vertices[14],
+                this.base.vertices[17],
+              )
+            )
+          })
+        },
+      )
 
       .with("rightFemurMove", () => {
+        const f = xMove
         return update(this.base.rightFemur)(xMove)((p: vec2) => {
-          const xMax = this.base.vertices[8][0]
-          return vec2.fromValues(Math.min(p[0], xMax), p[1])
+          return (
+            doIntersect(
+              f(this.base.vertices[7]),
+              f(this.base.vertices[13]),
+              this.base.vertices[11],
+              this.base.vertices[14],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[7]),
+              f(this.base.vertices[13]),
+              this.base.vertices[14],
+              this.base.vertices[17],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[7]),
+              f(this.base.vertices[13]),
+              this.base.vertices[12],
+              this.base.vertices[15],
+            ) ||
+            f(this.base.vertices[7])[0] > this.base.vertices[8][0] ||
+            doIntersect(
+              this.base.vertices[11],
+              f(this.base.vertices[13]),
+              this.base.vertices[12],
+              this.base.vertices[15],
+            ) ||
+            doIntersect(
+              this.base.vertices[11],
+              f(this.base.vertices[13]),
+              this.base.vertices[7],
+              this.base.vertices[12],
+            )
+          )
         })
       })
       .with("rightFemurPoint1", () => {
@@ -514,83 +697,91 @@ export class RoiFullBody extends Entity2d {
           return vec2.fromValues(Math.min(p[0], xMax), p[1])
         })
       })
-      .with("rightFemurPoint2", () => {
-        return update([this.base.rightFemur[1]])(move(delta))((p: vec2) => {
-          const yMin = this.base.vertices[9][1]
-          const xMin = Math.max(
-            this.base.vertices[7][0],
-            this.base.vertices[12][0],
-            this.base.vertices[15][0],
-          )
-          const xMax = Math.min(
-            this.base.vertices[11][0],
-            this.base.vertices[14][0],
-            this.base.vertices[17][0],
-          )
-          return vec2.fromValues(
-            inRange([xMin, xMax])(p[0]),
-            Math.max(yMin, p[1]),
-          )
-        })
-      })
 
       .with(P.union("leftThighLine1Move", "leftThighLine2Move"), () => {
+        const f = xMove
         return update(this.base.leftThigh)(xMove)((p: vec2) => {
-          const xMin = this.base.vertices[10][0]
-          return vec2.fromValues(Math.max(xMin, p[0]), p[1])
+          return (
+            doIntersect(
+              f(this.base.vertices[11]),
+              f(this.base.vertices[14]),
+              this.base.vertices[13],
+              this.base.vertices[16],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[14]),
+              f(this.base.vertices[17]),
+              this.base.vertices[13],
+              this.base.vertices[16],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[14]),
+              f(this.base.vertices[17]),
+              this.base.vertices[11],
+              this.base.vertices[13],
+            ) ||
+            f(this.base.vertices[11])[0] < this.base.vertices[10][0] ||
+            f(this.base.vertices[17])[0] < this.base.vertices[16][0]
+          )
         })
-        // return updateVertices(this.base.leftThigh)
       })
       .with("leftThighLine1Point1", () => {
         return update([this.base.leftThigh[0]])(xMove)((p: vec2) => {
           const xMin = this.base.vertices[10][0]
           return vec2.fromValues(Math.max(xMin, p[0]), p[1])
         })
-        // return updateVertices([this.base.leftThigh[0]])
       })
-      .with("leftThighLine1Point2", () => {
-        return update([this.base.leftThigh[1]])(follow(current))((p: vec2) => {
-          const xMin = Math.min(
-            this.base.vertices[10][0],
-            this.base.vertices[13][0],
-            this.base.vertices[16][0],
-          )
-          const yMin = this.base.vertices[9][1]
-          const yMax = this.base.vertices[17][1]
-          return vec2.fromValues(
-            Math.max(xMin, p[0]),
-            inRange([yMin, yMax])(p[1]),
+      .with(P.union("leftThighLine1Point2", "leftThighLine2Point1"), () => {
+        return update([this.base.leftThigh[1]])(move(delta))((p: vec2) => {
+          return (
+            doIntersect(
+              p,
+              this.base.vertices[17],
+              this.base.vertices[11],
+              this.base.vertices[13],
+            ) ||
+            doIntersect(
+              p,
+              this.base.vertices[17],
+              this.base.vertices[13],
+              this.base.vertices[16],
+            )
           )
         })
       })
 
-      .with("leftThighLine2Point1", () => {
-        return update([this.base.leftThigh[1]])(follow(current))((p: vec2) => {
-          const xMin = Math.min(
-            this.base.vertices[10][0],
-            this.base.vertices[13][0],
-            this.base.vertices[16][0],
-          )
-          const yMin = this.base.vertices[9][1]
-          const yMax = this.base.vertices[17][1]
-          return vec2.fromValues(
-            Math.max(xMin, p[0]),
-            inRange([yMin, yMax])(p[1]),
-          )
-        })
-      })
       .with("leftThighLine2Point2", () => {
         return update([this.base.leftThigh[2]])(xMove)((p: vec2) => {
           const xMin = this.base.vertices[16][0]
           return vec2.fromValues(Math.max(xMin, p[0]), p[1])
         })
-        // return updateVertices([this.base.leftThigh[2]])
       })
 
       .with(P.union("rightThighLine1Move", "rightThighLine2Move"), () => {
+        const f = xMove
         return update(this.base.rightThigh)(xMove)((p: vec2) => {
-          const xMax = this.base.vertices[8][0]
-          return vec2.fromValues(Math.min(xMax, p[0]), p[1])
+          return (
+            doIntersect(
+              f(this.base.vertices[7]),
+              f(this.base.vertices[12]),
+              this.base.vertices[13],
+              this.base.vertices[16],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[12]),
+              f(this.base.vertices[15]),
+              this.base.vertices[13],
+              this.base.vertices[16],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[12]),
+              f(this.base.vertices[15]),
+              this.base.vertices[7],
+              this.base.vertices[13],
+            ) ||
+            f(this.base.vertices[7])[0] > this.base.vertices[8][0] ||
+            f(this.base.vertices[15])[0] > this.base.vertices[16][0]
+          )
         })
       })
       .with("rightThighLine1Point1", () => {
@@ -600,17 +791,20 @@ export class RoiFullBody extends Entity2d {
         })
       })
       .with(P.union("rightThighLine1Point2", "rightThighLine2Point1"), () => {
-        return update([this.base.rightThigh[1]])(follow(current))((p: vec2) => {
-          const xMax = Math.min(
-            this.base.vertices[8][0],
-            this.base.vertices[13][0],
-            this.base.vertices[16][0],
-          )
-          const yMin = this.base.vertices[7][1]
-          const yMax = this.base.vertices[15][1]
-          return vec2.fromValues(
-            Math.min(p[0], xMax),
-            inRange([yMin, yMax])(p[1]),
+        return update([this.base.rightThigh[1]])(move(delta))((p: vec2) => {
+          return (
+            doIntersect(
+              p,
+              this.base.vertices[15],
+              this.base.vertices[7],
+              this.base.vertices[13],
+            ) ||
+            doIntersect(
+              p,
+              this.base.vertices[15],
+              this.base.vertices[13],
+              this.base.vertices[16],
+            )
           )
         })
       })
@@ -622,39 +816,51 @@ export class RoiFullBody extends Entity2d {
       })
 
       .with("middleThighMove", () => {
+        const f = xMove
         return update(this.base.middleThigh)(xMove)((p: vec2) => {
-          const xMin = Math.max(
-            this.base.vertices[7][0],
-            this.base.vertices[12][0],
-            this.base.vertices[15][0],
+          return (
+            doIntersect(
+              f(this.base.vertices[13]),
+              f(this.base.vertices[16]),
+              this.base.vertices[7],
+              this.base.vertices[12],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[13]),
+              f(this.base.vertices[16]),
+              this.base.vertices[12],
+              this.base.vertices[15],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[13]),
+              f(this.base.vertices[16]),
+              this.base.vertices[11],
+              this.base.vertices[14],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[13]),
+              f(this.base.vertices[16]),
+              this.base.vertices[14],
+              this.base.vertices[17],
+            ) ||
+            f(this.base.vertices[16])[0] > this.base.vertices[17][0] ||
+            f(this.base.vertices[16])[0] < this.base.vertices[15][0] ||
+            doIntersect(
+              f(this.base.vertices[13]),
+              this.base.vertices[7],
+              this.base.vertices[12],
+              this.base.vertices[15],
+            ) ||
+            doIntersect(
+              f(this.base.vertices[13]),
+              this.base.vertices[11],
+              this.base.vertices[14],
+              this.base.vertices[17],
+            )
           )
-          const xMax = Math.min(
-            this.base.vertices[11][0],
-            this.base.vertices[14][0],
-            this.base.vertices[17][0],
-          )
-          return vec2.fromValues(inRange([xMin, xMax])(p[0]), p[1])
         })
       })
-      .with("middleThighPoint1", () => {
-        return update([this.base.middleThigh[0]])(move(delta))((p: vec2) => {
-          const yMin = this.base.vertices[9][1]
-          const xMin = Math.max(
-            this.base.vertices[7][0],
-            this.base.vertices[12][0],
-            this.base.vertices[15][0],
-          )
-          const xMax = Math.min(
-            this.base.vertices[11][0],
-            this.base.vertices[14][0],
-            this.base.vertices[17][0],
-          )
-          return vec2.fromValues(
-            inRange([xMin, xMax])(p[0]),
-            Math.max(yMin, p[1]),
-          )
-        })
-      })
+
       .with("middleThighPoint2", () => {
         return update([this.base.middleThigh[1]])(xMove)((p: vec2) => {
           const xMin = this.base.vertices[15][0]
