@@ -30,6 +30,7 @@ public class FakeImageReconExecutor: IReconExecutor
     private readonly ((int, int), short[]) _rightFemurData;
     private readonly ((int, int), short[]) _rightFemurTsiData;
     private readonly ((int, int), short[]) _spinData;
+    private readonly ((int, int), short[]) _spinTsiData;
     private readonly ((int, int), short[]) _fullbodyData;
     private readonly ((int, int), short[]) _fullbodyTsiData;
     private readonly ((int, int), short[]) _forearmData;
@@ -59,6 +60,7 @@ public class FakeImageReconExecutor: IReconExecutor
         _rightFemurData = GetImage("Resources/FakeImages/femur.png");
         _rightFemurTsiData = GetImage("Resources/FakeImages/femur_tsi.png");
         _spinData = GetImage("Resources/FakeImages/spine.png");
+        _spinTsiData = GetImage("Resources/FakeImages/spine_tis.png");
         _fullbodyData = GetImage("Resources/FakeImages/fullbody.png");
         _fullbodyTsiData = GetImage("Resources/FakeImages/fullbody_tsi.png");
         _forearmData = GetImage("Resources/FakeImages/forearm.png");
@@ -150,7 +152,7 @@ public class FakeImageReconExecutor: IReconExecutor
         {
             "LeftFemur" => _leftFemurTsiData,
             "RightFemur" or "BiFemur" => _rightFemurTsiData,
-            "OrthostaticSpine" => _spinData,
+            "OrthostaticSpine" => _spinTsiData,
             "FullBody" => _fullbodyTsiData,
             "Forearm" => _forearmTsiData,
             "Hand" => _handTsiData,

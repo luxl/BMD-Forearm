@@ -55,6 +55,16 @@ public class AnalysisScheduler
         _analysisStates.TryGetValue(scanId, out var state);
         return state;
     }
+
+    public void UpdateAnalysisStateByScanId(Guid scanId, IAnalysisState state)
+    {
+        _analysisStates.AddOrUpdate(scanId, k => state, (k, v) => state);
+    }
+
+    public void DeleteAnalysisStateByScanId(Guid scanId)
+    {
+        _analysisStates.TryRemove(scanId, out _);
+    }
     
     // todo: need a stop running analysis method
     public void RemoveCachedStateByScanId(Guid scanId)

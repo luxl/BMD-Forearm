@@ -12,13 +12,11 @@ public class ServerEventsHub: Hub
 {
     public override Task OnConnectedAsync()
     {
-        Console.WriteLine("event hub connected");
         return base.OnConnectedAsync();
     }
 
     public override Task OnDisconnectedAsync(Exception? exception)
     {
-        Console.WriteLine("event hub disconnected");
         return base.OnDisconnectedAsync(exception);
     }
 }

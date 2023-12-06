@@ -638,7 +638,7 @@ export const OrthostaticSpineResultSchema = z
     AnalysisId: z.string().uuid(),
     BoneDensity: OrthSpinBoneDensity,
     AHA: OrthSpinAHA,
-    IgnoredSpines: z.array(SpineLabelSchema).optional(),
+    IgnoredSpines: z.array(SpineLabelSchema).optional().nullable(),
     Infor: Infor,
   })
   .extend(_BaseResult.shape)
