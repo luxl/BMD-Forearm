@@ -523,6 +523,8 @@ export const TileComponent = ({
   useSubscription(entityEvent$, {
     next: (r) => {
       if (!!r.operationOn) {
+
+
         setTools2((ts) => {
           const v = { ...ts, [r.operationOn!.id]: r.operationOn! }
           if (r.tag === "mouseup" || r.tag === "mouseleave") {
@@ -531,6 +533,7 @@ export const TileComponent = ({
 
           return v
         })
+        // setCurrentRoi(r => r)
         setCurrentTool(r.operationOn)
       }
       if (r.cancelOn) {

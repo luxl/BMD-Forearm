@@ -45,9 +45,6 @@ type RoiFullBodyOtherZone =
   | "rightForearmMove"
   | "rightForearmPoint1"
   | "rightForearmPoint2"
-  // | "rightLimbMove"
-  // | "rightLimbPoint1"
-  // | "rightLimbPoint2"
   | "leftSpineMove"
   | "leftSpinePoint1"
   | "leftSpinePoint2"
@@ -105,22 +102,27 @@ export class RoiFullBody extends Entity2d {
       zone: string,
       point1: vec2,
       point2: vec2,
+      group: string[] = [],
     ): BaseModelResult[] => {
       return [
         {
           model: new Point(point1),
           zone: zone + "Point1",
           isHiden: shown,
+          group: [zone + "Point1", zone + "Point2", zone + "Move", ...group],
         },
         {
           model: new Point(point2),
           zone: zone + "Point2",
           isHiden: shown,
+          group: [zone + "Point1", zone + "Point2", zone + "Move", ...group],
         },
+
         {
           model: new Line(point1, point2),
           zone: zone + "Move",
           isHiden: shown,
+          group: [zone + "Point1", zone + "Point2", zone + "Move", ...group],
         },
       ]
     }
@@ -133,6 +135,7 @@ export class RoiFullBody extends Entity2d {
         ),
         zone: "head",
         isHiden: shown,
+        group: ["head"],
       },
       {
         model: new Line(
@@ -141,6 +144,7 @@ export class RoiFullBody extends Entity2d {
         ),
         zone: "upperFemur",
         isHiden: shown,
+        group: ["upperFemur"],
       },
 
       ...toMovePoint12(
@@ -225,7 +229,10 @@ export class RoiFullBody extends Entity2d {
         ...rotateModels,
         ...moveModels.map((m) => ({ ...m, zone: "none" })),
       ])
-      .with("shown", () => [...shownModels])
+      .with("shown", () => [
+        ...shownModels,
+        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+      ])
       .exhaustive()
   }
 
