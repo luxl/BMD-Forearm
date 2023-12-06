@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -105,8 +106,8 @@ public class AnalysisCmdRunner
     private readonly ILogger<AnalysisCmdRunner> _logger;
     private readonly IServiceProvider _serviceProvider;
     private readonly string _workRootDir = Path.GetTempPath();
-    private readonly Dictionary<Guid, AysPatientInfo> _patientCache = new(); // key is patientId
-    private readonly Dictionary<Guid, AysScanInfo> _scanCache = new(); // key is scanId
+    private readonly ConcurrentDictionary<Guid, AysPatientInfo> _patientCache = new(); // key is patientId
+    private readonly ConcurrentDictionary<Guid, AysScanInfo> _scanCache = new(); // key is scanId
     private readonly LRUCache<string, BmdTChartResult> _bmdTResultCache = new(20); // key is {patientId}-{scanType}
     
     public AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<AnalysisCmdRunner> logger)

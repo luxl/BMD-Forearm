@@ -54,6 +54,7 @@ public record OrthostaticSpineAysResult : IAnalysisResult
     public BmdTChartResult? BmdTChartResult { get; init; }
     public OrthSpinBoneDensity BoneDensity { get; init; }
     public OrthSpinAHA AHA { get; init; }
+    public string[]? IgnoredSpines { get; init; }
     public Infor Infor { get; init; }
 }
 
