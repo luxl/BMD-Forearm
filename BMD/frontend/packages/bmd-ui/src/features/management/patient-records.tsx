@@ -1,4 +1,5 @@
 import { filter as doFilter, F as f$ } from "@api/db-filter"
+import { dicomApiClient } from "@api/dicom-api"
 import { studyApiClient } from "@api/study-api"
 import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
 import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
@@ -384,6 +385,11 @@ export const PatientRecords: FC<{}> = () => {
         need: "studyId",
         url: "/report",
       },
+      {
+        label: "导出文件",
+        need: "studyId",
+        url: "/export",
+      },
     ],
     [selectedPatientIds],
   )
@@ -420,6 +426,11 @@ export const PatientRecords: FC<{}> = () => {
                           ? false
                           : true,
                       )
+                      .with("/export", () =>
+                        selectedPatientIds && selectedPatientIds?.study_id
+                          ? false
+                          : true,
+                      )
                       .otherwise(() => false)
                   })}
                 onClick={() => {
@@ -442,6 +453,13 @@ export const PatientRecords: FC<{}> = () => {
                           "/protocol/" +
                           selectedPatientIds?.protocol_id
                         setLocation(path)
+                      })
+                      .with("/export", () => {
+                        const studyId = selectedPatientIds?.study_id
+                        if (!studyId) return
+                        const path = "/api/Dicom/study/" + studyId
+                        window.location.href = path
+                        message.success("导出成功")
                       })
                       .otherwise(() => {
                         const path = v.url + "/" + selectedPatientIds?.study_id

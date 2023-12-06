@@ -1,4 +1,4 @@
-import { mat3, vec2, vec4 } from "gl-matrix"
+import { mat3, vec2, vec3, vec4 } from "gl-matrix"
 import { P, match } from "ts-pattern"
 import { Point } from "../geometry2d/point"
 import { Line } from "../geometry2d/line"
@@ -27,6 +27,7 @@ import {
 import { optic } from "optics-ts"
 import { fourPointsToBox, vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
 import { Tuple19 } from "../base"
+import { follow, inRange, move, xFollow, yFollow } from "../common"
 
 type RoiFullBodyOtherZone =
   | "head"
@@ -40,9 +41,12 @@ type RoiFullBodyOtherZone =
   | "leftForearmMove"
   | "leftForearmPoint1"
   | "leftForearmPoint2"
-  | "rightLimbMove"
-  | "rightLimbPoint1"
-  | "rightLimbPoint2"
+  | "rightForearmMove"
+  | "rightForearmPoint1"
+  | "rightForearmPoint2"
+  // | "rightLimbMove"
+  // | "rightLimbPoint1"
+  // | "rightLimbPoint2"
   | "leftSpineMove"
   | "leftSpinePoint1"
   | "leftSpinePoint2"
@@ -155,9 +159,9 @@ export class RoiFullBody extends Entity2d {
         this.base.vertices[this.base.leftForearm[1]]!,
       ),
       ...toMovePoint12(
-        "rightLimb",
-        this.base.vertices[this.base.rightLimb[0]]!,
-        this.base.vertices[this.base.rightLimb[1]]!,
+        "rightForearm",
+        this.base.vertices[this.base.rightForearm[0]]!,
+        this.base.vertices[this.base.rightForearm[1]]!,
       ),
       ...toMovePoint12(
         "leftSpine",
@@ -266,18 +270,15 @@ export class RoiFullBody extends Entity2d {
     }
     const yDelta = vec2.fromValues(0, delta[1])
     const xDelta = vec2.fromValues(delta[0], 0)
-    const move = (d: vec2) => (p: vec2) => vec2.add(vec2.create(), p, d)
-    const xMove = move(xDelta)
-    const yMove = move(yDelta)
 
-    const xFollow = (current: vec2) => (p: vec2) =>
-      vec2.fromValues(current[0], p[1])
 
-    const yFollow = (current: vec2) => (p: vec2) =>
-      vec2.fromValues(p[0], current[1])
-    const follow = (current: vec2) => (p: vec2) => current
-    const inRange = (range: [number, number]) => (n: number) =>
-      Math.max(range[0], Math.min(range[1], n))
+      const xMove = move(xDelta)
+      const yMove = move(yDelta)
+  
+
+    const lineCross = (line1: [vec2, vec2], line2: [vec2, vec2]) => {
+
+    }
 
     const update =
       (indices: number[]) =>
@@ -366,94 +367,300 @@ export class RoiFullBody extends Entity2d {
           return vec2.fromValues(Math.max(p[0], xMin), p[1])
         })
       })
-
-      // .with("leftForearmPoint1", () => {
-      //   return update([this.base.leftForearm[0]])(xMove)((p: vec2) => {
-      //     const xMin = this.base.vertices[10][0]
-      //     return vec2.fromValues(Math.max(p[0], xMin), p[1])
-      //   })
-      // })
+      .with("leftForearmPoint1", () => {
+        return update([this.base.leftForearm[1]])(follow(current))(
+          (p: vec2) => {
+            const xMin = this.base.vertices[3][0]
+            const yMin = this.base.vertices[0][1]
+            const yMax = this.base.vertices[7][1]
+            return vec2.fromValues(
+              Math.max(p[0], xMin),
+              inRange([yMin, yMax])(p[1]),
+            )
+          },
+        )
+      })
       .with("leftForearmPoint2", () => {
-        return update([this.base.leftForearm[0]])(xMove)((p: vec2) => {
+        return update([this.base.leftForearm[1]])(xMove)((p: vec2) => {
           const xMin = this.base.vertices[10][0]
           return vec2.fromValues(Math.max(p[0], xMin), p[1])
         })
       })
 
+      .with("rightForearmMove", () => {
+        return update(this.base.rightForearm)(xMove)((p: vec2) => {
+          const xMax = this.base.vertices[8][0]
+          return vec2.fromValues(Math.min(p[0], xMax), p[1])
+        })
+      })
+      .with("rightForearmPoint1", () => {
+        return update([this.base.rightForearm[1]])(follow(current))(
+          (p: vec2) => {
+            const xMax = this.base.vertices[1][0]
+            const yMin = this.base.vertices[0][1]
+            const yMax = this.base.vertices[7][1]
+            return vec2.fromValues(
+              Math.min(p[0], xMax),
+              inRange([yMin, yMax])(p[1]),
+            )
+          },
+        )
+      })
+      .with("rightForearmPoint2", () => {
+        return update([this.base.rightForearm[1]])(xMove)((p: vec2) => {
+          const xMax = this.base.vertices[8][0]
+          return vec2.fromValues(Math.min(p[0], xMax), p[1])
+        })
+      })
+      .with("leftSpineMove", () => {
+        return update(this.base.leftSpine)(xMove)((p: vec2) => {
+          const xMax = Math.min(
+            this.base.vertices[4][0],
+            this.base.vertices[6][0],
+            this.base.vertices[11][0],
+          )
+          const xMin = Math.max(
+            this.base.vertices[2][0],
+            this.base.vertices[9][0],
+          )
+          return vec2.fromValues(inRange([xMin + 1, xMax - 1])(p[0]), p[1])
+        })
+      })
+      .with("leftSpinePoint1", () => {
+        return update([this.base.leftSpine[0]])(xMove)((p: vec2) => {
+          const xMin = this.base.vertices[2][0]
+          const xMax = this.base.vertices[4][0]
+          return vec2.fromValues(inRange([xMin, xMax])(p[0]), p[1])
+        })
+      })
+      .with("leftSpinePoint2", () => {
+        return update([this.base.leftSpine[1]])(xMove)((p: vec2) => {
+          const xMin = this.base.vertices[9][0]
+          const xMax = this.base.vertices[11][0]
+          return vec2.fromValues(inRange([xMin, xMax])(p[0]), p[1])
+        })
+      })
+
+      .with("rightSpineMove", () => {
+        return update(this.base.rightSpine)(xMove)((p: vec2) => {
+          const xMin = Math.max(
+            this.base.vertices[0][0],
+            this.base.vertices[5][0],
+            this.base.vertices[7][0],
+          )
+          const xMax = Math.min(
+            this.base.vertices[2][0],
+            this.base.vertices[9][0],
+          )
+          return vec2.fromValues(inRange([xMin + 1, xMax - 1])(p[0]), p[1])
+        })
+      })
+      .with("rightSpinePoint1", () => {
+        return update([this.base.rightSpine[0]])(xMove)((p: vec2) => {
+          const xMin = this.base.vertices[0][0]
+          const xMax = this.base.vertices[2][0]
+          return vec2.fromValues(inRange([xMin, xMax])(p[0]), p[1])
+        })
+      })
+      .with("rightSpinePoint2", () => {
+        return update([this.base.rightSpine[1]])(xMove)((p: vec2) => {
+          const xMin = this.base.vertices[7][0]
+          const xMax = this.base.vertices[9][0]
+          return vec2.fromValues(inRange([xMin, xMax])(p[0]), p[1])
+        })
+      })
+
       .with("leftFemurMove", () => {
-        return updateVertices(this.base.leftFemur)
+        return update(this.base.leftFemur)(xMove)((p: vec2) => {
+          const xMin = this.base.vertices[10][0]
+          return vec2.fromValues(Math.max(p[0], xMin), p[1])
+        })
       })
       .with("leftFemurPoint1", () => {
-        return updateVertices([this.base.leftFemur[0]])
+        return update([this.base.leftFemur[0]])(xMove)((p: vec2) => {
+          const xMin = this.base.vertices[10][0]
+          return vec2.fromValues(Math.max(p[0], xMin), p[1])
+        })
       })
       .with("leftFemurPoint2", () => {
-        return updateVertices([this.base.leftFemur[1]])
+        return update([this.base.leftFemur[1]])(move(delta))((p: vec2) => {
+          const yMin = this.base.vertices[9][1]
+          const xMin = Math.max(
+            this.base.vertices[7][0],
+            this.base.vertices[12][0],
+            this.base.vertices[15][0],
+          )
+          const xMax = Math.min(
+            this.base.vertices[11][0],
+            this.base.vertices[14][0],
+            this.base.vertices[17][0],
+          )
+          return vec2.fromValues(
+            inRange([xMin, xMax])(p[0]),
+            Math.max(yMin, p[1]),
+          )
+        })
       })
 
       .with("rightFemurMove", () => {
-        return updateVertices(this.base.rightFemur)
+        return update(this.base.rightFemur)(xMove)((p: vec2) => {
+          const xMax = this.base.vertices[8][0]
+          return vec2.fromValues(Math.min(p[0], xMax), p[1])
+        })
       })
       .with("rightFemurPoint1", () => {
-        return updateVertices([this.base.rightFemur[0]])
+        return update([this.base.rightFemur[0]])(xMove)((p: vec2) => {
+          const xMax = this.base.vertices[8][0]
+          return vec2.fromValues(Math.min(p[0], xMax), p[1])
+        })
       })
       .with("rightFemurPoint2", () => {
-        return updateVertices([this.base.rightFemur[1]])
+        return update([this.base.rightFemur[1]])(move(delta))((p: vec2) => {
+          const yMin = this.base.vertices[9][1]
+          const xMin = Math.max(
+            this.base.vertices[7][0],
+            this.base.vertices[12][0],
+            this.base.vertices[15][0],
+          )
+          const xMax = Math.min(
+            this.base.vertices[11][0],
+            this.base.vertices[14][0],
+            this.base.vertices[17][0],
+          )
+          return vec2.fromValues(
+            inRange([xMin, xMax])(p[0]),
+            Math.max(yMin, p[1]),
+          )
+        })
       })
 
-      .with("leftThighLine1Move", () => {
-        return updateVertices([this.base.leftThigh[0], this.base.leftThigh[1]])
+      .with(P.union("leftThighLine1Move", "leftThighLine2Move"), () => {
+        return update(this.base.leftThigh)(xMove)((p: vec2) => {
+          const xMin = this.base.vertices[10][0]
+          return vec2.fromValues(Math.max(xMin, p[0]), p[1])
+        })
+        // return updateVertices(this.base.leftThigh)
       })
       .with("leftThighLine1Point1", () => {
-        return updateVertices([this.base.leftThigh[0]])
+        return update([this.base.leftThigh[0]])(xMove)((p: vec2) => {
+          const xMin = this.base.vertices[10][0]
+          return vec2.fromValues(Math.max(xMin, p[0]), p[1])
+        })
+        // return updateVertices([this.base.leftThigh[0]])
       })
       .with("leftThighLine1Point2", () => {
-        return updateVertices([this.base.leftThigh[1]])
+        return update([this.base.leftThigh[1]])(follow(current))((p: vec2) => {
+          const xMin = Math.min(
+            this.base.vertices[10][0],
+            this.base.vertices[13][0],
+            this.base.vertices[16][0],
+          )
+          const yMin = this.base.vertices[9][1]
+          const yMax = this.base.vertices[17][1]
+          return vec2.fromValues(
+            Math.max(xMin, p[0]),
+            inRange([yMin, yMax])(p[1]),
+          )
+        })
       })
 
-      .with("leftThighLine2Move", () => {
-        return updateVertices([this.base.leftThigh[1], this.base.leftThigh[2]])
-      })
       .with("leftThighLine2Point1", () => {
-        return updateVertices([this.base.leftThigh[1]])
+        return update([this.base.leftThigh[1]])(follow(current))((p: vec2) => {
+          const xMin = Math.min(
+            this.base.vertices[10][0],
+            this.base.vertices[13][0],
+            this.base.vertices[16][0],
+          )
+          const yMin = this.base.vertices[9][1]
+          const yMax = this.base.vertices[17][1]
+          return vec2.fromValues(
+            Math.max(xMin, p[0]),
+            inRange([yMin, yMax])(p[1]),
+          )
+        })
       })
       .with("leftThighLine2Point2", () => {
-        return updateVertices([this.base.leftThigh[2]])
+        return update([this.base.leftThigh[2]])(xMove)((p: vec2) => {
+          const xMin = this.base.vertices[16][0]
+          return vec2.fromValues(Math.max(xMin, p[0]), p[1])
+        })
+        // return updateVertices([this.base.leftThigh[2]])
       })
 
-      .with("rightThighLine1Move", () => {
-        return updateVertices([
-          this.base.rightThigh[0],
-          this.base.rightThigh[1],
-        ])
+      .with(P.union("rightThighLine1Move", "rightThighLine2Move"), () => {
+        return update(this.base.rightThigh)(xMove)((p: vec2) => {
+          const xMax = this.base.vertices[8][0]
+          return vec2.fromValues(Math.min(xMax, p[0]), p[1])
+        })
       })
       .with("rightThighLine1Point1", () => {
-        return updateVertices([this.base.rightThigh[0]])
+        return update([this.base.rightThigh[0]])(xMove)((p: vec2) => {
+          const xMax = this.base.vertices[8][0]
+          return vec2.fromValues(Math.min(xMax, p[0]), p[1])
+        })
       })
-      .with("rightThighLine1Point2", () => {
-        return updateVertices([this.base.rightThigh[1]])
-      })
-
-      .with("rightThighLine2Move", () => {
-        return updateVertices([
-          this.base.rightThigh[1],
-          this.base.rightThigh[2],
-        ])
-      })
-      .with("rightThighLine2Point1", () => {
-        return updateVertices([this.base.rightThigh[1]])
+      .with(P.union("rightThighLine1Point2", "rightThighLine2Point1"), () => {
+        return update([this.base.rightThigh[1]])(follow(current))((p: vec2) => {
+          const xMax = Math.min(
+            this.base.vertices[8][0],
+            this.base.vertices[13][0],
+            this.base.vertices[16][0],
+          )
+          const yMin = this.base.vertices[7][1]
+          const yMax = this.base.vertices[15][1]
+          return vec2.fromValues(
+            Math.min(p[0], xMax),
+            inRange([yMin, yMax])(p[1]),
+          )
+        })
       })
       .with("rightThighLine2Point2", () => {
-        return updateVertices([this.base.rightThigh[2]])
+        return update([this.base.rightThigh[2]])(xMove)((p: vec2) => {
+          const xMax = this.base.vertices[16][0]
+          return vec2.fromValues(Math.min(xMax, p[0]), p[1])
+        })
       })
 
       .with("middleThighMove", () => {
-        return updateVertices(this.base.middleThigh)
+        return update(this.base.middleThigh)(xMove)((p: vec2) => {
+          const xMin = Math.max(
+            this.base.vertices[7][0],
+            this.base.vertices[12][0],
+            this.base.vertices[15][0],
+          )
+          const xMax = Math.min(
+            this.base.vertices[11][0],
+            this.base.vertices[14][0],
+            this.base.vertices[17][0],
+          )
+          return vec2.fromValues(inRange([xMin, xMax])(p[0]), p[1])
+        })
       })
       .with("middleThighPoint1", () => {
-        return updateVertices([this.base.middleThigh[0]])
+        return update([this.base.middleThigh[0]])(move(delta))((p: vec2) => {
+          const yMin = this.base.vertices[9][1]
+          const xMin = Math.max(
+            this.base.vertices[7][0],
+            this.base.vertices[12][0],
+            this.base.vertices[15][0],
+          )
+          const xMax = Math.min(
+            this.base.vertices[11][0],
+            this.base.vertices[14][0],
+            this.base.vertices[17][0],
+          )
+          return vec2.fromValues(
+            inRange([xMin, xMax])(p[0]),
+            Math.max(yMin, p[1]),
+          )
+        })
       })
       .with("middleThighPoint2", () => {
-        return updateVertices([this.base.middleThigh[1]])
+        return update([this.base.middleThigh[1]])(xMove)((p: vec2) => {
+          const xMin = this.base.vertices[15][0]
+          const xMax = this.base.vertices[17][0]
+          return vec2.fromValues(inRange([xMin, xMax])(p[0]), p[1])
+        })
       })
 
       .with("move", () => this.editOnMoveOnMove(drag))
