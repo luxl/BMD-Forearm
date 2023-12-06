@@ -192,11 +192,11 @@ public class Kev351dwDataSaver: IRawDataSaver
         using var rgw = writer.CreateRowGroup(); // rowGroupWriter need to be disposed when row-group is done
         var frames = oneRowData.Select(RawImageData2FrameData).ToArray();
         
-        // repeat-level, one frame has 64 pixels, so it should be 0 at the times of 64.
+        // repeat-level, one frame has 128 pixels, so it should be 0 at the times of 128.
         var r = frames.SelectMany(f => f.Pixels.Select(p => 1)).ToArray();
         for (int i = 0; i < frames.Length; i++)
         {
-            r[64 * i] = 0;
+            r[128 * i] = 0;
         }
         await rgw.WriteColumnAsync(new DataColumn(
             _timeField,
