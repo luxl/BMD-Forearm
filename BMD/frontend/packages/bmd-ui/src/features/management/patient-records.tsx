@@ -427,9 +427,7 @@ export const PatientRecords: FC<{}> = () => {
                           : true,
                       )
                       .with("/export", () =>
-                        selectedPatientIds &&
-                        selectedPatientIds?.study_id &&
-                        selectedPatientIds?.isAnalysed === true
+                        selectedPatientIds && selectedPatientIds?.study_id
                           ? false
                           : true,
                       )
