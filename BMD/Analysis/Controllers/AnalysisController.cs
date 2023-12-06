@@ -107,6 +107,7 @@ public class AnalysisController: ControllerBase
                     select new {imageMask.MaskId, shape} 
                 where scanResult.Id == scanId
                 select new { Result = analysisResult.Result, ImageId = image.Id, ImageRoi = roi.SingleOrDefault(), Mask = mask.SingleOrDefault() };
+            var x = await query.ToArrayAsync(token);
             var result = await query.SingleAsync(token);
 
             // not all analysis has mask, and we can not throw exception here
@@ -160,11 +161,6 @@ public class AnalysisController: ControllerBase
         
         // return null if both not found
         await MessagePackSerializer.SerializeAsync(typeof(IAnalysisState), Response.Body, null,MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
-        return;
-        serializer.Serialize(writer, null);
-        await writer.FlushAsync();  // must contain this code, or nothing will be written to stream
-        stream.Position = 0;
-        await stream.CopyToAsync(Response.Body);
     }
     
     // 开始全部分析
@@ -224,6 +220,9 @@ public class AnalysisController: ControllerBase
     [HttpPost("{analysisId:guid}/scan/{scanId:guid}/operator/{operatorId:guid}/save")]
     public async Task SaveAnalysisResult(Guid analysisId, Guid scanId, Guid operatorId, CancellationToken token)
     {
+        //delete cached analysis state, because user may modify the result, if we only update DB,
+        // the cache will be inconsistent with db, so we just delete the cache
+        _analysisScheduler.DeleteAnalysisStateByScanId(scanId);
         try
         {
             // await _db.BeginTransactionAsync(token);
@@ -262,23 +261,38 @@ public class AnalysisController: ControllerBase
                 var storeDir = new DirectoryInfo(storePath);
                 
                 Console.WriteLine($"mask id: {maskImage.Id}");
-                // delete previous mask first
-                var hasPreviousMask = await _db.Image.ImageMasks.AnyAsync(m => m.MaskId == saveReq.ImageMask.MaskId, token);
-                if (hasPreviousMask)
+                // delete previous mask first, one image id can only have one mask!!!
+                var prevImageMask = await _db.Image.ImageMasks.Where(v => v.ImageId == imageId).ToArrayAsync(token);
+                var imageManager = LocalStorage.Image.storageManager(
+                    new IStorage.StorageManagerEnvironment(dB: _db, storageDirectory: storeDir));
+                foreach (var imageMask in prevImageMask)
                 {
-                    Console.WriteLine("has previous mask");
                     try
                     {
-                         var imageManager = LocalStorage.Image.storageManager(
-                            new IStorage.StorageManagerEnvironment(dB: _db, storageDirectory: storeDir));
-                         await imageManager.Delete.DeleteByIdAsync(saveReq.ImageMask.MaskId, token);
+                        await imageManager.Delete.DeleteByIdAsync(imageMask.MaskId, token);
                     }
                     catch (Exception e)
                     {
-                        _logger.LogWarning("delete previous mask error");
+                        _logger.LogWarning("delete previous mask error: {}", e);
                     }
-                    Console.WriteLine("previous mask deleted");
                 }
+                
+                // var hasPreviousMask = await _db.Image.ImageMasks.AnyAsync(m => m.MaskId == saveReq.ImageMask.MaskId, token);
+                // if (hasPreviousMask)
+                // {
+                //     Console.WriteLine("has previous mask");
+                //     try
+                //     {
+                //          var imageManager = LocalStorage.Image.storageManager(
+                //             new IStorage.StorageManagerEnvironment(dB: _db, storageDirectory: storeDir));
+                //          await imageManager.Delete.DeleteByIdAsync(saveReq.ImageMask.MaskId, token);
+                //     }
+                //     catch (Exception e)
+                //     {
+                //         _logger.LogWarning("delete previous mask error");
+                //     }
+                //     Console.WriteLine("previous mask deleted");
+                // }
                 
                 var localStorage = new LocalStorage.LocalStorage(
                     new(
@@ -351,6 +365,8 @@ public class AnalysisController: ControllerBase
                 Result = rJson
             }, token);
             
+            //if scan id already exist, delete old analysis and then add new one
+            await _db.Analysis.ScanAnalyses.Where(sa => sa.ScanId == scanId).DeleteAsync(token);
             await _db.Analysis.ScanAnalyses.InsertOrUpdateAsync(() => new AnalysisSchema.ScanAnalysis
             {
                 AnalysisId = analysisId,
