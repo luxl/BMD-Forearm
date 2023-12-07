@@ -561,10 +561,10 @@ export const TileComponent = ({
         if (image?.meta) {
           console.log()
 
-          setCurrentRoi({
+          setCurrentRoi((c) => ({
             ImageRoi: entityToRoi(r.operationOn! as EntityRoi, image.meta),
             EditState: "changed",
-          })
+          }))
           // setRoi((rs) => {
           //   return {
           //     ...rs,

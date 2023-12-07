@@ -31,6 +31,7 @@ import {
   MaskAtom,
   ResultAtom,
   RoiAtom,
+  SetCurrentMaskStateAtom,
   UndoRedoAtom,
 } from "@atoms/analysis/analysis-atom"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
@@ -44,7 +45,7 @@ import { A, AO, D, O, S, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/analysis/roi-tools.module.scss"
 import { Button, Popconfirm, Radio, Slider, message, Modal } from "antd"
 import csn from "classnames"
-import { useAtom, useAtomValue } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import React, { FC, useEffect, useMemo, useRef, useState } from "react"
 import { concat, concatAll, from } from "rxjs"
 import { P, match } from "ts-pattern"
@@ -67,8 +68,11 @@ export const RoiTools: FC<{
   const [undoRedoState, setUndoRedoState] = useAtom(UndoRedoAtom)
 
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
-  const currentRoi = useAtomValue(CurrentRoiAtom)
+
+  const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
+  const setCurrentMaskState = useSetAtom(SetCurrentMaskStateAtom)
+
   const currentAysState = useAtomValue(CurrentAysStateAtom)
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
@@ -180,6 +184,9 @@ export const RoiTools: FC<{
     setParam()
       .then(() => {
         // console.log("提交参数成功")
+        setCurrentRoi((r) => (r ? { ...r, EditState: "updated" } : r))
+
+        setCurrentMaskState("updated")
       })
       .catch((err) => {
         message.destroy("renal-analyzing")
