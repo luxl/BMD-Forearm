@@ -101,7 +101,14 @@ import { Entity2d, EntityName, EntityOperationMode } from "./tool/entity2d"
 import { toGeometry2 } from "./tool/geometry"
 import { vec2ToFloat32 } from "./geometry2d/utils"
 import { createContiuouseDrag, createSingleDrag } from "./geometry2d/drag"
-import { roiToEntity, world2ToWorld3, world3ToWorld2 } from "./tool/roi"
+import {
+  EntityRoi,
+  entityToRoi,
+  roiToEntity,
+  world2ToWorld3,
+  world3ToWorld2,
+} from "./tool/roi"
+import { ImageRoi } from "@schema/analysis/analysis-roi-schema"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -322,6 +329,10 @@ export const TileComponent = ({
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
   const [mouseOnHotzone, setMouseOnHotzone] = useState<string>("none")
 
+  // useEffect(() => {
+
+  // }, [])
+
   useEffect(() => {
     setTools2({})
     O.fold(
@@ -338,8 +349,8 @@ export const TileComponent = ({
   }, [currentRoi, image])
 
   useEffect(() => {
-    console.log("roi", roi, currentRoi)
-  }, [roi, currentRoi])
+    console.log("roi", roi, currentRoi, tileEnableOptions.composition)
+  }, [roi, currentRoi, tileEnableOptions])
 
   // useEffect(() => {
   //   setTools2({
@@ -495,12 +506,20 @@ export const TileComponent = ({
 
   const [dragName, setDragName] = useState(EntityName.roiDemo)
   const dragName$ = useObservable(pluckFirst, [dragName])
+  const enableOptions$ = useObservable(pluckFirst, [tileEnableOptions])
 
   const entityEvent$ = useObservable(
     (input$) =>
       input$.pipe(
         switchMap(
-          ([singleDrag$, continuousDrag$, tools2$, gl, mouseEmpowerment$]) =>
+          ([
+            singleDrag$,
+            continuousDrag$,
+            tools2$,
+            gl,
+            mouseEmpowerment$,
+            enableOptions$,
+          ]) =>
             gl
               ? editEntities$(
                   tools2$,
@@ -508,11 +527,19 @@ export const TileComponent = ({
                   singleDrag$,
                   continuousDrag$,
                   mouseEmpowerment$,
+                  enableOptions$,
                 )
               : EMPTY,
         ),
       ),
-    [dragWorld2$, continuousDrag$, tools2$, gl, mouseEmpowerment$],
+    [
+      dragWorld2$,
+      continuousDrag$,
+      tools2$,
+      gl,
+      mouseEmpowerment$,
+      enableOptions$,
+    ],
   )
 
   // useEffect(() => {
@@ -523,15 +550,33 @@ export const TileComponent = ({
   useSubscription(entityEvent$, {
     next: (r) => {
       if (!!r.operationOn) {
-        setTools2((ts) => {
-          const v = { ...ts, [r.operationOn!.id]: r.operationOn! }
-          if (r.tag === "mouseup" || r.tag === "mouseleave") {
-            roiStateHistory.setValue(v)
-          }
+        // setTools2((ts) => {
+        //   const v = { ...ts, [r.operationOn!.id]: r.operationOn! }
+        //   if (r.tag === "mouseup" || r.tag === "mouseleave") {
+        //     roiStateHistory.setValue(v)
+        //   }
 
-          return v
-        })
-        setCurrentTool(r.operationOn)
+        //   return v
+        // })
+        if (image?.meta) {
+          console.log()
+
+          setCurrentRoi({
+            ImageRoi: entityToRoi(r.operationOn! as EntityRoi, image.meta),
+            EditState: "changed",
+          })
+          // setRoi((rs) => {
+          //   return {
+          //     ...rs,
+          //     [r.operationOn!.id]: {
+          //       ImageRoi: entityToRoi(r.operationOn! as EntityRoi, image.meta),
+          //       EditState: "changed",
+          //     },
+          //   }
+          // })
+        }
+
+        // setCurrentTool(r.operationOn)
       }
       if (r.cancelOn) {
         setTools2((ts) => {
@@ -548,6 +593,7 @@ export const TileComponent = ({
           return v
         })
       }
+
       currZone !== r.hotZone && setCurrZone(r.hotZone)
     },
     error: (e) => {
@@ -681,6 +727,7 @@ export const TileComponent = ({
   const maskTexture = useMemo(() => {
     if (gl && image && mask) {
       // console.log("mak", mask)
+      const x = mask.find((x) => x === 2.0)
       return {
         meta: image.meta,
         texture: texture(
@@ -1162,60 +1209,62 @@ export const TileComponent = ({
               : "move"
             : "shown"
 
-          model.baseModels(operationMode).forEach((m) => {
-            const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
-            const pArray = vec2ToFloat32(points, world2ToWorld3)
+          model
+            .baseModels(tileEnableOptions.composition ? "shown" : operationMode)
+            .forEach((m) => {
+              const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
+              const pArray = vec2ToFloat32(points, world2ToWorld3)
 
-            // 高亮当前操作的model
-            const isHighlight =
-              operationMode !== "shown" &&
-              m.group?.includes(currZone) &&
-              currZone !== "none"
+              // 高亮当前操作的model
+              const isHighlight =
+                operationMode !== "shown" &&
+                m.group?.includes(currZone) &&
+                currZone !== "none"
 
-            fovDraw.draw(
-              t,
-              camera,
-              pArray,
-              isHighlight ? vec4.fromValues(149, 222, 100, 1) : color,
-            )
-            // .forEach((m) => {
-            //   const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
+              fovDraw.draw(
+                t,
+                camera,
+                pArray,
+                isHighlight ? vec4.fromValues(149, 222, 100, 1) : color,
+              )
+              // .forEach((m) => {
+              //   const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
 
-            // function mergeFloat32Arrays(
-            //   arr1: Float32Array,
-            //   arr2: Float32Array,
-            // ): Float32Array {
-            //   const mergedArray = new Float32Array(arr1.length + arr2.length)
-            //   mergedArray.set(arr1, 0)
-            //   mergedArray.set(arr2, arr1.length)
-            //   return mergedArray
-            // }
-            // const a = model
-            //   .baseModels(
-            //     isMouseOnRoi(mouseEmpowerment)
-            //       ? mouseEmpowerment === "rotate"
-            //         ? "rotate"
-            //         : "move"
-            //       : "shown",
-            //   )
-            //   .map((cur) => {
-            //     const points = toGeometry2(
-            //       cur.model,
-            //       model.modelMatrix,
-            //       cur.isHiden,
-            //     )
-            //     const pArray = vec2ToFloat32(points, world2ToWorld3)
-            //     return pArray
-            //   })
-            // const l = a.reduce((acc, cur) => acc + cur.length, 0)
-            // const pointsToDraw = new Float32Array(l)
+              // function mergeFloat32Arrays(
+              //   arr1: Float32Array,
+              //   arr2: Float32Array,
+              // ): Float32Array {
+              //   const mergedArray = new Float32Array(arr1.length + arr2.length)
+              //   mergedArray.set(arr1, 0)
+              //   mergedArray.set(arr2, arr1.length)
+              //   return mergedArray
+              // }
+              // const a = model
+              //   .baseModels(
+              //     isMouseOnRoi(mouseEmpowerment)
+              //       ? mouseEmpowerment === "rotate"
+              //         ? "rotate"
+              //         : "move"
+              //       : "shown",
+              //   )
+              //   .map((cur) => {
+              //     const points = toGeometry2(
+              //       cur.model,
+              //       model.modelMatrix,
+              //       cur.isHiden,
+              //     )
+              //     const pArray = vec2ToFloat32(points, world2ToWorld3)
+              //     return pArray
+              //   })
+              // const l = a.reduce((acc, cur) => acc + cur.length, 0)
+              // const pointsToDraw = new Float32Array(l)
 
-            // let i = 0
-            // a.forEach((m) => {
-            //   pointsToDraw.set(m, i)
-            //   i = i + m.length
-            // })
-          })
+              // let i = 0
+              // a.forEach((m) => {
+              //   pointsToDraw.set(m, i)
+              //   i = i + m.length
+              // })
+            })
         })
       }
     }

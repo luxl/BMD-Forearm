@@ -30,7 +30,7 @@ export const orientation = (p: vec2, q: vec2, r: vec2) => {
   return value > 0 ? 1 : 2 // clock wise or counterclock wise
 }
 
-export const doIntersect = (p1: vec2, p2: vec2, q1: vec2, q2: vec2) => {
+export const doIntersect = (p1: vec2, q1: vec2, p2: vec2, q2: vec2) => {
   const o1 = orientation(p1, q1, p2)
   const o2 = orientation(p1, q1, q2)
   const o3 = orientation(p2, q2, p1)
@@ -55,3 +55,8 @@ export const doIntersect = (p1: vec2, p2: vec2, q1: vec2, q2: vec2) => {
 
   return false // Doesn't fall in any of the above cases
 }
+
+export const lineIntersectLines = (
+  source: [vec2, vec2],
+  lines: [vec2, vec2][],
+) => {}

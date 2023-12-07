@@ -44,6 +44,7 @@ export type EntityRoi =
   | RoiOrthostatic
   | RoiRightFemur
   | RoiOrthopedicHip
+  | RoiFullBody
 
 export const world2ToWorld3 = (w2: vec2) => vec3.fromValues(w2[0], 800, w2[1])
 export const world3ToWorld2 = (w3: vec3) => vec2.fromValues(w3[0], w3[2])
@@ -126,6 +127,7 @@ const toRect = (
   R3: { X: points[2][0], Y: points[2][1] },
   R4: { X: points[3][0], Y: points[3][1] },
 })
+
 export const boxAndModelMatrixToPoints = (
   box: Box,
   modelMatrix: mat3,
@@ -175,8 +177,8 @@ export const roiToEntity = (roi: ImageRoi, meta: ImageMeta): Entity2d => {
 // .with({ Kind: "right-femur-roi" }, (r) => {})
 // .with({ Kind: "small-animal-roi" }, (r) => {})
 // .exhaustive()
-export const entityToRoi = (entity: EntityRoi, meta: ImageMeta) => {
-  match(entity)
+export const entityToRoi = (entity: EntityRoi, meta: ImageMeta): ImageRoi => {
+  return match(entity)
     .with({ base: { name: EntityName.roiLeftFemur } }, (e) => {
       return EntityToLeftFemurRoi(e, meta, "left-femur-roi")
     })
@@ -197,6 +199,9 @@ export const entityToRoi = (entity: EntityRoi, meta: ImageMeta) => {
     })
     .with({ base: { name: EntityName.roiOrthostatic } }, (e) => {
       return EntityToOrthostaticSpineRoi(e, meta, "orthostatic-spine-roi")
+    })
+    .with({ base: { name: EntityName.RoiFullBody } }, (e) => {
+      return EntityToFullBodyRoi(e, meta, "full-body-roi")
     })
     .exhaustive()
 }
@@ -377,6 +382,7 @@ export const forearmRoiToEntity = (r: ForearmRoi, meta: ImageMeta) => {
       point1: toWorld2(r.Rect33DividingLine.L1),
       point2: toWorld2(r.Rect33DividingLine.L2),
     },
+    LOR: r.LOR,
   }
   return new RoiForearm(base, r.RoiId)
 }
@@ -430,6 +436,7 @@ export const orthopedicHipRoiToEntity = (
   const base: RoiOrthopedicHipBase = {
     name: EntityName.roiOrthopedicHip,
     boxes: [box1, box2, box3, box4, box5, box6, box7],
+    enhancedGruen: r.EnhancedGruen.map(toVec2),
   }
 
   return new RoiOrthopedicHip(base, r.RoiId)
@@ -524,7 +531,7 @@ export const EntityToForearmRoi = (
   entity: RoiForearm,
   meta: ImageMeta,
   Kind: "forearm-roi",
-) => {
+): ForearmRoi => {
   const TopLine = toLine(entity.base.topLine)((p) =>
     worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta),
   )
@@ -548,7 +555,7 @@ export const EntityToForearmRoi = (
   const Rect33DividingLine = toLine(entity.base.rect33DividingLine)((p) =>
     worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta),
   )
-
+  const LOR = entity.base.LOR
   return {
     Kind,
     RoiId: entity.id,
@@ -557,6 +564,7 @@ export const EntityToForearmRoi = (
     UdDividingLine,
     Rect33,
     Rect33DividingLine,
+    LOR,
   }
 }
 
@@ -564,7 +572,7 @@ export const EntityToOrthostaticSpineRoi = (
   entity: RoiOrthostatic,
   meta: ImageMeta,
   Kind: "orthostatic-spine-roi",
-) => {
+): OrthostaticSpineRoi => {
   const RoiId = entity.id
 
   const SpineLines = entity?.base.spines.map((item) => {
@@ -580,7 +588,7 @@ export const EntityToOrthopedicHipRoi = (
   entity: RoiOrthopedicHip,
   meta: ImageMeta,
   Kind: "orthopedic-hip-roi",
-) => {
+): OrthopedicHipRoi => {
   const RoiId = entity.id
   const res = entity.base.boxes
     .map((item) => {
@@ -602,12 +610,21 @@ export const EntityToOrthopedicHipRoi = (
         return prev
       },
       {},
-    )
-
+    ) as {
+    A1: V2[]
+    A2: V2[]
+    A3: V2[]
+    A4: V2[]
+    A5: V2[]
+    A6: V2[]
+    A7: V2[]
+  }
+  const EnhancedGruen = entity.base.enhancedGruen.map(toV2)
   return {
     Kind,
     RoiId,
     ...res,
+    EnhancedGruen,
   }
 }
 
@@ -615,14 +632,16 @@ export const EntityToOrthopedicKneeRoi = (
   entity: RoiOrthopedicKnee,
   meta: ImageMeta,
   Kind: "orthopedic-knee-roi",
-) => {
+): OrthopedicKneeRoi => {
   const RoiId = entity.id
 
-  const Rect = toRect(
-    boxAndModelMatrixToPoints(entity.base.box, entity.base.box.modelMatrix)
-      .map(vec2ApplyMat3(entity.modelMatrix))
-      .map((p) => worldToImageCoord(p, meta)) as [vec2, vec2, vec2, vec2],
+  const Rect = boxAndModelMatrixToPoints(
+    entity.base.box,
+    entity.base.box.modelMatrix,
   )
+    .map(vec2ApplyMat3(entity.modelMatrix))
+    .map((p) => worldToImageCoord(p, meta))
+    .map(toV2)
 
   return {
     Kind,
@@ -635,7 +654,7 @@ export const EntityToHandRoi = (
   entity: RoiHand,
   meta: ImageMeta,
   Kind: "hand-roi",
-) => {
+): HandRoi => {
   const RoiId = entity.id
 
   return {
@@ -646,6 +665,49 @@ export const EntityToHandRoi = (
         worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(item), meta),
       )
     }),
+  }
+}
+
+export const EntityToFullBodyRoi = (
+  entity: RoiFullBody,
+  meta: ImageMeta,
+  Kind: "full-body-roi",
+): FullBodyRoi => {
+  const RoiId = entity.id
+  const Vertices = entity.base.vertices.map((p) =>
+    toV2(worldToImageCoord(vec2ApplyInverMat3(entity.modelMatrix)(p), meta)),
+  )
+  const Head = entity.base.head
+  const UpLeftLimb = entity.base.upLeftLimb
+  const LeftForearm = entity.base.leftForearm
+  const UpRightLimb = entity.base.upRightLimb
+  const RightLimb = entity.base.rightForearm
+  const LeftSpine = entity.base.leftSpine
+  const RightSpine = entity.base.rightSpine
+  const LeftFemur = entity.base.leftFemur
+  const RightFemur = entity.base.rightFemur
+  const UpperFemur = entity.base.upperFemur
+  const LeftThigh = entity.base.leftThigh
+  const RightThigh = entity.base.rightThigh
+  const MiddleThigh = entity.base.middleThigh
+
+  return {
+    Kind,
+    RoiId,
+    Vertices,
+    Head,
+    UpLeftLimb,
+    LeftForearm,
+    UpRightLimb,
+    RightLimb,
+    LeftSpine,
+    RightSpine,
+    LeftFemur,
+    RightFemur,
+    UpperFemur,
+    LeftThigh,
+    RightThigh,
+    MiddleThigh,
   }
 }
 

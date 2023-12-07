@@ -228,6 +228,7 @@ const ListenAysState: FC<{
     )
     const r = x.subscribe({
       next: (v) => {
+        console.log("231", v)
         setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
         updateResultByAysState(currentScanId, v)
       },

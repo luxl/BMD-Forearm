@@ -106,7 +106,7 @@ export const brushColor = (type: MouseOnBrush) =>
   match(type)
     .with("bone", () => vec4.fromValues(0.0, 1.0, 0, 0.2))
     .with("boundry", () => vec4.fromValues(1.0, 0.0, 1.0, 0.2))
-    .with("tissue", () => vec4.fromValues(1.0, 0.0, 0, 0.2))
+    .with("tissue", () => vec4.fromValues(1.0, .0, 0, 0.2))
     .with("others", () => vec4.fromValues(1.0, 1.0, 0, 0.2))
     .with("air", () => vec4.fromValues(0.0, 0.0, 1.0, 0.2))
     .with("neutral", () => vec4.fromValues(0.0, 1.0, 1.0, 0.2))
