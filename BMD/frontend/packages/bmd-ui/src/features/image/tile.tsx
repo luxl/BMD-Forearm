@@ -101,7 +101,14 @@ import { Entity2d, EntityName, EntityOperationMode } from "./tool/entity2d"
 import { toGeometry2 } from "./tool/geometry"
 import { vec2ToFloat32 } from "./geometry2d/utils"
 import { createContiuouseDrag, createSingleDrag } from "./geometry2d/drag"
-import { roiToEntity, world2ToWorld3, world3ToWorld2 } from "./tool/roi"
+import {
+  EntityRoi,
+  entityToRoi,
+  roiToEntity,
+  world2ToWorld3,
+  world3ToWorld2,
+} from "./tool/roi"
+import { ImageRoi } from "@schema/analysis/analysis-roi-schema"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -523,8 +530,6 @@ export const TileComponent = ({
   useSubscription(entityEvent$, {
     next: (r) => {
       if (!!r.operationOn) {
-
-
         setTools2((ts) => {
           const v = { ...ts, [r.operationOn!.id]: r.operationOn! }
           if (r.tag === "mouseup" || r.tag === "mouseleave") {
@@ -533,8 +538,20 @@ export const TileComponent = ({
 
           return v
         })
-        // setCurrentRoi(r => r)
-        setCurrentTool(r.operationOn)
+        if (image?.meta) {
+          setRoi((rs) => {
+            return {
+              ...rs,
+              [r.operationOn!.id]: {
+                ImageRoi: entityToRoi(r.operationOn! as EntityRoi, image.meta),
+                EditState: "changed",
+              },
+            }
+          })
+        }
+
+        // setCurrentTool(r.operationOn)
+
       }
       if (r.cancelOn) {
         setTools2((ts) => {
@@ -551,6 +568,7 @@ export const TileComponent = ({
           return v
         })
       }
+      
       currZone !== r.hotZone && setCurrZone(r.hotZone)
     },
     error: (e) => {
