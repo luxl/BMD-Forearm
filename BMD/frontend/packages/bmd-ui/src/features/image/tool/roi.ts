@@ -44,6 +44,7 @@ export type EntityRoi =
   | RoiOrthostatic
   | RoiRightFemur
   | RoiOrthopedicHip
+  | RoiFullBody
 
 export const world2ToWorld3 = (w2: vec2) => vec3.fromValues(w2[0], 800, w2[1])
 export const world3ToWorld2 = (w3: vec3) => vec2.fromValues(w3[0], w3[2])
@@ -176,32 +177,34 @@ export const roiToEntity = (roi: ImageRoi, meta: ImageMeta): Entity2d => {
 // .with({ Kind: "right-femur-roi" }, (r) => {})
 // .with({ Kind: "small-animal-roi" }, (r) => {})
 // .exhaustive()
-export const entityToRoi =
-  (entity: EntityRoi, meta: ImageMeta): ImageRoi => {
-    return match(entity)
-      .with({ base: { name: EntityName.roiLeftFemur } }, (e) => {
-        return EntityToLeftFemurRoi(e, meta, "left-femur-roi")
-      })
-      .with({ base: { name: EntityName.roiRightFemur } }, (e) => {
-        return EntityToLeftFemurRoi(e, meta, "right-femur-roi")
-      })
-      .with({ base: { name: EntityName.roiForearm } }, (e) => {
-        return EntityToForearmRoi(e, meta, "forearm-roi")
-      })
-      .with({ base: { name: EntityName.roiOrthopedicHip } }, (e) => {
-        return EntityToOrthopedicHipRoi(e, meta, "orthopedic-hip-roi")
-      })
-      .with({ base: { name: EntityName.roiOrthopedicKnee } }, (e) => {
-        return EntityToOrthopedicKneeRoi(e, meta, "orthopedic-knee-roi")
-      })
-      .with({ base: { name: EntityName.roiHand } }, (e) => {
-        return EntityToHandRoi(e, meta, "hand-roi")
-      })
-      .with({ base: { name: EntityName.roiOrthostatic } }, (e) => {
-        return EntityToOrthostaticSpineRoi(e, meta, "orthostatic-spine-roi")
-      })
-      .exhaustive()
-  }
+export const entityToRoi = (entity: EntityRoi, meta: ImageMeta): ImageRoi => {
+  return match(entity)
+    .with({ base: { name: EntityName.roiLeftFemur } }, (e) => {
+      return EntityToLeftFemurRoi(e, meta, "left-femur-roi")
+    })
+    .with({ base: { name: EntityName.roiRightFemur } }, (e) => {
+      return EntityToLeftFemurRoi(e, meta, "right-femur-roi")
+    })
+    .with({ base: { name: EntityName.roiForearm } }, (e) => {
+      return EntityToForearmRoi(e, meta, "forearm-roi")
+    })
+    .with({ base: { name: EntityName.roiOrthopedicHip } }, (e) => {
+      return EntityToOrthopedicHipRoi(e, meta, "orthopedic-hip-roi")
+    })
+    .with({ base: { name: EntityName.roiOrthopedicKnee } }, (e) => {
+      return EntityToOrthopedicKneeRoi(e, meta, "orthopedic-knee-roi")
+    })
+    .with({ base: { name: EntityName.roiHand } }, (e) => {
+      return EntityToHandRoi(e, meta, "hand-roi")
+    })
+    .with({ base: { name: EntityName.roiOrthostatic } }, (e) => {
+      return EntityToOrthostaticSpineRoi(e, meta, "orthostatic-spine-roi")
+    })
+    .with({ base: { name: EntityName.RoiFullBody } }, (e) => {
+      return EntityToFullBodyRoi(e, meta, "full-body-roi")
+    })
+    .exhaustive()
+}
 // export const entityToRoi=(entity:)
 
 export const imageCoordToWorld = (i: vec2, meta: ImageMeta): vec2 => {
@@ -662,6 +665,49 @@ export const EntityToHandRoi = (
         worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(item), meta),
       )
     }),
+  }
+}
+
+export const EntityToFullBodyRoi = (
+  entity: RoiFullBody,
+  meta: ImageMeta,
+  Kind: "full-body-roi",
+): FullBodyRoi => {
+  const RoiId = entity.id
+  const Vertices = entity.base.vertices.map((p) =>
+    toV2(worldToImageCoord(vec2ApplyInverMat3(entity.modelMatrix)(p), meta)),
+  )
+  const Head = entity.base.head
+  const UpLeftLimb = entity.base.upLeftLimb
+  const LeftForearm = entity.base.leftForearm
+  const UpRightLimb = entity.base.upRightLimb
+  const RightLimb = entity.base.rightForearm
+  const LeftSpine = entity.base.leftSpine
+  const RightSpine = entity.base.rightSpine
+  const LeftFemur = entity.base.leftFemur
+  const RightFemur = entity.base.rightFemur
+  const UpperFemur = entity.base.upperFemur
+  const LeftThigh = entity.base.leftThigh
+  const RightThigh = entity.base.rightThigh
+  const MiddleThigh = entity.base.middleThigh
+
+  return {
+    Kind,
+    RoiId,
+    Vertices,
+    Head,
+    UpLeftLimb,
+    LeftForearm,
+    UpRightLimb,
+    RightLimb,
+    LeftSpine,
+    RightSpine,
+    LeftFemur,
+    RightFemur,
+    UpperFemur,
+    LeftThigh,
+    RightThigh,
+    MiddleThigh,
   }
 }
 

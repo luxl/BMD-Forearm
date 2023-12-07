@@ -56,9 +56,15 @@ export const ScanAnalysisResultAtom = atomWithReset<
   Record<string, AnalysisState>
 >(D.makeEmpty())
 
-export const CurrentRoiAtom = atom((get) => {
-  return pipe(get(RoiAtom), D.get(get(CurrentAnalysisScanIdAtom)))
-})
+export const CurrentRoiAtom = atom(
+  (get) => {
+    return pipe(get(RoiAtom), D.get(get(CurrentAnalysisScanIdAtom)))
+  },
+  (get, set, roi: { ImageRoi: ImageRoi; EditState: ValueState }) => {
+    const id = get(CurrentAnalysisScanIdAtom)
+    set(RoiAtom, (r) => pipe(r, D.set(id, roi)))
+  },
+)
 
 export const CurrentMaskAtom = atom(
   (get) => {

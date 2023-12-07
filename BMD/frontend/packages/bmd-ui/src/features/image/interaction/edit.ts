@@ -27,7 +27,7 @@ import { CobeAngle } from "../tool/cobe-angle"
 import { Roi } from "../tool/roi-rectangle"
 import { TextInput, getRowsAndColumns } from "../tool/textInput"
 import { Poly } from "../tool/poly"
-import { TileTransform } from "../base"
+import { TileEnableOptions, TileTransform } from "../base"
 import { MouseEmpowerment } from "../empowerment/empowerment"
 
 export type Tools2 = Record<string, Entity2d>
@@ -104,6 +104,7 @@ export const editEntities$ = (
   singleDrag$: Observable<Drag>,
   continuouseDrag$: Observable<Drag>,
   mouseEmpowerment$: Observable<MouseEmpowerment>,
+  enableOptions$: Observable<TileEnableOptions>,
 ) => {
   const r$ = drawName$.pipe(
     tap((x) => console.log("name", x)),
@@ -111,11 +112,14 @@ export const editEntities$ = (
       e === EntityName.none
         ? EMPTY
         : mouseEmpowerment$.pipe(
-            switchMap((m) => {
-              const mode: EntityOperationMode = match(m)
-                .with("update", () => "move" as EntityOperationMode)
-                .with("rotate", () => "rotate" as EntityOperationMode)
-                .otherwise(() => "shown" as EntityOperationMode)
+            withLatestFrom(enableOptions$),
+            switchMap(([m, e]) => {
+              const mode: EntityOperationMode = e.composition
+                ? "shown"
+                : match(m)
+                    .with("update", () => "move" as EntityOperationMode)
+                    .with("rotate", () => "rotate" as EntityOperationMode)
+                    .otherwise(() => "shown" as EntityOperationMode)
               return singleDrag$.pipe(
                 filter((d) => d.button === 0),
 
