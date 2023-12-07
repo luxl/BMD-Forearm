@@ -285,21 +285,15 @@ export const RoiTools: FC<{
         ["full-ays-ok", "changed", "init"],
         ["full-ays-ok", "init", "changed"],
         ["full-ays-ok", "changed", "changed"],
-        ["full-ays-fail", "changed", "init"],
-        ["full-ays-fail", "init", "changed"],
-        ["full-ays-fail", "changed", "changed"],
+        ["full-ays-fail", P._, P._],
         ["roi-ays-ok", "changed", "init"],
         ["roi-ays-ok", "init", "changed"],
         ["roi-ays-ok", "changed", "changed"],
-        ["roi-ays-fail", "changed", "init"],
-        ["roi-ays-fail", "init", "changed"],
-        ["roi-ays-fail", "changed", "changed"],
+        ["roi-ays-fail", P._, P._],
         ["params-ays-ok", "changed", "init"],
         ["params-ays-ok", "init", "changed"],
         ["params-ays-ok", "changed", "changed"],
-        ["params-ays-fail", "changed", "init"],
-        ["params-ays-fail", "init", "changed"],
-        ["params-ays-fail", "changed", "changed"],
+        ["params-ays-fail", P._, P._],
         () => false,
       )
       .otherwise(() => true)
@@ -386,14 +380,27 @@ export const RoiTools: FC<{
 
   useEffect(() => {
     if (!isToReport) return
-    match([currentMask?.EditState, currentRoi?.EditState])
-      .with(["changed", P._], [P._, "changed"], () => {
+    match([
+      currentAysState?.Kind,
+      currentMask?.EditState,
+      currentRoi?.EditState,
+    ])
+      .with(
+        ["full-ays-fail", P._, P._],
+        ["params-ays-fail", P._, P._],
+        ["roi-ays-fail", P._, P._],
+        () => {
+          setIsToReport(false)
+          setLocation("/report/" + studyId)
+        },
+      )
+      .with([P._, "changed", P._], [P._, P._, "changed"], () => {
         submit()
       })
-      .with(["updated", P._], [P._, "updated"], () => {
+      .with([P._, "updated", P._], [P._, P._, "updated"], () => {
         saveAnalysis()
       })
-      .with(["saved", P._], [P._, "saved"], () => {
+      .with([P._, "saved", P._], [P._, P._, "saved"], () => {
         setIsToReport(false)
         setTimeout(() => setLocation("/report/" + studyId), 1500)
       })
@@ -402,7 +409,34 @@ export const RoiTools: FC<{
         setIsToReport(false)
         setLocation("/report/" + studyId)
       })
-  }, [currentMask, currentRoi, isToReport])
+  }, [currentAysState?.Kind, currentMask, currentRoi, isToReport])
+
+  const saveDisabled = useMemo(() => {
+    return match([
+      currentAysState?.Kind,
+      currentScanIsAnalysed[currentScanId],
+      currentMask?.EditState,
+      currentRoi?.EditState,
+    ])
+      .with(
+        [P._, false, P._, P._],
+        [P._, P._, "changed", P._],
+        [P._, P._, "saved", P._],
+        [P._, P._, P._, "changed"],
+        [P._, P._, P._, "saved"],
+        ["full-ays-fail", P._, P._, P._],
+        ["params-ays-fail", P._, P._, P._],
+        ["roi-ays-fail", P._, P._, P._],
+        () => true,
+      )
+      .otherwise(() => false)
+  }, [
+    currentAysState?.Kind,
+    currentScanIsAnalysed[currentScanId],
+    currentAysState,
+    currentMask?.EditState,
+    currentRoi?.EditState,
+  ])
 
   return (
     <div className={csn(style.main, "flex a-center")}>
@@ -469,13 +503,7 @@ export const RoiTools: FC<{
         <Button
           className={style.btn}
           onClick={saveAnalysis}
-          disabled={
-            currentScanIsAnalysed[currentScanId] === false ||
-            allMask[currentScanId]?.EditState === "changed" ||
-            allMask[currentScanId]?.EditState === "saved" ||
-            allRoi[currentScanId]?.EditState === "changed" ||
-            allRoi[currentScanId]?.EditState === "saved"
-          }
+          disabled={saveDisabled}
         >
           <SaveIcon />
           保存结果
