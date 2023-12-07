@@ -2,7 +2,7 @@ import { mat3, mat4, vec2, vec4 } from "gl-matrix"
 import { Box } from "../geometry2d/box"
 import { BaseModel, GeneralZones, isOnModel } from "../geometry2d/base"
 import { Drag } from "../geometry2d/drag"
-import { Tuple19, Tuple2, Tuple3, Tuple5 } from "../base"
+import { Tuple23, Tuple2, Tuple3, Tuple5, Tuple4 } from "../base"
 
 export const defaultColor = vec4.fromValues(0, 128, 0, 1)
 export type DrawingState = "unstart" | "complete" | number
@@ -80,7 +80,7 @@ export interface RoiRightFemurBase {
 
 export interface RoiFullBodyBase {
   name: EntityName.RoiFullBody
-  vertices: Tuple19<vec2> // 注意，顺序已经定死，下方的索引值是readOnly的，使用时会直接写出vertices的索引而引用下方部位的索引表
+  vertices: Tuple23<vec2> // 注意，顺序已经定死，下方的索引值是readOnly的，使用时会直接写出vertices的索引而引用下方部位的索引表
   head: Tuple5<number>
   upLeftLimb: Tuple2<number>
   leftForearm: Tuple2<number>
@@ -94,6 +94,7 @@ export interface RoiFullBodyBase {
   leftThigh: Tuple3<number>
   rightThigh: Tuple3<number>
   middleThigh: Tuple2<number>
+  morphology: Tuple4<number>
 }
 export interface RoiOrthostaticBase {
   name: EntityName.roiOrthostatic
