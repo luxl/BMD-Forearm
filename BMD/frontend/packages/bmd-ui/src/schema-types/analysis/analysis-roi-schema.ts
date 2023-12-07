@@ -189,7 +189,7 @@ export const FullBodyRoiSchema = z
     UpLeftLimb: z.array(z.number()),
     LeftForearm: z.array(z.number()),
     UpRightLimb: z.array(z.number()),
-    RightLimb: z.array(z.number()),
+    RightForearm: z.array(z.number()),
     LeftSpine: z.array(z.number()),
     RightSpine: z.array(z.number()),
     LeftFemur: z.array(z.number()),

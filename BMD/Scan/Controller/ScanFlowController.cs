@@ -7,21 +7,12 @@ namespace BMD.Scan.Controller;
 
 [ApiController]
 [Route("/api/scan")]
-public class ScanFlowController: ControllerBase
+public class ScanFlowController(IScanFlow scanControlService, BmdDb db) : ControllerBase
 {
-    private readonly IScanFlow _scanControlService;
-    private readonly BmdDb _db;
-
-    public ScanFlowController(IScanFlow scanControlService, BmdDb db)
-    {
-        _scanControlService = scanControlService;
-        _db = db;
-    }
-
     [HttpPost("{scanId:guid}/start")]
     public async Task StartScan(Guid scanId, CancellationToken cancellationToken)
     {
-        var scan = await _db.Scan.Scans.FindAsync(scanId, cancellationToken);
+        var scan = await db.Scan.Scans.FindAsync(scanId, cancellationToken);
         if (scan is null)
         {
             throw new Exception($"Scan not found for id: {scanId}");
@@ -30,7 +21,7 @@ public class ScanFlowController: ControllerBase
         ScanSchema.ScanMode mode;
         try
         {
-            mode = await scan.Modes(_db).Where(s => s.Id == scan.FinalScanModeId).SingleAsync(cancellationToken);
+            mode = await scan.Modes(db).Where(s => s.Id == scan.FinalScanModeId).SingleAsync(cancellationToken);
         }
         catch (Exception e)
         {
@@ -55,7 +46,7 @@ public class ScanFlowController: ControllerBase
         // because one scan can be re-scan for any times, to identify each scan, using a uuid, and call it reconId
         // the 'reconId' can also be used as the actual recon id if necessary
         var reconId = Guid.NewGuid();
-        await _scanControlService.StartScan(scanId, reconId, scanReq, cancellationToken);
+        await scanControlService.StartScan(scanId, reconId, scanReq, cancellationToken);
     }
 
     (float, float) GetScanSpeedAndGapByScanType(string scanType)
@@ -83,18 +74,18 @@ public class ScanFlowController: ControllerBase
     [HttpPost("{scanId:guid}/pause")]
     public async Task PauseScan(Guid scanId)
     {
-        await _scanControlService.PauseCurrentScan(scanId);
+        await scanControlService.PauseCurrentScan(scanId);
     }
 
     [HttpPost("{scanId:guid}/resume")]
     public async Task ResumeScan(Guid scanId)
     {
-        await _scanControlService.ResumeCurrentScan(scanId);
+        await scanControlService.ResumeCurrentScan(scanId);
     }
 
     [HttpPost("{scanId:guid}/stop")]
     public async Task StopScan(Guid scanId)
     {
-        await _scanControlService.StopCurrentScan(scanId);
+        await scanControlService.StopCurrentScan(scanId);
     }
 }

@@ -714,8 +714,6 @@ impl ScanScheduler {
                 }
                 log::info!("prepare detector success");
 
-                // todo: set detector bin value
-
                 // create scan plans
                 log::info!("creating scan plans...");
                 log::info!("get x motor position");
@@ -733,18 +731,20 @@ impl ScanScheduler {
                 log::info!("get x motor position success: {}", curr_x_pos);
 
                 log::info!("get y motor position");
-                let curr_y_pos_result = upper_cmd_tx.get_motor_pos_speed(Direction::Y).await;
-                if curr_y_pos_result.is_err() {
-                    scan_result_tx
-                        .send(ScanResult {
-                            scan_id,
-                            code: -1003,
-                        })
-                        .unwrap();
-                    return;
-                }
-                let curr_y_pos = curr_y_pos_result.unwrap().0;
-                log::info!("get y motor position success: {}", curr_y_pos);
+                //todo: y motor is not ready, ignore it first
+                // let curr_y_pos_result = upper_cmd_tx.get_motor_pos_speed(Direction::Y).await;
+                // if curr_y_pos_result.is_err() {
+                //     scan_result_tx
+                //         .send(ScanResult {
+                //             scan_id,
+                //             code: -1003,
+                //         })
+                //         .unwrap();
+                //     return;
+                // }
+                // let curr_y_pos = curr_y_pos_result.unwrap().0;
+                // log::info!("get y motor position success: {}", curr_y_pos);
+                let curr_y_pos = 0f64;
 
                 let plans = ScanScheduler::create_scan_plan(
                     curr_x_pos, curr_y_pos, width, length, row_gap, speed, 100.0,

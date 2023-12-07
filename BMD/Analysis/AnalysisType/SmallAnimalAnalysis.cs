@@ -34,7 +34,7 @@ public record SmallAnimalRoi : IImageRoi
     public int[] UpLeftLimb { get; init; } = new int[2]{4,6};
     public int[] LeftForearm { get; init; } = new int[2]{6,11};
     public int[] UpRightLimb { get; init; } = new int[2]{0,5};
-    public int[] RightLimb { get; init; } = new int[2];
+    public int[] RightForearm { get; init; } = new int[2];
     public int[] LeftSpine { get; init; } = new int[2];
     public int[] RightSpine { get; init; } = new int[2];
     public int[] LeftFemur { get; init; } = new int[2];
