@@ -198,6 +198,7 @@ export const FullBodyRoiSchema = z
     LeftThigh: z.array(z.number()),
     RightThigh: z.array(z.number()),
     MiddleThigh: z.array(z.number()),
+    Morphology: z.array(z.number()),
   })
   .extend(_RoiBase.shape)
 

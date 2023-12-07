@@ -29,7 +29,7 @@ public record SmallAnimalRoi : IImageRoi
 {
     public string Kind { get; init; } = RoiKindTypes.SmallAnimal;
     public Guid RoiId { get; init; }
-    public Point[] Vertices { get; init; } = new Point[19];
+    public Point[] Vertices { get; init; } = new Point[23];
     public int[] Head { get; init; } = new int[5]{0,1,2,3,4};
     public int[] UpLeftLimb { get; init; } = new int[2]{4,6};
     public int[] LeftForearm { get; init; } = new int[2]{6,11};
@@ -43,6 +43,7 @@ public record SmallAnimalRoi : IImageRoi
     public int[] LeftThigh { get; init; } = new int[3];
     public int[] RightThigh { get; init; } = new int[3];
     public int[] MiddleThigh { get; init; } = new int[2];
+    public int[] Morphology { get; init; } = new int[4];
 }
 
 /// <summary>
