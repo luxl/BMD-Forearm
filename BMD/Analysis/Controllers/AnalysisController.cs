@@ -220,6 +220,7 @@ public class AnalysisController: ControllerBase
     [HttpPost("{analysisId:guid}/scan/{scanId:guid}/operator/{operatorId:guid}/save")]
     public async Task SaveAnalysisResult(Guid analysisId, Guid scanId, Guid operatorId, CancellationToken token)
     {
+        _logger.LogInformation("start saving analysis result for scan: {}", scanId);
         //delete cached analysis state, because user may modify the result, if we only update DB,
         // the cache will be inconsistent with db, so we just delete the cache
         _analysisScheduler.DeleteAnalysisStateByScanId(scanId);
@@ -269,12 +270,15 @@ public class AnalysisController: ControllerBase
                 {
                     try
                     {
+                        _logger.LogInformation("delete previous mask: {}", imageMask.MaskId);
                         await imageManager.Delete.DeleteByIdAsync(imageMask.MaskId, token);
                     }
                     catch (Exception e)
                     {
                         _logger.LogWarning("delete previous mask error: {}", e);
                     }
+
+                    await _db.Image.ImageMasks.Where(v => v.MaskId == imageMask.MaskId).DeleteAsync(token);
                 }
                 
                 // var hasPreviousMask = await _db.Image.ImageMasks.AnyAsync(m => m.MaskId == saveReq.ImageMask.MaskId, token);
