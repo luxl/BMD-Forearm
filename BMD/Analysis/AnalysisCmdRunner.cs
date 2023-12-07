@@ -322,12 +322,18 @@ public class AnalysisCmdRunner
         // write config to file
         await using (var stream = File.Open(configPath, FileMode.Create))
         {
-            await using var sw = new StreamWriter(stream);
-            await using var writer = new JsonTextWriter(sw);
-            var serializer = new JsonSerializer();
-            serializer.Serialize(writer, config);
-            await writer.FlushAsync();
+            await using (var sw = new StreamWriter(stream))
+            {
+                await using (var writer = new JsonTextWriter(sw))
+                {
+                    var serializer = new JsonSerializer();
+                    serializer.Serialize(writer, config);
+                    await writer.FlushAsync();
+                }
+            }
         }
+
+        await Task.Delay(10);
         
         // create process args
         var args = $"calc-roi {configPath}";

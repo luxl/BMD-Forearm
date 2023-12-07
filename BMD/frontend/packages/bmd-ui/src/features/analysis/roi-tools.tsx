@@ -372,7 +372,7 @@ export const RoiTools: FC<{
   useEffect(() => {
     if (
       allRoi[currentScanId]?.EditState === "init" &&
-      currentScanIsAnalysed[currentScanId] === false &&
+      !currentScanIsAnalysed[currentScanId] &&
       analysisOperatorId
     ) {
       saveScanAnalysisResult(currentScanId)
