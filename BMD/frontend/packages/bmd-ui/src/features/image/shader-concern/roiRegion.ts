@@ -68,6 +68,9 @@ uniform float showRegion;
           color = vec4(198.0/255.0,195.0/255.0,0.0,1.0);
         }
 
+        // if(rValue == 28.0) {
+        //   color = vec4(1.0,0.0,0.0,1.0);
+        // }
         // if(rValue == region_value ) {
         //   color = color1;
         // }

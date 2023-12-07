@@ -227,11 +227,18 @@ export const RoiTools: FC<{
       O.map((s) => s.AnalysisId),
       O.getWithDefault(uuid.NIL),
     )
-    analysisFull(analysisId).catch((err) => {
-      message.destroy("renal-analyzing")
-      message.error("提交分析失败")
-      console.log(err)
-    })
+
+    match(currentScanType)
+      .with("FullBody", () => {
+        submitParam()
+      })
+      .otherwise(() => {
+        analysisFull(analysisId).catch((err) => {
+          message.destroy("renal-analyzing")
+          message.error("提交分析失败")
+          console.log(err)
+        })
+      })
     // match([currentScanType, currentRoi?.EditState])
     //   .with(["LeftFemur", "changed"], ["RightFemur", "changed"], () => {
     //     submitRoi()
@@ -282,18 +289,37 @@ export const RoiTools: FC<{
       currentRoi?.EditState,
     ])
       .with(
-        ["full-ays-ok", "changed", "init"],
-        ["full-ays-ok", "init", "changed"],
-        ["full-ays-ok", "changed", "changed"],
-        ["full-ays-fail", P._, P._],
-        ["roi-ays-ok", "changed", "init"],
-        ["roi-ays-ok", "init", "changed"],
-        ["roi-ays-ok", "changed", "changed"],
-        ["roi-ays-fail", P._, P._],
-        ["params-ays-ok", "changed", "init"],
-        ["params-ays-ok", "init", "changed"],
-        ["params-ays-ok", "changed", "changed"],
-        ["params-ays-fail", P._, P._],
+        [
+          P.union("full-ays-ok", "roi-ays-ok", "params-ays-ok"),
+          "changed",
+          P.any,
+        ],
+        // ["full-ays-ok", "init", "changed"],
+        [
+          P.union("full-ays-ok", "roi-ays-ok", "params-ays-ok"),
+          P.any,
+          "changed",
+        ],
+        [
+          P.union("full-ays-fail", "roi-ays-fail", "params-ays-fail"),
+          P.any,
+          P.any,
+        ],
+        // ["full-ays-fail", "changed", "init"],
+        // ["full-ays-fail", "init", "changed"],
+        // ["full-ays-fail", "changed", "changed"],
+        // ["roi-ays-ok", "changed", "init"],
+        // ["roi-ays-ok", "init", "changed"],
+        // ["roi-ays-ok", "changed", "changed"],
+        // ["roi-ays-fail", "changed", "init"],
+        // ["roi-ays-fail", "init", "changed"],
+        // ["roi-ays-fail", "changed", "changed"],
+        // ["params-ays-ok", "changed", "init"],
+        // ["params-ays-ok", "init", "changed"],
+        // ["params-ays-ok", "changed", "changed"],
+        // ["params-ays-fail", "changed", "init"],
+        // ["params-ays-fail", "init", "changed"],
+        // ["params-ays-fail", "changed", "changed"],
         () => false,
       )
       .otherwise(() => true)

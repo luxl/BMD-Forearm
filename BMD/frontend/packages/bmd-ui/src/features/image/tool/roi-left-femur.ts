@@ -280,22 +280,22 @@ export class RoiLeftFemur extends Entity2d {
         zone: "none",
         isHiden: shown,
       },
-      {
-        model: new Line(
-          this.base.shownFemoralNeckNarrowLine.point1,
-          this.base.shownFemoralNeckNarrowLine.point2,
-        ),
-        zone: "none",
-        isHiden: shown,
-      },
-      {
-        model: new Line(
-          this.base.shownFemoralNeckNarrowWholeLine.point1,
-          this.base.shownFemoralNeckNarrowWholeLine.point2,
-        ),
-        zone: "none",
-        isHiden: shown,
-      },
+      // {
+      //   model: new Line(
+      //     this.base.shownFemoralNeckNarrowLine.point1,
+      //     this.base.shownFemoralNeckNarrowLine.point2,
+      //   ),
+      //   zone: "none",
+      //   isHiden: shown,
+      // },
+      // {
+      //   model: new Line(
+      //     this.base.shownFemoralNeckNarrowWholeLine.point1,
+      //     this.base.shownFemoralNeckNarrowWholeLine.point2,
+      //   ),
+      //   zone: "none",
+      //   isHiden: shown,
+      // },
       {
         model: newBox,
         zone: "none",
