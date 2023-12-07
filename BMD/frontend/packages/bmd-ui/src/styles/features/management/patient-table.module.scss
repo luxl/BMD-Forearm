@@ -164,5 +164,9 @@
     .ant-input-group .ant-input-group-addon:first-child {
       border-left: none;
     }
+    .ant-input-group .ant-input-group-addon {
+      border-color: transparent;
+      background: #f3f3f3;
+    }
   }
 }
