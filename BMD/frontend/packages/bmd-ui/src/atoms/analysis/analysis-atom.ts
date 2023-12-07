@@ -60,9 +60,22 @@ export const CurrentRoiAtom = atom(
   (get) => {
     return pipe(get(RoiAtom), D.get(get(CurrentAnalysisScanIdAtom)))
   },
-  (get, set, roi: { ImageRoi: ImageRoi; EditState: ValueState }) => {
+  (
+    get,
+    set,
+    data: (
+      prev: { ImageRoi: ImageRoi; EditState: ValueState } | undefined | null,
+    ) =>
+      | {
+          ImageRoi: ImageRoi
+          EditState: ValueState
+        }
+      | undefined
+      | null,
+  ) => {
     const id = get(CurrentAnalysisScanIdAtom)
-    set(RoiAtom, (r) => pipe(r, D.set(id, roi)))
+    const v = get(CurrentRoiAtom)
+    set(RoiAtom, (r) => pipe(r, D.set(id, data(v))))
   },
 )
 
@@ -86,6 +99,20 @@ export const CurrentMaskAtom = atom(
           pipe(p, D.set(get(CurrentAnalysisScanIdAtom), newMask)),
         )
       }, F.ignore),
+    )
+  },
+)
+
+export const SetCurrentMaskStateAtom = atom(
+  null,
+  (get, set, state: ValueState) => {
+    const id = get(CurrentAnalysisScanIdAtom)
+    const m = get(CurrentMaskAtom)
+    if (id === "" || !m) {
+      return
+    }
+    set(MaskAtom, (p) =>
+      pipe(p, D.set(id, { ...get(CurrentMaskAtom), EditState: state })),
     )
   },
 )

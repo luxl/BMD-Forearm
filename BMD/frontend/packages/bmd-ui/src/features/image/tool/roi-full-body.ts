@@ -26,7 +26,7 @@ import {
 } from "../geometry2d/box"
 import { optic } from "optics-ts"
 import { fourPointsToBox, vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
-import { Tuple19 } from "../base"
+import { Tuple23 } from "../base"
 import { follow, inRange, move, xFollow, yFollow } from "../common"
 import { doIntersect, onSegment } from "../math"
 
@@ -270,7 +270,7 @@ export class RoiFullBody extends Entity2d {
     const last = vec2ApplyInverMat3(this.modelMatrix)(drag.last)
     const delta = vec2.sub(vec2.create(), current, last)
     const updateVertices = (indices: number[]) => {
-      const vertices = this.base.vertices.slice() as Tuple19<vec2>
+      const vertices = this.base.vertices.slice() as Tuple23<vec2>
       indices.forEach((i) => {
         vertices[i] = vec2.add(vec2.create(), vertices[i]!, delta)
       })
@@ -284,7 +284,7 @@ export class RoiFullBody extends Entity2d {
       (indices: number[]) =>
       (f: (p: vec2) => vec2) =>
       (limit: (p: vec2) => vec2 | boolean) => {
-        const vertices = this.base.vertices.slice() as Tuple19<vec2>
+        const vertices = this.base.vertices.slice() as Tuple23<vec2>
 
         indices.forEach((i) => {
           const v = vertices[i]!
