@@ -25,7 +25,7 @@ import {
 } from "./entity2d"
 import { Box, BoxCenterSize, boxPoints } from "../geometry2d/box"
 import { Measureline } from "./measureline"
-import { ImageMeta, Tuple19, Tuple2, Tuple3, Tuple5 } from "../base"
+import { ImageMeta, Tuple23, Tuple2, Tuple3, Tuple5, Tuple4 } from "../base"
 import { RoiOrthostatic } from "@features/image/tool/roi-orthostatic-spine.ts"
 import { RoiForearm } from "@features/image/tool/roi-forearm.ts"
 import { RoiOrthopedicKnee } from "@features/image/tool/roi-orthopedic-knee.ts"
@@ -242,7 +242,7 @@ export const fullBodyRoiToEntity = (
     upLeftLimb: r.UpLeftLimb as Tuple2<number>,
     leftForearm: r.LeftForearm as Tuple2<number>,
     upRightLimb: r.UpRightLimb as Tuple2<number>,
-    rightForearm: r.RightLimb as Tuple2<number>,
+    rightForearm: r.RightForearm as Tuple2<number>,
     leftSpine: r.LeftSpine as Tuple2<number>,
     rightSpine: r.RightSpine as Tuple2<number>,
     leftFemur: r.LeftFemur as Tuple2<number>,
@@ -251,7 +251,8 @@ export const fullBodyRoiToEntity = (
     leftThigh: r.LeftThigh as Tuple3<number>,
     rightThigh: r.RightThigh as Tuple3<number>,
     middleThigh: r.MiddleThigh as Tuple2<number>,
-    vertices: r.Vertices.map((p) => toWorld2(p)) as Tuple19<vec2>,
+    morphology: r.Morphology as Tuple4<number>,
+    vertices: r.Vertices.map((p) => toWorld2(p)) as Tuple23<vec2>,
   }
 
   return new RoiFullBody(base, r.RoiId)
@@ -681,7 +682,7 @@ export const EntityToFullBodyRoi = (
   const UpLeftLimb = entity.base.upLeftLimb
   const LeftForearm = entity.base.leftForearm
   const UpRightLimb = entity.base.upRightLimb
-  const RightLimb = entity.base.rightForearm
+  const RightForearm = entity.base.rightForearm
   const LeftSpine = entity.base.leftSpine
   const RightSpine = entity.base.rightSpine
   const LeftFemur = entity.base.leftFemur
@@ -690,6 +691,7 @@ export const EntityToFullBodyRoi = (
   const LeftThigh = entity.base.leftThigh
   const RightThigh = entity.base.rightThigh
   const MiddleThigh = entity.base.middleThigh
+  const Morphology = entity.base.morphology
 
   return {
     Kind,
@@ -699,7 +701,7 @@ export const EntityToFullBodyRoi = (
     UpLeftLimb,
     LeftForearm,
     UpRightLimb,
-    RightLimb,
+    RightForearm,
     LeftSpine,
     RightSpine,
     LeftFemur,
@@ -708,6 +710,7 @@ export const EntityToFullBodyRoi = (
     LeftThigh,
     RightThigh,
     MiddleThigh,
+    Morphology,
   }
 }
 
