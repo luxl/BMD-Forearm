@@ -147,6 +147,8 @@ export const RoiTools: FC<{
   }
   const submitParam = () => {
     const setParam = async () => {
+      // const roiAndMask =
+      console.log("151", currentRoi?.ImageRoi, currentMask?.ImageMask)
       return await analysisApiClient.calcBmdParams(
         {
           ImageRoi: pipe(
