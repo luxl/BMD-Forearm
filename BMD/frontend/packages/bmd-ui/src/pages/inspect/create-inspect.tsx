@@ -189,7 +189,6 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
             />
             <div className={csn(style.list)}>
               {protocolList.map((v, i) => {
-                console.log(v.scans.map((s) => s.scan.scanType).join(""))
                 return (
                   <div
                     className={csn(
