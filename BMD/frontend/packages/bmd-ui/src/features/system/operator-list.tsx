@@ -388,6 +388,7 @@ export const OperatorList: FC<{}> = () => {
                 type="text"
                 onClick={() => {
                   setOperatorFilter(emptyFilter())
+                  message.success("刷新成功")
                 }}
               >
                 <ReloadOutlined />
