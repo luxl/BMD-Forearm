@@ -136,12 +136,12 @@ const searchFilter: SelectProps["options"] = [
 ]
 const dateFilter: SelectProps["options"] = [
   {
-    label: "出生日期",
-    value: "birthday",
-  },
-  {
     label: "登记日期",
     value: "registerTime",
+  },
+  {
+    label: "出生日期",
+    value: "birthday",
   },
   {
     label: "检查日期",

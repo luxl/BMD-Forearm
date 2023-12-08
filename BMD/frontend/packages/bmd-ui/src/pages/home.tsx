@@ -4,9 +4,12 @@ import DeviceIcon from "@assets/icons/home/device.svg"
 import InspectIcon from "@assets/icons/home/inspect.svg"
 import MaintenanceIcon from "@assets/icons/home/maintenance.svg"
 import SystemIcon from "@assets/icons/home/system.svg"
+import { OperatorAtom } from "@atoms/user-atom"
+import { D, pipe } from "@mobily/ts-belt"
 import style from "@styles/pages/home.module.scss"
-import { Popover } from "antd"
+import { Popover, message } from "antd"
 import csn from "classnames"
+import { useAtomValue } from "jotai"
 import { FC, ReactNode, useEffect, useState } from "react"
 import { useLocation } from "wouter"
 
@@ -30,7 +33,7 @@ const initList: Item[] = [
     url: "/control",
   },
   {
-    key: "maintenance",
+    key: "patient-inspect",
     icon: <MaintenanceIcon />,
     name: "患者检查",
     detail: "数据管理、检查扫描、影像分析",
@@ -60,6 +63,7 @@ const initList: Item[] = [
 export const Home: FC<{}> = () => {
   const [list, setList] = useState(initList)
   const [_, setLocation] = useLocation()
+  const operator = useAtomValue(OperatorAtom)
 
   useEffect(() => {
     // 判断是否为管理员，设置权限
@@ -87,7 +91,14 @@ export const Home: FC<{}> = () => {
                 className={csn(style.box, v.disabled ? style.disabled : "")}
                 onClick={() => {
                   if (v.disabled) return
-                  setLocation(v.url)
+                  if (v.key === "patient-inspect" && operator === null) {
+                    message.info({
+                      content: "请点击右上角用户图标选择医生",
+                      duration: 5,
+                    })
+                  } else {
+                    setLocation(v.url)
+                  }
                 }}
               >
                 <div className={style.icon}>{v.icon}</div>
