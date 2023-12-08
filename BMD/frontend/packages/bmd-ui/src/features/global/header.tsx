@@ -33,7 +33,10 @@ export const Header: FC<{}> = () => {
       return await operatorApiClient.getOperatorList()
     }
     getOperatorList()
-      .then(setOperatorList)
+      .then((data) => {
+        console.log(data)
+        setOperatorList(data)
+      })
       .catch((err) => console.log(err.message))
   }, [])
 
@@ -121,7 +124,7 @@ export const Header: FC<{}> = () => {
       return name
     }
     return ""
-  }, [operator?.name])
+  }, [operator])
 
   return (
     <div className={csn(style.main, "flex a-center j-between")}>
