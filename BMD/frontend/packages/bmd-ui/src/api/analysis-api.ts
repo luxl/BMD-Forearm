@@ -50,7 +50,7 @@ const analysisFullEndpoint = makeEndpoint({
           IgnoredSpines: IgnoredSpinesSchema,
         })
         .transform((v) =>
-          pack({
+          encode({
             ImageRoi: RoiToMessagePackUnion(v.ImageRoi),
             ImageMask: v.ImageMask,
             IgnoredSpines: v.IgnoredSpines,
