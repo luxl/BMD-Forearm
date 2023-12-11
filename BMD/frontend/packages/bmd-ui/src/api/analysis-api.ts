@@ -21,6 +21,9 @@ import {
   FractureResultSchema,
   TenYearFractureRequestSchema,
 } from "@schema/analysis/ten-year-fracture-schema.ts"
+const SpineLabelSchema = z.enum(["L1", "L2", "L3", "L4"])
+const IgnoredSpinesSchema = z.array(SpineLabelSchema).optional().nullable()
+export type IgnoredSpinesType = z.infer<typeof IgnoredSpinesSchema>
 
 const getStatusEndpoint = makeEndpoint({
   method: "get",
@@ -44,6 +47,7 @@ const analysisFullEndpoint = makeEndpoint({
         .object({
           ImageRoi: ImageRoiSchema.nullable(),
           ImageMask: ImageMaskSchema.nullable(),
+          IgnoredSpines: IgnoredSpinesSchema,
         })
         .transform((v) =>
           pack({
@@ -133,6 +137,7 @@ const setAnalysisParamEndpoint = makeEndpoint({
         .object({
           ImageRoi: ImageRoiSchema.nullable(),
           ImageMask: ImageMaskSchema.nullable(),
+          IgnoredSpines: IgnoredSpinesSchema,
         })
         .transform((v) =>
           pack({
