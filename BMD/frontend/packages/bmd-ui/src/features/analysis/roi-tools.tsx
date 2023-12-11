@@ -569,6 +569,8 @@ export const RoiTools: FC<{
             className={style.btn}
             disabled={finishedDisabled}
             onClick={() => {
+              // 清空撤销的stateHistory
+              stateHistory.reset()
               //todo: when roi or mask is changed, submit roi; or submit param only
               submit()
             }}

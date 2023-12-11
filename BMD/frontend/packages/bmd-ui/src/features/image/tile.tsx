@@ -1055,22 +1055,48 @@ export const TileComponent = ({
 
   useEffect(() => {
     match(undoRedoState.state)
-      .with("redo", () => stateHistory.forward())
+      .with("redo", () => {})
       .with("undo", () => stateHistory.back())
       .with("none", () => {})
       .exhaustive()
   }, [undoRedoState])
 
-  // 初始化stateHistory 的roiTools值
+  console.log("stateHistory", stateHistory)
+
+  // 初始化stateHistory
   useEffect(() => {
-    if (!stateHistory?.value?.roiTools && currentRoi?.ImageRoi && mask) {
+    if (
+      !stateHistory?.value?.roiTools &&
+      currentRoi?.ImageRoi &&
+      mask &&
+      imageTexture &&
+      scale &&
+      tAffine
+    ) {
+      const pixelsize = imageTexture.meta.pixelSize
+      const p = match(defaultDirection)
+        .with("X", () => pixelsize[0])
+        .with("Y", () => pixelsize[1])
+        .with("Z", () => pixelsize[2])
+        .with("volume", () => 1000)
+        .exhaustive()
+      const camera = initialSampleCamera(
+        scale,
+        defaultDirection,
+        p,
+        imageTexture.order,
+        tAffine,
+        imageTexture.meta.pixelSize,
+      )
       stateHistory.setValue({
         ...stateHistory.value,
         roiTools: currentRoi?.ImageRoi,
         mask,
+        camera: camera,
+        [tileId]: camera,
       })
     }
-  }, [currentRoi?.ImageRoi, mask])
+  }, [currentRoi?.ImageRoi, mask, imageTexture, scale, tAffine])
 
   useEffect(() => {
     if (!!stateHistory?.value?.roiTools) {
