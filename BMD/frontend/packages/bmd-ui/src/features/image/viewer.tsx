@@ -15,6 +15,7 @@ import { useWebGL2RenderingContext } from "./rx-hook"
 import { LayeredCanvas } from "./layered-canvas"
 import { ImageState, TileEnableOptions } from "./base"
 import { TileComponent } from "./tile"
+import { HistoryTravel } from "@pages/analysis/analysis.tsx"
 
 const GLInit = (gl: WebGL2RenderingContext) => {
   gl.enable(gl.SCISSOR_TEST)
@@ -82,6 +83,7 @@ export const Viewer: FC<{
   initialCameraScale?: vec2
   // initalFovEnable?: boolean
   tileEnableOptions: TileEnableOptions
+  stateHistory: HistoryTravel<any>
 }> = ({
   tileId,
   image,
@@ -90,6 +92,7 @@ export const Viewer: FC<{
   initialCameraScale,
   // initalFovEnable,
   tileEnableOptions,
+  stateHistory,
 }) => {
   const [gl, setCanvas] = useWebGL2RenderingContext(GLInit)
 
@@ -157,6 +160,7 @@ export const Viewer: FC<{
               initialCameraScale={initialCameraScale}
               // initialFovEnable={initalFovEnable}
               tileEnableOptions={tileEnableOptions}
+              stateHistory={stateHistory}
             ></TileComponent>
           </div>
         </div>
