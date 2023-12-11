@@ -7,6 +7,7 @@ import { mat4 } from "gl-matrix"
 import { useAtomValue } from "jotai"
 import { FunctionAtom } from "@atoms/system/system-atom"
 import { SettingFunctionAtom } from "@atoms/analysis/analysis-atom"
+import { HistoryTravel, StateHistory } from "@pages/analysis/analysis.tsx"
 
 export const CurrentImage: FC<{
   scanId: string
@@ -16,6 +17,7 @@ export const CurrentImage: FC<{
   compositionImage: ImageState | undefined
   isFullBody: boolean
   showMask: boolean
+  stateHistory: HistoryTravel<StateHistory>
 }> = ({
   scanId,
   image,
@@ -24,6 +26,7 @@ export const CurrentImage: FC<{
   compositionImage,
   isFullBody,
   showMask,
+  stateHistory,
 }) => {
   const analysisFunctions = useAtomValue(SettingFunctionAtom)
 
@@ -44,6 +47,7 @@ export const CurrentImage: FC<{
                 tileAffine={tileAffine}
                 refreshConcern={0}
                 tileEnableOptions={tileEnableOptions}
+                stateHistory={stateHistory}
               />
             </div>
             <div className={style.child}>
@@ -53,6 +57,7 @@ export const CurrentImage: FC<{
                 tileAffine={tileAffine}
                 refreshConcern={0}
                 tileEnableOptions={{ ...tileEnableOptions, composition: true }}
+                stateHistory={stateHistory}
               />
             </div>
           </>
@@ -63,6 +68,7 @@ export const CurrentImage: FC<{
             tileAffine={tileAffine}
             refreshConcern={0}
             tileEnableOptions={tileEnableOptions}
+            stateHistory={stateHistory}
           />
         )}
       </div>
