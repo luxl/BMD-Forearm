@@ -527,8 +527,7 @@ export const RoiTools: FC<{
               //   version: x.version + 1,
               // }))
               getStatus().then((res) => {
-                console.log("zxczxc", res)
-                stateHistory.setValue({ version: 1 })
+                stateHistory.setValue({})
                 match(res)
                   .with(
                     {
