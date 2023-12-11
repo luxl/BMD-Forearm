@@ -550,6 +550,7 @@ export const TileComponent = ({
 
   useSubscription(entityEvent$, {
     next: (r) => {
+      console.log("entityEvent$mouseEvent", r)
       if (!!r.operationOn) {
         // setTools2((ts) => {
         //   const v = { ...ts, [r.operationOn!.id]: r.operationOn! }
@@ -773,7 +774,7 @@ export const TileComponent = ({
       )
       setCameras((cs) => {
         // 在history中初始化camera 和 tileId
-        stateHistory.setValue({
+        stateHistory?.setValue({
           ...stateHistory.value,
           camera: camera,
           [tileId]: camera,
@@ -846,7 +847,7 @@ export const TileComponent = ({
   useSubscription(editRoiRegion$, {
     next: (m) => {
       if (m.tag === "mouseup" || m.tag === "mouseleave") {
-        stateHistory.setValue({
+        stateHistory?.setValue({
           ...stateHistory.value,
           mask: m.mask,
         })
@@ -914,7 +915,7 @@ export const TileComponent = ({
     next: (c) => {
       setCameras((cs) => {
         if (c.tag === "mouseleave" || c.tag === "mouseup") {
-          stateHistory.setValue({
+          stateHistory?.setValue({
             ...stateHistory.value,
             camera: c.camera,
             [c.tileId]: c.camera,
@@ -1062,7 +1063,7 @@ export const TileComponent = ({
 
   // 初始化stateHistory 的roiTools值
   useEffect(() => {
-    if (!stateHistory.value?.roiTools && currentRoi?.ImageRoi && mask) {
+    if (!stateHistory?.value?.roiTools && currentRoi?.ImageRoi && mask) {
       stateHistory.setValue({
         ...stateHistory.value,
         roiTools: currentRoi?.ImageRoi,
@@ -1072,7 +1073,7 @@ export const TileComponent = ({
   }, [currentRoi?.ImageRoi, mask])
 
   useEffect(() => {
-    if (!!stateHistory.value?.roiTools) {
+    if (!!stateHistory?.value?.roiTools) {
       setCurrentRoi((c) => ({
         ImageRoi: stateHistory.value?.roiTools!,
         EditState: "changed",
@@ -1081,7 +1082,7 @@ export const TileComponent = ({
   }, [stateHistory?.value?.roiTools])
 
   useEffect(() => {
-    if (!!stateHistory.value?.camera) {
+    if (!!stateHistory?.value?.camera) {
       const camera = stateHistory.value.camera
       setCameras(
         (cs) =>
@@ -1091,7 +1092,7 @@ export const TileComponent = ({
           }) as CameraRecord,
       )
     }
-    if (!!stateHistory.value?.mask) {
+    if (!!stateHistory?.value?.mask) {
       const mask = stateHistory.value.mask
       setMask(mask)
     }
