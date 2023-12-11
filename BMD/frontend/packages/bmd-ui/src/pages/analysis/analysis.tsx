@@ -45,14 +45,43 @@ import { match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
 import { systemApiClient } from "@api/system-api.ts"
+import { useHistoryTravel } from "ahooks"
+import { SampleCamera } from "@chongming/imagew/dist/camera"
+import { MouseEmpowerment } from "@features/image/empowerment/empowerment.ts"
 
+export interface StateHistory {
+  tileId?: string
+  camera?: SampleCamera
+  mask?: Int16Array
+  mouseEmpowerment?: MouseEmpowerment
+  roiTools?: ImageRoi
+  version?: number
+}
+export interface HistoryTravel<T> {
+  value: T | undefined
+  backLength: number
+  forwardLength: number
+  setValue: (val: T) => void
+  go: (step: number) => void
+  back: () => void
+  forward: () => void
+  reset: (...params: any[]) => void
+}
 const CurrentView: FC<{
   scanId: string
   image: ImageState | undefined
   compositionImage: ImageState | undefined
   isFullBody: boolean
   showMask: boolean
-}> = ({ scanId, image, isFullBody, compositionImage, showMask }) => {
+  stateHistory: HistoryTravel<StateHistory>
+}> = ({
+  scanId,
+  image,
+  isFullBody,
+  compositionImage,
+  showMask,
+  stateHistory,
+}) => {
   // const image = useMemo(() => images[scanId], [images, scanId])
   const tileAffine = useMemo(() => {
     if (!!image) {
@@ -71,6 +100,7 @@ const CurrentView: FC<{
       compositionImage={compositionImage}
       isFullBody={isFullBody}
       showMask={showMask}
+      stateHistory={stateHistory}
     />
   )
 }
@@ -402,6 +432,7 @@ export const Analysis: FC<{
   const [analysisOperatorId, setAnalysisOperatorId] = useState("")
   const setSettingFunction = useSetAtom(SettingFunctionAtom)
 
+  const stateHistory = useHistoryTravel<StateHistory>(undefined, 20)
   // 获取system设置
   useEffect(() => {
     const getProtocolTemplate = async () => {
@@ -593,6 +624,7 @@ export const Analysis: FC<{
                       isFullBody={isFullBody}
                       compositionImage={images[s.scan.id + "composition"]}
                       showMask={showMask}
+                      stateHistory={stateHistory}
                     ></CurrentView>
                   </div>
                 )
@@ -613,6 +645,7 @@ export const Analysis: FC<{
               patientId={patientId}
               analysisOperatorId={analysisOperatorId}
               stepList={stepList as ScanStepItem[]}
+              stateHistory={stateHistory}
             />
           </div>
         </div>

@@ -114,6 +114,7 @@ import {
   world3ToWorld2,
 } from "./tool/roi"
 import { ImageRoi } from "@schema/analysis/analysis-roi-schema"
+import { HistoryTravel, StateHistory } from "@pages/analysis/analysis.tsx"
 import { ThickLines } from "./shader-concern/thickLine"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
@@ -288,6 +289,7 @@ export const TileComponent = ({
   initialCameraScale,
   // initialFovEnable,
   tileEnableOptions,
+  stateHistory,
 }: {
   gl: WebGL2RenderingContext | null
   tileId: string
@@ -298,6 +300,7 @@ export const TileComponent = ({
   tileEnableOptions: TileEnableOptions
   initialCameraScale?: vec2
   // initialFovEnable?: boolean
+  stateHistory: HistoryTravel<StateHistory>
 }) => {
   useEffect(() => {
     console.log(image)
@@ -331,7 +334,6 @@ export const TileComponent = ({
   const [currentTool, setCurrentTool] = useState<Entity2d>()
   const [currZone, setCurrZone] = useAtom(CurrentZone)
   const tools2$ = useObservable(pluckFirst, [tools2])
-  const roiStateHistory = useHistoryTravel<Tools2>({}, 20)
 
   const [roi, setRoi] = useAtom(RoiAtom)
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
@@ -398,11 +400,7 @@ export const TileComponent = ({
       ) as Observable<SampleCamera>,
     [camera],
   )
-  const stateHistory = useHistoryTravel<{
-    tileId?: string
-    camera?: SampleCamera
-    mask?: Int16Array
-  }>(undefined, 20)
+
   const tileTransform$ = useObservable(
     (input$) =>
       input$.pipe(
@@ -550,11 +548,6 @@ export const TileComponent = ({
     ],
   )
 
-  // useEffect(() => {
-  //   if (roiStateHistory.value) {
-  //     setTools2(roiStateHistory.value)
-  //   }
-  // }, [roiStateHistory.value])
   useSubscription(entityEvent$, {
     next: (r) => {
       if (!!r.operationOn) {
@@ -567,12 +560,19 @@ export const TileComponent = ({
         //   return v
         // })
         if (image?.meta) {
-          console.log()
+          setCurrentRoi((c) => {
+            if (r.tag === "mouseup" || r.tag === "mouseleave") {
+              stateHistory.setValue({
+                ...stateHistory.value,
+                roiTools: entityToRoi(r.operationOn! as EntityRoi, image.meta),
+              })
+            }
 
-          setCurrentRoi((c) => ({
-            ImageRoi: entityToRoi(r.operationOn! as EntityRoi, image.meta),
-            EditState: "changed",
-          }))
+            return {
+              ImageRoi: entityToRoi(r.operationOn! as EntityRoi, image.meta),
+              EditState: "changed",
+            }
+          })
           // setRoi((rs) => {
           //   return {
           //     ...rs,
@@ -590,14 +590,12 @@ export const TileComponent = ({
         setTools2((ts) => {
           const ns = { ...ts }
           delete ns[r.cancelOn!.id]
-          if (r) roiStateHistory.setValue(ns)
           return ns
         })
       }
       if (r.last) {
         setTools2((ts) => {
           const v = { ...ts, [r.last!.id]: r.last! }
-          roiStateHistory.setValue(v)
           return v
         })
       }
@@ -773,7 +771,15 @@ export const TileComponent = ({
         tAffine,
         imageTexture.meta.pixelSize,
       )
-      setCameras((cs) => ({ ...cs, [tileId]: camera }))
+      setCameras((cs) => {
+        // 在history中初始化camera 和 tileId
+        stateHistory.setValue({
+          ...stateHistory.value,
+          camera: camera,
+          [tileId]: camera,
+        })
+        return { ...cs, [tileId]: camera }
+      })
     }
   }, [imageTexture, tAffine, scale])
 
@@ -840,7 +846,10 @@ export const TileComponent = ({
   useSubscription(editRoiRegion$, {
     next: (m) => {
       if (m.tag === "mouseup" || m.tag === "mouseleave") {
-        stateHistory.setValue({ mask: m.mask })
+        stateHistory.setValue({
+          ...stateHistory.value,
+          mask: m.mask,
+        })
       }
       setMask(m.modify)
     },
@@ -903,17 +912,19 @@ export const TileComponent = ({
 
   useSubscription(editCamera$, {
     next: (c) => {
-      if (c.tag === "mouseleave" || c.tag === "mouseup") {
-        stateHistory.setValue({ ...c })
-      }
-
-      setCameras(
-        (cs) =>
-          ({
-            ...cs,
+      setCameras((cs) => {
+        if (c.tag === "mouseleave" || c.tag === "mouseup") {
+          stateHistory.setValue({
+            ...stateHistory.value,
+            camera: c.camera,
             [c.tileId]: c.camera,
-          }) as CameraRecord,
-      )
+          })
+        }
+        return {
+          ...cs,
+          [c.tileId]: c.camera,
+        } as CameraRecord
+      })
     },
     error: (e) => {
       console.error(e)
@@ -1049,9 +1060,28 @@ export const TileComponent = ({
       .exhaustive()
   }, [undoRedoState])
 
+  // 初始化stateHistory 的roiTools值
   useEffect(() => {
-    if (!!stateHistory.value?.camera && !!stateHistory.value.tileId) {
-      const tileId = stateHistory.value.tileId
+    if (!stateHistory.value?.roiTools && currentRoi?.ImageRoi && mask) {
+      stateHistory.setValue({
+        ...stateHistory.value,
+        roiTools: currentRoi?.ImageRoi,
+        mask,
+      })
+    }
+  }, [currentRoi?.ImageRoi, mask])
+
+  useEffect(() => {
+    if (!!stateHistory.value?.roiTools) {
+      setCurrentRoi((c) => ({
+        ImageRoi: stateHistory.value?.roiTools!,
+        EditState: "changed",
+      }))
+    }
+  }, [stateHistory?.value?.roiTools])
+
+  useEffect(() => {
+    if (!!stateHistory.value?.camera) {
       const camera = stateHistory.value.camera
       setCameras(
         (cs) =>
@@ -1065,7 +1095,7 @@ export const TileComponent = ({
       const mask = stateHistory.value.mask
       setMask(mask)
     }
-  }, [stateHistory.value])
+  }, [stateHistory?.value])
 
   const tileWindowLevel = useAtomValue(ViewWindowWindowLevenAtom)
 
