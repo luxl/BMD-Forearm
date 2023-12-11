@@ -58,7 +58,8 @@ export function toGeometry2(
             const points = boxPoints(x).map((s) =>
               vec2.transformMat3(vec2.create(), s, modelMatrix),
             )
-            console.log(points)
+            // const points = [vec2.fromValues(20,20),vec2.fromValues(20,40), vec2.fromValues(40,40),vec2.fromValues(40,20)]
+            // const points = [vec2.fromValues(20, 20), vec2.fromValues(20, 40)]
             return points
           },
         )

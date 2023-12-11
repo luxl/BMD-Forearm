@@ -18,7 +18,7 @@ import {
   ViewWindowColorizeAtom,
   ViewWindowWindowLevenAtom,
 } from "@atoms/viewing/view-template-atoms"
-import { SampleCamera } from "@chongming/imagew/dist/camera"
+import { RadonCamera, SampleCamera } from "@chongming/imagew/dist/camera"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { D, F, O, pipe } from "@mobily/ts-belt"
@@ -50,7 +50,12 @@ import {
   updateProtocolByScanParitalAtom,
 } from "@atoms/study/protocol-scan-atom"
 import { DrawCurve } from "./shader-concern/CurveShader"
-import { pointsToLinePoints, v2ToV3, vec3ToFloat32 } from "./points"
+import {
+  pointsToIndices,
+  pointsToLinePoints,
+  v2ToV3,
+  vec3ToFloat32,
+} from "./points"
 import { Fov, FovZone } from "./fov"
 import {
   BoxDiagonal,
@@ -109,6 +114,7 @@ import {
   world3ToWorld2,
 } from "./tool/roi"
 import { ImageRoi } from "@schema/analysis/analysis-roi-schema"
+import { ThickLines } from "./shader-concern/thickLine"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -123,6 +129,7 @@ const MPRImageI2Drawable = (gl: WebGL2RenderingContext) =>
 //   new MPRImage(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
 
 const fovDrawable = (gl: WebGL2RenderingContext) => new DrawCurve(gl)
+const LinesDrawable = (gl: WebGL2RenderingContext) => new ThickLines(gl)
 
 // const MPRImageI2Drawable2D = (gl: WebGL2RenderingContext) =>
 //   new ScoutImage2DCorrectGetValue(
@@ -300,6 +307,7 @@ export const TileComponent = ({
   // const MPRU2CT = useDrawable(gl, MPRImageU2DrawableCT)
   // const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT)
   const fovDraw = useDrawable(gl, fovDrawable)
+  const LinesDraw = useDrawable(gl, LinesDrawable)
   const roiRegionDraw = useDrawable(gl, roiRegionDrawable)
   const [mouseOn, setMouseOn] = useState<boolean>(false)
   const mouseEmpowerment = useAtomValue(CurrentMouseEmpowermentAtom)
@@ -1195,7 +1203,12 @@ export const TileComponent = ({
         )
       }
 
-      if (fovDraw && tileTransform && !isMouseOnBrush(mouseEmpowerment)) {
+      if (
+        fovDraw &&
+        LinesDraw &&
+        tileTransform &&
+        !isMouseOnBrush(mouseEmpowerment)
+      ) {
         Object.keys(tools2).forEach((k) => {
           const model = tools2[k]!
           const color =
@@ -1221,12 +1234,32 @@ export const TileComponent = ({
                 m.group?.includes(currZone) &&
                 currZone !== "none"
 
-              fovDraw.draw(
+              const width = deltaFromClientToWorld(t, camera, 2.5)
+              const feather = deltaFromClientToWorld(t, camera, 1)
+
+              const { points2, indices } = pointsToIndices(
+                points,
+                width,
+                feather,
+              )
+
+              const vertices = vec2ToFloat32(points2, world2ToWorld3)
+              LinesDraw.draw(
                 t,
                 camera,
-                pArray,
+                vertices,
+                indices,
                 isHighlight ? vec4.fromValues(149, 222, 100, 1) : color,
+                // vec4.fromValues(255, 100, 100, 1),
               )
+
+              // fovDraw.draw(
+              //   t,
+              //   camera,
+              //   pArray,
+              //   isHighlight ? vec4.fromValues(149, 222, 100, 1) : color,
+              // )
+
               // .forEach((m) => {
               //   const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
 
@@ -1402,4 +1435,24 @@ export const TileComponent = ({
  */}
     </div>
   )
+}
+
+const deltaFromClientToWorld = (
+  tile: DrawTargetTile,
+  camera: RadonCamera | SampleCamera,
+  deltaClient: number,
+) => {
+  const start = vec3.fromValues(0, 0, 0)
+  const end = vec3.fromValues(deltaClient, 0, 0)
+
+  const clientClip = mat4.invert(mat4.create(), tile.clipClientMatrix())
+  const clientWorld = mat4.mul(
+    mat4.create(),
+    camera.clipWorld(tile),
+    clientClip,
+  )
+  const startWorld = vec3.transformMat4(vec3.create(), start, clientWorld)
+  const endWorld = vec3.transformMat4(vec3.create(), end, clientWorld)
+  const deltaWorld = vec3.distance(startWorld, endWorld)
+  return deltaWorld
 }

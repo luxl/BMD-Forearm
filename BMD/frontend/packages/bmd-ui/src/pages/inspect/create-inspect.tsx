@@ -11,6 +11,7 @@ import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
 import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
 import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
 import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
+import BiFemurIcon from "@assets/icons/body-parts/BiFemur.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import { AllProtocolTemplateAtom } from "@atoms/study/protocol-scan-atom"
 import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
@@ -203,6 +204,15 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                     <div className={style.icon}>
                       {match(v.scans.map((s) => s.scan.scanType).join(""))
                         .with(
+                          P.when(
+                            (s) =>
+                              s &&
+                              (s.includes("LeftFemurRightFemur") ||
+                                s.includes("RightFemurLeftFemur")),
+                          ),
+                          () => <BiFemurIcon />,
+                        )
+                        .with(
                           P.when((s) => s && s.includes("LeftFemur")),
                           () => <LeftFemurIcon />,
                         )
@@ -286,8 +296,8 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                     {patientData?.currentSex === "Male"
                       ? "男"
                       : patientData?.currentSex === "Female"
-                      ? "女"
-                      : "其他"}
+                        ? "女"
+                        : "其他"}
                   </div>
                 </div>
                 <div className={csn(style.item, "flex a-center j-between")}>

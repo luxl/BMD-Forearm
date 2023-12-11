@@ -1,5 +1,5 @@
 import { operatorApiClient } from "@api/operator-api"
-import { OperatorListAtom } from "@atoms/user-atom"
+import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
 import style from "@styles/features/system/operator-list.module.scss"
 import {
   Button,
@@ -12,7 +12,7 @@ import {
   message,
 } from "antd"
 import { FormInstance } from "antd/lib/form/Form"
-import { useAtom } from "jotai"
+import { useAtom, useSetAtom } from "jotai"
 import { FC, RefObject, useCallback, useEffect, useRef, useState } from "react"
 import * as uuid from "uuid"
 import csn from "classnames"
@@ -59,6 +59,8 @@ export const OperatorList: FC<{}> = () => {
   const [pageSize, setPageSize] = useState(10)
   const [totalCount, setTotalCount] = useState(1)
   const [totalPage, setTotalPage] = useState(1)
+  const [operatorList, setOperatorList] = useAtom(OperatorListAtom)
+  const [operator, setOperator] = useAtom(OperatorAtom)
 
   useEffect(() => {
     getOperators()
@@ -134,6 +136,10 @@ export const OperatorList: FC<{}> = () => {
           O.map(A.map((s) => ({ key: s.id, ...s }))),
           F.toMutable,
         )
+        if (data.value) {
+          let list = data.value.filter((s) => s.activeState === true)
+          setOperatorList(list)
+        }
         list && setData(list)
         setTotalCount(data.totalCount)
         setTotalPage(data.totalPage)
@@ -187,6 +193,7 @@ export const OperatorList: FC<{}> = () => {
         .then(() => {
           message.success("添加成功")
           getOperators()
+          onReset()
           formRef.current?.resetFields()
         })
         .catch((err) => {
@@ -209,7 +216,14 @@ export const OperatorList: FC<{}> = () => {
       register()
         .then(() => {
           message.success("修改成功")
+          onReset()
           getOperators()
+          if (
+            values.activeState === "false" &&
+            operator?.name.includes(values.workId)
+          ) {
+            setOperator(D.makeEmpty())
+          }
         })
         .catch((err) => {
           console.log(err)
@@ -294,15 +308,17 @@ export const OperatorList: FC<{}> = () => {
             <Button
               type="link"
               onClick={() => {
-                setOpen(true)
                 setType("edit")
-                formRef.current?.setFieldsValue({
-                  name: record.name,
-                  workId: record.workId,
-                  department: record.department,
-                  activeState: record.activeState ? "true" : "false",
-                  detail: record.detail,
-                })
+                setOpen(true)
+                setTimeout(() => {
+                  formRef.current?.setFieldsValue({
+                    name: record.name,
+                    workId: record.workId,
+                    department: record.department,
+                    activeState: record.activeState ? "true" : "false",
+                    detail: record.detail,
+                  })
+                }, 100)
               }}
             >
               修改
@@ -372,6 +388,7 @@ export const OperatorList: FC<{}> = () => {
                 type="text"
                 onClick={() => {
                   setOperatorFilter(emptyFilter())
+                  message.success("刷新成功")
                 }}
               >
                 <ReloadOutlined />
