@@ -5,6 +5,7 @@ using System.Reactive.Subjects;
 using BMD.Analysis.AnalysisType;
 using BMD.Recon;
 using DataModel;
+using static LinqToDB.Reflection.Methods.LinqToDB.Insert;
 
 namespace BMD.Analysis;
 
@@ -89,7 +90,7 @@ public class AnalysisScheduler
         return s;
     }
 
-    private async IAsyncEnumerable<IAnalysisState> _Start(AnalysisRequest request)
+    private async IAsyncEnumerable<IAnalysisState> _Start<T>(T request) where T : AnalysisRequest
     {
         var states = request switch
         {
@@ -173,7 +174,7 @@ public class AnalysisScheduler
         };
     }
     
-    private async IAsyncEnumerable<IAnalysisState> _StartFullAnalysis(FullAnalysisRequest request)
+    private async IAsyncEnumerable<IAnalysisState> _StartFullAnalysis<T>(T request) where T : FullAnalysisRequest
     {
         //todo check if is analyzing
         var state = GetAnalysisStateByScanId(request.ScanId);
@@ -187,6 +188,9 @@ public class AnalysisScheduler
         ImageMask? mask = request.ImageMask;
         IImageRoi? roi = request.ImageRoi;
         var roiSteam = _StartRoiPartAnalysis(GetDetailRoiReq(request));
+
+        var ignoreSpines = typeof(T).Equals(typeof(OrthostaticSpineFullReq)) ? (request as OrthostaticSpineFullReq).IgnoredSpines : null;
+
         await foreach (var s in roiSteam)
         {
             switch (s)
@@ -202,6 +206,7 @@ public class AnalysisScheduler
                         AnalysisDate = DateTime.Now,
                         ImageMask = x.ImageMask,
                         ImageRoi = x.ImageRoi,
+                        IgnoredSpines = ignoreSpines
                     };
                     break;
                 }
@@ -212,7 +217,8 @@ public class AnalysisScheduler
                         AnalysisId = x.AnalysisId,
                         AnalysisDate = DateTime.Now,
                         ImageMask = null,
-                        ImageRoi = null
+                        ImageRoi = null,
+                        IgnoredSpines = ignoreSpines
                     };
                     break;
                 case RoiOnlyAysFailState x:
@@ -300,8 +306,10 @@ public class AnalysisScheduler
         yield return state;
     }
 
-    private async IAsyncEnumerable<IAnalysisState> _StartParamPartAnalysis(BmdParamsAnalysisRequest request, bool isPartOfFull = false)
+    private async IAsyncEnumerable<IAnalysisState> _StartParamPartAnalysis<T>(T request, bool isPartOfFull = false) where T : BmdParamsAnalysisRequest
     {
+        var ignoreSpines = typeof(T).Equals(typeof(OrthostaticSpineParamReq)) ? (request as OrthostaticSpineParamReq).IgnoredSpines : null;
+
         if (isPartOfFull)
         {
             yield return new FullAysBusyState
@@ -309,6 +317,7 @@ public class AnalysisScheduler
                 ScanId = request.ScanId,
                 AnalysisId = request.AnalysisId,
                 AnalysisDate = DateTime.Now,
+                IgnoredSpines = ignoreSpines
             };
         }
         else
@@ -319,7 +328,8 @@ public class AnalysisScheduler
                 AnalysisId = request.AnalysisId,
                 AnalysisDate = DateTime.Now,
                 ImageRoi = request.ImageMaskAndRoi?.ImageRoi,
-                ImageMask = request.ImageMaskAndRoi?.ImageMask
+                ImageMask = request.ImageMaskAndRoi?.ImageMask,
+                IgnoredSpines = ignoreSpines
             };
         }
 
@@ -337,7 +347,8 @@ public class AnalysisScheduler
                     AnalysisDate = DateTime.Now,
                     AnalysisResult = result,
                     ImageRoi = request.ImageMaskAndRoi?.ImageRoi,
-                    ImageMask = request.ImageMaskAndRoi?.ImageMask
+                    ImageMask = request.ImageMaskAndRoi?.ImageMask,
+                    IgnoredSpines = ignoreSpines
                 },
                 false => new BmdParamsOnlyAysSucceedState
                 {
@@ -346,7 +357,8 @@ public class AnalysisScheduler
                     AnalysisDate = DateTime.Now,
                     ImageRoi = request.ImageMaskAndRoi?.ImageRoi,
                     ImageMask = request.ImageMaskAndRoi?.ImageMask,
-                    AnalysisResult = result
+                    AnalysisResult = result,
+                    IgnoredSpines = ignoreSpines
                 }
             };
             // _analysisStates.AddOrUpdate(request.ScanId, _ => newAnalyzingState, (k, v) => newAnalyzingState);

@@ -7,6 +7,7 @@ using LinqToDB;
 using MessagePack;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
+using Parquet.Rows;
 using Storage;
 
 namespace BMD.Analysis.Controllers;
@@ -15,12 +16,14 @@ public record RoiAysReq
 {
     public IImageRoi? ImageRoi;
     public ImageMask? ImageMask;
+    public string[]? IgnoredSpines { get; init; }
 }
 
 public record ParamAysReq
 {
     public IImageRoi? ImageRoi;
     public ImageMask? ImageMask;
+    public string[]? IgnoredSpines { get; init; }
 }
 
 public record SaveAysResultReq
@@ -170,7 +173,7 @@ public class AnalysisController: ControllerBase
         _logger.LogInformation("bmd-ays start");
         var aysReq = await MessagePackSerializer.DeserializeAsync<RoiAysReq>(Request.Body,
             MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
-        var req = await GetFullAysByScan(patientId, studyId, scanId, analysisId, scanType, aysReq.ImageRoi, aysReq.ImageMask, token);
+        var req = await GetFullAysByScan(patientId, studyId, scanId, analysisId, scanType, aysReq, token);
         return await _analysisScheduler.StartAnalysis(req);
     }
     
@@ -182,7 +185,7 @@ public class AnalysisController: ControllerBase
         var aysReq = await MessagePackSerializer.DeserializeAsync<RoiAysReq>(Request.Body,
             MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
 
-        var req = await GetRoiReqByScan(patientId, studyId, scanId, analysisId, scanType, aysReq.ImageRoi, aysReq.ImageMask, token);
+        var req = await GetRoiReqByScan(patientId, studyId, scanId, analysisId, scanType, aysReq, token);
         return await _analysisScheduler.StartAnalysis(req);
     }
     
@@ -199,13 +202,8 @@ public class AnalysisController: ControllerBase
             throw new Exception("image-roi must exist to start analysis");
         }
         
-        var maskAndRoi = new ImageMaskAndRoi
-        {
-            ImageMask = aysReq.ImageMask,
-            ImageRoi = aysReq.ImageRoi
-        };
         _logger.LogInformation($"param ays image-mask is null? {aysReq.ImageMask is null}");
-        var req = await GetParamReqByScan(patientId, studyId, scanId, analysisId, maskAndRoi, scanType, token);
+        var req = await GetParamReqByScan(patientId, studyId, scanId, analysisId, aysReq, scanType, token);
         return await _analysisScheduler.StartAnalysis(req);
     }
 
@@ -398,7 +396,39 @@ public class AnalysisController: ControllerBase
         _analysisScheduler.RemoveCachedStateByScanId(scanId);
     }
 
-    private T _InnerGetDetailFullReq<T>(Guid patientId, Guid studyId, Guid scanId, Guid aysId, BmdAndCompositionImage image, IImageRoi? roi, ImageMask? mask) where T: FullAnalysisRequest, new()
+    private T _InnerGetDetailFullReq<T>(Guid patientId, Guid studyId, Guid scanId, Guid aysId, BmdAndCompositionImage image, RoiAysReq rReq) where T: FullAnalysisRequest, new()
+    {
+        if(typeof(T).Equals(typeof(OrthostaticSpineFullReq)))
+        {
+#pragma warning disable CS8603 // 可能返回 null 引用。
+            return new OrthostaticSpineFullReq
+            {
+                PatientId = patientId,
+                StudyId = studyId,
+                AnalysisId = aysId,
+                ScanId = scanId,
+                Images = image,
+                ImageRoi = rReq.ImageRoi,
+                ImageMask = rReq.ImageMask,
+                IgnoredSpines = rReq.IgnoredSpines ?? []
+            } as T;
+#pragma warning restore CS8603 // 可能返回 null 引用。
+        }
+
+
+        return new T
+        {
+            PatientId = patientId,
+            StudyId = studyId,
+            AnalysisId = aysId,
+            ScanId = scanId,
+            Images = image,
+            ImageRoi = rReq.ImageRoi,
+            ImageMask = rReq.ImageMask
+        };
+    }
+    
+    private T _InnerGetDetailRoiReq<T>(Guid patientId, Guid studyId, Guid scanId, Guid aysId, BmdAndCompositionImage image, RoiAysReq rReq) where T: MaskAndRoiAnalysisRequest, new()
     {
         return new T
         {
@@ -407,13 +437,35 @@ public class AnalysisController: ControllerBase
             AnalysisId = aysId,
             ScanId = scanId,
             Images = image,
-            ImageRoi = roi,
-            ImageMask = mask
+            ImageRoi = rReq.ImageRoi,
+            ImageMask = rReq.ImageMask
         };
     }
     
-    private T _InnerGetDetailRoiReq<T>(Guid patientId, Guid studyId, Guid scanId, Guid aysId, BmdAndCompositionImage image, IImageRoi? roi, ImageMask? mask) where T: MaskAndRoiAnalysisRequest, new()
+    private T _InnerGetDetailParamReq<T>(Guid patientId, Guid studyId, Guid scanId, Guid aysId, BmdAndCompositionImage image, ParamAysReq pReq) where T: BmdParamsAnalysisRequest, new()
     {
+        var imageMaskAndRoi = new ImageMaskAndRoi
+        {
+            ImageMask = pReq.ImageMask,
+            ImageRoi = pReq.ImageRoi
+        };
+
+        if (typeof(T).Equals(typeof(OrthostaticSpineParamReq)))
+        {
+#pragma warning disable CS8603 // 可能返回 null 引用。
+            return new OrthostaticSpineParamReq
+            {
+                PatientId = patientId,
+                StudyId = studyId,
+                AnalysisId = aysId,
+                ScanId = scanId,
+                Images = image,
+                ImageMaskAndRoi = imageMaskAndRoi,
+                IgnoredSpines = pReq.IgnoredSpines ?? []
+            } as T;
+#pragma warning restore CS8603 // 可能返回 null 引用。
+        }
+
         return new T
         {
             PatientId = patientId,
@@ -421,89 +473,89 @@ public class AnalysisController: ControllerBase
             AnalysisId = aysId,
             ScanId = scanId,
             Images = image,
-            ImageRoi = roi,
-            ImageMask = mask
+            ImageMaskAndRoi = imageMaskAndRoi
         };
     }
     
-    private T _InnerGetDetailParamReq<T>(Guid patientId, Guid studyId, Guid scanId, Guid aysId, BmdAndCompositionImage image, ImageMaskAndRoi roi) where T: BmdParamsAnalysisRequest, new()
-    {
-        return new T
-        {
-            PatientId = patientId,
-            StudyId = studyId,
-            AnalysisId = aysId,
-            ScanId = scanId,
-            Images = image,
-            ImageMaskAndRoi = roi
-        };
-    }
-    
-    private async Task<AnalysisRequest> GetFullAysByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, string scanType, IImageRoi? roi, ImageMask? mask, CancellationToken token)
+    private async Task<AnalysisRequest> GetFullAysByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, string scanType, RoiAysReq rReq, CancellationToken token)
     {
         var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
+        T GetResult<T>() where T : FullAnalysisRequest, new()
+        {
+            return _InnerGetDetailFullReq<T>(patientId, studyId, scanId, aysId, img, rReq);
+        }
 
         return scanType switch
         {
-            "AtypicalFemurFracture" => _InnerGetDetailFullReq<AtypicalFemurFractureFullReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "BiFemur" => _InnerGetDetailFullReq<BiFemurFullReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "Forearm" => _InnerGetDetailFullReq<ForearmFullReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "FullBody" => _InnerGetDetailFullReq<FullBodyFullReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "Hand" => _InnerGetDetailFullReq<HandFullReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "Kid" => _InnerGetDetailFullReq<KidFullReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "LateralSpine" => _InnerGetDetailFullReq<LateralSpineFullReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "LeftFemur" => _InnerGetDetailFullReq<LeftFemurFullReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "OrthopedicHip" => _InnerGetDetailFullReq<OrthopedicHipFullReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "OrthopedicKnee" => _InnerGetDetailFullReq<OrthopedicKneeFullReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "OrthostaticSpine" => _InnerGetDetailFullReq<OrthostaticSpineFullReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "RightFemur" => _InnerGetDetailFullReq<RightFemurFullReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "SmallAnimal" => _InnerGetDetailFullReq<SmallAnimalFullReq>(patientId, studyId, scanId, aysId, img, roi, mask),
+            "AtypicalFemurFracture" => GetResult<AtypicalFemurFractureFullReq>(),
+            "BiFemur" => GetResult<AtypicalFemurFractureFullReq>(),
+            "Forearm" => GetResult<ForearmFullReq>(),
+            "FullBody" => GetResult<FullBodyFullReq>(),
+            "Hand" => GetResult<HandFullReq>(),
+            "Kid" => GetResult<KidFullReq>(),
+            "LateralSpine" => GetResult<LateralSpineFullReq>(),
+            "LeftFemur" => GetResult<LeftFemurFullReq>(),
+            "OrthopedicHip" => GetResult<OrthopedicHipFullReq>(),
+            "OrthopedicKnee" => GetResult<OrthopedicKneeFullReq>(),
+            "OrthostaticSpine" => GetResult<OrthostaticSpineFullReq>(),
+            "RightFemur" => GetResult<RightFemurFullReq>(),
+            "SmallAnimal" => GetResult<SmallAnimalFullReq>(),
             _ => throw new Exception($"unable to parse full-analysis-req, unknown scan type{scanType}")
         };
     }
 
-    private async Task<AnalysisRequest> GetRoiReqByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, string scanType, IImageRoi? roi, ImageMask? mask, CancellationToken token)
+    private async Task<AnalysisRequest> GetRoiReqByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, string scanType, RoiAysReq rReq, CancellationToken token)
     {
         var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
-        
+        T GetResult<T>() where T : MaskAndRoiAnalysisRequest, new()
+        {
+            return _InnerGetDetailRoiReq<T>(patientId, studyId, scanId, aysId, img, rReq);
+        }
+
+
         return scanType switch
         {
-            "AtypicalFemurFracture" => _InnerGetDetailRoiReq<AtypicalFemurFractureRoiReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "BiFemur" => _InnerGetDetailRoiReq<BiFemurRoiReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "Forearm" => _InnerGetDetailRoiReq<ForearmRoiReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "FullBody" => _InnerGetDetailRoiReq<FullBodyRoiReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "Hand" => _InnerGetDetailRoiReq<HandRoiReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "Kid" => _InnerGetDetailRoiReq<KidRoiReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "LateralSpine" => _InnerGetDetailRoiReq<LateralSpineRoiReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "LeftFemur" => _InnerGetDetailRoiReq<LeftFemurRoiReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "OrthopedicHip" => _InnerGetDetailRoiReq<OrthopedicHipRoiReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "OrthopedicKnee" => _InnerGetDetailRoiReq<OrthopedicKneeRoiReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "OrthostaticSpine" => _InnerGetDetailRoiReq<OrthostaticSpineRoiReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "RightFemur" => _InnerGetDetailRoiReq<RightFemurRoiReq>(patientId, studyId, scanId, aysId, img, roi, mask),
-            "SmallAnimal" => _InnerGetDetailRoiReq<SmallAnimalRoiReq>(patientId, studyId, scanId, aysId, img, roi, mask),
+            "AtypicalFemurFracture" => GetResult<AtypicalFemurFractureRoiReq>(),
+            "BiFemur" => GetResult<BiFemurRoiReq>(),
+            "Forearm" => GetResult<ForearmRoiReq>(),
+            "FullBody" => GetResult<FullBodyRoiReq>(),
+            "Hand" => GetResult<HandRoiReq>(),
+            "Kid" => GetResult<KidRoiReq>(),
+            "LateralSpine" => GetResult<LateralSpineRoiReq>(),
+            "LeftFemur" => GetResult<LeftFemurRoiReq>(),
+            "OrthopedicHip" => GetResult<OrthopedicHipRoiReq>(),
+            "OrthopedicKnee" => GetResult<OrthopedicKneeRoiReq>(),
+            "OrthostaticSpine" => GetResult<OrthostaticSpineRoiReq>(),
+            "RightFemur" => GetResult<RightFemurRoiReq>(),
+            "SmallAnimal" => GetResult<SmallAnimalRoiReq>(),
             _ => throw new Exception($"unable to parse roi-analysis-req, unknown scan type{scanType}")
         };
     }
 
-    private async Task<AnalysisRequest> GetParamReqByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, ImageMaskAndRoi roi, string scanType, CancellationToken token)
+    private async Task<AnalysisRequest> GetParamReqByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, ParamAysReq pReq, string scanType, CancellationToken token)
     {
         var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
-        
+
+        T GetResult<T>() where T : BmdParamsAnalysisRequest, new()
+        {
+            return _InnerGetDetailParamReq<T>(patientId, studyId, scanId, aysId, img, pReq);
+        }
+
         return scanType switch
         {
-            "AtypicalFemurFracture" => _InnerGetDetailParamReq<AtypicalFemurFractureParamReq>(patientId, studyId, scanId, aysId, img, roi),
-            "BiFemur" => _InnerGetDetailParamReq<BiFemurParamReq>(patientId, studyId, scanId, aysId, img, roi),
-            "Forearm" => _InnerGetDetailParamReq<ForearmParamReq>(patientId, studyId, scanId, aysId, img, roi),
-            "FullBody" => _InnerGetDetailParamReq<FullBodyParamReq>(patientId, studyId, scanId, aysId, img, roi),
-            "Hand" => _InnerGetDetailParamReq<HandParamReq>(patientId, studyId, scanId, aysId, img, roi),
-            "Kid" => _InnerGetDetailParamReq<KidParamReq>(patientId, studyId, scanId, aysId, img, roi),
-            "LateralSpine" => _InnerGetDetailParamReq<LateralSpineParamReq>(patientId, studyId, scanId, aysId, img, roi),
-            "LeftFemur" => _InnerGetDetailParamReq<LeftFemurParamReq>(patientId, studyId, scanId, aysId, img, roi),
-            "OrthopedicHip" => _InnerGetDetailParamReq<OrthopedicHipParamReq>(patientId, studyId, scanId, aysId, img, roi),
-            "OrthopedicKnee" => _InnerGetDetailParamReq<OrthopedicKneeParamReq>(patientId, studyId, scanId, aysId, img, roi),
-            "OrthostaticSpine" => _InnerGetDetailParamReq<OrthostaticSpineParamReq>(patientId, studyId, scanId, aysId, img, roi),
-            "RightFemur" => _InnerGetDetailParamReq<RightFemurParamReq>(patientId, studyId, scanId, aysId, img, roi),
-            "SmallAnimal" => _InnerGetDetailParamReq<SmallAnimalParamReq>(patientId, studyId, scanId, aysId, img, roi),
+            "AtypicalFemurFracture" => GetResult<AtypicalFemurFractureParamReq>(),
+            "BiFemur" => GetResult<BiFemurParamReq>(),
+            "Forearm" => GetResult<ForearmParamReq>(),
+            "FullBody" => GetResult<FullBodyParamReq>(),
+            "Hand" => GetResult<HandParamReq>(),
+            "Kid" => GetResult<KidParamReq>(),
+            "LateralSpine" => GetResult<LateralSpineParamReq>(),
+            "LeftFemur" => GetResult<LeftFemurParamReq>(),
+            "OrthopedicHip" => GetResult<OrthopedicHipParamReq>(),
+            "OrthopedicKnee" => GetResult<OrthopedicKneeParamReq>(),
+            "OrthostaticSpine" => GetResult<OrthostaticSpineParamReq>(),
+            "RightFemur" => GetResult<RightFemurParamReq>(),
+            "SmallAnimal" => GetResult<SmallAnimalParamReq>(),
             _ => throw new Exception($"unable to parse full-analysis-req, unknown scan type{scanType}")
         };
     }
