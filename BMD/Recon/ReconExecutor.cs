@@ -1,6 +1,13 @@
+using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using BMD.Scan;
 using BMDControlClient;
+using DataModel;
+using DataModel.Types;
+using Newtonsoft.Json;
 using Parquet;
+using Storage;
 
 namespace BMD.Recon;
 
@@ -9,25 +16,83 @@ public record RawDataConfig
     public string DataPath { get; init; }
 }
 
-public record CollimatorConfig{}
+public record CollimatorConfig
+{
+    public double Height { get; init; }
+    public double WindowLen { get; init; }
+    public double WindowWidth { get; init; }
+}
 
 public record GeometryConfig
 {
     public CollimatorConfig Collimator { get; init; }
-    
+    public double TableH { get; init; }
+    public double DetectorH { get; init; }
+}
+
+public record FovConfig
+{
+    public double Length { get; init; }
+    public double Width { get; init; }
+}
+
+public record ImgConfig
+{
+    public string DataPath { get; init; }
+}
+
+public record ResultConfig
+{
+    public string MetaPath { get; init; }
+    public ImgConfig ImageBMD { get; init; }
+    public ImgConfig ImageTSU { get; init; }
 }
 
 public record ReconConfig
 {
-    public Guid ScanId { get; init; }
-    public Guid ReconId { get; init; }
+    public string ScanId { get; init; }
+    public string ReconId { get; init; }
     public RawDataConfig RawData { get; init; }
-    
+    public GeometryConfig Geometry { get; init; }
+    public FovConfig FOV { get; init; }
+    public ResultConfig Result { get; init; }
 }
 
-public class ReconExecutor(IServiceProvider serviceProvider, ILogger<FakeImageReconExecutor> logger, IRawDataSaver dataSaver): IReconExecutor
+public record InnerShape
 {
-    public async Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
+    public int X { get; init; }
+    public int Y { get; init; }
+}
+
+public record InnerPixelSize
+{
+    public float X { get; init; }
+    public float Y { get; init; }
+}
+
+public record InnerMeta
+{
+    public string Type { get; init; }
+    public InnerShape Shape { get; init; }
+    public InnerPixelSize PixelSize { get; init; }
+    public double ScaleBone { get; init; }
+    public double ScaleTissue { get; init; }
+}
+
+public record ReconResultMeta
+{
+    public Guid ScanId { get; init; }
+    public Guid ReconId { get; init; }
+    public InnerMeta Meta { get; init; }
+}
+
+public class ReconExecutor(
+    IServiceProvider serviceProvider,
+    ILogger<FakeImageReconExecutor> logger,
+    IRawDataSaver dataSaver) : IReconExecutor
+{
+    public async Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId,
+        ScanContext scanContext)
     {
         // save scan data to temp folder
         var path = Path.Join(Path.GetTempPath(), "bmd-raw");
@@ -36,20 +101,232 @@ public class ReconExecutor(IServiceProvider serviceProvider, ILogger<FakeImageRe
             Directory.CreateDirectory(path);
         }
 
-        var filePath = Path.Join(path, $"{reconId}.parquet");
-        var isAppend = File.Exists(filePath);
-        await using (var stream = File.Open(filePath, FileMode.OpenOrCreate))
+        var rawDataPath = Path.Join(path, $"{reconId}.parquet");
+        var isAppend = File.Exists(rawDataPath);
+        await using (var stream = File.Open(rawDataPath, FileMode.OpenOrCreate))
         {
-            using (var writer = await ParquetWriter.CreateAsync(dataSaver.Schema, stream, append:isAppend))
+            using (var writer = await ParquetWriter.CreateAsync(dataSaver.Schema, stream, append: isAppend))
             {
                 await dataSaver.SaveOneRowRawData(rowData, writer);
             }
         }
         
+        // create a work folder for recon
+        var workDir = Path.Join(Path.GetTempPath(), $"bmd-recon-{reconId}");
+        if (!Directory.Exists(workDir))
+        {
+            Directory.CreateDirectory(workDir);
+        }
+        
+        // generate config for recon
+        var bmdImgId = Guid.NewGuid();
+        var tsuImgId = Guid.NewGuid();
+        var metaPath = Path.Join(workDir, $"meta-{reconId}");
+        var bmdImgPath = Path.Join(workDir, $"bmd-img-{bmdImgId}");
+        var tsuImgPath = Path.Join(workDir, $"tsu-img-{tsuImgId}");
+        var config = _generateReconConfig(reconId, scanContext, rawDataPath, metaPath, bmdImgPath, tsuImgPath);
+        var configPath = Path.Join(workDir, "recon-config.json");
+        
         // call recon program, handling recon exception
-        
-        
+        var reconResult = await _doRecon(config, configPath);
+        if (!reconResult.IsSucceed())
+        {
+            throw new Exception($"bmd recon failed with err: {reconResult.OutputMessage}");
+        }
+
         // read recon result
-        throw new NotImplementedException();
+        var resultMeta = await _readJson<ReconResultMeta>(metaPath);
+        var bmdImg = await _readReconImage(bmdImgPath, resultMeta, bmdImgId, scanContext, true);
+        var tsuImg = await _readReconImage(tsuImgPath, resultMeta, tsuImgId, scanContext, false);
+        return new BmdAndCompositionImage
+        {
+            ScanId = Guid.Parse(scanContext.ScanParam.ScanId),
+            BmdImage = bmdImg,
+            CompositionImage = tsuImg,
+        };
+    }
+
+    public BmdAndCompositionImage MergeNewRowImage(BmdAndCompositionImage pre, BmdAndCompositionImage curr)
+    {
+        // the recon program will merge image for us, so just return it
+        return curr;
+    }
+
+    private async Task<ProcessExitResult> _doRecon(ReconConfig config, string configPath)
+    {
+        await _writeConfig(config, configPath);
+        
+        var args = $"{configPath}";
+        var processPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmdRecon.exe" : "bmdRecon";
+        return await _startAndWaitProcessExit(processPath, args);
+    }
+
+    private ReconConfig _generateReconConfig(Guid reconId, ScanContext scanContext, string rawDataPath, string metaPath,
+        string bmdImgPath, string tsuImagePath)
+    {
+        return new ReconConfig
+        {
+            ScanId = scanContext.ScanParam.ScanId,
+            ReconId = reconId.ToString(),
+            RawData = new RawDataConfig
+            {
+                DataPath = rawDataPath
+            },
+            Geometry = new GeometryConfig
+            {
+                Collimator = new CollimatorConfig
+                {
+                    Height = 190,
+                    WindowLen = 14,
+                    WindowWidth = 1
+                },
+                TableH = 250,
+                DetectorH = 870
+            },
+            FOV = new FovConfig
+            {
+                Length = scanContext.ScanParam.ScanLength,
+                Width = scanContext.ScanParam.ScanWidth
+            },
+            Result = new ResultConfig
+            {
+                MetaPath = metaPath,
+                ImageBMD = new ImgConfig
+                {
+                    DataPath = bmdImgPath
+                },
+                ImageTSU = new ImgConfig
+                {
+                    DataPath = tsuImagePath
+                }
+            }
+        };
+    }
+
+    private async Task _writeConfig<T>(T config, string configPath)
+    {
+        await using var stream = File.Open(configPath, FileMode.Create);
+        await using var sw = new StreamWriter(stream);
+        await using var writer = new JsonTextWriter(sw);
+        var serializer = new JsonSerializer();
+        serializer.Serialize(writer, config);
+        await writer.FlushAsync();
+    }
+    
+    private record ProcessExitResult
+    {
+        public int Code { get; init; }
+        public string? OutputMessage { get; init; }
+
+        public bool IsSucceed()
+        {
+            return Code == 0;
+        }
+    }
+    
+    private async Task<ProcessExitResult> _startAndWaitProcessExit( string processPath, string args)
+    {
+        var workDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+        var process = new ProcessStartInfo(processPath)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            WorkingDirectory = workDir,
+            Arguments = args
+        };
+        var p = Process.Start(process);
+        var errMsg = await p.StandardOutput.ReadToEndAsync();
+        var x = await p.StandardError.ReadToEndAsync();
+        errMsg += x;
+        await p.WaitForExitAsync();
+        return new ProcessExitResult
+        {
+            Code = p.ExitCode,
+            OutputMessage = errMsg
+        };
+    }
+
+    private async Task<ReconImage> _readReconImage(string imgPath, ReconResultMeta resultMeta,Guid imgId, ScanContext scanContext, bool isBmdImg)
+    {
+        var imageData = await _readResultBin(imgPath);
+        
+        // generate IStorage.Image.ImageMeta
+        var meta = new IStorage.Image.ImageMeta(new ImageSchema.Image
+            {
+                Id = imgId,
+                DataType = resultMeta.Meta.Type
+            },
+            _calcAffine(scanContext, imgId, resultMeta.Meta), new ImageSchema.ImageShape
+            {
+                Id = imgId,
+                X = (ushort)resultMeta.Meta.Shape.X,
+                Y = 1,
+                Z = (ushort)resultMeta.Meta.Shape.Y
+            });
+        return new ReconImage
+        {
+            ImageMeta = meta,
+            ImageData = imageData,
+            Scale = isBmdImg ? resultMeta.Meta.ScaleBone : resultMeta.Meta.ScaleTissue
+        };
+    }
+
+    private ImageSchema.ImageAffine _calcAffine(ScanContext scanContext, Guid imgId, InnerMeta innerMeta)
+    {
+        var affine = new ImageSchema.ImageAffine
+        {
+            Id = imgId,
+            M11 = 0,
+            M12 = 0,
+            M13 = 0,
+            M14 = 0,
+            M21 = 0,
+            M22 = 0,
+            M23 = 0,
+            M24 = 0,
+            M31 = 0,
+            M32 = 0,
+            M33 = 0,
+            M34 = 0,
+            M41 = 0,
+            M42 = 0,
+            M43 = 0,
+            M44 = 1
+        };
+
+        affine.M11 = innerMeta.Shape.X * innerMeta.PixelSize.X;
+        affine.M22 = 1;
+        affine.M33 = innerMeta.Shape.Y * innerMeta.PixelSize.Y;
+        
+        affine.M14 = (float)(scanContext.RowScanResult.ArmStartPos + scanContext.RowScanResult.ArmEndPos) / 2;
+        affine.M24 = 800;
+        affine.M34 = (float)(affine.M33 / 2.0);
+
+        return affine;
+    }
+    
+    private async Task<short[]> _readResultBin(string binPath)
+    {
+        await using var stream = File.OpenRead(binPath);
+        using var outStream = new MemoryStream();
+        await stream.CopyToAsync(outStream);
+        outStream.Position = 0;
+        var x = new ReadOnlyMemory<byte>(outStream.ToArray());
+        return MemoryMarshal.Cast<byte, short>(x.Span).ToArray();
+    }
+    
+    private async Task<T> _readJson<T>(string resultPath)
+    {
+        await using var stream = File.OpenRead(resultPath);
+        var dec = new JsonSerializer();
+        using var sr = new StreamReader(stream);
+        await using var reader = new JsonTextReader(sr);
+        var r = dec.Deserialize<T>(reader);
+        if (r is null)
+        {
+            throw new Exception($"deserialize recon json error, path is {resultPath}");
+        }
+        return r;
     }
 }

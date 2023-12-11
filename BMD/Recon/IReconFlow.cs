@@ -16,6 +16,7 @@ public record ReconImage
 {
     public IStorage.Image.ImageMeta ImageMeta { get; init; }
     public short[] ImageData { get; init; }
+    public double? Scale { get; init; }
 }
 
 [SignalRSubject("double-energy-image")]
@@ -23,7 +24,7 @@ public record BmdAndCompositionImage
 {
     public Guid ScanId { get; init; }
     public ReconImage BmdImage { get; init; }
-    public ReconImage CompositionImage { get; init; }
+    public ReconImage CompositionImage { get; init; }  // stand for Tissue
 }
 
 public record ScanContext
@@ -35,6 +36,7 @@ public record ScanContext
 public interface IReconExecutor
 {
     public Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext);
+    public BmdAndCompositionImage MergeNewRowImage(BmdAndCompositionImage pre, BmdAndCompositionImage curr);
 }
 
 public interface IReconFlow

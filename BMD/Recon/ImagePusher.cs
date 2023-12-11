@@ -86,6 +86,7 @@ public class ImagePusher
 
     private async Task UploadBmdImage(ReconImage image, LocalStorage.LocalStorage storage)
     {
+        //todo: upsert image scale to database
         try
         {
             var hs = MemoryMarshal.Cast<short, byte>(image.ImageData.AsSpan()).ToArray();
