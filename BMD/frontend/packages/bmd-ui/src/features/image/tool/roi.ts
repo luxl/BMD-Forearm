@@ -76,6 +76,7 @@ export const sortBoxPoints = (rect: {
 
   const [p1, p2] = [ps[0], ps[1]].sort((a, b) => a[0] - b[0]) as [vec2, vec2]
   const [p3, p4] = [ps[2], ps[3]].sort((a, b) => b[0] - a[0]) as [vec2, vec2]
+
   return { p1, p2, p3, p4 }
 }
 export const fourPointsToBox = (r: {
@@ -452,6 +453,7 @@ export const handRoiToEntity = (r: HandRoi, meta: ImageMeta) => {
   return new RoiHand(base, r.RoiId)
 }
 
+const sortBoxPointsToLeftFemur = () => {}
 export const EntityToLeftFemurRoi = (
   entity: RoiLeftFemur | RoiRightFemur,
   meta: ImageMeta,
@@ -461,9 +463,9 @@ export const EntityToLeftFemurRoi = (
   const RoiId = entity.id
   const neckPoints = boxAndModelMatrixToPoints(
     entity.base.editableNeckHead.editableFemoralNeck.box,
-    entity.base.editableNeckHead.modelMatrix,
+    entity.modelMatrix,
   )
-    .map(vec2ApplyMat3(entity.modelMatrix))
+    // .map(vec2ApplyMat3(entity.modelMatrix))
     .map((p) => worldToImageCoord(p, meta)) as [vec2, vec2, vec2, vec2]
 
   const EditableFemoralNeck = toRect(neckPoints)
