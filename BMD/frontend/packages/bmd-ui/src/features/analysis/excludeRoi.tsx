@@ -3,7 +3,9 @@ import { Checkbox, Modal } from "antd"
 import { useAtom } from "jotai/react"
 import {
   CurrentAnalysisScanIdAtom,
+  IgnoredSpinesAtom,
   ResultAtom,
+  ScanAnalysisResultAtom,
 } from "@atoms/analysis/analysis-atom.ts"
 import type { CheckboxValueType } from "antd/es/checkbox/Group"
 
@@ -23,8 +25,11 @@ const ExcludeRoi = React.forwardRef((props, ref) => {
   const [open, setOpen] = useState(false)
   const [checkValue, setCheckValue] = useState<CheckboxValueType[]>([])
 
+  // const [ignoredSpines, setIgnoredSpines] = useAtom(IgnoredSpinesAtom)
   const [result, setResult] = useAtom(ResultAtom)
-
+  // const [scanAnalysisResult, setScanAnalysisResult] = useAtom(
+  //   ScanAnalysisResultAtom,
+  // )
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
 
   const handleOpen = () => {
@@ -35,6 +40,19 @@ const ExcludeRoi = React.forwardRef((props, ref) => {
       .otherwise(() => {})
     setOpen(true)
   }
+  // const handleOpen = () => {
+  //   match(scanAnalysisResult[currentScanId])
+  //     .with({ Kind: "full-ays-ok" }, (v) => {
+  //       return match(v.AnalysisResult).with(
+  //         { Kind: "orthostatic-spine-result" },
+  //         (val) => {
+  //           setCheckValue(val?.IgnoredSpines ?? [])
+  //         },
+  //       )
+  //     })
+  //     .otherwise(() => {})
+  //   setOpen(true)
+  // }
   const onCancel = () => {
     setOpen(false)
     setCheckValue([])
@@ -52,6 +70,23 @@ const ExcludeRoi = React.forwardRef((props, ref) => {
 
     onCancel()
   }
+  // const onOk = () => {
+  //   match(scanAnalysisResult[currentScanId])
+  //     .with({ Kind: "full-ays-ok" }, (v) => {
+  //       const newRes = {
+  //         ...scanAnalysisResult[currentScanId],
+  //         AnalysisResult: { ...v.AnalysisResult, IgnoredSpines: checkValue },
+  //       }
+  //       setIgnoredSpines(checkValue)
+  //       setScanAnalysisResult((prev) =>
+  //         pipe(prev, D.set(currentScanId, newRes)),
+  //       )
+  //       // setResult((prev) => pipe(prev, D.set(currentScanId, res)))
+  //     })
+  //     .otherwise(() => {})
+  //
+  //   onCancel()
+  // }
   const onChange = (v: CheckboxValueType[]) => {
     setCheckValue(v)
   }

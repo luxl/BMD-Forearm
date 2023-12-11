@@ -300,6 +300,16 @@ const editEntity = (
       mouseOn,
       tag: drag.tag,
     }))
+    .with(["mouseup", false], () => ({
+      operationOn: operationOn,
+      hotZone,
+      last: undefined,
+      cancelOn: undefined,
+      finished: true,
+      mouseOn,
+      tag: drag.tag,
+    }))
+
     .otherwise(() => ({
       operationOn: undefined,
       hotZone,

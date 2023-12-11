@@ -18,6 +18,7 @@ import { atom } from "jotai/vanilla"
 import { date, z } from "zod"
 import { ProtocolItem } from "@schema/protocol/protocol-schema.ts"
 import { Function } from "@schema/system/system-schema"
+import { CheckboxValueType } from "antd/es/checkbox/Group"
 
 export const CurrentProtocolDetailAtom = atomWithReset<ProtocolItem | null>(
   null,
@@ -50,6 +51,7 @@ export const MaskAtom = atom<
   Record<string, { ImageMask: ImageMask; EditState: ValueState }>
 >({})
 export const ResultAtom = atom<Record<string, AnalysisResult>>({})
+export const IgnoredSpinesAtom = atom<CheckboxValueType[]>([])
 
 // scan roi-result
 export const ScanAnalysisResultAtom = atomWithReset<
