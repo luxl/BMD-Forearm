@@ -303,7 +303,6 @@ export const RoiTools: FC<{
           "changed",
           P.any,
         ],
-        // ["full-ays-ok", "init", "changed"],
         [
           P.union("full-ays-ok", "roi-ays-ok", "params-ays-ok"),
           P.any,
@@ -314,21 +313,6 @@ export const RoiTools: FC<{
           P.any,
           P.any,
         ],
-        // ["full-ays-fail", "changed", "init"],
-        // ["full-ays-fail", "init", "changed"],
-        // ["full-ays-fail", "changed", "changed"],
-        // ["roi-ays-ok", "changed", "init"],
-        // ["roi-ays-ok", "init", "changed"],
-        // ["roi-ays-ok", "changed", "changed"],
-        // ["roi-ays-fail", "changed", "init"],
-        // ["roi-ays-fail", "init", "changed"],
-        // ["roi-ays-fail", "changed", "changed"],
-        // ["params-ays-ok", "changed", "init"],
-        // ["params-ays-ok", "init", "changed"],
-        // ["params-ays-ok", "changed", "changed"],
-        // ["params-ays-fail", "changed", "init"],
-        // ["params-ays-fail", "init", "changed"],
-        // ["params-ays-fail", "changed", "changed"],
         () => false,
       )
       .otherwise(() => true)
@@ -381,7 +365,7 @@ export const RoiTools: FC<{
   useEffect(() => {
     if (
       allRoi[currentScanId]?.EditState === "init" &&
-      currentScanIsAnalysed[currentScanId] === false &&
+      !currentScanIsAnalysed[currentScanId] &&
       analysisOperatorId
     ) {
       saveScanAnalysisResult(currentScanId)

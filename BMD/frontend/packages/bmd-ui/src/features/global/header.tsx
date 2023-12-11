@@ -33,7 +33,10 @@ export const Header: FC<{}> = () => {
       return await operatorApiClient.getOperatorList()
     }
     getOperatorList()
-      .then(setOperatorList)
+      .then((data) => {
+        console.log(data)
+        setOperatorList(data)
+      })
       .catch((err) => console.log(err.message))
   }, [])
 
@@ -121,7 +124,7 @@ export const Header: FC<{}> = () => {
       return name
     }
     return ""
-  }, [operator?.name])
+  }, [operator])
 
   return (
     <div className={csn(style.main, "flex a-center j-between")}>
@@ -189,28 +192,6 @@ export const Header: FC<{}> = () => {
           </Dropdown>
         </div>
       </div>
-      <Modal
-        title="英纳瑞骨密度仪使用明书"
-        width={"80vw"}
-        open={open}
-        onCancel={() => setOpen(false)}
-        onOk={() => {
-          setOpen(false)
-        }}
-        maskClosable={false}
-        footer={false}
-      >
-        <div className={style.modal}>
-          <pre>
-            <div>1、使用用户名和密码登录，如果忘记密码，请联系管理员</div>
-            <div>2、登录成功可选择当前诊断医师</div>
-            <div>3、</div>
-            <div>4、</div>
-            <div>5、</div>
-            <div>6、</div>
-          </pre>
-        </div>
-      </Modal>
     </div>
   )
 }
