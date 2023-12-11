@@ -538,8 +538,8 @@ export const EntityToForearmRoi = (
   )
 
   const Ud = toRect(
-    boxAndModelMatrixToPoints(entity.base.ud, entity.base.ud.modelMatrix)
-      .map(vec2ApplyMat3(entity.modelMatrix))
+    boxAndModelMatrixToPoints(entity.base.ud, entity.modelMatrix)
+      // .map(vec2ApplyMat3(entity.modelMatrix))
       .map((p) => worldToImageCoord(p, meta)) as [vec2, vec2, vec2, vec2],
   )
   const UdDividingLine = toLine(entity.base.udDividingLine)((p) =>
@@ -548,7 +548,8 @@ export const EntityToForearmRoi = (
   const Rect33 = toRect(
     boxAndModelMatrixToPoints(
       entity.base.rect33,
-      entity.base.rect33.modelMatrix,
+      // entity.base.rect33.modelMatrix,
+      entity.modelMatrix,
     )
       .map(vec2ApplyMat3(entity.modelMatrix))
       .map((p) => worldToImageCoord(p, meta)) as [vec2, vec2, vec2, vec2],
@@ -594,8 +595,8 @@ export const EntityToOrthopedicHipRoi = (
   const res = entity.base.boxes
     .map((item) => {
       return toRect(
-        boxAndModelMatrixToPoints(item, item.modelMatrix)
-          .map(vec2ApplyMat3(entity.modelMatrix))
+        boxAndModelMatrixToPoints(item, entity.modelMatrix)
+          // .map(vec2ApplyMat3(entity.modelMatrix))
           .map((p) => worldToImageCoord(p, meta)) as [vec2, vec2, vec2, vec2],
       )
     })
@@ -638,9 +639,10 @@ export const EntityToOrthopedicKneeRoi = (
 
   const Rect = boxAndModelMatrixToPoints(
     entity.base.box,
-    entity.base.box.modelMatrix,
+    // entity.base.box.modelMatrix,
+    entity.modelMatrix,
   )
-    .map(vec2ApplyMat3(entity.modelMatrix))
+    // .map(vec2ApplyMat3(entity.modelMatrix))
     .map((p) => worldToImageCoord(p, meta))
     .map(toV2)
 

@@ -33,7 +33,7 @@
     "jsx": "react-jsx",
     "allowImportingTsExtensions": true
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "src/features/image/shader-concern/.ts"],
   "references": [{ "path": "./tsconfig.node.json" }],
   "exclude": ["node_modules", "./**/dist/**/*", "../../node_modules"]
 }
