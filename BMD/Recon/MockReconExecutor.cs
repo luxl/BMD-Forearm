@@ -86,6 +86,11 @@ public class MockReconExecutor: IReconExecutor
         };
     }
 
+    public BmdAndCompositionImage MergeNewRowImage(BmdAndCompositionImage pre, BmdAndCompositionImage curr)
+    {
+        throw new NotImplementedException();
+    }
+
     private ImageSchema.ImageAffine CalcAffine(ScanContext scanContext, Guid imgId)
     {
         var affine = new ImageSchema.ImageAffine

@@ -74,57 +74,57 @@ public class ReconService: IReconFlow
         return _highOrderImage.Merge();
     }
 
-    private ReconImage MergeBmdImage(ReconImage pre, ReconImage curr)
-    {
-        var preAffine = pre.ImageMeta.Affine;
-        var currAffine = curr.ImageMeta.Affine;
-
-        var preShape = pre.ImageMeta.Shape;
-        var currShape = curr.ImageMeta.Shape;
-        
-        var newMeta = new IStorage.Image.ImageMeta(
-            curr.ImageMeta.Image,
-            currAffine with
-            {
-                M33 = preAffine.M33 + currAffine.M33,
-                M34 = preAffine.M34 + currAffine.M33 / 2,
-                M41 = 0,
-                M42 = 0,
-                M43 = 0,
-                M44 = 1
-            },
-            new ImageSchema.ImageShape
-            {
-                Id = curr.ImageMeta.Image.Id,
-                X = currShape.X,
-                Y = currShape.Y,
-                Z = (ushort)(preShape.Z + currShape.Z)
-            }
-        );
-
-        var newData = new short[pre.ImageData.Length + curr.ImageData.Length];
-        Buffer.BlockCopy(pre.ImageData, 0, newData, 0, pre.ImageData.Length * sizeof(short));
-        Buffer.BlockCopy(curr.ImageData, 0, newData, pre.ImageData.Length * sizeof(short), curr.ImageData.Length * sizeof(short));
-        //
-        // pre.ImageData.CopyTo(newData, 0);
-        // curr.ImageData.CopyTo(newData, pre.ImageData.Length);
-
-        return new ReconImage
-        {
-            ImageMeta = newMeta,
-            ImageData = newData
-        };
-    }
-
-    private BmdAndCompositionImage MergeDoubleEnergyImage(BmdAndCompositionImage pre, BmdAndCompositionImage curr)
-    {
-        return new BmdAndCompositionImage
-        {
-            ScanId = curr.ScanId,
-            BmdImage = MergeBmdImage(pre.BmdImage, curr.BmdImage),
-            CompositionImage = MergeBmdImage(pre.CompositionImage, curr.CompositionImage)
-        };
-    }
+    // private ReconImage MergeBmdImage(ReconImage pre, ReconImage curr)
+    // {
+    //     var preAffine = pre.ImageMeta.Affine;
+    //     var currAffine = curr.ImageMeta.Affine;
+    //
+    //     var preShape = pre.ImageMeta.Shape;
+    //     var currShape = curr.ImageMeta.Shape;
+    //     
+    //     var newMeta = new IStorage.Image.ImageMeta(
+    //         curr.ImageMeta.Image,
+    //         currAffine with
+    //         {
+    //             M33 = preAffine.M33 + currAffine.M33,
+    //             M34 = preAffine.M34 + currAffine.M33 / 2,
+    //             M41 = 0,
+    //             M42 = 0,
+    //             M43 = 0,
+    //             M44 = 1
+    //         },
+    //         new ImageSchema.ImageShape
+    //         {
+    //             Id = curr.ImageMeta.Image.Id,
+    //             X = currShape.X,
+    //             Y = currShape.Y,
+    //             Z = (ushort)(preShape.Z + currShape.Z)
+    //         }
+    //     );
+    //
+    //     var newData = new short[pre.ImageData.Length + curr.ImageData.Length];
+    //     Buffer.BlockCopy(pre.ImageData, 0, newData, 0, pre.ImageData.Length * sizeof(short));
+    //     Buffer.BlockCopy(curr.ImageData, 0, newData, pre.ImageData.Length * sizeof(short), curr.ImageData.Length * sizeof(short));
+    //     //
+    //     // pre.ImageData.CopyTo(newData, 0);
+    //     // curr.ImageData.CopyTo(newData, pre.ImageData.Length);
+    //
+    //     return new ReconImage
+    //     {
+    //         ImageMeta = newMeta,
+    //         ImageData = newData
+    //     };
+    // }
+    //
+    // private BmdAndCompositionImage MergeDoubleEnergyImage(BmdAndCompositionImage pre, BmdAndCompositionImage curr)
+    // {
+    //     return new BmdAndCompositionImage
+    //     {
+    //         ScanId = curr.ScanId,
+    //         BmdImage = MergeBmdImage(pre.BmdImage, curr.BmdImage),
+    //         CompositionImage = MergeBmdImage(pre.CompositionImage, curr.CompositionImage)
+    //     };
+    // }
 
     private ReconImage MakeEmptyBmdImage()
     {
@@ -186,7 +186,7 @@ public class ReconService: IReconFlow
                 // append new row image to make new image
                 return imgs
                     .Select((tuple => tuple.Item2))
-                    .Scan(MakeEmptyDoubleEnergyImage(), MergeDoubleEnergyImage);
+                    .Scan(MakeEmptyDoubleEnergyImage(), _reconExecutor.MergeNewRowImage);
             })
             .Replay(1)
             .RefCount();
