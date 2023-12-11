@@ -312,7 +312,6 @@ module LocalStorage =
             {
                 new StorageManager with
                 member _.Info () =  
-                    printfn $"{readerEnv.StorageDirectory.FullName}"
                     let rootDir = Directory.GetDirectoryRoot(readerEnv.StorageDirectory.FullName)
                     let drive = new DriveInfo(rootDir)
                     {
