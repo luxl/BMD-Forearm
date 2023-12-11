@@ -53,6 +53,7 @@ const analysisFullEndpoint = makeEndpoint({
           pack({
             ImageRoi: RoiToMessagePackUnion(v.ImageRoi),
             ImageMask: v.ImageMask,
+            IgnoredSpines: v.IgnoredSpines,
           }),
         ),
     },
@@ -143,6 +144,7 @@ const setAnalysisParamEndpoint = makeEndpoint({
           pack({
             ImageRoi: RoiToMessagePackUnion(v.ImageRoi),
             ImageMask: v.ImageMask,
+            IgnoredSpines: v.IgnoredSpines,
           }),
         ),
     },
