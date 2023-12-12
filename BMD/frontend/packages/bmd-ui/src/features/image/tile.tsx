@@ -350,17 +350,12 @@ export const TileComponent = ({
       (r) => {
         if (image) {
           const roi = roiToEntity(r.ImageRoi, image.meta)
-          console.log(roi)
           setTools2((ts) => ({ ...ts, [roi.id]: roi }))
         }
       },
       () => {},
     )
   }, [currentRoi, image])
-
-  useEffect(() => {
-    console.log("roi", roi, currentRoi, tileEnableOptions.composition)
-  }, [roi, currentRoi, tileEnableOptions])
 
   // useEffect(() => {
   //   setTools2({

@@ -122,7 +122,6 @@ export const editEntities$ = (
                     .otherwise(() => "shown" as EntityOperationMode)
               return singleDrag$.pipe(
                 filter((d) => d.button === 0),
-
                 withLatestFrom(es$),
                 scan(
                   (
@@ -140,6 +139,14 @@ export const editEntities$ = (
                     const mouseOn =
                       d.tag === "mousedown" ? onE(es)(d.origin) : acc.mouseOn
 
+                    console.log(
+                      acc,
+                      d,
+                      es,
+                      mouseOn,
+                      mouseOn?.hotZone(d.current, mode),
+                    )
+
                     return mouseOn
                       ? editEntity(
                           acc.operationOn,
@@ -148,7 +155,12 @@ export const editEntities$ = (
                           d,
                           mode,
                         )
-                      : acc
+                      : {
+                          ...acc,
+                          operationOn: undefined,
+                          hotZone: "zone",
+                          mouseOn: undefined,
+                        }
                   },
                   {
                     operationOn: undefined,
@@ -305,7 +317,7 @@ const editEntity = (
       hotZone,
       last: undefined,
       cancelOn: undefined,
-      finished: true,
+      finished: false,
       mouseOn,
       tag: drag.tag,
     }))
