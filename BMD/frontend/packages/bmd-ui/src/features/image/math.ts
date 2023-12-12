@@ -60,3 +60,6 @@ export const lineIntersectLines = (
   source: [vec2, vec2],
   lines: [vec2, vec2][],
 ) => {}
+
+export const isCollinear = (line1: [vec2, vec2], line2: [vec2, vec2]) => {}
+export const isSameDirection = (line1: [vec2, vec2], line2: [vec2, vec2]) => {}
