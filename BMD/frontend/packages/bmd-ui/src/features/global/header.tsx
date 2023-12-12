@@ -34,7 +34,6 @@ export const Header: FC<{}> = () => {
     }
     getOperatorList()
       .then((data) => {
-        console.log(data)
         setOperatorList(data)
       })
       .catch((err) => console.log(err.message))
