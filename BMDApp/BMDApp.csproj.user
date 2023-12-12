@@ -5,6 +5,11 @@
   </PropertyGroup>
   <PropertyGroup>
     <ActiveDebugProfile>BMDApp (Unpackaged)</ActiveDebugProfile>
+    <_LastSelectedProfileId>C:\Users\abell\Desktop\Dev\BMD\BMDApp\Properties\PublishProfiles\win10-arm64.pubxml</_LastSelectedProfileId>
+    <UapAppxPackageBuildMode>SideloadOnly</UapAppxPackageBuildMode>
+    <AppxShowAllApps>False</AppxShowAllApps>
+    <AppxBuildConfigurationSelection>x86|x64</AppxBuildConfigurationSelection>
+    <PackageOptionalProjectsInIdeBuilds>False</PackageOptionalProjectsInIdeBuilds>
   </PropertyGroup>
   <ItemGroup>
     <None Update="App.xaml">
