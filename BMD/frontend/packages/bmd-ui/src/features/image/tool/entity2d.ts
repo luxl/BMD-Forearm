@@ -30,6 +30,7 @@ export enum EntityName {
   roiHand = "roiHand",
   roiRightFemur = "roiRightFemur",
   RoiFullBody = "roiFullBody",
+  roiLateralSpine = "roiLateralSpine",
 }
 
 export interface RoiDemoBase {
@@ -138,6 +139,10 @@ export interface RoiHandBase {
   name: EntityName.roiHand
   points: vec2[]
 }
+export interface RoiLateralSpineBase {
+  name: EntityName.roiLateralSpine
+  boxes: Box[]
+}
 export interface FovBase {
   name: EntityName.fov
   box: Box
@@ -216,6 +221,7 @@ export type EntitylBase =
   | RoiHandBase
   | RoiRightFemurBase
   | RoiFullBodyBase
+  | RoiLateralSpineBase
 
 export type EntityOperationMode = "shown" | "move" | "rotate" | "general"
 export interface BaseModelResult {
