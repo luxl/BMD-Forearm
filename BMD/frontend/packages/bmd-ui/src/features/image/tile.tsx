@@ -545,7 +545,6 @@ export const TileComponent = ({
 
   useSubscription(entityEvent$, {
     next: (r) => {
-      console.log("entityEvent$mouseEvent", r)
       if (!!r.operationOn) {
         // setTools2((ts) => {
         //   const v = { ...ts, [r.operationOn!.id]: r.operationOn! }
@@ -1055,8 +1054,6 @@ export const TileComponent = ({
       .with("none", () => {})
       .exhaustive()
   }, [undoRedoState])
-
-  console.log("stateHistory", stateHistory)
 
   // 初始化stateHistory
   useEffect(() => {
