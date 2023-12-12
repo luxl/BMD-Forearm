@@ -220,7 +220,6 @@ export class DrawRoiRegion {
       gl.uniformMatrix4fv(tileAffineUnitform, false, tileAffine)
       gl.uniform4fv(color1Uniform, color1)
       gl.uniform1f(regionValueUniform, regionValue)
-      console.log(showEdge, showRegion)
       gl.uniform1f(shownEdgeUniform, showEdge ? 1.0 : 0.0)
       gl.uniform1f(shownRegionUniform, showRegion ? 1.0 : 0.0)
 
