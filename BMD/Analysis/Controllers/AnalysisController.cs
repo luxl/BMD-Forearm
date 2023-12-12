@@ -171,6 +171,8 @@ public class AnalysisController: ControllerBase
     public async Task<bool> StartFullAnalysis(Guid patientId, Guid studyId, Guid scanId, Guid analysisId, string scanType, CancellationToken token)
     {
         _logger.LogInformation("bmd-ays start");
+//        var json = MessagePackSerializer.ConvertToJson(await Request.Body.ToArrayAsync());
+
         var aysReq = await MessagePackSerializer.DeserializeAsync<RoiAysReq>(Request.Body,
             MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
         var req = await GetFullAysByScan(patientId, studyId, scanId, analysisId, scanType, aysReq, token);
