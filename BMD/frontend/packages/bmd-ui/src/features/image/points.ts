@@ -70,7 +70,7 @@ const twoToEight = (p: vec2, q: vec2, width: number, feather: number) => {
   return ws
 }
 
-const pointsToLine = (points: vec2[]): [vec2, vec2][] => {
+export const pointsToLine = (points: vec2[]): [vec2, vec2][] => {
   return points.length === 2
     ? [[points[0]!, points[1]!]]
     : points.map((v, i) =>
@@ -98,6 +98,6 @@ export const pointsToIndices = (
       [0, 1, 3, 3, 2, 1].map((x) => x + i * 4),
     )
     .flat()
-  console.log("98", points, lines, eights, indices)
+  // console.log("98", points, lines, eights, indices)
   return { points2, indices }
 }

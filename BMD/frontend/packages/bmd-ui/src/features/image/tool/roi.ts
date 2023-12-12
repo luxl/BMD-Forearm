@@ -33,6 +33,12 @@ import { RoiHand } from "@features/image/tool/roi-hand.ts"
 import { RoiRightFemur } from "./roi-right-femur"
 import { RoiOrthopedicHip } from "@features/image/tool/roi-orthopedic-hip.ts"
 import { RoiFullBody } from "./roi-full-body"
+import { orientation } from "../math"
+import {
+  points2ToLinePoints,
+  pointsToLine,
+  pointsToLinePoints,
+} from "../points"
 
 type V2 = { X: number; Y: number }
 
@@ -271,8 +277,6 @@ export const leftAndRightFemurRoiToEntity = (
   })
   const box = fourPointsToBox(x(points))
 
-  console.log("228", x(points))
-
   const toWorld2 = (p: V2) => imageCoordToWorld(toVec2(p), meta)
   const base = {
     editableNeckHead: {
@@ -329,7 +333,7 @@ export const leftAndRightFemurRoiToEntity = (
       point2: toWorld2(r.ShownFemoralNeckNarrowWholeLine.L2),
     },
   }
-
+  console.log("332", base)
   return r.Kind === "left-femur-roi"
     ? new RoiLeftFemur({ ...base, name: EntityName.roiLeftFemur }, r.RoiId)
     : new RoiRightFemur({ ...base, name: EntityName.roiRightFemur }, r.RoiId)
@@ -453,7 +457,53 @@ export const handRoiToEntity = (r: HandRoi, meta: ImageMeta) => {
   return new RoiHand(base, r.RoiId)
 }
 
-const sortBoxPointsToLeftFemur = () => {}
+const sortFemurNeck = (
+  neck: { R1: V2; R2: V2; R3: V2; R4: V2 },
+  centralLine: { L1: V2; L2: V2 },
+  leftOrRight: 1 | 2,
+): { R1: V2; R2: V2; R3: V2; R4: V2 } => {
+  const ps = [
+    toVec2(neck.R1),
+    toVec2(neck.R2),
+    toVec2(neck.R3),
+    toVec2(neck.R4),
+  ] as [vec2, vec2, vec2, vec2]
+  const l: [vec2, vec2] = [toVec2(centralLine.L1), toVec2(centralLine.L2)]
+  const directionL = vec2.sub(vec2.create(), l[1], l[0])
+
+  const o = orientation(ps[0], ps[1], ps[2])
+
+  const c: [vec2, vec2, vec2, vec2] =
+    o === leftOrRight
+      ? ps
+      : [toVec2(neck.R4), toVec2(neck.R3), toVec2(neck.R2), toVec2(neck.R1)]
+  const pointsToLine = (points: vec2[]): [vec2, vec2][] => {
+    return points.length === 2
+      ? [[points[0]!, points[1]!]]
+      : points.map((v, i) =>
+          i < points.length - 1
+            ? [v, points[i + 1]!]
+            : [points[points.length - 1]!, points[0]!],
+        )
+  }
+
+  let index = 0
+  pointsToLine(c).map((p, i) => {
+    const direction = vec2.sub(vec2.create(), p[1], p[0])
+    const angle = vec2.angle(direction, directionL)
+    const re = Math.abs(angle - Math.PI) < 0.001
+    index = re ? i : index
+  })
+
+  const result = match(index)
+    .with(0, () => [c[0], c[1], c[2], c[3]])
+    .with(1, () => [c[1], c[2], c[3], c[0]])
+    .with(2, () => [c[2], c[3], c[0], c[1]])
+    .with(3, () => [c[3], c[0], c[1], c[2]])
+    .otherwise(() => [c[0], c[1], c[2], c[3]])
+    
+  return toRect(result as [vec2, vec2, vec2, vec2])
+}
 export const EntityToLeftFemurRoi = (
   entity: RoiLeftFemur | RoiRightFemur,
   meta: ImageMeta,
@@ -480,6 +530,7 @@ export const EntityToLeftFemurRoi = (
       meta,
     ),
   )
+
   const EditableFemoralShaftCentralLine = toLine(
     entity.base.editableFemoralShaftCentralLine,
   )((p) => worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta))
