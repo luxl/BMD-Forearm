@@ -48,7 +48,7 @@ const initList: Item[] = [
     detail: "事件日志、设备维护、故障维修",
     disabled: true,
     hasFault: false,
-    url: "/maintenance",
+    url: "/maintenance/software",
   },
   {
     key: "system",
