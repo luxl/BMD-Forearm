@@ -8,7 +8,7 @@ import { Home } from "@pages/home"
 import { CreateInspect } from "@pages/inspect/create-inspect"
 import { Inspect } from "@pages/inspect/inspect"
 import { Login } from "@pages/login"
-import { Maintenance } from "@pages/maintenance"
+import { Maintenance } from "@pages/maintenance/maintenance"
 import { PatientList } from "@pages/management/patient-list"
 import { Report } from "@pages/report/create-report"
 import { System } from "@pages/system/system"
@@ -82,15 +82,6 @@ function App() {
       ),
     },
     {
-      title: "新建检查",
-      url: "/maintenance",
-      component: () => (
-        <div className="app-content">
-          <Maintenance />
-        </div>
-      ),
-    },
-    {
       title: "查看分析",
       url: "/analysis/patient/:patientId/study/:studyId/protocol/:protocolId",
       component: (params) => (
@@ -146,9 +137,16 @@ function App() {
               </AuthRoute>
             )
           })}
+          {/* 系统设置 */}
           <Route path="/system/:any*">
             <Router base="/system" key="system">
               <System />
+            </Router>
+          </Route>
+          {/* 维护检查 */}
+          <Route path="/maintenance/:any*">
+            <Router base="/maintenance" key="maintenance">
+              <Maintenance />
             </Router>
           </Route>
           <Route>
