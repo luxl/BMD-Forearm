@@ -80,7 +80,7 @@ export interface RoiRightFemurBase {
 
 export interface RoiFullBodyBase {
   name: EntityName.RoiFullBody
-  vertices: Tuple23<vec2> // 注意，顺序已经定死，下方的索引值是readOnly的，使用时会直接写出vertices的索引而引用下方部位的索引表
+  vertices: Tuple23<vec2> // 注意，顺序已经定死，下方的索引值是readOnly的，使用时会直接写出vertices的索引而非引用下方部位的索引表
   head: Tuple5<number>
   upLeftLimb: Tuple2<number>
   leftForearm: Tuple2<number>
@@ -95,6 +95,7 @@ export interface RoiFullBodyBase {
   rightThigh: Tuple3<number>
   middleThigh: Tuple2<number>
   morphology: Tuple4<number>
+  sex: "Male" | "Female" | "Other"
 }
 export interface RoiOrthostaticBase {
   name: EntityName.roiOrthostatic

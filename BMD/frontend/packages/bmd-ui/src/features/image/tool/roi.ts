@@ -39,6 +39,7 @@ import {
   pointsToLine,
   pointsToLinePoints,
 } from "../points"
+import { Sex } from "@schema/patient/patient-item-schema"
 
 type V2 = { X: number; Y: number }
 
@@ -148,7 +149,11 @@ export const vec2ApplyInverMat3 = (m: mat3) => (v: vec2) =>
 export const vec2ApplyMat3 = (m: mat3) => (v: vec2) =>
   vec2.transformMat3(vec2.create(), v, m)
 
-export const roiToEntity = (roi: ImageRoi, meta: ImageMeta): Entity2d => {
+export const roiToEntity = (
+  roi: ImageRoi,
+  meta: ImageMeta,
+  sex: Sex,
+): Entity2d => {
   return match(roi)
     .with(
       P.union({ Kind: "left-femur-roi" }, { Kind: "right-femur-roi" }),
@@ -165,7 +170,7 @@ export const roiToEntity = (roi: ImageRoi, meta: ImageMeta): Entity2d => {
       orthopedicHipRoiToEntity(r, meta),
     )
     .with({ Kind: "hand-roi" }, (r) => handRoiToEntity(r, meta))
-    .with({ Kind: "full-body-roi" }, (r) => fullBodyRoiToEntity(r, meta))
+    .with({ Kind: "full-body-roi" }, (r) => fullBodyRoiToEntity(r, meta, sex))
     .otherwise(() => defaultEntity)
 }
 
@@ -241,6 +246,7 @@ export const worldToImageCoord = (w: vec2, meta: ImageMeta) => {
 export const fullBodyRoiToEntity = (
   r: FullBodyRoi,
   meta: ImageMeta,
+  sex: Sex,
 ): RoiFullBody => {
   const toWorld2 = (p: V2) => imageCoordToWorld(toVec2(p), meta)
   const base: RoiFullBodyBase = {
@@ -260,6 +266,7 @@ export const fullBodyRoiToEntity = (
     middleThigh: r.MiddleThigh as Tuple2<number>,
     morphology: r.Morphology as Tuple4<number>,
     vertices: r.Vertices.map((p) => toWorld2(p)) as Tuple23<vec2>,
+    sex,
   }
 
   return new RoiFullBody(base, r.RoiId)
@@ -501,7 +508,7 @@ const sortFemurNeck = (
     .with(2, () => [c[2], c[3], c[0], c[1]])
     .with(3, () => [c[3], c[0], c[1], c[2]])
     .otherwise(() => [c[0], c[1], c[2], c[3]])
-    
+
   return toRect(result as [vec2, vec2, vec2, vec2])
 }
 export const EntityToLeftFemurRoi = (

@@ -76,6 +76,7 @@ import {
   TestAtom,
   TileMaskAtom,
   UndoRedoAtom,
+  currentAnalysisPatientAtom,
 } from "@atoms/analysis/analysis-atom"
 import { useHistoryTravel, useMutationObserver, useSize } from "ahooks"
 import { CameraRecord } from "@atoms/study/protocol-scan-atom"
@@ -302,9 +303,6 @@ export const TileComponent = ({
   // initialFovEnable?: boolean
   stateHistory: HistoryTravel<StateHistory>
 }) => {
-  useEffect(() => {
-    console.log(image)
-  }, [image])
   // const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect)
   const MPRI2 = useDrawable(gl, MPRImageI2Drawable)
   // const MPRU2CT = useDrawable(gl, MPRImageU2DrawableCT)
@@ -338,6 +336,7 @@ export const TileComponent = ({
   const [roi, setRoi] = useAtom(RoiAtom)
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
   const [mouseOnHotzone, setMouseOnHotzone] = useState<string>("none")
+  const currentPatient = useAtomValue(currentAnalysisPatientAtom)
 
   // useEffect(() => {
 
@@ -348,14 +347,18 @@ export const TileComponent = ({
     O.fold(
       currentRoi,
       (r) => {
-        if (image) {
-          const roi = roiToEntity(r.ImageRoi, image.meta)
+        if (image && currentPatient.currentSex) {
+          const roi = roiToEntity(
+            r.ImageRoi,
+            image.meta,
+            currentPatient.currentSex,
+          )
           setTools2((ts) => ({ ...ts, [roi.id]: roi }))
         }
       },
       () => {},
     )
-  }, [currentRoi, image])
+  }, [currentRoi, image, currentPatient.currentSex])
 
   // useEffect(() => {
   //   setTools2({
@@ -683,9 +686,6 @@ export const TileComponent = ({
 
   const imageTexture = useMemo(() => {
     if (gl && image) {
-      // console.log(image)
-
-      console.log(image.buffer, image.meta)
       const buffer = image.buffer
 
       return {
@@ -710,10 +710,6 @@ export const TileComponent = ({
 
   // const [mask, setMask] = useState(() => new Int16Array(0))
   const [mask, setMask] = useAtom(TileMaskAtom)
-
-  useEffect(() => {
-    console.log("mask", mask)
-  }, [mask])
   // const maskSubject = useMemo(() => new ReplaySubject<ImageMeta>(), [])
   const mask$ = useObservable(pluckFirst, [mask])
 
@@ -1148,7 +1144,7 @@ export const TileComponent = ({
       return
     }
     const t = DrawTargetTile.fromId(gl, tileId)
-    if (!t) {
+    if (!t || t.height === 0 || t.width === 0) {
       return
     }
     const draw = (gl: WebGL2RenderingContext) => {
@@ -1471,6 +1467,7 @@ const deltaFromClientToWorld = (
   const start = vec3.fromValues(0, 0, 0)
   const end = vec3.fromValues(deltaClient, 0, 0)
 
+  console.log(tile.clipClientMatrix(), tile, camera, deltaClient, start, end)
   const clientClip = mat4.invert(mat4.create(), tile.clipClientMatrix())
   const clientWorld = mat4.mul(
     mat4.create(),
