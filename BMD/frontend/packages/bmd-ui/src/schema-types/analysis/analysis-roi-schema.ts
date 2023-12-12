@@ -166,6 +166,8 @@ export const LateralSpineRoiSchema = z
   })
   .extend(_RoiBase.shape)
 
+export type LateralSpineRoi = z.infer<typeof LateralSpineRoiSchema>
+
 export const KidRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["kid-roi"]),
