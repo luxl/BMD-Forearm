@@ -41,7 +41,7 @@ export const SettingsOther: FC<{}> = () => {
       <div className={style.group}>
         <div className={style.theme}>系统参数设置</div>
         <div className={csn(style.list, "flex a-center")}>
-          <div className={csn(style.item, "flex a-center")}>
+          {/* <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>特征编码</div>
             <div className={style.desc}>
               <Input
@@ -60,7 +60,7 @@ export const SettingsOther: FC<{}> = () => {
                 }}
               />
             </div>
-          </div>
+          </div> */}
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>医院名称</div>
             <div className={style.desc}>
