@@ -1048,11 +1048,10 @@ export const TileComponent = ({
   }, [tileId, tAffine, tileTransform, tileEnableOptions.fov])
 
   useEffect(() => {
+    if (!stateHistory) return
     match(undoRedoState.state)
-      .with("redo", () => {})
       .with("undo", () => stateHistory.back())
-      .with("none", () => {})
-      .exhaustive()
+      .otherwise(() => {})
   }, [undoRedoState])
 
   // 初始化stateHistory
