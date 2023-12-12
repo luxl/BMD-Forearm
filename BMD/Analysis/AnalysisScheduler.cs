@@ -189,7 +189,7 @@ public class AnalysisScheduler
         IImageRoi? roi = request.ImageRoi;
         var roiSteam = _StartRoiPartAnalysis(GetDetailRoiReq(request));
 
-        var ignoreSpines = typeof(T).Equals(typeof(OrthostaticSpineFullReq)) ? (request as OrthostaticSpineFullReq).IgnoredSpines : null;
+        var ignoreSpines = typeof(T).IsAssignableFrom(typeof(OrthostaticSpineFullReq)) ? (request as OrthostaticSpineFullReq).IgnoredSpines : null;
 
         await foreach (var s in roiSteam)
         {
