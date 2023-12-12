@@ -1489,7 +1489,6 @@ const deltaFromClientToWorld = (
   const start = vec3.fromValues(0, 0, 0)
   const end = vec3.fromValues(deltaClient, 0, 0)
 
-  console.log(tile.clipClientMatrix(), tile, camera, deltaClient, start, end)
   const clientClip = mat4.invert(mat4.create(), tile.clipClientMatrix())
   const clientWorld = mat4.mul(
     mat4.create(),

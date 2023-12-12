@@ -144,14 +144,6 @@ export const editEntities$ = (
                             ? onE(es)(d.origin)
                             : acc.mouseOn
 
-                        console.log(
-                          acc,
-                          d,
-                          es,
-                          mouseOn,
-                          mouseOn?.hotZone(d.current, mode),
-                        )
-
                         return mouseOn
                           ? editEntity(
                               acc.operationOn,
