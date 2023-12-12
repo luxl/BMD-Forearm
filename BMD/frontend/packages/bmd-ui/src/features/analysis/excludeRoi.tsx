@@ -25,7 +25,7 @@ const ExcludeRoi = React.forwardRef((props, ref) => {
   const [open, setOpen] = useState(false)
   const [checkValue, setCheckValue] = useState<CheckboxValueType[]>([])
 
-  // const [ignoredSpines, setIgnoredSpines] = useAtom(IgnoredSpinesAtom)
+  const [ignoredSpines, setIgnoredSpines] = useAtom(IgnoredSpinesAtom)
   const [result, setResult] = useAtom(ResultAtom)
   // const [scanAnalysisResult, setScanAnalysisResult] = useAtom(
   //   ScanAnalysisResultAtom,
@@ -58,16 +58,18 @@ const ExcludeRoi = React.forwardRef((props, ref) => {
     setCheckValue([])
   }
   const onOk = () => {
-    match(result[currentScanId])
-      .with({ Kind: "orthostatic-spine-result" }, (v) => {
-        const res = {
-          ...v,
-          IgnoredSpines: checkValue,
-        }
-        setResult((prev) => pipe(prev, D.set(currentScanId, res)))
-      })
-      .otherwise(() => {})
+    // match(result[currentScanId])
+    //   .with({ Kind: "orthostatic-spine-result" }, (v) => {
+    //     const res = {
+    //       ...v,
+    //       IgnoredSpines: checkValue,
+    //     }
+    //     setResult((prev) => pipe(prev, D.set(currentScanId, res)))
+    //
+    //   })
+    //   .otherwise(() => {})
 
+    setIgnoredSpines(checkValue)
     onCancel()
   }
   // const onOk = () => {

@@ -1,4 +1,4 @@
-import { analysisApiClient } from "@api/analysis-api.ts"
+import { analysisApiClient, IgnoredSpinesType } from "@api/analysis-api.ts"
 import BrushIcon from "@assets/icons/analysis/brush.svg"
 import CompleteIcon from "@assets/icons/analysis/complete.svg"
 import DefaultIcon from "@assets/icons/analysis/default.svg"
@@ -27,6 +27,7 @@ import {
   CurrentRoiAtom,
   CurrentZone,
   FollowUpComparisonDataAtom,
+  IgnoredSpinesAtom,
   IsDrawRoiAtom,
   MaskAtom,
   ResultAtom,
@@ -82,6 +83,7 @@ export const RoiTools: FC<{
 
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
+  const currentIgnoredSpines = useAtomValue(IgnoredSpinesAtom)
   const setCurrentMaskState = useSetAtom(SetCurrentMaskStateAtom)
 
   const currentAysState = useAtomValue(CurrentAysStateAtom)
@@ -174,6 +176,7 @@ export const RoiTools: FC<{
             O.map((s) => s.ImageMask),
             O.toNullable,
           ),
+          IgnoredSpines: currentIgnoredSpines as IgnoredSpinesType,
         },
         {
           params: {
@@ -218,6 +221,7 @@ export const RoiTools: FC<{
             O.map((s) => s.ImageMask),
             O.toNullable,
           ),
+          IgnoredSpines: currentIgnoredSpines as IgnoredSpinesType,
         },
         {
           params: {

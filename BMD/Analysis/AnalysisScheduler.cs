@@ -90,7 +90,7 @@ public class AnalysisScheduler
         return s;
     }
 
-    private async IAsyncEnumerable<IAnalysisState> _Start(AnalysisRequest request)
+    private async IAsyncEnumerable<IAnalysisState> _Start<T>(T request) where T : AnalysisRequest
     {
         var states = request switch
         {
@@ -189,7 +189,7 @@ public class AnalysisScheduler
         IImageRoi? roi = request.ImageRoi;
         var roiSteam = _StartRoiPartAnalysis(GetDetailRoiReq(request));
 
-        var ignoreSpines = typeof(T).Equals(typeof(OrthostaticSpineFullReq)) ? (request as OrthostaticSpineFullReq).IgnoredSpines : null;
+        var ignoreSpines = typeof(T).IsAssignableFrom(typeof(OrthostaticSpineFullReq)) ? (request as OrthostaticSpineFullReq).IgnoredSpines : null;
 
         await foreach (var s in roiSteam)
         {
@@ -306,7 +306,7 @@ public class AnalysisScheduler
         yield return state;
     }
 
-    private async IAsyncEnumerable<IAnalysisState> _StartParamPartAnalysis(BmdParamsAnalysisRequest request, bool isPartOfFull = false)
+    private async IAsyncEnumerable<IAnalysisState> _StartParamPartAnalysis<T>(T request, bool isPartOfFull = false) where T : BmdParamsAnalysisRequest
     {
         var ignoreSpines = typeof(T).Equals(typeof(OrthostaticSpineParamReq)) ? (request as OrthostaticSpineParamReq).IgnoredSpines : null;
 

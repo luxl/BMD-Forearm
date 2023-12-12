@@ -1,6 +1,7 @@
 import { analysisApiClient } from "@api/analysis-api.ts"
 import { imageApiClient } from "@api/image-api"
 import { protocolApiClient } from "@api/protocol-api"
+import { systemApiClient } from "@api/system-api.ts"
 import {
   CurrentAnalysisScanIdAtom,
   CurrentAnalysisScanTypeAtom,
@@ -19,11 +20,13 @@ import {
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom.ts"
 import { ImageData, ProtocolType } from "@atoms/study/protocol-scan-atom"
 import { OperatorAtom } from "@atoms/user-atom.ts"
+import { SampleCamera } from "@chongming/imagew/dist/camera"
 import { CurrentAnalysis } from "@features/analysis/current-analysis"
 import { CurrentImage } from "@features/analysis/current-image"
 import { Params } from "@features/analysis/params"
 import { RoiTools } from "@features/analysis/roi-tools"
 import { ImageState } from "@features/image/base.ts"
+import { MouseEmpowerment } from "@features/image/empowerment/empowerment.ts"
 import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
 import { StudyInformation } from "@features/inspect/study-information"
@@ -35,6 +38,7 @@ import {
 } from "@schema/analysis/analysis-state-schema.ts"
 import { ScanItem } from "@schema/protocol/scan-schema"
 import style from "@styles/pages/analysis/create-analysis.module.scss"
+import { useHistoryTravel } from "ahooks"
 import { Spin, message } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
@@ -44,10 +48,6 @@ import { EMPTY, concat, concatAll, from, of, switchMap } from "rxjs"
 import { match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
-import { systemApiClient } from "@api/system-api.ts"
-import { useHistoryTravel } from "ahooks"
-import { SampleCamera } from "@chongming/imagew/dist/camera"
-import { MouseEmpowerment } from "@features/image/empowerment/empowerment.ts"
 
 export interface StateHistory {
   tileId?: string
@@ -478,6 +478,9 @@ export const Analysis: FC<{
         setCurrentScanType(currentScanType as ProtocolType)
       })
       .catch((err) => console.log(err.message))
+    return () => {
+      setProtocolDetail(null)
+    }
   }, [])
 
   // todo 待删除
@@ -485,6 +488,7 @@ export const Analysis: FC<{
 
   useEffect(() => {
     return () => {
+      setCurrentScanId("")
       reset()
     }
   }, [])
@@ -607,7 +611,6 @@ export const Analysis: FC<{
           <div className={csn(style.top, "flex a-center")}>
             <div className={style.auxiliary}>
               {protocolDetail?.scans.map((s) => {
-                console.log(s)
                 const isFullBody = s.scan.scanType === "FullBody"
                 return (
                   <div
