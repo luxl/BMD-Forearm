@@ -127,6 +127,23 @@ export class RoiFullBody extends Entity2d {
       ]
     }
 
+    const toMorphogy = () => {
+      return [
+        {
+          model: new Line(this.base.vertices[19], this.base.vertices[20]),
+          zone: "none",
+          isHiden: shown,
+          group: [],
+        },
+        {
+          model: new Line(this.base.vertices[21], this.base.vertices[22]),
+          zone: "none",
+          isHiden: shown,
+          group: [],
+        },
+      ]
+    }
+
     const moveModels: BaseModelResult[] = [
       {
         model: new Line(
@@ -232,6 +249,7 @@ export class RoiFullBody extends Entity2d {
       .with("shown", () => [
         ...shownModels,
         ...moveModels.map((m) => ({ ...m, zone: "none" })),
+        ...toMorphogy(),
       ])
       .exhaustive()
   }

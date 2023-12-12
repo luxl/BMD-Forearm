@@ -569,6 +569,8 @@ export const RoiTools: FC<{
             className={style.btn}
             disabled={finishedDisabled}
             onClick={() => {
+              // 清空撤销的stateHistory
+              stateHistory.reset()
               //todo: when roi or mask is changed, submit roi; or submit param only
               submit()
             }}
@@ -810,22 +812,31 @@ const InterestSetting = ({
         >
           <RoiCrosshairIcon />
         </Button>
-        <Button
-          className={csn(
-            style.btn,
-            mouseEmpowerment === "rotate" ? style.active : "",
-          )}
-          onClick={(e) => {
-            setCurrZone("")
-            stateHistory.setValue({
-              ...stateHistory.value,
-              mouseEmpowerment: "rotate",
-            })
-            setMouseEmpowerment((x) => "rotate")
-          }}
-        >
-          <RoiRelodingIcon />
-        </Button>
+        {[
+          "orthostatic-spine-roi", // 正位脊柱
+          "forearm-roi", // 前臂
+          "lateral-spine-roi", // 侧位脊柱
+          "orthopedic-hip-roi", // 矫形髋
+          "orthopedic-knee-roi", // 矫形膝
+        ].includes(currentRoi?.ImageRoi.Kind ?? "") && (
+          <Button
+            className={csn(
+              style.btn,
+              mouseEmpowerment === "rotate" ? style.active : "",
+            )}
+            onClick={(e) => {
+              setCurrZone("")
+              stateHistory.setValue({
+                ...stateHistory.value,
+                mouseEmpowerment: "rotate",
+              })
+              setMouseEmpowerment((x) => "rotate")
+            }}
+          >
+            <RoiRelodingIcon />
+          </Button>
+        )}
+
         {currentRoi?.ImageRoi.Kind === "orthostatic-spine-roi" && (
           <>
             <Button
