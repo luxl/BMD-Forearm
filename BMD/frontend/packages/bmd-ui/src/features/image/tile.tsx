@@ -1314,7 +1314,11 @@ export const TileComponent = ({
                 camera,
                 vertices,
                 indices,
-                isHighlight ? vec4.fromValues(149, 222, 100, 1) : color,
+                m.color
+                  ? m.color
+                  : isHighlight
+                    ? vec4.fromValues(149, 222, 100, 1)
+                    : color,
                 // vec4.fromValues(255, 100, 100, 1),
               )
 

@@ -28,7 +28,8 @@ import { optic } from "optics-ts"
 import { fourPointsToBox, vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
 import { Tuple23 } from "../base"
 import { follow, inRange, move, xFollow, yFollow } from "../common"
-import { doIntersect, onSegment } from "../math"
+import { doIntersect, getX, onSegment } from "../math"
+import { from } from "rxjs"
 
 type RoiFullBodyOtherZone =
   | "head"
@@ -91,6 +92,247 @@ export class RoiFullBody extends Entity2d {
   gravitPoint() {
     return this.base.vertices[10]!
   }
+  toMorphogy = () => {
+    const shown = false
+    const hiden = true
+    const y0 = this.base.vertices[7][1]
+    const h = (this.base.vertices[9][1] - this.base.vertices[2][1]) * 0.2
+    const y1 = y0 - h
+
+    const y2 = y0 + 1.5 * h
+    const y3 = y2 + 2 * h
+
+    let x0Left = 0
+    let x1Left = 0
+    let x2Left = 0
+    let x3Left = 0
+
+    let x0Right = 0
+    let x1Right = 0
+    let x2Right = 0
+    let x3Right = 0
+
+    const color = vec4.fromValues(187, 38, 195, 1)
+    // left 男
+    let leftMale: BaseModelResult[] = [] as BaseModelResult[]
+    if (y1 >= this.base.vertices[5][1]) {
+      x1Left = getX(this.base.vertices[5], this.base.vertices[7])(y1)
+      const left = {
+        model: new Line(this.base.vertices[7], vec2.fromValues(x1Left, y1)),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      }
+      leftMale = [...leftMale, left]
+    }
+    if (y1 <= this.base.vertices[5][1]) {
+      x1Left = getX(this.base.vertices[5], this.base.vertices[0])(y1)
+      const left1 = {
+        model: new Line(this.base.vertices[5], vec2.fromValues(x1Left, y1)),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      }
+      const left2 = {
+        model: new Line(this.base.vertices[5], this.base.vertices[7]),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      }
+      leftMale = [...leftMale, left1, left2]
+    }
+
+    // right 男
+    let rightMale: BaseModelResult[] = [] as BaseModelResult[]
+    if (y1 >= this.base.vertices[6][1]) {
+      x1Right = getX(this.base.vertices[6], this.base.vertices[11])(y1)
+      const right = {
+        model: new Line(this.base.vertices[11], vec2.fromValues(x1Right, y1)),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      }
+      rightMale = [...rightMale, right]
+    }
+    if (y1 <= this.base.vertices[6][1]) {
+      x1Right = getX(this.base.vertices[6], this.base.vertices[4])(y1)
+      const right1 = {
+        model: new Line(this.base.vertices[6], vec2.fromValues(x1Right, y1)),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      }
+      const right2 = {
+        model: new Line(this.base.vertices[6], this.base.vertices[11]),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      }
+      rightMale = [...rightMale, right1, right2]
+    }
+
+    // left 女
+    let leftFemale: BaseModelResult[] = [] as BaseModelResult[]
+
+    if (y2 >= this.base.vertices[12][1]) {
+      x2Left = getX(this.base.vertices[12], this.base.vertices[15])(y2)
+      x3Left = getX(this.base.vertices[12], this.base.vertices[15])(y3)
+      const left = {
+        model: new Line(
+          vec2.fromValues(x3Left, y3),
+          vec2.fromValues(x2Left, y2),
+        ),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      }
+      leftFemale = [...leftFemale, left]
+    }
+
+    if (y3 <= this.base.vertices[12][1]) {
+      x2Left = getX(this.base.vertices[12], this.base.vertices[7])(y2)
+      x3Left = getX(this.base.vertices[12], this.base.vertices[7])(y3)
+      const left = {
+        model: new Line(
+          vec2.fromValues(x2Left, y2),
+          vec2.fromValues(x3Left, y3),
+        ),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      }
+      leftFemale = [...leftFemale, left]
+    }
+
+    if (y3 > this.base.vertices[12][1] && y2 < this.base.vertices[12][1]) {
+      x2Left = getX(this.base.vertices[12], this.base.vertices[7])(y2)
+      x3Left = getX(this.base.vertices[12], this.base.vertices[15])(y3)
+
+      const left1 = {
+        model: new Line(vec2.fromValues(x2Left, y2), this.base.vertices[12]),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      }
+      const left2 = {
+        model: new Line(vec2.fromValues(x3Left, y3), this.base.vertices[12]),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      }
+      leftFemale = [...leftFemale, left1, left2]
+    }
+
+    // right 女
+    let rightFemale: BaseModelResult[] = [] as BaseModelResult[]
+    if (y2 >= this.base.vertices[14][1]) {
+      x2Right = getX(this.base.vertices[14], this.base.vertices[17])(y2)
+      x3Right = getX(this.base.vertices[14], this.base.vertices[17])(y3)
+      const right = {
+        model: new Line(
+          vec2.fromValues(x3Right, y3),
+          vec2.fromValues(x2Right, y2),
+        ),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      }
+      rightFemale = [...rightFemale, right]
+    }
+
+    if (y3 <= this.base.vertices[14][1]) {
+      x2Right = getX(this.base.vertices[14], this.base.vertices[11])(y2)
+      x3Right = getX(this.base.vertices[14], this.base.vertices[11])(y3)
+      const right = {
+        model: new Line(
+          vec2.fromValues(x2Right, y2),
+          vec2.fromValues(x3Right, y3),
+        ),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      }
+      rightFemale = [...rightFemale, right]
+    }
+
+    if (y3 > this.base.vertices[14][1] && y2 < this.base.vertices[14][1]) {
+      x2Right = getX(this.base.vertices[14], this.base.vertices[11])(y2)
+      x3Right = getX(this.base.vertices[14], this.base.vertices[17])(y3)
+
+      const right1 = {
+        model: new Line(vec2.fromValues(x2Right, y2), this.base.vertices[14]),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      }
+      const right2 = {
+        model: new Line(vec2.fromValues(x3Right, y3), this.base.vertices[14]),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      }
+      rightFemale = [...rightFemale, right1, right2]
+    }
+
+    const lr = [
+      {
+        model: new Line(
+          vec2.fromValues(x0Left, y0),
+          vec2.fromValues(x0Right, y0),
+        ),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      },
+      {
+        model: new Line(
+          vec2.fromValues(x1Left, y1),
+          vec2.fromValues(x1Right, y1),
+        ),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      },
+      {
+        model: new Line(
+          vec2.fromValues(x2Left, y2),
+          vec2.fromValues(x2Right, y2),
+        ),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      },
+      {
+        model: new Line(
+          vec2.fromValues(x3Left, y3),
+          vec2.fromValues(x3Right, y3),
+        ),
+        zone: "none",
+        isHiden: shown,
+        group: [],
+      },
+    ]
+    const models = [
+      ...lr,
+      ...leftMale,
+      ...leftFemale,
+      ...rightMale,
+      ...rightFemale,
+    ].map((x) => ({ ...x, color }))
+    const male = [
+      vec2.fromValues(x1Left, y1),
+      vec2.fromValues(x1Right, y1),
+      vec2.fromValues(x0Right, y0),
+      vec2.fromValues(x0Left, y0),
+    ]
+    const female = [
+      vec2.fromValues(x2Left, y2),
+      vec2.fromValues(x2Right, y2),
+      vec2.fromValues(x3Right, y3),
+      vec2.fromValues(x3Left, y3),
+    ]
+    return { models, male, female }
+  }
 
   baseModels(mode: EntityOperationMode): BaseModelResult[] {
     const shown = false
@@ -123,23 +365,6 @@ export class RoiFullBody extends Entity2d {
           zone: zone + "Move",
           isHiden: shown,
           group: [zone + "Point1", zone + "Point2", zone + "Move", ...group],
-        },
-      ]
-    }
-
-    const toMorphogy = () => {
-      return [
-        {
-          model: new Line(this.base.vertices[19], this.base.vertices[20]),
-          zone: "none",
-          isHiden: shown,
-          group: [],
-        },
-        {
-          model: new Line(this.base.vertices[21], this.base.vertices[22]),
-          zone: "none",
-          isHiden: shown,
-          group: [],
         },
       ]
     }
@@ -249,7 +474,7 @@ export class RoiFullBody extends Entity2d {
       .with("shown", () => [
         ...shownModels,
         ...moveModels.map((m) => ({ ...m, zone: "none" })),
-        ...toMorphogy(),
+        ...this.toMorphogy().models,
       ])
       .exhaustive()
   }
