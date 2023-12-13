@@ -138,7 +138,9 @@ export const SettingsOther: FC<{}> = () => {
                 )
               }}
             />
-            <Button type="primary">选择</Button>
+            <Button type="primary" size="large">
+              选择
+            </Button>
           </div>
         </div>
       </div>
@@ -189,19 +191,27 @@ export const SettingsOther: FC<{}> = () => {
                 )
               }}
             />
-            <Button type="primary">选择</Button>
+            <Button type="primary" size="large">
+              选择
+            </Button>
           </div>
         </div>
       </div>
       <div className={csn(style.btns, "flex a-center j-end")}>
         <Button
           type="default"
+          size="large"
           className={style.btn}
           onClick={() => setData(settingOther)}
         >
           重置
         </Button>
-        <Button type="primary" className={style.btn} onClick={onSave}>
+        <Button
+          type="primary"
+          size="large"
+          className={style.btn}
+          onClick={onSave}
+        >
           确认
         </Button>
       </div>
