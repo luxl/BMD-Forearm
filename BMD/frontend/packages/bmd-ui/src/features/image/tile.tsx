@@ -68,6 +68,7 @@ import { MPRImage } from "./shader-concern/mpr-image"
 import { DrawRoiRegion } from "./shader-concern/roiRegion"
 import {
   BrushSizeAtom,
+  CurrEditAreaAtom,
   CurrentMaskAtom,
   CurrentMouseEmpowermentAtom,
   CurrentRoiAtom,
@@ -337,10 +338,14 @@ export const TileComponent = ({
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
   const [mouseOnHotzone, setMouseOnHotzone] = useState<string>("none")
   const currentPatient = useAtomValue(currentAnalysisPatientAtom)
+  const [currEditArea, setCurrEditArea] = useAtom(CurrEditAreaAtom)
 
-  // useEffect(() => {
-
-  // }, [])
+  useEffect(() => {
+    return () => {
+      setCurrEditArea("")
+      stateHistory?.reset()
+    }
+  }, [])
 
   useEffect(() => {
     setTools2({})
@@ -571,6 +576,9 @@ export const TileComponent = ({
               EditState: "changed",
             }
           })
+          // 当前操作区域为感兴趣区
+          setCurrEditArea("Interest")
+
           // setRoi((rs) => {
           //   return {
           //     ...rs,
@@ -707,7 +715,6 @@ export const TileComponent = ({
     return undefined
   }, [gl, image])
 
-  // const [mask, setMask] = useState(() => new Int16Array(0))
   const [mask, setMask] = useAtom(TileMaskAtom)
   // const maskSubject = useMemo(() => new ReplaySubject<ImageMeta>(), [])
   const mask$ = useObservable(pluckFirst, [mask])
@@ -843,6 +850,8 @@ export const TileComponent = ({
         })
       }
       setMask(m.modify)
+      // 当前操作区域为骨骼区域
+      setCurrEditArea("Bone")
     },
     error: (e) => {
       console.error(e)
@@ -1085,17 +1094,21 @@ export const TileComponent = ({
     }
   }, [currentRoi?.ImageRoi, mask, imageTexture, scale, tAffine])
 
+  // 撤销之后修Roi
   useEffect(() => {
-    if (!!stateHistory?.value?.roiTools) {
+    // currEditArea有值表示修改过了mask或者roi
+    if (!currEditArea || !stateHistory) return
+    if (!!stateHistory.value?.roiTools && currEditArea) {
       setCurrentRoi((c) => ({
         ImageRoi: stateHistory.value?.roiTools!,
         EditState: "changed",
       }))
     }
-  }, [stateHistory?.value?.roiTools])
-
+  }, [stateHistory?.value?.roiTools, currEditArea])
+  // 撤销之后修改camera和mask
   useEffect(() => {
-    if (!!stateHistory?.value?.camera) {
+    if (!currEditArea || !stateHistory) return
+    if (!!stateHistory.value?.camera) {
       const camera = stateHistory.value.camera
       setCameras(
         (cs) =>
@@ -1105,11 +1118,11 @@ export const TileComponent = ({
           }) as CameraRecord,
       )
     }
-    if (!!stateHistory?.value?.mask) {
+    if (!!stateHistory.value?.mask) {
       const mask = stateHistory.value.mask
       setMask(mask)
     }
-  }, [stateHistory?.value])
+  }, [stateHistory?.value, currEditArea])
 
   const tileWindowLevel = useAtomValue(ViewWindowWindowLevenAtom)
 
@@ -1260,11 +1273,19 @@ export const TileComponent = ({
               ? vec4.fromValues(0, 255, 255, 1.0)
               : vec4.fromValues(0, 255.0, 255.0, 0.5)
 
-          const operationMode = isMouseOnRoi(mouseEmpowerment)
-            ? mouseEmpowerment === "rotate"
-              ? "rotate"
-              : "move"
-            : "shown"
+          const operationMode = match(isMouseOnRoi(mouseEmpowerment))
+            .with(true, () => {
+              return match(mouseEmpowerment)
+                .with("rotate", () => "rotate")
+                .with("exclude", () => "general")
+                .otherwise(() => "move")
+            })
+            .otherwise(() => "shown") as EntityOperationMode
+          // const operationMode = isMouseOnRoi(mouseEmpowerment)
+          //   ? mouseEmpowerment === "rotate"
+          //     ? "rotate"
+          //     : "move"
+          //   : "shown"
 
           model
             .baseModels(tileEnableOptions.composition ? "shown" : operationMode)

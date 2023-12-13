@@ -4,17 +4,17 @@ namespace BMD.Analysis.AnalysisType;
 
 public record LeftFemurRoiReq : MaskAndRoiAnalysisRequest
 {
-    
+    public LeftFemurRoiReq(MaskAndRoiAnalysisRequest parent) : base(parent) { }
 }
 
 public record LeftFemurParamReq : BmdParamsAnalysisRequest
 {
-    
+    public LeftFemurParamReq(BmdParamsAnalysisRequest parent) : base(parent) { }
 }
 
 public record LeftFemurFullReq : FullAnalysisRequest
 {
-    
+    public LeftFemurFullReq(FullAnalysisRequest parent) : base(parent) { }
 }
 
 public record LeftFemurBoneDensity

@@ -2,17 +2,17 @@ namespace BMD.Analysis.AnalysisType;
 
 public record LateralSpineRoiReq : MaskAndRoiAnalysisRequest
 {
-    
+    public LateralSpineRoiReq(MaskAndRoiAnalysisRequest parent) : base(parent) { }
 }
 
 public record LateralSpineParamReq : BmdParamsAnalysisRequest
 {
-    
+    public LateralSpineParamReq(BmdParamsAnalysisRequest parent) : base(parent) { }
 }
 
 public record LateralSpineFullReq : FullAnalysisRequest
 {
-    
+    public LateralSpineFullReq(FullAnalysisRequest parent) : base(parent) { }
 }
 
 public record LateralSpineBoneDensity

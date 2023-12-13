@@ -2,17 +2,19 @@ namespace BMD.Analysis.AnalysisType;
 
 public record ForearmRoiReq : MaskAndRoiAnalysisRequest
 {
-    
+    public ForearmRoiReq(MaskAndRoiAnalysisRequest parent) : base(parent) { }
+
 }
 
 public record ForearmParamReq : BmdParamsAnalysisRequest
 {
-    
+    public ForearmParamReq(BmdParamsAnalysisRequest parent) : base(parent) { }
 }
 
 public record ForearmFullReq : FullAnalysisRequest
 {
-    
+    public ForearmFullReq(FullAnalysisRequest parent) : base(parent) { }
+
 }
 
 public record ForearmBoneDensity

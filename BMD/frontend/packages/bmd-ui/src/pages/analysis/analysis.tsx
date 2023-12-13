@@ -16,6 +16,7 @@ import {
   SettingFunctionAtom,
   ValueState,
   resetAnalysisAtom,
+  IgnoredSpinesAtom,
 } from "@atoms/analysis/analysis-atom"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom.ts"
 import { ImageData, ProtocolType } from "@atoms/study/protocol-scan-atom"
@@ -120,6 +121,7 @@ const ListenAysState: FC<{
   const [Roi, setRoi] = useAtom(RoiAtom)
   const [Mask, setMask] = useAtom(MaskAtom)
   const [Result, setResult] = useAtom(ResultAtom)
+  const [ignoredSpines, setIgnoredSpines] = useAtom(IgnoredSpinesAtom)
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
   const currentAysState = useAtomValue(CurrentAysStateAtom)
@@ -307,6 +309,12 @@ const ListenAysState: FC<{
         setShowMask(false)
         initRoiMask(vv.ImageRoi, vv.ImageMask)
         setResult((prev) => pipe(prev, D.set(id, vv.AnalysisResult)))
+        // set 正位脊柱排除的区域值
+        match(vv.AnalysisResult)
+          .with({ Kind: "orthostatic-spine-result" }, (r) => {
+            setIgnoredSpines(r.IgnoredSpines ?? [])
+          })
+          .otherwise(() => {})
       })
       .with({ Kind: "full-ays-busy" }, (vv) => {
         message.loading({ key: "analysis", content: "正在分析中", duration: 0 })
@@ -329,6 +337,12 @@ const ListenAysState: FC<{
           initRoiMask(vv.ImageRoi, vv.ImageMask)
         }
         setResult((prev) => pipe(prev, D.set(id, vv.AnalysisResult)))
+        // set 正位脊柱排除的区域值
+        match(vv.AnalysisResult)
+          .with({ Kind: "orthostatic-spine-result" }, (r) => {
+            setIgnoredSpines(r.IgnoredSpines ?? [])
+          })
+          .otherwise(() => {})
         setShowMask(false)
       })
       .with(

@@ -2,17 +2,17 @@ namespace BMD.Analysis.AnalysisType;
 
 public record SmallAnimalRoiReq : MaskAndRoiAnalysisRequest
 {
-    
+    public SmallAnimalRoiReq(MaskAndRoiAnalysisRequest parent) : base(parent) { }
 }
 
 public record SmallAnimalParamReq : BmdParamsAnalysisRequest
 {
-    
+    public SmallAnimalParamReq(BmdParamsAnalysisRequest parent) : base(parent) { }
 }
 
 public record SmallAnimalFullReq : FullAnalysisRequest
 {
-    
+    public SmallAnimalFullReq(FullAnalysisRequest parent) : base(parent) { }
 }
 
 public record SmallAnimalAysResult : IAnalysisResult

@@ -2,17 +2,17 @@ namespace BMD.Analysis.AnalysisType;
 
 public record RightFemurRoiReq : MaskAndRoiAnalysisRequest
 {
-    
+    public RightFemurRoiReq(MaskAndRoiAnalysisRequest parent) : base(parent) { }
 }
 
 public record RightFemurParamReq : BmdParamsAnalysisRequest
 {
-    
+    public RightFemurParamReq(BmdParamsAnalysisRequest parent) : base(parent) { }
 }
 
 public record RightFemurFullReq : FullAnalysisRequest
 {
-    
+    public RightFemurFullReq(FullAnalysisRequest parent) : base(parent) { }
 }
 
 public record RightFemurAysResult : IAnalysisResult

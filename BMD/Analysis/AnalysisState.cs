@@ -98,7 +98,6 @@ public record FullAysBusyState : IAnalysisState
     // public new string Kind => "full-ays-busy";
     public ImageMask? ImageMask { get; init; }
     public IImageRoi? ImageRoi { get; init; }
-    public string[]? IgnoredSpines { get; init; }
 }
 
 [SignalRSubject("analysis-state")]
@@ -113,7 +112,6 @@ public record FullAysSuccessState : IAnalysisState
     public ImageMask? ImageMask { get; init; }
     public IImageRoi? ImageRoi { get; init; }
     public IAnalysisResult? AnalysisResult { get; init; }
-    public string[]? IgnoredSpines { get; init; }
 }
 
 [SignalRSubject("analysis-state")]
@@ -167,7 +165,6 @@ public record BmdParamsOnlyAysBusyState : IAnalysisState
     public DateTime AnalysisDate { get; init; }
     public ImageMask? ImageMask { get; init; }
     public IImageRoi? ImageRoi { get; init; }
-    public string[]? IgnoredSpines { get; init; }
 }
 
 [SignalRSubject("analysis-state")]
@@ -180,7 +177,6 @@ public record BmdParamsOnlyAysSucceedState : IAnalysisState
     public ImageMask? ImageMask { get; init; }
     public IImageRoi? ImageRoi { get; init; }
     public IAnalysisResult? AnalysisResult { get; init; }
-    public string[]? IgnoredSpines { get; init; }
 }
 
 [SignalRSubject("analysis-state")]
