@@ -229,6 +229,7 @@ export interface BaseModelResult {
   zone: GeneralZones | string
   isHiden?: boolean
   group?: string[]
+  color?: vec4
 }
 
 export const rotate = (current: vec2, last: vec2, rotationPoint: vec2) => {

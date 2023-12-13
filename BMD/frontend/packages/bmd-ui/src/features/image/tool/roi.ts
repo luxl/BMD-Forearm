@@ -35,11 +35,6 @@ import { RoiRightFemur } from "./roi-right-femur"
 import { RoiOrthopedicHip } from "@features/image/tool/roi-orthopedic-hip.ts"
 import { RoiFullBody } from "./roi-full-body"
 import { orientation } from "../math"
-import {
-  points2ToLinePoints,
-  pointsToLine,
-  pointsToLinePoints,
-} from "../points"
 import { Sex } from "@schema/patient/patient-item-schema"
 import { RoiLateralSpine } from "@features/image/tool/roi-lateral-spine.ts"
 
