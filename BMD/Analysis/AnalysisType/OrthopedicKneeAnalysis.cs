@@ -2,17 +2,17 @@ namespace BMD.Analysis.AnalysisType;
 
 public record OrthopedicKneeRoiReq : MaskAndRoiAnalysisRequest
 {
-    
+    public OrthopedicKneeRoiReq(MaskAndRoiAnalysisRequest parent) : base(parent) { }
 }
 
 public record OrthopedicKneeParamReq : BmdParamsAnalysisRequest
 {
-    
+    public OrthopedicKneeParamReq(BmdParamsAnalysisRequest parent) : base(parent) { }
 }
 
 public record OrthopedicKneeFullReq : FullAnalysisRequest
 {
-    
+    public OrthopedicKneeFullReq(FullAnalysisRequest parent) : base(parent) { }
 }
 
 public record OrthopedicKneeBoneDensity

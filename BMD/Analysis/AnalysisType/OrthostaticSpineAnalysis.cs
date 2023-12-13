@@ -4,17 +4,19 @@ namespace BMD.Analysis.AnalysisType;
 
 public record OrthostaticSpineRoiReq : MaskAndRoiAnalysisRequest
 {
-    
+    public OrthostaticSpineRoiReq(MaskAndRoiAnalysisRequest parent) : base(parent) { }
 }
 
 public record OrthostaticSpineParamReq : BmdParamsAnalysisRequest
 {
-    public string[] IgnoredSpines { get; init; } = [];
+    public OrthostaticSpineParamReq(BmdParamsAnalysisRequest parent) : base(parent) { }
+    public required string[] IgnoredSpines { get; init; } = [];
 }
 
 public record OrthostaticSpineFullReq : FullAnalysisRequest
 {
-    public string[] IgnoredSpines { get; init; } = [];
+    public OrthostaticSpineFullReq(FullAnalysisRequest parent) : base(parent) { }
+    public required string[] IgnoredSpines { get; init; } = [];
 }
 
 public record OrthSpinBoneDensity
@@ -54,7 +56,7 @@ public record OrthostaticSpineAysResult : IAnalysisResult
     public BmdTChartResult? BmdTChartResult { get; init; }
     public OrthSpinBoneDensity BoneDensity { get; init; }
     public OrthSpinAHA AHA { get; init; }
-    public required string[] IgnoredSpines { get; init; }
+    public string[] IgnoredSpines { get; set; } = [];
     public Infor Infor { get; init; }
 }
 
@@ -85,8 +87,9 @@ public class OrthostaticSpineAnalysis: IAnalysis
     public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
         _logger.LogInformation("param ays start");
-        var result = await AysRunner.CalcParam<OrthostaticSpineParamReq>(_analyzer, request);
+        var result = (OrthostaticSpineAysResult) await AysRunner.CalcParam<OrthostaticSpineParamReq>(_analyzer, request);
         _logger.LogInformation("param ays done");
+        result.IgnoredSpines = ((OrthostaticSpineParamReq)request).IgnoredSpines;
 
         return result;
     }

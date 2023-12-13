@@ -2,17 +2,17 @@ namespace BMD.Analysis.AnalysisType;
 
 public record HandRoiReq : MaskAndRoiAnalysisRequest
 {
-    
+    public HandRoiReq(MaskAndRoiAnalysisRequest parent) : base(parent) { }
 }
 
 public record HandParamReq : BmdParamsAnalysisRequest
 {
-    
+    public HandParamReq(BmdParamsAnalysisRequest parent) : base(parent) {  }
 }
 
 public record HandFullReq : FullAnalysisRequest
 {
-    
+    public HandFullReq(FullAnalysisRequest parent) : base(parent) { }
 }
 
 public record HandBoneDensity
