@@ -312,13 +312,26 @@ export class RoiFullBody extends Entity2d {
         group: [],
       },
     ]
-    return [
+    const models = [
       ...lr,
       ...leftMale,
       ...leftFemale,
       ...rightMale,
       ...rightFemale,
     ].map((x) => ({ ...x, color }))
+    const male = [
+      vec2.fromValues(x1Left, y1),
+      vec2.fromValues(x1Right, y1),
+      vec2.fromValues(x0Right, y0),
+      vec2.fromValues(x0Left, y0),
+    ]
+    const female = [
+      vec2.fromValues(x2Left, y2),
+      vec2.fromValues(x2Right, y2),
+      vec2.fromValues(x3Right, y3),
+      vec2.fromValues(x3Left, y3),
+    ]
+    return { models, male, female }
   }
 
   baseModels(mode: EntityOperationMode): BaseModelResult[] {
@@ -461,7 +474,7 @@ export class RoiFullBody extends Entity2d {
       .with("shown", () => [
         ...shownModels,
         ...moveModels.map((m) => ({ ...m, zone: "none" })),
-        ...this.toMorphogy(),
+        ...this.toMorphogy().models,
       ])
       .exhaustive()
   }

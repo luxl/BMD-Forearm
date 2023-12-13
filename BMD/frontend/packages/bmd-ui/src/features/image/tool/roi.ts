@@ -765,9 +765,7 @@ export const EntityToFullBodyRoi = (
   Kind: "full-body-roi",
 ): FullBodyRoi => {
   const RoiId = entity.id
-  const Vertices = entity.base.vertices.map((p) =>
-    toV2(worldToImageCoord(vec2ApplyInverMat3(entity.modelMatrix)(p), meta)),
-  )
+
   const Head = entity.base.head
   const UpLeftLimb = entity.base.upLeftLimb
   const LeftForearm = entity.base.leftForearm
@@ -782,6 +780,13 @@ export const EntityToFullBodyRoi = (
   const RightThigh = entity.base.rightThigh
   const MiddleThigh = entity.base.middleThigh
   const Morphology = entity.base.morphology
+  const m = entity.toMorphogy()
+  const ms = entity.base.sex === "Male" ? m.male : m.female
+  const vs = entity.base.vertices.slice()
+  vs.splice(19, 4, ...ms)
+  const Vertices = vs.map((p) =>
+    toV2(worldToImageCoord(vec2ApplyInverMat3(entity.modelMatrix)(p), meta)),
+  )
 
   return {
     Kind,
