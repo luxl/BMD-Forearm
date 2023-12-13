@@ -1,10 +1,59 @@
-import { FC } from "react"
+import { FC, useEffect, useState } from "react"
 import style from "@styles/features/maintenance/software.module.scss"
 import csn from "classnames"
 import LockIcon from "@assets/icons/maintenance/lock.svg"
-import { Button, Input } from "antd"
+import { Button, Input, message } from "antd"
+import {
+  ActivationStateEnumMap,
+  ActivationStatus,
+} from "@schema/maintenance/maintenance-schema"
+import { D } from "@mobily/ts-belt"
+import { maintenanceApiClient } from "@api/maintenance-api"
+import { DateTime } from "luxon"
 
 export const Software: FC<{}> = () => {
+  const [activationStatus, setActivationStatus] = useState<ActivationStatus>(
+    D.makeEmpty(),
+  )
+  const [productSerialNumber, setProductSerialNumber] = useState("")
+  const [activationNumber, setActivationNumber] = useState("")
+
+  const getActivationStatus = async () => {
+    return maintenanceApiClient.getSettingOther()
+  }
+
+  useEffect(() => {
+    getActivationStatus()
+      .then(setActivationStatus)
+      .catch((err) => console.log(err))
+
+    const getProductSerialNumberEve = async () => {
+      return maintenanceApiClient.getProductSerialNumber()
+    }
+    getProductSerialNumberEve()
+      .then(setProductSerialNumber)
+      .catch((err) => console.log(err))
+  }, [])
+
+  const onActivation = () => {
+    const activation = async () => {
+      return await maintenanceApiClient.postActivation({
+        token: activationNumber,
+      })
+    }
+    activation()
+      .then(() => {
+        message.success("激活成功")
+        getActivationStatus()
+          .then(setActivationStatus)
+          .catch((err) => console.log(err))
+      })
+      .catch((err) => {
+        message.error("激活失败，" + err.message)
+        console.log(err)
+      })
+  }
+
   return (
     <div className={style.main}>
       <div className={style.group}>
@@ -16,36 +65,64 @@ export const Software: FC<{}> = () => {
           <div className={style.title}>激活码</div>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>签发目标：</div>
-            <div className={style.desc}>**医院</div>
+            <div className={style.desc}>
+              {activationStatus.subject || "**医院"}
+            </div>
           </div>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>开始时间：</div>
-            <div className={style.desc}>----/--/--</div>
+            <div className={style.desc}>
+              {activationStatus.notBeforeTime
+                ? DateTime.fromISO(
+                    activationStatus.notBeforeTime.toString(),
+                  ).toFormat("yyyy/LL/dd")
+                : "----/--/--"}
+            </div>
           </div>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>过期时间：</div>
-            <div className={style.desc}>----/--/--</div>
+            <div className={style.desc}>
+              {activationStatus.expirationTime
+                ? DateTime.fromISO(
+                    activationStatus.expirationTime.toString(),
+                  ).toFormat("yyyy/LL/dd")
+                : "----/--/--"}
+            </div>
           </div>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>激活状态：</div>
-            <div className={style.desc}>锁定</div>
+            <div className={style.desc}>
+              {ActivationStateEnumMap[activationStatus.state]}
+            </div>
           </div>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>特征编码：</div>
-            <div className={style.desc}>123456789</div>
+            <div className={style.desc}>{productSerialNumber}</div>
           </div>
         </div>
       </div>
       <div className={csn(style.group, style.featureCoding)}>
         <div className={csn(style.item, "flex a-center")}>
           <div className={style.label}>特征编码：</div>
-          <Input className={style.input} />
+          <Input className={style.input} disabled value={productSerialNumber} />
         </div>
         <div className={csn(style.item, "flex a-center")}>
           <div className={style.label}>激活码：</div>
-          <Input className={style.input} />
+          <Input
+            className={style.input}
+            placeholder="请输入"
+            value={activationNumber}
+            onChange={(e) => {
+              setActivationNumber(e.target.value)
+            }}
+          />
         </div>
-        <Button className={style.btn} type="primary" size="large">
+        <Button
+          className={style.btn}
+          type="primary"
+          size="large"
+          onClick={onActivation}
+        >
           激活
         </Button>
       </div>
