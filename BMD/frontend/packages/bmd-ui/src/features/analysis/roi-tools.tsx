@@ -548,7 +548,7 @@ export const RoiTools: FC<{
             className={style.btn}
             onClick={(e) => {
               getStatus().then((res) => {
-                stateHistory.setValue({})
+                stateHistory.reset()
                 match(res)
                   .with(
                     {

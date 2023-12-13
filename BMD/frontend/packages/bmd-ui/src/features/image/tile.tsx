@@ -341,7 +341,10 @@ export const TileComponent = ({
   const [currEditArea, setCurrEditArea] = useAtom(CurrEditAreaAtom)
 
   useEffect(() => {
-    return () => setCurrEditArea("")
+    return () => {
+      setCurrEditArea("")
+      stateHistory?.reset()
+    }
   }, [])
 
   useEffect(() => {
@@ -1091,17 +1094,21 @@ export const TileComponent = ({
     }
   }, [currentRoi?.ImageRoi, mask, imageTexture, scale, tAffine])
 
+  // 撤销之后修Roi
   useEffect(() => {
-    if (!!stateHistory?.value?.roiTools) {
+    // currEditArea有值表示修改过了mask或者roi
+    if (!currEditArea || !stateHistory) return
+    if (!!stateHistory.value?.roiTools && currEditArea) {
       setCurrentRoi((c) => ({
         ImageRoi: stateHistory.value?.roiTools!,
         EditState: "changed",
       }))
     }
-  }, [stateHistory?.value?.roiTools])
-
+  }, [stateHistory?.value?.roiTools, currEditArea])
+  // 撤销之后修改camera和mask
   useEffect(() => {
-    if (!!stateHistory?.value?.camera) {
+    if (!currEditArea || !stateHistory) return
+    if (!!stateHistory.value?.camera) {
       const camera = stateHistory.value.camera
       setCameras(
         (cs) =>
@@ -1111,11 +1118,11 @@ export const TileComponent = ({
           }) as CameraRecord,
       )
     }
-    if (!!stateHistory?.value?.mask) {
+    if (!!stateHistory.value?.mask) {
       const mask = stateHistory.value.mask
       setMask(mask)
     }
-  }, [stateHistory?.value])
+  }, [stateHistory?.value, currEditArea])
 
   const tileWindowLevel = useAtomValue(ViewWindowWindowLevenAtom)
 
