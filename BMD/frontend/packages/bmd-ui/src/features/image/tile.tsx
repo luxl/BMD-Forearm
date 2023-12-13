@@ -68,6 +68,7 @@ import { MPRImage } from "./shader-concern/mpr-image"
 import { DrawRoiRegion } from "./shader-concern/roiRegion"
 import {
   BrushSizeAtom,
+  CurrEditAreaAtom,
   CurrentMaskAtom,
   CurrentMouseEmpowermentAtom,
   CurrentRoiAtom,
@@ -337,10 +338,11 @@ export const TileComponent = ({
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
   const [mouseOnHotzone, setMouseOnHotzone] = useState<string>("none")
   const currentPatient = useAtomValue(currentAnalysisPatientAtom)
+  const [currEditArea, setCurrEditArea] = useAtom(CurrEditAreaAtom)
 
-  // useEffect(() => {
-
-  // }, [])
+  useEffect(() => {
+    return () => setCurrEditArea("")
+  }, [])
 
   useEffect(() => {
     setTools2({})
@@ -558,6 +560,7 @@ export const TileComponent = ({
         //   return v
         // })
         if (image?.meta) {
+          debugger
           setCurrentRoi((c) => {
             if (r.tag === "mouseup" || r.tag === "mouseleave") {
               stateHistory.setValue({
@@ -571,6 +574,9 @@ export const TileComponent = ({
               EditState: "changed",
             }
           })
+          // 当前操作区域为感兴趣区
+          setCurrEditArea("Interest")
+
           // setRoi((rs) => {
           //   return {
           //     ...rs,
@@ -707,7 +713,6 @@ export const TileComponent = ({
     return undefined
   }, [gl, image])
 
-  // const [mask, setMask] = useState(() => new Int16Array(0))
   const [mask, setMask] = useAtom(TileMaskAtom)
   // const maskSubject = useMemo(() => new ReplaySubject<ImageMeta>(), [])
   const mask$ = useObservable(pluckFirst, [mask])
@@ -843,6 +848,8 @@ export const TileComponent = ({
         })
       }
       setMask(m.modify)
+      // 当前操作区域为骨骼区域
+      setCurrEditArea("Bone")
     },
     error: (e) => {
       console.error(e)
@@ -1087,6 +1094,7 @@ export const TileComponent = ({
 
   useEffect(() => {
     if (!!stateHistory?.value?.roiTools) {
+      debugger
       setCurrentRoi((c) => ({
         ImageRoi: stateHistory.value?.roiTools!,
         EditState: "changed",
@@ -1260,11 +1268,19 @@ export const TileComponent = ({
               ? vec4.fromValues(0, 255, 255, 1.0)
               : vec4.fromValues(0, 255.0, 255.0, 0.5)
 
-          const operationMode = isMouseOnRoi(mouseEmpowerment)
-            ? mouseEmpowerment === "rotate"
-              ? "rotate"
-              : "move"
-            : "shown"
+          const operationMode = match(isMouseOnRoi(mouseEmpowerment))
+            .with(true, () => {
+              return match(mouseEmpowerment)
+                .with("rotate", () => "rotate")
+                .with("exclude", () => "general")
+                .otherwise(() => "move")
+            })
+            .otherwise(() => "shown") as EntityOperationMode
+          // const operationMode = isMouseOnRoi(mouseEmpowerment)
+          //   ? mouseEmpowerment === "rotate"
+          //     ? "rotate"
+          //     : "move"
+          //   : "shown"
 
           model
             .baseModels(tileEnableOptions.composition ? "shown" : operationMode)

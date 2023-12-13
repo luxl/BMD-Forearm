@@ -18,6 +18,8 @@ import SaveIcon from "@assets/icons/analysis/save.svg"
 import SizeIcon from "@assets/icons/analysis/size.svg"
 import {
   BrushSizeAtom,
+  CurrEditAreaAtom,
+  CurrEditAreaState,
   CurrentAnalysisScanIdAtom,
   CurrentAnalysisScanTypeAtom,
   CurrentAysStateAtom,
@@ -104,6 +106,7 @@ export const RoiTools: FC<{
   const [currentScanIsAnalysed, setCurrentScanIsAnalysed] = useState<
     Record<string, boolean>
   >(D.makeEmpty())
+  const [currEditArea, setCurrEditArea] = useAtom(CurrEditAreaAtom)
 
   useEffect(() => {
     pipe(
@@ -199,6 +202,13 @@ export const RoiTools: FC<{
         setCurrentRoi((r) => (r ? { ...r, EditState: "updated" } : r))
 
         setCurrentMaskState("updated")
+
+        // 清空撤销的stateHistory
+        stateHistory.reset()
+        // 清空当前操作区域的atom
+        setCurrEditArea("")
+        // 清空鼠标选择事件
+        setMouseEmpowerment("default")
       })
       .catch((err) => {
         message.destroy("renal-analyzing")
@@ -251,15 +261,24 @@ export const RoiTools: FC<{
     )
 
     match(currentScanType)
-      .with("FullBody", () => {
+      .with(P.union("FullBody", "LateralSpine"), () => {
         submitParam()
       })
       .otherwise(() => {
-        analysisFull(analysisId).catch((err) => {
-          message.destroy("renal-analyzing")
-          message.error("提交分析失败")
-          console.log(err)
-        })
+        analysisFull(analysisId)
+          .then(() => {
+            // 清空撤销的stateHistory
+            stateHistory.reset()
+            // 清空当前操作区域的atom
+            setCurrEditArea("")
+            // 清空鼠标选择事件
+            setMouseEmpowerment("default")
+          })
+          .catch((err) => {
+            message.destroy("renal-analyzing")
+            message.error("提交分析失败")
+            console.log(err)
+          })
       })
     // match([currentScanType, currentRoi?.EditState])
     //   .with(["LeftFemur", "changed"], ["RightFemur", "changed"], () => {
@@ -499,11 +518,13 @@ export const RoiTools: FC<{
             setBrushSize={setBrushSize}
             mouseEmpowerment={mouseEmpowerment}
             stateHistory={stateHistory}
+            currEditArea={currEditArea}
           />
           <InterestSetting
             mouseEmpowerment={mouseEmpowerment}
             setMouseEmpowerment={setMouseEmpowerment}
             stateHistory={stateHistory}
+            currEditArea={currEditArea}
           />
         </div>
         <div className={csn(style.bottom, "flex a-center j-center")}>
@@ -526,36 +547,38 @@ export const RoiTools: FC<{
             disabled={mouseEmpowerment === "default"}
             className={style.btn}
             onClick={(e) => {
-              // setUndoRedoState((x) => ({
-              //   state: "redo",
-              //   version: x.version + 1,
-              // }))
               getStatus().then((res) => {
                 stateHistory.setValue({})
                 match(res)
                   .with(
                     {
-                      Kind: "full-ays-ok",
+                      Kind: P.union(
+                        "full-ays-ok",
+                        "roi-ays-ok",
+                        "params-ays-ok",
+                      ),
                     },
                     (result) => {
-                      setAllRoi((prev) =>
-                        pipe(
-                          prev,
-                          D.set(currentScanId, {
-                            ImageRoi: result.ImageRoi,
-                            EditState: "init",
-                          }),
-                        ),
-                      )
-                      setAllMask((prev) =>
-                        pipe(
-                          prev,
-                          D.set(currentScanId, {
-                            ImageMask: result.ImageMask,
-                            EditState: "init",
-                          }),
-                        ),
-                      )
+                      result.ImageRoi &&
+                        setAllRoi((prev) =>
+                          pipe(
+                            prev,
+                            D.set(currentScanId, {
+                              ImageRoi: result.ImageRoi,
+                              EditState: "init",
+                            }),
+                          ),
+                        )
+                      result.ImageMask &&
+                        setAllMask((prev) =>
+                          pipe(
+                            prev,
+                            D.set(currentScanId, {
+                              ImageMask: result.ImageMask,
+                              EditState: "init",
+                            }),
+                          ),
+                        )
                     },
                   )
                   .otherwise(() => {})
@@ -569,8 +592,6 @@ export const RoiTools: FC<{
             className={style.btn}
             disabled={finishedDisabled}
             onClick={() => {
-              // 清空撤销的stateHistory
-              stateHistory.reset()
               //todo: when roi or mask is changed, submit roi; or submit param only
               submit()
             }}
@@ -700,12 +721,14 @@ const BonesSetting = ({
   brushSize,
   mouseEmpowerment,
   stateHistory,
+  currEditArea,
 }: {
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
   setBrushSize: (u: (a: number) => number) => void
   brushSize: number
   mouseEmpowerment: MouseEmpowerment
   stateHistory: HistoryTravel<StateHistory>
+  currEditArea: CurrEditAreaState
 }) => {
   return (
     <div
@@ -715,6 +738,9 @@ const BonesSetting = ({
         "flex column a-center j-between",
       )}
     >
+      <div
+        className={currEditArea === "Interest" ? style.boneMask : "hidden"}
+      ></div>
       <div className={style.theme}>骨骼区域调整</div>
       <div className={csn(style.btns, "flex a-center")}>
         <Button
@@ -777,10 +803,12 @@ const InterestSetting = ({
   setMouseEmpowerment,
   mouseEmpowerment,
   stateHistory,
+  currEditArea,
 }: {
   mouseEmpowerment: MouseEmpowerment
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
   stateHistory: HistoryTravel<StateHistory>
+  currEditArea: CurrEditAreaState
 }) => {
   const [currZone, setCurrZone] = useAtom(CurrentZone)
   const currentRoi = useAtomValue(CurrentRoiAtom)
@@ -794,6 +822,9 @@ const InterestSetting = ({
         "flex a-center column j-between",
       )}
     >
+      <div
+        className={currEditArea === "Bone" ? style.interestMask : "hidden"}
+      ></div>
       <div className={style.theme}>感兴趣区调整</div>
       <div className={csn(style.btns, "flex a-center wrap j-around")}>
         <Button
