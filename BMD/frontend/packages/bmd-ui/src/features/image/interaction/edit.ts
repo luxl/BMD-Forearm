@@ -120,47 +120,64 @@ export const editEntities$ = (
                     .with("update", () => "move" as EntityOperationMode)
                     .with("rotate", () => "rotate" as EntityOperationMode)
                     .otherwise(() => "shown" as EntityOperationMode)
-              return singleDrag$.pipe(
-                filter((d) => d.button === 0),
 
-                withLatestFrom(es$),
-                scan(
-                  (
-                    acc: {
-                      operationOn: Entity2d | undefined
-                      hotZone: GeneralZones | string
-                      cancelOn: Entity2d | undefined
-                      last: Entity2d | undefined
-                      finished: boolean
-                      mouseOn: Entity2d | undefined
-                      tag: MouseTag
-                    },
-                    [d, es]: [Drag, Tools2],
-                  ) => {
-                    const mouseOn =
-                      d.tag === "mousedown" ? onE(es)(d.origin) : acc.mouseOn
+              return !["move", "rotate", "update"].includes(m)
+                ? EMPTY
+                : singleDrag$.pipe(
+                    filter((d) => d.button === 0),
+                    withLatestFrom(es$),
+                    scan(
+                      (
+                        acc: {
+                          operationOn: Entity2d | undefined
+                          hotZone: GeneralZones | string
+                          cancelOn: Entity2d | undefined
+                          last: Entity2d | undefined
+                          finished: boolean
+                          mouseOn: Entity2d | undefined
+                          tag: MouseTag
+                        },
+                        [d, es]: [Drag, Tools2],
+                      ) => {
+                        const mouseOn =
+                          d.tag === "mousedown"
+                            ? onE(es)(d.origin)
+                            : acc.mouseOn
 
-                    return mouseOn
-                      ? editEntity(
-                          acc.operationOn,
-                          acc.hotZone,
-                          mouseOn,
+                        console.log(
+                          acc,
                           d,
-                          mode,
+                          es,
+                          mouseOn,
+                          mouseOn?.hotZone(d.current, mode),
                         )
-                      : acc
-                  },
-                  {
-                    operationOn: undefined,
-                    hotZone: "none",
-                    last: undefined,
-                    cancelOn: undefined,
-                    finished: false,
-                    mouseOn: undefined,
-                    tag: "mousedown",
-                  },
-                ),
-              )
+
+                        return mouseOn
+                          ? editEntity(
+                              acc.operationOn,
+                              acc.hotZone,
+                              mouseOn,
+                              d,
+                              mode,
+                            )
+                          : {
+                              ...acc,
+                              operationOn: undefined,
+                              hotZone: "zone",
+                              mouseOn: undefined,
+                            }
+                      },
+                      {
+                        operationOn: undefined,
+                        hotZone: "none",
+                        last: undefined,
+                        cancelOn: undefined,
+                        finished: false,
+                        mouseOn: undefined,
+                        tag: "mousedown",
+                      },
+                    ),
+                  )
             }),
           ),
     ),
@@ -305,7 +322,7 @@ const editEntity = (
       hotZone,
       last: undefined,
       cancelOn: undefined,
-      finished: true,
+      finished: false,
       mouseOn,
       tag: drag.tag,
     }))
