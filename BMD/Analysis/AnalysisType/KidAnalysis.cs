@@ -2,17 +2,17 @@ namespace BMD.Analysis.AnalysisType;
 
 public record KidRoiReq : MaskAndRoiAnalysisRequest
 {
-    
+    public KidRoiReq(MaskAndRoiAnalysisRequest parent) : base(parent) { }
 }
 
 public record KidParamReq : BmdParamsAnalysisRequest
 {
-    
+    public KidParamReq(BmdParamsAnalysisRequest parent) : base(parent) { }
 }
 
 public record KidFullReq : FullAnalysisRequest
 {
-    
+    public KidFullReq(FullAnalysisRequest parent) : base(parent) { }
 }
 
 public record KidAysResult : IAnalysisResult

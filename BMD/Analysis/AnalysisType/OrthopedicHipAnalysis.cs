@@ -2,17 +2,17 @@ namespace BMD.Analysis.AnalysisType;
 
 public record OrthopedicHipRoiReq : MaskAndRoiAnalysisRequest
 {
-    
+    public OrthopedicHipRoiReq(MaskAndRoiAnalysisRequest parent) : base(parent) { }
 }
 
 public record OrthopedicHipParamReq : BmdParamsAnalysisRequest
 {
-    
+    public OrthopedicHipParamReq(BmdParamsAnalysisRequest parent) : base(parent) { }
 }
 
 public record OrthopedicHipFullReq : FullAnalysisRequest
 {
-    
+    public OrthopedicHipFullReq(FullAnalysisRequest parent) : base(parent) { }
 }
 
 public record StandardGruenBoneDensity

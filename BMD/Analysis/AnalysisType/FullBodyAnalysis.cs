@@ -2,17 +2,17 @@ namespace BMD.Analysis.AnalysisType;
 
 public record FullBodyRoiReq : MaskAndRoiAnalysisRequest
 {
-    
+    public FullBodyRoiReq(MaskAndRoiAnalysisRequest parent) : base(parent) { }
 }
 
 public record FullBodyParamReq : BmdParamsAnalysisRequest
 {
-    
+    public FullBodyParamReq(BmdParamsAnalysisRequest parent) : base(parent) { }
 }
 
 public record FullBodyFullReq : FullAnalysisRequest
 {
-    
+    public FullBodyFullReq(FullAnalysisRequest parent) : base(parent) { }
 }
 
 public record FullBodyBoneDensity
