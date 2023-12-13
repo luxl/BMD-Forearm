@@ -106,7 +106,7 @@ export const brushColor = (type: MouseOnBrush) =>
   match(type)
     .with("bone", () => vec4.fromValues(0.0, 1.0, 0, 0.2))
     .with("boundry", () => vec4.fromValues(1.0, 0.0, 1.0, 0.2))
-    .with("tissue", () => vec4.fromValues(1.0, .0, 0, 0.2))
+    .with("tissue", () => vec4.fromValues(1.0, 0.0, 0, 0.2))
     .with("others", () => vec4.fromValues(1.0, 1.0, 0, 0.2))
     .with("air", () => vec4.fromValues(0.0, 0.0, 1.0, 0.2))
     .with("neutral", () => vec4.fromValues(0.0, 1.0, 1.0, 0.2))
@@ -122,7 +122,10 @@ export const isMouseOnBrush = (t: MouseEmpowerment) =>
 
 export const isMouseOnRoi = (t: MouseEmpowerment) =>
   match(t)
-    .with(P.union("add", "update", "delete", "search", "rotate"), () => true)
+    .with(
+      P.union("add", "update", "delete", "search", "rotate", "exclude"),
+      () => true,
+    )
     .otherwise(() => false)
 
 export const isMouseOnView = (t: MouseEmpowerment) =>
