@@ -1,18 +1,20 @@
 namespace BMD.Analysis.AnalysisType;
 
-public record BiFemurRoiReq : MaskAndRoiAnalysisRequest
+public interface IBiFemurReq { }
+
+public record BiFemurRoiReq : MaskAndRoiAnalysisRequest, IBiFemurReq
 {
-    
+    public BiFemurRoiReq(MaskAndRoiAnalysisRequest parent) : base(parent) { }
 }
 
 public record BiFemurParamReq : BmdParamsAnalysisRequest
 {
-    
+    public BiFemurParamReq(BmdParamsAnalysisRequest parent) : base(parent) { }
 }
 
 public record BiFemurFullReq : FullAnalysisRequest
 {
-    
+    public BiFemurFullReq(FullAnalysisRequest parent) : base(parent) { }
 }
 
 public record BiFemurAysResult : IAnalysisResult

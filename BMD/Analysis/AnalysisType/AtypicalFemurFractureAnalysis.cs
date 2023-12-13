@@ -2,17 +2,17 @@ namespace BMD.Analysis.AnalysisType;
 
 public record AtypicalFemurFractureRoiReq : MaskAndRoiAnalysisRequest
 {
-    
+    public AtypicalFemurFractureRoiReq(MaskAndRoiAnalysisRequest parent) : base(parent) { }
 }
 
 public record AtypicalFemurFractureParamReq : BmdParamsAnalysisRequest
 {
-    
+    public AtypicalFemurFractureParamReq(BmdParamsAnalysisRequest parent) : base(parent) { }
 }
 
 public record AtypicalFemurFractureFullReq : FullAnalysisRequest
 {
-    
+    public AtypicalFemurFractureFullReq(FullAnalysisRequest parent) : base(parent) { }
 }
 
 public record AtypicalFemurFractureAysResult : IAnalysisResult
