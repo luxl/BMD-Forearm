@@ -90,8 +90,8 @@ export const fourPointsToBox = (r: {
   p3: vec2
   p4: vec2
 }): Box => {
-  // const rect = sortBoxPoints(r)
-  const rect = r
+  const rect = sortBoxPoints(r)
+  // const rect = r
   const center = vec2.fromValues(
     (rect.p1[0] + rect.p2[0] + rect.p3[0] + rect.p4[0]) * 0.25,
     (rect.p1[1] + rect.p2[1] + rect.p3[1] + rect.p4[1]) * 0.25,

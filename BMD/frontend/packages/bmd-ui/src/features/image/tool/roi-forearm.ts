@@ -290,7 +290,7 @@ export class RoiForearm extends Entity2d {
         zone: "none",
       },
     ]
-    return match(mode)
+    const ms = match(mode)
       .with("general", () => [...rotateModels, ...moveModels])
       .with("move", () => [
         ...rotateModels.map((m) => ({ ...m, zone: "none" })),
@@ -307,6 +307,8 @@ export class RoiForearm extends Entity2d {
         ...moveModels.map((m) => ({ ...m, zone: "none" })),
       ])
       .exhaustive()
+    console.log("ms", ms)
+    return ms
   }
 
   setOptions(o: Partial<RoiForearm>) {
