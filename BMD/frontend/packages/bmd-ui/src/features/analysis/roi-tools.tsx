@@ -534,9 +534,9 @@ export const RoiTools: FC<{
   ])
 
   useEffect(() => {
-    if (stateHistory.value?.mouseEmpowerment) {
-      setMouseEmpowerment((_) => stateHistory.value?.mouseEmpowerment!)
-    }
+    setMouseEmpowerment(
+      (_) => stateHistory.value?.mouseEmpowerment ?? "default",
+    )
   }, [stateHistory.value])
 
   const getStatus = async () => {
@@ -592,7 +592,7 @@ export const RoiTools: FC<{
             className={style.btn}
             onClick={(e) => {
               getStatus().then((res) => {
-                stateHistory.setValue({})
+                stateHistory.reset()
                 match(res)
                   .with(
                     {

@@ -2,6 +2,7 @@ import React, { useState } from "react"
 import { Checkbox, Modal } from "antd"
 import { useAtom } from "jotai/react"
 import {
+  CurrEditAreaAtom,
   CurrentAnalysisScanIdAtom,
   IgnoredSpinesAtom,
   ResultAtom,
@@ -27,6 +28,7 @@ const ExcludeRoi = React.forwardRef((props, ref) => {
   //   ScanAnalysisResultAtom,
   // )
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
+  const [currEditArea, setCurrEditArea] = useAtom(CurrEditAreaAtom)
 
   const handleOpen = () => {
     setCheckValue(ignoredSpines)
@@ -43,6 +45,7 @@ const ExcludeRoi = React.forwardRef((props, ref) => {
   }
   const onOk = () => {
     setIgnoredSpines(checkValue)
+    setCurrEditArea("Interest")
     onCancel()
   }
 

@@ -63,3 +63,26 @@ export const lineIntersectLines = (
 
 export const isCollinear = (line1: [vec2, vec2], line2: [vec2, vec2]) => {}
 export const isSameDirection = (line1: [vec2, vec2], line2: [vec2, vec2]) => {}
+
+export const getX = (point1: vec2, point2: vec2) => (y: number) => {
+  const dx = point2[0] - point1[0]
+  const dy = point2[1] - point1[1]
+  const x =
+    dx === 0 || dy === 0
+      ? point1[0]
+      : point1[0] +
+        (y - point1[1]) / ((point2[1] - point1[1]) / (point2[0] - point1[0]))
+  return x
+}
+
+export const getY = (point1: vec2, point2: vec2) => (x: number) => {
+  const dx = point2[0] - point1[0]
+  const dy = point2[1] - point1[1]
+
+  const y =
+    dy === 0 || dx === 0
+      ? point1[1]
+      : point1[1] +
+        (x - point1[0]) * ((point2[1] - point1[1]) / (point2[0] - point1[0]))
+  return y
+}

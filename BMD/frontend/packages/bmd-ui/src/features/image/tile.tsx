@@ -341,7 +341,10 @@ export const TileComponent = ({
   const [currEditArea, setCurrEditArea] = useAtom(CurrEditAreaAtom)
 
   useEffect(() => {
-    return () => setCurrEditArea("")
+    return () => {
+      setCurrEditArea("")
+      stateHistory?.reset()
+    }
   }, [])
 
   useEffect(() => {
@@ -560,7 +563,6 @@ export const TileComponent = ({
         //   return v
         // })
         if (image?.meta) {
-          // debugger
           setCurrentRoi((c) => {
             if (r.tag === "mouseup" || r.tag === "mouseleave") {
               stateHistory.setValue({
@@ -767,15 +769,7 @@ export const TileComponent = ({
         tAffine,
         imageTexture.meta.pixelSize,
       )
-      setCameras((cs) => {
-        // 在history中初始化camera 和 tileId
-        stateHistory?.setValue({
-          ...stateHistory.value,
-          camera: camera,
-          [tileId]: camera,
-        })
-        return { ...cs, [tileId]: camera }
-      })
+      setCameras((cs) => ({ ...cs, [tileId]: camera }))
     }
   }, [imageTexture, tAffine, scale])
 
@@ -923,6 +917,8 @@ export const TileComponent = ({
           [c.tileId]: c.camera,
         } as CameraRecord
       })
+
+      setCurrEditArea("View")
     },
     error: (e) => {
       console.error(e)
@@ -1092,18 +1088,19 @@ export const TileComponent = ({
     }
   }, [currentRoi?.ImageRoi, mask, imageTexture, scale, tAffine])
 
+  // 撤销之后修Roi
   useEffect(() => {
-    if (!!stateHistory?.value?.roiTools) {
-      // debugger
+    // currEditArea有值表示修改过了mask或者roi
+    if (!!stateHistory?.value?.roiTools && currEditArea === "Interest") {
       setCurrentRoi((c) => ({
         ImageRoi: stateHistory.value?.roiTools!,
         EditState: "changed",
       }))
     }
-  }, [stateHistory?.value?.roiTools])
-
+  }, [stateHistory?.value?.roiTools, currEditArea])
+  // 撤销之后修改camera和mask
   useEffect(() => {
-    if (!!stateHistory?.value?.camera) {
+    if (!!stateHistory?.value?.camera && currEditArea === "View") {
       const camera = stateHistory.value.camera
       setCameras(
         (cs) =>
@@ -1113,11 +1110,11 @@ export const TileComponent = ({
           }) as CameraRecord,
       )
     }
-    if (!!stateHistory?.value?.mask) {
+    if (!!stateHistory?.value?.mask && currEditArea === "Bone") {
       const mask = stateHistory.value.mask
       setMask(mask)
     }
-  }, [stateHistory?.value])
+  }, [stateHistory?.value, currEditArea])
 
   const tileWindowLevel = useAtomValue(ViewWindowWindowLevenAtom)
 
@@ -1309,7 +1306,11 @@ export const TileComponent = ({
                 camera,
                 vertices,
                 indices,
-                isHighlight ? vec4.fromValues(149, 222, 100, 1) : color,
+                m.color
+                  ? m.color
+                  : isHighlight
+                    ? vec4.fromValues(149, 222, 100, 1)
+                    : color,
                 // vec4.fromValues(255, 100, 100, 1),
               )
 
