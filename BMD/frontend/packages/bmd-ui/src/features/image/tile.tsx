@@ -560,7 +560,7 @@ export const TileComponent = ({
         //   return v
         // })
         if (image?.meta) {
-          debugger
+          // debugger
           setCurrentRoi((c) => {
             if (r.tag === "mouseup" || r.tag === "mouseleave") {
               stateHistory.setValue({
@@ -1094,7 +1094,7 @@ export const TileComponent = ({
 
   useEffect(() => {
     if (!!stateHistory?.value?.roiTools) {
-      debugger
+      // debugger
       setCurrentRoi((c) => ({
         ImageRoi: stateHistory.value?.roiTools!,
         EditState: "changed",
