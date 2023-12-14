@@ -19,6 +19,9 @@ export class Point {
     },
   ) {}
 }
+export const fixedPoint = (f: (x: number) => number) => (point: Point) => {
+  return new Point(point.position,)
+}
 
 export const onPoint = (m: Point) => (p: vec2) => {
   const radians = vec2.angle(

@@ -272,9 +272,13 @@ export abstract class Entity2d {
     public readonly editing = false,
     public readonly drawing: DrawingState = 0,
     public readonly color: vec4 = vec4.fromValues(0, 128, 0, 1),
+    // public readonly fixedSize: (s: number) => number = (s) => s,
   ) {}
   abstract gravitPoint(): vec2
-  abstract baseModels(mode: EntityOperationMode): BaseModelResult[]
+  abstract baseModels(
+    mode: EntityOperationMode,
+    fixedSize: (s: number) => number,
+  ): BaseModelResult[]
   // abstract hotZone(p: vec2): GeneralZones | T;
 
   abstract clone(): Entity2d
@@ -287,8 +291,12 @@ export abstract class Entity2d {
     entity: Entity2d
     hitCancel?: boolean
   }
-  hotZone(p: vec2, mode: EntityOperationMode = "move"): GeneralZones | string {
-    const baseModels = this.baseModels(mode)
+  hotZone(
+    p: vec2,
+    mode: EntityOperationMode = "move",
+    fixedSize: (s: number) => number = (s) => s,
+  ): GeneralZones | string {
+    const baseModels = this.baseModels(mode, fixedSize)
     const position = vec2.transformMat3(
       vec2.create(),
       p,
@@ -337,7 +345,7 @@ export abstract class Entity2d {
     return this.setOptions({ modelMatrix: modelMatix })
   }
 
-  isOn(p: vec2) {
-    return !(this.hotZone(p) === "none")
+  isOn(p: vec2, mode: EntityOperationMode, fixedSize: (x: number) => number) {
+    return !(this.hotZone(p, mode, fixedSize) === "none")
   }
 }
