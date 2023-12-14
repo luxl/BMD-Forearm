@@ -387,6 +387,7 @@ export class RoiForearm extends Entity2d {
     const rectLast = vec2ApplyInverMat3(this.base.rect33.modelMatrix)(last)
     const rectDelta = vec2.sub(vec2.create(), rectCurrent, rectLast)
 
+    console.log(hotZone)
     return match(hotZone)
       .with("udBoxMove", () => {
         const newModelMatrix = mat3.mul(
