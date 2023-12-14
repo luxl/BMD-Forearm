@@ -218,7 +218,7 @@ export const RoiTools: FC<{
   }
 
   const analysisFull = (analysisId: string, isUploadMask: boolean) => {
-    return AO.make(
+    const submit = AO.make(
       analysisApiClient.analysisFull(
         {
           ImageRoi: pipe(
@@ -245,6 +245,17 @@ export const RoiTools: FC<{
           },
         },
       ),
+    )
+    return pipe(submit, (o) =>
+      o.then(() => {
+        // 清空撤销的stateHistory
+        stateHistory.reset()
+        // 清空当前操作区域的atom
+        setCurrEditArea("")
+        // 清空鼠标选择事件
+        setMouseEmpowerment("default")
+        return o
+      }),
     )
   }
 
@@ -276,14 +287,7 @@ export const RoiTools: FC<{
         ],
         () => {
           analysisFull(analysisId, false)
-            .then(() => {
-              // 清空撤销的stateHistory
-              stateHistory.reset()
-              // 清空当前操作区域的atom
-              setCurrEditArea("")
-              // 清空鼠标选择事件
-              setMouseEmpowerment("default")
-            })
+            .then(() => {})
             .catch((err) => {
               message.destroy("renal-analyzing")
               message.error("提交分析失败")
@@ -302,34 +306,37 @@ export const RoiTools: FC<{
           submitParam()
         },
       )
-      .with([P._, P._, { EditState: "changed" }], () => {})
-
-    match(currentScanType)
-      .with(P.union("FullBody", "LateralSpine"), () => {
-        submitParam()
-      })
-      .otherwise(() => {
-        analysisFull(analysisId)
-          .then(() => {
-            // 清空撤销的stateHistory
-            stateHistory.reset()
-            // 清空当前操作区域的atom
-            setCurrEditArea("")
-            // 清空鼠标选择事件
-            setMouseEmpowerment("default")
-          })
-          .catch((err) => {
+      .with(
+        // mask changed, will regenerate ROI, any changes to ROI will be cleared
+        [P._, P._, { EditState: "changed" }],
+        () => {
+          analysisFull(analysisId, true).catch((err) => {
             message.destroy("renal-analyzing")
             message.error("提交分析失败")
             console.log(err)
           })
-      })
-    // match([currentScanType, currentRoi?.EditState])
-    //   .with(["LeftFemur", "changed"], ["RightFemur", "changed"], () => {
-    //     submitRoi()
+        },
+      )
+
+    // match(currentScanType)
+    //   .with(P.union("FullBody", "LateralSpine"), () => {
+    //     submitParam()
     //   })
     //   .otherwise(() => {
-    //     submitParam()
+    //     analysisFull(analysisId)
+    //       .then(() => {
+    //         // 清空撤销的stateHistory
+    //         stateHistory.reset()
+    //         // 清空当前操作区域的atom
+    //         setCurrEditArea("")
+    //         // 清空鼠标选择事件
+    //         setMouseEmpowerment("default")
+    //       })
+    //       .catch((err) => {
+    //         message.destroy("renal-analyzing")
+    //         message.error("提交分析失败")
+    //         console.log(err)
+    //       })
     //   })
   }
 
