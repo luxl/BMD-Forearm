@@ -217,8 +217,8 @@ export const RoiTools: FC<{
       })
   }
 
-  const analysisFull = (analysisId: string) => {
-    return AO.make(
+  const analysisFull = (analysisId: string, isUploadMask: boolean) => {
+    const submit = AO.make(
       analysisApiClient.analysisFull(
         {
           ImageRoi: pipe(
@@ -226,11 +226,13 @@ export const RoiTools: FC<{
             O.map((s) => s.ImageRoi),
             O.toNullable,
           ),
-          ImageMask: pipe(
-            currentMask,
-            O.map((s) => s.ImageMask),
-            O.toNullable,
-          ),
+          ImageMask: isUploadMask
+            ? pipe(
+                currentMask,
+                O.map((s) => s.ImageMask),
+                O.toNullable,
+              )
+            : null,
           IgnoredSpines: currentIgnoredSpines as IgnoredSpinesType,
         },
         {
@@ -244,48 +246,91 @@ export const RoiTools: FC<{
         },
       ),
     )
+    return pipe(submit, (o) =>
+      o.then(() => {
+        // 清空撤销的stateHistory
+        stateHistory.reset()
+        // 清空当前操作区域的atom
+        setCurrEditArea("")
+        // 清空鼠标选择事件
+        setMouseEmpowerment("default")
+        return o
+      }),
+    )
   }
 
   //when roi or mask is changed, submit roi; or submit param only
   const submit = () => {
-    // console.log("ggggg")
-    // message.loading({
-    //   key: "renal-analyzing",
-    //   content: "提交分析中",
-    //   duration: 0,
-    // })
     const analysisId = pipe(
       currentAysState,
       O.map((s) => s.AnalysisId),
       O.getWithDefault(uuid.NIL),
     )
 
-    match(currentScanType)
-      .with(P.union("FullBody", "LateralSpine"), () => {
-        submitParam()
-      })
-      .otherwise(() => {
-        analysisFull(analysisId)
-          .then(() => {
-            // 清空撤销的stateHistory
-            stateHistory.reset()
-            // 清空当前操作区域的atom
-            setCurrEditArea("")
-            // 清空鼠标选择事件
-            setMouseEmpowerment("default")
-          })
-          .catch((err) => {
+    // submit full or param conditionally
+    // if only ROI changed, some scan type need recalculate roi and param, while others only need recalculate param
+    // if mask changed, then both ROI and param need to be recalculated
+    // so if mask is not changed, do not upload mask
+    match([currentScanType, currentRoi, currentMask])
+      .with(
+        // only ROI changed and need to recalculate roi and param
+        [
+          P.union("LeftFemur", "RightFemur"),
+          { EditState: "changed" },
+          P.not({ EditState: "changed" }),
+        ],
+        () => {
+          analysisFull(analysisId, false)
+            .then(() => {})
+            .catch((err) => {
+              message.destroy("renal-analyzing")
+              message.error("提交分析失败")
+              console.log(err)
+            })
+        },
+      )
+      .with(
+        // only ROI changed but do not need to recalculate roi, just recalculate param
+        [
+          P.not(P.union("LeftFemur", "RightFemur")),
+          { EditState: "changed" },
+          P.not({ EditState: "changed" }),
+        ],
+        () => {
+          submitParam()
+        },
+      )
+      .with(
+        // mask changed, will regenerate ROI, any changes to ROI will be cleared
+        [P._, P._, { EditState: "changed" }],
+        () => {
+          analysisFull(analysisId, true).catch((err) => {
             message.destroy("renal-analyzing")
             message.error("提交分析失败")
             console.log(err)
           })
-      })
-    // match([currentScanType, currentRoi?.EditState])
-    //   .with(["LeftFemur", "changed"], ["RightFemur", "changed"], () => {
-    //     submitRoi()
+        },
+      )
+
+    // match(currentScanType)
+    //   .with(P.union("FullBody", "LateralSpine"), () => {
+    //     submitParam()
     //   })
     //   .otherwise(() => {
-    //     submitParam()
+    //     analysisFull(analysisId)
+    //       .then(() => {
+    //         // 清空撤销的stateHistory
+    //         stateHistory.reset()
+    //         // 清空当前操作区域的atom
+    //         setCurrEditArea("")
+    //         // 清空鼠标选择事件
+    //         setMouseEmpowerment("default")
+    //       })
+    //       .catch((err) => {
+    //         message.destroy("renal-analyzing")
+    //         message.error("提交分析失败")
+    //         console.log(err)
+    //       })
     //   })
   }
 
