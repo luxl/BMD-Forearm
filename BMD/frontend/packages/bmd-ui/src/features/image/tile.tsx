@@ -1440,6 +1440,10 @@ export const TileComponent = ({
         if (!camera) {
           return
         }
+
+        if (!fixedSize) {
+          return
+        }
         if (tileTransform) {
           const toWorld = (c: vec2) =>
             vec3.transformMat4(
