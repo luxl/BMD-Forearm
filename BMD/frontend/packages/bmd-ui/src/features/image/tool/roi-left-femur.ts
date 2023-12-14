@@ -85,7 +85,6 @@ export class RoiLeftFemur extends Entity2d {
     const box = boxToDiagonal(
       this.base.editableNeckHead.editableFemoralNeck.box,
     )
-    console.log(fixedSize(generalLineWidth), fixedSize(generalPointSize))
 
     const toNeckHead = (p: vec2) =>
       vec2.transformMat3(

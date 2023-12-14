@@ -367,7 +367,6 @@ export const leftAndRightFemurRoiToEntity = (
       point2: toWorld2(r.ShownFemoralNeckNarrowWholeLine.L2),
     },
   }
-  console.log("332", base)
   return r.Kind === "left-femur-roi"
     ? new RoiLeftFemur({ ...base, name: EntityName.roiLeftFemur }, r.RoiId)
     : new RoiRightFemur({ ...base, name: EntityName.roiRightFemur }, r.RoiId)
@@ -548,12 +547,12 @@ export const EntityToLeftFemurRoi = (
   const RoiId = entity.id
   const neckPoints = boxAndModelMatrixToPoints(
     entity.base.editableNeckHead.editableFemoralNeck.box,
-    entity.modelMatrix,
+    entity.base.editableNeckHead.modelMatrix,
   )
-    // .map(vec2ApplyMat3(entity.modelMatrix))
+    .map(vec2ApplyMat3(entity.modelMatrix))
     .map((p) => worldToImageCoord(p, meta)) as [vec2, vec2, vec2, vec2]
 
-  const neck = toRect(neckPoints)
+
 
   const EditableFemoralNeckCentralLine = toLine(
     entity.base.editableNeckHead.editableFemoralNeckCentralLine,
@@ -565,11 +564,14 @@ export const EntityToLeftFemurRoi = (
       meta,
     ),
   )
+  const neck = toRect(neckPoints)
   const EditableFemoralNeck = sortFemurNeck(
     neck,
     EditableFemoralNeckCentralLine,
     Kind === "left-femur-roi" ? 1 : 2,
   )
+
+  // const EditableFemoralNeck = neck
   const EditableFemoralShaftCentralLine = toLine(
     entity.base.editableFemoralShaftCentralLine,
   )((p) => worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta))

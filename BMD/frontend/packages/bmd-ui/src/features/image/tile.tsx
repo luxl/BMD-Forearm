@@ -1271,7 +1271,7 @@ export const TileComponent = ({
             tileEnableOptions.composition ? "shown" : operationMode,
             deltaFromClientToWorld(t, camera),
           )
-          console.log("models: ", baseModels)
+          // console.log("models: ", baseModels)
           baseModels.forEach((m) => {
             const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
             const pArray = vec2ToFloat32(points, world2ToWorld3)
