@@ -1,12 +1,11 @@
 import { mat3, vec2, vec4 } from "gl-matrix"
 import { P, match } from "ts-pattern"
-import { Point } from "../geometry2d/point"
-import { Line } from "../geometry2d/line"
+import { Point, generalPointSize } from "../geometry2d/point"
+import { Line, generalLineWidth } from "../geometry2d/line"
 import {
   BaseModel,
   GeneralZones,
-  generalLineWidth,
-  generalPointSize,
+  getPoint,
   getPointRotation,
 } from "../geometry2d/base"
 import { updateClass } from "../geometry2d/utils"
@@ -86,6 +85,7 @@ export class RoiLeftFemur extends Entity2d {
     const box = boxToDiagonal(
       this.base.editableNeckHead.editableFemoralNeck.box,
     )
+    console.log(fixedSize(generalLineWidth), fixedSize(generalPointSize))
 
     const toNeckHead = (p: vec2) =>
       vec2.transformMat3(
@@ -109,6 +109,7 @@ export class RoiLeftFemur extends Entity2d {
         model: getPointRotation(
           toNeckHead(femoral.point1),
           toNeckHead(femoral.point2),
+          fixedSize(generalPointSize),
         ),
         zone: "femoralRotate",
         isHiden: hiden,
@@ -118,37 +119,62 @@ export class RoiLeftFemur extends Entity2d {
         model: getPointRotation(
           toNeckHead(femoral.point2),
           toNeckHead(femoral.point1),
+          fixedSize(generalPointSize),
         ),
         zone: "femoralRotate",
         isHiden: hiden,
       },
       {
-        model: getPointRotation(bPoints[0], bPoints[2]),
+        model: getPointRotation(
+          bPoints[0],
+          bPoints[2],
+          fixedSize(generalPointSize),
+        ),
         zone: "neckRotate",
         isHiden: hiden,
       },
       {
-        model: getPointRotation(bPoints[1], bPoints[3]),
+        model: getPointRotation(
+          bPoints[1],
+          bPoints[3],
+          fixedSize(generalPointSize),
+        ),
         zone: "neckRotate",
         isHiden: hiden,
       },
       {
-        model: getPointRotation(bPoints[2], bPoints[0]),
+        model: getPointRotation(
+          bPoints[2],
+          bPoints[0],
+          fixedSize(generalPointSize),
+        ),
         zone: "neckRotate",
         isHiden: hiden,
       },
       {
-        model: getPointRotation(bPoints[3], bPoints[1]),
+        model: getPointRotation(
+          bPoints[3],
+          bPoints[1],
+          fixedSize(generalPointSize),
+        ),
         zone: "neckRotate",
         isHiden: hiden,
       },
       {
-        model: getPointRotation(shaft.point1, shaft.point2),
+        model: getPointRotation(
+          shaft.point1,
+          shaft.point2,
+          fixedSize(generalPointSize),
+        ),
         zone: "shaftRotate",
         isHiden: hiden,
       },
       {
-        model: getPointRotation(shaft.point2, shaft.point1),
+        model: getPointRotation(
+          shaft.point2,
+          shaft.point1,
+          fixedSize(generalPointSize),
+        ),
         zone: "shaftRotate",
         isHiden: hiden,
       },
@@ -180,31 +206,17 @@ export class RoiLeftFemur extends Entity2d {
       },
 
       {
-        model: new Point(
+        model: getPoint(
           toNeckHead(femoral.point1),
-          {
-            start: 0,
-            end: fixedSize(generalPointSize),
-          },
-          {
-            start: 0,
-            end: fixedSize(generalPointSize),
-          },
+          fixedSize(generalPointSize),
         ),
         zone: "femoralPoint1",
         isHiden: hiden,
       },
       {
-        model: new Point(
+        model: getPoint(
           toNeckHead(femoral.point2),
-          {
-            start: 0,
-            end: fixedSize(generalPointSize),
-          },
-          {
-            start: 0,
-            end: fixedSize(generalPointSize),
-          },
+          fixedSize(generalPointSize),
         ),
         zone: "femoralPoint2",
         isHiden: hiden,
@@ -226,37 +238,65 @@ export class RoiLeftFemur extends Entity2d {
         ],
       },
 
-      { model: new Point(bPoints[0]), zone: "neckPoint1", isHiden: hiden },
-      { model: new Point(bPoints[1]), zone: "neckPoint2", isHiden: hiden },
-      { model: new Point(bPoints[2]), zone: "neckPoint3", isHiden: hiden },
-      { model: new Point(bPoints[3]), zone: "neckPoint4", isHiden: hiden },
+      {
+        model: getPoint(bPoints[0], fixedSize(generalPointSize)),
+        zone: "neckPoint1",
+        isHiden: hiden,
+      },
+      {
+        model: getPoint(bPoints[1], fixedSize(generalPointSize)),
+        zone: "neckPoint2",
+        isHiden: hiden,
+      },
+      {
+        model: getPoint(bPoints[2], fixedSize(generalPointSize)),
+        zone: "neckPoint3",
+        isHiden: hiden,
+      },
+      {
+        model: getPoint(bPoints[3], fixedSize(generalPointSize)),
+        zone: "neckPoint4",
+        isHiden: hiden,
+      },
 
       {
-        model: new Line(bPoints[0], bPoints[1]),
+        model: new Line(bPoints[0], bPoints[1], fixedSize(generalLineWidth)),
         zone: "neckLine12",
         isHiden: hiden,
       },
       {
-        model: new Line(bPoints[1], bPoints[2]),
+        model: new Line(bPoints[1], bPoints[2], fixedSize(generalLineWidth)),
         zone: "neckLine23",
         isHiden: hiden,
       },
       {
-        model: new Line(bPoints[2], bPoints[3]),
+        model: new Line(bPoints[2], bPoints[3], fixedSize(generalLineWidth)),
         zone: "neckLine34",
         isHiden: hiden,
       },
       {
-        model: new Line(bPoints[3], bPoints[0]),
+        model: new Line(bPoints[3], bPoints[0], fixedSize(generalLineWidth)),
         zone: "neckLine41",
         isHiden: hiden,
       },
 
-      { model: new Point(shaft.point1), zone: "shaftPoint1", isHiden: hiden },
-      { model: new Point(shaft.point2), zone: "shaftPoint2", isHiden: hiden },
+      {
+        model: getPoint(shaft.point1, fixedSize(generalPointSize)),
+        zone: "shaftPoint1",
+        isHiden: hiden,
+      },
+      {
+        model: getPoint(shaft.point2, fixedSize(generalPointSize)),
+        zone: "shaftPoint2",
+        isHiden: hiden,
+      },
 
       {
-        model: new Line(shaft.point1, shaft.point2),
+        model: new Line(
+          shaft.point1,
+          shaft.point2,
+          fixedSize(generalLineWidth),
+        ),
         zone: "shaftMove",
         isHiden: shown,
         group: ["shaftMove", "shaftRotate", "shaftPoint1", "shaftPoint2"],
@@ -276,6 +316,7 @@ export class RoiLeftFemur extends Entity2d {
         model: new Line(
           this.base.middleSquare.point1,
           this.base.middleSquare.point2,
+          fixedSize(generalLineWidth),
         ),
         zone: "none",
         isHiden: shown,
@@ -284,6 +325,7 @@ export class RoiLeftFemur extends Entity2d {
         model: new Line(
           this.base.middleSquare.point2,
           this.base.middleSquare.point3,
+          fixedSize(generalLineWidth),
         ),
         zone: "none",
         isHiden: shown,
@@ -292,6 +334,7 @@ export class RoiLeftFemur extends Entity2d {
         model: new Line(
           this.base.middleSquare.point3,
           this.base.middleSquare.point4,
+          fixedSize(generalLineWidth),
         ),
         zone: "none",
         isHiden: shown,
@@ -300,6 +343,7 @@ export class RoiLeftFemur extends Entity2d {
         model: new Line(
           this.base.middleSquare.point4,
           this.base.middleSquare.point1,
+          fixedSize(generalLineWidth),
         ),
         zone: "none",
         isHiden: shown,
@@ -309,6 +353,7 @@ export class RoiLeftFemur extends Entity2d {
         model: new Line(
           this.base.shownFemoralNeckCentralLine.point1,
           this.base.shownFemoralNeckCentralLine.point2,
+          fixedSize(generalLineWidth),
         ),
         zone: "none",
         isHiden: shown,
@@ -345,6 +390,7 @@ export class RoiLeftFemur extends Entity2d {
         model: new Line(
           this.base.downTriangle.point1,
           this.base.downTriangle.point2,
+          fixedSize(generalLineWidth),
         ),
         zone: "none",
         isHiden: shown,
@@ -353,6 +399,7 @@ export class RoiLeftFemur extends Entity2d {
         model: new Line(
           this.base.downTriangle.point2,
           this.base.downTriangle.point3,
+          fixedSize(generalLineWidth),
         ),
         zone: "none",
         isHiden: shown,
@@ -361,6 +408,7 @@ export class RoiLeftFemur extends Entity2d {
         model: new Line(
           this.base.downTriangle.point3,
           this.base.downTriangle.point1,
+          fixedSize(generalLineWidth),
         ),
         zone: "none",
         isHiden: shown,
@@ -371,6 +419,7 @@ export class RoiLeftFemur extends Entity2d {
         model: new Line(
           this.base.upTriangle.point1,
           this.base.upTriangle.point2,
+          fixedSize(generalLineWidth),
         ),
         zone: "none",
         isHiden: shown,
@@ -379,6 +428,7 @@ export class RoiLeftFemur extends Entity2d {
         model: new Line(
           this.base.upTriangle.point2,
           this.base.upTriangle.point3,
+          fixedSize(generalLineWidth),
         ),
         zone: "none",
         isHiden: shown,
@@ -387,6 +437,7 @@ export class RoiLeftFemur extends Entity2d {
         model: new Line(
           this.base.upTriangle.point3,
           this.base.upTriangle.point4,
+          fixedSize(generalLineWidth),
         ),
         zone: "none",
         isHiden: shown,
@@ -395,6 +446,7 @@ export class RoiLeftFemur extends Entity2d {
         model: new Line(
           this.base.upTriangle.point4,
           this.base.upTriangle.point1,
+          fixedSize(generalLineWidth),
         ),
         zone: "none",
         isHiden: shown,

@@ -1,7 +1,6 @@
 import { mat3, vec2 } from "gl-matrix"
 import { isInRange } from "./utils"
-import { generalLineWidth } from "./base"
-
+export const generalLineWidth = 3
 export class Line {
   constructor(
     public readonly start: vec2,

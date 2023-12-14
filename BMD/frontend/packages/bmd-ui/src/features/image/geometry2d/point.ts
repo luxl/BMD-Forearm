@@ -1,7 +1,7 @@
 import { vec2 } from "gl-matrix"
 import { in2PI, isInRange } from "./utils"
-const generalPointSize = 5
-
+export const generalPointSize = 5
+export const generalCircleRadius = 10
 export class Point {
   constructor(
     public readonly position: vec2,
@@ -18,9 +18,6 @@ export class Point {
       end: Math.PI * 2,
     },
   ) {}
-}
-export const fixedPoint = (f: (x: number) => number) => (point: Point) => {
-  return new Point(point.position,)
 }
 
 export const onPoint = (m: Point) => (p: vec2) => {
