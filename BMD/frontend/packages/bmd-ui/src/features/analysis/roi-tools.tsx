@@ -261,12 +261,6 @@ export const RoiTools: FC<{
 
   //when roi or mask is changed, submit roi; or submit param only
   const submit = () => {
-    // console.log("ggggg")
-    // message.loading({
-    //   key: "renal-analyzing",
-    //   content: "提交分析中",
-    //   duration: 0,
-    // })
     const analysisId = pipe(
       currentAysState,
       O.map((s) => s.AnalysisId),
