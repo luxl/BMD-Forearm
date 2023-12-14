@@ -142,9 +142,9 @@ export const editEntities$ = (
                         },
                         [d, es]: [Drag, Tools2],
                       ) => {
-                        const f = (x: number) => x
+                        // const f = (x: number) => x
 
-                        console.log(acc.hotZone)
+                        // console.log(acc.hotZone)
                         const mouseOn =
                           d.tag === "mousedown"
                             ? onE(es, mode, f)(d.origin)
