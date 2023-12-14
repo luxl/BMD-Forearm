@@ -574,57 +574,22 @@ export const TileComponent = ({
 
   useSubscription(entityEvent$, {
     next: (r) => {
-      if (!!r.operationOn) {
-        // setTools2((ts) => {
-        //   const v = { ...ts, [r.operationOn!.id]: r.operationOn! }
-        //   if (r.tag === "mouseup" || r.tag === "mouseleave") {
-        //     roiStateHistory.setValue(v)
-        //   }
+      if (!!r.operationOn && image?.meta) {
+        setCurrentRoi((c) => {
+          if (r.tag === "mouseup" || r.tag === "mouseleave") {
+            stateHistory.setValue({
+              ...stateHistory.value,
+              roiTools: entityToRoi(r.operationOn! as EntityRoi, image.meta),
+            })
+          }
 
-        //   return v
-        // })
-        if (image?.meta) {
-          setCurrentRoi((c) => {
-            if (r.tag === "mouseup" || r.tag === "mouseleave") {
-              stateHistory.setValue({
-                ...stateHistory.value,
-                roiTools: entityToRoi(r.operationOn! as EntityRoi, image.meta),
-              })
-            }
-
-            return {
-              ImageRoi: entityToRoi(r.operationOn! as EntityRoi, image.meta),
-              EditState: "changed",
-            }
-          })
-          // 当前操作区域为感兴趣区
-          setCurrEditArea("Interest")
-
-          // setRoi((rs) => {
-          //   return {
-          //     ...rs,
-          //     [r.operationOn!.id]: {
-          //       ImageRoi: entityToRoi(r.operationOn! as EntityRoi, image.meta),
-          //       EditState: "changed",
-          //     },
-          //   }
-          // })
-        }
-
-        // setCurrentTool(r.operationOn)
-      }
-      if (r.cancelOn) {
-        setTools2((ts) => {
-          const ns = { ...ts }
-          delete ns[r.cancelOn!.id]
-          return ns
+          return {
+            ImageRoi: entityToRoi(r.operationOn! as EntityRoi, image.meta),
+            EditState: "changed",
+          }
         })
-      }
-      if (r.last) {
-        setTools2((ts) => {
-          const v = { ...ts, [r.last!.id]: r.last! }
-          return v
-        })
+        // 当前操作区域为感兴趣区
+        setCurrEditArea("Interest")
       }
 
       currZone !== r.hotZone && setCurrZone(r.hotZone)
