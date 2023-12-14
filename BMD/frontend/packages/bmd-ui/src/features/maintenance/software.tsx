@@ -1,7 +1,11 @@
 import { FC, useEffect, useState } from "react"
 import style from "@styles/features/maintenance/software.module.scss"
 import csn from "classnames"
-import LockIcon from "@assets/icons/maintenance/lock.svg"
+import BlockedIcon from "@assets/icons/maintenance/blocked.svg"
+import ActivatedIcon from "@assets/icons/maintenance/activated.svg"
+import UnActivatedIcon from "@assets/icons/maintenance/unactivated.svg"
+import ExpiredIcon from "@assets/icons/maintenance/expired.svg"
+import InvalidTokenIcon from "@assets/icons/maintenance/invalid-token.svg"
 import { Button, Input, message } from "antd"
 import {
   ActivationStateEnumMap,
@@ -10,6 +14,7 @@ import {
 import { D } from "@mobily/ts-belt"
 import { maintenanceApiClient } from "@api/maintenance-api"
 import { DateTime } from "luxon"
+import { match } from "ts-pattern"
 
 export const Software: FC<{}> = () => {
   const [activationStatus, setActivationStatus] = useState<ActivationStatus>(
@@ -58,8 +63,17 @@ export const Software: FC<{}> = () => {
     <div className={style.main}>
       <div className={style.group}>
         <div className={csn(style.titleBox, "flex a-center")}>
-          <LockIcon />
-          <div className={style.title}>骨密度仪已锁定！</div>
+          {match(activationStatus.state)
+            .with("Activated", () => <ActivatedIcon />)
+            .with("Unactivated", () => <UnActivatedIcon />)
+            .with("Expired", () => <ExpiredIcon />)
+            .with("Blocked", () => <BlockedIcon />)
+            .otherwise(() => (
+              <InvalidTokenIcon />
+            ))}
+          <div className={style.title}>
+            骨密度仪{ActivationStateEnumMap[activationStatus.state]}！
+          </div>
         </div>
         <div className={style.info}>
           <div className={style.title}>激活码</div>
@@ -112,6 +126,7 @@ export const Software: FC<{}> = () => {
             className={style.input}
             placeholder="请输入"
             value={activationNumber}
+            disabled={activationStatus.state === "Activated"}
             onChange={(e) => {
               setActivationNumber(e.target.value)
             }}
@@ -121,6 +136,7 @@ export const Software: FC<{}> = () => {
           className={style.btn}
           type="primary"
           size="large"
+          disabled={activationStatus.state === "Activated"}
           onClick={onActivation}
         >
           激活
