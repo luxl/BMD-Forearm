@@ -206,7 +206,7 @@ export const RoiTools: FC<{
         // 清空撤销的stateHistory
         stateHistory.reset()
         // 清空当前操作区域的atom
-        setCurrEditArea("")
+        setCurrEditArea("View")
         // 清空鼠标选择事件
         setMouseEmpowerment("default")
       })
@@ -251,7 +251,7 @@ export const RoiTools: FC<{
         // 清空撤销的stateHistory
         stateHistory.reset()
         // 清空当前操作区域的atom
-        setCurrEditArea("")
+        setCurrEditArea("View")
         // 清空鼠标选择事件
         setMouseEmpowerment("default")
         return o
@@ -281,7 +281,14 @@ export const RoiTools: FC<{
         ],
         () => {
           analysisFull(analysisId, false)
-            .then(() => {})
+            .then(() => {
+              // 清空撤销的stateHistory
+              stateHistory.reset()
+              // 清空当前操作区域的atom
+              setCurrEditArea("View")
+              // 清空鼠标选择事件
+              setMouseEmpowerment("default")
+            })
             .catch((err) => {
               message.destroy("renal-analyzing")
               message.error("提交分析失败")
@@ -304,11 +311,20 @@ export const RoiTools: FC<{
         // mask changed, will regenerate ROI, any changes to ROI will be cleared
         [P._, P._, { EditState: "changed" }],
         () => {
-          analysisFull(analysisId, true).catch((err) => {
-            message.destroy("renal-analyzing")
-            message.error("提交分析失败")
-            console.log(err)
-          })
+          analysisFull(analysisId, true)
+            .then(() => {
+              // 清空撤销的stateHistory
+              stateHistory.reset()
+              // 清空当前操作区域的atom
+              setCurrEditArea("View")
+              // 清空鼠标选择事件
+              setMouseEmpowerment("default")
+            })
+            .catch((err) => {
+              message.destroy("renal-analyzing")
+              message.error("提交分析失败")
+              console.log(err)
+            })
         },
       )
 
@@ -556,6 +572,7 @@ export const RoiTools: FC<{
             mouseEmpowerment={mouseEmpowerment}
             setMouseEmpowerment={setMouseEmpowerment}
             stateHistory={stateHistory}
+            currEditArea={currEditArea}
           />
           <BonesSetting
             setMouseEmpowerment={setMouseEmpowerment}
@@ -679,10 +696,12 @@ const ImageSetting = ({
   mouseEmpowerment,
   setMouseEmpowerment,
   stateHistory,
+  currEditArea,
 }: {
   mouseEmpowerment: MouseEmpowerment
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
   stateHistory: HistoryTravel<StateHistory>
+  currEditArea: CurrEditAreaState
 }) => {
   const [isDrawRoi, setDrawRoi] = useAtom(IsDrawRoiAtom)
   return (
@@ -693,6 +712,9 @@ const ImageSetting = ({
         "flex column a-center j-between",
       )}
     >
+      <div
+        className={currEditArea !== "View" ? style.imageMask : "hidden"}
+      ></div>
       <div className={style.theme}>图像查看调整</div>
       <div className={csn(style.btns, "flex a-center")}>
         <Button

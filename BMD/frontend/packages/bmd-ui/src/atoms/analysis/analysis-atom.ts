@@ -164,8 +164,8 @@ export const TestAtom = atom(1)
 
 export const SettingFunctionAtom = atomWithReset<Function>(D.makeEmpty())
 
-export type CurrEditAreaState = "Bone" | "Interest" | "View" | ""
-export const CurrEditAreaAtom = atom<CurrEditAreaState>("")
+export type CurrEditAreaState = "View" | "Bone" | "Interest"
+export const CurrEditAreaAtom = atom<CurrEditAreaState>("View")
 export const resetAnalysisAtom = atom(null, (get, set) => {
   set(CurrentAnalysisScanIdAtom, RESET)
   set(CurrentAnalysisScanTypeAtom, RESET)
