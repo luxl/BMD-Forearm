@@ -643,7 +643,7 @@ export const EntityToForearmRoi = (
       // entity.base.rect33.modelMatrix,
       entity.modelMatrix,
     )
-      .map(vec2ApplyMat3(entity.modelMatrix))
+      // .map(vec2ApplyMat3(entity.modelMatrix))
       .map((p) => worldToImageCoord(p, meta)) as [vec2, vec2, vec2, vec2],
   )
   const Rect33DividingLine = toLine(entity.base.rect33DividingLine)((p) =>

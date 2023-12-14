@@ -1267,89 +1267,85 @@ export const TileComponent = ({
           //     : "move"
           //   : "shown"
 
-          model
-            .baseModels(
-              tileEnableOptions.composition ? "shown" : operationMode,
-              deltaFromClientToWorld(t, camera),
+          const baseModels = model.baseModels(
+            tileEnableOptions.composition ? "shown" : operationMode,
+            deltaFromClientToWorld(t, camera),
+          )
+          console.log("models: ", baseModels)
+          baseModels.forEach((m) => {
+            const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
+            const pArray = vec2ToFloat32(points, world2ToWorld3)
+
+            // 高亮当前操作的model
+            const isHighlight =
+              operationMode !== "shown" &&
+              m.group?.includes(currZone) &&
+              currZone !== "none"
+
+            const width = deltaFromClientToWorld(t, camera)(2.5)
+            const feather = deltaFromClientToWorld(t, camera)(1)
+
+            const { points2, indices } = pointsToIndices(points, width, feather)
+
+            const vertices = vec2ToFloat32(points2, world2ToWorld3)
+            // LinesDraw.draw(
+            //   t,
+            //   camera,
+            //   vertices,
+            //   indices,
+            //   m.color
+            //     ? m.color
+            //     : isHighlight
+            //       ? vec4.fromValues(149, 222, 100, 1)
+            //       : color,
+            //   // vec4.fromValues(255, 100, 100, 1),
+            // )
+
+            fovDraw.draw(
+              t,
+              camera,
+              pArray,
+              isHighlight ? vec4.fromValues(149, 222, 100, 1) : color,
             )
-            .forEach((m) => {
-              const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
-              const pArray = vec2ToFloat32(points, world2ToWorld3)
 
-              // 高亮当前操作的model
-              const isHighlight =
-                operationMode !== "shown" &&
-                m.group?.includes(currZone) &&
-                currZone !== "none"
+            // .forEach((m) => {
+            //   const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
 
-              const width = deltaFromClientToWorld(t, camera)(2.5)
-              const feather = deltaFromClientToWorld(t, camera)(1)
+            // function mergeFloat32Arrays(
+            //   arr1: Float32Array,
+            //   arr2: Float32Array,
+            // ): Float32Array {
+            //   const mergedArray = new Float32Array(arr1.length + arr2.length)
+            //   mergedArray.set(arr1, 0)
+            //   mergedArray.set(arr2, arr1.length)
+            //   return mergedArray
+            // }
+            // const a = model
+            //   .baseModels(
+            //     isMouseOnRoi(mouseEmpowerment)
+            //       ? mouseEmpowerment === "rotate"
+            //         ? "rotate"
+            //         : "move"
+            //       : "shown",
+            //   )
+            //   .map((cur) => {
+            //     const points = toGeometry2(
+            //       cur.model,
+            //       model.modelMatrix,
+            //       cur.isHiden,
+            //     )
+            //     const pArray = vec2ToFloat32(points, world2ToWorld3)
+            //     return pArray
+            //   })
+            // const l = a.reduce((acc, cur) => acc + cur.length, 0)
+            // const pointsToDraw = new Float32Array(l)
 
-              const { points2, indices } = pointsToIndices(
-                points,
-                width,
-                feather,
-              )
-
-              const vertices = vec2ToFloat32(points2, world2ToWorld3)
-              LinesDraw.draw(
-                t,
-                camera,
-                vertices,
-                indices,
-                m.color
-                  ? m.color
-                  : isHighlight
-                    ? vec4.fromValues(149, 222, 100, 1)
-                    : color,
-                // vec4.fromValues(255, 100, 100, 1),
-              )
-
-              // fovDraw.draw(
-              //   t,
-              //   camera,
-              //   pArray,
-              //   isHighlight ? vec4.fromValues(149, 222, 100, 1) : color,
-              // )
-
-              // .forEach((m) => {
-              //   const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
-
-              // function mergeFloat32Arrays(
-              //   arr1: Float32Array,
-              //   arr2: Float32Array,
-              // ): Float32Array {
-              //   const mergedArray = new Float32Array(arr1.length + arr2.length)
-              //   mergedArray.set(arr1, 0)
-              //   mergedArray.set(arr2, arr1.length)
-              //   return mergedArray
-              // }
-              // const a = model
-              //   .baseModels(
-              //     isMouseOnRoi(mouseEmpowerment)
-              //       ? mouseEmpowerment === "rotate"
-              //         ? "rotate"
-              //         : "move"
-              //       : "shown",
-              //   )
-              //   .map((cur) => {
-              //     const points = toGeometry2(
-              //       cur.model,
-              //       model.modelMatrix,
-              //       cur.isHiden,
-              //     )
-              //     const pArray = vec2ToFloat32(points, world2ToWorld3)
-              //     return pArray
-              //   })
-              // const l = a.reduce((acc, cur) => acc + cur.length, 0)
-              // const pointsToDraw = new Float32Array(l)
-
-              // let i = 0
-              // a.forEach((m) => {
-              //   pointsToDraw.set(m, i)
-              //   i = i + m.length
-              // })
-            })
+            // let i = 0
+            // a.forEach((m) => {
+            //   pointsToDraw.set(m, i)
+            //   i = i + m.length
+            // })
+          })
         })
       }
     }
