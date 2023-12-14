@@ -533,6 +533,7 @@ export const TileComponent = ({
       ),
     [gl, camera],
   )
+  const fixedSize = useObservableState(fixedSize$)
 
   const entityEvent$ = useObservable(
     (input$) =>
@@ -1496,7 +1497,7 @@ export const TileComponent = ({
             tools2,
             mode,
             deltaFromClientToWorld(t, camera),
-          )(p)?.hotZone(p, mode)
+          )(p)?.hotZone(p, mode, fixedSize)
 
           setMouseOnHotzone((s) => (z ? z : "none"))
         }
