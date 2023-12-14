@@ -1110,8 +1110,9 @@ export const TileComponent = ({
 
   // 撤销之后修Roi
   useEffect(() => {
+    if (!stateHistory || !currEditArea) return
     // currEditArea有值表示修改过了mask或者roi
-    if (!!stateHistory?.value?.roiTools && currEditArea === "Interest") {
+    if (!!stateHistory?.value?.roiTools) {
       setCurrentRoi((c) => ({
         ImageRoi: stateHistory.value?.roiTools!,
         EditState: "changed",
@@ -1120,7 +1121,8 @@ export const TileComponent = ({
   }, [stateHistory?.value?.roiTools, currEditArea])
   // 撤销之后修改camera和mask
   useEffect(() => {
-    if (!!stateHistory?.value?.camera && currEditArea === "View") {
+    if (!stateHistory || !currEditArea) return
+    if (!!stateHistory.value?.camera) {
       const camera = stateHistory.value.camera
       setCameras(
         (cs) =>
@@ -1130,7 +1132,7 @@ export const TileComponent = ({
           }) as CameraRecord,
       )
     }
-    if (!!stateHistory?.value?.mask && currEditArea === "Bone") {
+    if (!!stateHistory.value?.mask) {
       const mask = stateHistory.value.mask
       setMask(mask)
     }
