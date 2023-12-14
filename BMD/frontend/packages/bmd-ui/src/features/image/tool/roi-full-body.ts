@@ -2,7 +2,13 @@ import { mat3, vec2, vec3, vec4 } from "gl-matrix"
 import { P, match } from "ts-pattern"
 import { Point } from "../geometry2d/point"
 import { Line } from "../geometry2d/line"
-import { BaseModel, GeneralZones, getPointRotation } from "../geometry2d/base"
+import {
+  BaseModel,
+  GeneralZones,
+  generalPointSize,
+  getPointRotation,
+  generalLineWidth,
+} from "../geometry2d/base"
 import { updateClass } from "../geometry2d/utils"
 import { Drag } from "../geometry2d/drag"
 import {
@@ -334,12 +340,16 @@ export class RoiFullBody extends Entity2d {
     return { models, male, female }
   }
 
-  baseModels(mode: EntityOperationMode): BaseModelResult[] {
+  baseModels(
+    mode: EntityOperationMode,
+    fixedSize: (s: number) => number = (s) => s,
+  ): BaseModelResult[] {
     const shown = false
     const hiden = true
     const rotateModels: BaseModelResult[] = []
     const shownModels: BaseModelResult[] = []
 
+    console.log(fixedSize(generalPointSize), fixedSize(generalLineWidth))
     const toMovePoint12 = (
       zone: string,
       point1: vec2,
@@ -348,20 +358,40 @@ export class RoiFullBody extends Entity2d {
     ): BaseModelResult[] => {
       return [
         {
-          model: new Point(point1),
+          model: new Point(
+            point1,
+            {
+              start: 0,
+              end: fixedSize(generalPointSize),
+            },
+            {
+              start: 0,
+              end: fixedSize(generalPointSize),
+            },
+          ),
           zone: zone + "Point1",
           isHiden: shown,
           group: [zone + "Point1", zone + "Point2", zone + "Move", ...group],
         },
         {
-          model: new Point(point2),
+          model: new Point(
+            point2,
+            {
+              start: 0,
+              end: fixedSize(generalPointSize),
+            },
+            {
+              start: 0,
+              end: fixedSize(generalPointSize),
+            },
+          ),
           zone: zone + "Point2",
           isHiden: shown,
           group: [zone + "Point1", zone + "Point2", zone + "Move", ...group],
         },
 
         {
-          model: new Line(point1, point2),
+          model: new Line(point1, point2, fixedSize(generalLineWidth)),
           zone: zone + "Move",
           isHiden: shown,
           group: [zone + "Point1", zone + "Point2", zone + "Move", ...group],
@@ -374,6 +404,7 @@ export class RoiFullBody extends Entity2d {
         model: new Line(
           this.base.vertices[this.base.head[0]]!,
           this.base.vertices[this.base.head[4]]!,
+          fixedSize(generalLineWidth),
         ),
         zone: "head",
         isHiden: shown,
@@ -383,6 +414,7 @@ export class RoiFullBody extends Entity2d {
         model: new Line(
           this.base.vertices[this.base.upperFemur[0]]!,
           this.base.vertices[this.base.upperFemur[4]]!,
+          fixedSize(generalLineWidth),
         ),
         zone: "upperFemur",
         isHiden: shown,
