@@ -553,7 +553,7 @@ export const EntityToLeftFemurRoi = (
     // .map(vec2ApplyMat3(entity.modelMatrix))
     .map((p) => worldToImageCoord(p, meta)) as [vec2, vec2, vec2, vec2]
 
-  const EditableFemoralNeck = toRect(neckPoints)
+  const neck = toRect(neckPoints)
 
   const EditableFemoralNeckCentralLine = toLine(
     entity.base.editableNeckHead.editableFemoralNeckCentralLine,
@@ -565,7 +565,11 @@ export const EntityToLeftFemurRoi = (
       meta,
     ),
   )
-
+  const EditableFemoralNeck = sortFemurNeck(
+    neck,
+    EditableFemoralNeckCentralLine,
+    Kind === "left-femur-roi" ? 1 : 2,
+  )
   const EditableFemoralShaftCentralLine = toLine(
     entity.base.editableFemoralShaftCentralLine,
   )((p) => worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta))
