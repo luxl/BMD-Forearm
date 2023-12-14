@@ -889,6 +889,8 @@ const InterestSetting = ({
           <RoiCrosshairIcon />
         </Button>
         {[
+          "left-femur-roi", // 左侧股骨
+          "right-femur-roi", // 右侧股骨
           "orthostatic-spine-roi", // 正位脊柱
           "forearm-roi", // 前臂
           "lateral-spine-roi", // 侧位脊柱
