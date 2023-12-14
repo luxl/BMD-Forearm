@@ -490,9 +490,9 @@ export const RoiTools: FC<{
   ])
 
   useEffect(() => {
-    if (stateHistory.value?.mouseEmpowerment) {
-      setMouseEmpowerment((_) => stateHistory.value?.mouseEmpowerment!)
-    }
+    setMouseEmpowerment(
+      (_) => stateHistory.value?.mouseEmpowerment ?? "default",
+    )
   }, [stateHistory.value])
 
   const getStatus = async () => {
