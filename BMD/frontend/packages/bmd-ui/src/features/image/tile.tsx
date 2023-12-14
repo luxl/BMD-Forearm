@@ -1377,6 +1377,7 @@ export const TileComponent = ({
     mouseEmpowerment,
     tools2,
   ])
+
   const cursor = match(mouseEmpowerment)
     .with("update", () => {
       return match(mouseOnHotzone)
@@ -1441,9 +1442,9 @@ export const TileComponent = ({
           return
         }
 
-        if (!fixedSize) {
-          return
-        }
+        // if (!fixedSize) {
+        //   return
+        // }
         if (tileTransform) {
           const toWorld = (c: vec2) =>
             vec3.transformMat4(
@@ -1462,7 +1463,7 @@ export const TileComponent = ({
             tools2,
             mode,
             deltaFromClientToWorld(t, camera),
-          )(p)?.hotZone(p, mode, fixedSize)
+          )(p)?.hotZone(p, mode, deltaFromClientToWorld(t, camera))
 
           setMouseOnHotzone((s) => (z ? z : "none"))
         }
