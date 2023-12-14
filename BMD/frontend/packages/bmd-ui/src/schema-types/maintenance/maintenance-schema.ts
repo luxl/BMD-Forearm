@@ -7,11 +7,11 @@ type ActivationState = z.infer<typeof ActivationStateEnum>
 
 
 export const ActivationStateEnumMap: Record<ActivationState, string> = {
+  "Activated": "激活成功",
   "Unactivated": "未激活",
-  "Activated": "激活",
   "Expired": "已过期",
-  "Blocked": "已阻止",
-  "InvalidToken": "无效令牌",
+  "Blocked": "已锁定",
+  "InvalidToken": "激活失败",
 }
 
 export const ActivationStatusSchema = z.object({

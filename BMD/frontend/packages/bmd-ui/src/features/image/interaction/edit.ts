@@ -31,72 +31,74 @@ import { TileEnableOptions, TileTransform } from "../base"
 import { MouseEmpowerment } from "../empowerment/empowerment"
 
 export type Tools2 = Record<string, Entity2d>
-export const onE = (es: Tools2) => (p: vec2) =>
-  Object.keys(es)
-    .map((i) => es[i]!)
-    .filter((e) => e.isOn(p))
-    .sort((a, b) => b.index - a.index)[0]
+export const onE =
+  (es: Tools2, mode: EntityOperationMode, fixedSize: (x: number) => number) =>
+  (p: vec2) =>
+    Object.keys(es)
+      .map((i) => es[i]!)
+      .filter((e) => e.isOn(p, mode, fixedSize))
+      .sort((a, b) => b.index - a.index)[0]
 
-export const doEntities$ = (
-  es$: Observable<Tools2>,
-  drawName$: Observable<EntityName>,
-  singleDrag$: Observable<Drag>,
-  continuouseDrag$: Observable<Drag>,
-) => {
-  const r$ = drawName$.pipe(
-    tap((x) => console.log("name", x)),
-    switchMap((e) =>
-      e === EntityName.none
-        ? EMPTY
-        : continuouseDrag$.pipe(
-            filter((d) => d.button === 0),
+// export const doEntities$ = (
+//   es$: Observable<Tools2>,
+//   drawName$: Observable<EntityName>,
+//   singleDrag$: Observable<Drag>,
+//   continuouseDrag$: Observable<Drag>,
+// ) => {
+//   const r$ = drawName$.pipe(
+//     tap((x) => console.log("name", x)),
+//     switchMap((e) =>
+//       e === EntityName.none
+//         ? EMPTY
+//         : continuouseDrag$.pipe(
+//             filter((d) => d.button === 0),
 
-            withLatestFrom(es$),
-            scan(
-              (
-                acc: {
-                  operationOn: Entity2d | undefined
-                  hotZone: GeneralZones | string
-                  cancelOn: Entity2d | undefined
-                  last: Entity2d | undefined
-                  finished: boolean
-                  mouseOn: Entity2d | undefined
-                  tag: MouseTag
-                },
-                [d, es]: [Drag, Tools2],
-              ) => {
-                const mouseOn =
-                  d.tag === "mousedown" ? onE(es)(d.origin) : acc.mouseOn
+//             withLatestFrom(es$),
+//             scan(
+//               (
+//                 acc: {
+//                   operationOn: Entity2d | undefined
+//                   hotZone: GeneralZones | string
+//                   cancelOn: Entity2d | undefined
+//                   last: Entity2d | undefined
+//                   finished: boolean
+//                   mouseOn: Entity2d | undefined
+//                   tag: MouseTag
+//                 },
+//                 [d, es]: [Drag, Tools2],
+//               ) => {
+//                 const mouseOn =
+//                   d.tag === "mousedown" ? onE(es)(d.origin) : acc.mouseOn
 
-                return mouseOn &&
-                  (mouseOn.drawing === "complete" ||
-                    acc.operationOn?.drawing === "complete")
-                  ? editEntity(
-                      acc.operationOn,
-                      acc.hotZone,
-                      mouseOn,
-                      d,
-                      "general",
-                    )
-                  : drawEntity(e, acc.operationOn, d, acc.finished)
-              },
-              {
-                operationOn: undefined,
-                hotZone: "none",
-                last: undefined,
-                cancelOn: undefined,
-                finished: false,
-                mouseOn: undefined,
-                tag: "mousedown",
-              },
-            ),
-            // takeWhile((x) => x.finished === true)
-          ),
-    ),
-  )
+//                 return mouseOn &&
+//                   (mouseOn.drawing === "complete" ||
+//                     acc.operationOn?.drawing === "complete")
+//                   ? editEntity(
+//                       acc.operationOn,
+//                       acc.hotZone,
+//                       mouseOn,
+//                       d,
+//                       "general",
+//                     )
+//                   : drawEntity(e, acc.operationOn, d, acc.finished)
+//               },
+//               {
+//                 operationOn: undefined,
+//                 hotZone: "none",
+//                 last: undefined,
+//                 cancelOn: undefined,
+//                 finished: false,
+//                 mouseOn: undefined,
+//                 tag: "mousedown",
+//               },
+//             ),
+//             // takeWhile((x) => x.finished === true)
+//           ),
+//     ),
+//   )
 
-  return r$
-}
+//   return r$
+// }
 
 export const editEntities$ = (
   es$: Observable<Tools2>,
@@ -105,6 +107,7 @@ export const editEntities$ = (
   continuouseDrag$: Observable<Drag>,
   mouseEmpowerment$: Observable<MouseEmpowerment>,
   enableOptions$: Observable<TileEnableOptions>,
+  fixedSize$: Observable<(x: number) => number>,
 ) => {
   const r$ = drawName$.pipe(
     tap((x) => console.log("name", x)),
@@ -112,8 +115,8 @@ export const editEntities$ = (
       e === EntityName.none
         ? EMPTY
         : mouseEmpowerment$.pipe(
-            withLatestFrom(enableOptions$),
-            switchMap(([m, e]) => {
+            withLatestFrom(enableOptions$, fixedSize$),
+            switchMap(([m, e, f]) => {
               const mode: EntityOperationMode = e.composition
                 ? "shown"
                 : match(m)
@@ -141,7 +144,7 @@ export const editEntities$ = (
                       ) => {
                         const mouseOn =
                           d.tag === "mousedown"
-                            ? onE(es)(d.origin)
+                            ? onE(es, mode, f)(d.origin)
                             : acc.mouseOn
 
                         return mouseOn
@@ -151,6 +154,7 @@ export const editEntities$ = (
                               mouseOn,
                               d,
                               mode,
+                              f,
                             )
                           : {
                               ...acc,
@@ -272,6 +276,7 @@ const editEntity = (
   mouseOn: Entity2d,
   drag: Drag,
   mode: EntityOperationMode,
+  fixedSize: (x: number) => number,
 ): {
   operationOn: Entity2d | undefined
   last: Entity2d | undefined
@@ -284,7 +289,7 @@ const editEntity = (
   return match([drag.tag, operationOn === undefined])
     .with(["mousedown", true], () => ({
       operationOn: mouseOn!.setOptions({ editing: true }),
-      hotZone: mouseOn!.hotZone(drag.current, mode),
+      hotZone: mouseOn!.hotZone(drag.current, mode, fixedSize),
       last: undefined,
       cancelOn: undefined,
       finished: false,
@@ -293,7 +298,7 @@ const editEntity = (
     }))
     .with(["mousedown", false], () => ({
       operationOn: mouseOn!.setOptions({ editing: true }),
-      hotZone: mouseOn!.hotZone(drag.current, mode),
+      hotZone: mouseOn!.hotZone(drag.current, mode, fixedSize),
       last: operationOn?.setOptions({ editing: false }),
       cancelOn: undefined,
       finished: false,

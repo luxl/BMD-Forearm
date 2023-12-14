@@ -15,9 +15,9 @@ export type GeneralZones = "move" | "scale" | "rotate" | "none"
 export const farPoint = vec2.fromValues(1000, 1000)
 export type BaseModel = Line | Point | Box
 
-const circleRadius = 10
-const lineWidth = 2
-const generalPointSize = 5
+export const generalCircleRadius = 10
+export const generalLineWidth = 3
+export const generalPointSize = 5
 
 export const isOnModel = (model: BaseModel) => {
   return match(model)
@@ -66,4 +66,4 @@ export const getPointRotation = (
     { start: 0, end: Math.PI * 2 },
   )
 
-export const getLine = (p1: vec2, p2: vec2) => new Line(p1, p2, lineWidth)
+export const getLine = (p1: vec2, p2: vec2) => new Line(p1, p2, generalLineWidth)

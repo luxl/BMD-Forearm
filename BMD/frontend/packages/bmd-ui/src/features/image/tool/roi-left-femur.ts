@@ -2,7 +2,13 @@ import { mat3, vec2, vec4 } from "gl-matrix"
 import { P, match } from "ts-pattern"
 import { Point } from "../geometry2d/point"
 import { Line } from "../geometry2d/line"
-import { BaseModel, GeneralZones, getPointRotation } from "../geometry2d/base"
+import {
+  BaseModel,
+  GeneralZones,
+  generalLineWidth,
+  generalPointSize,
+  getPointRotation,
+} from "../geometry2d/base"
 import { updateClass } from "../geometry2d/utils"
 import { Drag } from "../geometry2d/drag"
 import {
@@ -72,7 +78,10 @@ export class RoiLeftFemur extends Entity2d {
     )
   }
 
-  baseModels(mode: EntityOperationMode): BaseModelResult[] {
+  baseModels(
+    mode: EntityOperationMode,
+    fixedSize: (s: number) => number = (s) => s,
+  ): BaseModelResult[] {
     const circle = this.base.editableNeckHead.editableFemoralHeadCircle
     const box = boxToDiagonal(
       this.base.editableNeckHead.editableFemoralNeck.box,
@@ -171,18 +180,42 @@ export class RoiLeftFemur extends Entity2d {
       },
 
       {
-        model: new Point(toNeckHead(femoral.point1)),
+        model: new Point(
+          toNeckHead(femoral.point1),
+          {
+            start: 0,
+            end: fixedSize(generalPointSize),
+          },
+          {
+            start: 0,
+            end: fixedSize(generalPointSize),
+          },
+        ),
         zone: "femoralPoint1",
         isHiden: hiden,
       },
       {
-        model: new Point(toNeckHead(femoral.point2)),
+        model: new Point(
+          toNeckHead(femoral.point2),
+          {
+            start: 0,
+            end: fixedSize(generalPointSize),
+          },
+          {
+            start: 0,
+            end: fixedSize(generalPointSize),
+          },
+        ),
         zone: "femoralPoint2",
         isHiden: hiden,
       },
 
       {
-        model: new Line(toNeckHead(femoral.point1), toNeckHead(femoral.point2)),
+        model: new Line(
+          toNeckHead(femoral.point1),
+          toNeckHead(femoral.point2),
+          fixedSize(generalLineWidth),
+        ),
         zone: "femoralMove",
         isHiden: shown,
         group: [

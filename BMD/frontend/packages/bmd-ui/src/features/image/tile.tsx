@@ -118,6 +118,7 @@ import {
 import { ImageRoi } from "@schema/analysis/analysis-roi-schema"
 import { HistoryTravel, StateHistory } from "@pages/analysis/analysis.tsx"
 import { ThickLines } from "./shader-concern/thickLine"
+import { input } from "./corner-info/window-corner-info"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -516,6 +517,22 @@ export const TileComponent = ({
   const [dragName, setDragName] = useState(EntityName.roiDemo)
   const dragName$ = useObservable(pluckFirst, [dragName])
   const enableOptions$ = useObservable(pluckFirst, [tileEnableOptions])
+  const fixedSize$ = useObservable(
+    (input$) =>
+      input$.pipe(
+        map((i) => {
+          if (!i[0] || !camera) {
+            return identity<number>
+          }
+          const t = DrawTargetTile.fromId(i[0], tileId)
+          if (!t || t.height === 0 || t.width === 0) {
+            return identity<number>
+          }
+          return deltaFromClientToWorld(t, camera)
+        }),
+      ),
+    [gl, camera],
+  )
 
   const entityEvent$ = useObservable(
     (input$) =>
@@ -528,6 +545,7 @@ export const TileComponent = ({
             gl,
             mouseEmpowerment$,
             enableOptions$,
+            fixedSize$,
           ]) =>
             gl
               ? editEntities$(
@@ -537,6 +555,7 @@ export const TileComponent = ({
                   continuousDrag$,
                   mouseEmpowerment$,
                   enableOptions$,
+                  fixedSize$,
                 )
               : EMPTY,
         ),
@@ -548,6 +567,7 @@ export const TileComponent = ({
       gl,
       mouseEmpowerment$,
       enableOptions$,
+      fixedSize$,
     ],
   )
 
@@ -1090,8 +1110,9 @@ export const TileComponent = ({
 
   // 撤销之后修Roi
   useEffect(() => {
+    if (!stateHistory || !currEditArea) return
     // currEditArea有值表示修改过了mask或者roi
-    if (!!stateHistory?.value?.roiTools && currEditArea === "Interest") {
+    if (!!stateHistory?.value?.roiTools) {
       setCurrentRoi((c) => ({
         ImageRoi: stateHistory.value?.roiTools!,
         EditState: "changed",
@@ -1100,7 +1121,8 @@ export const TileComponent = ({
   }, [stateHistory?.value?.roiTools, currEditArea])
   // 撤销之后修改camera和mask
   useEffect(() => {
-    if (!!stateHistory?.value?.camera && currEditArea === "View") {
+    if (!stateHistory || !currEditArea) return
+    if (!!stateHistory.value?.camera) {
       const camera = stateHistory.value.camera
       setCameras(
         (cs) =>
@@ -1110,7 +1132,7 @@ export const TileComponent = ({
           }) as CameraRecord,
       )
     }
-    if (!!stateHistory?.value?.mask && currEditArea === "Bone") {
+    if (!!stateHistory.value?.mask) {
       const mask = stateHistory.value.mask
       setMask(mask)
     }
@@ -1280,7 +1302,10 @@ export const TileComponent = ({
           //   : "shown"
 
           model
-            .baseModels(tileEnableOptions.composition ? "shown" : operationMode)
+            .baseModels(
+              tileEnableOptions.composition ? "shown" : operationMode,
+              deltaFromClientToWorld(t, camera),
+            )
             .forEach((m) => {
               const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
               const pArray = vec2ToFloat32(points, world2ToWorld3)
@@ -1291,8 +1316,8 @@ export const TileComponent = ({
                 m.group?.includes(currZone) &&
                 currZone !== "none"
 
-              const width = deltaFromClientToWorld(t, camera, 2.5)
-              const feather = deltaFromClientToWorld(t, camera, 1)
+              const width = deltaFromClientToWorld(t, camera)(2.5)
+              const feather = deltaFromClientToWorld(t, camera)(1)
 
               const { points2, indices } = pointsToIndices(
                 points,
@@ -1443,6 +1468,16 @@ export const TileComponent = ({
         setMouseOn(false)
       }}
       onPointerMove={(move) => {
+        if (!gl) {
+          return
+        }
+        const t = DrawTargetTile.fromId(gl, tileId)
+        if (!t || t.height === 0 || t.width === 0) {
+          return
+        }
+        if (!camera) {
+          return
+        }
         if (tileTransform) {
           const toWorld = (c: vec2) =>
             vec3.transformMat4(
@@ -1457,7 +1492,11 @@ export const TileComponent = ({
             .with("update", () => "move" as EntityOperationMode)
             .with("rotate", () => "rotate" as EntityOperationMode)
             .otherwise(() => "shown" as EntityOperationMode)
-          const z = onE(tools2)(p)?.hotZone(p, mode)
+          const z = onE(
+            tools2,
+            mode,
+            deltaFromClientToWorld(t, camera),
+          )(p)?.hotZone(p, mode)
 
           setMouseOnHotzone((s) => (z ? z : "none"))
         }
@@ -1498,22 +1537,20 @@ export const TileComponent = ({
   )
 }
 
-const deltaFromClientToWorld = (
-  tile: DrawTargetTile,
-  camera: RadonCamera | SampleCamera,
-  deltaClient: number,
-) => {
-  const start = vec3.fromValues(0, 0, 0)
-  const end = vec3.fromValues(deltaClient, 0, 0)
+const deltaFromClientToWorld =
+  (tile: DrawTargetTile, camera: RadonCamera | SampleCamera) =>
+  (deltaClient: number) => {
+    const start = vec3.fromValues(0, 0, 0)
+    const end = vec3.fromValues(deltaClient, 0, 0)
 
-  const clientClip = mat4.invert(mat4.create(), tile.clipClientMatrix())
-  const clientWorld = mat4.mul(
-    mat4.create(),
-    camera.clipWorld(tile),
-    clientClip,
-  )
-  const startWorld = vec3.transformMat4(vec3.create(), start, clientWorld)
-  const endWorld = vec3.transformMat4(vec3.create(), end, clientWorld)
-  const deltaWorld = vec3.distance(startWorld, endWorld)
-  return deltaWorld
-}
+    const clientClip = mat4.invert(mat4.create(), tile.clipClientMatrix())
+    const clientWorld = mat4.mul(
+      mat4.create(),
+      camera.clipWorld(tile),
+      clientClip,
+    )
+    const startWorld = vec3.transformMat4(vec3.create(), start, clientWorld)
+    const endWorld = vec3.transformMat4(vec3.create(), end, clientWorld)
+    const deltaWorld = vec3.distance(startWorld, endWorld)
+    return deltaWorld
+  }
