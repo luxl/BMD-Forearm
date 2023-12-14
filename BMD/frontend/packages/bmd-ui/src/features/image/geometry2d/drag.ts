@@ -275,7 +275,7 @@ export function createSingleDrag(element: HTMLElement): Rx.Observable<Drag> {
   const down$ = Rx.fromEvent(element, "mousedown").pipe(
     Ro.filter((x) => x.target === element),
   ) as Rx.Observable<MouseEvent>
-  const move$ = Rx.fromEvent(window, "mousemove") as Rx.Observable<MouseEvent>
+  const move$ = Rx.fromEvent(element, "mousemove") as Rx.Observable<MouseEvent>
   const up$ = Rx.fromEvent(window, "mouseup") as Rx.Observable<MouseEvent>
   const leave$ = Rx.fromEvent(window, "mouseleave") as Rx.Observable<MouseEvent>
   const cancel$ = Rx.merge(up$, leave$)
