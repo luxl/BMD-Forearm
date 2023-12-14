@@ -343,7 +343,7 @@ export const TileComponent = ({
 
   useEffect(() => {
     return () => {
-      setCurrEditArea("")
+      setCurrEditArea("View")
       stateHistory?.reset()
     }
   }, [])
