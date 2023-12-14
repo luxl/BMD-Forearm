@@ -1,7 +1,7 @@
 import { mat3, vec2 } from "gl-matrix"
 import { Box, BoxCenterSize, BoxDiagonal, BoxLRTB, onBox } from "./box"
-import { Line, onLine } from "./line"
-import { Point, onPoint } from "./point"
+import { Line, generalLineWidth, onLine } from "./line"
+import { Point, generalPointSize, onPoint } from "./point"
 import { P, match } from "ts-pattern"
 
 export type GeneralZones = "move" | "scale" | "rotate" | "none"
@@ -14,10 +14,6 @@ export type GeneralZones = "move" | "scale" | "rotate" | "none"
 // export const farPoint = vec2.fromValues(Infinity, Infinity)
 export const farPoint = vec2.fromValues(1000, 1000)
 export type BaseModel = Line | Point | Box
-
-export const generalCircleRadius = 10
-export const generalLineWidth = 3
-export const generalPointSize = 5
 
 export const isOnModel = (model: BaseModel) => {
   return match(model)
@@ -51,7 +47,7 @@ export const getPoint = (
   p: vec2,
   pointSize: number = generalPointSize,
 ): Point =>
-  new Point(p, { start: 0, end: pointSize }, { start: 0, end: Math.PI * 2 })
+  new Point(p, { start: 0, end: pointSize }, { start: 0, end: pointSize })
 
 export const getPointRotation = (
   p1: vec2,
@@ -60,10 +56,23 @@ export const getPointRotation = (
 ) =>
   new Point(
     p1,
-    { start: 0, end: pointSize + 5 },
-    { start: 0, end: pointSize + 5 },
+    { start: 0, end: pointSize },
+    { start: 0, end: pointSize },
     // outerHalfRoundRadiansRange(p1, p2)
     { start: 0, end: Math.PI * 2 },
   )
 
-export const getLine = (p1: vec2, p2: vec2) => new Line(p1, p2, generalLineWidth)
+export const getLine = (p1: vec2, p2: vec2) =>
+  new Line(p1, p2, generalLineWidth)
+
+export const fixedPoint = (f: (x: number) => number) => (point: Point) => {
+  return new Point(
+    point.position,
+    {
+      start: f(point.xRadiusRange.start),
+      end: f(point.xRadiusRange.end),
+    },
+    { start: f(point.yRadiusRange.start), end: f(point.yRadiusRange.end) },
+    { start: point.radiansRange.start, end: point.radiansRange.end },
+  )
+}

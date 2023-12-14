@@ -1,14 +1,8 @@
 import { mat3, vec2, vec3, vec4 } from "gl-matrix"
 import { P, match } from "ts-pattern"
-import { Point } from "../geometry2d/point"
-import { Line } from "../geometry2d/line"
-import {
-  BaseModel,
-  GeneralZones,
-  generalPointSize,
-  getPointRotation,
-  generalLineWidth,
-} from "../geometry2d/base"
+import { Point, generalPointSize } from "../geometry2d/point"
+import { Line, generalLineWidth } from "../geometry2d/line"
+import { BaseModel, GeneralZones, getPointRotation } from "../geometry2d/base"
 import { updateClass } from "../geometry2d/utils"
 import { Drag } from "../geometry2d/drag"
 import {
