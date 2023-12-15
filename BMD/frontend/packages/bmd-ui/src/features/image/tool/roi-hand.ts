@@ -108,11 +108,11 @@ export class RoiHand extends Entity2d {
       .with("general", () => [...rotateModels, ...moveModels])
       .with("move", () => [
         ...rotateModels.map((m) => ({ ...m, zone: "none" })),
-        ...moveModels,
+        ...moveModels.map((m) => ({ ...m, isHiden: false })),
       ])
       .with("rotate", () => [
-        ...rotateModels,
-        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+        ...rotateModels.map((m) => ({ ...m })),
+        ...moveModels.map((m) => ({ ...m, zone: "none", isHiden: false })),
       ])
       .with("shown", () => [
         ...shownModels,

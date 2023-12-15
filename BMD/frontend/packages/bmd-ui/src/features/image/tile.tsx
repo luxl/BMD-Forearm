@@ -297,6 +297,12 @@ export const TileComponent = ({
   const [undoRedoState, setUndoRedoState] = useAtom(UndoRedoAtom)
 
   useEffect(() => {
+    const p = vec2.fromValues(1, 0)
+    const a = vec2.fromValues(0, 1)
+    const b = vec2.fromValues(0, -1)
+    const angleA = vec2.angle(a, p)
+    const angleB = vec2.angle(b, p)
+    console.log("a", angleA, "b", angleB)
     return () => {
       setUndoRedoState({ state: "none", version: 0 })
     }
@@ -1153,6 +1159,7 @@ export const TileComponent = ({
                 .with("exclude", () => "general")
                 .otherwise(() => "move")
             })
+            
             .otherwise(() => "shown") as EntityOperationMode
 
           const baseModels = model.baseModels(
@@ -1161,7 +1168,6 @@ export const TileComponent = ({
           )
           const width = deltaFromClientToWorld(t, camera)(3)
           const feather = deltaFromClientToWorld(t, camera)(1)
-          console.log(width, feather)
           // console.log("models: ", baseModels)
           baseModels.forEach((m) => {
             const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
@@ -1296,7 +1302,7 @@ export const TileComponent = ({
         // if (!fixedSize) {
         //   return
         // }
-        if (tileTransform) {
+        if (tileTransform && !tileEnableOptions.composition) {
           const toWorld = (c: vec2) =>
             vec3.transformMat4(
               vec3.create(),
@@ -1316,9 +1322,7 @@ export const TileComponent = ({
             deltaFromClientToWorld(t, camera),
           )(p)?.hotZone(p, mode, deltaFromClientToWorld(t, camera))
 
-          setMouseOnHotzone((s) =>
-            !tileEnableOptions.composition ? (z ? z : "none") : "none",
-          )
+          setMouseOnHotzone((s) => (z ? z : "none"))
         }
 
         setMouseOn(true)
@@ -1367,4 +1371,3 @@ const deltaFromClientToWorld =
     const deltaWorld = vec3.distance(startWorld, endWorld)
     return deltaWorld
   }
-
