@@ -1,46 +1,42 @@
-import {
-  DoubleRightOutlined,
-  PauseCircleOutlined,
-  PlayCircleOutlined,
-} from "@ant-design/icons"
+import { PauseCircleOutlined, PlayCircleOutlined } from "@ant-design/icons"
 import { scanApiClient } from "@api/scan-api"
 import { scanFlowApiClient } from "@api/scan-flow"
 import ControlPositionIcon from "@assets/icons/inspect/control-position.svg"
-import ScanFinishIcon from "@assets/icons/inspect/scan-finish.svg"
 import {
   CurrentScanIdAtom,
   CurrentScanStatusAtom,
+  ImageDataAtom,
   ProtocolDetailsAtom,
   ScanStatus,
   ScanStatusAtom,
   SelectedScanIdAtom,
   getProtocolDetailFromResult,
-  ImageDataAtom,
 } from "@atoms/study/protocol-scan-atom"
-import { A, AR, D, O, pipe, R } from "@mobily/ts-belt"
+import { A, AR, D, O, R, pipe } from "@mobily/ts-belt"
+import { ServerScanStateSchema } from "@schema/protocol/scan-schema.ts"
 import style from "@styles/features/inspect/check-control.module.scss"
 import { Button, message } from "antd"
+import { ButtonType } from "antd/es/button/buttonHelpers"
 import csn from "classnames"
+import { deepEqual } from "fast-equals"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useState } from "react"
+import { distinctUntilChanged } from "rxjs"
 import { match } from "ts-pattern"
 import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
-import { ServerScanStateSchema } from "@schema/protocol/scan-schema.ts"
-import { distinctUntilChanged } from "rxjs"
-import { deepEqual } from "fast-equals"
 
-const PreScanGroup: FC = () => {
+const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
-  // const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
   const [isRequestStatus, setRequestStatus] = useState(false)
-  const protocolDetails = useAtomValue(ProtocolDetailsAtom)
   const [images, setImages] = useAtom(ImageDataAtom)
+  const [protocolDetails, setProtocolDetails] = useAtom(ProtocolDetailsAtom)
+
   return (
     <>
       <Button
         disabled={isRequestStatus}
         className={csn(style.btn, style.primary)}
-        type="primary"
+        type={type}
         size="large"
         icon={<PlayCircleOutlined />}
         onClick={async () => {
@@ -88,6 +84,7 @@ const PreScanGroup: FC = () => {
             }
             setRequestStatus(false)
           } else {
+            setRequestStatus(false)
             message.error("扫描模式为空")
           }
         }}
@@ -131,12 +128,11 @@ const ScanPausedGroup: FC = () => {
   return (
     <>
       <Button
-        className={csn(style.btn, style.default)}
-        type="default"
+        className={csn(style.btn, style.primary)}
+        type="primary"
         size="large"
         icon={<PlayCircleOutlined />}
         onClick={async () => {
-          // setScanStatus("scanning")
           await scanFlowApiClient
             .scanFlowResume(undefined, { params: { scanId: currentScanId } })
             .catch((err) => {
@@ -145,40 +141,6 @@ const ScanPausedGroup: FC = () => {
         }}
       >
         继续扫描
-      </Button>
-
-      <Button
-        className={csn(style.btn, style.default)}
-        type="default"
-        size="large"
-        icon={<ControlPositionIcon />}
-        onClick={async () => {
-          await scanFlowApiClient
-            .scanFlowStop(undefined, { params: { scanId: currentScanId } })
-            .then(() => setScanStatus("relocating"))
-            .catch((err) => {
-              message.error("重新定位错误", err.message)
-            })
-        }}
-      >
-        重新定位
-      </Button>
-
-      <Button
-        className={csn(style.btn, style.default)}
-        type="default"
-        size="large"
-        icon={<ScanFinishIcon />}
-        onClick={async () => {
-          // setScanStatus("succeed")
-          await scanFlowApiClient
-            .scanFlowStop(undefined, { params: { scanId: currentScanId } })
-            .catch((err) => {
-              message.error("完成扫描错误", err.message)
-            })
-        }}
-      >
-        完成扫描
       </Button>
     </>
   )
@@ -214,36 +176,15 @@ const ScanFinishedGroup: FC = () => {
   return (
     <>
       <Button
-        className={csn(style.btn, style.default)}
-        type="default"
+        className={csn(style.btn, style.primary)}
+        type="primary"
         size="large"
         icon={<ControlPositionIcon />}
-        onClick={async () => {
-          // clear current scan image
-          // setImages((prev) => {
-          //   return pipe(prev, D.deleteKey(currentScanId))
-          // })
-          // setScanStatus("locating")
-          setScanStatus("relocating")
-        }}
-      >
-        重新定位
-      </Button>
-
-      <Button
-        className={csn(style.btn, style.default)}
-        type="default"
-        size="large"
-        icon={<DoubleRightOutlined />}
-        disabled={O.isNone(nextScanId)}
         onClick={() => {
-          if (O.isSome(nextScanId)) {
-            setCurrentScanId(nextScanId)
-            setSelectedScanId(nextScanId)
-          }
+          setScanStatus("succeed")
         }}
       >
-        下个扫描
+        完成扫描
       </Button>
     </>
   )
@@ -283,8 +224,18 @@ export const ControlBtns: FC<{}> = () => {
 
   return (
     <div className={style.controlBtns}>
+      <Button
+        className={csn(style.btn, style.default)}
+        type="default"
+        size="large"
+        icon={<PlayCircleOutlined />}
+        disabled={currentScanStatus !== "locating"}
+        onClick={() => {}}
+      >
+        监控摆位
+      </Button>
       {match(currentScanStatus)
-        .with("locating", "relocating", () => <PreScanGroup />)
+        .with("locating", "relocating", () => <PreScanGroup type={"primary"} />)
         .with("scanning", () => <ScanningGroup />)
         .with("stopping", () => <ScanPausedGroup />)
         .with("paused", () => <ScanPausedGroup />)

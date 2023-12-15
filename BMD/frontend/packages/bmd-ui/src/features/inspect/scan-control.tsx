@@ -1,22 +1,27 @@
+import { protocolApiClient } from "@api/protocol-api.ts"
 import { scanFlowApiClient } from "@api/scan-flow"
 import { studyApiClient } from "@api/study-api"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom.ts"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
 import {
   CurrentScanIdAtom,
+  CurrentScanStatusAtom,
+  ProtocolDetailsAtom,
+  ProtocolTemplateIdMap,
   ScanStatusAtom,
 } from "@atoms/study/protocol-scan-atom"
+import { OperatorAtom } from "@atoms/user-atom.ts"
 import style from "@styles/features/inspect/check-control.module.scss"
 import { Button, Checkbox, Popconfirm, message } from "antd"
 import csn from "classnames"
-import { useAtom, useSetAtom } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useMemo, useState } from "react"
 import { match } from "ts-pattern"
+import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
-import { BedArm } from "./checking-control/bed-arm"
 import { ControlBtns } from "./checking-control/control-btns"
-import { ExposureStatusWatcher } from "./checking-control/exposure-status-watcher.tsx"
 import { ScanStatusIndicator } from "./checking-control/scan-status-indicator.tsx"
-import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom.ts"
+import { AD, ADR, AR, D, pipe } from "@mobily/ts-belt"
 
 export const ScanControl: FC<{
   patientId: string
@@ -28,7 +33,12 @@ export const ScanControl: FC<{
   const [location, setLocation] = useLocation()
   const refresh = useSetAtom(RefreshImageManagementPageAtom)
   const [agreeAnalysis, setAgreeAnalysis] = useState(true)
-  const setSelectedPatientIds = useSetAtom(SelectedPatientStudyAtom)
+  const [selectedPatientIds, setSelectedPatientIds] = useAtom(
+    SelectedPatientStudyAtom,
+  )
+  const operator = useAtomValue(OperatorAtom)
+  const setCurrentStatus = useSetAtom(CurrentScanStatusAtom)
+  const [protocolDetails, setProtocolDetails] = useAtom(ProtocolDetailsAtom)
 
   const isScanning = useMemo(() => {
     return match([scanStatus[currentScanId]])
@@ -37,11 +47,12 @@ export const ScanControl: FC<{
       })
       .otherwise(() => false)
   }, [scanStatus, currentScanId])
+
   return (
     <div className={csn(style.main, "flex a-center j-center")}>
       <ScanStatusIndicator />
-      <ExposureStatusWatcher />
-      <BedArm />
+      {/* <ExposureStatusWatcher /> */}
+      {/* <BedArm /> */}
       <ControlBtns />
       <div className={csn(style.studyBtns, "flex a-center j-center column")}>
         <Popconfirm
@@ -50,25 +61,16 @@ export const ScanControl: FC<{
           cancelText="取消"
           disabled={isScanning}
           onConfirm={async () => {
-            try {
-              if (scanStatus[currentScanId] !== "locating") {
-                await scanFlowApiClient
-                  .scanFlowStop(undefined, {
-                    params: { scanId: currentScanId },
-                  })
-                  .catch((err: any) => console.log(err.message))
-              }
-              await studyApiClient
-                .deleteStudy(undefined, { params: { id: studyId } })
-                .then(() => {
-                  message.success("删除成功")
-                  setLocation("/inspect/create-patient/" + patientId)
-                })
-                .catch((err: any) => console.log(err.message))
-              refresh()
-            } catch (err: any) {
-              message.error("删除失败，" + err.message)
-            }
+            setCurrentStatus("locating")
+            setProtocolDetails(ADR.makeLoading)
+            const q = AR.make(
+              protocolApiClient.getProtocolDetail({
+                params: { id: protocolId },
+              }),
+            )
+            q.then((r) => {
+              setProtocolDetails(AD.Complete(r))
+            })
           }}
         >
           <Button

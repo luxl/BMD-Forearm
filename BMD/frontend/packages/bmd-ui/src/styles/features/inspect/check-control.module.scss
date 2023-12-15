@@ -7,8 +7,8 @@
   width: 100%;
   .scanProcess {
     padding: 2.4rem;
-    flex: 1;
     height: 100%;
+    flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -16,7 +16,7 @@
     .steps {
       .step {
         position: relative;
-        width: 18rem;
+        width: 42rem;
         color: rgba(0, 0, 0, 0.4);
         font-size: 1.6rem;
         &::before {
@@ -25,7 +25,7 @@
           top: 50%;
           right: 0.8rem;
           transform: translateY(-1px);
-          width: 10rem;
+          width: 33.5rem;
           height: 2px;
           background: #dcdcdc;
         }
@@ -166,7 +166,7 @@
         margin-bottom: 0;
       }
       &.default {
-        svg {
+        svg:not(:disabled) {
           fill: rgba(0, 0, 0, 0.9);
           fill-opacity: 1;
           transition: all 0.2s linear;
@@ -182,10 +182,22 @@
           }
         }
       }
+      &.primary {
+        svg:not(:disabled) {
+          fill: #fff;
+          fill-opacity: 1;
+          transition: all 0.2s linear;
+        }
+        &:disabled {
+          svg {
+            fill: rgba(0, 0, 0, 0.26);
+          }
+        }
+      }
     }
   }
   .studyBtns {
-    flex: 1;
+    width: 24rem;
     height: 100%;
     color: rgba(0, 0, 0, 0.9);
     .btn {

@@ -13,10 +13,14 @@
     width: 44rem;
     background: white;
     height: 100%;
+    display: flex;
+    flex-direction: column;
     .imageList {
       margin-top: 0.8rem;
       padding-bottom: 0.8rem;
       border-bottom: 1px solid #e7e7e7;
+      flex: 1;
+      margin-bottom: 1.2rem;
       .theme {
         height: 4rem;
         line-height: 4rem;
@@ -65,17 +69,81 @@
     }
   }
   :global {
-    .step-item {
-      margin-bottom: 0.4rem;
-      &:last-child {
-        padding-bottom: 0.8rem;
+    .step {
+      height: calc(100% - 4rem) !important;
+      border-bottom: 1px solid #e7e7e7;
+      & > div {
+        height: 98%;
+        &::after {
+          left: 2.8rem;
+        }
+      }
+      overflow: hidden;
+      &::after {
+        left: 2.9rem;
+        top: 4rem;
+        height: 89%;
+      }
+      .step-item {
+        height: 100%;
+        padding-left: 4rem;
+        cursor: default;
+        background: transparent;
+        &.active {
+          background: transparent;
+        }
+        &::before {
+          width: 2.8rem;
+          height: 3rem;
+          top: 0.5rem;
+        }
+
+        &:hover {
+          background: transparent;
+        }
+      }
+      .step-icon {
+        top: 0;
+      }
+      .step-children {
+        height: calc(100% - 5rem);
+        & > div {
+          height: 50%;
+          align-items: start;
+          svg {
+            margin-top: 5px;
+          }
+        }
       }
     }
-    .step-children {
-      display: none;
+    .information {
+      .info {
+        .item {
+          height: 3.2rem;
+          &:nth-last-child(4),
+          &:nth-last-child(3),
+          &:nth-last-child(2),
+          &:nth-last-child(1) {
+            margin-bottom: 1.2rem;
+            height: 3.689rem;
+          }
+        }
+      }
     }
-    .ant-empty {
-      margin: 0;
+    .risk {
+      display: flex;
+      margin-bottom: 2.4rem;
+      .list {
+        flex: 1;
+        height: 13.467rem;
+        padding-top: 1.967rem;
+        .item {
+          height: 6.133rem;
+        }
+      }
     }
+  }
+  .ant-empty {
+    margin: 0;
   }
 }

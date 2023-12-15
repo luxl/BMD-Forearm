@@ -1,13 +1,3 @@
-import OrthostaticSpineImg from "@assets/imgs/inspect/sketch-map/OrthostaticSpine.jpg"
-import LeftFemurImg from "@assets/imgs/inspect/sketch-map/LeftFemur.jpg"
-import RightFemurImg from "@assets/imgs/inspect/sketch-map/RightFemur.png"
-import ForearmImg from "@assets/imgs/inspect/sketch-map/Forearm.jpg"
-import FullBodyImg from "@assets/imgs/inspect/sketch-map/FullBody.jpg"
-import HandImg from "@assets/imgs/inspect/sketch-map/Hand.jpg"
-import LateralSpineImg from "@assets/imgs/inspect/sketch-map/LateralSpine.jpg"
-import OrthopedicHipImg from "@assets/imgs/inspect/sketch-map/OrthopedicHip.jpg"
-import OrthopedicKneeImg from "@assets/imgs/inspect/sketch-map/OrthopedicKnee.jpg"
-import SmallAnimalImg from "@assets/imgs/inspect/sketch-map/SmallAnimal.jpg"
 import {
   ImageData,
   ImageDataAtom,
@@ -20,6 +10,7 @@ import {
   tileAffineByScanLength,
 } from "@features/image/utils"
 
+import { ImageState } from "@features/image/base"
 import { Viewer } from "@features/image/viewer"
 import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
 import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
@@ -27,12 +18,11 @@ import style from "@styles/features/inspect/position-assistance.module.scss"
 import { useDebounceEffect } from "ahooks"
 import { Empty } from "antd"
 import csn from "classnames"
-import { mat4, vec2 } from "gl-matrix"
+import { vec2 } from "gl-matrix"
 import { useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useState } from "react"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
 import { P, match } from "ts-pattern"
-import { ImageState } from "@features/image/base"
 
 type ScanQueueItem = {
   scanId: string
@@ -121,7 +111,7 @@ const PositionAssistanceItem: FC<{
   type: string | null
   scanItem: ScanQueueItem
 }> = ({ locatingState, type, scanItem }) => {
-  const [tabKey, setTabKey] = useState<"image" | "sketchMap">("sketchMap")
+  const [tabKey, setTabKey] = useState<"image" | "monitor">("monitor")
   const selectedScanId = useAtomValue(SelectedScanIdAtom)
   const [refreshConcern, setRefreshConcern] = useState(0)
 
@@ -166,7 +156,7 @@ const PositionAssistanceItem: FC<{
   useEffect(() => {
     match(locatingState)
       .with(P.union("relocating", "others"), () => setTabKey("image"))
-      .otherwise(() => setTabKey("sketchMap"))
+      .otherwise(() => setTabKey("monitor"))
   }, [locatingState])
 
   return (
@@ -175,13 +165,10 @@ const PositionAssistanceItem: FC<{
       <div className={csn(style.tabs)}>
         <div className={csn(style.title, "flex a-center")}>
           <div
-            className={csn(
-              style.tab,
-              tabKey === "sketchMap" ? style.active : "",
-            )}
-            onClick={() => setTabKey("sketchMap")}
+            className={csn(style.tab, tabKey === "monitor" ? style.active : "")}
+            onClick={() => setTabKey("monitor")}
           >
-            示意图
+            监视器
           </div>
           <div
             className={csn(style.tab, tabKey === "image" ? style.active : "")}
@@ -205,8 +192,8 @@ const PositionAssistanceItem: FC<{
               tileEnableOptions={{ fov: locatingState === "relocating" }}
             />
           </div>
-          <div style={{ display: tabKey === "sketchMap" ? "" : "none" }}>
-            <SketchMap type={type} />
+          <div style={{ display: tabKey === "monitor" ? "" : "none" }}>
+            <Monitor type={type} />
           </div>
         </div>
       </div>
@@ -250,23 +237,10 @@ const CurrentImage: FC<{
   )
 }
 
-const SketchMap: FC<{ type: string | null }> = ({ type }) => {
+const Monitor: FC<{ type: string | null }> = ({ type }) => {
   return (
     <div className={style.sketchMap}>
-      {match(type)
-        .with("OrthostaticSpine", () => <img src={OrthostaticSpineImg} />)
-        .with("LeftFemur", () => <img src={LeftFemurImg} />)
-        .with("RightFemur", () => <img src={RightFemurImg} />)
-        .with("Forearm", () => <img src={ForearmImg} />)
-        .with("FullBody", () => <img src={FullBodyImg} />)
-        .with("Hand", () => <img src={HandImg} />)
-        .with("LateralSpine", () => <img src={LateralSpineImg} />)
-        .with("OrthopedicHip", () => <img src={OrthopedicHipImg} />)
-        .with("OrthopedicKnee", () => <img src={OrthopedicKneeImg} />)
-        .with("SmallAnimal", () => <img src={SmallAnimalImg} />)
-        .otherwise(() => (
-          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-        ))}
+      <div>监视器</div>
     </div>
   )
 }

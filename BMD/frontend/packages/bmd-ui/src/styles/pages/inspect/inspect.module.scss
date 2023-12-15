@@ -7,10 +7,12 @@
   .left {
     width: 44rem;
     background: white;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
     .scan {
       margin-top: 1rem;
       padding: 0.8rem;
-      border-bottom: 1px solid #e7e7e7;
       .theme {
         font-weight: 600;
         margin-bottom: 1.6rem;
@@ -51,9 +53,76 @@
     }
   }
   :global {
-    .step {
-      .step-icon {
-        top: 8.5px;
+    .scanQueue {
+      flex: 1;
+      .dateLine {
+        height: calc(100% - 4rem) !important;
+        border-bottom: 1px solid #e7e7e7;
+        & > div {
+          height: 100%;
+        }
+      }
+      .step {
+        overflow: hidden;
+        &::after {
+          left: 2.9rem;
+          top: 4rem;
+          height: 89%;
+        }
+        .step-item {
+          height: 100%;
+          padding-left: 4rem;
+          cursor: default;
+          &.active {
+            background: transparent;
+          }
+          &::before {
+            width: 2.6rem;
+            height: 3rem;
+          }
+          &:hover {
+            background: transparent;
+          }
+        }
+        .step-icon {
+          top: 8.5px;
+        }
+        .children {
+          height: calc(100% - 8rem);
+          .item {
+            height: 50%;
+            align-items: start;
+            svg {
+              margin-top: 5px;
+            }
+          }
+        }
+      }
+    }
+    .information {
+      .info {
+        .item {
+          height: 3.2rem;
+          &:nth-last-child(4),
+          &:nth-last-child(3),
+          &:nth-last-child(2),
+          &:nth-last-child(1) {
+            margin-bottom: 1.2rem;
+            height: 3.689rem;
+          }
+        }
+      }
+    }
+    .risk {
+      display: flex;
+      margin-bottom: 2.4rem;
+      .list {
+        flex: 1;
+        height: 13.467rem;
+        padding-top: 1.967rem;
+        .item {
+          height: 6.133rem;
+        }
       }
     }
   }
