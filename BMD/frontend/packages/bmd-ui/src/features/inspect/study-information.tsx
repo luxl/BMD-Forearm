@@ -103,7 +103,7 @@ export const StudyInformation: FC<{
 
   return (
     <div className={csn(style.information, "information")}>
-      <div className={style.theme}>检查信息1</div>
+      <div className={style.theme}>检查信息</div>
       <div className={csn(style.info, "flex a-center wrap info")}>
         <div className={csn(style.item, "flex c")}>
           <div className={style.title}>姓名</div>
