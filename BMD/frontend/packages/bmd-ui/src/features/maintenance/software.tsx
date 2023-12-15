@@ -50,7 +50,10 @@ export const Software: FC<{}> = () => {
       .then(() => {
         message.success("激活成功")
         getActivationStatus()
-          .then(setActivationStatus)
+          .then((data) => {
+            setActivationStatus(data)
+            message.info(ActivationStateEnumMap[data.state])
+          })
           .catch((err) => console.log(err))
       })
       .catch((err) => {
