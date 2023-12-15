@@ -292,7 +292,9 @@ export const TileComponent = ({
   initialCameraScale,
   // initialFovEnable,
   tileEnableOptions,
-  stateHistory,
+  viewStateHistory,
+  boneStateHistory,
+  interestStateHistory,
 }: {
   gl: WebGL2RenderingContext | null
   tileId: string
@@ -303,7 +305,9 @@ export const TileComponent = ({
   tileEnableOptions: TileEnableOptions
   initialCameraScale?: vec2
   // initialFovEnable?: boolean
-  stateHistory: HistoryTravel<StateHistory>
+  viewStateHistory: HistoryTravel<StateHistory>
+  boneStateHistory: HistoryTravel<StateHistory>
+  interestStateHistory: HistoryTravel<StateHistory>
 }) => {
   // const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect)
   const MPRI2 = useDrawable(gl, MPRImageI2Drawable)
@@ -340,6 +344,11 @@ export const TileComponent = ({
   const currentPatient = useAtomValue(currentAnalysisPatientAtom)
   // 撤销
   const [undoRedoState, setUndoRedoState] = useAtom(UndoRedoAtom)
+  const [allHistoryData, setAllHistoryData] = useState<{
+    camera: SampleCamera
+    mask: Int16Array
+    roiTools: ImageRoi
+  } | null>(null)
 
   useEffect(() => {
     return () => {
@@ -576,8 +585,8 @@ export const TileComponent = ({
       if (!!r.operationOn && image?.meta) {
         setCurrentRoi((c) => {
           if (r.tag === "mouseup" || r.tag === "mouseleave") {
-            stateHistory.setValue({
-              ...stateHistory.value,
+            interestStateHistory.setValue({
+              ...interestStateHistory.value,
               roiTools: entityToRoi(r.operationOn! as EntityRoi, image.meta),
             })
           }
@@ -819,8 +828,8 @@ export const TileComponent = ({
   useSubscription(editRoiRegion$, {
     next: (m) => {
       if (m.tag === "mouseup" || m.tag === "mouseleave") {
-        stateHistory?.setValue({
-          ...stateHistory.value,
+        boneStateHistory?.setValue({
+          ...boneStateHistory.value,
           mask: m.mask,
         })
       }
@@ -887,8 +896,8 @@ export const TileComponent = ({
     next: (c) => {
       setCameras((cs) => {
         if (c.tag === "mouseleave" || c.tag === "mouseup") {
-          stateHistory?.setValue({
-            ...stateHistory.value,
+          viewStateHistory?.setValue({
+            ...viewStateHistory.value,
             camera: c.camera,
             [c.tileId]: c.camera,
           })
@@ -1028,13 +1037,14 @@ export const TileComponent = ({
   // 初始化stateHistory
   useEffect(() => {
     if (
-      !stateHistory?.value?.roiTools &&
-      currentRoi?.ImageRoi &&
-      mask &&
-      imageTexture &&
-      scale &&
-      tAffine
+      viewStateHistory &&
+      (viewStateHistory.value?.mouseEmpowerment ||
+        boneStateHistory.value?.mouseEmpowerment ||
+        interestStateHistory.value?.mouseEmpowerment)
     ) {
+      return
+    }
+    if (currentRoi?.ImageRoi && mask && imageTexture && scale && tAffine) {
       const pixelsize = imageTexture.meta.pixelSize
       const p = match(defaultDirection)
         .with("X", () => pixelsize[0])
@@ -1050,26 +1060,48 @@ export const TileComponent = ({
         tAffine,
         imageTexture.meta.pixelSize,
       )
-      stateHistory.setValue({
-        ...stateHistory.value,
-        roiTools: currentRoi?.ImageRoi,
-        mask,
+
+      setAllHistoryData({
         camera: camera,
-        [tileId]: camera,
+        mask: mask,
+        roiTools: currentRoi?.ImageRoi,
       })
     }
   }, [currentRoi?.ImageRoi, mask, imageTexture, scale, tAffine])
 
   useEffect(() => {
     match(undoRedoState.state)
-      .with("undo", () => stateHistory?.back())
+      .with("undo", () => {
+        if (
+          isMouseOnView(mouseEmpowerment) &&
+          viewStateHistory?.backLength > 1
+        ) {
+          viewStateHistory.back()
+        }
+        if (
+          isMouseOnBrush(mouseEmpowerment) &&
+          boneStateHistory?.backLength > 1
+        ) {
+          boneStateHistory.back()
+        }
+        if (
+          isMouseOnRoi(mouseEmpowerment) &&
+          interestStateHistory?.backLength > 1
+        ) {
+          interestStateHistory.back()
+        }
+      })
       .otherwise(() => {})
   }, [undoRedoState])
 
   // 撤销之后修改camera
   useEffect(() => {
-    if (!!stateHistory?.value?.camera && isMouseOnView(mouseEmpowerment)) {
-      const camera = stateHistory.value.camera
+    if (
+      viewStateHistory &&
+      undoRedoState.state === "undo" &&
+      isMouseOnView(mouseEmpowerment)
+    ) {
+      const camera = viewStateHistory.value?.camera ?? allHistoryData?.camera
       setCameras(
         (cs) =>
           ({
@@ -1078,23 +1110,35 @@ export const TileComponent = ({
           }) as CameraRecord,
       )
     }
-  }, [stateHistory?.value?.camera])
+  }, [viewStateHistory?.value?.camera])
   // 撤销之后修改mask
   useEffect(() => {
-    if (!!stateHistory?.value?.mask && isMouseOnBrush(mouseEmpowerment)) {
-      const mask = stateHistory.value.mask
-      setMask(mask)
+    if (
+      boneStateHistory &&
+      undoRedoState.state === "undo" &&
+      isMouseOnBrush(mouseEmpowerment)
+    ) {
+      const maskRes = boneStateHistory.value?.mask ?? allHistoryData?.mask
+      maskRes && setMask(maskRes)
     }
-  }, [stateHistory?.value?.mask])
+  }, [boneStateHistory?.value?.mask])
   // 撤销之后修Roi
   useEffect(() => {
-    if (!!stateHistory?.value?.roiTools && isMouseOnRoi(mouseEmpowerment)) {
-      setCurrentRoi((c) => ({
-        ImageRoi: stateHistory.value?.roiTools!,
-        EditState: "changed",
-      }))
+    if (
+      interestStateHistory &&
+      undoRedoState.state === "undo" &&
+      isMouseOnRoi(mouseEmpowerment)
+    ) {
+      const roiRes =
+        interestStateHistory.value?.roiTools ?? allHistoryData?.roiTools
+
+      roiRes &&
+        setCurrentRoi((c) => ({
+          ImageRoi: roiRes,
+          EditState: "changed",
+        }))
     }
-  }, [stateHistory?.value?.roiTools])
+  }, [interestStateHistory?.value?.roiTools])
 
   const tileWindowLevel = useAtomValue(ViewWindowWindowLevenAtom)
 
