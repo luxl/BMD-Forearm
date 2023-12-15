@@ -310,11 +310,9 @@ const ListenAysState: FC<{
         initRoiMask(vv.ImageRoi, vv.ImageMask)
         setResult((prev) => pipe(prev, D.set(id, vv.AnalysisResult)))
         // set 正位脊柱排除的区域值
-        match(vv.AnalysisResult)
-          .with({ Kind: "orthostatic-spine-result" }, (r) => {
-            setIgnoredSpines(r.IgnoredSpines ?? [])
-          })
-          .otherwise(() => {})
+        if (vv.AnalysisResult?.Kind === "orthostatic-spine-result") {
+          setIgnoredSpines(vv.AnalysisResult.IgnoredSpines ?? [])
+        }
       })
       .with({ Kind: "full-ays-busy" }, (vv) => {
         message.loading({ key: "analysis", content: "正在分析中", duration: 0 })
@@ -338,11 +336,9 @@ const ListenAysState: FC<{
         }
         setResult((prev) => pipe(prev, D.set(id, vv.AnalysisResult)))
         // set 正位脊柱排除的区域值
-        match(vv.AnalysisResult)
-          .with({ Kind: "orthostatic-spine-result" }, (r) => {
-            setIgnoredSpines(r.IgnoredSpines ?? [])
-          })
-          .otherwise(() => {})
+        if (vv.AnalysisResult?.Kind === "orthostatic-spine-result") {
+          setIgnoredSpines(vv.AnalysisResult.IgnoredSpines ?? [])
+        }
         setShowMask(false)
       })
       .with(
@@ -447,6 +443,7 @@ export const Analysis: FC<{
   const setSettingFunction = useSetAtom(SettingFunctionAtom)
 
   const stateHistory = useHistoryTravel<StateHistory>(undefined, 20)
+
   // 获取system设置
   useEffect(() => {
     const getProtocolTemplate = async () => {
@@ -504,6 +501,7 @@ export const Analysis: FC<{
     return () => {
       setCurrentScanId("")
       reset()
+      stateHistory?.reset()
     }
   }, [])
 
