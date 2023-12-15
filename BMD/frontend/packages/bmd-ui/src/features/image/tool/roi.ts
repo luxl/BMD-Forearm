@@ -28,7 +28,10 @@ import { Box, BoxCenterSize, boxPoints } from "../geometry2d/box"
 import { Measureline } from "./measureline"
 import { ImageMeta, Tuple2, Tuple23, Tuple3, Tuple4, Tuple5 } from "../base"
 import { RoiOrthostatic } from "@features/image/tool/roi-orthostatic-spine.ts"
-import { RoiForearm } from "@features/image/tool/roi-forearm.ts"
+import {
+  RoiForearm,
+  sortForearmVec2,
+} from "@features/image/tool/roi-forearm.ts"
 import { RoiOrthopedicKnee } from "@features/image/tool/roi-orthopedic-knee.ts"
 import { RoiHand } from "@features/image/tool/roi-hand.ts"
 import { RoiRightFemur } from "./roi-right-femur"
@@ -539,6 +542,57 @@ const sortFemurNeck = (
 
   return toRect(result as [vec2, vec2, vec2, vec2])
 }
+
+const sortForearm = (
+  rect: { R1: V2; R2: V2; R3: V2; R4: V2 },
+  topLine: { L1: V2; L2: V2 },
+): { R1: V2; R2: V2; R3: V2; R4: V2 } => {
+  const ps = [
+    toVec2(rect.R1),
+    toVec2(rect.R2),
+    toVec2(rect.R3),
+    toVec2(rect.R4),
+  ] as [vec2, vec2, vec2, vec2]
+  const l: [vec2, vec2] = [toVec2(topLine.L1), toVec2(topLine.L2)]
+
+  const result = sortForearmVec2(ps, l)
+  // const directionL = vec2.sub(vec2.create(), l[1], l[0])
+
+  // const o = orientation(ps[0], ps[1], ps[2])
+
+  // const c: [vec2, vec2, vec2, vec2] =
+  //   o === 2
+  //     ? ps
+  //     : [toVec2(rect.R4), toVec2(rect.R3), toVec2(rect.R2), toVec2(rect.R1)]
+
+  // const pointsToLine = (points: vec2[]): [vec2, vec2][] => {
+  //   return points.length === 2
+  //     ? [[points[0]!, points[1]!]]
+  //     : points.map((v, i) =>
+  //         i < points.length - 1
+  //           ? [v, points[i + 1]!]
+  //           : [points[points.length - 1]!, points[0]!],
+  //       )
+  // }
+
+  // let index = 0
+  // pointsToLine(c).map((p, i) => {
+  //   const direction = vec2.sub(vec2.create(), p[1], p[0])
+  //   const angle = vec2.angle(direction, directionL)
+  //   const re = Math.abs(angle - Math.PI) < 0.001
+  //   index = re ? i : index
+  // })
+
+  // const result = match(index)
+  //   .with(0, () => [c[3], c[0], c[1], c[2]])
+  //   .with(1, () => [c[1], c[2], c[3], c[0]])
+  //   .with(2, () => [c[2], c[3], c[0], c[1]])
+  //   .with(3, () => [c[0], c[1], c[2], c[3]])
+  //   .otherwise(() => [c[0], c[1], c[2], c[3]])
+
+  return toRect(result as [vec2, vec2, vec2, vec2])
+}
+
 export const EntityToLeftFemurRoi = (
   entity: RoiLeftFemur | RoiRightFemur,
   meta: ImageMeta,
@@ -552,8 +606,6 @@ export const EntityToLeftFemurRoi = (
   )
     .map(vec2ApplyMat3(entity.modelMatrix))
     .map((p) => worldToImageCoord(p, meta)) as [vec2, vec2, vec2, vec2]
-
-
 
   const EditableFemoralNeckCentralLine = toLine(
     entity.base.editableNeckHead.editableFemoralNeckCentralLine,
@@ -632,23 +684,24 @@ export const EntityToForearmRoi = (
     worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta),
   )
 
-  const Ud = toRect(
+  const UdRect = toRect(
     boxAndModelMatrixToPoints(entity.base.ud, entity.modelMatrix)
       // .map(vec2ApplyMat3(entity.modelMatrix))
       .map((p) => worldToImageCoord(p, meta)) as [vec2, vec2, vec2, vec2],
   )
+  const Ud = sortForearm(UdRect, TopLine)
+
   const UdDividingLine = toLine(entity.base.udDividingLine)((p) =>
     worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta),
   )
-  const Rect33 = toRect(
-    boxAndModelMatrixToPoints(
-      entity.base.rect33,
-      // entity.base.rect33.modelMatrix,
-      entity.modelMatrix,
-    )
-      // .map(vec2ApplyMat3(entity.modelMatrix))
-      .map((p) => worldToImageCoord(p, meta)) as [vec2, vec2, vec2, vec2],
+
+  const Rect33Rect = toRect(
+    boxAndModelMatrixToPoints(entity.base.rect33, entity.modelMatrix).map((p) =>
+      worldToImageCoord(p, meta),
+    ) as [vec2, vec2, vec2, vec2],
   )
+  const Rect33 = sortForearm(Rect33Rect, TopLine)
+
   const Rect33DividingLine = toLine(entity.base.rect33DividingLine)((p) =>
     worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta),
   )
