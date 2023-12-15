@@ -101,7 +101,7 @@ export class RoiForearm extends Entity2d {
           udPoints[1],
           fixedSize(generalPointSize),
         ),
-        zone: "udRotate1",
+        zone: "udRotate2",
         isHiden,
       },
 
@@ -111,7 +111,7 @@ export class RoiForearm extends Entity2d {
           udPoints[0],
           fixedSize(generalPointSize),
         ),
-        zone: "udRotate1",
+        zone: "udRotate2",
         isHiden,
       },
       {
@@ -138,7 +138,7 @@ export class RoiForearm extends Entity2d {
           udPoints[2],
           fixedSize(generalPointSize),
         ),
-        zone: "udRotate2",
+        zone: "udRotate1",
         isHiden,
       },
       {
@@ -147,7 +147,7 @@ export class RoiForearm extends Entity2d {
           udPoints[3],
           fixedSize(generalPointSize),
         ),
-        zone: "udRotate2",
+        zone: "udRotate1",
         isHiden,
       },
       {
@@ -156,7 +156,7 @@ export class RoiForearm extends Entity2d {
           rectPoints[1],
           fixedSize(generalPointSize),
         ),
-        zone: "rectRotate1",
+        zone: "rectRotate2",
         isHiden,
       },
       {
@@ -165,7 +165,7 @@ export class RoiForearm extends Entity2d {
           rectPoints[0],
           fixedSize(generalPointSize),
         ),
-        zone: "rectRotate1",
+        zone: "rectRotate2",
         isHiden,
       },
       {
@@ -192,7 +192,7 @@ export class RoiForearm extends Entity2d {
           rectPoints[2],
           fixedSize(generalPointSize),
         ),
-        zone: "rectRotate2",
+        zone: "rectRotate1",
         isHiden,
       },
       {
@@ -201,7 +201,7 @@ export class RoiForearm extends Entity2d {
           rectPoints[3],
           fixedSize(generalPointSize),
         ),
-        zone: "rectRotate2",
+        zone: "rectRotate1",
         isHiden,
       },
     ]
@@ -463,8 +463,8 @@ export class RoiForearm extends Entity2d {
     )
     const affine = rotate(current, last, rotationPoint)
 
-    const modelMatix = mat3.multiply(mat3.create(), this.modelMatrix, affine)
-    return this.setOptions({ modelMatrix: modelMatix })
+    const modelMatrix = mat3.multiply(mat3.create(), this.modelMatrix, affine)
+    return this.setOptions({ modelMatrix })
   }
 
   getXRange = (p1: vec2, p2: vec2) => {
@@ -551,7 +551,7 @@ export class RoiForearm extends Entity2d {
           },
         })
       })
-      .with("udPoint1", () => {
+      .with("udPoint3", () => {
         let point1 = vec2.add(vec2.create(), udBox.leftTop, udDelta)
         let tranDividingPoint1 = vec2.add(
           vec2.create(),
@@ -592,7 +592,7 @@ export class RoiForearm extends Entity2d {
           },
         })
       })
-      .with("udPoint2", () => {
+      .with("udPoint4", () => {
         let point2 = vec2.add(
           vec2.create(),
           vec2ApplyInverMat3(udBox.modelMatrix)(udPoints[1]),
@@ -638,7 +638,7 @@ export class RoiForearm extends Entity2d {
           },
         })
       })
-      .with("udPoint3", () => {
+      .with("udPoint1", () => {
         let point3 = vec2.add(
           vec2.create(),
           vec2ApplyInverMat3(udBox.modelMatrix)(udPoints[2]),
@@ -679,7 +679,7 @@ export class RoiForearm extends Entity2d {
           },
         })
       })
-      .with("udPoint4", () => {
+      .with("udPoint2", () => {
         let point4 = vec2.add(
           vec2.create(),
           vec2ApplyInverMat3(udBox.modelMatrix)(udPoints[3]),
@@ -724,7 +724,7 @@ export class RoiForearm extends Entity2d {
           },
         })
       })
-      .with("rectPoint1", () => {
+      .with("rectPoint3", () => {
         let point1 = vec2.add(vec2.create(), rectBox.leftTop, rectDelta)
         let tranDividingPoint1 = vec2.add(
           vec2.create(),
@@ -763,7 +763,7 @@ export class RoiForearm extends Entity2d {
           },
         })
       })
-      .with("rectPoint2", () => {
+      .with("rectPoint4", () => {
         let point2 = vec2.add(
           vec2.create(),
           vec2ApplyInverMat3(rectBox.modelMatrix)(rectPoints[1]),
@@ -806,7 +806,7 @@ export class RoiForearm extends Entity2d {
           },
         })
       })
-      .with("rectPoint3", () => {
+      .with("rectPoint1", () => {
         let point3 = vec2.add(
           vec2.create(),
           vec2ApplyInverMat3(rectBox.modelMatrix)(rectPoints[2]),
@@ -849,7 +849,7 @@ export class RoiForearm extends Entity2d {
           },
         })
       })
-      .with("rectPoint4", () => {
+      .with("rectPoint2", () => {
         let point4 = vec2.add(
           vec2.create(),
           vec2ApplyInverMat3(rectBox.modelMatrix)(rectPoints[3]),
@@ -1131,7 +1131,6 @@ export const sortForearmVec2 = (
   const directionL = vec2.sub(vec2.create(), l[1], l[0])
 
   const o = orientation(ps[0], ps[1], ps[2])
-
   const c: [vec2, vec2, vec2, vec2] =
     o === 2 ? ps : [ps[3], ps[2], ps[1], ps[0]]
 
