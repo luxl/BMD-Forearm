@@ -454,21 +454,17 @@ export class RoiRightFemur extends Entity2d {
       },
     ]
     return match(mode)
-      .with("general", () => [...rotateModels, ...moveModels])
-      .with("move", () => [
-        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
-        ...moveModels,
-      ])
-      .with("rotate", () => [
-        ...rotateModels,
-        ...moveModels.map((m) => ({ ...m, zone: "none" })),
-      ])
-      .with("shown", () => [
-        ...shownModels,
-        // ...rotateModels.map((m) => ({ ...m, zone: "none" })),
-        // ...moveModels.map((m) => ({ ...m, zone: "none" })),
-      ])
-      .exhaustive()
+    .with("general", () => [...rotateModels, ...moveModels])
+    .with("move", () => [
+      ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+      ...moveModels.map((m) => ({ ...m, isHiden: false })),
+    ])
+    .with("rotate", () => [
+      ...rotateModels.map((m) => ({ ...m, isHiden: false })),
+      ...moveModels.map((m) => ({ ...m, zone: "none" })),
+    ])
+    .with("shown", () => [...shownModels])
+    .exhaustive()
   }
 
   setOptions(o: Partial<RoiRightFemur>) {

@@ -1,8 +1,8 @@
-import { mat3, vec2, vec3, vec4 } from "gl-matrix"
+import { mat3, vec2, vec4 } from "gl-matrix"
 import { P, match } from "ts-pattern"
 import { Point, generalPointSize } from "../geometry2d/point"
 import { Line, generalLineWidth } from "../geometry2d/line"
-import { BaseModel, GeneralZones, getPointRotation } from "../geometry2d/base"
+import { GeneralZones, isPoint } from "../geometry2d/base"
 import { updateClass } from "../geometry2d/utils"
 import { Drag } from "../geometry2d/drag"
 import {
@@ -10,26 +10,13 @@ import {
   DrawingState,
   Entity2d,
   EntityOperationMode,
-  MeasurelineBase,
   RoiFullBodyBase,
-  RoiLeftFemurBase,
   defaultColor,
-  projection,
-  rotate,
 } from "./entity2d"
-import {
-  BoxDiagonal,
-  boxPoints,
-  boxToCenterSize,
-  boxToDiagonal,
-  modifyBoxModelMatrix,
-} from "../geometry2d/box"
-import { optic } from "optics-ts"
-import { fourPointsToBox, vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
+import { vec2ApplyInverMat3 } from "./roi"
 import { Tuple23 } from "../base"
-import { follow, inRange, move, xFollow, yFollow } from "../common"
-import { doIntersect, getX, onSegment } from "../math"
-import { from } from "rxjs"
+import { inRange, move, xFollow, yFollow } from "../common"
+import { doIntersect, getX } from "../math"
 
 type RoiFullBodyOtherZone =
   | "head"
@@ -102,12 +89,12 @@ export class RoiFullBody extends Entity2d {
     const y2 = y0 + 1.5 * h
     const y3 = y2 + 2 * h
 
-    let x0Left = 0
+    let x0Left = this.base.vertices[7][0]
     let x1Left = 0
     let x2Left = 0
     let x3Left = 0
 
-    let x0Right = 0
+    let x0Right = this.base.vertices[11][0]
     let x1Right = 0
     let x2Right = 0
     let x3Right = 0
@@ -343,7 +330,6 @@ export class RoiFullBody extends Entity2d {
     const rotateModels: BaseModelResult[] = []
     const shownModels: BaseModelResult[] = []
 
-    console.log(fixedSize(generalPointSize), fixedSize(generalLineWidth))
     const toMovePoint12 = (
       zone: string,
       point1: vec2,
@@ -499,7 +485,9 @@ export class RoiFullBody extends Entity2d {
       ])
       .with("shown", () => [
         ...shownModels,
-        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveModels
+          .map((m) => ({ ...m, zone: "none" }))
+          .map((m) => (isPoint(m.model) ? { ...m, isHiden: true } : m)),
         ...this.toMorphogy().models,
       ])
       .exhaustive()
@@ -575,7 +563,10 @@ export class RoiFullBody extends Entity2d {
       })
       .with("upperFemur", () => {
         return update(this.base.upperFemur)(yFollow(current))((p: vec2) => {
-          const yMin = this.base.vertices[0][1]
+          const yMin = Math.max(
+            this.base.vertices[5][1],
+            this.base.vertices[6][1],
+          )
           const yMax = this.base.vertices[13][1]
           return vec2.fromValues(p[0], inRange([yMin, yMax])(p[1]))
         })
