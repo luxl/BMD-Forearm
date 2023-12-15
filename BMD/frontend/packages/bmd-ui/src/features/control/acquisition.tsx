@@ -2,6 +2,7 @@ import { FC } from "react"
 import csn from "classnames"
 import style from "@styles/features/control/acquisition.module.scss"
 import { Button } from "antd"
+import { Monitor } from "./monitor"
 
 // 图像采集
 export const Acquisition: FC<{ selectedKeys: string }> = ({ selectedKeys }) => {
@@ -17,7 +18,9 @@ export const Acquisition: FC<{ selectedKeys: string }> = ({ selectedKeys }) => {
       </div>
       <div className="flex">
         <div className={style.imageBox}>
-          <div className={style.image}>图像</div>
+          <div className={style.image}>
+            <Monitor />
+          </div>
           <div className={csn(style.descList, "flex a-center")}>
             <div className={style.desc}>当前点：X-273, Y-548</div>
             <div className={style.desc}>灰度值：00000000</div>

@@ -1,14 +1,10 @@
 import { TeamOutlined } from "@ant-design/icons"
-import { resetScanAtom } from "@atoms/system/system-atom"
 import { Acquisition } from "@features/control/acquisition"
 import { getItem } from "@pages/system/system"
 import style from "@styles/pages/control/control.module.scss"
 import { Menu, MenuProps } from "antd"
 import csn from "classnames"
-import { useSetAtom } from "jotai"
-import { FC, useEffect, useState } from "react"
-import { P, match } from "ts-pattern"
-import { useLocation } from "wouter"
+import { FC, useState } from "react"
 
 export const Control: FC<{}> = () => {
   const [selectedKeys, setSelectedKeys] = useState("acquisition")
