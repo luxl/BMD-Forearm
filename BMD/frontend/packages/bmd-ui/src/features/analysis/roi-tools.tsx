@@ -42,19 +42,21 @@ import {
   mouseEmpowermentOnBrushMap,
 } from "@features/image/empowerment/empowerment"
 import { ScanStepItem } from "@features/inspect/scan-queue"
-import { A, AO, D, O, S, pipe } from "@mobily/ts-belt"
+import { A, AO, D, F, O, S, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/analysis/roi-tools.module.scss"
 import { Button, Popconfirm, Radio, Slider, message, Modal } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import React, { FC, useEffect, useMemo, useRef, useState } from "react"
-import { concat, concatAll, EMPTY, from, of, switchMap } from "rxjs"
+import { concat, concatAll, EMPTY, endWith, from, of, switchMap } from "rxjs"
 import { P, match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useLocation } from "wouter"
 import ExcludeRoi from "@features/analysis/excludeRoi.tsx"
 import { HistoryTravel, StateHistory } from "@pages/analysis/analysis"
 import { CameraRecordAtom } from "@atoms/study/protocol-scan-atom.ts"
+import { error } from "console"
+import { Params } from "./params"
 
 export const RoiTools: FC<{
   studyId: string
@@ -471,6 +473,31 @@ export const RoiTools: FC<{
   }, [allMask[currentScanId]?.EditState, currentScanId])
 
   const onCancel = () => {
+    const ids = pipe(
+      stepList,
+      A.map((v) => v.id),
+    )
+    from(ids).subscribe({
+      next: (v) => {
+        if (O.isNone(v)) {
+          message.info("退出失败")
+        } else {
+          const end = async () => {
+            return await analysisApiClient.finishedAnalysis(undefined, {
+              params: {
+                analysisId: pipe(
+                  currentAysState,
+                  O.map((s) => s.AnalysisId),
+                  O.getWithDefault(uuid.NIL),
+                ),
+                scanId: v,
+              },
+            })
+          }
+          end().catch((err) => console.log(err))
+        }
+      },
+    })
     setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
     setLocation("/patient-list")
   }
