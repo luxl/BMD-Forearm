@@ -50,7 +50,10 @@ export const Software: FC<{}> = () => {
       .then(() => {
         message.success("激活成功")
         getActivationStatus()
-          .then(setActivationStatus)
+          .then((data) => {
+            setActivationStatus(data)
+            message.info(ActivationStateEnumMap[data.state])
+          })
           .catch((err) => console.log(err))
       })
       .catch((err) => {
@@ -142,6 +145,7 @@ export const Software: FC<{}> = () => {
           激活
         </Button>
       </div>
+      <div className={style.contact}>联系工程师：00000000</div>
     </div>
   )
 }
