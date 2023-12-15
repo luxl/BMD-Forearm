@@ -390,11 +390,11 @@ export const PatientRecords: FC<{}> = () => {
         need: "studyId",
         url: "/report",
       },
-      {
-        label: "导出文件",
-        need: "studyId",
-        url: "/export",
-      },
+      // {
+      //   label: "导出文件",
+      //   need: "studyId",
+      //   url: "/export",
+      // },
     ],
     [selectedPatientIds],
   )
