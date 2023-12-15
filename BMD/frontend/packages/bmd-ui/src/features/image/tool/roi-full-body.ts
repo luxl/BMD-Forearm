@@ -1,8 +1,8 @@
-import { mat3, vec2, vec3, vec4 } from "gl-matrix"
+import { mat3, vec2, vec4 } from "gl-matrix"
 import { P, match } from "ts-pattern"
 import { Point, generalPointSize } from "../geometry2d/point"
 import { Line, generalLineWidth } from "../geometry2d/line"
-import { BaseModel, GeneralZones, getPointRotation } from "../geometry2d/base"
+import { GeneralZones } from "../geometry2d/base"
 import { updateClass } from "../geometry2d/utils"
 import { Drag } from "../geometry2d/drag"
 import {
@@ -10,26 +10,13 @@ import {
   DrawingState,
   Entity2d,
   EntityOperationMode,
-  MeasurelineBase,
   RoiFullBodyBase,
-  RoiLeftFemurBase,
   defaultColor,
-  projection,
-  rotate,
 } from "./entity2d"
-import {
-  BoxDiagonal,
-  boxPoints,
-  boxToCenterSize,
-  boxToDiagonal,
-  modifyBoxModelMatrix,
-} from "../geometry2d/box"
-import { optic } from "optics-ts"
-import { fourPointsToBox, vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
+import { vec2ApplyInverMat3 } from "./roi"
 import { Tuple23 } from "../base"
-import { follow, inRange, move, xFollow, yFollow } from "../common"
-import { doIntersect, getX, onSegment } from "../math"
-import { from } from "rxjs"
+import { inRange, move, xFollow, yFollow } from "../common"
+import { doIntersect, getX } from "../math"
 
 type RoiFullBodyOtherZone =
   | "head"

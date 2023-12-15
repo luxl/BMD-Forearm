@@ -5,11 +5,9 @@ import {
   ImageMeta,
   ImageOrder,
   ImageState,
-  Modality,
   OutsideBodyValue,
   TileEnableOptions,
   TileTransform,
-  initialTileTransform,
   orderNumberToOther,
 } from "./base"
 import { P, match } from "ts-pattern"
@@ -20,31 +18,25 @@ import {
 } from "@atoms/viewing/view-template-atoms"
 import { RadonCamera, SampleCamera } from "@chongming/imagew/dist/camera"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { D, F, O, pipe } from "@mobily/ts-belt"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { D, O, pipe } from "@mobily/ts-belt"
 import { initialSampleCamera } from "./camera-affine"
 import {
   EMPTY,
   Observable,
-  ReplaySubject,
-  Subject,
   filter,
   identity,
   map,
   of,
   scan,
   share,
-  shareReplay,
-  startWith,
   switchMap,
-  tap,
   withLatestFrom,
 } from "rxjs"
 import { CornerInfo, initCornerInfoSPECT } from "./corner-info/cornor-info"
 import { getInfoCollection } from "./corner-info/utils"
 import { infosElement } from "./corner-info/info-position"
-import { ScoutImage2DCorrectGetValue } from "./scout-image2D-corrected-get-value"
-import { useDrawable, useObservableLocal } from "./rx-hook"
+import { useDrawable } from "./rx-hook"
 import {
   CameraRecordAtom,
   updateProtocolByScanParitalAtom,
@@ -57,29 +49,21 @@ import {
   vec3ToFloat32,
 } from "./points"
 import { Fov, FovZone } from "./fov"
-import {
-  BoxDiagonal,
-  BoxLRTB,
-  boxToCenterSize,
-  boxToDiagonal,
-} from "./geometry2d-bak/box"
-import { Drag, createDrag, initialDrag } from "./interaction-bak/drag"
+import { BoxDiagonal, BoxLRTB, boxToDiagonal } from "./geometry2d-bak/box"
+import { Drag, createDrag } from "./interaction-bak/drag"
 import { MPRImage } from "./shader-concern/mpr-image"
 import { DrawRoiRegion } from "./shader-concern/roiRegion"
 import {
   BrushSizeAtom,
   CurrEditAreaAtom,
-  CurrentMaskAtom,
   CurrentMouseEmpowermentAtom,
   CurrentRoiAtom,
   CurrentZone,
-  RoiAtom,
-  TestAtom,
   TileMaskAtom,
   UndoRedoAtom,
   currentAnalysisPatientAtom,
 } from "@atoms/analysis/analysis-atom"
-import { useHistoryTravel, useMutationObserver, useSize } from "ahooks"
+import { useHistoryTravel, useSize } from "ahooks"
 import { CameraRecord } from "@atoms/study/protocol-scan-atom"
 import {
   useObservableCallback,
@@ -88,13 +72,7 @@ import {
   useSubscription,
   pluckFirst,
 } from "observable-hooks"
-import {
-  editFov,
-  makeArray,
-  moveCamera,
-  parseImageOrder,
-  scaleCamera,
-} from "./utils"
+import { editFov, moveCamera, parseImageOrder, scaleCamera } from "./utils"
 import { editRoiRegion } from "./roi"
 import {
   MouseOnBrush,
@@ -106,11 +84,7 @@ import {
 import { Tools2, editEntities$, onE } from "./interaction/edit"
 import { Entity2d, EntityName, EntityOperationMode } from "./tool/entity2d"
 import { toGeometry2 } from "./tool/geometry"
-import {
-  vec2ToFloat32Array,
-  vec2ToFloat32ArrayClip,
-  vec2ToStripFloat32Array,
-} from "./geometry2d/utils"
+import { vec2ToFloat32Array } from "./geometry2d/utils"
 import { createContiuouseDrag, createSingleDrag } from "./geometry2d/drag"
 import {
   EntityRoi,
@@ -119,32 +93,18 @@ import {
   world2ToWorld3,
   world3ToWorld2,
 } from "./tool/roi"
-import { ImageRoi } from "@schema/analysis/analysis-roi-schema"
 import { HistoryTravel, StateHistory } from "@pages/analysis/analysis.tsx"
 import { ThickLines } from "./shader-concern/thickLine"
-import { input } from "./corner-info/window-corner-info"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
 
-// const MPRImageU2DrawableSpect = (gl: WebGL2RenderingContext) =>
-//   new MPRImage(gl, "<u2", OutsideBodyValue.OutSideBodyPetvalue)-
 const MPRImageI2Drawable = (gl: WebGL2RenderingContext) =>
   new MPRImage(gl, "<i2", OutsideBodyValue.OutSideBodyPetvalue)
-// const MPRImageU2DrawableCT = (gl: WebGL2RenderingContext) =>
-//   new MPRImage(gl, "<u2", OutsideBodyValue.OutSideBodyCtvalue)
-// const MPRImageI2DrawableCT = (gl: WebGL2RenderingContext) =>
-//   new MPRImage(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
 
 const fovDrawable = (gl: WebGL2RenderingContext) => new DrawCurve(gl)
 const LinesDrawable = (gl: WebGL2RenderingContext) => new ThickLines(gl)
 
-// const MPRImageI2Drawable2D = (gl: WebGL2RenderingContext) =>
-//   new ScoutImage2DCorrectGetValue(
-//     gl,
-//     "<i2",
-//     OutsideBodyValue.OutSideBodyCtvalue,
-//   )
 const colormapUrl = (name: ColorMapType) => {
   const u = colorize.find((c) => c.name === name)!.url
   return u!
@@ -163,15 +123,6 @@ const texture = (
   buffer: ArrayBuffer,
   order: ImageOrder,
 ) => {
-  // const xx = new WebGLTexture()
-
-  // const texture = gl.createTexture()
-  // const x = int16ToData3D(
-  //   gl,
-  //   new Int16Array(buffer),
-  //   vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),
-  // )
-
   const o = orderNumberToOther(order.orderNumber)
 
   return match([meta.dataType, order.orderType])
@@ -339,7 +290,6 @@ export const TileComponent = ({
   const [currZone, setCurrZone] = useAtom(CurrentZone)
   const tools2$ = useObservable(pluckFirst, [tools2])
 
-  const [roi, setRoi] = useAtom(RoiAtom)
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
   const [mouseOnHotzone, setMouseOnHotzone] = useState<string>("none")
   const currentPatient = useAtomValue(currentAnalysisPatientAtom)
@@ -369,34 +319,6 @@ export const TileComponent = ({
       () => {},
     )
   }, [currentRoi, image, currentPatient.currentSex])
-
-  // useEffect(() => {
-  //   setTools2({
-  //     ["demo"]: new RoiDemo(
-  //       {
-  //         name: EntityName.roiDemo,
-  //         box: new BoxCenterSize(
-  //           vec2.fromValues(300, 200),
-  //           vec2.fromValues(100, 100),
-  //         ),
-  //         point1: vec2.fromValues(500, 100),
-  //         point2: vec2.fromValues(400, 100),
-  //       },
-  //       "demo",
-  //       0,
-  //       mat3.create(),
-  //     ),
-  //     ["line"]: new Measureline(
-  //       {
-  //         name: EntityName.measureline,
-  //         point1: vec2.fromValues(1000, 200),
-  //         point2: vec2.fromValues(1100, 300),
-  //       },
-  //       "line",
-  //       1,
-  //     ),
-  //   })
-  // }, [])
 
   const ref = useRef<HTMLDivElement>(null)
   const size = useSize(ref)
@@ -604,14 +526,6 @@ export const TileComponent = ({
     complete: () => {},
   })
 
-  // useSubscription(drag$, {
-  //   next: (x) => {
-  //     console.log("drag", x)
-  //   },
-  //   error: (e) => {
-  //     console.error(e)
-  //   },
-  // })
   const updateProtocolByScanParital = useSetAtom(
     updateProtocolByScanParitalAtom,
   )
@@ -762,16 +676,6 @@ export const TileComponent = ({
       setCameras((cs) => ({ ...cs, [tileId]: camera }))
     }
   }, [imageTexture, tAffine, scale])
-
-  // const cameraSubject = useMemo(() => new Subject<SampleCamera>(), [])
-
-  // useEffect(() => {
-  //   if (!camera) {
-  //   } else {
-  //     cameraSubject.next(camera)
-  //   }
-  // }, [camera])
-  // const brushSize =
 
   const editRoiRegion$ = useObservable(
     (input$) =>
@@ -1023,11 +927,7 @@ export const TileComponent = ({
         top < bottom ? top : bottom,
         top > bottom ? top : bottom,
       )
-      const b = boxToCenterSize(box)
-      // updateProtocolByScanParital(tileId, {
-      //   scanLengthMm: b.size[1],
-      //   scanWidthMm: b.size[0],
-      // })
+
       setTimeout(() => setFov(new Fov(box, mat3.create())), 1000)
     }
   }, [tileId, tAffine, tileTransform, tileEnableOptions.fov])
@@ -1261,11 +1161,6 @@ export const TileComponent = ({
                 .otherwise(() => "move")
             })
             .otherwise(() => "shown") as EntityOperationMode
-          // const operationMode = isMouseOnRoi(mouseEmpowerment)
-          //   ? mouseEmpowerment === "rotate"
-          //     ? "rotate"
-          //     : "move"
-          //   : "shown"
 
           const baseModels = model.baseModels(
             tileEnableOptions.composition ? "shown" : operationMode,
@@ -1291,25 +1186,6 @@ export const TileComponent = ({
               // world2Clip,
             )
 
-            // LinesDraw.draw(
-            //   t,
-            //   camera,
-            //   vec2ToFloat32Array(ts2, world2ToWorld3),
-            //   is,
-            //   m.color
-            //     ? m.color
-            //     : isHighlight
-            //       ? vec4.fromValues(149, 222, 100, 1)
-            //       : color,
-            // )
-            // console.log("xxx", vec2ToFloat32Array(ts2, world2ToWorld3))
-
-            // points2.forEach((p) => {
-            //   const x = world2ToWorld3(p)
-            //   const y = vec3.transformMat4(vec3.create(), x, world2Clip)
-            //   console.log("xxxxx", x, y)
-            // })
-
             LinesDraw.draw(
               t,
               camera,
@@ -1321,58 +1197,6 @@ export const TileComponent = ({
                   ? vec4.fromValues(149, 222, 100, 1)
                   : color,
             )
-
-            // fovDraw.draw(
-            //   t,
-            //   camera,
-            //   vec2ToFloat32(ts2, world2ToWorld3),
-            //   isHighlight ? vec4.fromValues(149, 222, 100, 1) : color,
-            // )
-
-            // fovDraw.draw(
-            //   t,
-            //   camera,
-            //   pArray,
-            //   isHighlight ? vec4.fromValues(149, 222, 100, 1) : color,
-            // )
-
-            // .forEach((m) => {
-            //   const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
-
-            // function mergeFloat32Arrays(
-            //   arr1: Float32Array,
-            //   arr2: Float32Array,
-            // ): Float32Array {
-            //   const mergedArray = new Float32Array(arr1.length + arr2.length)
-            //   mergedArray.set(arr1, 0)
-            //   mergedArray.set(arr2, arr1.length)
-            //   return mergedArray
-            // }
-            // const a = model
-            //   .baseModels(
-            //     isMouseOnRoi(mouseEmpowerment)
-            //       ? mouseEmpowerment === "rotate"
-            //         ? "rotate"
-            //         : "move"
-            //       : "shown",
-            //   )
-            //   .map((cur) => {
-            //     const points = toGeometry2(
-            //       cur.model,
-            //       model.modelMatrix,
-            //       cur.isHiden,
-            //     )
-            //     const pArray = vec2ToFloat32(points, world2ToWorld3)
-            //     return pArray
-            //   })
-            // const l = a.reduce((acc, cur) => acc + cur.length, 0)
-            // const pointsToDraw = new Float32Array(l)
-
-            // let i = 0
-            // a.forEach((m) => {
-            //   pointsToDraw.set(m, i)
-            //   i = i + m.length
-            // })
           })
         })
       }
@@ -1521,13 +1345,6 @@ export const TileComponent = ({
       >
         {infosElement(infoCollection.bottom)}
       </div>
-
-      {/* {infosElement(infoCollection.topLeft)}
-      {infosElement(infoCollection.topRight)}
-      {infosElement(infoCollection.top)}
-      {infosElement(infoCollection.left)}
-      {infosElement(infoCollection.right)}
- */}
     </div>
   )
 }
