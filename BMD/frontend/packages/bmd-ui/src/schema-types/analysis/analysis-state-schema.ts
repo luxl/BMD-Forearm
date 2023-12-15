@@ -161,6 +161,7 @@ export const RoiSucceedStateSchema = z
 
     ImageRoi: ShitImageRoiSchema.or(ImageRoiSchema),
     ImageMask: ImageMaskSchema.nullable(),
+    AnalysisResult: ShitResultSchema.or(AnalysisResultSchema),
   })
   .extend(_BaseSchema.shape)
 

@@ -55,7 +55,7 @@ import { MPRImage } from "./shader-concern/mpr-image"
 import { DrawRoiRegion } from "./shader-concern/roiRegion"
 import {
   BrushSizeAtom,
-  CurrEditAreaAtom,
+  CurrentMaskAtom,
   CurrentMouseEmpowermentAtom,
   CurrentRoiAtom,
   CurrentZone,
@@ -80,6 +80,7 @@ import {
   brushValue,
   isMouseOnBrush,
   isMouseOnRoi,
+  isMouseOnView,
 } from "./empowerment/empowerment"
 import { Tools2, editEntities$, onE } from "./interaction/edit"
 import { Entity2d, EntityName, EntityOperationMode } from "./tool/entity2d"
@@ -275,7 +276,6 @@ export const TileComponent = ({
   const brushSize$ = useObservable(pluckFirst, [brushSize])
   // const [fovEnable, setFovEnable] = useState(false)
   const [scale, setScale] = useState(vec2.fromValues(1, 1))
-  const [undoRedoState, setUndoRedoState] = useAtom(UndoRedoAtom)
 
   const [viewWindowColorize, setViewWindowColorize] = useAtom(
     ViewWindowColorizeAtom,
@@ -293,12 +293,12 @@ export const TileComponent = ({
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
   const [mouseOnHotzone, setMouseOnHotzone] = useState<string>("none")
   const currentPatient = useAtomValue(currentAnalysisPatientAtom)
-  const [currEditArea, setCurrEditArea] = useAtom(CurrEditAreaAtom)
+  // 撤销
+  const [undoRedoState, setUndoRedoState] = useAtom(UndoRedoAtom)
 
   useEffect(() => {
     return () => {
-      setCurrEditArea("View")
-      stateHistory?.reset()
+      setUndoRedoState({ state: "none", version: 0 })
     }
   }, [])
 
@@ -514,8 +514,6 @@ export const TileComponent = ({
             EditState: "changed",
           }
         })
-        // 当前操作区域为感兴趣区
-        setCurrEditArea("Interest")
       }
 
       currZone !== r.hotZone && setCurrZone(r.hotZone)
@@ -736,8 +734,6 @@ export const TileComponent = ({
         })
       }
       setMask(m.modify)
-      // 当前操作区域为骨骼区域
-      setCurrEditArea("Bone")
     },
     error: (e) => {
       console.error(e)
@@ -811,8 +807,6 @@ export const TileComponent = ({
           [c.tileId]: c.camera,
         } as CameraRecord
       })
-
-      setCurrEditArea("View")
     },
     error: (e) => {
       console.error(e)
@@ -932,13 +926,6 @@ export const TileComponent = ({
     }
   }, [tileId, tAffine, tileTransform, tileEnableOptions.fov])
 
-  useEffect(() => {
-    if (!stateHistory) return
-    match(undoRedoState.state)
-      .with("undo", () => stateHistory.back())
-      .otherwise(() => {})
-  }, [undoRedoState])
-
   // 初始化stateHistory
   useEffect(() => {
     if (
@@ -974,18 +961,15 @@ export const TileComponent = ({
     }
   }, [currentRoi?.ImageRoi, mask, imageTexture, scale, tAffine])
 
-  // 撤销之后修Roi
   useEffect(() => {
-    if (!!stateHistory?.value?.roiTools && currEditArea) {
-      setCurrentRoi((c) => ({
-        ImageRoi: stateHistory.value?.roiTools!,
-        EditState: "changed",
-      }))
-    }
-  }, [stateHistory?.value?.roiTools])
+    match(undoRedoState.state)
+      .with("undo", () => stateHistory?.back())
+      .otherwise(() => {})
+  }, [undoRedoState])
+
   // 撤销之后修改camera
   useEffect(() => {
-    if (!!stateHistory?.value?.camera && currEditArea) {
+    if (!!stateHistory?.value?.camera && isMouseOnView(mouseEmpowerment)) {
       const camera = stateHistory.value.camera
       setCameras(
         (cs) =>
@@ -998,11 +982,20 @@ export const TileComponent = ({
   }, [stateHistory?.value?.camera])
   // 撤销之后修改mask
   useEffect(() => {
-    if (!!stateHistory?.value?.mask && currEditArea) {
+    if (!!stateHistory?.value?.mask && isMouseOnBrush(mouseEmpowerment)) {
       const mask = stateHistory.value.mask
       setMask(mask)
     }
   }, [stateHistory?.value?.mask])
+  // 撤销之后修Roi
+  useEffect(() => {
+    if (!!stateHistory?.value?.roiTools && isMouseOnRoi(mouseEmpowerment)) {
+      setCurrentRoi((c) => ({
+        ImageRoi: stateHistory.value?.roiTools!,
+        EditState: "changed",
+      }))
+    }
+  }, [stateHistory?.value?.roiTools])
 
   const tileWindowLevel = useAtomValue(ViewWindowWindowLevenAtom)
 

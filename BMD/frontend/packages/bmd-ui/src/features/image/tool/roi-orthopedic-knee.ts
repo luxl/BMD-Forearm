@@ -1,8 +1,13 @@
 import { mat3, vec2, vec4 } from "gl-matrix"
 import { P, match } from "ts-pattern"
-import { Point } from "../geometry2d/point"
+import { generalPointSize, Point } from "../geometry2d/point"
 import { Line } from "../geometry2d/line"
-import { BaseModel, GeneralZones, getPointRotation } from "../geometry2d/base"
+import {
+  BaseModel,
+  GeneralZones,
+  getPoint,
+  getPointRotation,
+} from "../geometry2d/base"
 import { updateClass } from "../geometry2d/utils"
 import { Drag } from "../geometry2d/drag"
 import {
@@ -49,7 +54,10 @@ export class RoiOrthopedicKnee extends Entity2d {
   gravitPoint() {
     return vec2.create()
   }
-  baseModels(mode: EntityOperationMode): {
+  baseModels(
+    mode: EntityOperationMode,
+    fixedSize: (s: number) => number = (s) => s,
+  ): {
     model: BaseModel
     zone: RoiOrthopedicKneeZone
     isHiden?: boolean
@@ -60,22 +68,38 @@ export class RoiOrthopedicKnee extends Entity2d {
     const isHiden = true
     const rotateModels: BaseModelResult[] = [
       {
-        model: getPointRotation(bPoints[0], bPoints[1]),
+        model: getPointRotation(
+          bPoints[0],
+          bPoints[1],
+          fixedSize(generalPointSize),
+        ),
         zone: "boxPointRotate",
         isHiden,
       },
       {
-        model: getPointRotation(bPoints[1], bPoints[1]),
+        model: getPointRotation(
+          bPoints[1],
+          bPoints[1],
+          fixedSize(generalPointSize),
+        ),
         zone: "boxPointRotate",
         isHiden,
       },
       {
-        model: getPointRotation(bPoints[2], bPoints[1]),
+        model: getPointRotation(
+          bPoints[2],
+          bPoints[1],
+          fixedSize(generalPointSize),
+        ),
         zone: "boxPointRotate",
         isHiden,
       },
       {
-        model: getPointRotation(bPoints[3], bPoints[1]),
+        model: getPointRotation(
+          bPoints[3],
+          bPoints[1],
+          fixedSize(generalPointSize),
+        ),
         zone: "boxPointRotate",
         isHiden,
       },
@@ -94,10 +118,26 @@ export class RoiOrthopedicKnee extends Entity2d {
         ],
       },
 
-      { model: new Point(bPoints[0]), zone: "boxPoint1", isHiden },
-      { model: new Point(bPoints[1]), zone: "boxPoint2", isHiden },
-      { model: new Point(bPoints[2]), zone: "boxPoint3", isHiden },
-      { model: new Point(bPoints[3]), zone: "boxPoint4", isHiden },
+      {
+        model: getPoint(bPoints[0], fixedSize(generalPointSize)),
+        zone: "boxPoint1",
+        isHiden,
+      },
+      {
+        model: getPoint(bPoints[1], fixedSize(generalPointSize)),
+        zone: "boxPoint2",
+        isHiden,
+      },
+      {
+        model: getPoint(bPoints[2], fixedSize(generalPointSize)),
+        zone: "boxPoint3",
+        isHiden,
+      },
+      {
+        model: getPoint(bPoints[3], fixedSize(generalPointSize)),
+        zone: "boxPoint4",
+        isHiden,
+      },
     ]
     const shownModels: BaseModelResult[] = []
     return match(mode)
