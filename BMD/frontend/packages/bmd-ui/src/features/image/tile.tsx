@@ -1317,7 +1317,9 @@ export const TileComponent = ({
             deltaFromClientToWorld(t, camera),
           )(p)?.hotZone(p, mode, deltaFromClientToWorld(t, camera))
 
-          setMouseOnHotzone((s) => (z ? z : "none"))
+          setMouseOnHotzone((s) =>
+            !tileEnableOptions.composition ? (z ? z : "none") : "none",
+          )
         }
 
         setMouseOn(true)

@@ -2,7 +2,7 @@ import { mat3, vec2, vec4 } from "gl-matrix"
 import { P, match } from "ts-pattern"
 import { Point, generalPointSize } from "../geometry2d/point"
 import { Line, generalLineWidth } from "../geometry2d/line"
-import { GeneralZones } from "../geometry2d/base"
+import { GeneralZones, isPoint } from "../geometry2d/base"
 import { updateClass } from "../geometry2d/utils"
 import { Drag } from "../geometry2d/drag"
 import {
@@ -485,7 +485,9 @@ export class RoiFullBody extends Entity2d {
       ])
       .with("shown", () => [
         ...shownModels,
-        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveModels
+          .map((m) => ({ ...m, zone: "none" }))
+          .map((m) => (isPoint(m.model) ? { ...m, isHiden: true } : m)),
         ...this.toMorphogy().models,
       ])
       .exhaustive()
