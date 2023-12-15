@@ -2,15 +2,11 @@ import React, { useState } from "react"
 import { Checkbox, Modal } from "antd"
 import { useAtom } from "jotai/react"
 import {
-  CurrEditAreaAtom,
-  CurrentAnalysisScanIdAtom,
+  CurrentRoiAtom,
   IgnoredSpinesAtom,
-  ResultAtom,
-  ScanAnalysisResultAtom,
 } from "@atoms/analysis/analysis-atom.ts"
 import type { CheckboxValueType } from "antd/es/checkbox/Group"
 
-import { match } from "ts-pattern"
 const options = [
   { label: "L1", value: "L1" },
   { label: "L2", value: "L2" },
@@ -21,14 +17,9 @@ const options = [
 const ExcludeRoi = React.forwardRef((props, ref) => {
   const [open, setOpen] = useState(false)
   const [checkValue, setCheckValue] = useState<CheckboxValueType[]>([])
-
   const [ignoredSpines, setIgnoredSpines] = useAtom(IgnoredSpinesAtom)
-  const [result, setResult] = useAtom(ResultAtom)
-  // const [scanAnalysisResult, setScanAnalysisResult] = useAtom(
-  //   ScanAnalysisResultAtom,
-  // )
-  const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
-  const [currEditArea, setCurrEditArea] = useAtom(CurrEditAreaAtom)
+
+  const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
 
   const handleOpen = () => {
     setCheckValue(ignoredSpines)
@@ -45,7 +36,7 @@ const ExcludeRoi = React.forwardRef((props, ref) => {
   }
   const onOk = () => {
     setIgnoredSpines(checkValue)
-    setCurrEditArea("Interest")
+    setCurrentRoi((r) => (r ? { ...r, EditState: "changed" } : r))
     onCancel()
   }
 

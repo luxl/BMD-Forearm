@@ -18,8 +18,6 @@ import SaveIcon from "@assets/icons/analysis/save.svg"
 import SizeIcon from "@assets/icons/analysis/size.svg"
 import {
   BrushSizeAtom,
-  CurrEditAreaAtom,
-  CurrEditAreaState,
   CurrentAnalysisScanIdAtom,
   CurrentAnalysisScanTypeAtom,
   CurrentAysStateAtom,
@@ -106,7 +104,6 @@ export const RoiTools: FC<{
   const [currentScanIsAnalysed, setCurrentScanIsAnalysed] = useState<
     Record<string, boolean>
   >(D.makeEmpty())
-  const [currEditArea, setCurrEditArea] = useAtom(CurrEditAreaAtom)
 
   useEffect(() => {
     pipe(
@@ -132,6 +129,14 @@ export const RoiTools: FC<{
       ),
     )
   }, [protocolDetail, currentScanId])
+
+  // 完成后回调事件 （关于撤销-完成之后需清除的）
+  const submitCallback = () => {
+    // 清空撤销的stateHistory
+    stateHistory.reset()
+    // 清空鼠标选择事件
+    setMouseEmpowerment("default")
+  }
 
   const submitRoi = () => {
     const setRoi = async () => {
@@ -203,12 +208,7 @@ export const RoiTools: FC<{
 
         setCurrentMaskState("updated")
 
-        // 清空撤销的stateHistory
-        stateHistory.reset()
-        // 清空当前操作区域的atom
-        setCurrEditArea("View")
-        // 清空鼠标选择事件
-        setMouseEmpowerment("default")
+        submitCallback()
       })
       .catch((err) => {
         message.destroy("renal-analyzing")
@@ -248,12 +248,7 @@ export const RoiTools: FC<{
     )
     return pipe(submit, (o) =>
       o.then(() => {
-        // 清空撤销的stateHistory
-        stateHistory.reset()
-        // 清空当前操作区域的atom
-        setCurrEditArea("View")
-        // 清空鼠标选择事件
-        setMouseEmpowerment("default")
+        submitCallback()
         return o
       }),
     )
@@ -282,12 +277,7 @@ export const RoiTools: FC<{
         () => {
           analysisFull(analysisId, false)
             .then(() => {
-              // 清空撤销的stateHistory
-              stateHistory.reset()
-              // 清空当前操作区域的atom
-              setCurrEditArea("View")
-              // 清空鼠标选择事件
-              setMouseEmpowerment("default")
+              submitCallback()
             })
             .catch((err) => {
               message.destroy("renal-analyzing")
@@ -313,12 +303,7 @@ export const RoiTools: FC<{
         () => {
           analysisFull(analysisId, true)
             .then(() => {
-              // 清空撤销的stateHistory
-              stateHistory.reset()
-              // 清空当前操作区域的atom
-              setCurrEditArea("View")
-              // 清空鼠标选择事件
-              setMouseEmpowerment("default")
+              submitCallback()
             })
             .catch((err) => {
               message.destroy("renal-analyzing")
@@ -572,7 +557,6 @@ export const RoiTools: FC<{
             mouseEmpowerment={mouseEmpowerment}
             setMouseEmpowerment={setMouseEmpowerment}
             stateHistory={stateHistory}
-            currEditArea={currEditArea}
           />
           <BonesSetting
             setMouseEmpowerment={setMouseEmpowerment}
@@ -580,13 +564,11 @@ export const RoiTools: FC<{
             setBrushSize={setBrushSize}
             mouseEmpowerment={mouseEmpowerment}
             stateHistory={stateHistory}
-            currEditArea={currEditArea}
           />
           <InterestSetting
             mouseEmpowerment={mouseEmpowerment}
             setMouseEmpowerment={setMouseEmpowerment}
             stateHistory={stateHistory}
-            currEditArea={currEditArea}
           />
         </div>
         <div className={csn(style.bottom, "flex a-center j-center")}>
@@ -594,8 +576,6 @@ export const RoiTools: FC<{
             className={style.btn}
             disabled={mouseEmpowerment === "default"}
             onClick={(e) => {
-              console.log("undo")
-              // setCurrZone("")
               setUndoRedoState((x) => ({
                 state: "undo",
                 version: x.version + 1,
@@ -696,14 +676,17 @@ const ImageSetting = ({
   mouseEmpowerment,
   setMouseEmpowerment,
   stateHistory,
-  currEditArea,
 }: {
   mouseEmpowerment: MouseEmpowerment
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
   stateHistory: HistoryTravel<StateHistory>
-  currEditArea: CurrEditAreaState
 }) => {
   const [isDrawRoi, setDrawRoi] = useAtom(IsDrawRoiAtom)
+  const currentRoi = useAtomValue(CurrentRoiAtom)
+  const currentMask = useAtomValue(CurrentMaskAtom)
+
+  const disabled =
+    currentRoi?.EditState === "changed" || currentMask?.EditState === "changed"
   return (
     <div
       className={csn(
@@ -712,18 +695,13 @@ const ImageSetting = ({
         "flex column a-center j-between",
       )}
     >
-      <div
-        className={currEditArea !== "View" ? style.imageMask : "hidden"}
-      ></div>
+      <div className={disabled ? style.imageMask : "hidden"}></div>
       <div className={style.theme}>图像查看调整</div>
       <div className={csn(style.btns, "flex a-center")}>
         <Button
           className={csn(
             style.btn,
-            (stateHistory.value?.mouseEmpowerment ?? mouseEmpowerment) ===
-              "pointer"
-              ? style.active
-              : "",
+            mouseEmpowerment === "pointer" ? style.active : "",
           )}
           onClick={(e) => {
             stateHistory.setValue({
@@ -739,10 +717,7 @@ const ImageSetting = ({
           className={csn(
             style.btn,
             style.outline,
-            (stateHistory.value?.mouseEmpowerment ?? mouseEmpowerment) ===
-              "scale"
-              ? style.active
-              : "",
+            mouseEmpowerment === "scale" ? style.active : "",
           )}
           onClick={(e) => {
             stateHistory.setValue({
@@ -758,10 +733,7 @@ const ImageSetting = ({
         <Button
           className={csn(
             style.btn,
-            (stateHistory.value?.mouseEmpowerment ?? mouseEmpowerment) ===
-              "move"
-              ? style.active
-              : "",
+            mouseEmpowerment === "move" ? style.active : "",
           )}
           onClick={(e) => {
             stateHistory.setValue({
@@ -788,15 +760,17 @@ const BonesSetting = ({
   brushSize,
   mouseEmpowerment,
   stateHistory,
-  currEditArea,
 }: {
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
   setBrushSize: (u: (a: number) => number) => void
   brushSize: number
   mouseEmpowerment: MouseEmpowerment
   stateHistory: HistoryTravel<StateHistory>
-  currEditArea: CurrEditAreaState
 }) => {
+  const currentRoi = useAtomValue(CurrentRoiAtom)
+
+  const disabled = currentRoi?.EditState === "changed"
+
   return (
     <div
       className={csn(
@@ -805,9 +779,7 @@ const BonesSetting = ({
         "flex column a-center j-between",
       )}
     >
-      <div
-        className={currEditArea === "Interest" ? style.boneMask : "hidden"}
-      ></div>
+      <div className={disabled ? style.boneMask : "hidden"}></div>
       <div className={style.theme}>骨骼区域调整</div>
       <div className={csn(style.btns, "flex a-center")}>
         <Button
@@ -831,14 +803,13 @@ const BonesSetting = ({
           <Radio.Group
             className={style.radio}
             onChange={(e) => {
-              console.log(e.target.value)
               stateHistory.setValue({
                 ...stateHistory.value,
                 mouseEmpowerment: e.target.value,
               })
               setMouseEmpowerment((x) => e.target.value)
             }}
-            value={stateHistory.value?.mouseEmpowerment ?? mouseEmpowerment}
+            value={mouseEmpowerment}
             options={Object.keys(mouseEmpowermentOnBrushMap).map((k) => ({
               label: k,
               value: mouseEmpowermentOnBrushMap[k]!.type,
@@ -870,17 +841,16 @@ const InterestSetting = ({
   setMouseEmpowerment,
   mouseEmpowerment,
   stateHistory,
-  currEditArea,
 }: {
   mouseEmpowerment: MouseEmpowerment
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
   stateHistory: HistoryTravel<StateHistory>
-  currEditArea: CurrEditAreaState
 }) => {
   const [currZone, setCurrZone] = useAtom(CurrentZone)
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const excludeRef = useRef<{ handleOpen: () => void }>(null)
-
+  const currentMask = useAtomValue(CurrentMaskAtom)
+  const disabled = currentMask?.EditState === "changed"
   return (
     <div
       className={csn(
@@ -889,9 +859,7 @@ const InterestSetting = ({
         "flex a-center column j-between",
       )}
     >
-      <div
-        className={currEditArea === "Bone" ? style.interestMask : "hidden"}
-      ></div>
+      <div className={disabled ? style.interestMask : "hidden"}></div>
       <div className={style.theme}>感兴趣区调整</div>
       <div className={csn(style.btns, "flex a-center wrap j-around")}>
         <Button
