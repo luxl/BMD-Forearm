@@ -17,7 +17,9 @@ export const CurrentImage: FC<{
   compositionImage: ImageState | undefined
   isFullBody: boolean
   showMask: boolean
-  stateHistory: HistoryTravel<StateHistory>
+  viewStateHistory: HistoryTravel<StateHistory>
+  boneStateHistory: HistoryTravel<StateHistory>
+  interestStateHistory: HistoryTravel<StateHistory>
 }> = ({
   scanId,
   image,
@@ -26,7 +28,9 @@ export const CurrentImage: FC<{
   compositionImage,
   isFullBody,
   showMask,
-  stateHistory,
+  viewStateHistory,
+  boneStateHistory,
+  interestStateHistory,
 }) => {
   const analysisFunctions = useAtomValue(SettingFunctionAtom)
 
@@ -47,7 +51,9 @@ export const CurrentImage: FC<{
                 tileAffine={tileAffine}
                 refreshConcern={0}
                 tileEnableOptions={tileEnableOptions}
-                stateHistory={stateHistory}
+                viewStateHistory={viewStateHistory}
+                boneStateHistory={boneStateHistory}
+                interestStateHistory={interestStateHistory}
               />
             </div>
             <div className={style.child}>
@@ -57,7 +63,9 @@ export const CurrentImage: FC<{
                 tileAffine={tileAffine}
                 refreshConcern={0}
                 tileEnableOptions={{ ...tileEnableOptions, composition: true }}
-                stateHistory={stateHistory}
+                viewStateHistory={viewStateHistory}
+                boneStateHistory={boneStateHistory}
+                interestStateHistory={interestStateHistory}
               />
             </div>
           </>
@@ -68,7 +76,9 @@ export const CurrentImage: FC<{
             tileAffine={tileAffine}
             refreshConcern={0}
             tileEnableOptions={tileEnableOptions}
-            stateHistory={stateHistory}
+            viewStateHistory={viewStateHistory}
+            boneStateHistory={boneStateHistory}
+            interestStateHistory={interestStateHistory}
           />
         )}
       </div>

@@ -74,14 +74,18 @@ const CurrentView: FC<{
   compositionImage: ImageState | undefined
   isFullBody: boolean
   showMask: boolean
-  stateHistory: HistoryTravel<StateHistory>
+  viewStateHistory: HistoryTravel<StateHistory>
+  boneStateHistory: HistoryTravel<StateHistory>
+  interestStateHistory: HistoryTravel<StateHistory>
 }> = ({
   scanId,
   image,
   isFullBody,
   compositionImage,
   showMask,
-  stateHistory,
+  viewStateHistory,
+  boneStateHistory,
+  interestStateHistory,
 }) => {
   // const image = useMemo(() => images[scanId], [images, scanId])
   const tileAffine = useMemo(() => {
@@ -101,7 +105,9 @@ const CurrentView: FC<{
       compositionImage={compositionImage}
       isFullBody={isFullBody}
       showMask={showMask}
-      stateHistory={stateHistory}
+      viewStateHistory={viewStateHistory}
+      boneStateHistory={boneStateHistory}
+      interestStateHistory={interestStateHistory}
     />
   )
 }
@@ -442,7 +448,14 @@ export const Analysis: FC<{
   const [analysisOperatorId, setAnalysisOperatorId] = useState("")
   const setSettingFunction = useSetAtom(SettingFunctionAtom)
 
-  const stateHistory = useHistoryTravel<StateHistory>(undefined, 20)
+  // 图像查看调整
+  const viewStateHistory = useHistoryTravel<StateHistory>(undefined, 20)
+
+  // 骨骼区域调整
+  const boneStateHistory = useHistoryTravel<StateHistory>(undefined, 20)
+
+  // 感兴趣区调整
+  const interestStateHistory = useHistoryTravel<StateHistory>(undefined, 20)
 
   // 获取system设置
   useEffect(() => {
@@ -500,7 +513,9 @@ export const Analysis: FC<{
     return () => {
       setCurrentScanId("")
       reset()
-      stateHistory?.reset()
+      viewStateHistory?.reset()
+      boneStateHistory?.reset()
+      interestStateHistory?.reset()
     }
   }, [])
 
@@ -638,7 +653,9 @@ export const Analysis: FC<{
                       isFullBody={isFullBody}
                       compositionImage={images[s.scan.id + "composition"]}
                       showMask={showMask}
-                      stateHistory={stateHistory}
+                      viewStateHistory={viewStateHistory}
+                      boneStateHistory={boneStateHistory}
+                      interestStateHistory={interestStateHistory}
                     ></CurrentView>
                   </div>
                 )
@@ -659,7 +676,9 @@ export const Analysis: FC<{
               patientId={patientId}
               analysisOperatorId={analysisOperatorId}
               stepList={stepList as ScanStepItem[]}
-              stateHistory={stateHistory}
+              viewStateHistory={viewStateHistory}
+              boneStateHistory={boneStateHistory}
+              interestStateHistory={interestStateHistory}
             />
           </div>
         </div>
