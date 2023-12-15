@@ -24,7 +24,10 @@ export function updateClass<T extends { constructor: Function }>(
   return (source: T, update: Partial<T>) =>
     updateClassMaker(cons, source, update)
 }
-export function vec2ToFloat32(v: vec2[], toWorld3: (p: vec2) => vec3) {
+export function vec2ToStripFloat32Array(
+  v: vec2[],
+  toWorld3: (p: vec2) => vec3,
+) {
   const result: number[] = []
 
   const vs: vec2[] = []
@@ -44,6 +47,39 @@ export function vec2ToFloat32(v: vec2[], toWorld3: (p: vec2) => vec3) {
     result.push(s[2])
   })
 
+  const float32Result = new Float32Array(result)
+  return float32Result
+}
+
+export const vec2ToFloat32Array = (v: vec2[], toWorld3: (p: vec2) => vec3) => {
+  const result: number[] = []
+
+  v.forEach((x) => {
+    const s = toWorld3(x)
+    result.push(s[0])
+    result.push(s[1])
+    result.push(s[2])
+  })
+  const float32Result = new Float32Array(result)
+  return float32Result
+}
+
+export const vec2ToFloat32ArrayClip = (
+  v: vec2[],
+  toWorld3: (p: vec2) => vec3,
+  worldClip: mat4,
+) => {
+  const result: number[] = []
+
+  v.forEach((x) => {
+    const s = toWorld3(x)
+    vec3.transformMat4(s, s, worldClip)
+    console.log("s", s)
+    result.push(s[0])
+    result.push(s[1])
+    result.push(s[2])
+  })
+  console.log("result: ", result)
   const float32Result = new Float32Array(result)
   return float32Result
 }

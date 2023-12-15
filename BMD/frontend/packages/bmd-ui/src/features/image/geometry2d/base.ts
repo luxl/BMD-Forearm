@@ -15,6 +15,25 @@ export type GeneralZones = "move" | "scale" | "rotate" | "none"
 export const farPoint = vec2.fromValues(1000, 1000)
 export type BaseModel = Line | Point | Box
 
+export const isLine = (model: BaseModel) => model instanceof Line
+export const isPoint = (model: BaseModel) => model instanceof Point
+export const isBox = (model: BaseModel) =>
+  model instanceof (BoxCenterSize || BoxDiagonal || BoxLRTB)
+  
+export const baseModelType = (model: BaseModel) => {
+  return match(model)
+    .with(P.instanceOf(Line), () => "line")
+    .with(P.instanceOf(Point), () => "point")
+    .with(
+      P.union(
+        P.instanceOf(BoxCenterSize),
+        P.instanceOf(BoxDiagonal),
+        P.instanceOf(BoxLRTB),
+      ),
+      onBox,
+    )
+    .exhaustive()
+}
 export const isOnModel = (model: BaseModel) => {
   return match(model)
     .with(P.instanceOf(Line), onLine)

@@ -495,7 +495,6 @@ export const Analysis: FC<{
   }, [])
 
   // todo 待删除
-  console.log("result", scanAnalysisResult[currentScanId])
 
   useEffect(() => {
     return () => {
