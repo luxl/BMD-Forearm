@@ -16,7 +16,6 @@ import {
   SettingFunctionAtom,
   ValueState,
   resetAnalysisAtom,
-  IgnoredSpinesAtom,
 } from "@atoms/analysis/analysis-atom"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom.ts"
 import { ImageData, ProtocolType } from "@atoms/study/protocol-scan-atom"
@@ -121,7 +120,6 @@ const ListenAysState: FC<{
   const [Roi, setRoi] = useAtom(RoiAtom)
   const [Mask, setMask] = useAtom(MaskAtom)
   const [Result, setResult] = useAtom(ResultAtom)
-  const [ignoredSpines, setIgnoredSpines] = useAtom(IgnoredSpinesAtom)
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
   const currentAysState = useAtomValue(CurrentAysStateAtom)
@@ -260,7 +258,6 @@ const ListenAysState: FC<{
     )
     const r = x.subscribe({
       next: (v) => {
-        console.log("231", v)
         setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
         updateResultByAysState(currentScanId, v)
       },
@@ -309,10 +306,6 @@ const ListenAysState: FC<{
         setShowMask(false)
         initRoiMask(vv.ImageRoi, vv.ImageMask)
         setResult((prev) => pipe(prev, D.set(id, vv.AnalysisResult)))
-        // set 正位脊柱排除的区域值
-        if (vv.AnalysisResult?.Kind === "orthostatic-spine-result") {
-          setIgnoredSpines(vv.AnalysisResult.IgnoredSpines ?? [])
-        }
       })
       .with({ Kind: "full-ays-busy" }, (vv) => {
         message.loading({ key: "analysis", content: "正在分析中", duration: 0 })
@@ -335,10 +328,6 @@ const ListenAysState: FC<{
           initRoiMask(vv.ImageRoi, vv.ImageMask)
         }
         setResult((prev) => pipe(prev, D.set(id, vv.AnalysisResult)))
-        // set 正位脊柱排除的区域值
-        if (vv.AnalysisResult?.Kind === "orthostatic-spine-result") {
-          setIgnoredSpines(vv.AnalysisResult.IgnoredSpines ?? [])
-        }
         setShowMask(false)
       })
       .with(
@@ -443,7 +432,6 @@ export const Analysis: FC<{
   const setSettingFunction = useSetAtom(SettingFunctionAtom)
 
   const stateHistory = useHistoryTravel<StateHistory>(undefined, 20)
-
   // 获取system设置
   useEffect(() => {
     const getProtocolTemplate = async () => {
@@ -501,7 +489,6 @@ export const Analysis: FC<{
     return () => {
       setCurrentScanId("")
       reset()
-      stateHistory?.reset()
     }
   }, [])
 
@@ -521,7 +508,6 @@ export const Analysis: FC<{
           .then((img) => {
             try {
               const t = doubleEnergyImageToImageState(unpack(img))
-              console.log("t", t, img, unpack(img))
               setImages((prev) =>
                 pipe(
                   prev,
@@ -600,7 +586,7 @@ export const Analysis: FC<{
           <StudyInformation studyId={studyId} closeSpin={() => {}} />
           <div className={style.imageList}>
             <div className={style.theme}>影像列表</div>
-            <div className={style.step}>
+            <div className={csn(style.step, "step")}>
               <StepLine
                 stepList={stepList as ScanStepItem[]}
                 isShowStatus={false}
@@ -611,13 +597,13 @@ export const Analysis: FC<{
               />
             </div>
           </div>
-          <div className={style.params}>
+          {/* <div className={style.params}>
             <Params
               scan={scan as ScanItem}
               analysisOperatorId={analysisOperatorId}
               setAnalysisOperatorId={setAnalysisOperatorId}
             />
-          </div>
+          </div> */}
         </div>
         <div className={style.content}>
           <div className={csn(style.top, "flex a-center")}>

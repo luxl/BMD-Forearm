@@ -102,49 +102,49 @@ export const StudyInformation: FC<{
   const name = study?.protocols?.flatMap((v) => v.protocolName)
 
   return (
-    <div className={style.information}>
+    <div className={csn(style.information, "information")}>
       <div className={style.theme}>检查信息</div>
-      <div className={csn(style.info, "flex a-center wrap")}>
-        <div className={csn(style.item, "flex")}>
+      <div className={csn(style.info, "flex a-center wrap info")}>
+        <div className={csn(style.item, "flex c")}>
           <div className={style.title}>姓名</div>
           <div className={style.desc}>{patient?.name}</div>
         </div>
-        <div className={csn(style.item, "flex")}>
+        <div className={csn(style.item, "flex wrap item")}>
           <div className={style.title}>患者ID</div>
           <div className={csn(style.desc, "ellipsis")} title={patient?.id}>
             {patient?.id}
           </div>
         </div>
-        <div className={csn(style.item, "flex")}>
+        <div className={csn(style.item, "flex wrap item")}>
           <div className={style.title}>性别</div>
           <div className={style.desc}>
             {patient?.currentSex === "Male"
               ? "男"
               : patient?.currentSex === "Female"
-              ? "女"
-              : "其他"}
+                ? "女"
+                : "其他"}
           </div>
         </div>
-        <div className={csn(style.item, "flex")}>
+        <div className={csn(style.item, "flex wrap item")}>
           <div className={style.title}>年龄</div>
           <div className={style.desc}>{age}</div>
         </div>
-        <div className={csn(style.item, "flex")}>
+        <div className={csn(style.item, "flex wrap item")}>
           <div className={style.title}>身高</div>
           <div className={style.desc}>{patient?.currentHeight} （cm）</div>
         </div>
-        <div className={csn(style.item, "flex")}>
+        <div className={csn(style.item, "flex wrap item")}>
           <div className={style.title}>体重</div>
           <div className={style.desc}>{patient?.currentWeight} （kg）</div>
         </div>
       </div>
-      <div className={csn(style.risk, "flex")}>
+      <div className={csn(style.risk, "flex wrap risk")}>
         <div className={style.title}>风险因素</div>
-        <div className={csn(style.list, "flex wrap")}>
+        <div className={csn(style.list, "flex wrap list")}>
           {riskFactorList
             ? riskFactorList.map((v, i) => {
                 return (
-                  <div className={style.item} key={i}>
+                  <div className={csn(style.item, "item")} key={i}>
                     {v}
                   </div>
                 )
@@ -160,8 +160,8 @@ export const StudyInformation: FC<{
           )}
         </div>
       </div>
-      <div className={csn(style.info, style.check, "flex wrap")}>
-        <div className={csn(style.item, "flex")}>
+      <div className={csn(style.info, style.check, "flex wrap info")}>
+        <div className={csn(style.item, "flex item")}>
           <div className={style.title}>检查项目</div>
           <div
             className={csn(style.desc, "ellipsis")}
@@ -170,13 +170,13 @@ export const StudyInformation: FC<{
             {name}
           </div>
         </div>
-        <div className={csn(style.item, "flex")}>
+        <div className={csn(style.item, "flex item")}>
           <div className={style.title}>检查ID</div>
           <div className={csn(style.desc, "ellipsis")} title={study?.id}>
             {study?.id}
           </div>
         </div>
-        <div className={csn(style.item, "flex")}>
+        <div className={csn(style.item, "flex item")}>
           <div className={style.title}>检查时间</div>
           <div className={style.desc}>
             {study?.createdAt
@@ -184,7 +184,7 @@ export const StudyInformation: FC<{
               : ""}
           </div>
         </div>
-        <div className={csn(style.item, "flex")}>
+        <div className={csn(style.item, "flex item")}>
           <div className={style.title}>检查医师</div>
           <div className={style.desc}>{operator?.name}</div>
         </div>
