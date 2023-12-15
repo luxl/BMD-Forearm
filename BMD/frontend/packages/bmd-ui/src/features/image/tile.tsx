@@ -106,7 +106,11 @@ import {
 import { Tools2, editEntities$, onE } from "./interaction/edit"
 import { Entity2d, EntityName, EntityOperationMode } from "./tool/entity2d"
 import { toGeometry2 } from "./tool/geometry"
-import { vec2ToFloat32 } from "./geometry2d/utils"
+import {
+  vec2ToFloat32Array,
+  vec2ToFloat32ArrayClip,
+  vec2ToStripFloat32Array,
+} from "./geometry2d/utils"
 import { createContiuouseDrag, createSingleDrag } from "./geometry2d/drag"
 import {
   EntityRoi,
@@ -919,23 +923,19 @@ export const TileComponent = ({
           match([tileEnableOptions])
             .with([P.when((t) => t.fov)], () =>
               drag$.pipe(
-                tap((x) => console.log("xxxxx", x)),
                 withLatestFrom(
                   fov$,
                   // fov$.pipe(startWith(new Fov(new BoxLRTB(1, 100, 1, 100)))),
                 ),
                 scan(
                   (acc: { fov: Fov; zone: FovZone }, [cur, f]: [Drag, Fov]) => {
-                    console.log(acc, cur)
                     return match(cur.tag)
                       .with("mousedown", () => {
                         const zone = f.hotZone(cur.current)
-                        console.log("down", zone)
                         return { fov: f, zone }
                       })
                       .with("mousemove", () => {
                         const fov = acc.fov.editOnMove(acc.zone, cur)
-                        console.log("move", fov)
                         return { ...acc, fov }
                       })
                       .with(P.union("mouseup", "mouseleave"), () => {
@@ -1271,10 +1271,12 @@ export const TileComponent = ({
             tileEnableOptions.composition ? "shown" : operationMode,
             deltaFromClientToWorld(t, camera),
           )
+          const width = deltaFromClientToWorld(t, camera)(3)
+          const feather = deltaFromClientToWorld(t, camera)(1)
           // console.log("models: ", baseModels)
           baseModels.forEach((m) => {
             const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
-            const pArray = vec2ToFloat32(points, world2ToWorld3)
+            // const pArray = vec2ToStripFloat32Array(points, world2ToWorld3)
 
             // 高亮当前操作的model
             const isHighlight =
@@ -1282,31 +1284,57 @@ export const TileComponent = ({
               m.group?.includes(currZone) &&
               currZone !== "none"
 
-            const width = deltaFromClientToWorld(t, camera)(2.5)
-            const feather = deltaFromClientToWorld(t, camera)(1)
-
             const { points2, indices } = pointsToIndices(points, width, feather)
+            const vertices = vec2ToFloat32Array(
+              points2,
+              world2ToWorld3,
+              // world2Clip,
+            )
 
-            const vertices = vec2ToFloat32(points2, world2ToWorld3)
             // LinesDraw.draw(
             //   t,
             //   camera,
-            //   vertices,
-            //   indices,
+            //   vec2ToFloat32Array(ts2, world2ToWorld3),
+            //   is,
             //   m.color
             //     ? m.color
             //     : isHighlight
             //       ? vec4.fromValues(149, 222, 100, 1)
             //       : color,
-            //   // vec4.fromValues(255, 100, 100, 1),
             // )
+            // console.log("xxx", vec2ToFloat32Array(ts2, world2ToWorld3))
 
-            fovDraw.draw(
+            // points2.forEach((p) => {
+            //   const x = world2ToWorld3(p)
+            //   const y = vec3.transformMat4(vec3.create(), x, world2Clip)
+            //   console.log("xxxxx", x, y)
+            // })
+
+            LinesDraw.draw(
               t,
               camera,
-              pArray,
-              isHighlight ? vec4.fromValues(149, 222, 100, 1) : color,
+              vertices,
+              indices,
+              m.color
+                ? m.color
+                : isHighlight
+                  ? vec4.fromValues(149, 222, 100, 1)
+                  : color,
             )
+
+            // fovDraw.draw(
+            //   t,
+            //   camera,
+            //   vec2ToFloat32(ts2, world2ToWorld3),
+            //   isHighlight ? vec4.fromValues(149, 222, 100, 1) : color,
+            // )
+
+            // fovDraw.draw(
+            //   t,
+            //   camera,
+            //   pArray,
+            //   isHighlight ? vec4.fromValues(149, 222, 100, 1) : color,
+            // )
 
             // .forEach((m) => {
             //   const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)

@@ -102,12 +102,12 @@ export class RoiFullBody extends Entity2d {
     const y2 = y0 + 1.5 * h
     const y3 = y2 + 2 * h
 
-    let x0Left = 0
+    let x0Left = this.base.vertices[7][0]
     let x1Left = 0
     let x2Left = 0
     let x3Left = 0
 
-    let x0Right = 0
+    let x0Right = this.base.vertices[11][0]
     let x1Right = 0
     let x2Right = 0
     let x3Right = 0
@@ -343,7 +343,6 @@ export class RoiFullBody extends Entity2d {
     const rotateModels: BaseModelResult[] = []
     const shownModels: BaseModelResult[] = []
 
-    console.log(fixedSize(generalPointSize), fixedSize(generalLineWidth))
     const toMovePoint12 = (
       zone: string,
       point1: vec2,
@@ -575,7 +574,10 @@ export class RoiFullBody extends Entity2d {
       })
       .with("upperFemur", () => {
         return update(this.base.upperFemur)(yFollow(current))((p: vec2) => {
-          const yMin = this.base.vertices[0][1]
+          const yMin = Math.max(
+            this.base.vertices[5][1],
+            this.base.vertices[6][1],
+          )
           const yMax = this.base.vertices[13][1]
           return vec2.fromValues(p[0], inRange([yMin, yMax])(p[1]))
         })
