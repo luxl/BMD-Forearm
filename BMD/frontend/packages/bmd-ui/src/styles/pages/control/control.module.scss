@@ -2,236 +2,27 @@
 .main {
   position: relative;
   height: calc(100vh - 9.6rem);
-  color: rgba(0, 0, 0, 0.9);
   background: #f3f3f3;
+  color: rgba(0, 0, 0, 0.9);
   font-size: 1.6rem;
-  padding: 2.4rem;
-  width: 100%;
   .left {
-    flex: 1;
+    width: 28rem;
     height: 100%;
-  }
-  .right {
-    width: 36rem;
-    margin-left: 2.4rem;
     background: white;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    font-size: 1.6rem;
   }
   .content {
-    width: 100%;
     flex: 1;
-    margin-bottom: 2.4rem;
-  }
-  .bottom {
-    width: 100%;
-    height: 21.6rem;
-    background: white;
+    height: calc(100% - 4.8rem);
+    margin: 2.4rem;
     border-radius: 6px;
   }
-}
-.controlInfo {
-  padding: 4.6rem 1.6rem;
-  height: 100%;
-  background: white;
-  border-radius: 6px;
-  .item {
-    width: calc(50% - 1.2rem);
-    height: 100%;
-    margin-right: 2.4rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    &:last-child {
-      margin-right: 0;
-    }
-    .img {
-      width: calc(100% - 36.4rem);
-      flex: 1;
-      background: #f3f3f3;
-    }
-    .title {
-      margin-top: 1.6rem;
-      font-size: 2rem;
-      font-weight: 600;
-      color: rgba(0, 0, 0, 0.9);
-    }
-  }
-}
-.controlFiring {
-  height: 100%;
-  .top {
-    padding: 3.2rem;
-    background: white;
-    border-radius: 6px;
-    margin-bottom: 2.4rem;
-    width: 100%;
-    justify-content: center;
-    .item {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      color: rgba(0, 0, 0, 0.4);
-      flex: 1;
-      &:last-child {
-        width: 16rem;
-        flex: inherit;
-      }
-      & > div {
-        width: 100%;
-      }
-      .title {
-        font-size: 2rem;
-        font-weight: 600;
-        line-height: 2.8rem;
-        margin-top: 1.6rem;
-        width: 16rem;
-        text-align: center;
-      }
-      .icon {
-        width: calc(100% - 16rem);
-        height: 1px;
-        background: #dcdcdc;
-        margin: 1.6rem 2.2rem 1.6rem 1.6rem;
-        position: relative;
-        svg {
-          position: absolute;
-          right: -11px;
-          top: -7.6px;
-          z-index: 1;
-          color: #dcdcdc;
-        }
-      }
-      &.finished {
-        color: rgba(0, 0, 0, 0.9);
-        .icon {
-          background: $green;
-          svg {
-            fill: $green;
-          }
-        }
-      }
-      &.active {
-        color: $green;
-        .icon {
-          svg {
-            color: #dcdcdc;
-          }
-        }
-      }
-      &:last-child {
-        .icon {
-          display: none;
-        }
-      }
-    }
-  }
-  .bottom {
-    flex: 1;
-    padding: 1.6rem;
-  }
   :global {
-    .ant-table-wrapper .ant-table-thead > tr > th {
-      background: transparent;
-      color: rgba(0, 0, 0, 0.4);
-      font-weight: 400;
+    .ant-menu {
+      font-size: 1.6rem;
     }
-    .ant-table-wrapper
-      .ant-table-thead
-      > tr
-      > th:not(:last-child):not(.ant-table-selection-column):not(
-        .ant-table-row-expand-icon-cell
-      ):not([colspan])::before {
-      background: transparent;
-    }
-    .ant-progress.ant-progress-status-success
-      .ant-progress-inner:not(.ant-progress-circle-gradient)
-      .ant-progress-circle-path {
-      stroke: $green !important;
-    }
-    .ant-progress-status-success .ant-progress-text {
-      color: $green;
-    }
-  }
-}
-.controlProcess {
-  position: relative;
-  padding: 2.4rem;
-  .systemDesc {
-    height: 10.4rem;
-    .processIcon {
-      svg {
-        width: 10.4rem;
-        height: 10.4rem;
-      }
-      margin-right: 3.2rem;
-      color: $green;
-      &.question {
-        color: $error;
-      }
-      &.warning {
-        color: $warning;
-      }
-    }
-    .title {
-      font-weight: 600;
-    }
-    :global {
-      .ant-progress-inner {
-        width: 10.4rem !important;
-        height: 10.4rem !important;
-      }
-    }
-  }
-  .process {
-    height: 10.4rem;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    :global {
-      .ant-progress-outer {
-        width: 100% !important;
-      }
-    }
-  }
-  .btns {
-    margin-top: 2.4rem;
-    .btn {
-      margin-left: 1.6rem;
-      &.cancel {
-        background: #e7e7e7;
-        box-shadow: 0 2px 0 #e7e7e7;
-        color: rgba(0, 0, 0, 0.9);
-      }
-    }
-  }
-  :global {
-    .ant-progress.ant-progress-status-success .ant-progress-bg {
-      background: $green !important;
-    }
-    .ant-progress.ant-progress-status-success .ant-progress-text {
-      color: $green;
-    }
-  }
-}
-.modal {
-  .modalBox {
-    .icon {
-      margin-bottom: 2.4rem;
-      color: rgba(0, 0, 0, 0.6);
-      svg {
-        width: 5.6rem;
-        height: 5.6rem;
-      }
-    }
-    .title {
-      font-size: 2rem;
-      font-weight: 600;
-      margin-bottom: 3.2rem;
+    .ant-menu .ant-menu-submenu-title .ant-menu-item-icon {
+      font-size: 1.6rem;
     }
   }
 }

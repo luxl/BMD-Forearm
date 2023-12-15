@@ -1,37 +1,42 @@
-import { FC, useEffect } from "react"
+import { TeamOutlined } from "@ant-design/icons"
+import { resetScanAtom } from "@atoms/system/system-atom"
+import { Acquisition } from "@features/control/acquisition"
+import { getItem } from "@pages/system/system"
 import style from "@styles/pages/control/control.module.scss"
+import { Menu, MenuProps } from "antd"
 import csn from "classnames"
-import { ControlInfo } from "@features/control/info"
-import { ControlProcess } from "@features/control/process"
-import { ControlStatusAtom, CurrentControlItemAtom, TimerListAtom, resetControlAtom } from "@atoms/control/control-atom"
-import { useAtom, useSetAtom } from "jotai"
+import { useSetAtom } from "jotai"
+import { FC, useEffect, useState } from "react"
+import { P, match } from "ts-pattern"
+import { useLocation } from "wouter"
 
 export const Control: FC<{}> = () => {
-  const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
-  const reset = useSetAtom(resetControlAtom)
-  const [currentItem, setCurrentItem] = useAtom(CurrentControlItemAtom)
-  const [timerList, setTimerList] = useAtom(TimerListAtom)
+  const [selectedKeys, setSelectedKeys] = useState("acquisition")
 
-  useEffect(() => {
-    return () => {
-      reset()
-      setCurrentItem("")
-      setControlStatus("init")
-      timerList.map(v => clearInterval(v))
-    }
-  }, [])
-
-  return <div className={csn(style.main, "flex j-between")}>
-    <div className={csn(style.left, "flex column a-center j-between")}>
+  return (
+    <div className={csn(style.main, "flex a-center")}>
+      <div className={style.left}>
+        <Menu
+          className={style.menu}
+          onClick={(e) => {
+            setSelectedKeys(e.key)
+          }}
+          defaultOpenKeys={["allegation"]}
+          selectedKeys={[selectedKeys]}
+          mode="inline"
+          items={items}
+        />
+      </div>
       <div className={style.content}>
-        <ControlInfo />
-      </div>
-      <div className={style.bottom}>
-        <ControlProcess />
+        <Acquisition selectedKeys={selectedKeys} />
       </div>
     </div>
-    <div className={controlStatus === "init" ? "hidden" : style.right}>
-      这里是图片
-    </div>
-  </div>
+  )
 }
+
+const items: MenuProps["items"] = [
+  getItem("指控", "allegation", <TeamOutlined />, [
+    getItem("图像采集", "acquisition"),
+    getItem("质控测量", "measurement"),
+  ]),
+]

@@ -32,6 +32,10 @@ import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
 import { useLocation } from "wouter"
+import { v4 as uuidv4 } from "uuid"
+import { ProtocolTemplateIdMap } from "@atoms/study/protocol-scan-atom"
+import { OperatorAtom } from "@atoms/user-atom"
+import { protocolApiClient } from "@api/protocol-api"
 
 type DataType = StudyItem & {
   key: string
@@ -50,6 +54,7 @@ export const PatientRecords: FC<{}> = () => {
   const [openDetail, setOpenDetail] = useState(false)
   const [studyIds, setStudyIds] = useState({ studyId: "", protocolId: "" })
   const refresh = useAtomValue(RefreshImageManagementPageAtom)
+  const [operator, setOperator] = useAtom(OperatorAtom)
 
   const getStudyList = async (page = 1, size = 10) => {
     message.loading({
@@ -437,11 +442,43 @@ export const PatientRecords: FC<{}> = () => {
                   if (v.url) {
                     match(v.url)
                       .with("/inspect", () => {
-                        const path =
-                          v.url +
-                          "/create-patient/" +
-                          selectedPatientIds?.patient_id
-                        setLocation(path)
+                        const studyId = uuidv4()
+                        const patientId = selectedPatientIds?.patient_id
+                        const protocolId = ProtocolTemplateIdMap["Forearm"]
+                        if (!operator?.id) return message.info("请选择医师")
+                        if (!patientId) return message.info("请选择患者")
+                        const addStudy = async () => {
+                          return await studyApiClient.addStudyInspect({
+                            id: studyId,
+                            operatorId: operator.id,
+                            patientId,
+                          })
+                        }
+                        addStudy()
+                          .then(async () => {
+                            await protocolApiClient
+                              .bindProtocolAndStudy(undefined, {
+                                params: { id: studyId, protocolId },
+                              })
+                              .then((p) => {
+                                setLocation(
+                                  "/inspect/patient/" +
+                                    patientId +
+                                    "/study/" +
+                                    studyId +
+                                    "/protocol/" +
+                                    p.id,
+                                )
+                              })
+                              .catch((err) => {
+                                console.log(err.message)
+                                message.error("绑定失败：" + err.message)
+                              })
+                          })
+                          .catch((err) => {
+                            console.log(err.message)
+                            message.error("绑定检查失败：" + err.message)
+                          })
                       })
                       .with("/analysis", () => {
                         const path =
