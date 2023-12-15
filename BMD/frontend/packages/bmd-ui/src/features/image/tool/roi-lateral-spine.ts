@@ -1,8 +1,13 @@
 import { mat3, vec2, vec4 } from "gl-matrix"
 import { P, match } from "ts-pattern"
-import { Point } from "../geometry2d/point"
+import { generalPointSize, Point } from "../geometry2d/point"
 import { Line } from "../geometry2d/line"
-import { BaseModel, GeneralZones, getPointRotation } from "../geometry2d/base"
+import {
+  BaseModel,
+  GeneralZones,
+  getPoint,
+  getPointRotation,
+} from "../geometry2d/base"
 import { updateClass } from "../geometry2d/utils"
 import { Drag } from "../geometry2d/drag"
 import {
@@ -53,7 +58,10 @@ export class RoiLateralSpine extends Entity2d {
   gravitPoint() {
     return vec2.create()
   }
-  baseModels(mode: EntityOperationMode): {
+  baseModels(
+    mode: EntityOperationMode,
+    fixedSize: (s: number) => number = (s) => s,
+  ): {
     model: BaseModel
     zone: RoiLateralSpineZone
     isHiden?: boolean
@@ -64,7 +72,7 @@ export class RoiLateralSpine extends Entity2d {
       .map((currBox, index) => boxPoints(currBox))
       .flatMap((item, pIndex) => {
         return item.map((elm, idx) => ({
-          model: new Point(elm),
+          model: getPoint(elm, fixedSize(generalPointSize)),
           zone: `scaleBox${pIndex}_point${idx}`,
           isHiden,
         }))
@@ -86,22 +94,14 @@ export class RoiLateralSpine extends Entity2d {
       .map((currBox, index) => boxPoints(currBox))
       .flatMap((item, pIndex) => {
         return item.map((elm, idx) => ({
-          model: getPointRotation(elm),
+          model: getPointRotation(elm, elm, fixedSize(generalPointSize)),
           zone: `rotateBox${pIndex}_point${idx}`,
           isHiden,
         }))
       })
 
     const rotateModels: BaseModelResult[] = [...rotateBoxes]
-    const moveModels: BaseModelResult[] = [
-      // {
-      //   model: new Point(boxToCenterSize(this.base.boxes[0]!)?.center),
-      //   zone: "move",
-      //   isHiden: false,
-      // },
-      ...points,
-      ...moveBoxes,
-    ]
+    const moveModels: BaseModelResult[] = [...points, ...moveBoxes]
     const shownModels: BaseModelResult[] = []
     return match(mode)
       .with("general", () => [...rotateModels, ...moveModels])
