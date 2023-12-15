@@ -18,7 +18,7 @@ import {
 } from "@atoms/viewing/view-template-atoms"
 import { RadonCamera, SampleCamera } from "@chongming/imagew/dist/camera"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { D, O, pipe } from "@mobily/ts-belt"
 import { initialSampleCamera } from "./camera-affine"
 import {
@@ -1168,6 +1168,7 @@ export const TileComponent = ({
           )
           const width = deltaFromClientToWorld(t, camera)(3)
           const feather = deltaFromClientToWorld(t, camera)(1)
+          console.log(width, feather)
           // console.log("models: ", baseModels)
           baseModels.forEach((m) => {
             const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
@@ -1230,34 +1231,39 @@ export const TileComponent = ({
     tools2,
   ])
 
-  const cursor = match(mouseEmpowerment)
-    .with("update", () => {
-      return match(mouseOnHotzone)
+  const cursor = useCallback(
+    () =>
+      match(mouseEmpowerment)
+        .with("update", () => {
+          return match(mouseOnHotzone)
+            .with(
+              P.when((s) => s.toLowerCase().includes("point")),
+              () => {
+                return `url("/src/assets/icons/analysis/scale.svg") 10 10, default`
+              },
+            )
+            .with("none", () => "auto")
+            .otherwise(
+              () =>
+                `url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default`,
+            )
+        })
+        .with("rotate", () => {
+          return mouseOnHotzone.toLowerCase().includes("rotate")
+            ? 'url("/src/assets/icons/analysis/rotate.svg") 10 10, default'
+            : "auto"
+        })
         .with(
-          P.when((s) => s.toLowerCase().includes("point")),
-          () => {
-            return `url("/src/assets/icons/analysis/scale.svg") 10 10, default`
-          },
+          "scale",
+          () => `url("/src/assets/icons/analysis/scale.svg") 10 10, default`,
         )
-        .with("none", () => "auto")
-        .otherwise(
+        .with(
+          "move",
           () => `url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default`,
         )
-    })
-    .with("rotate", () => {
-      return mouseOnHotzone.toLowerCase().includes("rotate")
-        ? 'url("/src/assets/icons/analysis/rotate.svg") 10 10, default'
-        : "auto"
-    })
-    .with(
-      "scale",
-      () => `url("/src/assets/icons/analysis/scale.svg") 10 10, default`,
-    )
-    .with(
-      "move",
-      () => `url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default`,
-    )
-    .otherwise(() => "auto")
+        .otherwise(() => "auto"),
+    [mouseOnHotzone, mouseEmpowerment],
+  )
 
   return (
     <div
@@ -1265,7 +1271,7 @@ export const TileComponent = ({
       style={{
         position: "relative",
         height: "100%",
-        cursor,
+        cursor: cursor(),
       }}
       ref={ref}
       onClick={() => {
@@ -1368,3 +1374,4 @@ const deltaFromClientToWorld =
     const deltaWorld = vec3.distance(startWorld, endWorld)
     return deltaWorld
   }
+
