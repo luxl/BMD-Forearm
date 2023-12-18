@@ -1,4 +1,5 @@
-﻿using BMD.Controllers.Protocol;
+﻿using BMD.Activation;
+using BMD.Controllers.Protocol;
 using BMD.Controllers.Scan;
 using BMD.Controllers.Tool;
 using Database.Tools;
@@ -72,6 +73,7 @@ public class StudyController : ControllerBase
         }
     }
 
+    [ActivationAuthorization]
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpStudy))]
     public async Task<IActionResult> AddStudy([FromBody] HttpStudy httpStudy, CancellationToken cancel)
@@ -106,6 +108,7 @@ public class StudyController : ControllerBase
         return Ok(result);
     }
 
+    [ActivationAuthorization]
     [HttpPost("{id}/add/protocol/{index}")]
     public async Task<IActionResult> AddProtocolToStudy([FromRoute] Guid id, [FromRoute] int index, [FromBody] HttpHQLProtocol httpHqlProtocol, CancellationToken cancel)
     {
@@ -122,6 +125,7 @@ public class StudyController : ControllerBase
         return Ok();
     }
 
+    [ActivationAuthorization]
     [HttpPost("{id}/copy/protocol/{protocolId}/{index}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ProtocolSchema.Protocol))]
     public async Task<IActionResult> CopyProtocolToStudy([FromRoute] Guid id, [FromRoute] int index, [FromRoute] Guid protocolId, CancellationToken cancel)
@@ -142,6 +146,7 @@ public class StudyController : ControllerBase
         return Ok(copy);
     }
 
+    [ActivationAuthorization]
     [HttpPost("{id}/copy/protocol/{protocolId}/last")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ProtocolSchema.Protocol))]
     public async Task<IActionResult> CopyProtocolToStudyLast([FromRoute] Guid id, [FromRoute] Guid protocolId, CancellationToken cancel)
@@ -162,6 +167,7 @@ public class StudyController : ControllerBase
         return Ok(copy);
     }
 
+    [ActivationAuthorization]
     [HttpPut]
     public async Task<IActionResult> UpdateStudy([FromBody] HttpStudy httpStudy, CancellationToken cancel)
     {
@@ -183,6 +189,7 @@ public class StudyController : ControllerBase
         return Ok();
     }
 
+    [ActivationAuthorization]
     [HttpPut("{id}/cancel")]
     public async Task<IActionResult> CancelStudy([FromRoute] Guid id, CancellationToken cancel)
     {
@@ -205,6 +212,7 @@ public class StudyController : ControllerBase
         public bool IsDeleted { get; init; }
     }
 
+    [ActivationAuthorization]
     [HttpPut("{id}/end")]
     public async Task<StudyEndResult?> EndStudy([FromRoute] Guid id, CancellationToken cancel)
     {
@@ -234,7 +242,7 @@ public class StudyController : ControllerBase
                     IsDeleted = true
                 };
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 await trans.DisposeAsync();
                 throw;
@@ -255,6 +263,8 @@ public class StudyController : ControllerBase
             IsDeleted = false
         };
     }
+
+    [ActivationAuthorization]
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteStudy([FromRoute] Guid id, CancellationToken cancel)

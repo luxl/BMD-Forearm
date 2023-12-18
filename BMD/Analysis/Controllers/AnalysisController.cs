@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using BMD.Activation;
 using BMD.Analysis.AnalysisType;
 using BMD.Image;
 using BMD.Recon;
@@ -6,6 +7,7 @@ using DataModel;
 using LinqToDB;
 using MessagePack;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.FSharp.Core;
 using Newtonsoft.Json;
 using Parquet.Rows;
 using Storage;
@@ -166,8 +168,9 @@ public class AnalysisController: ControllerBase
         // return null if both not found
         await MessagePackSerializer.SerializeAsync(typeof(IAnalysisState), Response.Body, null,MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
     }
-    
+
     // 开始全部分析
+    [ActivationAuthorization]
     [HttpPost("{analysisId:guid}/patient/{patientId:guid}/study/{studyId:guid}/scan/{scanId:guid}/{scanType}/full")]
     public async Task<bool> StartFullAnalysis(Guid patientId, Guid studyId, Guid scanId, Guid analysisId, string scanType, CancellationToken token)
     {
@@ -179,8 +182,9 @@ public class AnalysisController: ControllerBase
         var req = await GetFullAysByScan(patientId, studyId, scanId, analysisId, scanType, aysReq, token);
         return await _analysisScheduler.StartAnalysis(req);
     }
-    
+
     // 开始roi分析
+    [ActivationAuthorization]
     [HttpPost("{analysisId:guid}/patient/{patientId:guid}/study/{studyId:guid}/scan/{scanId:guid}/{scanType}/roi")]
     public async Task<bool> StartRoiAnalysis(Guid patientId, Guid studyId, Guid scanId, Guid analysisId, string scanType, CancellationToken token)
     {
@@ -191,8 +195,9 @@ public class AnalysisController: ControllerBase
         var req = await GetRoiReqByScan(patientId, studyId, scanId, analysisId, scanType, aysReq, token);
         return await _analysisScheduler.StartAnalysis(req);
     }
-    
+
     // 开始bmd参数分析, using signalR may be a better choice
+    [ActivationAuthorization]
     [HttpPost("{analysisId:guid}/patient/{patientId:guid}/study/{studyId:guid}/scan/{scanType}/{scanId:guid}/param")]
     public async Task<bool> StartParamAnalysis(Guid patientId, Guid studyId, Guid scanId, Guid analysisId, string scanType, CancellationToken token)
     {
@@ -210,14 +215,16 @@ public class AnalysisController: ControllerBase
         return await _analysisScheduler.StartAnalysis(req);
     }
 
+    [ActivationAuthorization]
     [HttpPost("fracture-risk")]
     public async Task<FractureProbability> TenYearFractureAnalysis(FractureAysConfig config)
     {
         return await _tenYearFractureAnalysis.CalcFractureProbability(config);
     }
-    
+
     // 保存分析结果(update or insert db, not insert, at most one analysis per scan),
     // RequestBody中的参数 mask(可能为空), roi, analysis-result
+    [ActivationAuthorization]
     [HttpPost("{analysisId:guid}/scan/{scanId:guid}/operator/{operatorId:guid}/save")]
     public async Task SaveAnalysisResult(Guid analysisId, Guid scanId, Guid operatorId, CancellationToken token)
     {
@@ -307,7 +314,7 @@ public class AnalysisController: ControllerBase
                 // upload mask, mask image id equals mask id
                 var hs = MemoryMarshal.Cast<short, byte>(saveReq.ImageMask.Data.AsSpan()).ToArray();
                 await localStorage.SubTodayDateDirectory().SubDirectory("image").Storage.Image.Save.SaveImageAsync(new(
-                    imageMeta: new IStorage.Image.ImageMeta(maskImage, maskAffine, maskShape),
+                    imageMeta: new IStorage.Image.ImageMeta(maskImage, maskAffine, maskShape, null),
                     imageBlobParameters: new(
                         dataStream: new MemoryStream(hs),
                         blob: new(
@@ -391,8 +398,9 @@ public class AnalysisController: ControllerBase
         }
 
     }
-    
+
     // 结束分析
+    [ActivationAuthorization]
     [HttpPost("{analysisId:guid}/scan/{scanId:guid}/finish")]
     public async Task EndAnalysis(Guid scanId, Guid analysisId, CancellationToken token)
     {

@@ -62,6 +62,7 @@ module IStorage =
             Image : ImageSchema.Image
             Affine : ImageSchema.ImageAffine
             Shape : ImageSchema.ImageShape
+            Scale : ImageSchema.ImageScale
         }
 
         type ImageBlobMeta = {

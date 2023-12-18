@@ -13,12 +13,13 @@ namespace DataModel
             ImageSchema.Image image,
             ImageSchema.ImageAffine imageAffine,
             ImageSchema.ImageShape imageShape,
+            ImageSchema.ImageScale scale,
             IDataContext db,
             CancellationToken cancel = default
         )
         {
             await blob.InsertToDbAsync(db, cancel);
-            await image.InsertImageToDbAsync(imageAffine, imageShape, db, cancel);
+            await image.InsertImageToDbAsync(imageAffine, imageShape, scale, db, cancel);
         }
 
         #endregion

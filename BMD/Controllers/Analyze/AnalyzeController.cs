@@ -1,4 +1,5 @@
-﻿using BMD.Controllers.Tool;
+﻿using BMD.Activation;
+using BMD.Controllers.Tool;
 using Database.Tools;
 using DataModel;
 using LinqToDB;
@@ -70,6 +71,7 @@ public class AnalyzeController : ControllerBase
         return Ok(res);
     }
 
+    [ActivationAuthorization]
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpAnalyze))]
     public async Task<IActionResult> AddAnalyze([FromBody] AnalysisSchema.Analysis analysis, CancellationToken cancel)
@@ -83,6 +85,7 @@ public class AnalyzeController : ControllerBase
         return Ok(analysis.ToHttpAnalyze(ap.ToHttpAnalyzeProcess(p), null));
     }
 
+    [ActivationAuthorization]
     [HttpPut]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> UpdateAnalyze([FromBody] AnalysisSchema.Analysis analysis, CancellationToken cancel)
@@ -100,7 +103,8 @@ public class AnalyzeController : ControllerBase
         await transaction.CommitAsync(cancel);
         return Ok();
     }
-    
+
+    [ActivationAuthorization]
     [HttpPut("{id}/cancel")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> CancelAnalyze([FromRoute] Guid id, CancellationToken cancel)
@@ -128,6 +132,7 @@ public class AnalyzeController : ControllerBase
         return Ok();
     }
 
+    [ActivationAuthorization]
     [HttpPut("{id}/end")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> EndAnalyze([FromRoute] Guid id, CancellationToken cancel)
@@ -154,6 +159,7 @@ public class AnalyzeController : ControllerBase
         return Ok();
     }
 
+    [ActivationAuthorization]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> DeleteAnalyze([FromRoute] Guid id, CancellationToken cancel)
@@ -172,6 +178,7 @@ public class AnalyzeController : ControllerBase
         return Ok();
     }
 
+    [ActivationAuthorization]
     [HttpPost("{id}/result")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> UploadAnalyzeResult([FromRoute] Guid id, [FromBody] string resultJson, CancellationToken cancel)
@@ -191,6 +198,7 @@ public class AnalyzeController : ControllerBase
 
         return Ok();
     }
+
 
     [HttpPut("{id}/result")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
@@ -217,6 +225,7 @@ public class AnalyzeController : ControllerBase
         return Ok();
     }
 
+    [ActivationAuthorization]
     [HttpDelete("{id}/result")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> DeleteAnalyzeResult([FromRoute] Guid id, CancellationToken cancel)

@@ -109,7 +109,7 @@ namespace DataModel
         public static Task<int> DeleteByIdAsync(this ITable<AnalysisResult> table, Guid analysisId, CancellationToken cancel = default)
             => table.Where(a => a.Id == analysisId).DeleteAsync(cancel);
         #endregion
-        
+
         #region Analysis
         public static Task<int> DeleteDbAsync(this Analysis analysis, IDataContext db, CancellationToken cancel = default)
             => db.DeleteAsync(analysis, token: cancel);
@@ -135,9 +135,9 @@ namespace DataModel
         public static async Task FullDeleteByAnalysisIdAsync(this ITable<Analysis> table, Guid analysisId, CancellationToken cancel = default)
         {
             await AnalysisDeleteRelatedAsync(analysisId, table.DataContext, cancel);
-            await table.DeleteByIdAsync(analysisId, cancel); 
+            await table.DeleteByIdAsync(analysisId, cancel);
         }
- 
+
         #endregion
         #endregion
     }
