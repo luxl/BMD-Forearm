@@ -325,6 +325,9 @@ const ListenAysState: FC<{
         setShowMask(true)
         initRoiMask(vv.ImageRoi, vv.ImageMask)
       })
+      .with({ Kind: "params-ays-busy" }, () => {
+        message.loading({ key: "analysis", content: "正在分析中", duration: 0 })
+      })
       .with({ Kind: "roi-ays-ok" }, (vv) => {
         if (Roi[id]?.EditState === "changed") {
           initRoiMask(vv.ImageRoi, vv.ImageMask, "updated")
@@ -374,8 +377,8 @@ const ListenAysState: FC<{
             submitParam()
           })
           .with("params-ays-ok", () => {
-            message.destroy("renal-analyzing")
-            message.success("提交分析成功")
+            message.destroy("analysis")
+            message.success("分析完成")
           })
           .otherwise(() => {})
       },
@@ -416,11 +419,11 @@ const ListenAysState: FC<{
     }
     setParam()
       .then(() => {
-        message.destroy("renal-analyzing")
+        message.destroy("analysis")
         message.success("提交分析成功")
       })
       .catch((err) => {
-        message.destroy("renal-analyzing")
+        message.destroy("analysis")
         message.error("提交分析失败")
         console.log(err)
       })
