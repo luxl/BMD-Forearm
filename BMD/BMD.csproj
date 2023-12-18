@@ -53,21 +53,25 @@
     <ItemGroup>
         <Content Remove="frontend\**" />
         <Content Remove="BMD-MainController\**" />
+        <Content Remove="Recon\Controller\**" />
     </ItemGroup>
 
     <ItemGroup>
       <None Remove="frontend\**" />
       <None Remove="BMD-MainController\**" />
+      <None Remove="Recon\Controller\**" />
     </ItemGroup>
 
     <ItemGroup>
       <Compile Remove="frontend\**" />
       <Compile Remove="BMD-MainController\**" />
+      <Compile Remove="Recon\Controller\**" />
     </ItemGroup>
 
     <ItemGroup>
       <EmbeddedResource Remove="frontend\**" />
       <EmbeddedResource Remove="BMD-MainController\**" />
+      <EmbeddedResource Remove="Recon\Controller\**" />
       <EmbeddedResource Include="Resources\FakeImages\**" />
       <EmbeddedResource Include="Resources\Cert\**" />
       <EmbeddedResource Include="frontend_ui_dist\**" />
@@ -104,10 +108,6 @@
       <ProjectReference Include="..\HQLCache\HQLCache.csproj" />
       <ProjectReference Include="..\HQLHttpLibrary\HQLHttpLibrary.fsproj" />
       <ProjectReference Include="..\Storage\Storage.fsproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="Recon\Controller\" />
     </ItemGroup>
 
 

@@ -1,9 +1,4 @@
 ﻿using FluentMigrator;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Database.Migrations._0._0._0._0._202310
 {
@@ -41,7 +36,7 @@ namespace Database.Migrations._0._0._0._0._202310
                 .Row(new { id = hisSettingId });
             Delete
                 .FromTable("setting")
-                .Row (new { id = hisSettingId });
+                .Row(new { id = hisSettingId });
             Delete
                 .Column("connection_string")
                 .FromTable("his_setting")

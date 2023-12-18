@@ -173,8 +173,9 @@ module LocalStorage =
                 let img = meta.Image
                 let affine = meta.Affine
                 let shape = meta.Shape
+                let scale = meta.Scale
 
-                do! img.InsertImageToDbAsync(affine,shape,readerEnv.DB,cancel.GetValueOrDefault())
+                do! img.InsertImageToDbAsync(affine,shape, scale, readerEnv.DB,cancel.GetValueOrDefault())
             }
             {
                 new Saver with
@@ -252,12 +253,14 @@ module LocalStorage =
                         let! img = imageContext.Images.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
                         let! affine = imageContext.ImageAffines.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
                         let! shape = imageContext.ImageShapes.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
-                        
+                        let! scale = imageContext.ImageScales.FindAsync(imgId, cancel.GetValueOrDefault())
+
                         let meta = 
                             {
                                 Image = img
                                 Affine = affine
                                 Shape = shape
+                                Scale = scale
                             }
 
                         let wrap : Wrapper = {
@@ -276,12 +279,14 @@ module LocalStorage =
                         let! img = imageContext.Images.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
                         let! affine = imageContext.ImageAffines.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
                         let! shape = imageContext.ImageShapes.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
-                        
+                        let! scale = imageContext.ImageScales.FindAsync(imgId, cancel.GetValueOrDefault())
+
                         let meta = 
                             {
                                 Image = img
                                 Affine = affine
                                 Shape = shape
+                                Scale = scale
                             }
 
                         let imgBlobMeta : ImageBlobMeta = {

@@ -1,9 +1,4 @@
 ﻿using FluentMigrator;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Database.Migrations._0._0._0._0._202311
 {
@@ -71,7 +66,7 @@ namespace Database.Migrations._0._0._0._0._202311
 
         public override void Up()
         {
-            foreach(var template in templates)
+            foreach (var template in templates)
             {
                 AddTemplate(template);
             }
@@ -80,7 +75,7 @@ namespace Database.Migrations._0._0._0._0._202311
         public override void Down()
         {
             foreach (var template in templates)
-            {                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       
+            {
                 DeleteTemplate(template);
             }
         }
