@@ -1,13 +1,14 @@
 import { mat3, vec2, vec4 } from "gl-matrix"
 import { P, match } from "ts-pattern"
-import { Point } from "../geometry2d/point"
-import { Line } from "../geometry2d/line"
+import { generalPointSize, Point } from "../geometry2d/point"
+import { generalLineWidth, Line } from "../geometry2d/line"
 import {
   BaseModel,
   GeneralZones,
   farPoint,
   getPointRotation,
   isOnModel,
+  getPoint,
 } from "../geometry2d/base"
 import { updateClass } from "../geometry2d/utils"
 import { Drag } from "../geometry2d/drag"
@@ -64,7 +65,10 @@ export class RoiHand extends Entity2d {
     return box.center
   }
 
-  baseModels(mode: EntityOperationMode): {
+  baseModels(
+    mode: EntityOperationMode,
+    fixedSize: (s: number) => number = (s) => s,
+  ): {
     model: BaseModel
     zone: RoiHandZone
     isHiden?: boolean
@@ -72,7 +76,7 @@ export class RoiHand extends Entity2d {
   }[] {
     const hidePoint = true
     const points = this.base.points.map((p, index) => ({
-      model: new Point(p),
+      model: getPoint(p, fixedSize(generalPointSize)),
       zone: `point${index + 1}`,
       isHiden: hidePoint,
     }))
@@ -80,7 +84,11 @@ export class RoiHand extends Entity2d {
       // const i = Math.min(index + 1, this.base.points.length - 1)
       const l = this.base.points.length
       const i = l - 1 === index ? 0 : index + 1
-      const line = new Line(p, this.base.points[i]!)
+      const line = new Line(
+        p,
+        this.base.points[i]!,
+        fixedSize(generalLineWidth),
+      )
       return {
         model: line,
         zone: `line${index + 1}to${i + 1}`,
@@ -100,11 +108,11 @@ export class RoiHand extends Entity2d {
       .with("general", () => [...rotateModels, ...moveModels])
       .with("move", () => [
         ...rotateModels.map((m) => ({ ...m, zone: "none" })),
-        ...moveModels,
+        ...moveModels.map((m) => ({ ...m, isHiden: false })),
       ])
       .with("rotate", () => [
-        ...rotateModels,
-        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+        ...rotateModels.map((m) => ({ ...m })),
+        ...moveModels.map((m) => ({ ...m, zone: "none", isHiden: false })),
       ])
       .with("shown", () => [
         ...shownModels,

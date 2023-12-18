@@ -42,19 +42,21 @@ import {
   mouseEmpowermentOnBrushMap,
 } from "@features/image/empowerment/empowerment"
 import { ScanStepItem } from "@features/inspect/scan-queue"
-import { A, AO, D, O, S, pipe } from "@mobily/ts-belt"
+import { A, AO, D, F, O, S, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/analysis/roi-tools.module.scss"
 import { Button, Popconfirm, Radio, Slider, message, Modal } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import React, { FC, useEffect, useMemo, useRef, useState } from "react"
-import { concat, concatAll, EMPTY, from, of, switchMap } from "rxjs"
+import { concat, concatAll, EMPTY, endWith, from, of, switchMap } from "rxjs"
 import { P, match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useLocation } from "wouter"
 import ExcludeRoi from "@features/analysis/excludeRoi.tsx"
 import { HistoryTravel, StateHistory } from "@pages/analysis/analysis"
 import { CameraRecordAtom } from "@atoms/study/protocol-scan-atom.ts"
+import { error } from "console"
+import { Params } from "./params"
 
 export const RoiTools: FC<{
   studyId: string
@@ -62,14 +64,18 @@ export const RoiTools: FC<{
   analysisOperatorId: string
   stepList: ScanStepItem[]
   showMask: boolean
-  stateHistory: HistoryTravel<StateHistory>
+  viewStateHistory: HistoryTravel<StateHistory>
+  boneStateHistory: HistoryTravel<StateHistory>
+  interestStateHistory: HistoryTravel<StateHistory>
 }> = ({
   studyId,
   patientId,
   analysisOperatorId,
   stepList,
   showMask,
-  stateHistory,
+  viewStateHistory,
+  boneStateHistory,
+  interestStateHistory,
 }) => {
   const [location, setLocation] = useLocation()
   const [mouseEmpowerment, setMouseEmpowerment] = useAtom(
@@ -105,6 +111,8 @@ export const RoiTools: FC<{
     Record<string, boolean>
   >(D.makeEmpty())
 
+  const [ignoredSpines, setIgnoredSpines] = useAtom(IgnoredSpinesAtom)
+
   useEffect(() => {
     pipe(
       protocolDetail,
@@ -133,7 +141,9 @@ export const RoiTools: FC<{
   // 完成后回调事件 （关于撤销-完成之后需清除的）
   const submitCallback = () => {
     // 清空撤销的stateHistory
-    stateHistory.reset()
+    viewStateHistory.reset()
+    boneStateHistory.reset()
+    interestStateHistory.reset()
     // 清空鼠标选择事件
     setMouseEmpowerment("default")
   }
@@ -471,6 +481,31 @@ export const RoiTools: FC<{
   }, [allMask[currentScanId]?.EditState, currentScanId])
 
   const onCancel = () => {
+    const ids = pipe(
+      stepList,
+      A.map((v) => v.id),
+    )
+    from(ids).subscribe({
+      next: (v) => {
+        if (O.isNone(v)) {
+          message.info("退出失败")
+        } else {
+          const end = async () => {
+            return await analysisApiClient.finishedAnalysis(undefined, {
+              params: {
+                analysisId: pipe(
+                  currentAysState,
+                  O.map((s) => s.AnalysisId),
+                  O.getWithDefault(uuid.NIL),
+                ),
+                scanId: v,
+              },
+            })
+          }
+          end().catch((err) => console.log(err))
+        }
+      },
+    })
     setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
     setLocation("/patient-list")
   }
@@ -535,12 +570,6 @@ export const RoiTools: FC<{
     currentRoi?.EditState,
   ])
 
-  useEffect(() => {
-    setMouseEmpowerment(
-      (_) => stateHistory.value?.mouseEmpowerment ?? "default",
-    )
-  }, [stateHistory.value])
-
   const getStatus = async () => {
     return await analysisApiClient.getStatus({
       responseType: "arraybuffer",
@@ -556,19 +585,25 @@ export const RoiTools: FC<{
           <ImageSetting
             mouseEmpowerment={mouseEmpowerment}
             setMouseEmpowerment={setMouseEmpowerment}
-            stateHistory={stateHistory}
+            viewStateHistory={viewStateHistory}
+            boneStateHistory={boneStateHistory}
+            interestStateHistory={interestStateHistory}
           />
           <BonesSetting
             setMouseEmpowerment={setMouseEmpowerment}
             brushSize={brushSize}
             setBrushSize={setBrushSize}
             mouseEmpowerment={mouseEmpowerment}
-            stateHistory={stateHistory}
+            viewStateHistory={viewStateHistory}
+            boneStateHistory={boneStateHistory}
+            interestStateHistory={interestStateHistory}
           />
           <InterestSetting
             mouseEmpowerment={mouseEmpowerment}
             setMouseEmpowerment={setMouseEmpowerment}
-            stateHistory={stateHistory}
+            viewStateHistory={viewStateHistory}
+            boneStateHistory={boneStateHistory}
+            interestStateHistory={interestStateHistory}
           />
         </div>
         <div className={csn(style.bottom, "flex a-center j-center")}>
@@ -589,8 +624,14 @@ export const RoiTools: FC<{
             disabled={mouseEmpowerment === "default"}
             className={style.btn}
             onClick={(e) => {
+              setUndoRedoState((x) => ({
+                state: "redo",
+                version: x.version + 1,
+              }))
+              viewStateHistory.go(-(viewStateHistory.backLength - 1))
+              boneStateHistory.go(-(boneStateHistory.backLength - 1))
+              interestStateHistory.go(-(interestStateHistory.backLength - 1))
               getStatus().then((res) => {
-                stateHistory.reset()
                 match(res)
                   .with(
                     {
@@ -607,7 +648,7 @@ export const RoiTools: FC<{
                             prev,
                             D.set(currentScanId, {
                               ImageRoi: result.ImageRoi,
-                              EditState: "init",
+                              EditState: currentRoi?.EditState,
                             }),
                           ),
                         )
@@ -617,10 +658,20 @@ export const RoiTools: FC<{
                             prev,
                             D.set(currentScanId, {
                               ImageMask: result.ImageMask,
-                              EditState: "init",
+                              EditState: currentMask?.EditState,
                             }),
                           ),
                         )
+
+                      // set 正位脊柱排除的区域值
+                      if (
+                        result.AnalysisResult?.Kind ===
+                        "orthostatic-spine-result"
+                      ) {
+                        setIgnoredSpines(
+                          result.AnalysisResult.IgnoredSpines ?? [],
+                        )
+                      }
                     },
                   )
                   .otherwise(() => {})
@@ -675,11 +726,15 @@ export const RoiTools: FC<{
 const ImageSetting = ({
   mouseEmpowerment,
   setMouseEmpowerment,
-  stateHistory,
+  viewStateHistory,
+  boneStateHistory,
+  interestStateHistory,
 }: {
   mouseEmpowerment: MouseEmpowerment
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
-  stateHistory: HistoryTravel<StateHistory>
+  viewStateHistory: HistoryTravel<StateHistory>
+  boneStateHistory: HistoryTravel<StateHistory>
+  interestStateHistory: HistoryTravel<StateHistory>
 }) => {
   const [isDrawRoi, setDrawRoi] = useAtom(IsDrawRoiAtom)
   const currentRoi = useAtomValue(CurrentRoiAtom)
@@ -687,6 +742,13 @@ const ImageSetting = ({
 
   const disabled =
     currentRoi?.EditState === "changed" || currentMask?.EditState === "changed"
+
+  useEffect(() => {
+    if (viewStateHistory.value?.mouseEmpowerment) {
+      setMouseEmpowerment((_) => viewStateHistory.value?.mouseEmpowerment!)
+    }
+  }, [viewStateHistory.value])
+
   return (
     <div
       className={csn(
@@ -704,8 +766,10 @@ const ImageSetting = ({
             mouseEmpowerment === "pointer" ? style.active : "",
           )}
           onClick={(e) => {
-            stateHistory.setValue({
-              ...stateHistory.value,
+            boneStateHistory.reset()
+            interestStateHistory.reset()
+            viewStateHistory.setValue({
+              ...viewStateHistory.value,
               mouseEmpowerment: "pointer",
             })
             setMouseEmpowerment((_) => "pointer")
@@ -720,8 +784,10 @@ const ImageSetting = ({
             mouseEmpowerment === "scale" ? style.active : "",
           )}
           onClick={(e) => {
-            stateHistory.setValue({
-              ...stateHistory.value,
+            boneStateHistory.reset()
+            interestStateHistory.reset()
+            viewStateHistory.setValue({
+              ...viewStateHistory.value,
               mouseEmpowerment: "scale",
             })
 
@@ -736,8 +802,10 @@ const ImageSetting = ({
             mouseEmpowerment === "move" ? style.active : "",
           )}
           onClick={(e) => {
-            stateHistory.setValue({
-              ...stateHistory.value,
+            boneStateHistory.reset()
+            interestStateHistory.reset()
+            viewStateHistory.setValue({
+              ...viewStateHistory.value,
               mouseEmpowerment: "move",
             })
             setMouseEmpowerment((_) => "move")
@@ -759,18 +827,27 @@ const BonesSetting = ({
   setBrushSize,
   brushSize,
   mouseEmpowerment,
-  stateHistory,
+  viewStateHistory,
+  boneStateHistory,
+  interestStateHistory,
 }: {
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
   setBrushSize: (u: (a: number) => number) => void
   brushSize: number
   mouseEmpowerment: MouseEmpowerment
-  stateHistory: HistoryTravel<StateHistory>
+  viewStateHistory: HistoryTravel<StateHistory>
+  boneStateHistory: HistoryTravel<StateHistory>
+  interestStateHistory: HistoryTravel<StateHistory>
 }) => {
   const currentRoi = useAtomValue(CurrentRoiAtom)
 
   const disabled = currentRoi?.EditState === "changed"
 
+  useEffect(() => {
+    if (boneStateHistory.value?.mouseEmpowerment) {
+      setMouseEmpowerment((_) => boneStateHistory.value?.mouseEmpowerment!)
+    }
+  }, [boneStateHistory.value])
   return (
     <div
       className={csn(
@@ -803,8 +880,10 @@ const BonesSetting = ({
           <Radio.Group
             className={style.radio}
             onChange={(e) => {
-              stateHistory.setValue({
-                ...stateHistory.value,
+              viewStateHistory.reset()
+              interestStateHistory.reset()
+              boneStateHistory.setValue({
+                ...boneStateHistory.value,
                 mouseEmpowerment: e.target.value,
               })
               setMouseEmpowerment((x) => e.target.value)
@@ -840,17 +919,27 @@ const BonesSetting = ({
 const InterestSetting = ({
   setMouseEmpowerment,
   mouseEmpowerment,
-  stateHistory,
+  viewStateHistory,
+  boneStateHistory,
+  interestStateHistory,
 }: {
   mouseEmpowerment: MouseEmpowerment
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
-  stateHistory: HistoryTravel<StateHistory>
+  viewStateHistory: HistoryTravel<StateHistory>
+  boneStateHistory: HistoryTravel<StateHistory>
+  interestStateHistory: HistoryTravel<StateHistory>
 }) => {
   const [currZone, setCurrZone] = useAtom(CurrentZone)
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const excludeRef = useRef<{ handleOpen: () => void }>(null)
   const currentMask = useAtomValue(CurrentMaskAtom)
   const disabled = currentMask?.EditState === "changed"
+
+  useEffect(() => {
+    if (interestStateHistory.value?.mouseEmpowerment) {
+      setMouseEmpowerment((_) => interestStateHistory.value?.mouseEmpowerment!)
+    }
+  }, [interestStateHistory.value])
   return (
     <div
       className={csn(
@@ -868,9 +957,11 @@ const InterestSetting = ({
             mouseEmpowerment === "update" ? style.active : "",
           )}
           onClick={(e) => {
+            viewStateHistory.reset()
+            boneStateHistory.reset()
             setCurrZone("")
-            stateHistory.setValue({
-              ...stateHistory.value,
+            interestStateHistory.setValue({
+              ...interestStateHistory.value,
               mouseEmpowerment: "update",
             })
             setMouseEmpowerment((x) => "update")
@@ -893,9 +984,11 @@ const InterestSetting = ({
               mouseEmpowerment === "rotate" ? style.active : "",
             )}
             onClick={(e) => {
+              viewStateHistory.reset()
+              boneStateHistory.reset()
               setCurrZone("")
-              stateHistory.setValue({
-                ...stateHistory.value,
+              interestStateHistory.setValue({
+                ...interestStateHistory.value,
                 mouseEmpowerment: "rotate",
               })
               setMouseEmpowerment((x) => "rotate")
@@ -913,10 +1006,13 @@ const InterestSetting = ({
                 mouseEmpowerment === "exclude" ? style.active : "",
               )}
               onClick={(e) => {
+                viewStateHistory.reset()
+                boneStateHistory.reset()
+
                 excludeRef.current?.handleOpen()
                 setCurrZone("")
-                stateHistory.setValue({
-                  ...stateHistory.value,
+                interestStateHistory.setValue({
+                  ...interestStateHistory.value,
                   mouseEmpowerment: "exclude",
                 })
                 setMouseEmpowerment((x) => "exclude")

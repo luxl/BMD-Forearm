@@ -1,7 +1,7 @@
 import { mat3, vec2, vec4 } from "gl-matrix"
 import { P, match } from "ts-pattern"
-import { Point } from "../geometry2d/point"
-import { Line } from "../geometry2d/line"
+import { generalPointSize, Point } from "../geometry2d/point"
+import { generalLineWidth, Line } from "../geometry2d/line"
 import { BaseModel, GeneralZones, getPointRotation } from "../geometry2d/base"
 import { updateClass } from "../geometry2d/utils"
 import { Drag } from "../geometry2d/drag"
@@ -34,7 +34,10 @@ export class RoiOrthostatic extends Entity2d {
   gravitPoint() {
     return vec2.create()
   }
-  baseModels(mode: EntityOperationMode): {
+  baseModels(
+    mode: EntityOperationMode,
+    fixedSize: (s: number) => number = (s) => s,
+  ): {
     model: BaseModel
     zone: RoiOrthostaticZone
     isHiden?: boolean
@@ -42,19 +45,27 @@ export class RoiOrthostatic extends Entity2d {
   }[] {
     const points = this.base.spines.flatMap((v, index) => {
       const point1 = {
-        model: new Point(v.point1),
+        model: getPointRotation(
+          v.point1,
+          v.point2,
+          fixedSize(generalPointSize),
+        ),
         zone: `rotatePoint${index * 2 + 1}`,
         isHiden: true,
       }
       const point2 = {
-        model: new Point(v.point2),
+        model: getPointRotation(
+          v.point2,
+          v.point1,
+          fixedSize(generalPointSize),
+        ),
         zone: `rotatePoint${index * 2 + 2}`,
         isHiden: true,
       }
       return [point1, point2]
     })
     const lines = this.base.spines.map((v, index) => ({
-      model: new Line(v.point1, v.point2),
+      model: new Line(v.point1, v.point2, fixedSize(generalLineWidth)),
       zone: `line${index}`,
       group: [
         `line${index}`,
@@ -71,11 +82,19 @@ export class RoiOrthostatic extends Entity2d {
       }
       return [
         {
-          model: new Line(v.point1, this.base.spines[index + 1]!.point1),
+          model: new Line(
+            v.point1,
+            this.base.spines[index + 1]!.point1,
+            fixedSize(generalLineWidth),
+          ),
           zone: `none`,
         },
         {
-          model: new Line(v.point2, this.base.spines[index + 1]!.point2),
+          model: new Line(
+            v.point2,
+            this.base.spines[index + 1]!.point2,
+            fixedSize(generalLineWidth),
+          ),
           zone: `none`,
         },
       ]
@@ -88,10 +107,10 @@ export class RoiOrthostatic extends Entity2d {
       .with("general", () => [...rotateModels, ...moveModels])
       .with("move", () => [
         ...rotateModels.map((m) => ({ ...m, zone: "none" })),
-        ...moveModels,
+        ...moveModels.map((m) => ({ ...m, isHiden: false })),
       ])
       .with("rotate", () => [
-        ...rotateModels,
+        ...rotateModels.map((m) => ({ ...m, isHiden: false })),
         ...moveModels.map((m) => ({ ...m, zone: "none" })),
       ])
       .with("shown", () => [

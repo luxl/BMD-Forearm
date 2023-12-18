@@ -1,12 +1,6 @@
-import { mat4, vec2, vec3, vec4 } from "gl-matrix"
+import { vec4 } from "gl-matrix"
 
 import { camera$, DrawTargetTile } from "@chongming/imagew"
-import {
-  Camera,
-  RadonCamera,
-  SampleCamera,
-} from "@chongming/imagew/dist/camera"
-import { match, P } from "ts-pattern"
 
 const vertexSource = `#version 300 es
 precision highp float;
@@ -15,7 +9,8 @@ uniform mat4 world_clip;
 out vec4 local_coord;
 
 void main() {
-  gl_Position = world_clip* position;
+  vec4 p = world_clip* position;
+  gl_Position = p;
   gl_PointSize = 3.0;
   local_coord = position;
 }
@@ -34,9 +29,9 @@ uniform vec4 roiColor;
     } else {
       color = vec4(0.0, 1.0, 0.0,1.0);
     }
-
+    color = roiColor;
     // color = vec4(local_coord.x,local_coord.y,0.5,1.0);
-
+    // color= vec4(1.0,0.0,0.0,1.0);
   }
 `
 
@@ -126,15 +121,23 @@ export class ThickLines {
         throw Error(`Failed to create Vertex Array Object`)
       }
       gl.bindVertexArray(vao)
+
+      // vertices buffer
       const positionBuffer = gl.createBuffer()
       if (!positionBuffer) {
         throw Error(`Failed to create buffer`)
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer)
       gl.bufferData(gl.ARRAY_BUFFER, vertexs, gl.STATIC_DRAW)
+      // gl.bufferData(
+      //   gl.ARRAY_BUFFER,
+      //   new Float32Array([-0.35, 0.21, 1.0, -0.3, -0.56, 1.0, -0.47, -0.57, 1.0]),
+      //   gl.STATIC_DRAW,
+      // )
 
       // const indices = vertexs.map((x, l) => l)
 
+      // indices buffer
       const indexBuffer = gl.createBuffer()
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer)
       gl.bufferData(
@@ -161,10 +164,10 @@ export class ThickLines {
       )
       gl.bindVertexArray(vao)
       // gl.lineWidth(5)
-      // gl.drawArrays(gl.LINES, 0, vertexs.length / 3)
+      // gl.drawArrays(gl.TRIANGLES, 0, vertexs.length / 3)
       gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0)
-      
-      gl.drawElements(gl.POINTS, indices.length, gl.UNSIGNED_SHORT, 0)
+
+      // gl.drawElements(gl.POINTS, indices.length, gl.UNSIGNED_SHORT, 0)
       gl.bindVertexArray(null)
       gl.bindBuffer(gl.ARRAY_BUFFER, null)
       gl.useProgram(null)

@@ -258,26 +258,26 @@ export class RoiLeftFemur extends Entity2d {
         isHiden: hiden,
       },
 
-      {
-        model: new Line(bPoints[0], bPoints[1], fixedSize(generalLineWidth)),
-        zone: "neckLine12",
-        isHiden: hiden,
-      },
-      {
-        model: new Line(bPoints[1], bPoints[2], fixedSize(generalLineWidth)),
-        zone: "neckLine23",
-        isHiden: hiden,
-      },
-      {
-        model: new Line(bPoints[2], bPoints[3], fixedSize(generalLineWidth)),
-        zone: "neckLine34",
-        isHiden: hiden,
-      },
-      {
-        model: new Line(bPoints[3], bPoints[0], fixedSize(generalLineWidth)),
-        zone: "neckLine41",
-        isHiden: hiden,
-      },
+      // {
+      //   model: new Line(bPoints[0], bPoints[1], fixedSize(generalLineWidth)),
+      //   zone: "neckLine12",
+      //   isHiden: hiden,
+      // },
+      // {
+      //   model: new Line(bPoints[1], bPoints[2], fixedSize(generalLineWidth)),
+      //   zone: "neckLine23",
+      //   isHiden: hiden,
+      // },
+      // {
+      //   model: new Line(bPoints[2], bPoints[3], fixedSize(generalLineWidth)),
+      //   zone: "neckLine34",
+      //   isHiden: hiden,
+      // },
+      // {
+      //   model: new Line(bPoints[3], bPoints[0], fixedSize(generalLineWidth)),
+      //   zone: "neckLine41",
+      //   isHiden: hiden,
+      // },
 
       {
         model: getPoint(shaft.point1, fixedSize(generalPointSize)),
@@ -455,17 +455,13 @@ export class RoiLeftFemur extends Entity2d {
       .with("general", () => [...rotateModels, ...moveModels])
       .with("move", () => [
         ...rotateModels.map((m) => ({ ...m, zone: "none" })),
-        ...moveModels,
+        ...moveModels.map((m) => ({ ...m, isHiden: false })),
       ])
       .with("rotate", () => [
-        ...rotateModels,
+        ...rotateModels.map((m) => ({ ...m, isHiden: false })),
         ...moveModels.map((m) => ({ ...m, zone: "none" })),
       ])
-      .with("shown", () => [
-        ...shownModels,
-        // ...rotateModels.map((m) => ({ ...m, zone: "none" })),
-        // ...moveModels.map((m) => ({ ...m, zone: "none" })),
-      ])
+      .with("shown", () => [...shownModels])
       .exhaustive()
   }
 
