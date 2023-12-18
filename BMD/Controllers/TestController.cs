@@ -20,10 +20,9 @@ public class TestController : ControllerBase
     private readonly LocalStorage.LocalStorage localStorage;
     //private readonly LRUCache<string, int> cache;
 
-    private BmdDb db;
     public TestController(BmdDb db,  IConfiguration config)
     {
-        this.db = db;
+
       //  this.cache = cache;
 
         var storePath = config

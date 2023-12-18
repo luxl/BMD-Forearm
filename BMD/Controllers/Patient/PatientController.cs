@@ -1,4 +1,5 @@
-﻿using BMD.Controllers.Protocol;
+﻿using BMD.Activation;
+using BMD.Controllers.Protocol;
 using BMD.Controllers.Tool;
 using Database.Tools;
 using DataModel;
@@ -110,6 +111,7 @@ public class PatientController : ControllerBase
         return Ok(await fuzzyNames);
     }
 
+    [ActivationAuthorization]
     [HttpPost("register")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(RegisterPatientEntity))]
     public async Task<IActionResult> AddPatient([FromBody] RegisterPatientEntity posPatient, CancellationToken cancel)
@@ -135,6 +137,7 @@ public class PatientController : ControllerBase
         }
     }
 
+    [ActivationAuthorization]
     [HttpPut]
     public async Task<IActionResult> UpdatePatient([FromBody] UpdatePatientEntity upPatient, CancellationToken cancel)
     {
@@ -184,6 +187,7 @@ public class PatientController : ControllerBase
         }
     }
 
+    [ActivationAuthorization]
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeletePatient([FromRoute] Guid id, CancellationToken cancel)
     {

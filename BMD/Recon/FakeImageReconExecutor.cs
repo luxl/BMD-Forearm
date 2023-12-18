@@ -204,7 +204,8 @@ public class FakeImageReconExecutor: IReconExecutor
                 X = currShape.X,
                 Y = currShape.Y,
                 Z = (ushort)(preShape.Z + currShape.Z)
-            }
+            },
+            pre.ImageMeta.Scale
         );
 
         var newData = new short[pre.ImageData.Length + curr.ImageData.Length];
@@ -252,7 +253,8 @@ public class FakeImageReconExecutor: IReconExecutor
                 DataType = DataModel.Types.Image.DataType.SmallEndianInt16.GetEnumDisplayName()
             },
             affine,
-            shape
+            shape,
+            null
         );
         var imageData = actualData;
         var reconImage = new ReconImage

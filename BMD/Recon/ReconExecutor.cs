@@ -263,12 +263,17 @@ public class ReconExecutor(
                 X = (ushort)resultMeta.Meta.Shape.X,
                 Y = 1,
                 Z = (ushort)resultMeta.Meta.Shape.Y
-            });
+            }, 
+            new ImageSchema.ImageScale
+            {
+                Id = imgId,
+                Scale = isBmdImg ? resultMeta.Meta.ScaleBone : resultMeta.Meta.ScaleTissue
+            }
+            );
         return new ReconImage
         {
             ImageMeta = meta,
             ImageData = imageData,
-            Scale = isBmdImg ? resultMeta.Meta.ScaleBone : resultMeta.Meta.ScaleTissue
         };
     }
 

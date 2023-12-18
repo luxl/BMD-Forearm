@@ -1,7 +1,4 @@
 ﻿using LinqToDB;
-using System.Threading.Channels;
-using static DataModel.ProtocolSchema;
-using static DataModel.ScanSchema;
 
 namespace DataModel
 {
@@ -77,7 +74,7 @@ namespace DataModel
 
         public static async Task<int> BindToScanDbAsync(this ScanMode scanMode, Guid scanId, IDataContext db, CancellationToken cancel = default)
         {
-            var ssm = new ScanSchema.ScanScanMode { ScanId = scanId , ScanModeId = scanMode.Id };
+            var ssm = new ScanSchema.ScanScanMode { ScanId = scanId, ScanModeId = scanMode.Id };
             return await ssm.InsertToDbAsync(db, cancel);
         }
 
@@ -146,16 +143,16 @@ namespace DataModel
         #endregion
 
         #region AddResult
-/*        public static Task AddResultAsync(this Scan scan, Guid, IDataContext db, CancellationToken cancel = default)
-        {
-            var res = new ScanResult
-            {
-                Id = scan.Id,
-                I
-            }
-        }*/
+        /*        public static Task AddResultAsync(this Scan scan, Guid, IDataContext db, CancellationToken cancel = default)
+                {
+                    var res = new ScanResult
+                    {
+                        Id = scan.Id,
+                        I
+                    }
+                }*/
         #endregion
-        
+
         #region Update
         public static Task<int> UpdateDbAsync(this Scan scan, IDataContext db, CancellationToken cancel = default)
             => db.UpdateAsync(scan, token: cancel);
@@ -212,8 +209,8 @@ namespace DataModel
                     return scanFinalModeId;
                 }*/
 
-        public static Task<Scan> CopyAsync(this Scan scan, IDataContext db, CancellationToken cancel = default) 
-            => scan.CopyAsync(Guid.NewGuid(),db, cancel);
+        public static Task<Scan> CopyAsync(this Scan scan, IDataContext db, CancellationToken cancel = default)
+            => scan.CopyAsync(Guid.NewGuid(), db, cancel);
 
 
         public static async Task<Scan> CopyAsync(this Scan scan, Guid newId, IDataContext db, CancellationToken cancel = default)
@@ -239,7 +236,7 @@ namespace DataModel
                     scanFinalModeId = newModeId;
                 }
                 var newMode = mode.Clone(newModeId);
-                await newMode.InsertToAndBindToScanDbAsync(newId ,db, cancel);
+                await newMode.InsertToAndBindToScanDbAsync(newId, db, cancel);
             }
             scan.FinalScanModeId = scanFinalModeId;
             await scan.UpdateDbAsync(db, cancel);
@@ -393,7 +390,7 @@ namespace DataModel
             var filter =
                 from scanScanMode in scanScanModes
                 join scanMode in scanModesQuery on scanScanMode.ScanModeId equals scanMode.Id
-                select new { scanScanMode, scanMode } ;
+                select new { scanScanMode, scanMode };
 
             await filter.DeleteAsync(cancel);
             //await scanModes.DeleteAsync(cancel);
@@ -406,7 +403,7 @@ namespace DataModel
 
             await DeleteScanModeAsync(scan.Id, scanModes, db, cancel);
         }
-        
+
         private static async Task ScanDeleteRelatedAsync(Guid scanId, IDataContext db, CancellationToken cancel = default)
         {
             var processContext = new ProcessSchema.DataContext(db);
@@ -416,7 +413,7 @@ namespace DataModel
             var scanAnalyses = await analysisContext.ScanAnalyses.FindByScanIdAsync(scanId, cancel);
             await analysisContext.ScanAnalyses.DeleteByScanIdAsync(scanId, cancel);
 
-            foreach(var aid in scanAnalyses.Select(sa => sa.AnalysisId))
+            foreach (var aid in scanAnalyses.Select(sa => sa.AnalysisId))
             {
                 await analysisContext.Analyses.FullDeleteByAnalysisIdAsync(aid, cancel);
             }
@@ -435,7 +432,7 @@ namespace DataModel
             await scan.DeleteDbAsync(db, cancel);
         }
 
-        public static async Task FullDeleteByIdAsync(this ITable<Scan> table, Guid scanId,  CancellationToken cancel = default)
+        public static async Task FullDeleteByIdAsync(this ITable<Scan> table, Guid scanId, CancellationToken cancel = default)
         {
             await ScanDeleteRelatedAsync(scanId, table.DataContext, cancel);
             await table.DeleteByIdAsync(scanId, cancel);

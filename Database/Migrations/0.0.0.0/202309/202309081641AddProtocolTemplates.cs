@@ -1,10 +1,5 @@
 ﻿using DataModel;
 using FluentMigrator;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Database.Migrations._0._0._0._0
 {
@@ -765,7 +760,7 @@ namespace Database.Migrations._0._0._0._0
         };
         public override void Up()
         {
-            foreach(var template in protocolTemplateList)
+            foreach (var template in protocolTemplateList)
             {
                 this.InsertProtocol(template);
             }

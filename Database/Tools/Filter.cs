@@ -1,10 +1,6 @@
-﻿using DataModel;
-using LinqToDB;
+﻿using LinqToDB;
 using System.Collections;
-using System.Linq;
 using System.Linq.Dynamic.Core;
-using System.Reflection.PortableExecutable;
-using System.Threading.Channels;
 
 namespace Database.Tools
 {
@@ -34,7 +30,7 @@ namespace Database.Tools
     }
     public record DbPage<T> where T : IEnumerable
     {
-        public required int TotalCount  { get; init; }
+        public required int TotalCount { get; init; }
         public required int TotalPage { get; init; }
         public required T Value { get; init; }
     }
@@ -45,25 +41,25 @@ namespace Database.Tools
         {
             var filteredList = StartFilter(listToFilter, postDbFilter);
 
-            var applyOrderIfNoOrder = 
+            var applyOrderIfNoOrder =
                 postDbFilter.OrderBy == null
                     ? defaultOrder == null
-                        ? filteredList    
-                        : defaultOrder(filteredList) 
+                        ? filteredList
+                        : defaultOrder(filteredList)
                     : filteredList;
 
             var totalLen = await applyOrderIfNoOrder.CountAsync(cancel);
 
             var filteredListArray = applyOrderIfNoOrder;
 
-            var totalPage = 
-                postDbFilter.Page == null 
-                ? 1 
+            var totalPage =
+                postDbFilter.Page == null
+                ? 1
                 : (totalLen / postDbFilter.Page.PageSize) + (totalLen % postDbFilter.Page.PageSize > 0 ? 1 : 0);
 
-            var targetPage = 
-                postDbFilter.Page == null 
-                ? filteredListArray 
+            var targetPage =
+                postDbFilter.Page == null
+                ? filteredListArray
                 : filteredListArray.Skip((postDbFilter.Page.PageIndex - 1) * postDbFilter.Page.PageSize).Take(postDbFilter.Page.PageSize);
 
             var targetPageArray = await targetPage.ToArrayAsync(cancel);
@@ -75,7 +71,7 @@ namespace Database.Tools
                 Value = targetPageArray
             };
         }
-        private static IQueryable<A> ApplyWhere<A>(this IQueryable<A> last, PostDbFilter postDbFilter) => 
+        private static IQueryable<A> ApplyWhere<A>(this IQueryable<A> last, PostDbFilter postDbFilter) =>
             postDbFilter.Where == null || postDbFilter.Where.Length == 0
                ? last
                : postDbFilter.Where.Aggregate(last, (prev, curr) => prev.Where(curr));
@@ -95,7 +91,7 @@ namespace Database.Tools
         }
         private static IQueryable<A> ApplyFuzzyAll<A>(this IQueryable<A> last, PostDbFilter postDbFilter)
         {
-            if(postDbFilter.FuzzyAll == null)
+            if (postDbFilter.FuzzyAll == null)
             {
                 return last;
             }
@@ -106,7 +102,7 @@ namespace Database.Tools
 
             var x =
                 last
-                    .Select(a => aTypeProperties.Aggregate("",(l,c) => l + " " + c.GetValue(a).ToString()))
+                    .Select(a => aTypeProperties.Aggregate("", (l, c) => l + " " + c.GetValue(a).ToString()))
                     .Select(a => fuzzyKeys.Where(k => !a.Contains(k))).ToArray();
 
             var result =
@@ -139,7 +135,7 @@ namespace Database.Tools
 
 
         public static IQueryable<A> StartFilter<A>(IQueryable<A> last, PostDbFilter postDbFilter)
-        { 
+        {
             return
                 last
                     .ApplyWhere(postDbFilter)

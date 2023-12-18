@@ -10,6 +10,7 @@ using static DataModel.PatientSchema;
 using static DataModel.StudySchema;
 using FSharpPlus.Control;
 using static DataModel.ProtocolSchema;
+using BMD.Activation;
 
 
 namespace BMD.Controllers.Scan;
@@ -55,6 +56,7 @@ public class ScanController : ControllerBase
         }
     }
 
+    [ActivationAuthorization]
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpScan))]
     public async Task<IActionResult> AddScan([FromBody] ScanSchema.Scan scan, CancellationToken cancel)
@@ -68,6 +70,7 @@ public class ScanController : ControllerBase
         return Ok(result);
     }
 
+    [ActivationAuthorization]
     [HttpPut]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpScan))]
     public async Task<IActionResult> UpdateScan([FromBody] ScanSchema.Scan scan, CancellationToken cancel)
@@ -87,6 +90,7 @@ public class ScanController : ControllerBase
         return Ok(result);
     }
 
+    [ActivationAuthorization]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> DeleteScan([FromRoute] Guid id, CancellationToken cancel)
@@ -121,6 +125,7 @@ public class ScanController : ControllerBase
         return Ok(modes);
     }
 
+    [ActivationAuthorization]
     [HttpPost("{scanId}/mode")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ScanSchema.ScanMode))]
     public async Task<IActionResult> AddScanParamTemplate([FromRoute] Guid scanId, [FromBody] ScanSchema.ScanMode scanMode, CancellationToken cancel)
@@ -133,6 +138,7 @@ public class ScanController : ControllerBase
         return Ok(scanMode);
     }
 
+    [ActivationAuthorization]
     [HttpPut("{scanId}/mode")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ScanSchema.ScanMode))]
     public async Task<IActionResult> UpdateScanParamTemplate([FromRoute] Guid scanId, [FromBody] ScanSchema.ScanMode scanMode, CancellationToken cancel)
@@ -151,6 +157,7 @@ public class ScanController : ControllerBase
         return Ok(scanMode);
     }
 
+    [ActivationAuthorization]
     [HttpDelete("{scanId}/mode/{modeId}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> DeleteScanParamTemplate([FromRoute] Guid scanId, [FromRoute] Guid modeId, CancellationToken cancel)
@@ -177,6 +184,7 @@ public class ScanController : ControllerBase
         throw new NotImplementedException();
     }
 
+    [ActivationAuthorization]
     [HttpPost("{id}/result")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public void AddScanResult([FromRoute] Guid id,[FromBody] string result, CancellationToken cancel)

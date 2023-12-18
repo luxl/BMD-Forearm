@@ -1,5 +1,4 @@
 ﻿using LinqToDB;
-using static DataModel.PatientSchema;
 
 namespace DataModel
 {
@@ -63,7 +62,7 @@ namespace DataModel
 
         public static Task<int> DeleteByIdAsync(this ITable<RiskFactor> table, Guid riskFactorId, CancellationToken cancel = default)
             => table.Where(s => s.Id == riskFactorId).DeleteAsync(cancel);
-        
+
         public static Task<int> DeleteByPatientIdAsync(this ITable<RiskFactor> table, Guid patientId, CancellationToken cancel = default)
             => table.Where(s => s.PatientId == patientId).DeleteAsync(cancel);
         #endregion
@@ -73,13 +72,13 @@ namespace DataModel
 
         public static Task<int> DeleteByIdAsync(this ITable<Patient> table, Guid patientId, CancellationToken cancel = default)
             => table.Where(s => s.Id == patientId).DeleteAsync(cancel);
-        
+
         private static async Task PatientDeleteRelatedAsync(Guid patientId, IDataContext db, CancellationToken cancel = default)
         {
             var studyContext = new StudySchema.DataContext(db);
             var studys = await studyContext.Studies.FindByPatientIdAsync(patientId, cancel);
-            foreach(var study in studys) 
-            { 
+            foreach (var study in studys)
+            {
                 await study.FullDeleteDbAsync(db, cancel);
             }
 
