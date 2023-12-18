@@ -481,31 +481,6 @@ export const RoiTools: FC<{
   }, [allMask[currentScanId]?.EditState, currentScanId])
 
   const onCancel = () => {
-    const ids = pipe(
-      stepList,
-      A.map((v) => v.id),
-    )
-    from(ids).subscribe({
-      next: (v) => {
-        if (O.isNone(v)) {
-          message.info("退出失败")
-        } else {
-          const end = async () => {
-            return await analysisApiClient.finishedAnalysis(undefined, {
-              params: {
-                analysisId: pipe(
-                  currentAysState,
-                  O.map((s) => s.AnalysisId),
-                  O.getWithDefault(uuid.NIL),
-                ),
-                scanId: v,
-              },
-            })
-          }
-          end().catch((err) => console.log(err))
-        }
-      },
-    })
     setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
     setLocation("/patient-list")
   }

@@ -20,7 +20,7 @@ namespace Database.Migrations._0._0._0._0
                 .InSchema("system")
                 .AsGuid()
                 .NotNullable();
-            
+
             Create
                 .Column("activation_code")
                 .OnTable("info")

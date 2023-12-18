@@ -29,8 +29,8 @@ namespace DataModel
 			public ITable<Image>       Images       => _dataContext.GetTable<Image>();
 			public ITable<ImageAffine> ImageAffines => _dataContext.GetTable<ImageAffine>();
 			public ITable<ImageRoi>    ImageRois    => _dataContext.GetTable<ImageRoi>();
-            public ITable<ImageMask>   ImageMasks => _dataContext.GetTable<ImageMask>();
-
+            public ITable<ImageMask>   ImageMasks   => _dataContext.GetTable<ImageMask>();
+            public ITable<ImageScale>  ImageScales  => _dataContext.GetTable<ImageScale>();
             public ITable<ImageShape>  ImageShapes  => _dataContext.GetTable<ImageShape>();
 			public ITable<RoiType>     RoiTypes     => _dataContext.GetTable<RoiType>();
 
@@ -53,7 +53,14 @@ namespace DataModel
 			[Column("data_type", CanBeNull    = false)] public required string DataType { get; set; } = null!; // character varying(16)
 		}
 
-		[Table("image_affine", Schema = "image")]
+        [Table("image_scale", Schema = "image")]
+        public class ImageScale
+        {
+            [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+            [Column("scale", CanBeNull = false)] public required double Scale { get; set; }
+        }
+
+        [Table("image_affine", Schema = "image")]
 		public record ImageAffine
 		{
 			[Column("id" , IsPrimaryKey = true)] public required Guid  Id  { get; set; } // uuid
@@ -126,7 +133,17 @@ namespace DataModel
 			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 		}
 
-		public static ImageAffine? Find(this ITable<ImageAffine> table, Guid id)
+        public static ImageScale? Find(this ITable<ImageScale> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
+
+        public static Task<ImageScale?> FindAsync(this ITable<ImageScale> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
+
+        public static ImageAffine? Find(this ITable<ImageAffine> table, Guid id)
 		{
 			return table.FirstOrDefault(e => e.Id == id);
 		}

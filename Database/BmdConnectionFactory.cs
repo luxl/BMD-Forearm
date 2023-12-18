@@ -1,15 +1,6 @@
-﻿using LinqToDB.Data;
+﻿using LinqToDB;
+using LinqToDB.Data;
 using LinqToDB.Identity;
-using LinqToDB;
-using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Data.Linq;
-
-using System.Text;
-using System.Threading.Tasks;
-using DataModel;
 
 namespace Database
 {

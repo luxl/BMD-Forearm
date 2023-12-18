@@ -51,6 +51,7 @@ public class UserController : ControllerBase
     //TODO check user exist
     [HttpPost("register")]
     [Authorize(Roles = "Admin")]
+    [ActivationAuthorization]
     public async Task<IActionResult> Register([FromBody] RegisterUser input)
     {
         ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();

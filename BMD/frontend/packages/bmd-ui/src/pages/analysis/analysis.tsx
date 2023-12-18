@@ -450,6 +450,7 @@ export const Analysis: FC<{
   const operator = useAtomValue(OperatorAtom)
   const [analysisOperatorId, setAnalysisOperatorId] = useState("")
   const setSettingFunction = useSetAtom(SettingFunctionAtom)
+  const currentAysState = useAtomValue(CurrentAysStateAtom)
 
   // 图像查看调整
   const viewStateHistory = useHistoryTravel<StateHistory>(undefined, 20)
@@ -510,8 +511,6 @@ export const Analysis: FC<{
     }
   }, [])
 
-  // todo 待删除
-
   useEffect(() => {
     return () => {
       setCurrentScanId("")
@@ -564,20 +563,54 @@ export const Analysis: FC<{
       protocolDetail,
       O.fromNullable,
       O.flatMap((s) =>
-        s.scans.map((v) => ({
-          id: v.scan.id,
-          type: v.scan.scanType,
-          title: v.scan?.name + "",
-          status: "created" as "success" | "pending" | "created",
-          isLine: false,
-          isCurrent: v.scan.id === currentScanId,
-        })),
+        s.scans.map(
+          (v) =>
+            ({
+              id: v.scan.id,
+              type: v.scan.scanType,
+              title: v.scan?.name + "",
+              status: "created" as "success" | "pending" | "created",
+              isLine: false,
+              isCurrent: v.scan.id === currentScanId,
+            }) as ScanStepItem,
+        ),
       ),
-      O.getWithDefault([] as any),
+      O.getWithDefault([] as ScanStepItem[]),
       A.deepFlat,
       F.toMutable,
     )
   }, [protocolDetail, currentScanId])
+
+  useEffect(() => {
+    return () => {
+      // 退出分析发送结束分析
+      const ids = pipe(
+        stepList,
+        A.map((v) => v.id),
+      )
+      from(ids).subscribe({
+        next: (v) => {
+          if (O.isNone(v)) {
+            message.info("退出失败")
+          } else {
+            const end = async () => {
+              return await analysisApiClient.finishedAnalysis(undefined, {
+                params: {
+                  analysisId: pipe(
+                    currentAysState,
+                    O.map((s) => s.AnalysisId),
+                    O.getWithDefault(uuid.NIL),
+                  ),
+                  scanId: v,
+                },
+              })
+            }
+            end().catch((err) => console.log(err))
+          }
+        },
+      })
+    }
+  }, [stepList])
 
   const allScanIdTypeList = useMemo(() => {
     return pipe(
