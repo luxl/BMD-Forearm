@@ -104,7 +104,7 @@ export const PatientAsyncAtom = atom(
         message.error("网络错误")
       } else {
         if (get(IsFreshAtom)) {
-          message.error("刷新失败，错误信息： " + e.message)
+          message.error("刷新失败")
           return { totalPage: 1, value: [] }
         }
         console.log(e.message)

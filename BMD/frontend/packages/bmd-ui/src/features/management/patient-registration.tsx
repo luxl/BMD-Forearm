@@ -109,7 +109,7 @@ export const PatientRegistration: FC<{}> = () => {
       })
       .catch((err) => {
         console.log(err)
-        message.error("", err.message)
+        message.error("登记失败")
       })
   }
 

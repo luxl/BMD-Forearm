@@ -321,7 +321,7 @@ export const PatientRecords: FC<{}> = () => {
                       message.destroy("study-loading")
                     })
                 } catch (err: any) {
-                  message.error("删除失败，" + err.message)
+                  message.error("删除失败")
                 }
               }}
               cancelText="取消"

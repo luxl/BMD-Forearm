@@ -67,7 +67,7 @@ export const ScanControl: FC<{
                 .catch((err: any) => console.log(err.message))
               refresh()
             } catch (err: any) {
-              message.error("删除失败，" + err.message)
+              message.error("删除失败")
             }
           }}
         >

@@ -48,7 +48,6 @@ export const Software: FC<{}> = () => {
     }
     activation()
       .then(() => {
-        message.success("激活成功")
         getActivationStatus()
           .then((data) => {
             setActivationStatus(data)
@@ -57,7 +56,7 @@ export const Software: FC<{}> = () => {
           .catch((err) => console.log(err))
       })
       .catch((err) => {
-        message.error("激活失败，" + err.message)
+        message.error("激活失败，请重试")
         console.log(err)
       })
   }

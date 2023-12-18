@@ -107,7 +107,7 @@ export const Header: FC<{}> = () => {
             })
             .catch((err: any) => {
               console.log(err.message)
-              message.error("退出登录失败： " + err.message)
+              message.error("退出登录失败 ")
             })
         } catch (err: any) {
           console.log(err.message)
