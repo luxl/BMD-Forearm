@@ -30,6 +30,7 @@ import { ImageMeta, Tuple2, Tuple23, Tuple3, Tuple4, Tuple5 } from "../base"
 import { RoiOrthostatic } from "@features/image/tool/roi-orthostatic-spine.ts"
 import {
   RoiForearm,
+  sortForearm2,
   sortForearmVec2,
 } from "@features/image/tool/roi-forearm.ts"
 import { RoiOrthopedicKnee } from "@features/image/tool/roi-orthopedic-knee.ts"
@@ -119,6 +120,43 @@ export const fourPointsToBox = (r: {
   const box = new BoxCenterSize(center, size, modelMatrix)
   return box
 }
+
+export const fourPointsToBoxByOrder =
+  (r: { p1: vec2; p2: vec2; p3: vec2; p4: vec2 }) =>
+  (
+    sort: (rect: { p1: vec2; p2: vec2; p3: vec2; p4: vec2 }) => {
+      p1: vec2
+      p2: vec2
+      p3: vec2
+      p4: vec2
+    },
+  ): Box => {
+    const rect = sort(r)
+    // const rect = r
+    const center = vec2.fromValues(
+      (rect.p1[0] + rect.p2[0] + rect.p3[0] + rect.p4[0]) * 0.25,
+      (rect.p1[1] + rect.p2[1] + rect.p3[1] + rect.p4[1]) * 0.25,
+    )
+    const size = vec2.fromValues(
+      vec2.distance(rect.p3, rect.p2),
+      vec2.distance(rect.p1, rect.p2),
+    )
+    const beam = vec2.sub(vec2.create(), rect.p3, rect.p2)
+
+    const angle = vec2.angle(beam, vec2.fromValues(1, 0))
+    const translation = mat3.fromTranslation(mat3.create(), center)
+    const translationInverse = mat3.invert(mat3.create(), translation)
+    const rotation = mat3.fromRotation(
+      mat3.create(),
+      beam[1] >= 0 ? angle : -angle,
+    )
+
+    const modelMatrix = mat3.create()
+    mat3.multiply(modelMatrix, translation, rotation)
+    mat3.multiply(modelMatrix, modelMatrix, translationInverse)
+    const box = new BoxCenterSize(center, size, modelMatrix)
+    return box
+  }
 
 const toPoints = (rect: { R1: V2; R2: V2; R3: V2; R4: V2 }) => {
   return {
@@ -406,9 +444,15 @@ export const forearmRoiToEntity = (r: ForearmRoi, meta: ImageMeta) => {
     p3: imageCoordToWorld(points.p3, meta),
     p4: imageCoordToWorld(points.p4, meta),
   })
-  const udBox = fourPointsToBox(rectPointToWorld(toPoints(r.Ud)))
-  const rectBox = fourPointsToBox(rectPointToWorld(toPoints(r.Rect33)))
   const toWorld2 = (p: V2) => imageCoordToWorld(toVec2(p), meta)
+  const udBox = fourPointsToBoxByOrder(rectPointToWorld(toPoints(r.Ud)))(
+    sortForearm2([toWorld2(r.TopLine.L1), toWorld2(r.TopLine.L2)]),
+  )
+
+  const rectBox = fourPointsToBoxByOrder(rectPointToWorld(toPoints(r.Rect33)))(
+    sortForearm2([toWorld2(r.TopLine.L1), toWorld2(r.TopLine.L2)]),
+  )
+
   const base: RoiForearmBase = {
     name: EntityName.roiForearm,
     topLine: {
@@ -515,6 +559,7 @@ const sortFemurNeck = (
     o === leftOrRight
       ? ps
       : [toVec2(neck.R4), toVec2(neck.R3), toVec2(neck.R2), toVec2(neck.R1)]
+
   const pointsToLine = (points: vec2[]): [vec2, vec2][] => {
     return points.length === 2
       ? [[points[0]!, points[1]!]]
@@ -529,7 +574,7 @@ const sortFemurNeck = (
   pointsToLine(c).map((p, i) => {
     const direction = vec2.sub(vec2.create(), p[1], p[0])
     const angle = vec2.angle(direction, directionL)
-    const re = Math.abs(angle - Math.PI) < 0.001
+    const re = Math.abs(angle) < 0.001
     index = re ? i : index
   })
 
@@ -543,55 +588,26 @@ const sortFemurNeck = (
   return toRect(result as [vec2, vec2, vec2, vec2])
 }
 
-const sortForearm = (
-  rect: { R1: V2; R2: V2; R3: V2; R4: V2 },
-  topLine: { L1: V2; L2: V2 },
-): { R1: V2; R2: V2; R3: V2; R4: V2 } => {
-  const ps = [
-    toVec2(rect.R1),
-    toVec2(rect.R2),
-    toVec2(rect.R3),
-    toVec2(rect.R4),
-  ] as [vec2, vec2, vec2, vec2]
-  const l: [vec2, vec2] = [toVec2(topLine.L1), toVec2(topLine.L2)]
+export const sortForearm =
+  (topLine: { L1: V2; L2: V2 }) =>
+  (rect: {
+    R1: V2
+    R2: V2
+    R3: V2
+    R4: V2
+  }): { R1: V2; R2: V2; R3: V2; R4: V2 } => {
+    const ps = [
+      toVec2(rect.R1),
+      toVec2(rect.R2),
+      toVec2(rect.R3),
+      toVec2(rect.R4),
+    ] as [vec2, vec2, vec2, vec2]
+    const l: [vec2, vec2] = [toVec2(topLine.L1), toVec2(topLine.L2)]
 
-  const result = sortForearmVec2(ps, l)
-  // const directionL = vec2.sub(vec2.create(), l[1], l[0])
+    const result = sortForearmVec2(l)(ps)
 
-  // const o = orientation(ps[0], ps[1], ps[2])
-
-  // const c: [vec2, vec2, vec2, vec2] =
-  //   o === 2
-  //     ? ps
-  //     : [toVec2(rect.R4), toVec2(rect.R3), toVec2(rect.R2), toVec2(rect.R1)]
-
-  // const pointsToLine = (points: vec2[]): [vec2, vec2][] => {
-  //   return points.length === 2
-  //     ? [[points[0]!, points[1]!]]
-  //     : points.map((v, i) =>
-  //         i < points.length - 1
-  //           ? [v, points[i + 1]!]
-  //           : [points[points.length - 1]!, points[0]!],
-  //       )
-  // }
-
-  // let index = 0
-  // pointsToLine(c).map((p, i) => {
-  //   const direction = vec2.sub(vec2.create(), p[1], p[0])
-  //   const angle = vec2.angle(direction, directionL)
-  //   const re = Math.abs(angle - Math.PI) < 0.001
-  //   index = re ? i : index
-  // })
-
-  // const result = match(index)
-  //   .with(0, () => [c[3], c[0], c[1], c[2]])
-  //   .with(1, () => [c[1], c[2], c[3], c[0]])
-  //   .with(2, () => [c[2], c[3], c[0], c[1]])
-  //   .with(3, () => [c[0], c[1], c[2], c[3]])
-  //   .otherwise(() => [c[0], c[1], c[2], c[3]])
-
-  return toRect(result as [vec2, vec2, vec2, vec2])
-}
+    return toRect(result as [vec2, vec2, vec2, vec2])
+  }
 
 export const EntityToLeftFemurRoi = (
   entity: RoiLeftFemur | RoiRightFemur,
@@ -621,7 +637,7 @@ export const EntityToLeftFemurRoi = (
   const EditableFemoralNeck = sortFemurNeck(
     neck,
     EditableFemoralNeckCentralLine,
-    Kind === "left-femur-roi" ? 1 : 2,
+    Kind === "left-femur-roi" ? 2 : 1,
   )
 
   // const EditableFemoralNeck = neck
@@ -689,7 +705,7 @@ export const EntityToForearmRoi = (
       // .map(vec2ApplyMat3(entity.modelMatrix))
       .map((p) => worldToImageCoord(p, meta)) as [vec2, vec2, vec2, vec2],
   )
-  const Ud = sortForearm(UdRect, TopLine)
+  const Ud = sortForearm(TopLine)(UdRect)
 
   const UdDividingLine = toLine(entity.base.udDividingLine)((p) =>
     worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta),
@@ -700,7 +716,7 @@ export const EntityToForearmRoi = (
       worldToImageCoord(p, meta),
     ) as [vec2, vec2, vec2, vec2],
   )
-  const Rect33 = sortForearm(Rect33Rect, TopLine)
+  const Rect33 = sortForearm(TopLine)(Rect33Rect)
 
   const Rect33DividingLine = toLine(entity.base.rect33DividingLine)((p) =>
     worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta),
