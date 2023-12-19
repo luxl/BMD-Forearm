@@ -481,7 +481,7 @@ namespace Database.Migrations._0._0._0._0
                             Id = Guid.Parse("382e7949-c69e-4ae6-821f-705c1bb9d2a1"),
                             Name = "前臂",
                             ScanType = DataModel.Types.Scan.ScanType.Forearm.ToString(),
-                            ScanLengthMm = 139,
+                            ScanLengthMm = 142,
                             ScanWidthMm = 100,
                             TableStartPosition = 800,
                             ArmStartPosition = 50,
@@ -490,28 +490,12 @@ namespace Database.Migrations._0._0._0._0
                         ScanMode = new[] {
                             new ScanSchema.ScanMode
                             {
-                                Id = Guid.Parse("a9bd798e-954a-4076-be9c-cf1bfeee43e0"),
-                                Name = "Thin",
-                                ScanSpeedMmPerSec = 0,
-                                TubeCurrentMa = 11,
-                                TubeVoltageKv = 22,
-                            },
-                            new ScanSchema.ScanMode
-                            {
                                 Id = Guid.Parse("f2676574-3fc3-4652-9786-8a4b88a481ef"),
                                 Name = "Normal",
-                                ScanSpeedMmPerSec = 0,
-                                TubeCurrentMa = 33,
-                                TubeVoltageKv = 44
-                            },
-                            new ScanSchema.ScanMode
-                            {
-                                Id = Guid.Parse("a7311d37-12ad-4e23-9fbb-8a1acd42013d"),
-                                Name = "Fat",
-                                ScanSpeedMmPerSec = 0,
-                                TubeCurrentMa = 55,
-                                TubeVoltageKv = 66,
-                            },
+                                ScanSpeedMmPerSec = 50,
+                                TubeCurrentMa = 0.188,
+                                TubeVoltageKv = 80
+                            }
                         }
                     }
                 }
@@ -532,7 +516,7 @@ namespace Database.Migrations._0._0._0._0
                             Id = Guid.Parse("05ce608c-7855-40be-beff-b953e0fb99ab"),
                             Name = "非典型股骨骨折",
                             ScanType = DataModel.Types.Scan.ScanType.AtypicalFemurFracture.ToString(),
-                            ScanLengthMm = 158,
+                            ScanLengthMm = 253,
                             ScanWidthMm = 120,
                             TableStartPosition = 800,
                             ArmStartPosition = 50,
@@ -567,7 +551,7 @@ namespace Database.Migrations._0._0._0._0
                     }
                 }
             },
-            new ()
+/*            new ()
             {
                 Protocol = new ProtocolSchema.Protocol
                 {
@@ -617,7 +601,7 @@ namespace Database.Migrations._0._0._0._0
                         }
                     }
                 }
-            },
+            },*/
             new ()
             {
                 Protocol = new ProtocolSchema.Protocol
@@ -736,8 +720,8 @@ namespace Database.Migrations._0._0._0._0
                             Id = Guid.Parse("c2ca4672-6ac6-488a-ae53-8a5d29ddd7d5"),
                             Name = "矫型膝",
                             ScanType = DataModel.Types.Scan.ScanType.OrthopedicKnee.ToString(),
-                            ScanLengthMm = 259.2,
-                            ScanWidthMm = 144.6,
+                            ScanLengthMm = 205,
+                            ScanWidthMm = 180,
                             TableStartPosition = 800,
                             ArmStartPosition = 50,
                             FinalScanModeId = null
@@ -745,28 +729,12 @@ namespace Database.Migrations._0._0._0._0
                         ScanMode = new[] {
                             new ScanSchema.ScanMode
                             {
-                                Id = Guid.Parse("4ef75c92-b789-4643-98e7-96508499279c"),
-                                Name = "Thin",
-                                ScanSpeedMmPerSec = 0,
-                                TubeCurrentMa = 332,
-                                TubeVoltageKv = 554,
-                            },
-                            new ScanSchema.ScanMode
-                            {
                                 Id = Guid.Parse("ad4bcefd-f4a5-4fa3-80af-44ade34c5e1f"),
                                 Name = "Normal",
-                                ScanSpeedMmPerSec = 0,
-                                TubeCurrentMa = 167,
-                                TubeVoltageKv = 275
-                            },
-                            new ScanSchema.ScanMode
-                            {
-                                Id = Guid.Parse("d7e518d1-404c-4517-9667-04a5a42390f3"),
-                                Name = "Fat",
-                                ScanSpeedMmPerSec = 0,
-                                TubeCurrentMa = 676,
-                                TubeVoltageKv = 4367,
-                            },
+                                ScanSpeedMmPerSec = 50,
+                                TubeCurrentMa = 0.625,
+                                TubeVoltageKv = 80
+                            }
                         }
                     }
                 }
