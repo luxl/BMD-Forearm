@@ -138,10 +138,10 @@ export const fourPointsToBoxByOrder =
       (rect.p1[1] + rect.p2[1] + rect.p3[1] + rect.p4[1]) * 0.25,
     )
     const size = vec2.fromValues(
-      vec2.distance(rect.p1, rect.p2),
       vec2.distance(rect.p3, rect.p2),
+      vec2.distance(rect.p1, rect.p2),
     )
-    const beam = vec2.sub(vec2.create(), rect.p2, rect.p1)
+    const beam = vec2.sub(vec2.create(), rect.p3, rect.p2)
 
     const angle = vec2.angle(beam, vec2.fromValues(1, 0))
     const translation = mat3.fromTranslation(mat3.create(), center)
@@ -194,7 +194,6 @@ export const roiToEntity = (
   meta: ImageMeta,
   sex: Sex,
 ): Entity2d => {
-  console.log("159", roi)
   return match(roi)
     .with(
       P.union({ Kind: "left-femur-roi" }, { Kind: "right-femur-roi" }),
@@ -446,12 +445,10 @@ export const forearmRoiToEntity = (r: ForearmRoi, meta: ImageMeta) => {
     p4: imageCoordToWorld(points.p4, meta),
   })
   const toWorld2 = (p: V2) => imageCoordToWorld(toVec2(p), meta)
-  console.log("ud")
   const udBox = fourPointsToBoxByOrder(rectPointToWorld(toPoints(r.Ud)))(
     sortForearm2([toWorld2(r.TopLine.L1), toWorld2(r.TopLine.L2)]),
   )
 
-  console.log("rect")
   const rectBox = fourPointsToBoxByOrder(rectPointToWorld(toPoints(r.Rect33)))(
     sortForearm2([toWorld2(r.TopLine.L1), toWorld2(r.TopLine.L2)]),
   )
@@ -678,7 +675,6 @@ export const EntityToLeftFemurRoi = (
   const ShownFemoralNeckNarrowWholeLine = toLine(
     entity.base.shownFemoralNeckNarrowWholeLine,
   )((p) => worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta))
-  console.log("681", EditableFemoralNeck)
   return {
     Kind,
     RoiId,

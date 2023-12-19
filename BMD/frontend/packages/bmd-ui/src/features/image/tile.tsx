@@ -307,18 +307,6 @@ export const TileComponent = ({
   } | null>(null)
 
   useEffect(() => {
-    const p = vec2.fromValues(1, 0)
-    const a = vec2.fromValues(0, 1)
-    const b = vec2.fromValues(0, -1)
-    const angleA = vec2.angle(a, p)
-    const angleB = vec2.angle(b, p)
-    console.log("a", angleA, "b", angleB)
-    return () => {
-      setUndoRedoState({ state: "none", version: 0 })
-    }
-  }, [])
-
-  useEffect(() => {
     setTools2({})
     O.fold(
       currentRoi,
@@ -1280,6 +1268,7 @@ export const TileComponent = ({
     () =>
       match(mouseEmpowerment)
         .with("update", () => {
+          console.log(mouseOnHotzone)
           return match(mouseOnHotzone)
             .with(
               P.when((s) => s.toLowerCase().includes("point")),
