@@ -1,6 +1,9 @@
 import { UserAddOutlined } from "@ant-design/icons"
 import { patientApiClient } from "@api/patient-api"
-import { ActivationStatusAtom } from "@atoms/maintenance/maintenance-atom"
+import {
+  ActivationStatusAtom,
+  IsAdminAtom,
+} from "@atoms/maintenance/maintenance-atom"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
 import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
 import {
@@ -69,6 +72,7 @@ export const PatientRegistration: FC<{}> = () => {
   const refresh = useSetAtom(RefreshImageManagementPageAtom)
   const activationStatus = useAtomValue(ActivationStatusAtom)
   const [location, setLocation] = useLocation()
+  const isAdmin = useAtomValue(IsAdminAtom)
 
   const onChange = (list: CheckboxValueType[]) => {
     setCheckedList(list)
@@ -145,13 +149,15 @@ export const PatientRegistration: FC<{}> = () => {
               title:
                 "骨密度仪" +
                 (ActivationStateEnumMap[activationStatus.state] || "未激活"),
-              content: "是否去激活软件？",
+              content: isAdmin ? "是否去激活软件？" : "请联系售后工程师",
               centered: true,
               okText: "确认",
               cancelText: "取消",
               onCancel: () => {},
               onOk: () => {
-                setLocation("/maintenance/software")
+                if (isAdmin) {
+                  setLocation("/maintenance/software")
+                }
               },
             })
           setOpen(true)

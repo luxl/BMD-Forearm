@@ -19,7 +19,10 @@ import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import { useLocation } from "wouter"
 import { QuestionCircleFilled } from "@ant-design/icons"
-import { ActivationStatusAtom } from "@atoms/maintenance/maintenance-atom"
+import {
+  ActivationStatusAtom,
+  IsAdminAtom,
+} from "@atoms/maintenance/maintenance-atom"
 import { maintenanceApiClient } from "@api/maintenance-api"
 
 export const Header: FC<{}> = () => {
@@ -29,7 +32,8 @@ export const Header: FC<{}> = () => {
   const [operatorList, setOperatorList] = useAtom(OperatorListAtom)
   const [menuItems, setMenuItems] = useState<MenuProps["items"]>([])
   const [open, setOpen] = useState(false)
-  const [_, setActivationStatus] = useAtom(ActivationStatusAtom)
+  const setActivationStatus = useSetAtom(ActivationStatusAtom)
+  const setAdminStatus = useSetAtom(IsAdminAtom)
 
   useEffect(() => {
     const getOperatorList = async () => {
@@ -46,6 +50,17 @@ export const Header: FC<{}> = () => {
     getActivationStatus()
       .then(setActivationStatus)
       .catch((err) => console.log(err))
+    // 判断是否为管理员，设置权限
+    const checkAdmin = async () => {
+      return userApiClient.checkAdmin(undefined)
+    }
+    checkAdmin()
+      .then(() => {
+        setAdminStatus(true)
+      })
+      .catch((err) => {
+        setAdminStatus(false)
+      })
   }, [])
 
   useEffect(() => {

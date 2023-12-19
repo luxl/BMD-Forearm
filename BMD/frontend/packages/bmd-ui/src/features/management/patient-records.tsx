@@ -12,7 +12,10 @@ import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
 import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
 import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
-import { ActivationStatusAtom } from "@atoms/maintenance/maintenance-atom"
+import {
+  ActivationStatusAtom,
+  IsAdminAtom,
+} from "@atoms/maintenance/maintenance-atom"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
@@ -53,6 +56,7 @@ export const PatientRecords: FC<{}> = () => {
   const [studyIds, setStudyIds] = useState({ studyId: "", protocolId: "" })
   const refresh = useAtomValue(RefreshImageManagementPageAtom)
   const activationStatus = useAtomValue(ActivationStatusAtom)
+  const isAdmin = useAtomValue(IsAdminAtom)
 
   const getStudyList = async (page = 1, size = 10) => {
     message.loading({
@@ -446,13 +450,17 @@ export const PatientRecords: FC<{}> = () => {
                               "骨密度仪" +
                               (ActivationStateEnumMap[activationStatus.state] ||
                                 "未激活"),
-                            content: "是否去激活软件？",
+                            content: isAdmin
+                              ? "是否去激活软件？"
+                              : "请联系售后工程师",
                             centered: true,
                             okText: "确认",
                             cancelText: "取消",
                             onCancel: () => {},
                             onOk: () => {
-                              setLocation("/maintenance/software")
+                              if (isAdmin) {
+                                setLocation("/maintenance/software")
+                              }
                             },
                           })
                         const path =
