@@ -194,6 +194,7 @@ public class SystemController : ControllerBase
     }
 
     [HttpPost("setting/template")]
+    [ActivationAuthorization]
     public async Task<IActionResult> AddProtocolTemplate([FromBody] Template template, CancellationToken cancel)
     {
         await using var trans = await _db.BeginTransactionAsync(cancel);
@@ -203,6 +204,7 @@ public class SystemController : ControllerBase
     }
 
     [HttpPut("setting/template")]
+    [ActivationAuthorization]
     public async Task<IActionResult> UpdateProtocolTemplate([FromBody] Template template, CancellationToken cancel)
     {
         await using var trans = await _db.BeginTransactionAsync(cancel);
@@ -246,6 +248,7 @@ public class SystemController : ControllerBase
         return Ok(await GetOtherSetting(_db, cancel));
     }
     [HttpPut("setting/other")]
+    [ActivationAuthorization]
     public async Task<IActionResult> UpdateOtherSetting([FromBody] OtherSettingsSaver otherSettingsSaver, CancellationToken cancel)
     {
         await using var trans = await _db.BeginTransactionAsync(cancel);

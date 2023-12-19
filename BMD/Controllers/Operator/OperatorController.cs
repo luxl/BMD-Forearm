@@ -1,4 +1,5 @@
-﻿using BMD.Controllers.Operator;
+﻿using BMD.Activation;
+using BMD.Controllers.Operator;
 using BMD.Controllers.Study;
 using BMD.Controllers.Tool;
 using Database.Tools;
@@ -22,8 +23,6 @@ public class OperatorController : ControllerBase
         _db = db;
         _userManager = userManager;
     }
-
-
 
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpWorker[]))]
@@ -84,6 +83,7 @@ public class OperatorController : ControllerBase
         return Ok(result);
     }
 
+    [ActivationAuthorization]
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> AddOperator([FromBody] HttpWorker worker, CancellationToken cancellation)
@@ -118,6 +118,7 @@ public class OperatorController : ControllerBase
         return Ok();
     }
 
+    [ActivationAuthorization]
     [HttpPut]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> UpdateOperator([FromBody] HttpWorker worker, CancellationToken cancellation)
@@ -145,6 +146,7 @@ public class OperatorController : ControllerBase
         return Ok();
     }
 
+    [ActivationAuthorization]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> DeleteOperator([FromRoute] Guid id, CancellationToken cancellation)

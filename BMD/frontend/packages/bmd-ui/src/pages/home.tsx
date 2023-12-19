@@ -75,7 +75,11 @@ export const Home: FC<{}> = () => {
         list[2]!.disabled = false
         setList([...list])
       })
-      .catch((err) => console.log("您不是管理员"))
+      .catch((err) => {
+        console.log("您不是管理员")
+        list[2]!.disabled = true
+        setList([...list])
+      })
   }, [])
 
   return (
@@ -84,7 +88,15 @@ export const Home: FC<{}> = () => {
         {list.map((v) => {
           return (
             <div className={csn(style.item)} key={v.key}>
-              <Popover title={v.disabled ? "您没有权限" : ""}>
+              <Popover
+                title={
+                  v.disabled ? (
+                    <div style={{ textAlign: "center" }}>您没有权限</div>
+                  ) : (
+                    ""
+                  )
+                }
+              >
                 <div className={v.disabled ? style.mask : "hidden"}></div>
               </Popover>
               <div

@@ -96,7 +96,7 @@ import {
 } from "./tool/roi"
 import { HistoryTravel, StateHistory } from "@pages/analysis/analysis.tsx"
 import { ThickLines } from "./shader-concern/thickLine"
-import { ImageRoi } from "@schema/analysis/analysis-roi-schema"
+import { ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)

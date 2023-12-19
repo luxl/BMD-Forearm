@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
+﻿using System.ComponentModel.DataAnnotations;
 using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DataModel.Types
 {
@@ -21,7 +16,7 @@ namespace DataModel.Types
 
             var enumStr = enumValue.ToString() ?? throw new Exception("GetDisplayName enumValue.ToString() is null");
 
-            DisplayAttribute? displayAttribute = 
+            DisplayAttribute? displayAttribute =
                 enumValue.GetType()?
                     .GetMember(enumStr)?
                     .First()?

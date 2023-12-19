@@ -31,7 +31,7 @@ export const SettingsOther: FC<{}> = () => {
     addSetting()
       .then(() => message.success("设置成功"))
       .catch((err) => {
-        message.error("设置失败，" + err.message)
+        message.error("设置失败")
         console.log(err)
       })
   }

@@ -16,7 +16,7 @@ public record ReconImage
 {
     public IStorage.Image.ImageMeta ImageMeta { get; init; }
     public short[] ImageData { get; init; }
-    public double? Scale { get; init; }
+    //public required double Scale { get; init; }
 }
 
 [SignalRSubject("double-energy-image")]

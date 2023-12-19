@@ -1,8 +1,5 @@
-﻿using DataModel;
-using LinqToDB;
+﻿using LinqToDB;
 using System.Linq.Dynamic.Core;
-using System.Linq.Dynamic.Core.Tokenizer;
-using static DataModel.ProtocolSchema;
 
 namespace DataModel.ScanWithIndex
 {
@@ -74,9 +71,9 @@ namespace DataModel
         }
         public static async Task<CustomProtocolTemplate> AddToTemplateAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
         {
-            return await protocol.AddToTemplateAsync(Guid.NewGuid(),db,cancel);
+            return await protocol.AddToTemplateAsync(Guid.NewGuid(), db, cancel);
         }
-        public static async Task<CustomProtocolTemplate> AddToTemplateAsync(this Protocol protocol, Guid newTmpId,IDataContext db, CancellationToken cancel = default)
+        public static async Task<CustomProtocolTemplate> AddToTemplateAsync(this Protocol protocol, Guid newTmpId, IDataContext db, CancellationToken cancel = default)
         {
             var copyProtocol = await protocol.CopyAsync(newTmpId, db, cancel);
 
@@ -97,7 +94,7 @@ namespace DataModel
         #region SetTemplateDisplay
         public static async Task SetToDiaplay(this OriginalProtocolTemplate template, IDataContext db, CancellationToken cancellation)
         {
-            var display = new DisplayableProtocolTemplate { Id=template.Id, };
+            var display = new DisplayableProtocolTemplate { Id = template.Id, };
             await display.InsertToDbAsync(db, cancellation);
         }
         public static async Task SetToDiaplay(this CustomProtocolTemplate template, IDataContext db, CancellationToken cancellation)
@@ -109,7 +106,7 @@ namespace DataModel
         {
             var protocolContext = new DataContext(db);
 
-            await protocolContext.DisplayableProtocolTemplates.DeleteByIdAsync(template.Id,cancellation);
+            await protocolContext.DisplayableProtocolTemplates.DeleteByIdAsync(template.Id, cancellation);
 
         }
         public static async Task SetToHide(this CustomProtocolTemplate template, IDataContext db, CancellationToken cancellation)
@@ -126,7 +123,7 @@ namespace DataModel
         public record FullTemplates
         {
             public required IEnumerable<OriginalProtocolTemplate> Originals { get; init; }
-            public required IEnumerable<CustomProtocolTemplate> Customs { get; init; } 
+            public required IEnumerable<CustomProtocolTemplate> Customs { get; init; }
         }
 
         public static async Task<FullTemplates> GetFullProtocolTemplates(this ProtocolSchema.DataContext dataContext, CancellationToken cancellation)
@@ -298,7 +295,7 @@ namespace DataModel
         {
             var protocolContext = new ProtocolSchema.DataContext(db);
             var index = await protocolContext.StudyProtocols.GetLastIndexAsync(studyId, cancel);
-            return await CopyAndBindStudyAsync(protocol,newId,studyId,index,db,cancel);
+            return await CopyAndBindStudyAsync(protocol, newId, studyId, index, db, cancel);
         }
 
         #endregion
@@ -435,7 +432,7 @@ namespace DataModel
 
         public static async Task DeleteRelatedAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
         {
-            await ProtocolDeleteRelatedAsync(protocol.Id,db,cancel);
+            await ProtocolDeleteRelatedAsync(protocol.Id, db, cancel);
         }
 
         public static async Task FullDeleteDbAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)

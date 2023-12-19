@@ -48,7 +48,8 @@ namespace DataModel
             var protocols =
                 from stu in protocolContext.StudyProtocols.FindByStudyId(study.Id)
                 join pro in protocolContext.Protocols on stu.ProtocolId equals pro.Id
-                select new ProtocolWithIndex.ProtocolWithIndex { 
+                select new ProtocolWithIndex.ProtocolWithIndex
+                {
                     Protocol = pro,
                     Index = stu.Index,
                 };
@@ -97,13 +98,13 @@ namespace DataModel
             var studyProtocols = await protocolContext.StudyProtocols.FindByStudyIdAsync(studyId, cancel);
 
             //await protocolContext.StudyProtocols.DeleteByScanIdAsync(studyId, db, cancel);
-            foreach(var pid in studyProtocols.Select(sp => sp.ProtocolId))
+            foreach (var pid in studyProtocols.Select(sp => sp.ProtocolId))
             {
                 await protocolContext.Protocols.FullDeleteByIdAsync(pid, cancel);
             }
 
             var processContext = new ProcessSchema.DataContext(db);
-            await processContext.StudyProcesses.FullDeleteByStudyIdAsync(studyId,db,cancel);
+            await processContext.StudyProcesses.FullDeleteByStudyIdAsync(studyId, db, cancel);
         }
 
         public static async Task FullDeleteDbAsync(this Study study, IDataContext db, CancellationToken cancel = default)

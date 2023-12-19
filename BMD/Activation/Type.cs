@@ -16,7 +16,7 @@
         public ActivationState State { get; set; } = ActivationState.Unactivated;
         public DateTimeOffset? NotBeforeTime { get; set; }
         public DateTimeOffset? ExpirationTime { get; set; }
-        public List<AdvanceFunctionality> AdvanceFunctionalities { get; set; } = new();
+        public List<AdvanceFunctionality> AdvanceFunctionalities { get; set; } = [];
     };
 
     public enum AdvanceFunctionality

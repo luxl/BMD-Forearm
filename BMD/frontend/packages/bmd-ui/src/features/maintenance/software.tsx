@@ -15,11 +15,11 @@ import { D } from "@mobily/ts-belt"
 import { maintenanceApiClient } from "@api/maintenance-api"
 import { DateTime } from "luxon"
 import { match } from "ts-pattern"
+import { ActivationStatusAtom } from "@atoms/maintenance/maintenance-atom"
+import { useAtom } from "jotai"
 
 export const Software: FC<{}> = () => {
-  const [activationStatus, setActivationStatus] = useState<ActivationStatus>(
-    D.makeEmpty(),
-  )
+  const [activationStatus, setActivationStatus] = useAtom(ActivationStatusAtom)
   const [productSerialNumber, setProductSerialNumber] = useState("")
   const [activationNumber, setActivationNumber] = useState("")
 
@@ -48,7 +48,6 @@ export const Software: FC<{}> = () => {
     }
     activation()
       .then(() => {
-        message.success("激活成功")
         getActivationStatus()
           .then((data) => {
             setActivationStatus(data)
@@ -57,7 +56,7 @@ export const Software: FC<{}> = () => {
           .catch((err) => console.log(err))
       })
       .catch((err) => {
-        message.error("激活失败，" + err.message)
+        message.error("激活失败，请检查激活码是否正确")
         console.log(err)
       })
   }
@@ -71,11 +70,13 @@ export const Software: FC<{}> = () => {
             .with("Unactivated", () => <UnActivatedIcon />)
             .with("Expired", () => <ExpiredIcon />)
             .with("Blocked", () => <BlockedIcon />)
+            .with("InvalidToken", () => <InvalidTokenIcon />)
             .otherwise(() => (
-              <InvalidTokenIcon />
+              <UnActivatedIcon />
             ))}
           <div className={style.title}>
-            骨密度仪{ActivationStateEnumMap[activationStatus.state]}！
+            骨密度仪
+            {ActivationStateEnumMap[activationStatus.state] || "未激活"}！
           </div>
         </div>
         <div className={style.info}>

@@ -162,7 +162,7 @@ export const PatientChange: FC<{
       })
       .catch((err) => {
         console.log(err)
-        message.error(err.message)
+        message.error("修改失败")
       })
   }
   const handleCancel = (e: React.MouseEvent<HTMLElement>) => {

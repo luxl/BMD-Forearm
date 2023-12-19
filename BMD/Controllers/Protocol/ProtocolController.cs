@@ -1,4 +1,5 @@
-﻿using BMD.Controllers.Tool;
+﻿using BMD.Activation;
+using BMD.Controllers.Tool;
 using Database.Tools;
 using DataModel;
 using HQLHttpLibrary;
@@ -88,44 +89,45 @@ public class ProtocolController : ControllerBase
     }
 
     //NEED FIX
-/*    [HttpPost("add")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpHQLProtocol))]
-    public async Task<IActionResult> AddProtocol([FromBody] HttpHQLProtocol httpHqlProtocol, CancellationToken cancel)
-    {
-        var protocol = httpHqlProtocol.ToProtocol();
+    /*    [HttpPost("add")]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpHQLProtocol))]
+        public async Task<IActionResult> AddProtocol([FromBody] HttpHQLProtocol httpHqlProtocol, CancellationToken cancel)
+        {
+            var protocol = httpHqlProtocol.ToProtocol();
 
-        using var transaction = await db.BeginTransactionAsync(cancel);
+            using var transaction = await db.BeginTransactionAsync(cancel);
 
-        await protocol.InsertToDbAsync(db, cancel);
-        await transaction.CommitAsync(cancel);
-        return Ok(protocol.ToHttpProtocol(null));
-    }*/
-/*
-    [HttpPost("template/add")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Guid))]
-    public async Task<IActionResult> AddProtocolTemplate([FromBody] HttpHQLProtocol httpHqlProtocol, CancellationToken cancel)
-    {
-        var protocol = httpHqlProtocol.ToProtocol();
-        using var transaction = await db.BeginTransactionAsync(cancel);
+            await protocol.InsertToDbAsync(db, cancel);
+            await transaction.CommitAsync(cancel);
+            return Ok(protocol.ToHttpProtocol(null));
+        }*/
+    /*
+        [HttpPost("template/add")]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Guid))]
+        public async Task<IActionResult> AddProtocolTemplate([FromBody] HttpHQLProtocol httpHqlProtocol, CancellationToken cancel)
+        {
+            var protocol = httpHqlProtocol.ToProtocol();
+            using var transaction = await db.BeginTransactionAsync(cancel);
 
-        var templateId = await protocol.AddToTemplateAsync(db, cancel);
-        await transaction.CommitAsync(cancel);
-        return Ok(templateId);
-    }
+            var templateId = await protocol.AddToTemplateAsync(db, cancel);
+            await transaction.CommitAsync(cancel);
+            return Ok(templateId);
+        }
 
-    [HttpPost("template/update")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Guid))]
-    public async Task<IActionResult> UpdateProtocolTemplate([FromBody] HttpHQLProtocol httpHqlProtocol, CancellationToken cancel)
-    {
-        var protocol = httpHqlProtocol.ToProtocol().FullDeleteDbAsync();
-        using var transaction = await db.BeginTransactionAsync(cancel);
+        [HttpPost("template/update")]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(Guid))]
+        public async Task<IActionResult> UpdateProtocolTemplate([FromBody] HttpHQLProtocol httpHqlProtocol, CancellationToken cancel)
+        {
+            var protocol = httpHqlProtocol.ToProtocol().FullDeleteDbAsync();
+            using var transaction = await db.BeginTransactionAsync(cancel);
 
-        var templateId = await protocol.AddToTemplateAsync(db, cancel);
-        await transaction.CommitAsync(cancel);
-        return Ok(templateId);
-    }*/
+            var templateId = await protocol.AddToTemplateAsync(db, cancel);
+            await transaction.CommitAsync(cancel);
+            return Ok(templateId);
+        }*/
 
 
+    [ActivationAuthorization]
     [HttpPost("{id}/add/scan/{index}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> AddScanToProtocol([FromRoute] Guid id, [FromRoute] int index, [FromBody] ScanSchema.Scan scan, CancellationToken cancel)
@@ -137,6 +139,7 @@ public class ProtocolController : ControllerBase
         return Ok();
     }
 
+    [ActivationAuthorization]
     [HttpPost("{id}/add/scan/last")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> AddScanToProtocolLast([FromRoute] Guid id, [FromBody] ScanSchema.Scan scan, CancellationToken cancel)
@@ -148,6 +151,7 @@ public class ProtocolController : ControllerBase
         return Ok();
     }
 
+    [ActivationAuthorization]
     [HttpPost("copy/{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpHQLProtocol))]
     public async Task<IActionResult> CopyProtocol([FromRoute] Guid id, CancellationToken cancel)
@@ -165,6 +169,7 @@ public class ProtocolController : ControllerBase
         return Ok(copy);
     }
 
+    [ActivationAuthorization]
     [HttpPut]
     public async Task<IActionResult> UpdateProtocol([FromBody] HttpHQLProtocol httpHqlProtocol, CancellationToken cancel)
     {
@@ -180,6 +185,7 @@ public class ProtocolController : ControllerBase
         return Ok();
     }
 
+    [ActivationAuthorization]
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteProtocol([FromRoute] Guid id, CancellationToken cancel)
     {
@@ -196,6 +202,7 @@ public class ProtocolController : ControllerBase
         return Ok();
     }
 
+    [ActivationAuthorization]
     [HttpDelete("template/{id}")]
     public async Task<IActionResult> DeleteCustomProtocolTemplate([FromRoute] Guid id, CancellationToken cancel)
     {

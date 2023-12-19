@@ -10,7 +10,7 @@ namespace Database.Migrations
             Create.Table("test").InSchema("system").WithColumn("id").AsGuid().Unique();
         }
 
-        public override void Down() 
+        public override void Down()
         {
             Delete.Table("test").InSchema("system");
         }

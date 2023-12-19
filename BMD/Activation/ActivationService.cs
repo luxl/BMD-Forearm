@@ -52,9 +52,15 @@ namespace BMD.Activation
             await using var db = _service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
             var systemInfo = await db.System.Infos.SingleAsync();
             systemInfo.ActivationCode = token;
-            await db.UpdateAsync(systemInfo);
 
-            return await CheckActivationStatus();
+            var status = await CheckActivationStatus(systemInfo);
+
+            if(status.IsActivated())
+            {
+                await db.UpdateAsync(systemInfo);
+            }
+
+            return status;
         }
 
         private async Task ResetSerialNumber()
@@ -78,21 +84,17 @@ namespace BMD.Activation
             };
         }
 
-        public async Task<ActivationStatus> CheckActivationStatus()
+        private async Task<ActivationStatus> CheckActivationStatus(SystemSchema.Info systemInfo)
         {
-            await ResetSerialNumber();
-            await using var db = _service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
-            var systemInfo = await
-                db.System.Infos.SingleAsync();
             var activationToken = systemInfo.ActivationCode;
 
-            if (activationToken == null)
+            if (activationToken is null)
             {
                 Status = new ActivationStatus { State = ActivationState.Unactivated };
                 return Status;
             }
 
-            if(systemInfo.SystemActivationSecureTimeRecord > DateTimeOffset.Now)
+            if (systemInfo.SystemActivationSecureTimeRecord > DateTimeOffset.Now)
             {
                 Status = new ActivationStatus { State = ActivationState.InvalidToken };
                 return Status;
@@ -117,17 +119,17 @@ namespace BMD.Activation
                 ValidateLifetime = true
             };
 
-            var readToken = new JwtSecurityTokenHandler().ReadJwtToken(activationToken);
+            var readToken = new JwtSecurityTokenHandler().ReadJwtToken(systemInfo.ActivationCode);
             var expirationTime = readToken.ValidTo;
-            var getStatus = (ActivationState state, List<AdvanceFunctionality> advanceFunctionalities) => BuildActivationStatus(state, readToken, systemInfo, advanceFunctionalities);
+            ActivationStatus getStatus(ActivationState state, List<AdvanceFunctionality> advanceFunctionalities) => BuildActivationStatus(state, readToken, systemInfo, advanceFunctionalities);
 
             try
             {
                 // This will throw if the signature is invalid
                 var token = new JwtSecurityTokenHandler().ValidateToken(activationToken, validationParameters, out _);
-               
+
                 var tokenSerialNumber = token.Claims.Where(c => c.Type == "product-serial-id").SingleOrDefault();
-                var advanceFunctionalities = 
+                var advanceFunctionalities =
                     token.Claims
                         .Where(c => c.Type == "function")
                         .Select(c => Enum.Parse<AdvanceFunctionality>(c.Value))
@@ -138,7 +140,7 @@ namespace BMD.Activation
                     Status = getStatus(ActivationState.InvalidToken, advanceFunctionalities);
                     return Status;
                 }
-                if(readToken.ValidFrom > DateTime.Now)
+                if (readToken.ValidFrom > DateTime.Now)
                 {
                     Status = getStatus(ActivationState.Blocked, advanceFunctionalities);
                     return Status;
@@ -150,15 +152,30 @@ namespace BMD.Activation
             }
             catch (SecurityTokenExpiredException)
             {
-                Status = getStatus(ActivationState.Expired, new List<AdvanceFunctionality>());
+                Status = getStatus(ActivationState.Expired, []);
+                return Status;
+            }
+            catch (SecurityTokenMalformedException)
+            {
+                Status = getStatus(ActivationState.InvalidToken, []);
                 return Status;
             }
             catch (SecurityTokenException e)
             {
-                Console.WriteLine(e.Message);
-                Status = getStatus(ActivationState.InvalidToken, new List<AdvanceFunctionality>());
+                Status = getStatus(ActivationState.InvalidToken, []);
                 return Status;
             }
+        }
+
+        public async Task<ActivationStatus> CheckActivationStatus()
+        {
+            await ResetSerialNumber();
+            await using var db = _service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+            var systemInfo = await
+                db.System.Infos.SingleAsync();
+
+
+            return await CheckActivationStatus(systemInfo);
         }
     
         public async Task<string> GetSerialNumber()

@@ -11,8 +11,8 @@ namespace DataModel
             public ITable<ReportTemplate> ReportTemplates => _dataContext.GetTable<ReportTemplate>();
             public ITable<ProtocolReportTemplate> ProtocolReportTemplates => _dataContext.GetTable<ProtocolReportTemplate>();
 
-            public DataContext(IDataContext dataContext) 
-            { 
+            public DataContext(IDataContext dataContext)
+            {
                 _dataContext = dataContext;
             }
         }

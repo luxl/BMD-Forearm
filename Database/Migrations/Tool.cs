@@ -1,12 +1,5 @@
 ﻿using DataModel;
 using FluentMigrator;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using static DataModel.ScanSchema;
-using static LinqToDB.Reflection.Methods.LinqToDB;
 
 namespace Database.Migrations
 {
@@ -86,7 +79,8 @@ namespace Database.Migrations
                                     id = mode.Id,
                                     name = mode.Name,
                                     tube_current_ma = mode.TubeCurrentMa,
-                                    tube_voltage_kv = mode.TubeVoltageKv
+                                    tube_voltage_kv = mode.TubeVoltageKv,
+                                    scan_speed_mm_per_sec = mode.ScanSpeedMmPerSec
                                 });
 
                             m.Insert

@@ -22,7 +22,7 @@ namespace BMD.Activation
         {
             if (!ActivationService.Status.IsActivated())
             {
-                context.Result = new ObjectResult($"Product are {ActivationService.Status.State}.")
+                context.Result = new ObjectResult($"Product is {ActivationService.Status.State}.")
                 {
                     StatusCode = 403
                 };
