@@ -122,7 +122,7 @@ export const StatusWatcher: FC = () => {
             <BulbIcon />
           </div>
         </Popover>
-        <Popover
+        {/* <Popover
           content={
             <div>
               <div
@@ -142,7 +142,7 @@ export const StatusWatcher: FC = () => {
           <div className={style.item}>
             <SickbedIcon />
           </div>
-        </Popover>
+        </Popover> */}
         <Popover>
           <div className={csn(style.item)}>
             <NetworkIcon />

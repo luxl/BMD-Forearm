@@ -8,10 +8,10 @@ namespace BMD.Camera
 {
     public class CameraService
     {
-        private readonly string testFilePath = "C:\\Users\\abell\\Desktop\\Dev\\aspnetcore-signalr\\6.Recepies\\VideoStreaming\\wwwroot\\vid0.webm";
+        private readonly string testFilePath = "C:\\juice\\project-map\\BMD\\vid0.webm";
         private readonly IPushVideo _videoPusher;
 
-        private readonly Subject<Unit> open = new ();
+        private readonly Subject<Unit> open = new();
         private readonly Subject<Unit> close = new();
 
         public CameraService(IPushVideo videoPusher)

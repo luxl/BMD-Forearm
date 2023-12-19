@@ -17,11 +17,11 @@ namespace BMD.Controllers.Scan;
 [ApiController]
 [Route("api/[controller]")]
 
-public class CameraController : ControllerBase
+public class ScanController : ControllerBase
 {
     private readonly BmdDb db;
 
-    public CameraController(BmdDb db)
+    public ScanController(BmdDb db)
     {
         this.db = db;
     }
