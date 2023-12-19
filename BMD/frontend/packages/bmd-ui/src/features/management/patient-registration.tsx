@@ -1,6 +1,8 @@
 import { UserAddOutlined } from "@ant-design/icons"
 import { patientApiClient } from "@api/patient-api"
+import { ActivationStatusAtom } from "@atoms/maintenance/maintenance-atom"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
+import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
 import {
   PatientStudyItem,
   RiskFactorItem,
@@ -22,10 +24,11 @@ import { CheckboxChangeEvent } from "antd/lib/checkbox"
 import { CheckboxValueType } from "antd/lib/checkbox/Group"
 import csn from "classnames"
 import dayjs from "dayjs"
-import { useSetAtom } from "jotai/react"
+import { useAtomValue, useSetAtom } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useState } from "react"
 import { v4 as uuidv4 } from "uuid"
+import { useLocation } from "wouter"
 
 const CheckboxGroup = Checkbox.Group
 const defaultPatientItem: PatientStudyItem = {
@@ -64,6 +67,8 @@ export const PatientRegistration: FC<{}> = () => {
   const [checkAll, setCheckAll] = useState(false)
   const [formData, setFormData] = useState<PatientStudyItem>(defaultPatientItem)
   const refresh = useSetAtom(RefreshImageManagementPageAtom)
+  const activationStatus = useAtomValue(ActivationStatusAtom)
+  const [location, setLocation] = useLocation()
 
   const onChange = (list: CheckboxValueType[]) => {
     setCheckedList(list)
@@ -109,7 +114,7 @@ export const PatientRegistration: FC<{}> = () => {
       })
       .catch((err) => {
         console.log(err)
-        message.error("", err.message)
+        message.error("登记失败")
       })
   }
 
@@ -134,7 +139,23 @@ export const PatientRegistration: FC<{}> = () => {
         className={style.btn}
         type="primary"
         size="large"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          if (activationStatus.state !== "Activated")
+            return Modal.confirm({
+              title:
+                "骨密度仪" +
+                (ActivationStateEnumMap[activationStatus.state] || "未激活"),
+              content: "是否去激活软件？",
+              centered: true,
+              okText: "确认",
+              cancelText: "取消",
+              onCancel: () => {},
+              onOk: () => {
+                setLocation("/maintenance/software")
+              },
+            })
+          setOpen(true)
+        }}
       >
         <UserAddOutlined className={style.icon} />
         患者登记

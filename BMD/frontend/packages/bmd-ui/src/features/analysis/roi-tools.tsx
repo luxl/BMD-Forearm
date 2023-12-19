@@ -57,6 +57,8 @@ import { HistoryTravel, StateHistory } from "@pages/analysis/analysis"
 import { CameraRecordAtom } from "@atoms/study/protocol-scan-atom.ts"
 import { error } from "console"
 import { Params } from "./params"
+import { ActivationStatusAtom } from "@atoms/maintenance/maintenance-atom"
+import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
 
 export const RoiTools: FC<{
   studyId: string
@@ -110,8 +112,8 @@ export const RoiTools: FC<{
   const [currentScanIsAnalysed, setCurrentScanIsAnalysed] = useState<
     Record<string, boolean>
   >(D.makeEmpty())
-
   const [ignoredSpines, setIgnoredSpines] = useAtom(IgnoredSpinesAtom)
+  const activationStatus = useAtomValue(ActivationStatusAtom)
 
   useEffect(() => {
     pipe(
@@ -660,6 +662,21 @@ export const RoiTools: FC<{
             className={style.btn}
             disabled={finishedDisabled}
             onClick={() => {
+              if (activationStatus.state !== "Activated")
+                return Modal.confirm({
+                  title:
+                    "骨密度仪" +
+                    (ActivationStateEnumMap[activationStatus.state] ||
+                      "未激活"),
+                  content: "是否去激活软件？",
+                  centered: true,
+                  okText: "确认",
+                  cancelText: "取消",
+                  onCancel: () => {},
+                  onOk: () => {
+                    setLocation("/maintenance/software")
+                  },
+                })
               //todo: when roi or mask is changed, submit roi; or submit param only
               submit()
             }}

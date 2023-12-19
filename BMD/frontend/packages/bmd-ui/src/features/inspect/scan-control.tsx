@@ -61,6 +61,13 @@ export const ScanControl: FC<{
           cancelText="取消"
           disabled={isScanning}
           onConfirm={async () => {
+            if (scanStatus[currentScanId] !== "locating") {
+              await scanFlowApiClient
+                .scanFlowStop(undefined, {
+                  params: { scanId: currentScanId },
+                })
+                .catch((err: any) => console.log(err.message))
+            }
             setCurrentStatus("locating")
             setProtocolDetails(ADR.makeLoading)
             const q = AR.make(

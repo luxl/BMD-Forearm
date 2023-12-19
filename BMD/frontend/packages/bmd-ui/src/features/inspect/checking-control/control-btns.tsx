@@ -111,7 +111,7 @@ const ScanningGroup: FC = () => {
           await scanFlowApiClient
             .scanFlowPause(undefined, { params: { scanId: currentScanId } })
             .catch((err) => {
-              message.error("暂停扫描错误", err.message)
+              message.error("暂停扫描错误")
             })
         }}
       >
@@ -136,7 +136,7 @@ const ScanPausedGroup: FC = () => {
           await scanFlowApiClient
             .scanFlowResume(undefined, { params: { scanId: currentScanId } })
             .catch((err) => {
-              message.error("继续扫描错误", err.message)
+              message.error("继续扫描错误")
             })
         }}
       >
