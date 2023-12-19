@@ -3,6 +3,7 @@ using BMD.SignalRHub;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using static LinqToDB.Common.Configuration;
 
 namespace BMD.Camera
 {
@@ -31,39 +32,42 @@ namespace BMD.Camera
                             while (true)
                             {
                                 var vid0Dir = "C:\\Users\\abell\\Desktop\\Dev\\aspnetcore-signalr\\6.Recepies\\VideoStreaming\\wwwroot\\vid0.webm";
-                                var data0 = await File.ReadAllBytesAsync(vid0Dir, c);
+                                var data = await File.ReadAllBytesAsync(vid0Dir, c);
 
-                                var vid1Dir = "C:\\Users\\abell\\Desktop\\Dev\\aspnetcore-signalr\\6.Recepies\\VideoStreaming\\wwwroot\\vid1.webm";
-                                var data1 = await File.ReadAllBytesAsync(vid1Dir, c);
+                                //var base64Data = Convert.ToBase64String(data);
 
-                                var vid2Dir = "C:\\Users\\abell\\Desktop\\Dev\\aspnetcore-signalr\\6.Recepies\\VideoStreaming\\wwwroot\\vid2.webm";
-                                var data2 = await File.ReadAllBytesAsync(vid2Dir, c);
+                                Console.WriteLine($"total : {data.Length}");
 
-                                var data = data0.Concat(data1).Concat(data2).ToArray();
-
-                                var splitN = 5;
+                                var splitN = 1;
                                 var chunckSize = data.Length / splitN;
+                                var index = 0;
+                                Console.WriteLine($"chunckSize : {chunckSize}");
 
                                 for (int i = 0; i < data.Length; i += chunckSize)
                                 {
+
                                     var dataChunkBound = i + chunckSize >= data.Length
                                         ? data.Length
                                         : i + chunckSize;
 
-                                    var time = DateTimeOffset.Now;
+                                    Console.WriteLine($"{i} to {dataChunkBound}");
 
-#if DEBUG
-                                    Console.WriteLine($"{time} : {i} to {dataChunkBound}");
-#endif
+
                                     var dataChunk = data[i..dataChunkBound];
 
                                     var vdata = new VideoData
                                     {
-                                        Time = time,
-                                        Data = dataChunk
+                                        Time = DateTimeOffset.Now,
+                                        Data = data
                                     };
-                                    await _videoPusher.PushVideoAsync(vdata, c);
+
+                                    await _videoPusher.PushVideoAsync(vdata);
+
+                                    index++;
+
+                                    Thread.Sleep(TimeSpan.FromSeconds(4));
                                 }
+
 
                                 Thread.Sleep(TimeSpan.FromSeconds(5));
                             }

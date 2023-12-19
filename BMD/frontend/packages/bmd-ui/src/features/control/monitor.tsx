@@ -8,7 +8,7 @@ const serverUrl = "/camera"
 
 type VideoData = {
   time: string
-  data: Uint8Array
+  data: string
 }
 
 export const Monitor: FC<{}> = () => {
@@ -40,13 +40,16 @@ export const Monitor: FC<{}> = () => {
       mediaSource.addEventListener("sourceopen", async () => {
         const sourceBuffer = mediaSource.addSourceBuffer(webm9MimeCodec)
         sourceBuffer.mode = "sequence"
+
         connection!.on("camera", async (r: VideoData) => {
-          console.log("camera ", r.time, " ", r.data.length)
+          const ba = base64js.toByteArray(r.data)
+
+          console.log("camera ", r.time, " ", ba.length)
           if (r.data.length === 0) {
             return
           }
-
-          sourceBuffer.appendBuffer(r.data)
+        
+          sourceBuffer.appendBuffer(ba)
         })
       })
     }
