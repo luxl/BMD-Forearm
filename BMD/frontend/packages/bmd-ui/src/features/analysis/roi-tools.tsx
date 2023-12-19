@@ -271,7 +271,6 @@ export const RoiTools: FC<{
       O.map((s) => s.AnalysisId),
       O.getWithDefault(uuid.NIL),
     )
-
     // submit full or param conditionally
     // if only ROI changed, some scan type need recalculate roi and param, while others only need recalculate param
     // if mask changed, then both ROI and param need to be recalculated

@@ -278,7 +278,7 @@ export class RoiLeftFemur extends Entity2d {
         zone: "neckLine41",
         isHiden: hiden,
       },
-
+ 
       {
         model: getPoint(shaft.point1, fixedSize(generalPointSize)),
         zone: "shaftPoint1",

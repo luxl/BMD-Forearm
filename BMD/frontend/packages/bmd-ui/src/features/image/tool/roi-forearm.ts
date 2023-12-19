@@ -1,6 +1,6 @@
 import { mat3, vec2, vec4 } from "gl-matrix"
 import { P, match } from "ts-pattern"
-import { generalPointSize, Point } from "../geometry2d/point"
+import { generalPointSize } from "../geometry2d/point"
 import { generalLineWidth, Line } from "../geometry2d/line"
 import {
   BaseModel,
@@ -20,9 +20,13 @@ import {
   BaseModelResult,
 } from "./entity2d"
 
-import { fourPointsToBox, vec2ApplyInverMat3, vec2ApplyMat3 } from "./roi"
 import {
-  BoxCenterSize,
+  fourPointsToBox,
+  fourPointsToBoxByOrder,
+  vec2ApplyInverMat3,
+  vec2ApplyMat3,
+} from "./roi"
+import {
   BoxDiagonal,
   boxPoints,
   boxToDiagonal,
@@ -58,22 +62,29 @@ export class RoiForearm extends Entity2d {
     isHiden?: boolean
     group?: RoiOrthostaticZone[]
   }[] {
-    const udBox = boxToDiagonal(this.base.ud)
+    const udBox0 = boxToDiagonal(this.base.ud)
 
-    const udPointsO = boxPoints(udBox)
+    const udPointsO = boxPoints(udBox0)
 
-    const udPoints = sortForearmVec2(udPointsO, [
+    const udPoints = sortForearmVec2([
       this.base.topLine.point1,
       this.base.topLine.point2,
-    ])
+    ])(udPointsO)
+    const udBox = boxToDiagonal(
+      fourPointsToBoxByOrder(pointsToRect(udPoints))(
+        sortForearm2([this.base.topLine.point1, this.base.topLine.point2]),
+      ),
+    )
+
+    console.log("69", udBox, udPointsO, udPoints)
 
     const rectBox = boxToDiagonal(this.base.rect33)
 
-    const rectPointsO = boxPoints(rectBox)
-    const rectPoints = sortForearmVec2(rectPointsO, [
+    const rectPoints0 = boxPoints(rectBox)
+    const rectPoints = sortForearmVec2([
       this.base.topLine.point1,
       this.base.topLine.point2,
-    ])
+    ])(rectPoints0)
 
     const isHiden = true
     const rotateModels: BaseModelResult[] = [
@@ -101,7 +112,7 @@ export class RoiForearm extends Entity2d {
           udPoints[1],
           fixedSize(generalPointSize),
         ),
-        zone: "udRotate2",
+        zone: "udRotate1",
         isHiden,
       },
 
@@ -147,7 +158,7 @@ export class RoiForearm extends Entity2d {
           udPoints[3],
           fixedSize(generalPointSize),
         ),
-        zone: "udRotate1",
+        zone: "udRotate2",
         isHiden,
       },
       {
@@ -156,7 +167,7 @@ export class RoiForearm extends Entity2d {
           rectPoints[1],
           fixedSize(generalPointSize),
         ),
-        zone: "rectRotate2",
+        zone: "rectRotate1",
         isHiden,
       },
       {
@@ -201,7 +212,7 @@ export class RoiForearm extends Entity2d {
           rectPoints[3],
           fixedSize(generalPointSize),
         ),
-        zone: "rectRotate1",
+        zone: "rectRotate2",
         isHiden,
       },
     ]
@@ -378,16 +389,16 @@ export class RoiForearm extends Entity2d {
     const shownModels: BaseModelResult[] = [
       {
         model: new Line(
-          udPoints[3],
-          rectPoints[0],
+          udPoints[2],
+          rectPoints[3],
           fixedSize(generalLineWidth),
         ),
         zone: "none",
       },
       {
         model: new Line(
-          udPoints[2],
-          rectPoints[1],
+          udPoints[1],
+          rectPoints[0],
           fixedSize(generalLineWidth),
         ),
         zone: "none",
@@ -483,15 +494,32 @@ export class RoiForearm extends Entity2d {
     const current = vec2ApplyInverMat3(this.modelMatrix)(drag.current)
     const last = vec2ApplyInverMat3(this.modelMatrix)(drag.last)
     const delta = vec2.sub(vec2.create(), current, last)
-    const udBox = boxToDiagonal(this.base.ud)
-    const udPoints = boxPoints(this.base.ud)
 
+    const udBox0 = boxToDiagonal(this.base.ud)
+
+    const udPoints0 = boxPoints(udBox0)
+
+    const udPoints = sortForearmVec2([
+      this.base.topLine.point1,
+      this.base.topLine.point2,
+    ])(udPoints0)
+    const udBox = boxToDiagonal(
+      fourPointsToBoxByOrder(pointsToRect(udPoints0))(
+        sortForearm2([this.base.topLine.point1, this.base.topLine.point2]),
+      ),
+    )
+
+    console.log("494", hotZone, udBox, udPoints0, udPoints)
     const udCurrent = vec2ApplyInverMat3(this.base.ud.modelMatrix)(current)
     const udLast = vec2ApplyInverMat3(this.base.ud.modelMatrix)(last)
     let udDelta = vec2.sub(vec2.create(), udCurrent, udLast)
 
     const rectBox = boxToDiagonal(this.base.rect33)
-    const rectPoints = boxPoints(this.base.rect33)
+    const rectPoints0 = boxPoints(this.base.rect33)
+    const rectPoints = sortForearmVec2([
+      this.base.topLine.point1,
+      this.base.topLine.point2,
+    ])(rectPoints0)
 
     const rectCurrent = vec2ApplyInverMat3(this.base.rect33.modelMatrix)(
       current,
@@ -551,7 +579,7 @@ export class RoiForearm extends Entity2d {
           },
         })
       })
-      .with("udPoint3", () => {
+      .with("udPoint1", () => {
         let point1 = vec2.add(vec2.create(), udBox.leftTop, udDelta)
         let tranDividingPoint1 = vec2.add(
           vec2.create(),
@@ -595,7 +623,7 @@ export class RoiForearm extends Entity2d {
       .with("udPoint4", () => {
         let point2 = vec2.add(
           vec2.create(),
-          vec2ApplyInverMat3(udBox.modelMatrix)(udPoints[1]),
+          vec2ApplyInverMat3(udBox.modelMatrix)(udPoints[3]),
           udDelta,
         )
         let tranDividingPoint1 = vec2.add(
@@ -638,7 +666,7 @@ export class RoiForearm extends Entity2d {
           },
         })
       })
-      .with("udPoint1", () => {
+      .with("udPoint3", () => {
         let point3 = vec2.add(
           vec2.create(),
           vec2ApplyInverMat3(udBox.modelMatrix)(udPoints[2]),
@@ -682,7 +710,7 @@ export class RoiForearm extends Entity2d {
       .with("udPoint2", () => {
         let point4 = vec2.add(
           vec2.create(),
-          vec2ApplyInverMat3(udBox.modelMatrix)(udPoints[3]),
+          vec2ApplyInverMat3(udBox.modelMatrix)(udPoints[1]),
           udDelta,
         )
         let tranDividingPoint1 = vec2ApplyInverMat3(udBox.modelMatrix)(
@@ -724,7 +752,7 @@ export class RoiForearm extends Entity2d {
           },
         })
       })
-      .with("rectPoint3", () => {
+      .with("rectPoint1", () => {
         let point1 = vec2.add(vec2.create(), rectBox.leftTop, rectDelta)
         let tranDividingPoint1 = vec2.add(
           vec2.create(),
@@ -766,7 +794,7 @@ export class RoiForearm extends Entity2d {
       .with("rectPoint4", () => {
         let point2 = vec2.add(
           vec2.create(),
-          vec2ApplyInverMat3(rectBox.modelMatrix)(rectPoints[1]),
+          vec2ApplyInverMat3(rectBox.modelMatrix)(rectPoints[3]),
           rectDelta,
         )
         let tranDividingPoint1 = vec2.add(
@@ -806,7 +834,7 @@ export class RoiForearm extends Entity2d {
           },
         })
       })
-      .with("rectPoint1", () => {
+      .with("rectPoint3", () => {
         let point3 = vec2.add(
           vec2.create(),
           vec2ApplyInverMat3(rectBox.modelMatrix)(rectPoints[2]),
@@ -852,7 +880,7 @@ export class RoiForearm extends Entity2d {
       .with("rectPoint2", () => {
         let point4 = vec2.add(
           vec2.create(),
-          vec2ApplyInverMat3(rectBox.modelMatrix)(rectPoints[3]),
+          vec2ApplyInverMat3(rectBox.modelMatrix)(rectPoints[1]),
           rectDelta,
         )
         let tranDividingPoint1 = vec2ApplyInverMat3(rectBox.modelMatrix)(
@@ -1122,42 +1150,60 @@ export class RoiForearm extends Entity2d {
   }
 }
 
-export const sortForearmVec2 = (
-  rect: [vec2, vec2, vec2, vec2],
-  topLine: [vec2, vec2],
-): [vec2, vec2, vec2, vec2] => {
-  const ps = rect
-  const l: [vec2, vec2] = topLine
-  const directionL = vec2.sub(vec2.create(), l[1], l[0])
+export const sortForearmVec2 =
+  (topLine: [vec2, vec2]) =>
+  (rect: [vec2, vec2, vec2, vec2]): [vec2, vec2, vec2, vec2] => {
+    const ps = rect
+    const l: [vec2, vec2] = topLine
+    const directionL = vec2.sub(vec2.create(), l[1], l[0])
 
-  const o = orientation(ps[0], ps[1], ps[2])
-  const c: [vec2, vec2, vec2, vec2] =
-    o === 2 ? ps : [ps[3], ps[2], ps[1], ps[0]]
+    const o = orientation(ps[0], ps[1], ps[2])
+    const c: [vec2, vec2, vec2, vec2] =
+      o === 2 ? ps : [ps[3], ps[2], ps[1], ps[0]]
 
-  const pointsToLine = (points: vec2[]): [vec2, vec2][] => {
-    return points.length === 2
-      ? [[points[0]!, points[1]!]]
-      : points.map((v, i) =>
-          i < points.length - 1
-            ? [v, points[i + 1]!]
-            : [points[points.length - 1]!, points[0]!],
-        )
+    const pointsToLine = (points: vec2[]): [vec2, vec2][] => {
+      return points.length === 2
+        ? [[points[0]!, points[1]!]]
+        : points.map((v, i) =>
+            i < points.length - 1
+              ? [v, points[i + 1]!]
+              : [points[points.length - 1]!, points[0]!],
+          )
+    }
+
+    let index = 0
+    pointsToLine(c).map((p, i) => {
+      const direction = vec2.sub(vec2.create(), p[1], p[0])
+      const angle = vec2.angle(direction, directionL)
+      const re = Math.abs(angle - Math.PI) < 0.001
+      index = re ? i : index
+    })
+
+    const result = match(index)
+      .with(0, () => [c[1], c[2], c[3], c[0]])
+      .with(1, () => [c[2], c[3], c[0], c[1]])
+      .with(2, () => [c[3], c[0], c[1], c[2]])
+      .with(3, () => [c[0], c[1], c[2], c[3]])
+      .otherwise(() => [c[0], c[1], c[2], c[3]])
+
+    return result as [vec2, vec2, vec2, vec2]
   }
 
-  let index = 0
-  pointsToLine(c).map((p, i) => {
-    const direction = vec2.sub(vec2.create(), p[1], p[0])
-    const angle = vec2.angle(direction, directionL)
-    const re = Math.abs(angle - Math.PI) < 0.001
-    index = re ? i : index
-  })
+export const sortForearm2 =
+  (topLine: [vec2, vec2]) =>
+  (rect: {
+    p1: vec2
+    p2: vec2
+    p3: vec2
+    p4: vec2
+  }): { p1: vec2; p2: vec2; p3: vec2; p4: vec2 } => {
+    const ps = [rect.p1, rect.p2, rect.p3, rect.p4] as [vec2, vec2, vec2, vec2]
+    const l: [vec2, vec2] = topLine
 
-  const result = match(index)
-    .with(0, () => [c[3], c[0], c[1], c[2]])
-    .with(1, () => [c[1], c[2], c[3], c[0]])
-    .with(2, () => [c[2], c[3], c[0], c[1]])
-    .with(3, () => [c[0], c[1], c[2], c[3]])
-    .otherwise(() => [c[0], c[1], c[2], c[3]])
+    const result = sortForearmVec2(l)(ps)
 
-  return result as [vec2, vec2, vec2, vec2]
+    return { p1: result[0], p2: result[1], p3: result[2], p4: result[3] }
+  }
+const pointsToRect = (ps: [vec2, vec2, vec2, vec2]) => {
+  return { p1: ps[0], p2: ps[1], p3: ps[2], p4: ps[3] }
 }
