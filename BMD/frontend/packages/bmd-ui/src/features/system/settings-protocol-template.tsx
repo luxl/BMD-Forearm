@@ -302,7 +302,7 @@ const AddOrEditTemplate: FC<{
       })
       .catch((err) => {
         console.log(err)
-        message.error("修改失败，" + err.message)
+        message.error("修改失败")
       })
   }
 
@@ -395,7 +395,7 @@ const AddOrEditTemplate: FC<{
                         setRefresh((prev) => prev + 1)
                       })
                       .catch((err) => {
-                        message.error("删除失败，" + err.message)
+                        message.error("删除失败")
                         console.log(err)
                       })
                   }}
@@ -572,7 +572,7 @@ const AddReport: FC<{
       })
       .catch((err) => {
         console.log(err)
-        message.error("添加失败，" + err.message)
+        message.error("添加失败")
       })
   }
   const items: MenuItem[] = [

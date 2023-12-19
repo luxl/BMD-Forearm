@@ -28,7 +28,7 @@ export const UserList: FC<{}> = () => {
       })
       .catch((err) => {
         console.log(err)
-        message.error("添加失败：" + err.response.data)
+        message.error("添加失败")
       })
   }
 

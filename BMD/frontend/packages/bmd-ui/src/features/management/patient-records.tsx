@@ -12,11 +12,16 @@ import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
 import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
 import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
+import {
+  ActivationStatusAtom,
+  IsAdminAtom,
+} from "@atoms/maintenance/maintenance-atom"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
 import { StudyInformation } from "@features/inspect/study-information"
 import { A, F, O, pipe } from "@mobily/ts-belt"
+import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
 import {
   StudyItem,
   StudyProtocolItem,
@@ -50,6 +55,8 @@ export const PatientRecords: FC<{}> = () => {
   const [openDetail, setOpenDetail] = useState(false)
   const [studyIds, setStudyIds] = useState({ studyId: "", protocolId: "" })
   const refresh = useAtomValue(RefreshImageManagementPageAtom)
+  const activationStatus = useAtomValue(ActivationStatusAtom)
+  const isAdmin = useAtomValue(IsAdminAtom)
 
   const getStudyList = async (page = 1, size = 10) => {
     message.loading({
@@ -321,7 +328,7 @@ export const PatientRecords: FC<{}> = () => {
                       message.destroy("study-loading")
                     })
                 } catch (err: any) {
-                  message.error("删除失败，" + err.message)
+                  message.error("删除失败")
                 }
               }}
               cancelText="取消"
@@ -437,6 +444,25 @@ export const PatientRecords: FC<{}> = () => {
                   if (v.url) {
                     match(v.url)
                       .with("/inspect", () => {
+                        if (activationStatus.state !== "Activated")
+                          return Modal.confirm({
+                            title:
+                              "骨密度仪" +
+                              (ActivationStateEnumMap[activationStatus.state] ||
+                                "未激活"),
+                            content: isAdmin
+                              ? "是否去激活软件？"
+                              : "请联系售后工程师",
+                            centered: true,
+                            okText: "确认",
+                            cancelText: "取消",
+                            onCancel: () => {},
+                            onOk: () => {
+                              if (isAdmin) {
+                                setLocation("/maintenance/software")
+                              }
+                            },
+                          })
                         const path =
                           v.url +
                           "/create-patient/" +
