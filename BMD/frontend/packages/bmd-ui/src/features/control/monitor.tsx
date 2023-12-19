@@ -2,7 +2,7 @@ import { HubConnection, HubConnectionBuilder } from "@microsoft/signalr"
 import { FC, useEffect, useRef, useState } from "react"
 import * as base64js from "base64-js"
 
-const serverUrl = "/hub/camera"
+const serverUrl = "/camera"
 
 type VideoData = {
   index: number

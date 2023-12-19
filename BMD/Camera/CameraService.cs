@@ -30,7 +30,17 @@ namespace BMD.Camera
                         {
                             while (true)
                             {
-                                var data = await File.ReadAllBytesAsync(testFilePath, c);
+                                var vid0Dir = "C:\\Users\\abell\\Desktop\\Dev\\aspnetcore-signalr\\6.Recepies\\VideoStreaming\\wwwroot\\vid0.webm";
+                                var data0 = await File.ReadAllBytesAsync(vid0Dir, c);
+
+                                var vid1Dir = "C:\\Users\\abell\\Desktop\\Dev\\aspnetcore-signalr\\6.Recepies\\VideoStreaming\\wwwroot\\vid1.webm";
+                                var data1 = await File.ReadAllBytesAsync(vid1Dir, c);
+
+                                var vid2Dir = "C:\\Users\\abell\\Desktop\\Dev\\aspnetcore-signalr\\6.Recepies\\VideoStreaming\\wwwroot\\vid2.webm";
+                                var data2 = await File.ReadAllBytesAsync(vid2Dir, c);
+
+                                var data = data0.Concat(data1).Concat(data2).ToArray();
+
                                 var splitN = 5;
                                 var chunckSize = data.Length / splitN;
 
