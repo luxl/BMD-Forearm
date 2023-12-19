@@ -89,8 +89,13 @@ export const Home: FC<{}> = () => {
           return (
             <div className={csn(style.item)} key={v.key}>
               <Popover
-                title={v.disabled ? "您没有权限" : ""}
-                style={{ textAlign: "center" }}
+                title={
+                  v.disabled ? (
+                    <div style={{ textAlign: "center" }}>您没有权限</div>
+                  ) : (
+                    ""
+                  )
+                }
               >
                 <div className={v.disabled ? style.mask : "hidden"}></div>
               </Popover>
