@@ -3,15 +3,26 @@ import csn from "classnames"
 import style from "@styles/features/control/acquisition.module.scss"
 import { Button } from "antd"
 import { Monitor } from "./monitor"
+import { ImageView } from "./image"
+import {
+  AcquisitionStatusAtom,
+  ControlStatus,
+  ControlStatusAtom,
+} from "@atoms/control/control-atom"
+import { cameraApiClient } from "@api/camera-api"
+import { useAtom, useAtomValue } from "jotai"
 
 // 图像采集
-export const Acquisition: FC<{ selectedKeys: string }> = ({ selectedKeys }) => {
+export const Acquisition: FC<{}> = ({}) => {
+  const controlStatus = useAtomValue(ControlStatusAtom)
+  const acquisitionStatus = useAtomValue(AcquisitionStatusAtom)
+
   return (
     <div className={csn(style.main)}>
       <div
         className={csn(
           style.tips,
-          selectedKeys === "measurement" ? style.visibility : "",
+          controlStatus === "measure" ? style.visibility : "",
         )}
       >
         注意：图像采集前请移除前臂体外异物（首饰等）
@@ -19,7 +30,7 @@ export const Acquisition: FC<{ selectedKeys: string }> = ({ selectedKeys }) => {
       <div className="flex">
         <div className={style.imageBox}>
           <div className={style.image}>
-            <Monitor />
+            {acquisitionStatus === "monitor" ? <Monitor /> : <ImageView />}
           </div>
           <div className={csn(style.descList, "flex a-center")}>
             <div className={style.desc}>当前点：X-273, Y-548</div>
@@ -52,27 +63,98 @@ export const Acquisition: FC<{ selectedKeys: string }> = ({ selectedKeys }) => {
             </div>
           </div>
           <div className={style.btns}>
-            <Button className={csn(style.btn)} type="primary">
-              监控摆位
-            </Button>
-            <Button className={csn(style.btn)} type="default">
-              开始采集
-            </Button>
-            <Button className={csn(style.btn)} type="default">
-              停止采集
-            </Button>
-            <Button className={csn(style.btn)} type="default">
-              采集完成
-            </Button>
-            <Button className={csn(style.btn)} type="default">
-              重新质控
-            </Button>
-            <Button className={csn(style.btn)} type="default">
-              质控完成
-            </Button>
+            {controlStatus === "acquisition" ? (
+              <AcquisitionBtns />
+            ) : (
+              <MeasurementBtns />
+            )}
           </div>
         </div>
       </div>
     </div>
+  )
+}
+const AcquisitionBtns = () => {
+  const [acquisitionStatus, setAcquisitionStatus] = useAtom(
+    AcquisitionStatusAtom,
+  )
+  const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
+
+  return (
+    <>
+      <Button
+        className={csn(style.btn)}
+        type={acquisitionStatus === "default" ? "primary" : "default"}
+        disabled={acquisitionStatus !== "default"}
+        onClick={() => {
+          setAcquisitionStatus("monitor")
+          const open = async () => {
+            return await cameraApiClient.openCamera(undefined)
+          }
+          open().catch((err) => console.log(err))
+        }}
+      >
+        监控摆位
+      </Button>
+      <Button
+        className={csn(style.btn)}
+        type={acquisitionStatus === "monitor" ? "primary" : "default"}
+        disabled={acquisitionStatus !== "monitor"}
+        onClick={() => {
+          setAcquisitionStatus("gather")
+          const close = async () => {
+            return await cameraApiClient.closeCamera(undefined)
+          }
+          close().catch((err) => console.log(err))
+        }}
+      >
+        开始采集
+      </Button>
+      <Button
+        className={csn(style.btn)}
+        type={acquisitionStatus === "gather" ? "primary" : "default"}
+        disabled={acquisitionStatus !== "gather"}
+        onClick={() => {
+          setAcquisitionStatus("stopping")
+        }}
+      >
+        停止采集
+      </Button>
+      <Button
+        className={csn(style.btn)}
+        type={acquisitionStatus === "stopping" ? "primary" : "default"}
+        disabled={acquisitionStatus !== "stopping"}
+        onClick={() => {
+          setAcquisitionStatus("finished")
+          setControlStatus("measure")
+        }}
+      >
+        采集完成
+      </Button>
+    </>
+  )
+}
+const MeasurementBtns = () => {
+  const [acquisitionStatus, setAcquisitionStatus] = useAtom(
+    AcquisitionStatusAtom,
+  )
+  const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
+
+  return (
+    <>
+      <Button
+        className={csn(style.btn)}
+        type="primary"
+        onClick={() => {
+          setAcquisitionStatus("default")
+          setControlStatus("acquisition")
+        }}
+      >
+        重新质控
+      </Button>
+      <Button className={csn(style.btn)} type="primary">
+        质控完成
+      </Button>
+    </>
   )
 }
