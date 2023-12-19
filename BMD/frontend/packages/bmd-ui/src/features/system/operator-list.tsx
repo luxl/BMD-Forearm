@@ -12,7 +12,7 @@ import {
   message,
 } from "antd"
 import { FormInstance } from "antd/lib/form/Form"
-import { useAtom, useSetAtom } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, RefObject, useCallback, useEffect, useRef, useState } from "react"
 import * as uuid from "uuid"
 import csn from "classnames"
@@ -36,6 +36,13 @@ import {
 import { z } from "zod"
 import { match } from "ts-pattern"
 import { or } from "@mobily/ts-belt/dist/types/Bool"
+import {
+  ActivationStatusAtom,
+  IsAdminAtom,
+} from "@atoms/maintenance/maintenance-atom"
+import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
+import { useLocation } from "wouter"
+import { navigate } from "wouter/use-location"
 
 const layout = {
   labelCol: { span: 5 },
@@ -61,6 +68,9 @@ export const OperatorList: FC<{}> = () => {
   const [totalPage, setTotalPage] = useState(1)
   const [operatorList, setOperatorList] = useAtom(OperatorListAtom)
   const [operator, setOperator] = useAtom(OperatorAtom)
+  const activationStatus = useAtomValue(ActivationStatusAtom)
+  const isAdmin = useAtomValue(IsAdminAtom)
+  const [location, setLocation] = useLocation()
 
   useEffect(() => {
     getOperators()
@@ -377,6 +387,25 @@ export const OperatorList: FC<{}> = () => {
                 className={style.addBtn}
                 type="primary"
                 onClick={() => {
+                  if (activationStatus.state !== "Activated")
+                    return Modal.confirm({
+                      title:
+                        "骨密度仪" +
+                        (ActivationStateEnumMap[activationStatus.state] ||
+                          "未激活"),
+                      content: isAdmin
+                        ? "是否去激活软件？"
+                        : "请联系售后工程师",
+                      centered: true,
+                      okText: "确认",
+                      cancelText: "取消",
+                      onCancel: () => {},
+                      onOk: () => {
+                        if (isAdmin) {
+                          navigate("/maintenance/software", { replace: true })
+                        }
+                      },
+                    })
                   setType("add")
                   setOpen(true)
                 }}

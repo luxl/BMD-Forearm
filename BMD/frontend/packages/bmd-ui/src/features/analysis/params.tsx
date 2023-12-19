@@ -31,7 +31,6 @@ export const Params: FC<{
   const getTissueFat = () => {
     return 19.0
   }
-
   const measurementParameters: {
     label: string
     value: string | null
@@ -56,8 +55,8 @@ export const Params: FC<{
           ? scan.scanMode.name === "Fat"
             ? "厚"
             : scan.scanMode.name === "Thin"
-            ? "薄"
-            : "标准"
+              ? "薄"
+              : "标准"
           : "标准",
       },
       {

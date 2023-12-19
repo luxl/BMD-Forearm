@@ -26,15 +26,19 @@ export const ScanParams: FC<{}> = () => {
   const [scanModeId, setScanModeId] = useState("")
   const scanStatus = useAtomValue(ScanStatusAtom)
 
-  const scan = pipe(
-    getProtocolDetailFromResult(protocolDetails),
-    O.flatMap((p) =>
+  const scan = useMemo(
+    () =>
       pipe(
-        p.scans,
-        A.find((s) => s.scan.id === selectedScanId),
-        O.map((s) => s.scan),
+        getProtocolDetailFromResult(protocolDetails),
+        O.flatMap((p) =>
+          pipe(
+            p.scans,
+            A.find((s) => s.scan.id === selectedScanId),
+            O.map((s) => s.scan),
+          ),
+        ),
       ),
-    ),
+    [protocolDetails, selectedScanId],
   )
 
   useEffect(() => {
@@ -63,7 +67,7 @@ export const ScanParams: FC<{}> = () => {
         const defaultMode = pipe(
           scanModes,
           D.get(selectedScanId),
-          O.flatMap(A.at(1)),
+          O.flatMap(A.head),
         )
         s.scanMode = pipe(
           O.fromNullable(s.scanMode),
@@ -99,6 +103,25 @@ export const ScanParams: FC<{}> = () => {
       .otherwise(() => false)
   }, [scanStatus, selectedScanId])
 
+  const modeOptions:
+    | {
+        label: string
+        value: string
+      }[]
+    | undefined = useMemo(() => {
+    return pipe(
+      scanModes,
+      D.get(selectedScanId),
+      O.flatMap((s) =>
+        s.flatMap((v) => ({
+          label: v.name === "Fat" ? "厚" : v.name === "Thin" ? "薄" : "标准",
+          value: v.name || "Normal",
+        })),
+      ),
+      O.toUndefined,
+    )
+  }, [scanModes])
+
   return (
     <div className={style.main}>
       <div className={style.theme}>扫描参数</div>
@@ -119,11 +142,7 @@ export const ScanParams: FC<{}> = () => {
                 size="large"
                 value={scan?.scanMode?.name}
                 disabled={!isLocating}
-                options={[
-                  { label: "标准", value: "Normal" },
-                  { label: "厚", value: "Fat" },
-                  { label: "薄", value: "Thin" },
-                ]}
+                options={modeOptions}
                 onChange={(e) => {
                   const mode = pipe(
                     scanModes,
@@ -149,11 +168,19 @@ export const ScanParams: FC<{}> = () => {
             <div className={style.input}>
               <InputNumber
                 size="large"
-                value={
-                  scan && scan.scanLengthMm
-                    ? parseFloat((scan.scanLengthMm / 10).toFixed(2))
-                    : 0
-                }
+                value={match(scan?.scanType)
+                  .with("SmallAnimal", () => {
+                    return match(scan?.scanMode?.name)
+                      .with("Thin", () => 75.8)
+                      .with("Normal", () => 101.1)
+                      .with("Fat", () => 184.7)
+                      .otherwise(() => 0)
+                  })
+                  .otherwise(() =>
+                    scan && scan.scanLengthMm
+                      ? parseFloat((scan.scanLengthMm / 10).toFixed(2))
+                      : 0,
+                  )}
                 disabled={!isLocating}
                 onChange={(e) => {
                   if (scan && e) {
@@ -169,11 +196,19 @@ export const ScanParams: FC<{}> = () => {
             <div className={style.input}>
               <InputNumber
                 size="large"
-                value={
-                  scan && scan.scanWidthMm
-                    ? parseFloat((scan.scanWidthMm / 10).toFixed(2))
-                    : 0
-                }
+                value={match(scan?.scanType)
+                  .with("SmallAnimal", () => {
+                    return match(scan?.scanMode?.name)
+                      .with("Thin", () => 25.0)
+                      .with("Normal", () => 40.0)
+                      .with("Fat", () => 65.3)
+                      .otherwise(() => 0)
+                  })
+                  .otherwise(() =>
+                    scan && scan.scanWidthMm
+                      ? parseFloat((scan.scanWidthMm / 10).toFixed(2))
+                      : 0,
+                  )}
                 disabled={!isLocating}
                 onChange={(e) => {
                   if (scan && e) {
