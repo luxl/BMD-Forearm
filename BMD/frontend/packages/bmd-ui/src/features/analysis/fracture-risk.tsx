@@ -242,7 +242,7 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
       .catch((err: any) => {
         console.log(err)
         message.destroy("analysis-fracture-risk-loading")
-        message.error("计算失败" + err.message)
+        message.error("计算失败")
       })
   }
 

@@ -262,7 +262,7 @@ export const PatientTableComponent: FC<{}> = () => {
                   refresh()
                   setSelectedPatientIds(O.makeNone())
                 } catch (err: any) {
-                  message.error("删除失败，" + err.message)
+                  message.error("删除失败")
                 }
               }}
               cancelText="取消"

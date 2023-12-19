@@ -114,7 +114,7 @@ const ScanningGroup: FC = () => {
           await scanFlowApiClient
             .scanFlowPause(undefined, { params: { scanId: currentScanId } })
             .catch((err) => {
-              message.error("暂停扫描错误", err.message)
+              message.error("暂停扫描错误")
             })
         }}
       >
@@ -140,7 +140,7 @@ const ScanPausedGroup: FC = () => {
           await scanFlowApiClient
             .scanFlowResume(undefined, { params: { scanId: currentScanId } })
             .catch((err) => {
-              message.error("继续扫描错误", err.message)
+              message.error("继续扫描错误")
             })
         }}
       >
@@ -157,7 +157,7 @@ const ScanPausedGroup: FC = () => {
             .scanFlowStop(undefined, { params: { scanId: currentScanId } })
             .then(() => setScanStatus("relocating"))
             .catch((err) => {
-              message.error("重新定位错误", err.message)
+              message.error("重新定位错误")
             })
         }}
       >
@@ -174,7 +174,7 @@ const ScanPausedGroup: FC = () => {
           await scanFlowApiClient
             .scanFlowStop(undefined, { params: { scanId: currentScanId } })
             .catch((err) => {
-              message.error("完成扫描错误", err.message)
+              message.error("完成扫描错误")
             })
         }}
       >

@@ -198,7 +198,7 @@ export const OperatorList: FC<{}> = () => {
         })
         .catch((err) => {
           console.log(err)
-          message.error("添加失败：" + err.response.data)
+          message.error("添加失败")
         })
     } else {
       let data: OperatorItem = {
@@ -227,7 +227,7 @@ export const OperatorList: FC<{}> = () => {
         })
         .catch((err) => {
           console.log(err)
-          message.error("修改失败：" + err.response.data)
+          message.error("修改失败")
         })
     }
   }
@@ -250,7 +250,7 @@ export const OperatorList: FC<{}> = () => {
       })
       .catch((err) => {
         console.log(err)
-        message.error("删除失败：" + err.response.data)
+        message.error("删除失败")
       })
   }
 
