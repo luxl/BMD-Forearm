@@ -1,12 +1,14 @@
 import { HubConnection, HubConnectionBuilder } from "@microsoft/signalr"
 import { FC, useEffect, useRef, useState } from "react"
 import * as base64js from "base64-js"
+import { cameraApiClient } from "@api/camera-api"
+import { DateTime } from "luxon"
 
-const serverUrl = "/hub/camera"
+const serverUrl = "/camera"
 
 type VideoData = {
-  index: number
-  part: string
+  time: string
+  data: Uint8Array
 }
 
 export const Monitor: FC<{}> = () => {
@@ -18,6 +20,11 @@ export const Monitor: FC<{}> = () => {
   useEffect(() => {
     const connect = new HubConnectionBuilder().withUrl(serverUrl).build()
     setConnection(connect)
+    const open = async () => {
+      return await cameraApiClient.openCamera(undefined)
+    }
+
+    open().catch((err) => console.log(err))
   }, [])
 
   useEffect(() => {
@@ -33,14 +40,13 @@ export const Monitor: FC<{}> = () => {
       mediaSource.addEventListener("sourceopen", async () => {
         const sourceBuffer = mediaSource.addSourceBuffer(webm9MimeCodec)
         sourceBuffer.mode = "sequence"
-        connection!.on("ReceiveVideoChunk", async (r: VideoData) => {
-          console.log("ReceiveVideoChunk ", r.index, " ", r.part.length)
-          if (r.part.length === 0) {
+        connection!.on("camera", async (r: VideoData) => {
+          console.log("camera ", r.time, " ", r.data.length)
+          if (r.data.length === 0) {
             return
           }
 
-          const ba = base64js.toByteArray(r.part)
-          sourceBuffer.appendBuffer(ba)
+          sourceBuffer.appendBuffer(r.data)
         })
       })
     }
