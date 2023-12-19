@@ -307,22 +307,11 @@ export const TileComponent = ({
   } | null>(null)
 
   useEffect(() => {
-    const p = vec2.fromValues(1, 0)
-    const a = vec2.fromValues(0, 1)
-    const b = vec2.fromValues(0, -1)
-    const angleA = vec2.angle(a, p)
-    const angleB = vec2.angle(b, p)
-    console.log("a", angleA, "b", angleB)
-    return () => {
-      setUndoRedoState({ state: "none", version: 0 })
-    }
-  }, [])
-
-  useEffect(() => {
     setTools2({})
     O.fold(
       currentRoi,
       (r) => {
+        console.log("currentRoi: ", currentRoi)
         if (image && currentPatient.currentSex) {
           const roi = roiToEntity(
             r.ImageRoi,
@@ -464,11 +453,11 @@ export const TileComponent = ({
       input$.pipe(
         map((i) => {
           if (!i[0] || !camera) {
-            return identity<number>
+            return (x: number) => x
           }
           const t = DrawTargetTile.fromId(i[0], tileId)
           if (!t || t.height === 0 || t.width === 0) {
-            return identity<number>
+            return (x: number) => x
           }
           return deltaFromClientToWorld(t, camera)
         }),
@@ -1279,6 +1268,7 @@ export const TileComponent = ({
     () =>
       match(mouseEmpowerment)
         .with("update", () => {
+          console.log(mouseOnHotzone)
           return match(mouseOnHotzone)
             .with(
               P.when((s) => s.toLowerCase().includes("point")),
@@ -1415,4 +1405,29 @@ const deltaFromClientToWorld =
     const endWorld = vec3.transformMat4(vec3.create(), end, clientWorld)
     const deltaWorld = vec3.distance(startWorld, endWorld)
     return deltaWorld
+  }
+
+const deltaFromWolrdToClient =
+  (tile: DrawTargetTile, camera: RadonCamera | SampleCamera) =>
+  (deltaWorld: number) => {
+    const start = vec3.fromValues(0, 0, 0)
+    const end = vec3.fromValues(deltaWorld, 0, 0)
+
+    const clientClip = mat4.invert(mat4.create(), tile.clipClientMatrix())
+    const clientWorld = mat4.mul(
+      mat4.create(),
+      camera.clipWorld(tile),
+      clientClip,
+    )
+
+    const worldClip = camera.worldClip(tile)
+    const clipClient = tile.clipClientMatrix()
+
+    const worldClient = mat4.mul(mat4.create(), clipClient, worldClip)
+
+    const startClient = vec3.transformMat4(vec3.create(), start, worldClient)
+    const endClient = vec3.transformMat4(vec3.create(), end, worldClient)
+
+    const deltaClient = vec3.distance(startClient, endClient)
+    return deltaClient
   }
