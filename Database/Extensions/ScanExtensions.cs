@@ -197,6 +197,7 @@ namespace DataModel
                 Description = scanMode.Description,
                 TubeCurrentMa = scanMode.TubeCurrentMa,
                 TubeVoltageKv = scanMode.TubeVoltageKv,
+                ScanSpeedMmPerSec = scanMode.ScanSpeedMmPerSec,
             };
 
             return newMode;

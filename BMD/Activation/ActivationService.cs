@@ -86,7 +86,7 @@ namespace BMD.Activation
                 db.System.Infos.SingleAsync();
             var activationToken = systemInfo.ActivationCode;
 
-            if (activationToken == null)
+            if (activationToken is null)
             {
                 Status = new ActivationStatus { State = ActivationState.Unactivated };
                 return Status;
@@ -119,7 +119,7 @@ namespace BMD.Activation
 
             var readToken = new JwtSecurityTokenHandler().ReadJwtToken(activationToken);
             var expirationTime = readToken.ValidTo;
-            var getStatus = (ActivationState state, List<AdvanceFunctionality> advanceFunctionalities) => BuildActivationStatus(state, readToken, systemInfo, advanceFunctionalities);
+            ActivationStatus getStatus(ActivationState state, List<AdvanceFunctionality> advanceFunctionalities) => BuildActivationStatus(state, readToken, systemInfo, advanceFunctionalities);
 
             try
             {
@@ -150,13 +150,17 @@ namespace BMD.Activation
             }
             catch (SecurityTokenExpiredException)
             {
-                Status = getStatus(ActivationState.Expired, new List<AdvanceFunctionality>());
+                Status = getStatus(ActivationState.Expired, []);
+                return Status;
+            }
+            catch (SecurityTokenMalformedException)
+            {
+                Status = getStatus(ActivationState.InvalidToken, []);
                 return Status;
             }
             catch (SecurityTokenException e)
             {
-                Console.WriteLine(e.Message);
-                Status = getStatus(ActivationState.InvalidToken, new List<AdvanceFunctionality>());
+                Status = getStatus(ActivationState.InvalidToken, []);
                 return Status;
             }
         }
