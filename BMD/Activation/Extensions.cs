@@ -1,29 +1,26 @@
-﻿using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authorization;
-
-namespace BMD.Activation
+﻿namespace BMD.Activation
 {
     public static class Extensions
     {
-        public static IServiceCollection AddActivationService(this IServiceCollection services) 
+        public static IServiceCollection AddActivationService(this IServiceCollection services)
         {
             services.AddSingleton<ActivationService>();
             //services.AddSingleton<IAuthorizationHandler, NeedActivatedHandler>();
 
-/*            services.AddAuthorization(options =>
-            {
-                options.AddPolicy("ActivatedOnly",
-                    policy => {
-                        policy.Requirements.Add(new ActivationRequirement());
-                    });
-            });*/
+            /*            services.AddAuthorization(options =>
+                        {
+                            options.AddPolicy("ActivatedOnly",
+                                policy => {
+                                    policy.Requirements.Add(new ActivationRequirement());
+                                });
+                        });*/
             return services;
         }
 
         public static void InitActivationService(this IServiceProvider service)
         {
             service.GetRequiredService<ActivationService>();
-           // return app;
+            // return app;
         }
     }
 }

@@ -1,12 +1,6 @@
-using BMD.Scan;
-using BMDControlClient;
 using DataModel;
-using DataModel.Types;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Storage;
-using HQLCache;
-using Microsoft.FSharp.Core;
 using System.Text;
 
 namespace BMD.Controllers;
@@ -15,15 +9,15 @@ namespace BMD.Controllers;
 [Route("api/[controller]")]
 public class TestController : ControllerBase
 {
-/*    private readonly ScanTable.ScanTableClient _client;
-    private readonly ScanControlService _scanControlService;*/
+    /*    private readonly ScanTable.ScanTableClient _client;
+        private readonly ScanControlService _scanControlService;*/
     private readonly LocalStorage.LocalStorage localStorage;
     //private readonly LRUCache<string, int> cache;
 
-    public TestController(BmdDb db,  IConfiguration config)
+    public TestController(BmdDb db, IConfiguration config)
     {
 
-      //  this.cache = cache;
+        //  this.cache = cache;
 
         var storePath = config
             .GetSection("Storage")
@@ -37,18 +31,18 @@ public class TestController : ControllerBase
         ));
 
     }
-/*    [HttpPost("cache/{key}/{val}")]
-    public async Task<IActionResult> AddCache([FromRoute] string key, [FromRoute] int val)
-    {
-        this.cache.Set(key, val);
-        return Ok();
-    }
+    /*    [HttpPost("cache/{key}/{val}")]
+        public async Task<IActionResult> AddCache([FromRoute] string key, [FromRoute] int val)
+        {
+            this.cache.Set(key, val);
+            return Ok();
+        }
 
-    [HttpGet("cache/{key}")]
-    public async Task<IActionResult> GetCache([FromRoute] string key)
-    {
-        return Ok(FSharpOption<int>.get_IsNone( cache.Get(key)) ? null : cache.Get(key).Value);
-    }*/
+        [HttpGet("cache/{key}")]
+        public async Task<IActionResult> GetCache([FromRoute] string key)
+        {
+            return Ok(FSharpOption<int>.get_IsNone( cache.Get(key)) ? null : cache.Get(key).Value);
+        }*/
 
 
     [HttpPost("saveTest")]
@@ -81,7 +75,7 @@ public class TestController : ControllerBase
     }
 
     [HttpPost("test")]
-    public async Task<IActionResult> TestDb (CancellationToken cancel)
+    public async Task<IActionResult> TestDb(CancellationToken cancel)
     {
         using var stream = Request.Body;
 

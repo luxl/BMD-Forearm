@@ -1,13 +1,5 @@
-﻿using BMD.Controllers.Tool;
-using BMD.Dicom;
-using Database.Tools;
-using DataModel;
-using LinqToDB;
+﻿using BMD.Dicom;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.FSharp.Data.UnitSystems.SI.UnitNames;
-using System.Linq.Dynamic.Core;
-using System.Text;
-using System.Threading;
 
 namespace BMD.Controllers.Dicom;
 
@@ -30,7 +22,7 @@ public class DicomController : ControllerBase
         var stream = new MemoryStream();
         await _dicomService.ExportDicomByStudy(id, stream, cancel);
         stream.Position = 0;
-        return File(stream, "application/octet-stream", $"study_dicom_{id}.zip" );
+        return File(stream, "application/octet-stream", $"study_dicom_{id}.zip");
     }
 
     [HttpGet("protocol/{id}")]

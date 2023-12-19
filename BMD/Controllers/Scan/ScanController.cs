@@ -1,16 +1,15 @@
-﻿using BMD.Controllers.Tool;
+﻿using BMD.Activation;
+using BMD.Controllers.Tool;
 using Database.Tools;
 using DataModel;
 using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Dynamic.Core;
 using System.Text;
-using static DataModel.ScanSchema;
 using static DataModel.PatientSchema;
-using static DataModel.StudySchema;
-using FSharpPlus.Control;
 using static DataModel.ProtocolSchema;
-using BMD.Activation;
+using static DataModel.ScanSchema;
+using static DataModel.StudySchema;
 
 
 namespace BMD.Controllers.Scan;
@@ -18,18 +17,18 @@ namespace BMD.Controllers.Scan;
 [ApiController]
 [Route("api/[controller]")]
 
-public class ScanController : ControllerBase
+public class CameraController : ControllerBase
 {
     private readonly BmdDb db;
 
-    public ScanController(BmdDb db)
+    public CameraController(BmdDb db)
     {
         this.db = db;
     }
 
     private IQueryable<HttpScan> GetHttpScans() => db.Scan.Scans.GetHttpScans(db);
 
-    private Task<HttpScan> GetHttpScanByIdAsync(Guid id, CancellationToken cancel = default) => db.Scan.Scans.Where(s => s.Id == id).GetHttpScans(db).SingleAsync(cancel); 
+    private Task<HttpScan> GetHttpScanByIdAsync(Guid id, CancellationToken cancel = default) => db.Scan.Scans.Where(s => s.Id == id).GetHttpScans(db).SingleAsync(cancel);
 
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpScan))]
@@ -95,9 +94,9 @@ public class ScanController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
     public async Task<IActionResult> DeleteScan([FromRoute] Guid id, CancellationToken cancel)
     {
-        var scan = await db.Scan.Scans.FindAsync(id,cancel);
+        var scan = await db.Scan.Scans.FindAsync(id, cancel);
 
-        if(scan == null)
+        if (scan == null)
         {
             return NotFound();
         }
@@ -115,7 +114,7 @@ public class ScanController : ControllerBase
     {
         var scan = await db.Scan.Scans.FindAsync(scanId, cancel);
 
-        if(scan == null)
+        if (scan == null)
         {
             return NotFound();
         }
@@ -187,7 +186,7 @@ public class ScanController : ControllerBase
     [ActivationAuthorization]
     [HttpPost("{id}/result")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
-    public void AddScanResult([FromRoute] Guid id,[FromBody] string result, CancellationToken cancel)
+    public void AddScanResult([FromRoute] Guid id, [FromBody] string result, CancellationToken cancel)
     {
         // TODO
         throw new NotImplementedException();

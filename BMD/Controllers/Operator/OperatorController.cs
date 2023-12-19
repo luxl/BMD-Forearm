@@ -1,6 +1,5 @@
 ﻿using BMD.Activation;
 using BMD.Controllers.Operator;
-using BMD.Controllers.Study;
 using BMD.Controllers.Tool;
 using Database.Tools;
 using DataModel;
@@ -32,7 +31,7 @@ public class OperatorController : ControllerBase
 
         var opList =
             from op in _db.User.Operators
-            //where op.UserId == user.Id
+                //where op.UserId == user.Id
             join worker in _db.User.Workers on op.OperatorId equals worker.Id
             where worker.ActiveState == true
             where worker.IsDeleted == false
@@ -46,7 +45,7 @@ public class OperatorController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(DbPage<HttpWorker[]>))]
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
     public async Task<IActionResult> Filter(CancellationToken cancel)
-    { 
+    {
         var opList =
             from op in _db.User.Operators
                 //where op.UserId == user.Id
@@ -99,7 +98,7 @@ public class OperatorController : ControllerBase
         using var transaction = await _db.BeginTransactionAsync(cancellation);
         if (checkExist.Any())
         {
-            if(checkExist.Where(c => !c._worker.IsDeleted).Any())
+            if (checkExist.Where(c => !c._worker.IsDeleted).Any())
             {
                 return BadRequest("operator exist");
             }
@@ -127,11 +126,11 @@ public class OperatorController : ControllerBase
             from _operator in _db.User.Operators
             join _worker in _db.User.Workers on _operator.OperatorId equals _worker.Id
             where _worker.IsDeleted == false
-            where _worker.WorkId == worker.WorkId 
+            where _worker.WorkId == worker.WorkId
             where _operator.OperatorId == worker.Id
             select new { _operator.OperatorId, _worker.WorkId, _worker.RegisteredAt })
             .ToArrayAsync(cancellation);
-        
+
         var checkExist = opList.Any();
 
         if (!checkExist)
@@ -141,7 +140,7 @@ public class OperatorController : ControllerBase
 
         var user = (await _userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
         using var transaction = await _db.BeginTransactionAsync(cancellation);
-        await user.UpdateOperator(worker.ToWorker(opList.Single().RegisteredAt,false), _db, cancellation);
+        await user.UpdateOperator(worker.ToWorker(opList.Single().RegisteredAt, false), _db, cancellation);
         await transaction.CommitAsync(cancellation);
         return Ok();
     }

@@ -46,7 +46,7 @@ public interface IImageRoi
     public Guid RoiId { get; init; }
 }
 
-public record ImageRoi: IImageRoi
+public record ImageRoi : IImageRoi
 {
     public string Kind { get; init; } = "base-roi";
     public Guid RoiId { get; init; }
@@ -122,7 +122,7 @@ public interface IAnalysisResult
     public BmdTChartResult? BmdTChartResult { get; init; }
 }
 
-public record AnalysisResult: IAnalysisResult
+public record AnalysisResult : IAnalysisResult
 {
     public string Kind { get; init; } = "base-result";
     public Guid AnalysisId { get; init; }
@@ -133,7 +133,7 @@ public interface IAnalysis
 {
     // get image mask and roi first and then analysis
     public Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request);
-    
+
     // should the sig be request?
     public Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request);
 }

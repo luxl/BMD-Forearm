@@ -2,6 +2,7 @@ using BMD;
 using BMD.Activation;
 using BMD.Analysis;
 using BMD.Cache;
+using BMD.Camera;
 using BMD.DeviceControl;
 using BMD.Dicom;
 using BMD.Image;
@@ -35,7 +36,7 @@ Console.WriteLine("Start");
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
     Args = args,
-//    WebRootPath = "frontend_ui_dist"
+    //    WebRootPath = "frontend_ui_dist"
 });
 
 builder.Services.AddResponseCompression(options =>
@@ -188,7 +189,7 @@ builder.Services.ConfigureApplicationCookie(options =>
             return Task.FromResult(0);
         },
         OnRedirectToLogin = context =>
-        {  
+        {
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
             return Task.FromResult(0);
         }
@@ -231,6 +232,7 @@ builder
 // .AddLogging(lb => lb.AddFluentMigratorConsole());
 
 builder.Services.AddSingleton<ImageCacheService>();
+builder.Services.AddCameraService();
 
 var app = builder.Build();
 
@@ -276,6 +278,7 @@ app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
 app.MapHub<ServerEventsHub>("/events").AllowAnonymous();
 app.MapHub<DeviceStatusStreamHub>("/device-status").AllowAnonymous();
 app.MapHub<BmdImageHub>("/bmd-image").AllowAnonymous();
+app.MapHub<BmdVideoHub>("/camera").AllowAnonymous();
 
 // 'UseEndpoints' should be put before 'UseSpa' 
 app.UseEndpoints(e =>

@@ -1,14 +1,12 @@
 ﻿using DataModel;
-using DataModel.Types;
 using LinqToDB;
-using Newtonsoft.Json.Linq;
 
 namespace BMD.Controllers.Analyze
 {
     public record HttpAnalyze
     {
         public required Guid Id { get; init; }
-        
+
         public required string Type { get; init; }
 
         public required Guid OperatorId { get; init; }
@@ -43,7 +41,7 @@ namespace BMD.Controllers.Analyze
     {
         public Guid ScanId { get; set; }
         public string ScanType { get; set; }
-        public string Result { get; set; } 
+        public string Result { get; set; }
     }
 
 
@@ -65,7 +63,7 @@ namespace BMD.Controllers.Analyze
 
         public static async Task<HttpPatientAnalyzeHistory> GetHttpPatientAnalyzeHistory(this ITable<PatientSchema.Patient> patientTable, Guid patientId, BmdDb db, CancellationToken cancel)
         {
-            var result = await(
+            var result = await (
                 from patient in patientTable
                 where patient.Id == patientId
                 join study in db.Study.Studies on patient.Id equals study.PatientId
@@ -88,7 +86,8 @@ namespace BMD.Controllers.Analyze
                 where patient.Id == patientId
                 select patient.Birthday).SingleAsync(cancel);
 
-            return new HttpPatientAnalyzeHistory { 
+            return new HttpPatientAnalyzeHistory
+            {
                 PatientBirthday = patientBirthday,
                 AnalyzeResults = result
             };

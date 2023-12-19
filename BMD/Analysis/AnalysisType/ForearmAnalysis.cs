@@ -71,7 +71,7 @@ public class ForearmAnalysis : IAnalysis
         _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
         _logger = serviceProvider.GetRequiredService<ILogger<ForearmAnalysis>>();
     }
-    
+
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
         _logger.LogInformation("roi ays start");

@@ -1,15 +1,12 @@
-using System.Reactive;
-using System.Reactive.Linq;
-using System.Reactive.Subjects;
 using BMD.Scan;
-using BMDControlClient;
 using DataModel;
 using Microsoft.OpenApi.Extensions;
 using Storage;
+using System.Reactive.Linq;
 
 namespace BMD.Recon;
 
-public class ReconService: IReconFlow
+public class ReconService : IReconFlow
 {
     private readonly IScanFlow _scanService;
     private readonly IReconExecutor _reconExecutor;
@@ -54,10 +51,10 @@ public class ReconService: IReconFlow
                     }
 
                     return Observable.FromAsync(async () => await _reconExecutor.DoRecon(oneRowData, reconId, new ScanContext
-                        {
-                            ScanParam = scanParam,
-                            RowScanResult = result
-                        }))
+                    {
+                        ScanParam = scanParam,
+                        RowScanResult = result
+                    }))
                         .Select(img => (reconId, img))
                         .Catch((Exception e) =>
                         {

@@ -31,25 +31,25 @@ public record EnhancedGruenBoneDensity
     public BoneDensityValue Area1A { get; init; }
     public BoneDensityValue Area1B { get; init; }
     public BoneDensityValue Area1C { get; init; }
-    
+
     public BoneDensityValue Area2A { get; init; }
     public BoneDensityValue Area2B { get; init; }
     public BoneDensityValue Area2C { get; init; }
-    
+
     public BoneDensityValue Area3A { get; init; }
     public BoneDensityValue Area3B { get; init; }
     public BoneDensityValue Area3C { get; init; }
-    
+
     public BoneDensityValue Area4 { get; init; }
-    
+
     public BoneDensityValue Area5A { get; init; }
     public BoneDensityValue Area5B { get; init; }
     public BoneDensityValue Area5C { get; init; }
-    
+
     public BoneDensityValue Area6A { get; init; }
     public BoneDensityValue Area6B { get; init; }
     public BoneDensityValue Area6C { get; init; }
-    
+
     public BoneDensityValue Area7A { get; init; }
     public BoneDensityValue Area7B { get; init; }
     public BoneDensityValue Area7C { get; init; }
@@ -84,7 +84,7 @@ public record OrthopedicHipRoi : IImageRoi
 /// <summary>
 /// 矫形髋
 /// </summary>
-public class OrthopedicHipAnalysis: IAnalysis
+public class OrthopedicHipAnalysis : IAnalysis
 {
     private readonly AnalysisCmdRunner _analyzer;
     private readonly ILogger<OrthopedicHipAnalysis> _logger;
@@ -94,7 +94,7 @@ public class OrthopedicHipAnalysis: IAnalysis
         _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
         _logger = serviceProvider.GetRequiredService<ILogger<OrthopedicHipAnalysis>>();
     }
-    
+
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
         _logger.LogInformation("roi ays start");

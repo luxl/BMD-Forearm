@@ -1,4 +1,3 @@
-using BMD.Analysis.AnalysisType;
 using BMD.SignalRHub;
 using JsonSubTypes;
 using MessagePack;

@@ -1,11 +1,7 @@
 ﻿using DataModel;
 using LinqToDB;
-using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.IdentityModel.Tokens;
-using STAN.Client;
 using System.IdentityModel.Tokens.Jwt;
-using System.Management;
-using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -24,16 +20,17 @@ namespace BMD.Activation
             CheckActivationHourly();
         }
 
-        public Task CheckActivationHourly() 
+        public Task CheckActivationHourly()
         {
-            return Task.Run(async delegate {
-                while(true)
+            return Task.Run(async delegate
+            {
+                while (true)
                 {
                     var db = _service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
 
                     var systemInfo = await db.System.Infos.SingleAsync();
 
-                    if(systemInfo.SystemActivationSecureTimeRecord < DateTimeOffset.Now)
+                    if (systemInfo.SystemActivationSecureTimeRecord < DateTimeOffset.Now)
                     {
                         systemInfo.SystemActivationSecureTimeRecord = DateTimeOffset.Now;
                         await db.UpdateAsync(systemInfo);
@@ -92,7 +89,7 @@ namespace BMD.Activation
                 return Status;
             }
 
-            if(systemInfo.SystemActivationSecureTimeRecord > DateTimeOffset.Now)
+            if (systemInfo.SystemActivationSecureTimeRecord > DateTimeOffset.Now)
             {
                 Status = new ActivationStatus { State = ActivationState.InvalidToken };
                 return Status;
@@ -125,9 +122,9 @@ namespace BMD.Activation
             {
                 // This will throw if the signature is invalid
                 var token = new JwtSecurityTokenHandler().ValidateToken(activationToken, validationParameters, out _);
-               
+
                 var tokenSerialNumber = token.Claims.Where(c => c.Type == "product-serial-id").SingleOrDefault();
-                var advanceFunctionalities = 
+                var advanceFunctionalities =
                     token.Claims
                         .Where(c => c.Type == "function")
                         .Select(c => Enum.Parse<AdvanceFunctionality>(c.Value))
@@ -138,7 +135,7 @@ namespace BMD.Activation
                     Status = getStatus(ActivationState.InvalidToken, advanceFunctionalities);
                     return Status;
                 }
-                if(readToken.ValidFrom > DateTime.Now)
+                if (readToken.ValidFrom > DateTime.Now)
                 {
                     Status = getStatus(ActivationState.Blocked, advanceFunctionalities);
                     return Status;
@@ -164,7 +161,7 @@ namespace BMD.Activation
                 return Status;
             }
         }
-    
+
         public async Task<string> GetSerialNumber()
         {
             //

@@ -1,14 +1,9 @@
 ﻿using BMD.Image;
-using BMD.Recon;
 using DataModel;
 using FellowOakDicom;
 using LinqToDB;
 using Storage;
-using System.Collections.Generic;
-using System.IO;
 using System.IO.Compression;
-using static DataModel.ProtocolSchema;
-using static DataModel.StudySchema;
 
 namespace BMD.Dicom
 {
@@ -41,7 +36,7 @@ namespace BMD.Dicom
 
             var dicoms = new List<SingleDicomFileInfo>();
 
-            foreach(var protocol in protocols)
+            foreach (var protocol in protocols)
             {
                 dicoms = dicoms.Concat(await ExportDicomByProtocol(protocol, studyId.ToString(), cancel)).ToList();
             }
@@ -103,10 +98,10 @@ namespace BMD.Dicom
         {
             await ZipDicomFilesToStream(outStream, await ExportFullDicomsByScan(scanId, "", cancel));
         }
-        
+
         private async Task<SingleDicomFileInfo[]> ExportFullDicomsByScan(Guid scanId, string dirName, CancellationToken cancel)
         {
-            var highDicom = await ExportDicomByScan(scanId, true, dirName,  cancel);
+            var highDicom = await ExportDicomByScan(scanId, true, dirName, cancel);
             var lowDicom = await ExportDicomByScan(scanId, false, dirName, cancel);
 
             return [highDicom, lowDicom];
@@ -121,7 +116,7 @@ namespace BMD.Dicom
 
         private async Task<SingleDicomFileInfo> ExportDicomByScan(Guid scanId, bool isHighEnergy, string dirName, CancellationToken cancel)
         {
-            var resImageQuery = 
+            var resImageQuery =
                 from scanResult in db.Scan.ScanResults
                 where scanResult.Id == scanId
                 join resultImage in db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals resultImage.Id
@@ -134,7 +129,7 @@ namespace BMD.Dicom
                 join shape in db.Image.ImageShapes on imgId equals shape.Id
                 select new { image, affine, shape }).SingleAsync(cancel);
 
-            var requiredData = await(
+            var requiredData = await (
                 from scan in db.Scan.Scans
                 where scan.Id == scanId
                 join scanProcessRelation in db.Process.ScanProcesses on scan.Id equals scanProcessRelation.ScanId
@@ -147,7 +142,7 @@ namespace BMD.Dicom
                 join studyProcess in db.Process.Processes on studyProcessRelation.Id equals studyProcess.Id
                 join patient in db.Patient.Patients on study.PatientId equals patient.Id
                 join @operator in db.User.Workers on study.OperatorId equals @operator.Id
-                select new { scan, scanProcess, index = protoScan.Index , protocol, study, studyProcess, patient, @operator }).SingleAsync(cancel);
+                select new { scan, scanProcess, index = protoScan.Index, protocol, study, studyProcess, patient, @operator }).SingleAsync(cancel);
 
             var systemData =
                 await db.System.Infos.SingleAsync(cancel);
