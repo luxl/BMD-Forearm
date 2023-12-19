@@ -14,11 +14,13 @@ import {
   notification,
 } from "antd"
 import csn from "classnames"
-import { useAtom, useAtomValue } from "jotai/react"
+import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import { useLocation } from "wouter"
 import { QuestionCircleFilled } from "@ant-design/icons"
+import { ActivationStatusAtom } from "@atoms/maintenance/maintenance-atom"
+import { maintenanceApiClient } from "@api/maintenance-api"
 
 export const Header: FC<{}> = () => {
   const [location, setLocation] = useLocation()
@@ -27,6 +29,7 @@ export const Header: FC<{}> = () => {
   const [operatorList, setOperatorList] = useAtom(OperatorListAtom)
   const [menuItems, setMenuItems] = useState<MenuProps["items"]>([])
   const [open, setOpen] = useState(false)
+  const [_, setActivationStatus] = useAtom(ActivationStatusAtom)
 
   useEffect(() => {
     const getOperatorList = async () => {
@@ -37,6 +40,12 @@ export const Header: FC<{}> = () => {
         setOperatorList(data)
       })
       .catch((err) => console.log(err.message))
+    const getActivationStatus = async () => {
+      return maintenanceApiClient.getSettingOther()
+    }
+    getActivationStatus()
+      .then(setActivationStatus)
+      .catch((err) => console.log(err))
   }, [])
 
   useEffect(() => {
