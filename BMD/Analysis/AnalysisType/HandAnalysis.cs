@@ -7,7 +7,7 @@ public record HandRoiReq : MaskAndRoiAnalysisRequest
 
 public record HandParamReq : BmdParamsAnalysisRequest
 {
-    public HandParamReq(BmdParamsAnalysisRequest parent) : base(parent) {  }
+    public HandParamReq(BmdParamsAnalysisRequest parent) : base(parent) { }
 }
 
 public record HandFullReq : FullAnalysisRequest
@@ -49,7 +49,7 @@ public class HandAnalysis : IAnalysis
         _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
         _logger = serviceProvider.GetRequiredService<ILogger<HandAnalysis>>();
     }
-    
+
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
         _logger.LogInformation("roi ays start");

@@ -1,11 +1,9 @@
-using System.Linq.Dynamic.Core;
-using System.Reactive.Linq;
-using System.Reactive.Threading.Tasks;
-using BMD.Recon;
 using BMD.SignalRHub;
 using BMDControlClient;
 using DataModel;
 using LinqToDB;
+using System.Linq.Dynamic.Core;
+using System.Reactive.Linq;
 
 namespace BMD.Scan;
 

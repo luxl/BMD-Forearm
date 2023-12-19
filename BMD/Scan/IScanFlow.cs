@@ -27,7 +27,7 @@ public record BmdScanState
     {
         return this switch
         {
-            IdleState or StartingState or StartFailed or ScanSucceedState or ScanFailedState  => false,
+            IdleState or StartingState or StartFailed or ScanSucceedState or ScanFailedState => false,
             _ => true
         };
     }
@@ -55,7 +55,7 @@ public record IdleState : BmdScanState { }
 
 public record StartingState : BmdScanState { }
 
-public record StartFailed: BmdScanState { }
+public record StartFailed : BmdScanState { }
 
 public record ScanningState : BmdScanState { }
 

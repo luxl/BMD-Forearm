@@ -70,14 +70,14 @@ namespace BMD.Controllers.System
                 TemplateJson = template.ReportTemplate
             };
 
-            await reportTemplate.InsertAndBindProtocolToDbAsync(template.Protocol.Id,db,cancel);
+            await reportTemplate.InsertAndBindProtocolToDbAsync(template.Protocol.Id, db, cancel);
         }
 
         public static async Task UpdateToDb(this Template template, BmdDb db, CancellationToken cancel)
         {
             await template.Protocol.UpdateDbAsync(db, cancel);
             await template.Protocol.DeleteRelatedAsync(db, cancel);
-            await template.AddScans(db, cancel);                                                                                                                                                                                                     
+            await template.AddScans(db, cancel);
             var targetReportTemplate = await (
                 from protocolReportTemplate in db.Report.ProtocolReportTemplates
                 where protocolReportTemplate.ProtocolId == template.Protocol.Id

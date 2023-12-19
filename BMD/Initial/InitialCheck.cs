@@ -30,7 +30,7 @@ namespace BMD.Initial
 
             var checkInfoExist = await db.System.Infos.AnyAsync();
 
-            if(!checkInfoExist)
+            if (!checkInfoExist)
             {
                 var uniqueId = Guid.NewGuid();
                 var info = new SystemSchema.Info
@@ -52,7 +52,7 @@ namespace BMD.Initial
             //initializing custom roles 
             using var RoleManager = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<RoleManager<UserSchema.IdentityRole>>();
             using var UserManager = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<UserManager<UserSchema.IdentityUser>>();
-            
+
             string[] roleNames = { "Admin", "Manager", "Member" };
             IdentityResult roleResult;
 

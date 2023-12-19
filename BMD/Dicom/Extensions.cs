@@ -1,6 +1,4 @@
-﻿using BMD.Activation;
-
-namespace BMD.Dicom
+﻿namespace BMD.Dicom
 {
     public static class Extensions
     {

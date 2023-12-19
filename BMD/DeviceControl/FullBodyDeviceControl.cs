@@ -1,10 +1,10 @@
-using System.Reactive.Linq;
-using System.Reactive.Subjects;
-using System.Threading.Channels;
 using BMDControlClient;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Polly;
+using System.Reactive.Linq;
+using System.Reactive.Subjects;
+using System.Threading.Channels;
 using Status = BMDControlClient.Status;
 
 namespace BMD.DeviceControl;
@@ -23,7 +23,7 @@ public struct DeviceStatusStruct
     public bool IsEmergencyStop;
 }
 
-public class FullBodyDeviceControl: BackgroundService
+public class FullBodyDeviceControl : BackgroundService
 {
     private readonly ILogger<FullBodyDeviceControl> _logger;
 
@@ -73,11 +73,11 @@ public class FullBodyDeviceControl: BackgroundService
                 // _logger.LogError("Disconnected from raw data stream. Reconnecting...");
             });
 
-        
+
         await policy.ExecuteAsync(async cancellationToken =>
         {
             var x = _scanningClient.ImageData(new Empty()).ResponseStream.ReadAllAsync(cancellationToken);
-            
+
             await foreach (var d in x.WithCancellation(cancellationToken))
             {
                 _imageDataSub.OnNext(d);
@@ -92,12 +92,12 @@ public class FullBodyDeviceControl: BackgroundService
             {
                 // _logger.LogError("Disconnected from row scan result stream. Reconnecting...");
             });
-        
-        
+
+
         await policy.ExecuteAsync(async cancellationToken =>
         {
             var x = _scanningClient.RowScanResult(new Empty()).ResponseStream.ReadAllAsync(cancellationToken);
-            
+
             await foreach (var d in x)
             {
                 _rowScanDoneSub.OnNext(d);
@@ -112,12 +112,12 @@ public class FullBodyDeviceControl: BackgroundService
             {
                 // _logger.LogError("Disconnected from scan result stream. Reconnecting...");
             });
-        
-        
+
+
         await policy.ExecuteAsync(async cancellationToken =>
         {
             var x = _scanningClient.ScanFinishedMessages(new Empty()).ResponseStream.ReadAllAsync(cancellationToken);
-            
+
             await foreach (var d in x)
             {
                 _scanResultSub.OnNext(d);
@@ -141,12 +141,12 @@ public class FullBodyDeviceControl: BackgroundService
             _logger.LogInformation("connected to device");
             await foreach (var ss in x)
             {
-                _deviceStatusSub.OnNext(ss);   
+                _deviceStatusSub.OnNext(ss);
                 // await _statusChannel.Writer.WriteAsync(ss, cancellationToken);
             }
         }, token);
     }
-    
+
     // do auto reconnect
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -157,7 +157,7 @@ public class FullBodyDeviceControl: BackgroundService
         var taskArray = new Task[] { rawData, rowScanResult, scanResult, statusResult };
         await Task.WhenAll(taskArray);
     }
-    
+
     private IObservable<RawImageData> InitImageDataObservable()
     {
         return _imageDataSub.Publish().RefCount();
@@ -239,6 +239,6 @@ public class FullBodyDeviceControl: BackgroundService
 
     public async Task<DeviceStatus> GetDeviceStatus(CancellationToken token)
     {
-        return await _statusClient.GetStatusAsync(new Empty(), cancellationToken:token);
+        return await _statusClient.GetStatusAsync(new Empty(), cancellationToken: token);
     }
 }

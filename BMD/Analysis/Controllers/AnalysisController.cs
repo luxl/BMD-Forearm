@@ -1,17 +1,13 @@
-using System.Runtime.InteropServices;
 using BMD.Activation;
 using BMD.Analysis.AnalysisType;
 using BMD.Image;
-using BMD.Recon;
 using DataModel;
 using LinqToDB;
 using MessagePack;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.FSharp.Core;
 using Newtonsoft.Json;
-using Parquet.Rows;
 using Storage;
-using static LinqToDB.Reflection.Methods.LinqToDB.Insert;
+using System.Runtime.InteropServices;
 
 namespace BMD.Analysis.Controllers;
 
@@ -38,7 +34,7 @@ public record SaveAysResultReq
 
 [ApiController]
 [Route("/api/analysis")]
-public class AnalysisController: ControllerBase
+public class AnalysisController : ControllerBase
 {
     private readonly ILogger<AnalysisController> _logger;
     private readonly BmdDb _db;
@@ -94,25 +90,25 @@ public class AnalysisController: ControllerBase
             await MessagePackSerializer.SerializeAsync(typeof(IAnalysisState), Response.Body, s, MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
             return;
         }
-        
+
         // get from db from not found
         try
         {
             var query = from scanResult in _db.Scan.ScanResults
-                join resultEnergyImage in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals
-                    resultEnergyImage.Id
-                join image in _db.Image.Images on resultEnergyImage.HighEnergyImageId equals image.Id
-                join scanAnalysis in _db.Analysis.ScanAnalyses on scanResult.Id equals scanAnalysis.ScanId
-                join analysisResult in _db.Analysis.AnalysisResults on scanAnalysis.AnalysisId equals analysisResult.Id
-                let roi = (from imageRoi in _db.Image.ImageRois
-                    where imageRoi.Id == image.Id
-                    select imageRoi.Roi)
-                let mask = from imageMask in _db.Image.ImageMasks
-                    join shape in _db.Image.ImageShapes on imageMask.MaskId equals shape.Id 
-                    where imageMask.ImageId == image.Id
-                    select new {imageMask.MaskId, shape} 
-                where scanResult.Id == scanId
-                select new { Result = analysisResult.Result, ImageId = image.Id, ImageRoi = roi.SingleOrDefault(), Mask = mask.SingleOrDefault() };
+                        join resultEnergyImage in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals
+                            resultEnergyImage.Id
+                        join image in _db.Image.Images on resultEnergyImage.HighEnergyImageId equals image.Id
+                        join scanAnalysis in _db.Analysis.ScanAnalyses on scanResult.Id equals scanAnalysis.ScanId
+                        join analysisResult in _db.Analysis.AnalysisResults on scanAnalysis.AnalysisId equals analysisResult.Id
+                        let roi = (from imageRoi in _db.Image.ImageRois
+                                   where imageRoi.Id == image.Id
+                                   select imageRoi.Roi)
+                        let mask = from imageMask in _db.Image.ImageMasks
+                                   join shape in _db.Image.ImageShapes on imageMask.MaskId equals shape.Id
+                                   where imageMask.ImageId == image.Id
+                                   select new { imageMask.MaskId, shape }
+                        where scanResult.Id == scanId
+                        select new { Result = analysisResult.Result, ImageId = image.Id, ImageRoi = roi.SingleOrDefault(), Mask = mask.SingleOrDefault() };
             var x = await query.ToArrayAsync(token);
             var result = await query.SingleAsync(token);
 
@@ -146,7 +142,7 @@ public class AnalysisController: ControllerBase
 
             var roiObj = JsonConvert.DeserializeObject<IImageRoi>(result.ImageRoi == String.Empty ? null : result.ImageRoi);
             var aysResult = JsonConvert.DeserializeObject<IAnalysisResult>(result.Result);
-            
+
             var sdb = await _db.Analysis.ScanAnalyses.Where(sa => sa.ScanId == scanId).SingleAsync(token);
             var ss = new FullAysSuccessState
             {
@@ -157,16 +153,16 @@ public class AnalysisController: ControllerBase
                 ImageRoi = roiObj,
                 AnalysisResult = aysResult
             };
-            await MessagePackSerializer.SerializeAsync(typeof(IAnalysisState), Response.Body, ss ,MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
+            await MessagePackSerializer.SerializeAsync(typeof(IAnalysisState), Response.Body, ss, MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
             return;
         }
         catch (Exception e)
         {
             _logger.LogWarning("get analysis state from db failed: {E}", e);
         }
-        
+
         // return null if both not found
-        await MessagePackSerializer.SerializeAsync(typeof(IAnalysisState), Response.Body, null,MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
+        await MessagePackSerializer.SerializeAsync(typeof(IAnalysisState), Response.Body, null, MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
     }
 
     // 开始全部分析
@@ -175,7 +171,7 @@ public class AnalysisController: ControllerBase
     public async Task<bool> StartFullAnalysis(Guid patientId, Guid studyId, Guid scanId, Guid analysisId, string scanType, CancellationToken token)
     {
         _logger.LogInformation("bmd-ays start");
-//        var json = MessagePackSerializer.ConvertToJson(await Request.Body.ToArrayAsync());
+        //        var json = MessagePackSerializer.ConvertToJson(await Request.Body.ToArrayAsync());
 
         var aysReq = await MessagePackSerializer.DeserializeAsync<RoiAysReq>(Request.Body,
             MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
@@ -209,7 +205,7 @@ public class AnalysisController: ControllerBase
         {
             throw new Exception("image-roi must exist to start analysis");
         }
-        
+
         _logger.LogInformation($"param ays image-mask is null? {aysReq.ImageMask is null}");
         var req = await GetParamReqByScan(patientId, studyId, scanId, analysisId, aysReq, scanType, token);
         return await _analysisScheduler.StartAnalysis(req);
@@ -236,21 +232,21 @@ public class AnalysisController: ControllerBase
         {
             // await _db.BeginTransactionAsync(token);
             // get image id by scanId
-            var query = from scanResult in _db.Scan.ScanResults 
-                join resultEnergyImage in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals resultEnergyImage.Id
-                join affine in _db.Image.ImageAffines on resultEnergyImage.HighEnergyImageId equals affine.Id
-                join sha in _db.Image.ImageShapes on resultEnergyImage.HighEnergyImageId equals sha.Id
-                join image in _db.Image.Images on resultEnergyImage.HighEnergyImageId equals image.Id
-                where scanResult.Id == scanId
-                select new { image, affine, sha };
+            var query = from scanResult in _db.Scan.ScanResults
+                        join resultEnergyImage in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals resultEnergyImage.Id
+                        join affine in _db.Image.ImageAffines on resultEnergyImage.HighEnergyImageId equals affine.Id
+                        join sha in _db.Image.ImageShapes on resultEnergyImage.HighEnergyImageId equals sha.Id
+                        join image in _db.Image.Images on resultEnergyImage.HighEnergyImageId equals image.Id
+                        where scanResult.Id == scanId
+                        select new { image, affine, sha };
             var imageMeta = await query.SingleAsync(token);
             var imageId = imageMeta.image.Id;
             Console.WriteLine($"image id: {imageId}");
-            
+
             // 参考 StartParamAnalysis 方法中的方式，通过MessagePack读取到对应的值，将其插入到数据库中
             var saveReq = await MessagePackSerializer.DeserializeAsync<SaveAysResultReq>(Request.Body,
                 MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
-            
+
             // mask
             if (saveReq.ImageMask is not null)
             {
@@ -268,7 +264,7 @@ public class AnalysisController: ControllerBase
                     .GetSection("Storage")
                     .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
                 var storeDir = new DirectoryInfo(storePath);
-                
+
                 Console.WriteLine($"mask id: {maskImage.Id}");
                 // delete previous mask first, one image id can only have one mask!!!
                 var prevImageMask = await _db.Image.ImageMasks.Where(v => v.ImageId == imageId).ToArrayAsync(token);
@@ -288,7 +284,7 @@ public class AnalysisController: ControllerBase
 
                     await _db.Image.ImageMasks.Where(v => v.MaskId == imageMask.MaskId).DeleteAsync(token);
                 }
-                
+
                 // var hasPreviousMask = await _db.Image.ImageMasks.AnyAsync(m => m.MaskId == saveReq.ImageMask.MaskId, token);
                 // if (hasPreviousMask)
                 // {
@@ -305,7 +301,7 @@ public class AnalysisController: ControllerBase
                 //     }
                 //     Console.WriteLine("previous mask deleted");
                 // }
-                
+
                 var localStorage = new LocalStorage.LocalStorage(
                     new(
                         dB: _db,
@@ -335,7 +331,7 @@ public class AnalysisController: ControllerBase
                     ImageId = imageId
                 }, token);
             }
-            
+
             // roi
             Console.WriteLine($"roi kind: {saveReq.ImageRoi.Kind}");
             var roiJson = JsonConvert.SerializeObject(saveReq.ImageRoi);
@@ -350,7 +346,7 @@ public class AnalysisController: ControllerBase
                 RoiType = prev.RoiType,
                 Roi = roiJson
             }, token);
-            
+
             // result
             Console.WriteLine($"result kind: {saveReq.AnalysisResult.Kind}");
             var rJson = JsonConvert.SerializeObject(saveReq.AnalysisResult);
@@ -365,7 +361,7 @@ public class AnalysisController: ControllerBase
                 OperatorId = operatorId,
                 Type = prev.Type
             }, token);
-            
+
             await _db.Analysis.AnalysisResults.InsertOrUpdateAsync(() => new AnalysisSchema.AnalysisResult
             {
                 Id = analysisId,
@@ -376,7 +372,7 @@ public class AnalysisController: ControllerBase
                 Id = prev.Id,
                 Result = rJson
             }, token);
-            
+
             //if scan id already exist, delete old analysis and then add new one
             await _db.Analysis.ScanAnalyses.Where(sa => sa.ScanId == scanId).DeleteAsync(token);
             await _db.Analysis.ScanAnalyses.InsertOrUpdateAsync(() => new AnalysisSchema.ScanAnalysis

@@ -1,10 +1,9 @@
-using System.Runtime.InteropServices;
 using BMD.Cache;
 using BMD.SignalRHub;
 using DataModel;
-using DataModel.Types;
 using LinqToDB;
 using Storage;
+using System.Runtime.InteropServices;
 
 
 namespace BMD.Recon;
@@ -31,9 +30,9 @@ public class ImagePusher
         {
             await _notificator.PushImage(img);
         }
-        
+
         _reconService.AccumulatedBmdImageStream().Subscribe(OnImage);
-        
+
         // save image when recon done
         _reconService.BmdImageStream().Subscribe(async img =>
             {
@@ -41,16 +40,16 @@ public class ImagePusher
                 var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
 
                 // save to cache
-                _imageCache.BmdImageCache.Set(img.CompositionImage.ImageMeta.Image.Id,img.CompositionImage);
+                _imageCache.BmdImageCache.Set(img.CompositionImage.ImageMeta.Image.Id, img.CompositionImage);
                 _imageCache.BmdImageCache.Set(img.BmdImage.ImageMeta.Image.Id, img.BmdImage);
 
                 // save to db 
                 await UploadDoubleEnergyImage(db, _config, img);
-            }, 
+            },
             e =>
             {
                 _logger.LogError("BmdImageStream failed with exception: {E}", e);
-            }, () => {Console.WriteLine("bmd image stream completed");}
+            }, () => { Console.WriteLine("bmd image stream completed"); }
         );
     }
 
@@ -61,7 +60,7 @@ public class ImagePusher
             .GetSection("Storage")
             .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
         var storeDir = new DirectoryInfo(storePath);
-        
+
         var localStorage = new LocalStorage.LocalStorage(
             new(
                 dB: db,
@@ -73,7 +72,7 @@ public class ImagePusher
             await UploadBmdImage(image.CompositionImage, localStorage);
 
             var doubleEnergyId = Guid.NewGuid();
-            await UpdateDb(db, image.ScanId, doubleEnergyId, 
+            await UpdateDb(db, image.ScanId, doubleEnergyId,
                 image.CompositionImage.ImageMeta.Image.Id,
                 image.BmdImage.ImageMeta.Image.Id);
         }
@@ -120,7 +119,7 @@ public class ImagePusher
                 HighEnergyImageId = highImgId,
                 LowEnergyImageId = lowImgId
             });
-            
+
             await db.Scan.ScanResults.InsertOrUpdateAsync(() => new ScanSchema.ScanResult
             {
                 Id = scanId,

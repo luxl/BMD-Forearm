@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.SignalR;
-using SharpCompress;
 
 namespace BMD.SignalRHub;
 
@@ -8,7 +7,7 @@ public interface INotifyEvent
     public Task Notify<T>(T e);
 }
 
-public class ServerEventsHub: Hub
+public class ServerEventsHub : Hub
 {
     public override Task OnConnectedAsync()
     {
@@ -32,7 +31,7 @@ public class SignalRSubjectAttribute : Attribute
     }
 }
 
-public class EventNotificator: INotifyEvent
+public class EventNotificator : INotifyEvent
 {
     private readonly IHubContext<ServerEventsHub> _hubContext;
 

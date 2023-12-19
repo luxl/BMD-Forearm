@@ -1,8 +1,5 @@
-﻿using BMD.Controllers.Analyze;
-using BMD.Controllers.Scan;
-using DataModel.Types;
+﻿using BMD.Controllers.Scan;
 using DataModel;
-using HQLHttpLibrary;
 
 namespace BMD.Controllers.Protocol
 {
@@ -47,7 +44,7 @@ namespace BMD.Controllers.Protocol
                 join proc_ in db.Process.Processes on scanProcess.Id equals proc_.Id into processes
                 from process in processes.DefaultIfEmpty()
                 select new { protocol, ps.Index, scan, scanResult, scanMode, scanProcess, process, resultEnergyImage };
-                
+
             var result =
                 from protocolWithScan in fullInfo.AsEnumerable()
                 group protocolWithScan by protocolWithScan.protocol.Id into psg
@@ -65,7 +62,7 @@ namespace BMD.Controllers.Protocol
                                     : prev.Append(new HttpProtocolScan
                                     {
                                         Index = curr.Index,
-                                        Scan = curr.scan.ToHttpScan(curr.scanMode,curr.scanProcess?.ToHttpScanProcess(curr.process), curr.scanResult, curr.resultEnergyImage)
+                                        Scan = curr.scan.ToHttpScan(curr.scanMode, curr.scanProcess?.ToHttpScanProcess(curr.process), curr.scanResult, curr.resultEnergyImage)
                                     }))
                                     .OrderBy(s => s.Index)
                                     .ToArray()

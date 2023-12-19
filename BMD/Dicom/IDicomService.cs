@@ -1,6 +1,4 @@
-﻿using FellowOakDicom;
-
-namespace BMD.Dicom
+﻿namespace BMD.Dicom
 {
     public interface IDicomService
     {

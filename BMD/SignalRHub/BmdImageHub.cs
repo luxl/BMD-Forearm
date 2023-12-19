@@ -8,12 +8,12 @@ public interface IPushImage
     public Task PushImage(BmdAndCompositionImage image);
 }
 
-public class BmdImageHub: Hub
+public class BmdImageHub : Hub
 {
-    
+
 }
 
-public class BmdImageNotificator: IPushImage
+public class BmdImageNotificator : IPushImage
 {
     private readonly IHubContext<BmdImageHub> _hubContext;
 
