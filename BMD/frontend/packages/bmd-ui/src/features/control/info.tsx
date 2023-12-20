@@ -1,5 +1,13 @@
 import { CaretRightOutlined } from "@ant-design/icons"
-import { ControlItem, ControlStatusAtom, CurrentControlItemAtom, CurrentControlListAtom, CurrentTitle, TimerListAtom, resetControlAtom } from "@atoms/control/control-atom"
+import {
+  ControlItem,
+  ControlStatusAtom,
+  CurrentControlItemAtom,
+  CurrentControlListAtom,
+  CurrentTitle,
+  TimerListAtom,
+  resetControlAtom,
+} from "@atoms/control/control-atom"
 import style from "@styles/pages/control/control.module.scss"
 import { Progress, Table } from "antd"
 import csn from "classnames"
@@ -7,26 +15,27 @@ import { useAtom, useSetAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
 import { match } from "ts-pattern"
 
-
 export const ControlInfo: FC<{}> = () => {
   const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
   const reset = useSetAtom(resetControlAtom)
 
-  return <>
-    {controlStatus === "init" ? <InfoComponent /> : <FiringComponent />}
-  </>
+  return (
+    <>{controlStatus === "init" ? <InfoComponent /> : <FiringComponent />}</>
+  )
 }
 const InfoComponent: FC<{}> = () => {
-  return <div className={csn(style.controlInfo, "flex a-center")}>
-    <div className={style.item}>
-      <div className={style.img}></div>
-      <div className={style.title}>图标名称</div>
+  return (
+    <div className={csn(style.controlInfo, "flex a-center")}>
+      <div className={style.item}>
+        <div className={style.img}></div>
+        <div className={style.title}>图标名称</div>
+      </div>
+      <div className={style.item}>
+        <div className={style.img}></div>
+        <div className={style.title}>图标名称</div>
+      </div>
     </div>
-    <div className={style.item}>
-      <div className={style.img}></div>
-      <div className={style.title}>图标名称</div>
-    </div>
-  </div>
+  )
 }
 const FiringComponent: FC<{}> = () => {
   const [controlList, setControlList] = useAtom(CurrentControlListAtom)
@@ -46,7 +55,11 @@ const FiringComponent: FC<{}> = () => {
       })
       .with("机械", () => {
         if (controlList[1]) {
-          controlItemChange({ item: controlList[1], index: 1, title: "X射线/探测器" })
+          controlItemChange({
+            item: controlList[1],
+            index: 1,
+            title: "X射线/探测器",
+          })
         }
       })
       .with("X射线/探测器", () => {
@@ -64,36 +77,37 @@ const FiringComponent: FC<{}> = () => {
           controlItemChange({ item: controlList[4], index: 4, title: "完成" })
         }
       })
-      .otherwise(() => { })
+      .otherwise(() => {})
   }, [currentItem, controlStatus])
 
   useEffect(() => {
     let item = dataSource[projectItemIndex]
     match(projectItemIndex)
       .with(0, () => {
-        if (item) projectItemChange(item, 0, (50 / dataSource.length))
+        if (item) projectItemChange(item, 0, 50 / dataSource.length)
       })
       .with(1, () => {
-        if (item) projectItemChange(item, 1, (50 / dataSource.length))
+        if (item) projectItemChange(item, 1, 50 / dataSource.length)
       })
       .with(2, () => {
-        if (item) projectItemChange(item, 2, (50 / dataSource.length))
+        if (item) projectItemChange(item, 2, 50 / dataSource.length)
       })
       .with(3, () => {
-        if (item) projectItemChange(item, 3, (50 / dataSource.length))
+        if (item) projectItemChange(item, 3, 50 / dataSource.length)
       })
-      .otherwise(() => { })
+      .otherwise(() => {})
   }, [currentItem, projectItemIndex])
 
   const projectItemChange = (
     item: {
-      key: string;
-      name: string;
-      percent: number;
-      desc: string;
+      key: string
+      name: string
+      percent: number
+      desc: string
     },
     index: number,
-    date: number) => {
+    date: number,
+  ) => {
     let num = item.percent
     let timer1 = setInterval(() => {
       num += 1
@@ -109,10 +123,15 @@ const FiringComponent: FC<{}> = () => {
     setTimerList(timerList)
   }
 
-  const controlItemChange = (
-    { item, index, title }:
-      { item: ControlItem, index: number, title: CurrentTitle }
-  ) => {
+  const controlItemChange = ({
+    item,
+    index,
+    title,
+  }: {
+    item: ControlItem
+    index: number
+    title: CurrentTitle
+  }) => {
     item.status = "active"
     let timer = setInterval(() => {
       item.percent += 1
@@ -127,7 +146,7 @@ const FiringComponent: FC<{}> = () => {
           .with("X射线/探测器", () => setDataSource(XRaySource))
           .with("校准", () => setDataSource(calibrationSource))
           .with("模型", () => setDataSource(modalSource))
-          .otherwise(() => { })
+          .otherwise(() => {})
         if (title === "完成") {
           setControlStatus("finished")
           setTimerList([])
@@ -140,67 +159,91 @@ const FiringComponent: FC<{}> = () => {
     setTimerList(timerList)
   }
 
-  return <div className={csn(style.controlFiring, "flex a-center column")}>
-    <div className={csn(style.top, "flex a-center")}>
-      {controlList.map((v, i) => {
-        return <div className={csn(style.item, v.status === "active" ?
-          style.active : v.status === "success" ? style.finished : ""
-        )} key={i}>
-          <div className="flex a-center">
-            <Progress type="circle" percent={v.percent} size={160} status={v.status} />
-            <div className={style.icon}><CaretRightOutlined /></div>
-          </div>
-          <div className={style.title}>{v.title}</div>
-        </div>
-      })}
+  return (
+    <div className={csn(style.controlFiring, "flex a-center column")}>
+      <div className={csn(style.top, "flex a-center")}>
+        {controlList.map((v, i) => {
+          return (
+            <div
+              className={csn(
+                style.item,
+                v.status === "active"
+                  ? style.active
+                  : v.status === "success"
+                    ? style.finished
+                    : "",
+              )}
+              key={i}
+            >
+              <div className="flex a-center">
+                <Progress
+                  type="circle"
+                  percent={v.percent}
+                  size={160}
+                  status={v.status}
+                />
+                <div className={style.icon}>
+                  <CaretRightOutlined />
+                </div>
+              </div>
+              <div className={style.title}>{v.title}</div>
+            </div>
+          )
+        })}
+      </div>
+      <div className={style.bottom}>
+        <Table
+          size="middle"
+          dataSource={dataSource}
+          columns={columns}
+          pagination={false}
+        />
+      </div>
     </div>
-    <div className={style.bottom}>
-      <Table size="middle" dataSource={dataSource} columns={columns} pagination={false} />
-    </div>
-  </div>
+  )
 }
 
-const firingSource = (() => {
+const firingSource = () => {
   return [
     {
-      key: '1',
-      name: 'X线束停止',
+      key: "1",
+      name: "X线束停止",
       percent: 0,
-      desc: '用于表示详细信息的说明提示，通常信息较长',
+      desc: "用于表示详细信息的说明提示，通常信息较长",
     },
     {
-      key: '2',
-      name: '横向距离',
+      key: "2",
+      name: "横向距离",
       percent: 0,
-      desc: '用于表示详细信息的说明提示，通常信息较长',
+      desc: "用于表示详细信息的说明提示，通常信息较长",
     },
     {
-      key: '3',
-      name: '纵向距离',
+      key: "3",
+      name: "纵向距离",
       percent: 0,
-      desc: '用于表示详细信息的说明提示，通常信息较长',
+      desc: "用于表示详细信息的说明提示，通常信息较长",
     },
     {
-      key: '4',
-      name: '内容填充',
+      key: "4",
+      name: "内容填充",
       percent: 0,
-      desc: '用于表示详细信息的说明提示，通常信息较长',
+      desc: "用于表示详细信息的说明提示，通常信息较长",
     },
   ]
-})
+}
 const machinerySource = () => {
   return [
     {
-      key: '1',
-      name: '机械调整位置',
+      key: "1",
+      name: "机械调整位置",
       percent: 0,
-      desc: '用于表示详细信息的说明提示，通常信息较长',
+      desc: "用于表示详细信息的说明提示，通常信息较长",
     },
     {
-      key: '2',
-      name: '机械摆动',
+      key: "2",
+      name: "机械摆动",
       percent: 0,
-      desc: '用于表示详细信息的说明提示，通常信息较长',
+      desc: "用于表示详细信息的说明提示，通常信息较长",
     },
   ]
 }
@@ -208,63 +251,62 @@ const machinerySource = () => {
 const XRaySource = () => {
   return [
     {
-      key: '1',
-      name: 'X线束开始',
+      key: "1",
+      name: "X线束开始",
       percent: 0,
-      desc: '用于表示详细信息的说明提示，通常信息较长',
+      desc: "用于表示详细信息的说明提示，通常信息较长",
     },
     {
-      key: '2',
-      name: 'X线束结束',
+      key: "2",
+      name: "X线束结束",
       percent: 0,
-      desc: '用于表示详细信息的说明提示，通常信息较长',
+      desc: "用于表示详细信息的说明提示，通常信息较长",
     },
   ]
 }
 const calibrationSource = () => {
   return [
     {
-      key: '1',
-      name: '校准开始',
+      key: "1",
+      name: "校准开始",
       percent: 0,
-      desc: '用于表示详细信息的说明提示，通常信息较长',
+      desc: "用于表示详细信息的说明提示，通常信息较长",
     },
     {
-      key: '2',
-      name: '校准停止',
+      key: "2",
+      name: "校准停止",
       percent: 0,
-      desc: '用于表示详细信息的说明提示，通常信息较长',
+      desc: "用于表示详细信息的说明提示，通常信息较长",
     },
   ]
 }
 const modalSource = () => {
   return [
     {
-      key: '1',
-      name: '发送命令',
+      key: "1",
+      name: "发送命令",
       percent: 0,
-      desc: '命令回复/主动消息',
+      desc: "命令回复/主动消息",
     },
   ]
 }
 const columns = [
   {
-    title: '项目',
-    dataIndex: 'name',
-    key: 'name',
+    title: "项目",
+    dataIndex: "name",
+    key: "name",
   },
   {
-    title: '状态',
-    dataIndex: 'percent',
-    key: 'percent',
+    title: "状态",
+    dataIndex: "percent",
+    key: "percent",
     render: (percent: number) => {
       return <Progress type="circle" percent={percent} size={32} />
-    }
+    },
   },
   {
-    title: '详细信息',
-    dataIndex: 'desc',
-    key: 'desc',
+    title: "详细信息",
+    dataIndex: "desc",
+    key: "desc",
   },
 ]
-
