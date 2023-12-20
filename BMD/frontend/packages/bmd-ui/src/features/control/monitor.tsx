@@ -1,3 +1,4 @@
+import { cameraApiClient } from "@api/camera-api"
 import { HubConnection, HubConnectionBuilder } from "@microsoft/signalr"
 import { Spin } from "antd"
 import * as base64js from "base64-js"
@@ -21,6 +22,12 @@ export const Monitor: FC<{}> = () => {
   useEffect(() => {
     const connect = new HubConnectionBuilder().withUrl(serverUrl).build()
     setConnection(connect)
+    return () => {
+      const close = async () => {
+        return await cameraApiClient.closeCamera(undefined)
+      }
+      close().catch((err) => console.log(err))
+    }
   }, [])
 
   useEffect(() => {
