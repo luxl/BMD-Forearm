@@ -13,7 +13,7 @@ export const anyNeibor = (n: number) => {
   }
   return x
 }
-export const editRoiRegion = ([d, t, m, s, v]: [
+export const editMaskRegion = ([d, t, m, s, v]: [
   Drag,
   TileTransform,
   ImageMeta,

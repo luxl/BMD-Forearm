@@ -150,7 +150,6 @@ const PositionAssistanceItem: FC<{
   const images = useAtomValue(ImageDataAtom)
   const image = pipe(images, D.get(scanItem.scanId), O.toUndefined)
 
-
   useDebounceEffect(
     () => {
       if (tabKey === "image") {
@@ -223,7 +222,10 @@ const PositionAssistanceItem: FC<{
               refreshConcern={refreshConcern}
               initialCameraScale={initialCameraScale}
               // initalFovEnable={locatingState === "relocating"}
-              tileEnableOptions={{ fov: locatingState === "relocating" }}
+              tileEnableOptions={{
+                showFov: locatingState === "relocating",
+                editFov: locatingState === "relocating",
+              }}
             />
           </div>
           <div style={{ display: tabKey === "sketchMap" ? "" : "none" }}>
