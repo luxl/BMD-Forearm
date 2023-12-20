@@ -48,16 +48,20 @@ import style from "@styles/features/analysis/roi-tools.module.scss"
 import { Button, Popconfirm, Radio, Slider, message, Modal } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import React, { FC, useEffect, useMemo, useRef, useState } from "react"
+import React, {
+  FC,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useCallback,
+} from "react"
 import { concat, concatAll, EMPTY, endWith, from, of, switchMap } from "rxjs"
 import { P, match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useLocation } from "wouter"
 import ExcludeRoi from "@features/analysis/excludeRoi.tsx"
 import { HistoryTravel, StateHistory } from "@pages/analysis/analysis"
-import { CameraRecordAtom } from "@atoms/study/protocol-scan-atom.ts"
-import { error } from "console"
-import { Params } from "./params"
 import {
   ActivationStatusAtom,
   IsAdminAtom,
@@ -234,6 +238,13 @@ export const RoiTools: FC<{
       })
   }
 
+  const justSubmit = useCallback(() => {
+    setCurrentRoi((r) => (r ? { ...r, EditState: "updated" } : r))
+
+    setCurrentMaskState("updated")
+
+    submitCallback()
+  }, [])
   const analysisFull = (analysisId: string, isUploadMask: boolean) => {
     const submit = AO.make(
       analysisApiClient.analysisFull(
@@ -278,6 +289,7 @@ export const RoiTools: FC<{
       O.map((s) => s.AnalysisId),
       O.getWithDefault(uuid.NIL),
     )
+    console.log("ananylsis id", analysisId)
     // submit full or param conditionally
     // if only ROI changed, some scan type need recalculate roi and param, while others only need recalculate param
     // if mask changed, then both ROI and param need to be recalculated
@@ -313,6 +325,15 @@ export const RoiTools: FC<{
           submitParam()
         },
       )
+      .with(["LateralSpine", { EditState: "changed" }, P._], () => {
+        submitParam()
+      })
+      .with(["LateralSpine", P._, { EditState: "changed" }], () => {
+        justSubmit()
+      })
+      .with(["FullBody", { EditState: "changed" }, P._], () => {
+        submitParam()
+      })
       .with(
         // mask changed, will regenerate ROI, any changes to ROI will be cleared
         [P._, P._, { EditState: "changed" }],
@@ -328,6 +349,7 @@ export const RoiTools: FC<{
             })
         },
       )
+      .otherwise(() => {})
 
     // match(currentScanType)
     //   .with(P.union("FullBody", "LateralSpine"), () => {
