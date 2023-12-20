@@ -10,12 +10,12 @@ import {
 } from "./base"
 import { mat4, vec2, vec3 } from "gl-matrix"
 import { BmdImage, DoubleEnergyImage } from "@schema/protocol/scan-schema"
-import { Drag } from "./interaction-bak/drag"
 import { SampleCamera } from "@chongming/imagew/dist/camera"
 import { v2ToV3 } from "./points"
 import { Fov, FovZone } from "./fov"
-import { boxToDiagonal } from "./geometry2d-bak/box"
 import { pipe } from "@mobily/ts-belt"
+import { Drag } from "./geometry2d/drag"
+import { boxToDiagonal } from "./geometry2d/box"
 
 export const unitBytesLength = (type: DataType) => {
   switch (type) {
