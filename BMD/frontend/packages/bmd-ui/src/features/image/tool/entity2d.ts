@@ -223,7 +223,12 @@ export type EntitylBase =
   | RoiFullBodyBase
   | RoiLateralSpineBase
 
-export type EntityOperationMode = "shown" | "move" | "rotate" | "general"
+export type EntityOperationMode =
+  | "shown"
+  | "move"
+  | "rotate"
+  | "general"
+  | "moveAll"
 export interface BaseModelResult {
   model: BaseModel
   zone: GeneralZones | string
