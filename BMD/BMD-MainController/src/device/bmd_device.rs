@@ -1,7 +1,5 @@
 use crate::hw_comm::bmd_frames::detector::{DetectorParam, DetectorState, Pong, SetEnabledBins};
-use crate::hw_comm::bmd_frames::motor::{
-    ConnectionState, Direction, EventXPositionReached, MotorState,
-};
+use crate::hw_comm::bmd_frames::motor::{ConnectionState, Direction, EventXPositionReached, MotorState, StableSpeedParam};
 use crate::hw_comm::bmd_frames::power::PowerState;
 use crate::hw_comm::bmd_frames::tube::{TubeParam, TubeState};
 use crate::hw_comm::bmd_frames::{
@@ -431,8 +429,12 @@ impl MotorRawInstructions for mpsc::Sender<UpperCmdMsg> {
             .await
     }
 
-    async fn set_motor_speed(&self, speed: f64, direction: Direction) -> Result<(), RpConnError> {
-        let cmd = motor::SetSpeed { direction, speed };
+    async fn set_motor_speed(&self, speed: f64, direction: Direction, stable_speed_param: Option<StableSpeedParam>) -> Result<(), RpConnError> {
+        let cmd = motor::SetSpeed {
+            direction,
+            speed,
+            stable_speed_param,
+        };
         self.send_wait_resp_with_timeout(cmd, "set_motor_speed".to_string())
             .await
     }

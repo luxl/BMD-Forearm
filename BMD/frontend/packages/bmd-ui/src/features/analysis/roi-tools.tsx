@@ -227,7 +227,7 @@ export const RoiTools: FC<{
         submitCallback()
       })
       .catch((err) => {
-        message.destroy("renal-analyzing")
+        message.destroy("analysis")
         message.error("提交分析失败")
         console.log(err)
       })
@@ -295,7 +295,7 @@ export const RoiTools: FC<{
               submitCallback()
             })
             .catch((err) => {
-              message.destroy("renal-analyzing")
+              message.destroy("analysis")
               message.error("提交分析失败")
               console.log(err)
             })
@@ -321,7 +321,7 @@ export const RoiTools: FC<{
               submitCallback()
             })
             .catch((err) => {
-              message.destroy("renal-analyzing")
+              message.destroy("analysis")
               message.error("提交分析失败")
               console.log(err)
             })
