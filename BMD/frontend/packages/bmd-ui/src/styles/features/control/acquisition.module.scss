@@ -32,7 +32,11 @@
     }
   }
   .info {
-    margin-top: 1.6rem;
+    padding-top: 1.6rem;
+    display: flex;
+    height: 82.4rem;
+    flex-direction: column;
+    flex: 1;
     .table {
       border: 1px solid #dcdde1;
       .item {
@@ -75,6 +79,14 @@
           background: #e7e7e7;
         }
       }
+    }
+    .message {
+      flex: 1;
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      font-size: 2rem;
+      color: #d54941;
     }
   }
 }

@@ -84,6 +84,14 @@ export const Acquisition: FC<{}> = ({}) => {
               <MeasurementBtns />
             )}
           </div>
+          <div
+            className={csn(
+              style.message,
+              acquisitionStatus === "recapture" ? "" : "hidden",
+            )}
+          >
+            本次采集未完成
+          </div>
         </div>
       </div>
     </div>
@@ -99,8 +107,14 @@ const AcquisitionBtns = () => {
     <>
       <Button
         className={csn(style.btn)}
-        type={acquisitionStatus === "default" ? "primary" : "default"}
-        disabled={acquisitionStatus !== "default"}
+        type={
+          match(acquisitionStatus)
+            .with(P.union("default", "recapture"), () => "primary")
+            .otherwise(() => "default") as ButtonType
+        }
+        disabled={match(acquisitionStatus)
+          .with(P.union("default", "recapture"), () => false)
+          .otherwise(() => true)}
         onClick={() => {
           setAcquisitionStatus("monitor")
           const open = async () => {
@@ -158,8 +172,8 @@ const AcquisitionBtns = () => {
       </Button>
       <Button
         className={csn(style.btn)}
-        type={acquisitionStatus === "stopping" ? "primary" : "default"}
-        disabled={acquisitionStatus !== "stopping"}
+        type={acquisitionStatus === "finished" ? "primary" : "default"}
+        disabled={acquisitionStatus !== "finished"}
         onClick={() => {
           setAcquisitionStatus("finished")
           setControlStatus("measure")
