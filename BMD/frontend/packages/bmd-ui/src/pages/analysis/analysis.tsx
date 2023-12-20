@@ -75,9 +75,9 @@ const CurrentView: FC<{
   compositionImage: ImageState | undefined
   isFullBody: boolean
   showMask: boolean
-  viewStateHistory: HistoryTravel<StateHistory>
-  boneStateHistory: HistoryTravel<StateHistory>
-  interestStateHistory: HistoryTravel<StateHistory>
+  viewStateHistory?: HistoryTravel<StateHistory>
+  boneStateHistory?: HistoryTravel<StateHistory>
+  interestStateHistory?: HistoryTravel<StateHistory>
 }> = ({
   scanId,
   image,

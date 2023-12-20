@@ -122,9 +122,10 @@ export const editEntities$ = (
                 : match(m)
                     .with("update", () => "move" as EntityOperationMode)
                     .with("rotate", () => "rotate" as EntityOperationMode)
+                    .with("moveAll", () => "moveAll" as EntityOperationMode)
                     .otherwise(() => "shown" as EntityOperationMode)
 
-              return !["move", "rotate", "update"].includes(m)
+              return !["move", "rotate", "update", "moveAll"].includes(m)
                 ? EMPTY
                 : singleDrag$.pipe(
                     filter((d) => d.button === 0),
