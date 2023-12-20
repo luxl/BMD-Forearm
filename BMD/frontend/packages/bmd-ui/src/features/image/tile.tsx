@@ -30,7 +30,9 @@ import {
   of,
   scan,
   share,
+  shareReplay,
   switchMap,
+  tap,
   withLatestFrom,
 } from "rxjs"
 import { CornerInfo, initCornerInfoSPECT } from "./corner-info/cornor-info"
@@ -49,8 +51,7 @@ import {
   vec3ToFloat32,
 } from "./points"
 import { Fov, FovZone } from "./fov"
-import { BoxDiagonal, BoxLRTB, boxToDiagonal } from "./geometry2d-bak/box"
-import { Drag, createDrag } from "./interaction-bak/drag"
+import { BoxDiagonal, BoxLRTB, boxToDiagonal } from "./geometry2d/box"
 import { MPRImage } from "./shader-concern/mpr-image"
 import { DrawRoiRegion } from "./shader-concern/roiRegion"
 import {
@@ -63,7 +64,7 @@ import {
   UndoRedoAtom,
   currentAnalysisPatientAtom,
 } from "@atoms/analysis/analysis-atom"
-import { useHistoryTravel, useSize } from "ahooks"
+import { useEventEmitter, useHistoryTravel, useSize } from "ahooks"
 import { CameraRecord } from "@atoms/study/protocol-scan-atom"
 import {
   useObservableCallback,
@@ -86,10 +87,16 @@ import { Tools2, editEntities$, onE } from "./interaction/edit"
 import { Entity2d, EntityName, EntityOperationMode } from "./tool/entity2d"
 import { toGeometry2 } from "./tool/geometry"
 import { vec2ToFloat32Array } from "./geometry2d/utils"
-import { createContiuouseDrag, createSingleDrag } from "./geometry2d/drag"
+import {
+  Drag,
+  createContiuouseDrag,
+  createDragByDown,
+  createSingleDrag,
+} from "./geometry2d/drag"
 import {
   EntityRoi,
   entityToRoi,
+  fourPointsToBox,
   roiToEntity,
   world2ToWorld3,
   world3ToWorld2,
@@ -97,6 +104,8 @@ import {
 import { HistoryTravel, StateHistory } from "@pages/analysis/analysis.tsx"
 import { ThickLines } from "./shader-concern/thickLine"
 import { ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
+import { boxToCenterSize } from "./geometry2d/box"
+import { error } from "console"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -391,7 +400,7 @@ export const TileComponent = ({
   )
   const tileTransform = useObservableState(tileTransform$)
   const [onDrag, drag$] = useObservableCallback<Drag, vec2>((down$) =>
-    down$.pipe(switchMap(createDrag)),
+    down$.pipe(switchMap(createDragByDown)),
   )
 
   const singleDrag$ = useObservable(
@@ -845,23 +854,31 @@ export const TileComponent = ({
                   // fov$.pipe(startWith(new Fov(new BoxLRTB(1, 100, 1, 100)))),
                 ),
                 scan(
-                  (acc: { fov: Fov; zone: FovZone }, [cur, f]: [Drag, Fov]) => {
+                  (
+                    acc: { fov: Fov; zone: FovZone; isUp: boolean },
+                    [cur, f]: [Drag, Fov],
+                  ) => {
                     return match(cur.tag)
                       .with("mousedown", () => {
                         const zone = f.hotZone(cur.current)
-                        return { fov: f, zone }
+                        return { fov: f, zone, isUp: false }
                       })
                       .with("mousemove", () => {
                         const fov = acc.fov.editOnMove(acc.zone, cur)
-                        return { ...acc, fov }
+                        return { ...acc, fov, isUp: false }
                       })
                       .with(P.union("mouseup", "mouseleave"), () => {
-                        return { ...acc, zone: "none" as FovZone }
+                        return { ...acc, isUp: true }
                       })
                       .exhaustive()
                   },
-                  { fov: new Fov(new BoxLRTB(1, 1, 1, 1)), zone: "none" },
+                  {
+                    fov: new Fov(new BoxLRTB(1, 1, 1, 1)),
+                    zone: "none",
+                    isUp: false,
+                  },
                 ),
+                // tap((x) => console.log("859", x)),
                 withLatestFrom(tileTransform$),
                 filter(([x, t]) => x.zone !== "none"),
                 map(editFov),
@@ -871,11 +888,14 @@ export const TileComponent = ({
             .otherwise(() => EMPTY),
         ),
       ),
-    [singleDrag$, tileTransform$, tileEnableOptions, fov$, tileId],
+    [dragWorld2$, tileTransform$, tileEnableOptions, fov$, tileId],
   )
   useSubscription(editFov$, {
     next: (f) => {
-      updateProtocolByScanParital(f.tileId, f.scanSize)
+      if (f.isUp) {
+        // updateProtocolByScanParital(f.tileId, f.scanSize)
+      }
+
       setFov(f.fov)
     },
     error: (e) => {
@@ -924,22 +944,33 @@ export const TileComponent = ({
     if (tileTransform && tAffine && tileEnableOptions.fov) {
       const points = fovPoints
         .map((p) => vec3.transformMat4(vec3.create(), p, tAffine))
-        .map((p) =>
-          vec3.transformMat4(vec3.create(), p, tileTransform.worldClient),
-        )
-        .map((p) => vec2.fromValues(p[0], p[1]))
+        // .map((p) =>
+        //   vec3.transformMat4(vec3.create(), p, tileTransform.worldClient),
+        // )
+        .map((p) => vec2.fromValues(p[0], p[2])) as [vec2, vec2, vec2, vec2]
 
-      const left = points[0]![0]
-      const right = points[2]![0]
-      const top = points[0]![1]
-      const bottom = points[2]![1]
-
-      const box = new BoxLRTB(
-        left < right ? left : right,
-        left > right ? left : right,
-        top < bottom ? top : bottom,
-        top > bottom ? top : bottom,
+      const box = boxToDiagonal(
+        fourPointsToBox({
+          p1: points[0],
+          p2: points[1],
+          p3: points[2],
+          p4: points[3],
+        }),
       )
+
+      console.log("919", points, tAffine)
+
+      // const left = points[0]![0]
+      // const right = points[2]![0]
+      // const top = points[0]![1]
+      // const bottom = points[2]![1]
+
+      // const box = new BoxLRTB(
+      //   left < right ? left : right,
+      //   left > right ? left : right,
+      //   top < bottom ? top : bottom,
+      //   top > bottom ? top : bottom,
+      // )
 
       setTimeout(() => setFov(new Fov(box, mat3.create())), 1000)
     }
@@ -1174,13 +1205,15 @@ export const TileComponent = ({
         const points = fov
           .getPoints()
           .map((p) => vec2.transformMat3(vec2.create(), p, fov.modelMatix))
-          .map((p) =>
-            vec3.transformMat4(
-              vec3.create(),
-              v2ToV3(p),
-              tileTransform.clientWorld,
-            ),
-          )
+          .map(world2ToWorld3)
+        // .map((p) =>
+        //   vec3.transformMat4(
+        //     vec3.create(),
+        //     v2ToV3(p),
+        //     tileTransform.clientWorld,
+        //   ),
+        // )
+
         fovDraw.draw(
           t,
           camera,
@@ -1417,6 +1450,7 @@ export const TileComponent = ({
       <div
         style={{
           display: mouseOn ? "block" : "none",
+          userSelect: "none",
         }}
       >
         {infosElement(infoCollection.bottom)}
