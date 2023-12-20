@@ -35,6 +35,7 @@ const PreScanGroup: FC = () => {
   const [isRequestStatus, setRequestStatus] = useState(false)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
   const [images, setImages] = useAtom(ImageDataAtom)
+
   return (
     <>
       <Button
@@ -65,8 +66,25 @@ const PreScanGroup: FC = () => {
                 name: scan.name,
                 description: scan.description,
                 scanType: scan.scanType,
-                scanLengthMm: scan.scanLengthMm, //todo: UI unit is cm, while backend is mm, need to do transformation
-                scanWidthMm: scan.scanWidthMm,
+                //todo: UI unit is cm, while backend is mm, need to do transformation
+                scanLengthMm: match(scan?.scanType)
+                  .with("SmallAnimal", () => {
+                    return match(scan?.scanMode?.name)
+                      .with("Thin", () => 758)
+                      .with("Normal", () => 1011)
+                      .with("Fat", () => 1847)
+                      .otherwise(() => 0)
+                  })
+                  .otherwise(() => scan.scanLengthMm),
+                scanWidthMm: match(scan?.scanType)
+                  .with("SmallAnimal", () => {
+                    return match(scan?.scanMode?.name)
+                      .with("Thin", () => 250)
+                      .with("Normal", () => 400)
+                      .with("Fat", () => 653)
+                      .otherwise(() => 0)
+                  })
+                  .otherwise(() => scan.scanWidthMm),
                 finalScanModeId: scan.scanMode.id,
               }),
             )
@@ -114,7 +132,7 @@ const ScanningGroup: FC = () => {
           await scanFlowApiClient
             .scanFlowPause(undefined, { params: { scanId: currentScanId } })
             .catch((err) => {
-              message.error("暂停扫描错误", err.message)
+              message.error("暂停扫描错误")
             })
         }}
       >
@@ -140,7 +158,7 @@ const ScanPausedGroup: FC = () => {
           await scanFlowApiClient
             .scanFlowResume(undefined, { params: { scanId: currentScanId } })
             .catch((err) => {
-              message.error("继续扫描错误", err.message)
+              message.error("继续扫描错误")
             })
         }}
       >
@@ -157,7 +175,7 @@ const ScanPausedGroup: FC = () => {
             .scanFlowStop(undefined, { params: { scanId: currentScanId } })
             .then(() => setScanStatus("relocating"))
             .catch((err) => {
-              message.error("重新定位错误", err.message)
+              message.error("重新定位错误")
             })
         }}
       >
@@ -174,7 +192,7 @@ const ScanPausedGroup: FC = () => {
           await scanFlowApiClient
             .scanFlowStop(undefined, { params: { scanId: currentScanId } })
             .catch((err) => {
-              message.error("完成扫描错误", err.message)
+              message.error("完成扫描错误")
             })
         }}
       >

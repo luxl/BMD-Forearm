@@ -14,11 +14,16 @@ import {
   notification,
 } from "antd"
 import csn from "classnames"
-import { useAtom, useAtomValue } from "jotai/react"
+import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import { useLocation } from "wouter"
 import { QuestionCircleFilled } from "@ant-design/icons"
+import {
+  ActivationStatusAtom,
+  IsAdminAtom,
+} from "@atoms/maintenance/maintenance-atom"
+import { maintenanceApiClient } from "@api/maintenance-api"
 
 export const Header: FC<{}> = () => {
   const [location, setLocation] = useLocation()
@@ -27,6 +32,8 @@ export const Header: FC<{}> = () => {
   const [operatorList, setOperatorList] = useAtom(OperatorListAtom)
   const [menuItems, setMenuItems] = useState<MenuProps["items"]>([])
   const [open, setOpen] = useState(false)
+  const setActivationStatus = useSetAtom(ActivationStatusAtom)
+  const setAdminStatus = useSetAtom(IsAdminAtom)
 
   useEffect(() => {
     const getOperatorList = async () => {
@@ -37,6 +44,23 @@ export const Header: FC<{}> = () => {
         setOperatorList(data)
       })
       .catch((err) => console.log(err.message))
+    const getActivationStatus = async () => {
+      return maintenanceApiClient.getSettingOther()
+    }
+    getActivationStatus()
+      .then(setActivationStatus)
+      .catch((err) => console.log(err))
+    // 判断是否为管理员，设置权限
+    const checkAdmin = async () => {
+      return userApiClient.checkAdmin(undefined)
+    }
+    checkAdmin()
+      .then(() => {
+        setAdminStatus(true)
+      })
+      .catch((err) => {
+        setAdminStatus(false)
+      })
   }, [])
 
   useEffect(() => {
@@ -107,7 +131,7 @@ export const Header: FC<{}> = () => {
             })
             .catch((err: any) => {
               console.log(err.message)
-              message.error("退出登录失败： " + err.message)
+              message.error("退出登录失败 ")
             })
         } catch (err: any) {
           console.log(err.message)

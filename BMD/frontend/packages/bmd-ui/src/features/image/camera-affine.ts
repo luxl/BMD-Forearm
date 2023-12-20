@@ -57,6 +57,7 @@ const cameraParametersFromOrder = (
   size: { scale: vec2; pixelSize: Index3 }
   camera: { target: vec3; up: vec3 }
 } => {
+  console.log("60", o, direction)
   const size = match(direction)
     .with("X", () => ({
       scale: vec2.fromValues(2, 1),

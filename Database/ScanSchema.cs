@@ -73,6 +73,8 @@ namespace DataModel
             [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
             [Column("tube_voltage_kv")] public required double TubeVoltageKv { get; set; } // double precision
             [Column("tube_current_ma")] public required double TubeCurrentMa { get; set; } // double precision
+            [Column("scan_speed_mm_per_sec")] public required double ScanSpeedMmPerSec { get; set; } // double precision
+
             [Column("name", CanBeNull = false)] public required string Name { get; set; } = null!; // text
             [Column("description")] public string? Description { get; set; } // text
         }

@@ -57,6 +57,11 @@ import { HistoryTravel, StateHistory } from "@pages/analysis/analysis"
 import { CameraRecordAtom } from "@atoms/study/protocol-scan-atom.ts"
 import { error } from "console"
 import { Params } from "./params"
+import {
+  ActivationStatusAtom,
+  IsAdminAtom,
+} from "@atoms/maintenance/maintenance-atom"
+import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
 
 export const RoiTools: FC<{
   studyId: string
@@ -110,8 +115,9 @@ export const RoiTools: FC<{
   const [currentScanIsAnalysed, setCurrentScanIsAnalysed] = useState<
     Record<string, boolean>
   >(D.makeEmpty())
-
   const [ignoredSpines, setIgnoredSpines] = useAtom(IgnoredSpinesAtom)
+  const activationStatus = useAtomValue(ActivationStatusAtom)
+  const isAdmin = useAtomValue(IsAdminAtom)
 
   useEffect(() => {
     pipe(
@@ -271,7 +277,6 @@ export const RoiTools: FC<{
       O.map((s) => s.AnalysisId),
       O.getWithDefault(uuid.NIL),
     )
-
     // submit full or param conditionally
     // if only ROI changed, some scan type need recalculate roi and param, while others only need recalculate param
     // if mask changed, then both ROI and param need to be recalculated
@@ -660,6 +665,23 @@ export const RoiTools: FC<{
             className={style.btn}
             disabled={finishedDisabled}
             onClick={() => {
+              if (activationStatus.state !== "Activated")
+                return Modal.confirm({
+                  title:
+                    "骨密度仪" +
+                    (ActivationStateEnumMap[activationStatus.state] ||
+                      "未激活"),
+                  content: isAdmin ? "是否去激活软件？" : "请联系售后工程师",
+                  centered: true,
+                  okText: "确认",
+                  cancelText: "取消",
+                  onCancel: () => {},
+                  onOk: () => {
+                    if (isAdmin) {
+                      setLocation("/maintenance/software")
+                    }
+                  },
+                })
               //todo: when roi or mask is changed, submit roi; or submit param only
               submit()
             }}
