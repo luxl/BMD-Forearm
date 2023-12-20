@@ -262,9 +262,9 @@ export const TileComponent = ({
   tileEnableOptions: TileEnableOptions
   initialCameraScale?: vec2
   // initialFovEnable?: boolean
-  viewStateHistory: HistoryTravel<StateHistory>
-  boneStateHistory: HistoryTravel<StateHistory>
-  interestStateHistory: HistoryTravel<StateHistory>
+  viewStateHistory?: HistoryTravel<StateHistory>
+  boneStateHistory?: HistoryTravel<StateHistory>
+  interestStateHistory?: HistoryTravel<StateHistory>
 }) => {
   // const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect)
   const MPRI2 = useDrawable(gl, MPRImageI2Drawable)
@@ -522,8 +522,8 @@ export const TileComponent = ({
       if (!!r.operationOn && image?.meta) {
         setCurrentRoi((c) => {
           if (r.tag === "mouseup" || r.tag === "mouseleave") {
-            interestStateHistory.setValue({
-              ...interestStateHistory.value,
+            interestStateHistory?.setValue({
+              ...interestStateHistory?.value,
               roiTools: entityToRoi(r.operationOn! as EntityRoi, image.meta),
             })
           }
@@ -948,10 +948,9 @@ export const TileComponent = ({
   // 初始化stateHistory
   useEffect(() => {
     if (
-      viewStateHistory &&
-      (viewStateHistory.value?.mouseEmpowerment ||
-        boneStateHistory.value?.mouseEmpowerment ||
-        interestStateHistory.value?.mouseEmpowerment)
+      viewStateHistory?.value?.mouseEmpowerment ||
+      boneStateHistory?.value?.mouseEmpowerment ||
+      interestStateHistory?.value?.mouseEmpowerment
     ) {
       return
     }
@@ -985,18 +984,21 @@ export const TileComponent = ({
       .with("undo", () => {
         if (
           isMouseOnView(mouseEmpowerment) &&
+          viewStateHistory &&
           viewStateHistory?.backLength > 1
         ) {
           viewStateHistory.back()
         }
         if (
           isMouseOnBrush(mouseEmpowerment) &&
-          boneStateHistory?.backLength > 1
+          boneStateHistory &&
+          boneStateHistory.backLength > 1
         ) {
           boneStateHistory.back()
         }
         if (
           isMouseOnRoi(mouseEmpowerment) &&
+          interestStateHistory &&
           interestStateHistory?.backLength > 1
         ) {
           interestStateHistory.back()
@@ -1283,7 +1285,6 @@ export const TileComponent = ({
     () =>
       match(mouseEmpowerment)
         .with("update", () => {
-          console.log(mouseOnHotzone)
           return match(mouseOnHotzone)
             .with(
               P.when((s) => s.toLowerCase().includes("point")),
@@ -1301,6 +1302,9 @@ export const TileComponent = ({
           return mouseOnHotzone.toLowerCase().includes("rotate")
             ? 'url("/src/assets/icons/analysis/rotate.svg") 10 10, default'
             : "auto"
+        })
+        .with("moveAll", () => {
+          return 'url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default'
         })
         .with(
           "scale",
