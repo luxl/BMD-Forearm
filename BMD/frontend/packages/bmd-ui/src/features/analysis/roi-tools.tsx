@@ -11,6 +11,7 @@ import RevokeIcon from "@assets/icons/analysis/revoke.svg"
 import RoiCrosshairIcon from "@assets/icons/analysis/roi-crosshair.svg"
 import RoiMoveIcon from "@assets/icons/analysis/roi-move.svg"
 import RoiNotAllowedIcon from "@assets/icons/analysis/roi-not-allowed.svg"
+import RoiMoveAllIcon from "@assets/icons/analysis/moveAll.svg"
 import RoiRelodingIcon from "@assets/icons/analysis/roi-reloding.svg"
 import RoiRideIcon from "@assets/icons/analysis/roi-ride.svg"
 import RoiTextIcon from "@assets/icons/analysis/roi-text.svg"
@@ -744,7 +745,7 @@ const ImageSetting = ({
     if (viewStateHistory.value?.mouseEmpowerment) {
       setMouseEmpowerment((_) => viewStateHistory.value?.mouseEmpowerment!)
     }
-  }, [viewStateHistory.value])
+  }, [viewStateHistory.value?.mouseEmpowerment])
 
   return (
     <div
@@ -844,7 +845,7 @@ const BonesSetting = ({
     if (boneStateHistory.value?.mouseEmpowerment) {
       setMouseEmpowerment((_) => boneStateHistory.value?.mouseEmpowerment!)
     }
-  }, [boneStateHistory.value])
+  }, [boneStateHistory.value?.mouseEmpowerment])
   return (
     <div
       className={csn(
@@ -860,8 +861,7 @@ const BonesSetting = ({
           className={csn(
             style.btn,
             style.outline,
-            style.active,
-            isMouseOnBrush(mouseEmpowerment),
+            isMouseOnBrush(mouseEmpowerment) && style.active,
           )}
         >
           <BrushIcon />
@@ -896,9 +896,9 @@ const BonesSetting = ({
           <div className={style.title}>笔刷大小</div>
           <Slider
             className={style.slider}
-            marks={{ 1: "小", 50: "中", 100: "大" }}
+            marks={{ 1: "小", 25: "中", 50: "大" }}
             min={1}
-            max={100}
+            max={50}
             step={1}
             defaultValue={37}
             value={brushSize * 2 - 1}
@@ -936,7 +936,7 @@ const InterestSetting = ({
     if (interestStateHistory.value?.mouseEmpowerment) {
       setMouseEmpowerment((_) => interestStateHistory.value?.mouseEmpowerment!)
     }
-  }, [interestStateHistory.value])
+  }, [interestStateHistory.value?.mouseEmpowerment])
   return (
     <div
       className={csn(
@@ -1018,6 +1018,29 @@ const InterestSetting = ({
               <RoiNotAllowedIcon />
             </Button>
             <ExcludeRoi ref={excludeRef} />
+          </>
+        )}
+
+        {currentRoi?.ImageRoi.Kind === "orthopedic-hip-roi" && (
+          <>
+            <Button
+              className={csn(
+                style.btn,
+                mouseEmpowerment === "moveAll" ? style.active : "",
+              )}
+              onClick={(e) => {
+                viewStateHistory.reset()
+                boneStateHistory.reset()
+                interestStateHistory.setValue({
+                  ...interestStateHistory.value,
+                  mouseEmpowerment: "moveAll",
+                })
+                setCurrZone("")
+                setMouseEmpowerment((x) => "moveAll")
+              }}
+            >
+              <RoiMoveAllIcon />
+            </Button>
           </>
         )}
       </div>

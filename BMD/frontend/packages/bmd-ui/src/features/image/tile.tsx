@@ -466,6 +466,20 @@ export const TileComponent = ({
   )
   const fixedSize = useObservableState(fixedSize$)
 
+  const calcBrushSize = useCallback(
+    (x: number) => {
+      if (!gl || !camera) {
+        return x
+      }
+      const t = DrawTargetTile.fromId(gl, tileId)
+      if (!t || t.height === 0 || t.width === 0) {
+        return x
+      }
+      return deltaFromWolrdToClient(t, camera)(x)
+    },
+    [gl, camera, tileId],
+  )
+
   const entityEvent$ = useObservable(
     (input$) =>
       input$.pipe(
@@ -1191,6 +1205,7 @@ export const TileComponent = ({
               return match(mouseEmpowerment)
                 .with("rotate", () => "rotate")
                 .with("exclude", () => "general")
+                .with("moveAll", () => "moveAll")
                 .otherwise(() => "move")
             })
 
@@ -1295,8 +1310,22 @@ export const TileComponent = ({
           "move",
           () => `url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default`,
         )
+        .with(
+          P.when((v) => isMouseOnBrush(v)),
+          () => {
+            const size = calcBrushSize(brushSize)
+            const svgStr = `<svg width="${size}" height="${size}" fill="none" xmlns="http://www.w3.org/2000/svg" >
+            <circle cx="${size / 2}" cy="${size / 2}" r="${
+              size / 2 - 1
+            }" fill="black" fill-opacity="0.4" stroke="#DCDCDC" stroke-width="1.8" stroke-opacity="0.8"/>
+            </svg>
+            `
+            const dataUrl = "data:image/svg+xml," + encodeURIComponent(svgStr)
+            return `url(${dataUrl}) ${size / 2} ${size / 2}, default`
+          },
+        )
         .otherwise(() => "auto"),
-    [mouseOnHotzone, mouseEmpowerment],
+    [mouseOnHotzone, mouseEmpowerment, brushSize, calcBrushSize],
   )
 
   return (

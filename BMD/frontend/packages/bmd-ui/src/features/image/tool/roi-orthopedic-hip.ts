@@ -100,15 +100,11 @@ export class RoiOrthopedicHip extends Entity2d {
       })
 
     const rotateModels: BaseModelResult[] = [...rotateBoxes]
-    const moveModels: BaseModelResult[] = [
-      // {
-      //   model: new Point(boxToCenterSize(this.base.boxes[0]!)?.center),
-      //   zone: "move",
-      //   isHiden: false,
-      // },
-      ...points,
-      ...moveBoxes,
-    ]
+    const moveModels: BaseModelResult[] = [...points, ...moveBoxes]
+    const moveAllModels: BaseModelResult[] = moveBoxes.map((i) => ({
+      ...i,
+      zone: "moveAll",
+    }))
     const shownModels: BaseModelResult[] = []
     return match(mode)
       .with("general", () => [...rotateModels, ...moveModels])
@@ -124,6 +120,11 @@ export class RoiOrthopedicHip extends Entity2d {
         ...shownModels,
         ...rotateModels.map((m) => ({ ...m, zone: "none" })),
         ...moveModels.map((m) => ({ ...m, zone: "none" })),
+      ])
+      .with("moveAll", () => [
+        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveModels.map((m) => ({ ...m, zone: "none" })),
+        ...moveAllModels,
       ])
       .exhaustive()
   }
@@ -314,7 +315,7 @@ export class RoiOrthopedicHip extends Entity2d {
         },
       )
 
-      .with("move", () => this.editOnMoveOnMove(drag))
+      .with("moveAll", () => this.editOnMoveOnMove(drag))
       .with("rotate", () => this.editOnRotationOnMove(drag))
 
       .otherwise(() => this as RoiOrthopedicHip)
