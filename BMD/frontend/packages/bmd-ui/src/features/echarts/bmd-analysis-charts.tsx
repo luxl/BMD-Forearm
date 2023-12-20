@@ -420,14 +420,14 @@ export const BMDAnalysisChartsBox: FC<{}> = ({}) => {
         {!bmdTChart
           ? ScanTypeMap[currentScanType as ScanType]
           : !bmd
-          ? row.name
-          : ""}
+            ? row.name
+            : ""}
         无参考数据中国参考人群不支持
         {!bmdTChart
           ? ScanTypeMap[currentScanType as ScanType]
           : !bmd
-          ? row.name
-          : ""}
+            ? row.name
+            : ""}
       </div>
       <div
         ref={chartBoxRef}
