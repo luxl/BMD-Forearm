@@ -121,11 +121,7 @@ export class RoiOrthopedicHip extends Entity2d {
         ...rotateModels.map((m) => ({ ...m, zone: "none" })),
         ...moveModels.map((m) => ({ ...m, zone: "none" })),
       ])
-      .with("moveAll", () => [
-        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
-        ...moveModels.map((m) => ({ ...m, zone: "none" })),
-        ...moveAllModels,
-      ])
+      .with("moveAll", () => [...moveAllModels])
       .exhaustive()
   }
 

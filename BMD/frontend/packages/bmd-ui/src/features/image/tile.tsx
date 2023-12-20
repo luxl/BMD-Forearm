@@ -1281,7 +1281,7 @@ export const TileComponent = ({
     tools2,
   ])
 
-  const cursor = useCallback(
+  const cursor = useMemo(
     () =>
       match(mouseEmpowerment)
         .with("update", () => {
@@ -1304,7 +1304,9 @@ export const TileComponent = ({
             : "auto"
         })
         .with("moveAll", () => {
-          return 'url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default'
+          return mouseOnHotzone === "moveAll"
+            ? `url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default`
+            : "auto"
         })
         .with(
           "scale",
@@ -1338,7 +1340,7 @@ export const TileComponent = ({
       style={{
         position: "relative",
         height: "100%",
-        cursor: cursor(),
+        cursor,
       }}
       ref={ref}
       onClick={() => {
@@ -1383,6 +1385,7 @@ export const TileComponent = ({
           const mode: EntityOperationMode = match(mouseEmpowerment)
             .with("update", () => "move" as EntityOperationMode)
             .with("rotate", () => "rotate" as EntityOperationMode)
+            .with("moveAll", () => "moveAll" as EntityOperationMode)
             .otherwise(() => "shown" as EntityOperationMode)
           const z = onE(
             tools2,
