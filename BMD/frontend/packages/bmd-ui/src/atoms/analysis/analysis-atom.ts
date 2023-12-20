@@ -124,7 +124,6 @@ export const TileMaskAtom = atom(
     return pipe(
       get(CurrentMaskAtom),
       O.map((v) => {
-        console.log("92", v)
         return Int16Array.from(v.ImageMask.Data)
       }),
       O.getWithDefault(new Int16Array()),
