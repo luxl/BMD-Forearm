@@ -4,6 +4,7 @@ import { isInRange } from "./utils"
 import { fcompose } from "@chongming/fp"
 
 export class BoxCenterSize {
+  readonly tag = "centerSize"
   constructor(
     public readonly center: vec2,
     public readonly size: vec2,
@@ -12,6 +13,7 @@ export class BoxCenterSize {
 }
 
 export class BoxLRTB {
+  readonly tag = "lrtb"
   constructor(
     public readonly left: number,
     public readonly right: number,
@@ -22,13 +24,13 @@ export class BoxLRTB {
 }
 
 export class BoxDiagonal {
+  readonly tag = "diagonal"
   constructor(
     public readonly leftTop: vec2,
     public readonly rightBottom: vec2,
     public readonly modelMatrix: mat3 = mat3.create(),
   ) {}
 }
-
 export type Box = BoxCenterSize | BoxLRTB | BoxDiagonal
 
 export const modifyBoxModelMatrix =
@@ -104,12 +106,9 @@ export const boxLRTBPoints = (b: BoxLRTB): [vec2, vec2, vec2, vec2] =>
 
 export const boxPoints = (b: Box): [vec2, vec2, vec2, vec2] => {
   return match(b)
-    .with(P.instanceOf(BoxLRTB), boxLRTBPoints)
-    .with(
-      P.instanceOf(BoxCenterSize),
-      fcompose(boxCenterSizeToLRTB, boxLRTBPoints),
-    )
-    .with(P.instanceOf(BoxDiagonal), fcompose(boxDiagonalToLRTB, boxLRTBPoints))
+    .with({ tag: "lrtb" }, boxLRTBPoints)
+    .with({ tag: "centerSize" }, fcompose(boxCenterSizeToLRTB, boxLRTBPoints))
+    .with({ tag: "diagonal" }, fcompose(boxDiagonalToLRTB, boxLRTBPoints))
     .exhaustive()
 }
 export const onBoxLRTB = (b: BoxLRTB) => (p: vec2) => {
@@ -151,29 +150,26 @@ const identity = <T>(x: T) => x
 export const boxToDiagonal = (b: Box) => {
   return match(b)
     .with(
-      P.instanceOf(BoxCenterSize),
+      { tag: "centerSize" },
       fcompose(boxCenterSizeToLRTB, boxLRTBToDiagonal),
     )
-    .with(P.instanceOf(BoxLRTB), boxLRTBToDiagonal)
-    .with(P.instanceOf(BoxDiagonal), identity)
+    .with({ tag: "lrtb" }, boxLRTBToDiagonal)
+    .with({ tag: "diagonal" }, identity)
     .exhaustive()
 }
 
 export const boxToLRTB = (b: Box) => {
   return match(b)
-    .with(P.instanceOf(BoxCenterSize), boxCenterSizeToLRTB)
-    .with(P.instanceOf(BoxLRTB), identity)
-    .with(P.instanceOf(BoxDiagonal), boxDiagonalToLRTB)
+    .with({ tag: "centerSize" }, boxCenterSizeToLRTB)
+    .with({ tag: "lrtb" }, identity)
+    .with({ tag: "diagonal" }, boxDiagonalToLRTB)
     .exhaustive()
 }
 export const boxToCenterSize = (b: Box) => {
   return match(b)
-    .with(P.instanceOf(BoxCenterSize), identity)
-    .with(P.instanceOf(BoxLRTB), boxLRTBToCenterSize)
-    .with(
-      P.instanceOf(BoxDiagonal),
-      fcompose(boxDiagonalToLRTB, boxLRTBToCenterSize),
-    )
+    .with({ tag: "centerSize" }, identity)
+    .with({ tag: "lrtb" }, boxLRTBToCenterSize)
+    .with({ tag: "diagonal" }, fcompose(boxDiagonalToLRTB, boxLRTBToCenterSize))
     .exhaustive()
 }
 

@@ -20,7 +20,7 @@ import { Empty } from "antd"
 import csn from "classnames"
 import { vec2 } from "gl-matrix"
 import { useAtomValue, useSetAtom } from "jotai"
-import { FC, useEffect, useMemo, useState } from "react"
+import { FC, useEffect, useMemo, useState, useCallback } from "react"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
 import { P, match } from "ts-pattern"
 
@@ -75,34 +75,55 @@ export const PositionAssistance: FC<{}> = () => {
     })
     .otherwise(() => A.makeEmpty<ScanQueueItem>())
 
+  const scanCounts = useMemo(
+    () => new Array<number>(scanItems.length).fill(0),
+    [scanItems.length],
+  )
+  const locatingState = useCallback(
+    (id: string) =>
+      match([scanStatus[id]])
+        .with(["locating"], (): LocatingState => "locating")
+        .with(["relocating"], (): LocatingState => "relocating")
+        .otherwise((): LocatingState => "others"),
+    [scanStatus],
+  )
+  const isShowPositionAssistance = useCallback(
+    (id: string) =>
+      match([scanStatus[id]])
+        .with(["locating"], ["relocating"], (x) => {
+          return true
+        })
+        .otherwise(() => false),
+    [scanStatus],
+  )
   return (
     <>
-      {scanItems.map((v, i) => {
-        if (!scanItems) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-        const isShowPositionAssistance = match([scanStatus[v.scanId]])
-          .with(["locating"], ["relocating"], (x) => {
-            return true
-          })
-          .otherwise(() => false)
-
-        const locatingState: LocatingState = match([scanStatus[v.scanId]])
-          .with(["locating"], (): LocatingState => "locating")
-          .with(["relocating"], (): LocatingState => "relocating")
-          .otherwise((): LocatingState => "others")
+      {scanCounts.map((v, i) => {
         return (
-          <div key={i} className={v.scanId === selectedScanId ? "" : "hidden"}>
-            {isShowPositionAssistance ? (
+          <div
+            key={i}
+            className={scanItems[i]!.scanId === selectedScanId ? "" : "hidden"}
+          >
+            {isShowPositionAssistance(scanItems[i]!.scanId) ? (
               <PositionAssistanceItem
-                locatingState={locatingState}
-                type={v.type}
-                scanItem={v}
+                locatingState={locatingState(scanItems[i]!.scanId)}
+                type={scanItems[i]!.type}
+                scanItem={scanItems[i]!}
               />
             ) : (
-              <CurrentImage type={v.type} scanItem={v} />
+              <CurrentImage
+                type={scanItems[i]!.type}
+                scanItem={scanItems[i]!}
+              />
             )}
           </div>
         )
       })}
+      {scanItems.length === 0 ? (
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+      ) : (
+        <></>
+      )}
     </>
   )
 }
@@ -139,7 +160,6 @@ const PositionAssistanceItem: FC<{
   )
   const tileAffine = useMemo(() => {
     if (!!image && !!scanItem.scanLength) {
-      console.log("140", image)
       return tileAffineByScanLength(image.meta, scanItem.scanLength)
     } else {
       return undefined
@@ -189,7 +209,10 @@ const PositionAssistanceItem: FC<{
               refreshConcern={refreshConcern}
               initialCameraScale={initialCameraScale}
               // initalFovEnable={locatingState === "relocating"}
-              tileEnableOptions={{ fov: locatingState === "relocating" }}
+              tileEnableOptions={{
+                showFov: locatingState === "relocating",
+                editFov: locatingState === "relocating",
+              }}
             />
           </div>
           <div style={{ display: tabKey === "monitor" ? "" : "none" }}>
@@ -212,7 +235,6 @@ const CurrentImage: FC<{
 
   const tileAffine = useMemo(() => {
     if (!!image && !!scanItem) {
-      console.log("216", image)
       return tileAffineByScanLength(image.meta, scanItem.scanLength)
     } else {
       return undefined

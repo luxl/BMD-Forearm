@@ -1018,9 +1018,9 @@ pub mod motor {
     use crate::hw_comm::bmd_frames::{HwResp, ReqCmd, RpConnError};
     use crate::hw_comm::{
         MOTOR_AUTO_RESET, MOTOR_EVENT_CONNECTED, MOTOR_EVENT_DISCONNECTED, MOTOR_EVENT_FAULT,
-        MOTOR_EVENT_RESET_DONE, MOTOR_EVENT_TARGET_REACHED, MOTOR_EVENT_TORQUE_TOO_HIGH,
-        MOTOR_EVENT_UNREACHABLE, MOTOR_PING, MOTOR_RELEASE, MOTOR_SET_POS_SPEED, MOTOR_STATE,
-        MOTOR_XY_GAP,
+        MOTOR_EVENT_RESET_DONE, MOTOR_EVENT_STABLE_MOVE_DONE, MOTOR_EVENT_TARGET_REACHED,
+        MOTOR_EVENT_TORQUE_TOO_HIGH, MOTOR_EVENT_UNREACHABLE, MOTOR_PING, MOTOR_RELEASE,
+        MOTOR_SET_POS_SPEED, MOTOR_STATE, MOTOR_XY_GAP,
     };
     use byteorder::{ByteOrder, LittleEndian};
     use bytes::BytesMut;
@@ -1152,17 +1152,42 @@ pub mod motor {
         }
     }
 
+    #[derive(Clone, Copy, Debug)]
+    pub enum StableSpeedLimitType {
+        Smallest,
+        Largest,
+    }
+
+    #[derive(Copy, Clone)]
+    pub struct StableSpeedParam {
+        pub limit_type: StableSpeedLimitType,
+        pub limit_value: f64,
+    }
     pub struct SetSpeed {
         pub direction: Direction,
         pub speed: f64,
+        pub stable_speed_param: Option<StableSpeedParam>,
     }
 
     impl From<SetSpeed> for ReqCmd {
         fn from(value: SetSpeed) -> Self {
-            let mut buf = BytesMut::zeroed(8);
-            buf.resize(8, 0);
+            let mut buf = BytesMut::zeroed(match value.stable_speed_param {
+                None => 8,
+                Some(_) => 16,
+            });
             LittleEndian::write_u32(buf[..4].as_mut(), 1);
-            LittleEndian::write_u32(buf[4..8].as_mut(), (value.speed * 100.0) as u32);
+            LittleEndian::write_i32(buf[4..8].as_mut(), (value.speed * 100.0) as i32);
+            if let Some(stable_param) = value.stable_speed_param {
+                let limit_type = match stable_param.limit_type {
+                    StableSpeedLimitType::Smallest => 1_u32,
+                    StableSpeedLimitType::Largest => 2,
+                };
+                LittleEndian::write_u32(buf[8..12].as_mut(), limit_type);
+                LittleEndian::write_i32(
+                    buf[12..16].as_mut(),
+                    (stable_param.limit_value * 100.0) as i32,
+                );
+            }
             match value.direction {
                 Direction::X => Self {
                     id: MOTOR_SET_POS_SPEED,
@@ -1245,6 +1270,38 @@ pub mod motor {
                 _ => Err(RpConnError {
                     code: -109,
                     msg: "not a y position reached event".to_string(),
+                }),
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct EventXStableSpeedMoveDone;
+    impl TryFrom<HwResp> for EventXStableSpeedMoveDone {
+        type Error = RpConnError;
+
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            match value.id == MOTOR_EVENT_STABLE_MOVE_DONE {
+                true => Ok(EventXStableSpeedMoveDone),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a x-axial stable speed move done event".to_string(),
+                }),
+            }
+        }
+    }
+
+    #[derive(Debug)]
+    pub struct EventYStableSpeedMoveDone;
+    impl TryFrom<HwResp> for EventYStableSpeedMoveDone {
+        type Error = RpConnError;
+
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            match value.id == MOTOR_EVENT_STABLE_MOVE_DONE + MOTOR_XY_GAP {
+                true => Ok(EventYStableSpeedMoveDone),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a y-axial stable speed move done event".to_string(),
                 }),
             }
         }

@@ -494,9 +494,14 @@ public class AnalysisCmdRunner
         return maskPath;
     }
 
+    public static string GetAysWorkPath(Guid aysId)
+    {
+        return  Path.Join(Path.GetTempPath(), $"{aysId.ToString()}");
+    }
+
     private string _createAysWorkDir(Guid aysId)
     {
-        var dirPath = Path.Join(_workRootDir, $"{aysId.ToString()}");
+        var dirPath = GetAysWorkPath(aysId);
         if (!Directory.Exists(dirPath))
         {
             Directory.CreateDirectory(dirPath);
