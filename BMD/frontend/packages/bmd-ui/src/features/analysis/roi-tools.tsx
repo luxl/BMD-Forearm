@@ -813,9 +813,9 @@ const ImageSetting = ({
         </Button>
       </div>
       <div></div>
-      {/* <Button className={style.settings} onClick={() => setDrawRoi(!isDrawRoi)}>
+      <Button className={style.settings} onClick={() => setDrawRoi(!isDrawRoi)}>
         高级设置
-      </Button> */}
+      </Button>
     </div>
   )
 }

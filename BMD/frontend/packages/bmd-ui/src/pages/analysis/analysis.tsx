@@ -49,7 +49,6 @@ import { EMPTY, concat, concatAll, from, of, switchMap } from "rxjs"
 import { match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
-import { promise } from "zod"
 
 export interface StateHistory {
   tileId?: string
@@ -102,7 +101,13 @@ const CurrentView: FC<{
       scanId={scanId}
       image={image}
       tileAffine={tileAffine}
-      tileEnableOptions={{ roi: true, modify: true }}
+      tileEnableOptions={{
+        showMask: true,
+        cameraModify: true,
+        showRoi: true,
+        editMask: true,
+        editRoi: true,
+      }}
       compositionImage={compositionImage}
       isFullBody={isFullBody}
       showMask={showMask}

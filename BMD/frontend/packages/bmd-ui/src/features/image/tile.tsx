@@ -53,15 +53,16 @@ import {
 import { Fov, FovZone } from "./fov"
 import { BoxDiagonal, BoxLRTB, boxToDiagonal } from "./geometry2d/box"
 import { MPRImage } from "./shader-concern/mpr-image"
-import { DrawRoiRegion } from "./shader-concern/roiRegion"
+import { DrawMaskRegion } from "./shader-concern/maskRegion"
 import {
   BrushSizeAtom,
   CurrentMaskAtom,
   CurrentMouseEmpowermentAtom,
-  CurrentRoiAtom,
   CurrentZone,
+  RoiAtom,
   TileMaskAtom,
   UndoRedoAtom,
+  ValueState,
   currentAnalysisPatientAtom,
 } from "@atoms/analysis/analysis-atom"
 import { useEventEmitter, useHistoryTravel, useSize } from "ahooks"
@@ -74,7 +75,7 @@ import {
   pluckFirst,
 } from "observable-hooks"
 import { editFov, moveCamera, parseImageOrder, scaleCamera } from "./utils"
-import { editRoiRegion } from "./roi"
+import { editMaskRegion } from "./mask"
 import {
   MouseOnBrush,
   brushColor,
@@ -106,9 +107,10 @@ import { ThickLines } from "./shader-concern/thickLine"
 import { ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
 import { boxToCenterSize } from "./geometry2d/box"
 import { error } from "console"
+import { atom } from "jotai"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
-  new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
+  new DrawMaskRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
 
 const MPRImageI2Drawable = (gl: WebGL2RenderingContext) =>
   new MPRImage(gl, "<i2", OutsideBodyValue.OutSideBodyPetvalue)
@@ -281,7 +283,7 @@ export const TileComponent = ({
   // const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT)
   const fovDraw = useDrawable(gl, fovDrawable)
   const LinesDraw = useDrawable(gl, LinesDrawable)
-  const roiRegionDraw = useDrawable(gl, roiRegionDrawable)
+  const maskRegionDraw = useDrawable(gl, roiRegionDrawable)
   const [mouseOn, setMouseOn] = useState<boolean>(false)
   const mouseEmpowerment = useAtomValue(CurrentMouseEmpowermentAtom)
   const mouseEmpowerment$ = useObservable(pluckFirst, [mouseEmpowerment])
@@ -304,7 +306,37 @@ export const TileComponent = ({
   const [currZone, setCurrZone] = useAtom(CurrentZone)
   const tools2$ = useObservable(pluckFirst, [tools2])
 
+  const CurrentRoiAtom = useMemo(
+    () =>
+      atom(
+        (get) => {
+          return pipe(get(RoiAtom), D.get(tileId))
+        },
+        (
+          get,
+          set,
+          data: (
+            prev:
+              | { ImageRoi: ImageRoi; EditState: ValueState }
+              | undefined
+              | null,
+          ) =>
+            | {
+                ImageRoi: ImageRoi
+                EditState: ValueState
+              }
+            | undefined
+            | null,
+        ) => {
+          const id = tileId
+          const v = get(CurrentRoiAtom)
+          set(RoiAtom, (r) => pipe(r, D.set(id, data(v))))
+        },
+      ),
+    [tileId],
+  )
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
+
   const [mouseOnHotzone, setMouseOnHotzone] = useState<string>("none")
   const currentPatient = useAtomValue(currentAnalysisPatientAtom)
   // 撤销
@@ -703,7 +735,7 @@ export const TileComponent = ({
     }
   }, [imageTexture, tAffine, scale])
 
-  const editRoiRegion$ = useObservable(
+  const editMaskRegion$ = useObservable(
     (input$) =>
       input$.pipe(
         switchMap(
@@ -719,7 +751,7 @@ export const TileComponent = ({
             match([tileEnableOptions, mouseEmpowerment])
               .with(
                 [
-                  P.when((t) => t.roi),
+                  P.when((t) => t.editMask),
                   P.union("bone", "tissue", "air", "others", "neutral"),
                 ],
                 () =>
@@ -730,7 +762,7 @@ export const TileComponent = ({
                       brushSize$,
                       of(brushValue(mouseEmpowerment as MouseOnBrush)),
                     ),
-                    map(editRoiRegion),
+                    map(editMaskRegion),
                     withLatestFrom(mask$),
                     map((x) => ({
                       modify: x[0].modify,
@@ -753,7 +785,7 @@ export const TileComponent = ({
     ],
   )
 
-  useSubscription(editRoiRegion$, {
+  useSubscription(editMaskRegion$, {
     next: (m) => {
       if (m.tag === "mouseup" || m.tag === "mouseleave") {
         boneStateHistory?.setValue({
@@ -782,7 +814,7 @@ export const TileComponent = ({
             tileId,
           ]) =>
             match([tileEnableOptions, mouseEmpowerment])
-              .with([P.when((t) => t.modify), "move"], () =>
+              .with([P.when((t) => t.cameraModify), "move"], () =>
                 drag$.pipe(
                   withLatestFrom(tileTransform$, camera$),
                   map(([d, t, c]) => ({
@@ -792,7 +824,7 @@ export const TileComponent = ({
                   map((x) => ({ camera: x.camera, tileId, tag: x.tag })),
                 ),
               )
-              .with([P.when((t) => t.modify), "scale"], () =>
+              .with([P.when((t) => t.cameraModify), "scale"], () =>
                 drag$.pipe(
                   withLatestFrom(tileTransform$, camera$),
                   map(([d, t, c]) => ({
@@ -847,7 +879,7 @@ export const TileComponent = ({
       input$.pipe(
         switchMap(([drag$, tileTransform$, tileEnableOptions, fov$]) =>
           match([tileEnableOptions])
-            .with([P.when((t) => t.fov)], () =>
+            .with([P.when((t) => t.editFov)], () =>
               drag$.pipe(
                 withLatestFrom(
                   fov$,
@@ -909,7 +941,7 @@ export const TileComponent = ({
       input$.pipe(
         switchMap(([drag$, tileEnableOptions, fov$]) =>
           match([tileEnableOptions])
-            .with([P.when((t) => t.fov)], () =>
+            .with([P.when((t) => t.editFov)], () =>
               drag$.pipe(
                 scan(
                   (acc: Fov, cur: Drag) => {
@@ -941,7 +973,7 @@ export const TileComponent = ({
   // TODO: no new camera
   useEffect(() => {
     // console.log(tAffine, tileTransform, tileId)
-    if (tileTransform && tAffine && tileEnableOptions.fov) {
+    if (tileTransform && tAffine && tileEnableOptions.editFov) {
       const points = fovPoints
         .map((p) => vec3.transformMat4(vec3.create(), p, tAffine))
         // .map((p) =>
@@ -974,7 +1006,7 @@ export const TileComponent = ({
 
       setTimeout(() => setFov(new Fov(box, mat3.create())), 1000)
     }
-  }, [tileId, tAffine, tileTransform, tileEnableOptions.fov])
+  }, [tileId, tAffine, tileTransform, tileEnableOptions.editFov])
 
   // 初始化stateHistory
   useEffect(() => {
@@ -1179,7 +1211,7 @@ export const TileComponent = ({
         colorMap,
         tAffine,
       )
-      if (maskTexture && roiRegionDraw && tileEnableOptions.roi) {
+      if (maskTexture && maskRegionDraw && tileEnableOptions.showMask) {
         const isOnBrush = isMouseOnBrush(mouseEmpowerment)
         const color = isOnBrush
           ? brushColor(mouseEmpowerment as MouseOnBrush)
@@ -1187,7 +1219,7 @@ export const TileComponent = ({
         const value = isOnBrush
           ? brushValue(mouseEmpowerment as MouseOnBrush)
           : -1
-        roiRegionDraw.draw(
+        maskRegionDraw.draw(
           t,
           camera,
           maskTexture.meta,
@@ -1201,7 +1233,7 @@ export const TileComponent = ({
         )
       }
 
-      if (tileEnableOptions.fov && fovDraw && fov && tileTransform) {
+      if (tileEnableOptions.showFov && fovDraw && fov && tileTransform) {
         const points = fov
           .getPoints()
           .map((p) => vec2.transformMat3(vec2.create(), p, fov.modelMatix))
@@ -1226,7 +1258,8 @@ export const TileComponent = ({
         fovDraw &&
         LinesDraw &&
         tileTransform &&
-        !isMouseOnBrush(mouseEmpowerment)
+        !isMouseOnBrush(mouseEmpowerment) &&
+        tileEnableOptions.showRoi
       ) {
         Object.keys(tools2).forEach((k) => {
           const model = tools2[k]!
@@ -1306,7 +1339,7 @@ export const TileComponent = ({
     refreshConcern,
     fov,
     tileTransform,
-    tileEnableOptions.fov,
+    tileEnableOptions,
     fovDraw,
     tAffine,
     maskTexture,

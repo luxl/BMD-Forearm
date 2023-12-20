@@ -81,7 +81,7 @@ uniform float showRegion;
 
 // TODO: 从Image的数据结构中删去data字段
 
-export class DrawRoiRegion {
+export class DrawMaskRegion {
   /**
    *  目前仅支持f4,i2,u2
    */
