@@ -30,6 +30,7 @@ import {
   of,
   scan,
   share,
+  shareReplay,
   switchMap,
   tap,
   withLatestFrom,
@@ -63,7 +64,7 @@ import {
   UndoRedoAtom,
   currentAnalysisPatientAtom,
 } from "@atoms/analysis/analysis-atom"
-import { useHistoryTravel, useSize } from "ahooks"
+import { useEventEmitter, useHistoryTravel, useSize } from "ahooks"
 import { CameraRecord } from "@atoms/study/protocol-scan-atom"
 import {
   useObservableCallback,
@@ -104,6 +105,7 @@ import { HistoryTravel, StateHistory } from "@pages/analysis/analysis.tsx"
 import { ThickLines } from "./shader-concern/thickLine"
 import { ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
 import { boxToCenterSize } from "./geometry2d/box"
+import { error } from "console"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -837,28 +839,33 @@ export const TileComponent = ({
                   fov$,
                   // fov$.pipe(startWith(new Fov(new BoxLRTB(1, 100, 1, 100)))),
                 ),
-                tap((x) => console.log("840", x)),
                 scan(
-                  (acc: { fov: Fov; zone: FovZone }, [cur, f]: [Drag, Fov]) => {
+                  (
+                    acc: { fov: Fov; zone: FovZone; isUp: boolean },
+                    [cur, f]: [Drag, Fov],
+                  ) => {
                     return match(cur.tag)
                       .with("mousedown", () => {
                         const zone = f.hotZone(cur.current)
-                        return { fov: f, zone }
+                        return { fov: f, zone, isUp: false }
                       })
                       .with("mousemove", () => {
                         const fov = acc.fov.editOnMove(acc.zone, cur)
-                        return { ...acc, fov }
+                        return { ...acc, fov, isUp: false }
                       })
                       .with(P.union("mouseup", "mouseleave"), () => {
-                        return { ...acc, zone: "none" as FovZone }
+                        return { ...acc, isUp: true }
                       })
                       .exhaustive()
                   },
-                  { fov: new Fov(new BoxLRTB(1, 1, 1, 1)), zone: "none" },
+                  {
+                    fov: new Fov(new BoxLRTB(1, 1, 1, 1)),
+                    zone: "none",
+                    isUp: false,
+                  },
                 ),
-                tap((x) => console.log("859", x)),
+                // tap((x) => console.log("859", x)),
                 withLatestFrom(tileTransform$),
-                tap((x) => console.log("861", x)),
                 filter(([x, t]) => x.zone !== "none"),
                 map(editFov),
                 map((x) => ({ ...x, tileId })),
@@ -871,8 +878,10 @@ export const TileComponent = ({
   )
   useSubscription(editFov$, {
     next: (f) => {
-      console.log("f", f)
-      updateProtocolByScanParital(f.tileId, f.scanSize)
+      if (f.isUp) {
+        // updateProtocolByScanParital(f.tileId, f.scanSize)
+      }
+
       setFov(f.fov)
     },
     error: (e) => {

@@ -547,7 +547,7 @@ export const scaleCamera = ([d, t, c]: [Drag, TileTransform, SampleCamera]) => {
 }
 
 export const editFov = ([f, t]: [
-  { fov: Fov; zone: FovZone },
+  { fov: Fov; zone: FovZone; isUp: boolean },
   TileTransform,
 ]) => {
   console.log(f)
@@ -565,5 +565,9 @@ export const editFov = ([f, t]: [
   const w = parseFloat(Math.abs(lt[0] - rb[0]).toFixed(1))
   const l = parseFloat(Math.abs(lt[2] - rb[2]).toFixed(1))
 
-  return { fov: f.fov, scanSize: { scanLengthMm: l, scanWidthMm: w } }
+  return {
+    fov: f.fov,
+    scanSize: { scanLengthMm: l, scanWidthMm: w },
+    isUp: f.isUp,
+  }
 }
