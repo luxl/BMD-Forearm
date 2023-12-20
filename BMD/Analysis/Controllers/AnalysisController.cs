@@ -405,6 +405,18 @@ public class AnalysisController: ControllerBase
     public async Task EndAnalysis(Guid scanId, Guid analysisId, CancellationToken token)
     {
         _analysisScheduler.RemoveCachedStateByScanId(scanId);
+        
+        // clean analysis working directory
+        var aysPath = AnalysisCmdRunner.GetAysWorkPath(analysisId);
+        try
+        {
+            Directory.Delete(aysPath, true);
+            
+        }
+        catch (Exception e)
+        {
+            throw new Exception("clean analysis dir failed", e);
+        }
     }
 
     private async Task<AnalysisRequest> GetFullAysByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, string scanType, RoiAysReq rReq, CancellationToken token)
