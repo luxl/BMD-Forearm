@@ -5,7 +5,7 @@ import { InitialDirection } from "@atoms/viewing/view-template-atoms"
 import { match } from "ts-pattern"
 import { ImageMeta, ImageOrder } from "./base"
 import { Endo } from "@chongming/fp"
-import { createDrag } from "./interaction-bak/drag"
+import { createDragByDown } from "./geometry2d/drag"
 
 const radonCameraScale = 1.1
 export const addCameraPositionSlice =
@@ -57,6 +57,7 @@ const cameraParametersFromOrder = (
   size: { scale: vec2; pixelSize: Index3 }
   camera: { target: vec3; up: vec3 }
 } => {
+  console.log("60", o, direction)
   const size = match(direction)
     .with("X", () => ({
       scale: vec2.fromValues(2, 1),
@@ -272,7 +273,7 @@ export const CameraTranslateOnPointerDown =
       clientWorld,
     )
 
-    const s = createDrag(downClient).subscribe({
+    const s = createDragByDown(downClient).subscribe({
       next: (move) => {
         const moveClient = move.current
         const moveWorld = vec3.create()
@@ -332,7 +333,7 @@ export const CameraRotationOnPointerDown =
       clientWorld,
     )
 
-    const s = createDrag(downClient).subscribe({
+    const s = createDragByDown(downClient).subscribe({
       next: (move) => {
         // const currentClient = move.current;
         const currentClient = downClient
@@ -396,7 +397,7 @@ export const CameraRotationOnPointerDown =
 export const CameraScaleOnPointerDown =
   (t: DrawTargetTile, origin: vec2) =>
   (foo: (u: Endo<camera$.RadonCamera>) => void) => {
-    const s = createDrag(origin).subscribe({
+    const s = createDragByDown(origin).subscribe({
       next(d) {
         const delta = d.current[0] - d.last[0]
         foo((u) => CameraScaleByDeltaAndOrigin(u, t, delta, origin))

@@ -44,7 +44,7 @@ import { Spin, message } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { unpack } from "msgpackr"
-import { FC, useEffect, useMemo, useState } from "react"
+import { FC, useEffect, useMemo, useRef, useState } from "react"
 import { EMPTY, concat, concatAll, from, of, switchMap } from "rxjs"
 import { match } from "ts-pattern"
 import * as uuid from "uuid"
@@ -74,9 +74,9 @@ const CurrentView: FC<{
   compositionImage: ImageState | undefined
   isFullBody: boolean
   showMask: boolean
-  viewStateHistory: HistoryTravel<StateHistory>
-  boneStateHistory: HistoryTravel<StateHistory>
-  interestStateHistory: HistoryTravel<StateHistory>
+  viewStateHistory?: HistoryTravel<StateHistory>
+  boneStateHistory?: HistoryTravel<StateHistory>
+  interestStateHistory?: HistoryTravel<StateHistory>
 }> = ({
   scanId,
   image,
@@ -101,7 +101,13 @@ const CurrentView: FC<{
       scanId={scanId}
       image={image}
       tileAffine={tileAffine}
-      tileEnableOptions={{ roi: true, modify: true }}
+      tileEnableOptions={{
+        showMask: true,
+        cameraModify: true,
+        showRoi: true,
+        editMask: true,
+        editRoi: true,
+      }}
       compositionImage={compositionImage}
       isFullBody={isFullBody}
       showMask={showMask}
@@ -325,6 +331,9 @@ const ListenAysState: FC<{
         setShowMask(true)
         initRoiMask(vv.ImageRoi, vv.ImageMask)
       })
+      .with({ Kind: "params-ays-busy" }, () => {
+        message.loading({ key: "analysis", content: "正在分析中", duration: 0 })
+      })
       .with({ Kind: "roi-ays-ok" }, (vv) => {
         if (Roi[id]?.EditState === "changed") {
           initRoiMask(vv.ImageRoi, vv.ImageMask, "updated")
@@ -374,8 +383,8 @@ const ListenAysState: FC<{
             submitParam()
           })
           .with("params-ays-ok", () => {
-            message.destroy("renal-analyzing")
-            message.success("提交分析成功")
+            message.destroy("analysis")
+            message.success("分析完成")
           })
           .otherwise(() => {})
       },
@@ -416,11 +425,11 @@ const ListenAysState: FC<{
     }
     setParam()
       .then(() => {
-        message.destroy("renal-analyzing")
+        message.destroy("analysis")
         message.success("提交分析成功")
       })
       .catch((err) => {
-        message.destroy("renal-analyzing")
+        message.destroy("analysis")
         message.error("提交分析失败")
         console.log(err)
       })
@@ -578,36 +587,37 @@ export const Analysis: FC<{
     )
   }, [protocolDetail, currentScanId])
 
-  useEffect(() => {
-    return () => {
-      // 退出分析发送结束分析
-      const ids = pipe(
-        stepList,
-        A.map((v) => v.id),
-      )
-      from(ids).subscribe({
-        next: (v) => {
-          if (O.isNone(v)) {
-            message.info("退出失败")
-          } else {
-            const end = async () => {
-              return await analysisApiClient.finishedAnalysis(undefined, {
-                params: {
-                  analysisId: pipe(
-                    currentAysState,
-                    O.map((s) => s.AnalysisId),
-                    O.getWithDefault(uuid.NIL),
-                  ),
-                  scanId: v,
-                },
-              })
-            }
-            end().catch((err) => console.log(err))
-          }
-        },
-      })
-    }
-  }, [stepList])
+  // useEffect(() => {
+  //   return () => {
+  //     // 退出分析发送结束分析
+  //     const ids = pipe(
+  //       stepList,
+  //       A.map((v) => v.id),
+  //     )
+  //     console.log("exit", ids, currentAysState)
+  //     from(ids).subscribe({
+  //       next: (v) => {
+  //         if (O.isNone(v)) {
+  //           message.info("退出失败")
+  //         } else {
+  //           const end = async () => {
+  //             return await analysisApiClient.finishedAnalysis(undefined, {
+  //               params: {
+  //                 analysisId: pipe(
+  //                   currentAysState,
+  //                   O.map((s) => s.AnalysisId),
+  //                   O.getWithDefault(uuid.NIL),
+  //                 ),
+  //                 scanId: v,
+  //               },
+  //             })
+  //           }
+  //           end().catch((err) => console.log(err))
+  //         }
+  //       },
+  //     })
+  //   }
+  // }, [])
 
   const allScanIdTypeList = useMemo(() => {
     return pipe(
@@ -642,6 +652,7 @@ export const Analysis: FC<{
 
   return (
     <Spin size="large" tip="加载中..." spinning={!protocolDetail}>
+      <CleanUp scanIds={stepList.map((v) => v.id)} />
       <div className={csn(style.main, "flex")}>
         <div className={csn(style.left, "flex column")}>
           <StudyInformation studyId={studyId} closeSpin={() => {}} />
@@ -725,4 +736,29 @@ export const Analysis: FC<{
       />
     </Spin>
   )
+}
+
+const CleanUp: FC<{ scanIds: string[] }> = ({ scanIds }) => {
+  const scanRef = useRef(scanIds)
+
+  useEffect(() => {
+    scanRef.current = scanIds
+  }, [scanIds])
+
+  useEffect(() => {
+    return () => {
+      console.log("Clean Up!!!!", scanRef.current)
+      const a = scanRef.current.map((id) =>
+        analysisApiClient.finishedAnalysis(undefined, {
+          params: {
+            analysisId: uuid.NIL,
+            scanId: id,
+          },
+        }),
+      )
+      Promise.all(a).catch(console.error)
+    }
+  }, [scanRef])
+
+  return <></>
 }

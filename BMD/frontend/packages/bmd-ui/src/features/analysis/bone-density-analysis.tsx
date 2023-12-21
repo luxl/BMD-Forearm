@@ -559,6 +559,17 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
 ]
 const LateralColumns: ColumnsType<BMDAnalysisDataType> = [
   {
+    title: "",
+    key: "color",
+    dataIndex: "color",
+    width: 36,
+    render: (color) => {
+      return (
+        <div className={csn(style.color)} style={{ background: color }}></div>
+      )
+    },
+  },
+  {
     title: "区域",
     width: 80,
     dataIndex: "name",

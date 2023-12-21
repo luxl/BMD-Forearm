@@ -83,9 +83,9 @@ export const Viewer: FC<{
   initialCameraScale?: vec2
   // initalFovEnable?: boolean
   tileEnableOptions: TileEnableOptions
-  viewStateHistory: HistoryTravel<StateHistory>
-  boneStateHistory: HistoryTravel<StateHistory>
-  interestStateHistory: HistoryTravel<StateHistory>
+  viewStateHistory?: HistoryTravel<StateHistory>
+  boneStateHistory?: HistoryTravel<StateHistory>
+  interestStateHistory?: HistoryTravel<StateHistory>
 }> = ({
   tileId,
   image,

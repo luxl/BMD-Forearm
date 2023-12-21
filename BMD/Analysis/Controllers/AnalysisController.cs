@@ -2,6 +2,7 @@ using BMD.Activation;
 using BMD.Analysis.AnalysisType;
 using BMD.Image;
 using DataModel;
+using FSharpPlus.Control;
 using LinqToDB;
 using MessagePack;
 using Microsoft.AspNetCore.Mvc;
@@ -42,8 +43,9 @@ public class AnalysisController : ControllerBase
     private readonly AnalysisScheduler _analysisScheduler;
     private readonly IConfiguration _config;
     private readonly TenYearFractureAnalysis _tenYearFractureAnalysis;
+    private readonly IWebHostEnvironment _hostEnvironment;
 
-    public AnalysisController(BmdDb db, ImageQueryService imageQueryService, AnalysisScheduler analysisScheduler, ILogger<AnalysisController> logger, IConfiguration config, TenYearFractureAnalysis tenYearFractureAnalysis)
+    public AnalysisController(BmdDb db, ImageQueryService imageQueryService, AnalysisScheduler analysisScheduler, ILogger<AnalysisController> logger, IConfiguration config, TenYearFractureAnalysis tenYearFractureAnalysis, IWebHostEnvironment hostEnvironment)
     {
         _db = db;
         _imageQueryService = imageQueryService;
@@ -51,6 +53,7 @@ public class AnalysisController : ControllerBase
         _logger = logger;
         _config = config;
         _tenYearFractureAnalysis = tenYearFractureAnalysis;
+        _hostEnvironment = hostEnvironment;
     }
 
     private async Task<T> _ParseAysReq<T>(Stream stream, CancellationToken token)
@@ -123,7 +126,7 @@ public class AnalysisController : ControllerBase
                 var blobManager =
                     LocalStorage.Blob.storageManager(
                         new IStorage.StorageManagerEnvironment(dB: _db, storageDirectory: storeDir));
-                var maskBlobStream = await blobManager.Find.FindBinaryDataOnlyAsync(result.Mask.MaskId, token);
+                await using var maskBlobStream = await blobManager.Find.FindBinaryDataOnlyAsync(result.Mask.MaskId, token); // need to add using!! or the file won't closed
                 var maskBytes = await maskBlobStream.ToArrayAsync(token);
                 var maskData = MemoryMarshal.Cast<byte, short>(maskBytes).ToArray();
                 imageMask = new ImageMask
@@ -401,6 +404,24 @@ public class AnalysisController : ControllerBase
     public async Task EndAnalysis(Guid scanId, Guid analysisId, CancellationToken token)
     {
         _analysisScheduler.RemoveCachedStateByScanId(scanId);
+        var aysIds = await _db.Analysis.ScanAnalyses.Where(v => v.ScanId == scanId).ToArrayAsync(token);
+        
+        // clean analysis working directory, only in production mode
+        if (_hostEnvironment.IsProduction())
+        {
+            var aysPaths = aysIds.Select(v => AnalysisCmdRunner.GetAysWorkPath(v.AnalysisId)) ;
+            try
+            {
+                foreach (var aysPath in aysPaths)
+                {
+                    Directory.Delete(aysPath, true);
+                }
+            }
+            catch (Exception e)
+            {
+                throw new Exception("clean analysis dir failed", e);
+            }
+        }
     }
 
     private async Task<AnalysisRequest> GetFullAysByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, string scanType, RoiAysReq rReq, CancellationToken token)
