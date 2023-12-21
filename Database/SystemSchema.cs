@@ -55,6 +55,13 @@ namespace DataModel
             [Column("aha_result", CanBeNull = false)] public required bool AHAResult { get; set; }
             [Column("orthopedic_hip_enhancement_analysis", CanBeNull = false)] public required bool OrthopedicHipEnhancementAnalysis { get; set; }
             [Column("body_composition_imaging", CanBeNull = false)] public required bool BodyCompositionImaging { get; set; }
+            [Column("race_dataset", CanBeNull = false)] public required string RaceDataset { get; set; }
+
+        }
+        [Table("available_race_dataset", Schema = "system")]
+        public class AvailableRaceDataset
+        {
+            [Column("race_dataset", CanBeNull = false, IsPrimaryKey = true)] public required string RaceDataset { get; set; } = null!; // text
         }
 
         [Table("available_language", Schema = "system")]

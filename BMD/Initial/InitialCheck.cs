@@ -53,7 +53,7 @@ namespace BMD.Initial
             using var RoleManager = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<RoleManager<UserSchema.IdentityRole>>();
             using var UserManager = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<UserManager<UserSchema.IdentityUser>>();
 
-            string[] roleNames = { "Admin", "Manager", "Member" };
+            string[] roleNames = ["Admin", "Manager", "Member"];
             IdentityResult roleResult;
 
             foreach (var roleName in roleNames)
