@@ -16,6 +16,7 @@ import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import {
   CurrentAnalysisScanTypeAtom,
+  MaskAtom,
   RoiAtom,
   ValueState,
 } from "@atoms/analysis/analysis-atom"
@@ -28,7 +29,7 @@ import { ImageState } from "@features/image/base"
 import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { Viewer } from "@features/image/viewer"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
-import { ImageRoi } from "@schema/analysis/analysis-roi-schema"
+import { ImageMask, ImageRoi } from "@schema/analysis/analysis-roi-schema"
 import {
   StudyItem,
   StudyProtocolItem,
@@ -86,10 +87,29 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
       ),
     [selectedStudyScanId],
   )
+
+  const CurrentMaskAtom = useMemo(
+    () =>
+      atom(
+        (get) => {
+          return pipe(get(MaskAtom), D.get(selectedStudyScanId))
+        },
+        (get, set, maskData: ImageMask) => {
+          const newMask = {
+            ImageMask: maskData,
+            EditState: "init",
+          }
+          set(MaskAtom, (p) => pipe(p, D.set(selectedStudyScanId, newMask)))
+        },
+      ),
+    [selectedStudyScanId],
+  )
+
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
+  const [currentMask, setCurrentMask] = useAtom(CurrentMaskAtom)
 
   useEffect(() => {
-    if (currentRoi) {
+    if (currentRoi || currentMask) {
     } else {
       const getStatus = async () => {
         return await analysisApiClient.getStatus({
@@ -109,6 +129,9 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
                   EditState: "init",
                 }))
               }
+              if (a.ImageMask) {
+                setCurrentMask(a.ImageMask)
+              }
             })
           })
           .catch((e) => {
@@ -116,7 +139,7 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
           })
       }
     }
-  }, [currentRoi, selectedStudyScanId])
+  }, [currentRoi, currentMask, selectedStudyScanId])
 
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
   const image = useMemo(

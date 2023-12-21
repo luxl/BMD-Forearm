@@ -19,7 +19,7 @@ import {
 import { RadonCamera, SampleCamera } from "@chongming/imagew/dist/camera"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { D, O, pipe } from "@mobily/ts-belt"
+import { D, F, O, pipe } from "@mobily/ts-belt"
 import { initialSampleCamera } from "./camera-affine"
 import {
   EMPTY,
@@ -64,6 +64,7 @@ import {
   UndoRedoAtom,
   ValueState,
   currentAnalysisPatientAtom,
+  MaskAtom,
 } from "@atoms/analysis/analysis-atom"
 import { useEventEmitter, useHistoryTravel, useSize } from "ahooks"
 import { CameraRecord } from "@atoms/study/protocol-scan-atom"
@@ -677,7 +678,58 @@ export const TileComponent = ({
     return undefined
   }, [gl, image])
 
-  const [mask, setMask] = useAtom(TileMaskAtom)
+  const CurrentMaskAtom = useMemo(
+    () =>
+      atom(
+        (get) => {
+          return pipe(get(MaskAtom), D.get(tileId))
+        },
+        (get, set, maskArray: Int16Array) => {
+          const prev = get(CurrentMaskAtom)
+          pipe(
+            prev,
+            O.match((v) => {
+              const newMask = {
+                ImageMask: { ...v.ImageMask, Data: Array.from(maskArray) },
+                EditState: "changed",
+              }
+              set(MaskAtom, (p) => pipe(p, D.set(tileId, newMask)))
+            }, F.ignore),
+          )
+        },
+      ),
+    [tileId],
+  )
+
+  const CurrentTileMaskAtom = useMemo(
+    () =>
+      atom(
+        (get) => {
+          return pipe(
+            get(CurrentMaskAtom),
+            O.map((v) => {
+              return Int16Array.from(v.ImageMask.Data)
+            }),
+            O.getWithDefault(new Int16Array()),
+          )
+        },
+        (get, set, data: Int16Array | ((prev: Int16Array) => Int16Array)) => {
+          const x = O.toUndefined(get(CurrentMaskAtom))
+
+          if (x) {
+            set(
+              CurrentMaskAtom,
+              typeof data === "function"
+                ? data(Int16Array.from(x.ImageMask.Data))
+                : data,
+            )
+          }
+        },
+      ),
+    [tileId],
+  )
+
+  const [mask, setMask] = useAtom(CurrentTileMaskAtom)
   // const maskSubject = useMemo(() => new ReplaySubject<ImageMeta>(), [])
   const mask$ = useObservable(pluckFirst, [mask])
 
@@ -1350,6 +1402,7 @@ export const TileComponent = ({
   const cursor = useMemo(
     () =>
       match(mouseEmpowerment)
+        // 感兴趣区移动
         .with("update", () => {
           return match(mouseOnHotzone)
             .with(
@@ -1364,24 +1417,29 @@ export const TileComponent = ({
                 `url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default`,
             )
         })
+        // 感兴趣区旋转
         .with("rotate", () => {
           return mouseOnHotzone.toLowerCase().includes("rotate")
             ? 'url("/src/assets/icons/analysis/rotate.svg") 10 10, default'
             : "auto"
         })
+        // 感兴趣区移动整体
         .with("moveAll", () => {
           return mouseOnHotzone === "moveAll"
             ? `url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default`
             : "auto"
         })
+        // 图像查看缩放
         .with(
           "scale",
           () => `url("/src/assets/icons/analysis/scale.svg") 10 10, default`,
         )
+        // 图像查看移动
         .with(
           "move",
           () => `url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default`,
         )
+        // 骨骼区域笔刷图标
         .with(
           P.when((v) => isMouseOnBrush(v)),
           () => {

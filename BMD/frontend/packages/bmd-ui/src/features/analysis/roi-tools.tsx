@@ -123,6 +123,7 @@ export const RoiTools: FC<{
   const [ignoredSpines, setIgnoredSpines] = useAtom(IgnoredSpinesAtom)
   const activationStatus = useAtomValue(ActivationStatusAtom)
   const isAdmin = useAtomValue(IsAdminAtom)
+  const [isDrawRoi, setDrawRoi] = useAtom(IsDrawRoiAtom)
 
   useEffect(() => {
     pipe(
@@ -580,6 +581,11 @@ export const RoiTools: FC<{
     })
   }
 
+  useEffect(() => {
+    if (mouseEmpowerment === "default") return setDrawRoi(false)
+    setDrawRoi(true)
+  }, [mouseEmpowerment])
+
   return (
     <div className={csn(style.main, "flex a-center")}>
       <div className={csn(style.left)}>
@@ -756,7 +762,6 @@ const ImageSetting = ({
   boneStateHistory?: HistoryTravel<StateHistory>
   interestStateHistory?: HistoryTravel<StateHistory>
 }) => {
-  const [isDrawRoi, setDrawRoi] = useAtom(IsDrawRoiAtom)
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
 
@@ -835,9 +840,9 @@ const ImageSetting = ({
         </Button>
       </div>
       <div></div>
-      <Button className={style.settings} onClick={() => setDrawRoi(!isDrawRoi)}>
-        高级设置
-      </Button>
+      {/*<Button className={style.settings} onClick={() => setDrawRoi(!isDrawRoi)}>*/}
+      {/*  高级设置*/}
+      {/*</Button>*/}
     </div>
   )
 }
