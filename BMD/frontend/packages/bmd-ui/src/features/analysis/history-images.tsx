@@ -1,4 +1,5 @@
 import { DownOutlined, UpOutlined } from "@ant-design/icons"
+import { analysisApiClient } from "@api/analysis-api"
 import { filter as doFilter, F as f$ } from "@api/db-filter"
 import { imageApiClient } from "@api/image-api"
 import { studyApiClient } from "@api/study-api"
@@ -13,7 +14,12 @@ import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
 import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
 import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
-import { CurrentAnalysisScanTypeAtom } from "@atoms/analysis/analysis-atom"
+import {
+  CurrentAnalysisScanTypeAtom,
+  MaskAtom,
+  RoiAtom,
+  ValueState,
+} from "@atoms/analysis/analysis-atom"
 import {
   ImageData,
   ProtocolType,
@@ -23,6 +29,7 @@ import { ImageState } from "@features/image/base"
 import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { Viewer } from "@features/image/viewer"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
+import { ImageMask, ImageRoi } from "@schema/analysis/analysis-roi-schema"
 import {
   StudyItem,
   StudyProtocolItem,
@@ -32,10 +39,11 @@ import style from "@styles/features/analysis/history-images.module.scss"
 import { Button, Empty, Table, Tooltip, message } from "antd"
 import { ColumnsType } from "antd/es/table"
 import csn from "classnames"
-import { useAtomValue } from "jotai"
+import { atom, useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { unpack } from "msgpackr"
 import { FC, useEffect, useMemo, useState } from "react"
+import { from } from "rxjs"
 import { P, match } from "ts-pattern"
 
 type DataType = { key: string } & StudyItem
@@ -49,6 +57,89 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
   const [selectedStudyId, setSelectedStudyId] = useState("") //选中历史studyId
   const [selectedStudyScanId, setSelectedStudyScanId] = useState("") //选中历史studyId中选中类型的scanId
   const [selectedStudyScanImageId, setSelectedStudyScanImageId] = useState("") //选中历史studyId中选中类型的iamgeId
+
+  const CurrentRoiAtom = useMemo(
+    () =>
+      atom(
+        (get) => {
+          return pipe(get(RoiAtom), D.get(selectedStudyScanId))
+        },
+        (
+          get,
+          set,
+          data: (
+            prev:
+              | { ImageRoi: ImageRoi; EditState: ValueState }
+              | undefined
+              | null,
+          ) =>
+            | {
+                ImageRoi: ImageRoi
+                EditState: ValueState
+              }
+            | undefined
+            | null,
+        ) => {
+          const id = selectedStudyScanId
+          const v = get(CurrentRoiAtom)
+          set(RoiAtom, (r) => pipe(r, D.set(id, data(v))))
+        },
+      ),
+    [selectedStudyScanId],
+  )
+
+  const CurrentMaskAtom = useMemo(
+    () =>
+      atom(
+        (get) => {
+          return pipe(get(MaskAtom), D.get(selectedStudyScanId))
+        },
+        (get, set, maskData: ImageMask) => {
+          const newMask = {
+            ImageMask: maskData,
+            EditState: "init",
+          }
+          set(MaskAtom, (p) => pipe(p, D.set(selectedStudyScanId, newMask)))
+        },
+      ),
+    [selectedStudyScanId],
+  )
+
+  const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
+  const [currentMask, setCurrentMask] = useAtom(CurrentMaskAtom)
+
+  useEffect(() => {
+    if (currentRoi || currentMask) {
+    } else {
+      const getStatus = async () => {
+        return await analysisApiClient.getStatus({
+          responseType: "arraybuffer",
+          params: { scanId: selectedStudyScanId },
+        })
+      }
+      if (selectedStudyScanId !== "") {
+        console.log("102", selectedStudyScanId)
+        getStatus()
+          .then((s) => {
+            console.log("ssss", s)
+            match(s).with({ Kind: "full-ays-ok" }, (a) => {
+              if (a.ImageRoi) {
+                setCurrentRoi((d) => ({
+                  ImageRoi: a.ImageRoi!,
+                  EditState: "init",
+                }))
+              }
+              if (a.ImageMask) {
+                setCurrentMask(a.ImageMask)
+              }
+            })
+          })
+          .catch((e) => {
+            console.error(e)
+          })
+      }
+    }
+  }, [currentRoi, currentMask, selectedStudyScanId])
 
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
   const image = useMemo(
@@ -91,7 +182,10 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
                 pipe(
                   prev,
                   D.set<ImageData, string, ImageState>(scanId, t.bmd),
-                  D.set<ImageData, string, ImageState>(scanId + "composition", t.composition),
+                  D.set<ImageData, string, ImageState>(
+                    scanId + "composition",
+                    t.composition,
+                  ),
                 ),
               )
             } catch (e) {
@@ -408,10 +502,14 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
         {selectedStudyScanImageId ? (
           <Viewer
             refreshConcern={0}
-            tileId={selectedStudyScanImageId}
+            tileId={selectedStudyScanId}
             image={image}
             tileAffine={tileAffine}
-            tileEnableOptions={{ cornerInfo: true }}
+            tileEnableOptions={{
+              cornerInfo: true,
+              showMask: true,
+              showRoi: true,
+            }}
           />
         ) : (
           <Empty

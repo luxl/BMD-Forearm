@@ -10,12 +10,12 @@ import {
 } from "./base"
 import { mat4, vec2, vec3 } from "gl-matrix"
 import { BmdImage, DoubleEnergyImage } from "@schema/protocol/scan-schema"
-import { Drag } from "./interaction-bak/drag"
 import { SampleCamera } from "@chongming/imagew/dist/camera"
 import { v2ToV3 } from "./points"
 import { Fov, FovZone } from "./fov"
-import { boxToDiagonal } from "./geometry2d-bak/box"
 import { pipe } from "@mobily/ts-belt"
+import { Drag } from "./geometry2d/drag"
+import { boxToDiagonal } from "./geometry2d/box"
 
 export const unitBytesLength = (type: DataType) => {
   switch (type) {
@@ -558,7 +558,7 @@ export const scaleCamera = ([d, t, c]: [Drag, TileTransform, SampleCamera]) => {
 }
 
 export const editFov = ([f, t]: [
-  { fov: Fov; zone: FovZone },
+  { fov: Fov; zone: FovZone; isUp: boolean },
   TileTransform,
 ]) => {
   console.log(f)
@@ -576,5 +576,9 @@ export const editFov = ([f, t]: [
   const w = parseFloat(Math.abs(lt[0] - rb[0]).toFixed(1))
   const l = parseFloat(Math.abs(lt[2] - rb[2]).toFixed(1))
 
-  return { fov: f.fov, scanSize: { scanLengthMm: l, scanWidthMm: w } }
+  return {
+    fov: f.fov,
+    scanSize: { scanLengthMm: l, scanWidthMm: w },
+    isUp: f.isUp,
+  }
 }

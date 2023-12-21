@@ -42,6 +42,7 @@ export type MouseEmpowerment =
   | MouseOnRoi
   | "edge"
   | "exclude"
+  | "moveAll"
 
 export const mouseEmpowermentMap: Record<MouseEmpowerment, string> = {
   default: "default",
@@ -62,6 +63,7 @@ export const mouseEmpowermentMap: Record<MouseEmpowerment, string> = {
   scale: "scale",
   rotate: "rotate",
   exclude: "exclude",
+  moveAll: "moveAll",
 }
 
 export const mouseEmpowermentOnBrushMap: Record<
@@ -123,7 +125,15 @@ export const isMouseOnBrush = (t: MouseEmpowerment) =>
 export const isMouseOnRoi = (t: MouseEmpowerment) =>
   match(t)
     .with(
-      P.union("add", "update", "delete", "search", "rotate", "exclude"),
+      P.union(
+        "add",
+        "update",
+        "delete",
+        "search",
+        "rotate",
+        "exclude",
+        "moveAll",
+      ),
       () => true,
     )
     .otherwise(() => false)

@@ -19,7 +19,7 @@ import {
 import { RadonCamera, SampleCamera } from "@chongming/imagew/dist/camera"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { D, O, pipe } from "@mobily/ts-belt"
+import { D, F, O, pipe } from "@mobily/ts-belt"
 import { initialSampleCamera } from "./camera-affine"
 import {
   EMPTY,
@@ -30,7 +30,9 @@ import {
   of,
   scan,
   share,
+  shareReplay,
   switchMap,
+  tap,
   withLatestFrom,
 } from "rxjs"
 import { CornerInfo, initCornerInfoSPECT } from "./corner-info/cornor-info"
@@ -49,21 +51,22 @@ import {
   vec3ToFloat32,
 } from "./points"
 import { Fov, FovZone } from "./fov"
-import { BoxDiagonal, BoxLRTB, boxToDiagonal } from "./geometry2d-bak/box"
-import { Drag, createDrag } from "./interaction-bak/drag"
+import { BoxDiagonal, BoxLRTB, boxToDiagonal } from "./geometry2d/box"
 import { MPRImage } from "./shader-concern/mpr-image"
-import { DrawRoiRegion } from "./shader-concern/roiRegion"
+import { DrawMaskRegion } from "./shader-concern/maskRegion"
 import {
   BrushSizeAtom,
   CurrentMaskAtom,
   CurrentMouseEmpowermentAtom,
-  CurrentRoiAtom,
   CurrentZone,
+  RoiAtom,
   TileMaskAtom,
   UndoRedoAtom,
+  ValueState,
   currentAnalysisPatientAtom,
+  MaskAtom,
 } from "@atoms/analysis/analysis-atom"
-import { useHistoryTravel, useSize } from "ahooks"
+import { useEventEmitter, useHistoryTravel, useSize } from "ahooks"
 import { CameraRecord } from "@atoms/study/protocol-scan-atom"
 import {
   useObservableCallback,
@@ -73,7 +76,7 @@ import {
   pluckFirst,
 } from "observable-hooks"
 import { editFov, moveCamera, parseImageOrder, scaleCamera } from "./utils"
-import { editRoiRegion } from "./roi"
+import { editMaskRegion } from "./mask"
 import {
   MouseOnBrush,
   brushColor,
@@ -86,10 +89,16 @@ import { Tools2, editEntities$, onE } from "./interaction/edit"
 import { Entity2d, EntityName, EntityOperationMode } from "./tool/entity2d"
 import { toGeometry2 } from "./tool/geometry"
 import { vec2ToFloat32Array } from "./geometry2d/utils"
-import { createContiuouseDrag, createSingleDrag } from "./geometry2d/drag"
+import {
+  Drag,
+  createContiuouseDrag,
+  createDragByDown,
+  createSingleDrag,
+} from "./geometry2d/drag"
 import {
   EntityRoi,
   entityToRoi,
+  fourPointsToBox,
   roiToEntity,
   world2ToWorld3,
   world3ToWorld2,
@@ -97,9 +106,12 @@ import {
 import { HistoryTravel, StateHistory } from "@pages/analysis/analysis.tsx"
 import { ThickLines } from "./shader-concern/thickLine"
 import { ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
+import { boxToCenterSize } from "./geometry2d/box"
+import { error } from "console"
+import { atom } from "jotai"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
-  new DrawRoiRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
+  new DrawMaskRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
 
 const MPRImageI2Drawable = (gl: WebGL2RenderingContext) =>
   new MPRImage(gl, "<i2", OutsideBodyValue.OutSideBodyPetvalue)
@@ -262,9 +274,9 @@ export const TileComponent = ({
   tileEnableOptions: TileEnableOptions
   initialCameraScale?: vec2
   // initialFovEnable?: boolean
-  viewStateHistory: HistoryTravel<StateHistory>
-  boneStateHistory: HistoryTravel<StateHistory>
-  interestStateHistory: HistoryTravel<StateHistory>
+  viewStateHistory?: HistoryTravel<StateHistory>
+  boneStateHistory?: HistoryTravel<StateHistory>
+  interestStateHistory?: HistoryTravel<StateHistory>
 }) => {
   // const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect)
   const MPRI2 = useDrawable(gl, MPRImageI2Drawable)
@@ -272,7 +284,7 @@ export const TileComponent = ({
   // const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT)
   const fovDraw = useDrawable(gl, fovDrawable)
   const LinesDraw = useDrawable(gl, LinesDrawable)
-  const roiRegionDraw = useDrawable(gl, roiRegionDrawable)
+  const maskRegionDraw = useDrawable(gl, roiRegionDrawable)
   const [mouseOn, setMouseOn] = useState<boolean>(false)
   const mouseEmpowerment = useAtomValue(CurrentMouseEmpowermentAtom)
   const mouseEmpowerment$ = useObservable(pluckFirst, [mouseEmpowerment])
@@ -295,7 +307,37 @@ export const TileComponent = ({
   const [currZone, setCurrZone] = useAtom(CurrentZone)
   const tools2$ = useObservable(pluckFirst, [tools2])
 
+  const CurrentRoiAtom = useMemo(
+    () =>
+      atom(
+        (get) => {
+          return pipe(get(RoiAtom), D.get(tileId))
+        },
+        (
+          get,
+          set,
+          data: (
+            prev:
+              | { ImageRoi: ImageRoi; EditState: ValueState }
+              | undefined
+              | null,
+          ) =>
+            | {
+                ImageRoi: ImageRoi
+                EditState: ValueState
+              }
+            | undefined
+            | null,
+        ) => {
+          const id = tileId
+          const v = get(CurrentRoiAtom)
+          set(RoiAtom, (r) => pipe(r, D.set(id, data(v))))
+        },
+      ),
+    [tileId],
+  )
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
+
   const [mouseOnHotzone, setMouseOnHotzone] = useState<string>("none")
   const currentPatient = useAtomValue(currentAnalysisPatientAtom)
   // 撤销
@@ -391,7 +433,7 @@ export const TileComponent = ({
   )
   const tileTransform = useObservableState(tileTransform$)
   const [onDrag, drag$] = useObservableCallback<Drag, vec2>((down$) =>
-    down$.pipe(switchMap(createDrag)),
+    down$.pipe(switchMap(createDragByDown)),
   )
 
   const singleDrag$ = useObservable(
@@ -466,6 +508,20 @@ export const TileComponent = ({
   )
   const fixedSize = useObservableState(fixedSize$)
 
+  const calcBrushSize = useCallback(
+    (x: number) => {
+      if (!gl || !camera) {
+        return x
+      }
+      const t = DrawTargetTile.fromId(gl, tileId)
+      if (!t || t.height === 0 || t.width === 0) {
+        return x
+      }
+      return deltaFromWolrdToClient(t, camera)(x)
+    },
+    [gl, camera, tileId],
+  )
+
   const entityEvent$ = useObservable(
     (input$) =>
       input$.pipe(
@@ -508,8 +564,8 @@ export const TileComponent = ({
       if (!!r.operationOn && image?.meta) {
         setCurrentRoi((c) => {
           if (r.tag === "mouseup" || r.tag === "mouseleave") {
-            interestStateHistory.setValue({
-              ...interestStateHistory.value,
+            interestStateHistory?.setValue({
+              ...interestStateHistory?.value,
               roiTools: entityToRoi(r.operationOn! as EntityRoi, image.meta),
             })
           }
@@ -622,7 +678,58 @@ export const TileComponent = ({
     return undefined
   }, [gl, image])
 
-  const [mask, setMask] = useAtom(TileMaskAtom)
+  const CurrentMaskAtom = useMemo(
+    () =>
+      atom(
+        (get) => {
+          return pipe(get(MaskAtom), D.get(tileId))
+        },
+        (get, set, maskArray: Int16Array) => {
+          const prev = get(CurrentMaskAtom)
+          pipe(
+            prev,
+            O.match((v) => {
+              const newMask = {
+                ImageMask: { ...v.ImageMask, Data: Array.from(maskArray) },
+                EditState: "changed",
+              }
+              set(MaskAtom, (p) => pipe(p, D.set(tileId, newMask)))
+            }, F.ignore),
+          )
+        },
+      ),
+    [tileId],
+  )
+
+  const CurrentTileMaskAtom = useMemo(
+    () =>
+      atom(
+        (get) => {
+          return pipe(
+            get(CurrentMaskAtom),
+            O.map((v) => {
+              return Int16Array.from(v.ImageMask.Data)
+            }),
+            O.getWithDefault(new Int16Array()),
+          )
+        },
+        (get, set, data: Int16Array | ((prev: Int16Array) => Int16Array)) => {
+          const x = O.toUndefined(get(CurrentMaskAtom))
+
+          if (x) {
+            set(
+              CurrentMaskAtom,
+              typeof data === "function"
+                ? data(Int16Array.from(x.ImageMask.Data))
+                : data,
+            )
+          }
+        },
+      ),
+    [tileId],
+  )
+
+  const [mask, setMask] = useAtom(CurrentTileMaskAtom)
   // const maskSubject = useMemo(() => new ReplaySubject<ImageMeta>(), [])
   const mask$ = useObservable(pluckFirst, [mask])
 
@@ -680,7 +787,7 @@ export const TileComponent = ({
     }
   }, [imageTexture, tAffine, scale])
 
-  const editRoiRegion$ = useObservable(
+  const editMaskRegion$ = useObservable(
     (input$) =>
       input$.pipe(
         switchMap(
@@ -696,7 +803,7 @@ export const TileComponent = ({
             match([tileEnableOptions, mouseEmpowerment])
               .with(
                 [
-                  P.when((t) => t.roi),
+                  P.when((t) => t.editMask),
                   P.union("bone", "tissue", "air", "others", "neutral"),
                 ],
                 () =>
@@ -707,7 +814,7 @@ export const TileComponent = ({
                       brushSize$,
                       of(brushValue(mouseEmpowerment as MouseOnBrush)),
                     ),
-                    map(editRoiRegion),
+                    map(editMaskRegion),
                     withLatestFrom(mask$),
                     map((x) => ({
                       modify: x[0].modify,
@@ -730,7 +837,7 @@ export const TileComponent = ({
     ],
   )
 
-  useSubscription(editRoiRegion$, {
+  useSubscription(editMaskRegion$, {
     next: (m) => {
       if (m.tag === "mouseup" || m.tag === "mouseleave") {
         boneStateHistory?.setValue({
@@ -759,7 +866,7 @@ export const TileComponent = ({
             tileId,
           ]) =>
             match([tileEnableOptions, mouseEmpowerment])
-              .with([P.when((t) => t.modify), "move"], () =>
+              .with([P.when((t) => t.cameraModify), "move"], () =>
                 drag$.pipe(
                   withLatestFrom(tileTransform$, camera$),
                   map(([d, t, c]) => ({
@@ -769,7 +876,7 @@ export const TileComponent = ({
                   map((x) => ({ camera: x.camera, tileId, tag: x.tag })),
                 ),
               )
-              .with([P.when((t) => t.modify), "scale"], () =>
+              .with([P.when((t) => t.cameraModify), "scale"], () =>
                 drag$.pipe(
                   withLatestFrom(tileTransform$, camera$),
                   map(([d, t, c]) => ({
@@ -824,30 +931,38 @@ export const TileComponent = ({
       input$.pipe(
         switchMap(([drag$, tileTransform$, tileEnableOptions, fov$]) =>
           match([tileEnableOptions])
-            .with([P.when((t) => t.fov)], () =>
+            .with([P.when((t) => t.editFov)], () =>
               drag$.pipe(
                 withLatestFrom(
                   fov$,
                   // fov$.pipe(startWith(new Fov(new BoxLRTB(1, 100, 1, 100)))),
                 ),
                 scan(
-                  (acc: { fov: Fov; zone: FovZone }, [cur, f]: [Drag, Fov]) => {
+                  (
+                    acc: { fov: Fov; zone: FovZone; isUp: boolean },
+                    [cur, f]: [Drag, Fov],
+                  ) => {
                     return match(cur.tag)
                       .with("mousedown", () => {
                         const zone = f.hotZone(cur.current)
-                        return { fov: f, zone }
+                        return { fov: f, zone, isUp: false }
                       })
                       .with("mousemove", () => {
                         const fov = acc.fov.editOnMove(acc.zone, cur)
-                        return { ...acc, fov }
+                        return { ...acc, fov, isUp: false }
                       })
                       .with(P.union("mouseup", "mouseleave"), () => {
-                        return { ...acc, zone: "none" as FovZone }
+                        return { ...acc, isUp: true }
                       })
                       .exhaustive()
                   },
-                  { fov: new Fov(new BoxLRTB(1, 1, 1, 1)), zone: "none" },
+                  {
+                    fov: new Fov(new BoxLRTB(1, 1, 1, 1)),
+                    zone: "none",
+                    isUp: false,
+                  },
                 ),
+                // tap((x) => console.log("859", x)),
                 withLatestFrom(tileTransform$),
                 filter(([x, t]) => x.zone !== "none"),
                 map(editFov),
@@ -857,11 +972,14 @@ export const TileComponent = ({
             .otherwise(() => EMPTY),
         ),
       ),
-    [singleDrag$, tileTransform$, tileEnableOptions, fov$, tileId],
+    [dragWorld2$, tileTransform$, tileEnableOptions, fov$, tileId],
   )
   useSubscription(editFov$, {
     next: (f) => {
-      updateProtocolByScanParital(f.tileId, f.scanSize)
+      if (f.isUp) {
+        // updateProtocolByScanParital(f.tileId, f.scanSize)
+      }
+
       setFov(f.fov)
     },
     error: (e) => {
@@ -875,7 +993,7 @@ export const TileComponent = ({
       input$.pipe(
         switchMap(([drag$, tileEnableOptions, fov$]) =>
           match([tileEnableOptions])
-            .with([P.when((t) => t.fov)], () =>
+            .with([P.when((t) => t.editFov)], () =>
               drag$.pipe(
                 scan(
                   (acc: Fov, cur: Drag) => {
@@ -907,37 +1025,47 @@ export const TileComponent = ({
   // TODO: no new camera
   useEffect(() => {
     // console.log(tAffine, tileTransform, tileId)
-    if (tileTransform && tAffine && tileEnableOptions.fov) {
+    if (tileTransform && tAffine && tileEnableOptions.editFov) {
       const points = fovPoints
         .map((p) => vec3.transformMat4(vec3.create(), p, tAffine))
-        .map((p) =>
-          vec3.transformMat4(vec3.create(), p, tileTransform.worldClient),
-        )
-        .map((p) => vec2.fromValues(p[0], p[1]))
+        // .map((p) =>
+        //   vec3.transformMat4(vec3.create(), p, tileTransform.worldClient),
+        // )
+        .map((p) => vec2.fromValues(p[0], p[2])) as [vec2, vec2, vec2, vec2]
 
-      const left = points[0]![0]
-      const right = points[2]![0]
-      const top = points[0]![1]
-      const bottom = points[2]![1]
-
-      const box = new BoxLRTB(
-        left < right ? left : right,
-        left > right ? left : right,
-        top < bottom ? top : bottom,
-        top > bottom ? top : bottom,
+      const box = boxToDiagonal(
+        fourPointsToBox({
+          p1: points[0],
+          p2: points[1],
+          p3: points[2],
+          p4: points[3],
+        }),
       )
+
+      console.log("919", points, tAffine)
+
+      // const left = points[0]![0]
+      // const right = points[2]![0]
+      // const top = points[0]![1]
+      // const bottom = points[2]![1]
+
+      // const box = new BoxLRTB(
+      //   left < right ? left : right,
+      //   left > right ? left : right,
+      //   top < bottom ? top : bottom,
+      //   top > bottom ? top : bottom,
+      // )
 
       setTimeout(() => setFov(new Fov(box, mat3.create())), 1000)
     }
-  }, [tileId, tAffine, tileTransform, tileEnableOptions.fov])
+  }, [tileId, tAffine, tileTransform, tileEnableOptions.editFov])
 
   // 初始化stateHistory
   useEffect(() => {
     if (
-      viewStateHistory &&
-      (viewStateHistory.value?.mouseEmpowerment ||
-        boneStateHistory.value?.mouseEmpowerment ||
-        interestStateHistory.value?.mouseEmpowerment)
+      viewStateHistory?.value?.mouseEmpowerment ||
+      boneStateHistory?.value?.mouseEmpowerment ||
+      interestStateHistory?.value?.mouseEmpowerment
     ) {
       return
     }
@@ -971,18 +1099,21 @@ export const TileComponent = ({
       .with("undo", () => {
         if (
           isMouseOnView(mouseEmpowerment) &&
+          viewStateHistory &&
           viewStateHistory?.backLength > 1
         ) {
           viewStateHistory.back()
         }
         if (
           isMouseOnBrush(mouseEmpowerment) &&
-          boneStateHistory?.backLength > 1
+          boneStateHistory &&
+          boneStateHistory.backLength > 1
         ) {
           boneStateHistory.back()
         }
         if (
           isMouseOnRoi(mouseEmpowerment) &&
+          interestStateHistory &&
           interestStateHistory?.backLength > 1
         ) {
           interestStateHistory.back()
@@ -1132,7 +1263,7 @@ export const TileComponent = ({
         colorMap,
         tAffine,
       )
-      if (maskTexture && roiRegionDraw && tileEnableOptions.roi) {
+      if (maskTexture && maskRegionDraw && tileEnableOptions.showMask) {
         const isOnBrush = isMouseOnBrush(mouseEmpowerment)
         const color = isOnBrush
           ? brushColor(mouseEmpowerment as MouseOnBrush)
@@ -1140,7 +1271,7 @@ export const TileComponent = ({
         const value = isOnBrush
           ? brushValue(mouseEmpowerment as MouseOnBrush)
           : -1
-        roiRegionDraw.draw(
+        maskRegionDraw.draw(
           t,
           camera,
           maskTexture.meta,
@@ -1154,17 +1285,19 @@ export const TileComponent = ({
         )
       }
 
-      if (tileEnableOptions.fov && fovDraw && fov && tileTransform) {
+      if (tileEnableOptions.showFov && fovDraw && fov && tileTransform) {
         const points = fov
           .getPoints()
           .map((p) => vec2.transformMat3(vec2.create(), p, fov.modelMatix))
-          .map((p) =>
-            vec3.transformMat4(
-              vec3.create(),
-              v2ToV3(p),
-              tileTransform.clientWorld,
-            ),
-          )
+          .map(world2ToWorld3)
+        // .map((p) =>
+        //   vec3.transformMat4(
+        //     vec3.create(),
+        //     v2ToV3(p),
+        //     tileTransform.clientWorld,
+        //   ),
+        // )
+
         fovDraw.draw(
           t,
           camera,
@@ -1177,7 +1310,8 @@ export const TileComponent = ({
         fovDraw &&
         LinesDraw &&
         tileTransform &&
-        !isMouseOnBrush(mouseEmpowerment)
+        !isMouseOnBrush(mouseEmpowerment) &&
+        tileEnableOptions.showRoi
       ) {
         Object.keys(tools2).forEach((k) => {
           const model = tools2[k]!
@@ -1191,6 +1325,7 @@ export const TileComponent = ({
               return match(mouseEmpowerment)
                 .with("rotate", () => "rotate")
                 .with("exclude", () => "general")
+                .with("moveAll", () => "moveAll")
                 .otherwise(() => "move")
             })
 
@@ -1256,7 +1391,7 @@ export const TileComponent = ({
     refreshConcern,
     fov,
     tileTransform,
-    tileEnableOptions.fov,
+    tileEnableOptions,
     fovDraw,
     tAffine,
     maskTexture,
@@ -1264,11 +1399,11 @@ export const TileComponent = ({
     tools2,
   ])
 
-  const cursor = useCallback(
+  const cursor = useMemo(
     () =>
       match(mouseEmpowerment)
+        // 感兴趣区移动
         .with("update", () => {
-          console.log(mouseOnHotzone)
           return match(mouseOnHotzone)
             .with(
               P.when((s) => s.toLowerCase().includes("point")),
@@ -1282,21 +1417,45 @@ export const TileComponent = ({
                 `url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default`,
             )
         })
+        // 感兴趣区旋转
         .with("rotate", () => {
           return mouseOnHotzone.toLowerCase().includes("rotate")
             ? 'url("/src/assets/icons/analysis/rotate.svg") 10 10, default'
             : "auto"
         })
+        // 感兴趣区移动整体
+        .with("moveAll", () => {
+          return mouseOnHotzone === "moveAll"
+            ? `url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default`
+            : "auto"
+        })
+        // 图像查看缩放
         .with(
           "scale",
           () => `url("/src/assets/icons/analysis/scale.svg") 10 10, default`,
         )
+        // 图像查看移动
         .with(
           "move",
           () => `url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default`,
         )
+        // 骨骼区域笔刷图标
+        .with(
+          P.when((v) => isMouseOnBrush(v)),
+          () => {
+            const size = calcBrushSize(brushSize)
+            const svgStr = `<svg width="${size}" height="${size}" fill="none" xmlns="http://www.w3.org/2000/svg" >
+            <circle cx="${size / 2}" cy="${size / 2}" r="${
+              size / 2 - 1
+            }" fill="black" fill-opacity="0.4" stroke="#DCDCDC" stroke-width="1.8" stroke-opacity="0.8"/>
+            </svg>
+            `
+            const dataUrl = "data:image/svg+xml," + encodeURIComponent(svgStr)
+            return `url(${dataUrl}) ${size / 2} ${size / 2}, default`
+          },
+        )
         .otherwise(() => "auto"),
-    [mouseOnHotzone, mouseEmpowerment],
+    [mouseOnHotzone, mouseEmpowerment, brushSize, calcBrushSize],
   )
 
   return (
@@ -1305,7 +1464,7 @@ export const TileComponent = ({
       style={{
         position: "relative",
         height: "100%",
-        cursor: cursor(),
+        cursor,
       }}
       ref={ref}
       onClick={() => {
@@ -1350,6 +1509,7 @@ export const TileComponent = ({
           const mode: EntityOperationMode = match(mouseEmpowerment)
             .with("update", () => "move" as EntityOperationMode)
             .with("rotate", () => "rotate" as EntityOperationMode)
+            .with("moveAll", () => "moveAll" as EntityOperationMode)
             .otherwise(() => "shown" as EntityOperationMode)
           const z = onE(
             tools2,
@@ -1381,6 +1541,7 @@ export const TileComponent = ({
       <div
         style={{
           display: mouseOn ? "block" : "none",
+          userSelect: "none",
         }}
       >
         {infosElement(infoCollection.bottom)}

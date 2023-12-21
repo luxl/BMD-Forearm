@@ -326,10 +326,10 @@ export enum ForearmBMD_T_Map {
   "All" = 27,
 }
 // 全身
-const FullBodyBMD_TTypeEnum = z.enum(["All"])
+const FullBodyBMD_TTypeEnum = z.enum(["WB"])
 export type FullBodyBMD_TType = z.infer<typeof FullBodyBMD_TTypeEnum>
 export enum FullBodyBMD_T_Map {
-  "All" = 7,
+  "WB" = 7,
 }
 // 侧位脊柱
 const LateralSpineBMD_TTypeEnum = z.enum(["B2", "B3", "B4", "B2B3", "B3B4"])

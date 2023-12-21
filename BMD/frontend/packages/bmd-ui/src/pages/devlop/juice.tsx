@@ -86,7 +86,7 @@ export const Juice: FC<{}> = () => {
     }
   }, [images])
 
-  const tileEnableOptions = { roi: true, modify: true }
+  const tileEnableOptions = { showMask: true, editMask: true, modify: true }
 
   const cameras$ = useMemo(() => {
     return new ReplaySubject<CameraRecord>()
@@ -335,8 +335,8 @@ const Tile: FC<{
         o.orderNumber === 2
           ? `Size: ${s[0]} * ${s[1]}`
           : o.orderNumber === 1
-          ? `Size: ${s[0]} * ${s[2]}`
-          : `Size: ${s[1]} * ${s[2]}`
+            ? `Size: ${s[0]} * ${s[2]}`
+            : `Size: ${s[1]} * ${s[2]}`
       setInfoState((s) => ({ ...s, modality, shape }))
     } else {
       setInfoState((s) => pipe(s, D.deleteKeys(["modality", "shape"])))

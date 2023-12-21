@@ -72,10 +72,16 @@ export interface ImageState {
 }
 
 export interface TileEnableOptions {
-  fov?: boolean
-  roi?: boolean
+  showFov?: boolean
+  showMask?: boolean
+  showRoi?: boolean
+
+  editFov?: boolean
+  editMask?: boolean
+  editRoi?: boolean
+
   cornerInfo?: boolean
-  modify?: boolean
+  cameraModify?: boolean
   composition?: boolean
 }
 
