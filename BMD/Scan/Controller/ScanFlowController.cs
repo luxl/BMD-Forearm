@@ -28,7 +28,7 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db) : Contro
             throw new Exception("Failed to get scan mode, not exit", e);
         }
 
-        var (speed, gap) = GetScanSpeedAndGapByScanType(scan.ScanType);
+        var (speed, gap) = GetSpeedAndGapByScanId(scanId, scan.ScanType);
         var scanReq = new StartScanReq
         {
             ScanId = scanId.ToString(),
@@ -49,8 +49,13 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db) : Contro
         await scanControlService.StartScan(scanId, reconId, scanReq, cancellationToken);
     }
 
-    (float, float) GetScanSpeedAndGapByScanType(string scanType)
+    (float, float) GetSpeedAndGapByScanId(Guid scanId, string scanType)
     {
+        var query = from scan in db.Scan.Scans
+            join scanMode in db.Scan.ScanModes on scan.FinalScanModeId equals scanMode.Id
+            where scan.Id == scanId
+            select scanMode;
+        
         var normalSpeed = 50;
         var fasterSpeed = 100;
         return scanType switch

@@ -128,7 +128,7 @@ public class ReconExecutor(
         var configPath = Path.Join(workDir, "recon-config.json");
         
         // call recon program, handling recon exception
-        var reconResult = await _doRecon(config, configPath);
+        var reconResult = await _doRecon(workDir, config, configPath);
         if (!reconResult.IsSucceed())
         {
             throw new Exception($"bmd recon failed with err: {reconResult.OutputMessage}");
@@ -136,8 +136,14 @@ public class ReconExecutor(
 
         // read recon result
         var resultMeta = await _readJson<ReconResultMeta>(metaPath);
-        var bmdImg = await _readReconImage(bmdImgPath, resultMeta, bmdImgId, scanContext, true);
-        var tsuImg = await _readReconImage(tsuImgPath, resultMeta, tsuImgId, scanContext, false);
+        var rr = resultMeta with { Meta = resultMeta.Meta with { Type = "<i2", Shape = new InnerShape
+            {
+                X = resultMeta.Meta.Shape.Y,
+                Y = resultMeta.Meta.Shape.X
+            }
+        } };
+        var bmdImg = await _readReconImage(bmdImgPath, rr, bmdImgId, scanContext, true);
+        var tsuImg = await _readReconImage(tsuImgPath, rr, tsuImgId, scanContext, false);
         return new BmdAndCompositionImage
         {
             ScanId = Guid.Parse(scanContext.ScanParam.ScanId),
@@ -152,13 +158,13 @@ public class ReconExecutor(
         return curr;
     }
 
-    private async Task<ProcessExitResult> _doRecon(ReconConfig config, string configPath)
+    private async Task<ProcessExitResult> _doRecon(string workDir, ReconConfig config, string configPath)
     {
         await _writeConfig(config, configPath);
         
         var args = $"{configPath}";
         var processPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmdRecon.exe" : "bmdRecon";
-        return await _startAndWaitProcessExit(processPath, args);
+        return await _startAndWaitProcessExit(workDir, processPath, args);
     }
 
     private ReconConfig _generateReconConfig(Guid reconId, ScanContext scanContext, string rawDataPath, string metaPath,
@@ -185,8 +191,10 @@ public class ReconExecutor(
             },
             FOV = new FovConfig
             {
-                Length = scanContext.ScanParam.ScanLength,
-                Width = scanContext.ScanParam.ScanWidth
+                Length  = 400,
+                Width = 600
+                // Length = scanContext.ScanParam.ScanLength,
+                // Width = scanContext.ScanParam.ScanWidth
             },
             Result = new ResultConfig
             {
@@ -224,15 +232,15 @@ public class ReconExecutor(
         }
     }
     
-    private async Task<ProcessExitResult> _startAndWaitProcessExit( string processPath, string args)
+    private async Task<ProcessExitResult> _startAndWaitProcessExit(string workDir, string processPath, string args)
     {
-        var workDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+        var workDir1 = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         var process = new ProcessStartInfo(processPath)
         {
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
-            WorkingDirectory = workDir,
+            WorkingDirectory = workDir1,
             Arguments = args
         };
         var p = Process.Start(process);
