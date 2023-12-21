@@ -1,4 +1,4 @@
-import { FC, useEffect, useState } from "react"
+import { FC, createElement, useEffect, useState } from "react"
 import style from "@styles/features/maintenance/software.module.scss"
 import csn from "classnames"
 import BlockedIcon from "@assets/icons/maintenance/blocked.svg"
@@ -116,6 +116,21 @@ export const Software: FC<{}> = () => {
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>特征编码：</div>
             <div className={style.desc}>{productSerialNumber}</div>
+            <Button
+              className={style.btn}
+              onClick={() => {
+                navigator.clipboard.writeText(productSerialNumber).then(
+                  () => {
+                    message.success("复制成功")
+                  },
+                  () => {
+                    message.error("复制失败")
+                  },
+                )
+              }}
+            >
+              复制
+            </Button>
           </div>
         </div>
       </div>
