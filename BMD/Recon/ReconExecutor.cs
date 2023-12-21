@@ -135,12 +135,18 @@ public class ReconExecutor(
 
         // read recon result
         var resultMeta = await _readJson<ReconResultMeta>(metaPath);
-        var rr = resultMeta with { Meta = resultMeta.Meta with { Type = "<i2", Shape = new InnerShape
+        var rr = resultMeta with
+        {
+            Meta = resultMeta.Meta with
             {
-                X = resultMeta.Meta.Shape.Y,
-                Y = resultMeta.Meta.Shape.X
+                Type = "<i2",
+                Shape = new InnerShape
+                {
+                    X = resultMeta.Meta.Shape.Y,
+                    Y = resultMeta.Meta.Shape.X
+                }
             }
-        } };
+        };
         var bmdImg = await _readReconImage(bmdImgPath, rr, bmdImgId, scanContext, true);
         var tsuImg = await _readReconImage(tsuImgPath, rr, tsuImgId, scanContext, false);
         return new BmdAndCompositionImage
@@ -190,7 +196,7 @@ public class ReconExecutor(
             },
             FOV = new FovConfig
             {
-                Length  = 400,
+                Length = 400,
                 Width = 600
                 // Length = scanContext.ScanParam.ScanLength,
                 // Width = scanContext.ScanParam.ScanWidth
@@ -230,13 +236,8 @@ public class ReconExecutor(
             return Code == 0;
         }
     }
-<<<<<<< HEAD
 
-    private async Task<ProcessExitResult> _startAndWaitProcessExit(string processPath, string args)
-=======
-    
     private async Task<ProcessExitResult> _startAndWaitProcessExit(string workDir, string processPath, string args)
->>>>>>> origin/main
     {
         var workDir1 = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         var process = new ProcessStartInfo(processPath)
