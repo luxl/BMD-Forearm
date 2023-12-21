@@ -490,7 +490,7 @@ export class RoiFullBody extends Entity2d {
           .map((m) => (isPoint(m.model) ? { ...m, isHiden: true } : m)),
         ...this.toMorphogy().models,
       ])
-      .exhaustive()
+      .otherwise(() => [...rotateModels, ...moveModels])
   }
 
   setOptions(o: Partial<RoiFullBody>) {
