@@ -423,6 +423,17 @@ const parseToImageMeta = (d: BmdImage): ImageMeta => {
   const pixelSize = vec3.create()
   vec3.divide(pixelSize, size, shape)
 
+  console.log(
+    "sizeMin",
+    sizeMin,
+    "max",
+    sizeMax,
+    "shape",
+    shape,
+    "affine",
+    affine,
+  )
+  console.log("xxx", pixelSize)
   const dataType = response.Image.DataType as DataType
   return { shape, affine, pixelSize, dataType }
 }
