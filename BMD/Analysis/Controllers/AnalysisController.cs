@@ -130,7 +130,7 @@ public class AnalysisController: ControllerBase
                 var blobManager =
                     LocalStorage.Blob.storageManager(
                         new IStorage.StorageManagerEnvironment(dB: _db, storageDirectory: storeDir));
-                var maskBlobStream = await blobManager.Find.FindBinaryDataOnlyAsync(result.Mask.MaskId, token);
+                await using var maskBlobStream = await blobManager.Find.FindBinaryDataOnlyAsync(result.Mask.MaskId, token); // need to add using!! or the file won't closed
                 var maskBytes = await maskBlobStream.ToArrayAsync(token);
                 var maskData = MemoryMarshal.Cast<byte, short>(maskBytes).ToArray();
                 imageMask = new ImageMask
