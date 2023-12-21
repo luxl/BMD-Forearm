@@ -42,7 +42,7 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db) : Contro
         //test purpose
         scanReq.TubeVoltage = 70;
         scanReq.TubeCurrent = 1;
-        
+
         // because one scan can be re-scan for any times, to identify each scan, using a uuid, and call it reconId
         // the 'reconId' can also be used as the actual recon id if necessary
         var reconId = Guid.NewGuid();

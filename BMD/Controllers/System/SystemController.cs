@@ -17,18 +17,9 @@ namespace BMD.Controllers.User.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class SystemController : ControllerBase
+public class SystemController(
+    ActivationService activationService, BmdDb db) : ControllerBase
 {
-    private readonly ActivationService _activationService;
-    private readonly BmdDb _db;
-
-    public SystemController(
-        ActivationService activationService, BmdDb db)
-    {
-        _activationService = activationService;
-        _db = db;
-    }
-
     [HttpGet("test-a")]
     [ActivationAuthorization(AdvanceFunctionality.A)]
     public IActionResult TestA()
@@ -47,7 +38,7 @@ public class SystemController : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> ActivationStatus()
     {
-        return Ok(await _activationService.CheckActivationStatus());
+        return Ok(await activationService.CheckActivationStatus());
     }
 
     public record ActivateProductInput
@@ -59,7 +50,7 @@ public class SystemController : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> ActivateProduct([FromBody] ActivateProductInput token)
     {
-        var status = await _activationService.UpdateActivationToken(token.Token);
+        var status = await activationService.UpdateActivationToken(token.Token);
         return Ok(status);
     }
 
@@ -67,7 +58,7 @@ public class SystemController : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> GetProductSerialNumber()
     {
-        var result = await _activationService.GetSerialNumber();
+        var result = await activationService.GetSerialNumber();
         return Ok(result);
     }
 
@@ -77,21 +68,21 @@ public class SystemController : ControllerBase
     {
         var templateSetting = await
             (from template in
-                 _db.Protocol.OriginalProtocolTemplates
+                 db.Protocol.OriginalProtocolTemplates
                     .Select(t => new CustomProtocolTemplate { Id = t.Id, CreatedAt = DateTimeOffset.MinValue })
                     .Concat(
-                        _db.Protocol.CustomProtocolTemplates.OrderBy(t => t.CreatedAt))
-             join disTemplate in _db.Protocol.DisplayableProtocolTemplates on template.Id equals disTemplate.Id into dts
+                        db.Protocol.CustomProtocolTemplates.OrderBy(t => t.CreatedAt))
+             join disTemplate in db.Protocol.DisplayableProtocolTemplates on template.Id equals disTemplate.Id into dts
              from t in dts.DefaultIfEmpty()
-             join protocol in _db.Protocol.Protocols on template.Id equals protocol.Id
+             join protocol in db.Protocol.Protocols on template.Id equals protocol.Id
              select new ProtocolTemplatesSetting
              {
                  Protocol = protocol,
                  IsDisplayable = t != null
              }).ToArrayAsync(token);
 
-        var analyzeSetting = await _db.System.AnalyzeSettings.FirstAsync(token);
-        var reportSetting = await _db.System.ReportSettings.FirstAsync(token);
+        var analyzeSetting = await db.System.AnalyzeSettings.FirstAsync(token);
+        var reportSetting = await db.System.ReportSettings.FirstAsync(token);
         var functionalSetting = new FunctionalSettings
         {
             ProtocolTemplatesSetting = templateSetting,
@@ -105,12 +96,12 @@ public class SystemController : ControllerBase
     [HttpPut("setting/functional")]
     public async Task<IActionResult> SetFunctionalSetting([FromBody] FunctionalSettings functionalSettings, CancellationToken token)
     {
-        await using var trans = await _db.BeginTransactionAsync(token);
+        await using var trans = await db.BeginTransactionAsync(token);
 
-        await functionalSettings.ReportSetting.UpdateDbAsync(_db, token);
-        await functionalSettings.AnalyzeSetting.UpdateDbAsync(_db, token);
+        await functionalSettings.ReportSetting.UpdateDbAsync(db, token);
+        await functionalSettings.AnalyzeSetting.UpdateDbAsync(db, token);
 
-        await _db.Protocol.DisplayableProtocolTemplates.DeleteAsync(token);
+        await db.Protocol.DisplayableProtocolTemplates.DeleteAsync(token);
 
         var displayableTemplates =
             functionalSettings
@@ -118,7 +109,7 @@ public class SystemController : ControllerBase
                 .Where(t => t.IsDisplayable)
                 .Select(t => new ProtocolSchema.DisplayableProtocolTemplate { Id = t.Protocol.Id });
 
-        await _db.Protocol.DisplayableProtocolTemplates.BulkCopyAsync(displayableTemplates, token);
+        await db.Protocol.DisplayableProtocolTemplates.BulkCopyAsync(displayableTemplates, token);
         await trans.CommitAsync(token);
         return Ok();
     }
@@ -128,10 +119,10 @@ public class SystemController : ControllerBase
     public async Task<IActionResult> GetAvailableScans(CancellationToken token)
     {
         var scans = await (
-            from template in _db.Protocol.OriginalProtocolTemplates
-            join protocol in _db.Protocol.Protocols on template.Id equals protocol.Id
-            join protocolScan in _db.Scan.ProtocolScans on protocol.Id equals protocolScan.ProtocolId
-            join scan in _db.Scan.Scans on protocolScan.ScanId equals scan.Id
+            from template in db.Protocol.OriginalProtocolTemplates
+            join protocol in db.Protocol.Protocols on template.Id equals protocol.Id
+            join protocolScan in db.Scan.ProtocolScans on protocol.Id equals protocolScan.ProtocolId
+            join scan in db.Scan.Scans on protocolScan.ScanId equals scan.Id
             select Enum.Parse<ScanType>(scan.ScanType)).ToArrayAsync(token);
 
         var scanSet = scans.Distinct().ToArray();
@@ -147,7 +138,7 @@ public class SystemController : ControllerBase
         public required string ReportTemplate { get; set; }
     }
 
-    private IQueryable<Template> GetCustomTemplateQuery(BmdDb db)
+    private static IQueryable<Template> GetCustomTemplateQuery(BmdDb db)
     {
         var temp =
             from t in db.Protocol.CustomProtocolTemplates
@@ -186,19 +177,17 @@ public class SystemController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(DbPage<Template[]>))]
     public async Task<IActionResult> GetCustomProtocolTemplate(CancellationToken cancel)
     {
-        using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
-        {
-            var temps = await GetCustomTemplateQuery(_db).ToArrayAsync(cancel);
-            return await ControllerTool.FilterMethod(reader, temps.AsQueryable(), fl => fl.OrderByDescending(f => f.CreatedAt), cancel);
-        }
+        using StreamReader reader = new(Request.Body, Encoding.UTF8);
+        var temps = await GetCustomTemplateQuery(db).ToArrayAsync(cancel);
+        return await ControllerTool.FilterMethod(reader, temps.AsQueryable(), fl => fl.OrderByDescending(f => f.CreatedAt), cancel);
     }
 
     [HttpPost("setting/template")]
     [ActivationAuthorization]
     public async Task<IActionResult> AddProtocolTemplate([FromBody] Template template, CancellationToken cancel)
     {
-        await using var trans = await _db.BeginTransactionAsync(cancel);
-        await template.AddToDb(_db, cancel);
+        await using var trans = await db.BeginTransactionAsync(cancel);
+        await template.AddToDb(db, cancel);
         await trans.CommitAsync(cancel);
         return Ok();
     }
@@ -207,13 +196,13 @@ public class SystemController : ControllerBase
     [ActivationAuthorization]
     public async Task<IActionResult> UpdateProtocolTemplate([FromBody] Template template, CancellationToken cancel)
     {
-        await using var trans = await _db.BeginTransactionAsync(cancel);
-        await template.UpdateToDb(_db, cancel);
+        await using var trans = await db.BeginTransactionAsync(cancel);
+        await template.UpdateToDb(db, cancel);
         await trans.CommitAsync(cancel);
         return Ok();
     }
 
-    private async Task<OtherSettingsReader> GetOtherSetting(BmdDb db, CancellationToken cancel)
+    private static async Task<OtherSettingsReader> GetOtherSetting(BmdDb db, CancellationToken cancel)
     {
         var defSetting = await db.System.DefaultSettings.SingleAsync(cancel);
         var hisSetting = await db.System.HisSettings.SingleAsync(cancel);
@@ -245,14 +234,14 @@ public class SystemController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(OtherSettingsReader))]
     public async Task<IActionResult> GetOtherSettings(CancellationToken cancel)
     {
-        return Ok(await GetOtherSetting(_db, cancel));
+        return Ok(await GetOtherSetting(db, cancel));
     }
     [HttpPut("setting/other")]
     [ActivationAuthorization]
     public async Task<IActionResult> UpdateOtherSetting([FromBody] OtherSettingsSaver otherSettingsSaver, CancellationToken cancel)
     {
-        await using var trans = await _db.BeginTransactionAsync(cancel);
-        await otherSettingsSaver.SaveToDbAsync(_db, cancel);
+        await using var trans = await db.BeginTransactionAsync(cancel);
+        await otherSettingsSaver.SaveToDbAsync(db, cancel);
         await trans.CommitAsync(cancel);
         return Ok();
     }

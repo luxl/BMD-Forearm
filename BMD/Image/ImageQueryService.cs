@@ -1,12 +1,10 @@
-using System.Runtime.InteropServices;
 using BMD.Cache;
+using BMD.CommonLib;
 using BMD.Recon;
 using DataModel;
-using DataModel.ScanWithIndex;
 using LinqToDB;
-using Microsoft.FSharp.Core;
 using Storage;
-using BMD.CommonLib;
+using System.Runtime.InteropServices;
 namespace BMD.Image;
 
 public class ImageQueryService
@@ -66,9 +64,9 @@ public class ImageQueryService
         try
         {
             var q = from scanResult in _db.Scan.ScanResults
-                join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
-                where scanResult.Id == scanId
-                select new {image.HighEnergyImageId, image.LowEnergyImageId};
+                    join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
+                    where scanResult.Id == scanId
+                    select new { image.HighEnergyImageId, image.LowEnergyImageId };
             var qq = await q.SingleAsync(token);
             images = new ValueTuple<Guid, Guid>(qq.HighEnergyImageId, qq.LowEnergyImageId);
         }
@@ -93,9 +91,9 @@ public class ImageQueryService
         try
         {
             var q = from scanResult in _db.Scan.ScanResults
-                join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
-                where scanResult.Id == scanId
-                select new {image.HighEnergyImageId, image.LowEnergyImageId};
+                    join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
+                    where scanResult.Id == scanId
+                    select new { image.HighEnergyImageId, image.LowEnergyImageId };
             var qq = await q.SingleAsync(token);
             images = new ValueTuple<Guid, Guid>(qq.HighEnergyImageId, qq.LowEnergyImageId);
         }
@@ -103,7 +101,7 @@ public class ImageQueryService
         {
             throw new Exception($"Failed get scan result for ({scanId}) while querying double-energy image", e);
         }
-        
+
         return await GetBmdImageByImageId(images.Item1, token);
     }
 }

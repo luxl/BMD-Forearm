@@ -30,10 +30,10 @@ public record KidRoi : IImageRoi
     public new string Kind { get; init; } = RoiKindTypes.Kid;
     public Guid RoiId { get; init; }
     public Point[] Vertices { get; init; } = new Point[23];
-    public int[] Head { get; init; } = new int[5]{0,1,2,3,4};
-    public int[] UpLeftLimb { get; init; } = new int[2]{4,6};
-    public int[] LeftForearm { get; init; } = new int[2]{6,11};
-    public int[] UpRightLimb { get; init; } = new int[2]{0,5};
+    public int[] Head { get; init; } = new int[5] { 0, 1, 2, 3, 4 };
+    public int[] UpLeftLimb { get; init; } = new int[2] { 4, 6 };
+    public int[] LeftForearm { get; init; } = new int[2] { 6, 11 };
+    public int[] UpRightLimb { get; init; } = new int[2] { 0, 5 };
     public int[] RightForearm { get; init; } = new int[2];
     public int[] LeftSpine { get; init; } = new int[2];
     public int[] RightSpine { get; init; } = new int[2];
@@ -59,7 +59,7 @@ public class KidAnalysis : IAnalysis
         _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
         _logger = serviceProvider.GetRequiredService<ILogger<KidAnalysis>>();
     }
-    
+
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
         _logger.LogInformation("roi ays start");

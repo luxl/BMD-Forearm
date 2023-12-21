@@ -19,27 +19,27 @@ using System.Threading.Tasks;
 
 namespace DataModel
 {
-	public static partial class SystemSchema
-	{
-		public partial class DataContext
-		{
-			private readonly IDataContext _dataContext;
+    public static partial class SystemSchema
+    {
+        public partial class DataContext
+        {
+            private readonly IDataContext _dataContext;
 
-			public ITable<AnalyzeSetting>  AnalyzeSettings  => _dataContext.GetTable<AnalyzeSetting>();
+            public ITable<AnalyzeSetting> AnalyzeSettings => _dataContext.GetTable<AnalyzeSetting>();
             public ITable<ReportSetting> ReportSettings => _dataContext.GetTable<ReportSetting>();
-            public ITable<AvailableLanguage>     AvailableLanguages     => _dataContext.GetTable<AvailableLanguage>();
-			public ITable<DefaultSetting>        DefaultSettings        => _dataContext.GetTable<DefaultSetting>();
-			public ITable<DicomSetting>          DicomSettings          => _dataContext.GetTable<DicomSetting>();
-			public ITable<HisSetting>            HisSettings            => _dataContext.GetTable<HisSetting>();
-			public ITable<Info>                  Infos                  => _dataContext.GetTable<Info>();
-			public ITable<ReportTemplateSetting> ReportTemplateSettings => _dataContext.GetTable<ReportTemplateSetting>();
-			public ITable<Setting>               Settings               => _dataContext.GetTable<Setting>();
+            public ITable<AvailableLanguage> AvailableLanguages => _dataContext.GetTable<AvailableLanguage>();
+            public ITable<DefaultSetting> DefaultSettings => _dataContext.GetTable<DefaultSetting>();
+            public ITable<DicomSetting> DicomSettings => _dataContext.GetTable<DicomSetting>();
+            public ITable<HisSetting> HisSettings => _dataContext.GetTable<HisSetting>();
+            public ITable<Info> Infos => _dataContext.GetTable<Info>();
+            public ITable<ReportTemplateSetting> ReportTemplateSettings => _dataContext.GetTable<ReportTemplateSetting>();
+            public ITable<Setting> Settings => _dataContext.GetTable<Setting>();
 
-			public DataContext(IDataContext dataContext)
-			{
-				_dataContext = dataContext;
-			}
-		}
+            public DataContext(IDataContext dataContext)
+            {
+                _dataContext = dataContext;
+            }
+        }
 
         [Table("report_setting", Schema = "system")]
         public class ReportSetting
@@ -49,81 +49,88 @@ namespace DataModel
         }
 
         [Table("analyze_setting", Schema = "system")]
-		public class AnalyzeSetting
-		{
-			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+        public class AnalyzeSetting
+        {
+            [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
             [Column("aha_result", CanBeNull = false)] public required bool AHAResult { get; set; }
             [Column("orthopedic_hip_enhancement_analysis", CanBeNull = false)] public required bool OrthopedicHipEnhancementAnalysis { get; set; }
             [Column("body_composition_imaging", CanBeNull = false)] public required bool BodyCompositionImaging { get; set; }
+            [Column("race_dataset", CanBeNull = false)] public required string RaceDataset { get; set; }
+
+        }
+        [Table("available_race_dataset", Schema = "system")]
+        public class AvailableRaceDataset
+        {
+            [Column("race_dataset", CanBeNull = false, IsPrimaryKey = true)] public required string RaceDataset { get; set; } = null!; // text
         }
 
         [Table("available_language", Schema = "system")]
-		public class AvailableLanguage
-		{
-			[Column("language", CanBeNull = false, IsPrimaryKey = true)] public required string Language { get; set; } = null!; // text
-		}
+        public class AvailableLanguage
+        {
+            [Column("language", CanBeNull = false, IsPrimaryKey = true)] public required string Language { get; set; } = null!; // text
+        }
 
-		[Table("default_setting", Schema = "system")]
-		public class DefaultSetting
-		{
-			[Column("id"      , IsPrimaryKey = true )] public required Guid   Id       { get; set; } // uuid
-			[Column("language", CanBeNull    = false)] public required string Language { get; set; } = null!; // text
+        [Table("default_setting", Schema = "system")]
+        public class DefaultSetting
+        {
+            [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+            [Column("language", CanBeNull = false)] public required string Language { get; set; } = null!; // text
             [Column("hospital_name", CanBeNull = true)] public required string? HospitalName { get; set; } // text
             [Column("qa_auto_print_report", CanBeNull = false)] public required bool QaAutoPrintReport { get; set; } // boolean
             [Column("qa_auto_save_log", CanBeNull = false)] public required bool QaAutoSaveLog { get; set; } // boolean
-			[Column("qa_log_save_path", CanBeNull = false)] public required string QaLogSavePath { get; set; } = null!; // text
+            [Column("qa_log_save_path", CanBeNull = false)] public required string QaLogSavePath { get; set; } = null!; // text
         }
 
         [Table("dicom_setting", Schema = "system")]
-		public class DicomSetting
-		{
-			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+        public class DicomSetting
+        {
+            [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
             [Column("dicom_save_path", CanBeNull = false)] public required string DicomSavePath { get; set; } = null!; // text
         }
 
         [Table("his_setting", Schema = "system")]
-		public class HisSetting
-		{
-			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+        public class HisSetting
+        {
+            [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
             [Column("connection_string", CanBeNull = true)] public required string? ConnectionString { get; set; } // text
 
         }
 
         [Table("info", Schema = "system")]
-		public class Info
-		{
+        public class Info
+        {
             [Column("manufacturer", CanBeNull = false)] public required string Manufacturer { get; set; }
-            [Column("device_name"			, CanBeNull = false, IsPrimaryKey = true)] public required string DeviceName			{ get; set; } = null!; // text
-			[Column("device_model_number"	, CanBeNull = false                     )] public required string DeviceModelNumber		{ get; set; } = null!; // text
-			[Column("system_version"		, CanBeNull = false                     )] public required string SystemVersion			{ get; set; } = null!; // text
-            [Column("product_serial_number"	, CanBeNull = false						)] public required string ProductSerialNumber	{ get; set; } = null!; // text
-            [Column("product_unique_number" , CanBeNull = false						)] public required Guid ProductUniqueNumber { get; set; } // uuid
-			[Column("system_activation_secure_time_record", CanBeNull = false)] public DateTimeOffset SystemActivationSecureTimeRecord { get; set; }
-            [Column("activation_code"		, CanBeNull = true						)] public string?		  ActivationCode		{ get; set; }          // text            
-		}
+            [Column("device_name", CanBeNull = false, IsPrimaryKey = true)] public required string DeviceName { get; set; } = null!; // text
+            [Column("device_model_number", CanBeNull = false)] public required string DeviceModelNumber { get; set; } = null!; // text
+            [Column("system_version", CanBeNull = false)] public required string SystemVersion { get; set; } = null!; // text
+            [Column("product_serial_number", CanBeNull = false)] public required string ProductSerialNumber { get; set; } = null!; // text
+            [Column("product_unique_number", CanBeNull = false)] public required Guid ProductUniqueNumber { get; set; } // uuid
+            [Column("system_activation_secure_time_record", CanBeNull = false)] public DateTimeOffset SystemActivationSecureTimeRecord { get; set; }
+            [Column("activation_code", CanBeNull = true)] public string? ActivationCode { get; set; }          // text            
+        }
 
         [Table("report_template_setting", Schema = "system")]
-		public class ReportTemplateSetting
-		{
-			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-		}
+        public class ReportTemplateSetting
+        {
+            [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+        }
 
-		[Table("setting", Schema = "system")]
-		public class Setting
-		{
-			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+        [Table("setting", Schema = "system")]
+        public class Setting
+        {
+            [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
         }
 
         #region Table Extensions
         public static AnalyzeSetting? Find(this ITable<AnalyzeSetting> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
 
-		public static Task<AnalyzeSetting?> FindAsync(this ITable<AnalyzeSetting> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
+        public static Task<AnalyzeSetting?> FindAsync(this ITable<AnalyzeSetting> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
         public static ReportSetting? Find(this ITable<ReportSetting> table, Guid id)
         {
             return table.FirstOrDefault(e => e.Id == id);
@@ -134,74 +141,74 @@ namespace DataModel
             return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
         }
         public static AvailableLanguage? Find(this ITable<AvailableLanguage> table, string language)
-		{
-			return table.FirstOrDefault(e => e.Language == language);
-		}
+        {
+            return table.FirstOrDefault(e => e.Language == language);
+        }
 
-		public static Task<AvailableLanguage?> FindAsync(this ITable<AvailableLanguage> table, string language, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Language == language, cancellationToken);
-		}
+        public static Task<AvailableLanguage?> FindAsync(this ITable<AvailableLanguage> table, string language, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Language == language, cancellationToken);
+        }
 
-		public static DefaultSetting? Find(this ITable<DefaultSetting> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
+        public static DefaultSetting? Find(this ITable<DefaultSetting> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
 
-		public static Task<DefaultSetting?> FindAsync(this ITable<DefaultSetting> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
+        public static Task<DefaultSetting?> FindAsync(this ITable<DefaultSetting> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
 
-		public static DicomSetting? Find(this ITable<DicomSetting> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
+        public static DicomSetting? Find(this ITable<DicomSetting> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
 
-		public static Task<DicomSetting?> FindAsync(this ITable<DicomSetting> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
+        public static Task<DicomSetting?> FindAsync(this ITable<DicomSetting> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
 
-		public static HisSetting? Find(this ITable<HisSetting> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
+        public static HisSetting? Find(this ITable<HisSetting> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
 
-		public static Task<HisSetting?> FindAsync(this ITable<HisSetting> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
+        public static Task<HisSetting?> FindAsync(this ITable<HisSetting> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
 
-		public static Info? Find(this ITable<Info> table, string deviceName)
-		{
-			return table.FirstOrDefault(e => e.DeviceName == deviceName);
-		}
+        public static Info? Find(this ITable<Info> table, string deviceName)
+        {
+            return table.FirstOrDefault(e => e.DeviceName == deviceName);
+        }
 
-		public static Task<Info?> FindAsync(this ITable<Info> table, string deviceName, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.DeviceName == deviceName, cancellationToken);
-		}
+        public static Task<Info?> FindAsync(this ITable<Info> table, string deviceName, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.DeviceName == deviceName, cancellationToken);
+        }
 
-		public static ReportTemplateSetting? Find(this ITable<ReportTemplateSetting> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
+        public static ReportTemplateSetting? Find(this ITable<ReportTemplateSetting> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
 
-		public static Task<ReportTemplateSetting?> FindAsync(this ITable<ReportTemplateSetting> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
+        public static Task<ReportTemplateSetting?> FindAsync(this ITable<ReportTemplateSetting> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
 
-		public static Setting? Find(this ITable<Setting> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
+        public static Setting? Find(this ITable<Setting> table, Guid id)
+        {
+            return table.FirstOrDefault(e => e.Id == id);
+        }
 
-		public static Task<Setting?> FindAsync(this ITable<Setting> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
-		#endregion
-	}
+        public static Task<Setting?> FindAsync(this ITable<Setting> table, Guid id, CancellationToken cancellationToken = default)
+        {
+            return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        }
+        #endregion
+    }
 }

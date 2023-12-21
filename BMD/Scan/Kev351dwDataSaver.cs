@@ -1,12 +1,11 @@
-using System.Buffers.Binary;
 using BMDControlClient;
 using DataModel;
 using DataModel.Types.Blob;
 using Parquet;
 using Parquet.Data;
 using Parquet.Schema;
-using SolTechnology.Avro;
 using Storage;
+using System.Buffers.Binary;
 
 namespace BMD.Scan;
 
@@ -29,21 +28,21 @@ public record FrameData
 }
 
 // data handler for keV_351DW detector
-public class Kev351dwDataSaver: IRawDataSaver
+public class Kev351dwDataSaver : IRawDataSaver
 {
     private readonly IConfiguration _config;
     private readonly IServiceProvider _serviceProvider;
-    
-    private readonly DataField<ulong> _timeField = new ("time");
-    private readonly DataField<double> _yPosField = new ("yPos");
-    private readonly DataField<double> _xPosField = new ("xPos");
-    private readonly DataField<double> _xSpeedField = new ("xSpeed");
-    private readonly DataField<ulong> _xPosTimeField = new ("xPosTime");
-    private readonly DataField<ushort> _binEnableField = new ("binEnabled");
+
+    private readonly DataField<ulong> _timeField = new("time");
+    private readonly DataField<double> _yPosField = new("yPos");
+    private readonly DataField<double> _xPosField = new("xPos");
+    private readonly DataField<double> _xSpeedField = new("xSpeed");
+    private readonly DataField<ulong> _xPosTimeField = new("xPosTime");
+    private readonly DataField<ushort> _binEnableField = new("binEnabled");
 
     private readonly DataField<ushort> _statusField = new DataField<ushort>("status");
     private readonly DataField<ushort> _checksumField = new DataField<ushort>("checksum");
-    private readonly DataField<ushort>[] _binFields = { new("bin0"), new("bin1"), new("bin2"),new("bin3"), new("bin4") };
+    private readonly DataField<ushort>[] _binFields = { new("bin0"), new("bin1"), new("bin2"), new("bin3"), new("bin4") };
 
     public ParquetSchema Schema { get; }
 
@@ -63,10 +62,10 @@ public class Kev351dwDataSaver: IRawDataSaver
                 _binFields[3],
                 _binFields[4]
             ))
-  
+
         );
     }
-    
+
     private FrameData RawImageData2FrameData(RawImageData raw)
     {
         var data = raw.Data.Span;
@@ -126,8 +125,8 @@ public class Kev351dwDataSaver: IRawDataSaver
                 frame.Pixels[i].Bins[4] = BinaryPrimitives.ReadUInt16LittleEndian(data.Slice(start, 2));
                 // Console.WriteLine($"start: {start}, bin0:{frame.Pixels[i].Bins[4]}");
             }
-            
-            
+
+
             // frame.Pixels[i] = new PixelData
             // {
             //     Bins   = new []
@@ -159,14 +158,14 @@ public class Kev351dwDataSaver: IRawDataSaver
         Console.WriteLine("saving raw data");
         using var scope = _serviceProvider.CreateScope();
         await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
-        
+
         var storePath = _config
             .GetSection("Storage")
             .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
         var storeDir = new DirectoryInfo(storePath);
-        var store = new LocalStorage.LocalStorage(new IStorage.StorageManagerEnvironment(db, storeDir)); 
+        var store = new LocalStorage.LocalStorage(new IStorage.StorageManagerEnvironment(db, storeDir));
         var saver = await store.SubTodayDateDirectory().SubDirectory("blob").Storage.Blob.Save.SaverStream(
-                new (blobId, BlobType.Unknown, "raw-data"), new CancellationToken());
+                new(blobId, BlobType.Unknown, "raw-data"), new CancellationToken());
 
         await using var stream = saver.Stream();
         using var writer = await ParquetWriter.CreateAsync(Schema, stream);
@@ -191,7 +190,7 @@ public class Kev351dwDataSaver: IRawDataSaver
     {
         using var rgw = writer.CreateRowGroup(); // rowGroupWriter need to be disposed when row-group is done
         var frames = oneRowData.Select(RawImageData2FrameData).ToArray();
-        
+
         // repeat-level, one frame has 128 pixels, so it should be 0 at the times of 128.
         var r = frames.SelectMany(f => f.Pixels.Select(p => 1)).ToArray();
         for (int i = 0; i < frames.Length; i++)
@@ -222,17 +221,17 @@ public class Kev351dwDataSaver: IRawDataSaver
             _binEnableField,
             frames.Select(f => f.BinEnabled).ToArray()
         ));
-        
+
         await rgw.WriteColumnAsync(new DataColumn(
             _statusField,
             frames.Select(f => f.Status).ToArray()
         ));
-        
+
         await rgw.WriteColumnAsync(new DataColumn(
             _checksumField,
             frames.Select(f => f.CheckSum).ToArray()
         ));
-        
+
         for (int i = 0; i < 5; i++)
         {
             var ii = i;

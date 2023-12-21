@@ -15,11 +15,11 @@ namespace BMD.Activation
             if (string.IsNullOrEmpty(fingerPrint))
             {
                 fingerPrint = GetHash(
-                    "CPU >> " + cpuId() + 
-                    "\nBIOS >> " + biosId() + 
+                    "CPU >> " + cpuId() +
+                    "\nBIOS >> " + biosId() +
                     "\nBASE >> " + baseId() +
                     //+"\nDISK >> "+ diskId() +
-                    "\nVIDEO >> " + videoId() + 
+                    "\nVIDEO >> " + videoId() +
                     //"\nMAC >> " + macId() +
                     //generate a unique id
                     "\nPRODUCT >> " + productId
@@ -39,7 +39,7 @@ namespace BMD.Activation
             string s = string.Empty;
             for (int i = 0; i < bt.Length; i++)
             {
-                byte b = bt[i]; 
+                byte b = bt[i];
                 int n, n1, n2;
                 n = b;
                 n1 = n & 15;

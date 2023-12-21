@@ -1,7 +1,6 @@
 ﻿using DataModel;
 using FellowOakDicom;
 using FellowOakDicom.Imaging;
-using FellowOakDicom.Imaging.Codec;
 using FellowOakDicom.IO.Buffer;
 using System.Globalization;
 using System.Numerics;
@@ -46,7 +45,7 @@ namespace BMD.Dicom
 
         public static DicomDataset AddPatientInfo(this DicomDataset dataset, StudySchema.Study study, PatientSchema.Patient patient)
         {
-            return 
+            return
                 dataset
                 .AddOrUpdate(DicomTag.PatientName, patient.Name)
                 .AddOrUpdate(DicomTag.PatientID, patient.Id.ConvertGuidToUuidInteger())
@@ -68,7 +67,7 @@ namespace BMD.Dicom
                     //   .AddOrUpdate(DicomTag.ReferringPhysicianName, @operator.Name)
                     //   .AddOrUpdate(DicomTag.StudyDescription, study.Description)
                     .AddOrUpdate(DicomTag.StudyInstanceUID, study.Id.ConvertGuidToUuidInteger());
-                    //.AddOrUpdate(DicomTag.StudyID, study.Id.ToString());
+            //.AddOrUpdate(DicomTag.StudyID, study.Id.ToString());
         }
 
         public static string GetModality(ScanSchema.Scan scan)
@@ -79,7 +78,7 @@ namespace BMD.Dicom
         public static DicomDataset AddSeriesInfo(
             this DicomDataset dataset,
             ProtocolSchema.Protocol protocol,
-            ScanSchema.Scan scan, 
+            ScanSchema.Scan scan,
             int scanIndex,
             ProcessSchema.Process scanProcess,
             UserSchema.Worker @operator
@@ -102,7 +101,7 @@ namespace BMD.Dicom
                     .AddOrUpdate(DicomTag.PerformedProcedureStepEndDate, scanProcess.EndTime?.FormatToDicomDate())
                     .AddOrUpdate(DicomTag.PerformedProcedureStepEndTime, scanProcess.EndTime?.FormatToDicomTime());
         }
-     
+
 
         public static DicomDataset AddGeneralEquipment(
             this DicomDataset dataset,
@@ -148,13 +147,13 @@ namespace BMD.Dicom
             var bit = (ushort)(ushort.Parse(image3D.DataType[2..]) * 8);
 
             //var syntax = endian == '<' ? DicomTransferSyntax.ExplicitVRLittleEndian : DicomTransferSyntax.ExplicitVRBigEndian;
-            
+
             return
                 dataset
                     .AddOrUpdate(DicomTag.BitsAllocated, bit)
                     .AddOrUpdate(DicomTag.BitsStored, bit)
                     .AddOrUpdate(DicomTag.HighBit, (ushort)(bit - 1))
-                    .AddOrUpdate(DicomTag.PixelRepresentation,(ushort)(@type == 'u' ? 0 : 1));
+                    .AddOrUpdate(DicomTag.PixelRepresentation, (ushort)(@type == 'u' ? 0 : 1));
         }
 
         public static DicomDataset AddImagePixel(
@@ -174,20 +173,20 @@ namespace BMD.Dicom
             pixelData.AddFrame(new MemoryByteBuffer(imageData));
 
 
-//            dataset.AddOrUpdate(DicomTag.PixelData, new MemoryByteBuffer(imageData));
+            //            dataset.AddOrUpdate(DicomTag.PixelData, new MemoryByteBuffer(imageData));
 
             return
                 dataset;
-/*                    //For monochrome (gray scale) and palette color images, the number of planes is 1. For RGB and other three vector color models, the value of this Attribute is 3.
-                    .AddOrUpdate(DicomTag.SamplesPerPixel, 1)
-                    .AddOrUpdate(DicomTag.PhotometricInterpretation, "MONOCHROME2")
-                    .AddOrUpdate(DicomTag.Rows, imageShape.X)
-                    .AddOrUpdate(DicomTag.Columns, imageShape.Y)
-                    .AddImageDataType(image3D)
-                    // .AddOrUpdate(DicomTag.PixelSpacing, pixelSize == null ? null : new float[] { pixelSize.X, pixelSize.Y })
-                    .AddOrUpdate(DicomTag.NumberOfFrames, imageShape.Z)
+            /*                    //For monochrome (gray scale) and palette color images, the number of planes is 1. For RGB and other three vector color models, the value of this Attribute is 3.
+                                .AddOrUpdate(DicomTag.SamplesPerPixel, 1)
+                                .AddOrUpdate(DicomTag.PhotometricInterpretation, "MONOCHROME2")
+                                .AddOrUpdate(DicomTag.Rows, imageShape.X)
+                                .AddOrUpdate(DicomTag.Columns, imageShape.Y)
+                                .AddImageDataType(image3D)
+                                // .AddOrUpdate(DicomTag.PixelSpacing, pixelSize == null ? null : new float[] { pixelSize.X, pixelSize.Y })
+                                .AddOrUpdate(DicomTag.NumberOfFrames, imageShape.Z)
 
-                    .AddOrUpdate(DicomTag.PixelData, new MemoryByteBuffer(imageData));*/
+                                .AddOrUpdate(DicomTag.PixelData, new MemoryByteBuffer(imageData));*/
         }
 
         public static T? NullOr<T>(this object? obj, T t) => obj == null ? default : t;

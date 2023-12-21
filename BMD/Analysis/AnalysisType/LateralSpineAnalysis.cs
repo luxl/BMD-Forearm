@@ -60,7 +60,7 @@ public class LateralSpineAnalysis : IAnalysis
         _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
         _logger = serviceProvider.GetRequiredService<ILogger<LateralSpineAnalysis>>();
     }
-    
+
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
         _logger.LogInformation("roi ays start");

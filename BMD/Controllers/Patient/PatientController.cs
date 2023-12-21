@@ -1,5 +1,4 @@
 ﻿using BMD.Activation;
-using BMD.Controllers.Protocol;
 using BMD.Controllers.Tool;
 using Database.Tools;
 using DataModel;
@@ -41,8 +40,8 @@ public class PatientController : ControllerBase
             select
                 ts.First().patient.ToRegisterPatient(
                     ts.First().patientRiskFactor == null ? null : ts.First().patientRiskFactor.ToHttpRiskFactor(),
-                    ts.Aggregate(Array.Empty<PatientStudyInfo>().AsEnumerable() , (prev, curr) =>
-                        curr.study == null ? prev : prev.Append(new PatientStudyInfo { CreatedAt = curr.study.CreatedAt })   
+                    ts.Aggregate(Array.Empty<PatientStudyInfo>().AsEnumerable(), (prev, curr) =>
+                        curr.study == null ? prev : prev.Append(new PatientStudyInfo { CreatedAt = curr.study.CreatedAt })
                     ).ToArray());
         return result.AsQueryable();
     }
@@ -169,9 +168,9 @@ public class PatientController : ControllerBase
 
                 if (currentRisk == null || JsonConvert.SerializeObject(currentRisk) != JsonConvert.SerializeObject(upRisk))
                 {
-                    await (upPatient.RiskFactor with 
-                    { 
-                        Id = Guid.NewGuid() ,
+                    await (upPatient.RiskFactor with
+                    {
+                        Id = Guid.NewGuid(),
                         ReportDate = DateTimeOffset.UtcNow
                     }).ToRiskFactor(upPatient.Id).InsertToDbAsync(db, cancel);
                 }

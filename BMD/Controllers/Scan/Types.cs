@@ -1,5 +1,4 @@
 ﻿using DataModel;
-using HQLHttpLibrary;
 
 namespace BMD.Controllers.Scan
 {
@@ -96,7 +95,7 @@ namespace BMD.Controllers.Scan
             };
 
         public static HttpScan ToHttpScan(
-            this ScanSchema.Scan scan, 
+            this ScanSchema.Scan scan,
             ScanSchema.ScanMode? mode,
             HttpScanProcess? process,
             ScanSchema.ScanResult? sr,
@@ -115,16 +114,16 @@ namespace BMD.Controllers.Scan
                 Process = process,
                 Result = sr?.ToHttpScanResult(resultEnergyImage)
             };
-/*        public static ScanSchema.Scan ToScan(this HttpScan scan) =>
-            new ScanSchema.Scan
-            {
-                Id = scan.Id,
-                Name = scan.Name,
-                Description = scan.Description,
-                ScanType = scan.ScanType,
-                ScanLengthMm = scan.ScanLengthMm,
-                ScanWidthMm = scan.ScanWidthMm,
-                FinalScanModeId = scan.ScanMode?.Id,
-            };*/
+        /*        public static ScanSchema.Scan ToScan(this HttpScan scan) =>
+                    new ScanSchema.Scan
+                    {
+                        Id = scan.Id,
+                        Name = scan.Name,
+                        Description = scan.Description,
+                        ScanType = scan.ScanType,
+                        ScanLengthMm = scan.ScanLengthMm,
+                        ScanWidthMm = scan.ScanWidthMm,
+                        FinalScanModeId = scan.ScanMode?.Id,
+                    };*/
     }
 }

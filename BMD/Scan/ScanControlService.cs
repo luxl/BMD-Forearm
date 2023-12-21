@@ -1,12 +1,10 @@
-using System.Reactive;
-using System.Reactive.Linq;
-using System.Reactive.Subjects;
-using System.Reactive.Threading.Tasks;
 using BMD.DeviceControl;
 using BMD.SignalRHub;
 using BMDControlClient;
 using DataModel;
 using LinqToDB;
+using System.Reactive.Linq;
+using System.Reactive.Subjects;
 
 namespace BMD.Scan;
 
@@ -62,13 +60,13 @@ public class ScanControlService : IScanFlow
                     .Set(p => p.EndTime, value: null)
                     .Set(p => p.Status, value: null)
                     .UpdateAsync(token);
-                
+
                 await db.Process.ScanProcesses.Where(process => process.ScanId == scanId)
                     .Set(p => p.StartProsition, startPosition)
                     .Set(p => p.ResultCode, value: null)
                     .Set(p => p.ActualScanLength, value: null)
                     .UpdateAsync(token);
-                
+
                 return;
             }
 
@@ -118,7 +116,7 @@ public class ScanControlService : IScanFlow
         var tablePosition = s.Table?.TablePosition;
         using var scope = _serviceProvider.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
-        await UpsertScanProcess(db, scanId, tablePosition??0.0, token);
+        await UpsertScanProcess(db, scanId, tablePosition ?? 0.0, token);
 
         _startScanEvents.OnNext(((scanId, reconId), scanParams));
     }
@@ -142,9 +140,9 @@ public class ScanControlService : IScanFlow
     }
 
     public async Task ResumeCurrentScan(Guid scanId)
-    {       
+    {
         var x = await GetCurrentState();
-        
+
         if (!x.IsPaused())
         {
             _logger.LogWarning("Ignore resume scan event, current state is {S}", x.ToString());
@@ -215,7 +213,7 @@ public class ScanControlService : IScanFlow
 
     private IObservable<BmdScanState> _ScanStateStream()
     {
-        var heartbeat = 
+        var heartbeat =
             _deviceControl
                 .DeviceStatusObservable
                 .Window(TimeSpan.FromMilliseconds(500))
@@ -234,7 +232,7 @@ public class ScanControlService : IScanFlow
             _startScanEvents.Select(s =>
             {
                 var ((scanId, reconId), scanReq) = s;
-                var s1 = 
+                var s1 =
                     Observable
                         .FromAsync(async () =>
                         {
@@ -257,7 +255,7 @@ public class ScanControlService : IScanFlow
                         .RefCount();
 
                 var s2 = s1.Where(state => state.IsScanning());
-                var pause = 
+                var pause =
                     s2
                         .Select(state =>
                         {
@@ -276,7 +274,7 @@ public class ScanControlService : IScanFlow
                         .Publish()
                         .RefCount();
 
-                var resume = 
+                var resume =
                     pause
                         .Where(state => state.IsPaused())
                         .Select(state =>
@@ -354,7 +352,7 @@ public class ScanControlService : IScanFlow
                     });
             });
 
-        var x = 
+        var x =
             start
                 .Switch()
                 .StartWith(new IdleState());
