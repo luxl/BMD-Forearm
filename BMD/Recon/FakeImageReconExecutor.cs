@@ -1,4 +1,3 @@
-using System.Reflection;
 using BigGustave;
 using BMD.Scan;
 using BMDControlClient;
@@ -6,9 +5,9 @@ using DataModel;
 using DataModel.Types;
 using LinqToDB;
 using Microsoft.Extensions.FileProviders;
-using Microsoft.OpenApi.Extensions;
 using Parquet;
 using Storage;
+using System.Reflection;
 
 namespace BMD.Recon;
 
@@ -18,7 +17,7 @@ public record SliceInfo
     public int CurrentSliceCount { get; init; }
 }
 
-public class FakeImageReconExecutor: IReconExecutor
+public class FakeImageReconExecutor : IReconExecutor
 {
     private readonly IRawDataSaver _dataSaver;
     private readonly IServiceProvider _serviceProvider;
@@ -153,8 +152,8 @@ public class FakeImageReconExecutor: IReconExecutor
             _ => _rightFemurData
         };
         var highImage = GetReconImageFromData(templateData, total, current, scanContext);
-        
-        
+
+
         var tsiTemplateData = scanType switch
         {
             "LeftFemur" => _leftFemurTsiData,
@@ -171,8 +170,8 @@ public class FakeImageReconExecutor: IReconExecutor
             _ => _rightFemurTsiData
         };
         var lowImage = GetReconImageFromData(tsiTemplateData, total, current, scanContext);
-        
-        
+
+
         return new BmdAndCompositionImage
         {
             ScanId = Guid.Parse(scanContext.ScanParam.ScanId),
@@ -185,7 +184,7 @@ public class FakeImageReconExecutor: IReconExecutor
     {
         return MergeDoubleEnergyImage(pre, curr);
     }
-    
+
     private ReconImage MergeBmdImage(ReconImage pre, ReconImage curr)
     {
         var preAffine = pre.ImageMeta.Affine;
@@ -193,7 +192,7 @@ public class FakeImageReconExecutor: IReconExecutor
 
         var preShape = pre.ImageMeta.Shape;
         var currShape = curr.ImageMeta.Shape;
-        
+
         var newMeta = new IStorage.Image.ImageMeta(
             curr.ImageMeta.Image,
             currAffine with
@@ -242,7 +241,7 @@ public class FakeImageReconExecutor: IReconExecutor
         return (currReconId, newImg);
     }
 
-    private ReconImage GetReconImageFromData(((int, int), short[]) templateData, int total, int current, ScanContext scanContext )
+    private ReconImage GetReconImageFromData(((int, int), short[]) templateData, int total, int current, ScanContext scanContext)
     {
         var ((rowCount, colCount), grayImage) = templateData;
         Console.WriteLine($"row: {rowCount}, col: {colCount}");
@@ -251,8 +250,8 @@ public class FakeImageReconExecutor: IReconExecutor
         var begin = current * lineCount * colCount;
         var length = lineCount * colCount;
         var actualData = (new ReadOnlySpan<short>(grayImage)).Slice(begin, length).ToArray();
-        
-        
+
+
         var imageId = Guid.NewGuid();
         var shape = CalcShape(scanContext, imageId, colCount, lineCount);
         var affine = CalcAffine(scanContext, imageId);
@@ -275,7 +274,7 @@ public class FakeImageReconExecutor: IReconExecutor
         return reconImage;
     }
 
-    private ((int, int), short[])  GetImage(string path)
+    private ((int, int), short[]) GetImage(string path)
     {
         var stream = _embeddedFile.GetFileInfo(path).CreateReadStream();
         var png = Png.Open(stream);
@@ -338,11 +337,11 @@ public class FakeImageReconExecutor: IReconExecutor
         var shape = new ImageSchema.ImageShape
         {
             Id = imgId,
-            X = (ushort)x ,
+            X = (ushort)x,
             Y = 1,
             Z = (ushort)z
         };
-        
+
         return shape;
     }
 }
@@ -352,31 +351,34 @@ static class Rgb2Gray
     const double rY = 0.212655;
     const double gY = 0.715158;
     const double bY = 0.072187;
-    
+
     // Inverse of sRGB "gamma" function. (approx 2.2)
-    private static double inv_gam_sRGB(int ic) {
-        double c = ic/255.0;
-        if ( c <= 0.04045 )
-            return c/12.92;
-        else 
-            return Math.Pow(((c+0.055)/(1.055)),2.4);
+    private static double inv_gam_sRGB(int ic)
+    {
+        double c = ic / 255.0;
+        if (c <= 0.04045)
+            return c / 12.92;
+        else
+            return Math.Pow(((c + 0.055) / (1.055)), 2.4);
     }
 
-// sRGB "gamma" function (approx 2.2)
-    static short gam_sRGB(double v) {
-        if(v<=0.0031308)
+    // sRGB "gamma" function (approx 2.2)
+    static short gam_sRGB(double v)
+    {
+        if (v <= 0.0031308)
             v *= 12.92;
-        else 
-            v = 1.055*Math.Pow(v,1.0/2.4)-0.055;
-        return (short)(v*255+0.5);
+        else
+            v = 1.055 * Math.Pow(v, 1.0 / 2.4) - 0.055;
+        return (short)(v * 255 + 0.5);
     }
 
-// GRAY VALUE ("brightness")
-    private static short Gray(int r, int g, int b) {
+    // GRAY VALUE ("brightness")
+    private static short Gray(int r, int g, int b)
+    {
         return gam_sRGB(
-            rY*inv_gam_sRGB(r) +
-            gY*inv_gam_sRGB(g) +
-            bY*inv_gam_sRGB(b)
+            rY * inv_gam_sRGB(r) +
+            gY * inv_gam_sRGB(g) +
+            bY * inv_gam_sRGB(b)
         );
     }
 

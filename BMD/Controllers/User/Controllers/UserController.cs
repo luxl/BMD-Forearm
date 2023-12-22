@@ -16,7 +16,7 @@ public class UserController : ControllerBase
     private readonly UserManager<UserSchema.IdentityUser> _userManager;
 
     public UserController(
-        SignInManager<UserSchema.IdentityUser> signInManager, 
+        SignInManager<UserSchema.IdentityUser> signInManager,
         UserManager<UserSchema.IdentityUser> userManager,
         ActivationService activationService)
     {

@@ -7,7 +7,7 @@ namespace BMD.Cache
     {
         private readonly LRUCache<Guid, ReconImage> _doubleEnergyImageCache;
         public LRUCache<Guid, ReconImage> BmdImageCache => _doubleEnergyImageCache;
-        public ImageCacheService(IConfiguration config) 
+        public ImageCacheService(IConfiguration config)
         {
             var doubleEnergyImageCacheCapacity = config.GetSection("Cache").GetValue<int>("DoubleEnergyImageCacheCapacity");
 

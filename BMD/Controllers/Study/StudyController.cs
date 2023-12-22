@@ -222,13 +222,13 @@ public class StudyController : ControllerBase
             Response.StatusCode = 404;
             return null;
         }
-        
+
         // delete study if no scan is done
         var q = from studyProtocol in db.Protocol.StudyProtocols
-            join protocolScan in db.Scan.ProtocolScans on studyProtocol.ProtocolId equals protocolScan.ProtocolId
-            join scanResult in db.Scan.ScanResults on protocolScan.ScanId equals scanResult.Id
-            where studyProtocol.StudyId == id
-            select new { scanResult };
+                join protocolScan in db.Scan.ProtocolScans on studyProtocol.ProtocolId equals protocolScan.ProtocolId
+                join scanResult in db.Scan.ScanResults on protocolScan.ScanId equals scanResult.Id
+                where studyProtocol.StudyId == id
+                select new { scanResult };
         var scanResults = await q.ToArrayAsync(cancel);
         if (scanResults.Length == 0)
         {
@@ -248,7 +248,7 @@ public class StudyController : ControllerBase
                 throw;
             }
         }
-        
+
 
 
         var p = await study.GetStudyProcess(db, cancel);

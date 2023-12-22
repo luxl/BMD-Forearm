@@ -1,7 +1,7 @@
-using System.Reactive.Linq;
 using Grpc.Core;
 using Grpc.Net.Client;
 using Grpc.Net.Client.Configuration;
+using System.Reactive.Linq;
 
 namespace BMD.DeviceControl;
 using BMDControlClient;
@@ -18,7 +18,7 @@ public static class Extension
         }
 
         var logFactory = LoggerFactory.Create(x =>
-            x.AddConsole().AddFilter(l => l >=LogLevel.Error));
+            x.AddConsole().AddFilter(l => l >= LogLevel.Error));
 
         var grpcUri = new Uri(addr);
 
@@ -26,7 +26,7 @@ public static class Extension
         {
             options.MaxReceiveMessageSize = 16 * 1024 * 1024;
         });
-        
+
         var defaultMethodConfig = new MethodConfig
         {
             Names = { MethodName.Default },
@@ -39,17 +39,17 @@ public static class Extension
                 RetryableStatusCodes = { StatusCode.Unavailable }
             }
         };
-        
+
         var channel = GrpcChannel.ForAddress(grpcUri, new GrpcChannelOptions
         {
-            ServiceConfig = new ServiceConfig{MethodConfigs = { defaultMethodConfig }}
+            ServiceConfig = new ServiceConfig { MethodConfigs = { defaultMethodConfig } }
         });
         services.AddSingleton(new ScanArm.ScanArmClient(channel));
         services.AddSingleton(new ScanTable.ScanTableClient(channel));
         services.AddSingleton(new Scanning.ScanningClient(channel));
         services.AddSingleton(new Tube.TubeClient(channel));
         services.AddSingleton(new Status.StatusClient(channel));
-        
+
         // services.AddGrpcClient<ScanTable.ScanTableClient>(o => o.Address = grpcUri)
         //     .ConfigureChannel(o => 
         //         o.LoggerFactory = logFactory);

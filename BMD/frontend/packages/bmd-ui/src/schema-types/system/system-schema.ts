@@ -18,7 +18,8 @@ export const FunctionSchema = z.object({
     id: z.string().uuid(),
     ahaResult: z.boolean(),
     orthopedicHipEnhancementAnalysis: z.boolean(),
-    bodyCompositionImaging: z.boolean()
+    bodyCompositionImaging: z.boolean(),
+    raceDataset: z.string(),
   }),
   reportSetting: z.object({
     id: z.string().uuid(),

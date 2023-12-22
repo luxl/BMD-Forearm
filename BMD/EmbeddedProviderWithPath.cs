@@ -3,11 +3,11 @@ using Microsoft.Extensions.Primitives;
 
 namespace BMD;
 
-public class EmbeddedProviderWithPath: IFileProvider
+public class EmbeddedProviderWithPath : IFileProvider
 {
     private readonly EmbeddedFileProvider _embeddedFileProvider;
     private readonly string _entry;
-    
+
     public EmbeddedProviderWithPath(EmbeddedFileProvider embeddedFileProvider, string entry)
     {
         _embeddedFileProvider = embeddedFileProvider;
@@ -20,7 +20,7 @@ public class EmbeddedProviderWithPath: IFileProvider
     }
 
     public IFileInfo GetFileInfo(string subpath)
-    {        
+    {
         return _embeddedFileProvider.GetFileInfo(_entry + subpath);
     }
 

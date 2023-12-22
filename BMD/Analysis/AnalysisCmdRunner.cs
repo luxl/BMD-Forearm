@@ -1,7 +1,3 @@
-using System.Collections.Concurrent;
-using System.Diagnostics;
-using System.Reflection;
-using System.Runtime.InteropServices;
 using BMD.Analysis.AnalysisType;
 using BMD.CommonLib;
 using BMD.Recon;
@@ -10,6 +6,10 @@ using DataModel;
 using HQLCache;
 using LinqToDB;
 using Newtonsoft.Json;
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.InteropServices;
 
 namespace BMD.Analysis;
 
@@ -109,14 +109,14 @@ public class AnalysisCmdRunner
     private readonly ConcurrentDictionary<Guid, AysPatientInfo> _patientCache = new(); // key is patientId
     private readonly ConcurrentDictionary<Guid, AysScanInfo> _scanCache = new(); // key is scanId
     private readonly LRUCache<string, BmdTChartResult> _bmdTResultCache = new(20); // key is {patientId}-{scanType}
-    
+
     public AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<AnalysisCmdRunner> logger)
     {
         _serviceProvider = serviceProvider;
         _logger = logger;
     }
 
-    public async Task<ImageMaskAndRoi> CalcImageMaskAndRoi(BmdAndCompositionImage image, IImageRoi? preRoi, ImageMask? mask, Guid patientId, 
+    public async Task<ImageMaskAndRoi> CalcImageMaskAndRoi(BmdAndCompositionImage image, IImageRoi? preRoi, ImageMask? mask, Guid patientId,
         Guid studyId, Guid scanId, Guid aysId, bool hasMask = true)
     {
         var workDir = _createAysWorkDir(aysId);
@@ -125,12 +125,13 @@ public class AnalysisCmdRunner
         var maskInputPath = await WriteImageMaskData(mask, workDir);
         var configPath = _generateNewConfigPath(workDir, "roi-config.json");
         var roiResultPath = _generateNewResultPath(workDir, "roi-out.json");
-        var maskResultPath = hasMask switch { 
-            true => _generateNewResultPath(workDir, "mask-out.bin"), 
+        var maskResultPath = hasMask switch
+        {
+            true => _generateNewResultPath(workDir, "mask-out.bin"),
             false => null
         };
 
-        var config = await _getRoiCalcConfig(image, patientId, studyId, scanId, preRoi, mask,bmdInputPath, compositionInputPath, roiResultPath, maskInputPath,maskResultPath);
+        var config = await _getRoiCalcConfig(image, patientId, studyId, scanId, preRoi, mask, bmdInputPath, compositionInputPath, roiResultPath, maskInputPath, maskResultPath);
         var execResult = await _doRoiCalc(config, configPath);
         if (!execResult.IsSucceed())
         {
@@ -138,11 +139,11 @@ public class AnalysisCmdRunner
         }
 
         var roiResult = await _readResultJson<IImageRoi>(roiResultPath);
-        if(!hasMask)
+        if (!hasMask)
         {
             return new ImageMaskAndRoi { ImageRoi = roiResult, ImageMask = null };
         }
-        
+
         var maskData = await _readResultBin(maskResultPath);
         var maskResult = new ImageMask
         {
@@ -157,8 +158,8 @@ public class AnalysisCmdRunner
             ImageRoi = roiResult
         };
     }
-    
-    public async Task<IAnalysisResult> CalcParams(BmdAndCompositionImage image, IImageRoi preRoi, ImageMask? mask, Guid patientId, Guid studyId, 
+
+    public async Task<IAnalysisResult> CalcParams(BmdAndCompositionImage image, IImageRoi preRoi, ImageMask? mask, Guid patientId, Guid studyId,
         Guid scanId, Guid aysId)
     {
         var workDir = _createAysWorkDir(aysId);
@@ -177,7 +178,7 @@ public class AnalysisCmdRunner
         }
 
         var roiResult = await _readResultJson<IAnalysisResult>(paramResultPath);
-        
+
         // read bmd-t from cache first, if not found, do the calculation
         var (_, scanInfo) = await _getPatientScanInfo(patientId, studyId, scanId);
         // not all scan has bmd-t chart, if no, then skip calc
@@ -190,13 +191,13 @@ public class AnalysisCmdRunner
         {
             return roiResult;
         }
-        
+
         var cacheResult = _bmdTResultCache.Get($"{patientId}-{scanInfo.Type}");
         if (cacheResult.IsSome())
         {
             return _addBmdTResult(cacheResult.Value, roiResult);
         }
-        
+
         // cache it after calc done for the same patient
         try
         {
@@ -214,27 +215,27 @@ public class AnalysisCmdRunner
     {
         return rr switch
         {
-            AtypicalFemurFractureAysResult r => r with{BmdTChartResult = result},
-            BiFemurAysResult r => r with{BmdTChartResult = result},
-            ForearmAysResult r => r with{BmdTChartResult = result},
-            FullBodyAysResult r => r with{BmdTChartResult = result},
-            HandAysResult r => r with{BmdTChartResult = result},
-            KidAysResult r => r with{BmdTChartResult = result},
-            LateralSpineAysResult r => r with{BmdTChartResult = result},
-            LeftFemurAysResult r => r with{BmdTChartResult = result},
-            OrthopedicHipAysResult r => r with{BmdTChartResult = result},
-            OrthopedicKneeAysResult r => r with{BmdTChartResult = result},
-            OrthostaticSpineAysResult r => r with{BmdTChartResult = result},
-            RightFemurAysResult r => r with{BmdTChartResult = result},
-            SmallAnimalAysResult r => r with{BmdTChartResult = result},
+            AtypicalFemurFractureAysResult r => r with { BmdTChartResult = result },
+            BiFemurAysResult r => r with { BmdTChartResult = result },
+            ForearmAysResult r => r with { BmdTChartResult = result },
+            FullBodyAysResult r => r with { BmdTChartResult = result },
+            HandAysResult r => r with { BmdTChartResult = result },
+            KidAysResult r => r with { BmdTChartResult = result },
+            LateralSpineAysResult r => r with { BmdTChartResult = result },
+            LeftFemurAysResult r => r with { BmdTChartResult = result },
+            OrthopedicHipAysResult r => r with { BmdTChartResult = result },
+            OrthopedicKneeAysResult r => r with { BmdTChartResult = result },
+            OrthostaticSpineAysResult r => r with { BmdTChartResult = result },
+            RightFemurAysResult r => r with { BmdTChartResult = result },
+            SmallAnimalAysResult r => r with { BmdTChartResult = result },
             _ => throw new NotImplementedException("unable to add BMD-T data to result, unknown result type")
         };
     }
 
-    private async Task<BmdTChartResult> _calcBmdTChartResult(Guid patientId, Guid studyId, Guid scanId, Guid aysId, 
+    private async Task<BmdTChartResult> _calcBmdTChartResult(Guid patientId, Guid studyId, Guid scanId, Guid aysId,
         string[]? searchKey = null, int[]? TValue = null)
     {
-        var innerSearchKey = searchKey switch { null => new [] { "Age" }, _ => searchKey };
+        var innerSearchKey = searchKey switch { null => new[] { "Age" }, _ => searchKey };
         var innerTValue = TValue switch { null => Enumerable.Range(-5, 7).ToArray(), _ => TValue };
         var workDir = _createAysWorkDir(aysId);
         var bmdTResultPath = _generateNewResultPath(workDir, "BMD-T.json");
@@ -249,7 +250,7 @@ public class AnalysisCmdRunner
             Tvalue = innerTValue,
             Result = bmdTResultPath
         };
-        
+
         // write config file and start calc process
         var configPath = _generateNewConfigPath(workDir, "bmd-t-config.json");
         await using (var stream = File.Open(configPath, FileMode.Create))
@@ -286,7 +287,7 @@ public class AnalysisCmdRunner
         var x = new ReadOnlyMemory<byte>(outStream.ToArray());
         return MemoryMarshal.Cast<byte, short>(x.Span).ToArray();
     }
-    
+
     private async Task<T> _readResultJson<T>(string resultPath)
     {
         await using var stream = File.OpenRead(resultPath);
@@ -301,7 +302,7 @@ public class AnalysisCmdRunner
         return r;
     }
 
-    private async Task<ProcessExitResult> _startAndWaitProcessExit( string processPath, string args)
+    private async Task<ProcessExitResult> _startAndWaitProcessExit(string processPath, string args)
     {
         var workDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         var process = new ProcessStartInfo(processPath)
@@ -323,7 +324,7 @@ public class AnalysisCmdRunner
             OutputMessage = errMsg
         };
     }
-    
+
     private async Task<ProcessExitResult> _doRoiCalc(RoiCalcConfig config, string configPath)
     {
         // write config to file
@@ -341,7 +342,7 @@ public class AnalysisCmdRunner
         }
 
         await Task.Delay(10);
-        
+
         // create process args
         var args = $"calc-roi {configPath}";
         var processPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmd-ays.exe" : "bmd-ays";
@@ -365,7 +366,7 @@ public class AnalysisCmdRunner
         }
 
         await Task.Delay(10);
-        
+
         // create process args
         var args = $"calc-param {configPath}";
         var processPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmd-ays.exe" : "bmd-ays";
@@ -377,7 +378,7 @@ public class AnalysisCmdRunner
         return new AysImage(image.ImageMeta.Image.Id.ToString(), path, image.ImageMeta.Image.DataType,
             new ImageShape(image.ImageMeta.Shape.X, image.ImageMeta.Shape.Z));
     }
-    private async Task<RoiCalcConfig> _getRoiCalcConfig(BmdAndCompositionImage images, Guid patientId, Guid studyId, Guid scanId, IImageRoi? preRoi, 
+    private async Task<RoiCalcConfig> _getRoiCalcConfig(BmdAndCompositionImage images, Guid patientId, Guid studyId, Guid scanId, IImageRoi? preRoi,
         ImageMask? mask, string imageInputPath, string compositionInputPath, string roiResultPath, string? maskInputPath, string? maskResultPath)
     {
         var (patient, scanInfo) = await _getPatientScanInfo(patientId, studyId, scanId);
@@ -388,7 +389,7 @@ public class AnalysisCmdRunner
             ImageBMD = _getAysImage(images.BmdImage, imageInputPath),
             ImageTSU = _getAysImage(images.CompositionImage, compositionInputPath),
             Roi = preRoi,
-            MaskPath = mask switch{null => null, _ => new AysMask(mask.MaskId.ToString(), maskInputPath??"")},
+            MaskPath = mask switch { null => null, _ => new AysMask(mask.MaskId.ToString(), maskInputPath ?? "") },
             Result = new RoiResult
             {
                 RoiPath = roiResultPath,
@@ -409,7 +410,7 @@ public class AnalysisCmdRunner
             ImageBMD = _getAysImage(images.BmdImage, imageInputPath),
             ImageTSU = _getAysImage(images.CompositionImage, compositionInputPath),
             Roi = preRoi,
-            MaskPath = (maskInputPath is null) switch { true => null, false => new AysMask(Guid.Empty.ToString(), maskInputPath)},
+            MaskPath = (maskInputPath is null) switch { true => null, false => new AysMask(Guid.Empty.ToString(), maskInputPath) },
             Result = new ParamResult
             {
                 ParamPath = paramResultPath
@@ -424,7 +425,7 @@ public class AnalysisCmdRunner
         {
             return (patientInfo, scanInfo);
         }
-        
+
         // query database if not found
         using var scope = _serviceProvider.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
@@ -432,7 +433,7 @@ public class AnalysisCmdRunner
         var patient = await db.Patient.Patients.SingleAsync(p => p.Id == patientId);
         var study = await db.Study.Studies.SingleAsync(s => s.Id == studyId);
         var scan = await db.Scan.Scans.SingleAsync(s => s.Id == scanId);
-        
+
         var age = _getPatientAge(patient.Birthday.DateTime, study.CreatedAt.DateTime);
         patientInfo = new AysPatientInfo
         {

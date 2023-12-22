@@ -1,8 +1,6 @@
 ﻿using BMD.Controllers.Scan;
 using DataModel;
-using HQLHttpLibrary;
 using LinqToDB;
-using Newtonsoft.Json;
 
 namespace BMD.Controllers.Study
 {
@@ -56,17 +54,17 @@ namespace BMD.Controllers.Study
                 from scanAnalisis in saList.DefaultIfEmpty()
                 join ar_ in db.Analysis.AnalysisResults on scanAnalisis.AnalysisId equals ar_.Id into arList
 
-                select new 
-                { 
-                    study, 
-                    ProtocolId = protocol.Id, 
-                    ProtocolName = protocol.Name, 
-                    ScanId = scan.Id, 
-                    ScanName = scan.Name, 
-                    scan.ScanType , 
-                    scanResult, 
-                    resultEnergyImage, 
-                    isAnalysed = arList.Any() 
+                select new
+                {
+                    study,
+                    ProtocolId = protocol.Id,
+                    ProtocolName = protocol.Name,
+                    ScanId = scan.Id,
+                    ScanName = scan.Name,
+                    scan.ScanType,
+                    scanResult,
+                    resultEnergyImage,
+                    isAnalysed = arList.Any()
                 };
 
             var result =
@@ -83,9 +81,9 @@ namespace BMD.Controllers.Study
                         .ToHttpStudy(
                             nullableStudyProtocolGroup.Aggregate(
                                 Array.Empty<HttpProtocolScan>().AsEnumerable(),
-                                (prev,curr) =>
+                                (prev, curr) =>
                                 {
-                                    if(curr.First()?.ProtocolId == Guid.Empty)
+                                    if (curr.First()?.ProtocolId == Guid.Empty)
                                     {
                                         return prev;
                                     }
@@ -100,7 +98,8 @@ namespace BMD.Controllers.Study
                                                 Type = curr.ScanType,
                                                 Result = curr.scanResult?.ToHttpScanResult(curr.resultEnergyImage)
                                             }));
-                                    var protocolScan = new HttpProtocolScan {
+                                    var protocolScan = new HttpProtocolScan
+                                    {
                                         ProtocolId = curr.First().ProtocolId,
                                         ProtocolName = curr.First().ProtocolName,
                                         Scans = scans?.ToArray()

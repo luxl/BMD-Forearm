@@ -85,55 +85,86 @@ export const PositionAssistance: FC<{}> = () => {
     })
     .otherwise(() => A.makeEmpty<ScanQueueItem>())
 
-  const scanCounts = useMemo(
-    () => new Array<number>(scanItems.length).fill(0),
-    [scanItems.length],
-  )
-  const locatingState = useCallback(
-    (id: string) =>
-      match([scanStatus[id]])
-        .with(["locating"], (): LocatingState => "locating")
-        .with(["relocating"], (): LocatingState => "relocating")
-        .otherwise((): LocatingState => "others"),
-    [scanStatus],
-  )
-  const isShowPositionAssistance = useCallback(
-    (id: string) =>
-      match([scanStatus[id]])
-        .with(["locating"], ["relocating"], (x) => {
-          return true
-        })
-        .otherwise(() => false),
-    [scanStatus],
-  )
+  // const scanCounts = useMemo(
+  //   () => new Array<number>(scanItems.length).fill(0),
+  //   [scanItems.length],
+  // )
+  // const locatingState = useCallback(
+  //   (id: string) =>
+  //     match([scanStatus[id]])
+  //       .with(["locating"], (): LocatingState => "locating")
+  //       .with(["relocating"], (): LocatingState => "relocating")
+  //       .otherwise((): LocatingState => "others"),
+  //   [scanStatus],
+  // )
+  // const isShowPositionAssistance = useCallback(
+  //   (id: string) =>
+  //     match([scanStatus[id]])
+  //       .with(["locating"], ["relocating"], (x) => {
+  //         return true
+  //       })
+  //       .otherwise(() => false),
+  //   [scanStatus],
+  // )
+  // return (
+  //   <>
+  //     {scanCounts.map((v, i) => {
+  //       return (
+  //         <div
+  //           key={i}
+  //           className={scanItems[i]!.scanId === selectedScanId ? "" : "hidden"}
+  //         >
+  //           {isShowPositionAssistance(scanItems[i]!.scanId) ? (
+  //             <PositionAssistanceItem
+  //               locatingState={locatingState(scanItems[i]!.scanId)}
+  //               type={scanItems[i]!.type}
+  //               scanItem={scanItems[i]!}
+  //             />
+  //           ) : (
+  //             <CurrentImage
+  //               type={scanItems[i]!.type}
+  //               scanItem={scanItems[i]!}
+  //             />
+  //           )}
+  //         </div>
+  //       )
+  //     })}
+  //     {scanItems.length === 0 ? (
+  //       <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+  //     ) : (
+  //       <></>
+  //     )}
+  //   </>
+  // )
+
   return (
     <>
-      {scanCounts.map((v, i) => {
+      {scanItems.map((v, i) => {
+        if (!scanItems) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        const isShowPositionAssistance = match([scanStatus[v.scanId]])
+          .with(["locating"], ["relocating"], (x) => {
+            return true
+          })
+          .otherwise(() => false)
+
+        const locatingState: LocatingState = match([scanStatus[v.scanId]])
+          .with(["locating"], (): LocatingState => "locating")
+          .with(["relocating"], (): LocatingState => "relocating")
+          .otherwise((): LocatingState => "others")
         return (
-          <div
-            key={i}
-            className={scanItems[i]!.scanId === selectedScanId ? "" : "hidden"}
-          >
-            {isShowPositionAssistance(scanItems[i]!.scanId) ? (
+          <div key={i} className={v.scanId === selectedScanId ? "" : "hidden"}>
+            {isShowPositionAssistance ? (
               <PositionAssistanceItem
-                locatingState={locatingState(scanItems[i]!.scanId)}
-                type={scanItems[i]!.type}
-                scanItem={scanItems[i]!}
+                locatingState={locatingState}
+                type={v.type}
+                scanItem={v}
               />
             ) : (
-              <CurrentImage
-                type={scanItems[i]!.type}
-                scanItem={scanItems[i]!}
-              />
+              <CurrentImage type={v.type} scanItem={v} />
             )}
           </div>
         )
       })}
-      {scanItems.length === 0 ? (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-      ) : (
-        <></>
-      )}
     </>
   )
 }

@@ -1,14 +1,11 @@
-using System.Reactive.Linq;
-using System.Runtime.CompilerServices;
-using System.Threading.Channels;
 using BMD.DeviceControl;
 using BMDControlClient;
-using Google.Protobuf.WellKnownTypes;
 using Microsoft.AspNetCore.SignalR;
+using System.Runtime.CompilerServices;
 
 namespace BMD.SignalRHub;
 
-public class DeviceStatusStreamHub:Hub
+public class DeviceStatusStreamHub : Hub
 {
     private readonly FullBodyDeviceControl _device;
 

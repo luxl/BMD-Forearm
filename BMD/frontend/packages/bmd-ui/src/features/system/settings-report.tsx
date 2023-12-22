@@ -11,7 +11,7 @@ export const SettingsReport: FC<{}> = () => {
   return (
     <div className={style.report}>
       <div className={csn(style.header, "flex a-center")}>
-        <div className={style.title}>检查项目配置</div>
+        <div className={style.title}>报告设置</div>
       </div>
       <div className={csn(style.path, "flex a-center")}>
         <Input

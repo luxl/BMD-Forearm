@@ -40,7 +40,7 @@ public record OrthopedicKneeRoi : IImageRoi
 /// <summary>
 /// 矫形膝分析
 /// </summary>
-public class OrthopedicKneeAnalysis: IAnalysis
+public class OrthopedicKneeAnalysis : IAnalysis
 {
     private readonly AnalysisCmdRunner _analyzer;
     private readonly ILogger<OrthopedicKneeAnalysis> _logger;
@@ -50,7 +50,7 @@ public class OrthopedicKneeAnalysis: IAnalysis
         _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
         _logger = serviceProvider.GetRequiredService<ILogger<OrthopedicKneeAnalysis>>();
     }
-    
+
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
         _logger.LogInformation("roi ays start");

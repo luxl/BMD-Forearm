@@ -1,13 +1,12 @@
-using System.Diagnostics;
-using System.Reflection;
-using System.Runtime.InteropServices;
 using BMD.Scan;
 using BMDControlClient;
 using DataModel;
-using DataModel.Types;
 using Newtonsoft.Json;
 using Parquet;
 using Storage;
+using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.InteropServices;
 
 namespace BMD.Recon;
 
@@ -110,14 +109,14 @@ public class ReconExecutor(
                 await dataSaver.SaveOneRowRawData(rowData, writer);
             }
         }
-        
+
         // create a work folder for recon
         var workDir = Utils.GenerateReconWorkDir(reconId);
         if (!Directory.Exists(workDir))
         {
             Directory.CreateDirectory(workDir);
         }
-        
+
         // generate config for recon
         var bmdImgId = Guid.NewGuid();
         var tsuImgId = Guid.NewGuid();
@@ -126,7 +125,7 @@ public class ReconExecutor(
         var tsuImgPath = Path.Join(workDir, $"tsu-img-{tsuImgId}");
         var config = _generateReconConfig(reconId, scanContext, rawDataPath, metaPath, bmdImgPath, tsuImgPath);
         var configPath = Path.Join(workDir, "recon-config.json");
-        
+
         // call recon program, handling recon exception
         var reconResult = await _doRecon(workDir, config, configPath);
         if (!reconResult.IsSucceed())
@@ -161,7 +160,7 @@ public class ReconExecutor(
     private async Task<ProcessExitResult> _doRecon(string workDir, ReconConfig config, string configPath)
     {
         await _writeConfig(config, configPath);
-        
+
         var args = $"{configPath}";
         var processPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmdRecon.exe" : "bmdRecon";
         return await _startAndWaitProcessExit(workDir, processPath, args);
@@ -220,7 +219,7 @@ public class ReconExecutor(
         serializer.Serialize(writer, config);
         await writer.FlushAsync();
     }
-    
+
     private record ProcessExitResult
     {
         public int Code { get; init; }
@@ -255,23 +254,23 @@ public class ReconExecutor(
         };
     }
 
-    private async Task<ReconImage> _readReconImage(string imgPath, ReconResultMeta resultMeta,Guid imgId, ScanContext scanContext, bool isBmdImg)
+    private async Task<ReconImage> _readReconImage(string imgPath, ReconResultMeta resultMeta, Guid imgId, ScanContext scanContext, bool isBmdImg)
     {
         var imageData = await _readResultBin(imgPath);
-        
+
         // generate IStorage.Image.ImageMeta
         var meta = new IStorage.Image.ImageMeta(new ImageSchema.Image
-            {
-                Id = imgId,
-                DataType = resultMeta.Meta.Type
-            },
+        {
+            Id = imgId,
+            DataType = resultMeta.Meta.Type
+        },
             _calcAffine(scanContext, imgId, resultMeta.Meta), new ImageSchema.ImageShape
             {
                 Id = imgId,
                 X = (ushort)resultMeta.Meta.Shape.X,
                 Y = 1,
                 Z = (ushort)resultMeta.Meta.Shape.Y
-            }, 
+            },
             new ImageSchema.ImageScale
             {
                 Id = imgId,
@@ -311,14 +310,14 @@ public class ReconExecutor(
         affine.M11 = innerMeta.Shape.X * innerMeta.PixelSize.X;
         affine.M22 = 1;
         affine.M33 = innerMeta.Shape.Y * innerMeta.PixelSize.Y;
-        
+
         affine.M14 = (float)(scanContext.RowScanResult.ArmStartPos + scanContext.RowScanResult.ArmEndPos) / 2;
         affine.M24 = 800;
         affine.M34 = (float)(affine.M33 / 2.0);
 
         return affine;
     }
-    
+
     private async Task<short[]> _readResultBin(string binPath)
     {
         await using var stream = File.OpenRead(binPath);
@@ -328,7 +327,7 @@ public class ReconExecutor(
         var x = new ReadOnlyMemory<byte>(outStream.ToArray());
         return MemoryMarshal.Cast<byte, short>(x.Span).ToArray();
     }
-    
+
     private async Task<T> _readJson<T>(string resultPath)
     {
         await using var stream = File.OpenRead(resultPath);
