@@ -938,9 +938,9 @@ const BonesSetting = ({
             min={1}
             max={50}
             step={1}
-            value={brushSize * 2 - 1}
+            value={brushSize}
             onChange={(x) => {
-              setBrushSize((b) => (x + 1) * 0.5)
+              setBrushSize((_) => x)
             }}
           />
           <Button className={style.btn}>默认值</Button>
