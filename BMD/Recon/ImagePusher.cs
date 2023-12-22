@@ -18,7 +18,7 @@ public class ImagePusher
     private readonly IConfiguration _config;
     private readonly ImageCacheService _imageCache;
 
-    public ImagePusher(IReconFlow reconService, IPushImage notificator, ILogger<ImagePusher> logger, IServiceProvider serviceProvider, IConfiguration config, ImageCacheService imageCache)
+    public ImagePusher(IReconFlow reconService, IPushImage notificator, ILogger<ImagePusher> logger, IServiceProvider serviceProvider, IConfiguration config, ImageCacheService imageCache, IWebHostEnvironment hostEnvironment)
     {
         _reconService = reconService;
         _notificator = notificator;
@@ -27,16 +27,17 @@ public class ImagePusher
         _config = config;
         _imageCache = imageCache;
 
-        async void OnImage(BmdAndCompositionImage img)
+        async void OnImage((Guid, BmdAndCompositionImage) imgTuple)
         {
-            await _notificator.PushImage(img);
+            await _notificator.PushImage(imgTuple.Item2);
         }
         
         _reconService.AccumulatedBmdImageStream().Subscribe(OnImage);
         
         // save image when recon done
-        _reconService.BmdImageStream().Subscribe(async img =>
+        _reconService.BmdImageStream().Subscribe(async imgTuple =>
             {
+                var (reconId, img) = imgTuple;
                 using var scope = _serviceProvider.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
 
@@ -46,6 +47,19 @@ public class ImagePusher
 
                 // save to db 
                 await UploadDoubleEnergyImage(db, _config, img);
+                
+                // clean tmp recon dir, in production mode
+                if (!hostEnvironment.IsProduction()) return;
+                var reconDir = Utils.GenerateReconWorkDir(reconId);
+                try
+                {
+                    _logger.LogInformation("clean recon dir");
+                    Directory.Delete(reconDir, true);
+                }
+                catch (Exception e)
+                {
+                    _logger.LogError("clean recon dir({}) failed: {}", reconDir, e.Message);
+                }
             }, 
             e =>
             {
