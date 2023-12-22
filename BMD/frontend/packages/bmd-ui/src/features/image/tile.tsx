@@ -1347,7 +1347,7 @@ export const TileComponent = ({
               [],
               gl.TRIANGLES,
             ]
-            if (m.model.tag === "point" && !m.isHiden) {
+            if (m.model.tag === "point" && !m.model.isEmpty && !m.isHiden) {
               const x = pointToIndices(
                 m.model.position,
                 m.model.xRadiusRange.end,

@@ -6,6 +6,7 @@ export class Point {
   readonly tag = "point"
   constructor(
     public readonly position: vec2,
+    public readonly isEmpty: boolean = true,
     public readonly xRadiusRange: { start: number; end: number } = {
       start: 0,
       end: generalPointSize,
