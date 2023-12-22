@@ -129,7 +129,7 @@ export const RoiTools: FC<{
 
   useEffect(() => {
     return () => {
-      setBrushSize(13)
+      setBrushSize(25)
     }
   }, [])
 
