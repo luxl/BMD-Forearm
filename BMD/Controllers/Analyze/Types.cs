@@ -93,7 +93,7 @@ namespace BMD.Controllers.Analyze
             };
         }
 
-        public static async Task<HttpScanAnalyzeResult[]> GetHttpStudyAnalyzeResults(this ITable<StudySchema.Study> studyTable, Guid studyId, BmdDb db, CancellationToken cancel)
+        public static async Task<HttpScanAnalyzeResult[]> GetHttpStudyAnalyzeResults(this ITable<StudySchema.Study> _, Guid studyId, BmdDb db, CancellationToken cancel)
         {
             var result = await (
                 from study in db.Study.Studies
@@ -113,7 +113,7 @@ namespace BMD.Controllers.Analyze
             return result;
         }
 
-        public static HttpAnalyzeProcess ToHttpAnalyzeProcess(this ProcessSchema.AnalysisProcess analyzeProcess, ProcessSchema.Process process)
+        public static HttpAnalyzeProcess ToHttpAnalyzeProcess(this ProcessSchema.AnalysisProcess _, ProcessSchema.Process process)
             => new HttpAnalyzeProcess
             {
                 CreatedAt = process.CreatedAt,

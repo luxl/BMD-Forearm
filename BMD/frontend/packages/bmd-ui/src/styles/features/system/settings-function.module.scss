@@ -322,3 +322,21 @@
     }
   }
 }
+.analysis {
+  .list {
+    margin-bottom: 3.2rem;
+    &:last-child {
+      margin-bottom: 0;
+      .checkbox {
+        & > label {
+          margin-bottom: 0;
+        }
+      }
+    }
+  }
+  .theme {
+    font-size: 1.4rem;
+    margin-bottom: 1.6rem;
+    color: rgba(0, 0, 0, 0.6);
+  }
+}

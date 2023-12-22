@@ -16,15 +16,8 @@ namespace BMD.Controllers.Analyze;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AnalyzeController : ControllerBase
+public class AnalyzeController(BmdDb db) : ControllerBase
 {
-    private readonly BmdDb db;
-
-    public AnalyzeController(BmdDb db)
-    {
-        this.db = db;
-    }
-
     [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpAnalyze))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(void))]
@@ -46,12 +39,10 @@ public class AnalyzeController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(DbPage<HttpAnalyze[]>))]
     public async Task<IActionResult> Filter(CancellationToken cancel)
     {
-        using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
-        {
-            var listToFilter = db.Analysis.Analyses.GetHttpAnalyze(db);
+        using StreamReader reader = new(Request.Body, Encoding.UTF8);
+        var listToFilter = db.Analysis.Analyses.GetHttpAnalyze(db);
 
-            return await ControllerTool.FilterMethod(reader, listToFilter, null, cancel);
-        }
+        return await ControllerTool.FilterMethod(reader, listToFilter, null, cancel);
     }
 
     //TODO
