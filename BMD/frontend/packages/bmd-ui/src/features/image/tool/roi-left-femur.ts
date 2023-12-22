@@ -462,7 +462,7 @@ export class RoiLeftFemur extends Entity2d {
         ...moveModels.map((m) => ({ ...m, zone: "none" })),
       ])
       .with("shown", () => [...shownModels])
-      .exhaustive()
+      .otherwise(() => [...rotateModels, ...moveModels])
   }
 
   setOptions(o: Partial<RoiLeftFemur>) {

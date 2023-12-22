@@ -30,7 +30,7 @@ impl ToString for MachineState {
             MachineState::SelfChecking => "self_checking".to_string(),
             MachineState::Fatal(e) => format!("fatal: {}", e).to_string(),
             MachineState::Normal => "normal".to_string(),
-            MachineState::EmergencyStop => "emergency_stop".to_string()
+            MachineState::EmergencyStop => "emergency_stop".to_string(),
         }
     }
 }
@@ -252,49 +252,51 @@ impl SelfCheck {
         }
 
         // do auto-reset, wait for reset ok event; also need to listen related events in case error occurs during the process
-        log::info!("\twait motor auto reset...");
-        cmd_tx.motor_auto_reset(direction).await?;
-        let x_reset_done = event.get_x_reset_done_event().map(|e| ());
-        let y_reset_done = event.get_y_reset_done_event().map(|e| ());
-        let mut ok_event = x_reset_done.merge(y_reset_done);
-
-        let mut emergency_stop = event.emergency_stop_event();
-        let mut x_torque_too_high = event.get_x_torque_too_high_event();
-        let mut y_torque_too_high = event.get_y_torque_too_high_event();
-        let mut x_disconnect = event.get_x_disconnect_event();
-        let mut y_disconnect = event.get_y_disconnect_event();
-        let mut x_fault = event.get_x_fault_event();
-        let mut y_fault = event.get_y_fault_event();
-
-        tokio::select! {
-            _ = ok_event.next() => {
-                log::info!("\tmotor reset done");
-            },
-            _ = emergency_stop.next() => {
-                return Err(RpConnError{code: -401, msg: "emergency stop during auto reset".to_string()});
-            },
-            _ = x_torque_too_high.next() => {
-                return Err(RpConnError{code: -401, msg: "x torque too high during auto reset".to_string()});
-            },
-            _ = y_torque_too_high.next() => {
-                return Err(RpConnError{code: -401, msg: "y torque too high during auto reset".to_string()});
-            },
-            _ = x_disconnect.next() => {
-                return Err(RpConnError{code: -401, msg: "x motor disconnected during auto reset".to_string()});
-            },
-            _ = y_disconnect.next() => {
-                return Err(RpConnError{code: -401, msg: "y motor disconnected during auto reset".to_string()});
-            },
-            _ = x_fault.next() => {
-                return Err(RpConnError{code: -401, msg: "x motor fault during auto reset".to_string()});
-            },
-            _ = y_fault.next() => {
-                return Err(RpConnError{code: -401, msg: "y motor fault during auto reset".to_string()});
-            },
-            _ = time::sleep(Duration::from_secs(120)) => {
-                return Err(RpConnError{code: -401, msg: "motor auto reset timeout".to_string()});
-            }
-        }
+        // todo: do not auto reset during debug
+        log::warn!("\tdo not auto reset during debug, do not do this in production");
+        // log::info!("\twait motor auto reset...");
+        // cmd_tx.motor_auto_reset(direction).await?;
+        // let x_reset_done = event.get_x_reset_done_event().map(|e| ());
+        // let y_reset_done = event.get_y_reset_done_event().map(|e| ());
+        // let mut ok_event = x_reset_done.merge(y_reset_done);
+        //
+        // let mut emergency_stop = event.emergency_stop_event();
+        // let mut x_torque_too_high = event.get_x_torque_too_high_event();
+        // let mut y_torque_too_high = event.get_y_torque_too_high_event();
+        // let mut x_disconnect = event.get_x_disconnect_event();
+        // let mut y_disconnect = event.get_y_disconnect_event();
+        // let mut x_fault = event.get_x_fault_event();
+        // let mut y_fault = event.get_y_fault_event();
+        //
+        // tokio::select! {
+        //     _ = ok_event.next() => {
+        //         log::info!("\tmotor reset done");
+        //     },
+        //     _ = emergency_stop.next() => {
+        //         return Err(RpConnError{code: -401, msg: "emergency stop during auto reset".to_string()});
+        //     },
+        //     _ = x_torque_too_high.next() => {
+        //         return Err(RpConnError{code: -401, msg: "x torque too high during auto reset".to_string()});
+        //     },
+        //     _ = y_torque_too_high.next() => {
+        //         return Err(RpConnError{code: -401, msg: "y torque too high during auto reset".to_string()});
+        //     },
+        //     _ = x_disconnect.next() => {
+        //         return Err(RpConnError{code: -401, msg: "x motor disconnected during auto reset".to_string()});
+        //     },
+        //     _ = y_disconnect.next() => {
+        //         return Err(RpConnError{code: -401, msg: "y motor disconnected during auto reset".to_string()});
+        //     },
+        //     _ = x_fault.next() => {
+        //         return Err(RpConnError{code: -401, msg: "x motor fault during auto reset".to_string()});
+        //     },
+        //     _ = y_fault.next() => {
+        //         return Err(RpConnError{code: -401, msg: "y motor fault during auto reset".to_string()});
+        //     },
+        //     _ = time::sleep(Duration::from_secs(120)) => {
+        //         return Err(RpConnError{code: -401, msg: "motor auto reset timeout".to_string()});
+        //     }
+        // }
 
         Ok(())
     }

@@ -155,7 +155,7 @@ export class RoiOrthopedicKnee extends Entity2d {
         ...rotateModels.map((m) => ({ ...m, zone: "none" })),
         ...moveModels.map((m) => ({ ...m, zone: "none" })),
       ])
-      .exhaustive()
+      .otherwise(() => [...rotateModels, ...moveModels])
   }
 
   setOptions(o: Partial<RoiOrthopedicKnee>) {

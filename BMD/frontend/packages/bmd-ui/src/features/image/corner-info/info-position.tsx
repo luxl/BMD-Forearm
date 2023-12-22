@@ -1,5 +1,5 @@
-import { css, cx } from "emotion";
-import { useCallback, useMemo, useState } from "react";
+import { css, cx } from "emotion"
+import { useCallback, useMemo, useState } from "react"
 import {
   display,
   displayHidden,
@@ -13,9 +13,9 @@ import {
   isWidthAndLevel,
   simplifyWidthAndLevel,
   widthFromInfo,
-} from "./window-corner-info";
-import styles from "@styles/features/corner-info/corner-info.module.scss";
-import csn from "classnames";
+} from "./window-corner-info"
+import styles from "@styles/features/corner-info/corner-info.module.scss"
+import csn from "classnames"
 
 export enum InfoPositon {
   topLeft = "topLeft",
@@ -30,38 +30,38 @@ export enum InfoPositon {
   top = "top",
 }
 export interface InfoText {
-  text: string;
-  color: string;
+  text: string
+  color: string
 }
 export interface Infos {
   //   info: Info | string[];
-  info: (InfoText | InfoText[])[];
-  position: InfoPositon;
-  display: boolean;
+  info: (InfoText | InfoText[])[]
+  position: InfoPositon
+  display: boolean
 }
 
 const infoPositionToStyle = (position: InfoPositon) => {
   switch (position) {
     case InfoPositon.topLeft:
-      return styles.topLeft;
+      return styles.topLeft
     case InfoPositon.topRight:
-      return styles.topRight;
+      return styles.topRight
     case InfoPositon.bottomLeft:
-      return styles.bottomLeft;
+      return styles.bottomLeft
     case InfoPositon.bottomRight:
-      return styles.bottomRight;
+      return styles.bottomRight
     case InfoPositon.bottom:
-      return styles.bottom;
+      return styles.bottom
     case InfoPositon.top:
-      return styles.top;
+      return styles.top
     case InfoPositon.right:
-      return styles.right;
+      return styles.right
     case InfoPositon.left:
-      return styles.left;
+      return styles.left
     default:
-      return styles.topLeft;
+      return styles.topLeft
   }
-};
+}
 
 const levelWidthElement =
   (update: (value: number) => void) =>
@@ -73,7 +73,7 @@ const levelWidthElement =
     styleForDisplayPlaceholder: string,
     styleForDisplay: string,
     setStyleForShow: () => void,
-    setStyleForInput: () => void
+    setStyleForInput: () => void,
   ) => {
     return (
       <div style={{ pointerEvents: "all" }} key={name}>
@@ -93,17 +93,17 @@ const levelWidthElement =
             type="number"
             value={widthFromInfo(text)[0]}
             onChange={(e) => {
-              update(parseFloat(e.target.value));
+              update(parseFloat(e.target.value))
             }}
             onBlur={(e) => {
-              setStyleForShow();
-              update(parseFloat(e.target.value));
+              setStyleForShow()
+              update(parseFloat(e.target.value))
             }}
           />
           <div
             className={styleForDisplayPlaceholder}
             onClick={(e) => {
-              setStyleForInput();
+              setStyleForInput()
             }}
           >
             {widthFromInfo(text)[0]}
@@ -113,47 +113,48 @@ const levelWidthElement =
           </div>
         </div>
       </div>
-    );
-  };
+    )
+  }
 
 export const infosElement = (
   infos: Infos,
   updateWindowWidth?: (width: number) => void,
-  updateWindowLevel?: (level: number) => void
+  updateWindowLevel?: (level: number) => void,
 ) => {
   const style = useMemo(
     () => infoPositionToStyle(infos.position),
-    [infos.position]
-  );
+    [infos.position],
+  )
   const [styleForDisplayPlaceholder, setStyleForDisplay] = useState(
-    () => displayPlaceholderForDisplay
-  );
-  const [styleForDisplay, setStyleForDisplay1] = useState(() => display);
-  const [styleForinput, setStyleForinput] = useState(() => inputDisabled);
+    () => displayPlaceholderForDisplay,
+  )
+  const [styleForDisplay, setStyleForDisplay1] = useState(() => display)
+  const [styleForinput, setStyleForinput] = useState(() => inputDisabled)
 
   const setStyleForInput = useCallback(() => {
-    setStyleForinput((x) => inputVisible);
-    setStyleForDisplay((x) => displayPlaceholderForInput);
-    setStyleForDisplay1((x) => displayHidden);
-  }, []);
+    setStyleForinput((x) => inputVisible)
+    setStyleForDisplay((x) => displayPlaceholderForInput)
+    setStyleForDisplay1((x) => displayHidden)
+  }, [])
 
   const setStyleForShow = useCallback(() => {
-    setStyleForDisplay(() => displayPlaceholderForDisplay);
-    setStyleForDisplay1(() => display);
-    setStyleForinput(() => inputDisabled);
-  }, []);
+    setStyleForDisplay(() => displayPlaceholderForDisplay)
+    setStyleForDisplay1(() => display)
+    setStyleForinput(() => inputDisabled)
+  }, [])
 
   const singleDiv = (i: string, index: number, color: string) => {
     const colorStyle = css`
       color: ${color};
-    `;
+      user-select:none
+    `
     if (updateWindowLevel && updateWindowWidth) {
       if (!isWidthAndLevel(i) && !isWidth(i) && !isLevel(i)) {
         return (
           <div className={colorStyle} key={index}>
             {i}
           </div>
-        );
+        )
       } else if (isWidth(i)) {
         return levelWidthElement(updateWindowWidth)(
           i,
@@ -163,8 +164,8 @@ export const infosElement = (
           styleForDisplayPlaceholder,
           styleForDisplay,
           setStyleForShow,
-          setStyleForInput
-        );
+          setStyleForInput,
+        )
       } else if (isLevel(i)) {
         return levelWidthElement(updateWindowLevel)(
           i,
@@ -174,23 +175,23 @@ export const infosElement = (
           styleForDisplayPlaceholder,
           styleForDisplay,
           setStyleForShow,
-          setStyleForInput
-        );
+          setStyleForInput,
+        )
       } else {
         return (
           <div className={colorStyle} key={index}>
             {i}
           </div>
-        );
+        )
       }
     } else {
       return (
         <div className={colorStyle} key={index}>
           {i}
         </div>
-      );
+      )
     }
-  };
+  }
 
   const parseInfos = (infos: (InfoText | InfoText[])[]): JSX.Element[] => {
     return infos.map((i, index) =>
@@ -200,15 +201,15 @@ export const infosElement = (
         <div key={index} className={csn("flex", "row", styles.gap)}>
           {i.map((x, i2) => singleDiv(x.text, i2, x.color))}
         </div>
-      )
-    );
-  };
-  const texts = parseInfos(infos.info);
+      ),
+    )
+  }
+  const texts = parseInfos(infos.info)
   return (
     <div
       className={csn(style, styles.common, infos.display ? "inline" : "hidden")}
     >
       {texts}
     </div>
-  );
-};
+  )
+}

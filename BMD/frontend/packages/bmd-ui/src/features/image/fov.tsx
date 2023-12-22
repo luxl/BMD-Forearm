@@ -10,14 +10,14 @@ import {
   boxLRTBPoints,
   boxLRTBToCenterSize,
   boxToDiagonal,
-} from "./geometry2d-bak/box"
-import { Point } from "./geometry2d-bak/point"
-import { Line } from "./geometry2d-bak/line"
+} from "./geometry2d/box"
+import { Point } from "./geometry2d/point"
+import { Line } from "./geometry2d/line"
 import { pipe } from "@mobily/ts-belt"
 import { fcompose } from "@chongming/fp"
-import { BaseModel, GeneralZones, isOnModel } from "./geometry2d-bak/base"
-import { Drag } from "./interaction-bak/drag"
-import { updateClass } from "./geometry2d-bak/utils"
+import { BaseModel, GeneralZones, isOnModel } from "./geometry2d/base"
+import { updateClass } from "./geometry2d/utils"
+import { Drag } from "./geometry2d/drag"
 
 type FovOtherZone =
   | "point0"
@@ -38,22 +38,19 @@ export class Fov {
 
   gravitPoint() {
     return match(this.box)
-      .with(P.instanceOf(BoxCenterSize), (b) => b.center)
-      .with(P.instanceOf(BoxLRTB), (b) => boxLRTBToCenterSize(b).center)
+      .with({ tag: "centerSize" }, (b) => b.center)
+      .with({ tag: "lrtb" }, (b) => boxLRTBToCenterSize(b).center)
       .with(
-        P.instanceOf(BoxDiagonal),
+        { tag: "diagonal" },
         (b) => pipe(b, boxDiagonalToLRTB, boxLRTBToCenterSize).center,
       )
       .exhaustive()
   }
   getPoints() {
     return match(this.box)
-      .with(P.instanceOf(BoxCenterSize), boxCenterSizePoints)
-      .with(P.instanceOf(BoxLRTB), boxLRTBPoints)
-      .with(
-        P.instanceOf(BoxDiagonal),
-        fcompose(boxDiagonalToLRTB, boxLRTBPoints),
-      )
+      .with({ tag: "centerSize" }, boxCenterSizePoints)
+      .with({ tag: "lrtb" }, boxLRTBPoints)
+      .with({ tag: "diagonal" }, fcompose(boxDiagonalToLRTB, boxLRTBPoints))
       .exhaustive()
   }
 
@@ -78,6 +75,7 @@ export class Fov {
       p,
       mat3.invert(mat3.create(), this.modelMatix),
     )
+    console.log("81", p, position, this.modelMatix, baseModels)
     return baseModels
       .map((m) => ({ isOn: isOnModel(m.model)(position), zone: m.zone }))
       .reduce(
@@ -86,7 +84,7 @@ export class Fov {
         "none",
       )
   }
-  setOptions(o: Partial<Fov>) {
+setOptions(o: Partial<Fov>) {
     const update = updateClass<Fov>(
       (x) => new Fov(x.box, x.modelMatix, x.color),
     )

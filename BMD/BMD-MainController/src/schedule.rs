@@ -1,4 +1,5 @@
 use crate::controller::bmd_control::CmdResp;
+use crate::hw_comm::bmd_frames::motor::EventYStableSpeedMoveDone;
 use crate::hw_comm::bmd_frames::{detector, motor, power, tube, HwResp, RpConnError};
 use crate::hw_comm::{DetectorEvents, MotorEvents, PowerEvents, TubeEvents};
 use async_trait::async_trait;
@@ -151,6 +152,20 @@ impl MotorEvents for broadcast::Sender<HwResp> {
         &self,
     ) -> Pin<Box<dyn Stream<Item = motor::EventYPositionReached> + Send + 'static>> {
         let rx = map_event::<motor::EventYPositionReached>(self);
+        Box::pin(ReceiverStream::new(rx))
+    }
+
+    fn get_x_stable_speed_move_done_event(
+        &self,
+    ) -> Pin<Box<dyn Stream<Item = motor::EventXStableSpeedMoveDone> + Send + 'static>> {
+        let rx = map_event::<motor::EventXStableSpeedMoveDone>(self);
+        Box::pin(ReceiverStream::new(rx))
+    }
+
+    fn get_y_stable_speed_move_done_event(
+        &self,
+    ) -> Pin<Box<dyn Stream<Item = EventYStableSpeedMoveDone> + Send + 'static>> {
+        let rx = map_event::<motor::EventYStableSpeedMoveDone>(self);
         Box::pin(ReceiverStream::new(rx))
     }
 

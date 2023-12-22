@@ -1,7 +1,7 @@
 use crate::controller::bmd_control::{CmdResp, RowScanFinished, ScanResult};
 use crate::device::bmd_device::UpperCmdMsg;
 use crate::device::GrpcRequest;
-use crate::hw_comm::bmd_frames::motor::Direction;
+use crate::hw_comm::bmd_frames::motor::{Direction, StableSpeedParam};
 use crate::hw_comm::bmd_frames::{detector, motor, HwResp, RespFlag, RpConnError};
 use crate::hw_comm::{
     bmd_frames, AdvancedDetectorOperations, AdvancedMotorOperations, AdvancedTubeOperations,
@@ -16,6 +16,7 @@ use crate::controller::bmd_control;
 use crate::hw_comm::bmd_frames::detector::SetEnabledBins;
 use std::sync::Arc;
 use std::time::Duration;
+use tokio::sync::broadcast::Sender;
 use tokio::sync::{broadcast, mpsc, Mutex};
 use tokio::time;
 use tokio_stream::wrappers::BroadcastStream;
@@ -167,7 +168,7 @@ impl ScanScheduler {
                 } => {
                     log::info!("get set Y motor speed and position request");
                     let r = tokio::select! {
-                        v = self.upper_cmd_tx.set_motor_speed(speed, Direction::Y) => v,
+                        v = self.upper_cmd_tx.set_motor_speed(speed, Direction::Y, None) => v,
                         _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set y motor speed timeout".to_string()})
                     };
                     if let Err(e) = r {
@@ -194,7 +195,7 @@ impl ScanScheduler {
                 GrpcRequest::TableStop { resp_tx } => {
                     log::info!("get stop Y motor request");
                     let r = tokio::select! {
-                        v = self.upper_cmd_tx.set_motor_speed(0.0, Direction::Y) => v,
+                        v = self.upper_cmd_tx.set_motor_speed(0.0, Direction::Y, None) => v,
                         _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set y motor speed timeout".to_string()})
                     };
                     match r {
@@ -215,7 +216,7 @@ impl ScanScheduler {
                 } => {
                     log::info!("get set X motor speed and position request");
                     let r = tokio::select! {
-                        v = self.upper_cmd_tx.set_motor_speed(speed, Direction::X) => v,
+                        v = self.upper_cmd_tx.set_motor_speed(speed, Direction::X, None) => v,
                         _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set x motor speed timeout".to_string()})
                     };
                     if let Err(e) = r {
@@ -242,7 +243,7 @@ impl ScanScheduler {
                 GrpcRequest::ArmStop { resp_tx } => {
                     log::info!("get stop X motor request");
                     let r = tokio::select! {
-                        v = self.upper_cmd_tx.set_motor_speed(0.0, Direction::X) => v,
+                        v = self.upper_cmd_tx.set_motor_speed(0.0, Direction::X, None) => v,
                         _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "timeout".to_string()})
                     };
                     match r {
@@ -527,7 +528,7 @@ impl ScanScheduler {
                             // if fatal error happened during scan, need to stop scan
                             _ = error_stream.next() => {
                                 // stop move
-                                let _ = upper_cmd_tx2.set_motor_speed(0.0, Direction::X).await;
+                                let _ = upper_cmd_tx2.set_motor_speed(0.0, Direction::X, None).await;
 
                                 // stop tube
                                 let _ = upper_cmd_tx2.set_x_ray_on_off(false).await;
@@ -616,11 +617,11 @@ impl ScanScheduler {
                 true => -1.0,
                 false => 1.0,
             };
-            // first row scan is always from left to right
+            // first row scan is always from left to right(negative direction, left position is greater than the right one)
             // the positive direction of X is from right to left
             let x_start_pos = row_middle_x + width / 2.0 * (-sign);
             let x_end_pos = row_middle_x + width / 2.0 * (sign);
-            let x_speed = x_speed.abs();
+            let x_speed = x_speed.abs() * sign;
             let y_pos = row_middle_y;
             plan.push(RowScanPlan {
                 x_start_pos,
@@ -673,7 +674,7 @@ impl ScanScheduler {
                 // won't finished earlier than scan, need to calculate the sum-time
                 let pre_set_sum_time_ms = 5.0; // pre set 5ms sum time
                 let total_time_ms = width / speed * 1000.0;
-                let mut ideal_count = (total_time_ms / pre_set_sum_time_ms).ceil() as u32;
+                let mut ideal_count = (total_time_ms / pre_set_sum_time_ms).ceil() as u32 + 100;
                 if ideal_count > 2000 {
                     ideal_count = 2000;
                     log::warn!("acquire count {} is more than 2000", ideal_count);
@@ -731,20 +732,18 @@ impl ScanScheduler {
                 log::info!("get x motor position success: {}", curr_x_pos);
 
                 log::info!("get y motor position");
-                //todo: y motor is not ready, ignore it first
-                // let curr_y_pos_result = upper_cmd_tx.get_motor_pos_speed(Direction::Y).await;
-                // if curr_y_pos_result.is_err() {
-                //     scan_result_tx
-                //         .send(ScanResult {
-                //             scan_id,
-                //             code: -1003,
-                //         })
-                //         .unwrap();
-                //     return;
-                // }
-                // let curr_y_pos = curr_y_pos_result.unwrap().0;
-                // log::info!("get y motor position success: {}", curr_y_pos);
-                let curr_y_pos = 0f64;
+                let curr_y_pos_result = upper_cmd_tx.get_motor_pos_speed(Direction::Y).await;
+                if curr_y_pos_result.is_err() {
+                    scan_result_tx
+                        .send(ScanResult {
+                            scan_id,
+                            code: -1003,
+                        })
+                        .unwrap();
+                    return;
+                }
+                let curr_y_pos = curr_y_pos_result.unwrap().0;
+                log::info!("get y motor position success: {}", curr_y_pos);
 
                 let plans = ScanScheduler::create_scan_plan(
                     curr_x_pos, curr_y_pos, width, length, row_gap, speed, 100.0,
@@ -755,30 +754,39 @@ impl ScanScheduler {
 
                 let mut scan_result_code = 0;
                 // iterate over plans, every plan is a row scan
+                let mut is_first_row = true;
                 for plan in plans {
                     log::info!("++ begin one row scan ++");
                     // move and wait x to target position
-                    log::info!("-- move x to scan start position: {} --", plan.x_start_pos);
-                    let r1 = plan
-                        .move_to_x_start(&upper_cmd_tx, &event_broadcast_tx)
-                        .await;
-                    if r1.is_err() {
-                        log::error!("!!! move x to scan start position failed !!!");
-                        ScanScheduler::send_row_scan_result(&row_scan_result_tx, r1, &scan_id)
+                    if is_first_row {
+                        log::info!("-- move x to scan start position: {} --", plan.x_start_pos);
+                        let r1 = plan
+                            .move_to_x_start(&upper_cmd_tx, &event_broadcast_tx)
                             .await;
-                        scan_result_code = -1004;
-                        break;
+                        if r1.is_err() {
+                            log::error!("!!! move x to scan start position failed !!!");
+                            ScanScheduler::send_row_scan_result(&row_scan_result_tx, r1, &scan_id)
+                                .await;
+                            scan_result_code = -1004;
+                            break;
+                        }
+                        let t = upper_cmd_tx
+                            .get_motor_pos_speed(Direction::X)
+                            .await
+                            .unwrap()
+                            .0;
+                        log::info!("-- current x position is: {} --", t);
                     }
+                    is_first_row = false;
 
                     // move and wait y to target position
-                    // todo: y motor is not ready, ignore it first
-                    // let r2 = plan.move_to_y_pos(&upper_cmd_tx, &event_broadcast_tx).await;
-                    // if r2.is_err() {
-                    //     ScanScheduler::send_row_scan_result(&row_scan_result_tx, r2, &scan_id)
-                    //         .await;
-                    //     scan_result_code = -1005;
-                    //     break;
-                    // }
+                    let r2 = plan.move_to_y_pos(&upper_cmd_tx, &event_broadcast_tx).await;
+                    if r2.is_err() {
+                        ScanScheduler::send_row_scan_result(&row_scan_result_tx, r2, &scan_id)
+                            .await;
+                        scan_result_code = -1005;
+                        break;
+                    }
 
                     // set tube voltage and current, tube exposure, turn on if it is off
                     log::info!("-- x-ray ON and wait tube-current stable --");
@@ -826,7 +834,7 @@ impl ScanScheduler {
                         _ = stop_rx.recv() => {
                             log::info!("** get stop scan signal, stop current scan **");
                             // stop x move
-                            let _ = upper_cmd_tx.set_motor_speed(0.0, Direction::X).await;
+                            let _ = upper_cmd_tx.set_motor_speed(0.0, Direction::X, None).await;
                             // send row scan result
                             ScanScheduler::send_row_scan_result(
                                 &row_scan_result_tx,
@@ -837,6 +845,12 @@ impl ScanScheduler {
                             break;
                         }
                     }
+                    let t = upper_cmd_tx
+                        .get_motor_pos_speed(Direction::X)
+                        .await
+                        .unwrap()
+                        .0;
+                    log::info!("-- current x position is: {} --", t);
 
                     // wait for detector finish
                     tokio::select! {
@@ -943,8 +957,16 @@ impl RowScanPlan {
         tx: &mpsc::Sender<UpperCmdMsg>,
         event: &broadcast::Sender<HwResp>,
     ) -> Result<(), RpConnError> {
-        tx.move_x_motor_and_wait(self.x_start_pos, self.x_speed, event.clone())
+        // todo: 限位条件判断
+
+        let current_pos = tx.get_motor_pos_speed(Direction::X).await.unwrap().0;
+        let actual_speed = match current_pos < self.x_start_pos {
+            true => self.x_speed.abs(),
+            false => -self.x_speed.abs(),
+        };
+        tx.stable_speed_move_x_motor_and_wait(self.x_start_pos, actual_speed, event.clone())
             .await
+        // tx.move_x_motor_and_wait(self.x_start_pos, self.x_speed, event.clone()).await
     }
 
     pub async fn move_to_x_end(
@@ -952,8 +974,14 @@ impl RowScanPlan {
         tx: &mpsc::Sender<UpperCmdMsg>,
         event: &broadcast::Sender<HwResp>,
     ) -> Result<(), RpConnError> {
-        tx.move_x_motor_and_wait(self.x_end_pos, self.x_speed, event.clone())
+        let current_pos = tx.get_motor_pos_speed(Direction::X).await.unwrap().0;
+        let actual_speed = match current_pos < self.x_end_pos {
+            true => self.x_speed.abs(),
+            false => -self.x_speed.abs(),
+        };
+        tx.stable_speed_move_x_motor_and_wait(self.x_end_pos, actual_speed, event.clone())
             .await
+        // tx.move_x_motor_and_wait(self.x_end_pos, self.x_speed, event.clone()).await
     }
 
     pub async fn move_to_y_pos(
@@ -1003,7 +1031,7 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
         let mut disconnect = event.get_x_disconnect_event();
         let mut fault = event.get_x_fault_event();
 
-        self.set_motor_speed(speed, Direction::X).await?;
+        self.set_motor_speed(speed, Direction::X, None).await?;
         self.set_motor_position(pos, Direction::X).await?;
         tokio::select! {
             _ = reached_stream.next() => {
@@ -1036,9 +1064,97 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
         let mut disconnect = event.get_y_disconnect_event();
         let mut fault = event.get_y_fault_event();
 
-        self.set_motor_speed(speed, Direction::Y).await?;
+        self.set_motor_speed(speed, Direction::Y, None).await?;
         self.set_motor_position(pos, Direction::Y).await?;
 
+        tokio::select! {
+            _ = reached_stream.next() => {
+                Ok(())
+            },
+            _ = unreachable_stream.next() => {
+                Err(RpConnError{code: -1, msg: "y position unreachable".to_string()})
+            },
+            _ = torque_too_high.next() => {
+                Err(RpConnError{code: -1, msg: "y torque too high".to_string()})
+            },
+            _ = disconnect.next() => {
+                Err(RpConnError{code: -1, msg: "y disconnected".to_string()})
+            },
+            _ = fault.next() => {
+                Err(RpConnError{code: -1, msg: "y fault".to_string()})
+            }
+        }
+    }
+
+    async fn stable_speed_move_x_motor_and_wait(
+        &self,
+        pos: f64,
+        speed: f64,
+        event: Sender<HwResp>,
+    ) -> Result<(), RpConnError> {
+        let mut reached_stream = event.get_x_stable_speed_move_done_event();
+        let mut unreachable_stream = event.get_x_position_unreachable_event();
+        let mut torque_too_high = event.get_x_torque_too_high_event();
+        let mut disconnect = event.get_x_disconnect_event();
+        let mut fault = event.get_x_fault_event();
+
+        log::info!("stable speed x move: {}mm/s, target: {}mm", speed, pos);
+
+        self.set_motor_speed(
+            speed,
+            Direction::X,
+            Some(StableSpeedParam {
+                limit_type: match speed > 0.0 {
+                    true => motor::StableSpeedLimitType::Largest,
+                    false => motor::StableSpeedLimitType::Smallest,
+                },
+                limit_value: pos,
+            }),
+        )
+        .await?;
+        tokio::select! {
+            _ = reached_stream.next() => {
+                Ok(())
+            },
+            _ = unreachable_stream.next() => {
+                Err(RpConnError{code: -1, msg: "x position unreachable".to_string()})
+            },
+            _ = torque_too_high.next() => {
+                Err(RpConnError{code: -1, msg: "x torque too high".to_string()})
+            },
+            _ = disconnect.next() => {
+                Err(RpConnError{code: -1, msg: "x disconnected".to_string()})
+            },
+            _ = fault.next() => {
+                Err(RpConnError{code: -1, msg: "x fault".to_string()})
+            }
+        }
+    }
+
+    async fn stable_speed_move_y_motor_and_wait(
+        &self,
+        pos: f64,
+        speed: f64,
+        event: Sender<HwResp>,
+    ) -> Result<(), RpConnError> {
+        let mut reached_stream = event.get_y_stable_speed_move_done_event();
+        let mut unreachable_stream = event.get_y_position_unreachable_event();
+        let mut torque_too_high = event.get_y_torque_too_high_event();
+        let mut disconnect = event.get_y_disconnect_event();
+        let mut fault = event.get_y_fault_event();
+
+        self.set_motor_speed(
+            speed,
+            Direction::Y,
+            Some(StableSpeedParam {
+                limit_type: match speed > 0.0 {
+                    true => motor::StableSpeedLimitType::Largest,
+                    false => motor::StableSpeedLimitType::Smallest,
+                },
+                limit_value: pos,
+            }),
+        )
+        .await?;
         tokio::select! {
             _ = reached_stream.next() => {
                 Ok(())

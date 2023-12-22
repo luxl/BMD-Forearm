@@ -1,8 +1,8 @@
 import { mat4, vec2, vec3 } from "gl-matrix"
 import { v2ToV3 } from "./points"
-import { Drag } from "./interaction-bak/drag"
 import { ImageMeta, TileTransform } from "./base"
-import { isInRange } from "./geometry2d-bak/utils"
+import { Drag } from "./geometry2d/drag"
+import { isInRange } from "./geometry2d/utils"
 
 export const anyNeibor = (n: number) => {
   let x: vec3[] = []
@@ -13,7 +13,7 @@ export const anyNeibor = (n: number) => {
   }
   return x
 }
-export const editRoiRegion = ([d, t, m, s, v]: [
+export const editMaskRegion = ([d, t, m, s, v]: [
   Drag,
   TileTransform,
   ImageMeta,

@@ -2,11 +2,13 @@ use crate::controller::bmd_control::{CancelScanReq, PauseScanReq, RawImageData, 
 use crate::hw_comm::bmd_frames::{detector, motor, power, tube, HwResp, ReqCmd, RpConnError};
 use async_trait::async_trait;
 // use futures_core::stream::Stream;
+use futures_core::Stream;
 use nix::libc::dirent;
 use std::pin::Pin;
 use tokio::sync::broadcast;
 use tokio_stream::wrappers::errors::BroadcastStreamRecvError;
-use tokio_stream::wrappers::BroadcastStream;
+use tokio_stream::wrappers::{BroadcastStream, ReceiverStream};
+use crate::hw_comm::bmd_frames::motor::StableSpeedParam;
 
 pub mod bmd_frames;
 pub mod rpmsg_comm;
@@ -63,6 +65,7 @@ pub const MOTOR_EVENT_UNREACHABLE: CmdId = 0x412;
 pub const MOTOR_EVENT_TORQUE_TOO_HIGH: CmdId = 0x413;
 pub const MOTOR_EVENT_RESET_DONE: CmdId = 0x414;
 pub const MOTOR_EVENT_CONNECTED: CmdId = 0x416;
+pub const MOTOR_EVENT_STABLE_MOVE_DONE: CmdId = 0x417;
 pub const MOTOR_EVENT_DISCONNECTED: CmdId = 0x421;
 pub const MOTOR_EVENT_FAULT: CmdId = 0x422;
 /// 电机XY方向命令的差值，只用于计算命令号，不是真正的命令
@@ -256,6 +259,7 @@ pub trait MotorRawInstructions {
         &self,
         speed: f64,
         direction: motor::Direction,
+        stable_speed_param: Option<StableSpeedParam>
     ) -> Result<(), RpConnError>;
     async fn motor_auto_reset(&self, direction: motor::Direction) -> Result<(), RpConnError>;
     async fn release_motor(&self, direction: motor::Direction) -> Result<(), RpConnError>;
@@ -269,6 +273,12 @@ pub trait MotorEvents {
     fn get_y_position_reached_event(
         &self,
     ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventYPositionReached> + Send + 'static>>;
+    fn get_x_stable_speed_move_done_event(
+        &self,
+    ) -> Pin<Box<dyn Stream<Item = motor::EventXStableSpeedMoveDone> + Send + 'static>>;
+    fn get_y_stable_speed_move_done_event(
+        &self,
+    ) -> Pin<Box<dyn Stream<Item = motor::EventYStableSpeedMoveDone> + Send + 'static>>;
     fn get_x_position_unreachable_event(
         &self,
     ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventXPositionUnreachable> + Send + 'static>>;
@@ -342,6 +352,20 @@ pub trait AdvancedMotorOperations {
         event: broadcast::Sender<HwResp>,
     ) -> Result<(), RpConnError>;
     async fn move_y_motor_and_wait(
+        &self,
+        pos: f64,
+        speed: f64,
+        event: broadcast::Sender<HwResp>,
+    ) -> Result<(), RpConnError>;
+
+    async fn stable_speed_move_x_motor_and_wait(
+        &self,
+        pos: f64,
+        speed: f64,
+        event: broadcast::Sender<HwResp>,
+    ) -> Result<(), RpConnError>;
+
+    async fn stable_speed_move_y_motor_and_wait(
         &self,
         pos: f64,
         speed: f64,
