@@ -2,18 +2,19 @@ use crate::controller::bmd_control::{CancelScanReq, PauseScanReq, RawImageData, 
 use crate::hw_comm::bmd_frames::{detector, motor, power, tube, HwResp, ReqCmd, RpConnError};
 use async_trait::async_trait;
 // use futures_core::stream::Stream;
+use crate::hw_comm::bmd_frames::motor::StableSpeedParam;
 use futures_core::Stream;
 use nix::libc::dirent;
 use std::pin::Pin;
 use tokio::sync::broadcast;
 use tokio_stream::wrappers::errors::BroadcastStreamRecvError;
 use tokio_stream::wrappers::{BroadcastStream, ReceiverStream};
-use crate::hw_comm::bmd_frames::motor::StableSpeedParam;
 
 pub mod bmd_frames;
 pub mod rpmsg_comm;
 
-pub const DETECTOR_LENGTH: f64 = 64.0;
+pub const SCALE_RATIO: f64 = 870.0 / 250.0;
+pub const DETECTOR_LENGTH: f64 = 8.5;
 pub const DETECTOR_WIDTH: f64 = 4.6;
 
 pub type CmdId = u32;
@@ -259,7 +260,7 @@ pub trait MotorRawInstructions {
         &self,
         speed: f64,
         direction: motor::Direction,
-        stable_speed_param: Option<StableSpeedParam>
+        stable_speed_param: Option<StableSpeedParam>,
     ) -> Result<(), RpConnError>;
     async fn motor_auto_reset(&self, direction: motor::Direction) -> Result<(), RpConnError>;
     async fn release_motor(&self, direction: motor::Direction) -> Result<(), RpConnError>;

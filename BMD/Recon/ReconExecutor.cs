@@ -111,7 +111,7 @@ public class ReconExecutor(
         }
 
         // create a work folder for recon
-        var workDir = Path.Join(Path.GetTempPath(), $"bmd-recon-{reconId}");
+        var workDir = Utils.GenerateReconWorkDir(reconId);
         if (!Directory.Exists(workDir))
         {
             Directory.CreateDirectory(workDir);
@@ -157,7 +157,7 @@ public class ReconExecutor(
         };
     }
 
-    public BmdAndCompositionImage MergeNewRowImage(BmdAndCompositionImage pre, BmdAndCompositionImage curr)
+    public (Guid, BmdAndCompositionImage) MergeNewRowImage((Guid, BmdAndCompositionImage) pre, (Guid, BmdAndCompositionImage) curr)
     {
         // the recon program will merge image for us, so just return it
         return curr;
@@ -196,10 +196,10 @@ public class ReconExecutor(
             },
             FOV = new FovConfig
             {
-                Length = 400,
-                Width = 600
-                // Length = scanContext.ScanParam.ScanLength,
-                // Width = scanContext.ScanParam.ScanWidth
+                // Length  = 400,
+                // Width = 600
+                Length = scanContext.ScanParam.ScanLength,
+                Width = scanContext.ScanParam.ScanWidth
             },
             Result = new ResultConfig
             {
