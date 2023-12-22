@@ -35,7 +35,7 @@ export const CurrentMouseEmpowermentAtom =
   atomWithReset<MouseEmpowerment>("default")
 export const CurrentZone = atomWithReset("")
 
-export const BrushSizeAtom = atomWithReset(13)
+export const BrushSizeAtom = atomWithReset(25)
 
 export const UndoRedoAtom = atomWithReset<{
   state: UndoRedoState
