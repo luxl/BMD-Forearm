@@ -55,9 +55,9 @@ export const SettingsFunction: FC<{}> = () => {
 
   return (
     <div className={style.main}>
-      <div className={style.group}>
+      {/* <div className={style.group}>
         <SettingsProtocolTemplate />
-      </div>
+      </div> */}
       <div className={style.group}>
         <SettingsAnalysis />
       </div>

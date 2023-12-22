@@ -107,7 +107,7 @@ const items: MenuProps["items"] = [
     getItem("医生管理", "operate-list"),
   ]),
   getItem("设置", "settings", <SettingOutlined />, [
-    // getItem("功能设置", "function"),
+    getItem("功能设置", "function"),
     getItem("其他", "other"),
   ]),
   getItem("帮助", "help", <BulbOutlined />, [
