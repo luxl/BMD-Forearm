@@ -2,6 +2,7 @@ import { mat3, vec2 } from "gl-matrix"
 import { isInRange } from "./utils"
 export const generalLineWidth = 3
 export class Line {
+  readonly tag = "line"
   constructor(
     public readonly start: vec2,
     public readonly end: vec2,

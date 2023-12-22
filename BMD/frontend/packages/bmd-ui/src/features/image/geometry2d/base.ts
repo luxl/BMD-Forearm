@@ -19,7 +19,7 @@ export const isLine = (model: BaseModel) => model instanceof Line
 export const isPoint = (model: BaseModel) => model instanceof Point
 export const isBox = (model: BaseModel) =>
   model instanceof (BoxCenterSize || BoxDiagonal || BoxLRTB)
-  
+
 export const baseModelType = (model: BaseModel) => {
   return match(model)
     .with(P.instanceOf(Line), () => "line")
@@ -66,7 +66,7 @@ export const getPoint = (
   p: vec2,
   pointSize: number = generalPointSize,
 ): Point =>
-  new Point(p, { start: 0, end: pointSize }, { start: 0, end: pointSize })
+  new Point(p, false, { start: 0, end: pointSize }, { start: 0, end: pointSize })
 
 export const getPointRotation = (
   p1: vec2,
@@ -75,6 +75,7 @@ export const getPointRotation = (
 ) =>
   new Point(
     p1,
+    false,
     { start: 0, end: pointSize },
     { start: 0, end: pointSize },
     // outerHalfRoundRadiansRange(p1, p2)
@@ -87,6 +88,7 @@ export const getLine = (p1: vec2, p2: vec2) =>
 export const fixedPoint = (f: (x: number) => number) => (point: Point) => {
   return new Point(
     point.position,
+    false,
     {
       start: f(point.xRadiusRange.start),
       end: f(point.xRadiusRange.end),

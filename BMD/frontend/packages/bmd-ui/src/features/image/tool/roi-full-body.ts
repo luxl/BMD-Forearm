@@ -340,6 +340,7 @@ export class RoiFullBody extends Entity2d {
         {
           model: new Point(
             point1,
+            false,
             {
               start: 0,
               end: fixedSize(generalPointSize),
@@ -356,6 +357,7 @@ export class RoiFullBody extends Entity2d {
         {
           model: new Point(
             point2,
+            false,
             {
               start: 0,
               end: fixedSize(generalPointSize),

@@ -133,6 +133,7 @@ export const isMouseOnRoi = (t: MouseEmpowerment) =>
         "rotate",
         "exclude",
         "moveAll",
+        "copy",
       ),
       () => true,
     )

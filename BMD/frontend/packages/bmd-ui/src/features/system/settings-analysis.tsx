@@ -25,7 +25,7 @@ export const SettingsAnalysis: FC<{}> = () => {
     },
   ])
   const [paramsOptions, setParamsOptions] = useState<
-    { label: string; value: string; disabled?: boolean }[]
+    { label: string; value: string }[]
   >([
     {
       label: "中国人数据库2023",
@@ -38,12 +38,10 @@ export const SettingsAnalysis: FC<{}> = () => {
     {
       label: "欧美人数据库",
       value: "def_american-european",
-      disabled: true,
     },
     {
       label: "中东人数据库",
       value: "def_africa",
-      disabled: true,
     },
   ])
 

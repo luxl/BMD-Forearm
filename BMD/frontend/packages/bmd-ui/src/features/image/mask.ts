@@ -13,12 +13,13 @@ export const anyNeibor = (n: number) => {
   }
   return x
 }
-export const editMaskRegion = ([d, t, m, s, v]: [
+export const editMaskRegion = ([d, t, m, s, v, f]: [
   Drag,
   TileTransform,
   ImageMeta,
   number,
   number,
+  (x: number) => number,
 ]) => {
   const shape = m.shape
   const getImageSahpeCoord = (client: vec2) => {
@@ -51,7 +52,7 @@ export const editMaskRegion = ([d, t, m, s, v]: [
     lastImageShapeCoord,
   )
 
-  const n = Math.floor(Math.abs(distanceShapeCoord / (2 * s))) + 1
+  const n = Math.floor(Math.abs(distanceShapeCoord / (f ? f(s) : s))) + 1
   const deltaShapeCoord = vec3.sub(
     vec3.create(),
     lastImageShapeCoord,
@@ -71,7 +72,7 @@ export const editMaskRegion = ([d, t, m, s, v]: [
 
   const modify = (m: Int16Array) => {
     let result = m.slice()
-    anyNeibor(s).forEach((n) => {
+    anyNeibor(f ? f(s) : s).forEach((n) => {
       points.forEach((p) => {
         const coord = vec3.add(vec3.create(), p, n).map(Math.round) as vec3
         if (
