@@ -3,6 +3,7 @@ import { in2PI, isInRange } from "./utils"
 export const generalPointSize = 5
 export const generalCircleRadius = 10
 export class Point {
+  readonly tag = "point"
   constructor(
     public readonly position: vec2,
     public readonly xRadiusRange: { start: number; end: number } = {
@@ -38,4 +39,21 @@ export const onPoint = (m: Point) => (p: vec2) => {
   const distance = vec2.distance(p, m.position)
   const inRadius = isInRange(m.xRadiusRange.start, m.xRadiusRange.end)(distance)
   return inRadianRange && inRadius
+}
+
+export const pointToIndices = (
+  center: vec2,
+  radius: number,
+  segments: number = 10,
+) => {
+  const points = [center]
+  for (let i = 0; i < segments; i++) {
+    const theta = (i / segments) * Math.PI * 2
+    const x = Math.cos(theta) * radius
+    const y = Math.sin(theta) * radius
+    points.push(vec2.fromValues(center[0] + x, center[1] + y))
+  }
+  points.push(points[1]!)
+  const indices = points.map((x, i) => i)
+  return { points, indices }
 }

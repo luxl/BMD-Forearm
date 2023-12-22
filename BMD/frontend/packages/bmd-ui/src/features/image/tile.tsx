@@ -110,6 +110,7 @@ import { ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
 import { boxToCenterSize } from "./geometry2d/box"
 import { error } from "console"
 import { atom } from "jotai"
+import { pointToIndices } from "./geometry2d/point"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawMaskRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -1341,23 +1342,40 @@ export const TileComponent = ({
           const feather = deltaFromClientToWorld(t, camera)(1)
           // console.log("models: ", baseModels)
           baseModels.forEach((m) => {
-            const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
-            // const pArray = vec2ToStripFloat32Array(points, world2ToWorld3)
+            let [points, indices, mode]: [vec2[], number[], number] = [
+              [],
+              [],
+              gl.TRIANGLES,
+            ]
+            if (m.model.tag === "point" && !m.isHiden) {
+              const x = pointToIndices(
+                m.model.position,
+                m.model.xRadiusRange.end,
+              )
+              points = x.points
+              indices = x.indices
+              mode = gl.TRIANGLE_FAN
+            } else {
+              const ps = toGeometry2(m.model, model.modelMatrix, m.isHiden)
+              // const pArray = vec2ToStripFloat32Array(points, world2ToWorld3)
 
-            // 高亮当前操作的model
+              // 高亮当前操作的model
+
+              const x = pointsToIndices(ps, width, feather)
+              points = x.points
+              indices = x.indices
+            }
             const isHighlight =
               operationMode !== "shown" &&
               m.group?.includes(currZone) &&
               currZone !== "none"
 
-            const { points2, indices } = pointsToIndices(points, width, feather)
             const vertices = vec2ToFloat32Array(
-              points2,
+              points,
               world2ToWorld3,
               // world2Clip,
             )
-
-            LinesDraw.draw(
+            LinesDraw.draw(mode)(
               t,
               camera,
               vertices,
