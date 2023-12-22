@@ -512,20 +512,6 @@ export const TileComponent = ({
   )
   const fixedSize = useObservableState(fixedSize$)
 
-  // const calcBrushSize = useCallback(
-  //   (x: number) => {
-  //     if (!gl || !camera) {
-  //       return x
-  //     }
-  //     const t = DrawTargetTile.fromId(gl, tileId)
-  //     if (!t || t.height === 0 || t.width === 0) {
-  //       return x
-  //     }
-  //     return deltaFromClientToWorld(t, camera)(x)
-  //   },
-  //   [gl, camera, tileId],
-  // )
-
   const entityEvent$ = useObservable(
     (input$) =>
       input$.pipe(
@@ -1466,15 +1452,14 @@ export const TileComponent = ({
         .with(
           P.when((v) => isMouseOnBrush(v)),
           () => {
-            const size = brushSize
-            const svgStr = `<svg width="${size}" height="${size}" fill="none" xmlns="http://www.w3.org/2000/svg" >
-            <circle cx="${size / 2}" cy="${size / 2}" r="${
-              size / 2 - 1
+            const svgStr = `<svg width="${brushSize}" height="${brushSize}" fill="none" xmlns="http://www.w3.org/2000/svg" >
+            <circle cx="${brushSize / 2}" cy="${brushSize / 2}" r="${
+              brushSize / 2 - 1
             }" fill="black" fill-opacity="0.4" stroke="#DCDCDC" stroke-width="1.8" stroke-opacity="0.8"/>
             </svg>
             `
             const dataUrl = "data:image/svg+xml," + encodeURIComponent(svgStr)
-            return `url(${dataUrl}) ${size / 2} ${size / 2}, default`
+            return `url(${dataUrl}) ${brushSize / 2} ${brushSize / 2}, default`
           },
         )
         .otherwise(() => "auto"),

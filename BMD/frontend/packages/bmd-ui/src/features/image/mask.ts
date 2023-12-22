@@ -72,7 +72,7 @@ export const editMaskRegion = ([d, t, m, s, v, f]: [
 
   const modify = (m: Int16Array) => {
     let result = m.slice()
-    anyNeibor(s).forEach((n) => {
+    anyNeibor(f ? f(s) : s).forEach((n) => {
       points.forEach((p) => {
         const coord = vec3.add(vec3.create(), p, n).map(Math.round) as vec3
         if (
