@@ -16,6 +16,7 @@ import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import {
   CurrentAnalysisScanTypeAtom,
+  HistorySelectedStudyScanIdAtom,
   MaskAtom,
   RoiAtom,
   ValueState,
@@ -55,7 +56,9 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
   const [patientId, setPatientId] = useState("")
   const currentScanType = useAtomValue(CurrentAnalysisScanTypeAtom) //当前选中类型
   const [selectedStudyId, setSelectedStudyId] = useState("") //选中历史studyId
-  const [selectedStudyScanId, setSelectedStudyScanId] = useState("") //选中历史studyId中选中类型的scanId
+  const [selectedStudyScanId, setSelectedStudyScanId] = useAtom(
+    HistorySelectedStudyScanIdAtom,
+  ) //选中历史studyId中选中类型的scanId
   const [selectedStudyScanImageId, setSelectedStudyScanImageId] = useState("") //选中历史studyId中选中类型的iamgeId
 
   const CurrentRoiAtom = useMemo(

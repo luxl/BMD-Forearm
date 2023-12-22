@@ -223,6 +223,10 @@
           width: 13.9rem;
           height: 4rem;
           background: #e7e7e7;
+          &.active {
+            border-color: $main;
+            color: $main;
+          }
         }
       }
     }

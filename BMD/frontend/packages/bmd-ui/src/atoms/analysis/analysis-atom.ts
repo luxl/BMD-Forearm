@@ -35,7 +35,7 @@ export const CurrentMouseEmpowermentAtom =
   atomWithReset<MouseEmpowerment>("default")
 export const CurrentZone = atomWithReset("")
 
-export const BrushSizeAtom = atomWithReset(20)
+export const BrushSizeAtom = atomWithReset(13)
 
 export const UndoRedoAtom = atomWithReset<{
   state: UndoRedoState
@@ -175,3 +175,6 @@ export const resetAnalysisAtom = atom(null, (get, set) => {
   set(SettingFunctionAtom, RESET)
   set(CurrentMouseEmpowermentAtom, RESET)
 })
+
+// 随访影像中的选中Id
+export const HistorySelectedStudyScanIdAtom = atom("")

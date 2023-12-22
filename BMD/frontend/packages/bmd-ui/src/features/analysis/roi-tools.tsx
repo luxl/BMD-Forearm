@@ -28,6 +28,7 @@ import {
   CurrentRoiAtom,
   CurrentZone,
   FollowUpComparisonDataAtom,
+  HistorySelectedStudyScanIdAtom,
   IgnoredSpinesAtom,
   IsDrawRoiAtom,
   MaskAtom,
@@ -67,6 +68,7 @@ import {
   IsAdminAtom,
 } from "@atoms/maintenance/maintenance-atom"
 import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
+import { ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
 
 export const RoiTools: FC<{
   studyId: string
@@ -124,6 +126,12 @@ export const RoiTools: FC<{
   const activationStatus = useAtomValue(ActivationStatusAtom)
   const isAdmin = useAtomValue(IsAdminAtom)
   const [isDrawRoi, setDrawRoi] = useAtom(IsDrawRoiAtom)
+
+  useEffect(() => {
+    return () => {
+      setBrushSize(13)
+    }
+  }, [])
 
   useEffect(() => {
     pipe(
@@ -332,7 +340,7 @@ export const RoiTools: FC<{
       .with(["LateralSpine", P._, { EditState: "changed" }], () => {
         justSubmit()
       })
-      .with(["FullBody", { EditState: "changed" }, P._], () => {
+      .with(["FullBody", P._, { EditState: "changed" }], () => {
         submitParam()
       })
       .with(
@@ -916,6 +924,9 @@ const BonesSetting = ({
             options={Object.keys(mouseEmpowermentOnBrushMap).map((k) => ({
               label: k,
               value: mouseEmpowermentOnBrushMap[k]!.type,
+              disabled:
+                mouseEmpowermentOnBrushMap[k]!.type !== "others" &&
+                currentRoi?.ImageRoi.Kind === "full-body-roi", // 全身扫描时，只能使用异物的笔刷
             }))}
           />
         </div>
@@ -927,7 +938,6 @@ const BonesSetting = ({
             min={1}
             max={50}
             step={1}
-            defaultValue={37}
             value={brushSize * 2 - 1}
             onChange={(x) => {
               setBrushSize((b) => (x + 1) * 0.5)
@@ -954,16 +964,31 @@ const InterestSetting = ({
   interestStateHistory?: HistoryTravel<StateHistory>
 }) => {
   const [currZone, setCurrZone] = useAtom(CurrentZone)
-  const currentRoi = useAtomValue(CurrentRoiAtom)
+  const [allRoi, setAllRoi] = useAtom(RoiAtom)
+  const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
   const excludeRef = useRef<{ handleOpen: () => void }>(null)
   const currentMask = useAtomValue(CurrentMaskAtom)
   const disabled = currentMask?.EditState === "changed"
+  const [selectedStudyScanId, setSelectedStudyScanId] = useAtom(
+    HistorySelectedStudyScanIdAtom,
+  ) //选中历史studyId中选中类型的scanId
 
+  const historyImageRoi = useMemo(
+    () =>
+      pipe(
+        allRoi,
+        D.get(selectedStudyScanId),
+        O.map((v) => v.ImageRoi),
+        O.toNullable,
+      ),
+    [allRoi, selectedStudyScanId],
+  )
   useEffect(() => {
     if (interestStateHistory?.value?.mouseEmpowerment) {
       setMouseEmpowerment((_) => interestStateHistory?.value?.mouseEmpowerment!)
     }
   }, [interestStateHistory?.value?.mouseEmpowerment])
+
   return (
     <div
       className={csn(
@@ -1076,8 +1101,31 @@ const InterestSetting = ({
           style.roi,
           mouseEmpowerment === "copy" ? style.active : "",
         )}
+        disabled={!historyImageRoi}
         onClick={(e) => {
+          viewStateHistory?.reset()
+          boneStateHistory?.reset()
+
           setMouseEmpowerment((x) => "copy")
+          setCurrentRoi((r) => {
+            if (!r) return r
+
+            interestStateHistory?.setValue({
+              ...interestStateHistory?.value,
+              mouseEmpowerment: "copy",
+              roiTools: historyImageRoi as ImageRoi,
+            })
+
+            if (historyImageRoi) {
+              return {
+                ...r,
+                ImageRoi: historyImageRoi,
+                EditState: "changed",
+              }
+            } else {
+              return r
+            }
+          })
         }}
       >
         复制随访ROI
