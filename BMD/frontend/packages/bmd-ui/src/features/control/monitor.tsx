@@ -4,6 +4,7 @@ import { Spin } from "antd"
 import * as base64js from "base64-js"
 import { DateTime } from "luxon"
 import { FC, useEffect, useRef, useState } from "react"
+import style from "@styles/features/control/acquisition.module.scss"
 
 const serverUrl = "/camera"
 
@@ -32,7 +33,7 @@ export const Monitor: FC<{}> = () => {
 
   useEffect(() => {
     if (connection) {
-      connection!
+      connection
         .start()
         .then(() => {
           console.log("Connected to SignalR hub")
@@ -59,19 +60,11 @@ export const Monitor: FC<{}> = () => {
   }, [connection])
 
   useEffect(() => {
-    console.log("ref change")
-
     videoRef.current!.src = URL.createObjectURL(mediaSource)
   }, [videoRef])
 
   return (
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        position: "relative",
-      }}
-    >
+    <div className={style.monitor}>
       <Spin
         size="large"
         spinning={loading}
