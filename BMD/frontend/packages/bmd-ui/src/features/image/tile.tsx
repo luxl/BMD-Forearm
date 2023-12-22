@@ -31,6 +31,7 @@ import {
   scan,
   share,
   shareReplay,
+  startWith,
   switchMap,
   tap,
   withLatestFrom,
@@ -490,6 +491,8 @@ export const TileComponent = ({
   const [dragName, setDragName] = useState(EntityName.roiDemo)
   const dragName$ = useObservable(pluckFirst, [dragName])
   const enableOptions$ = useObservable(pluckFirst, [tileEnableOptions])
+  const tileId$ = useObservable(pluckFirst, [tileId])
+
   const fixedSize$ = useObservable(
     (input$) =>
       input$.pipe(
@@ -929,14 +932,12 @@ export const TileComponent = ({
   const editFov$ = useObservable(
     (input$) =>
       input$.pipe(
-        switchMap(([drag$, tileTransform$, tileEnableOptions, fov$]) =>
+        switchMap(([drag$, tileTransform$, fov$]) =>
           match([tileEnableOptions])
             .with([P.when((t) => t.editFov)], () =>
               drag$.pipe(
-                withLatestFrom(
-                  fov$,
-                  // fov$.pipe(startWith(new Fov(new BoxLRTB(1, 100, 1, 100)))),
-                ),
+                withLatestFrom(fov$),
+
                 scan(
                   (
                     acc: { fov: Fov; zone: FovZone; isUp: boolean },
@@ -962,25 +963,26 @@ export const TileComponent = ({
                     isUp: false,
                   },
                 ),
-                // tap((x) => console.log("859", x)),
                 withLatestFrom(tileTransform$),
                 filter(([x, t]) => x.zone !== "none"),
                 map(editFov),
-                map((x) => ({ ...x, tileId })),
               ),
             )
             .otherwise(() => EMPTY),
         ),
       ),
-    [dragWorld2$, tileTransform$, tileEnableOptions, fov$, tileId],
+    [dragWorld2$, tileTransform$, fov$],
   )
+
   useSubscription(editFov$, {
     next: (f) => {
-      if (f.isUp) {
-        // updateProtocolByScanParital(f.tileId, f.scanSize)
+      // if (f.isUp) {
+      //   updateProtocolByScanParital(tileId, f.scanSize)
+      // }
+      if (tileEnableOptions.editFov) {
+        updateProtocolByScanParital(tileId, f.scanSize)
+        setFov(f.fov)
       }
-
-      setFov(f.fov)
     },
     error: (e) => {
       console.error(e)
