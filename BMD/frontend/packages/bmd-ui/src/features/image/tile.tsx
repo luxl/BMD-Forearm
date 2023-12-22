@@ -499,32 +499,18 @@ export const TileComponent = ({
       input$.pipe(
         map((i) => {
           if (!i[0] || !camera) {
-            return (x: number) => x
+            return { f: (x: number) => x }
           }
           const t = DrawTargetTile.fromId(i[0], tileId)
           if (!t || t.height === 0 || t.width === 0) {
-            return (x: number) => x
+            return { f: (x: number) => x }
           }
-          return deltaFromClientToWorld(t, camera)
+          return { f: deltaFromClientToWorld(t, camera) }
         }),
       ),
     [gl, camera],
   )
   const fixedSize = useObservableState(fixedSize$)
-
-  const calcBrushSize = useCallback(
-    (x: number) => {
-      if (!gl || !camera) {
-        return x
-      }
-      const t = DrawTargetTile.fromId(gl, tileId)
-      if (!t || t.height === 0 || t.width === 0) {
-        return x
-      }
-      return deltaFromWolrdToClient(t, camera)(x)
-    },
-    [gl, camera, tileId],
-  )
 
   const entityEvent$ = useObservable(
     (input$) =>
@@ -547,7 +533,7 @@ export const TileComponent = ({
                   continuousDrag$,
                   mouseEmpowerment$,
                   enableOptions$,
-                  fixedSize$,
+                  fixedSize$.pipe(map((x) => x.f)),
                 )
               : EMPTY,
         ),
@@ -803,6 +789,7 @@ export const TileComponent = ({
             tileEnableOptions,
             brushSize$,
             mask$,
+            fixedSize$,
           ]) =>
             match([tileEnableOptions, mouseEmpowerment])
               .with(
@@ -817,6 +804,7 @@ export const TileComponent = ({
                       maskMeta$,
                       brushSize$,
                       of(brushValue(mouseEmpowerment as MouseOnBrush)),
+                      fixedSize$.pipe(map((x) => x.f)),
                     ),
                     map(editMaskRegion),
                     withLatestFrom(mask$),
@@ -838,6 +826,7 @@ export const TileComponent = ({
       tileEnableOptions,
       brushSize$,
       mask$,
+      fixedSize$,
     ],
   )
 
@@ -1463,19 +1452,18 @@ export const TileComponent = ({
         .with(
           P.when((v) => isMouseOnBrush(v)),
           () => {
-            const size = calcBrushSize(brushSize)
-            const svgStr = `<svg width="${size}" height="${size}" fill="none" xmlns="http://www.w3.org/2000/svg" >
-            <circle cx="${size / 2}" cy="${size / 2}" r="${
-              size / 2 - 1
+            const svgStr = `<svg width="${brushSize}" height="${brushSize}" fill="none" xmlns="http://www.w3.org/2000/svg" >
+            <circle cx="${brushSize / 2}" cy="${brushSize / 2}" r="${
+              brushSize / 2 - 1
             }" fill="black" fill-opacity="0.4" stroke="#DCDCDC" stroke-width="1.8" stroke-opacity="0.8"/>
             </svg>
             `
             const dataUrl = "data:image/svg+xml," + encodeURIComponent(svgStr)
-            return `url(${dataUrl}) ${size / 2} ${size / 2}, default`
+            return `url(${dataUrl}) ${brushSize / 2} ${brushSize / 2}, default`
           },
         )
         .otherwise(() => "auto"),
-    [mouseOnHotzone, mouseEmpowerment, brushSize, calcBrushSize],
+    [mouseOnHotzone, mouseEmpowerment, brushSize],
   )
 
   return (
