@@ -14,11 +14,11 @@ export const SettingsAnalysis: FC<{}> = () => {
   const [checkList, setCheckList] = useState<string[]>([])
   const [checkParams, setCheckParams] = useState<string>("chinese_2023")
   const [options, setOptions] = useState<{ label: string; value: string }[]>([
-    { label: "AHA结果", value: "ahaResult" },
-    {
-      label: "矫形髋增强分析",
-      value: "orthopedicHipEnhancementAnalysis",
-    },
+    // { label: "AHA结果", value: "ahaResult" },
+    // {
+    //   label: "矫形髋增强分析",
+    //   value: "orthopedicHipEnhancementAnalysis",
+    // },
     {
       label: "身体成分影像",
       value: "bodyCompositionImaging",
