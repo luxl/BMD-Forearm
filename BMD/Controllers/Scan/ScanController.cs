@@ -17,14 +17,9 @@ namespace BMD.Controllers.Scan;
 [ApiController]
 [Route("api/[controller]")]
 
-public class ScanController : ControllerBase
+public class ScanController(BmdDb db) : ControllerBase
 {
-    private readonly BmdDb db;
-
-    public ScanController(BmdDb db)
-    {
-        this.db = db;
-    }
+    private readonly BmdDb db = db;
 
     private IQueryable<HttpScan> GetHttpScans() => db.Scan.Scans.GetHttpScans(db);
 

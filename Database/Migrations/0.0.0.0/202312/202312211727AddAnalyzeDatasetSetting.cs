@@ -44,7 +44,7 @@ namespace Database.Migrations._0._0._0._0._202312
                 .OnTable("analyze_setting")
                 .InSchema("system")
                 .AsString()
-                .ForeignKey(null,"system", "available_race_dataset", "race_dataset")
+                .ForeignKey(null, "system", "available_race_dataset", "race_dataset")
                 .WithDefaultValue("chinese_2023");
 
             Delete

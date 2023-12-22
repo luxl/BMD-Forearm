@@ -1,13 +1,15 @@
 import { TeamOutlined } from "@ant-design/icons"
+import { ControlStatus, ControlStatusAtom } from "@atoms/control/control-atom"
 import { Acquisition } from "@features/control/acquisition"
 import { getItem } from "@pages/system/system"
 import style from "@styles/pages/control/control.module.scss"
 import { Menu, MenuProps } from "antd"
 import csn from "classnames"
+import { useAtom } from "jotai"
 import { FC, useState } from "react"
 
 export const Control: FC<{}> = () => {
-  const [selectedKeys, setSelectedKeys] = useState("acquisition")
+  const [selectedKeys, setSelectedKeys] = useAtom(ControlStatusAtom)
 
   return (
     <div className={csn(style.main, "flex a-center")}>
@@ -15,7 +17,7 @@ export const Control: FC<{}> = () => {
         <Menu
           className={style.menu}
           onClick={(e) => {
-            setSelectedKeys(e.key)
+            setSelectedKeys(e.key as ControlStatus)
           }}
           defaultOpenKeys={["allegation"]}
           selectedKeys={[selectedKeys]}
@@ -24,15 +26,15 @@ export const Control: FC<{}> = () => {
         />
       </div>
       <div className={style.content}>
-        <Acquisition selectedKeys={selectedKeys} />
+        <Acquisition />
       </div>
     </div>
   )
 }
 
 const items: MenuProps["items"] = [
-  getItem("指控", "allegation", <TeamOutlined />, [
+  getItem("质控", "allegation", <TeamOutlined />, [
     getItem("图像采集", "acquisition"),
-    getItem("质控测量", "measurement"),
+    getItem("质控测量", "measure"),
   ]),
 ]

@@ -5,22 +5,15 @@ namespace BMD.Controllers.Dicom;
 
 [ApiController]
 [Route("api/[controller]")]
-public class DicomController : ControllerBase
+public class DicomController(IDicomService dicomService) : ControllerBase
 {
-
-    private readonly IDicomService _dicomService;
-    public DicomController(IDicomService dicomService)
-    {
-        _dicomService = dicomService;
-    }
-
     [HttpGet("study/{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(byte[]))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(void))]
     public async Task<IActionResult> GetDicomByStudy([FromRoute] Guid id, CancellationToken cancel)
     {
         var stream = new MemoryStream();
-        await _dicomService.ExportDicomByStudy(id, stream, cancel);
+        await dicomService.ExportDicomByStudy(id, stream, cancel);
         stream.Position = 0;
         return File(stream, "application/octet-stream", $"study_dicom_{id}.zip");
     }
@@ -31,7 +24,7 @@ public class DicomController : ControllerBase
     public async Task<IActionResult> GetDicomByProtocol([FromRoute] Guid id, CancellationToken cancel)
     {
         var stream = new MemoryStream();
-        await _dicomService.ExportDicomByProtocol(id, stream, cancel);
+        await dicomService.ExportDicomByProtocol(id, stream, cancel);
         stream.Position = 0;
         return File(stream, "application/octet-stream", $"protocol_dicom_{id}.zip");
     }
@@ -42,7 +35,7 @@ public class DicomController : ControllerBase
     public async Task<IActionResult> GetDicomByScan([FromRoute] Guid id, CancellationToken cancel)
     {
         var stream = new MemoryStream();
-        await _dicomService.ExportFullDicomsByScan(id, stream, cancel);
+        await dicomService.ExportFullDicomsByScan(id, stream, cancel);
         stream.Position = 0;
         return File(stream, "application/octet-stream", $"scan_dicom_{id}.zip");
     }
@@ -53,7 +46,7 @@ public class DicomController : ControllerBase
     public async Task<IActionResult> GetDicomByScanHigh([FromRoute] Guid id, CancellationToken cancel)
     {
         var stream = new MemoryStream();
-        await _dicomService.ExportDicomByScan(id, stream, true, cancel);
+        await dicomService.ExportDicomByScan(id, stream, true, cancel);
         stream.Position = 0;
         return File(stream, "application/octet-stream", $"scan-high_dicom_{id}.zip");
     }
@@ -64,7 +57,7 @@ public class DicomController : ControllerBase
     public async Task<IActionResult> GetDicomByScanLow([FromRoute] Guid id, CancellationToken cancel)
     {
         var stream = new MemoryStream();
-        await _dicomService.ExportDicomByScan(id, stream, false, cancel);
+        await dicomService.ExportDicomByScan(id, stream, false, cancel);
         stream.Position = 0;
         return File(stream, "application/octet-stream", $"scan-low_dicom_{id}.zip");
     }

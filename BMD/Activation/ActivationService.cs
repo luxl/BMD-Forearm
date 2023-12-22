@@ -52,7 +52,7 @@ namespace BMD.Activation
 
             var status = await CheckActivationStatus(systemInfo);
 
-            if(status.IsActivated())
+            if (status.IsActivated())
             {
                 await db.UpdateAsync(systemInfo);
             }
@@ -157,7 +157,7 @@ namespace BMD.Activation
                 Status = getStatus(ActivationState.InvalidToken, []);
                 return Status;
             }
-            catch (SecurityTokenException e)
+            catch (SecurityTokenException)
             {
                 Status = getStatus(ActivationState.InvalidToken, []);
                 return Status;

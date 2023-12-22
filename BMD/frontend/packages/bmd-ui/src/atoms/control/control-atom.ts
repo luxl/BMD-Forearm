@@ -3,4 +3,8 @@ import { atomWithReset } from "jotai/utils"
 
 export type ControlStatus = "acquisition" | "measure"
 
-export type AcquisitionStatus = "monitor" | "gather" | "stopping" | "succeed" | "failed"
+export type AcquisitionStatus = "monitor" | "gather" | "stopping" | "recapture" | "finished" | "default"
+
+export const ControlStatusAtom = atom<ControlStatus>("acquisition")
+
+export const AcquisitionStatusAtom = atom<AcquisitionStatus>("default")

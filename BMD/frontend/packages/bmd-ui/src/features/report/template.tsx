@@ -17,46 +17,14 @@ export const Template: FC<{ type: string; protocolNames: string }> = ({
   const [items, setItems] = useState<MenuItem[]>([])
 
   useEffect(() => {
-    let lists: MenuItem[] = match(type)
-      .with("LeftFemurRightFemur", "RightFemurLeftFemur", () => {
-        return [
-          getItem("常用模板", "LeftFemurRightFemur-par", <CommonIcon />, [
-            getItem(
-              `（ ${protocolNames ? protocolNames : ""} ）骨密度检查报告`,
-              "LeftFemurRightFemur",
-            ),
-          ]),
-        ]
-      })
-      .with("LeftFemurOrthostaticSpine", "OrthostaticSpineLeftFemur", () => {
-        return [
-          getItem("常用模板", type + "-par", <CommonIcon />, [
-            getItem(
-              `（ ${protocolNames ? protocolNames : ""} ）骨密度检查报告`,
-              "LeftFemurOrthostaticSpine",
-            ),
-          ]),
-        ]
-      })
-      .otherwise(() => {
-        return [
-          getItem(
-            ProtocolTypeZh[type as ProtocolType] || "新增模板",
-            type + "-par",
-            <BoneMineralDensityIcon />,
-            [
-              getItem(
-                `（ ${
-                  ProtocolTypeZh[type as ProtocolType] || protocolNames
-                } ）骨密度检查报告`,
-                type,
-              ),
-            ],
-          ),
-        ]
-      })
+    let lists: MenuItem[] = [
+      getItem("常用模板", "common-par", <CommonIcon />, [
+        getItem(`前臂检查报告1`, "common-1"),
+        getItem(`前臂检查报告2`, "common-2"),
+      ]),
+    ]
     setItems(lists)
-    setSelectedKeys(type)
+    setSelectedKeys("common-1")
   }, [type])
 
   return (
@@ -71,7 +39,7 @@ export const Template: FC<{ type: string; protocolNames: string }> = ({
         />
       </div>
       <Menu
-        openKeys={[type + "-par"]}
+        openKeys={["common-par"]}
         selectedKeys={[selectedKeys]}
         onClick={(e) => setSelectedKeys(e.key)}
         mode="inline"

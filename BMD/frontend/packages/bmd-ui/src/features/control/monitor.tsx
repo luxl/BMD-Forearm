@@ -1,13 +1,14 @@
-import { HubConnection, HubConnectionBuilder } from "@microsoft/signalr"
-import { FC, useEffect, useRef, useState } from "react"
-import * as base64js from "base64-js"
 import { cameraApiClient } from "@api/camera-api"
+import { HubConnection, HubConnectionBuilder } from "@microsoft/signalr"
+import { Spin } from "antd"
+import * as base64js from "base64-js"
 import { DateTime } from "luxon"
+import { FC, useEffect, useRef, useState } from "react"
 
 const serverUrl = "/camera"
 
 type VideoData = {
-  time: string
+  time: DateTime
   data: string
 }
 
@@ -16,15 +17,17 @@ export const Monitor: FC<{}> = () => {
   const webm9MimeCodec = 'video/webm; codecs="vp9, opus"'
   const [mediaSource] = useState(new MediaSource())
   const [connection, setConnection] = useState<null | HubConnection>(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const connect = new HubConnectionBuilder().withUrl(serverUrl).build()
     setConnection(connect)
-    const open = async () => {
-      return await cameraApiClient.openCamera(undefined)
+    return () => {
+      const close = async () => {
+        return await cameraApiClient.closeCamera(undefined)
+      }
+      close().catch((err) => console.log(err))
     }
-
-    open().catch((err) => console.log(err))
   }, [])
 
   useEffect(() => {
@@ -42,13 +45,13 @@ export const Monitor: FC<{}> = () => {
         sourceBuffer.mode = "sequence"
 
         connection!.on("camera", async (r: VideoData) => {
+          setLoading(false)
           const ba = base64js.toByteArray(r.data)
-
           console.log("camera ", r.time, " ", ba.length)
           if (r.data.length === 0) {
             return
           }
-        
+
           sourceBuffer.appendBuffer(ba)
         })
       })
@@ -60,21 +63,21 @@ export const Monitor: FC<{}> = () => {
 
     videoRef.current!.src = URL.createObjectURL(mediaSource)
   }, [videoRef])
+
   return (
     <div
       style={{
         width: "100%",
         height: "100%",
+        position: "relative",
       }}
     >
-      <video
-        controls
-        autoPlay
-        muted
-        width={"100%"}
-        height={"100%"}
-        ref={videoRef}
-      ></video>
+      <Spin
+        size="large"
+        spinning={loading}
+        style={{ position: "absolute", top: "50%", left: "50%" }}
+      />
+      <video autoPlay width={"100%"} height={"100%"} ref={videoRef}></video>
     </div>
   )
 }

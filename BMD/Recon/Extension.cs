@@ -6,7 +6,7 @@ public static class Extension
     {
         services.AddSingleton<IReconExecutor, FakeImageReconExecutor>();
         // services.AddSingleton<IReconExecutor, ReconExecutor>();
-        
+
         services.AddSingleton<IReconFlow, ReconService>();
 
         // var push = new ImagePusher(services.BuildServiceProvider().GetService<IReconFlow>(), services.BuildServiceProvider().GetService<EventNotificator>());
