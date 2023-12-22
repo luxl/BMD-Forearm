@@ -1,7 +1,7 @@
+using Newtonsoft.Json;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using Newtonsoft.Json;
 
 namespace BMD.Analysis.AnalysisType;
 
@@ -66,7 +66,7 @@ record InnerFractureRisk
 
 public class TenYearFractureAnalysis
 {
-    private async Task<ProcessExitResult> _startAndWaitProcessExit( string processPath, string args)
+    private async Task<ProcessExitResult> _startAndWaitProcessExit(string processPath, string args)
     {
         var workDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         var process = new ProcessStartInfo(processPath)
@@ -88,7 +88,7 @@ public class TenYearFractureAnalysis
             OutputMessage = errMsg
         };
     }
-    
+
     private async Task<T> _readResultJson<T>(string resultPath)
     {
         await using var stream = File.OpenRead(resultPath);
@@ -102,13 +102,13 @@ public class TenYearFractureAnalysis
         }
         return r;
     }
-    
+
     public async Task<FractureProbability> CalcFractureProbability(FractureAysConfig config)
     {
         var riskOutPath = Path.Join(Path.GetTempPath(), "frac-risk-out.json");
         var configPath = Path.Join(Path.GetTempPath(), "frac-risk-config.json");
-        var newConfig = config with{Result = riskOutPath};
-        
+        var newConfig = config with { Result = riskOutPath };
+
         // write config to file
         await using (var stream = File.Open(configPath, FileMode.Create))
         {
@@ -118,7 +118,7 @@ public class TenYearFractureAnalysis
             serializer.Serialize(writer, newConfig);
             await writer.FlushAsync();
         }
-        
+
         // create process args
         var args = $"calc-frac-risk {configPath}";
         var processPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmd-ays.exe" : "bmd-ays";

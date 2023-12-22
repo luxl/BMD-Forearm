@@ -43,7 +43,7 @@ public class BiFemurAnalysis : IAnalysis
         _analyzer = provider.GetRequiredService<AnalysisCmdRunner>();
         _logger = provider.GetRequiredService<ILogger<BiFemurAnalysis>>();
     }
-    
+
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
         _logger.LogInformation("roi ays start");

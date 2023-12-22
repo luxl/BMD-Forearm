@@ -35,7 +35,7 @@ Console.WriteLine("Start");
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
     Args = args,
-//    WebRootPath = "frontend_ui_dist"
+    //    WebRootPath = "frontend_ui_dist"
 });
 
 builder.Services.AddResponseCompression(options =>
@@ -188,7 +188,7 @@ builder.Services.ConfigureApplicationCookie(options =>
             return Task.FromResult(0);
         },
         OnRedirectToLogin = context =>
-        {  
+        {
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
             return Task.FromResult(0);
         }

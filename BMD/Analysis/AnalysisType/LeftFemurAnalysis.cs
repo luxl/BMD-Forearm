@@ -1,5 +1,3 @@
-using BMD.Recon;
-
 namespace BMD.Analysis.AnalysisType;
 
 public record LeftFemurRoiReq : MaskAndRoiAnalysisRequest
@@ -28,7 +26,7 @@ public record LeftFemurBoneDensity
     public BoneDensityValue All { get; init; }
 }
 
-public record HipJointAxisLength 
+public record HipJointAxisLength
 {
     public double ComparAvg { get; init; }
     public double Length { get; init; }
@@ -75,7 +73,7 @@ public record LeftFemurAysResult : IAnalysisResult
     public Infor Infor { get; init; }
 }
 
-public record LeftFemurRoi: IImageRoi
+public record LeftFemurRoi : IImageRoi
 {
     public new string Kind { get; init; } = RoiKindTypes.LeftFemur;
     public Guid RoiId { get; init; }
@@ -94,7 +92,7 @@ public record LeftFemurRoi: IImageRoi
 /// <summary>
 /// 左侧股骨分析
 /// </summary>
-public class LeftFemurAnalysis: IAnalysis
+public class LeftFemurAnalysis : IAnalysis
 {
     private readonly AnalysisCmdRunner _analyzer;
     private readonly ILogger<LeftFemurAnalysis> _logger;

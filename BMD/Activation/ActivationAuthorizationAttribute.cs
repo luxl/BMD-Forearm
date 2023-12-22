@@ -1,6 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.AspNetCore.Mvc;
 
 namespace BMD.Activation
 {
@@ -9,11 +8,11 @@ namespace BMD.Activation
         private readonly IEnumerable<AdvanceFunctionality>? advanceFunctionalities;
 
         public ActivationAuthorizationAttribute() { }
-        public ActivationAuthorizationAttribute(AdvanceFunctionality advanceFunctionality) 
+        public ActivationAuthorizationAttribute(AdvanceFunctionality advanceFunctionality)
         {
             advanceFunctionalities = new AdvanceFunctionality[] { advanceFunctionality };
         }
-        public ActivationAuthorizationAttribute(IEnumerable<AdvanceFunctionality> advanceFunctionalities) 
+        public ActivationAuthorizationAttribute(IEnumerable<AdvanceFunctionality> advanceFunctionalities)
         {
             this.advanceFunctionalities = advanceFunctionalities;
         }

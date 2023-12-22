@@ -1,11 +1,7 @@
-using System.Buffers.Binary;
 using BMDControlClient;
 using DataModel;
 using LinqToDB;
 using Microsoft.Extensions.Caching.Memory;
-using Parquet.Schema;
-using SolTechnology.Avro;
-using Storage;
 
 namespace BMD.Scan;
 
@@ -26,7 +22,7 @@ public record FullData
     public OneRow[] Rows;
 }
 
-public class ScanDataHandler: IDisposable
+public class ScanDataHandler : IDisposable
 {
     private readonly IRawDataSaver _rawDataSaver;
     private readonly IServiceProvider _serviceProvider;
@@ -51,7 +47,7 @@ public class ScanDataHandler: IDisposable
                 _logger.LogError("Save data handler error: {E}", exception);
             });
 
-        _scanService.ScanResultEvents().Subscribe( async r =>
+        _scanService.ScanResultEvents().Subscribe(async r =>
         {
             try
             {
@@ -73,7 +69,7 @@ public class ScanDataHandler: IDisposable
         // cache key can not be scan-id, as the same scan can be scan for multiple times
         // if you must use scan-id, remember to clear the cache when scan data is saved
         var (oneRowData, ((reconId, result), scanParam)) = data;
-        
+
         // add scan-id and recon-id map
         if (_scanReconMap.ContainsKey(result.ScanId))
         {
@@ -83,7 +79,7 @@ public class ScanDataHandler: IDisposable
         {
             _scanReconMap.Add(result.ScanId, reconId.ToString());
         }
-        
+
         try
         {
             var key = reconId.ToString();
@@ -93,7 +89,7 @@ public class ScanDataHandler: IDisposable
             }
             else
             {
-                _innerCache.Add(key, new CachedScanData{Data = Enumerable.Empty<List<RawImageData>>().Append(oneRowData)});
+                _innerCache.Add(key, new CachedScanData { Data = Enumerable.Empty<List<RawImageData>>().Append(oneRowData) });
             }
         }
         catch (Exception e)
@@ -101,7 +97,7 @@ public class ScanDataHandler: IDisposable
             _logger.LogError(e.Message);
         }
 
-        
+
     }
 
     private async Task SaveRawData(string scanId, string reconId)
@@ -126,23 +122,23 @@ public class ScanDataHandler: IDisposable
         {
             _logger.LogError("save raw data failed, {E}", e);
         }
-        
-        
-        
+
+
+
         // update db
         await db.Scan.ScanResults.InsertOrUpdateAsync(() => new ScanSchema.ScanResult
+        {
+            Id = Guid.Parse(scanId),
+            RawDataBlobId = blobId,
+            ResultEnergyImageId = default
+        },
+            result => new ScanSchema.ScanResult
             {
                 Id = Guid.Parse(scanId),
                 RawDataBlobId = blobId,
-                ResultEnergyImageId = default
-            },
-            result => new ScanSchema.ScanResult
-            {
-                Id = Guid.Parse(scanId), 
-                RawDataBlobId = blobId,
                 ResultEnergyImageId = result.ResultEnergyImageId
             });
-        
+
         return;
         // save data in avro format
         // var rows = data

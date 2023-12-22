@@ -1,11 +1,7 @@
+using BMD.Analysis.AnalysisType;
 using System.Collections.Concurrent;
-using System.Reactive;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
-using BMD.Analysis.AnalysisType;
-using BMD.Recon;
-using DataModel;
-using static LinqToDB.Reflection.Methods.LinqToDB.Insert;
 
 namespace BMD.Analysis;
 
@@ -66,7 +62,7 @@ public class AnalysisScheduler
     {
         _analysisStates.TryRemove(scanId, out _);
     }
-    
+
     // todo: need a stop running analysis method
     public void RemoveCachedStateByScanId(Guid scanId)
     {
@@ -122,19 +118,19 @@ public class AnalysisScheduler
 
         return request switch
         {
-            AtypicalFemurFractureFullReq  => new AtypicalFemurFractureRoiReq(simple),
-            BiFemurFullReq  => new BiFemurRoiReq(simple),
-            ForearmFullReq  => new ForearmRoiReq(simple),
-            FullBodyFullReq  => new FullBodyRoiReq(simple),
-            HandFullReq  => new HandRoiReq(simple),          
-            KidFullReq  => new KidRoiReq(simple),
-            LateralSpineFullReq  => new LateralSpineRoiReq(simple),
-            LeftFemurFullReq  => new LeftFemurRoiReq(simple),
-            OrthopedicHipFullReq  => new OrthopedicHipRoiReq(simple),
-            OrthopedicKneeFullReq  => new OrthopedicKneeRoiReq(simple),    
-            OrthostaticSpineFullReq  => new OrthostaticSpineRoiReq(simple),
-            RightFemurFullReq  => new RightFemurRoiReq(simple),
-            SmallAnimalFullReq  => new SmallAnimalRoiReq(simple),
+            AtypicalFemurFractureFullReq => new AtypicalFemurFractureRoiReq(simple),
+            BiFemurFullReq => new BiFemurRoiReq(simple),
+            ForearmFullReq => new ForearmRoiReq(simple),
+            FullBodyFullReq => new FullBodyRoiReq(simple),
+            HandFullReq => new HandRoiReq(simple),
+            KidFullReq => new KidRoiReq(simple),
+            LateralSpineFullReq => new LateralSpineRoiReq(simple),
+            LeftFemurFullReq => new LeftFemurRoiReq(simple),
+            OrthopedicHipFullReq => new OrthopedicHipRoiReq(simple),
+            OrthopedicKneeFullReq => new OrthopedicKneeRoiReq(simple),
+            OrthostaticSpineFullReq => new OrthostaticSpineRoiReq(simple),
+            RightFemurFullReq => new RightFemurRoiReq(simple),
+            SmallAnimalFullReq => new SmallAnimalRoiReq(simple),
             _ => throw new Exception("Unknown FullAnalysisRequest type")
         };
     }
@@ -173,7 +169,7 @@ public class AnalysisScheduler
                 _ => throw new Exception("Unknown FullAnalysisRequest type")
             };
     }
-    
+
     private async IAsyncEnumerable<IAnalysisState> _StartFullAnalysis<T>(T request) where T : FullAnalysisRequest
     {
         //todo check if is analyzing
@@ -194,19 +190,19 @@ public class AnalysisScheduler
             switch (s)
             {
                 case RoiOnlyAysSuccessState x:
-                {
-                    mask = x.ImageMask;
-                    roi = x.ImageRoi;
-                    yield return new FullAysBusyState
                     {
-                        ScanId = x.ScanId,
-                        AnalysisId = x.AnalysisId,
-                        AnalysisDate = DateTime.Now,
-                        ImageMask = x.ImageMask,
-                        ImageRoi = x.ImageRoi,
-                    };
-                    break;
-                }
+                        mask = x.ImageMask;
+                        roi = x.ImageRoi;
+                        yield return new FullAysBusyState
+                        {
+                            ScanId = x.ScanId,
+                            AnalysisId = x.AnalysisId,
+                            AnalysisDate = DateTime.Now,
+                            ImageMask = x.ImageMask,
+                            ImageRoi = x.ImageRoi,
+                        };
+                        break;
+                    }
                 case RoiOnlyAysBusyState x:
                     yield return new FullAysBusyState
                     {
@@ -255,7 +251,7 @@ public class AnalysisScheduler
         {
             yield return s;
         }
-        
+
     }
 
     private async IAsyncEnumerable<IAnalysisState> _StartRoiPartAnalysis(MaskAndRoiAnalysisRequest request)
@@ -286,7 +282,7 @@ public class AnalysisScheduler
         catch (Exception e)
         {
             var ee = new Exception($"Analysis Failed for scan {request.ScanId}", e);
-            _logger.LogError("Analysis Failed for scan {S}, exception: {E}",request.ScanId, e);
+            _logger.LogError("Analysis Failed for scan {S}, exception: {E}", request.ScanId, e);
 
             state = new RoiOnlyAysFailState
             {
@@ -356,7 +352,7 @@ public class AnalysisScheduler
         catch (Exception e)
         {
             var ee = new Exception($"Analysis Failed for scan {request.ScanId}", e);
-            _logger.LogError("Analysis Failed for scan {S}, exception: {E}",request.ScanId.ToString(), e);
+            _logger.LogError("Analysis Failed for scan {S}, exception: {E}", request.ScanId.ToString(), e);
 
             state = isPartOfFull switch
             {

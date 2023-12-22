@@ -7,10 +7,10 @@ namespace BMD.Scan.Controller;
 
 [ApiController]
 [Route("/api/scan-images")]
-public class ScanImagesController: ControllerBase
+public class ScanImagesController : ControllerBase
 {
     private readonly ImageQueryService _imageQueryService;
-    
+
     public ScanImagesController(ImageQueryService imageQueryService)
     {
         _imageQueryService = imageQueryService;

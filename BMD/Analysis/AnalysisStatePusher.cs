@@ -1,5 +1,5 @@
-using System.Reactive.Linq;
 using BMD.SignalRHub;
+using System.Reactive.Linq;
 
 namespace BMD.Analysis;
 

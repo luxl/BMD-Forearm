@@ -1,11 +1,7 @@
 ﻿using DataModel;
 using LinqToDB;
-using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.IdentityModel.Tokens;
-using STAN.Client;
 using System.IdentityModel.Tokens.Jwt;
-using System.Management;
-using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -24,16 +20,17 @@ namespace BMD.Activation
             CheckActivationHourly();
         }
 
-        public Task CheckActivationHourly() 
+        public Task CheckActivationHourly()
         {
-            return Task.Run(async delegate {
-                while(true)
+            return Task.Run(async delegate
+            {
+                while (true)
                 {
                     var db = _service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
 
                     var systemInfo = await db.System.Infos.SingleAsync();
 
-                    if(systemInfo.SystemActivationSecureTimeRecord < DateTimeOffset.Now)
+                    if (systemInfo.SystemActivationSecureTimeRecord < DateTimeOffset.Now)
                     {
                         systemInfo.SystemActivationSecureTimeRecord = DateTimeOffset.Now;
                         await db.UpdateAsync(systemInfo);
@@ -55,7 +52,7 @@ namespace BMD.Activation
 
             var status = await CheckActivationStatus(systemInfo);
 
-            if(status.IsActivated())
+            if (status.IsActivated())
             {
                 await db.UpdateAsync(systemInfo);
             }
@@ -160,7 +157,7 @@ namespace BMD.Activation
                 Status = getStatus(ActivationState.InvalidToken, []);
                 return Status;
             }
-            catch (SecurityTokenException e)
+            catch (SecurityTokenException)
             {
                 Status = getStatus(ActivationState.InvalidToken, []);
                 return Status;
@@ -177,7 +174,7 @@ namespace BMD.Activation
 
             return await CheckActivationStatus(systemInfo);
         }
-    
+
         public async Task<string> GetSerialNumber()
         {
             //

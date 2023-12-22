@@ -1,5 +1,3 @@
-using Newtonsoft.Json;
-
 namespace BMD.Analysis.AnalysisType;
 
 public record OrthostaticSpineRoiReq : MaskAndRoiAnalysisRequest
@@ -73,7 +71,7 @@ public record OrthostaticSpineRoi : IImageRoi
 /// <summary>
 /// 正位脊柱分析
 /// </summary>
-public class OrthostaticSpineAnalysis: IAnalysis
+public class OrthostaticSpineAnalysis : IAnalysis
 {
     private readonly AnalysisCmdRunner _analyzer;
     private readonly ILogger<OrthostaticSpineAnalysis> _logger;
@@ -83,11 +81,11 @@ public class OrthostaticSpineAnalysis: IAnalysis
         _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
         _logger = serviceProvider.GetRequiredService<ILogger<OrthostaticSpineAnalysis>>();
     }
-    
+
     public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {
         _logger.LogInformation("param ays start");
-        var result = (OrthostaticSpineAysResult) await AysRunner.CalcParam<OrthostaticSpineParamReq>(_analyzer, request);
+        var result = (OrthostaticSpineAysResult)await AysRunner.CalcParam<OrthostaticSpineParamReq>(_analyzer, request);
         _logger.LogInformation("param ays done");
         result.IgnoredSpines = ((OrthostaticSpineParamReq)request).IgnoredSpines;
 
