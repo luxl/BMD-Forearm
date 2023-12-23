@@ -1,5 +1,7 @@
+using BMD.DeviceControl;
 using BMDControlClient;
 using DataModel;
+using Google.Protobuf.Collections;
 using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,7 +9,7 @@ namespace BMD.Scan.Controller;
 
 [ApiController]
 [Route("/api/scan")]
-public class ScanFlowController(IScanFlow scanControlService, BmdDb db) : ControllerBase
+public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqCreator scanReqCreator, FullBodyDeviceControl deviceControl) : ControllerBase
 {
     [HttpPost("{scanId:guid}/start")]
     public async Task StartScan(Guid scanId, CancellationToken cancellationToken)
@@ -27,21 +29,23 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db) : Contro
         {
             throw new Exception("Failed to get scan mode, not exit", e);
         }
-
-        var (speed, gap) = GetSpeedAndGapByScanId(scanId, scan.ScanType);
+        
+        var status = await deviceControl.GetDeviceStatus(cancellationToken);
+        var startPos = new Position(status.Arm.TablePosition, status.Table.TablePosition);
+        var rowScanPositions = scanReqCreator.GenerateRowScanPositions(startPos, scanId, scan.ScanType, scan.ScanLengthMm,
+            scan.ScanWidthMm, mode.ScanSpeedMmPerSec, 50);
         var scanReq = new StartScanReq
         {
             ScanId = scanId.ToString(),
-            ScanWidth = scan.ScanWidthMm,
-            ScanLength = scan.ScanLengthMm,
+            RowScanPositions = { rowScanPositions },
             TubeVoltage = mode.TubeVoltageKv,
             TubeCurrent = mode.TubeCurrentMa,
-            Speed = speed,
-            RowGap = gap,
+            ScanLength = scan.ScanLengthMm,
+            ScanWidth = scan.ScanWidthMm
         };
-        //test purpose
-        scanReq.TubeVoltage = 70;
-        scanReq.TubeCurrent = 1;
+        // //test purpose
+        // scanReq.TubeVoltage = 70;
+        // scanReq.TubeCurrent = 1;
 
         // because one scan can be re-scan for any times, to identify each scan, using a uuid, and call it reconId
         // the 'reconId' can also be used as the actual recon id if necessary
@@ -92,5 +96,17 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db) : Contro
     public async Task StopScan(Guid scanId)
     {
         await scanControlService.StopCurrentScan(scanId);
+    }
+
+    [HttpPost("{scanId:guid}/start-pos/delta")]
+    public async Task UpdateStartPositionByDelta(Guid scanId, PositionDelta delta)
+    {
+        scanReqCreator.UpdateStartPositionByDelta(scanId, delta.DeltaX, delta.DeltaY);
+    }
+
+    [HttpDelete("{scanId:guid}/start-pos")]
+    public async Task RemoveStartPos(Guid scanId)
+    {
+        scanReqCreator.RemoveStartPosByScanId(scanId);
     }
 }

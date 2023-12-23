@@ -74,6 +74,7 @@ public record ScanFailedState : BmdScanState
 
 public interface IScanFlow
 {
+    public Task AutoPrepareXYPosition(Guid scanId, string scanType);
     public Task StartScan(Guid scanId, Guid reconId, StartScanReq scanReq, CancellationToken token);
     public Task PauseCurrentScan(Guid scanId);
     public Task ResumeCurrentScan(Guid scanId);

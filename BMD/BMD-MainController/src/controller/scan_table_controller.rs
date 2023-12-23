@@ -35,6 +35,29 @@ impl ScanTable for ScanTableController {
             .send(GrpcRequest::TableMove {
                 position: pos,
                 speed: 20.0,
+                is_block: false,
+                resp_tx,
+            })
+            .await
+            .unwrap();
+        let r = resp_rx.await.unwrap();
+
+        Ok(Response::new(r))
+    }
+
+    async fn move_scan_table_and_wait(
+        &self,
+        request: Request<MoveScanTableReq>,
+    ) -> Result<Response<CmdResp>, Status> {
+        let pos = request.get_ref().position;
+
+        // send position to rtos
+        let (resp_tx, resp_rx) = tokio::sync::oneshot::channel();
+        self.tx
+            .send(GrpcRequest::TableMove {
+                position: pos,
+                speed: 20.0,
+                is_block: true,
                 resp_tx,
             })
             .await

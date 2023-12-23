@@ -102,6 +102,38 @@ public class ScanControlService : IScanFlow
         }
     }
 
+    public async Task AutoPrepareXYPosition(Guid scanId, string scanType)
+    {
+        var (xPos, yPos) = scanType switch
+        {
+            "OrthostaticSpine" or "LateralSpine" => (340, 1220),
+            "FullBody" or "SmallAnimal" or "Kid" => (620, 1850),
+            "LeftFemur" => (250, 950),
+            "RightFemur" => (450, 950),
+            "LeftForearm" or "Forearm" => (100, 1075),
+            "RightForearm" => (100, 1060),
+            "LeftHand" or "Hand" => (100, 1045),
+            "RightHand" => (100, 1035),
+            "LeftOrthopedicKnee" or "OrthopedicKnee" => (250, 650),
+            "RightOrthopedicKnee" => (450, 650),
+            "LeftOrthopedicHip" or "OrthopedicHip" => (250, 950),
+            "RightOrthopedicHip" => (450, 950),
+            _ => throw new ArgumentException($"unknown scan type: {scanType}")
+        };
+        var xRespTask = _deviceControl.MoveScanArmAndWait(xPos);
+        var yRespTask = _deviceControl.MoveScanTableAndWait(yPos);
+        var resps = await Task.WhenAll(xRespTask, yRespTask);
+        if (!resps[0].IsSucceed())
+        {
+            throw new Exception($"move x to pos failed with code {resps[0].Code}");
+        }
+
+        if (!resps[1].IsSucceed())
+        {
+            throw new Exception($"move y to pos failed with code {resps[1].Code}");
+        }
+    }
+
     public async Task StartScan(Guid scanId, Guid reconId, StartScanReq scanParams, CancellationToken token)
     {
         var x = await GetCurrentState();
@@ -363,4 +395,6 @@ public class ScanControlService : IScanFlow
     {
         return _scanState;
     }
+    
+    
 }

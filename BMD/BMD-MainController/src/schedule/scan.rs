@@ -1,4 +1,6 @@
-use crate::controller::bmd_control::{CmdResp, RowScanFinished, ScanResult};
+use crate::controller::bmd_control::{
+    CmdResp, RowScanFinished, RowScanPosition, ScanResult, StartScanReq,
+};
 use crate::device::bmd_device::UpperCmdMsg;
 use crate::device::GrpcRequest;
 use crate::hw_comm::bmd_frames::motor::{Direction, StableSpeedParam};
@@ -164,9 +166,30 @@ impl ScanScheduler {
                 GrpcRequest::TableMove {
                     position,
                     speed,
+                    is_block,
                     resp_tx,
                 } => {
                     log::info!("get set Y motor speed and position request");
+                    let event_broadcast_tx = self.event_broadcast_tx.clone();
+                    let upper_cmd_tx = self.upper_cmd_tx.clone();
+                    if is_block {
+                        tokio::spawn(async move {
+                            let wait_resp = upper_cmd_tx
+                                .move_y_motor_and_wait(position, speed, event_broadcast_tx)
+                                .await;
+                            match wait_resp {
+                                Ok(_) => {
+                                    log::info!("move and wait Y success");
+                                    resp_tx.send(().into()).unwrap();
+                                }
+                                Err(e) => {
+                                    log::error!("move and wait Y failed with error: {}", e.msg);
+                                    resp_tx.send(e.into()).unwrap();
+                                }
+                            };
+                        });
+                        continue;
+                    }
                     let r = tokio::select! {
                         v = self.upper_cmd_tx.set_motor_speed(speed, Direction::Y, None) => v,
                         _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set y motor speed timeout".to_string()})
@@ -212,6 +235,7 @@ impl ScanScheduler {
                 GrpcRequest::ArmMove {
                     position,
                     speed,
+                    is_block: isBlock,
                     resp_tx,
                 } => {
                     log::info!("get set X motor speed and position request");
@@ -455,18 +479,10 @@ impl ScanScheduler {
                     }
                 }
 
-                GrpcRequest::StartScan {
-                    width,
-                    length,
-                    voltage,
-                    current,
-                    speed,
-                    row_gap,
-                    scan_id,
-                    resp_tx,
-                } => {
-                    log::info!("get start scan request: with--{width}, length--{length}, voltage--{voltage}, current--{current}\n\t\
-                        speed--{speed}, row_gap--{row_gap}, scan_id--{scan_id}");
+                GrpcRequest::StartScan { req, resp_tx } => {
+                    // todo: turn off laser
+                    let scan_id = req.scan_id.clone();
+                    log::info!("get start scan request:scan_id--{0} wdith--{1}, length--{2}, voltage--{3}, current--{4}\n\t", req.scan_id, req.scan_width, req.scan_length, req.tube_voltage, req.tube_current);
                     // do not start scan if we are in scanning state
                     if self.scan_state.lock().await.is_scanning() {
                         resp_tx
@@ -523,7 +539,7 @@ impl ScanScheduler {
                     tokio::spawn(async move {
                         tokio::select! {
                             _ = ScanScheduler::do_scan(
-                                width, length, voltage, current, speed, row_gap, scan_id, upper_cmd_tx, event_broadcast_tx,
+                                req, upper_cmd_tx, event_broadcast_tx,
                                     row_scan_result_tx, scan_result_tx, pause_rx, stop_rx, resume_rx, state_tx, state_rx, state_clone, buff) => {},
                             // if fatal error happened during scan, need to stop scan
                             _ = error_stream.next() => {
@@ -598,54 +614,52 @@ impl ScanScheduler {
         }
     }
 
-    fn create_scan_plan(
-        init_x: f64,
-        inti_y: f64,
-        width: f64,
-        length: f64,
-        row_gap: f64,
-        x_speed: f64,
-        y_speed: f64,
-    ) -> Vec<RowScanPlan> {
-        let mut plan: Vec<RowScanPlan> = Vec::new();
-        let mut left_scan_length = length;
-        let row_middle_x = init_x;
-        let mut row_middle_y = inti_y;
-        let mut index = 0;
-        while left_scan_length > 0.0 {
-            let sign = match index % 2 == 0 {
-                true => -1.0,
-                false => 1.0,
-            };
-            // first row scan is always from left to right(negative direction, left position is greater than the right one)
-            // the positive direction of X is from right to left
-            let x_start_pos = row_middle_x + width / 2.0 * (-sign);
-            let x_end_pos = row_middle_x + width / 2.0 * (sign);
-            let x_speed = x_speed.abs() * sign;
-            let y_pos = row_middle_y;
-            plan.push(RowScanPlan {
-                x_start_pos,
-                x_end_pos,
-                x_speed,
-                y_pos,
-                y_speed,
-            });
-
-            left_scan_length -= (DETECTOR_LENGTH - row_gap);
-            row_middle_y += (DETECTOR_LENGTH - row_gap);
-            index += 1;
-        }
-        plan
+    fn create_scan_plan(row_scan_position: Vec<RowScanPosition>) -> Vec<RowScanPlan> {
+        row_scan_position.iter().map(|v| v.into()).collect()
     }
 
+    // fn create_scan_plan(
+    //     init_x: f64,
+    //     inti_y: f64,
+    //     width: f64,
+    //     length: f64,
+    //     row_gap: f64,
+    //     x_speed: f64,
+    //     y_speed: f64,
+    // ) -> Vec<RowScanPlan> {
+    //     let mut plan: Vec<RowScanPlan> = Vec::new();
+    //     let mut left_scan_length = length;
+    //     let row_middle_x = init_x;
+    //     let mut row_middle_y = inti_y;
+    //     let mut index = 0;
+    //     while left_scan_length > 0.0 {
+    //         let sign = match index % 2 == 0 {
+    //             true => -1.0,
+    //             false => 1.0,
+    //         };
+    //         // first row scan is always from left to right(negative direction, left position is greater than the right one)
+    //         // the positive direction of X is from right to left
+    //         let x_start_pos = row_middle_x + width / 2.0 * (-sign);
+    //         let x_end_pos = row_middle_x + width / 2.0 * (sign);
+    //         let x_speed = x_speed.abs() * sign;
+    //         let y_pos = row_middle_y;
+    //         plan.push(RowScanPlan {
+    //             x_start_pos,
+    //             x_end_pos,
+    //             x_speed,
+    //             y_pos,
+    //             y_speed,
+    //         });
+    //
+    //         left_scan_length -= (DETECTOR_LENGTH - row_gap);
+    //         row_middle_y += (DETECTOR_LENGTH - row_gap);
+    //         index += 1;
+    //     }
+    //     plan
+    // }
+
     async fn do_scan(
-        width: f64,
-        length: f64,
-        voltage: f64,
-        current: f64,
-        speed: f64,
-        row_gap: f64,
-        scan_id: String,
+        req: StartScanReq,
         upper_cmd_tx: mpsc::Sender<UpperCmdMsg>,
         event_broadcast_tx: broadcast::Sender<HwResp>,
         row_scan_result_tx: broadcast::Sender<RowScanFinished>,
@@ -668,6 +682,16 @@ impl ScanScheduler {
                 log::info!("==== scan start ====");
                 state_tx.send(ScanState::Scanning).unwrap();
                 time::sleep(Duration::from_millis(50)).await;
+
+                let width = req.scan_width;
+                let length = req.scan_length;
+                let voltage = req.tube_voltage;
+                let current = req.tube_current;
+                let scan_id = req.scan_id;
+                let speed = req
+                    .row_scan_positions
+                    .first()
+                    .map_or_else(|| 50.0, |v| v.x_speed);
 
                 // prepare detectors
                 // because detector can only acquire 2000 data at a time, to make sure the data acquire
@@ -745,9 +769,7 @@ impl ScanScheduler {
                 let curr_y_pos = curr_y_pos_result.unwrap().0;
                 log::info!("get y motor position success: {}", curr_y_pos);
 
-                let plans = ScanScheduler::create_scan_plan(
-                    curr_x_pos, curr_y_pos, width, length, row_gap, speed, 100.0,
-                );
+                let plans = ScanScheduler::create_scan_plan(req.row_scan_positions);
                 log::info!("++ scan plan created: {:?} ++", plans);
 
                 // todo: handle detector 0x333 error event
@@ -949,6 +971,18 @@ struct RowScanPlan {
     x_speed: f64,
     y_pos: f64,
     y_speed: f64,
+}
+
+impl From<&RowScanPosition> for RowScanPlan {
+    fn from(value: &RowScanPosition) -> Self {
+        Self {
+            x_start_pos: value.x_start_pos,
+            x_end_pos: value.x_end_pos,
+            x_speed: value.x_speed,
+            y_pos: value.y_pos,
+            y_speed: value.y_speed,
+        }
+    }
 }
 
 impl RowScanPlan {
