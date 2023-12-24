@@ -69,7 +69,7 @@ export const ScanQueue: FC<{
       .with(ADR.CompleteOk(P.select()), (p) => {
         const scanStatusArray = pipe(
           p.scans,
-          A.map((s) => [s.scan.id, "locating"] as [string, ScanStatus]),
+          A.map((s) => [s.scan.id, "waiting-locating"] as [string, ScanStatus]),
         )
         const status = pipe(scanStatusArray, D.fromPairs)
         setAllScanStatus(status)
@@ -77,8 +77,8 @@ export const ScanQueue: FC<{
         // set the entry current-scan-id and select-scan-id, they are the same at the beginning
         const firstNotStartOrScanningId = pipe(
           scanStatusArray,
-          A.find((s) => s[1] === "locating"),
-          O.getWithDefault<[string, ScanStatus]>(["", "locating"]),
+          A.find((s) => s[1] === "waiting-locating"),
+          O.getWithDefault<[string, ScanStatus]>(["", "waiting-locating"]),
           (p) => p[0],
         )
         setCurrentScanId(firstNotStartOrScanningId)
