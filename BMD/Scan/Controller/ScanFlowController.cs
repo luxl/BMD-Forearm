@@ -11,6 +11,13 @@ namespace BMD.Scan.Controller;
 [Route("/api/scan")]
 public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqCreator scanReqCreator, FullBodyDeviceControl deviceControl) : ControllerBase
 {
+    [HttpPost("{scanId:guid}/auto-position/start")]
+    public async Task StartAutoPosition(Guid scanId)
+    {
+        var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync();
+        await scanControlService.AutoPrepareXYPosition(scanId, scanType);
+    }
+    
     [HttpPost("{scanId:guid}/start")]
     public async Task StartScan(Guid scanId, CancellationToken cancellationToken)
     {

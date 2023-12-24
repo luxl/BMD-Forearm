@@ -140,6 +140,18 @@ impl MockDevice {
                             is_block,
                             resp_tx,
                         } => {
+                            if is_block {
+                                tokio::time::sleep(Duration::from_millis(2000)).await;
+                                resp_tx
+                                    .send(CmdResp {
+                                        code: 0,
+                                        desc: "".to_string(),
+                                    })
+                                    .unwrap();
+
+                                continue;
+                            }
+
                             let code = table.lock().await.move_to(position).await;
                             resp_tx
                                 .send(CmdResp {
@@ -163,6 +175,17 @@ impl MockDevice {
                             is_block,
                             resp_tx,
                         } => {
+                            if is_block {
+                                tokio::time::sleep(Duration::from_millis(2000)).await;
+                                resp_tx
+                                    .send(CmdResp {
+                                        code: 0,
+                                        desc: "".to_string(),
+                                    })
+                                    .unwrap();
+
+                                continue;
+                            }
                             let code = arm.lock().await.move_to(position).await;
                             resp_tx
                                 .send(CmdResp {

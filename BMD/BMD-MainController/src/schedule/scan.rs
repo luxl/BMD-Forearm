@@ -235,10 +235,31 @@ impl ScanScheduler {
                 GrpcRequest::ArmMove {
                     position,
                     speed,
-                    is_block: isBlock,
+                    is_block,
                     resp_tx,
                 } => {
                     log::info!("get set X motor speed and position request");
+                    if is_block {
+                        let event_broadcast_tx = self.event_broadcast_tx.clone();
+                        let upper_cmd_tx = self.upper_cmd_tx.clone();
+                        tokio::spawn(async move {
+                            let wait_resp = upper_cmd_tx
+                                .move_x_motor_and_wait(position, speed, event_broadcast_tx)
+                                .await;
+                            match wait_resp {
+                                Ok(_) => {
+                                    log::info!("move and wait X success");
+                                    resp_tx.send(().into()).unwrap();
+                                }
+                                Err(e) => {
+                                    log::error!("move and wait X failed with error: {}", e.msg);
+                                    resp_tx.send(e.into()).unwrap();
+                                }
+                            };
+                        });
+                        continue;
+                    }
+
                     let r = tokio::select! {
                         v = self.upper_cmd_tx.set_motor_speed(speed, Direction::X, None) => v,
                         _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set x motor speed timeout".to_string()})

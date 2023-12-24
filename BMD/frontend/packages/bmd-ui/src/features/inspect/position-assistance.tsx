@@ -141,15 +141,28 @@ export const PositionAssistance: FC<{}> = () => {
     <>
       {scanItems.map((v, i) => {
         if (!scanItems) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-        const isShowPositionAssistance = match([scanStatus[v.scanId]])
-          .with(["locating"], ["relocating"], (x) => {
-            return true
-          })
+        const isShowPositionAssistance = match(scanStatus[v.scanId])
+          .with(
+            "locating",
+            "relocating",
+            "waiting-scanning",
+            "waiting-locating",
+            "locating-failed",
+            (x) => {
+              return true
+            },
+          )
           .otherwise(() => false)
 
-        const locatingState: LocatingState = match([scanStatus[v.scanId]])
-          .with(["locating"], (): LocatingState => "locating")
-          .with(["relocating"], (): LocatingState => "relocating")
+        const locatingState: LocatingState = match(scanStatus[v.scanId])
+          .with(
+            "locating",
+            "waiting-locating",
+            "locating-failed",
+            "waiting-scanning",
+            (): LocatingState => "locating",
+          )
+          .with("relocating", (): LocatingState => "relocating")
           .otherwise((): LocatingState => "others")
         return (
           <div key={i} className={v.scanId === selectedScanId ? "" : "hidden"}>

@@ -56,7 +56,7 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl)
                 YSpeed = ySpeed
             });
 
-            leftScanLength -= 12;
+            leftScanLength -= 12 * (870.0/250.0);
             rowMiddleY += 12;
             rowIndex += 1;
         }
