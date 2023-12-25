@@ -1,4 +1,9 @@
 ﻿using FluentMigrator;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace Database.Migrations._0._0._0._0._202312
 {
