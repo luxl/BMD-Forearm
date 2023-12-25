@@ -98,7 +98,7 @@ public class OrthopedicHipAnalysis : IAnalysis
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
         _logger.LogInformation("roi ays start");
-        var roiAndMask = await AysRunner.CalcRoi<OrthopedicHipRoiReq>(_analyzer, request, false);
+        var roiAndMask = await AysRunner.CalcRoi<OrthopedicHipRoiReq>(_analyzer, request);
         _logger.LogInformation("roi ays done");
 
         return roiAndMask;
