@@ -970,9 +970,10 @@ export const TileComponent = ({
                     isUp: false,
                   },
                 ),
-                withLatestFrom(tileTransform$),
-                filter(([x, t]) => x.zone !== "none"),
-                map(editFov),
+                filter((x) => x.zone !== "none"),
+                // withLatestFrom(tileTransform$),
+                // filter(([x, t]) => x.zone !== "none"),
+                // map(editFov),
               ),
             )
             .otherwise(() => EMPTY),
@@ -984,15 +985,21 @@ export const TileComponent = ({
   useSubscription(editFov$, {
     next: (f) => {
       if (tileEnableOptions.editFov) {
-        updateProtocolByScanParital(tileId, f.scanSize)
+        const current = boxPoints(f.fov.box).map(
+          vec2ApplyMat3(f.fov.modelMatix),
+        ) as [vec2, vec2, vec2, vec2]
+
+        const scanLengthMm = Math.abs(current[1][1] - current[2][1])
+        const scanWidthMm = Math.abs(current[0][0] - current[1][0])
+        updateProtocolByScanParital(tileId, { scanLengthMm, scanWidthMm })
         if (f.isUp && originFov) {
-          const current = boxPoints(f.fov.box).map(
-            vec2ApplyMat3(f.fov.modelMatix),
+          const origin = boxPoints(originFov.box).map(
+            vec2ApplyMat3(originFov.modelMatix),
           ) as [vec2, vec2, vec2, vec2]
-          const origin = boxPoints(originFov.box) as [vec2, vec2, vec2, vec2]
 
           const deltaX = current[0][0] - origin[0][0]
           const deltaY = current[0][1] - origin[0][1]
+          setOriginFov(f.fov)
           adjustStartPosition(deltaX, deltaY)
             .then((x) => {
               console.log(x)
