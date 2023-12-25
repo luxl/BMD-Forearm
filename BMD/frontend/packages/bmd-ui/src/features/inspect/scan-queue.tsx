@@ -1,3 +1,4 @@
+import { protocolApiClient } from "@api/protocol-api"
 import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
 import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
 import HandIcon from "@assets/icons/body-parts/Hand.svg"
@@ -13,17 +14,19 @@ import PositionIcon from "@assets/icons/inspect/scan-flow-position.svg"
 import ScanIcon from "@assets/icons/inspect/scan-flow-scan.svg"
 import SuccessIcon from "@assets/icons/inspect/success.svg"
 import {
+  CurrentScanIdAtom,
   ProtocolDetailsAtom,
   ProtocolType,
+  ScanStatus,
   ScanStatusAtom,
   SelectedScanIdAtom,
 } from "@atoms/study/protocol-scan-atom.ts"
-import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
+import { A, AD, ADR, AR, D, O, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/inspect/step-line.module.scss"
 import { Empty } from "antd"
 import csn from "classnames"
-import { useAtom } from "jotai/react"
-import { FC } from "react"
+import { useAtom, useSetAtom } from "jotai/react"
+import { FC, useEffect, useState } from "react"
 import { P, match } from "ts-pattern"
 
 export type ScanQueueItem = {
@@ -39,6 +42,47 @@ export const ScanQueue: FC<{
   const [selectedScanId, setSelectedScanId] = useAtom(SelectedScanIdAtom)
   const [allScanStatus, setAllScanStatus] = useAtom(ScanStatusAtom)
   const [protocolDetails, setProtocolDetails] = useAtom(ProtocolDetailsAtom)
+  const [protocolDetailsInit, setProtocolDetailInit] = useState(false)
+  const setCurrentScanId = useSetAtom(CurrentScanIdAtom)
+
+  useEffect(() => {
+    setProtocolDetails(ADR.makeLoading)
+    const q = AR.make(
+      protocolApiClient.getProtocolDetail({ params: { id: protocolId } }),
+    )
+    q.then((r) => {
+      setProtocolDetails(AD.Complete(r))
+    })
+  }, [protocolId, setProtocolDetails])
+
+  // init scan status
+  useEffect(() => {
+    // if param is already init, do not change status anymore
+    if (protocolDetailsInit) {
+      return
+    }
+
+    match(protocolDetails)
+      .with(ADR.CompleteOk(P.select()), (p) => {
+        const scanStatusArray = pipe(
+          p.scans,
+          A.map((s) => [s.scan.id, "waiting-locating"] as [string, ScanStatus]),
+        )
+        const status = pipe(scanStatusArray, D.fromPairs)
+        setAllScanStatus(status)
+        setProtocolDetailInit(true)
+        // set the entry current-scan-id and select-scan-id, they are the same at the beginning
+        const firstNotStartOrScanningId = pipe(
+          scanStatusArray,
+          A.find((s) => s[1] === "waiting-locating"),
+          O.getWithDefault<[string, ScanStatus]>(["", "waiting-locating"]),
+          (p) => p[0],
+        )
+        setCurrentScanId(firstNotStartOrScanningId)
+        setSelectedScanId(firstNotStartOrScanningId)
+      })
+      .otherwise(() => {})
+  }, [protocolDetails, protocolDetailsInit, setAllScanStatus])
 
   const scanItems = match(protocolDetails)
     .with(ADR.CompleteOk(P.select()), (p) => {

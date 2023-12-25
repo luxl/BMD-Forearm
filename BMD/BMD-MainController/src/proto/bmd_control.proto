@@ -6,11 +6,13 @@ option csharp_namespace = "BMDControlClient";
 
 service ScanTable {
     rpc MoveScanTable(MoveScanTableReq) returns (CmdResp);
+    rpc MoveScanTableAndWait(MoveScanTableReq) returns (CmdResp);
     rpc StopMoveScanTable(StopMoveScanTableReq) returns (CmdResp);
 }
 
 service ScanArm {
     rpc MoveScanArm(MoveScanArmReq) returns (CmdResp);
+    rpc MoveScanArmAndWait(MoveScanArmReq) returns (CmdResp);
     rpc StopMoveScanArm(StopMoveScanTableReq) returns (CmdResp);
 }
 
@@ -66,14 +68,21 @@ message StopMoveScanArmReq {
 
 }
 
+message RowScanPosition{
+    double x_start_pos = 1;
+    double x_end_pos = 2;
+    double x_speed = 3;
+    double y_pos = 4;
+    double y_speed = 5;
+}
+
 message StartScanReq {
     string scan_id = 1;
-    double scan_length = 2;
-    double scan_width = 3;
-    double tube_voltage = 4;
-    double tube_current = 5;
-    double speed = 6;
-    double row_gap = 7;
+    repeated RowScanPosition row_scan_positions = 2;
+    double tube_voltage = 3;
+    double tube_current = 4;
+    double scan_length = 5;
+    double scan_width = 6;
 }
 
 message PauseScanReq {

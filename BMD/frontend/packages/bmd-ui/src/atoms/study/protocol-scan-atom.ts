@@ -61,7 +61,10 @@ export const ProtocolTemplateIdMap: Record<ProtocolType, string> = {
 }
 
 export type ScanStatus =
+  | "waiting-locating"
   | "locating"
+  | "locating-failed"
+  | "waiting-scanning"
   | "relocating"
   | "scanning"
   | "paused"
@@ -83,7 +86,7 @@ export const CurrentScanStatusAtom = atom(
     return pipe(
       get(ScanStatusAtom),
       D.get(get(CurrentScanIdAtom)),
-      O.getWithDefault<ScanStatus>("locating"),
+      O.getWithDefault<ScanStatus>("waiting-locating"),
     )
   },
   (get, set, status: ScanStatus) => {
