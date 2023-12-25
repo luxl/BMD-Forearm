@@ -20,13 +20,14 @@ public class ScanControlService : IScanFlow
     private readonly EventNotificator _eventNotificator;
     private readonly ILogger<ScanControlService> _logger;
     private readonly IServiceProvider _serviceProvider;
-    private readonly BehaviorSubject<BmdScanState> _scanState = new(new IdleState());
+    private readonly BehaviorSubject<BmdScanState> _scanState = new(new WaitingStartScanState());
     private readonly IObservable<(List<RawImageData>, ((Guid, RowScanFinished), StartScanReq))> _oneRowRawData;
 
     private readonly Subject<((Guid, Guid), StartScanReq)> _startScanEvents = new();
     private readonly Subject<Guid> _pauseScanEvents = new();
     private readonly Subject<Guid> _resumeScanEvents = new();
     private readonly Subject<Guid> _stopEvents = new();
+    private readonly Subject<(Guid, string)> _autoPosEvents = new();
 
 
     public ScanControlService(FullBodyDeviceControl deviceControl, ILogger<ScanControlService> logger,
@@ -100,6 +101,46 @@ public class ScanControlService : IScanFlow
             var ex = new Exception($"Failed to insert or update scan-process to db when starting scan({scanId})", e);
             throw ex;
         }
+    }
+
+    private async Task _AutoPrepareXYPosition(Guid scanId, string scanType)
+    {
+        var (xPos, yPos) = scanType switch
+        {
+            "OrthostaticSpine" or "LateralSpine" => (340, 1220),
+            "FullBody" or "SmallAnimal" or "Kid" => (620, 1850),
+            "LeftFemur" => (250, 950),
+            "RightFemur" => (450, 950),
+            "LeftForearm" or "Forearm" => (100, 1075),
+            "RightForearm" => (100, 1060),
+            "LeftHand" or "Hand" => (100, 1045),
+            "RightHand" => (100, 1035),
+            "LeftOrthopedicKnee" or "OrthopedicKnee" => (250, 650),
+            "RightOrthopedicKnee" => (450, 650),
+            "LeftOrthopedicHip" or "OrthopedicHip" => (250, 950),
+            "RightOrthopedicHip" => (450, 950),
+            _ => throw new ArgumentException($"unknown scan type: {scanType}")
+        };
+        _logger.LogInformation("xPos: {}, yPos{}", xPos, yPos);
+        var xRespTask = _deviceControl.MoveScanArmAndWait(xPos);
+        var yRespTask = _deviceControl.MoveScanTableAndWait(yPos);
+        var resps = await Task.WhenAll(xRespTask, yRespTask);
+        Console.WriteLine(resps[0].IsSucceed());
+        if (!resps[0].IsSucceed())
+        {
+            throw new Exception($"move x to pos failed with code {resps[0].Code}");
+        }
+
+        if (!resps[1].IsSucceed())
+        {
+            throw new Exception($"move y to pos failed with code {resps[1].Code}");
+        }
+    }
+
+    public async Task AutoPrepareXYPosition(Guid scanId, string scanType)
+    {
+        // todo: reject request if is in auto-position state
+        _autoPosEvents.OnNext((scanId, scanType));
     }
 
     public async Task StartScan(Guid scanId, Guid reconId, StartScanReq scanParams, CancellationToken token)
@@ -192,7 +233,6 @@ public class ScanControlService : IScanFlow
             return _deviceControl.ImageDataObservable
                 .Window(_deviceControl.RowScanFinishedObservable)
                 .Select(s =>
-                    // todo: need to reverse array if the arm move direction is positive(right to left), or let algorithm do it. The First row doesn't need reverse, second need, third doesn't, fourth need...
                     s.Aggregate(new List<RawImageData>(), (acc, curr) =>
                         {
                             acc.Add(curr);
@@ -226,6 +266,24 @@ public class ScanControlService : IScanFlow
                 .StartWith(1)
                 .Publish()
                 .RefCount();
+
+        var autoPosition = _autoPosEvents.Select(p =>
+        {
+            var s = Observable.FromAsync(async () =>
+                {
+                    Console.WriteLine("准备自动定位...");
+                    await _AutoPrepareXYPosition(p.Item1, p.Item2);
+                    Console.WriteLine("自动定位完成");
+                    return new WaitingStartScanState() as BmdScanState;
+                })
+                .StartWith(new AutoPositioningState())
+                .Catch((Exception e) =>
+                {
+                    _logger.LogError("auto position failed: {Message}", e.Message);
+                    return Observable.Return(new AutoPositionFailed());
+                });
+            return s;
+        }).Switch().Publish().RefCount();
 
         // when scan exception happened, we need to stop the scan
         var start =
@@ -354,13 +412,14 @@ public class ScanControlService : IScanFlow
 
         var x =
             start
-                .Switch()
-                .StartWith(new IdleState());
-        return x;
+                .Switch();
+        return autoPosition.Merge(x).StartWith(new WaitingAutoPositionState());
     }
 
     public IObservable<BmdScanState> ScanStateStream()
     {
         return _scanState;
     }
+    
+    
 }
