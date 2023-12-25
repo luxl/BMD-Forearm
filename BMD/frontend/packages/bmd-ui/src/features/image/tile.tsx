@@ -52,7 +52,12 @@ import {
   vec3ToFloat32,
 } from "./points"
 import { Fov, FovZone } from "./fov"
-import { BoxDiagonal, BoxLRTB, boxToDiagonal } from "./geometry2d/box"
+import {
+  BoxDiagonal,
+  BoxLRTB,
+  boxPoints,
+  boxToDiagonal,
+} from "./geometry2d/box"
 import { MPRImage } from "./shader-concern/mpr-image"
 import { DrawMaskRegion } from "./shader-concern/maskRegion"
 import {
@@ -101,6 +106,7 @@ import {
   entityToRoi,
   fourPointsToBox,
   roiToEntity,
+  vec2ApplyMat3,
   world2ToWorld3,
   world3ToWorld2,
 } from "./tool/roi"
@@ -611,6 +617,7 @@ export const TileComponent = ({
 
   const [setFov, fov$] = useObservableCallback<Fov>(identity)
   const fov = useObservableState(fov$)
+  const [originFov, setOriginFov] = useState<Fov>()
 
   const windowColorize = useMemo(() => {
     return pipe(
@@ -978,8 +985,21 @@ export const TileComponent = ({
     next: (f) => {
       if (tileEnableOptions.editFov) {
         updateProtocolByScanParital(tileId, f.scanSize)
-        if (f.isUp) {
-          // adjustStartPosition( )
+        if (f.isUp && originFov) {
+          const current = boxPoints(f.fov.box).map(
+            vec2ApplyMat3(f.fov.modelMatix),
+          ) as [vec2, vec2, vec2, vec2]
+          const origin = boxPoints(originFov.box) as [vec2, vec2, vec2, vec2]
+
+          const deltaX = current[0][0] - origin[0][0]
+          const deltaY = current[0][1] - origin[0][1]
+          adjustStartPosition(deltaX, deltaY)
+            .then((x) => {
+              console.log(x)
+            })
+            .catch((e) => {
+              console.error(e)
+            })
         }
         setFov(f.fov)
       }
@@ -1058,6 +1078,7 @@ export const TileComponent = ({
       //   top > bottom ? top : bottom,
       // )
 
+      setOriginFov((s) => new Fov(box, mat3.create()))
       setTimeout(() => setFov(new Fov(box, mat3.create())), 1000)
     }
   }, [tileId, tAffine, tileTransform, tileEnableOptions.editFov])
