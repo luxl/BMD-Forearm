@@ -4,8 +4,8 @@ public static class Extension
 {
     public static IServiceCollection AddReconService(this IServiceCollection services)
     {
-        // services.AddSingleton<IReconExecutor, FakeImageReconExecutor>();
-        services.AddSingleton<IReconExecutor, ReconExecutor>();
+        services.AddSingleton<IReconExecutor, FakeImageReconExecutor>();
+        // services.AddSingleton<IReconExecutor, ReconExecutor>();
         
         services.AddSingleton<IReconFlow, ReconService>();
 
