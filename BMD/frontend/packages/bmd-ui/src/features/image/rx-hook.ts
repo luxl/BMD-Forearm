@@ -12,6 +12,7 @@ export function useWebGL2RenderingContext(
         alpha: true,
         depth: true,
         stencil: true,
+        antialias: true,
       })
       if (!gl) {
         console.error("failed to get webgl2 context")
