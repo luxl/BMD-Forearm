@@ -107,7 +107,7 @@ public class ScanControlService : IScanFlow
     {
         var (xPos, yPos) = scanType switch
         {
-            "OrthostaticSpine" or "LateralSpine" => (340, 1220),
+            "OrthostaticSpine" or "LateralSpine" => (340, 980),
             "FullBody" or "SmallAnimal" or "Kid" => (620, 1850),
             "LeftFemur" => (250, 950),
             "RightFemur" => (450, 950),
