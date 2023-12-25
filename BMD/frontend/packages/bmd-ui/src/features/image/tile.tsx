@@ -19,7 +19,7 @@ import {
 import { RadonCamera, SampleCamera } from "@chongming/imagew/dist/camera"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { D, F, O, pipe } from "@mobily/ts-belt"
+import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import { initialSampleCamera } from "./camera-affine"
 import {
   EMPTY,
@@ -42,6 +42,8 @@ import { infosElement } from "./corner-info/info-position"
 import { useDrawable } from "./rx-hook"
 import {
   CameraRecordAtom,
+  ProtocolDetailsAtom,
+  getProtocolDetailFromResult,
   updateProtocolByScanParitalAtom,
 } from "@atoms/study/protocol-scan-atom"
 import { DrawCurve } from "./shader-concern/CurveShader"
@@ -53,6 +55,7 @@ import {
 } from "./points"
 import { Fov, FovZone } from "./fov"
 import {
+  BoxCenterSize,
   BoxDiagonal,
   BoxLRTB,
   boxPoints,
@@ -614,9 +617,39 @@ export const TileComponent = ({
     },
     20,
   )
+  const protocolDetails = useAtomValue(ProtocolDetailsAtom)
+  const scanItem = useMemo(
+    () =>
+      pipe(
+        getProtocolDetailFromResult(protocolDetails),
+        O.flatMap((p) =>
+          pipe(
+            p.scans,
+            A.find((s) => s.scan.id === tileId),
+            O.map((s) => s.scan),
+          ),
+        ),
+      ),
+    [protocolDetails, tileId],
+  )
+  const scanSize = useMemo(
+    () =>
+      scanItem?.scanLengthMm && scanItem.scanLengthMm
+        ? {
+            scanWidthMm: scanItem.scanWidthMm,
+            scanLengthMm: scanItem.scanLengthMm,
+          }
+        : undefined,
+    [scanItem?.scanWidthMm, scanItem?.scanLengthMm],
+  )
 
-  const [setFov, fov$] = useObservableCallback<Fov>(identity)
-  const fov = useObservableState(fov$)
+  const [fov, setFov] = useState<Fov>()
+
+  const fov$ = useObservable(pluckFirst, [fov])
+
+  // const [setFov, fov$] = useObservableCallback<Fov>(identity)
+  // const fov = useObservableState(fov$)
+
   const [originFov, setOriginFov] = useState<Fov>()
 
   const windowColorize = useMemo(() => {
@@ -943,7 +976,9 @@ export const TileComponent = ({
           match([tileEnableOptions])
             .with([P.when((t) => t.editFov)], () =>
               drag$.pipe(
-                withLatestFrom(fov$),
+                withLatestFrom(
+                  fov$.pipe(filter((f) => f !== undefined)) as Observable<Fov>,
+                ),
 
                 scan(
                   (
@@ -991,7 +1026,15 @@ export const TileComponent = ({
 
         const scanLengthMm = Math.abs(current[1][1] - current[2][1])
         const scanWidthMm = Math.abs(current[0][0] - current[1][0])
-        updateProtocolByScanParital(tileId, { scanLengthMm, scanWidthMm })
+
+        if (
+          Math.abs(scanLengthMm - (scanSize ? scanSize.scanLengthMm : 0)) <
+            0.01 ||
+          Math.abs(scanWidthMm - (scanSize ? scanSize.scanWidthMm : 0)) < 0.01
+        ) {
+          updateProtocolByScanParital(tileId, { scanLengthMm, scanWidthMm })
+        }
+
         if (f.isUp && originFov) {
           const origin = boxPoints(originFov.box).map(
             vec2ApplyMat3(originFov.modelMatix),
@@ -1017,6 +1060,22 @@ export const TileComponent = ({
     complete: () => {},
   })
 
+  useEffect(() => {
+    setFov((f) => {
+      if (!f || !scanSize) {
+        return undefined
+      }
+      const box = boxToCenterSize(f.box)
+      return new Fov(
+        new BoxCenterSize(
+          box.center,
+          vec2.fromValues(scanSize.scanWidthMm, scanSize.scanLengthMm),
+          box.modelMatrix,
+        ),
+        f.modelMatix,
+      )
+    })
+  }, [scanSize])
   const drawFov$ = useObservable(
     (input$) =>
       input$.pipe(

@@ -20,6 +20,10 @@ import { HistoryTravel, StateHistory } from "@pages/analysis/analysis.tsx"
 const GLInit = (gl: WebGL2RenderingContext) => {
   gl.enable(gl.SCISSOR_TEST)
   gl.enable(gl.BLEND)
+  // gl.enable(gl.SAMPLES);
+  // gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+  // gl.enable(gl.SAMPLE_COVERAGE);
+  // gl.sampleCoverage(0.5, false);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
   gl.clearColor(0, 0, 0, 0)
 }
