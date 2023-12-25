@@ -57,7 +57,7 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl)
                 YSpeed = ySpeed
             });
 
-            leftScanLength -= step * (870.0/250.0);
+            leftScanLength -= step;
             rowMiddleY += step;
             rowIndex += 1;
         }
@@ -88,6 +88,6 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl)
     private int GetPreScanGap(string scanType)
     {
         // 80mm
-        return 80;
+        return 20;
     }
 }
