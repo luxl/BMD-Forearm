@@ -70,8 +70,8 @@ public class FakeImageReconExecutor : IReconExecutor
         _lateralSpineTsiData = GetImage("Resources/FakeImages/lateral_spine_tis.png");
         _orthopedicKneeData = GetImage("Resources/FakeImages/orthopedic_knee.png");
         _orthopedicKneeTsiData = GetImage("Resources/FakeImages/orthopedic_knee_tis.png");
-        _orthopedicHipData = GetImage("Resources/FakeImages/orthopedic_hip.png");
-        _orthopedicHipTsiData = GetImage("Resources/FakeImages/orthopedic_hip_tis.png");
+        _orthopedicHipData = GetImage("Resources/FakeImages/orthopedic_hip1.png");
+        _orthopedicHipTsiData = GetImage("Resources/FakeImages/orthopedic_hip1_tis.png");
         _kidData = GetImage("Resources/FakeImages/kid.png");
         _kidTsiData = GetImage("Resources/FakeImages/kid_tis.png");
         _animalData = GetImage("Resources/FakeImages/mouse.png");
@@ -151,7 +151,7 @@ public class FakeImageReconExecutor : IReconExecutor
             "Kid" => _kidData,
             _ => _rightFemurData
         };
-        var highImage = GetReconImageFromData(templateData, total, current, scanContext);
+        var highImage = GetReconImageFromData2(templateData, total, current, scanContext);
 
 
         var tsiTemplateData = scanType switch
@@ -169,7 +169,7 @@ public class FakeImageReconExecutor : IReconExecutor
             "Kid" => _kidTsiData,
             _ => _rightFemurTsiData
         };
-        var lowImage = GetReconImageFromData(tsiTemplateData, total, current, scanContext);
+        var lowImage = GetReconImageFromData2(tsiTemplateData, total, current, scanContext);
 
 
         return new BmdAndCompositionImage
@@ -182,7 +182,8 @@ public class FakeImageReconExecutor : IReconExecutor
 
     public (Guid, BmdAndCompositionImage) MergeNewRowImage((Guid, BmdAndCompositionImage) pre, (Guid, BmdAndCompositionImage) curr)
     {
-        return MergeDoubleEnergyImage(pre, curr);
+        return curr;
+        // return MergeDoubleEnergyImage(pre, curr);
     }
 
     private ReconImage MergeBmdImage(ReconImage pre, ReconImage curr)
@@ -239,6 +240,40 @@ public class FakeImageReconExecutor : IReconExecutor
             CompositionImage = MergeBmdImage(pre.CompositionImage, curr.CompositionImage)
         };
         return (currReconId, newImg);
+    }
+
+    private ReconImage GetReconImageFromData2(((int, int), short[]) templateData, int total, int current,
+        ScanContext scanContext)
+    {
+        var ((rowCount, colCount), grayImage) = templateData;
+        var actualTotal = total > rowCount ? rowCount : total;
+        var lineCount = rowCount / actualTotal;
+        var begin = current * lineCount * colCount;
+        var length = lineCount * colCount;
+        var actualData = (new ReadOnlySpan<short>(grayImage)).Slice(0, begin + length).ToArray();
+        var finalData = new short[grayImage.Length];
+        actualData.CopyTo(finalData, 0);
+        
+        var imageId = Guid.NewGuid();
+        var shape = CalcShape(scanContext, imageId, colCount, rowCount);
+        var affine = CalcAffine(scanContext, imageId);
+        var meta = new IStorage.Image.ImageMeta(
+            new ImageSchema.Image
+            {
+                Id = imageId,
+                DataType = DataModel.Types.Image.DataType.SmallEndianInt16.GetEnumDisplayName()
+            },
+            affine,
+            shape,
+            null
+        );
+        var imageData = finalData;
+        var reconImage = new ReconImage
+        {
+            ImageMeta = meta,
+            ImageData = imageData
+        };
+        return reconImage;
     }
 
     private ReconImage GetReconImageFromData(((int, int), short[]) templateData, int total, int current, ScanContext scanContext)
@@ -323,11 +358,13 @@ public class FakeImageReconExecutor : IReconExecutor
         };
         affine.M11 = (float)scanContext.ScanParam.ScanWidth;
         affine.M22 = 1;
-        affine.M33 = DetectorFactors.Length;
+        // affine.M33 = DetectorFactors.Length;
+        affine.M33 = (float)scanContext.ScanParam.ScanLength;
 
         affine.M14 = (float)(scanContext.RowScanResult.ArmStartPos + scanContext.RowScanResult.ArmEndPos) / 2;
         affine.M24 = 800;
-        affine.M34 = (float)scanContext.RowScanResult.TablePos;
+        // affine.M34 = (float)scanContext.RowScanResult.TablePos;
+        affine.M34 = (float)(affine.M33 / 2.0);
 
         return affine;
     }

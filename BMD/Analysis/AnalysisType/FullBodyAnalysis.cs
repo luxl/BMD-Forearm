@@ -129,7 +129,7 @@ public class FullBodyAnalysis : IAnalysis
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
         _logger.LogInformation("roi ays start");
-        var roiAndMask = await AysRunner.CalcRoi<FullBodyRoiReq>(_analyzer, request, false);
+        var roiAndMask = await AysRunner.CalcRoi<FullBodyRoiReq>(_analyzer, request);
         _logger.LogInformation("roi ays done");
 
         return roiAndMask;
