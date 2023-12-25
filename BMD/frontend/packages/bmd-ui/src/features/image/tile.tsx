@@ -111,6 +111,7 @@ import { boxToCenterSize } from "./geometry2d/box"
 import { error } from "console"
 import { atom } from "jotai"
 import { pointToIndices } from "./geometry2d/point"
+import { scanFlowApiClient } from "@api/scan-flow"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawMaskRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -308,6 +309,15 @@ export const TileComponent = ({
   const [currentTool, setCurrentTool] = useState<Entity2d>()
   const [currZone, setCurrZone] = useAtom(CurrentZone)
   const tools2$ = useObservable(pluckFirst, [tools2])
+
+  const adjustStartPosition = useCallback(
+    (deltaX: number, deltaY: number) =>
+      scanFlowApiClient.adjustStartPosition(
+        { deltaX, deltaY },
+        { params: { scanId: tileId } },
+      ),
+    [tileId],
+  )
 
   const CurrentRoiAtom = useMemo(
     () =>
@@ -966,11 +976,11 @@ export const TileComponent = ({
 
   useSubscription(editFov$, {
     next: (f) => {
-      // if (f.isUp) {
-      //   updateProtocolByScanParital(tileId, f.scanSize)
-      // }
       if (tileEnableOptions.editFov) {
         updateProtocolByScanParital(tileId, f.scanSize)
+        if (f.isUp) {
+          // adjustStartPosition( )
+        }
         setFov(f.fov)
       }
     },
