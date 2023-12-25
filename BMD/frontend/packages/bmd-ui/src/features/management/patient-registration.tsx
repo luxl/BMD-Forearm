@@ -29,7 +29,7 @@ import csn from "classnames"
 import dayjs from "dayjs"
 import { useAtomValue, useSetAtom } from "jotai/react"
 import { DateTime } from "luxon"
-import { FC, useState } from "react"
+import { FC, useEffect, useState } from "react"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 
@@ -137,6 +137,12 @@ export const PatientRegistration: FC<{}> = () => {
     // Can not select days before today and today
     return current && current > dayjs().endOf("day")
   }
+
+  useEffect(() => {
+    return () => {
+      message.destroy()
+    }
+  }, [])
   return (
     <div className={style.main}>
       <Button

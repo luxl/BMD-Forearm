@@ -9,7 +9,7 @@ import csn from "classnames"
 import { useSetAtom } from "jotai/react"
 import { FC, useEffect, useState } from "react"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
-import { Spin } from "antd"
+import { Spin, message } from "antd"
 
 export const Inspect: FC<{
   protocolId: string
@@ -22,6 +22,7 @@ export const Inspect: FC<{
   useEffect(() => {
     return () => {
       reset()
+      message.destroy()
     }
   }, [])
 
