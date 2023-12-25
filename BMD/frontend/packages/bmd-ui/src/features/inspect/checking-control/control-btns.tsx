@@ -23,7 +23,7 @@ import { Button, message } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useState } from "react"
-import { match } from "ts-pattern"
+import { P, match } from "ts-pattern"
 import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
 import { ServerScanStateSchema } from "@schema/protocol/scan-schema.ts"
 import { distinctUntilChanged } from "rxjs"
@@ -32,10 +32,21 @@ import * as uuid from "uuid"
 
 const PreScanGroup: FC = () => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
-  // const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const [currentScanStatus] = useAtom(CurrentScanStatusAtom)
   const [isRequestStatus, setRequestStatus] = useState(false)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
   const [images, setImages] = useAtom(ImageDataAtom)
+
+  useEffect(() => {
+    setRequestStatus(
+      match(currentScanStatus)
+        .with(
+          P.union("locating", "locating-failed", "waiting-locating"),
+          () => true,
+        )
+        .otherwise(() => false),
+    )
+  }, [currentScanStatus])
 
   return (
     <>
