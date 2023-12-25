@@ -91,12 +91,19 @@ public class FakeImageReconExecutor : IReconExecutor
         var isAppend = File.Exists(filePath);
         await using (var stream = File.Open(filePath, FileMode.OpenOrCreate))
         {
-            using (var writer = await ParquetWriter.CreateAsync(_dataSaver.Schema, stream, append: isAppend))
+            using (var writer = await ParquetWriter.CreateAsync(_dataSaver.Schema, stream, append:isAppend))
             {
                 await _dataSaver.SaveOneRowRawData(rowData, writer);
             }
         }
-
+        
+        // create a work folder for recon
+        var workDir = Utils.GenerateReconWorkDir(reconId);
+        if (!Directory.Exists(workDir))
+        {
+            Directory.CreateDirectory(workDir);
+        }
+        
         _logger.LogInformation("do recon with id {E}", reconId);
         var key = reconId.ToString();
         var total = 0;
@@ -173,7 +180,7 @@ public class FakeImageReconExecutor : IReconExecutor
         };
     }
 
-    public BmdAndCompositionImage MergeNewRowImage(BmdAndCompositionImage pre, BmdAndCompositionImage curr)
+    public (Guid, BmdAndCompositionImage) MergeNewRowImage((Guid, BmdAndCompositionImage) pre, (Guid, BmdAndCompositionImage) curr)
     {
         return MergeDoubleEnergyImage(pre, curr);
     }
@@ -221,14 +228,17 @@ public class FakeImageReconExecutor : IReconExecutor
         };
     }
 
-    private BmdAndCompositionImage MergeDoubleEnergyImage(BmdAndCompositionImage pre, BmdAndCompositionImage curr)
+    private (Guid, BmdAndCompositionImage) MergeDoubleEnergyImage((Guid, BmdAndCompositionImage) preT, (Guid, BmdAndCompositionImage) currT)
     {
-        return new BmdAndCompositionImage
+        var (_, pre) = preT;
+        var (currReconId, curr) = currT;
+        var newImg = new BmdAndCompositionImage
         {
             ScanId = curr.ScanId,
             BmdImage = MergeBmdImage(pre.BmdImage, curr.BmdImage),
             CompositionImage = MergeBmdImage(pre.CompositionImage, curr.CompositionImage)
         };
+        return (currReconId, newImg);
     }
 
     private ReconImage GetReconImageFromData(((int, int), short[]) templateData, int total, int current, ScanContext scanContext)

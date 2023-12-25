@@ -31,6 +31,7 @@ import {
   scan,
   share,
   shareReplay,
+  startWith,
   switchMap,
   tap,
   withLatestFrom,
@@ -109,6 +110,7 @@ import { ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
 import { boxToCenterSize } from "./geometry2d/box"
 import { error } from "console"
 import { atom } from "jotai"
+import { pointToIndices } from "./geometry2d/point"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawMaskRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -490,37 +492,25 @@ export const TileComponent = ({
   const [dragName, setDragName] = useState(EntityName.roiDemo)
   const dragName$ = useObservable(pluckFirst, [dragName])
   const enableOptions$ = useObservable(pluckFirst, [tileEnableOptions])
+  const tileId$ = useObservable(pluckFirst, [tileId])
+
   const fixedSize$ = useObservable(
     (input$) =>
       input$.pipe(
         map((i) => {
           if (!i[0] || !camera) {
-            return (x: number) => x
+            return { f: (x: number) => x }
           }
           const t = DrawTargetTile.fromId(i[0], tileId)
           if (!t || t.height === 0 || t.width === 0) {
-            return (x: number) => x
+            return { f: (x: number) => x }
           }
-          return deltaFromClientToWorld(t, camera)
+          return { f: deltaFromClientToWorld(t, camera) }
         }),
       ),
     [gl, camera],
   )
   const fixedSize = useObservableState(fixedSize$)
-
-  const calcBrushSize = useCallback(
-    (x: number) => {
-      if (!gl || !camera) {
-        return x
-      }
-      const t = DrawTargetTile.fromId(gl, tileId)
-      if (!t || t.height === 0 || t.width === 0) {
-        return x
-      }
-      return deltaFromWolrdToClient(t, camera)(x)
-    },
-    [gl, camera, tileId],
-  )
 
   const entityEvent$ = useObservable(
     (input$) =>
@@ -543,7 +533,7 @@ export const TileComponent = ({
                   continuousDrag$,
                   mouseEmpowerment$,
                   enableOptions$,
-                  fixedSize$,
+                  fixedSize$.pipe(map((x) => x.f)),
                 )
               : EMPTY,
         ),
@@ -799,6 +789,7 @@ export const TileComponent = ({
             tileEnableOptions,
             brushSize$,
             mask$,
+            fixedSize$,
           ]) =>
             match([tileEnableOptions, mouseEmpowerment])
               .with(
@@ -813,6 +804,7 @@ export const TileComponent = ({
                       maskMeta$,
                       brushSize$,
                       of(brushValue(mouseEmpowerment as MouseOnBrush)),
+                      fixedSize$.pipe(map((x) => x.f)),
                     ),
                     map(editMaskRegion),
                     withLatestFrom(mask$),
@@ -834,6 +826,7 @@ export const TileComponent = ({
       tileEnableOptions,
       brushSize$,
       mask$,
+      fixedSize$,
     ],
   )
 
@@ -929,14 +922,12 @@ export const TileComponent = ({
   const editFov$ = useObservable(
     (input$) =>
       input$.pipe(
-        switchMap(([drag$, tileTransform$, tileEnableOptions, fov$]) =>
+        switchMap(([drag$, tileTransform$, fov$]) =>
           match([tileEnableOptions])
             .with([P.when((t) => t.editFov)], () =>
               drag$.pipe(
-                withLatestFrom(
-                  fov$,
-                  // fov$.pipe(startWith(new Fov(new BoxLRTB(1, 100, 1, 100)))),
-                ),
+                withLatestFrom(fov$),
+
                 scan(
                   (
                     acc: { fov: Fov; zone: FovZone; isUp: boolean },
@@ -962,25 +953,26 @@ export const TileComponent = ({
                     isUp: false,
                   },
                 ),
-                // tap((x) => console.log("859", x)),
                 withLatestFrom(tileTransform$),
                 filter(([x, t]) => x.zone !== "none"),
                 map(editFov),
-                map((x) => ({ ...x, tileId })),
               ),
             )
             .otherwise(() => EMPTY),
         ),
       ),
-    [dragWorld2$, tileTransform$, tileEnableOptions, fov$, tileId],
+    [dragWorld2$, tileTransform$, fov$],
   )
+
   useSubscription(editFov$, {
     next: (f) => {
-      if (f.isUp) {
-        // updateProtocolByScanParital(f.tileId, f.scanSize)
+      // if (f.isUp) {
+      //   updateProtocolByScanParital(tileId, f.scanSize)
+      // }
+      if (tileEnableOptions.editFov) {
+        updateProtocolByScanParital(tileId, f.scanSize)
+        setFov(f.fov)
       }
-
-      setFov(f.fov)
     },
     error: (e) => {
       console.error(e)
@@ -1339,23 +1331,40 @@ export const TileComponent = ({
           const feather = deltaFromClientToWorld(t, camera)(1)
           // console.log("models: ", baseModels)
           baseModels.forEach((m) => {
-            const points = toGeometry2(m.model, model.modelMatrix, m.isHiden)
-            // const pArray = vec2ToStripFloat32Array(points, world2ToWorld3)
+            let [points, indices, mode]: [vec2[], number[], number] = [
+              [],
+              [],
+              gl.TRIANGLES,
+            ]
+            if (m.model.tag === "point" && !m.model.isEmpty && !m.isHiden) {
+              const x = pointToIndices(
+                m.model.position,
+                m.model.xRadiusRange.end,
+              )
+              points = x.points
+              indices = x.indices
+              mode = gl.TRIANGLE_FAN
+            } else {
+              const ps = toGeometry2(m.model, model.modelMatrix, m.isHiden)
+              // const pArray = vec2ToStripFloat32Array(points, world2ToWorld3)
 
-            // 高亮当前操作的model
+              // 高亮当前操作的model
+
+              const x = pointsToIndices(ps, width, feather)
+              points = x.points
+              indices = x.indices
+            }
             const isHighlight =
               operationMode !== "shown" &&
               m.group?.includes(currZone) &&
               currZone !== "none"
 
-            const { points2, indices } = pointsToIndices(points, width, feather)
             const vertices = vec2ToFloat32Array(
-              points2,
+              points,
               world2ToWorld3,
               // world2Clip,
             )
-
-            LinesDraw.draw(
+            LinesDraw.draw(mode)(
               t,
               camera,
               vertices,
@@ -1443,19 +1452,18 @@ export const TileComponent = ({
         .with(
           P.when((v) => isMouseOnBrush(v)),
           () => {
-            const size = calcBrushSize(brushSize)
-            const svgStr = `<svg width="${size}" height="${size}" fill="none" xmlns="http://www.w3.org/2000/svg" >
-            <circle cx="${size / 2}" cy="${size / 2}" r="${
-              size / 2 - 1
+            const svgStr = `<svg width="${brushSize}" height="${brushSize}" fill="none" xmlns="http://www.w3.org/2000/svg" >
+            <circle cx="${brushSize / 2}" cy="${brushSize / 2}" r="${
+              brushSize / 2 - 1
             }" fill="black" fill-opacity="0.4" stroke="#DCDCDC" stroke-width="1.8" stroke-opacity="0.8"/>
             </svg>
             `
             const dataUrl = "data:image/svg+xml," + encodeURIComponent(svgStr)
-            return `url(${dataUrl}) ${size / 2} ${size / 2}, default`
+            return `url(${dataUrl}) ${brushSize / 2} ${brushSize / 2}, default`
           },
         )
         .otherwise(() => "auto"),
-    [mouseOnHotzone, mouseEmpowerment, brushSize, calcBrushSize],
+    [mouseOnHotzone, mouseEmpowerment, brushSize],
   )
 
   return (

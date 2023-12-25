@@ -210,16 +210,7 @@ impl ScanExecutor {
     pub async fn start_scan(&self, req: StartScanReq) -> CmdResp {
         let (resp_tx, resp_rx) = tokio::sync::oneshot::channel();
         self.cmd_tx
-            .send(GrpcRequest::StartScan {
-                width: req.scan_width,
-                length: req.scan_length,
-                voltage: req.tube_voltage,
-                current: req.tube_current,
-                speed: req.speed,
-                row_gap: req.row_gap,
-                scan_id: req.scan_id,
-                resp_tx,
-            })
+            .send(GrpcRequest::StartScan { req, resp_tx })
             .await
             .unwrap();
         resp_rx.await.unwrap()

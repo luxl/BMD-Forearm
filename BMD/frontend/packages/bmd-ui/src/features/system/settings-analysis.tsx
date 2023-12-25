@@ -14,18 +14,18 @@ export const SettingsAnalysis: FC<{}> = () => {
   const [checkList, setCheckList] = useState<string[]>([])
   const [checkParams, setCheckParams] = useState<string>("chinese_2023")
   const [options, setOptions] = useState<{ label: string; value: string }[]>([
-    { label: "AHA结果", value: "ahaResult" },
-    {
-      label: "矫形髋增强分析",
-      value: "orthopedicHipEnhancementAnalysis",
-    },
+    // { label: "AHA结果", value: "ahaResult" },
+    // {
+    //   label: "矫形髋增强分析",
+    //   value: "orthopedicHipEnhancementAnalysis",
+    // },
     {
       label: "身体成分影像",
       value: "bodyCompositionImaging",
     },
   ])
   const [paramsOptions, setParamsOptions] = useState<
-    { label: string; value: string; disabled?: boolean }[]
+    { label: string; value: string }[]
   >([
     {
       label: "中国人数据库2023",
@@ -38,12 +38,10 @@ export const SettingsAnalysis: FC<{}> = () => {
     {
       label: "欧美人数据库",
       value: "def_american-european",
-      disabled: true,
     },
     {
       label: "中东人数据库",
       value: "def_africa",
-      disabled: true,
     },
   ])
 

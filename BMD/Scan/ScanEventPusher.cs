@@ -54,12 +54,13 @@ public class ScanEventPusher
 
         // server scan state pusher, state will be pushed every 500ms or when changed
         var x = Observable
-            .Interval(TimeSpan.FromMilliseconds(500))
+            .Interval(TimeSpan.FromMilliseconds(100))
             .CombineLatest(_scanService.ScanStateStream())
             .Select((tuple => tuple.Second));
 
-        _scanService.ScanStateStream().Subscribe(async state =>
+        x.Subscribe(async state =>
         {
+            // Console.WriteLine(state);
             try
             {
                 await _notificator.Notify(new ServerScanState
@@ -79,7 +80,10 @@ public class ScanEventPusher
     {
         return state switch
         {
-            IdleState => "idle",
+            WaitingAutoPositionState => "waiting-auto-position",
+            AutoPositioningState => "auto-positioning",
+            AutoPositionFailed => "auto-position-failed",
+            WaitingStartScanState => "waiting-start-scan",
             StartingState => "starting",
             StartFailed => "start-failed",
             ScanningState => "scanning",
