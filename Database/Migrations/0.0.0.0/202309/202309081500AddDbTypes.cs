@@ -16,18 +16,14 @@ namespace Database.Migrations._0._0._0._0
                 .Row(new { type = "RightFemur" })
                 //.Row(new { type = "BiFemur" })
                 .Row(new { type = "AtypicalFemurFracture" })
-                .Row(new { type = "LeftForearm" })
-                .Row(new { type = "RightForearm" })
+                .Row(new { type = "Forearm" })
                 .Row(new { type = "FullBody" })
                 .Row(new { type = "LateralSpine" })
                 .Row(new { type = "Kid" })
                 .Row(new { type = "SmallAnimal" })
-                .Row(new { type = "LeftHand" })
-                .Row(new { type = "RightHand" })
-                .Row(new { type = "LeftOrthopedicHip" })
-                .Row(new { type = "RightOrthopedicHip" })
-                .Row(new { type = "LeftOrthopedicKnee" })
-                .Row(new { type = "RightOrthopedicKnee" });
+                .Row(new { type = "Hand" })
+                .Row(new { type = "OrthopedicHip" })
+                .Row(new { type = "OrthopedicKnee" });
 
             Insert
                 .IntoTable("sex")

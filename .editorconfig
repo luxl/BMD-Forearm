@@ -1,4 +1,0 @@
-﻿[*.cs]
-
-# CS8524: switch 表达式不会处理其输入类型的某些值(它不是穷举)，这包括未命名的枚举值。
-dotnet_diagnostic.CS8524.severity = none
