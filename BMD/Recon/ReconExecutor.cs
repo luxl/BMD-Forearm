@@ -198,7 +198,7 @@ public class ReconExecutor(
             {
                 // Length  = 400,
                 // Width = 600
-                Length = scanContext.ScanParam.ScanLength + 80 * 2,
+                Length = scanContext.ScanParam.ScanLength + 20 * 2,
                 Width = scanContext.ScanParam.ScanWidth
             },
             Result = new ResultConfig

@@ -19,7 +19,7 @@ import {
 import { RadonCamera, SampleCamera } from "@chongming/imagew/dist/camera"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { D, F, O, pipe } from "@mobily/ts-belt"
+import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import { initialSampleCamera } from "./camera-affine"
 import {
   EMPTY,
@@ -42,6 +42,8 @@ import { infosElement } from "./corner-info/info-position"
 import { useDrawable } from "./rx-hook"
 import {
   CameraRecordAtom,
+  ProtocolDetailsAtom,
+  getProtocolDetailFromResult,
   updateProtocolByScanParitalAtom,
 } from "@atoms/study/protocol-scan-atom"
 import { DrawCurve } from "./shader-concern/CurveShader"
@@ -52,7 +54,13 @@ import {
   vec3ToFloat32,
 } from "./points"
 import { Fov, FovZone } from "./fov"
-import { BoxDiagonal, BoxLRTB, boxToDiagonal } from "./geometry2d/box"
+import {
+  BoxCenterSize,
+  BoxDiagonal,
+  BoxLRTB,
+  boxPoints,
+  boxToDiagonal,
+} from "./geometry2d/box"
 import { MPRImage } from "./shader-concern/mpr-image"
 import { DrawMaskRegion } from "./shader-concern/maskRegion"
 import {
@@ -101,6 +109,7 @@ import {
   entityToRoi,
   fourPointsToBox,
   roiToEntity,
+  vec2ApplyMat3,
   world2ToWorld3,
   world3ToWorld2,
 } from "./tool/roi"
@@ -111,6 +120,7 @@ import { boxToCenterSize } from "./geometry2d/box"
 import { error } from "console"
 import { atom } from "jotai"
 import { pointToIndices } from "./geometry2d/point"
+import { scanFlowApiClient } from "@api/scan-flow"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawMaskRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -308,6 +318,15 @@ export const TileComponent = ({
   const [currentTool, setCurrentTool] = useState<Entity2d>()
   const [currZone, setCurrZone] = useAtom(CurrentZone)
   const tools2$ = useObservable(pluckFirst, [tools2])
+
+  const adjustStartPosition = useCallback(
+    (deltaX: number, deltaY: number) =>
+      scanFlowApiClient.adjustStartPosition(
+        { deltaX, deltaY },
+        { params: { scanId: tileId } },
+      ),
+    [tileId],
+  )
 
   const CurrentRoiAtom = useMemo(
     () =>
@@ -598,9 +617,40 @@ export const TileComponent = ({
     },
     20,
   )
+  const protocolDetails = useAtomValue(ProtocolDetailsAtom)
+  const scanItem = useMemo(
+    () =>
+      pipe(
+        getProtocolDetailFromResult(protocolDetails),
+        O.flatMap((p) =>
+          pipe(
+            p.scans,
+            A.find((s) => s.scan.id === tileId),
+            O.map((s) => s.scan),
+          ),
+        ),
+      ),
+    [protocolDetails, tileId],
+  )
+  const scanSize = useMemo(
+    () =>
+      scanItem?.scanLengthMm && scanItem.scanLengthMm
+        ? {
+            scanWidthMm: scanItem.scanWidthMm,
+            scanLengthMm: scanItem.scanLengthMm,
+          }
+        : undefined,
+    [scanItem?.scanWidthMm, scanItem?.scanLengthMm],
+  )
 
-  const [setFov, fov$] = useObservableCallback<Fov>(identity)
-  const fov = useObservableState(fov$)
+  const [fov, setFov] = useState<Fov>()
+
+  const fov$ = useObservable(pluckFirst, [fov])
+
+  // const [setFov, fov$] = useObservableCallback<Fov>(identity)
+  // const fov = useObservableState(fov$)
+
+  const [originFov, setOriginFov] = useState<Fov>()
 
   const windowColorize = useMemo(() => {
     return pipe(
@@ -926,7 +976,9 @@ export const TileComponent = ({
           match([tileEnableOptions])
             .with([P.when((t) => t.editFov)], () =>
               drag$.pipe(
-                withLatestFrom(fov$),
+                withLatestFrom(
+                  fov$.pipe(filter((f) => f !== undefined)) as Observable<Fov>,
+                ),
 
                 scan(
                   (
@@ -953,9 +1005,10 @@ export const TileComponent = ({
                     isUp: false,
                   },
                 ),
-                withLatestFrom(tileTransform$),
-                filter(([x, t]) => x.zone !== "none"),
-                map(editFov),
+                filter((x) => x.zone !== "none"),
+                // withLatestFrom(tileTransform$),
+                // filter(([x, t]) => x.zone !== "none"),
+                // map(editFov),
               ),
             )
             .otherwise(() => EMPTY),
@@ -966,11 +1019,38 @@ export const TileComponent = ({
 
   useSubscription(editFov$, {
     next: (f) => {
-      // if (f.isUp) {
-      //   updateProtocolByScanParital(tileId, f.scanSize)
-      // }
       if (tileEnableOptions.editFov) {
-        updateProtocolByScanParital(tileId, f.scanSize)
+        const current = boxPoints(f.fov.box).map(
+          vec2ApplyMat3(f.fov.modelMatix),
+        ) as [vec2, vec2, vec2, vec2]
+
+        const scanLengthMm = Math.abs(current[1][1] - current[2][1])
+        const scanWidthMm = Math.abs(current[0][0] - current[1][0])
+
+        if (
+          Math.abs(scanLengthMm - (scanSize ? scanSize.scanLengthMm : 0)) <
+            0.01 ||
+          Math.abs(scanWidthMm - (scanSize ? scanSize.scanWidthMm : 0)) < 0.01
+        ) {
+          updateProtocolByScanParital(tileId, { scanLengthMm, scanWidthMm })
+        }
+
+        if (f.isUp && originFov) {
+          const origin = boxPoints(originFov.box).map(
+            vec2ApplyMat3(originFov.modelMatix),
+          ) as [vec2, vec2, vec2, vec2]
+
+          const deltaX = current[0][0] - origin[0][0]
+          const deltaY = current[0][1] - origin[0][1]
+          setOriginFov(f.fov)
+          adjustStartPosition(deltaX, deltaY)
+            .then((x) => {
+              console.log(x)
+            })
+            .catch((e) => {
+              console.error(e)
+            })
+        }
         setFov(f.fov)
       }
     },
@@ -980,6 +1060,22 @@ export const TileComponent = ({
     complete: () => {},
   })
 
+  useEffect(() => {
+    setFov((f) => {
+      if (!f || !scanSize) {
+        return undefined
+      }
+      const box = boxToCenterSize(f.box)
+      return new Fov(
+        new BoxCenterSize(
+          box.center,
+          vec2.fromValues(scanSize.scanWidthMm, scanSize.scanLengthMm),
+          box.modelMatrix,
+        ),
+        f.modelMatix,
+      )
+    })
+  }, [scanSize])
   const drawFov$ = useObservable(
     (input$) =>
       input$.pipe(
@@ -1048,6 +1144,7 @@ export const TileComponent = ({
       //   top > bottom ? top : bottom,
       // )
 
+      setOriginFov((s) => new Fov(box, mat3.create()))
       setTimeout(() => setFov(new Fov(box, mat3.create())), 1000)
     }
   }, [tileId, tAffine, tileTransform, tileEnableOptions.editFov])

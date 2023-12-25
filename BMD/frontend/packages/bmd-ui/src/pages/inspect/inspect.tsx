@@ -140,6 +140,7 @@ export const Inspect: FC<{
   useEffect(() => {
     return () => {
       reset()
+      message.destroy()
     }
   }, [])
 

@@ -36,6 +36,7 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl)
         var rowMiddleX = preStartPos.X;
         var rowMiddleY = preStartPos.Y;
         var rowIndex = 0;
+        var step = 12;
         while (leftScanLength > 0)
         {
             var sign = (rowIndex % 2 == 0) switch
@@ -56,8 +57,8 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl)
                 YSpeed = ySpeed
             });
 
-            leftScanLength -= 12 * (870.0/250.0);
-            rowMiddleY += 12;
+            leftScanLength -= step;
+            rowMiddleY += step;
             rowIndex += 1;
         }
         
@@ -87,6 +88,6 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl)
     private int GetPreScanGap(string scanType)
     {
         // 80mm
-        return 80;
+        return 20;
     }
 }
