@@ -1,0 +1,9 @@
+<svg version="1.2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 46" width="36" height="46">
+	<title>logo</title>
+	<defs>
+		<image  width="34" height="46" id="img1" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACIAAAAuBAMAAAC/q9aKAAAAAXNSR0IB2cksfwAAABtQTFRFrdm2odOrW7JsQ6dWZrd1iciWcr2A////uN3AtgHwtQAAAAl0Uk5T/////////wD/7Wlq7QAAACtJREFUeJxjYBREAwzKxmiAMhHX0DA0EfHyilGRURGaimCmOgQgUwQjpwAAblSjjxVvwaoAAAAASUVORK5CYII="/>
+	</defs>
+	<style>
+	</style>
+	<use id="Background" href="#img1" x="1" y="0"/>
+</svg>

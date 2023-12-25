@@ -524,6 +524,7 @@ export const Analysis: FC<{
       viewStateHistory?.reset()
       boneStateHistory?.reset()
       interestStateHistory?.reset()
+      message.destroy()
     }
   }, [])
 
