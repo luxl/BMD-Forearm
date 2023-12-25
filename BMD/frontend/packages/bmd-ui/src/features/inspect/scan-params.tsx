@@ -97,9 +97,15 @@ export const ScanParams: FC<{}> = () => {
 
   const isLocating = useMemo(() => {
     return match(scanStatus[selectedScanId])
-      .with("locating", "relocating", () => {
-        return true
-      })
+      .with(
+        "locating",
+        "relocating",
+        "waiting-locating",
+        "waiting-scanning",
+        () => {
+          return true
+        },
+      )
       .otherwise(() => false)
   }, [scanStatus, selectedScanId])
 
