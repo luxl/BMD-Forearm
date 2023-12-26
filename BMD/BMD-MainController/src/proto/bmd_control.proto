@@ -83,6 +83,7 @@ message StartScanReq {
     double tube_current = 4;
     double scan_length = 5;
     double scan_width = 6;
+    string scan_type = 7;
 }
 
 message PauseScanReq {

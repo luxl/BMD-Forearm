@@ -27,7 +27,8 @@ public record BmdScanState
     {
         return this switch
         {
-            WaitingStartScanState or StartingState or StartFailed or ScanSucceedState or ScanFailedState => false,
+            ResetDoneState or ResetFailedState or WaitingAutoPositionState or WaitingStartScanState or StartingState or 
+                StartFailed or ScanSucceedState or ScanFailedState => false,
             _ => true
         };
     }
@@ -77,9 +78,15 @@ public record ScanFailedState : BmdScanState
     public string? ErrMsg { get; init; }
 }
 
+public record ResettingState : BmdScanState;
+
+public record ResetDoneState : BmdScanState;
+
+public record ResetFailedState : BmdScanState;
 
 public interface IScanFlow
 {
+    public Task ResetTable(Guid scanId);
     public Task AutoPrepareXYPosition(Guid scanId, string scanType);
     public Task StartScan(Guid scanId, Guid reconId, StartScanReq scanReq, CancellationToken token);
     public Task PauseCurrentScan(Guid scanId);

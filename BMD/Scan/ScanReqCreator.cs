@@ -28,11 +28,11 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl)
 
         var scanDirection = GetYScanDirection(scanType);
         var pos = _scanStartPositions[scanId];
-        var scanGap = GetPreScanGap(scanType);
-        var preStartPos = pos with { Y = pos.Y + -scanDirection * scanGap };
+        // 激光灯位置与射线位置不重合，假设的是重合的，所以这里需要坐标转换，-60, +25
+        var preStartPos = pos with { Y = pos.Y -60, X = pos.X + 25};
 
         var rowScanPositions = new List<RowScanPosition>();
-        var leftScanLength = length + scanGap * 2;
+        var leftScanLength = length;
         var rowMiddleX = preStartPos.X;
         var rowMiddleY = preStartPos.Y;
         var rowIndex = 0;
@@ -80,14 +80,8 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl)
     {
         return scanType switch
         {   
-            "FullBody" or "SmallAnimal" or "LeftForearm" or "LeftHand" => -1,
+            "FullBody" or "SmallAnimal" or "LeftForearm" or "LeftHand" or "LeftOrthopedicHip" or "LeftOrthopedicKnee" => -1,
             _ => 1,
         };
-    }
-
-    private int GetPreScanGap(string scanType)
-    {
-        // 80mm
-        return 20;
     }
 }

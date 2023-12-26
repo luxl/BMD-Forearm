@@ -54,12 +54,12 @@ public class FakeImageReconExecutor : IReconExecutor
         _dataSaver = dataSaver;
         _embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
         _sliceInfos = new Dictionary<string, SliceInfo>();
-        _leftFemurData = GetImage("Resources/FakeImages/left_femur.png");
-        _leftFemurTsiData = GetImage("Resources/FakeImages/left_femur_tis.png");
+        _leftFemurData = GetImage("Resources/FakeImages/left_femur_fliped.png");
+        _leftFemurTsiData = GetImage("Resources/FakeImages/left_femur_tis_fliped.png");
         _rightFemurData = GetImage("Resources/FakeImages/femur.png");
         _rightFemurTsiData = GetImage("Resources/FakeImages/femur_tsi.png");
-        _spinData = GetImage("Resources/FakeImages/spine.png");
-        _spinTsiData = GetImage("Resources/FakeImages/spine_tis.png");
+        _spinData = GetImage("Resources/FakeImages/spine_fliped.png");
+        _spinTsiData = GetImage("Resources/FakeImages/spine_tis_fliped.png");
         _fullbodyData = GetImage("Resources/FakeImages/fullbody.png");
         _fullbodyTsiData = GetImage("Resources/FakeImages/fullbody_tsi.png");
         _forearmData = GetImage("Resources/FakeImages/forearm.png");
@@ -242,6 +242,15 @@ public class FakeImageReconExecutor : IReconExecutor
         return (currReconId, newImg);
     }
 
+    private int GetScanDirection(string scanType)
+    {
+        return scanType switch
+        {
+            "FullBody" or "SmallAnimal" or "LeftForearm" or "LeftHand" or "LeftOrthopedicHip" or "LeftOrthopedicKnee" => 1,
+            _ => -1,
+        };
+    }
+
     private ReconImage GetReconImageFromData2(((int, int), short[]) templateData, int total, int current,
         ScanContext scanContext)
     {
@@ -250,8 +259,28 @@ public class FakeImageReconExecutor : IReconExecutor
         var lineCount = rowCount / actualTotal;
         var begin = current * lineCount * colCount;
         var length = lineCount * colCount;
-        var actualData = (new ReadOnlySpan<short>(grayImage)).Slice(0, begin + length).ToArray();
+        short[] actualData = (new ReadOnlySpan<short>(grayImage)).Slice(0, begin + length).ToArray();
+        // if (GetScanDirection(scanContext.ScanParam.ScanType) < 0)
+        // {
+        //     actualData = new short[begin + length];
+        //     for (int i = 0; i < current; i++)
+        //     {
+        //         var newBegin = i * lineCount * colCount;
+        //         var newLength = lineCount * colCount;
+        //         var tmp = (new ReadOnlySpan<short>(grayImage)).Slice(grayImage.Length - (newBegin + newLength), newLength).ToArray();
+        //         tmp.CopyTo(actualData, newLength * i);
+        //     }
+        //     
+        //     // _logger.LogInformation("begin index: {}, total: {}", grayImage.Length - (begin + length), grayImage.Length);
+        //     // actualData = (new ReadOnlySpan<short>(grayImage)).Slice(grayImage.Length - (begin + length), begin + length).ToArray();
+        // }
+        // else
+        // {
+        //     actualData = (new ReadOnlySpan<short>(grayImage)).Slice(0, begin + length).ToArray();
+        // }
+        // var actualData = (new ReadOnlySpan<short>(grayImage)).Slice(0, begin + length).ToArray();
         var finalData = new short[grayImage.Length];
+        _logger.LogInformation("actual data length: {}", actualData.Length);
         actualData.CopyTo(finalData, 0);
         
         var imageId = Guid.NewGuid();
@@ -359,7 +388,7 @@ public class FakeImageReconExecutor : IReconExecutor
         affine.M11 = (float)scanContext.ScanParam.ScanWidth;
         affine.M22 = 1;
         // affine.M33 = DetectorFactors.Length;
-        affine.M33 = (float)scanContext.ScanParam.ScanLength;
+        affine.M33 = (float)scanContext.ScanParam.ScanLength * GetScanDirection(scanContext.ScanParam.ScanType);
 
         affine.M14 = (float)(scanContext.RowScanResult.ArmStartPos + scanContext.RowScanResult.ArmEndPos) / 2;
         affine.M24 = 800;

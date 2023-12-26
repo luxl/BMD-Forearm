@@ -48,7 +48,8 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
             TubeVoltage = mode.TubeVoltageKv,
             TubeCurrent = mode.TubeCurrentMa,
             ScanLength = scan.ScanLengthMm,
-            ScanWidth = scan.ScanWidthMm
+            ScanWidth = scan.ScanWidthMm,
+            ScanType = scan.ScanType
         };
         // //test purpose
         // scanReq.TubeVoltage = 70;
@@ -115,5 +116,11 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
     public async Task RemoveStartPos(Guid scanId)
     {
         scanReqCreator.RemoveStartPosByScanId(scanId);
+    }
+
+    [HttpPost("{scanId:guid}/table/reset")]
+    public async Task ResetTable(Guid scanId)
+    {
+        
     }
 }

@@ -192,7 +192,7 @@ public class ReconExecutor(
             { 
                 // Length  = 400,
                 // Width = 600
-                Length = scanContext.ScanParam.ScanLength + 20 * 2,
+                Length = scanContext.ScanParam.ScanLength,
                 Width = scanContext.ScanParam.ScanWidth
             },
             Result = new ResultConfig
@@ -283,6 +283,15 @@ public class ReconExecutor(
             ImageData = imageData,
         };
     }
+    
+    private int GetScanDirection(string scanType)
+    {
+        return scanType switch
+        {   
+            "FullBody" or "SmallAnimal" or "LeftForearm" or "LeftHand" or "LeftOrthopedicHip" or "LeftOrthopedicKnee" => 1,
+            _ => -1,
+        };
+    }
 
     private ImageSchema.ImageAffine _calcAffine(ScanContext scanContext, Guid imgId, InnerMeta innerMeta)
     {
@@ -309,7 +318,7 @@ public class ReconExecutor(
 
         affine.M11 = innerMeta.Shape.X * innerMeta.PixelSize.X;
         affine.M22 = 1;
-        affine.M33 = innerMeta.Shape.Y * innerMeta.PixelSize.Y;
+        affine.M33 = innerMeta.Shape.Y * innerMeta.PixelSize.Y * GetScanDirection(scanContext.ScanParam.ScanType);
 
         affine.M14 = (float)(scanContext.RowScanResult.ArmStartPos + scanContext.RowScanResult.ArmEndPos) / 2;
         affine.M24 = 800;
