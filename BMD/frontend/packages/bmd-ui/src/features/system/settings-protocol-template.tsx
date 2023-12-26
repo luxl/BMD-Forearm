@@ -585,9 +585,12 @@ const AddReport: FC<{
     const hasTzList = newTemplate?.templateScans?.filter((s) =>
       match(s.scan)
         .with(
-          "Hand",
-          "OrthopedicKnee",
-          "OrthopedicHip",
+          "LeftHand",
+          "RightHand",
+          "LeftOrthopedicKnee",
+          "RightOrthopedicKnee",
+          "LeftOrthopedicHip",
+          "RightOrthopedicHip",
           "LateralSpine",
           () => false,
         )

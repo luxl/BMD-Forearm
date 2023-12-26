@@ -116,9 +116,7 @@ export const StatusWatcher: FC = () => {
             </div>
           }
         >
-          <div
-            className={csn(style.item, !isMachineConnect ? style.error : "")}
-          >
+          <div className={csn(style.item)}>
             <BulbIcon />
           </div>
         </Popover>
@@ -144,7 +142,9 @@ export const StatusWatcher: FC = () => {
           </div>
         </Popover>
         <Popover>
-          <div className={csn(style.item)}>
+          <div
+            className={csn(style.item, !isMachineConnect ? style.error : "")}
+          >
             <NetworkIcon />
           </div>
         </Popover>
