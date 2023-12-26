@@ -8,6 +8,9 @@ import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
 import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
 import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
 import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
+import RightHandIcon from "@assets/icons/body-parts/RightHand.svg"
+import RightOrthopedicHipIcon from "@assets/icons/body-parts/RightOrthopedicHip.svg"
+import RightOrthopedicKneeIcon from "@assets/icons/body-parts/RightOrthopedicKnee.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import PendingIcon from "@assets/icons/inspect/pending.svg"
 import PositionIcon from "@assets/icons/inspect/scan-flow-position.svg"
@@ -122,7 +125,30 @@ export const ScanQueue: FC<{
               onClick={() => setSelectedScanId(v.scanId)}
             >
               <div className={csn(style.icon, "step-icon")}>
-                <ForearmIcon />
+                {match(v.type)
+                  .with("LeftFemur", () => <LeftFemurIcon />)
+                  .with("RightFemur", () => <RightFemurIcon />)
+                  .with("LateralSpine", () => <LateralSpineIcon />)
+                  .with("FullBody", () => <FullBodyIcon />)
+                  .with("SmallAnimal", () => <SmallAnimalIcon />)
+                  .with("LeftForearm", () => <ForearmIcon />)
+                  .with("RightForearm", () => <ForearmIcon />)
+                  .with("LeftHand", () => <HandIcon />)
+                  .with("RightHand", () => <RightHandIcon />)
+                  .with("LeftOrthopedicHip", () => <OrthopedicHipIcon />)
+                  .with("RightOrthopedicHip", () => <RightOrthopedicHipIcon />)
+                  .with("LeftOrthopedicKnee", () => <OrthopedicKneeIcon />)
+                  .with("RightOrthopedicKnee", () => (
+                    <RightOrthopedicKneeIcon />
+                  ))
+                  .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
+                  .with("AtypicalFemurFracture", () => (
+                    <AtypicalFemurFractureIcon />
+                  ))
+                  .with("LeftFemurOrthostaticSpine", () => <LeftFemurIcon />)
+                  .otherwise(() => (
+                    <LeftFemurIcon />
+                  ))}
               </div>
               <div className={csn(style.title, style.line, "flex a-center")}>
                 <div className={style.titleDesc}>{v.title}</div>
@@ -193,7 +219,30 @@ export const StepLine: FC<{
               }}
             >
               <div className={csn(style.icon, "step-icon")}>
-                <ForearmIcon />
+                {match(v.type)
+                  .with("LeftFemur", () => <LeftFemurIcon />)
+                  .with("RightFemur", () => <RightFemurIcon />)
+                  .with("LateralSpine", () => <LateralSpineIcon />)
+                  .with("FullBody", () => <FullBodyIcon />)
+                  .with("SmallAnimal", () => <SmallAnimalIcon />)
+                  .with("LeftForearm", () => <ForearmIcon />)
+                  .with("RightForearm", () => <ForearmIcon />)
+                  .with("LeftHand", () => <HandIcon />)
+                  .with("RightHand", () => <RightHandIcon />)
+                  .with("LeftOrthopedicHip", () => <OrthopedicHipIcon />)
+                  .with("RightOrthopedicHip", () => <RightOrthopedicHipIcon />)
+                  .with("LeftOrthopedicKnee", () => <OrthopedicKneeIcon />)
+                  .with("RightOrthopedicKnee", () => (
+                    <RightOrthopedicKneeIcon />
+                  ))
+                  .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
+                  .with("AtypicalFemurFracture", () => (
+                    <AtypicalFemurFractureIcon />
+                  ))
+                  .with("LeftFemurOrthostaticSpine", () => <LeftFemurIcon />)
+                  .otherwise(() => (
+                    <LeftFemurIcon />
+                  ))}
               </div>
               <div
                 className={csn(

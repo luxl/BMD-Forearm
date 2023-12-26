@@ -488,7 +488,7 @@ export const PatientRecords: FC<{}> = () => {
                           })
                         const studyId = uuidv4()
                         const patientId = selectedPatientIds?.patient_id
-                        const protocolId = ProtocolTemplateIdMap["Forearm"]
+                        const protocolId = ProtocolTemplateIdMap["LeftForearm"]
                         if (!operator?.id) return message.info("请选择医师")
                         if (!patientId) return message.info("请选择患者")
                         const addStudy = async () => {

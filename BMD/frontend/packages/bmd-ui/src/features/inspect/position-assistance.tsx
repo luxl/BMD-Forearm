@@ -1,13 +1,3 @@
-import LeftForearmImg from "@assets/imgs/inspect/sketch-map/Forearm.jpg"
-import FullBodyImg from "@assets/imgs/inspect/sketch-map/FullBody.jpg"
-import HandImg from "@assets/imgs/inspect/sketch-map/Hand.jpg"
-import LateralSpineImg from "@assets/imgs/inspect/sketch-map/LateralSpine.jpg"
-import LeftFemurImg from "@assets/imgs/inspect/sketch-map/LeftFemur.jpg"
-import OrthopedicHipImg from "@assets/imgs/inspect/sketch-map/OrthopedicHip.jpg"
-import OrthopedicKneeImg from "@assets/imgs/inspect/sketch-map/OrthopedicKnee.jpg"
-import OrthostaticSpineImg from "@assets/imgs/inspect/sketch-map/OrthostaticSpine.jpg"
-import RightFemurImg from "@assets/imgs/inspect/sketch-map/RightFemur.png"
-import SmallAnimalImg from "@assets/imgs/inspect/sketch-map/SmallAnimal.jpg"
 import {
   ImageData,
   ImageDataAtom,
@@ -316,24 +306,7 @@ const CurrentImage: FC<{
 const Monitor: FC<{ type: string | null }> = ({ type }) => {
   return (
     <div className={style.sketchMap}>
-      {match(type)
-        .with("OrthostaticSpine", () => <img src={OrthostaticSpineImg} />)
-        .with("LeftFemur", () => <img src={LeftFemurImg} />)
-        .with("RightFemur", () => <img src={RightFemurImg} />)
-        .with("FullBody", () => <img src={FullBodyImg} />)
-        .with("LateralSpine", () => <img src={LateralSpineImg} />)
-        .with("SmallAnimal", () => <img src={SmallAnimalImg} />)
-        .with("LeftForearm", () => <img src={LeftForearmImg} />)
-        .with("RightForearm", () => <img src={LeftForearmImg} />)
-        .with("LeftHand", () => <img src={HandImg} />)
-        .with("RightHand", () => <img src={HandImg} />)
-        .with("LeftOrthopedicHip", () => <img src={OrthopedicHipImg} />)
-        .with("RightOrthopedicHip", () => <img src={OrthopedicHipImg} />)
-        .with("LeftOrthopedicKnee", () => <img src={OrthopedicKneeImg} />)
-        .with("RightOrthopedicKnee", () => <img src={OrthopedicKneeImg} />)
-        .otherwise(() => (
-          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-        ))}
+      <div>监视器</div>
     </div>
   )
 }
