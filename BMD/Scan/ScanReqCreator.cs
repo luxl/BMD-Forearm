@@ -30,7 +30,7 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl)
         var scanDirection = GetYScanDirection(scanType);
         var pos = _scanStartPositions[scanId];
         // 激光灯位置与射线位置不重合，假设的是重合的，所以这里需要坐标转换，-60, +25
-        var preStartPos = pos with { Y = pos.Y -60, X = pos.X + 25};
+        var preStartPos = new Position(Y: pos.Y -60, X: pos.X + 25);
 
         var rowScanPositions = new List<RowScanPosition>();
         var leftScanLength = length;
@@ -81,14 +81,9 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl)
     {
         return scanType switch
         {   
-            ScanType.FullBody or ScanType.SmallAnimal or ScanType.LeftForearm or ScanType.LeftHand => -1,
+            ScanType.FullBody or ScanType.SmallAnimal or ScanType.LeftForearm or ScanType.LeftHand or
+                ScanType.LeftOrthopedicHip or ScanType.LeftOrthopedicKnee => -1,
             _ => 1,
         };
-    }
-
-    private int GetPreScanGap(ScanType scanType)
-    {
-        // 80mm
-        return 20;
     }
 }

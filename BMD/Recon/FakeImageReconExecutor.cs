@@ -32,10 +32,14 @@ public class FakeImageReconExecutor : IReconExecutor
     private readonly ((int, int), short[]) _spinTsiData;
     private readonly ((int, int), short[]) _fullbodyData;
     private readonly ((int, int), short[]) _fullbodyTsiData;
-    private readonly ((int, int), short[]) _forearmData;
-    private readonly ((int, int), short[]) _forearmTsiData;
-    private readonly ((int, int), short[]) _handData;
-    private readonly ((int, int), short[]) _handTsiData;
+    private readonly ((int, int), short[]) _leftForearmData;
+    private readonly ((int, int), short[]) _leftForearmTsiData;
+    private readonly ((int, int), short[]) _rightForearmData;
+    private readonly ((int, int), short[]) _rightForearmTsiData;
+    private readonly ((int, int), short[]) _leftHandData;
+    private readonly ((int, int), short[]) _leftHandTsiData;    
+    private readonly ((int, int), short[]) _rightHandData;
+    private readonly ((int, int), short[]) _rightHandTsiData;
     private readonly ((int, int), short[]) _lateralSpineData;
     private readonly ((int, int), short[]) _lateralSpineTsiData;
     private readonly ((int, int), short[]) _orthopedicKneeData;
@@ -56,18 +60,22 @@ public class FakeImageReconExecutor : IReconExecutor
         _sliceInfos = new Dictionary<string, SliceInfo>();
         _leftFemurData = GetImage("Resources/FakeImages/left_femur_fliped.png");
         _leftFemurTsiData = GetImage("Resources/FakeImages/left_femur_tis_fliped.png");
-        _rightFemurData = GetImage("Resources/FakeImages/femur.png");
-        _rightFemurTsiData = GetImage("Resources/FakeImages/femur_tsi.png");
+        _rightFemurData = GetImage("Resources/FakeImages/right_femur_fliped.png");
+        _rightFemurTsiData = GetImage("Resources/FakeImages/right_femur_tis_fliped.png");
         _spinData = GetImage("Resources/FakeImages/spine_fliped.png");
         _spinTsiData = GetImage("Resources/FakeImages/spine_tis_fliped.png");
         _fullbodyData = GetImage("Resources/FakeImages/fullbody.png");
         _fullbodyTsiData = GetImage("Resources/FakeImages/fullbody_tsi.png");
-        _forearmData = GetImage("Resources/FakeImages/forearm.png");
-        _forearmTsiData = GetImage("Resources/FakeImages/forearm_tsi.png");
-        _handData = GetImage("Resources/FakeImages/hand.png");
-        _handTsiData = GetImage("Resources/FakeImages/hand_tis.png");
-        _lateralSpineData = GetImage("Resources/FakeImages/lateral_spine.png");
-        _lateralSpineTsiData = GetImage("Resources/FakeImages/lateral_spine_tis.png");
+        _leftForearmData = GetImage("Resources/FakeImages/left_forearm.png");
+        _leftForearmTsiData = GetImage("Resources/FakeImages/left_forearm_tsi.png");
+        _rightForearmData = GetImage("Resources/FakeImages/right_forearm.png");
+        _rightForearmTsiData = GetImage("Resources/FakeImages/right_forearm_tsi.png");
+        _leftHandData = GetImage("Resources/FakeImages/left_hand_fliped.png");
+        _leftHandTsiData = GetImage("Resources/FakeImages/left_hand_tis_fliped.png");
+        _rightHandData = GetImage("Resources/FakeImages/right_hand_fliped.png");
+        _rightHandTsiData = GetImage("Resources/FakeImages/right_hand_tis_fliped.png");
+        _lateralSpineData = GetImage("Resources/FakeImages/lateral_spine_fliped.png");
+        _lateralSpineTsiData = GetImage("Resources/FakeImages/lateral_spine_tis_fliped.png");
         _orthopedicKneeData = GetImage("Resources/FakeImages/orthopedic_knee.png");
         _orthopedicKneeTsiData = GetImage("Resources/FakeImages/orthopedic_knee_tis.png");
         _orthopedicHipData = GetImage("Resources/FakeImages/orthopedic_hip1.png");
@@ -135,15 +143,17 @@ public class FakeImageReconExecutor : IReconExecutor
             });
         }
 
-        var scanType = await GetScanType(Guid.Parse(scanContext.ScanParam.ScanId));
+        var scanType = scanContext.ScanParam.ScanType;
         var templateData = scanType switch
         {
             "LeftFemur" => _leftFemurData,
             "RightFemur" or "BiFemur" => _rightFemurData,
             "OrthostaticSpine" => _spinData,
             "FullBody" => _fullbodyData,
-            "Forearm" => _forearmData,
-            "Hand" => _handData,
+            "LeftForearm" => _leftForearmData,
+            "RightForearm" => _rightForearmData,
+            "LeftHand" => _leftHandData,
+            "RightHand" => _rightHandData,
             "LateralSpine" => _lateralSpineData,
             "OrthopedicKnee" => _orthopedicKneeData,
             "OrthopedicHip" => _orthopedicHipData,
@@ -160,8 +170,10 @@ public class FakeImageReconExecutor : IReconExecutor
             "RightFemur" or "BiFemur" => _rightFemurTsiData,
             "OrthostaticSpine" => _spinTsiData,
             "FullBody" => _fullbodyTsiData,
-            "Forearm" => _forearmTsiData,
-            "Hand" => _handTsiData,
+            "LeftForearm" => _leftForearmTsiData,
+            "RightForearm" => _rightForearmTsiData,
+            "LeftHand" => _leftHandTsiData,
+            "RightHand" => _rightHandTsiData,
             "LateralSpine" => _lateralSpineTsiData,
             "OrthopedicKnee" => _orthopedicKneeTsiData,
             "OrthopedicHip" => _orthopedicHipTsiData,
@@ -246,7 +258,7 @@ public class FakeImageReconExecutor : IReconExecutor
     {
         return scanType switch
         {
-            "FullBody" or "SmallAnimal" or "LeftForearm" or "LeftHand" or "LeftOrthopedicHip" or "LeftOrthopedicKnee" => 1,
+            "FullBody" or "SmallAnimal" or "Kid" or "LeftForearm" or "RightForearm" => 1,
             _ => -1,
         };
     }
