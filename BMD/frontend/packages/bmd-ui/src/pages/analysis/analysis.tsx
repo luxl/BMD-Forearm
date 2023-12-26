@@ -257,6 +257,7 @@ const ListenAysState: FC<{
           return of(s)
         } else {
           let analysisId = uuid.v4()
+          console.log("analysisId: ", analysisId)
           return from(analysisFull(analysisId)).pipe(
             switchMap((v) => {
               if (O.isNone(v)) {
