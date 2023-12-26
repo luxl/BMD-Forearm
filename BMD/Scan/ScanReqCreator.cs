@@ -37,7 +37,7 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl)
         var rowMiddleX = preStartPos.X;
         var rowMiddleY = preStartPos.Y;
         var rowIndex = 0;
-        var step = 12;
+        var step = 10;
         while (leftScanLength > 0)
         {
             var sign = (rowIndex % 2 == 0) switch
@@ -59,7 +59,7 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl)
             });
 
             leftScanLength -= step;
-            rowMiddleY += step;
+            rowMiddleY += step * scanDirection;
             rowIndex += 1;
         }
         
@@ -79,10 +79,9 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl)
 
     private int GetYScanDirection(ScanType scanType)
     {
-        return scanType switch
+        return Scan.Utils.IsHeadToFootScan(scanType) switch
         {   
-            ScanType.FullBody or ScanType.SmallAnimal or ScanType.LeftForearm or ScanType.LeftHand or
-                ScanType.LeftOrthopedicHip or ScanType.LeftOrthopedicKnee => -1,
+            true => -1,
             _ => 1,
         };
     }

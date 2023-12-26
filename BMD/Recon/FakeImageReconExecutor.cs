@@ -8,6 +8,7 @@ using Microsoft.Extensions.FileProviders;
 using Parquet;
 using Storage;
 using System.Reflection;
+using DataModel.Types.Scan;
 
 namespace BMD.Recon;
 
@@ -254,11 +255,11 @@ public class FakeImageReconExecutor : IReconExecutor
         return (currReconId, newImg);
     }
 
-    private int GetScanDirection(string scanType)
+    private int GetScanDirection(ScanType scanType)
     {
-        return scanType switch
+        return Scan.Utils.IsHeadToFootScan(scanType) switch
         {
-            "FullBody" or "SmallAnimal" or "Kid" or "LeftForearm" or "RightForearm" => 1,
+            true => 1,
             _ => -1,
         };
     }
@@ -309,12 +310,40 @@ public class FakeImageReconExecutor : IReconExecutor
             null
         );
         var imageData = finalData;
-        var reconImage = new ReconImage
+        var scanType = Enum.Parse<ScanType>(scanContext.ScanParam.ScanType);
+        return scanType switch
         {
-            ImageMeta = meta,
-            ImageData = imageData
+            ScanType.Kid or ScanType.FullBody or ScanType.SmallAnimal or ScanType.LeftForearm or ScanType.RightForearm => new ReconImage
+            {
+                ImageMeta = meta,
+                ImageData = imageData,
+            },
+            _ => FlipImage(new ReconImage
+            {
+                ImageMeta = meta,
+                ImageData = imageData,
+            })
         };
-        return reconImage;
+    }
+    
+    private ReconImage FlipImage(ReconImage originImage)
+    {
+        var originData = originImage.ImageData;
+        var rowNum = originImage.ImageMeta.Shape.Z;
+        var colNum = originImage.ImageMeta.Shape.X;
+        
+        var flipped = new ushort[rowNum, colNum];
+        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(short));
+
+        for (int i = 0; i < rowNum/2; i++)
+        {
+            for (int j = 0; j < colNum; j++)
+            {
+                (flipped[i, j], flipped[rowNum - 1 - i, j]) = (flipped[rowNum - 1 - i, j], flipped[i, j]);
+            }
+        }
+        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(short));
+        return originImage;
     }
 
     private ReconImage GetReconImageFromData(((int, int), short[]) templateData, int total, int current, ScanContext scanContext)
@@ -400,7 +429,7 @@ public class FakeImageReconExecutor : IReconExecutor
         affine.M11 = (float)scanContext.ScanParam.ScanWidth;
         affine.M22 = 1;
         // affine.M33 = DetectorFactors.Length;
-        affine.M33 = (float)scanContext.ScanParam.ScanLength * GetScanDirection(scanContext.ScanParam.ScanType);
+        affine.M33 = (float)scanContext.ScanParam.ScanLength;
 
         affine.M14 = (float)(scanContext.RowScanResult.ArmStartPos + scanContext.RowScanResult.ArmEndPos) / 2;
         affine.M24 = 800;

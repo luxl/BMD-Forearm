@@ -7,6 +7,7 @@ using Storage;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using DataModel.Types.Scan;
 
 namespace BMD.Recon;
 
@@ -47,12 +48,19 @@ public record ResultConfig
     public ImgConfig ImageTSU { get; init; }
 }
 
+public record OriginPoint
+{
+    public double X { get; init; }
+    public double Y { get; init; }
+}
+
 public record ReconConfig
 {
     public string ScanId { get; init; }
     public string ReconId { get; init; }
     public RawDataConfig RawData { get; init; }
     public GeometryConfig Geometry { get; init; }
+    public required OriginPoint Origin { get; init; }
     public FovConfig FOV { get; init; }
     public ResultConfig Result { get; init; }
 }
@@ -166,6 +174,25 @@ public class ReconExecutor(
         return await _startAndWaitProcessExit(workDir, processPath, args);
     }
 
+    private OriginPoint _getReconOriginPoint(ScanContext scanContext)
+    {
+        var scanType = Enum.Parse<ScanType>(scanContext.ScanParam.ScanType);
+        return Scan.Utils.IsHeadToFootScan(scanType) switch
+        {   
+            true => new OriginPoint
+            {
+                X = scanContext.ScanParam.RowScanPositions.Last().XEndPos < scanContext.ScanParam.RowScanPositions.Last().XStartPos ? 
+                    scanContext.ScanParam.RowScanPositions.Last().XEndPos: scanContext.ScanParam.RowScanPositions.Last().XStartPos,
+                Y = scanContext.ScanParam.RowScanPositions.Last().YPos
+            },
+            _ => new OriginPoint
+            {
+                X = scanContext.ScanParam.RowScanPositions.First().XEndPos,
+                Y = scanContext.ScanParam.RowScanPositions.First().YPos
+            },
+        };
+    }
+
     private ReconConfig _generateReconConfig(Guid reconId, ScanContext scanContext, string rawDataPath, string metaPath,
         string bmdImgPath, string tsuImagePath)
     {
@@ -189,7 +216,7 @@ public class ReconExecutor(
                 DetectorH = 870
             },
             FOV = new FovConfig
-            { 
+            {
                 // Length  = 400,
                 // Width = 600
                 Length = scanContext.ScanParam.ScanLength,
@@ -206,7 +233,8 @@ public class ReconExecutor(
                 {
                     DataPath = tsuImagePath
                 }
-            }
+            },
+            Origin = _getReconOriginPoint(scanContext)
         };
     }
 
@@ -277,18 +305,47 @@ public class ReconExecutor(
                 Scale = isBmdImg ? resultMeta.Meta.ScaleBone : resultMeta.Meta.ScaleTissue
             }
             );
-        return new ReconImage
+        var scanType = Enum.Parse<ScanType>(scanContext.ScanParam.ScanType);
+        return scanType switch
         {
-            ImageMeta = meta,
-            ImageData = imageData,
+            ScanType.Kid or ScanType.FullBody or ScanType.SmallAnimal or ScanType.LeftForearm or ScanType.RightForearm => new ReconImage
+            {
+                ImageMeta = meta,
+                ImageData = imageData,
+            },
+            _ => FlipImage(new ReconImage
+            {
+                ImageMeta = meta,
+                ImageData = imageData,
+            })
         };
+    }
+
+    private ReconImage FlipImage(ReconImage originImage)
+    {
+        var originData = originImage.ImageData;
+        var rowNum = originImage.ImageMeta.Shape.Z;
+        var colNum = originImage.ImageMeta.Shape.X;
+        
+        var flipped = new ushort[rowNum, colNum];
+        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(short));
+
+        for (int i = 0; i < rowNum/2; i++)
+        {
+            for (int j = 0; j < colNum; j++)
+            {
+                (flipped[i, j], flipped[rowNum - 1 - i, j]) = (flipped[rowNum - 1 - i, j], flipped[i, j]);
+            }
+        }
+        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(short));
+        return originImage;
     }
     
     private int GetScanDirection(string scanType)
     {
         return scanType switch
         {   
-            "FullBody" or "SmallAnimal" or "LeftForearm" or "LeftHand" or "LeftOrthopedicHip" or "LeftOrthopedicKnee" => 1,
+            "FullBody" or "SmallAnimal" or "LeftForearm" or "LeftHand"  => 1,
             _ => -1,
         };
     }
@@ -316,9 +373,9 @@ public class ReconExecutor(
             M44 = 1
         };
 
-        affine.M11 = innerMeta.Shape.X * innerMeta.PixelSize.X;
+        affine.M11 = -innerMeta.Shape.X * innerMeta.PixelSize.X;
         affine.M22 = 1;
-        affine.M33 = innerMeta.Shape.Y * innerMeta.PixelSize.Y * GetScanDirection(scanContext.ScanParam.ScanType);
+        affine.M33 = innerMeta.Shape.Y * innerMeta.PixelSize.Y;
 
         affine.M14 = (float)(scanContext.RowScanResult.ArmStartPos + scanContext.RowScanResult.ArmEndPos) / 2;
         affine.M24 = 800;
