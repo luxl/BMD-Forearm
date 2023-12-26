@@ -748,7 +748,7 @@ namespace Database.Migrations._0._0._0._0
                 },
                 Scans = new[]
                 {
-                    OrthopedicKnee(LeftOrRight.Left,
+                    OrthopedicKnee(LeftOrRight.Right,
                         Guid.Parse("4e6cca57-1686-4def-aa12-22cfc203bbee"),
                         Guid.Parse("0f422cd3-323e-4f43-9586-182a79284147"))
 
