@@ -1,24 +1,21 @@
 import { reportApiClient } from "@api/report-api"
+import { systemApiClient } from "@api/system-api"
 import {
   CurrentStudyInfoAtom,
   ReportResultAtom,
   ReportTemplateAtom,
 } from "@atoms/report/report-atom"
+import { SettingOtherAtom } from "@atoms/system/system-atom"
 import { A, D, O, pipe } from "@mobily/ts-belt"
 import style from "@styles/pages/report/report.module.scss"
 import { Spin } from "antd"
 import { useAtom, useAtomValue } from "jotai"
 import { FC, useEffect, useMemo } from "react"
-import { PrintOther } from "./print-other"
+import { match } from "ts-pattern"
 import { PrintHasTZ } from "./print-has-tz"
 import { PrintNotTZ } from "./print-not-tz"
-import {
-  BoneDensityNotContainTZ,
-  SettingOtherAtom,
-} from "@atoms/system/system-atom"
-import { match } from "ts-pattern"
-import { systemApiClient } from "@api/system-api"
 import { PrintOriginal } from "./print-original"
+import { PrintOther } from "./print-other"
 
 export const ReportTemplate: FC<{
   loading: boolean
@@ -105,9 +102,12 @@ export const ReportTemplate: FC<{
         s.filter((v) => {
           return match(v?.type)
             .with(
-              "Hand",
-              "OrthopedicKnee",
-              "OrthopedicHip",
+              "LeftHand",
+              "RightHand",
+              "LeftOrthopedicKnee",
+              "RightOrthopedicKnee",
+              "LeftOrthopedicHip",
+              "RightOrthopedicHip",
               "LateralSpine",
               () => false,
             )

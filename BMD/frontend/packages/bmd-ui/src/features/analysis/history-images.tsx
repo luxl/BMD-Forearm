@@ -7,10 +7,13 @@ import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFra
 import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
 import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
 import HandIcon from "@assets/icons/body-parts/Hand.svg"
+import RightHandIcon from "@assets/icons/body-parts/RightHand.svg"
 import LateralSpineIcon from "@assets/icons/body-parts/LateralSpine.svg"
 import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
 import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
+import RightOrthopedicHipIcon from "@assets/icons/body-parts/RightOrthopedicHip.svg"
 import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
+import RightOrthopedicKneeIcon from "@assets/icons/body-parts/RightOrthopedicKnee.svg"
 import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
 import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
@@ -369,7 +372,7 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
                     )
                     .with(
                       P.when((s) => s.includes("RightOrthopedicKnee")),
-                      () => <OrthopedicKneeIcon />,
+                      () => <RightOrthopedicKneeIcon />,
                     )
                     .with(
                       P.when((s) => s.includes("FullBody")),
@@ -393,7 +396,7 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
                     )
                     .with(
                       P.when((s) => s.includes("RightHand")),
-                      () => <HandIcon />,
+                      () => <RightHandIcon />,
                     )
                     .with(
                       P.when((s) => s.includes("LeftOrthopedicHip")),
@@ -401,7 +404,7 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
                     )
                     .with(
                       P.when((s) => s.includes("RightOrthopedicHip")),
-                      () => <OrthopedicHipIcon />,
+                      () => <RightOrthopedicHipIcon />,
                     )
                     .with(
                       P.when((s) => s.includes("OrthostaticSpine")),
@@ -574,7 +577,7 @@ const ShowTable: FC<{ data: DataType | null; scanType: string }> = ({
             )
             .with(
               P.when((s) => s && s.includes("RightOrthopedicKnee")),
-              () => <OrthopedicKneeIcon />,
+              () => <RightOrthopedicKneeIcon />,
             )
             .with(
               P.when((s) => s && s.includes("FullBody")),
@@ -598,7 +601,7 @@ const ShowTable: FC<{ data: DataType | null; scanType: string }> = ({
             )
             .with(
               P.when((s) => s && s.includes("RightHand")),
-              () => <HandIcon />,
+              () => <RightHandIcon />,
             )
             .with(
               P.when((s) => s && s.includes("OrthopedicHip")),
@@ -606,10 +609,10 @@ const ShowTable: FC<{ data: DataType | null; scanType: string }> = ({
             )
             .with(
               P.when((s) => s && s.includes("LeftOrthopedicHip")),
-              () => <OrthopedicHipIcon />,
+              () => <RightOrthopedicHipIcon />,
             )
             .with(
-              P.when((s) => s && s.includes("RightOrthostaticSpine")),
+              P.when((s) => s && s.includes("OrthostaticSpine")),
               () => <OrthostaticSpineIcon />,
             )
             .with(

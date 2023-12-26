@@ -27,9 +27,12 @@ import BiFemurIcon from "@assets/icons/body-parts/BiFemur.svg"
 import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
 import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
 import HandIcon from "@assets/icons/body-parts/Hand.svg"
+import RightHandIcon from "@assets/icons/body-parts/RightHand.svg"
 import LateralSpineIcon from "@assets/icons/body-parts/LateralSpine.svg"
 import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
+import RightOrthopedicHipIcon from "@assets/icons/body-parts/RightOrthopedicHip.svg"
 import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
+import RightOrthopedicKneeIcon from "@assets/icons/body-parts/RightOrthopedicKnee.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 
 export type ScanQueueItem = {
@@ -142,11 +145,13 @@ export const ScanQueue: FC<{
                   .with("LeftForearm", () => <ForearmIcon />)
                   .with("RightForearm", () => <ForearmIcon />)
                   .with("LeftHand", () => <HandIcon />)
-                  .with("RightHand", () => <HandIcon />)
+                  .with("RightHand", () => <RightHandIcon />)
                   .with("LeftOrthopedicHip", () => <OrthopedicHipIcon />)
-                  .with("RightOrthopedicHip", () => <OrthopedicHipIcon />)
+                  .with("RightOrthopedicHip", () => <RightOrthopedicHipIcon />)
                   .with("LeftOrthopedicKnee", () => <OrthopedicKneeIcon />)
-                  .with("RightOrthopedicKnee", () => <OrthopedicKneeIcon />)
+                  .with("RightOrthopedicKnee", () => (
+                    <RightOrthopedicKneeIcon />
+                  ))
                   .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
                   .with("AtypicalFemurFracture", () => (
                     <AtypicalFemurFractureIcon />
@@ -234,11 +239,13 @@ export const StepLine: FC<{
                   .with("LeftForearm", () => <ForearmIcon />)
                   .with("RightForearm", () => <ForearmIcon />)
                   .with("LeftHand", () => <HandIcon />)
-                  .with("RightHand", () => <HandIcon />)
+                  .with("RightHand", () => <RightHandIcon />)
                   .with("LeftOrthopedicHip", () => <OrthopedicHipIcon />)
-                  .with("RightOrthopedicHip", () => <OrthopedicHipIcon />)
+                  .with("RightOrthopedicHip", () => <RightOrthopedicHipIcon />)
                   .with("LeftOrthopedicKnee", () => <OrthopedicKneeIcon />)
-                  .with("RightOrthopedicKnee", () => <OrthopedicKneeIcon />)
+                  .with("RightOrthopedicKnee", () => (
+                    <RightOrthopedicKneeIcon />
+                  ))
                   .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
                   .with("AtypicalFemurFracture", () => (
                     <AtypicalFemurFractureIcon />

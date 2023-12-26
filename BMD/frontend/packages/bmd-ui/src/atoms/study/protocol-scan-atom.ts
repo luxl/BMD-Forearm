@@ -32,11 +32,11 @@ export type ProtocolType = z.infer<typeof ProtocolTypeEnum>
 
 export const ProtocolTypeZh: Record<ProtocolType, string> = {
   LateralSpine: "侧位脊柱",
-  RightFemur: "右侧股骨",
   FullBody: "全身体成分析",
   SmallAnimal: "小动物",
   Kid: "儿童",
   LeftFemur: "左侧股骨",
+  RightFemur: "右侧股骨",
   LeftFemurRightFemur: "双股骨",
   AtypicalFemurFracture: "非典型股骨骨折",
   LeftFemurOrthostaticSpine: "左侧股骨 + 正位脊柱",
@@ -53,11 +53,11 @@ export const ProtocolTypeZh: Record<ProtocolType, string> = {
 
 export const ProtocolTemplateIdMap: Record<ProtocolType, string> = {
   LateralSpine: "7d664567-957a-49e8-aecc-37017a7d15c5",
-  RightFemur: "cf960f5f-c2ee-43d6-9b26-16ab9fff379b",
   FullBody: "b2263322-0177-44d4-951e-6607d30b96ba",
   SmallAnimal: "790f94db-9259-437c-9916-e2f89c18bdd3",
   Kid: "e1b55f84-3573-4741-92e4-5323b49fe08f",
   LeftFemur: "83855d4b-4e63-4b8c-abf7-8f44eb346e68",
+  RightFemur: "cf960f5f-c2ee-43d6-9b26-16ab9fff379b",
   LeftFemurRightFemur: "ee648699-0cca-43fe-becc-a914cc695cca",
   OrthostaticSpine: "118a750d-d778-4ab2-94fc-20170598edb4",
   AtypicalFemurFracture: "4481cd22-41b0-4681-ae56-be4866367b95",

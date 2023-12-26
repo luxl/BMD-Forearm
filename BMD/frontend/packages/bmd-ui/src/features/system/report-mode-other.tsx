@@ -13,9 +13,12 @@ export const ReportModeOther: FC<{ type: ProtocolType }> = ({ type }) => {
         src={match(type)
           .with("FullBody", () => FullBodyImg)
           .with(
-            "Hand",
-            "OrthopedicKnee",
-            "OrthopedicHip",
+            "LeftHand",
+            "RightHand",
+            "LeftOrthopedicKnee",
+            "RightOrthopedicKnee",
+            "LeftOrthopedicHip",
+            "RightOrthopedicHip",
             "LateralSpine",
             () => NotTzImg,
           )

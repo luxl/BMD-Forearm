@@ -1,12 +1,12 @@
-import OrthostaticSpineImg from "@assets/imgs/inspect/sketch-map/OrthostaticSpine.jpg"
-import LeftFemurImg from "@assets/imgs/inspect/sketch-map/LeftFemur.jpg"
-import RightFemurImg from "@assets/imgs/inspect/sketch-map/RightFemur.png"
 import LeftForearmImg from "@assets/imgs/inspect/sketch-map/Forearm.jpg"
 import FullBodyImg from "@assets/imgs/inspect/sketch-map/FullBody.jpg"
 import HandImg from "@assets/imgs/inspect/sketch-map/Hand.jpg"
 import LateralSpineImg from "@assets/imgs/inspect/sketch-map/LateralSpine.jpg"
+import LeftFemurImg from "@assets/imgs/inspect/sketch-map/LeftFemur.jpg"
 import OrthopedicHipImg from "@assets/imgs/inspect/sketch-map/OrthopedicHip.jpg"
 import OrthopedicKneeImg from "@assets/imgs/inspect/sketch-map/OrthopedicKnee.jpg"
+import OrthostaticSpineImg from "@assets/imgs/inspect/sketch-map/OrthostaticSpine.jpg"
+import RightFemurImg from "@assets/imgs/inspect/sketch-map/RightFemur.png"
 import SmallAnimalImg from "@assets/imgs/inspect/sketch-map/SmallAnimal.jpg"
 import {
   ImageData,
@@ -20,6 +20,7 @@ import {
   tileAffineByScanLength,
 } from "@features/image/utils"
 
+import { ImageState } from "@features/image/base"
 import { Viewer } from "@features/image/viewer"
 import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
 import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
@@ -27,12 +28,11 @@ import style from "@styles/features/inspect/position-assistance.module.scss"
 import { useDebounceEffect } from "ahooks"
 import { Empty } from "antd"
 import csn from "classnames"
-import { mat4, vec2 } from "gl-matrix"
+import { vec2 } from "gl-matrix"
 import { useAtomValue, useSetAtom } from "jotai"
-import { FC, useEffect, useMemo, useState, useCallback } from "react"
+import { FC, useEffect, useMemo, useState } from "react"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
 import { P, match } from "ts-pattern"
-import { ImageState } from "@features/image/base"
 
 type ScanQueueItem = {
   scanId: string

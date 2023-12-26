@@ -214,7 +214,16 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
   }, [reportResult, currentScanId])
 
   const isShowBmc = match(type)
-    .with("Hand", "OrthopedicKnee", "OrthopedicHip", "LateralSpine", () => true)
+    .with(
+      "LeftHand",
+      "RightHand",
+      "LeftOrthopedicKnee",
+      "RightOrthopedicKnee",
+      "LeftOrthopedicHip",
+      "RightOrthopedicHip",
+      "LateralSpine",
+      () => true,
+    )
     .otherwise(() => false)
   return (
     <div className={style.table}>
