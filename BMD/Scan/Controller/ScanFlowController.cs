@@ -37,14 +37,13 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
         {
             throw new Exception("Failed to get scan mode, not exit", e);
         }
-        
+        var scanType = Enum.Parse<DataModel.Types.Scan.ScanType>(scan.ScanType);
+
         var status = await deviceControl.GetDeviceStatus(cancellationToken);
         var startPos = new Position(status.Arm.TablePosition, status.Table.TablePosition);
-        var rowScanPositions = scanReqCreator.GenerateRowScanPositions(startPos, scanId, scan.ScanType, scan.ScanLengthMm,
+        var rowScanPositions = scanReqCreator.GenerateRowScanPositions(startPos, scanId, scanType, scan.ScanLengthMm,
             scan.ScanWidthMm, mode.ScanSpeedMmPerSec, 50);
 
-        var scanType = Enum.Parse<DataModel.Types.Scan.ScanType>(scan.ScanType);
-        var (speed, gap) = GetSpeedAndGapByScanId(scanId, scanType);
         var scanReq = new StartScanReq
         {
             ScanId = scanId.ToString(),
