@@ -2,6 +2,7 @@ using BMD.Activation;
 using BMD.Analysis.AnalysisType;
 using BMD.Image;
 using DataModel;
+using DataModel.Types.Scan;
 using FSharpPlus.Control;
 using LinqToDB;
 using MessagePack;
@@ -178,7 +179,9 @@ public class AnalysisController : ControllerBase
 
         var aysReq = await MessagePackSerializer.DeserializeAsync<RoiAysReq>(Request.Body,
             MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
-        var req = await GetFullAysByScan(patientId, studyId, scanId, analysisId, scanType, aysReq, token);
+
+        var scanTypeE = Enum.Parse<ScanType>(scanType);
+        var req = await GetFullAysByScan(patientId, studyId, scanId, analysisId, scanTypeE, aysReq, token);
         return await _analysisScheduler.StartAnalysis(req);
     }
 
@@ -190,8 +193,9 @@ public class AnalysisController : ControllerBase
         // var aysReq = await _ParseAysReq<RoiAysReq>(Request.Body, token);
         var aysReq = await MessagePackSerializer.DeserializeAsync<RoiAysReq>(Request.Body,
             MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
+        var scanTypeE = Enum.Parse<ScanType>(scanType);
 
-        var req = await GetRoiReqByScan(patientId, studyId, scanId, analysisId, scanType, aysReq, token);
+        var req = await GetRoiReqByScan(patientId, studyId, scanId, analysisId, scanTypeE, aysReq, token);
         return await _analysisScheduler.StartAnalysis(req);
     }
 
@@ -210,7 +214,9 @@ public class AnalysisController : ControllerBase
         }
 
         _logger.LogInformation($"param ays image-mask is null? {aysReq.ImageMask is null}");
-        var req = await GetParamReqByScan(patientId, studyId, scanId, analysisId, aysReq, scanType, token);
+        var scanTypeE = Enum.Parse<ScanType>(scanType);
+
+        var req = await GetParamReqByScan(patientId, studyId, scanId, analysisId, aysReq, scanTypeE, token);
         return await _analysisScheduler.StartAnalysis(req);
     }
 
@@ -424,7 +430,7 @@ public class AnalysisController : ControllerBase
         }
     }
 
-    private async Task<AnalysisRequest> GetFullAysByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, string scanType, RoiAysReq rReq, CancellationToken token)
+    private async Task<AnalysisRequest> GetFullAysByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, ScanType scanType, RoiAysReq rReq, CancellationToken token)
     {
         var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
 
@@ -441,27 +447,29 @@ public class AnalysisController : ControllerBase
 
         return scanType switch
         {
-            "AtypicalFemurFracture" => new AtypicalFemurFractureFullReq(simple),
-            "BiFemur" => new AtypicalFemurFractureFullReq(simple),
-            "Forearm" => new ForearmFullReq(simple),
-            "FullBody" => new FullBodyFullReq(simple),
-            "Hand" => new HandFullReq(simple),
-            "Kid" => new KidFullReq(simple),
-            "LateralSpine" => new LateralSpineFullReq(simple),
-            "LeftFemur" => new LeftFemurFullReq(simple),
-            "OrthopedicHip" => new OrthopedicHipFullReq(simple),
-            "OrthopedicKnee" => new OrthopedicKneeFullReq(simple),
-            "OrthostaticSpine" => new OrthostaticSpineFullReq(simple)
+            ScanType.AtypicalFemurFracture => new AtypicalFemurFractureFullReq(simple),
+            ScanType.LeftForearm => new ForearmFullReq(simple),
+            ScanType.RightForearm => new ForearmFullReq(simple),
+            ScanType.FullBody => new FullBodyFullReq(simple),
+            ScanType.LeftHand => new HandFullReq(simple),
+            ScanType.RightHand => new HandFullReq(simple),
+            ScanType.Kid => new KidFullReq(simple),
+            ScanType.LateralSpine => new LateralSpineFullReq(simple),
+            ScanType.LeftFemur => new LeftFemurFullReq(simple),
+            ScanType.RightFemur => new RightFemurFullReq(simple),
+            ScanType.LeftOrthopedicHip => new OrthopedicHipFullReq(simple),
+            ScanType.RightOrthopedicHip => new OrthopedicHipFullReq(simple),
+            ScanType.LeftOrthopedicKnee => new OrthopedicKneeFullReq(simple),
+            ScanType.RightOrthopedicKnee => new OrthopedicKneeFullReq(simple),
+            ScanType.OrthostaticSpine => new OrthostaticSpineFullReq(simple)
             {
                 IgnoredSpines = rReq.IgnoredSpines ?? []
             },
-            "RightFemur" => new RightFemurFullReq(simple),
-            "SmallAnimal" => new SmallAnimalFullReq(simple),
-            _ => throw new Exception($"unable to parse full-analysis-req, unknown scan type{scanType}")
+            ScanType.SmallAnimal => new SmallAnimalFullReq(simple)
         };
     }
 
-    private async Task<AnalysisRequest> GetRoiReqByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, string scanType, RoiAysReq rReq, CancellationToken token)
+    private async Task<AnalysisRequest> GetRoiReqByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, ScanType scanType, RoiAysReq rReq, CancellationToken token)
     {
         var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
 
@@ -478,24 +486,26 @@ public class AnalysisController : ControllerBase
 
         return scanType switch
         {
-            "AtypicalFemurFracture" => new AtypicalFemurFractureRoiReq(simple),
-            "BiFemur" => new BiFemurRoiReq(simple),
-            "Forearm" => new ForearmRoiReq(simple),
-            "FullBody" => new FullBodyRoiReq(simple),
-            "Hand" => new HandRoiReq(simple),
-            "Kid" => new KidRoiReq(simple),
-            "LateralSpine" => new LateralSpineRoiReq(simple),
-            "LeftFemur" => new LeftFemurRoiReq(simple),
-            "OrthopedicHip" => new OrthopedicHipRoiReq(simple),
-            "OrthopedicKnee" => new OrthopedicKneeRoiReq(simple),
-            "OrthostaticSpine" => new OrthostaticSpineRoiReq(simple),
-            "RightFemur" => new RightFemurRoiReq(simple),
-            "SmallAnimal" => new SmallAnimalRoiReq(simple),
-            _ => throw new Exception($"unable to parse roi-analysis-req, unknown scan type{scanType}")
+            ScanType.AtypicalFemurFracture => new AtypicalFemurFractureRoiReq(simple),
+            ScanType.LeftForearm => new ForearmRoiReq(simple),
+            ScanType.RightForearm => new ForearmRoiReq(simple),
+            ScanType.FullBody => new FullBodyRoiReq(simple),
+            ScanType.LeftHand => new HandRoiReq(simple),
+            ScanType.RightHand => new HandRoiReq(simple),
+            ScanType.Kid => new KidRoiReq(simple),
+            ScanType.LateralSpine => new LateralSpineRoiReq(simple),
+            ScanType.LeftFemur => new LeftFemurRoiReq(simple),
+            ScanType.RightFemur => new RightFemurRoiReq(simple),
+            ScanType.LeftOrthopedicHip => new OrthopedicHipRoiReq(simple),
+            ScanType.RightOrthopedicHip => new OrthopedicHipRoiReq(simple),
+            ScanType.LeftOrthopedicKnee => new OrthopedicKneeRoiReq(simple),
+            ScanType.RightOrthopedicKnee => new OrthopedicKneeRoiReq(simple),
+            ScanType.OrthostaticSpine => new OrthostaticSpineRoiReq(simple),
+            ScanType.SmallAnimal => new SmallAnimalRoiReq(simple)
         };
     }
 
-    private async Task<AnalysisRequest> GetParamReqByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, ParamAysReq pReq, string scanType, CancellationToken token)
+    private async Task<AnalysisRequest> GetParamReqByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, ParamAysReq pReq, ScanType scanType, CancellationToken token)
     {
         var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
 
@@ -517,23 +527,25 @@ public class AnalysisController : ControllerBase
 
         return scanType switch
         {
-            "AtypicalFemurFracture" => new AtypicalFemurFractureParamReq(simple),
-            "BiFemur" => new BiFemurParamReq(simple),
-            "Forearm" => new ForearmParamReq(simple),
-            "FullBody" => new FullBodyParamReq(simple),
-            "Hand" => new HandParamReq(simple),
-            "Kid" => new KidParamReq(simple),
-            "LateralSpine" => new LateralSpineParamReq(simple),
-            "LeftFemur" => new LeftFemurParamReq(simple),
-            "OrthopedicHip" => new OrthopedicHipParamReq(simple),
-            "OrthopedicKnee" => new OrthopedicKneeParamReq(simple),
-            "OrthostaticSpine" => new OrthostaticSpineParamReq(simple)
+            ScanType.AtypicalFemurFracture => new AtypicalFemurFractureParamReq(simple),
+            ScanType.LeftForearm => new ForearmParamReq(simple),
+            ScanType.RightForearm => new ForearmParamReq(simple),
+            ScanType.FullBody => new FullBodyParamReq(simple),
+            ScanType.LeftHand => new HandParamReq(simple),
+            ScanType.RightHand => new HandParamReq(simple),
+            ScanType.Kid => new KidParamReq(simple),
+            ScanType.LateralSpine => new LateralSpineParamReq(simple),
+            ScanType.LeftFemur => new LeftFemurParamReq(simple),
+            ScanType.RightFemur => new RightFemurParamReq(simple),
+            ScanType.LeftOrthopedicHip => new OrthopedicHipParamReq(simple),
+            ScanType.RightOrthopedicHip => new OrthopedicHipParamReq(simple),
+            ScanType.LeftOrthopedicKnee => new OrthopedicKneeParamReq(simple),
+            ScanType.RightOrthopedicKnee => new OrthopedicKneeParamReq(simple),
+            ScanType.OrthostaticSpine => new OrthostaticSpineParamReq(simple)
             {
                 IgnoredSpines = pReq.IgnoredSpines ?? []
             },
-            "RightFemur" => new RightFemurParamReq(simple),
-            "SmallAnimal" => new SmallAnimalParamReq(simple),
-            _ => throw new Exception($"unable to parse full-analysis-req, unknown scan type{scanType}")
+            ScanType.SmallAnimal => new SmallAnimalParamReq(simple)
         };
     }
 }
