@@ -5,16 +5,19 @@
         OrthostaticSpine,
         LeftFemur,
         RightFemur,
-        BiFemur,
         AtypicalFemurFracture,
-        Forearm,
+        LeftForearm,
+        RightForearm,
         FullBody,
         LateralSpine,
         Kid,
         SmallAnimal,
-        Hand,
-        OrthopedicHip,
-        OrthopedicKnee
+        LeftHand,
+        RightHand,
+        LeftOrthopedicHip,
+        RightOrthopedicHip,
+        LeftOrthopedicKnee,
+        RightOrthopedicKnee
     }
 }
 
