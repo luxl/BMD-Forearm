@@ -374,7 +374,6 @@ export const TileComponent = ({
     O.fold(
       currentRoi,
       (r) => {
-        console.log("currentRoi: ", currentRoi)
         if (image && currentPatient.currentSex) {
           const roi = roiToEntity(
             r.ImageRoi,
@@ -604,11 +603,15 @@ export const TileComponent = ({
 
   // 仅取第一个有效值
   const [tAffine, setTAffine] = useState<mat4 | undefined>(tileAffine)
+  // useEffect(() => {
+  //   if (!tAffine && tileAffine) {
+  //     setTAffine(tileAffine)
+  //   }
+  // }, [tileAffine])
+
   useEffect(() => {
-    if (!tAffine && tileAffine) {
-      setTAffine(tileAffine)
-    }
-  }, [tileAffine, tAffine])
+    setTAffine((_) => image?.meta.affine)
+  }, [image])
 
   const commandHistory = useHistoryTravel<CommandHistoryState>(
     {
@@ -1130,7 +1133,6 @@ export const TileComponent = ({
         }),
       )
 
-      console.log("919", points, tAffine)
 
       // const left = points[0]![0]
       // const right = points[2]![0]
@@ -1174,7 +1176,6 @@ export const TileComponent = ({
         tAffine,
         imageTexture.meta.pixelSize,
       )
-
       setAllHistoryData({
         camera: camera,
         mask: mask,
