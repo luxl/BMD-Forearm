@@ -2,35 +2,41 @@ import { z } from "zod"
 
 export const ScanTypeSchema = z.enum([
   "AtypicalFemurFracture", //非典型股骨
-  "BiFemur", //双股骨
-  "Forearm", //前臂分析
   "FullBody", //全身
-  "Hand", //手臂
   "Kid", //儿童
   "LateralSpine", //侧位脊柱
   "LeftFemur", //左侧股骨
-  "OrthopedicHip", //矫形髋
-  "OrthopedicKnee", //矫形膝
-  "OrthostaticSpine", //正位脊柱
   "RightFemur", //右侧股骨
   "SmallAnimal", //小动物
+  "OrthostaticSpine", //正位脊柱
+  "LeftHand", //左手臂
+  "RightHand", //右手臂
+  "LeftForearm", //前臂分析
+  "RightForearm", //前臂分析
+  "LeftOrthopedicHip", //矫形髋
+  "RightOrthopedicHip", //矫形髋
+  "LeftOrthopedicKnee", //矫形膝
+  "RightOrthopedicKnee", //矫形膝
 ])
 export type ScanType = z.infer<typeof ScanTypeSchema>
 
 export enum ScanTypeMap {
   AtypicalFemurFracture = "非典型股骨",
-  BiFemur = "双股骨",
-  Forearm = "前臂分析",
   FullBody = "全身",
-  Hand = "手臂",
   Kid = "儿童",
   LateralSpine = "侧位脊柱",
   LeftFemur = "左侧股骨",
-  OrthopedicHip = "矫形髋",
-  OrthopedicKnee = "矫形膝",
   OrthostaticSpine = "正位脊柱",
   RightFemur = "右侧股骨",
   SmallAnimal = "小动物",
+  LeftForearm = "左前臂分析",
+  RightForearm = "右前臂分析",
+  LeftHand = "左手臂",
+  RightHand = "右手臂",
+  LeftOrthopedicHip = "左矫形髋",
+  RightOrthopedicHip = "右矫形髋",
+  LeftOrthopedicKnee = "左矫形膝",
+  RightOrthopedicKnee = "右矫形膝",
 }
 
 // 左侧股骨部位

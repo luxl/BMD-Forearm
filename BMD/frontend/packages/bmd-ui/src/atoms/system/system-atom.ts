@@ -6,7 +6,15 @@ import { atom } from "jotai";
 import { RESET, atomWithReset } from "jotai/utils";
 import { z } from "zod";
 
-export const BoneDensityNotContainTZ = ["Hand", "OrthopedicKnee", "OrthopedicHip", "LateralSpine"]
+export const BoneDensityNotContainTZ = [
+  "LeftHand",
+  "RightHand",
+  "LeftOrthopedicKnee",
+  "RightOrthopedicKnee",
+  "LeftOrthopedicHip",
+  "RightOrthopedicHip",
+  "LateralSpine"
+]
 
 export const RefreshAtom = atom(0)
 

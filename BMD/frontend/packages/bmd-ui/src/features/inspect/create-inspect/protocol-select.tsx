@@ -7,7 +7,8 @@ import LateralSpineImg from "@assets/imgs/inspect/body/lateral-spine.png"
 import SmallAnimalImg from "@assets/imgs/inspect/body/small-animal.png"
 import LateralSpineOrthostaticSpineImg from "@assets/imgs/inspect/body/lateral-spine-orthostatic-spine.png"
 import BiFemurImg from "@assets/imgs/inspect/body/bi-femur.png"
-import OrthopedicHipImg from "@assets/imgs/inspect/body/orthopedic-hip.png"
+import RightOrthopedicHipImg from "@assets/imgs/inspect/body/left-orthopedic-hip.png"
+import LeftOrthopedicHipImg from "@assets/imgs/inspect/body/right-orthopedic-hip.png"
 import OrthopedicKneeImg from "@assets/imgs/inspect/body/orthopedic-knee.png"
 import {
   ProtocolTemplateIdMap,
@@ -52,7 +53,7 @@ export const ProtocolSelect: FC<{
         ? false
         : true,
       img: LateralSpineImg,
-      class: csn(style.item),
+      class: csn(style.item, style.lateralSpine),
       descClass: csn(style.lateralSpine, style.desc),
     },
     {
@@ -82,15 +83,27 @@ export const ProtocolSelect: FC<{
       descClass: csn(style.desc),
     },
     {
-      id: ProtocolTemplateIdMap["Hand"],
-      type: "Hand",
-      name: ProtocolTypeZh["Hand"],
+      id: ProtocolTemplateIdMap["LeftHand"],
+      type: "LeftHand",
+      name: ProtocolTypeZh["LeftHand"],
       position: "center",
-      isDisabled: protocolIds.includes(ProtocolTemplateIdMap["Hand"])
+      isDisabled: protocolIds.includes(ProtocolTemplateIdMap["LeftHand"])
         ? false
         : true,
       img: null,
-      class: csn(style.item, style.hand),
+      class: csn(style.item, style.rightHand),
+      descClass: csn(style.desc),
+    },
+    {
+      id: ProtocolTemplateIdMap["RightHand"],
+      type: "RightHand",
+      name: ProtocolTypeZh["RightHand"],
+      position: "center",
+      isDisabled: protocolIds.includes(ProtocolTemplateIdMap["RightHand"])
+        ? false
+        : true,
+      img: null,
+      class: csn(style.item, style.leftHand),
       descClass: csn(style.desc),
     },
     {
@@ -118,40 +131,56 @@ export const ProtocolSelect: FC<{
       descClass: csn(style.desc),
     },
     {
-      id: ProtocolTemplateIdMap["Forearm"],
-      type: "Forearm",
-      name: ProtocolTypeZh["Forearm"],
+      id: ProtocolTemplateIdMap["LeftForearm"],
+      type: "LeftForearm",
+      name: ProtocolTypeZh["LeftForearm"],
       position: "center",
       img: null,
-      isDisabled: protocolIds.includes(ProtocolTemplateIdMap["Forearm"])
+      isDisabled: protocolIds.includes(ProtocolTemplateIdMap["LeftForearm"])
         ? false
         : true,
-      class: csn(style.item, style.forearm),
+      class: csn(style.item, style.rightForearm),
       descClass: csn(style.desc),
     },
     {
-      id: ProtocolTemplateIdMap["OrthopedicKnee"],
-      type: "OrthopedicKnee",
-      name: ProtocolTypeZh["OrthopedicKnee"],
+      id: ProtocolTemplateIdMap["RightForearm"],
+      type: "RightForearm",
+      name: ProtocolTypeZh["RightForearm"],
+      position: "center",
+      img: null,
+      isDisabled: protocolIds.includes(ProtocolTemplateIdMap["RightForearm"])
+        ? false
+        : true,
+      class: csn(style.item, style.leftForearm),
+      descClass: csn(style.desc),
+    },
+    {
+      id: ProtocolTemplateIdMap["LeftOrthopedicKnee"],
+      type: "LeftOrthopedicKnee",
+      name: ProtocolTypeZh["LeftOrthopedicKnee"],
       position: "center",
       img: OrthopedicKneeImg,
-      class: csn(style.item, style.orthopedicKnee),
-      isDisabled: protocolIds.includes(ProtocolTemplateIdMap["OrthopedicKnee"])
+      class: csn(style.item, style.rightOrthopedicKnee),
+      isDisabled: protocolIds.includes(
+        ProtocolTemplateIdMap["LeftOrthopedicKnee"],
+      )
         ? false
         : true,
       descClass: csn(style.desc),
     },
     {
-      id: ProtocolTemplateIdMap["OrthopedicHip"],
-      type: "OrthopedicHip",
-      name: ProtocolTypeZh["OrthopedicHip"],
-      position: "right",
-      img: OrthopedicHipImg,
-      isDisabled: protocolIds.includes(ProtocolTemplateIdMap["OrthopedicHip"])
+      id: ProtocolTemplateIdMap["RightOrthopedicKnee"],
+      type: "RightOrthopedicKnee",
+      name: ProtocolTypeZh["RightOrthopedicKnee"],
+      position: "center",
+      img: OrthopedicKneeImg,
+      class: csn(style.item, style.leftOrthopedicKnee),
+      isDisabled: protocolIds.includes(
+        ProtocolTemplateIdMap["RightOrthopedicKnee"],
+      )
         ? false
         : true,
-      class: csn(style.item),
-      descClass: csn(style.orthopedicHipImg, style.desc),
+      descClass: csn(style.desc),
     },
     {
       id: ProtocolTemplateIdMap["LeftFemurOrthostaticSpine"],
@@ -178,8 +207,36 @@ export const ProtocolSelect: FC<{
       )
         ? false
         : true,
-      class: csn(style.item),
+      class: csn(style.item, style.biFemur),
       descClass: csn(style.biFemurImg, style.desc),
+    },
+    {
+      id: ProtocolTemplateIdMap["LeftOrthopedicHip"],
+      type: "LeftOrthopedicHip",
+      name: ProtocolTypeZh["LeftOrthopedicHip"],
+      position: "right",
+      img: LeftOrthopedicHipImg,
+      isDisabled: protocolIds.includes(
+        ProtocolTemplateIdMap["LeftOrthopedicHip"],
+      )
+        ? false
+        : true,
+      class: csn(style.item, style.orthopedicHip, style.rightOrthopedicHip),
+      descClass: csn(style.orthopedicHipImg, style.desc),
+    },
+    {
+      id: ProtocolTemplateIdMap["RightOrthopedicHip"],
+      type: "RightOrthopedicHip",
+      name: ProtocolTypeZh["RightOrthopedicHip"],
+      position: "right",
+      img: RightOrthopedicHipImg,
+      isDisabled: protocolIds.includes(
+        ProtocolTemplateIdMap["RightOrthopedicHip"],
+      )
+        ? false
+        : true,
+      class: csn(style.item, style.orthopedicHip, style.leftOrthopedicHip),
+      descClass: csn(style.orthopedicHipImg, style.desc),
     },
   ]
 
@@ -226,7 +283,6 @@ export const ProtocolSelect: FC<{
               >
                 {v.img ? (
                   <>
-                    <img className={style.img} src={v.img} />
                     <img className={style.img} src={v.img} />
                   </>
                 ) : (
