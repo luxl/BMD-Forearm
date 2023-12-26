@@ -1,5 +1,6 @@
 using BMDControlClient;
 using DataModel;
+using DataModel.Types.Scan;
 using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
 
@@ -28,7 +29,8 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db) : Contro
             throw new Exception("Failed to get scan mode, not exit", e);
         }
 
-        var (speed, gap) = GetSpeedAndGapByScanId(scanId, scan.ScanType);
+        var scanType = Enum.Parse<DataModel.Types.Scan.ScanType>(scan.ScanType);
+        var (speed, gap) = GetSpeedAndGapByScanId(scanId, scanType);
         var scanReq = new StartScanReq
         {
             ScanId = scanId.ToString(),
@@ -49,7 +51,7 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db) : Contro
         await scanControlService.StartScan(scanId, reconId, scanReq, cancellationToken);
     }
 
-    (float, float) GetSpeedAndGapByScanId(Guid scanId, string scanType)
+    (float, float) GetSpeedAndGapByScanId(Guid scanId, DataModel.Types.Scan.ScanType scanType)
     {
         var query = from scan in db.Scan.Scans
             join scanMode in db.Scan.ScanModes on scan.FinalScanModeId equals scanMode.Id
@@ -60,19 +62,23 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db) : Contro
         var fasterSpeed = 100;
         return scanType switch
         {
-            "AtypicalFemurFracture" => (normalSpeed, 0),
-            "Forearm" => (normalSpeed, 0),
-            "FullBody" => (normalSpeed, 0),
-            "Hand" => (normalSpeed, 0),
-            "Kid" => (normalSpeed, 0),
-            "LateralSpine" => (normalSpeed, 0),
-            "LeftFemur" => (normalSpeed, 0),
-            "OrthopedicHip" => (normalSpeed, 0),
-            "OrthopedicKnee" => (normalSpeed, 0),
-            "OrthostaticSpine" => (normalSpeed, 0),
-            "RightFemur" => (normalSpeed, 0),
-            "SmallAnimal" => (normalSpeed, 0),
-            _ => throw new ArgumentOutOfRangeException(nameof(scanType), scanType, null)
+            ScanType.AtypicalFemurFracture => (normalSpeed, 0),
+            ScanType.LeftForearm => (normalSpeed, 0),
+            ScanType.RightForearm => (normalSpeed, 0),
+            ScanType.FullBody => (normalSpeed, 0),
+            ScanType.LeftHand => (normalSpeed, 0),
+            ScanType.RightHand => (normalSpeed, 0),
+            ScanType.Kid => (normalSpeed, 0),
+            ScanType.LateralSpine => (normalSpeed, 0),
+            ScanType.LeftFemur => (normalSpeed, 0),
+            ScanType.RightFemur => (normalSpeed, 0),
+            ScanType.LeftOrthopedicHip => (normalSpeed, 0),
+            ScanType.RightOrthopedicHip => (normalSpeed, 0),
+            ScanType.LeftOrthopedicKnee => (normalSpeed, 0),
+            ScanType.RightOrthopedicKnee => (normalSpeed, 0),
+            ScanType.OrthostaticSpine => (normalSpeed, 0),
+            ScanType.SmallAnimal => (normalSpeed, 0),
+           // _ => throw new ArgumentOutOfRangeException(nameof(scanType), scanType, null)
         };
     }
 
