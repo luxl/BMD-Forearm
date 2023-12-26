@@ -526,11 +526,11 @@ namespace Database.Migrations._0._0._0._0
                 Protocol = new ProtocolSchema.Protocol
                 {
                     Id = Guid.Parse("67f06865-33c1-40df-b6ba-dc3d6e370537"),
-                    Name = "左前臂",
+                    Name = "右前臂",
                 },
                 Scans = new[]
                 {
-                    Forearm(LeftOrRight.Left,
+                    Forearm(LeftOrRight.Right,
                         Guid.Parse("2b295a89-8f18-49be-96c7-11fd589aae38"),
                         Guid.Parse("89dd01e2-9b61-47a3-aef9-a9c48bffb6dd")
                         )
