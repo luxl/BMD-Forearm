@@ -100,9 +100,14 @@ const MoreFourReport: FC<{
     <>
       <PrintInfo />
       {match(projectItem?.type ? projectItem.type : "")
-        .with("LeftFemur", "RightFemur", "OrthostaticSpine", "Forearm", () => (
-          <AllReport projectItem={projectItem} params={params} />
-        ))
+        .with(
+          "LeftFemur",
+          "RightFemur",
+          "OrthostaticSpine",
+          "LeftForearm",
+          "RightForearm",
+          () => <AllReport projectItem={projectItem} params={params} />,
+        )
         .with("FullBody", () => (
           <FullReport projectItem={projectItem} params={params} />
         ))
@@ -367,7 +372,13 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
           })}
         </div>
       </div>
-      <div className={type === "Forearm" ? style.tip : "hidden"}>
+      <div
+        className={
+          type === "LeftForearm" || type === "RightForearm"
+            ? style.tip
+            : "hidden"
+        }
+      >
         <div className={style.tipTitle}>ISCD诊断标准</div>
         <div className={style.list}>
           <div>

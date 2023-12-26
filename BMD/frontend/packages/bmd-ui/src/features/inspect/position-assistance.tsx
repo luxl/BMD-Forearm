@@ -1,7 +1,7 @@
 import OrthostaticSpineImg from "@assets/imgs/inspect/sketch-map/OrthostaticSpine.jpg"
 import LeftFemurImg from "@assets/imgs/inspect/sketch-map/LeftFemur.jpg"
 import RightFemurImg from "@assets/imgs/inspect/sketch-map/RightFemur.png"
-import ForearmImg from "@assets/imgs/inspect/sketch-map/Forearm.jpg"
+import LeftForearmImg from "@assets/imgs/inspect/sketch-map/Forearm.jpg"
 import FullBodyImg from "@assets/imgs/inspect/sketch-map/FullBody.jpg"
 import HandImg from "@assets/imgs/inspect/sketch-map/Hand.jpg"
 import LateralSpineImg from "@assets/imgs/inspect/sketch-map/LateralSpine.jpg"
@@ -323,13 +323,17 @@ const SketchMap: FC<{ type: string | null }> = ({ type }) => {
         .with("OrthostaticSpine", () => <img src={OrthostaticSpineImg} />)
         .with("LeftFemur", () => <img src={LeftFemurImg} />)
         .with("RightFemur", () => <img src={RightFemurImg} />)
-        .with("Forearm", () => <img src={ForearmImg} />)
         .with("FullBody", () => <img src={FullBodyImg} />)
-        .with("Hand", () => <img src={HandImg} />)
         .with("LateralSpine", () => <img src={LateralSpineImg} />)
-        .with("OrthopedicHip", () => <img src={OrthopedicHipImg} />)
-        .with("OrthopedicKnee", () => <img src={OrthopedicKneeImg} />)
         .with("SmallAnimal", () => <img src={SmallAnimalImg} />)
+        .with("LeftForearm", () => <img src={LeftForearmImg} />)
+        .with("RightForearm", () => <img src={LeftForearmImg} />)
+        .with("LeftHand", () => <img src={HandImg} />)
+        .with("RightHand", () => <img src={HandImg} />)
+        .with("LeftOrthopedicHip", () => <img src={OrthopedicHipImg} />)
+        .with("RightOrthopedicHip", () => <img src={OrthopedicHipImg} />)
+        .with("LeftOrthopedicKnee", () => <img src={OrthopedicKneeImg} />)
+        .with("RightOrthopedicKnee", () => <img src={OrthopedicKneeImg} />)
         .otherwise(() => (
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
         ))}

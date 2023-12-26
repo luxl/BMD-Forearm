@@ -183,10 +183,6 @@ export const PatientRecords: FC<{}> = () => {
                       () => <LateralSpineIcon />,
                     )
                     .with(
-                      P.when((s) => s.includes("OrthopedicKnee")),
-                      () => <OrthopedicKneeIcon />,
-                    )
-                    .with(
                       P.when((s) => s.includes("FullBody")),
                       () => <FullBodyIcon />,
                     )
@@ -195,16 +191,36 @@ export const PatientRecords: FC<{}> = () => {
                       () => <SmallAnimalIcon />,
                     )
                     .with(
-                      P.when((s) => s.includes("Forearm")),
+                      P.when((s) => s.includes("LeftForearm")),
                       () => <ForearmIcon />,
                     )
                     .with(
-                      P.when((s) => s.includes("Hand")),
+                      P.when((s) => s.includes("RightForearm")),
+                      () => <ForearmIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("LeftHand")),
                       () => <HandIcon />,
                     )
                     .with(
-                      P.when((s) => s.includes("OrthopedicHip")),
+                      P.when((s) => s.includes("RightHand")),
+                      () => <HandIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("LeftOrthopedicHip")),
                       () => <OrthopedicHipIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("RightOrthopedicHip")),
+                      () => <OrthopedicHipIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("LeftOrthopedicKnee")),
+                      () => <OrthopedicKneeIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("RightOrthopedicKnee")),
+                      () => <OrthopedicKneeIcon />,
                     )
                     .with(
                       P.when((s) => s.includes("OrthostaticSpine")),

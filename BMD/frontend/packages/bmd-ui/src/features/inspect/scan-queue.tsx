@@ -137,13 +137,16 @@ export const ScanQueue: FC<{
                   .with("LeftFemur", () => <LeftFemurIcon />)
                   .with("RightFemur", () => <RightFemurIcon />)
                   .with("LateralSpine", () => <LateralSpineIcon />)
-                  .with("OrthopedicKnee", () => <OrthopedicKneeIcon />)
                   .with("FullBody", () => <FullBodyIcon />)
                   .with("SmallAnimal", () => <SmallAnimalIcon />)
-                  .with("Forearm", () => <ForearmIcon />)
-                  .with("BiFemur", () => <BiFemurIcon />)
-                  .with("Hand", () => <HandIcon />)
-                  .with("OrthopedicHip", () => <OrthopedicHipIcon />)
+                  .with("LeftForearm", () => <ForearmIcon />)
+                  .with("RightForearm", () => <ForearmIcon />)
+                  .with("LeftHand", () => <HandIcon />)
+                  .with("RightHand", () => <HandIcon />)
+                  .with("LeftOrthopedicHip", () => <OrthopedicHipIcon />)
+                  .with("RightOrthopedicHip", () => <OrthopedicHipIcon />)
+                  .with("LeftOrthopedicKnee", () => <OrthopedicKneeIcon />)
+                  .with("RightOrthopedicKnee", () => <OrthopedicKneeIcon />)
                   .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
                   .with("AtypicalFemurFracture", () => (
                     <AtypicalFemurFractureIcon />
@@ -223,50 +226,24 @@ export const StepLine: FC<{
             >
               <div className={csn(style.icon, "step-icon")}>
                 {match(v.type)
-                  .with(
-                    P.when((s) => s.includes("LeftFemur")),
-                    () => <LeftFemurIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("RightFemur")),
-                    () => <RightFemurIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("LateralSpine")),
-                    () => <LateralSpineIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("OrthopedicKnee")),
-                    () => <OrthopedicKneeIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("FullBody")),
-                    () => <FullBodyIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("SmallAnimal")),
-                    () => <SmallAnimalIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("Forearm")),
-                    () => <ForearmIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("Hand")),
-                    () => <HandIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("OrthopedicHip")),
-                    () => <OrthopedicHipIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("OrthostaticSpine")),
-                    () => <OrthostaticSpineIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("AtypicalFemurFracture")),
-                    () => <AtypicalFemurFractureIcon />,
-                  )
+                  .with("LeftFemur", () => <LeftFemurIcon />)
+                  .with("RightFemur", () => <RightFemurIcon />)
+                  .with("LateralSpine", () => <LateralSpineIcon />)
+                  .with("FullBody", () => <FullBodyIcon />)
+                  .with("SmallAnimal", () => <SmallAnimalIcon />)
+                  .with("LeftForearm", () => <ForearmIcon />)
+                  .with("RightForearm", () => <ForearmIcon />)
+                  .with("LeftHand", () => <HandIcon />)
+                  .with("RightHand", () => <HandIcon />)
+                  .with("LeftOrthopedicHip", () => <OrthopedicHipIcon />)
+                  .with("RightOrthopedicHip", () => <OrthopedicHipIcon />)
+                  .with("LeftOrthopedicKnee", () => <OrthopedicKneeIcon />)
+                  .with("RightOrthopedicKnee", () => <OrthopedicKneeIcon />)
+                  .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
+                  .with("AtypicalFemurFracture", () => (
+                    <AtypicalFemurFractureIcon />
+                  ))
+                  .with("LeftFemurOrthostaticSpine", () => <LeftFemurIcon />)
                   .otherwise(() => (
                     <LeftFemurIcon />
                   ))}

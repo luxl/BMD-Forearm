@@ -40,10 +40,7 @@ const PreScanGroup: FC = () => {
   useEffect(() => {
     setRequestStatus(
       match(currentScanStatus)
-        .with(
-          P.union("locating", "locating-failed", "waiting-locating"),
-          () => true,
-        )
+        .with(P.union("locating", "waiting-locating"), () => true)
         .otherwise(() => false),
     )
   }, [currentScanStatus])
