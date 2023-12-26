@@ -1,5 +1,4 @@
 import { filter as doFilter, F as f$ } from "@api/db-filter"
-import { dicomApiClient } from "@api/dicom-api"
 import { studyApiClient } from "@api/study-api"
 import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
 import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
@@ -11,6 +10,9 @@ import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
 import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
 import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
 import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
+import RightHandIcon from "@assets/icons/body-parts/RightHand.svg"
+import RightOrthopedicHipIcon from "@assets/icons/body-parts/RightOrthopedicHip.svg"
+import RightOrthopedicKneeIcon from "@assets/icons/body-parts/RightOrthopedicKnee.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import {
   ActivationStatusAtom,
@@ -188,10 +190,6 @@ export const PatientRecords: FC<{}> = () => {
                       () => <LateralSpineIcon />,
                     )
                     .with(
-                      P.when((s) => s.includes("OrthopedicKnee")),
-                      () => <OrthopedicKneeIcon />,
-                    )
-                    .with(
                       P.when((s) => s.includes("FullBody")),
                       () => <FullBodyIcon />,
                     )
@@ -200,16 +198,36 @@ export const PatientRecords: FC<{}> = () => {
                       () => <SmallAnimalIcon />,
                     )
                     .with(
-                      P.when((s) => s.includes("Forearm")),
+                      P.when((s) => s.includes("LeftForearm")),
                       () => <ForearmIcon />,
                     )
                     .with(
-                      P.when((s) => s.includes("Hand")),
+                      P.when((s) => s.includes("RightForearm")),
+                      () => <ForearmIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("LeftHand")),
                       () => <HandIcon />,
                     )
                     .with(
-                      P.when((s) => s.includes("OrthopedicHip")),
+                      P.when((s) => s.includes("RightHand")),
+                      () => <RightHandIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("LeftOrthopedicHip")),
                       () => <OrthopedicHipIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("RightOrthopedicHip")),
+                      () => <RightOrthopedicHipIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("LeftOrthopedicKnee")),
+                      () => <OrthopedicKneeIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("RightOrthopedicKnee")),
+                      () => <RightOrthopedicKneeIcon />,
                     )
                     .with(
                       P.when((s) => s.includes("OrthostaticSpine")),

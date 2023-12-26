@@ -193,54 +193,7 @@ export const StepLine: FC<{
               }}
             >
               <div className={csn(style.icon, "step-icon")}>
-                {match(v.type)
-                  .with(
-                    P.when((s) => s.includes("LeftFemur")),
-                    () => <LeftFemurIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("RightFemur")),
-                    () => <RightFemurIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("LateralSpine")),
-                    () => <LateralSpineIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("OrthopedicKnee")),
-                    () => <OrthopedicKneeIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("FullBody")),
-                    () => <FullBodyIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("SmallAnimal")),
-                    () => <SmallAnimalIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("Forearm")),
-                    () => <ForearmIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("Hand")),
-                    () => <HandIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("OrthopedicHip")),
-                    () => <OrthopedicHipIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("OrthostaticSpine")),
-                    () => <OrthostaticSpineIcon />,
-                  )
-                  .with(
-                    P.when((s) => s.includes("AtypicalFemurFracture")),
-                    () => <AtypicalFemurFractureIcon />,
-                  )
-                  .otherwise(() => (
-                    <LeftFemurIcon />
-                  ))}
+                <ForearmIcon />
               </div>
               <div
                 className={csn(

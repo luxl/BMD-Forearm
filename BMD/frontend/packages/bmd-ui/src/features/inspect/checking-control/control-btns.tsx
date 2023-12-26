@@ -21,16 +21,25 @@ import csn from "classnames"
 import { deepEqual } from "fast-equals"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useState } from "react"
-import { distinctUntilChanged } from "rxjs"
-import { match } from "ts-pattern"
+import { P, match } from "ts-pattern"
 import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
 import * as uuid from "uuid"
+import { distinctUntilChanged } from "rxjs"
 
 const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
+  const [currentScanStatus] = useAtom(CurrentScanStatusAtom)
   const [isRequestStatus, setRequestStatus] = useState(false)
   const [images, setImages] = useAtom(ImageDataAtom)
   const [protocolDetails, setProtocolDetails] = useAtom(ProtocolDetailsAtom)
+
+  useEffect(() => {
+    setRequestStatus(
+      match(currentScanStatus)
+        .with(P.union("locating", "waiting-locating"), () => true)
+        .otherwise(() => false),
+    )
+  }, [currentScanStatus])
 
   return (
     <>

@@ -34,9 +34,12 @@ import BiFemurIcon from "@assets/icons/body-parts/BiFemur.svg"
 import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
 import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
 import HandIcon from "@assets/icons/body-parts/Hand.svg"
+import RightHandIcon from "@assets/icons/body-parts/RightHand.svg"
 import LateralSpineIcon from "@assets/icons/body-parts/LateralSpine.svg"
 import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
+import RightOrthopedicHipIcon from "@assets/icons/body-parts/RightOrthopedicHip.svg"
 import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
+import RightOrthopedicKneeIcon from "@assets/icons/body-parts/RightOrthopedicKnee.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import { ImageState } from "@features/image/base"
 
@@ -314,10 +317,6 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
                       () => <LateralSpineIcon />,
                     )
                     .with(
-                      P.when((s) => s.includes("OrthopedicKnee")),
-                      () => <OrthopedicKneeIcon />,
-                    )
-                    .with(
                       P.when((s) => s.includes("FullBody")),
                       () => <FullBodyIcon />,
                     )
@@ -326,16 +325,36 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
                       () => <SmallAnimalIcon />,
                     )
                     .with(
-                      P.when((s) => s.includes("Forearm")),
+                      P.when((s) => s.includes("LeftForearm")),
                       () => <ForearmIcon />,
                     )
                     .with(
-                      P.when((s) => s.includes("Hand")),
+                      P.when((s) => s.includes("RightForearm")),
+                      () => <ForearmIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("LeftHand")),
                       () => <HandIcon />,
                     )
                     .with(
-                      P.when((s) => s.includes("OrthopedicHip")),
+                      P.when((s) => s.includes("RightHand")),
+                      () => <RightHandIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("LeftOrthopedicHip")),
                       () => <OrthopedicHipIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("RightOrthopedicHip")),
+                      () => <RightOrthopedicHipIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("LeftOrthopedicKnee")),
+                      () => <OrthopedicKneeIcon />,
+                    )
+                    .with(
+                      P.when((s) => s.includes("RightOrthopedicKnee")),
+                      () => <RightOrthopedicKneeIcon />,
                     )
                     .with(
                       P.when((s) => s.includes("OrthostaticSpine")),
@@ -504,8 +523,12 @@ const ShowTable: FC<{ data: DataType | null; scanType: string }> = ({
               () => <LateralSpineIcon />,
             )
             .with(
-              P.when((s) => s && s.includes("OrthopedicKnee")),
+              P.when((s) => s && s.includes("LeftOrthopedicKnee")),
               () => <OrthopedicKneeIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("RightOrthopedicKnee")),
+              () => <RightOrthopedicKneeIcon />,
             )
             .with(
               P.when((s) => s && s.includes("FullBody")),
@@ -516,16 +539,28 @@ const ShowTable: FC<{ data: DataType | null; scanType: string }> = ({
               () => <SmallAnimalIcon />,
             )
             .with(
-              P.when((s) => s && s.includes("Forearm")),
+              P.when((s) => s && s.includes("LeftForearm")),
               () => <ForearmIcon />,
             )
             .with(
-              P.when((s) => s && s.includes("Hand")),
+              P.when((s) => s && s.includes("RightForearm")),
+              () => <ForearmIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("LeftHand")),
               () => <HandIcon />,
             )
             .with(
-              P.when((s) => s && s.includes("OrthopedicHip")),
+              P.when((s) => s && s.includes("RightHand")),
+              () => <RightHandIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("LeftOrthopedicHip")),
               () => <OrthopedicHipIcon />,
+            )
+            .with(
+              P.when((s) => s && s.includes("RightOrthopedicHip")),
+              () => <RightOrthopedicHipIcon />,
             )
             .with(
               P.when((s) => s && s.includes("OrthostaticSpine")),
