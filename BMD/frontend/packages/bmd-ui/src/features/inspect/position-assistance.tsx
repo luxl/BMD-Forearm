@@ -1,10 +1,14 @@
 import LeftForearmImg from "@assets/imgs/inspect/sketch-map/Forearm.jpg"
+import RightForearmImg from "@assets/imgs/inspect/sketch-map/RightForearm.jpg"
 import FullBodyImg from "@assets/imgs/inspect/sketch-map/FullBody.jpg"
 import HandImg from "@assets/imgs/inspect/sketch-map/Hand.jpg"
+import RightHandImg from "@assets/imgs/inspect/sketch-map/RightHand.jpg"
 import LateralSpineImg from "@assets/imgs/inspect/sketch-map/LateralSpine.jpg"
 import LeftFemurImg from "@assets/imgs/inspect/sketch-map/LeftFemur.jpg"
 import OrthopedicHipImg from "@assets/imgs/inspect/sketch-map/OrthopedicHip.jpg"
+import RightOrthopedicHipImg from "@assets/imgs/inspect/sketch-map/RightOrthopedicHip.jpg"
 import OrthopedicKneeImg from "@assets/imgs/inspect/sketch-map/OrthopedicKnee.jpg"
+import RightOrthopedicKneeImg from "@assets/imgs/inspect/sketch-map/RightOrthopedicKnee.jpg"
 import OrthostaticSpineImg from "@assets/imgs/inspect/sketch-map/OrthostaticSpine.jpg"
 import RightFemurImg from "@assets/imgs/inspect/sketch-map/RightFemur.png"
 import SmallAnimalImg from "@assets/imgs/inspect/sketch-map/SmallAnimal.jpg"
@@ -327,13 +331,13 @@ const SketchMap: FC<{ type: string | null }> = ({ type }) => {
         .with("LateralSpine", () => <img src={LateralSpineImg} />)
         .with("SmallAnimal", () => <img src={SmallAnimalImg} />)
         .with("LeftForearm", () => <img src={LeftForearmImg} />)
-        .with("RightForearm", () => <img src={LeftForearmImg} />)
+        .with("RightForearm", () => <img src={RightForearmImg} />)
         .with("LeftHand", () => <img src={HandImg} />)
-        .with("RightHand", () => <img src={HandImg} />)
+        .with("RightHand", () => <img src={RightHandImg} />)
         .with("LeftOrthopedicHip", () => <img src={OrthopedicHipImg} />)
-        .with("RightOrthopedicHip", () => <img src={OrthopedicHipImg} />)
+        .with("RightOrthopedicHip", () => <img src={RightOrthopedicHipImg} />)
         .with("LeftOrthopedicKnee", () => <img src={OrthopedicKneeImg} />)
-        .with("RightOrthopedicKnee", () => <img src={OrthopedicKneeImg} />)
+        .with("RightOrthopedicKnee", () => <img src={RightOrthopedicKneeImg} />)
         .otherwise(() => (
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
         ))}
