@@ -137,8 +137,21 @@ impl MockDevice {
                         GrpcRequest::TableMove {
                             position,
                             speed,
+                            is_block,
                             resp_tx,
                         } => {
+                            if is_block {
+                                tokio::time::sleep(Duration::from_millis(2000)).await;
+                                resp_tx
+                                    .send(CmdResp {
+                                        code: 0,
+                                        desc: "".to_string(),
+                                    })
+                                    .unwrap();
+
+                                continue;
+                            }
+
                             let code = table.lock().await.move_to(position).await;
                             resp_tx
                                 .send(CmdResp {
@@ -159,8 +172,20 @@ impl MockDevice {
                         GrpcRequest::ArmMove {
                             position,
                             speed,
+                            is_block,
                             resp_tx,
                         } => {
+                            if is_block {
+                                tokio::time::sleep(Duration::from_millis(2000)).await;
+                                resp_tx
+                                    .send(CmdResp {
+                                        code: 0,
+                                        desc: "".to_string(),
+                                    })
+                                    .unwrap();
+
+                                continue;
+                            }
                             let code = arm.lock().await.move_to(position).await;
                             resp_tx
                                 .send(CmdResp {
@@ -218,16 +243,7 @@ impl MockDevice {
                                 })
                                 .unwrap()
                         }
-                        GrpcRequest::StartScan {
-                            width,
-                            length,
-                            scan_id,
-                            voltage,
-                            current,
-                            speed,
-                            row_gap,
-                            resp_tx,
-                        } => {
+                        GrpcRequest::StartScan { req, resp_tx } => {
                             if device.lock().await.is_scanning {
                                 resp_tx
                                     .send(CmdResp {
@@ -245,24 +261,24 @@ impl MockDevice {
                                     .unwrap();
                             }
 
-                            info!("About to start a new scan: {}", scan_id);
+                            info!("About to start a new scan: {}", req.scan_id);
                             tokio::time::sleep(Duration::from_millis(50)).await;
 
                             device.lock().await.is_scanning = true;
-                            device.lock().await.scan_id = Option::Some(scan_id.clone());
+                            device.lock().await.scan_id = Option::Some(req.scan_id.clone());
                             let _inner_device = device.clone();
 
                             let mut rr = _inner_row_scan_result.subscribe();
                             tokio::spawn(async move {
                                 let plans = create_scan_plan(
-                                    length,
-                                    width,
-                                    voltage,
-                                    current,
+                                    req.scan_length,
+                                    req.scan_width,
+                                    req.tube_voltage,
+                                    req.tube_current,
                                     table.lock().await.current_position(),
                                 );
                                 let mut scan_result = ScanResult {
-                                    scan_id: scan_id.clone(),
+                                    scan_id: req.scan_id.clone(),
                                     code: 0,
                                 };
                                 let tt = &_inner_row_scan_result;
@@ -288,11 +304,11 @@ impl MockDevice {
 
                                     // send row scan result to clients
                                     tt.send(RowScanFinished {
-                                        scan_id: scan_id.clone(),
+                                        scan_id: req.scan_id.clone(),
                                         code: row_result,
                                         desc: "".to_string(),
                                         arm_start_pos: 0.0,
-                                        arm_end_pos: width,
+                                        arm_end_pos: req.scan_width,
                                         table_pos: table.lock().await.current_position(),
                                     })
                                     .unwrap();

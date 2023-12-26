@@ -1,5 +1,6 @@
 use crate::controller::bmd_control::{
     CmdResp, DetectorBinEnable, DetectorBinValue, DetectorParam, DetectorState, DeviceStatus,
+    StartScanReq,
 };
 use async_trait::async_trait;
 use tokio::sync::oneshot;
@@ -14,6 +15,7 @@ pub enum GrpcRequest {
     TableMove {
         position: f64,
         speed: f64,
+        is_block: bool,
         resp_tx: RespSender,
     },
     TableStop {
@@ -22,6 +24,7 @@ pub enum GrpcRequest {
     ArmMove {
         position: f64,
         speed: f64,
+        is_block: bool,
         resp_tx: RespSender,
     },
     ArmStop {
@@ -42,13 +45,7 @@ pub enum GrpcRequest {
         resp_tx: RespSender,
     },
     StartScan {
-        width: f64,
-        length: f64,
-        voltage: f64,
-        current: f64,
-        speed: f64,
-        row_gap: f64,
-        scan_id: String,
+        req: StartScanReq,
         resp_tx: RespSender,
     },
     PauseScan {

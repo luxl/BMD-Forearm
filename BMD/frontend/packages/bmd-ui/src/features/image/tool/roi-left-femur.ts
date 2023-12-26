@@ -183,6 +183,7 @@ export class RoiLeftFemur extends Entity2d {
       {
         model: new Point(
           toNeckHead(circle.position),
+          true,
           { start: 0, end: circle.radius },
           { start: 0, end: circle.radius },
         ),

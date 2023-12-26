@@ -27,6 +27,26 @@ impl ScanArm for ScanArmController {
             .send(GrpcRequest::ArmMove {
                 position: request.get_ref().position,
                 speed: 20.0,
+                is_block: false,
+                resp_tx,
+            })
+            .await
+            .unwrap();
+        let resp = resp_rx.await.unwrap();
+
+        Ok(Response::new(resp))
+    }
+
+    async fn move_scan_arm_and_wait(
+        &self,
+        request: Request<MoveScanArmReq>,
+    ) -> Result<Response<CmdResp>, Status> {
+        let (resp_tx, resp_rx) = tokio::sync::oneshot::channel();
+        self.tx
+            .send(GrpcRequest::ArmMove {
+                position: request.get_ref().position,
+                speed: 20.0,
+                is_block: true,
                 resp_tx,
             })
             .await
