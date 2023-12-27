@@ -2,7 +2,6 @@ using BMD.DeviceControl;
 using BMDControlClient;
 using DataModel;
 using DataModel.Types.Scan;
-using Google.Protobuf.Collections;
 using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,7 +17,7 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
         var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync();
         await scanControlService.AutoPrepareXYPosition(scanId, scanType);
     }
-    
+
     [HttpPost("{scanId:guid}/start")]
     public async Task StartScan(Guid scanId, CancellationToken cancellationToken)
     {
@@ -66,10 +65,10 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
     (float, float) GetSpeedAndGapByScanId(Guid scanId, DataModel.Types.Scan.ScanType scanType)
     {
         var query = from scan in db.Scan.Scans
-            join scanMode in db.Scan.ScanModes on scan.FinalScanModeId equals scanMode.Id
-            where scan.Id == scanId
-            select scanMode;
-        
+                    join scanMode in db.Scan.ScanModes on scan.FinalScanModeId equals scanMode.Id
+                    where scan.Id == scanId
+                    select scanMode;
+
         var normalSpeed = 50;
         var fasterSpeed = 100;
         return scanType switch
@@ -90,7 +89,7 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
             ScanType.RightOrthopedicKnee => (normalSpeed, 0),
             ScanType.OrthostaticSpine => (normalSpeed, 0),
             ScanType.SmallAnimal => (normalSpeed, 0),
-           // _ => throw new ArgumentOutOfRangeException(nameof(scanType), scanType, null)
+            // _ => throw new ArgumentOutOfRangeException(nameof(scanType), scanType, null)
         };
     }
 

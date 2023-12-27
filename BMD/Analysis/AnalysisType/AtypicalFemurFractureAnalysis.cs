@@ -31,16 +31,10 @@ public record AtypicalFemurFractureRoi : IImageRoi
 /// <summary>
 /// 非典型股骨骨折
 /// </summary>
-public class AtypicalFemurFractureAnalysis : IAnalysis
+public class AtypicalFemurFractureAnalysis(IServiceProvider provider) : IAnalysis
 {
-    private readonly AnalysisCmdRunner _analyzer;
-    private readonly ILogger<AtypicalFemurFractureAnalysis> _logger;
-
-    public AtypicalFemurFractureAnalysis(IServiceProvider provider)
-    {
-        _analyzer = provider.GetRequiredService<AnalysisCmdRunner>();
-        _logger = provider.GetRequiredService<ILogger<AtypicalFemurFractureAnalysis>>();
-    }
+    private readonly AnalysisCmdRunner _analyzer = provider.GetRequiredService<AnalysisCmdRunner>();
+    private readonly ILogger<AtypicalFemurFractureAnalysis> _logger = provider.GetRequiredService<ILogger<AtypicalFemurFractureAnalysis>>();
 
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {

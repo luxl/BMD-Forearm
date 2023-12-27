@@ -76,7 +76,7 @@ public class FullBodyDeviceControl : BackgroundService
 
         await policy.ExecuteAsync(async cancellationToken =>
         {
-            var x = _scanningClient.ImageData(new Empty()).ResponseStream.ReadAllAsync(cancellationToken);
+            var x = _scanningClient.ImageData(new Empty(), cancellationToken: cancellationToken).ResponseStream.ReadAllAsync(cancellationToken);
 
             await foreach (var d in x.WithCancellation(cancellationToken))
             {
@@ -96,7 +96,7 @@ public class FullBodyDeviceControl : BackgroundService
 
         await policy.ExecuteAsync(async cancellationToken =>
         {
-            var x = _scanningClient.RowScanResult(new Empty()).ResponseStream.ReadAllAsync(cancellationToken);
+            var x = _scanningClient.RowScanResult(new Empty(), cancellationToken: cancellationToken).ResponseStream.ReadAllAsync(cancellationToken);
 
             await foreach (var d in x)
             {
@@ -116,7 +116,7 @@ public class FullBodyDeviceControl : BackgroundService
 
         await policy.ExecuteAsync(async cancellationToken =>
         {
-            var x = _scanningClient.ScanFinishedMessages(new Empty()).ResponseStream.ReadAllAsync(cancellationToken);
+            var x = _scanningClient.ScanFinishedMessages(new Empty(), cancellationToken: cancellationToken).ResponseStream.ReadAllAsync(cancellationToken);
 
             await foreach (var d in x)
             {
