@@ -26,13 +26,21 @@ export const ControlInfo: FC<{}> = () => {
 const InfoComponent: FC<{}> = () => {
   return (
     <div className={csn(style.controlInfo, "flex a-center")}>
-      <div className={style.item}>
-        <div className={style.img}></div>
-        <div className={style.title}>图标名称</div>
+      <div className={csn(style.group, "flex a-center")}>
+        <div className={style.item}>
+          <div className={style.img}></div>
+          <div className={style.title}>图标名称</div>
+        </div>
+        <div className={style.item}>
+          <div className={style.img}></div>
+          <div className={style.title}>图标名称</div>
+        </div>
       </div>
-      <div className={style.item}>
-        <div className={style.img}></div>
-        <div className={style.title}>图标名称</div>
+      <div className={style.result}>
+        <div className={style.desc}>时间：18:19:57</div>
+        <div className={style.desc}>日期：2023-12-20</div>
+        <div className={style.desc}>QA模块骨密度：0.985g/cm²</div>
+        <div className={style.desc}>偏差：-.92%</div>
       </div>
     </div>
   )
@@ -48,33 +56,49 @@ const FiringComponent: FC<{}> = () => {
   useEffect(() => {
     if (controlStatus === "finished") return
     match(currentItem)
-      .with("启动", () => {
+      .with("start", () => {
         if (controlList[0]) {
-          controlItemChange({ item: controlList[0], index: 0, title: "机械" })
+          controlItemChange({
+            item: controlList[0],
+            index: 0,
+            status: "mechanical",
+          })
         }
       })
-      .with("机械", () => {
+      .with("mechanical", () => {
         if (controlList[1]) {
           controlItemChange({
             item: controlList[1],
             index: 1,
-            title: "X射线/探测器",
+            status: "X-ray/detector",
           })
         }
       })
-      .with("X射线/探测器", () => {
+      .with("X-ray/detector", () => {
         if (controlList[2]) {
-          controlItemChange({ item: controlList[2], index: 2, title: "校准" })
+          controlItemChange({
+            item: controlList[2],
+            index: 2,
+            status: "calibration",
+          })
         }
       })
-      .with("校准", () => {
+      .with("calibration", () => {
         if (controlList[3]) {
-          controlItemChange({ item: controlList[3], index: 3, title: "模型" })
+          controlItemChange({
+            item: controlList[3],
+            index: 3,
+            status: "model",
+          })
         }
       })
-      .with("模型", () => {
+      .with("model", () => {
         if (controlList[4]) {
-          controlItemChange({ item: controlList[4], index: 4, title: "完成" })
+          controlItemChange({
+            item: controlList[4],
+            index: 4,
+            status: "completed",
+          })
         }
       })
       .otherwise(() => {})
@@ -94,6 +118,15 @@ const FiringComponent: FC<{}> = () => {
       })
       .with(3, () => {
         if (item) projectItemChange(item, 3, 50 / dataSource.length)
+      })
+      .with(4, () => {
+        if (item) projectItemChange(item, 4, 50 / dataSource.length)
+      })
+      .with(5, () => {
+        if (item) projectItemChange(item, 5, 50 / dataSource.length)
+      })
+      .with(6, () => {
+        if (item) projectItemChange(item, 6, 50 / dataSource.length)
       })
       .otherwise(() => {})
   }, [currentItem, projectItemIndex])
@@ -126,11 +159,11 @@ const FiringComponent: FC<{}> = () => {
   const controlItemChange = ({
     item,
     index,
-    title,
+    status,
   }: {
     item: ControlItem
     index: number
-    title: CurrentTitle
+    status: CurrentTitle
   }) => {
     item.status = "active"
     let timer = setInterval(() => {
@@ -139,20 +172,21 @@ const FiringComponent: FC<{}> = () => {
         clearInterval(timer)
         item.status = "success"
         item.percent = 100
-        setCurrentItem(title)
+        setCurrentItem(status)
         setProjectItemIndex(0)
-        match(title)
-          .with("机械", () => setDataSource(machinerySource))
-          .with("X射线/探测器", () => setDataSource(XRaySource))
-          .with("校准", () => setDataSource(calibrationSource))
-          .with("模型", () => setDataSource(modalSource))
+        match(status)
+          .with("mechanical", () => setDataSource(machinerySource))
+          .with("X-ray/detector", () => setDataSource(XRaySource))
+          .with("calibration", () => setDataSource(calibrationSource))
+          .with("model", () => setDataSource(modalSource))
           .otherwise(() => {})
-        if (title === "完成") {
+        if (status === "completed") {
           setControlStatus("finished")
           setTimerList([])
         }
       }
       controlList[index] = item
+
       setControlList([...controlList])
     }, 50)
     timerList.push(timer)
@@ -207,27 +241,21 @@ const firingSource = () => {
   return [
     {
       key: "1",
-      name: "X线束停止",
+      name: "数据库确认",
       percent: 0,
-      desc: "用于表示详细信息的说明提示，通常信息较长",
+      desc: "",
     },
     {
       key: "2",
-      name: "横向距离",
+      name: "扫描仪自检",
       percent: 0,
-      desc: "用于表示详细信息的说明提示，通常信息较长",
+      desc: "",
     },
     {
       key: "3",
-      name: "纵向距离",
+      name: "QA模块搜寻",
       percent: 0,
-      desc: "用于表示详细信息的说明提示，通常信息较长",
-    },
-    {
-      key: "4",
-      name: "内容填充",
-      percent: 0,
-      desc: "用于表示详细信息的说明提示，通常信息较长",
+      desc: "",
     },
   ]
 }
@@ -235,15 +263,21 @@ const machinerySource = () => {
   return [
     {
       key: "1",
-      name: "机械调整位置",
+      name: "X线束停止",
       percent: 0,
-      desc: "用于表示详细信息的说明提示，通常信息较长",
+      desc: "",
     },
     {
       key: "2",
-      name: "机械摆动",
+      name: "横向距离",
       percent: 0,
-      desc: "用于表示详细信息的说明提示，通常信息较长",
+      desc: "",
+    },
+    {
+      key: "3",
+      name: "纵向距离",
+      percent: 0,
+      desc: "",
     },
   ]
 }
@@ -252,15 +286,15 @@ const XRaySource = () => {
   return [
     {
       key: "1",
-      name: "X线束开始",
+      name: "球管状态",
       percent: 0,
-      desc: "用于表示详细信息的说明提示，通常信息较长",
+      desc: "",
     },
     {
       key: "2",
-      name: "X线束结束",
+      name: "探测器状态",
       percent: 0,
-      desc: "用于表示详细信息的说明提示，通常信息较长",
+      desc: "",
     },
   ]
 }
@@ -268,15 +302,45 @@ const calibrationSource = () => {
   return [
     {
       key: "1",
-      name: "校准开始",
+      name: "骨密度高",
       percent: 0,
-      desc: "用于表示详细信息的说明提示，通常信息较长",
+      desc: "",
     },
     {
       key: "2",
-      name: "校准停止",
+      name: "骨密度中",
       percent: 0,
-      desc: "用于表示详细信息的说明提示，通常信息较长",
+      desc: "",
+    },
+    {
+      key: "3",
+      name: "骨密度低",
+      percent: 0,
+      desc: "",
+    },
+    {
+      key: "4",
+      name: "组织肌肉比",
+      percent: 0,
+      desc: "",
+    },
+    {
+      key: "5",
+      name: "组织",
+      percent: 0,
+      desc: "",
+    },
+    {
+      key: "6",
+      name: "组织脂肪比",
+      percent: 0,
+      desc: "",
+    },
+    {
+      key: "7",
+      name: "趋势分析",
+      percent: 0,
+      desc: "",
     },
   ]
 }
@@ -284,9 +348,27 @@ const modalSource = () => {
   return [
     {
       key: "1",
-      name: "发送命令",
+      name: "骨密度",
       percent: 0,
-      desc: "命令回复/主动消息",
+      desc: "",
+    },
+    {
+      key: "2",
+      name: "骨矿含量",
+      percent: 0,
+      desc: "",
+    },
+    {
+      key: "3",
+      name: "面积",
+      percent: 0,
+      desc: "",
+    },
+    {
+      key: "4",
+      name: "边缘检测",
+      percent: 0,
+      desc: "",
     },
   ]
 }
