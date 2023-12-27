@@ -49,16 +49,10 @@ public record KidRoi : IImageRoi
 /// <summary>
 /// 儿童
 /// </summary>
-public class KidAnalysis : IAnalysis
+public class KidAnalysis(IServiceProvider serviceProvider) : IAnalysis
 {
-    private readonly AnalysisCmdRunner _analyzer;
-    private readonly ILogger<KidAnalysis> _logger;
-
-    public KidAnalysis(IServiceProvider serviceProvider)
-    {
-        _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
-        _logger = serviceProvider.GetRequiredService<ILogger<KidAnalysis>>();
-    }
+    private readonly AnalysisCmdRunner _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
+    private readonly ILogger<KidAnalysis> _logger = serviceProvider.GetRequiredService<ILogger<KidAnalysis>>();
 
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
