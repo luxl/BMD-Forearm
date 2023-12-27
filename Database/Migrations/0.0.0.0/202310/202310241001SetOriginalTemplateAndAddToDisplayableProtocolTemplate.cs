@@ -35,7 +35,6 @@ namespace Database.Migrations._0._0._0._0
                 .Row(new { id = "a97dc6bb-6375-48e7-841e-cc02d3413530" })
                 .Row(new { id = "ac6db2ad-c2e7-400c-bcb0-17b59af553cd" })
                 ;
-
         }
         public override void Down()
         {
@@ -48,6 +47,7 @@ namespace Database.Migrations._0._0._0._0
             Delete
                 .FromTable("displayable_protocol_template")
                 .InSchema("protocol")
+                .Row(new { id = "e1b55f84-3573-4741-92e4-5323b49fe08f" })
                 .Row(new { id = "e22efe2d-e259-4c29-8997-16a6658ac2cb" })
                 .Row(new { id = "b2263322-0177-44d4-951e-6607d30b96ba" })
                 .Row(new { id = "d06f12c9-8a78-400b-b1e4-846cc00542a3" })
