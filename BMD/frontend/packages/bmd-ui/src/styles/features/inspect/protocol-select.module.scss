@@ -78,32 +78,20 @@
         }
       }
       &.orthopedicHip {
-        width: 7.4rem;
+        width: 7rem;
       }
       &.leftOrthopedicHip {
-        margin-right: 7.4rem;
-        border-right-color: #eee;
-        border-top-right-radius: 0;
-        border-bottom-right-radius: 0;
+        margin-right: 7.8rem;
         .desc {
-          right: 8.2rem;
-        }
-        &.active {
-          border-right-color: $main;
+          right: 7.8rem;
         }
       }
       &.rightOrthopedicHip {
         position: absolute;
         bottom: 0;
         right: 0;
-        border-left-color: #eee;
-        border-top-left-radius: 0;
-        border-bottom-left-radius: 0;
         .desc {
           right: 15.6rem;
-        }
-        &.active {
-          border-left-color: $main;
         }
       }
     }
