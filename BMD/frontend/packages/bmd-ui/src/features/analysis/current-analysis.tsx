@@ -8,7 +8,7 @@ import { Empty } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useState } from "react"
-import { match } from "ts-pattern"
+import { P, match } from "ts-pattern"
 import { AHA } from "./aha"
 import { BoneDensityAnalysis } from "./bone-density-analysis"
 import { CompositionRatio } from "./composition-ratio"
@@ -96,7 +96,10 @@ export const CurrentAnalysis: FC<{
           currentScanType,
           settingFunction?.analyzeSetting?.orthopedicHipEnhancementAnalysis,
         ])
-          .with(["OrthopedicHip", true], () => true)
+          .with(
+            [P.union("LeftOrthopedicHip", "RightOrthopedicHip"), true],
+            () => true,
+          )
           .otherwise(() => false),
       },
     ],

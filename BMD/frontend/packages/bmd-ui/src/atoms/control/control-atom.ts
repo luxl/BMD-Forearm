@@ -12,12 +12,12 @@ export const SystemStateAtom = atom<SystemState>("normal")
 export const ControlStatusAtom = atom<ControlStatus>("init")
 
 export type CurrentTitle =
-  | "启动"
-  | "机械"
-  | "X射线/探测器"
-  | "校准"
-  | "模型"
-  | "完成"
+  | "start"
+  | "mechanical"
+  | "X-ray/detector"
+  | "calibration"
+  | "model"
+  | "completed"
 
 // 当前执行质控
 export const CurrentControlItemAtom = atom<CurrentTitle | "">("")
@@ -26,6 +26,7 @@ export type ControlItem = {
   status: "normal" | "active" | "success" | "exception"
   title: string
   percent: number
+  controlStatus: CurrentTitle
 }
 
 export const TimerListAtom = atom<NodeJS.Timeout[]>([])
@@ -36,26 +37,31 @@ function makeDefaultControlList(): ControlItem[] {
       status: "normal",
       percent: 0,
       title: "启动",
+      controlStatus: "start"
     },
     {
       status: "normal",
       percent: 0,
       title: "机械",
+      controlStatus: "mechanical"
     },
     {
       status: "normal",
       percent: 0,
       title: "X射线/探测器",
+      controlStatus: "X-ray/detector"
     },
     {
       status: "normal",
       percent: 0,
       title: "校准",
+      controlStatus: "calibration"
     },
     {
       status: "normal",
       percent: 0,
       title: "模型",
+      controlStatus: "model",
     },
   ]
 }

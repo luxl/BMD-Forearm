@@ -10,22 +10,7 @@ import {
 } from "@features/analysis/bone-density-analysis"
 import { ReportCharts } from "@features/echarts/report-charts"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
-import {
-  AllPositionType,
-  AnalysisResult,
-  ForearmPositionType,
-  ForearmPositionTypeMap,
-  FullBodyPositionType,
-  FullBodyPositionTypeMap,
-  LateralSpinePositionType,
-  LateralSpinePositionTypeMap,
-  LeftFemurPositionType,
-  LeftFemurPositionTypeMap,
-  OrthopedicHipPositionType,
-  OrthopedicHipPositionTypeMap,
-  OrthostaticSpinePositionType,
-  OrthostaticSpinePositionTypeMap,
-} from "@schema/analysis/analysis-result-schema"
+import { AnalysisResult } from "@schema/analysis/analysis-result-schema"
 import style from "@styles/pages/report/report.module.scss"
 import { Empty } from "antd"
 import csn from "classnames"
@@ -152,9 +137,12 @@ export const PrintHasTZ: FC<{
               if (!v) return
               const notTz = match(v.scanType)
                 .with(
-                  "Hand",
-                  "OrthopedicKnee",
-                  "OrthopedicHip",
+                  "LeftHand",
+                  "RightHand",
+                  "LeftOrthopedicKnee",
+                  "RightOrthopedicKnee",
+                  "LeftOrthopedicHip",
+                  "RightOrthopedicHip",
                   "LateralSpine",
                   () => false,
                 )
