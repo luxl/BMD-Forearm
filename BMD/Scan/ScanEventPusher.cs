@@ -119,7 +119,7 @@ public class ScanEventPusher
         };
     }
 
-    private string BmdScanStateToString(BmdScanState state)
+    private static string BmdScanStateToString(BmdScanState state)
     {
         return state switch
         {
@@ -132,7 +132,7 @@ public class ScanEventPusher
             WaitingMachineStopState => "waiting-stop",
             ScanSucceedState => "succeed",
             ScanFailedState => "failed",
-            _ => throw new ArgumentOutOfRangeException()
+            _ => throw new ArgumentOutOfRangeException(nameof(state), $"unknown BmdScanState {state.GetType()}")
         };
     }
 

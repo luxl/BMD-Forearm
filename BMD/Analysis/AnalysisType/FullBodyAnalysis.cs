@@ -106,16 +106,10 @@ public record FullBodyRoi : IImageRoi
 /// <summary>
 /// 全身
 /// </summary>
-public class FullBodyAnalysis : IAnalysis
+public class FullBodyAnalysis(IServiceProvider serviceProvider) : IAnalysis
 {
-    private readonly AnalysisCmdRunner _analyzer;
-    private readonly ILogger<FullBodyAnalysis> _logger;
-
-    public FullBodyAnalysis(IServiceProvider serviceProvider)
-    {
-        _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
-        _logger = serviceProvider.GetRequiredService<ILogger<FullBodyAnalysis>>();
-    }
+    private readonly AnalysisCmdRunner _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
+    private readonly ILogger<FullBodyAnalysis> _logger = serviceProvider.GetRequiredService<ILogger<FullBodyAnalysis>>();
 
     public async Task<IAnalysisResult> GetAnalysisResult(BmdParamsAnalysisRequest request)
     {

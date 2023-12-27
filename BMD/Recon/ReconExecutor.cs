@@ -238,7 +238,7 @@ public class ReconExecutor(
         };
     }
 
-    private async Task _writeConfig<T>(T config, string configPath)
+    private static async Task _writeConfig<T>(T config, string configPath)
     {
         await using var stream = File.Open(configPath, FileMode.Create);
         await using var sw = new StreamWriter(stream);

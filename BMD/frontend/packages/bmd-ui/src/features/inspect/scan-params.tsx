@@ -168,6 +168,7 @@ export const ScanParams: FC<{}> = () => {
             <div className={style.input}>
               <InputNumber
                 size="large"
+                max={195}
                 value={match(scan?.scanType)
                   .with("SmallAnimal", () => {
                     return match(scan?.scanMode?.name)
@@ -196,6 +197,7 @@ export const ScanParams: FC<{}> = () => {
             <div className={style.input}>
               <InputNumber
                 size="large"
+                max={65}
                 value={match(scan?.scanType)
                   .with("SmallAnimal", () => {
                     return match(scan?.scanMode?.name)
