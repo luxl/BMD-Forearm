@@ -80,7 +80,7 @@ export const LayeredCanvas: FC<{
         height={size.height}
         width={size.width}
         ref={setCanvas}
-        style={{ background: "white" }}
+        style={{ background: "black" }}
       ></canvas>
       {children}
     </div>
