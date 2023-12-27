@@ -536,7 +536,25 @@ namespace Database.Migrations._0._0._0._0
                         )
                 }
             },
-
+            new ()
+            {
+                Protocol = new ProtocolSchema.Protocol
+                {
+                    Id = Guid.Parse("2eb16b5f-3bc7-4af6-b238-b9f75e45db01"),
+                    Name = "左右前臂",
+                },
+                Scans = new[]
+                {
+                    Forearm(LeftOrRight.Left,
+                        Guid.Parse("8236debb-6fd1-42b2-aefd-1b7cbb35aea9"),
+                         Guid.Parse("3aef967b-5a86-405c-bc6a-1ca7016ddbe5")
+                        ),
+                    Forearm(LeftOrRight.Right,
+                        Guid.Parse("68834b32-8f66-499c-a1f6-cca284b8522f"),
+                        Guid.Parse("b9ccb4c2-c96e-41b6-9487-85ef37a6b770")
+                        )
+                }
+            },
             new ()
             {
                 Protocol = new ProtocolSchema.Protocol
