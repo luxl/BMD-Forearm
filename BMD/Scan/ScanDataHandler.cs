@@ -30,8 +30,8 @@ public class ScanDataHandler : IDisposable
     private readonly IDisposable _rawDataHandler;
     private readonly ILogger<ScanDataHandler> _logger;
     private readonly IMemoryCache _cache;
-    private Dictionary<string, CachedScanData> _innerCache = new();  // key is recon-id
-    private Dictionary<string, string> _scanReconMap = new();  // scan id and its current recon-id
+    private readonly Dictionary<string, CachedScanData> _innerCache = [];  // key is recon-id
+    private readonly Dictionary<string, string> _scanReconMap = [];  // scan id and its current recon-id
 
     public ScanDataHandler(IScanFlow scanService, ILogger<ScanDataHandler> logger, IMemoryCache cache, IServiceProvider serviceProvider, IRawDataSaver rawDataSaver)
     {
@@ -68,7 +68,7 @@ public class ScanDataHandler : IDisposable
     {
         // cache key can not be scan-id, as the same scan can be scan for multiple times
         // if you must use scan-id, remember to clear the cache when scan data is saved
-        var (oneRowData, ((reconId, result), scanParam)) = data;
+        var (oneRowData, ((reconId, result), _)) = data;
 
         // add scan-id and recon-id map
         if (_scanReconMap.ContainsKey(result.ScanId))
