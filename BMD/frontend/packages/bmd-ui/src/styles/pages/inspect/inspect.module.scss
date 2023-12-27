@@ -5,17 +5,17 @@
   background: #f3f3f3;
   font-size: 1.6rem;
   .left {
-    width: 44rem;
-    background: white;
+    width: 28rem;
     display: flex;
     flex-direction: column;
     height: 100%;
+    border-right: 1px solid #e7e7e7;
+    padding: 1.4rem 1.6rem;
     .scan {
       margin-top: 1rem;
       padding: 0.8rem;
       .theme {
         font-weight: 600;
-        margin-bottom: 1.6rem;
       }
       .dateLine {
         height: 26.4rem;
@@ -56,72 +56,56 @@
     .scanQueue {
       flex: 1;
       .dateLine {
-        height: calc(100% - 4rem) !important;
+        height: auto !important;
         border-bottom: 1px solid #e7e7e7;
+        border-bottom: none;
         & > div {
           height: 100%;
         }
       }
       .step {
         overflow: hidden;
+        padding-left: 0;
         &::after {
-          left: 2.9rem;
-          top: 4rem;
+          left: 1rem;
+          top: 3.5rem;
           height: 89%;
         }
         .step-item {
           height: 100%;
-          padding-left: 4rem;
+          padding-left: 3rem;
           cursor: default;
           &.active {
             background: transparent;
           }
           &::before {
-            width: 2.6rem;
-            height: 3rem;
+            width: 1.6rem;
+            height: 1.6rem;
+            top: 1.8rem;
           }
           &:hover {
             background: transparent;
           }
         }
         .step-icon {
-          top: 8.5px;
+          top: 9.5px;
+          svg {
+            width: 1.6rem;
+            height: 1.6rem;
+          }
         }
         .children {
-          height: calc(100% - 8rem);
           .item {
             height: 50%;
             align-items: start;
+            margin-bottom: 1.2rem;
+            &:last-child {
+              margin-bottom: 1.2rem;
+            }
             svg {
               margin-top: 5px;
             }
           }
-        }
-      }
-    }
-    .information {
-      .info {
-        .item {
-          height: 3.2rem;
-          &:nth-last-child(4),
-          &:nth-last-child(3),
-          &:nth-last-child(2),
-          &:nth-last-child(1) {
-            margin-bottom: 1.2rem;
-            height: 3.689rem;
-          }
-        }
-      }
-    }
-    .risk {
-      display: flex;
-      margin-bottom: 2.4rem;
-      .list {
-        flex: 1;
-        height: 13.467rem;
-        padding-top: 1.967rem;
-        .item {
-          height: 6.133rem;
         }
       }
     }

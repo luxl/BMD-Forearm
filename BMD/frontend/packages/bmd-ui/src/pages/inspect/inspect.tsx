@@ -154,7 +154,7 @@ export const Inspect: FC<{
         <div className={style.left}>
           <StudyInformation studyId={studyId} closeSpin={closeSpin} />
           <div className={csn(style.scan, "scanQueue")}>
-            <div className={style.theme}>扫描队列</div>
+            <div className={style.theme}>扫描流程</div>
             <div className={csn(style.dateLine, "dateLine")}>
               <ScanQueue protocolId={protocolId} />
             </div>

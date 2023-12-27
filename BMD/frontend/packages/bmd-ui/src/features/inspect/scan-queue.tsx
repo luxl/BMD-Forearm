@@ -114,66 +114,132 @@ export const ScanQueue: FC<{
       >
         {scanItems.map((v, i) => {
           return (
-            <div
-              className={csn(
-                style.item,
-                "step-item",
-                selectedScanId === v.scanId ? style.active : "",
-                selectedScanId === v.scanId ? "active" : "",
-              )}
-              key={i}
-              onClick={() => setSelectedScanId(v.scanId)}
-            >
-              <div className={csn(style.icon, "step-icon")}>
-                {match(v.type)
-                  .with("LeftFemur", () => <LeftFemurIcon />)
-                  .with("RightFemur", () => <RightFemurIcon />)
-                  .with("LateralSpine", () => <LateralSpineIcon />)
-                  .with("FullBody", () => <FullBodyIcon />)
-                  .with("SmallAnimal", () => <SmallAnimalIcon />)
-                  .with("LeftForearm", () => <ForearmIcon />)
-                  .with("RightForearm", () => <ForearmIcon />)
-                  .with("LeftHand", () => <HandIcon />)
-                  .with("RightHand", () => <RightHandIcon />)
-                  .with("LeftOrthopedicHip", () => <OrthopedicHipIcon />)
-                  .with("RightOrthopedicHip", () => <RightOrthopedicHipIcon />)
-                  .with("LeftOrthopedicKnee", () => <OrthopedicKneeIcon />)
-                  .with("RightOrthopedicKnee", () => (
-                    <RightOrthopedicKneeIcon />
-                  ))
-                  .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
-                  .with("AtypicalFemurFracture", () => (
-                    <AtypicalFemurFractureIcon />
-                  ))
-                  .with("LeftFemurOrthostaticSpine", () => <LeftFemurIcon />)
-                  .otherwise(() => (
-                    <LeftFemurIcon />
-                  ))}
-              </div>
-              <div className={csn(style.title, style.line, "flex a-center")}>
-                <div className={style.titleDesc}>{v.title}</div>
-                {pipe(
-                  allScanStatus,
-                  D.get(v.scanId),
-                  O.map((status) =>
-                    match(status)
-                      .with("succeed", "failed", () => <SuccessIcon />)
-                      .otherwise(() => <PendingIcon />),
-                  ),
-                  O.getWithDefault(<PendingIcon />),
+            <>
+              <div
+                className={csn(
+                  style.item,
+                  "step-item",
+                  selectedScanId === v.scanId ? style.active : "",
+                  selectedScanId === v.scanId ? "active" : "",
                 )}
-              </div>
-              <div className={csn(style.children, "children")}>
-                <div className={csn(style.desc, "item")}>
-                  <PositionIcon />
-                  定位
+                key={i}
+                onClick={() => setSelectedScanId(v.scanId)}
+              >
+                <div className={csn(style.icon, "step-icon")}>
+                  {match(v.type)
+                    .with("LeftFemur", () => <LeftFemurIcon />)
+                    .with("RightFemur", () => <RightFemurIcon />)
+                    .with("LateralSpine", () => <LateralSpineIcon />)
+                    .with("FullBody", () => <FullBodyIcon />)
+                    .with("SmallAnimal", () => <SmallAnimalIcon />)
+                    .with("LeftForearm", () => <ForearmIcon />)
+                    .with("RightForearm", () => <ForearmIcon />)
+                    .with("LeftHand", () => <HandIcon />)
+                    .with("RightHand", () => <RightHandIcon />)
+                    .with("LeftOrthopedicHip", () => <OrthopedicHipIcon />)
+                    .with("RightOrthopedicHip", () => (
+                      <RightOrthopedicHipIcon />
+                    ))
+                    .with("LeftOrthopedicKnee", () => <OrthopedicKneeIcon />)
+                    .with("RightOrthopedicKnee", () => (
+                      <RightOrthopedicKneeIcon />
+                    ))
+                    .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
+                    .with("AtypicalFemurFracture", () => (
+                      <AtypicalFemurFractureIcon />
+                    ))
+                    .with("LeftFemurOrthostaticSpine", () => <LeftFemurIcon />)
+                    .otherwise(() => (
+                      <LeftFemurIcon />
+                    ))}
                 </div>
-                <div className={csn(style.desc, "item")}>
-                  <ScanIcon />
-                  扫描
+                <div className={csn(style.title, style.line, "flex a-center")}>
+                  <div className={style.titleDesc}>{v.title}</div>
+                  {pipe(
+                    allScanStatus,
+                    D.get(v.scanId),
+                    O.map((status) =>
+                      match(status)
+                        .with("succeed", "failed", () => <SuccessIcon />)
+                        .otherwise(() => <PendingIcon />),
+                    ),
+                    O.getWithDefault(<PendingIcon />),
+                  )}
+                </div>
+                <div className={csn(style.children, "children")}>
+                  <div className={csn(style.desc, "item")}>
+                    <PositionIcon />
+                    定位
+                  </div>
+                  <div className={csn(style.desc, "item")}>
+                    <ScanIcon />
+                    扫描
+                  </div>
                 </div>
               </div>
-            </div>
+              <div
+                className={csn(
+                  style.item,
+                  "step-item",
+                  selectedScanId === v.scanId ? style.active : "",
+                  selectedScanId === v.scanId ? "active" : "",
+                )}
+                key={i}
+                onClick={() => setSelectedScanId(v.scanId)}
+              >
+                <div className={csn(style.icon, "step-icon")}>
+                  {match(v.type)
+                    .with("LeftFemur", () => <LeftFemurIcon />)
+                    .with("RightFemur", () => <RightFemurIcon />)
+                    .with("LateralSpine", () => <LateralSpineIcon />)
+                    .with("FullBody", () => <FullBodyIcon />)
+                    .with("SmallAnimal", () => <SmallAnimalIcon />)
+                    .with("LeftForearm", () => <ForearmIcon />)
+                    .with("RightForearm", () => <ForearmIcon />)
+                    .with("LeftHand", () => <HandIcon />)
+                    .with("RightHand", () => <RightHandIcon />)
+                    .with("LeftOrthopedicHip", () => <OrthopedicHipIcon />)
+                    .with("RightOrthopedicHip", () => (
+                      <RightOrthopedicHipIcon />
+                    ))
+                    .with("LeftOrthopedicKnee", () => <OrthopedicKneeIcon />)
+                    .with("RightOrthopedicKnee", () => (
+                      <RightOrthopedicKneeIcon />
+                    ))
+                    .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
+                    .with("AtypicalFemurFracture", () => (
+                      <AtypicalFemurFractureIcon />
+                    ))
+                    .with("LeftFemurOrthostaticSpine", () => <LeftFemurIcon />)
+                    .otherwise(() => (
+                      <LeftFemurIcon />
+                    ))}
+                </div>
+                <div className={csn(style.title, style.line, "flex a-center")}>
+                  <div className={style.titleDesc}>{v.title}</div>
+                  {pipe(
+                    allScanStatus,
+                    D.get(v.scanId),
+                    O.map((status) =>
+                      match(status)
+                        .with("succeed", "failed", () => <SuccessIcon />)
+                        .otherwise(() => <PendingIcon />),
+                    ),
+                    O.getWithDefault(<PendingIcon />),
+                  )}
+                </div>
+                <div className={csn(style.children, "children")}>
+                  <div className={csn(style.desc, "item")}>
+                    <PositionIcon />
+                    定位
+                  </div>
+                  <div className={csn(style.desc, "item")}>
+                    <ScanIcon />
+                    扫描
+                  </div>
+                </div>
+              </div>
+            </>
           )
         })}
         {scanItems.length === 0 ? (
