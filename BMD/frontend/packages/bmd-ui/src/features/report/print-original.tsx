@@ -68,7 +68,8 @@ export const PrintOriginal: FC<{
             "LeftFemur",
             "RightFemur",
             "OrthostaticSpine",
-            "Forearm",
+            "LeftForearm",
+            "RightForearm",
             () => <AllReport params={params} />,
           )
           .with("FullBody", () => <FullReport params={params} />)
@@ -192,7 +193,16 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
   }, [reportResult, currentScanId])
 
   const isShowBmc = match(type)
-    .with("Hand", "OrthopedicKnee", "OrthopedicHip", "LateralSpine", () => true)
+    .with(
+      "LeftHand",
+      "RightHand",
+      "LeftOrthopedicKnee",
+      "RightOrthopedicKnee",
+      "LeftOrthopedicHip",
+      "RightOrthopedicHip",
+      "LateralSpine",
+      () => true,
+    )
     .otherwise(() => false)
   return (
     <div className={style.table}>
@@ -350,7 +360,13 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
           })}
         </div>
       </div>
-      <div className={type === "Forearm" ? style.tip : "hidden"}>
+      <div
+        className={
+          type === "LeftForearm" || type === "RightForearm"
+            ? style.tip
+            : "hidden"
+        }
+      >
         <div className={style.tipTitle}>ISCD诊断标准</div>
         <div className={style.list}>
           <div>

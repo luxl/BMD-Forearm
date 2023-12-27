@@ -28,9 +28,12 @@ export const ReportModeHasTZ: FC<{}> = () => {
                 className={csn(
                   match(v.scan)
                     .with(
-                      "Hand",
-                      "OrthopedicKnee",
-                      "OrthopedicHip",
+                      "LeftHand",
+                      "RightHand",
+                      "LeftOrthopedicKnee",
+                      "RightOrthopedicKnee",
+                      "LeftOrthopedicHip",
+                      "RightOrthopedicHip",
                       "LateralSpine",
                       () => true,
                     )

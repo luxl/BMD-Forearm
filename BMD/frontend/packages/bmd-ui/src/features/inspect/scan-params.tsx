@@ -126,7 +126,7 @@ export const ScanParams: FC<{}> = () => {
       ),
       O.toUndefined,
     )
-  }, [scanModes])
+  }, [scanModes, selectedScanId])
 
   return (
     <div className={style.main}>

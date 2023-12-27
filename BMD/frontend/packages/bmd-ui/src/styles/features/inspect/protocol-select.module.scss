@@ -31,7 +31,6 @@
         opacity: 0;
         transition: all 0.2s linear;
         text-align: center;
-        z-index: 1;
       }
       &:hover {
         .desc {
@@ -55,6 +54,12 @@
         top: 1rem;
         width: 11.2rem;
       }
+      &.lateralSpine {
+        .desc {
+          top: -16px;
+          left: 16rem;
+        }
+      }
     }
   }
   .right {
@@ -66,6 +71,28 @@
       }
       .lateralSpineOrthostaticSpineImg {
         width: 16.5rem;
+      }
+      &.biFemur {
+        .desc {
+          top: -1.6rem;
+        }
+      }
+      &.orthopedicHip {
+        width: 7rem;
+      }
+      &.leftOrthopedicHip {
+        margin-right: 7.8rem;
+        .desc {
+          right: 7.8rem;
+        }
+      }
+      &.rightOrthopedicHip {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        .desc {
+          right: 15.6rem;
+        }
       }
     }
   }
@@ -91,10 +118,8 @@
         opacity: 0;
         transition: all 0.2s linear;
         text-align: center;
-        z-index: 1;
       }
       &:hover {
-        z-index: 10;
         .desc {
           opacity: 1;
         }
@@ -107,6 +132,7 @@
           opacity: 1;
         }
       }
+
       &.orthostaticSpine {
         top: 23.9rem;
         left: 17.2rem;
@@ -118,9 +144,19 @@
           width: 11.2rem;
         }
       }
-      &.hand {
-        top: 33.3rem;
+      &.leftHand {
+        top: 34rem;
         left: 4.8rem;
+        width: 6rem;
+        height: 9rem;
+        .desc {
+          top: 10.4rem;
+          width: 6.4rem;
+        }
+      }
+      &.rightHand {
+        top: 34rem;
+        left: 27.8rem;
         width: 6rem;
         height: 9rem;
         .desc {
@@ -150,32 +186,59 @@
           width: 11.2rem;
         }
       }
-      &.forearm {
-        top: 29.3rem;
-        left: 28.6rem;
+      &.leftForearm {
+        top: 27.3rem;
+        left: 5.2rem;
         width: 6rem;
-        height: 14.6rem;
+        height: 4.8rem;
         .desc {
-          top: 15.4rem;
-          left: -1.2rem;
+          top: -5.6rem;
+          left: -1.5rem;
           width: 8rem;
         }
       }
-      &.orthopedicKnee {
+      &.rightForearm {
+        top: 27.3rem;
+        left: 27.2rem;
+        width: 6rem;
+        height: 4.8rem;
+        .desc {
+          top: -5.6rem;
+          left: -0.8rem;
+          width: 8rem;
+        }
+      }
+      &.leftOrthopedicKnee {
         top: 47rem;
-        left: 9.9rem;
-        width: 18.8rem;
+        left: 13.9rem;
+        width: 4.4rem;
         height: 7.5rem;
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        padding: 0 5.3rem;
+        justify-content: center;
         .img {
           opacity: 0.45;
         }
         .desc {
           top: 8.4rem;
-          left: 6.4rem;
+          left: -3.6rem;
+          width: 8rem;
+        }
+      }
+      &.rightOrthopedicKnee {
+        top: 47rem;
+        left: 20.3rem;
+        width: 4.4rem;
+        height: 7.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        .img {
+          opacity: 0.45;
+        }
+        .desc {
+          top: 8.4rem;
+          left: -0.2rem;
           width: 8rem;
         }
       }
@@ -184,9 +247,20 @@
   .left,
   .right,
   .center {
+    position: relative;
     .disabled {
       background: rgba(198, 198, 198, 0.85);
       cursor: not-allowed;
+    }
+    .item {
+      &.active {
+        z-index: 1;
+      }
+      &:hover {
+        .desc {
+          z-index: 10;
+        }
+      }
     }
   }
 }

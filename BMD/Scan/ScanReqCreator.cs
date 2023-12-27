@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Concurrent;
 using BMD.DeviceControl;
 using BMDControlClient;
+using DataModel.Types.Scan;
 
 namespace BMD.Scan;
 
@@ -17,7 +18,7 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl)
     // used to cache the start position of scan, it will be updated when scan start, all length unit is mm.
     private readonly ConcurrentDictionary<Guid, Position> _scanStartPositions = new();
     
-    public IList<RowScanPosition> GenerateRowScanPositions(Position startPos, Guid scanId, string scanType, double length, 
+    public IList<RowScanPosition> GenerateRowScanPositions(Position startPos, Guid scanId, ScanType scanType, double length, 
         double width, double xSpeed, double ySpeed)
     {
         // insert startPos if not exist in cache(which means it is the first scan of this scan id)
@@ -76,16 +77,16 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl)
         _scanStartPositions.Remove(scanId, out _);
     }
 
-    private int GetYScanDirection(string scanType)
+    private int GetYScanDirection(ScanType scanType)
     {
         return scanType switch
         {   
-            "FullBody" or "SmallAnimal" or "LeftForearm" or "LeftHand" => -1,
+            ScanType.FullBody or ScanType.SmallAnimal or ScanType.LeftForearm or ScanType.LeftHand => -1,
             _ => 1,
         };
     }
 
-    private int GetPreScanGap(string scanType)
+    private int GetPreScanGap(ScanType scanType)
     {
         // 80mm
         return 20;
