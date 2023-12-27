@@ -3,7 +3,7 @@ import { RESET, atomWithReset } from "jotai/utils"
 import { atom } from "jotai/vanilla"
 import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
 import { match, P } from "ts-pattern"
-import { ScanItem } from "@schema/protocol/scan-schema.ts"
+import { ScanItem, TableMovingState } from "@schema/protocol/scan-schema.ts"
 import { CameraState } from "@features/image/common"
 import { ImageState } from "@features/image/base.ts"
 import { z } from "zod"
@@ -74,8 +74,8 @@ export const ProtocolTemplateIdMap: Record<ProtocolType, string> = {
 
 export type ScanStatus =
   | "waiting-locating"
-  | "locating"
-  | "locating-failed"
+  // | "locating"
+  // | "locating-failed"
   | "waiting-scanning"
   | "relocating"
   | "scanning"
@@ -84,6 +84,10 @@ export type ScanStatus =
   | "stopping"
   | "succeed"
   | "failed"
+
+export const BedArmMovingStatusAtom = atomWithReset<TableMovingState>(
+  "waiting-auto-position",
+)
 
 export const SelectedScanIdAtom = atomWithReset("")
 
@@ -211,6 +215,7 @@ export const resetScanAtom = atom(null, (get, set) => {
   set(ScanStatusAtom, RESET)
   set(ProtocolDetailsAtom, RESET)
   set(ImageDataAtom, RESET)
+  set(BedArmMovingStatusAtom, RESET)
 })
 
 export type ImageData = Record<

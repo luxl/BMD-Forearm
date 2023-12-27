@@ -308,20 +308,20 @@ public class ReconExecutor(
         var scanType = Enum.Parse<ScanType>(scanContext.ScanParam.ScanType);
         return scanType switch
         {
-            ScanType.Kid or ScanType.FullBody or ScanType.SmallAnimal or ScanType.LeftForearm or ScanType.RightForearm => new ReconImage
+            ScanType.Kid or ScanType.FullBody or ScanType.SmallAnimal or ScanType.LeftForearm or ScanType.RightForearm or ScanType.RightHand=> new ReconImage
             {
                 ImageMeta = meta,
                 ImageData = imageData,
             },
-            _ => FlipImage(new ReconImage
+            _ => VerticalFlipImage(HorizonFlipImage(new ReconImage
             {
                 ImageMeta = meta,
                 ImageData = imageData,
-            })
+            }))
         };
     }
 
-    private ReconImage FlipImage(ReconImage originImage)
+    private ReconImage VerticalFlipImage(ReconImage originImage)
     {
         var originData = originImage.ImageData;
         var rowNum = originImage.ImageMeta.Shape.Z;
@@ -335,6 +335,26 @@ public class ReconExecutor(
             for (int j = 0; j < colNum; j++)
             {
                 (flipped[i, j], flipped[rowNum - 1 - i, j]) = (flipped[rowNum - 1 - i, j], flipped[i, j]);
+            }
+        }
+        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(short));
+        return originImage;
+    }
+
+    private ReconImage HorizonFlipImage(ReconImage originImage)
+    {
+        var originData = originImage.ImageData;
+        var rowNum = originImage.ImageMeta.Shape.Z;
+        var colNum = originImage.ImageMeta.Shape.X;
+        
+        var flipped = new ushort[rowNum, colNum];
+        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(short));
+
+        for (int i = 0; i <  colNum/2; i++)
+        {
+            for (int j = 0; j < rowNum; j++)
+            {
+                (flipped[j, i], flipped[j, colNum - 1 - i]) = (flipped[j, colNum - 1 - i], flipped[j, i]);
             }
         }
         Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(short));
@@ -373,7 +393,7 @@ public class ReconExecutor(
             M44 = 1
         };
 
-        affine.M11 = -innerMeta.Shape.X * innerMeta.PixelSize.X;
+        affine.M11 = innerMeta.Shape.X * innerMeta.PixelSize.X;
         affine.M22 = 1;
         affine.M33 = innerMeta.Shape.Y * innerMeta.PixelSize.Y;
 

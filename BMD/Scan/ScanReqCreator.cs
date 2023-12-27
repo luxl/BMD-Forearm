@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Concurrent;
 using BMD.DeviceControl;
+using BMD.Recon;
 using BMDControlClient;
 using DataModel.Types.Scan;
 
@@ -13,7 +14,7 @@ public record PositionDelta
     public double DeltaX { get; init; }
     public double DeltaY { get; init; }
 }
-public class ScanReqCreator(FullBodyDeviceControl deviceControl)
+public class ScanReqCreator(FullBodyDeviceControl deviceControl, ILogger<ScanReqCreator> logger, IReconExecutor reconExecutor)
 {
     // used to cache the start position of scan, it will be updated when scan start, all length unit is mm.
     private readonly ConcurrentDictionary<Guid, Position> _scanStartPositions = new();
@@ -26,6 +27,12 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl)
         {
             _scanStartPositions.TryAdd(scanId, startPos);
         }
+
+        var isSimulator = reconExecutor switch
+        {
+            FakeImageReconExecutor => true,
+            _ => false
+        };
 
         var scanDirection = GetYScanDirection(scanType);
         var pos = _scanStartPositions[scanId];
@@ -46,9 +53,23 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl)
                 _ => -1
             };
 
+            // todo: can not scan more than we can
             var xStartPos = rowMiddleX + width / 2.0 * sign;
+            if (!isSimulator && xStartPos is < 0 or > 650)
+            {
+                throw new Exception("X扫描范围超出限制");
+            }
             var xEndPos = rowMiddleX + width / 2.0 * (-sign);
+            if (!isSimulator && xEndPos is < 0 or > 650)
+            {
+                throw new Exception("X扫描范围超出限制");
+            }
             var yPos = rowMiddleY;
+            if (!isSimulator && yPos is < 0 or > 1950)
+            {
+                logger.LogWarning("scan plan length is more than we can do, won't create it");
+                break;
+            }
             rowScanPositions.Add(new RowScanPosition
             {
                 XStartPos = xStartPos,

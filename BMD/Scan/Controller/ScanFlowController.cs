@@ -128,6 +128,6 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
     [HttpPost("{scanId:guid}/table/reset")]
     public async Task ResetTable(Guid scanId)
     {
-        
+        await scanControlService.ResetTable(scanId);
     }
 }

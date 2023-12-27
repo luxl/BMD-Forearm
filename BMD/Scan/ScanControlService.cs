@@ -21,6 +21,7 @@ public class ScanControlService : IScanFlow
     private readonly ILogger<ScanControlService> _logger;
     private readonly IServiceProvider _serviceProvider;
     private readonly BehaviorSubject<BmdScanState> _scanState = new(new WaitingStartScanState());
+    private readonly BehaviorSubject<TableMovingState> _tableMovingState = new(new WaitingAutoPositionState());
     private readonly IObservable<(List<RawImageData>, ((Guid, RowScanFinished), StartScanReq))> _oneRowRawData;
 
     private readonly Subject<((Guid, Guid), StartScanReq)> _startScanEvents = new();
@@ -45,6 +46,7 @@ public class ScanControlService : IScanFlow
             _scanState.OnNext(s);
             _logger.LogInformation("current scan state is {ScanState}", s);
         });
+        _TableMovingStateStream().Subscribe(s => _tableMovingState.OnNext(s));
     }
 
     private async Task UpsertScanProcess(BmdDb db, Guid scanId, double startPosition, CancellationToken token)
@@ -108,15 +110,16 @@ public class ScanControlService : IScanFlow
     {
         var (xPos, yPos) = scanType switch
         {
-            "OrthostaticSpine" or "LateralSpine" => (340, 1220),
-            "FullBody" or "SmallAnimal" or "Kid" => (620, 1850),
+            "OrthostaticSpine" or "LateralSpine" => (330, 1220),
+            "FullBody" or "SmallAnimal" or "Kid" => (330, 1370),
+            // "FullBody" or "SmallAnimal" or "Kid" => (620, 1850),
+
             "LeftFemur" => (250, 950),
             "RightFemur" => (450, 950),
             "LeftForearm" or "Forearm" => (100, 1075),
             "RightForearm" => (100, 1060),
-            "LeftHand" or "Hand" => (100, 1045),
-            "RightHand" => (200, 1035),
-            // "RightHand" => (340, 1320),
+            "LeftHand" or "Hand" => (130, 1035),
+            "RightHand" => (130, 1035),
             "LeftOrthopedicKnee" or "OrthopedicKnee" => (250, 650),
             "RightOrthopedicKnee" => (450, 650),
             "LeftOrthopedicHip" or "OrthopedicHip" => (250, 950),
@@ -285,50 +288,7 @@ public class ScanControlService : IScanFlow
                 .Publish()
                 .RefCount();
 
-        var resetTable = _resetEvents.Select(p =>
-        {
-            return Observable.FromAsync(async () =>
-                {
-                    _logger.LogInformation("begin resetting...");
-                    var xRespTask = _deviceControl.MoveScanArmAndWait(0);
-                    var yRespTask = _deviceControl.MoveScanTableAndWait(0);
-                    var resps = await Task.WhenAll(xRespTask, yRespTask);
-                    if (!resps[0].IsSucceed())
-                    {
-                        throw new Exception($"move x to pos failed with code {resps[0].Code}");
-                    }
 
-                    if (!resps[1].IsSucceed())
-                    {
-                        throw new Exception($"move y to pos failed with code {resps[1].Code}");
-                    }
-
-                    return new ResetDoneState() as BmdScanState;
-                }).StartWith(new ResettingState())
-                .Catch((Exception e) =>
-                {
-                    _logger.LogError("reset table failed: {}", e.Message);
-                    return Observable.Return(new ResetFailedState());
-                });
-        }).Switch().Publish().RefCount();
-
-        var autoPosition = _autoPosEvents.Select(p =>
-        {
-            var s = Observable.FromAsync(async () =>
-                {
-                    Console.WriteLine("准备自动定位...");
-                    await _AutoPrepareXYPosition(p.Item1, p.Item2);
-                    Console.WriteLine("自动定位完成");
-                    return new WaitingStartScanState() as BmdScanState;
-                })
-                .StartWith(new AutoPositioningState())
-                .Catch((Exception e) =>
-                {
-                    _logger.LogError("auto position failed: {Message}", e.Message);
-                    return Observable.Return(new AutoPositionFailed());
-                });
-            return s;
-        }).Switch().Publish().RefCount();
 
         // when scan exception happened, we need to stop the scan
         var start =
@@ -458,13 +418,73 @@ public class ScanControlService : IScanFlow
         var x =
             start
                 .Switch();
-        return autoPosition.Merge(x).Merge(resetTable).StartWith(new WaitingAutoPositionState());
+        return x.StartWith(new WaitingLocatingState());
     }
 
     public IObservable<BmdScanState> ScanStateStream()
     {
         return _scanState;
     }
-    
-    
+
+    public IObservable<TableMovingState> TableMovingStateStream()
+    {
+        return _tableMovingState;
+    }
+
+    private IObservable<TableMovingState> _TableMovingStateStream()
+    {
+        var resetTable = _resetEvents.Select(p =>
+        {
+            return Observable.FromAsync(async () =>
+                {
+                    _logger.LogInformation("begin resetting...");
+                    var xRespTask = _deviceControl.MoveScanArmAndWait(0);
+                    var yRespTask = _deviceControl.MoveScanTableAndWait(0);
+                    var resps = await Task.WhenAll(xRespTask, yRespTask);
+                    if (!resps[0].IsSucceed())
+                    {
+                        throw new Exception($"move x to pos failed with code {resps[0].Code}");
+                    }
+
+                    if (!resps[1].IsSucceed())
+                    {
+                        throw new Exception($"move y to pos failed with code {resps[1].Code}");
+                    }
+
+                    return new ResetDoneState{ScanId = p} as TableMovingState;
+                }).StartWith(new ResettingState{ScanId = p})
+                .GroupBy(p => p.ScanId)
+                .Switch()
+                .Catch((Exception e) =>
+                {
+                    _logger.LogError("reset table failed: {}", e.Message);
+                    return Observable.Return(new ResetFailedState{ScanId = p});
+                });
+        }).Switch().Publish().RefCount();
+
+        var autoPosition = _autoPosEvents.Select(p =>
+        {
+            var (scanId, scanType) = p;
+            var s = Observable.FromAsync(async () =>
+                {
+                    Console.WriteLine("准备自动定位...");
+                    await _AutoPrepareXYPosition(p.Item1, p.Item2);
+                    Console.WriteLine("自动定位完成");
+                    return new AutoPositionDoneState{ScanId = scanId} as TableMovingState;
+                })
+                .StartWith(new AutoPositioningState
+                {
+                    ScanId = scanId
+                })
+                .GroupBy(p => p.ScanId)
+                .Switch()
+                .Catch((Exception e) =>
+                {
+                    _logger.LogError("auto position failed: {Message}", e.Message);
+                    return Observable.Return(new AutoPositionFailed{ScanId = scanId});
+                });
+            return s;
+        }).Switch().Publish().RefCount();
+        return resetTable.Merge(autoPosition).StartWith(new WaitingAutoPositionState());
+    }
 }

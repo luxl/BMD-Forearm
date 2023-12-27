@@ -151,9 +151,7 @@ export const ScanResultSchema = z.object({
 export const ServerScanStateSchema = z.object({
   ScanId: z.string().uuid(),
   State: z.enum([
-    "waiting-auto-position",
-    "auto-positioning",
-    "auto-position-failed",
+    "waiting-locating",
     "waiting-start-scan",
     "starting",
     "start-failed",
@@ -164,3 +162,20 @@ export const ServerScanStateSchema = z.object({
     "failed",
   ]),
 })
+
+const TableMovingStateSchema = z.enum([
+  "waiting-auto-position",
+  "auto-positioning",
+  "auto-position-done",
+  "auto-position-failed",
+  "resetting",
+  "reset-done",
+  "reset-failed",
+])
+
+export const ServerTableMovingStateSchema = z.object({
+  ScanId: z.string(),
+  State: TableMovingStateSchema,
+})
+
+export type TableMovingState = z.infer<typeof TableMovingStateSchema>

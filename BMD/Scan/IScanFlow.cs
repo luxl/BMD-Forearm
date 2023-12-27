@@ -2,21 +2,17 @@ using BMDControlClient;
 
 namespace BMD.Scan;
 
-public enum CurrentScanState
-{
-    Idle,
-    // Preparing,
-    Scanning,
-    Paused,
-    Resuming,
-    Stopping
-}
-
-public record ScanState
+public record TableMovingState
 {
     public Guid ScanId { get; init; }
-    public CurrentScanState CurrentScanState { get; init; }
-}
+};
+public record WaitingAutoPositionState: TableMovingState;
+public record AutoPositioningState : TableMovingState;
+public record AutoPositionDoneState : TableMovingState;
+public record AutoPositionFailed : TableMovingState;
+public record ResettingState : TableMovingState;
+public record ResetDoneState : TableMovingState;
+public record ResetFailedState : TableMovingState;
 
 public record BmdScanState
 {
@@ -26,8 +22,8 @@ public record BmdScanState
     public bool IsBusy()
     {
         return this switch
-        {
-            ResetDoneState or ResetFailedState or WaitingAutoPositionState or WaitingStartScanState or StartingState or 
+        { 
+            WaitingLocatingState or WaitingStartScanState or StartingState or 
                 StartFailed or ScanSucceedState or ScanFailedState => false,
             _ => true
         };
@@ -52,12 +48,8 @@ public record BmdScanState
     }
 }
 
-public record WaitingAutoPositionState: BmdScanState;
 
-public record AutoPositioningState : BmdScanState;
-
-public record AutoPositionFailed : BmdScanState;
-
+public record WaitingLocatingState: BmdScanState;
 public record WaitingStartScanState : BmdScanState { }
 
 public record StartingState : BmdScanState { }
@@ -78,11 +70,7 @@ public record ScanFailedState : BmdScanState
     public string? ErrMsg { get; init; }
 }
 
-public record ResettingState : BmdScanState;
 
-public record ResetDoneState : BmdScanState;
-
-public record ResetFailedState : BmdScanState;
 
 public interface IScanFlow
 {
@@ -96,4 +84,5 @@ public interface IScanFlow
     public IObservable<RowScanFinished> RowScanFinishedEvents();
     public IObservable<ScanResult> ScanResultEvents();
     public IObservable<BmdScanState> ScanStateStream();
+    public IObservable<TableMovingState> TableMovingStateStream();
 }
