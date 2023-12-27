@@ -547,7 +547,7 @@ namespace Database.Migrations._0._0._0._0
                 {
                     Forearm(LeftOrRight.Left,
                         Guid.Parse("8236debb-6fd1-42b2-aefd-1b7cbb35aea9"),
-                         Guid.Parse("3aef967b-5a86-405c-bc6a-1ca7016ddbe5")
+                        Guid.Parse("3aef967b-5a86-405c-bc6a-1ca7016ddbe5")
                         ),
                     Forearm(LeftOrRight.Right,
                         Guid.Parse("68834b32-8f66-499c-a1f6-cca284b8522f"),
