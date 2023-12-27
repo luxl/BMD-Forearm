@@ -16,6 +16,7 @@ namespace Database.Migrations._0._0._0._0
             Insert
                 .IntoTable("displayable_protocol_template")
                 .InSchema("protocol")
+                .Row(new { id = "e1b55f84-3573-4741-92e4-5323b49fe08f" })
                 .Row(new { id = "e22efe2d-e259-4c29-8997-16a6658ac2cb" })
                 .Row(new { id = "b2263322-0177-44d4-951e-6607d30b96ba" })
                 .Row(new { id = "d06f12c9-8a78-400b-b1e4-846cc00542a3" })
