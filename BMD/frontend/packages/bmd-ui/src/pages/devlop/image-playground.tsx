@@ -5,6 +5,7 @@ import { Cloudy } from "./shader/cloudy"
 import { pluckFirst, useObservable, useObservableState } from "observable-hooks"
 import { EMPTY, Observable, fromEvent, map, switchMap } from "rxjs"
 import { vec2 } from "gl-matrix"
+import { FxaaDemo } from "./shader/fxaa"
 
 const GLInit = (gl: WebGL2RenderingContext) => {
   gl.enable(gl.SCISSOR_TEST)
@@ -21,20 +22,27 @@ const GLInit = (gl: WebGL2RenderingContext) => {
 export const ImagePlayground: FC<{}> = ({}) => {
   const [gl, setCanvas] = useWebGL2RenderingContext(GLInit)
   const ref = useRef<HTMLDivElement>(null)
-  const cloudyDraw = useMemo(() => (gl ? new Cloudy(gl) : null), [])
+  const cloudyDraw = useMemo(() => (gl ? new Cloudy(gl) : null), [gl])
+  // const fxaaDraw = useMemo(() => (gl ? new FxaaDemo(gl) : null), [gl])
   const mouseMove$ = useObservable(
     (input$) =>
       input$.pipe(
-        switchMap((i) =>
-          i[0]
-            ? (fromEvent(i[0], "mousemove") as Observable<MouseEvent>)
+        pluckFirst,
+        switchMap((el) =>
+          el.current
+            ? (fromEvent(
+                el.current as HTMLDivElement,
+                "mousemove",
+              ) as Observable<MouseEvent>)
             : EMPTY,
         ),
       ),
-    [ref?.current],
+    [ref],
   )
 
   const move = useObservableState(mouseMove$)
+  const [time, setTime] = useState(0)
+  const [isOn, setIsOn] = useState(false)
   useEffect(() => {
     console.log(move?.clientX)
   }, [move])
@@ -49,51 +57,49 @@ export const ImagePlayground: FC<{}> = ({}) => {
   }, [gl])
 
   useEffect(() => {
-    //     cloudyDraw?.draw()
-
-    //     let requestId: number | undefined = undefined
-    //     function requestFrame() {
-    //       if (!requestId) {
-    //         requestId = requestAnimationFrame(render)
-    //       }
-    //     }
-    //     function cancelFrame() {
-    //       if (requestId) {
-    //         cancelAnimationFrame(requestId)
-    //         requestId = undefined
-    //       }
-    //     }
-
     let f: number | null = null
-    let time = 0
     const loop = () => {
       clear()
-      time = time + 0.016
-      console.log("time", cloudyDraw)
+      setTime((t) => t + 0.016)
       const a = move
         ? vec2.fromValues(move.clientX, move.clientY)
         : vec2.fromValues(100, 100)
 
       cloudyDraw?.draw(a, time)
+      // fxaaDraw?.draw(a, time)
+
       f = requestAnimationFrame(loop)
     }
-    f = requestAnimationFrame(loop)
+    if (isOn) {
+      f = requestAnimationFrame(loop)
+    }
+
     return () => {
       if (f) {
         cancelAnimationFrame(f)
       }
     }
-  }, [cloudyDraw, gl])
+  }, [cloudyDraw, gl, move, time, isOn])
 
   return (
     <LayeredCanvas setCanvas={setCanvas}>
-      11
-      {/* <div
+      <div
         ref={ref}
-        style={{
-          height: "100%",
+        onClick={(e) => {
+          console.log("eeee")
         }}
-      ></div> */}
+        onMouseOver={(e) => {
+          setIsOn(true)
+        }}
+        onMouseLeave={(e) => {
+          setIsOn(false)
+        }}
+        style={{
+          zIndex: 1,
+          height: "100%",
+          width: "100%",
+        }}
+      ></div>
     </LayeredCanvas>
   )
 }

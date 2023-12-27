@@ -1361,18 +1361,18 @@ export const TileComponent = ({
         const value = isOnBrush
           ? brushValue(mouseEmpowerment as MouseOnBrush)
           : -1
-        // maskRegionDraw.draw(
-        //   t,
-        //   camera,
-        //   maskTexture.meta,
-        //   maskTexture.texture,
-        //   tAffine,
-        //   // vec4.fromValues(0.0, 1.0, 0, 0.2),
-        //   color,
-        //   value,
-        //   !isOnBrush,
-        //   isOnBrush,
-        // )
+        maskRegionDraw.draw(
+          t,
+          camera,
+          maskTexture.meta,
+          maskTexture.texture,
+          tAffine,
+          // vec4.fromValues(0.0, 1.0, 0, 0.2),
+          color,
+          value,
+          !isOnBrush,
+          isOnBrush,
+        )
       }
 
       if (tileEnableOptions.showFov && fovDraw && fov && tileTransform) {
@@ -1462,17 +1462,17 @@ export const TileComponent = ({
               world2ToWorld3,
               // world2Clip,
             )
-            // LinesDraw.draw(mode)(
-            //   t,
-            //   camera,
-            //   vertices,
-            //   indices,
-            //   m.color
-            //     ? m.color
-            //     : isHighlight
-            //       ? vec4.fromValues(149, 222, 100, 1)
-            //       : color,
-            // )
+            LinesDraw.draw(mode)(
+              t,
+              camera,
+              vertices,
+              indices,
+              m.color
+                ? m.color
+                : isHighlight
+                  ? vec4.fromValues(149, 222, 100, 1)
+                  : color,
+            )
           })
         })
       }
