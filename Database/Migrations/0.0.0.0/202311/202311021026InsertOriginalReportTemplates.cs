@@ -65,6 +65,7 @@ namespace Database.Migrations._0._0._0._0._202311
             "c0538e67-bfde-429b-8e43-53c89c642fb8",
             "a97dc6bb-6375-48e7-841e-cc02d3413530",
             "ac6db2ad-c2e7-400c-bcb0-17b59af553cd",
+            "2eb16b5f-3bc7-4af6-b238-b9f75e45db01"
         }).Select(Guid.Parse);
 
         public override void Up()
