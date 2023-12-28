@@ -1258,7 +1258,9 @@ export const TileComponent = ({
     }
   }, [interestStateHistory?.value?.roiTools])
 
-  const tileWindowLevel = useAtomValue(ViewWindowWindowLevenAtom)
+  const [tileWindowLevel, setTileWindowLevel] = useAtom(
+    ViewWindowWindowLevenAtom,
+  )
 
   const Imagewindow = useMemo(() => {
     const currentTileWindow = pipe(
