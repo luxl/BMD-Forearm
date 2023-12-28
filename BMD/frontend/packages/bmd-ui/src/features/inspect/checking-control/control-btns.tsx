@@ -16,6 +16,7 @@ import {
   SelectedScanIdAtom,
   getProtocolDetailFromResult,
   ImageDataAtom,
+  BedArmMovingStatusAtom,
 } from "@atoms/study/protocol-scan-atom"
 import { A, AR, D, O, pipe, R } from "@mobily/ts-belt"
 import style from "@styles/features/inspect/check-control.module.scss"
@@ -29,26 +30,31 @@ import { ServerScanStateSchema } from "@schema/protocol/scan-schema.ts"
 import { distinctUntilChanged } from "rxjs"
 import { deepEqual } from "fast-equals"
 import * as uuid from "uuid"
+import { usePrevious } from "ahooks"
 
 const PreScanGroup: FC = () => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
   const [currentScanStatus] = useAtom(CurrentScanStatusAtom)
-  const [isRequestStatus, setRequestStatus] = useState(false)
+  // const [isRequestStatus, setRequestStatus] = useState(false)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
   const [images, setImages] = useAtom(ImageDataAtom)
 
-  useEffect(() => {
-    setRequestStatus(
-      match(currentScanStatus)
-        .with(P.union("locating", "waiting-locating"), () => true)
-        .otherwise(() => false),
-    )
-  }, [currentScanStatus])
+  // useEffect(() => {
+  //   setRequestStatus(
+  //     match(currentScanStatus)
+  //       .with(P.union("locating", "waiting-locating"), () => true)
+  //       .otherwise(() => false),
+  //   )
+  // }, [currentScanStatus])
+
+  const isStartScanDisabled = match(currentScanStatus)
+    .with("waiting-locating", "scanning", "paused", () => true)
+    .otherwise(() => false)
 
   return (
     <>
       <Button
-        disabled={isRequestStatus}
+        disabled={isStartScanDisabled}
         className={csn(style.btn, style.primary)}
         type="primary"
         size="large"
@@ -57,7 +63,6 @@ const PreScanGroup: FC = () => {
           setImages((prev) => {
             return pipe(prev, D.deleteKey(currentScanId))
           })
-          setRequestStatus(true)
           const scan = pipe(
             getProtocolDetailFromResult(protocolDetails),
             O.flatMap((p) =>
@@ -113,7 +118,6 @@ const PreScanGroup: FC = () => {
             if (R.isError(x)) {
               message.error("开始扫描失败")
             }
-            setRequestStatus(false)
           } else {
             message.error("扫描模式为空")
           }
@@ -213,10 +217,16 @@ const ScanPausedGroup: FC = () => {
 
 const ScanFinishedGroup: FC = () => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
-  const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const [currentScanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
   const setSelectedScanId = useSetAtom(SelectedScanIdAtom)
   const allScanStatus = useAtomValue(ScanStatusAtom)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
+  const tableState = useAtomValue(BedArmMovingStatusAtom)
+
+  const isDisabled = match([currentScanStatus, tableState])
+    .with(["scanning", P.any], () => true)
+    .with([P.any, P.union("auto-positioning", "resetting")], () => true)
+    .otherwise(() => false)
 
   const nextScanId = useMemo(() => {
     return pipe(
@@ -242,6 +252,7 @@ const ScanFinishedGroup: FC = () => {
     <>
       <Button
         className={csn(style.btn, style.default)}
+        disabled={isDisabled}
         type="default"
         size="large"
         icon={<ControlPositionIcon />}
@@ -251,7 +262,12 @@ const ScanFinishedGroup: FC = () => {
           //   return pipe(prev, D.deleteKey(currentScanId))
           // })
           // setScanStatus("locating")
-          setScanStatus("relocating")
+          await scanFlowApiClient
+            .scanFlowStop(undefined, { params: { scanId: currentScanId } })
+            .then(() => setScanStatus("relocating"))
+            .catch((err) => {
+              message.error("重新定位错误")
+            })
         }}
       >
         重新定位
@@ -294,12 +310,15 @@ export const ControlBtns: FC<{}> = () => {
           if (currentScanId === v.ScanId || v.ScanId === uuid.NIL) {
             // console.log("server scan state", v.State)
             match(v.State)
-              .with("waiting-auto-position", () =>
+              // .with("waiting-auto-position", () =>
+              //   setCurrentStatus("waiting-locating"),
+              // )
+              // .with("auto-positioning", () => setCurrentStatus("locating"))
+              // .with("auto-position-failed", () =>
+              //   setCurrentStatus("locating-failed"),
+              // )
+              .with("waiting-locating", () =>
                 setCurrentStatus("waiting-locating"),
-              )
-              .with("auto-positioning", () => setCurrentStatus("locating"))
-              .with("auto-position-failed", () =>
-                setCurrentStatus("locating-failed"),
               )
               .with("waiting-start-scan", "starting", "start-failed", () =>
                 setCurrentStatus("waiting-scanning"),
@@ -333,21 +352,6 @@ export const ControlBtns: FC<{}> = () => {
     console.log("++++++++****current scan status****+++++", currentScanStatus)
 
     match(currentScanStatus)
-      .with("locating", () =>
-        message.loading({
-          key: "locating",
-          content: "自动定位中，请稍候",
-          duration: 0,
-        }),
-      )
-      .with("locating-failed", () => {
-        message.destroy("locating")
-        message.error("自动定位失败")
-      })
-      .with("waiting-scanning", () => {
-        message.destroy("locating")
-        // message.success("自动定位完成")
-      })
       .with("succeed", () => message.success("扫描完成"))
       .with("failed", () => message.error("扫描失败"))
   }, [currentScanStatus])
@@ -355,14 +359,9 @@ export const ControlBtns: FC<{}> = () => {
   return (
     <div className={style.controlBtns}>
       {match(currentScanStatus)
-        .with(
-          "waiting-locating",
-          "locating",
-          "locating-failed",
-          "waiting-scanning",
-          "relocating",
-          () => <PreScanGroup />,
-        )
+        .with("waiting-locating", "waiting-scanning", "relocating", () => (
+          <PreScanGroup />
+        ))
         .with("scanning", () => <ScanningGroup />)
         .with("stopping", () => <ScanPausedGroup />)
         .with("paused", () => <ScanPausedGroup />)

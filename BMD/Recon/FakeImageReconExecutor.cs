@@ -8,6 +8,7 @@ using Microsoft.Extensions.FileProviders;
 using Parquet;
 using Storage;
 using System.Reflection;
+using DataModel.Types.Scan;
 
 namespace BMD.Recon;
 
@@ -32,10 +33,14 @@ public class FakeImageReconExecutor : IReconExecutor
     private readonly ((int, int), short[]) _spinTsiData;
     private readonly ((int, int), short[]) _fullbodyData;
     private readonly ((int, int), short[]) _fullbodyTsiData;
-    private readonly ((int, int), short[]) _forearmData;
-    private readonly ((int, int), short[]) _forearmTsiData;
-    private readonly ((int, int), short[]) _handData;
-    private readonly ((int, int), short[]) _handTsiData;
+    private readonly ((int, int), short[]) _leftForearmData;
+    private readonly ((int, int), short[]) _leftForearmTsiData;
+    private readonly ((int, int), short[]) _rightForearmData;
+    private readonly ((int, int), short[]) _rightForearmTsiData;
+    private readonly ((int, int), short[]) _leftHandData;
+    private readonly ((int, int), short[]) _leftHandTsiData;    
+    private readonly ((int, int), short[]) _rightHandData;
+    private readonly ((int, int), short[]) _rightHandTsiData;
     private readonly ((int, int), short[]) _lateralSpineData;
     private readonly ((int, int), short[]) _lateralSpineTsiData;
     private readonly ((int, int), short[]) _orthopedicKneeData;
@@ -54,20 +59,24 @@ public class FakeImageReconExecutor : IReconExecutor
         _dataSaver = dataSaver;
         _embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
         _sliceInfos = new Dictionary<string, SliceInfo>();
-        _leftFemurData = GetImage("Resources/FakeImages/left_femur.png");
-        _leftFemurTsiData = GetImage("Resources/FakeImages/left_femur_tis.png");
-        _rightFemurData = GetImage("Resources/FakeImages/femur.png");
-        _rightFemurTsiData = GetImage("Resources/FakeImages/femur_tsi.png");
-        _spinData = GetImage("Resources/FakeImages/spine.png");
-        _spinTsiData = GetImage("Resources/FakeImages/spine_tis.png");
+        _leftFemurData = GetImage("Resources/FakeImages/left_femur_fliped.png");
+        _leftFemurTsiData = GetImage("Resources/FakeImages/left_femur_tis_fliped.png");
+        _rightFemurData = GetImage("Resources/FakeImages/right_femur_fliped.png");
+        _rightFemurTsiData = GetImage("Resources/FakeImages/right_femur_tis_fliped.png");
+        _spinData = GetImage("Resources/FakeImages/spine_fliped.png");
+        _spinTsiData = GetImage("Resources/FakeImages/spine_tis_fliped.png");
         _fullbodyData = GetImage("Resources/FakeImages/fullbody.png");
         _fullbodyTsiData = GetImage("Resources/FakeImages/fullbody_tsi.png");
-        _forearmData = GetImage("Resources/FakeImages/forearm.png");
-        _forearmTsiData = GetImage("Resources/FakeImages/forearm_tsi.png");
-        _handData = GetImage("Resources/FakeImages/hand.png");
-        _handTsiData = GetImage("Resources/FakeImages/hand_tis.png");
-        _lateralSpineData = GetImage("Resources/FakeImages/lateral_spine.png");
-        _lateralSpineTsiData = GetImage("Resources/FakeImages/lateral_spine_tis.png");
+        _leftForearmData = GetImage("Resources/FakeImages/left_forearm.png");
+        _leftForearmTsiData = GetImage("Resources/FakeImages/left_forearm_tsi.png");
+        _rightForearmData = GetImage("Resources/FakeImages/right_forearm.png");
+        _rightForearmTsiData = GetImage("Resources/FakeImages/right_forearm_tsi.png");
+        _leftHandData = GetImage("Resources/FakeImages/left_hand_fliped.png");
+        _leftHandTsiData = GetImage("Resources/FakeImages/left_hand_tis_fliped.png");
+        _rightHandData = GetImage("Resources/FakeImages/right_hand_fliped.png");
+        _rightHandTsiData = GetImage("Resources/FakeImages/right_hand_tis_fliped.png");
+        _lateralSpineData = GetImage("Resources/FakeImages/lateral_spine_fliped.png");
+        _lateralSpineTsiData = GetImage("Resources/FakeImages/lateral_spine_tis_fliped.png");
         _orthopedicKneeData = GetImage("Resources/FakeImages/orthopedic_knee.png");
         _orthopedicKneeTsiData = GetImage("Resources/FakeImages/orthopedic_knee_tis.png");
         _orthopedicHipData = GetImage("Resources/FakeImages/orthopedic_hip1.png");
@@ -135,15 +144,17 @@ public class FakeImageReconExecutor : IReconExecutor
             });
         }
 
-        var scanType = await GetScanType(Guid.Parse(scanContext.ScanParam.ScanId));
+        var scanType = scanContext.ScanParam.ScanType;
         var templateData = scanType switch
         {
             "LeftFemur" => _leftFemurData,
             "RightFemur" or "BiFemur" => _rightFemurData,
             "OrthostaticSpine" => _spinData,
             "FullBody" => _fullbodyData,
-            "Forearm" => _forearmData,
-            "Hand" => _handData,
+            "LeftForearm" => _leftForearmData,
+            "RightForearm" => _rightForearmData,
+            "LeftHand" => _leftHandData,
+            "RightHand" => _rightHandData,
             "LateralSpine" => _lateralSpineData,
             "OrthopedicKnee" => _orthopedicKneeData,
             "OrthopedicHip" => _orthopedicHipData,
@@ -160,8 +171,10 @@ public class FakeImageReconExecutor : IReconExecutor
             "RightFemur" or "BiFemur" => _rightFemurTsiData,
             "OrthostaticSpine" => _spinTsiData,
             "FullBody" => _fullbodyTsiData,
-            "Forearm" => _forearmTsiData,
-            "Hand" => _handTsiData,
+            "LeftForearm" => _leftForearmTsiData,
+            "RightForearm" => _rightForearmTsiData,
+            "LeftHand" => _leftHandTsiData,
+            "RightHand" => _rightHandTsiData,
             "LateralSpine" => _lateralSpineTsiData,
             "OrthopedicKnee" => _orthopedicKneeTsiData,
             "OrthopedicHip" => _orthopedicHipTsiData,
@@ -242,6 +255,15 @@ public class FakeImageReconExecutor : IReconExecutor
         return (currReconId, newImg);
     }
 
+    private int GetScanDirection(ScanType scanType)
+    {
+        return Scan.Utils.IsHeadToFootScan(scanType) switch
+        {
+            true => 1,
+            _ => -1,
+        };
+    }
+
     private ReconImage GetReconImageFromData2(((int, int), short[]) templateData, int total, int current,
         ScanContext scanContext)
     {
@@ -250,8 +272,28 @@ public class FakeImageReconExecutor : IReconExecutor
         var lineCount = rowCount / actualTotal;
         var begin = current * lineCount * colCount;
         var length = lineCount * colCount;
-        var actualData = (new ReadOnlySpan<short>(grayImage)).Slice(0, begin + length).ToArray();
+        short[] actualData = (new ReadOnlySpan<short>(grayImage)).Slice(0, begin + length).ToArray();
+        // if (GetScanDirection(scanContext.ScanParam.ScanType) < 0)
+        // {
+        //     actualData = new short[begin + length];
+        //     for (int i = 0; i < current; i++)
+        //     {
+        //         var newBegin = i * lineCount * colCount;
+        //         var newLength = lineCount * colCount;
+        //         var tmp = (new ReadOnlySpan<short>(grayImage)).Slice(grayImage.Length - (newBegin + newLength), newLength).ToArray();
+        //         tmp.CopyTo(actualData, newLength * i);
+        //     }
+        //     
+        //     // _logger.LogInformation("begin index: {}, total: {}", grayImage.Length - (begin + length), grayImage.Length);
+        //     // actualData = (new ReadOnlySpan<short>(grayImage)).Slice(grayImage.Length - (begin + length), begin + length).ToArray();
+        // }
+        // else
+        // {
+        //     actualData = (new ReadOnlySpan<short>(grayImage)).Slice(0, begin + length).ToArray();
+        // }
+        // var actualData = (new ReadOnlySpan<short>(grayImage)).Slice(0, begin + length).ToArray();
         var finalData = new short[grayImage.Length];
+        _logger.LogInformation("actual data length: {}", actualData.Length);
         actualData.CopyTo(finalData, 0);
         
         var imageId = Guid.NewGuid();
@@ -268,12 +310,40 @@ public class FakeImageReconExecutor : IReconExecutor
             null
         );
         var imageData = finalData;
-        var reconImage = new ReconImage
+        var scanType = Enum.Parse<ScanType>(scanContext.ScanParam.ScanType);
+        return scanType switch
         {
-            ImageMeta = meta,
-            ImageData = imageData
+            ScanType.Kid or ScanType.FullBody or ScanType.SmallAnimal or ScanType.LeftForearm or ScanType.RightForearm => new ReconImage
+            {
+                ImageMeta = meta,
+                ImageData = imageData,
+            },
+            _ => FlipImage(new ReconImage
+            {
+                ImageMeta = meta,
+                ImageData = imageData,
+            })
         };
-        return reconImage;
+    }
+    
+    private ReconImage FlipImage(ReconImage originImage)
+    {
+        var originData = originImage.ImageData;
+        var rowNum = originImage.ImageMeta.Shape.Z;
+        var colNum = originImage.ImageMeta.Shape.X;
+        
+        var flipped = new ushort[rowNum, colNum];
+        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(short));
+
+        for (int i = 0; i < rowNum/2; i++)
+        {
+            for (int j = 0; j < colNum; j++)
+            {
+                (flipped[i, j], flipped[rowNum - 1 - i, j]) = (flipped[rowNum - 1 - i, j], flipped[i, j]);
+            }
+        }
+        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(short));
+        return originImage;
     }
 
     private ReconImage GetReconImageFromData(((int, int), short[]) templateData, int total, int current, ScanContext scanContext)
