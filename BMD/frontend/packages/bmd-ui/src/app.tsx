@@ -25,6 +25,7 @@ import "./styles/global/app.scss"
 import { Page404 } from "@features/global/404"
 import { Juice } from "@pages/devlop/juice"
 import { CornerstoneView } from "@pages/devlop/cornerstone-demo/cornerstone-view.tsx"
+import { ImagePlayground } from "@pages/devlop/image-playground"
 
 dayjs.locale("zh")
 
@@ -118,6 +119,15 @@ function App() {
       component: (params) => (
         <div className="app-content">
           <CornerstoneView scanId={params.scanId} />
+        </div>
+      ),
+    },
+    {
+      title: "image playground",
+      url: "/develop/image",
+      component: (params) => (
+        <div className="app-content">
+          <ImagePlayground></ImagePlayground>
         </div>
       ),
     },
