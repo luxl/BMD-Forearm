@@ -242,7 +242,7 @@ float cast_mip(vec3 start_loc, vec3 step, int nsteps) {
       {
         rValue= cast_mip(start_LocalCoord,step_Vector,int(step_counts));
         float r_throughWindow = (rValue-window.x) / (window.y-window.x);
-        float val = max(min(r_throughWindow,1.0),0.0);
+        float val = max(min(r_throughWindow,0.99999),0.0);
         color = vec4(texture(colormap,vec2(val,0.5)).xyz,1.0);
       }
     else if(tileCoord.x > 0.0 && tileCoord.x< 1.0 && tileCoord.z > 0.0 && tileCoord.z < 1.0) {
@@ -254,7 +254,7 @@ float cast_mip(vec3 start_loc, vec3 step, int nsteps) {
         color = vec4(1.0,1.0,1.0,1.0);
       }
 
-    
+    // color = vec4(0.5,0.0,0.0,1.0);
   }
 `
 
@@ -383,6 +383,7 @@ export class MPRImage {
     const windowUniform = gl.getUniformLocation(program, "window")
 
     const stepLengthUniform = gl.getUniformLocation(program, "stepLength")
+
     // const texture = gl.createTexture();
     // gl.activeTexture(gl.TEXTURE0 + this.texture_id);
     // gl.bindTexture(gl.TEXTURE_3D, texture);
@@ -405,39 +406,6 @@ export class MPRImage {
       const clip2World = camera.clipWorld(tile)
 
       const imageAffine = image.affine
-
-      // if (this.image_id !== image.id) {
-      //   const data = image.data;
-      //   const shape = image.meta.shape;
-      //   const format_type = getTextureType_format(image.meta.dataType);
-      //   gl.activeTexture(gl.TEXTURE0 + this.texture_id);
-      //   gl.bindTexture(gl.TEXTURE_3D, texture);
-      //   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_BASE_LEVEL, 0);
-      //   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-      //   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-
-      //   gl.texImage3D(
-      //     gl.TEXTURE_3D,
-      //     0,
-      //     format_type.internalFormat,
-      //     shape[0],
-      //     shape[1],
-      //     shape[2],
-      //     0,
-      //     format_type.format,
-      //     format_type.type,
-      //     data,
-      //   );
-
-      //   this.image_id = image.id;
-      //   gl.useProgram(program);
-
-      //   gl.uniform1i(imageUniform, 0 + this.texture_id);
-      //   gl.activeTexture(gl.TEXTURE0 + this.texture_id);
-      //   gl.bindTexture(gl.TEXTURE_3D, texture);
-
-      //   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      // }
 
       gl.useProgram(program)
       // gl.bindVertexArray(vao);
