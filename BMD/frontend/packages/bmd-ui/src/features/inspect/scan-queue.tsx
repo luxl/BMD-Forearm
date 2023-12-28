@@ -205,7 +205,12 @@ export const StepLine: FC<{
 }> = ({ stepList, isShowStatus, onSelect, onSelectType }) => {
   return (
     <>
-      <div className={stepList.length === 0 ? "hidden" : style.main}>
+      <div
+        className={csn(
+          stepList.length === 0 ? "hidden" : style.main,
+          "step-box",
+        )}
+      >
         {stepList.map((v, i) => {
           return (
             <div
@@ -213,6 +218,7 @@ export const StepLine: FC<{
                 "step-item",
                 style.item,
                 v.isCurrent ? style.active : "",
+                v.isCurrent ? "active" : "",
               )}
               key={i}
               onClick={() => {
@@ -263,11 +269,11 @@ export const StepLine: FC<{
                   : ""}
               </div>
               <div className={csn(style.children, "step-children")}>
-                <div className={style.desc}>
+                <div className={csn(style.desc, "item")}>
                   <PositionIcon />
                   定位
                 </div>
-                <div className={style.desc}>
+                <div className={csn(style.desc, "item")}>
                   <ScanIcon />
                   扫描
                 </div>

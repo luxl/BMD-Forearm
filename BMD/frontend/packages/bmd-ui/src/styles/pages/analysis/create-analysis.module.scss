@@ -26,6 +26,12 @@
         overflow-y: auto;
       }
     }
+    .imageList {
+      .theme {
+        font-weight: 600;
+        margin-top: 1.4rem;
+      }
+    }
     .params {
     }
   }
@@ -59,21 +65,29 @@
     }
   }
   :global {
+    .step-box {
+      padding-left: 0;
+      margin-top: 0.6rem;
+      &::after {
+        left: 1rem;
+        top: 33px;
+        height: 89%;
+      }
+    }
     .step {
       overflow: hidden;
       padding-left: 0;
-      &::after {
-        left: 1rem;
-        top: 3.5rem;
-        height: 89%;
-      }
       .step-item {
         height: 100%;
         padding-left: 3rem;
+        padding-top: 9px;
         cursor: default;
         padding-bottom: 0;
         &.active {
-          background: transparent;
+          background: $lightMain;
+          &:hover {
+            background: $lightMain;
+          }
         }
         &::before {
           width: 1.6rem;
@@ -91,7 +105,7 @@
           height: 1.6rem;
         }
       }
-      .children {
+      .step-children {
         .item {
           height: 3.15rem;
           align-items: start;
