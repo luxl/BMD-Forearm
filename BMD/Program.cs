@@ -2,6 +2,7 @@ using BMD;
 using BMD.Activation;
 using BMD.Analysis;
 using BMD.Cache;
+using BMD.Controllers.User;
 using BMD.DeviceControl;
 using BMD.Dicom;
 using BMD.Image;
@@ -19,6 +20,7 @@ using LinqToDB.Data;
 using MessagePack;
 using MessagePack.Resolvers;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.FileProviders;
@@ -231,6 +233,8 @@ builder
 // .AddLogging(lb => lb.AddFluentMigratorConsole());
 
 builder.Services.AddSingleton<ImageCacheService>();
+builder.Services.AddSingleton<IAuthorizationHandler, EnsureUserNotNullHandler>();
+
 
 var app = builder.Build();
 
@@ -293,7 +297,7 @@ app.Services.GetService<ScanDataHandler>();
 app.Services.GetService<AnalysisStatePusher>();
 app.Services.InitActivationService();
 
-app.MapControllers().RequireAuthorization();
+app.MapControllers().RequireAuthorization(p => p.AddRequirements(new EnsureUserNotNullRequierement()));
 
 var apiRoute =
     app
