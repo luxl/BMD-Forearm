@@ -9,34 +9,24 @@
   -ms-user-select: none;
   user-select: none;
   .left {
-    position: relative;
-    width: 44rem;
-    background: white;
-    height: 100%;
+    width: 28rem;
     display: flex;
     flex-direction: column;
-    .imageList {
-      margin-top: 0.8rem;
-      padding-bottom: 0.8rem;
-      border-bottom: 1px solid #e7e7e7;
-      flex: 1;
-      margin-bottom: 1.2rem;
+    height: 100%;
+    border-right: 1px solid #e7e7e7;
+    padding: 1.4rem 1.6rem 0;
+    .scan {
+      margin-top: 1rem;
+      padding: 0.8rem;
       .theme {
-        height: 4rem;
-        line-height: 4rem;
-        padding: 0 0.8rem;
         font-weight: 600;
-        font-size: 1.6rem;
-        margin-bottom: 0.8rem;
       }
-      .step {
-        height: 12.5rem;
+      .dateLine {
+        height: 26.4rem;
         overflow-y: auto;
       }
     }
     .params {
-      margin-top: 0.8rem;
-      flex: 1;
     }
   }
 
@@ -70,75 +60,45 @@
   }
   :global {
     .step {
-      height: calc(100% - 4rem) !important;
-      border-bottom: 1px solid #e7e7e7;
-      & > div {
-        height: 98%;
-        &::after {
-          left: 2.8rem;
-        }
-      }
       overflow: hidden;
+      padding-left: 0;
       &::after {
-        left: 2.9rem;
-        top: 4rem;
+        left: 1rem;
+        top: 3.5rem;
         height: 89%;
       }
       .step-item {
         height: 100%;
-        padding-left: 4rem;
+        padding-left: 3rem;
         cursor: default;
-        background: transparent;
+        padding-bottom: 0;
         &.active {
           background: transparent;
         }
         &::before {
-          width: 2.8rem;
-          height: 3rem;
-          top: 0.5rem;
+          width: 1.6rem;
+          height: 1.6rem;
+          top: 1.8rem;
         }
-
         &:hover {
           background: transparent;
         }
       }
       .step-icon {
-        top: 0;
+        top: 9.5px;
+        svg {
+          width: 1.6rem;
+          height: 1.6rem;
+        }
       }
-      .step-children {
-        height: calc(100% - 5rem);
-        & > div {
-          height: 50%;
+      .children {
+        .item {
+          height: 3.15rem;
           align-items: start;
+          margin-bottom: 0;
           svg {
             margin-top: 5px;
           }
-        }
-      }
-    }
-    .information {
-      .info {
-        .item {
-          height: 3.2rem;
-          &:nth-last-child(4),
-          &:nth-last-child(3),
-          &:nth-last-child(2),
-          &:nth-last-child(1) {
-            margin-bottom: 1.2rem;
-            height: 3.689rem;
-          }
-        }
-      }
-    }
-    .risk {
-      display: flex;
-      margin-bottom: 2.4rem;
-      .list {
-        flex: 1;
-        height: 13.467rem;
-        padding-top: 1.967rem;
-        .item {
-          height: 6.133rem;
         }
       }
     }
