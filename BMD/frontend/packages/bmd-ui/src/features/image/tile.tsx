@@ -975,22 +975,23 @@ export const TileComponent = ({
   const editFov$ = useObservable(
     (input$) =>
       input$.pipe(
-        switchMap(([drag$, tileTransform$, fov$]) =>
+        switchMap(([drag$, fov$, fixedSize$]) =>
           match([tileEnableOptions])
             .with([P.when((t) => t.editFov)], () =>
               drag$.pipe(
                 withLatestFrom(
                   fov$.pipe(filter((f) => f !== undefined)) as Observable<Fov>,
-                ),
 
+                  fixedSize$.pipe(map((x) => x.f)),
+                ),
                 scan(
                   (
                     acc: { fov: Fov; zone: FovZone; isUp: boolean },
-                    [cur, f]: [Drag, Fov],
+                    [cur, f, fixed]: [Drag, Fov, (x: number) => number],
                   ) => {
                     return match(cur.tag)
                       .with("mousedown", () => {
-                        const zone = f.hotZone(cur.current)
+                        const zone = f.hotZone(cur.current, fixed)
                         return { fov: f, zone, isUp: false }
                       })
                       .with("mousemove", () => {
@@ -1017,7 +1018,7 @@ export const TileComponent = ({
             .otherwise(() => EMPTY),
         ),
       ),
-    [dragWorld2$, tileTransform$, fov$],
+    [dragWorld2$, fov$, fixedSize$],
   )
 
   useSubscription(editFov$, {
@@ -1276,7 +1277,6 @@ export const TileComponent = ({
     [infoState],
   )
 
-  
   useEffect(() => {
     setInfoState((s) => ({ ...s, instance: "影像不用于诊断" }))
   }, [])
@@ -1375,11 +1375,17 @@ export const TileComponent = ({
         )
       }
 
-      if (tileEnableOptions.showFov && fovDraw && fov && tileTransform) {
-        const points = fov
-          .getPoints()
-          .map((p) => vec2.transformMat3(vec2.create(), p, fov.modelMatix))
-          .map(world2ToWorld3)
+      if (
+        tileEnableOptions.showFov &&
+        fovDraw &&
+        fov &&
+        tileTransform &&
+        LinesDraw
+      ) {
+        // const ps = fov
+        //   .getPoints()
+        //   .map((p) => vec2.transformMat3(vec2.create(), p, fov.modelMatix))
+        //   .map(world2ToWorld3)
         // .map((p) =>
         //   vec3.transformMat4(
         //     vec3.create(),
@@ -1388,10 +1394,27 @@ export const TileComponent = ({
         //   ),
         // )
 
-        fovDraw.draw(
+        // fovDraw.draw(
+        //   t,
+        //   camera,
+        //   vec3ToFloat32(pointsToLinePoints(ps)),
+        //   vec4.fromValues(0.0, 255.0, 0.0, 1.0),
+        // )
+        const ps = fov
+          .getPoints()
+          .map((p) => vec2.transformMat3(vec2.create(), p, fov.modelMatix))
+        const width = deltaFromClientToWorld(t, camera)(3)
+        const feather = deltaFromClientToWorld(t, camera)(1)
+        const x = pointsToIndices(ps, width, feather)
+        const points = x.points
+        const indices = x.indices
+
+        const vertices = vec2ToFloat32Array(points, world2ToWorld3)
+        LinesDraw.draw(gl.TRIANGLES)(
           t,
           camera,
-          vec3ToFloat32(pointsToLinePoints(points)),
+          vertices,
+          indices,
           vec4.fromValues(0.0, 255.0, 0.0, 1.0),
         )
       }
@@ -1457,11 +1480,7 @@ export const TileComponent = ({
               m.group?.includes(currZone) &&
               currZone !== "none"
 
-            const vertices = vec2ToFloat32Array(
-              points,
-              world2ToWorld3,
-              // world2Clip,
-            )
+            const vertices = vec2ToFloat32Array(points, world2ToWorld3)
             LinesDraw.draw(mode)(
               t,
               camera,

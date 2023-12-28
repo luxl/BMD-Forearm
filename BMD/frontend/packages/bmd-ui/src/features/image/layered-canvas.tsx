@@ -76,13 +76,13 @@ export const LayeredCanvas: FC<{
   const [size, setRef] = useElementSizeObserver()
   return (
     <div className={LayeredCanvasClassName} ref={setRef}>
-      {children}
       <canvas
         height={size.height}
         width={size.width}
         ref={setCanvas}
-        style={{ background: "black" }}
+        style={{ background: "white" }}
       ></canvas>
+      {children}
     </div>
   )
 }
