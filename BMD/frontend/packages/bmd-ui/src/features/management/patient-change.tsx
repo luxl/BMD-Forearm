@@ -1,30 +1,38 @@
-import { UserAddOutlined } from "@ant-design/icons"
 import { patientApiClient } from "@api/patient-api"
+import { protocolApiClient } from "@api/protocol-api"
+import { studyApiClient } from "@api/study-api"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
+import {
+  ProtocolTemplateIdMap,
+  ProtocolType,
+} from "@atoms/study/protocol-scan-atom"
+import { OperatorAtom } from "@atoms/user-atom"
 import {
   PatientStudyItem,
   RiskFactorItem,
 } from "@schema/patient/patient-item-schema"
 import style from "@styles/features/management/patient-registration.module.scss"
 import {
-  Button,
   Checkbox,
   DatePicker,
   Input,
   InputNumber,
   Modal,
   Radio,
+  Select,
   message,
 } from "antd"
 import { CheckboxChangeEvent } from "antd/lib/checkbox"
 import { CheckboxValueType } from "antd/lib/checkbox/Group"
 import csn from "classnames"
 import dayjs from "dayjs"
-import { useSetAtom } from "jotai/react"
+import { useAtom, useSetAtom } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useState } from "react"
 import { match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
+import { useLocation } from "wouter"
 
 const CheckboxGroup = Checkbox.Group
 const defaultPatientItem: PatientStudyItem = {
@@ -60,14 +68,21 @@ const defaultPatientItem: PatientStudyItem = {
 export const PatientChange: FC<{
   id: string
   open: boolean
+  type: "edit" | "add-inspect"
   setOpen: (isShow: boolean) => void
   setChangeId: (id: string) => void
-}> = ({ id, open, setOpen, setChangeId }) => {
+}> = ({ id, open, setOpen, setChangeId, type }) => {
+  const [location, setLocation] = useLocation()
   const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([])
   const [indeterminate, setIndeterminate] = useState(false) //半选
   const [checkAll, setCheckAll] = useState(false)
   const [formData, setFormData] = useState<PatientStudyItem>(defaultPatientItem)
   const refresh = useSetAtom(RefreshImageManagementPageAtom)
+  const [inspectType, setInspectType] = useState<ProtocolType>("LeftForearm")
+  const [isEditPatientInfo, setIsEditPatientInfo] = useState(false)
+  const [selectedPatientIds] = useAtom(SelectedPatientStudyAtom)
+
+  const [operator] = useAtom(OperatorAtom)
 
   useEffect(() => {
     if (!id) return
@@ -122,6 +137,7 @@ export const PatientChange: FC<{
     }
   }, [id])
   const onChange = (list: CheckboxValueType[]) => {
+    setIsEditPatientInfo(true)
     setCheckedList(list)
     setIndeterminate(!!list.length && list.length < fragilityFractures.length)
     setCheckAll(list.length === fragilityFractures.length)
@@ -141,6 +157,7 @@ export const PatientChange: FC<{
       formData.riskFactor!.hipJointFracture = false
       formData.riskFactor!.forearmFracture = false
     }
+    setIsEditPatientInfo(true)
     setFormData({ ...formData })
     setCheckedList(list)
     setIndeterminate(false)
@@ -154,15 +171,70 @@ export const PatientChange: FC<{
     const register = async () => {
       return await patientApiClient.changePatient(formData)
     }
-    register()
-      .then((e) => {
-        message.success("修改成功")
-        setOpen(false)
-        refresh()
+    if (type === "add-inspect") {
+      if (isEditPatientInfo) {
+        register()
+          .then((e) => {
+            message.success("修改成功")
+            setOpen(false)
+            refresh()
+          })
+          .catch((err) => {
+            console.log(err)
+            message.error("修改失败")
+          })
+      }
+      createInspect()
+    } else {
+      register()
+        .then((e) => {
+          message.success("修改成功")
+          setOpen(false)
+          refresh()
+        })
+        .catch((err) => {
+          console.log(err)
+          message.error("修改失败")
+        })
+    }
+  }
+  const createInspect = () => {
+    const studyId = uuidv4()
+    const patientId = selectedPatientIds?.patient_id
+    const protocolId = ProtocolTemplateIdMap[inspectType]
+    if (!operator?.id) return message.info("请选择医师")
+    if (!patientId) return message.info("请选择患者")
+    const addStudy = async () => {
+      return await studyApiClient.addStudyInspect({
+        id: studyId,
+        operatorId: operator.id,
+        patientId,
+      })
+    }
+    addStudy()
+      .then(async () => {
+        await protocolApiClient
+          .bindProtocolAndStudy(undefined, {
+            params: { id: studyId, protocolId },
+          })
+          .then((p) => {
+            setLocation(
+              "/inspect/patient/" +
+                patientId +
+                "/study/" +
+                studyId +
+                "/protocol/" +
+                p.id,
+            )
+          })
+          .catch((err) => {
+            console.log(err.message)
+            message.error("绑定失败协议失败，请重试")
+          })
       })
       .catch((err) => {
-        console.log(err)
-        message.error("修改失败")
+        console.log(err.message)
+        message.error("创建检查失败，请重试")
       })
   }
   const handleCancel = (e: React.MouseEvent<HTMLElement>) => {
@@ -182,12 +254,40 @@ export const PatientChange: FC<{
       >
         <div className={"patient-registration"}>
           <div className={csn("list flex a-center wrap")}>
-            <div className={csn("item line flex")}>
+            <div
+              className={csn(
+                "item  flex",
+                type === "add-inspect" ? "add" : "line",
+              )}
+            >
               <div className={"title"}>PID</div>
               <div className={"detail"}>
                 <Input disabled className={"input"} value={formData.id} />
               </div>
             </div>
+            {type === "add-inspect" ? (
+              <div className={csn("item flex")}>
+                <div className={csn("title flex a-center")}>
+                  <div className={"name"}>检查部位</div>
+                  <div className={"tips"}>*</div>
+                </div>
+                <div className={"detail"}>
+                  <Select
+                    value={inspectType}
+                    className={"input"}
+                    onChange={(e) => setInspectType(e)}
+                    placeholder="请选择检查部位"
+                    options={[
+                      { value: "LeftForearm", label: "左前臂" },
+                      { value: "RightForearm", label: "右前臂" },
+                      { value: "LeftRightForearm", label: "左右前臂" },
+                    ]}
+                  />
+                </div>
+              </div>
+            ) : (
+              ""
+            )}
             <div className={csn("item flex")}>
               <div className={csn("title flex a-center")}>
                 <div className={"name"}>姓名</div>
@@ -199,6 +299,7 @@ export const PatientChange: FC<{
                   placeholder="请输入姓名"
                   value={formData.name || ""}
                   onChange={(e) => {
+                    setIsEditPatientInfo(true)
                     formData.name = e.target.value
                     setFormData({ ...formData })
                   }}
@@ -206,7 +307,7 @@ export const PatientChange: FC<{
               </div>
             </div>
             <div className={csn("item flex")}>
-              <div className={csn("title flex a-center")}>
+              <div className={csn("title flex a-center rightWidth")}>
                 <div className={"name"}>出生日期</div>
                 <div className={"tips"}>*</div>
               </div>
@@ -219,6 +320,7 @@ export const PatientChange: FC<{
                   }
                   onChange={(e) => {
                     if (e) {
+                      setIsEditPatientInfo(true)
                       formData.birthday = DateTime.fromISO(
                         dayjs(e).format("YYYY-MM-DD"),
                       )
@@ -241,6 +343,7 @@ export const PatientChange: FC<{
                   value={formData.currentHeight}
                   onChange={(e) => {
                     if (!e) return
+                    setIsEditPatientInfo(true)
                     formData.currentHeight = e
                     setFormData({ ...formData })
                   }}
@@ -249,7 +352,7 @@ export const PatientChange: FC<{
               <div className={"unit"}>cm</div>
             </div>
             <div className={csn("item flex")}>
-              <div className={csn("title flex a-center")}>
+              <div className={csn("title flex a-center rightWidth")}>
                 <div className={"name"}>体重</div>
                 <div className={"tips"}>*</div>
               </div>
@@ -261,6 +364,7 @@ export const PatientChange: FC<{
                   placeholder="请输入身高"
                   onChange={(e) => {
                     if (!e) return
+                    setIsEditPatientInfo(true)
                     formData.currentWeight = e
                     setFormData({ ...formData })
                   }}
@@ -277,6 +381,7 @@ export const PatientChange: FC<{
                 <Radio.Group
                   value={formData.currentSex}
                   onChange={(e) => {
+                    setIsEditPatientInfo(true)
                     formData.currentSex = e.target.value
                     setFormData({ ...formData })
                   }}
@@ -288,7 +393,7 @@ export const PatientChange: FC<{
               </div>
             </div>
             <div className={csn("item radio flex")}>
-              <div className={csn("title flex a-center")}>
+              <div className={csn("title flex a-center rightWidth")}>
                 <div className={"name"}>族裔</div>
                 <div className={"tips"}>*</div>
               </div>
@@ -297,6 +402,7 @@ export const PatientChange: FC<{
                   defaultValue={"Yellow"}
                   value={formData.race}
                   onChange={(e) => {
+                    setIsEditPatientInfo(true)
                     formData.race = e.target.value
                     setFormData({ ...formData })
                   }}
@@ -339,6 +445,7 @@ export const PatientChange: FC<{
                           : false
                       }
                       onChange={(e) => {
+                        setIsEditPatientInfo(true)
                         if (e.target.checked) {
                           if (formData.riskFactor) {
                             formData.riskFactor[v.value] = true

@@ -207,7 +207,7 @@ export const PatientRegistration: FC<{}> = () => {
               </div>
             </div>
             <div className={csn("item flex")}>
-              <div className={csn("title flex a-center")}>
+              <div className={csn("title flex a-center rightWidth")}>
                 <div className={"name"}>出生日期</div>
                 <div className={"tips"}>*</div>
               </div>
@@ -256,7 +256,7 @@ export const PatientRegistration: FC<{}> = () => {
               <div className={"unit"}>cm</div>
             </div>
             <div className={csn("item flex")}>
-              <div className={csn("title flex a-center")}>
+              <div className={csn("title flex a-center rightWidth")}>
                 <div className={"name"}>体重</div>
                 <div className={"tips"}>*</div>
               </div>
@@ -299,7 +299,7 @@ export const PatientRegistration: FC<{}> = () => {
               </div>
             </div>
             <div className={csn("item radio flex")}>
-              <div className={csn("title flex a-center")}>
+              <div className={csn("title flex a-center rightWidth")}>
                 <div className={"name"}>族裔</div>
                 <div className={"tips"}>*</div>
               </div>

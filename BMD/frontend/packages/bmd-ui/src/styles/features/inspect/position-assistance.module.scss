@@ -73,8 +73,17 @@
   }
 }
 .sketchMap {
-  height: calc(100vh - 44.6rem);
-  padding: 1.4rem;
+  height: calc(100vh - 47.6rem);
+  margin: 1.4rem;
+  background: #d9d9d9;
+  .video {
+    position: relative;
+  }
+  :global {
+    .ant-spin {
+      left: calc(50% - 14px) !important;
+    }
+  }
 }
 .image {
   height: calc(100vh - 47.6rem);

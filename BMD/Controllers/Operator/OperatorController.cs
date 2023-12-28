@@ -19,7 +19,12 @@ public class OperatorController(BmdDb db, UserManager<UserSchema.IdentityUser> u
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpWorker[]))]
     public async Task<IActionResult> GetUserActiveOperators(CancellationToken cancellation)
     {
-        var user = (await userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
+        var user = await userManager.GetUserAsync(User);
+
+        if (user is null)
+        {
+            return Unauthorized();
+        }
 
         var opList =
             from op in db.User.Operators
@@ -54,7 +59,12 @@ public class OperatorController(BmdDb db, UserManager<UserSchema.IdentityUser> u
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpWorker))]
     public async Task<IActionResult> GetUserOperator([FromRoute] Guid id, CancellationToken cancellation)
     {
-        var user = (await userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
+        var user = await userManager.GetUserAsync(User);
+
+        if (user is null)
+        {
+            return Unauthorized();
+        }
 
         var opList =
             from op in db.User.Operators
@@ -83,7 +93,12 @@ public class OperatorController(BmdDb db, UserManager<UserSchema.IdentityUser> u
             select new { _operator.OperatorId, _worker };
 
         var checkExist = await opList.Where(op => op._worker.WorkId == worker.WorkId || op.OperatorId == worker.Id).ToArrayAsync(cancellation);
-        var user = (await userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
+        var user = await userManager.GetUserAsync(User);
+
+        if (user is null)
+        {
+            return Unauthorized();
+        }
 
         using var transaction = await db.BeginTransactionAsync(cancellation);
         if (checkExist.Length != 0)
@@ -128,7 +143,13 @@ public class OperatorController(BmdDb db, UserManager<UserSchema.IdentityUser> u
             return NotFound();
         }
 
-        var user = (await userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
+        var user = await userManager.GetUserAsync(User);
+
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
         using var transaction = await db.BeginTransactionAsync(cancellation);
         await user.UpdateOperator(worker.ToWorker(opList.Single().RegisteredAt, false), db, cancellation);
         await transaction.CommitAsync(cancellation);
@@ -160,6 +181,4 @@ public class OperatorController(BmdDb db, UserManager<UserSchema.IdentityUser> u
 
         return Ok();
     }
-
-
 }

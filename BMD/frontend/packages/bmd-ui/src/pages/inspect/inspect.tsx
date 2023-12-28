@@ -23,6 +23,8 @@ import { useAtom, useSetAtom } from "jotai/react"
 import { FC, useEffect, useState } from "react"
 import { P, match } from "ts-pattern"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
+import { cameraApiClient } from "@api/camera-api"
+import { IsLoadingMonitorAtom } from "@atoms/control/control-atom"
 
 export const Inspect: FC<{
   protocolId: string
@@ -40,6 +42,7 @@ export const Inspect: FC<{
     D.makeEmpty,
   )
   const updateProtocolByScan = useSetAtom(UpdateProtocolByScanAtom)
+  const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
 
   useEffect(() => {
     setProtocolDetails(ADR.makeLoading)
@@ -114,7 +117,7 @@ export const Inspect: FC<{
         const defaultMode = pipe(
           scanModes,
           D.get(selectedScanId),
-          O.flatMap(A.at(1)),
+          O.flatMap(A.head),
         )
         s.scanMode = pipe(
           O.fromNullable(s.scanMode),
@@ -141,6 +144,12 @@ export const Inspect: FC<{
     return () => {
       reset()
       message.destroy()
+      // 关闭监控
+      setLoading(false)
+      const close = async () => {
+        return await cameraApiClient.closeCamera(undefined)
+      }
+      close().catch((err) => console.log(err))
     }
   }, [])
 

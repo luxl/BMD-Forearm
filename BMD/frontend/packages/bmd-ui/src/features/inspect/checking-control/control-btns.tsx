@@ -25,6 +25,8 @@ import { P, match } from "ts-pattern"
 import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
 import * as uuid from "uuid"
 import { distinctUntilChanged } from "rxjs"
+import { cameraApiClient } from "@api/camera-api.ts"
+import { IsLoadingMonitorAtom } from "@atoms/control/control-atom.ts"
 
 const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
@@ -32,6 +34,7 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   const [isRequestStatus, setRequestStatus] = useState(false)
   const [images, setImages] = useAtom(ImageDataAtom)
   const [protocolDetails, setProtocolDetails] = useAtom(ProtocolDetailsAtom)
+  const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
 
   useEffect(() => {
     setRequestStatus(
@@ -50,6 +53,7 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
         size="large"
         icon={<PlayCircleOutlined />}
         onClick={async () => {
+          setLoading(false)
           setImages((prev) => {
             return pipe(prev, D.deleteKey(currentScanId))
           })
@@ -114,6 +118,11 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
             setRequestStatus(false)
             message.error("扫描模式为空")
           }
+          // 开始扫描关闭监控
+          const close = async () => {
+            return await cameraApiClient.closeCamera(undefined)
+          }
+          close().catch((err) => console.log(err))
         }}
       >
         开始扫描
@@ -220,6 +229,7 @@ const ScanFinishedGroup: FC = () => {
 export const ControlBtns: FC<{}> = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
   const [currentScanStatus, setCurrentStatus] = useAtom(CurrentScanStatusAtom)
+  const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
 
   // use backend scan state as our ui state, to make sure they are the same
   const serverStateEvent$ = useServerEventsR(
@@ -271,8 +281,6 @@ export const ControlBtns: FC<{}> = () => {
 
   // do message notify
   useEffect(() => {
-    console.log("++++++++****current scan status****+++++", currentScanStatus)
-
     match(currentScanStatus)
       .with("locating", () =>
         message.loading({
@@ -296,12 +304,23 @@ export const ControlBtns: FC<{}> = () => {
   return (
     <div className={style.controlBtns}>
       <Button
-        className={csn(style.btn, style.default)}
-        type="default"
+        className={csn(style.btn, style.primary)}
+        type={"primary"}
         size="large"
         icon={<PlayCircleOutlined />}
-        disabled={currentScanStatus !== "locating"}
-        onClick={() => {}}
+        disabled={match(currentScanStatus)
+          .with(
+            P.union("locating", "waiting-locating", "waiting-scanning"),
+            () => false,
+          )
+          .otherwise(() => true)}
+        onClick={() => {
+          setLoading(true)
+          const open = async () => {
+            return await cameraApiClient.openCamera(undefined)
+          }
+          open().catch((err) => console.log(err))
+        }}
       >
         监控摆位
       </Button>
