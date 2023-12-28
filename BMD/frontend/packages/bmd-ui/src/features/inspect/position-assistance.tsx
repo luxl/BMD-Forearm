@@ -23,6 +23,7 @@ import { useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useState } from "react"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
 import { P, match } from "ts-pattern"
+import { Monitor } from "@features/control/monitor"
 
 type ScanQueueItem = {
   scanId: string
@@ -260,7 +261,7 @@ const PositionAssistanceItem: FC<{
             />
           </div>
           <div style={{ display: tabKey === "monitor" ? "" : "none" }}>
-            <Monitor type={type} />
+            <MonitorModule />
           </div>
         </div>
       </div>
@@ -303,10 +304,10 @@ const CurrentImage: FC<{
   )
 }
 
-const Monitor: FC<{ type: string | null }> = ({ type }) => {
+const MonitorModule: FC<{}> = ({}) => {
   return (
     <div className={style.sketchMap}>
-      <div>监视器</div>
+      <Monitor />
     </div>
   )
 }

@@ -5,6 +5,8 @@ import * as base64js from "base64-js"
 import { DateTime } from "luxon"
 import { FC, useEffect, useRef, useState } from "react"
 import style from "@styles/features/control/acquisition.module.scss"
+import { useAtom } from "jotai"
+import { IsLoadingMonitorAtom } from "@atoms/control/control-atom"
 
 const serverUrl = "/camera"
 
@@ -18,7 +20,7 @@ export const Monitor: FC<{}> = () => {
   const webm9MimeCodec = 'video/webm; codecs="vp9, opus"'
   const [mediaSource] = useState(new MediaSource())
   const [connection, setConnection] = useState<null | HubConnection>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
 
   useEffect(() => {
     const connect = new HubConnectionBuilder().withUrl(serverUrl).build()
@@ -70,7 +72,18 @@ export const Monitor: FC<{}> = () => {
         spinning={loading}
         style={{ position: "absolute", top: "50%", left: "50%" }}
       />
-      <video autoPlay width={"100%"} height={"100%"} ref={videoRef}></video>
+      <div className={style.crosshair}>
+        <div className={style.horizontal}></div>
+        <div className={style.vertical}></div>
+      </div>
+      <video
+        className={style.video}
+        autoPlay
+        muted={true}
+        width={"100%"}
+        height={"100%"}
+        ref={videoRef}
+      ></video>
     </div>
   )
 }

@@ -8,6 +8,7 @@ import {
   AcquisitionStatusAtom,
   ControlStatus,
   ControlStatusAtom,
+  IsLoadingMonitorAtom,
 } from "@atoms/control/control-atom"
 import { cameraApiClient } from "@api/camera-api"
 import { useAtom, useAtomValue } from "jotai"
@@ -102,6 +103,7 @@ const AcquisitionBtns = () => {
     AcquisitionStatusAtom,
   )
   const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
+  const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
 
   return (
     <>
@@ -120,7 +122,11 @@ const AcquisitionBtns = () => {
           const open = async () => {
             return await cameraApiClient.openCamera(undefined)
           }
-          open().catch((err) => console.log(err))
+          open()
+            .then(() => {
+              setLoading(true)
+            })
+            .catch((err) => console.log(err))
         }}
       >
         监控摆位

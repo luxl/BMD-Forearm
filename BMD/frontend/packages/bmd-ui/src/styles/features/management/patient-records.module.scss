@@ -111,6 +111,35 @@
   .study-detail .ant-modal-content {
     padding: 1.6rem;
   }
+  .study-detail {
+    .information {
+      .info .item {
+        flex-direction: row;
+        height: 3.2rem;
+        & > div:nth-child(1) {
+          width: 6.4rem;
+          text-align: left;
+          margin-right: 1.6rem;
+        }
+        & > div:nth-child(2) {
+          flex: 1;
+          text-align: left;
+          font-weight: 400;
+        }
+      }
+    }
+    .riskBox {
+      .risk {
+        min-height: 11.6rem;
+      }
+    }
+    .step-box {
+      padding-left: 0;
+      &::after {
+        left: 1rem;
+      }
+    }
+  }
 }
 .scan {
   font-size: 1.6rem;

@@ -8,3 +8,6 @@ export type AcquisitionStatus = "monitor" | "gather" | "stopping" | "recapture" 
 export const ControlStatusAtom = atom<ControlStatus>("acquisition")
 
 export const AcquisitionStatusAtom = atom<AcquisitionStatus>("default")
+
+// 加载监控loading
+export const IsLoadingMonitorAtom = atom(false)
