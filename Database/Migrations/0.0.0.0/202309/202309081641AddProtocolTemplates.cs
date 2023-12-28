@@ -588,7 +588,7 @@ namespace Database.Migrations._0._0._0._0
                     }
                 }
             },
-/*            new ()
+            new ()
             {
                 Protocol = new ProtocolSchema.Protocol
                 {
@@ -604,8 +604,8 @@ namespace Database.Migrations._0._0._0._0
                             Id = Guid.Parse("d6edf59e-1962-4535-938e-12999e2ad7e4"),
                             Name = "儿童",
                             ScanType = DataModel.Types.Scan.ScanType.Kid.ToString(),
-                            ScanLengthMm = 1248,
-                            ScanWidthMm = 600,
+                            ScanLengthMm = 1950,
+                            ScanWidthMm = 650,
                             TableStartPosition = 800,
                             ArmStartPosition = 50,
                             FinalScanModeId = null
@@ -615,30 +615,30 @@ namespace Database.Migrations._0._0._0._0
                             {
                                 Id = Guid.Parse("7990c508-3b31-4e88-a2dd-d04726bb2ef9"),
                                 Name = "Thin",
-                                ScanSpeedMmPerSec = 0,
-                                TubeCurrentMa = 3,
-                                TubeVoltageKv = 4,
+                                    ScanSpeedMmPerSec = 150,
+                                TubeCurrentMa = 0.3,
+                                TubeVoltageKv = 80,
                             },
                             new ScanSchema.ScanMode
                             {
                                 Id = Guid.Parse("266addfd-8101-432f-a35c-e3c0befb8f6a"),
                                 Name = "Normal",
-                                ScanSpeedMmPerSec = 0,
-                                TubeCurrentMa = 7,
-                                TubeVoltageKv = 8
+                                ScanSpeedMmPerSec = 150,
+                                TubeCurrentMa = 0.3,
+                                TubeVoltageKv = 80,
                             },
                             new ScanSchema.ScanMode
                             {
                                 Id = Guid.Parse("95e9ccc8-1394-4f30-9082-4575e70d53f0"),
                                 Name = "Fat",
-                                ScanSpeedMmPerSec = 0,
-                                TubeCurrentMa = 10,
-                                TubeVoltageKv = 17,
+                                ScanSpeedMmPerSec = 150,
+                                TubeCurrentMa = 0.3,
+                                TubeVoltageKv = 80,
                             },
                         }
                     }
                 }
-            },*/
+            },
             new ()
             {
                 Protocol = new ProtocolSchema.Protocol
