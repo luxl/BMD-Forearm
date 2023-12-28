@@ -547,7 +547,7 @@ export const TileComponent = ({
               ? editEntities$(
                   tools2$,
                   dragName$,
-                  singleDrag$,
+                  singleDrag$.pipe(filter((x) => x.button === 0)),
                   continuousDrag$,
                   mouseEmpowerment$,
                   enableOptions$,
@@ -979,6 +979,7 @@ export const TileComponent = ({
           match([tileEnableOptions])
             .with([P.when((t) => t.editFov)], () =>
               drag$.pipe(
+                filter((x) => x.button === 0),
                 withLatestFrom(
                   fov$.pipe(filter((f) => f !== undefined)) as Observable<Fov>,
 
@@ -1020,6 +1021,36 @@ export const TileComponent = ({
       ),
     [dragWorld2$, fov$, fixedSize$],
   )
+  useSubscription(dragWorld2$, {
+    next: (value) => {
+      if (value.button === 1) {
+        // 根据current 和 last 的差值，调整窗宽窗位
+        const delta = vec2.sub(vec2.create(), value.current, value.last)
+        setTileWindowLevel((v) => {
+          const prev = v[tileId] ?? { min: 0, max: 200 }
+
+          const w =
+            prev.max - prev.min + Math.abs(delta[0]) / (delta[0] ? delta[0] : 1)
+          const l =
+            (prev.max + prev.min) * 0.5 +
+            Math.abs(delta[1]) / (delta[1] ? delta[1] : 1)
+
+          return {
+            ...v,
+            [tileId]: {
+              ...prev,
+              max: l + 0.5 * w,
+              min: l - 0.5 * w,
+            },
+          }
+        })
+      }
+    },
+    error: (e) => {
+      console.error(e)
+    },
+    complete: () => {},
+  })
 
   useSubscription(editFov$, {
     next: (f) => {
@@ -1258,7 +1289,9 @@ export const TileComponent = ({
     }
   }, [interestStateHistory?.value?.roiTools])
 
-  const tileWindowLevel = useAtomValue(ViewWindowWindowLevenAtom)
+  const [tileWindowLevel, setTileWindowLevel] = useAtom(
+    ViewWindowWindowLevenAtom,
+  )
 
   const Imagewindow = useMemo(() => {
     const currentTileWindow = pipe(
@@ -1283,8 +1316,8 @@ export const TileComponent = ({
   useEffect(() => {
     const w = Imagewindow.max - Imagewindow.min
     const l = (Imagewindow.max + Imagewindow.min) * 0.5
-    const windowWidth = `width:${w}`
-    const windowLevel = `level:${l}`
+    const windowWidth = `width:${w.toFixed(2)}`
+    const windowLevel = `level:${l.toFixed(2)}`
     const newInfos = { windowWidth, windowLevel }
     setInfoState((s) => ({ ...s, ...newInfos }))
   }, [Imagewindow])
