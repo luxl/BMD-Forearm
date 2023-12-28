@@ -28,15 +28,28 @@ public class UserController : ControllerBase
     public List<AuthenticationScheme> ExternalLogins { get; set; }
 
     [HttpPost("check")]
-    public IActionResult Check()
+    public async Task<IActionResult> Check()
     {
+        var user = await _userManager.GetUserAsync(User);
+
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
         return Ok();
     }
 
     [HttpPost("check-admin")]
     [Authorize(Roles = "Admin")]
-    public IActionResult CheckAdmin()
+    public async Task<IActionResult> CheckAdmin()
     {
+        var user = await _userManager.GetUserAsync(User);
+
+        if (user is null)
+        {
+            return Unauthorized();
+        }
         return Ok();
     }
 
@@ -54,6 +67,13 @@ public class UserController : ControllerBase
     [ActivationAuthorization]
     public async Task<IActionResult> Register([FromBody] RegisterUser input)
     {
+        var loginUser = await _userManager.GetUserAsync(User);
+
+        if (loginUser is null)
+        {
+            return Unauthorized();
+        }
+
         ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
         var user = new UserSchema.IdentityUser
@@ -128,6 +148,13 @@ public class UserController : ControllerBase
     [HttpPost("logout")]
     public async Task<IActionResult> Logout()
     {
+        var loginUser = await _userManager.GetUserAsync(User);
+
+        if (loginUser is null)
+        {
+            return Unauthorized();
+        }
+
         await _signInManager.SignOutAsync();
 
         return Ok();
