@@ -229,7 +229,7 @@ const ScanFinishedGroup: FC = () => {
         type="default"
         size="large"
         icon={<DoubleRightOutlined />}
-        disabled={O.isNone(nextScanId)}
+        disabled={O.isNone(nextScanId) ? true : false}
         onClick={() => {
           if (O.isSome(nextScanId)) {
             setCurrentScanId(nextScanId)
