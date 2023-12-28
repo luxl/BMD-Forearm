@@ -39,10 +39,7 @@ import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
 import { useLocation } from "wouter"
-import { v4 as uuidv4 } from "uuid"
-import { ProtocolTemplateIdMap } from "@atoms/study/protocol-scan-atom"
-import { OperatorAtom } from "@atoms/user-atom"
-import { protocolApiClient } from "@api/protocol-api"
+import { PatientChange } from "./patient-change"
 
 type DataType = StudyItem & {
   key: string
@@ -61,9 +58,9 @@ export const PatientRecords: FC<{}> = () => {
   const [openDetail, setOpenDetail] = useState(false)
   const [studyIds, setStudyIds] = useState({ studyId: "", protocolId: "" })
   const refresh = useAtomValue(RefreshImageManagementPageAtom)
-  const [operator, setOperator] = useAtom(OperatorAtom)
   const activationStatus = useAtomValue(ActivationStatusAtom)
   const isAdmin = useAtomValue(IsAdminAtom)
+  const [isChangePatient, setChangePatient] = useState(false)
 
   const getStudyList = async (page = 1, size = 10) => {
     message.loading({
@@ -470,44 +467,7 @@ export const PatientRecords: FC<{}> = () => {
                               }
                             },
                           })
-                        const studyId = uuidv4()
-                        const patientId = selectedPatientIds?.patient_id
-                        // todo 新建检查
-                        const protocolId = ProtocolTemplateIdMap["LeftForearm"]
-                        if (!operator?.id) return message.info("请选择医师")
-                        if (!patientId) return message.info("请选择患者")
-                        const addStudy = async () => {
-                          return await studyApiClient.addStudyInspect({
-                            id: studyId,
-                            operatorId: operator.id,
-                            patientId,
-                          })
-                        }
-                        addStudy()
-                          .then(async () => {
-                            await protocolApiClient
-                              .bindProtocolAndStudy(undefined, {
-                                params: { id: studyId, protocolId },
-                              })
-                              .then((p) => {
-                                setLocation(
-                                  "/inspect/patient/" +
-                                    patientId +
-                                    "/study/" +
-                                    studyId +
-                                    "/protocol/" +
-                                    p.id,
-                                )
-                              })
-                              .catch((err) => {
-                                console.log(err.message)
-                                message.error("绑定失败：" + err.message)
-                              })
-                          })
-                          .catch((err) => {
-                            console.log(err.message)
-                            message.error("绑定检查失败：" + err.message)
-                          })
+                        setChangePatient(true)
                       })
                       .with("/analysis", () => {
                         const path =
@@ -540,6 +500,15 @@ export const PatientRecords: FC<{}> = () => {
           })}
         </div>
       </div>
+      {selectedPatientIds?.patient_id && (
+        <PatientChange
+          id={selectedPatientIds.patient_id}
+          open={isChangePatient}
+          setOpen={setChangePatient}
+          setChangeId={() => {}}
+          type="add-inspect"
+        />
+      )}
       <div className={style.table}>
         <Table
           className={style.tableBox}

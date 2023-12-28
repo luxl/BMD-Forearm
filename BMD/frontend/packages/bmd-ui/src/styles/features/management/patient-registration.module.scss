@@ -19,21 +19,16 @@
         width: 50%;
         margin-bottom: 0.8rem;
         align-items: center;
-        padding-left: 2.4rem;
         &.radio {
           margin-top: 1.3rem;
         }
-        &:nth-child(3),
-        &:nth-child(5),
-        &:nth-child(7) {
-          .title {
-            width: 6.8rem;
-            justify-content: flex-end;
-            margin-right: 1.2rem;
-          }
-        }
         .title {
-          width: 4.8rem;
+          min-width: 4.8rem;
+          justify-content: flex-end;
+          margin-right: 1.2rem;
+          &.rightWidth {
+            width: 6.8rem;
+          }
           .tips {
             color: $error;
             margin-left: 0.4rem;
@@ -56,12 +51,20 @@
         .unit {
           margin-left: 0.4rem;
         }
+        &.add {
+          .title {
+            padding-left: 1rem;
+          }
+        }
         &.line {
           width: 100%;
           .input {
             width: 100%;
           }
           .title {
+            width: 4.8rem;
+            margin-left: 1rem;
+            margin-right: 0;
             color: rgba(0, 0, 0, 0.26);
           }
           .detail {

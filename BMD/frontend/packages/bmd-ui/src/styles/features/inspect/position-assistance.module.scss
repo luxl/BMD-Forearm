@@ -79,6 +79,11 @@
   .video {
     position: relative;
   }
+  :global {
+    .ant-spin {
+      left: calc(50% - 14px) !important;
+    }
+  }
 }
 .image {
   height: calc(100vh - 47.6rem);

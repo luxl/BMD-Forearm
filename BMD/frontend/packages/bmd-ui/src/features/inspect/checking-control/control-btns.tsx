@@ -310,19 +310,16 @@ export const ControlBtns: FC<{}> = () => {
         icon={<PlayCircleOutlined />}
         disabled={match(currentScanStatus)
           .with(
-            P.union("locating", "waiting-locating", "locating-failed"),
+            P.union("locating", "waiting-locating", "waiting-scanning"),
             () => false,
           )
           .otherwise(() => true)}
         onClick={() => {
+          setLoading(true)
           const open = async () => {
             return await cameraApiClient.openCamera(undefined)
           }
-          open()
-            .then(() => {
-              setLoading(true)
-            })
-            .catch((err) => console.log(err))
+          open().catch((err) => console.log(err))
         }}
       >
         监控摆位
