@@ -43,8 +43,8 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   useEffect(() => {
     setRequestStatus(
       match(currentScanStatus)
-        .with(P.union("locating", "waiting-locating"), () => true)
-        .otherwise(() => false),
+        .with(P.union("locating"), () => false)
+        .otherwise(() => true),
     )
   }, [currentScanStatus])
 
@@ -204,7 +204,7 @@ const ScanFinishedGroup: FC = () => {
               allScanStatus,
               D.get(s.scan.id),
               O.getWithDefault<ScanStatus>("succeed"),
-              (x) => x === "waiting-locating",
+              (x) => x === "locating",
             ),
           ),
         ),
@@ -252,15 +252,8 @@ export const ControlBtns: FC<{}> = () => {
           if (currentScanId === v.ScanId || v.ScanId === uuid.NIL) {
             // console.log("server scan state", v.State)
             match(v.State)
-              .with("waiting-auto-position", () =>
-                setCurrentStatus("waiting-locating"),
-              )
-              .with("auto-positioning", () => setCurrentStatus("locating"))
-              .with("auto-position-failed", () =>
-                setCurrentStatus("locating-failed"),
-              )
-              .with("waiting-start-scan", "starting", "start-failed", () =>
-                setCurrentStatus("waiting-scanning"),
+              .with("idle", "starting", "start-failed", () =>
+                setCurrentStatus("locating"),
               )
               .with("scanning", () => setCurrentStatus("scanning"))
               .with("paused", () => setCurrentStatus("paused"))
@@ -274,40 +267,6 @@ export const ControlBtns: FC<{}> = () => {
     return () => s.unsubscribe()
   }, [serverStateEvent$, setCurrentStatus, currentScanId])
 
-  // send auto-position request if in waiting-locating state
-  useEffect(() => {
-    if (currentScanStatus === "waiting-locating" && currentScanId !== "") {
-      scanFlowApiClient
-        .startAutoPosition(undefined, { params: { scanId: currentScanId } })
-        .catch((e) => {
-          message.error("发送自动定位请求失败")
-          console.error(e)
-        })
-    }
-  }, [currentScanId, currentScanStatus])
-
-  // do message notify
-  useEffect(() => {
-    match(currentScanStatus)
-      .with("locating", () =>
-        message.loading({
-          key: "locating",
-          content: "自动定位中，请稍候",
-          duration: 0,
-        }),
-      )
-      .with("locating-failed", () => {
-        message.destroy("locating")
-        message.error("自动定位失败")
-      })
-      .with("waiting-scanning", () => {
-        message.destroy("locating")
-        // message.success("自动定位完成")
-      })
-      .with("succeed", () => message.success("扫描完成"))
-      .with("failed", () => message.error("扫描失败"))
-  }, [currentScanStatus])
-
   return (
     <div className={style.controlBtns}>
       <Button
@@ -316,10 +275,7 @@ export const ControlBtns: FC<{}> = () => {
         size="large"
         icon={<PlayCircleOutlined />}
         disabled={match(currentScanStatus)
-          .with(
-            P.union("locating", "waiting-locating", "waiting-scanning"),
-            () => false,
-          )
+          .with(P.union("locating", "relocating"), () => false)
           .otherwise(() => true)}
         onClick={() => {
           setLoading(true)
@@ -332,14 +288,7 @@ export const ControlBtns: FC<{}> = () => {
         监控摆位
       </Button>
       {match(currentScanStatus)
-        .with(
-          "waiting-locating",
-          "locating",
-          "locating-failed",
-          "waiting-scanning",
-          "relocating",
-          () => <PreScanGroup type={"primary"} />,
-        )
+        .with("locating", "relocating", () => <PreScanGroup type={"primary"} />)
         .with("scanning", () => <ScanningGroup />)
         .with("stopping", () => <ScanPausedGroup />)
         .with("paused", () => <ScanPausedGroup />)

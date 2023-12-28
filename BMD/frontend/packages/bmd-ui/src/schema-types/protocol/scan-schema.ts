@@ -151,10 +151,7 @@ export const ScanResultSchema = z.object({
 export const ServerScanStateSchema = z.object({
   ScanId: z.string().uuid(),
   State: z.enum([
-    "waiting-auto-position",
-    "auto-positioning",
-    "auto-position-failed",
-    "waiting-start-scan",
+    "idle",
     "starting",
     "start-failed",
     "scanning",

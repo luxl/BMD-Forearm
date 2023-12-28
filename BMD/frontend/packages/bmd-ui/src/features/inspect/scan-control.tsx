@@ -16,7 +16,7 @@ import { Button, Checkbox, Popconfirm, message } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useMemo, useState } from "react"
-import { match } from "ts-pattern"
+import { P, match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 import { ControlBtns } from "./checking-control/control-btns"
@@ -60,14 +60,21 @@ export const ScanControl: FC<{
           okText="确认"
           cancelText="取消"
           disabled={isScanning}
-          onConfirm={async () => {
-            if (scanStatus[currentScanId] !== "locating") {
-              await scanFlowApiClient
-                .scanFlowStop(undefined, {
-                  params: { scanId: currentScanId },
-                })
-                .catch((err: any) => console.log(err.message))
-            }
+          onConfirm={() => {
+            match(scanStatus[currentScanId])
+              .with(
+                P.not(
+                  P.union("locating", "waiting-locating", "locating-failed"),
+                ),
+                async () => {
+                  await scanFlowApiClient
+                    .scanFlowStop(undefined, {
+                      params: { scanId: currentScanId },
+                    })
+                    .catch((err: any) => console.log(err.message))
+                },
+              )
+              .otherwise(() => {})
             setCurrentStatus("relocating")
             setProtocolDetails(ADR.makeLoading)
             const q = AR.make(
