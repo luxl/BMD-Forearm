@@ -3,6 +3,7 @@ using BMD.Activation;
 using BMD.Analysis;
 using BMD.Cache;
 using BMD.Camera;
+using BMD.Controllers.User;
 using BMD.DeviceControl;
 using BMD.Dicom;
 using BMD.Image;
@@ -20,6 +21,7 @@ using LinqToDB.Data;
 using MessagePack;
 using MessagePack.Resolvers;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.FileProviders;
@@ -233,6 +235,8 @@ builder
 
 builder.Services.AddSingleton<ImageCacheService>();
 builder.Services.AddCameraService();
+builder.Services.AddSingleton<IAuthorizationHandler, EnsureUserNotNullHandler>();
+
 
 var app = builder.Build();
 
@@ -280,7 +284,7 @@ app.MapHub<DeviceStatusStreamHub>("/device-status").AllowAnonymous();
 app.MapHub<BmdImageHub>("/bmd-image").AllowAnonymous();
 app.MapHub<BmdVideoHub>("/camera").AllowAnonymous();
 
-// 'UseEndpoints' should be put before 'UseSpa' 
+// 'UseEndpoints' should be put before 'UseSpa'
 app.UseEndpoints(e =>
 {
     e.MapControllers();
@@ -296,7 +300,7 @@ app.Services.GetService<ScanDataHandler>();
 app.Services.GetService<AnalysisStatePusher>();
 app.Services.InitActivationService();
 
-app.MapControllers().RequireAuthorization();
+app.MapControllers().RequireAuthorization(p => p.AddRequirements(new EnsureUserNotNullRequierement()));
 
 var apiRoute =
     app
