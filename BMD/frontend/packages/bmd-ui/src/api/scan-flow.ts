@@ -1,12 +1,5 @@
-import { addStudyInspectRequestBodySchema } from "@schema/protocol/protocol-schema"
-import {
-  StudyResponseSchema,
-  studyImagesSchema,
-  studyItemSchema,
-} from "@schema/study/study-item-schema"
 import { Zodios, makeApi, makeEndpoint } from "@zodios/core"
 import { z } from "zod"
-import { dBFilterSchema } from "./db-filter"
 import { RedirectToLoginPlugin } from "./redirect-to-login-plugin"
 
 // 开始自动定位
@@ -14,6 +7,14 @@ const startAutoPosition = makeEndpoint({
   method: "post",
   alias: "startAutoPosition",
   path: "/api/scan/:scanId/auto-position/start",
+  response: z.any(),
+})
+
+// 开始复位
+const resetTable = makeEndpoint({
+  method: "post",
+  alias: "resetTable",
+  path: "/api/scan/:scanId/table/reset",
   response: z.any(),
 })
 
@@ -74,6 +75,7 @@ const removeStartPosition = makeEndpoint({
 
 const ScanFlowApi = makeApi([
   startAutoPosition,
+  resetTable,
   startEndPoint,
   pauseEndPoint,
   resumeEndPoint,

@@ -2,15 +2,16 @@ import { scanFlowApiClient } from "@api/scan-flow"
 import { studyApiClient } from "@api/study-api"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
 import {
+  BedArmMovingStatusAtom,
   CurrentScanIdAtom,
   ScanStatusAtom,
 } from "@atoms/study/protocol-scan-atom"
 import style from "@styles/features/inspect/check-control.module.scss"
 import { Button, Checkbox, Popconfirm, message } from "antd"
 import csn from "classnames"
-import { useAtom, useSetAtom } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useMemo, useState } from "react"
-import { match } from "ts-pattern"
+import { match, P } from "ts-pattern"
 import { useLocation } from "wouter"
 import { BedArm } from "./checking-control/bed-arm"
 import { ControlBtns } from "./checking-control/control-btns"
@@ -29,14 +30,13 @@ export const ScanControl: FC<{
   const refresh = useSetAtom(RefreshImageManagementPageAtom)
   const [agreeAnalysis, setAgreeAnalysis] = useState(true)
   const setSelectedPatientIds = useSetAtom(SelectedPatientStudyAtom)
+  const tableState = useAtomValue(BedArmMovingStatusAtom)
 
-  const isScanning = useMemo(() => {
-    return match([scanStatus[currentScanId]])
-      .with(["scanning"], () => {
-        return true
-      })
-      .otherwise(() => false)
-  }, [scanStatus, currentScanId])
+  const isDisabled = match([scanStatus[currentScanId], tableState])
+    .with(["scanning", P.any], () => true)
+    .with([P.any, P.union("auto-positioning", "resetting")], () => true)
+    .otherwise(() => false)
+
   return (
     <div className={csn(style.main, "flex a-center j-center")}>
       <ScanStatusIndicator />
@@ -48,10 +48,10 @@ export const ScanControl: FC<{
           title="是否重设该检查？"
           okText="确认"
           cancelText="取消"
-          disabled={isScanning}
+          disabled={isDisabled}
           onConfirm={async () => {
             try {
-              if (scanStatus[currentScanId] !== "locating") {
+              if (scanStatus[currentScanId] === "scanning") {
                 await scanFlowApiClient
                   .scanFlowStop(undefined, {
                     params: { scanId: currentScanId },
@@ -74,7 +74,7 @@ export const ScanControl: FC<{
           <Button
             className={style.btn}
             type="text"
-            disabled={isScanning}
+            disabled={isDisabled}
             size="large"
           >
             重设检查
@@ -83,10 +83,10 @@ export const ScanControl: FC<{
         <Button
           className={style.btn}
           type="text"
-          disabled={isScanning}
+          disabled={isDisabled}
           size="large"
           onClick={async () => {
-            if (scanStatus[currentScanId] !== "locating") {
+            if (scanStatus[currentScanId] === "scanning") {
               await scanFlowApiClient
                 .scanFlowStop(undefined, { params: { scanId: currentScanId } })
                 .catch((err: any) => console.log(err.message))
@@ -126,7 +126,7 @@ export const ScanControl: FC<{
         </Button>
         <div className={style.agree}>
           <Checkbox
-            disabled={isScanning}
+            disabled={isDisabled}
             checked={agreeAnalysis}
             onChange={(e) => setAgreeAnalysis(e.target.checked)}
           >

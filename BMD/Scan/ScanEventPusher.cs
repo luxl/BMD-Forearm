@@ -22,6 +22,13 @@ public record ServerScanState
     public string State;
 }
 
+[SignalRSubject("server-table-moving-state")]
+public record ServerTableMovingState
+{
+    public required string ScanId;
+    public string State;
+}
+
 public class ScanEventPusher
 {
     private readonly EventNotificator _notificator;
@@ -52,7 +59,7 @@ public class ScanEventPusher
             });
         });
 
-        // server scan state pusher, state will be pushed every 500ms or when changed
+        // server scan state pusher, state will be pushed every 100ms or when changed
         var x = Observable
             .Interval(TimeSpan.FromMilliseconds(100))
             .CombineLatest(_scanService.ScanStateStream())
@@ -74,15 +81,49 @@ public class ScanEventPusher
                 _logger.LogError("send server scan state error: {E}", e.Message);
             }
         });
+        
+        // table moving state pusher
+        var tableStateStream = Observable
+            .Interval(TimeSpan.FromMilliseconds(100))
+            .CombineLatest(_scanService.TableMovingStateStream())
+            .Select((tuple => tuple.Second));
+        tableStateStream.Subscribe(async state =>
+        {
+            try
+            {
+                await _notificator.Notify(new ServerTableMovingState
+                {
+                    ScanId = state.ScanId.ToString(),
+                    State = TableMovingStateToString(state)
+                });
+            }
+            catch (Exception e)
+            {
+                _logger.LogError("send table move state error: {E}", e.Message);
+            }
+        });
+    }
+
+    private string TableMovingStateToString(TableMovingState state)
+    {
+        return state switch
+        {
+            AutoPositionDoneState => "auto-position-done",
+            WaitingAutoPositionState => "waiting-auto-position",
+            AutoPositioningState => "auto-positioning",
+            AutoPositionFailed => "auto-position-failed",
+            ResettingState => "resetting",
+            ResetDoneState => "reset-done",
+            ResetFailedState => "reset-failed",
+            _ => throw new ArgumentOutOfRangeException(nameof(state), state, null)
+        };
     }
 
     private static string BmdScanStateToString(BmdScanState state)
     {
         return state switch
         {
-            WaitingAutoPositionState => "waiting-auto-position",
-            AutoPositioningState => "auto-positioning",
-            AutoPositionFailed => "auto-position-failed",
+            WaitingLocatingState => "waiting-locating",
             WaitingStartScanState => "waiting-start-scan",
             StartingState => "starting",
             StartFailed => "start-failed",

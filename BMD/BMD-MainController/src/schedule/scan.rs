@@ -608,6 +608,7 @@ impl ScanScheduler {
         tx: &broadcast::Sender<RowScanFinished>,
         result: Result<(), RpConnError>,
         scan_id: &str,
+        index: usize,
     ) {
         match result {
             Ok(_) => {
@@ -618,6 +619,7 @@ impl ScanScheduler {
                     arm_end_pos: 0.0,
                     table_pos: 0.0,
                     desc: "row scan success".to_string(),
+                    row_num: index as i32,
                 })
                 .unwrap();
             }
@@ -629,6 +631,7 @@ impl ScanScheduler {
                     arm_end_pos: 0.0,
                     table_pos: 0.0,
                     desc: e.msg,
+                    row_num: index as i32,
                 })
                 .unwrap();
             }
@@ -798,7 +801,7 @@ impl ScanScheduler {
                 let mut scan_result_code = 0;
                 // iterate over plans, every plan is a row scan
                 let mut is_first_row = true;
-                for plan in plans {
+                for (index, plan) in plans.iter().enumerate() {
                     log::info!("++ begin one row scan ++");
                     // move and wait x to target position
                     if is_first_row {
@@ -808,8 +811,13 @@ impl ScanScheduler {
                             .await;
                         if r1.is_err() {
                             log::error!("!!! move x to scan start position failed !!!");
-                            ScanScheduler::send_row_scan_result(&row_scan_result_tx, r1, &scan_id)
-                                .await;
+                            ScanScheduler::send_row_scan_result(
+                                &row_scan_result_tx,
+                                r1,
+                                &scan_id,
+                                index,
+                            )
+                            .await;
                             scan_result_code = -1004;
                             break;
                         }
@@ -825,8 +833,13 @@ impl ScanScheduler {
                     // move and wait y to target position
                     let r2 = plan.move_to_y_pos(&upper_cmd_tx, &event_broadcast_tx).await;
                     if r2.is_err() {
-                        ScanScheduler::send_row_scan_result(&row_scan_result_tx, r2, &scan_id)
-                            .await;
+                        ScanScheduler::send_row_scan_result(
+                            &row_scan_result_tx,
+                            r2,
+                            &scan_id,
+                            index,
+                        )
+                        .await;
                         scan_result_code = -1005;
                         break;
                     }
@@ -838,8 +851,13 @@ impl ScanScheduler {
                         .await
                     {
                         log::error!("!!! x-ray ON and wait failed: {} !!!", e);
-                        ScanScheduler::send_row_scan_result(&row_scan_result_tx, Err(e), &scan_id)
-                            .await;
+                        ScanScheduler::send_row_scan_result(
+                            &row_scan_result_tx,
+                            Err(e),
+                            &scan_id,
+                            index,
+                        )
+                        .await;
                         scan_result_code = -1006;
                         break;
                     }
@@ -848,8 +866,13 @@ impl ScanScheduler {
                     log::info!("-- set detector ON --");
                     if let Err(e) = upper_cmd_tx.set_detector_start(ideal_count).await {
                         log::info!("!!! set detector ON failed: {} !!!", e);
-                        ScanScheduler::send_row_scan_result(&row_scan_result_tx, Err(e), &scan_id)
-                            .await;
+                        ScanScheduler::send_row_scan_result(
+                            &row_scan_result_tx,
+                            Err(e),
+                            &scan_id,
+                            index,
+                        )
+                        .await;
                         scan_result_code = -1007;
                         break;
                     }
@@ -869,6 +892,7 @@ impl ScanScheduler {
                                     &row_scan_result_tx,
                                     Result::Err(e),
                                     &scan_id,
+                                    index
                                 ).await;
                                 scan_result_code = -1008;
                                 break;
@@ -882,7 +906,7 @@ impl ScanScheduler {
                             ScanScheduler::send_row_scan_result(
                                 &row_scan_result_tx,
                                 Err(RpConnError{code: -1, msg: "** row scan aborted by stop scan **".to_string()}),
-                                &scan_id,
+                                &scan_id, index
                             )
                             .await;
                             break;
@@ -927,6 +951,7 @@ impl ScanScheduler {
                         &row_scan_result_tx,
                         Result::Ok(()),
                         &scan_id,
+                        index,
                     )
                     .await;
                     log::info!("== send row scan result ==");

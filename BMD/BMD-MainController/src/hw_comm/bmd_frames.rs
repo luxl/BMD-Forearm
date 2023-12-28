@@ -455,7 +455,7 @@ pub mod tube {
                 current: LittleEndian::read_u32(value.data[8..12].as_ref()) as f64 / 1000.0,
                 oil_temp: LittleEndian::read_u32(value.data[12..16].as_ref()) as f64 / 100.0,
                 filament_current: LittleEndian::read_u32(value.data[16..20].as_ref()),
-                xray_state: LittleEndian::read_u32(value.data[16..20].as_ref()).into(),
+                xray_state: LittleEndian::read_u32(value.data[20..24].as_ref()).into(),
             })
         }
     }
