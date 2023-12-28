@@ -196,6 +196,9 @@ export const PatientRecords: FC<{}> = () => {
                     .with(P.string.includes("SmallAnimal"), () => (
                       <SmallAnimalIcon />
                     ))
+                    .with(P.string.includes("LeftRightForearm"), () => (
+                      <ForearmIcon />
+                    ))
                     .with(P.string.includes("LeftForearm"), () => (
                       <ForearmIcon />
                     ))
@@ -469,6 +472,7 @@ export const PatientRecords: FC<{}> = () => {
                           })
                         const studyId = uuidv4()
                         const patientId = selectedPatientIds?.patient_id
+                        // todo 新建检查
                         const protocolId = ProtocolTemplateIdMap["LeftForearm"]
                         if (!operator?.id) return message.info("请选择医师")
                         if (!patientId) return message.info("请选择患者")

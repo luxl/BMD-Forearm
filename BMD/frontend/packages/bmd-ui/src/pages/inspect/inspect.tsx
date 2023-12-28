@@ -114,7 +114,7 @@ export const Inspect: FC<{
         const defaultMode = pipe(
           scanModes,
           D.get(selectedScanId),
-          O.flatMap(A.at(1)),
+          O.flatMap(A.head),
         )
         s.scanMode = pipe(
           O.fromNullable(s.scanMode),

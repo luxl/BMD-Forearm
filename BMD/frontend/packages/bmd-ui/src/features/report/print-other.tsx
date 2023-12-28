@@ -104,6 +104,7 @@ const MoreFourReport: FC<{
           "LeftFemur",
           "RightFemur",
           "OrthostaticSpine",
+          "LeftRightForearm",
           "LeftForearm",
           "RightForearm",
           () => <AllReport projectItem={projectItem} params={params} />,
@@ -383,7 +384,9 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
       </div>
       <div
         className={
-          type === "LeftForearm" || type === "RightForearm"
+          type === "LeftForearm" ||
+          type === "RightForearm" ||
+          type === "LeftRightForearm"
             ? style.tip
             : "hidden"
         }
