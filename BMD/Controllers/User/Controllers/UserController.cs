@@ -126,14 +126,12 @@ public class UserController : ControllerBase
     }
 
     [HttpPost("logout")]
+    [AllowAnonymous]
     public async Task<IActionResult> Logout()
     {
         await _signInManager.SignOutAsync();
 
         return Ok();
-
     }
-
-
 }
 

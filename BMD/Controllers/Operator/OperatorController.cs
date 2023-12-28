@@ -143,7 +143,13 @@ public class OperatorController(BmdDb db, UserManager<UserSchema.IdentityUser> u
             return NotFound();
         }
 
-        var user = (await userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
+        var user = await userManager.GetUserAsync(User);
+
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
         using var transaction = await db.BeginTransactionAsync(cancellation);
         await user.UpdateOperator(worker.ToWorker(opList.Single().RegisteredAt, false), db, cancellation);
         await transaction.CommitAsync(cancellation);
@@ -175,6 +181,4 @@ public class OperatorController(BmdDb db, UserManager<UserSchema.IdentityUser> u
 
         return Ok();
     }
-
-
 }
