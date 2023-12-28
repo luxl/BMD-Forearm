@@ -50,6 +50,7 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
         size="large"
         icon={<PlayCircleOutlined />}
         onClick={async () => {
+          console.log("222222222222222222", protocolDetails, currentScanId)
           setImages((prev) => {
             return pipe(prev, D.deleteKey(currentScanId))
           })
