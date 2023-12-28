@@ -68,7 +68,7 @@ export const ScanControl: FC<{
                 })
                 .catch((err: any) => console.log(err.message))
             }
-            setCurrentStatus("locating")
+            setCurrentStatus("relocating")
             setProtocolDetails(ADR.makeLoading)
             const q = AR.make(
               protocolApiClient.getProtocolDetail({

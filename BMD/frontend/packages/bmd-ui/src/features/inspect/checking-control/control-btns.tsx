@@ -1,4 +1,8 @@
-import { PauseCircleOutlined, PlayCircleOutlined } from "@ant-design/icons"
+import {
+  PauseCircleOutlined,
+  PlayCircleOutlined,
+  DoubleRightOutlined,
+} from "@ant-design/icons"
 import { scanApiClient } from "@api/scan-api"
 import { scanFlowApiClient } from "@api/scan-flow"
 import ControlPositionIcon from "@assets/icons/inspect/control-position.svg"
@@ -208,19 +212,22 @@ const ScanFinishedGroup: FC = () => {
       O.map((s) => s.scan.id),
     )
   }, [protocolDetails, allScanStatus])
-
   return (
     <>
       <Button
-        className={csn(style.btn, style.primary)}
-        type="primary"
+        className={csn(style.btn, style.default)}
+        type="default"
         size="large"
-        icon={<ControlPositionIcon />}
+        icon={<DoubleRightOutlined />}
+        disabled={O.isNone(nextScanId)}
         onClick={() => {
-          setScanStatus("succeed")
+          if (O.isSome(nextScanId)) {
+            setCurrentScanId(nextScanId)
+            setSelectedScanId(nextScanId)
+          }
         }}
       >
-        完成扫描
+        下个扫描
       </Button>
     </>
   )
