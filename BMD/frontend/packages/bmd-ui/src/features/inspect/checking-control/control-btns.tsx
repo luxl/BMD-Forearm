@@ -1,12 +1,14 @@
 import {
+  DoubleRightOutlined,
   PauseCircleOutlined,
   PlayCircleOutlined,
-  DoubleRightOutlined,
 } from "@ant-design/icons"
+import { cameraApiClient } from "@api/camera-api.ts"
 import { scanApiClient } from "@api/scan-api"
 import { scanFlowApiClient } from "@api/scan-flow"
-import ControlPositionIcon from "@assets/icons/inspect/control-position.svg"
+import { IsLoadingMonitorAtom } from "@atoms/control/control-atom.ts"
 import {
+  BedArmMovingStatusAtom,
   CurrentScanIdAtom,
   CurrentScanStatusAtom,
   ImageDataAtom,
@@ -25,19 +27,18 @@ import csn from "classnames"
 import { deepEqual } from "fast-equals"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useState } from "react"
-import { P, match } from "ts-pattern"
-import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
-import * as uuid from "uuid"
 import { distinctUntilChanged } from "rxjs"
-import { cameraApiClient } from "@api/camera-api.ts"
-import { IsLoadingMonitorAtom } from "@atoms/control/control-atom.ts"
+import { P, match } from "ts-pattern"
+import * as uuid from "uuid"
+import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
 
 const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
   const [currentScanStatus] = useAtom(CurrentScanStatusAtom)
   const [isRequestStatus, setRequestStatus] = useState(false)
+  // const [isRequestStatus, setRequestStatus] = useState(false)
+  const protocolDetails = useAtomValue(ProtocolDetailsAtom)
   const [images, setImages] = useAtom(ImageDataAtom)
-  const [protocolDetails, setProtocolDetails] = useAtom(ProtocolDetailsAtom)
   const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
 
   useEffect(() => {
@@ -48,10 +49,14 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
     )
   }, [currentScanStatus])
 
+  const isStartScanDisabled = match(currentScanStatus)
+    .with("locating", "scanning", "paused", () => true)
+    .otherwise(() => false)
+
   return (
     <>
       <Button
-        disabled={isRequestStatus}
+        disabled={isStartScanDisabled}
         className={csn(style.btn, style.primary)}
         type={type}
         size="large"
@@ -61,7 +66,6 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
           setImages((prev) => {
             return pipe(prev, D.deleteKey(currentScanId))
           })
-          setRequestStatus(true)
           const scan = pipe(
             getProtocolDetailFromResult(protocolDetails),
             O.flatMap((p) =>
@@ -117,7 +121,6 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
             if (R.isError(x)) {
               message.error("开始扫描失败")
             }
-            setRequestStatus(false)
           } else {
             setRequestStatus(false)
             message.error("扫描模式为空")
@@ -188,10 +191,16 @@ const ScanPausedGroup: FC = () => {
 
 const ScanFinishedGroup: FC = () => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
-  const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const [currentScanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
   const setSelectedScanId = useSetAtom(SelectedScanIdAtom)
   const allScanStatus = useAtomValue(ScanStatusAtom)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
+  const tableState = useAtomValue(BedArmMovingStatusAtom)
+
+  const isDisabled = match([currentScanStatus, tableState])
+    .with(["scanning", P.any], () => true)
+    .with([P.any, P.union("auto-positioning", "resetting")], () => true)
+    .otherwise(() => false)
 
   const nextScanId = useMemo(() => {
     return pipe(
@@ -216,6 +225,7 @@ const ScanFinishedGroup: FC = () => {
     <>
       <Button
         className={csn(style.btn, style.default)}
+        disabled={isDisabled}
         type="default"
         size="large"
         icon={<DoubleRightOutlined />}

@@ -9,6 +9,8 @@ public static class Extension
 
                 services.AddSingleton<IReconFlow, ReconService>();
 
+                services.AddSingleton<IReconFlow, ReconService>();
+
                 // var push = new ImagePusher(services.BuildServiceProvider().GetService<IReconFlow>(), services.BuildServiceProvider().GetService<EventNotificator>());
 
                 services.AddSingleton<ImagePusher>();

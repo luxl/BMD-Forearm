@@ -24,6 +24,7 @@ import {
   useDeviceStatusR,
 } from "../../signalr/device-status-hook.ts"
 import { O, pipe } from "@mobily/ts-belt"
+import { match } from "ts-pattern"
 
 export const Footer: FC<{}> = () => {
   const [dateTime, setDateTime] = useState(DateTime.now())
@@ -54,6 +55,9 @@ export const StatusWatcher: FC = () => {
   const [status, setStatus] = useState<DeviceStatus>()
   const [isMachineConnect, setMachineConnect] = useAtom(IsMachineConnectAtom)
   const status$ = useDeviceStatusR()
+  const isExposure = match(status?.Tube)
+    .with({ IsTubeOn: true }, () => true)
+    .otherwise(() => false)
 
   useEffect(() => {
     const s = status$.subscribe({
@@ -116,7 +120,7 @@ export const StatusWatcher: FC = () => {
             </div>
           }
         >
-          <div className={csn(style.item)}>
+          <div className={csn(style.item, isExposure ? style.error : "")}>
             <BulbIcon />
           </div>
         </Popover>

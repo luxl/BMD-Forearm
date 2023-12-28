@@ -133,23 +133,14 @@ export const PositionAssistance: FC<{}> = () => {
       {scanItems.map((v, i) => {
         if (!scanItems) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
         const isShowPositionAssistance = match(scanStatus[v.scanId])
-          .with(
-            "locating",
-            "relocating",
-            "waiting-scanning",
-            "waiting-locating",
-            "locating-failed",
-            (x) => {
-              return true
-            },
-          )
+          .with("relocating", "waiting-scanning", "waiting-locating", (x) => {
+            return true
+          })
           .otherwise(() => false)
 
         const locatingState: LocatingState = match(scanStatus[v.scanId])
           .with(
-            "locating",
             "waiting-locating",
-            "locating-failed",
             "waiting-scanning",
             (): LocatingState => "locating",
           )

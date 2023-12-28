@@ -4,6 +4,7 @@ import { studyApiClient } from "@api/study-api"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom.ts"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
 import {
+  BedArmMovingStatusAtom,
   CurrentScanIdAtom,
   CurrentScanStatusAtom,
   ProtocolDetailsAtom,
@@ -16,8 +17,8 @@ import { Button, Checkbox, Popconfirm, message } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useMemo, useState } from "react"
-import { P, match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
+import { match, P } from "ts-pattern"
 import { useLocation } from "wouter"
 import { ControlBtns } from "./checking-control/control-btns"
 import { ScanStatusIndicator } from "./checking-control/scan-status-indicator.tsx"
@@ -102,7 +103,7 @@ export const ScanControl: FC<{
           disabled={isScanning}
           size="large"
           onClick={async () => {
-            if (scanStatus[currentScanId] !== "locating") {
+            if (scanStatus[currentScanId] === "scanning") {
               await scanFlowApiClient
                 .scanFlowStop(undefined, { params: { scanId: currentScanId } })
                 .catch((err: any) => console.log(err.message))
