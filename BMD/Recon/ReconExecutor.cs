@@ -308,7 +308,17 @@ public class ReconExecutor(
         var scanType = Enum.Parse<ScanType>(scanContext.ScanParam.ScanType);
         return scanType switch
         {
-            ScanType.Kid or ScanType.FullBody or ScanType.SmallAnimal or ScanType.LeftForearm or ScanType.RightForearm or ScanType.RightHand=> new ReconImage
+            ScanType.LeftForearm => VerticalFlipImage(new ReconImage
+            {
+                ImageMeta = meta,
+                ImageData = imageData,
+            }),
+            ScanType.RightForearm => HorizonFlipImage(new ReconImage
+            {
+                ImageMeta = meta,
+                ImageData = imageData,
+            }),
+            ScanType.RightHand=> new ReconImage
             {
                 ImageMeta = meta,
                 ImageData = imageData,

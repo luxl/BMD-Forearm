@@ -109,6 +109,7 @@ message RowScanFinished {
     double arm_end_pos = 4;
     double table_pos = 5;
     string desc = 6;
+    int32 row_num = 7;  // which row we are scanning, start from 0
 }
 
 message ScanResult {

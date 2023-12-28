@@ -282,7 +282,7 @@ impl MockDevice {
                                     code: 0,
                                 };
                                 let tt = &_inner_row_scan_result;
-                                for plan in plans {
+                                for (index, plan) in plans.iter().enumerate() {
                                     info!("Start one row scan");
                                     // move to position
                                     table.lock().await.move_to(plan.table_position).await;
@@ -310,6 +310,7 @@ impl MockDevice {
                                         arm_start_pos: 0.0,
                                         arm_end_pos: req.scan_width,
                                         table_pos: table.lock().await.current_position(),
+                                        row_num: index as i32,
                                     })
                                     .unwrap();
 

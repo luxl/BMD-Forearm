@@ -1133,7 +1133,6 @@ export const TileComponent = ({
         }),
       )
 
-
       // const left = points[0]![0]
       // const right = points[2]![0]
       // const top = points[0]![1]

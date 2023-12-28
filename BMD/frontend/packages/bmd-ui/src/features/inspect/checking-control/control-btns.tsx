@@ -262,7 +262,12 @@ const ScanFinishedGroup: FC = () => {
           //   return pipe(prev, D.deleteKey(currentScanId))
           // })
           // setScanStatus("locating")
-          setScanStatus("relocating")
+          await scanFlowApiClient
+            .scanFlowStop(undefined, { params: { scanId: currentScanId } })
+            .then(() => setScanStatus("relocating"))
+            .catch((err) => {
+              message.error("重新定位错误")
+            })
         }}
       >
         重新定位
