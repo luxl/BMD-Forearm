@@ -174,18 +174,19 @@ export class Fov {
       drag.current,
       mat3.invert(mat3.create(), this.modelMatix),
     )
-
+    const yLimit = 1950
+    const xLimit = 650
     return match(hotZone)
       .with("point0", () => {
         const x =
-          b.rightBottom[0] - current[0] > 950
-            ? b.rightBottom[0] - 950
+          b.rightBottom[0] - current[0] > xLimit
+            ? b.rightBottom[0] - xLimit
             : b.rightBottom[0] - current[0] < 5
               ? b.rightBottom[0] - 5
               : current[0]
         const y =
-          b.rightBottom[1] - current[1] > 1950
-            ? b.rightBottom[1] - 1950
+          b.rightBottom[1] - current[1] > yLimit
+            ? b.rightBottom[1] - yLimit
             : b.rightBottom[1] - current[1] < 5
               ? b.rightBottom[1] - 5
               : current[1]
@@ -195,14 +196,14 @@ export class Fov {
       })
       .with("point1", () => {
         const x =
-          current[0] - b.leftTop[0] > 950
-            ? b.leftTop[0] + 950
+          current[0] - b.leftTop[0] > xLimit
+            ? b.leftTop[0] + xLimit
             : current[0] - b.leftTop[0] < 5
               ? b.leftTop[0] + 5
               : current[0]
         const y =
-          b.rightBottom[1] - current[1] > 1950
-            ? b.rightBottom[1] - 1950
+          b.rightBottom[1] - current[1] > yLimit
+            ? b.rightBottom[1] - yLimit
             : b.rightBottom[1] - current[1] < 5
               ? b.rightBottom[1] - 5
               : current[1]
@@ -216,14 +217,14 @@ export class Fov {
       })
       .with("point2", () => {
         const x =
-          current[0] - b.leftTop[0] > 950
-            ? b.leftTop[0] + 950
+          current[0] - b.leftTop[0] > xLimit
+            ? b.leftTop[0] + xLimit
             : current[0] - b.leftTop[0] < 5
               ? b.leftTop[0] + 5
               : current[0]
         const y =
-          current[1] - b.leftTop[1] > 1950
-            ? b.leftTop[1] + 1950
+          current[1] - b.leftTop[1] > yLimit
+            ? b.leftTop[1] + yLimit
             : current[1] - b.leftTop[1] < 5
               ? b.leftTop[1] + 5
               : current[1]
@@ -233,14 +234,14 @@ export class Fov {
       })
       .with("point3", () => {
         const x =
-          b.rightBottom[0] - current[0] > 950
-            ? b.rightBottom[0] - 950
+          b.rightBottom[0] - current[0] > xLimit
+            ? b.rightBottom[0] - xLimit
             : b.rightBottom[0] - current[0] < 5
               ? b.rightBottom[0] - 5
               : current[0]
         const y =
-          current[1] - b.leftTop[1] > 1950
-            ? b.leftTop[1] + 1950
+          current[1] - b.leftTop[1] > yLimit
+            ? b.leftTop[1] + yLimit
             : current[1] - b.leftTop[1] < 5
               ? b.leftTop[1] + 5
               : current[1]
@@ -253,8 +254,8 @@ export class Fov {
       })
       .with("line01", () => {
         const y =
-          b.rightBottom[1] - current[1] > 1950
-            ? b.rightBottom[1] - 1950
+          b.rightBottom[1] - current[1] > yLimit
+            ? b.rightBottom[1] - yLimit
             : b.rightBottom[1] - current[1] < 5
               ? b.rightBottom[1] - 5
               : current[1]
@@ -264,8 +265,8 @@ export class Fov {
       })
       .with("line12", () => {
         const x =
-          current[0] - b.leftTop[0] > 950
-            ? b.leftTop[0] + 950
+          current[0] - b.leftTop[0] > xLimit
+            ? b.leftTop[0] + xLimit
             : current[0] - b.leftTop[0] < 5
               ? b.leftTop[0] + 5
               : current[0]
@@ -275,8 +276,8 @@ export class Fov {
       })
       .with("line23", () => {
         const y =
-          current[1] - b.leftTop[1] > 1950
-            ? b.leftTop[1] + 1950
+          current[1] - b.leftTop[1] > yLimit
+            ? b.leftTop[1] + yLimit
             : current[1] - b.leftTop[1] < 5
               ? b.leftTop[1] + 5
               : current[1]
@@ -286,8 +287,8 @@ export class Fov {
       })
       .with("line30", () => {
         const x =
-          b.rightBottom[0] - current[0] > 950
-            ? b.rightBottom[0] - 950
+          b.rightBottom[0] - current[0] > xLimit
+            ? b.rightBottom[0] - xLimit
             : b.rightBottom[0] - current[0] < 5
               ? b.rightBottom[0] - 5
               : current[0]
