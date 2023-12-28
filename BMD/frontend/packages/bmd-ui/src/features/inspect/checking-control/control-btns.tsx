@@ -225,11 +225,10 @@ const ScanFinishedGroup: FC = () => {
     <>
       <Button
         className={csn(style.btn, style.default)}
-        disabled={isDisabled}
         type="default"
         size="large"
         icon={<DoubleRightOutlined />}
-        disabled={O.isNone(nextScanId) ? true : false}
+        disabled={O.isNone(nextScanId)}
         onClick={() => {
           if (O.isSome(nextScanId)) {
             setCurrentScanId(nextScanId)
