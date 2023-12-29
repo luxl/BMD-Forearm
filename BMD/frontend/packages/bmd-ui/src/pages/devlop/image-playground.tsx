@@ -70,6 +70,7 @@ export const ImagePlayground: FC<{}> = ({}) => {
 
       f = requestAnimationFrame(loop)
     }
+    // f = requestAnimationFrame(loop)
     if (isOn) {
       f = requestAnimationFrame(loop)
     }
