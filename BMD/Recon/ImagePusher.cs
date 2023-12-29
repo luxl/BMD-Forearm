@@ -1,3 +1,4 @@
+using System.Reactive.Linq;
 using System.Runtime.InteropServices;
 using BMD.Cache;
 using BMD.SignalRHub;
@@ -31,7 +32,7 @@ public class ImagePusher
         {
             await _notificator.PushImage(imgTuple.Item2);
         }
-        
+
         _reconService.AccumulatedBmdImageStream().Subscribe(OnImage);
         
         // save image when recon done
@@ -40,11 +41,11 @@ public class ImagePusher
                 var (reconId, img) = imgTuple;
                 using var scope = _serviceProvider.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
-
+        
                 // save to cache
                 _imageCache.BmdImageCache.Set(img.CompositionImage.ImageMeta.Image.Id,img.CompositionImage);
                 _imageCache.BmdImageCache.Set(img.BmdImage.ImageMeta.Image.Id, img.BmdImage);
-
+        
                 // save to db 
                 await UploadDoubleEnergyImage(db, _config, img);
                 

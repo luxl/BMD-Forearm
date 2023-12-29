@@ -51,6 +51,7 @@ public class FakeImageReconExecutor : IReconExecutor
     private readonly ((int, int), short[]) _kidTsiData;
     private readonly ((int, int), short[]) _animalData;
     private readonly ((int, int), short[]) _animalTsiData;
+    // private int _index = 1;
 
     public FakeImageReconExecutor(IServiceProvider serviceProvider, ILogger<FakeImageReconExecutor> logger, IRawDataSaver dataSaver)
     {
@@ -89,6 +90,13 @@ public class FakeImageReconExecutor : IReconExecutor
 
     public async Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext)
     {
+        // if (_index < 5 || (_index > 15 && _index < 20))
+        // {
+        //     _index++;
+        //     throw new Exception("recon failed on purpose");
+        // }
+        //
+        // _index++;
         // save scan data to temp folder
         var path = Path.Join(Path.GetTempPath(), "bmd-raw");
         if (!Directory.Exists(path))
