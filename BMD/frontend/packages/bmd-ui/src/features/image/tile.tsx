@@ -919,11 +919,14 @@ export const TileComponent = ({
       const x = mask.find((x) => x === 2.0)
       return {
         meta: image.meta,
-        texture: texture(
+        texture: int16ToData3D(
           gl,
-          image.meta,
-          mask.buffer,
-          parseImageOrder(image.meta, image.modality, image.buffer.byteLength),
+          new Int16Array(mask.buffer),
+          vec3.fromValues(
+            image.meta.shape[0],
+            image.meta.shape[1],
+            image.meta.shape[2],
+          ),
         ),
         type: image.modality,
         order: parseImageOrder(
