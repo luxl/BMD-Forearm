@@ -189,7 +189,9 @@ export const Header: FC<{}> = () => {
         </div>
         <div className={csn(style.user)}>
           <Dropdown
+            trigger={["click"]}
             menu={{
+              triggerSubMenuAction: "click",
               items: menuItems,
               selectable: true,
               selectedKeys: operator?.id ? [operator.id] : [],

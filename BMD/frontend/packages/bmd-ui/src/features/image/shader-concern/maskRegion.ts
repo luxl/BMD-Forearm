@@ -32,6 +32,8 @@ uniform float showEdge;
 uniform float showRegion;
 
 
+
+
   void main() {
 
     vec3 worldCoord = (clip_world * vec4(local_coord.xyz,1.0)).xyz;
@@ -41,6 +43,9 @@ uniform float showRegion;
     float rValue = 0.0;
     if(texcoords.x>=0.0 && texcoords.y>=0.0 &&texcoords.z>=0.0
       && texcoords.x<=1.0 && texcoords.y<=1.0 &&texcoords.z<=1.0)  {
+
+        vec2 uv = texcoords.xz;
+        vec2 uvStep = uv / gl_FragCoord.xy;
         rValue= vec4(texture(image,texcoords)).r;
         // color = vec4(0.5,1.0,0.5,0.6);
 
