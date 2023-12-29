@@ -142,7 +142,22 @@ const fovPoints = [
   vec3.fromValues(0.5, 0, 0.5),
   vec3.fromValues(-0.5, 0, 0.5),
 ]
-
+function uint8RGBAImageToTexture2D(
+  gl: WebGL2RenderingContext,
+  image: HTMLImageElement,
+): WebGLTexture {
+  const texture = gl.createTexture()
+  if (!texture) {
+    throw Error("failed to create texutre")
+  }
+  gl.bindTexture(gl.TEXTURE_2D, texture)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+  gl.generateMipmap(gl.TEXTURE_2D)
+  gl.bindTexture(gl.TEXTURE_2D, null)
+  return texture
+}
 const texture = (
   gl: WebGL2RenderingContext,
   meta: ImageMeta,
@@ -181,12 +196,17 @@ const texture = (
         //   new Int16Array(image[1]),
         //   vec2.fromValues(image[0].shape[o[0]!], image[0].shape[o[1]!])
         // )
-        int16ToData3D(
+        // int16ToData3D(
+        //   gl,
+        //   new Int16Array(buffer),
+        //   vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),
+        // ),
+        int16Tofloat32Data3D(
           gl,
           new Int16Array(buffer),
           vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),
         ),
-
+      // int16Tofloat32Data3D
       //   texture$.int16ToData3DWithMipmap(gl,
       //     new Int16Array(buffer),
       //     vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),)
@@ -233,31 +253,139 @@ export function int16ToData3D(
   }
 
   gl.bindTexture(gl.TEXTURE_3D, texture)
-  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_BASE_LEVEL, 0)
+  // gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_BASE_LEVEL, 0)
+
+  // gl.getExtension("OES_texture_float_linear")
+  // gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+  // gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+
+  // gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
 
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
   gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE)
-  // gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-  // gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+
   if (needShape3Align(shape)) {
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
   }
+
+  // 生成纹理图像
+  const level = 0
+  const internalFormat = gl.R16I // 表示纹理内部格式为16位整数
+  const width = shape[0]
+  const height = shape[1]
+  const depth = shape[2]
+  const border = 0
+  const format = gl.RED_INTEGER
+  const type = gl.SHORT // 表示纹理数据类型为16位整数
+
+  console.log("262", data, shape)
   gl.texImage3D(
     gl.TEXTURE_3D,
-    0,
-    gl.R16I,
-    shape[0],
-    shape[1],
-    shape[2],
-    0,
-    gl.RED_INTEGER,
-    gl.SHORT,
+    level,
+    internalFormat,
+    width,
+    height,
+    depth,
+    border,
+    format,
+    type,
     data,
   )
+
+  // gl.texImage3D(
+  //   gl.TEXTURE_3D,
+  //   0,
+  //   gl.R16I,
+  //   shape[0],
+  //   shape[1],
+  //   shape[2],
+  //   0,
+  //   gl.RED_INTEGER,
+  //   gl.SHORT,
+  //   data,
+  // )
   // gl.generateMipmap(gl.TEXTURE_3D);
+
+  gl.bindTexture(gl.TEXTURE_3D, null)
+
+  return texture
+}
+
+const int16ToFloat32 = (int16Array: Int16Array) => {
+  const float32Array = new Float32Array(int16Array.length).fill(0)
+  for (let i = 0; i < int16Array.length; i++) {
+    float32Array[i] = int16Array[i]!
+  }
+  return float32Array
+}
+
+function int16Tofloat32Data3D(
+  gl: WebGL2RenderingContext,
+  data: Int16Array,
+  shape: vec3,
+) {
+  const texture = gl.createTexture()
+  if (!texture) {
+    throw Error("failed to create texutre")
+    // return;
+  }
+
+  gl.bindTexture(gl.TEXTURE_3D, texture)
+  // gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_BASE_LEVEL, 0)
+
+  gl.getExtension("OES_texture_float_linear")
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE)
+
+  if (needShape3Align(shape)) {
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+  }
+
+  // 生成纹理图像
+  const level = 0
+  const internalFormat = gl.R32F // 内部格式为16位浮点数
+  const width = shape[0]
+  const height = shape[1]
+  const depth = shape[2]
+  const border = 0
+  const format = gl.RED
+  const type = gl.FLOAT
+
+  gl.texImage3D(
+    gl.TEXTURE_3D,
+    level,
+    internalFormat,
+    width,
+    height,
+    depth,
+    border,
+    format,
+    type,
+    int16ToFloat32(data),
+  )
+
+  // gl.texImage3D(
+  //   gl.TEXTURE_3D,
+  //   0,
+  //   gl.R16I,
+  //   shape[0],
+  //   shape[1],
+  //   shape[2],
+  //   0,
+  //   gl.RED_INTEGER,
+  //   gl.SHORT,
+  //   data,
+  // )
+  // gl.generateMipmap(gl.TEXTURE_3D);
+
   gl.bindTexture(gl.TEXTURE_3D, null)
 
   return texture
@@ -547,7 +675,7 @@ export const TileComponent = ({
               ? editEntities$(
                   tools2$,
                   dragName$,
-                  singleDrag$,
+                  singleDrag$.pipe(filter((x) => x.button === 0)),
                   continuousDrag$,
                   mouseEmpowerment$,
                   enableOptions$,
@@ -677,7 +805,7 @@ export const TileComponent = ({
         if (!gl) {
           return
         }
-        const texture = texture$.uint8RGBAImageToTexture2D(gl, image)
+        const texture = uint8RGBAImageToTexture2D(gl, image)
         setColormap(texture)
       })
     }
@@ -791,11 +919,14 @@ export const TileComponent = ({
       const x = mask.find((x) => x === 2.0)
       return {
         meta: image.meta,
-        texture: texture(
+        texture: int16ToData3D(
           gl,
-          image.meta,
-          mask.buffer,
-          parseImageOrder(image.meta, image.modality, image.buffer.byteLength),
+          new Int16Array(mask.buffer),
+          vec3.fromValues(
+            image.meta.shape[0],
+            image.meta.shape[1],
+            image.meta.shape[2],
+          ),
         ),
         type: image.modality,
         order: parseImageOrder(
@@ -979,6 +1110,7 @@ export const TileComponent = ({
           match([tileEnableOptions])
             .with([P.when((t) => t.editFov)], () =>
               drag$.pipe(
+                filter((x) => x.button === 0),
                 withLatestFrom(
                   fov$.pipe(filter((f) => f !== undefined)) as Observable<Fov>,
 
@@ -1020,6 +1152,36 @@ export const TileComponent = ({
       ),
     [dragWorld2$, fov$, fixedSize$],
   )
+  useSubscription(dragWorld2$, {
+    next: (value) => {
+      if (value.button === 1) {
+        // 根据current 和 last 的差值，调整窗宽窗位
+        const delta = vec2.sub(vec2.create(), value.current, value.last)
+        setTileWindowLevel((v) => {
+          const prev = v[tileId] ?? { min: 0, max: 200 }
+
+          const w =
+            prev.max - prev.min + Math.abs(delta[0]) / (delta[0] ? delta[0] : 1)
+          const l =
+            (prev.max + prev.min) * 0.5 +
+            Math.abs(delta[1]) / (delta[1] ? delta[1] : 1)
+
+          return {
+            ...v,
+            [tileId]: {
+              ...prev,
+              max: l + 0.5 * w,
+              min: l - 0.5 * w,
+            },
+          }
+        })
+      }
+    },
+    error: (e) => {
+      console.error(e)
+    },
+    complete: () => {},
+  })
 
   useSubscription(editFov$, {
     next: (f) => {
@@ -1258,13 +1420,15 @@ export const TileComponent = ({
     }
   }, [interestStateHistory?.value?.roiTools])
 
-  const tileWindowLevel = useAtomValue(ViewWindowWindowLevenAtom)
+  const [tileWindowLevel, setTileWindowLevel] = useAtom(
+    ViewWindowWindowLevenAtom,
+  )
 
   const Imagewindow = useMemo(() => {
     const currentTileWindow = pipe(
       tileWindowLevel,
       D.get(tileId),
-      O.getWithDefault({ min: 0, max: 200 }),
+      O.getWithDefault({ min: 0, max: 300 }),
     )
     return currentTileWindow
   }, [tileWindowLevel])
@@ -1283,8 +1447,8 @@ export const TileComponent = ({
   useEffect(() => {
     const w = Imagewindow.max - Imagewindow.min
     const l = (Imagewindow.max + Imagewindow.min) * 0.5
-    const windowWidth = `width:${w}`
-    const windowLevel = `level:${l}`
+    const windowWidth = `width:${w.toFixed(2)}`
+    const windowLevel = `level:${l.toFixed(2)}`
     const newInfos = { windowWidth, windowLevel }
     setInfoState((s) => ({ ...s, ...newInfos }))
   }, [Imagewindow])

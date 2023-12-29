@@ -364,7 +364,7 @@ export const PatientRecords: FC<{}> = () => {
               title: scan.name + "",
               type: scan.type,
               status: "created" as "success" | "pending" | "created",
-              isLine: false,
+              isLine: true,
               isCurrent: false,
             })),
         ),
