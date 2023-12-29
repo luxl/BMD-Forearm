@@ -320,9 +320,12 @@ export const ControlBtns: FC<{}> = () => {
               .with("waiting-locating", () =>
                 setCurrentStatus("waiting-locating"),
               )
-              .with("waiting-start-scan", "starting", "start-failed", () =>
-                setCurrentStatus("waiting-scanning"),
-              )
+              .with("waiting-start-scan", "starting", "start-failed", (v) => {
+                if (v === "start-failed") {
+                  message.error("开始扫描失败")
+                }
+                setCurrentStatus("waiting-scanning")
+              })
               .with("scanning", () => setCurrentStatus("scanning"))
               .with("paused", () => setCurrentStatus("paused"))
               .with("waiting-stop", () => setCurrentStatus("stopping"))

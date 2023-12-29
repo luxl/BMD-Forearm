@@ -3,6 +3,7 @@ using DataModel;
 using Microsoft.OpenApi.Extensions;
 using Storage;
 using System.Reactive.Linq;
+using BMD.SignalRHub;
 
 namespace BMD.Recon;
 
@@ -136,7 +137,7 @@ public class ReconService : IReconFlow
                     .Scan((Guid.Empty,MakeEmptyDoubleEnergyImage()), _reconExecutor.MergeNewRowImage);
                 
             })
-            .Replay(1)
+            .Publish()
             .RefCount();
     }
 
@@ -144,18 +145,14 @@ public class ReconService : IReconFlow
     {
         return _highOrderAccuImages
             .Merge()  // this has to be merge, can not use switch, or no image will get
-            .GroupBy(m => m.Item2.ScanId)  // using group-by and switch to let old scan recon get released
-            .Switch()
             .Publish().RefCount();
     }
 
     public IObservable<(Guid, BmdAndCompositionImage)> BmdImageStream()
     {
         return _highOrderAccuImages
-            .Select(images => images.LastAsync())
+            .Select(images => images.TakeLast(1))
             .Merge()
-            .GroupBy(m => m.Item2.ScanId)
-            .Switch()
             .Publish().RefCount();
     }
 }
