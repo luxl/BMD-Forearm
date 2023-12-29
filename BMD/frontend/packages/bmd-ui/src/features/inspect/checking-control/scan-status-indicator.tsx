@@ -37,7 +37,7 @@ export const ScanStatusIndicator: FC<{}> = () => {
 
   useEffect(() => {
     match(scanStatus)
-      .with("waiting-locating", "relocating", () => {
+      .with("locating", "relocating", () => {
         if (steps[0] && steps[1] && steps[2]) {
           steps[0].status = "process"
           steps[1].status = "wait"
@@ -51,7 +51,7 @@ export const ScanStatusIndicator: FC<{}> = () => {
       //     steps[2].status = "wait"
       //   }
       // })
-      .with("waiting-scanning", "scanning", () => {
+      .with("scanning", () => {
         if (steps[0] && steps[1]) {
           steps[0].status = "finish"
           steps[1].status = "process"

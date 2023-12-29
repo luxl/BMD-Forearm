@@ -1,29 +1,21 @@
+import { maintenanceApiClient } from "@api/maintenance-api"
 import { operatorApiClient } from "@api/operator-api"
 import { userApiClient } from "@api/user-api"
 import UserIcon from "@assets/icons/global/user.svg"
 import LogoImg from "@assets/imgs/logo.png"
-import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
-import { A, F, O, S, pipe } from "@mobily/ts-belt"
-import style from "@styles/features/global/header.module.scss"
-import {
-  Dropdown,
-  MenuProps,
-  Modal,
-  Tooltip,
-  message,
-  notification,
-} from "antd"
-import csn from "classnames"
-import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
-import { FC, useEffect, useMemo, useState } from "react"
-import { match } from "ts-pattern"
-import { useLocation } from "wouter"
-import { QuestionCircleFilled } from "@ant-design/icons"
 import {
   ActivationStatusAtom,
   IsAdminAtom,
 } from "@atoms/maintenance/maintenance-atom"
-import { maintenanceApiClient } from "@api/maintenance-api"
+import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
+import { A, F, pipe } from "@mobily/ts-belt"
+import style from "@styles/features/global/header.module.scss"
+import { Dropdown, MenuProps, Tooltip, message, notification } from "antd"
+import csn from "classnames"
+import { useAtom, useSetAtom } from "jotai/react"
+import { FC, useEffect, useMemo, useState } from "react"
+import { match } from "ts-pattern"
+import { useLocation } from "wouter"
 
 export const Header: FC<{}> = () => {
   const [location, setLocation] = useLocation()
