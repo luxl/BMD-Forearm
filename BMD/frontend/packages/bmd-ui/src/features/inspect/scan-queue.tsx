@@ -123,7 +123,9 @@ export const ScanQueue: FC<{
                 selectedScanId === v.scanId ? "active" : "",
               )}
               key={i}
-              onClick={() => setSelectedScanId(v.scanId)}
+              onClick={() => {
+                setSelectedScanId(v.scanId)
+              }}
             >
               <div className={csn(style.icon, "step-icon")}>
                 {match(v.type)

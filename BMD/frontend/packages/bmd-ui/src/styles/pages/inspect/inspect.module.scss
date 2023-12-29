@@ -78,7 +78,10 @@
           cursor: default;
           padding-bottom: 0;
           &.active {
-            background: transparent;
+            background: $lightMain;
+            &:hover {
+              background: $lightMain;
+            }
           }
           &::before {
             width: 1.6rem;

@@ -44,13 +44,6 @@ export const ScanStatusIndicator: FC<{}> = () => {
           steps[2].status = "wait"
         }
       })
-      // .with("locating-failed", () => {
-      //   if (steps[0] && steps[1] && steps[2]) {
-      //     steps[0].status = "error"
-      //     steps[1].status = "wait"
-      //     steps[2].status = "wait"
-      //   }
-      // })
       .with("scanning", () => {
         if (steps[0] && steps[1]) {
           steps[0].status = "finish"
