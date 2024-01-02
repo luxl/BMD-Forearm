@@ -86,6 +86,7 @@ export const PatientChange: FC<{
 
   useEffect(() => {
     if (!id) return
+    if (!open) return
     const data = async () => {
       return await patientApiClient.getPatient({ params: { id } })
     }
@@ -135,7 +136,8 @@ export const PatientChange: FC<{
       setIndeterminate(false)
       setCheckedList([])
     }
-  }, [id])
+  }, [id, open])
+
   const onChange = (list: CheckboxValueType[]) => {
     setIsEditPatientInfo(true)
     setCheckedList(list)
