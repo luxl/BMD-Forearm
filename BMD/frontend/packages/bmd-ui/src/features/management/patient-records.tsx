@@ -20,6 +20,7 @@ import {
 } from "@atoms/maintenance/maintenance-atom"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
+import { SelectedStudyPageAtom } from "@atoms/study/patient-study-page-atom"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
 import { StudyInformation } from "@features/inspect/study-information"
 import { A, F, O, pipe } from "@mobily/ts-belt"
@@ -51,7 +52,7 @@ export const PatientRecords: FC<{}> = () => {
   )
   const [data, setData] = useState<DataType[]>([])
   const [pageSize, setPageSize] = useState(10)
-  const [currentPage, setCurrentPage] = useState(1)
+  const [currentPage, setCurrentPage] = useAtom(SelectedStudyPageAtom)
   const [totalPage, setTotalPage] = useState(1)
   const [totalCount, setTotalCount] = useState(0)
   const [openDetail, setOpenDetail] = useState(false)
@@ -83,7 +84,7 @@ export const PatientRecords: FC<{}> = () => {
   }
 
   useEffect(() => {
-    getStudyList(1, 10)
+    getStudyList(currentPage, 10)
       .then((data) => {
         const x = pipe(
           data.value,
@@ -305,8 +306,10 @@ export const PatientRecords: FC<{}> = () => {
                     setCurrentPage(1)
                   }
                   setSelectedPatientIds(Object.assign({}, select))
-                  getStudyList(data.length === 1 ? 1 : currentPage, 10)
+                  let page = data.length === 1 ? 1 : currentPage
+                  getStudyList(page, 10)
                     .then((data) => {
+                      setCurrentPage(page)
                       const x = pipe(
                         data.value,
                         A.map((s) => {

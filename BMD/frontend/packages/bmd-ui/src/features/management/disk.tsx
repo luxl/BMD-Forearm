@@ -3,7 +3,7 @@ import style from "@styles/features/management/disk.module.scss"
 import csn from "classnames"
 import { Button, Progress } from "antd"
 import DiskIcon from "@assets/icons/management/disk.svg"
-import { useSetAtom } from "jotai/react"
+import { useAtom, useSetAtom } from "jotai/react"
 import {
   PatientFilterAtom,
   RefreshImageManagementPageAtom,
@@ -11,11 +11,16 @@ import {
 } from "@atoms/patient/patient-filter-atoms"
 import { diskApiClient } from "@api/disk-api"
 import { DiskInfo } from "@schema/disk-schema"
+import { SelectedPatientPageAtom } from "@atoms/study/patient-study-page-atom"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
+import { D } from "@mobily/ts-belt"
 
 export const Disk: FC<{}> = () => {
   const refresh = useSetAtom(RefreshImageManagementPageAtom)
   const setFilter = useSetAtom(PatientFilterAtom)
   const [disk, setDisk] = useState<DiskInfo | null>(null)
+  const setCurrentPage = useSetAtom(SelectedPatientPageAtom)
+  const setSelectedPatientIds = useSetAtom(SelectedPatientStudyAtom)
 
   useEffect(() => {
     const result = async () => {
@@ -80,6 +85,8 @@ export const Disk: FC<{}> = () => {
           onClick={() => {
             setFilter(emptyFilter())
             refresh()
+            setCurrentPage(1)
+            setSelectedPatientIds(D.makeEmpty())
           }}
         >
           数据刷新
