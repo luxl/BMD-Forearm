@@ -41,6 +41,7 @@ export const PatientTable: FC<{ open: boolean }> = ({ open }) => {
                   filter.advanced_filter.start_date
                 ) {
                   filter.advanced_filter.type = e
+                  filter.current_page = 1
                   setFilter({ ...filter })
                 }
               }}
@@ -76,6 +77,7 @@ export const PatientTable: FC<{ open: boolean }> = ({ open }) => {
                       ? DateTime.fromISO(dateStrings[1])
                       : undefined,
                   }
+                  filter.current_page = 1
                   setFilter({ ...filter })
                 }
               }}
@@ -105,6 +107,7 @@ export const PatientTable: FC<{ open: boolean }> = ({ open }) => {
             onSearch={(e) => {
               filter.key_type = type
               filter.key_word = e
+              filter.current_page = 1
               setFilter({ ...filter })
             }}
           />
