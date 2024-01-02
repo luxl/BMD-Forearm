@@ -9,6 +9,7 @@ import { DateTime } from "luxon"
 import { FC, useState } from "react"
 import { PatientRegistration } from "./patient-registration"
 import { PatientTableComponent } from "./patient-table-component"
+import { SelectedPatientPageAtom } from "@atoms/study/patient-study-page-atom"
 
 const { RangePicker } = DatePicker
 const { Search } = Input
@@ -20,6 +21,7 @@ export const PatientTable: FC<{ open: boolean }> = ({ open }) => {
     "birthday" | "registerTime" | "inspectTime"
   >("birthday")
   const [search, setSearch] = useState("")
+  const [currentPage, setCurrentPage] = useAtom(SelectedPatientPageAtom)
 
   return (
     <div className={style.main}>
@@ -42,6 +44,7 @@ export const PatientTable: FC<{ open: boolean }> = ({ open }) => {
                 ) {
                   filter.advanced_filter.type = e
                   filter.current_page = 1
+                  setCurrentPage(1)
                   setFilter({ ...filter })
                 }
               }}
@@ -78,6 +81,7 @@ export const PatientTable: FC<{ open: boolean }> = ({ open }) => {
                       : undefined,
                   }
                   filter.current_page = 1
+                  setCurrentPage(1)
                   setFilter({ ...filter })
                 }
               }}
@@ -108,6 +112,7 @@ export const PatientTable: FC<{ open: boolean }> = ({ open }) => {
               filter.key_type = type
               filter.key_word = e
               filter.current_page = 1
+              setCurrentPage(1)
               setFilter({ ...filter })
             }}
           />
