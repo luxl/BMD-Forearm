@@ -30,7 +30,7 @@ export class Angle extends Entity2d {
     public readonly hovering = false,
     public readonly editing = false,
     public readonly drawing: DrawingState = 0,
-    public readonly color: vec4 = defaultColor
+    public readonly color: vec4 = defaultColor,
   ) {
     super(base, id, index, modelMatrix, hovering, editing, drawing, color)
   }
@@ -81,8 +81,9 @@ export class Angle extends Entity2d {
       {
         model: new Point(
           this.base.point2,
+          false,
           { start: 0, end: this.sectorRadius },
-          this.getRadiansRange()
+          this.getRadiansRange(),
         ),
         zone: "move",
       },
@@ -101,8 +102,8 @@ export class Angle extends Entity2d {
           x.hovering,
           x.editing,
           x.drawing,
-          x.color
-        )
+          x.color,
+        ),
     )
     return update(this, o)
   }
@@ -115,7 +116,7 @@ export class Angle extends Entity2d {
       this.hovering,
       this.editing,
       this.drawing,
-      this.color
+      this.color,
     )
   }
 
@@ -123,7 +124,7 @@ export class Angle extends Entity2d {
     const current = vec2.transformMat3(
       vec2.create(),
       drag.current,
-      mat3.invert(mat3.create(), this.modelMatrix)
+      mat3.invert(mat3.create(), this.modelMatrix),
     )
     return match(hotZone)
       .with("point1", () =>
@@ -132,7 +133,7 @@ export class Angle extends Entity2d {
             ...this.base,
             point1: current,
           },
-        })
+        }),
       )
       .with("point2", () =>
         this.setOptions({
@@ -140,7 +141,7 @@ export class Angle extends Entity2d {
             ...this.base,
             point2: current,
           },
-        })
+        }),
       )
       .with("point3", () =>
         this.setOptions({
@@ -148,7 +149,7 @@ export class Angle extends Entity2d {
             ...this.base,
             point3: current,
           },
-        })
+        }),
       )
 
       .with("move", () => this.editOnMoveOnMove(drag))
@@ -163,7 +164,7 @@ export class Angle extends Entity2d {
     const d = vec2.transformMat3(
       vec2.create(),
       drag.current,
-      mat3.invert(mat3.create(), this.modelMatrix)
+      mat3.invert(mat3.create(), this.modelMatrix),
     )
     return match(this.drawing)
       .with("unstart", () =>
@@ -175,7 +176,7 @@ export class Angle extends Entity2d {
             point2: d,
             point3: farPoint,
           },
-        })
+        }),
       )
       .otherwise(() => this.clone())
   }
@@ -184,7 +185,7 @@ export class Angle extends Entity2d {
     const d = vec2.transformMat3(
       vec2.create(),
       drag.current,
-      mat3.invert(mat3.create(), this.modelMatrix)
+      mat3.invert(mat3.create(), this.modelMatrix),
     )
     return match(this.drawing)
       .with(0, () =>
@@ -193,7 +194,7 @@ export class Angle extends Entity2d {
             ...this.base,
             point2: d,
           },
-        })
+        }),
       )
       .with(1, () => this.setOptions({ base: { ...this.base, point3: d } }))
       .with("complete", () => this.clone())
