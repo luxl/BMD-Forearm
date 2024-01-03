@@ -31,7 +31,10 @@ import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import { PatientChange } from "./patient-change"
 import { CaretUpOutlined, CaretDownOutlined } from "@ant-design/icons"
-import { SelectedPatientPageAtom } from "@atoms/study/patient-study-page-atom"
+import {
+  SelectedPatientPageAtom,
+  SelectedStudyPageAtom,
+} from "@atoms/study/patient-study-page-atom"
 
 type DataType = PatientStudyItem & {
   key: React.Key
@@ -51,6 +54,7 @@ export const PatientTableComponent: FC<{}> = () => {
   const [changeId, setChangeId] = useState<string>("")
   const [totalCount, setTotalCount] = useState(0)
   const [currentPage, setCurrentPage] = useAtom(SelectedPatientPageAtom)
+  const setCurrentStudyPage = useSetAtom(SelectedStudyPageAtom)
   const [loading, setLoading] = useState(true)
 
   const patients = useMemo(() => {
@@ -99,6 +103,7 @@ export const PatientTableComponent: FC<{}> = () => {
           protocol_id: null,
           isAnalysed: false,
         })
+        setCurrentStudyPage(1)
       },
     }
   }
