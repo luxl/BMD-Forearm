@@ -16,10 +16,13 @@
       svg {
         transition: all 0.2s linear;
       }
-      &:hover {
+      &:hover:not(.disabled) {
         svg {
           fill: $main;
         }
+      }
+      &.disabled {
+        cursor: default;
       }
     }
     .logoutBox {
