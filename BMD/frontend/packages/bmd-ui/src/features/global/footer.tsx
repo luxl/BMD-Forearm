@@ -42,7 +42,13 @@ export const Footer: FC<{}> = () => {
 
   return (
     <div className={csn(style.main, "flex a-center j-between")}>
-      <div className={style.logout}>
+      <div
+        className={style.logout}
+        onClick={() => {
+          // @ts-ignore
+          window.chrome.webview.postMessage("shutdown")
+        }}
+      >
         <Logout />
       </div>
       <StatusWatcher />
@@ -89,6 +95,13 @@ export const StatusWatcher: FC = () => {
     }
   }, [status$])
 
+  const isMovement = pipe(
+    O.fromNullable(status),
+    O.flatMap((s) => O.fromNullable(s.Table?.TableSpeed)),
+    O.map((s) => (Math.abs(s) > 0 ? true : false)),
+    O.getWithDefault(false),
+  )
+
   return (
     <>
       <div className={csn(style.list, "flex a-center j-center")}>
@@ -120,7 +133,7 @@ export const StatusWatcher: FC = () => {
             </div>
           }
         >
-          <div className={csn(style.item, isExposure ? style.error : "")}>
+          <div className={csn(style.item, isExposure ? style.breathe : "")}>
             <BulbIcon />
           </div>
         </Popover>
@@ -131,17 +144,14 @@ export const StatusWatcher: FC = () => {
                 className={"footer-popover flex j-center"}
                 style={{ width: 80 }}
               >
-                {pipe(
-                  O.fromNullable(status),
-                  O.flatMap((s) => O.fromNullable(s.Table?.TableSpeed)),
-                  O.map((s) => (Math.abs(s) > 0 ? "运动中" : "静止")),
-                  O.getWithDefault("静止"),
-                )}
+                {isMovement ? "运动中" : "禁止"}
               </div>
             </div>
           }
         >
-          <div className={style.item}>
+          <div
+            className={csn(style.item, isMovement ? style.breatheSickbed : "")}
+          >
             <SickbedIcon />
           </div>
         </Popover>
