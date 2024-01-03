@@ -247,8 +247,9 @@ public class FullBodyDeviceControl : BackgroundService
         return await _tubeClient.StopExposureAsync(req);
     }
 
-    public async Task<DeviceStatus> GetDeviceStatus(CancellationToken token)
+    public async Task<DeviceStatus> GetDeviceStatus(CancellationToken? token)
     {
-        return await _statusClient.GetStatusAsync(new Empty(), cancellationToken: token);
+        var t = token ?? new CancellationToken();
+        return await _statusClient.GetStatusAsync(new Empty(), cancellationToken: t);
     }
 }

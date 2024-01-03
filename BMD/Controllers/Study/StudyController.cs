@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Dynamic.Core;
 using System.Text;
+using BMD.Scan;
 using static DataModel.PatientSchema;
 using static DataModel.StudySchema;
 
@@ -20,11 +21,13 @@ public class StudyController : ControllerBase
 {
     private readonly BmdDb db;
     private readonly UserManager<UserSchema.IdentityUser> _userManager;
+    private readonly IScanFlow _scanControlService;
 
-    public StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> userManager)
+    public StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> userManager, IScanFlow scanControlService)
     {
         this.db = db;
         this._userManager = userManager;
+        _scanControlService = scanControlService;
     }
 
 
@@ -216,6 +219,18 @@ public class StudyController : ControllerBase
     [HttpPut("{id}/end")]
     public async Task<StudyEndResult?> EndStudy([FromRoute] Guid id, CancellationToken cancel)
     {
+        // stop study scan
+        var scanQuery = from st in db.Study.Studies
+            join stProtols in db.Protocol.StudyProtocols on st.Id equals stProtols.StudyId
+            join protocolScan in db.Scan.ProtocolScans on stProtols.ProtocolId equals protocolScan.ProtocolId
+            where st.Id == id
+            select protocolScan.ScanId;
+        var scanIds = await scanQuery.ToArrayAsync(cancel);
+        foreach (var scanId in scanIds)
+        {
+            await _scanControlService.StopCurrentScan(scanId);
+        }
+        
         var study = await db.Study.Studies.FindAsync(id, cancel);
         if (study == null)
         {
@@ -269,6 +284,17 @@ public class StudyController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteStudy([FromRoute] Guid id, CancellationToken cancel)
     {
+        // stop study scan
+        var scanQuery = from st in db.Study.Studies
+            join stProtols in db.Protocol.StudyProtocols on st.Id equals stProtols.StudyId
+            join protocolScan in db.Scan.ProtocolScans on stProtols.ProtocolId equals protocolScan.ProtocolId
+            select protocolScan.ScanId;
+        var scanIds = await scanQuery.ToArrayAsync(cancel);
+        foreach (var scanId in scanIds)
+        {
+            await _scanControlService.StopCurrentScan(scanId);
+        }
+        
         var study = await db.Study.Studies.FindAsync(id, cancel);
 
         if (study == null)

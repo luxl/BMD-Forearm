@@ -122,7 +122,7 @@ public class ScanControlService : IScanFlow
             
             // real position
             "OrthostaticSpine" or "LateralSpine" => (330, 1220),
-            "FullBody" or "SmallAnimal" or "Kid" => (620, 1850),
+            "FullBody" or "SmallAnimal" or "Kid" => (650, 1950),
             "LeftFemur" => (250, 950),
             "RightFemur" => (450, 950),
             "LeftForearm" => (100, 1075),
@@ -337,10 +337,28 @@ public class ScanControlService : IScanFlow
                                 _logger.LogInformation("pause resp: {R}", resp);
                                 return resp.IsSucceed() switch
                                 {
-                                    true => new PausedState { ScanId = state.ScanId, ReconId = state.ReconId },
+                                    true => new PausingState { ScanId = state.ScanId, ReconId = state.ReconId },
                                     _ => state
                                 };
-                            })).Switch();
+                            }).Concat(Observable.FromAsync(async () =>
+                            {
+                                // pause scan takes time, usually within 10s(depends on scan width and speed)
+                                // query machine state every 100ms until it is paused
+                                var tryCount = 200;
+                                while (tryCount > 0)
+                                {
+                                    var status = await _deviceControl.GetDeviceStatus(null);
+                                    if (status.Machine.MachineState == "paused")
+                                    {
+                                        return new PausedState { ScanId = state.ScanId, ReconId = state.ReconId };
+                                    }
+
+                                    await Task.Delay(TimeSpan.FromMilliseconds(100));
+                                    tryCount--;
+                                }
+
+                                throw new Exception("pause scan timeout");
+                            }))).Switch();
                         })
                         .Merge()
                         .Publish()

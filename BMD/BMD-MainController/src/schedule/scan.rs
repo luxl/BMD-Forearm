@@ -963,6 +963,12 @@ impl ScanScheduler {
                     tokio::select! {
                         _ = pause_rx.recv() => {
                             log::info!("&& get pause scan signal, pause scan &&");
+                            // stop tube exposure
+                            if let Err(e) = upper_cmd_tx.set_x_ray_on_off(false).await {
+                                log::error!("stop exposure failed: {e}");
+                                scan_result_code = -2001;
+                                break;
+                            }
                             state_tx.send(ScanState::Paused).unwrap();
                             // when paused, wait for resume or stop event to continue
                             tokio::select! {
@@ -991,6 +997,7 @@ impl ScanScheduler {
                 log::info!("all scan plan finished");
                 // when all row scan plan finished (possible success or failed), send scan finished event
                 // make sure tube and detector are turned off
+                // (detector high voltage still exist, it will be remove when we shut down device)
                 log::info!("set x-ray OFF");
                 let _ = upper_cmd_tx.set_x_ray_on_off(false).await;
                 log::info!("set detector stop acquisition");

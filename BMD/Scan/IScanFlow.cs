@@ -58,6 +58,8 @@ public record StartFailed : BmdScanState { }
 
 public record ScanningState : BmdScanState { }
 
+public record PausingState : BmdScanState;
+
 public record PausedState : BmdScanState { }
 
 public record WaitingMachineStopState : BmdScanState { }
