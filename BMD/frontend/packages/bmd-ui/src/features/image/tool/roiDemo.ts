@@ -59,6 +59,7 @@ export class RoiDemo extends Entity2d {
       {
         model: new Point(
           this.gravitPoint(),
+          true,
           { start: 0, end: 100 },
           { start: 0, end: 100 },
         ),
