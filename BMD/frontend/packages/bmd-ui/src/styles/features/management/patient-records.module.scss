@@ -111,6 +111,14 @@
   .study-detail .ant-modal-content {
     padding: 1.6rem;
   }
+  .study-detail {
+    .step-item {
+      &:hover {
+        cursor: default;
+        background: transparent !important;
+      }
+    }
+  }
 }
 .scan {
   font-size: 1.6rem;
@@ -122,7 +130,7 @@
   }
   .dateLine {
     max-height: 28rem;
-    min-height: 11rem;
+    min-height: 12.5rem;
     overflow: auto;
   }
 }

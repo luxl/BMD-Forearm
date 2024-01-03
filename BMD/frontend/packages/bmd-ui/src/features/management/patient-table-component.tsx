@@ -31,6 +31,10 @@ import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import { PatientChange } from "./patient-change"
 import { CaretUpOutlined, CaretDownOutlined } from "@ant-design/icons"
+import {
+  SelectedPatientPageAtom,
+  SelectedStudyPageAtom,
+} from "@atoms/study/patient-study-page-atom"
 
 type DataType = PatientStudyItem & {
   key: React.Key
@@ -49,6 +53,8 @@ export const PatientTableComponent: FC<{}> = () => {
   const [isChangePatient, setChangePatient] = useState(false)
   const [changeId, setChangeId] = useState<string>("")
   const [totalCount, setTotalCount] = useState(0)
+  const [currentPage, setCurrentPage] = useAtom(SelectedPatientPageAtom)
+  const setCurrentStudyPage = useSetAtom(SelectedStudyPageAtom)
   const [loading, setLoading] = useState(true)
 
   const patients = useMemo(() => {
@@ -79,6 +85,7 @@ export const PatientTableComponent: FC<{}> = () => {
   const pageChange: PaginationProps["onChange"] = (page, pageSize) => {
     filter.current_page = page
     filter.page_size = pageSize
+    setCurrentPage(page)
     setFilter({ ...filter })
   }
 
@@ -96,6 +103,7 @@ export const PatientTableComponent: FC<{}> = () => {
           protocol_id: null,
           isAnalysed: false,
         })
+        setCurrentStudyPage(1)
       },
     }
   }
@@ -289,6 +297,8 @@ export const PatientTableComponent: FC<{}> = () => {
         sort: "asc",
       }
     }
+    filter.current_page = 1
+    setCurrentPage(1)
     setFilter({ ...filter })
   }
   return (
@@ -306,7 +316,7 @@ export const PatientTableComponent: FC<{}> = () => {
           position: ["bottomRight"],
           size: "default",
           total: patients.totalPage * filter.page_size,
-          current: filter.current_page,
+          current: currentPage,
           pageSize: filter.page_size,
           showTotal: (total, range) => `共 ${totalCount} 项数据`,
           showSizeChanger: true,

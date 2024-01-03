@@ -55,6 +55,11 @@
       .step-icon {
         top: 8.5px;
       }
+      .step-item {
+        &::before {
+          top: 14px;
+        }
+      }
     }
   }
 }
