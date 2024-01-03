@@ -1,14 +1,15 @@
 import BulbIcon from "@assets/icons/global/bulb.svg"
-import Logout from "@assets/icons/global/logout.svg"
+import LogoutIcon from "@assets/icons/global/logout.svg"
 import NetworkIcon from "@assets/icons/global/network.svg"
 import SickbedIcon from "@assets/icons/global/sickbed.svg"
+import LogoffIcon from "@assets/icons/global/logoff.svg"
 import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
 import style from "@styles/features/global/footer.module.scss"
-import { Popover } from "antd"
+import { Button, Dropdown, Modal, Popover } from "antd"
 import csn from "classnames"
 import { useAtom, useSetAtom } from "jotai"
 import { DateTime } from "luxon"
-import { FC, ReactNode, useEffect, useState } from "react"
+import { FC, ReactNode, useEffect, useRef, useState } from "react"
 import {
   count,
   interval,
@@ -25,9 +26,14 @@ import {
 } from "../../signalr/device-status-hook.ts"
 import { O, pipe } from "@mobily/ts-belt"
 import { match } from "ts-pattern"
+import { MenuProps } from "antd/lib/index"
+import { LogoutOutlined } from "@ant-design/icons"
+import { useOnClickOutside } from "usehooks-ts"
 
 export const Footer: FC<{}> = () => {
   const [dateTime, setDateTime] = useState(DateTime.now())
+  const [logoutState, setLogoutState] = useState(false)
+  const ref = useRef(null)
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -40,16 +46,81 @@ export const Footer: FC<{}> = () => {
   const date = dateTime.toFormat("yyyy/LL/dd HH:mm:ss ")
   const week = dateTime.setLocale("zh").toFormat("EEEE")
 
+  const items = [
+    {
+      key: "1",
+      label: "系统注销",
+      icon: <LogoffIcon />,
+      onClick: () => {
+        handleClickOutside()
+        const modal = Modal.confirm({
+          title: "",
+          width: 560,
+          centered: true,
+          icon: <div></div>,
+          className: "logoutModalBox",
+          content: (
+            <div className={"logoutModal"}>
+              <div className={"logoutTitle"}>是否退出系统？</div>
+              <div
+                className={csn(style.btns, "flex a-center j-center logoutBtns")}
+              >
+                <Button
+                  className={"btn"}
+                  type="default"
+                  onClick={() => {
+                    modal.destroy()
+                  }}
+                >
+                  取消
+                </Button>
+                <Button
+                  className={"btn primary"}
+                  type="primary"
+                  onClick={() => {
+                    modal.destroy()
+                    // @ts-ignore
+                    window.chrome.webview.postMessage("shutdown")
+                  }}
+                >
+                  确认
+                </Button>
+              </div>
+            </div>
+          ),
+          footer: null,
+        })
+      },
+    },
+  ]
+
+  const handleClickOutside = () => {
+    setLogoutState(false)
+  }
+
+  useOnClickOutside(ref, handleClickOutside)
+
   return (
     <div className={csn(style.main, "flex a-center j-between")}>
-      <div
-        className={style.logout}
-        onClick={() => {
-          // @ts-ignore
-          window.chrome.webview.postMessage("shutdown")
-        }}
-      >
-        <Logout />
+      <div className={style.logout} ref={ref}>
+        <div className={style.logoutIcon} onClick={() => setLogoutState(true)}>
+          <LogoutIcon />
+        </div>
+        <div className={logoutState ? style.logoutBox : "hidden"}>
+          {items &&
+            items.map((v) => {
+              return (
+                <div
+                  className={csn(style.item, "flex a-center")}
+                  key={v.key}
+                  onClick={v.onClick}
+                >
+                  <div className={style.icon}>{v.icon}</div>
+                  <div className={style.desc}>{v.label}</div>
+                </div>
+              )
+            })}
+        </div>
       </div>
       <StatusWatcher />
       <div className={style.time}>{date + " " + week}</div>
