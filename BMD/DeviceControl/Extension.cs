@@ -34,7 +34,7 @@ public static class Extension
             {
                 MaxAttempts = 3,
                 InitialBackoff = TimeSpan.FromMilliseconds(200),
-                MaxBackoff = TimeSpan.FromSeconds(1),
+                MaxBackoff = TimeSpan.FromMilliseconds(500),
                 BackoffMultiplier = 1.5,
                 RetryableStatusCodes = { StatusCode.Unavailable }
             }

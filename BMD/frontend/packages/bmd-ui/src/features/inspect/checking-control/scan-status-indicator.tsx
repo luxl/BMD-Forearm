@@ -57,7 +57,7 @@ export const ScanStatusIndicator: FC<{}> = () => {
           steps[1].status = "process"
         }
       })
-      .with("paused", () => {
+      .with("pausing", "paused", () => {
         if (steps[0] && steps[1]) {
           steps[0].status = "finish"
           steps[1].status = "process"

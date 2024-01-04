@@ -1,7 +1,7 @@
 import { atom } from "jotai"
 import { atomWithReset } from "jotai/utils"
 
-export type ControlStatus = "init" | "firing" | "finished"
+export type ControlStatus = "init" | "firing" | "fired" | "finished"
 
 export type SystemState = "normal" | "warning" | "error"
 

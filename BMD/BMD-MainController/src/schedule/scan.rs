@@ -190,15 +190,15 @@ impl ScanScheduler {
                         });
                         continue;
                     }
-                    let r = tokio::select! {
-                        v = self.upper_cmd_tx.set_motor_speed(speed, Direction::Y, None) => v,
-                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set y motor speed timeout".to_string()})
-                    };
-                    if let Err(e) = r {
-                        log::error!("set Y motor speed failed with error: {}", e.msg);
-                        resp_tx.send(e.into()).unwrap();
-                        continue;
-                    }
+                    // let r = tokio::select! {
+                    //     v = self.upper_cmd_tx.set_motor_speed(speed, Direction::Y, None) => v,
+                    //     _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set y motor speed timeout".to_string()})
+                    // };
+                    // if let Err(e) = r {
+                    //     log::error!("set Y motor speed failed with error: {}", e.msg);
+                    //     resp_tx.send(e.into()).unwrap();
+                    //     continue;
+                    // }
 
                     let r0 = tokio::select! {
                         v = self.upper_cmd_tx.set_motor_position(position, Direction::Y) => v,
@@ -260,23 +260,13 @@ impl ScanScheduler {
                         continue;
                     }
 
-                    let r = tokio::select! {
-                        v = self.upper_cmd_tx.set_motor_speed(speed, Direction::X, None) => v,
-                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set x motor speed timeout".to_string()})
-                    };
-                    if let Err(e) = r {
-                        log::error!("set X motor speed failed with error: {}", e.msg);
-                        resp_tx.send(e.into()).unwrap();
-                        continue;
-                    }
-
                     let r1 = tokio::select! {
                         v = self.upper_cmd_tx.set_motor_position(position, Direction::X) => v,
                         _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "set x motor position timeout".to_string()})
                     };
                     match r1 {
                         Ok(_) => {
-                            log::info!("set X motor position and speed success");
+                            log::info!("set X motor position success");
                             resp_tx.send(().into()).unwrap();
                         }
                         Err(e) => {
@@ -723,8 +713,8 @@ impl ScanScheduler {
                 let pre_set_sum_time_ms = 5.0; // pre set 5ms sum time
                 let total_time_ms = width / speed * 1000.0;
                 let mut ideal_count = (total_time_ms / pre_set_sum_time_ms).ceil() as u32 + 100;
-                if ideal_count > 2000 {
-                    ideal_count = 2000;
+                if ideal_count > 20000 {
+                    ideal_count = 20000;
                     log::warn!("acquire count {} is more than 2000", ideal_count);
                 }
 
@@ -963,6 +953,12 @@ impl ScanScheduler {
                     tokio::select! {
                         _ = pause_rx.recv() => {
                             log::info!("&& get pause scan signal, pause scan &&");
+                            // stop tube exposure
+                            if let Err(e) = upper_cmd_tx.set_x_ray_on_off(false).await {
+                                log::error!("stop exposure failed: {e}");
+                                scan_result_code = -2001;
+                                break;
+                            }
                             state_tx.send(ScanState::Paused).unwrap();
                             // when paused, wait for resume or stop event to continue
                             tokio::select! {
@@ -991,6 +987,7 @@ impl ScanScheduler {
                 log::info!("all scan plan finished");
                 // when all row scan plan finished (possible success or failed), send scan finished event
                 // make sure tube and detector are turned off
+                // (detector high voltage still exist, it will be remove when we shut down device)
                 log::info!("set x-ray OFF");
                 let _ = upper_cmd_tx.set_x_ray_on_off(false).await;
                 log::info!("set detector stop acquisition");
@@ -1111,7 +1108,7 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
         let mut disconnect = event.get_x_disconnect_event();
         let mut fault = event.get_x_fault_event();
 
-        self.set_motor_speed(speed, Direction::X, None).await?;
+        // self.set_motor_speed(speed, Direction::X, None).await?;
         self.set_motor_position(pos, Direction::X).await?;
         tokio::select! {
             _ = reached_stream.next() => {
@@ -1144,7 +1141,7 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
         let mut disconnect = event.get_y_disconnect_event();
         let mut fault = event.get_y_fault_event();
 
-        self.set_motor_speed(speed, Direction::Y, None).await?;
+        // self.set_motor_speed(speed, Direction::Y, None).await?;
         self.set_motor_position(pos, Direction::Y).await?;
 
         tokio::select! {
