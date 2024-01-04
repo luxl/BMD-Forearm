@@ -42,7 +42,7 @@ export const ControlProcess: FC<{}> = () => {
     setOpen(true)
   }
   const onFinish = () => {
-    setControlStatus("init")
+    setControlStatus("finished")
     setCurrentItem("")
     setTimerList([])
     setTimerNum(0)
@@ -75,7 +75,7 @@ export const ControlProcess: FC<{}> = () => {
 
   return (
     <div className={csn(style.controlProcess, "flex  column")}>
-      {controlStatus === "init" ? (
+      {controlStatus === "init" || controlStatus === "finished" ? (
         <InfoComponent onBack={onBack} onStart={onStart} />
       ) : (
         <FiringComponent onEnd={onEnd} onFinish={onFinish} onPause={onPause} />
@@ -180,7 +180,7 @@ const FiringComponent: FC<{
   onPause: () => void
 }> = ({ onEnd, onFinish, onPause }) => {
   const currentControlItem = useAtomValue(CurrentControlItemAtom)
-  const controlStatus = useAtomValue(ControlStatusAtom)
+  const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
   const currentControlList = useAtomValue(CurrentControlListAtom)
   const [percent, setPercent] = useState(0)
 
@@ -216,7 +216,7 @@ const FiringComponent: FC<{
           status={percent === 100 ? "success" : "active"}
         />
       </div>
-      {controlStatus === "finished" ? (
+      {controlStatus === "fired" ? (
         <div className={csn(style.btns, "flex a-center j-end")}>
           <Button
             className={csn(style.btn, style.cancel)}
@@ -235,7 +235,7 @@ const FiringComponent: FC<{
             完成
           </Button>
         </div>
-      ) : (
+      ) : controlStatus === "firing" ? (
         <div className={csn(style.btns, "flex a-center j-end")}>
           <Button
             className={style.btn}
@@ -246,6 +246,8 @@ const FiringComponent: FC<{
             终止
           </Button>
         </div>
+      ) : (
+        ""
       )}
     </div>
   )

@@ -20,7 +20,13 @@ export const ControlInfo: FC<{}> = () => {
   const reset = useSetAtom(resetControlAtom)
 
   return (
-    <>{controlStatus === "init" ? <InfoComponent /> : <FiringComponent />}</>
+    <>
+      {controlStatus === "init" || controlStatus === "finished" ? (
+        <InfoComponent />
+      ) : (
+        <FiringComponent />
+      )}
+    </>
   )
 }
 const InfoComponent: FC<{}> = () => {
@@ -54,7 +60,7 @@ const FiringComponent: FC<{}> = () => {
   const [projectItemIndex, setProjectItemIndex] = useState(0)
 
   useEffect(() => {
-    if (controlStatus === "finished") return
+    if (controlStatus === "fired") return
     match(currentItem)
       .with("start", () => {
         if (controlList[0]) {
@@ -181,7 +187,7 @@ const FiringComponent: FC<{}> = () => {
           .with("model", () => setDataSource(modalSource))
           .otherwise(() => {})
         if (status === "completed") {
-          setControlStatus("finished")
+          setControlStatus("fired")
           setTimerList([])
         }
       }

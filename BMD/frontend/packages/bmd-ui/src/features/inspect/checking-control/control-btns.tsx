@@ -31,6 +31,7 @@ import { distinctUntilChanged } from "rxjs"
 import { deepEqual } from "fast-equals"
 import * as uuid from "uuid"
 import { usePrevious } from "ahooks"
+import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
 
 const PreScanGroup: FC = () => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
@@ -38,6 +39,7 @@ const PreScanGroup: FC = () => {
   // const [isRequestStatus, setRequestStatus] = useState(false)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
   const [images, setImages] = useAtom(ImageDataAtom)
+  const isMachineConnect = useAtomValue(IsMachineConnectAtom)
 
   // useEffect(() => {
   //   setRequestStatus(
@@ -60,6 +62,7 @@ const PreScanGroup: FC = () => {
         size="large"
         icon={<PlayCircleOutlined />}
         onClick={async () => {
+          if (!isMachineConnect) return message.info("设备未连接，无法扫描")
           setImages((prev) => {
             return pipe(prev, D.deleteKey(currentScanId))
           })

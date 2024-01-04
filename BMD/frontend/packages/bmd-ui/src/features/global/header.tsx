@@ -2,7 +2,7 @@ import { operatorApiClient } from "@api/operator-api"
 import { userApiClient } from "@api/user-api"
 import UserIcon from "@assets/icons/global/user.svg"
 import LogoImg from "@assets/imgs/logo.png"
-import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
+import { IsLoginAtom, OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
 import { A, F, O, S, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/global/header.module.scss"
 import {
@@ -34,6 +34,7 @@ export const Header: FC<{}> = () => {
   const [open, setOpen] = useState(false)
   const setActivationStatus = useSetAtom(ActivationStatusAtom)
   const setAdminStatus = useSetAtom(IsAdminAtom)
+  const [, setLoginState] = useAtom(IsLoginAtom)
 
   useEffect(() => {
     const getOperatorList = async () => {
@@ -128,6 +129,7 @@ export const Header: FC<{}> = () => {
               setOperatorList([])
               setOperator(null)
               setLocation("/login", { replace: true })
+              setLoginState(false)
             })
             .catch((err: any) => {
               console.log(err.message)
