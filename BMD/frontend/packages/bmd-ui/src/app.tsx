@@ -144,11 +144,12 @@ function App() {
   const [location, setLocation] = useLocation()
   const [isLogin, setIsLogin] = useAtom(IsLoginAtom)
   const [count, setCount] = useState(0)
+  const MAX_TIME = 1 * 60 * 60
 
   useEffect(() => {
     const timer = setInterval(() => {
       setCount(count + 1)
-      if (count > 3600) {
+      if (count > MAX_TIME) {
         if (isLogin) {
           logout()
         }
@@ -175,7 +176,7 @@ function App() {
       await userApiClient
         .logout(undefined)
         .then(() => {
-          message.success("退出登录成功")
+          message.info("您1小时内未有任何操作，已退出登陆状态", 5)
           setLocation("/login", { replace: true })
           setIsLogin(false)
         })
