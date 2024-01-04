@@ -60,13 +60,9 @@ export const PatientRecords: FC<{}> = () => {
   const refresh = useAtomValue(RefreshImageManagementPageAtom)
   const activationStatus = useAtomValue(ActivationStatusAtom)
   const isAdmin = useAtomValue(IsAdminAtom)
+  const [loading, setLoading] = useState(false)
 
   const getStudyList = async (page = 1, size = 10) => {
-    message.loading({
-      key: "study-loading",
-      content: "加载检查记录中",
-      duration: 0,
-    })
     if (selectedPatientIds && selectedPatientIds.patient_id) {
       const id = selectedPatientIds.patient_id
       const data = doFilter(studyItemSchema)
@@ -75,6 +71,7 @@ export const PatientRecords: FC<{}> = () => {
           PageSize: size,
           PageIndex: page,
         })
+      setLoading(true)
       return await studyApiClient.getStudyList(data, {
         queries: { containScanResult: false },
       })
@@ -99,11 +96,10 @@ export const PatientRecords: FC<{}> = () => {
         setData(x)
         setTotalCount(data.totalCount)
         setTotalPage(data.totalPage)
-        message.destroy("study-loading")
+        setLoading(false)
       })
       .catch((err) => {
         console.log(err.message)
-        message.destroy("study-loading")
       })
   }, [selectedPatientIds?.patient_id, refresh])
 
@@ -151,8 +147,8 @@ export const PatientRecords: FC<{}> = () => {
           F.toMutable,
         )
         setData(x)
-        message.destroy("study-loading")
         setTotalPage(data.totalPage)
+        setLoading(false)
       })
       .catch((err) => console.log(err.message))
   }
@@ -323,11 +319,10 @@ export const PatientRecords: FC<{}> = () => {
                       setData(x)
                       setTotalCount(data.totalCount)
                       setTotalPage(data.totalPage)
-                      message.destroy("study-loading")
+                      setLoading(false)
                     })
                     .catch((err) => {
                       console.log(err.message)
-                      message.destroy("study-loading")
                     })
                 } catch (err: any) {
                   message.error("删除失败")
@@ -508,6 +503,7 @@ export const PatientRecords: FC<{}> = () => {
           columns={columns}
           dataSource={data}
           size="middle"
+          loading={loading}
           scroll={{ y: "calc(100vh - 420px)" }}
           onRow={onClickRow}
           rowClassName={setRowClassName}
