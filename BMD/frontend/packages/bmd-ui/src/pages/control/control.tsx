@@ -35,7 +35,9 @@ export const Control: FC<{}> = () => {
         <div
           className={csn(
             style.bottom,
-            controlStatus === "firing" ? style.firingBottom : "",
+            controlStatus === "firing" || controlStatus === "fired"
+              ? style.firingBottom
+              : "",
           )}
         >
           <ControlProcess />
