@@ -288,6 +288,7 @@ public class StudyController : ControllerBase
         var scanQuery = from st in db.Study.Studies
             join stProtols in db.Protocol.StudyProtocols on st.Id equals stProtols.StudyId
             join protocolScan in db.Scan.ProtocolScans on stProtols.ProtocolId equals protocolScan.ProtocolId
+            where st.Id == id
             select protocolScan.ScanId;
         var scanIds = await scanQuery.ToArrayAsync(cancel);
         foreach (var scanId in scanIds)

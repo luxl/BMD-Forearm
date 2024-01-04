@@ -121,18 +121,18 @@ public class ScanControlService : IScanFlow
             // "RightHand" => (330, 1370),
             
             // real position
-            "OrthostaticSpine" or "LateralSpine" => (330, 1220),
-            "FullBody" or "SmallAnimal" or "Kid" => (650, 1950),
-            "LeftFemur" => (250, 950),
-            "RightFemur" => (450, 950),
-            "LeftForearm" => (100, 1075),
-            "RightForearm" => (100, 1060),
-            "LeftHand" => (100, 1035),
-            "RightHand" => (100, 1035),
-            "LeftOrthopedicKnee" or "OrthopedicKnee" => (250, 650),
-            "RightOrthopedicKnee" => (450, 650),
-            "LeftOrthopedicHip" or "OrthopedicHip" => (250, 950),
-            "RightOrthopedicHip" => (450, 950),
+            "OrthostaticSpine" or "LateralSpine" => (300, 1220),
+            "FullBody" or "SmallAnimal" or "Kid" => (300, 1950),
+            "LeftFemur" => (225, 950),
+            "RightFemur" => (425, 950),
+            "LeftForearm" => (125, 1075),
+            "RightForearm" => (125, 1060),
+            "LeftHand" => (125, 1035),
+            "RightHand" => (125, 1035),
+            "LeftOrthopedicKnee" or "OrthopedicKnee" => (225, 650),
+            "RightOrthopedicKnee" => (425, 650),
+            "LeftOrthopedicHip" or "OrthopedicHip" => (225, 950),
+            "RightOrthopedicHip" => (425, 950),
             _ => throw new ArgumentException($"unknown scan type: {scanType}")
         };
         _logger.LogInformation("xPos: {}, yPos{}", xPos, yPos);
@@ -348,7 +348,7 @@ public class ScanControlService : IScanFlow
                                 while (tryCount > 0)
                                 {
                                     var status = await _deviceControl.GetDeviceStatus(null);
-                                    if (status.Machine.MachineState == "paused")
+                                    if (status.Scan.State == "paused")
                                     {
                                         return new PausedState { ScanId = state.ScanId, ReconId = state.ReconId };
                                     }
@@ -432,12 +432,16 @@ public class ScanControlService : IScanFlow
                     {
                         _logger.LogError("Error while scanning({ScanId}): {E}", scanId, e.Message);
 
-                        return Observable.Return(new ScanFailedState
+                        return Observable.FromAsync(async () =>
                         {
-                            ReconId = reconId,
-                            ScanId = scanId,
-                            Code = -999,
-                            ErrMsg = e.Message
+                            await _deviceControl.CancelScan(new CancelScanReq());
+                            return new ScanFailedState
+                            {
+                                ReconId = reconId,
+                                ScanId = scanId,
+                                Code = -999,
+                                ErrMsg = e.Message
+                            };
                         });
                     });
             });

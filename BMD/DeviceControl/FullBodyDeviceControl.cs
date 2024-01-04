@@ -130,7 +130,7 @@ public class FullBodyDeviceControl : BackgroundService
         var policy = Policy.Handle<Exception>()
             .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
             {
-                _logger.LogError("Disconnected from device status stream. Reconnecting...");
+                _logger.LogError($"Disconnected from device status stream: {exception.Message}. Reconnecting...");
             });
 
         await policy.ExecuteAsync(async cancellationToken =>
@@ -138,10 +138,13 @@ public class FullBodyDeviceControl : BackgroundService
             var x = _statusClient
                 .ListenStatus(new Empty(), cancellationToken: cancellationToken).ResponseStream
                 .ReadAllAsync(cancellationToken);
-            _logger.LogInformation("connected to device");
+            var isFirst = true;
             await foreach (var ss in x)
             {
                 _deviceStatusSub.OnNext(ss);
+                if (!isFirst) continue;
+                _logger.LogInformation("connected to device");
+                isFirst = false;
                 // await _statusChannel.Writer.WriteAsync(ss, cancellationToken);
             }
         }, token);
