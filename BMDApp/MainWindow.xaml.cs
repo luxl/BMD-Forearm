@@ -29,8 +29,8 @@ namespace BMDApp
         private AppWindow _appWindow;
         private readonly Process bmdProcess;
         private readonly Uri bmdUri;
-        
-        
+        private readonly string mode;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -41,7 +41,12 @@ namespace BMDApp
             var bmdProcessPath = ConfigurationManager.AppSettings.Get("BmdExePath");
             var bmdUriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("BmdUri"));
             bmdUri = bmdUriBuilder.Uri;
-            bmdProcess = InitBmdProcess(bmdProcessPath, bmdUri);
+            
+            mode = ConfigurationManager.AppSettings.Get("Mode");
+            if (mode == "Release")
+            {
+                bmdProcess = InitBmdProcess(bmdProcessPath, bmdUri);
+            }
             _appWindow = GetAppWindowForCurrentWindow();
 
             InitBmd();
@@ -148,8 +153,11 @@ namespace BMDApp
 
         public void Window_Closed(object sender, WindowEventArgs args)
         {
-            bmdProcess.Close();
-            bmdProcess.Dispose();
+            if(mode == "Release")
+            {
+                bmdProcess.Close();
+                bmdProcess.Dispose();
+            }
         }
     }
 }
