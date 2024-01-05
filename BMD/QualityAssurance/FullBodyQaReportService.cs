@@ -1,6 +1,6 @@
 namespace BMD.QualityAssurance;
 
-public class QaService
+public class FullBodyQaReportService
 {
     
 }

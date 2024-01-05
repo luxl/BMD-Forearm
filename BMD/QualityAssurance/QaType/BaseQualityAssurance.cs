@@ -2,7 +2,7 @@ using BMD.DeviceControl;
 
 namespace BMD.QualityAssurance.QaType;
 
-public record BaseQaState: IQaState
+public record BaseQaProgress: IQaProgress
 {
     public Guid QaId { get; init; }
     public string Kind => QaKindTypes.Base.ToString();
@@ -13,15 +13,20 @@ public record BaseQaState: IQaState
 
 public class BaseQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl): IQaOperation
 {
-    public async IAsyncEnumerable<IQaState> DoQa(Guid QaId)
+    public async IAsyncEnumerable<IQaProgress> DoQa(Guid qaId)
     {
         await Task.Delay(TimeSpan.FromMilliseconds(1000));
-        yield return new BaseQaState
+        yield return new BaseQaProgress
         {
-            QaId = QaId,
+            QaId = qaId,
             DbCheckProgress = 100,
             ScannerCheckProgress = 100,
             QaModelCheckProgress = 100
         };
+    }
+
+    public async Task StopQa(Guid qaId)
+    {
+        
     }
 }

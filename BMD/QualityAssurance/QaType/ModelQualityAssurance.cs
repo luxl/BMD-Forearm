@@ -1,6 +1,6 @@
 namespace BMD.QualityAssurance.QaType;
 
-public record ModelQaState: IQaState
+public record ModelQaProgress: IQaProgress
 {
     public Guid QaId { get; init; }
     public string Kind => QaKindTypes.Model.ToString();
@@ -12,10 +12,10 @@ public record ModelQaState: IQaState
 
 public class ModelQualityAssurance: IQaOperation
 {
-    public async IAsyncEnumerable<IQaState> DoQa(Guid QaId)
+    public async IAsyncEnumerable<IQaProgress> DoQa(Guid QaId)
     {
         await Task.Delay(TimeSpan.FromSeconds(1));
-        yield return new ModelQaState
+        yield return new ModelQaProgress
         {
             QaId = QaId,
             BmdProgress = 100,
@@ -23,5 +23,10 @@ public class ModelQualityAssurance: IQaOperation
             AreaProgress = 100,
             EdgeProgress = 100
         };
+    }
+
+    public async Task StopQa(Guid qaId)
+    {
+        throw new NotImplementedException();
     }
 }
