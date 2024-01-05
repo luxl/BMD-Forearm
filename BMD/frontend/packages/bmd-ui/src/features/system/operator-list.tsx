@@ -91,6 +91,7 @@ export const OperatorList: FC<{}> = () => {
 
   const getOperators = () => {
     const getOperatorList = async () => {
+      console.log(operatorFilter)
       const filter = doFilter(operatorItemSchema)
         .IfNotEmpty(operatorFilter.name, (nameFilter, f) =>
           f.Fuzzy((op) => op.name, nameFilter),
@@ -180,7 +181,8 @@ export const OperatorList: FC<{}> = () => {
     } else {
       operatorFilter.order = null
     }
-    operatorFilter.current_page = currentPage
+
+    if (pagination.current) operatorFilter.current_page = pagination.current
     operatorFilter.page_size = pageSize
     setOperatorFilter(Object.assign({}, operatorFilter))
   }
@@ -433,7 +435,7 @@ export const OperatorList: FC<{}> = () => {
             pagination={{
               position: ["bottomRight"],
               size: "default",
-              total: totalPage,
+              total: totalPage * pageSize,
               current: currentPage,
               pageSize: pageSize,
               showTotal: (total, range) => `共 ${totalCount} 项数据`,
