@@ -1,18 +1,26 @@
 import { CaretRightOutlined } from "@ant-design/icons"
 import {
-  ControlItem,
   ControlStatusAtom,
-  CurrentControlItemAtom,
+  CurrentControlTypeAtom,
   CurrentControlListAtom,
-  CurrentTitle,
-  TimerListAtom,
   resetControlAtom,
+  firingSource,
+  machinerySource,
+  XRaySource,
+  calibrationSource,
+  modalSource,
 } from "@atoms/control/control-atom"
+import { D, pipe } from "@mobily/ts-belt"
+import {
+  ControlResult,
+  ControlResultSchema,
+} from "@schema/control/control-schema"
 import style from "@styles/pages/control/control.module.scss"
 import { Progress, Table } from "antd"
 import csn from "classnames"
 import { useAtom, useSetAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
+import { useServerEventsR } from "src/signalr/server-events-hook"
 import { match } from "ts-pattern"
 
 export const ControlInfo: FC<{}> = () => {
@@ -53,156 +61,145 @@ const InfoComponent: FC<{}> = () => {
 }
 const FiringComponent: FC<{}> = () => {
   const [controlList, setControlList] = useAtom(CurrentControlListAtom)
-  const [currentItem, setCurrentItem] = useAtom(CurrentControlItemAtom)
+  const [currentType, setCurrenType] = useAtom(CurrentControlTypeAtom)
   const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
-  const [dataSource, setDataSource] = useState(firingSource)
-  const [timerList, setTimerList] = useAtom(TimerListAtom)
-  const [projectItemIndex, setProjectItemIndex] = useState(0)
+  const [dataSource, setDataSource] = useState<Object>(firingSource)
+  const analysisState$ = useServerEventsR("control-state", ControlResultSchema)
 
   useEffect(() => {
-    if (controlStatus === "fired") return
-    match(currentItem)
-      .with("start", () => {
-        if (controlList[0]) {
-          controlItemChange({
-            item: controlList[0],
-            index: 0,
-            status: "mechanical",
+    const sub = analysisState$.subscribe({
+      next(v) {
+        match<ControlResult>(v)
+          .with({ Kind: "Base" }, (vv) => {
+            firingSource["DbCheckProgress"].percent = vv.DbCheckProgress
+            firingSource["ScannerCheckProgress"].percent =
+              vv.ScannerCheckProgress
+            firingSource["QaModelCheckProgress"].percent =
+              vv.QaModelCheckProgress
+            let pre = parseFloat(
+              (
+                (vv.DbCheckProgress +
+                  vv.ScannerCheckProgress +
+                  vv.QaModelCheckProgress) /
+                3
+              ).toFixed(2),
+            )
+            controlList["Base"].percent = pre
+            controlList["Base"].status = "active"
+            if (pre === 100) {
+              controlList["Base"].status = "success"
+            }
+            setControlList(controlList)
+            setDataSource(firingSource)
           })
-        }
-      })
-      .with("mechanical", () => {
-        if (controlList[1]) {
-          controlItemChange({
-            item: controlList[1],
-            index: 1,
-            status: "X-ray/detector",
+          .with({ Kind: "Machinery" }, (vv) => {
+            machinerySource["StopXRayProgress"].percent = vv.StopXRayProgress
+            machinerySource["XMoveProgress"].percent = vv.XMoveProgress
+            machinerySource["YMoveProgress"].percent = vv.YMoveProgress
+            let pre = parseFloat(
+              (
+                (vv.StopXRayProgress + vv.XMoveProgress + vv.YMoveProgress) /
+                3
+              ).toFixed(2),
+            )
+            controlList["Machinery"].percent = pre
+            controlList["Machinery"].status = "active"
+            if (pre === 100) {
+              controlList["Machinery"].status = "success"
+            }
+            setControlList(controlList)
+            setDataSource(machinerySource)
           })
-        }
-      })
-      .with("X-ray/detector", () => {
-        if (controlList[2]) {
-          controlItemChange({
-            item: controlList[2],
-            index: 2,
-            status: "calibration",
+          .with({ Kind: "XRay" }, (vv) => {
+            XRaySource["TubeStateProgress"].percent = vv.TubeStateProgress
+            XRaySource["DetectorStateProgress"].percent =
+              vv.DetectorStateProgress
+            let pre = parseFloat(
+              ((vv.TubeStateProgress + vv.DetectorStateProgress) / 2).toFixed(
+                2,
+              ),
+            )
+            controlList["XRay"].percent = pre
+            controlList["XRay"].status = "active"
+            if (pre === 100) {
+              controlList["XRay"].status = "success"
+            }
+            setDataSource(XRaySource)
           })
-        }
-      })
-      .with("calibration", () => {
-        if (controlList[3]) {
-          controlItemChange({
-            item: controlList[3],
-            index: 3,
-            status: "model",
+          .with({ Kind: "Calibration" }, (vv) => {
+            calibrationSource["HighBmdProgress"].percent = vv.HighBmdProgress
+            calibrationSource["MidBmdProgress"].percent = vv.MidBmdProgress
+            calibrationSource["LowBmdProgress"].percent = vv.LowBmdProgress
+            calibrationSource["TsuMusProgress"].percent = vv.TsuMusProgress
+            calibrationSource["TsuProgress"].percent = vv.TsuProgress
+            calibrationSource["TsuFatProgress"].percent = vv.TsuFatProgress
+            calibrationSource["TrendProgress"].percent = vv.TrendProgress
+            let pre = parseFloat(
+              (
+                (vv.HighBmdProgress +
+                  vv.MidBmdProgress +
+                  vv.LowBmdProgress +
+                  vv.TsuMusProgress +
+                  vv.TsuProgress +
+                  vv.TsuFatProgress +
+                  vv.TrendProgress) /
+                7
+              ).toFixed(2),
+            )
+            controlList["Calibration"].percent = pre
+            controlList["Calibration"].status = "active"
+            if (pre === 100) {
+              controlList["Calibration"].status = "success"
+            }
+            setControlList(controlList)
+            setDataSource(calibrationSource)
           })
-        }
-      })
-      .with("model", () => {
-        if (controlList[4]) {
-          controlItemChange({
-            item: controlList[4],
-            index: 4,
-            status: "completed",
+          .with({ Kind: "Model" }, (vv) => {
+            modalSource["BmdProgress"].percent = vv.BmdProgress
+            modalSource["BmcProgress"].percent = vv.BmcProgress
+            modalSource["AreaProgress"].percent = vv.AreaProgress
+            modalSource["EdgeProgress"].percent = vv.EdgeProgress
+            let pre = parseFloat(
+              (
+                (vv.BmdProgress +
+                  vv.BmcProgress +
+                  vv.AreaProgress +
+                  vv.EdgeProgress) /
+                2
+              ).toFixed(2),
+            )
+            controlList["Model"].percent = pre
+            controlList["Model"].status = "active"
+            if (pre === 100) {
+              controlList["Model"].status = "success"
+              setControlStatus("finished")
+            }
+            setDataSource(modalSource)
           })
+          .otherwise(() => {
+            // 出错
+          })
+        if (v.Kind !== currentType) {
+          setCurrenType(v.Kind)
         }
-      })
-      .otherwise(() => {})
-  }, [currentItem, controlStatus])
-
-  useEffect(() => {
-    let item = dataSource[projectItemIndex]
-    match(projectItemIndex)
-      .with(0, () => {
-        if (item) projectItemChange(item, 0, 50 / dataSource.length)
-      })
-      .with(1, () => {
-        if (item) projectItemChange(item, 1, 50 / dataSource.length)
-      })
-      .with(2, () => {
-        if (item) projectItemChange(item, 2, 50 / dataSource.length)
-      })
-      .with(3, () => {
-        if (item) projectItemChange(item, 3, 50 / dataSource.length)
-      })
-      .with(4, () => {
-        if (item) projectItemChange(item, 4, 50 / dataSource.length)
-      })
-      .with(5, () => {
-        if (item) projectItemChange(item, 5, 50 / dataSource.length)
-      })
-      .with(6, () => {
-        if (item) projectItemChange(item, 6, 50 / dataSource.length)
-      })
-      .otherwise(() => {})
-  }, [currentItem, projectItemIndex])
-
-  const projectItemChange = (
-    item: {
-      key: string
-      name: string
-      percent: number
-      desc: string
-    },
-    index: number,
-    date: number,
-  ) => {
-    let num = item.percent
-    let timer1 = setInterval(() => {
-      num += 1
-      dataSource[index]!.percent = num
-      if (num >= 100) {
-        clearInterval(timer1)
-        setProjectItemIndex(index + 1)
-        dataSource[index]!.percent = 100
-      }
-      setDataSource([...dataSource])
-    }, date)
-    timerList.push(timer1)
-    setTimerList(timerList)
-  }
-
-  const controlItemChange = ({
-    item,
-    index,
-    status,
-  }: {
-    item: ControlItem
-    index: number
-    status: CurrentTitle
-  }) => {
-    item.status = "active"
-    let timer = setInterval(() => {
-      item.percent += 1
-      if (item.percent >= 100 && timer) {
-        clearInterval(timer)
-        item.status = "success"
-        item.percent = 100
-        setCurrentItem(status)
-        setProjectItemIndex(0)
-        match(status)
-          .with("mechanical", () => setDataSource(machinerySource))
-          .with("X-ray/detector", () => setDataSource(XRaySource))
-          .with("calibration", () => setDataSource(calibrationSource))
-          .with("model", () => setDataSource(modalSource))
-          .otherwise(() => {})
-        if (status === "completed") {
-          setControlStatus("fired")
-          setTimerList([])
-        }
-      }
-      controlList[index] = item
-
-      setControlList([...controlList])
-    }, 50)
-    timerList.push(timer)
-    setTimerList(timerList)
-  }
+      },
+    })
+    return () => sub.unsubscribe()
+  }, [
+    analysisState$,
+    firingSource,
+    machinerySource,
+    XRaySource,
+    calibrationSource,
+    modalSource,
+    controlList,
+    currentType,
+  ])
 
   return (
     <div className={csn(style.controlFiring, "flex a-center column")}>
       <div className={csn(style.top, "flex a-center")}>
-        {controlList.map((v, i) => {
+        {pipe(controlList, D.values).map((v, i) => {
           return (
             <div
               className={csn(
@@ -234,7 +231,7 @@ const FiringComponent: FC<{}> = () => {
       <div className={style.bottom}>
         <Table
           size="middle"
-          dataSource={dataSource}
+          dataSource={pipe(dataSource, D.values)}
           columns={columns}
           pagination={false}
         />
@@ -243,141 +240,6 @@ const FiringComponent: FC<{}> = () => {
   )
 }
 
-const firingSource = () => {
-  return [
-    {
-      key: "1",
-      name: "数据库确认",
-      percent: 0,
-      desc: "",
-    },
-    {
-      key: "2",
-      name: "扫描仪自检",
-      percent: 0,
-      desc: "",
-    },
-    {
-      key: "3",
-      name: "QA模块搜寻",
-      percent: 0,
-      desc: "",
-    },
-  ]
-}
-const machinerySource = () => {
-  return [
-    {
-      key: "1",
-      name: "X线束停止",
-      percent: 0,
-      desc: "",
-    },
-    {
-      key: "2",
-      name: "横向距离",
-      percent: 0,
-      desc: "",
-    },
-    {
-      key: "3",
-      name: "纵向距离",
-      percent: 0,
-      desc: "",
-    },
-  ]
-}
-
-const XRaySource = () => {
-  return [
-    {
-      key: "1",
-      name: "球管状态",
-      percent: 0,
-      desc: "",
-    },
-    {
-      key: "2",
-      name: "探测器状态",
-      percent: 0,
-      desc: "",
-    },
-  ]
-}
-const calibrationSource = () => {
-  return [
-    {
-      key: "1",
-      name: "骨密度高",
-      percent: 0,
-      desc: "",
-    },
-    {
-      key: "2",
-      name: "骨密度中",
-      percent: 0,
-      desc: "",
-    },
-    {
-      key: "3",
-      name: "骨密度低",
-      percent: 0,
-      desc: "",
-    },
-    {
-      key: "4",
-      name: "组织肌肉比",
-      percent: 0,
-      desc: "",
-    },
-    {
-      key: "5",
-      name: "组织",
-      percent: 0,
-      desc: "",
-    },
-    {
-      key: "6",
-      name: "组织脂肪比",
-      percent: 0,
-      desc: "",
-    },
-    {
-      key: "7",
-      name: "趋势分析",
-      percent: 0,
-      desc: "",
-    },
-  ]
-}
-const modalSource = () => {
-  return [
-    {
-      key: "1",
-      name: "骨密度",
-      percent: 0,
-      desc: "",
-    },
-    {
-      key: "2",
-      name: "骨矿含量",
-      percent: 0,
-      desc: "",
-    },
-    {
-      key: "3",
-      name: "面积",
-      percent: 0,
-      desc: "",
-    },
-    {
-      key: "4",
-      name: "边缘检测",
-      percent: 0,
-      desc: "",
-    },
-  ]
-}
 const columns = [
   {
     title: "项目",
