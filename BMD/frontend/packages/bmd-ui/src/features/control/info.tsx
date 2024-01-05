@@ -62,6 +62,7 @@ const InfoComponent: FC<{}> = () => {
 const FiringComponent: FC<{}> = () => {
   const [controlList, setControlList] = useAtom(CurrentControlListAtom)
   const [currentType, setCurrenType] = useAtom(CurrentControlTypeAtom)
+  const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
   const [dataSource, setDataSource] = useState<Object>(firingSource)
   const analysisState$ = useServerEventsR("control-state", ControlResultSchema)
 
@@ -171,10 +172,13 @@ const FiringComponent: FC<{}> = () => {
             controlList["Model"].status = "active"
             if (pre === 100) {
               controlList["Model"].status = "success"
+              setControlStatus("finished")
             }
             setDataSource(modalSource)
           })
-          .otherwise(() => {})
+          .otherwise(() => {
+            // 出错
+          })
         if (v.Kind !== currentType) {
           setCurrenType(v.Kind)
         }
