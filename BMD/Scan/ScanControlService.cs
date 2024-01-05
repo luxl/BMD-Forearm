@@ -486,6 +486,7 @@ public class ScanControlService : IScanFlow
                 }).StartWith(new ResettingState{ScanId = p})
                 .GroupBy(p => p.ScanId)
                 .Switch()
+                .Timeout(TimeSpan.FromMinutes(1))
                 .Catch((Exception e) =>
                 {
                     _logger.LogError("reset table failed: {}", e.Message);

@@ -93,11 +93,43 @@ public record ReconResultMeta
     public InnerMeta Meta { get; init; }
 }
 
+
+
 public class ReconExecutor(
     IServiceProvider serviceProvider,
     ILogger<FakeImageReconExecutor> logger,
     IRawDataSaver dataSaver) : IReconExecutor
 {
+    private bool IsFileInUseGeneric(string path)
+    {
+        try
+        {
+            using var stream = File.OpenRead(path);
+        }
+        catch (IOException)
+        {
+            return true;
+        }
+        return false;
+    }
+
+    private async Task WaitUntilFileIsReleased(string path)
+    {
+        var count = 50;
+        while (count > 0)
+        {
+            if (IsFileInUseGeneric(path))
+            {
+                count--;
+                await Task.Delay(TimeSpan.FromMicroseconds(100));
+                continue;
+            }
+            return;
+        }
+
+        throw new TimeoutException($"File {path} is in use");
+    }
+    
     public async Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId,
         ScanContext scanContext)
     {
@@ -108,9 +140,11 @@ public class ReconExecutor(
             Directory.CreateDirectory(path);
         }
 
+        await WaitUntilFileIsReleased(path);
+
         var rawDataPath = Path.Join(path, $"{reconId}.parquet");
         var isAppend = File.Exists(rawDataPath);
-        await using (var stream = File.Open(rawDataPath, FileMode.OpenOrCreate))
+        await using (var stream = File.Open(rawDataPath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite))
         {
             using (var writer = await ParquetWriter.CreateAsync(dataSaver.Schema, stream, append: isAppend))
             {
