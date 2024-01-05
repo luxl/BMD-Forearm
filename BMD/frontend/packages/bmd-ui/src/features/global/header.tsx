@@ -7,7 +7,7 @@ import {
   ActivationStatusAtom,
   IsAdminAtom,
 } from "@atoms/maintenance/maintenance-atom"
-import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
+import { IsLoginAtom, OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
 import { A, F, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/global/header.module.scss"
 import { Dropdown, MenuProps, Tooltip, message, notification } from "antd"
@@ -26,6 +26,7 @@ export const Header: FC<{}> = () => {
   const [open, setOpen] = useState(false)
   const setActivationStatus = useSetAtom(ActivationStatusAtom)
   const setAdminStatus = useSetAtom(IsAdminAtom)
+  const [, setLoginState] = useAtom(IsLoginAtom)
 
   useEffect(() => {
     const getOperatorList = async () => {
@@ -120,6 +121,7 @@ export const Header: FC<{}> = () => {
               setOperatorList([])
               setOperator(null)
               setLocation("/login", { replace: true })
+              setLoginState(false)
             })
             .catch((err: any) => {
               console.log(err.message)

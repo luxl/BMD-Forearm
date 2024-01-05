@@ -51,7 +51,8 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
             TubeCurrent = mode.TubeCurrentMa,
             ScanLength = scan.ScanLengthMm,
             ScanWidth = scan.ScanWidthMm,
-            ScanType = scan.ScanType
+            ScanType = scan.ScanType,
+            DetectorSumTime = GetDetectorSumTimeByScanType(scan.ScanType)
         };
         // //test purpose
         // scanReq.TubeVoltage = 70;
@@ -61,6 +62,14 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
         // the 'reconId' can also be used as the actual recon id if necessary
         var reconId = Guid.NewGuid();
         await scanControlService.StartScan(scanId, reconId, scanReq, cancellationToken);
+    }
+
+    int GetDetectorSumTimeByScanType(string scanType)
+    {
+        return Enum.Parse<ScanType>(scanType) switch
+        {
+            _ => 8
+        };
     }
 
     (float, float) GetSpeedAndGapByScanId(Guid scanId, DataModel.Types.Scan.ScanType scanType)

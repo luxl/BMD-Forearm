@@ -1,33 +1,38 @@
 import BulbIcon from "@assets/icons/global/bulb.svg"
-import Logout from "@assets/icons/global/logout.svg"
+import LogoffIcon from "@assets/icons/global/logoff.svg"
+import LogoutIcon from "@assets/icons/global/logout.svg"
 import NetworkIcon from "@assets/icons/global/network.svg"
 import SickbedIcon from "@assets/icons/global/sickbed.svg"
 import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
+import { O, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/global/footer.module.scss"
-import { Popover } from "antd"
+import { Button, Modal, Popover } from "antd"
 import csn from "classnames"
-import { useAtom, useSetAtom } from "jotai"
+import { useAtom } from "jotai"
 import { DateTime } from "luxon"
-import { FC, ReactNode, useEffect, useState } from "react"
+import { FC, useEffect, useRef, useState } from "react"
 import {
   count,
+  distinctUntilChanged,
   interval,
   map,
   mergeAll,
-  shareReplay,
   window as windowRxjs,
-  distinctUntilChanged,
 } from "rxjs"
-import { deepEqual } from "fast-equals"
+import { match } from "ts-pattern"
+import { useOnClickOutside } from "usehooks-ts"
+import { useLocation } from "wouter"
 import {
   DeviceStatus,
   useDeviceStatusR,
 } from "../../signalr/device-status-hook.ts"
-import { O, pipe } from "@mobily/ts-belt"
-import { match } from "ts-pattern"
 
 export const Footer: FC<{}> = () => {
   const [dateTime, setDateTime] = useState(DateTime.now())
+  const [logoutState, setLogoutState] = useState(false)
+  const [isClickLogout, setClickLogoutState] = useState(true)
+  const [location] = useLocation()
+  const ref = useRef(null)
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -37,13 +42,105 @@ export const Footer: FC<{}> = () => {
       clearInterval(timer)
     }
   }, [dateTime])
+
+  useEffect(() => {
+    let isInspectPage = match(location.includes("/inspect/patient/"))
+      .with(true, () => true)
+      .otherwise(() => false)
+    setClickLogoutState(!isInspectPage)
+  }, [location])
+
   const date = dateTime.toFormat("yyyy/LL/dd HH:mm:ss ")
   const week = dateTime.setLocale("zh").toFormat("EEEE")
 
+  const items = [
+    {
+      key: "1",
+      label: "系统注销",
+      icon: <LogoffIcon />,
+      onClick: () => logout(),
+    },
+  ]
+  const logout = () => {
+    handleClickOutside()
+    const modal = Modal.confirm({
+      title: "",
+      width: 560,
+      centered: true,
+      icon: <div></div>,
+      className: "logoutModalBox",
+      content: (
+        <div className={"logoutModal"}>
+          <div className={"logoutTitle"}>是否退出系统？</div>
+          <div className={csn(style.btns, "flex a-center j-center logoutBtns")}>
+            <Button
+              className={"btn"}
+              type="default"
+              onClick={() => {
+                modal.destroy()
+              }}
+            >
+              取消
+            </Button>
+            <Button
+              className={"btn primary"}
+              type="primary"
+              onClick={() => {
+                modal.destroy()
+                // @ts-ignore
+                window.chrome.webview.postMessage("shutdown")
+              }}
+            >
+              确认
+            </Button>
+          </div>
+        </div>
+      ),
+      footer: null,
+    })
+  }
+
+  const handleClickOutside = () => {
+    setLogoutState(false)
+  }
+
+  useOnClickOutside(ref, handleClickOutside)
+
   return (
     <div className={csn(style.main, "flex a-center j-between")}>
-      <div className={style.logout}>
-        <Logout />
+      <div className={style.logout} ref={ref}>
+        <div
+          className={csn(
+            style.logoutIcon,
+            !isClickLogout ? style.disabled : "",
+          )}
+          onClick={() => {
+            if (isClickLogout) {
+              if (logoutState) {
+                setLogoutState(false)
+              } else {
+                setLogoutState(true)
+              }
+            }
+          }}
+        >
+          <LogoutIcon />
+        </div>
+        <div className={logoutState ? style.logoutBox : "hidden"}>
+          {items &&
+            items.map((v) => {
+              return (
+                <div
+                  className={csn(style.item, "flex a-center")}
+                  key={v.key}
+                  onClick={v.onClick}
+                >
+                  <div className={style.icon}>{v.icon}</div>
+                  <div className={style.desc}>{v.label}</div>
+                </div>
+              )
+            })}
+        </div>
       </div>
       <StatusWatcher />
       <div className={style.time}>{date + " " + week}</div>
@@ -89,6 +186,13 @@ export const StatusWatcher: FC = () => {
     }
   }, [status$])
 
+  const isMovement = pipe(
+    O.fromNullable(status),
+    O.flatMap((s) => O.fromNullable(s.Table?.TableSpeed)),
+    O.map((s) => (Math.abs(s) > 0 ? true : false)),
+    O.getWithDefault(false),
+  )
+
   return (
     <>
       <div className={csn(style.list, "flex a-center j-center")}>
@@ -120,7 +224,7 @@ export const StatusWatcher: FC = () => {
             </div>
           }
         >
-          <div className={csn(style.item, isExposure ? style.error : "")}>
+          <div className={csn(style.item, isExposure ? style.breathe : "")}>
             <BulbIcon />
           </div>
         </Popover>
@@ -131,17 +235,14 @@ export const StatusWatcher: FC = () => {
                 className={"footer-popover flex j-center"}
                 style={{ width: 80 }}
               >
-                {pipe(
-                  O.fromNullable(status),
-                  O.flatMap((s) => O.fromNullable(s.Table?.TableSpeed)),
-                  O.map((s) => (Math.abs(s) > 0 ? "运动中" : "静止")),
-                  O.getWithDefault("静止"),
-                )}
+                {isMovement ? "运动中" : "禁止"}
               </div>
             </div>
           }
         >
-          <div className={style.item}>
+          <div
+            className={csn(style.item, isMovement ? style.breatheSickbed : "")}
+          >
             <SickbedIcon />
           </div>
         </Popover> */}

@@ -8,9 +8,11 @@ import {
 import { userApiClient } from "@api/user-api"
 import loginImg from "@assets/imgs/login/login.png"
 import { sleep } from "@atoms/patient/patient-atom"
+import { IsLoginAtom } from "@atoms/user-atom"
 import style from "@styles/pages/login.module.scss"
 import { Button, Input, message } from "antd"
 import csn from "classnames"
+import { useAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
 import { useLocation } from "wouter"
 
@@ -21,6 +23,7 @@ export const Login: FC<{}> = () => {
   const [name, setName] = useState("Admin")
   const [pwd, setPwd] = useState("Admin123!")
   const [location, setLocation] = useLocation()
+  const [, setLoginState] = useAtom(IsLoginAtom)
 
   useEffect(() => {
     userApiClient
@@ -54,13 +57,14 @@ export const Login: FC<{}> = () => {
     login()
       .then((data) => {
         message.success("登录成功")
+        setLoadings(!loading)
+        setLoginState(true)
         setLocation(
           // document.referrer.includes("login") || document.referrer === ""
           //   ? "/home"
           //   : document.referrer,
           "/home",
         )
-        setLoadings(!loading)
       })
       .catch((err) => {
         setTimeout(() => {

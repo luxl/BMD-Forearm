@@ -79,6 +79,7 @@ export type ScanStatus =
   | "locating"
   | "relocating"
   | "scanning"
+  | "pausing"
   | "paused"
   // | "resuming"
   | "stopping"

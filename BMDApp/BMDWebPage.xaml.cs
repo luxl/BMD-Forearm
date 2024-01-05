@@ -40,14 +40,12 @@ namespace BMDApp
         private async void ConfigureBmdWeb(Uri uri)
         {
             BmdWeb.Source = uri;
-
-
             await BmdWeb.EnsureCoreWebView2Async();
             BmdWeb.HorizontalAlignment = HorizontalAlignment.Stretch;
             BmdWeb.VerticalAlignment = VerticalAlignment.Stretch;
 
             BmdWeb.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
-            BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
+         //   BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
             BmdWeb.CoreProcessFailed += (webView, arg) => {
                 Trace.WriteLine($"BmdWeb.CoreProcessFailed : FailKind > {arg.ProcessFailedKind}  Reason > {arg.Reason}");
                 switch (arg.ProcessFailedKind)
@@ -67,6 +65,7 @@ namespace BMDApp
 
                 //RecreateWebView();
             };
+            BmdWeb.WebMessageReceived += CloseWindow;
         }
 
         void RecreateWebView()
@@ -78,6 +77,13 @@ namespace BMDApp
             this.InitializeComponent();
             ConfigureBmdWeb(_bmdUri);
         }
-
+        void CloseWindow(object sender, CoreWebView2WebMessageReceivedEventArgs args)
+        {
+            var msg = args.TryGetWebMessageAsString();
+            if(msg == "shutdown")
+            {
+                App.m_window.Close();
+            }
+        }
     }
 }

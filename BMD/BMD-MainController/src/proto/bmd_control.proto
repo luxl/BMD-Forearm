@@ -84,6 +84,7 @@ message StartScanReq {
     double scan_length = 5;
     double scan_width = 6;
     string scan_type = 7;
+    int32 detector_sum_time = 8;
 }
 
 message PauseScanReq {

@@ -57,12 +57,12 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl, ILogger<ScanReq
             var xStartPos = rowMiddleX + width / 2.0 * sign;
             if (!isSimulator && xStartPos is < 0 or > 650)
             {
-                throw new Exception("X扫描范围超出限制");
+                throw new Exception($"X扫描起始范围超出限制：{xStartPos}");
             }
             var xEndPos = rowMiddleX + width / 2.0 * (-sign);
             if (!isSimulator && xEndPos is < 0 or > 650)
             {
-                throw new Exception("X扫描范围超出限制");
+                throw new Exception($"X扫描结束范围超出限制：{xEndPos}");
             }
             var yPos = rowMiddleY;
             if (!isSimulator && yPos is < 0 or > 1950)

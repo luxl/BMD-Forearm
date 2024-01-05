@@ -128,6 +128,7 @@ public class ScanEventPusher
             StartingState => "starting",
             StartFailed => "start-failed",
             ScanningState => "scanning",
+            PausingState => "pausing",
             PausedState => "paused",
             WaitingMachineStopState => "waiting-stop",
             ScanSucceedState => "succeed",

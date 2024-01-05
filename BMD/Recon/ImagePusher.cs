@@ -4,6 +4,7 @@ using BMD.Cache;
 using BMD.SignalRHub;
 using DataModel;
 using DataModel.Types;
+using DataModel.Types.Scan;
 using LinqToDB;
 using Storage;
 
@@ -28,17 +29,63 @@ public class ImagePusher
         _config = config;
         _imageCache = imageCache;
 
-        async void OnImage((Guid, BmdAndCompositionImage) imgTuple)
+        async void OnImage(((Guid, ScanContext), BmdAndCompositionImage) imgTuple)
         {
             await _notificator.PushImage(imgTuple.Item2);
         }
-
-        _reconService.AccumulatedBmdImageStream().Subscribe(OnImage);
         
         // save image when recon done
         _reconService.BmdImageStream().Subscribe(async imgTuple =>
             {
-                var (reconId, img) = imgTuple;
+                var ((reconId, scanContext), img) = imgTuple;
+                
+                // clip recon image(when scan is completed in advance), do not need do this if finished as expected
+                var rowNum = scanContext.RowScanResult.RowNum;
+                logger.LogInformation("rowNum: {}", rowNum);
+                logger.LogInformation("Image Size, X: {}, Y: {}, PixelSize: {}", 
+                    img.BmdImage.ImageMeta.Shape.X, img.BmdImage.ImageMeta.Shape.Z, img.BmdImage.ImageMeta.Affine.M33/img.BmdImage.ImageMeta.Shape.Z);
+                foreach (var po in scanContext.ScanParam.RowScanPositions)
+                {
+                    Console.WriteLine($"yPos: {po.YPos}");
+                }
+                if (rowNum != scanContext.ScanParam.RowScanPositions.Count - 1)
+                {
+                    var actualX = img.BmdImage.ImageMeta.Shape.X;
+                    var actualY = img.BmdImage.ImageMeta.Shape.Z;
+                    var pixelSize = img.BmdImage.ImageMeta.Affine.M33 / actualY;
+                    var expectedY = Math.Floor(Math.Abs(scanContext.ScanParam.RowScanPositions.Last().YPos -
+                                                        scanContext.ScanParam.RowScanPositions.First().YPos) / pixelSize);
+                    var x = (actualY - expectedY) * pixelSize;
+                    var targetY = (ushort)Math.Floor((Math.Abs(scanContext.ScanParam.RowScanPositions[rowNum].YPos -
+                                                               scanContext.ScanParam.RowScanPositions.First().YPos) + x) /
+                                                     pixelSize);
+                    var dataLength = actualX * targetY;
+                    var bmdBuf = new short[dataLength];
+                    // copy from end or head depends on scan-type
+                    var isDataFromHead = Enum.Parse<ScanType>(scanContext.ScanParam.ScanType) switch
+                    {
+                        ScanType.RightForearm or ScanType.RightHand => true,
+                        _ => false
+                    };
+                    var startOffset = isDataFromHead switch
+                    {
+                        true => 0,
+                        _ => actualX * actualY - dataLength
+                    };
+                    Buffer.BlockCopy(img.BmdImage.ImageData, startOffset*2, bmdBuf, 0, dataLength * 2);
+                    var tsuBuf = new short[dataLength];
+                    Buffer.BlockCopy(img.CompositionImage.ImageData, startOffset*2, tsuBuf, 0, dataLength * 2);
+                    // update meta
+                    var newBmdMeta = img.BmdImage.ImageMeta;
+                    newBmdMeta.Shape.Z = targetY;
+                    newBmdMeta.Affine.M33 = pixelSize * targetY;
+                    var newTsuMeta = img.CompositionImage.ImageMeta;
+                    newTsuMeta.Shape.Z = targetY;
+                    newTsuMeta.Affine.M33 = pixelSize * targetY;
+                    img = img with { BmdImage = new ReconImage { ImageData = bmdBuf, ImageMeta = newBmdMeta }, CompositionImage = new ReconImage { ImageData = tsuBuf, ImageMeta = newTsuMeta }};
+                }
+                
+                
                 using var scope = _serviceProvider.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
         
@@ -67,6 +114,7 @@ public class ImagePusher
                 _logger.LogError("BmdImageStream failed with exception: {E}", e);
             }, () => {Console.WriteLine("bmd image stream completed");}
         );
+        _reconService.AccumulatedBmdImageStream().Subscribe(OnImage);
     }
 
     private async Task UploadDoubleEnergyImage(BmdDb db, IConfiguration config, BmdAndCompositionImage image)

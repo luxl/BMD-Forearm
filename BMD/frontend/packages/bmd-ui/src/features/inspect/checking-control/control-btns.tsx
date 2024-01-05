@@ -31,6 +31,8 @@ import { distinctUntilChanged } from "rxjs"
 import { P, match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
+import { usePrevious } from "ahooks"
+import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
 
 const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
@@ -40,6 +42,7 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
   const [images, setImages] = useAtom(ImageDataAtom)
   const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
+  const isMachineConnect = useAtomValue(IsMachineConnectAtom)
 
   useEffect(() => {
     setRequestStatus(
@@ -63,6 +66,7 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
         icon={<PlayCircleOutlined />}
         onClick={async () => {
           setLoading(false)
+          if (!isMachineConnect) return message.info("设备未连接，无法扫描")
           setImages((prev) => {
             return pipe(prev, D.deleteKey(currentScanId))
           })
@@ -166,7 +170,11 @@ const ScanningGroup: FC = () => {
 
 const ScanPausedGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
-  const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const [scanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
+
+  const disableWhilePausing = match(scanStatus)
+    .with("pausing", () => true)
+    .otherwise(() => false)
 
   return (
     <>
@@ -175,6 +183,7 @@ const ScanPausedGroup: FC = () => {
         type="primary"
         size="large"
         icon={<PlayCircleOutlined />}
+        disabled={disableWhilePausing}
         onClick={async () => {
           await scanFlowApiClient
             .scanFlowResume(undefined, { params: { scanId: currentScanId } })
@@ -265,6 +274,7 @@ export const ControlBtns: FC<{}> = () => {
                 setCurrentStatus("locating"),
               )
               .with("scanning", () => setCurrentStatus("scanning"))
+              .with("pausing", () => setCurrentStatus("pausing"))
               .with("paused", () => setCurrentStatus("paused"))
               .with("waiting-stop", () => setCurrentStatus("stopping"))
               .with("succeed", () => setCurrentStatus("succeed"))
@@ -275,6 +285,26 @@ export const ControlBtns: FC<{}> = () => {
       })
     return () => s.unsubscribe()
   }, [serverStateEvent$, setCurrentStatus, currentScanId])
+
+  useEffect(() => {
+    match(currentScanStatus)
+      .with("pausing", () =>
+        message.loading({
+          key: "pausing",
+          content: "扫描暂停中，请稍候",
+          duration: 0,
+        }),
+      )
+      .otherwise(() => message.destroy("pausing"))
+  }, [currentScanStatus])
+
+  // do message notify
+  useEffect(() => {
+    match(currentScanStatus)
+      .with("paused", () => message.success("已暂停"))
+      .with("succeed", () => message.success("扫描完成"))
+      .with("failed", () => message.error("扫描失败"))
+  }, [currentScanStatus])
 
   return (
     <div className={style.controlBtns}>
@@ -300,7 +330,7 @@ export const ControlBtns: FC<{}> = () => {
         .with("locating", "relocating", () => <PreScanGroup type={"primary"} />)
         .with("scanning", () => <ScanningGroup />)
         .with("stopping", () => <ScanPausedGroup />)
-        .with("paused", () => <ScanPausedGroup />)
+        .with("pausing", "paused", () => <ScanPausedGroup />)
         .with("succeed", "failed", () => <ScanFinishedGroup />)
         .exhaustive()}
     </div>

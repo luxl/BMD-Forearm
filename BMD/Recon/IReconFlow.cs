@@ -35,16 +35,16 @@ public record ScanContext
 public interface IReconExecutor
 {
     public Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId, ScanContext scanContext);
-    public (Guid, BmdAndCompositionImage) MergeNewRowImage((Guid, BmdAndCompositionImage) pre, (Guid, BmdAndCompositionImage) curr);
+    public ((Guid, ScanContext), BmdAndCompositionImage) MergeNewRowImage(((Guid, ScanContext), BmdAndCompositionImage) pre, ((Guid, ScanContext), BmdAndCompositionImage) curr);
 }
 
 public interface IReconFlow
 {
     public Task StopRecon();
     /// image of one row scan data
-    public IObservable<(Guid, BmdAndCompositionImage)> OneRowBmdImageStream();
+    public IObservable<((Guid, ScanContext), BmdAndCompositionImage)> OneRowBmdImageStream();
     /// one row by one row appended images
-    public IObservable<(Guid, BmdAndCompositionImage)> AccumulatedBmdImageStream();
+    public IObservable<((Guid, ScanContext), BmdAndCompositionImage)> AccumulatedBmdImageStream();
     /// final image of a scan
-    public IObservable<(Guid, BmdAndCompositionImage)> BmdImageStream();
+    public IObservable<((Guid, ScanContext), BmdAndCompositionImage)> BmdImageStream();
 }

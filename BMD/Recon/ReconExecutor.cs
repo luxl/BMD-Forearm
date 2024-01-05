@@ -165,7 +165,7 @@ public class ReconExecutor(
         };
     }
 
-    public (Guid, BmdAndCompositionImage) MergeNewRowImage((Guid, BmdAndCompositionImage) pre, (Guid, BmdAndCompositionImage) curr)
+    public ((Guid, ScanContext), BmdAndCompositionImage) MergeNewRowImage(((Guid, ScanContext), BmdAndCompositionImage) pre, ((Guid, ScanContext), BmdAndCompositionImage) curr)
     {
         // the recon program will merge image for us, so just return it
         return curr;
@@ -176,7 +176,7 @@ public class ReconExecutor(
         await _writeConfig(config, configPath);
 
         var args = $"{configPath}";
-        var processPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmdRecon.exe" : "bmdRecon";
+        var processPath = Path.Join(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location),"recon",RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmdRecon.exe" : "bmdRecon") ;
         return await _startAndWaitProcessExit(workDir, processPath, args);
     }
 

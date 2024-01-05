@@ -155,6 +155,7 @@ export const ServerScanStateSchema = z.object({
     "starting",
     "start-failed",
     "scanning",
+    "pausing",
     "paused",
     "waiting-stop",
     "succeed",
