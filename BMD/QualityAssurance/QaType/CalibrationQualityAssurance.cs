@@ -1,6 +1,6 @@
 namespace BMD.QualityAssurance.QaType;
 
-public record CalibrationQaState: IQaState
+public record CalibrationQaProgress: IQaProgress
 {
     public Guid QaId { get; init; }
     public string Kind => QaKindTypes.Calibration.ToString();
@@ -15,10 +15,10 @@ public record CalibrationQaState: IQaState
 
 public class CalibrationQualityAssurance: IQaOperation
 {
-    public async IAsyncEnumerable<IQaState> DoQa(Guid QaId)
+    public async IAsyncEnumerable<IQaProgress> DoQa(Guid QaId)
     {
         await Task.Delay(TimeSpan.FromSeconds(1));
-        yield return new CalibrationQaState
+        yield return new CalibrationQaProgress
         {
             QaId = QaId,
             HighBmdProgress = 100,
@@ -29,5 +29,10 @@ public class CalibrationQualityAssurance: IQaOperation
             TsuFatProgress = 100,
             TrendProgress = 100
         };
+    }
+
+    public async Task StopQa(Guid qaId)
+    {
+        throw new NotImplementedException();
     }
 }

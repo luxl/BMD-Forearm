@@ -29,6 +29,7 @@ using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json.Serialization;
+using BMD.QualityAssurance;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -209,6 +210,7 @@ builder.Services.AddReconService();
 builder.Services.AddImageQueryService();
 builder.Services.AddAnalysisService();
 builder.Services.AddActivationService();
+builder.Services.AddQaService();
 
 builder.Services.AddSingleton<ImageFormatTransformService>();
 

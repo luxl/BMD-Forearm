@@ -483,7 +483,9 @@ public class ScanControlService : IScanFlow
                     }
 
                     return new ResetDoneState{ScanId = p} as TableMovingState;
-                }).StartWith(new ResettingState{ScanId = p})
+                })
+                .Timeout(TimeSpan.FromSeconds(30))
+                .StartWith(new ResettingState{ScanId = p})
                 .GroupBy(p => p.ScanId)
                 .Switch()
                 .Catch((Exception e) =>
@@ -507,6 +509,7 @@ public class ScanControlService : IScanFlow
                 {
                     ScanId = scanId
                 })
+                .Timeout(TimeSpan.FromSeconds(30))
                 .GroupBy(p => p.ScanId)
                 .Switch()
                 .Catch((Exception e) =>
