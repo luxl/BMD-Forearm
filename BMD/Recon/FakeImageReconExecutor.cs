@@ -51,7 +51,7 @@ public class FakeImageReconExecutor : IReconExecutor
     private readonly ((int, int), short[]) _kidTsiData;
     private readonly ((int, int), short[]) _animalData;
     private readonly ((int, int), short[]) _animalTsiData;
-    // private int _index = 1;
+    private int _index = 1;
 
     public FakeImageReconExecutor(IServiceProvider serviceProvider, ILogger<FakeImageReconExecutor> logger, IRawDataSaver dataSaver)
     {
@@ -201,7 +201,7 @@ public class FakeImageReconExecutor : IReconExecutor
         };
     }
 
-    public (Guid, BmdAndCompositionImage) MergeNewRowImage((Guid, BmdAndCompositionImage) pre, (Guid, BmdAndCompositionImage) curr)
+    public ((Guid, ScanContext), BmdAndCompositionImage) MergeNewRowImage(((Guid, ScanContext), BmdAndCompositionImage) pre, ((Guid, ScanContext), BmdAndCompositionImage) curr)
     {
         return curr;
         // return MergeDoubleEnergyImage(pre, curr);

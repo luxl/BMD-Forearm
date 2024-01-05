@@ -160,7 +160,11 @@ const ScanningGroup: FC = () => {
 
 const ScanPausedGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
-  const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const [scanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
+
+  const disableWhilePausing = match(scanStatus)
+    .with("pausing", () => true)
+    .otherwise(() => false)
 
   return (
     <>
@@ -169,6 +173,7 @@ const ScanPausedGroup: FC = () => {
         type="default"
         size="large"
         icon={<PlayCircleOutlined />}
+        disabled={disableWhilePausing}
         onClick={async () => {
           // setScanStatus("scanning")
           await scanFlowApiClient
@@ -330,6 +335,7 @@ export const ControlBtns: FC<{}> = () => {
                 setCurrentStatus("waiting-scanning")
               })
               .with("scanning", () => setCurrentStatus("scanning"))
+              .with("pausing", () => setCurrentStatus("pausing"))
               .with("paused", () => setCurrentStatus("paused"))
               .with("waiting-stop", () => setCurrentStatus("stopping"))
               .with("succeed", () => setCurrentStatus("succeed"))
@@ -353,11 +359,22 @@ export const ControlBtns: FC<{}> = () => {
     }
   }, [currentScanId, currentScanStatus])
 
+  useEffect(() => {
+    match(currentScanStatus)
+      .with("pausing", () =>
+        message.loading({
+          key: "pausing",
+          content: "扫描暂停中，请稍候",
+          duration: 0,
+        }),
+      )
+      .otherwise(() => message.destroy("pausing"))
+  }, [currentScanStatus])
+
   // do message notify
   useEffect(() => {
-    console.log("++++++++****current scan status****+++++", currentScanStatus)
-
     match(currentScanStatus)
+      .with("paused", () => message.success("已暂停"))
       .with("succeed", () => message.success("扫描完成"))
       .with("failed", () => message.error("扫描失败"))
   }, [currentScanStatus])
@@ -370,7 +387,7 @@ export const ControlBtns: FC<{}> = () => {
         ))
         .with("scanning", () => <ScanningGroup />)
         .with("stopping", () => <ScanPausedGroup />)
-        .with("paused", () => <ScanPausedGroup />)
+        .with("pausing", "paused", () => <ScanPausedGroup />)
         .with("succeed", "failed", () => <ScanFinishedGroup />)
         .exhaustive()}
     </div>

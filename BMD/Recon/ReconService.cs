@@ -12,8 +12,8 @@ public class ReconService : IReconFlow
     private readonly IScanFlow _scanService;
     private readonly IReconExecutor _reconExecutor;
     private readonly ILogger<ReconService> _logger;
-    private readonly IObservable<IObservable<(Guid, BmdAndCompositionImage)>> _highOrderImage;
-    private readonly IObservable<IObservable<(Guid, BmdAndCompositionImage)>> _highOrderAccuImages;
+    private readonly IObservable<IObservable<((Guid, ScanContext), BmdAndCompositionImage)>> _highOrderImage;
+    private readonly IObservable<IObservable<((Guid, ScanContext), BmdAndCompositionImage)>> _highOrderAccuImages;
 
     public ReconService(IScanFlow scanService, IReconExecutor reconExecutor, ILogger<ReconService> logger)
     {
@@ -35,7 +35,7 @@ public class ReconService : IReconFlow
         throw new NotImplementedException();
     }
 
-    private IObservable<IObservable<(Guid, BmdAndCompositionImage)>> _HighOrderImageStream()
+    private IObservable<IObservable<((Guid, ScanContext), BmdAndCompositionImage)>> _HighOrderImageStream()
     {
         // this stream needs to be hot, because it will be subscribed many times, we do not want start from the beginning
         return _scanService.OneRowRawImageDataStream()
@@ -48,7 +48,7 @@ public class ReconService : IReconFlow
                     // if this row data result is not successful, then do not do recon
                     if (result.Code != 0)
                     {
-                        return Observable.Empty<(Guid, BmdAndCompositionImage)>();
+                        return Observable.Empty<((Guid, ScanContext), BmdAndCompositionImage)>();
                     }
 
                     return Observable.FromAsync(async () => await _reconExecutor.DoRecon(oneRowData, reconId, new ScanContext
@@ -56,18 +56,18 @@ public class ReconService : IReconFlow
                         ScanParam = scanParam,
                         RowScanResult = result
                     }))
-                        .Select(img => (reconId, img))
+                        .Select(img => ((reconId, new ScanContext{ScanParam = scanParam, RowScanResult = result}), img))
                         .Catch((Exception e) =>
                         {
                             _logger.LogError("Recon failed with exception: {E}", e.ToString());
-                            return Observable.Empty<(Guid, BmdAndCompositionImage)>();
+                            return Observable.Empty<((Guid, ScanContext), BmdAndCompositionImage)>();
                         });
                 }).Publish().RefCount();
             })
             .Publish().RefCount();
     }
 
-    public IObservable<(Guid, BmdAndCompositionImage)> OneRowBmdImageStream()
+    public IObservable<((Guid, ScanContext), BmdAndCompositionImage)> OneRowBmdImageStream()
     {
         return _highOrderImage.Merge();
     }
@@ -125,7 +125,7 @@ public class ReconService : IReconFlow
         };
     }
 
-    private IObservable<IObservable<(Guid, BmdAndCompositionImage)>> _HighOrderAccuImages()
+    private IObservable<IObservable<((Guid, ScanContext), BmdAndCompositionImage)>> _HighOrderAccuImages()
     {
         return _highOrderImage
             .Select(imgs =>
@@ -134,21 +134,24 @@ public class ReconService : IReconFlow
                 return imgs
                     // .Select(tuple => )
                     // .Select((tuple => tuple.Item2))
-                    .Scan((Guid.Empty,MakeEmptyDoubleEnergyImage()), _reconExecutor.MergeNewRowImage);
+                    .Scan(((Guid.Empty, new ScanContext()),MakeEmptyDoubleEnergyImage()), _reconExecutor.MergeNewRowImage);
                 
             })
-            .Publish()
+            .Replay(1)
+            // .Publish()
             .RefCount();
     }
 
-    public IObservable<(Guid, BmdAndCompositionImage)> AccumulatedBmdImageStream()
+    public IObservable<((Guid, ScanContext), BmdAndCompositionImage)> AccumulatedBmdImageStream()
     {
         return _highOrderAccuImages
             .Merge()  // this has to be merge, can not use switch, or no image will get
+            .GroupBy(m => m.Item1.Item1)
+            .Switch()
             .Publish().RefCount();
     }
 
-    public IObservable<(Guid, BmdAndCompositionImage)> BmdImageStream()
+    public IObservable<((Guid, ScanContext), BmdAndCompositionImage)> BmdImageStream()
     {
         return _highOrderAccuImages
             .Select(images => images.TakeLast(1))
