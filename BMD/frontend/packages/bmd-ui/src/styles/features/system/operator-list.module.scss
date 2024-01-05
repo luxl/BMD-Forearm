@@ -5,6 +5,7 @@
   font-size: 1.6rem;
   color: rgba(0, 0, 0, 0.9);
   background-color: white;
+  height: 100%;
   .tableBox {
     .filter {
       .item {
@@ -79,6 +80,7 @@
     }
     .ant-table-wrapper .ant-table {
       font-size: 1.6rem;
+      height: calc(100vh - 38rem);
     }
     .ant-pagination .ant-pagination-total-text {
       flex: 1 !important;
