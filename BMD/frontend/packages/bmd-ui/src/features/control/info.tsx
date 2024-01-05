@@ -61,7 +61,7 @@ const InfoComponent: FC<{}> = () => {
 }
 const FiringComponent: FC<{}> = () => {
   const [controlList, setControlList] = useAtom(CurrentControlListAtom)
-  const [, setCurrenType] = useAtom(CurrentControlTypeAtom)
+  const [currentType, setCurrenType] = useAtom(CurrentControlTypeAtom)
   const [dataSource, setDataSource] = useState<Object>(firingSource)
   const analysisState$ = useServerEventsR("control-state", ControlResultSchema)
 
@@ -89,7 +89,6 @@ const FiringComponent: FC<{}> = () => {
               controlList["Base"].status = "success"
             }
             setControlList(controlList)
-            setCurrenType("Base")
             setDataSource(firingSource)
           })
           .with({ Kind: "Machinery" }, (vv) => {
@@ -108,7 +107,6 @@ const FiringComponent: FC<{}> = () => {
               controlList["Machinery"].status = "success"
             }
             setControlList(controlList)
-            setCurrenType("Machinery")
             setDataSource(machinerySource)
           })
           .with({ Kind: "XRay" }, (vv) => {
@@ -125,7 +123,6 @@ const FiringComponent: FC<{}> = () => {
             if (pre === 100) {
               controlList["XRay"].status = "success"
             }
-            setCurrenType("XRay")
             setDataSource(XRaySource)
           })
           .with({ Kind: "Calibration" }, (vv) => {
@@ -154,7 +151,6 @@ const FiringComponent: FC<{}> = () => {
               controlList["Calibration"].status = "success"
             }
             setControlList(controlList)
-            setCurrenType("Calibration")
             setDataSource(calibrationSource)
           })
           .with({ Kind: "Model" }, (vv) => {
@@ -176,10 +172,12 @@ const FiringComponent: FC<{}> = () => {
             if (pre === 100) {
               controlList["Model"].status = "success"
             }
-            setCurrenType("Model")
             setDataSource(modalSource)
           })
           .otherwise(() => {})
+        if (v.Kind !== currentType) {
+          setCurrenType(v.Kind)
+        }
       },
     })
     return () => sub.unsubscribe()
@@ -191,6 +189,7 @@ const FiringComponent: FC<{}> = () => {
     calibrationSource,
     modalSource,
     controlList,
+    currentType,
   ])
 
   return (
