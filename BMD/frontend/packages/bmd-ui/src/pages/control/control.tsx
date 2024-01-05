@@ -5,8 +5,7 @@ import { ControlInfo } from "@features/control/info"
 import { ControlProcess } from "@features/control/process"
 import {
   ControlStatusAtom,
-  CurrentControlItemAtom,
-  TimerListAtom,
+  CurrentControlTypeAtom,
   resetControlAtom,
 } from "@atoms/control/control-atom"
 import { useAtom, useSetAtom } from "jotai"
@@ -14,15 +13,13 @@ import { useAtom, useSetAtom } from "jotai"
 export const Control: FC<{}> = () => {
   const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
   const reset = useSetAtom(resetControlAtom)
-  const [currentItem, setCurrentItem] = useAtom(CurrentControlItemAtom)
-  const [timerList, setTimerList] = useAtom(TimerListAtom)
+  const [, setCurrentType] = useAtom(CurrentControlTypeAtom)
 
   useEffect(() => {
     return () => {
       reset()
-      setCurrentItem("")
+      setCurrentType("")
       setControlStatus("init")
-      timerList.map((v) => clearInterval(v))
     }
   }, [])
 
