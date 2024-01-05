@@ -32,11 +32,9 @@ namespace BMDApp
         protected override void OnLaunched(LaunchActivatedEventArgs args)
         {
             WaitBMDPrepare(args);
-
-
         }
 
-        private Window m_window;
+        public static Window m_window;
 
         private async void WaitBMDPrepare(LaunchActivatedEventArgs args)
         {
@@ -47,7 +45,6 @@ namespace BMDApp
 
             m_window.Activate();
             m_window.Closed += mainWindow.Window_Closed;
-
         }
 
     }
