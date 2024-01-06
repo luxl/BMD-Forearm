@@ -115,6 +115,10 @@ public class ReconExecutor(
 
     private async Task WaitUntilFileIsReleased(string path)
     {
+        if (!File.Exists(path))
+        {
+            return;
+        }
         var count = 50;
         while (count > 0)
         {
@@ -139,10 +143,9 @@ public class ReconExecutor(
         {
             Directory.CreateDirectory(path);
         }
-
-        await WaitUntilFileIsReleased(path);
-
         var rawDataPath = Path.Join(path, $"{reconId}.parquet");
+        await WaitUntilFileIsReleased(rawDataPath);
+        
         var isAppend = File.Exists(rawDataPath);
         await using (var stream = File.Open(rawDataPath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite))
         {
@@ -295,13 +298,13 @@ public class ReconExecutor(
     
     private async Task<ProcessExitResult> _startAndWaitProcessExit(string workDir, string processPath, string args)
     {
-        var workDir1 = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+        // var workDir1 = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         var process = new ProcessStartInfo(processPath)
         {
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
-            WorkingDirectory = workDir1,
+            WorkingDirectory = Path.GetDirectoryName(processPath),
             Arguments = args
         };
         var p = Process.Start(process);
