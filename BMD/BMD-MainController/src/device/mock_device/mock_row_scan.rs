@@ -9,6 +9,7 @@ use std::time::Duration;
 use tokio::sync::mpsc::Receiver;
 use tokio::sync::oneshot::Sender;
 use tokio::sync::Mutex;
+use tokio::time;
 use tokio::time::sleep;
 
 type MsgResp = tokio::sync::oneshot::Sender<i32>;
@@ -127,11 +128,12 @@ impl MockRowScan {
                                 }
                             }
 
-                            sleep(Duration::from_millis(5)).await;
+                            sleep(Duration::from_millis(10)).await;
                         }
                         // row scan done, change state and send result
                         ss.lock().await.is_stop = true;
                         ss.lock().await.is_pause = false;
+                        sleep(Duration::from_millis(3000)).await;
                         tokio::time::sleep(Duration::from_millis(50)).await;
                         result_tx.send(row_scan_code).unwrap();
                         // ss.lock().await.row_scan_result.send(row_scan_code).await.unwrap();
@@ -139,6 +141,7 @@ impl MockRowScan {
                     });
                 }
                 MockRowScanMsg::Pause {} => {
+                    time::sleep(Duration::from_millis(2000)).await;
                     scan.lock().await.is_pause = true;
                 }
                 MockRowScanMsg::Resume {} => {
@@ -153,6 +156,10 @@ impl MockRowScan {
 
     pub async fn is_scanning(&self) -> bool {
         !self.is_stop
+    }
+
+    pub async fn is_paused(&self) -> bool {
+        self.is_pause
     }
 
     pub async fn start(&self, width: f64, voltage: f64, current: f64, result_tx: MsgResp) -> i32 {

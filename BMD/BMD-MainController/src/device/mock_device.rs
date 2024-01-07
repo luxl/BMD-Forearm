@@ -23,13 +23,21 @@ use async_trait::async_trait;
 use bytes::Bytes;
 use futures_core::Stream;
 use futures_util::pin_mut;
+use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
-use tokio::select;
 use tokio::sync::mpsc::{Receiver, Sender};
 use tokio::sync::{Mutex, MutexGuard};
+use tokio::{select, time};
 use tokio_stream::wrappers::ReceiverStream;
+
+#[derive(Clone, Copy, Debug)]
+pub enum ScanState {
+    Idle,
+    Scanning,
+    Paused,
+}
 
 pub struct MockDevice {
     mock_table: Arc<Mutex<MockTable>>,
@@ -41,6 +49,7 @@ pub struct MockDevice {
     detector_bin_enable: [bool; 5],
     scan_id: Option<String>,
     is_pause: bool,
+    state: ScanState,
     is_scanning: bool,
     is_emergency_stop: bool,
     scan_result_tx: tokio::sync::broadcast::Sender<ScanResult>, // sender: Sender<CmdMsg>,
@@ -99,6 +108,7 @@ impl MockDevice {
             detector_bin_threshold: [0, 0, 0, 0, 0],
             detector_bin_enable: [true, true, true, true, true],
             is_pause: false,
+            state: ScanState::Idle,
             is_scanning: false,
             is_emergency_stop: false,
             scan_id: Option::None,
@@ -401,6 +411,15 @@ impl MockDevice {
         let (voltage, current) = self.mock_tube.lock().await.voltage_and_current().await;
         let table = self.mock_table.lock().await;
         let arm = self.mock_arm.lock().await;
+        let row_scan = self.row_scan.lock().await;
+
+        let state = match row_scan.is_paused().await {
+            true => "paused",
+            _ => match self.is_scanning {
+                true => "scanning",
+                _ => "idle",
+            },
+        };
 
         DeviceStatus {
             // table_position: table.current_position(),
@@ -432,13 +451,8 @@ impl MockDevice {
                 tube_current: current,
                 temperature: 55.5,
             }),
-            scan: Some(match self.is_scanning {
-                true => device_status::Scan {
-                    state: "scanning".to_string(),
-                },
-                false => device_status::Scan {
-                    state: "idle".to_string(),
-                },
+            scan: Some(device_status::Scan {
+                state: state.to_string(),
             }),
         }
     }

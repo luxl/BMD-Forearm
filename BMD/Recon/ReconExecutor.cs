@@ -147,7 +147,7 @@ public class ReconExecutor(
         await WaitUntilFileIsReleased(rawDataPath);
         
         var isAppend = File.Exists(rawDataPath);
-        await using (var stream = File.Open(rawDataPath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite))
+        await using (var stream = File.Open(rawDataPath, FileMode.OpenOrCreate))
         {
             using (var writer = await ParquetWriter.CreateAsync(dataSaver.Schema, stream, append: isAppend))
             {
