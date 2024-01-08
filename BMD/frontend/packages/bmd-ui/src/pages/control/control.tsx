@@ -4,22 +4,22 @@ import csn from "classnames"
 import { ControlInfo } from "@features/control/info"
 import { ControlProcess } from "@features/control/process"
 import {
-  ControlStatusAtom,
-  CurrentControlTypeAtom,
+  QaStatusAtom,
+  CurrentQaTypeAtom,
   resetControlAtom,
-} from "@atoms/control/control-atom"
+} from "@atoms/control/qa-atom"
 import { useAtom, useSetAtom } from "jotai"
 
 export const Control: FC<{}> = () => {
-  const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
+  const [qaStatus, setQaStatus] = useAtom(QaStatusAtom)
   const reset = useSetAtom(resetControlAtom)
-  const [, setCurrentType] = useAtom(CurrentControlTypeAtom)
+  const [, setCurrentType] = useAtom(CurrentQaTypeAtom)
 
   useEffect(() => {
     return () => {
       reset()
       setCurrentType("")
-      setControlStatus("init")
+      setQaStatus("init")
     }
   }, [])
 
@@ -32,7 +32,7 @@ export const Control: FC<{}> = () => {
         <div
           className={csn(
             style.bottom,
-            controlStatus === "firing" || controlStatus === "fired"
+            qaStatus === "firing" || qaStatus === "fired"
               ? style.firingBottom
               : "",
           )}
@@ -40,7 +40,7 @@ export const Control: FC<{}> = () => {
           <ControlProcess />
         </div>
       </div>
-      <div className={controlStatus === "init" ? "hidden" : style.right}>
+      <div className={qaStatus === "init" ? "hidden" : style.right}>
         这里是图片
       </div>
     </div>
