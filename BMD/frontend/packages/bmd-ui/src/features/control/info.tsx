@@ -1,22 +1,29 @@
 import { CaretRightOutlined } from "@ant-design/icons"
 import {
-  ControlStatusAtom,
-  CurrentControlTypeAtom,
-  CurrentControlListAtom,
+  CalibrationSourceAtom,
+  CurrentQaListAtom,
+  CurrentQaTypeAtom,
+  FiringSourceAtom,
+  MachinerySourceAtom,
+  ModalSourceAtom,
+  QaStatusAtom,
+  XRaySourceAtom,
   resetControlAtom,
-  firingSource,
-  machinerySource,
-  XRaySource,
-  calibrationSource,
-  modalSource,
-} from "@atoms/control/control-atom"
+} from "@atoms/control/qa-atom"
 import { D, pipe } from "@mobily/ts-belt"
 import {
-  ControlResult,
-  ControlResultSchema,
-} from "@schema/control/control-schema"
+  BaseProcess,
+  CalibrationProcess,
+  MachineryProcess,
+  ModelProcess,
+  QaFailedState,
+  QaProgress,
+  QaState,
+  QaStateSchema,
+  XRayProcess,
+} from "@schema/control/qa-schema"
 import style from "@styles/pages/control/control.module.scss"
-import { Progress, Table } from "antd"
+import { Button, Modal, Progress, Table } from "antd"
 import csn from "classnames"
 import { useAtom, useSetAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
@@ -31,12 +38,12 @@ interface DataType {
 }
 
 export const ControlInfo: FC<{}> = () => {
-  const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
+  const [qaStatus, setQaStatus] = useAtom(QaStatusAtom)
   const reset = useSetAtom(resetControlAtom)
 
   return (
     <>
-      {controlStatus === "init" || controlStatus === "finished" ? (
+      {qaStatus === "init" || qaStatus === "finished" ? (
         <InfoComponent />
       ) : (
         <FiringComponent />
@@ -67,147 +74,180 @@ const InfoComponent: FC<{}> = () => {
   )
 }
 const FiringComponent: FC<{}> = () => {
-  const [controlList, setControlList] = useAtom(CurrentControlListAtom)
-  const [currentType, setCurrenType] = useAtom(CurrentControlTypeAtom)
-  const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
+  const [qaList, setQaList] = useAtom(CurrentQaListAtom)
+  const [qaType, setQaType] = useAtom(CurrentQaTypeAtom)
+  const [qaStatus, setQaStatus] = useAtom(QaStatusAtom)
+  const [errorOpen, setErrorOpen] = useState(false)
+  const [firingSourceList] = useAtom(FiringSourceAtom)
+  const [machinerySourceList] = useAtom(MachinerySourceAtom)
+  const [XRaySourceList] = useAtom(XRaySourceAtom)
+  const [calibrationSourceList] = useAtom(CalibrationSourceAtom)
+  const [modalSourceList] = useAtom(ModalSourceAtom)
   const [dataSource, setDataSource] =
-    useState<Record<string, DataType>>(firingSource)
-  const analysisState$ = useServerEventsR("control-state", ControlResultSchema)
+    useState<Record<string, DataType>>(firingSourceList)
+  const [failedMsg, setFailedMsg] = useState<QaFailedState | null>(null)
+
+  // @ts-ignore
+  const qaState$ = useServerEventsR("qa-state", QaStateSchema)
 
   useEffect(() => {
-    const sub = analysisState$.subscribe({
+    const sub = qaState$.subscribe({
       next(v) {
-        match<ControlResult>(v)
-          .with({ Kind: "Base" }, (vv) => {
-            firingSource["DbCheckProgress"].percent = vv.DbCheckProgress
-            firingSource["ScannerCheckProgress"].percent =
-              vv.ScannerCheckProgress
-            firingSource["QaModelCheckProgress"].percent =
-              vv.QaModelCheckProgress
-            let pre = parseFloat(
-              (
-                (vv.DbCheckProgress +
-                  vv.ScannerCheckProgress +
-                  vv.QaModelCheckProgress) /
-                3
-              ).toFixed(2),
-            )
-            controlList["Base"].percent = pre
-            controlList["Base"].status = "active"
-            if (pre === 100) {
-              controlList["Base"].status = "success"
-            }
-            setControlList(controlList)
-            setDataSource(firingSource)
+        console.log(v)
+        match<QaState>(v)
+          .with({ State: "DoingQa" }, (item) => {
+            match<QaProgress | null>(item.QaProgress)
+              .with({ Kind: "Base" }, (vv) => {
+                changeBase(vv)
+              })
+              .with({ Kind: "Machinery" }, (vv) => {
+                changeMachinery(vv)
+              })
+              .with({ Kind: "XRay" }, (vv) => {
+                changeXRay(vv)
+              })
+              .with({ Kind: "Calibration" }, (vv) => {
+                changeCalibration(vv)
+              })
+              .with({ Kind: "Model" }, (vv) => {
+                changeModel(vv)
+              })
+              .otherwise(() => {})
           })
-          .with({ Kind: "Machinery" }, (vv) => {
-            machinerySource["StopXRayProgress"].percent = vv.StopXRayProgress
-            machinerySource["XMoveProgress"].percent = vv.XMoveProgress
-            machinerySource["YMoveProgress"].percent = vv.YMoveProgress
-            let pre = parseFloat(
-              (
-                (vv.StopXRayProgress + vv.XMoveProgress + vv.YMoveProgress) /
-                3
-              ).toFixed(2),
-            )
-            controlList["Machinery"].percent = pre
-            controlList["Machinery"].status = "active"
-            if (pre === 100) {
-              controlList["Machinery"].status = "success"
-            }
-            setControlList(controlList)
-            setDataSource(machinerySource)
+          .with({ State: "QaSucceed" }, (item) => {
+            setQaType("")
+            setQaStatus("fired")
           })
-          .with({ Kind: "XRay" }, (vv) => {
-            XRaySource["TubeStateProgress"].percent = vv.TubeStateProgress
-            XRaySource["DetectorStateProgress"].percent =
-              vv.DetectorStateProgress
-            let pre = parseFloat(
-              ((vv.TubeStateProgress + vv.DetectorStateProgress) / 2).toFixed(
-                2,
-              ),
-            )
-            controlList["XRay"].percent = pre
-            controlList["XRay"].status = "active"
-            if (pre === 100) {
-              controlList["XRay"].status = "success"
-            }
-            setDataSource(XRaySource)
+          .with({ State: "QaFailed" }, (item) => {
+            setFailedMsg(item)
+            setErrorOpen(true)
           })
-          .with({ Kind: "Calibration" }, (vv) => {
-            calibrationSource["HighBmdProgress"].percent = vv.HighBmdProgress
-            calibrationSource["MidBmdProgress"].percent = vv.MidBmdProgress
-            calibrationSource["LowBmdProgress"].percent = vv.LowBmdProgress
-            calibrationSource["TsuMusProgress"].percent = vv.TsuMusProgress
-            calibrationSource["TsuProgress"].percent = vv.TsuProgress
-            calibrationSource["TsuFatProgress"].percent = vv.TsuFatProgress
-            calibrationSource["TrendProgress"].percent = vv.TrendProgress
-            let pre = parseFloat(
-              (
-                (vv.HighBmdProgress +
-                  vv.MidBmdProgress +
-                  vv.LowBmdProgress +
-                  vv.TsuMusProgress +
-                  vv.TsuProgress +
-                  vv.TsuFatProgress +
-                  vv.TrendProgress) /
-                7
-              ).toFixed(2),
-            )
-            controlList["Calibration"].percent = pre
-            controlList["Calibration"].status = "active"
-            if (pre === 100) {
-              controlList["Calibration"].status = "success"
-            }
-            setControlList(controlList)
-            setDataSource(calibrationSource)
-          })
-          .with({ Kind: "Model" }, (vv) => {
-            modalSource["BmdProgress"].percent = vv.BmdProgress
-            modalSource["BmcProgress"].percent = vv.BmcProgress
-            modalSource["AreaProgress"].percent = vv.AreaProgress
-            modalSource["EdgeProgress"].percent = vv.EdgeProgress
-            let pre = parseFloat(
-              (
-                (vv.BmdProgress +
-                  vv.BmcProgress +
-                  vv.AreaProgress +
-                  vv.EdgeProgress) /
-                2
-              ).toFixed(2),
-            )
-            controlList["Model"].percent = pre
-            controlList["Model"].status = "active"
-            if (pre === 100) {
-              controlList["Model"].status = "success"
-              setControlStatus("finished")
-            }
-            setDataSource(modalSource)
-          })
-          .otherwise(() => {
-            // 出错
-          })
-        if (v.Kind !== currentType) {
-          setCurrenType(v.Kind)
-        }
+          .otherwise((vv) => console.log(vv))
+        setQaList(qaList)
+      },
+      error(e) {
+        console.error(e)
       },
     })
     return () => sub.unsubscribe()
   }, [
-    analysisState$,
-    firingSource,
-    machinerySource,
-    XRaySource,
-    calibrationSource,
-    modalSource,
-    controlList,
-    currentType,
+    qaState$,
+    firingSourceList,
+    machinerySourceList,
+    XRaySourceList,
+    calibrationSourceList,
+    modalSourceList,
+    qaList,
   ])
+
+  const changeBase = (vv: BaseProcess) => {
+    firingSourceList["DbCheckProgress"].percent = vv.DbCheckProgress
+    firingSourceList["ScannerCheckProgress"].percent = vv.ScannerCheckProgress
+    firingSourceList["QaModelCheckProgress"].percent = vv.QaModelCheckProgress
+    qaList["Base"].percent = vv.Total
+    qaList["Base"].status = "active"
+    if (vv.Total === 100) {
+      qaList["Base"].status = "success"
+    }
+    setDataSource(firingSourceList)
+  }
+
+  const changeMachinery = (vv: MachineryProcess) => {
+    machinerySourceList["StopXRayProgress"].percent = vv.StopXRayProgress
+    machinerySourceList["XMoveProgress"].percent = vv.XMoveProgress
+    machinerySourceList["YMoveProgress"].percent = vv.YMoveProgress
+    qaList["Machinery"].percent = vv.Total
+    qaList["Machinery"].status = "active"
+    if (vv.Total === 100) {
+      qaList["Machinery"].status = "success"
+    }
+    setDataSource(machinerySourceList)
+  }
+
+  const changeXRay = (vv: XRayProcess) => {
+    XRaySourceList["TubeStateProgress"].percent = vv.TubeStateProgress
+    XRaySourceList["DetectorStateProgress"].percent = vv.DetectorStateProgress
+    qaList["XRay"].percent = vv.Total
+    qaList["XRay"].status = "active"
+    if (vv.Total === 100) {
+      qaList["XRay"].status = "success"
+    }
+    setDataSource(XRaySourceList)
+  }
+
+  const changeCalibration = (vv: CalibrationProcess) => {
+    calibrationSourceList["HighBmdProgress"].percent = vv.HighBmdProgress
+    calibrationSourceList["MidBmdProgress"].percent = vv.MidBmdProgress
+    calibrationSourceList["LowBmdProgress"].percent = vv.LowBmdProgress
+    calibrationSourceList["TsuMusProgress"].percent = vv.TsuMusProgress
+    calibrationSourceList["TsuProgress"].percent = vv.TsuProgress
+    calibrationSourceList["TsuFatProgress"].percent = vv.TsuFatProgress
+    calibrationSourceList["TrendProgress"].percent = vv.TrendProgress
+    qaList["Calibration"].percent = vv.Total
+    qaList["Calibration"].status = "active"
+    if (vv.Total === 100) {
+      qaList["Calibration"].status = "success"
+    }
+    setDataSource(calibrationSourceList)
+  }
+
+  const changeModel = (vv: ModelProcess) => {
+    modalSourceList["BmdProgress"].percent = vv.BmdProgress
+    modalSourceList["BmcProgress"].percent = vv.BmcProgress
+    modalSourceList["AreaProgress"].percent = vv.AreaProgress
+    modalSourceList["EdgeProgress"].percent = vv.EdgeProgress
+    qaList["Model"].percent = vv.Total
+    qaList["Model"].status = "active"
+    if (vv.Total === 100) {
+      qaList["Model"].status = "success"
+      setQaStatus("finished")
+    }
+    setDataSource(firingSourceList)
+  }
+
+  const columns = [
+    {
+      title: "项目",
+      dataIndex: "name",
+      key: "name",
+    },
+    {
+      title: "状态",
+      dataIndex: "percent",
+      key: "percent",
+      render: (percent: number) => {
+        return (
+          <Progress
+            type="circle"
+            status={
+              percent === 100
+                ? "success"
+                : percent === 0
+                  ? "normal"
+                  : failedMsg
+                    ? "exception"
+                    : "active"
+            }
+            percent={percent}
+            size={32}
+          />
+        )
+      },
+    },
+    {
+      title: "详细信息",
+      dataIndex: "desc",
+      key: "desc",
+      render: (desc: string, record: DataType) => {
+        return <div>{record.percent >= 100 ? desc : ""}</div>
+      },
+    },
+  ]
 
   return (
     <div className={csn(style.controlFiring, "flex a-center column")}>
       <div className={csn(style.top, "flex a-center")}>
-        {pipe(controlList, D.values).map((v, i) => {
+        {pipe(qaList, D.values).map((v, i) => {
           return (
             <div
               className={csn(
@@ -244,39 +284,34 @@ const FiringComponent: FC<{}> = () => {
           pagination={false}
         />
       </div>
+      {/* 错误提示 */}
+      <Modal
+        title=""
+        width={560}
+        className={style.modal}
+        open={errorOpen}
+        centered
+        closeIcon={false}
+        cancelText={null}
+        footer={[
+          <Button
+            key="ok"
+            className={style.btn}
+            type="primary"
+            onClick={() => {
+              setQaStatus("init")
+              setQaType("")
+              setErrorOpen(false)
+            }}
+          >
+            确认
+          </Button>,
+        ]}
+      >
+        <div className={csn(style.modalBox, "flex a-center column")}>
+          <div className={style.desc}>发生错误：{failedMsg?.ErrMsg}</div>
+        </div>
+      </Modal>
     </div>
   )
 }
-
-const columns = [
-  {
-    title: "项目",
-    dataIndex: "name",
-    key: "name",
-  },
-  {
-    title: "状态",
-    dataIndex: "percent",
-    key: "percent",
-    render: (percent: number) => {
-      return (
-        <Progress
-          type="circle"
-          status={
-            percent >= 100 ? "active" : percent === 0 ? "normal" : "active"
-          }
-          percent={percent}
-          size={32}
-        />
-      )
-    },
-  },
-  {
-    title: "详细信息",
-    dataIndex: "desc",
-    key: "desc",
-    render: (desc: string, record: DataType) => {
-      return <div>{record.percent >= 100 ? desc : ""}</div>
-    },
-  },
-]

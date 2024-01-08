@@ -1,35 +1,44 @@
 import {
   CheckCircleOutlined,
-  CloseCircleOutlined,
   ExclamationCircleOutlined,
   QuestionCircleOutlined,
 } from "@ant-design/icons"
+import { qaApiClient } from "@api/qa-api"
+import QaImg from "@assets/imgs/control/qa.jpg"
 import {
-  ControlStatusAtom,
-  CurrentControlListAtom,
-  CurrentControlTypeAtom,
+  CurrentQaListAtom,
+  CurrentQaTypeAtom,
+  QaStatusAtom,
   resetControlAtom,
-} from "@atoms/control/control-atom"
+} from "@atoms/control/qa-atom"
 import { A, D, pipe } from "@mobily/ts-belt"
-import { ControlResultStatus } from "@schema/control/control-result-schema"
+import { QaResultStatus } from "@schema/control/control-result-schema"
 import style from "@styles/pages/control/control.module.scss"
 import { Button, Modal, Progress } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
+import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 
 export const ControlProcess: FC<{}> = () => {
-  const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
+  const [qaStatus, setQaStatus] = useAtom(QaStatusAtom)
   const [location, setLocation] = useLocation()
   const [open, setOpen] = useState(false)
-  const [errorOpen, setErrorOpen] = useState(false)
-  const [, setCurrentType] = useAtom(CurrentControlTypeAtom)
+  const [qaOpen, setQaOpen] = useState(false)
+  const [qaType, setCurrentType] = useAtom(CurrentQaTypeAtom)
   const reset = useSetAtom(resetControlAtom)
+  const [qaId, setQaId] = useState(uuidv4())
 
-  const onStart = () => {
-    setControlStatus("firing")
-    setCurrentType("Base")
+  useEffect(() => {
+    if (qaType === "") {
+      reset()
+    }
+  }, [qaType])
+
+  const onConfirm = () => {
+    setQaStatus("firing")
+    setQaOpen(true)
   }
   const onBack = () => {
     setLocation("/")
@@ -38,25 +47,47 @@ export const ControlProcess: FC<{}> = () => {
     setOpen(true)
   }
   const onFinish = () => {
-    setControlStatus("finished")
+    setQaStatus("finished")
     setCurrentType("")
     reset()
   }
 
   const endCurrent = () => {
-    setControlStatus("init")
-    setCurrentType("")
     setOpen(false)
-    setErrorOpen(false)
+    const stop = async () => {
+      return await qaApiClient.stopQA(undefined, { params: { qaId } })
+    }
+    stop()
+      .then(() => {
+        setQaId(uuidv4())
+        setQaStatus("init")
+        setCurrentType("")
+        reset()
+      })
+      .catch((err) => {
+        console.log(err)
+      })
+  }
+
+  const onStart = () => {
+    setQaOpen(false)
+    setCurrentType("Base")
+    const start = async () => {
+      return await qaApiClient.startQA(undefined, { params: { qaId } })
+    }
+    start().catch((err) => {
+      console.log(err)
+    })
   }
 
   return (
     <div className={csn(style.controlProcess, "flex  column")}>
-      {controlStatus === "init" || controlStatus === "finished" ? (
-        <InfoComponent onBack={onBack} onStart={onStart} />
+      {qaStatus === "init" || qaStatus === "finished" ? (
+        <InfoComponent onBack={onBack} onConfirm={onConfirm} />
       ) : (
         <FiringComponent onEnd={onEnd} onFinish={onFinish} />
       )}
+      {/* 终止 */}
       <Modal
         title=""
         className={style.modal}
@@ -79,11 +110,12 @@ export const ControlProcess: FC<{}> = () => {
           </div>
         </div>
       </Modal>
+      {/* qa提示 */}
       <Modal
         title=""
-        width={880}
-        className={style.modal}
-        open={errorOpen}
+        width={560}
+        className={csn(style.modal, style.qaModal)}
+        open={qaOpen}
         centered
         closeIcon={false}
         cancelText={null}
@@ -92,25 +124,27 @@ export const ControlProcess: FC<{}> = () => {
             key="ok"
             className={style.btn}
             type="primary"
-            onClick={() => endCurrent()}
+            onClick={onStart}
           >
             确认
           </Button>,
         ]}
       >
         <div className={csn(style.modalBox, "flex a-center column")}>
-          <div className={style.img}></div>
-          <div className={style.desc}>发生错误</div>
+          <div className={style.img}>
+            <img src={QaImg} />
+          </div>
+          <div className={style.desc}>确认校准块位置是否放置正确</div>
         </div>
       </Modal>
     </div>
   )
 }
-const InfoComponent: FC<{ onStart: () => void; onBack: () => void }> = ({
-  onStart,
+const InfoComponent: FC<{ onConfirm: () => void; onBack: () => void }> = ({
+  onConfirm,
   onBack,
 }) => {
-  const [systemState, setSystemState] = useState<ControlResultStatus>("normal")
+  const [systemState, setSystemState] = useState<QaResultStatus>("normal")
 
   return (
     <div className={csn("flex  column")}>
@@ -118,16 +152,6 @@ const InfoComponent: FC<{ onStart: () => void; onBack: () => void }> = ({
         <div className={csn(style.systemDesc, "flex a-center")}>
           <CheckCircleOutlined className={style.processIcon} />
           <div className={style.title}>系统状态：系统已准备好测量患者</div>
-        </div>
-      ) : (
-        ""
-      )}
-      {systemState === "warning" ? (
-        <div className={csn(style.systemDesc, "flex a-center")}>
-          <CloseCircleOutlined
-            className={csn(style.processIcon, style.question)}
-          />
-          <div className={style.title}>系统状态：系统存在问题需要查看</div>
         </div>
       ) : (
         ""
@@ -157,7 +181,7 @@ const InfoComponent: FC<{ onStart: () => void; onBack: () => void }> = ({
           className={style.btn}
           type="primary"
           size="large"
-          onClick={onStart}
+          onClick={onConfirm}
         >
           开始
         </Button>
@@ -170,8 +194,8 @@ const FiringComponent: FC<{
   onEnd: () => void
   onFinish: () => void
 }> = ({ onEnd, onFinish }) => {
-  const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
-  const currentControlList = useAtomValue(CurrentControlListAtom)
+  const [controlStatus, setControlStatus] = useAtom(QaStatusAtom)
+  const currentControlList = useAtomValue(CurrentQaListAtom)
   const [percent, setPercent] = useState(0)
 
   useEffect(() => {

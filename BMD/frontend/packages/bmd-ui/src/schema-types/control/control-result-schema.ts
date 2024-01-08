@@ -1,16 +1,16 @@
 import { luxonDate } from "@schema/custom-schema"
 import { z } from "zod"
 
-export const ControlResultStatusEnum = z.enum(["normal", "error", "warning"])
+export const QaResultStatusEnum = z.enum(["normal", "error", "warning"])
 
-export type ControlResultStatus = z.infer<typeof ControlResultStatusEnum>
+export type QaResultStatus = z.infer<typeof QaResultStatusEnum>
 
-export const ControlResultSchema = z.object({
-  status: ControlResultStatusEnum,
+export const QaResultSchema = z.object({
+  status: QaResultStatusEnum,
   time: luxonDate.nullable(),
   controlDate: luxonDate.nullable(),
   bmd: z.number().nullable(),
   deviation: z.number()
 })
 
-export type ControlResult = z.infer<typeof ControlResultSchema>
+export type QaResult = z.infer<typeof QaResultSchema>

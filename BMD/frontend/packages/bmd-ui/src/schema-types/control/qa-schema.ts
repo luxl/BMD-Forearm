@@ -8,7 +8,7 @@ export const QaTypeSchema = z.enum([
   "Model",
 ])
 
-export type ControlKind = z.infer<typeof QaTypeSchema>
+export type QaType = z.infer<typeof QaTypeSchema>
 
 export const _BaseResult = z.object({
   QaId: z.string().uuid(),
@@ -24,6 +24,8 @@ export const BaseSchema = z
   })
   .extend(_BaseResult.shape)
 
+export type BaseProcess = z.infer<typeof BaseSchema>
+
 export const MachinerySchema = z
   .object({
     Kind: QaTypeSchema.extract(["Machinery"]),
@@ -33,6 +35,8 @@ export const MachinerySchema = z
   })
   .extend(_BaseResult.shape)
 
+export type MachineryProcess = z.infer<typeof MachinerySchema>
+
 export const XRaySchema = z
   .object({
     Kind: QaTypeSchema.extract(["XRay"]),
@@ -40,6 +44,8 @@ export const XRaySchema = z
     DetectorStateProgress: z.number(), //探测器状态
   })
   .extend(_BaseResult.shape)
+
+export type XRayProcess = z.infer<typeof XRaySchema>
 
 export const CalibrationSchema = z
   .object({
@@ -54,6 +60,8 @@ export const CalibrationSchema = z
   })
   .extend(_BaseResult.shape)
 
+export type CalibrationProcess = z.infer<typeof CalibrationSchema>
+
 export const ModelSchema = z
   .object({
     Kind: QaTypeSchema.extract(["Model"]),
@@ -63,6 +71,8 @@ export const ModelSchema = z
     EdgeProgress: z.number(), //边缘检测
   })
   .extend(_BaseResult.shape)
+
+export type ModelProcess = z.infer<typeof ModelSchema>
 
 export const QaProgressSchema = z.discriminatedUnion("Kind", [
   BaseSchema,
@@ -109,6 +119,8 @@ export const QaFailedStateSchema = z
     ErrMsg: z.string().nullable(),
   })
   .extend(BaseQaStateSchema.shape)
+
+export type QaFailedState = z.infer<typeof QaFailedStateSchema>
 
 export const QaSucceedStateSchema = z
   .object({
