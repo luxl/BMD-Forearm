@@ -67,7 +67,7 @@ public class CalibrationQualityAssurance: IQaOperation
                 };
             }).PublishLast().RefCount();
 
-        return timer.TakeUntil(cali).Concat(cali).Do(v => Console.WriteLine(v.Total));
+        return timer.TakeUntil(cali).Concat(cali);
     }
 
     public async Task StopQa(Guid qaId)

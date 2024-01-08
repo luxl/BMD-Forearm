@@ -29,6 +29,7 @@ public class MachineryQualityAssurance:IQaOperation
                 YMoveProgress = 0
             })
             .TakeUntil(Observable.FromAsync(XRayStop))
+            .Delay(TimeSpan.FromMilliseconds(100))
             .Append(new MachineryQaProgress
             {
                 QaId = qaId,
@@ -50,6 +51,7 @@ public class MachineryQualityAssurance:IQaOperation
                 YMoveProgress = 0
             })
             .TakeUntil(Observable.FromAsync(XMoveTest))
+            .Delay(TimeSpan.FromMilliseconds(100))
             .Append(new MachineryQaProgress
             {
                 QaId = qaId,
@@ -62,6 +64,7 @@ public class MachineryQualityAssurance:IQaOperation
         var step3 = Observable
             .Interval(TimeSpan.FromMilliseconds(50))
             .Select(v => v >= 99 ? 99 : (int)v)
+            .Delay(TimeSpan.FromMilliseconds(100))
             .Select(v => new MachineryQaProgress
             {
                 QaId = qaId,
