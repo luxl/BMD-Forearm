@@ -14,7 +14,6 @@ public class FullBodyQaStatePusher: IQaStatePusher
         _qaService = qaService;
         _logger = logger;
         
-        Console.WriteLine("sdfsdf");
         _qaService.QaStateStream().Subscribe(async state =>
         {
             try

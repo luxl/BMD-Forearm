@@ -206,7 +206,7 @@ builder.Services.AddSingleton<InitialCheck>();
 builder.Services.AddBmdGrpcClients(builder.Configuration);
 builder.Services.AddFullBodyControlService();
 builder.Services.AddScanControlService();
-builder.Services.AddReconService();
+builder.Services.AddReconService(builder.Configuration);
 builder.Services.AddImageQueryService();
 builder.Services.AddAnalysisService();
 builder.Services.AddActivationService();
