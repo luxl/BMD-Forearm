@@ -6,6 +6,7 @@ public static class Extension
     {
         services.AddSingleton<IQaService, FullBodyQaService>();
         services.AddSingleton<FullBodyQaReportService>();
+        services.AddSingleton<IQaStatePusher, FullBodyQaStatePusher>();
         return services;
     }
 }

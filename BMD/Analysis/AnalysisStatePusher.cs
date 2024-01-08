@@ -10,17 +10,18 @@ public class AnalysisStatePusher
     private readonly ILogger<AnalysisStatePusher> _logger;
     private readonly IServiceProvider _serviceProvider;
 
-    public AnalysisStatePusher(EventNotificator notificator, AnalysisScheduler analysisScheduler, ILogger<AnalysisStatePusher> logger, IServiceProvider serviceProvider)
+    public AnalysisStatePusher(EventNotificator notificator, AnalysisScheduler analysisScheduler, 
+        ILogger<AnalysisStatePusher> logger, IServiceProvider serviceProvider)
     {
         _notificator = notificator;
         _analysisScheduler = analysisScheduler;
         _logger = logger;
         _serviceProvider = serviceProvider;
 
-        var x = Observable
-            .Interval(TimeSpan.FromMilliseconds(500))
-            .CombineLatest(_analysisScheduler.AnalysisStateStream)
-            .Select((tuple => tuple.Second));
+        // var x = Observable
+        //     .Interval(TimeSpan.FromMilliseconds(500))
+        //     .CombineLatest(_analysisScheduler.AnalysisStateStream)
+        //     .Select((tuple => tuple.Second));
         _analysisScheduler.AnalysisStateStream.Subscribe(async state =>
         {
             try
