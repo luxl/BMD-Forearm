@@ -48,7 +48,9 @@ public class ImagePusher
                 {
                     Console.WriteLine($"yPos: {po.YPos}");
                 }
-                if (rowNum != scanContext.ScanParam.RowScanPositions.Count - 1)
+
+                var isSimulator = BMD.Utils.IsUseSimulator(config);
+                if ((rowNum != scanContext.ScanParam.RowScanPositions.Count - 1) && (!isSimulator))
                 {
                     var actualX = img.BmdImage.ImageMeta.Shape.X;
                     var actualY = img.BmdImage.ImageMeta.Shape.Z;

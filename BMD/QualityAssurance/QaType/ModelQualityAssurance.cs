@@ -42,6 +42,7 @@ public class ModelQualityAssurance: IQaOperation
         var calc = Observable.FromAsync(CalcModel)
             .Select(v =>
             {
+                Console.WriteLine("model done");
                 return new ModelQaProgress
                 {
                     QaId = qaId,
@@ -51,8 +52,8 @@ public class ModelQualityAssurance: IQaOperation
                     AreaProgress = 0,
                     EdgeProgress = 0
                 };
-            }).Replay(1).RefCount();
-        return timer.TakeUntil(calc).Concat(calc.TakeLast(1));
+            }).PublishLast().RefCount();
+        return timer.TakeUntil(calc).Concat(calc.TakeLast(1)).Do(v => Console.WriteLine(v.Total));
     }
 
     public async Task StopQa(Guid qaId)
