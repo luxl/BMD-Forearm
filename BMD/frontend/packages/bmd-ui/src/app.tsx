@@ -23,7 +23,12 @@ import dayjs from "dayjs"
 import "dayjs/locale/zh-cn"
 import { useAtom } from "jotai/react"
 import { ReactElement, useEffect, useRef, useState } from "react"
-import { useDebounce, useEventListener } from "usehooks-ts"
+import {
+  useDebounce,
+  useEventListener,
+  useInterval,
+  useTimeout,
+} from "usehooks-ts"
 import { Redirect, Route, Router, Switch, useLocation, useRoute } from "wouter"
 import "./app.css"
 import "./styles/global/app.scss"
@@ -144,24 +149,32 @@ function App() {
   const [location, setLocation] = useLocation()
   const [isLogin, setIsLogin] = useAtom(IsLoginAtom)
   const [count, setCount] = useState(0)
-  const debouncedValue = useDebounce(count, 500)
+  const [delay, setDelay] = useState<number>(1000)
+  const [isPlaying, setPlaying] = useState<boolean>(true)
 
   const MAX_TIME = 1 * 60 * 60
 
-  useEffect(() => {
-    const timer = setInterval(() => {
+  useInterval(
+    () => {
       setCount(count + 1)
       if (count > MAX_TIME) {
         if (isLogin) {
           logout()
+          setPlaying(false)
         }
       }
-    }, 1000)
+    },
+    isPlaying ? delay : null,
+  )
 
-    return () => {
-      clearInterval(timer)
+  useEffect(() => {
+    if (isLogin) {
+      setPlaying(true)
     }
-  }, [count, isLogin])
+    return () => {
+      setPlaying(false)
+    }
+  }, [isLogin])
 
   const onCountChange = () => {
     setCount(0)
