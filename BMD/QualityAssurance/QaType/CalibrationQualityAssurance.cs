@@ -52,7 +52,6 @@ public class CalibrationQualityAssurance: IQaOperation
         var cali = Observable.FromAsync(Calibration)
             .Select(v =>
             {
-                Console.WriteLine("cali done");
                 return new CalibrationQaProgress
                 {
                     QaId = qaId,

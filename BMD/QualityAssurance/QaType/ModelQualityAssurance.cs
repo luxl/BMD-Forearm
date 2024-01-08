@@ -42,7 +42,6 @@ public class ModelQualityAssurance: IQaOperation
         var calc = Observable.FromAsync(CalcModel)
             .Select(v =>
             {
-                Console.WriteLine("model done");
                 return new ModelQaProgress
                 {
                     QaId = qaId,
