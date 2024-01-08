@@ -8,7 +8,7 @@ export type ControlResultStatus = z.infer<typeof ControlResultStatusEnum>
 export const ControlResultSchema = z.object({
   status: ControlResultStatusEnum,
   time: luxonDate.nullable(),
-  ControlDate: luxonDate.nullable(),
+  controlDate: luxonDate.nullable(),
   bmd: z.number().nullable(),
   deviation: z.number()
 })

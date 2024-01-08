@@ -23,6 +23,13 @@ import { FC, useEffect, useState } from "react"
 import { useServerEventsR } from "src/signalr/server-events-hook"
 import { match } from "ts-pattern"
 
+interface DataType {
+  key: string
+  name: string
+  percent: number
+  desc: string
+}
+
 export const ControlInfo: FC<{}> = () => {
   const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
   const reset = useSetAtom(resetControlAtom)
@@ -63,7 +70,8 @@ const FiringComponent: FC<{}> = () => {
   const [controlList, setControlList] = useAtom(CurrentControlListAtom)
   const [currentType, setCurrenType] = useAtom(CurrentControlTypeAtom)
   const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
-  const [dataSource, setDataSource] = useState<Object>(firingSource)
+  const [dataSource, setDataSource] =
+    useState<Record<string, DataType>>(firingSource)
   const analysisState$ = useServerEventsR("control-state", ControlResultSchema)
 
   useEffect(() => {
@@ -251,12 +259,24 @@ const columns = [
     dataIndex: "percent",
     key: "percent",
     render: (percent: number) => {
-      return <Progress type="circle" percent={percent} size={32} />
+      return (
+        <Progress
+          type="circle"
+          status={
+            percent >= 100 ? "active" : percent === 0 ? "normal" : "active"
+          }
+          percent={percent}
+          size={32}
+        />
+      )
     },
   },
   {
     title: "详细信息",
     dataIndex: "desc",
     key: "desc",
+    render: (desc: string, record: DataType) => {
+      return <div>{record.percent >= 100 ? desc : ""}</div>
+    },
   },
 ]
