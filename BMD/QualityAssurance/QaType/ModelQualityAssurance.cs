@@ -53,7 +53,7 @@ public class ModelQualityAssurance: IQaOperation
                     EdgeProgress = 0
                 };
             }).PublishLast().RefCount();
-        return timer.TakeUntil(calc).Concat(calc.TakeLast(1)).Do(v => Console.WriteLine(v.Total));
+        return timer.TakeUntil(calc).Concat(calc);
     }
 
     public async Task StopQa(Guid qaId)

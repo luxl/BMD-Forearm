@@ -18,6 +18,10 @@ public class FullBodyQaStatePusher: IQaStatePusher
         {
             try
             {
+                // if (state.QaProgress is not null)
+                // {
+                //    Console.WriteLine(state.QaProgress.Total);
+                // }
                 await PushState(state);
             }
             catch (Exception e)

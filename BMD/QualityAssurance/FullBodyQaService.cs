@@ -40,23 +40,25 @@ public class FullBodyQaService: IQaService
     private IObservable<IQaState> QaProgress(IQaOperation qa, Guid qaId)
     {
         return qa.DoQa(qaId).Select(v => new DoingQaState
-        {
-            QaId = qaId,
-            QaProgress = v
-        } as IQaState).Catch((Exception e) =>
-        {
-            _logger.LogError("Error in QA: {}", e);
-            return Observable.FromAsync(async () =>
             {
-                await qa.StopQa(qaId);
-                return new QaFailedState
+                QaId = qaId,
+                QaProgress = v
+            } as IQaState)
+            .Merge(_stopQaEvents.Select<Guid, IQaState>(_ => throw new Exception("user cancel QA")))
+            .Catch((Exception e) =>
+            {
+                _logger.LogError("Error in QA: {}", e);
+                return Observable.FromAsync(async () =>
                 {
-                    QaId = qaId,
-                    QaProgress = null,
-                    ErrMsg = e.Message
-                };
+                    await qa.StopQa(qaId);
+                    return new QaFailedState
+                    {
+                        QaId = qaId,
+                        QaProgress = null,
+                        ErrMsg = e.Message
+                    };
+                });
             });
-        }).Publish().RefCount();
     }
 
     private IObservable<IQaState> GoToNextIfDone(IObservable<IQaState> curr, IObservable<IQaState> next)
@@ -66,7 +68,7 @@ public class FullBodyQaService: IQaService
                 QaFailedState vv => Observable.Return(vv),
                 _ => (v.QaProgress.Total == 100) switch
                 {
-                    true => next,
+                    true => Observable.Return(v).Concat(next),
                     false => Observable.Return(v)
                 }
             })
@@ -76,7 +78,8 @@ public class FullBodyQaService: IQaService
     private IObservable<IQaState> MergeSteps(IEnumerable<IObservable<IQaState>> steps)
     {
         var observables = steps as IObservable<IQaState>[] ?? steps.ToArray();
-        return GoToNextIfDone(observables.First(), observables.Length == 2 ? observables.Last() : MergeSteps(observables.Skip(1)));
+        return GoToNextIfDone(observables.First(), 
+            observables.Length == 2 ? observables.Last() : MergeSteps(observables.Skip(1)));
     }
 
     private IObservable<IQaState> _QaStateStream()

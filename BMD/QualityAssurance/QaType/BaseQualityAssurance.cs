@@ -30,6 +30,7 @@ public class BaseQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl): 
                 QaModelCheckProgress = 0
             })
             .TakeUntil(Observable.FromAsync(CheckDb))
+            .Delay(TimeSpan.FromMilliseconds(100))
             .Append(new BaseQaProgress
             {
                 QaId = qaId,
@@ -51,6 +52,7 @@ public class BaseQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl): 
                 QaModelCheckProgress = 0
             })
             .TakeUntil(Observable.FromAsync(ScannerSelfCheck))
+            .Delay(TimeSpan.FromMilliseconds(100))
             .Append(new BaseQaProgress
             {
                 QaId = qaId,
@@ -72,6 +74,7 @@ public class BaseQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl): 
                 QaModelCheckProgress = v
             })
             .TakeUntil(Observable.FromAsync(ScannerSelfCheck))
+            .Delay(TimeSpan.FromMilliseconds(100))
             .Append(new BaseQaProgress
             {
                 QaId = qaId,
@@ -81,7 +84,7 @@ public class BaseQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl): 
                 QaModelCheckProgress = 100
             });
 
-        return step1.Concat(step2.Concat(step3));
+        return step1.Concat(step2).Concat(step3);
     }
 
     public async Task StopQa(Guid qaId)
