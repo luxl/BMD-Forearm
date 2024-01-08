@@ -52,6 +52,7 @@ public class CalibrationQualityAssurance: IQaOperation
         var cali = Observable.FromAsync(Calibration)
             .Select(v =>
             {
+                Console.WriteLine("cali done");
                 return new CalibrationQaProgress
                 {
                     QaId = qaId,
@@ -64,9 +65,9 @@ public class CalibrationQualityAssurance: IQaOperation
                     TsuFatProgress = 100,
                     TrendProgress = 100
                 };
-            }).Replay(1).RefCount();
+            }).PublishLast().RefCount();
 
-        return timer.TakeUntil(cali).Concat(cali.TakeLast(1));
+        return timer.TakeUntil(cali).Concat(cali).Do(v => Console.WriteLine(v.Total));
     }
 
     public async Task StopQa(Guid qaId)

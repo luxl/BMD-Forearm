@@ -56,7 +56,7 @@ public class FullBodyQaService: IQaService
                     ErrMsg = e.Message
                 };
             });
-        });
+        }).Publish().RefCount();
     }
 
     private IObservable<IQaState> GoToNextIfDone(IObservable<IQaState> curr, IObservable<IQaState> next)
