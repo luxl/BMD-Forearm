@@ -15,6 +15,9 @@ const stopQAEndPoint = makeEndpoint({
   response: z.any(),
 })
 
-const qaApi = makeApi([startQAEndPoint, startQAEndPoint])
+const qaApi = makeApi([
+  startQAEndPoint,
+  stopQAEndPoint,
+])
 
 export const qaApiClient = new Zodios(qaApi)

@@ -1,23 +1,23 @@
-import { ControlKind } from "@schema/control/control-schema"
+import { QaType } from "@schema/control/qa-schema"
 import { atom } from "jotai"
 import { atomWithReset } from "jotai/utils"
 
 // 当前质控
-export const CurrentControlTypeAtom = atom<ControlKind | "">("")
+export const CurrentQaTypeAtom = atom<QaType | "">("")
 
 // 当前质控执行状态
-export type ControlStatus = "init" | "firing" | "fired" | "finished"
-export const ControlStatusAtom = atom<ControlStatus>("init")
+export type QaStatus = "init" | "firing" | "fired" | "finished"
+export const QaStatusAtom = atom<QaStatus>("init")
 
-export type ControlItem = {
+export type QaItem = {
   status: "normal" | "active" | "success" | "exception"
   title: string
   percent: number
-  controlStatus: ControlKind
+  controlStatus: QaType
 }
 
 
-function makeDefaultControlList(): Record<ControlKind, ControlItem> {
+function makeDefaultQaList(): Record<QaType, QaItem> {
   return {
     "Base": {
       status: "normal",
@@ -53,15 +53,11 @@ function makeDefaultControlList(): Record<ControlKind, ControlItem> {
 }
 
 // 质控流程列表
-export const CurrentControlListAtom = atomWithReset<Record<ControlKind, ControlItem>>(
-  makeDefaultControlList(),
+export const CurrentQaListAtom = atomWithReset<Record<QaType, QaItem>>(
+  makeDefaultQaList(),
 )
 
-
-export const resetControlAtom = atom(null, (get, set) => {
-  set(CurrentControlListAtom, makeDefaultControlList())
-})
-
+// Base
 export const firingSource = {
   "DbCheckProgress": {
     key: "DbCheckProgress",
@@ -82,6 +78,7 @@ export const firingSource = {
     desc: "QA模块已定位",
   },
 }
+// Machinery
 export const machinerySource = {
   "StopXRayProgress": {
     key: "StopXRayProgress",
@@ -102,7 +99,7 @@ export const machinerySource = {
     desc: "纵向距离检测完成",
   },
 }
-
+// XRay
 export const XRaySource = {
   "TubeStateProgress": {
     key: "TubeStateProgress",
@@ -117,6 +114,7 @@ export const XRaySource = {
     desc: "探测器状态正常",
   },
 }
+// Calibration
 export const calibrationSource = {
   "HighBmdProgress": {
     key: "HighBmdProgress",
@@ -161,6 +159,7 @@ export const calibrationSource = {
     desc: "趋势分析完成",
   },
 }
+// Model
 export const modalSource = {
   "BmdProgress": {
     key: "BmdProgress",
@@ -187,3 +186,20 @@ export const modalSource = {
     desc: "边缘检测完成",
   },
 }
+
+export const FiringSourceAtom = atomWithReset(firingSource)
+export const MachinerySourceAtom = atomWithReset(machinerySource)
+export const XRaySourceAtom = atomWithReset(XRaySource)
+export const CalibrationSourceAtom = atomWithReset(calibrationSource)
+export const ModalSourceAtom = atomWithReset(modalSource)
+
+
+export const resetControlAtom = atom(null, (get, set) => {
+  set(CurrentQaListAtom, makeDefaultQaList())
+  set(FiringSourceAtom, firingSource)
+  set(MachinerySourceAtom, machinerySource)
+  set(XRaySourceAtom, XRaySource)
+  set(CalibrationSourceAtom, calibrationSource)
+  set(ModalSourceAtom, modalSource)
+})
+
