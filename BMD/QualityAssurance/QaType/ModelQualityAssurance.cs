@@ -1,9 +1,20 @@
+using System.Reactive.Linq;
+
 namespace BMD.QualityAssurance.QaType;
+
+public record ModelResult
+{
+    public double Bmd { get; init; }
+    public double Bmc { get; init; }
+    public double Area { get; init; }
+    public bool Edge { get; init; }
+}
 
 public record ModelQaProgress: IQaProgress
 {
     public Guid QaId { get; init; }
-    public string Kind => QaKindTypes.Model.ToString();
+    public string Kind { get; init; } = QaKindTypes.Model.ToString();
+    public int Total { get; init; }
     public int BmdProgress { get; init; }
     public int BmcProgress { get; init; }
     public int AreaProgress { get; init; }
@@ -12,21 +23,52 @@ public record ModelQaProgress: IQaProgress
 
 public class ModelQualityAssurance: IQaOperation
 {
-    public async IAsyncEnumerable<IQaProgress> DoQa(Guid QaId)
+    private readonly CancellationTokenSource _tokenSource = new();
+    
+    public IObservable<IQaProgress> DoQa(Guid qaId)
     {
-        await Task.Delay(TimeSpan.FromSeconds(1));
-        yield return new ModelQaProgress
-        {
-            QaId = QaId,
-            BmdProgress = 100,
-            BmcProgress = 100,
-            AreaProgress = 100,
-            EdgeProgress = 100
-        };
+        var timer = Observable
+            .Interval(TimeSpan.FromMilliseconds(50))
+            .Select(v => v >= 99 ? 99 : (int)v)
+            .Select(v => new ModelQaProgress
+            {
+                QaId = qaId,
+                Total = v,
+                BmdProgress = 0,
+                BmcProgress = 0,
+                AreaProgress = 0,
+                EdgeProgress = 0,
+            });
+        var calc = Observable.FromAsync(CalcModel)
+            .Select(v =>
+            {
+                return new ModelQaProgress
+                {
+                    QaId = qaId,
+                    Total = 100,
+                    BmdProgress = 0,
+                    BmcProgress = 0,
+                    AreaProgress = 0,
+                    EdgeProgress = 0
+                };
+            }).Replay(1).RefCount();
+        return timer.TakeUntil(calc).Concat(calc.TakeLast(1));
     }
 
     public async Task StopQa(Guid qaId)
     {
-        throw new NotImplementedException();
+        await _tokenSource.CancelAsync();
+    }
+
+    private async Task<ModelResult> CalcModel()
+    {
+        await Task.Delay(TimeSpan.FromMilliseconds(5000), _tokenSource.Token);
+        return new ModelResult
+        {
+            Bmd = 5,
+            Bmc = 5,
+            Area = 5,
+            Edge = true
+        };
     }
 }

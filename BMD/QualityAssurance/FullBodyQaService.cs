@@ -5,13 +5,28 @@ using BMD.QualityAssurance.QaType;
 
 namespace BMD.QualityAssurance;
 
-public class FullBodyQaService(FullBodyDeviceControl deviceControl): IQaService
+public class FullBodyQaService: IQaService
 {
+    private readonly ILogger<FullBodyQaService> _logger;
+    private readonly FullBodyDeviceControl _deviceControl;
     private readonly Subject<Guid> _startQaEvents = new ();
     private readonly Subject<Guid> _stopQaEvents = new();
     private readonly BehaviorSubject<IQaState> _qaState = new(new WaitingStartState());
-    
-    
+
+    public FullBodyQaService(FullBodyDeviceControl deviceControl, ILogger<FullBodyQaService> logger)
+    {
+        _deviceControl = deviceControl;
+        _logger = logger;
+        _QaStateStream().Subscribe(v =>
+        {
+            // Console.WriteLine($"{v.QaProgress.Kind}");
+            _qaState.OnNext(v);
+        }, e =>
+        {
+            _logger.LogError("Qa service exception: {}", e);
+        });
+    }
+
     public async Task StartQa(Guid qaId)
     {
         _startQaEvents.OnNext(qaId);
@@ -24,36 +39,76 @@ public class FullBodyQaService(FullBodyDeviceControl deviceControl): IQaService
 
     private IObservable<IQaState> QaProgress(IQaOperation qa, Guid qaId)
     {
-        return qa.DoQa(qaId).ToObservable().Select(v => new DoingQaState
+        return qa.DoQa(qaId).Select(v => new DoingQaState
         {
             QaId = qaId,
             QaProgress = v
         } as IQaState).Catch((Exception e) =>
         {
+            _logger.LogError("Error in QA: {}", e);
             return Observable.FromAsync(async () =>
             {
                 await qa.StopQa(qaId);
-                return new QaFailedState();
+                return new QaFailedState
+                {
+                    QaId = qaId,
+                    QaProgress = null,
+                    ErrMsg = e.Message
+                };
             });
         });
     }
 
+    private IObservable<IQaState> GoToNextIfDone(IObservable<IQaState> curr, IObservable<IQaState> next)
+    {
+        return curr.Select(v => v switch
+            {
+                QaFailedState vv => Observable.Return(vv),
+                _ => (v.QaProgress.Total == 100) switch
+                {
+                    true => next,
+                    false => Observable.Return(v)
+                }
+            })
+            .Switch();
+    }
+
+    private IObservable<IQaState> MergeSteps(IEnumerable<IObservable<IQaState>> steps)
+    {
+        var observables = steps as IObservable<IQaState>[] ?? steps.ToArray();
+        return GoToNextIfDone(observables.First(), observables.Length == 2 ? observables.Last() : MergeSteps(observables.Skip(1)));
+    }
+
     private IObservable<IQaState> _QaStateStream()
     {
-        // return _startQaEvents.Select(qaId =>
-        // {
-        //     var baseQa = QaProgress(new BaseQualityAssurance(deviceControl), qaId);
-        //     var machineryQa = QaProgress(new MachineryQualityAssurance(), qaId);
-        //     var xRayQa = QaProgress(new XRayQualityAssurance(deviceControl), qaId);
-        //     var caliQa = QaProgress(new CalibrationQualityAssurance(), qaId);
-        //     var modelQa = QaProgress(new ModelQualityAssurance(), qaId);
-        //     baseQa.TakeLast(1).
-        // });
-        throw new NotImplementedException();
+        return _startQaEvents.Select(qaId =>
+        {
+            var baseQa = QaProgress(new BaseQualityAssurance(_deviceControl), qaId);
+            var machineryQa = QaProgress(new MachineryQualityAssurance(), qaId);
+            var xRayQa = QaProgress(new XRayQualityAssurance(_deviceControl), qaId);
+            var caliQa = QaProgress(new CalibrationQualityAssurance(), qaId);
+            var modelQa = QaProgress(new ModelQualityAssurance(), qaId);
+            var succeed = Observable.Return(new QaSucceedState
+            {
+                QaId = qaId,
+                QaProgress = new ModelQaProgress
+                {
+                    QaId = qaId,
+                    Total = 100,
+                    BmdProgress = 100,
+                    BmcProgress = 100,
+                    AreaProgress = 100,
+                    EdgeProgress = 100
+                }
+            });
+            var queue = new[] { baseQa, machineryQa, xRayQa, caliQa, modelQa, succeed };
+            var x = MergeSteps(queue);
+            return x;
+        }).Switch();
     }
 
     public IObservable<IQaState> QaStateStream()
     {
-        return _qaState;
+        return _qaState.AsObservable().Publish().RefCount();
     }
 }

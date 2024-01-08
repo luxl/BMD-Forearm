@@ -12,8 +12,9 @@ import {
 } from "@atoms/control/control-atom"
 import { D, pipe } from "@mobily/ts-belt"
 import {
-  ControlResult,
-  ControlResultSchema,
+  QaProgress,
+  QaProgressSchema,
+  QaStateSchema,
 } from "@schema/control/control-schema"
 import style from "@styles/pages/control/control.module.scss"
 import { Progress, Table } from "antd"
@@ -64,137 +65,153 @@ const FiringComponent: FC<{}> = () => {
   const [currentType, setCurrenType] = useAtom(CurrentControlTypeAtom)
   const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
   const [dataSource, setDataSource] = useState<Object>(firingSource)
-  const analysisState$ = useServerEventsR("control-state", ControlResultSchema)
 
+  // @ts-ignore
+  const qaState$ = useServerEventsR("qa-state", QaStateSchema)
   useEffect(() => {
-    const sub = analysisState$.subscribe({
+    console.log("xxxx")
+    const sub = qaState$.subscribe({
       next(v) {
-        match<ControlResult>(v)
-          .with({ Kind: "Base" }, (vv) => {
-            firingSource["DbCheckProgress"].percent = vv.DbCheckProgress
-            firingSource["ScannerCheckProgress"].percent =
-              vv.ScannerCheckProgress
-            firingSource["QaModelCheckProgress"].percent =
-              vv.QaModelCheckProgress
-            let pre = parseFloat(
-              (
-                (vv.DbCheckProgress +
-                  vv.ScannerCheckProgress +
-                  vv.QaModelCheckProgress) /
-                3
-              ).toFixed(2),
-            )
-            controlList["Base"].percent = pre
-            controlList["Base"].status = "active"
-            if (pre === 100) {
-              controlList["Base"].status = "success"
-            }
-            setControlList(controlList)
-            setDataSource(firingSource)
-          })
-          .with({ Kind: "Machinery" }, (vv) => {
-            machinerySource["StopXRayProgress"].percent = vv.StopXRayProgress
-            machinerySource["XMoveProgress"].percent = vv.XMoveProgress
-            machinerySource["YMoveProgress"].percent = vv.YMoveProgress
-            let pre = parseFloat(
-              (
-                (vv.StopXRayProgress + vv.XMoveProgress + vv.YMoveProgress) /
-                3
-              ).toFixed(2),
-            )
-            controlList["Machinery"].percent = pre
-            controlList["Machinery"].status = "active"
-            if (pre === 100) {
-              controlList["Machinery"].status = "success"
-            }
-            setControlList(controlList)
-            setDataSource(machinerySource)
-          })
-          .with({ Kind: "XRay" }, (vv) => {
-            XRaySource["TubeStateProgress"].percent = vv.TubeStateProgress
-            XRaySource["DetectorStateProgress"].percent =
-              vv.DetectorStateProgress
-            let pre = parseFloat(
-              ((vv.TubeStateProgress + vv.DetectorStateProgress) / 2).toFixed(
-                2,
-              ),
-            )
-            controlList["XRay"].percent = pre
-            controlList["XRay"].status = "active"
-            if (pre === 100) {
-              controlList["XRay"].status = "success"
-            }
-            setDataSource(XRaySource)
-          })
-          .with({ Kind: "Calibration" }, (vv) => {
-            calibrationSource["HighBmdProgress"].percent = vv.HighBmdProgress
-            calibrationSource["MidBmdProgress"].percent = vv.MidBmdProgress
-            calibrationSource["LowBmdProgress"].percent = vv.LowBmdProgress
-            calibrationSource["TsuMusProgress"].percent = vv.TsuMusProgress
-            calibrationSource["TsuProgress"].percent = vv.TsuProgress
-            calibrationSource["TsuFatProgress"].percent = vv.TsuFatProgress
-            calibrationSource["TrendProgress"].percent = vv.TrendProgress
-            let pre = parseFloat(
-              (
-                (vv.HighBmdProgress +
-                  vv.MidBmdProgress +
-                  vv.LowBmdProgress +
-                  vv.TsuMusProgress +
-                  vv.TsuProgress +
-                  vv.TsuFatProgress +
-                  vv.TrendProgress) /
-                7
-              ).toFixed(2),
-            )
-            controlList["Calibration"].percent = pre
-            controlList["Calibration"].status = "active"
-            if (pre === 100) {
-              controlList["Calibration"].status = "success"
-            }
-            setControlList(controlList)
-            setDataSource(calibrationSource)
-          })
-          .with({ Kind: "Model" }, (vv) => {
-            modalSource["BmdProgress"].percent = vv.BmdProgress
-            modalSource["BmcProgress"].percent = vv.BmcProgress
-            modalSource["AreaProgress"].percent = vv.AreaProgress
-            modalSource["EdgeProgress"].percent = vv.EdgeProgress
-            let pre = parseFloat(
-              (
-                (vv.BmdProgress +
-                  vv.BmcProgress +
-                  vv.AreaProgress +
-                  vv.EdgeProgress) /
-                2
-              ).toFixed(2),
-            )
-            controlList["Model"].percent = pre
-            controlList["Model"].status = "active"
-            if (pre === 100) {
-              controlList["Model"].status = "success"
-              setControlStatus("finished")
-            }
-            setDataSource(modalSource)
-          })
-          .otherwise(() => {
-            // 出错
-          })
-        if (v.Kind !== currentType) {
-          setCurrenType(v.Kind)
-        }
+        console.log(v)
+      },
+      error(e) {
+        console.error(e)
       },
     })
     return () => sub.unsubscribe()
-  }, [
-    analysisState$,
-    firingSource,
-    machinerySource,
-    XRaySource,
-    calibrationSource,
-    modalSource,
-    controlList,
-    currentType,
-  ])
+  }, [qaState$])
+
+  // const analysisState$ = useServerEventsR("qa-state", QaProgressSchema)
+  //
+  // useEffect(() => {
+  //   const sub = analysisState$.subscribe({
+  //     next(v) {
+  //       match<QaProgress>(v)
+  //         .with({ Kind: "Base" }, (vv) => {
+  //           firingSource["DbCheckProgress"].percent = vv.DbCheckProgress
+  //           firingSource["ScannerCheckProgress"].percent =
+  //             vv.ScannerCheckProgress
+  //           firingSource["QaModelCheckProgress"].percent =
+  //             vv.QaModelCheckProgress
+  //           let pre = parseFloat(
+  //             (
+  //               (vv.DbCheckProgress +
+  //                 vv.ScannerCheckProgress +
+  //                 vv.QaModelCheckProgress) /
+  //               3
+  //             ).toFixed(2),
+  //           )
+  //           controlList["Base"].percent = pre
+  //           controlList["Base"].status = "active"
+  //           if (pre === 100) {
+  //             controlList["Base"].status = "success"
+  //           }
+  //           setControlList(controlList)
+  //           setDataSource(firingSource)
+  //         })
+  //         .with({ Kind: "Machinery" }, (vv) => {
+  //           machinerySource["StopXRayProgress"].percent = vv.StopXRayProgress
+  //           machinerySource["XMoveProgress"].percent = vv.XMoveProgress
+  //           machinerySource["YMoveProgress"].percent = vv.YMoveProgress
+  //           let pre = parseFloat(
+  //             (
+  //               (vv.StopXRayProgress + vv.XMoveProgress + vv.YMoveProgress) /
+  //               3
+  //             ).toFixed(2),
+  //           )
+  //           controlList["Machinery"].percent = pre
+  //           controlList["Machinery"].status = "active"
+  //           if (pre === 100) {
+  //             controlList["Machinery"].status = "success"
+  //           }
+  //           setControlList(controlList)
+  //           setDataSource(machinerySource)
+  //         })
+  //         .with({ Kind: "XRay" }, (vv) => {
+  //           XRaySource["TubeStateProgress"].percent = vv.TubeStateProgress
+  //           XRaySource["DetectorStateProgress"].percent =
+  //             vv.DetectorStateProgress
+  //           let pre = parseFloat(
+  //             ((vv.TubeStateProgress + vv.DetectorStateProgress) / 2).toFixed(
+  //               2,
+  //             ),
+  //           )
+  //           controlList["XRay"].percent = pre
+  //           controlList["XRay"].status = "active"
+  //           if (pre === 100) {
+  //             controlList["XRay"].status = "success"
+  //           }
+  //           setDataSource(XRaySource)
+  //         })
+  //         .with({ Kind: "Calibration" }, (vv) => {
+  //           calibrationSource["HighBmdProgress"].percent = vv.HighBmdProgress
+  //           calibrationSource["MidBmdProgress"].percent = vv.MidBmdProgress
+  //           calibrationSource["LowBmdProgress"].percent = vv.LowBmdProgress
+  //           calibrationSource["TsuMusProgress"].percent = vv.TsuMusProgress
+  //           calibrationSource["TsuProgress"].percent = vv.TsuProgress
+  //           calibrationSource["TsuFatProgress"].percent = vv.TsuFatProgress
+  //           calibrationSource["TrendProgress"].percent = vv.TrendProgress
+  //           let pre = parseFloat(
+  //             (
+  //               (vv.HighBmdProgress +
+  //                 vv.MidBmdProgress +
+  //                 vv.LowBmdProgress +
+  //                 vv.TsuMusProgress +
+  //                 vv.TsuProgress +
+  //                 vv.TsuFatProgress +
+  //                 vv.TrendProgress) /
+  //               7
+  //             ).toFixed(2),
+  //           )
+  //           controlList["Calibration"].percent = pre
+  //           controlList["Calibration"].status = "active"
+  //           if (pre === 100) {
+  //             controlList["Calibration"].status = "success"
+  //           }
+  //           setControlList(controlList)
+  //           setDataSource(calibrationSource)
+  //         })
+  //         .with({ Kind: "Model" }, (vv) => {
+  //           modalSource["BmdProgress"].percent = vv.BmdProgress
+  //           modalSource["BmcProgress"].percent = vv.BmcProgress
+  //           modalSource["AreaProgress"].percent = vv.AreaProgress
+  //           modalSource["EdgeProgress"].percent = vv.EdgeProgress
+  //           let pre = parseFloat(
+  //             (
+  //               (vv.BmdProgress +
+  //                 vv.BmcProgress +
+  //                 vv.AreaProgress +
+  //                 vv.EdgeProgress) /
+  //               2
+  //             ).toFixed(2),
+  //           )
+  //           controlList["Model"].percent = pre
+  //           controlList["Model"].status = "active"
+  //           if (pre === 100) {
+  //             controlList["Model"].status = "success"
+  //             setControlStatus("finished")
+  //           }
+  //           setDataSource(modalSource)
+  //         })
+  //         .otherwise(() => {
+  //           // 出错
+  //         })
+  //       if (v.Kind !== currentType) {
+  //         setCurrenType(v.Kind)
+  //       }
+  //     },
+  //   })
+  //   return () => sub.unsubscribe()
+  // }, [
+  //   analysisState$,
+  //   firingSource,
+  //   machinerySource,
+  //   XRaySource,
+  //   calibrationSource,
+  //   modalSource,
+  //   controlList,
+  //   currentType,
+  // ])
 
   return (
     <div className={csn(style.controlFiring, "flex a-center column")}>
