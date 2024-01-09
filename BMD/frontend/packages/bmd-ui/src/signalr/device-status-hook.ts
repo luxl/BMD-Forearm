@@ -74,7 +74,7 @@ const deviceStatusSchema = z.object({
   Table: MotorStatus.nullable(),
   Tube: TubeStatus.nullable(),
   Scan: ScanStatus.nullable(),
-  Detector: DetectorStatus.nullable(),
+  Detector: DetectorStatus.optional(),
 })
 
 const StatusStreamAtom = atom((get) => {

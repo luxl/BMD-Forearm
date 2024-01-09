@@ -32,3 +32,5 @@ dist-ssr
 *.njsproj
 frontend/*.sln
 *.sw?
+/BMD/Properties/PublishProfiles
+/BMDApp/Properties/PublishProfiles

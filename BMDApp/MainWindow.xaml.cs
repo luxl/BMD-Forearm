@@ -1,4 +1,5 @@
 using Microsoft.UI;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -11,7 +12,10 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using System.Threading.Tasks;
 using Windows.Graphics;
+using Windows.UI.Popups;
+
 //using Windows.UI.WindowManagement;
 using WinRT.Interop;
 
@@ -46,6 +50,11 @@ namespace BMDApp
             if (mode == "Release")
             {
                 bmdProcess = InitBmdProcess(bmdProcessPath, bmdUri);
+                var timer = this.DispatcherQueue.CreateTimer();
+                timer.Tick += BMDProcessAliveHeartBeat;
+                timer.Interval = TimeSpan.FromSeconds(5);
+                timer.Start();
+                //Task.Run();
             }
             _appWindow = GetAppWindowForCurrentWindow();
 
@@ -78,13 +87,17 @@ namespace BMDApp
         {
             ConfigureLoadingWindow();
             rootFrame.Navigate(typeof(InitPage));
-            var handler = new HttpClientHandler();
-            handler.ClientCertificateOptions = ClientCertificateOption.Manual;
-            handler.ServerCertificateCustomValidationCallback =
+
+
+            var handler = new HttpClientHandler
+            {
+                ClientCertificateOptions = ClientCertificateOption.Manual,
+                ServerCertificateCustomValidationCallback =
                 (httpRequestMessage, cert, cetChain, policyErrors) =>
                 {
                     return true;
-                };
+                }
+            };
 
             using var client = new HttpClient(handler);
             client.Timeout = TimeSpan.FromMinutes(5);
@@ -108,6 +121,20 @@ namespace BMDApp
             await client.PostAsync(checkUri, httpContent);
             rootFrame.Navigate(typeof(BMDWebPage));
             ConfigureWindow();
+        }
+
+        private void BMDProcessAliveHeartBeat(object sender, object e)
+        {
+            if (bmdProcess.HasExited)
+            {
+                DispatcherQueueTimer timer = (DispatcherQueueTimer)sender;
+                timer.Stop();
+
+                var errTitle = "错误";
+                var errMsg = "程序异常退出，请联系工程师。";
+                MessageBoxUI.MessageBox(IntPtr.Zero, errMsg, errTitle, MessageBoxUI.MB_OK | MessageBoxUI.MB_ICONERROR);
+                this.Close();
+            }
         }
 
         private void ConfigureLoadingWindow()
