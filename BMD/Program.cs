@@ -25,6 +25,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.OpenApi.Models;
+using Serilog;
 using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
@@ -40,6 +41,11 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
     Args = args,
     //    WebRootPath = "frontend_ui_dist"
 });
+var entry = Assembly.GetEntryAssembly() ?? throw new Exception("entry is empty");
+var appPath = Path.GetDirectoryName(entry.Location) ?? throw new Exception("appPath is empty"); ;
+
+builder.Logging.AddSerilog();
+builder.Logging.AddFile(Path.Combine(appPath, "log", "{Date}.log"), retainedFileCountLimit: 90);
 
 builder.Services.AddResponseCompression(options =>
 {
@@ -117,7 +123,7 @@ builder.Services.AddSwaggerGen(options =>
                     Id="Bearer"
                 }
             },
-            new string[]{}
+            Array.Empty<string>()
         }
     });
 });
@@ -126,8 +132,7 @@ var connStr = builder.Configuration.GetConnectionString("BMD");// ?? throw new E
 
 if (connStr == null)
 {
-    var entry = Assembly.GetEntryAssembly() ?? throw new Exception("entry is empty");
-    var appPath = Path.GetDirectoryName(entry.Location);
+
 
     var server = new MysticMind.PostgresEmbed.PgServer("15.3.0", "bbmmdd-admin", appPath, Guid.Parse("8af78e6c-f928-4630-8ba4-81880a2c3524"));
     Console.WriteLine($"PSQL PORT {server.PgPort}");
