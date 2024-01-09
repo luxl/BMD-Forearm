@@ -454,6 +454,13 @@ impl MockDevice {
             scan: Some(device_status::Scan {
                 state: state.to_string(),
             }),
+            detector: Some(device_status::Detector {
+                state: "idle".to_string(),
+                pfb_temp: 23.5,
+                pcm0_temp: 24.5,
+                pcm1_temp: 25.5,
+                high_voltage: 700.0,
+            }),
         }
     }
 }

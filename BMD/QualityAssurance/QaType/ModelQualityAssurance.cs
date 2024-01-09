@@ -46,10 +46,10 @@ public class ModelQualityAssurance: IQaOperation
                 {
                     QaId = qaId,
                     Total = 100,
-                    BmdProgress = 0,
-                    BmcProgress = 0,
-                    AreaProgress = 0,
-                    EdgeProgress = 0
+                    BmdProgress = 100,
+                    BmcProgress = 100,
+                    AreaProgress = 100,
+                    EdgeProgress = 100
                 };
             }).PublishLast().RefCount();
         return timer.TakeUntil(calc).Concat(calc);
