@@ -2,10 +2,16 @@ namespace BMD.Recon;
 
 public static class Extension
 {
-    public static IServiceCollection AddReconService(this IServiceCollection services)
+    public static IServiceCollection AddReconService(this IServiceCollection services, IConfiguration config)
     {
-        // services.AddSingleton<IReconExecutor, FakeImageReconExecutor>();
-        services.AddSingleton<IReconExecutor, ReconExecutor>();
+        if (BMD.Utils.IsUseSimulator(config))
+        {
+            services.AddSingleton<IReconExecutor, FakeImageReconExecutor>();
+        }
+        else
+        {
+            services.AddSingleton<IReconExecutor, ReconExecutor>();
+        }
         
         services.AddSingleton<IReconFlow, ReconService>();
 

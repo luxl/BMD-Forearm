@@ -331,6 +331,7 @@ public class ScanControlService : IScanFlow
                     s2
                         .Select(state =>
                         {
+                            // while pausing, we can stop scan, so we need to handle this
                             return _pauseScanEvents.Select(_ => Observable.FromAsync(async () =>
                             {
                                 var resp = await _deviceControl.PauseScan(new PauseScanReq());
@@ -344,21 +345,39 @@ public class ScanControlService : IScanFlow
                             {
                                 // pause scan takes time, usually within 10s(depends on scan width and speed)
                                 // query machine state every 100ms until it is paused
-                                var tryCount = 200;
+                                var tryCount = 500;
                                 while (tryCount > 0)
                                 {
                                     var status = await _deviceControl.GetDeviceStatus(null);
-                                    if (status.Scan.State == "paused")
+                                    if (status.Scan.State is "paused" or "idle")
                                     {
-                                        return new PausedState { ScanId = state.ScanId, ReconId = state.ReconId };
+                                        return new PausedState { ScanId = state.ScanId, ReconId = state.ReconId } as BmdScanState;
                                     }
 
-                                    await Task.Delay(TimeSpan.FromMilliseconds(100));
+                                    await Task.Delay(TimeSpan.FromMilliseconds(20));
                                     tryCount--;
                                 }
 
                                 throw new Exception("pause scan timeout");
-                            }))).Switch();
+                            })).Amb(_deviceControl.ScanResultObservable
+                                .Take(1)
+                                .Select(r =>
+                                {
+                                    // code -1 means user stopped the scan
+                                    if (r.Code is 0 or -1)
+                                    {
+                                        return new ScanSucceedState { ReconId = reconId, ScanId = scanId } as BmdScanState;
+                                    }
+
+                                    return new ScanFailedState
+                                    {
+                                        ReconId = reconId,
+                                        ScanId = scanId,
+                                        Code = r.Code,
+                                        ErrMsg = "Scan failed"
+                                    };
+                                }))
+                            ).Switch();
                         })
                         .Merge()
                         .Publish()
@@ -401,8 +420,7 @@ public class ScanControlService : IScanFlow
 
                 var finish = _deviceControl.ScanResultObservable
                     .Take(1)
-                    //todo: need timeout when waiting for finished events
-                    // .Timeout(TimeSpan.FromSeconds(1))
+                    //todo: need timeout when waiting for finished events, when waiting stop
                     .Select(r =>
                     {
                         // code -1 means user stopped the scan
@@ -418,8 +436,8 @@ public class ScanControlService : IScanFlow
                             Code = r.Code,
                             ErrMsg = "Scan failed"
                         };
-                    });
-
+                    }).Publish().RefCount();
+                
                 return s1
                     .Merge(pause)
                     .Merge(resume)
@@ -483,7 +501,9 @@ public class ScanControlService : IScanFlow
                     }
 
                     return new ResetDoneState{ScanId = p} as TableMovingState;
-                }).StartWith(new ResettingState{ScanId = p})
+                })
+                .Timeout(TimeSpan.FromSeconds(30))
+                .StartWith(new ResettingState{ScanId = p})
                 .GroupBy(p => p.ScanId)
                 .Switch()
                 .Catch((Exception e) =>
@@ -507,6 +527,7 @@ public class ScanControlService : IScanFlow
                 {
                     ScanId = scanId
                 })
+                .Timeout(TimeSpan.FromSeconds(30))
                 .GroupBy(p => p.ScanId)
                 .Switch()
                 .Catch((Exception e) =>

@@ -30,6 +30,7 @@ using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json.Serialization;
+using BMD.QualityAssurance;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -210,10 +211,11 @@ builder.Services.AddSingleton<InitialCheck>();
 builder.Services.AddBmdGrpcClients(builder.Configuration);
 builder.Services.AddFullBodyControlService();
 builder.Services.AddScanControlService();
-builder.Services.AddReconService();
+builder.Services.AddReconService(builder.Configuration);
 builder.Services.AddImageQueryService();
 builder.Services.AddAnalysisService();
 builder.Services.AddActivationService();
+builder.Services.AddQaService();
 
 builder.Services.AddSingleton<ImageFormatTransformService>();
 
@@ -300,6 +302,7 @@ app.Services.GetService<ImagePusher>();
 app.Services.GetService<ScanEventPusher>();
 app.Services.GetService<ScanDataHandler>();
 app.Services.GetService<AnalysisStatePusher>();
+app.Services.GetService<IQaStatePusher>();
 app.Services.InitActivationService();
 
 app.MapControllers().RequireAuthorization(p => p.AddRequirements(new EnsureUserNotNullRequierement()));

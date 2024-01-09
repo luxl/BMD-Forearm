@@ -1,12 +1,108 @@
+using System.Reactive.Linq;
+
 namespace BMD.QualityAssurance.QaType;
 
-public record MachineryQaState: IQaState
+public record MachineryQaProgress: IQaProgress
 {
     public Guid QaId { get; init; }
-    public string Kind => QaKindTypes.Machinery.ToString();
+    public string Kind { get; init; } = QaKindTypes.Machinery.ToString();
+    public int Total { get; init; }
+    public int StopXRayProgress { get; init; }
+    public int XMoveProgress { get; init; }
+    public int YMoveProgress { get; init; }
 }
 
-public class MachineryQualityAssurance
+public class MachineryQualityAssurance:IQaOperation
 {
-    
+    public IObservable<IQaProgress> DoQa(Guid qaId)
+    {
+        const int totalStepCount = 3;
+        var step1 = Observable
+            .Interval(TimeSpan.FromMilliseconds(50))
+            .Select(v => v >= 99 ? 99 : (int)v)
+            .Select(v => new MachineryQaProgress
+            {
+                QaId = qaId,
+                Total = v / totalStepCount,
+                StopXRayProgress = v,
+                XMoveProgress = 0,
+                YMoveProgress = 0
+            })
+            .TakeUntil(Observable.FromAsync(XRayStop))
+            .Delay(TimeSpan.FromMilliseconds(100))
+            .Append(new MachineryQaProgress
+            {
+                QaId = qaId,
+                Total = 100 / totalStepCount,
+                StopXRayProgress = 100,
+                XMoveProgress = 0,
+                YMoveProgress = 0
+            });
+            
+        var step2 = Observable
+            .Interval(TimeSpan.FromMilliseconds(50))
+            .Select(v => v >= 99 ? 99 : (int)v)
+            .Select(v => new MachineryQaProgress
+            {
+                QaId = qaId,
+                Total = (100 + v) / totalStepCount,
+                StopXRayProgress = 100,
+                XMoveProgress = v,
+                YMoveProgress = 0
+            })
+            .TakeUntil(Observable.FromAsync(XMoveTest))
+            .Delay(TimeSpan.FromMilliseconds(100))
+            .Append(new MachineryQaProgress
+            {
+                QaId = qaId,
+                Total = 200 / totalStepCount,
+                StopXRayProgress = 100,
+                XMoveProgress = 100,
+                YMoveProgress = 0
+            });
+        
+        var step3 = Observable
+            .Interval(TimeSpan.FromMilliseconds(50))
+            .Select(v => v >= 99 ? 99 : (int)v)
+            .Delay(TimeSpan.FromMilliseconds(100))
+            .Select(v => new MachineryQaProgress
+            {
+                QaId = qaId,
+                Total = (200 + v) / totalStepCount,
+                StopXRayProgress = 100,
+                XMoveProgress = 100,
+                YMoveProgress = v
+            })
+            .TakeUntil(Observable.FromAsync(YMoveTest))
+            .Append(new MachineryQaProgress
+            {
+                QaId = qaId,
+                Total = 300 / totalStepCount,
+                StopXRayProgress = 100,
+                XMoveProgress = 100,
+                YMoveProgress = 100
+            });
+
+        return step1.Concat(step2.Concat(step3));
+    }
+
+    public async Task StopQa(Guid qaId)
+    {
+        
+    }
+
+    private async Task XRayStop()
+    {
+        await Task.Delay(TimeSpan.FromMilliseconds(1000));
+    }
+
+    private async Task XMoveTest()
+    {
+        await Task.Delay(TimeSpan.FromMilliseconds(1000));
+    }
+
+    private async Task YMoveTest()
+    {
+        await Task.Delay(TimeSpan.FromMicroseconds(1000));
+    }
 }

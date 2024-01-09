@@ -42,7 +42,7 @@ public class ReconService : IReconFlow
             .Window(_scanService.ScanResultEvents())
             .Select(rowDatas =>
             {
-                return rowDatas.SelectMany(rowData =>
+                return rowDatas.Select(rowData =>
                 {
                     var (oneRowData, ((reconId, result), scanParam)) = rowData;
                     // if this row data result is not successful, then do not do recon
@@ -62,7 +62,9 @@ public class ReconService : IReconFlow
                             _logger.LogError("Recon failed with exception: {E}", e.ToString());
                             return Observable.Empty<((Guid, ScanContext), BmdAndCompositionImage)>();
                         });
-                }).Publish().RefCount();
+                })
+                    .Concat()  // wait until last recon done
+                    .Publish().RefCount();
             })
             .Publish().RefCount();
     }

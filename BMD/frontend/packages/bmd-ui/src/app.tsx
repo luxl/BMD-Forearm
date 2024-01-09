@@ -23,10 +23,16 @@ import dayjs from "dayjs"
 import "dayjs/locale/zh-cn"
 import { useAtom } from "jotai/react"
 import { ReactElement, useEffect, useRef, useState } from "react"
-import { useEventListener } from "usehooks-ts"
+import {
+  useDebounce,
+  useEventListener,
+  useInterval,
+  useTimeout,
+} from "usehooks-ts"
 import { Redirect, Route, Router, Switch, useLocation, useRoute } from "wouter"
 import "./app.css"
 import "./styles/global/app.scss"
+import { DeviceDetection } from "@features/settings/device-detection"
 
 dayjs.locale("zh")
 
@@ -141,56 +147,11 @@ function App() {
   const [locale, setLocal] = useState<Locale>(zhCN)
   const [isLoginPage] = useRoute("/login")
   const buttonRef = useRef<HTMLDivElement>(null)
-  const [location, setLocation] = useLocation()
-  const [isLogin, setIsLogin] = useAtom(IsLoginAtom)
-  const [count, setCount] = useState(0)
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCount(count + 1)
-      if (count > 3600) {
-        if (isLogin) {
-          logout()
-        }
-      }
-    }, 1000)
-
-    return () => {
-      clearInterval(timer)
-    }
-  }, [count, isLogin])
-
-  const onCountChange = () => {
-    setCount(0)
-  }
-
-  useEventListener("scroll", onCountChange)
-  useEventListener("click", () => onCountChange(), buttonRef)
-  useEventListener("keydown", onCountChange)
-  useEventListener("wheel", onCountChange)
-  useEventListener("mousemove", onCountChange)
-
-  const logout = async () => {
-    try {
-      await userApiClient
-        .logout(undefined)
-        .then(() => {
-          message.success("退出登录成功")
-          setLocation("/login", { replace: true })
-          setIsLogin(false)
-        })
-        .catch((err: any) => {
-          console.log(err.message)
-          message.error("退出登录失败 ")
-        })
-    } catch (err: any) {
-      console.log(err.message)
-    }
-  }
 
   return (
     <ConfigProvider locale={locale} theme={{ token }}>
       <div ref={buttonRef}>
+        <DeviceDetection buttonRef={buttonRef} />
         {isLoginPage ? null : <Header />}
         <Switch>
           <Route path={"/login"}>

@@ -1,0 +1,70 @@
+import { userApiClient } from "@api/user-api"
+import { IsLoginAtom } from "@atoms/user-atom"
+import { message } from "antd"
+import { useAtom } from "jotai"
+import { FC, RefObject, useEffect, useState } from "react"
+import { useEventListener, useInterval } from "usehooks-ts"
+import { useLocation } from "wouter"
+
+export const DeviceDetection: FC<{
+  buttonRef: RefObject<HTMLDivElement>
+}> = (buttonRef) => {
+  const [location, setLocation] = useLocation()
+  const [isLogin, setIsLogin] = useAtom(IsLoginAtom)
+  const [count, setCount] = useState(0)
+  const [delay, setDelay] = useState<number>(1000)
+  const [isPlaying, setPlaying] = useState<boolean>(true)
+
+  const MAX_TIME = 1 * 60 * 60
+
+  useInterval(
+    () => {
+      setCount(count + 1)
+      if (count > MAX_TIME) {
+        if (isLogin) {
+          logout()
+          setPlaying(false)
+        }
+      }
+    },
+    isPlaying ? delay : null,
+  )
+
+  useEffect(() => {
+    if (isLogin) {
+      setPlaying(true)
+    }
+    return () => {
+      setPlaying(false)
+    }
+  }, [isLogin])
+
+  const onCountChange = () => {
+    setCount(0)
+  }
+
+  useEventListener("scroll", onCountChange)
+  useEventListener("click", () => onCountChange(), buttonRef)
+  useEventListener("keydown", onCountChange)
+  useEventListener("wheel", onCountChange)
+  useEventListener("mousemove", onCountChange)
+
+  const logout = async () => {
+    try {
+      await userApiClient
+        .logout(undefined)
+        .then(() => {
+          message.info("您1小时内未有任何操作，已退出登陆状态", 5)
+          setLocation("/login", { replace: true })
+          setIsLogin(false)
+        })
+        .catch((err: any) => {
+          console.log(err.message)
+          message.error("退出登录失败 ")
+        })
+    } catch (err: any) {
+      console.log(err.message)
+    }
+  }
+  return <></>
+}

@@ -27,7 +27,7 @@
   }
   .bottom {
     width: 100%;
-    height: 21.6rem;
+    height: 13.6rem;
     background: white;
     border-radius: 6px;
     &.firingBottom {
@@ -36,7 +36,6 @@
   }
 }
 .controlInfo {
-  padding: 4.6rem 1.6rem;
   height: 100%;
   background: white;
   border-radius: 6px;
@@ -51,6 +50,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    padding: 8.2rem;
     .img {
       width: 56rem;
       height: 56rem;
@@ -173,13 +173,14 @@
 }
 .controlProcess {
   position: relative;
-  padding: 2.4rem;
+  padding: 1.6rem;
+  height: 100%;
   .systemDesc {
-    height: 10.4rem;
+    height: 6.4rem;
     .processIcon {
       svg {
-        width: 10.4rem;
-        height: 10.4rem;
+        width: 6.4rem;
+        height: 6.4rem;
       }
       margin-right: 3.2rem;
       color: $green;
@@ -205,6 +206,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    padding-top: 2.2rem;
+    margin-bottom: 1.2rem;
     :global {
       .ant-progress-outer {
         width: 100% !important;
@@ -212,7 +215,6 @@
     }
   }
   .btns {
-    margin-top: 2.4rem;
     .btn {
       margin-left: 1.6rem;
       width: 8rem;
@@ -246,6 +248,67 @@
       font-size: 2rem;
       font-weight: 600;
       margin-bottom: 3.2rem;
+    }
+    .desc {
+      width: 100%;
+      font-size: 2rem;
+      font-weight: 600;
+      text-align: left;
+      margin: 3.2rem 0;
+    }
+    .img {
+      height: 39.2rem;
+      width: 100%;
+      background: #f3f3f3;
+    }
+  }
+  .btn {
+    width: 8rem;
+    height: 4rem;
+    font-size: 1.6rem;
+    margin-left: 1.6rem;
+    &:last-child {
+      margin-right: 0;
+    }
+  }
+}
+.qaModal {
+  :global {
+    .ant-modal-content {
+      padding: 0;
+    }
+    .ant-modal-footer {
+      padding: 2.4rem 3.2rem 3.2rem;
+      margin-top: 0;
+    }
+  }
+  .modalBox {
+    .icon {
+      margin-bottom: 2.4rem;
+      color: rgba(0, 0, 0, 0.6);
+      svg {
+        width: 5.6rem;
+        height: 5.6rem;
+      }
+    }
+    .title {
+      font-size: 2rem;
+      font-weight: 600;
+      margin-bottom: 3.2rem;
+    }
+    .desc {
+      width: 100%;
+      font-size: 2rem;
+      font-weight: 600;
+      text-align: left;
+      padding: 3.2rem 2.8rem 1.6rem;
+      margin: 0;
+    }
+    .img {
+      height: 39.2rem;
+      width: 100%;
+      padding: 2.4rem;
+      background: #f3f3f3;
     }
   }
 }

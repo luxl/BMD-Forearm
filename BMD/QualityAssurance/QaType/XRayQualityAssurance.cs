@@ -1,12 +1,79 @@
+using System.Reactive.Linq;
+using BMD.DeviceControl;
+
 namespace BMD.QualityAssurance.QaType;
 
-public record XRayQaState: IQaState
+public record XRayQaProgress: IQaProgress
 {
     public Guid QaId { get; init; }
-    public string Kind => QaKindTypes.XRay.ToString();
+    public string Kind { get; init; } = QaKindTypes.XRay.ToString();
+    public int Total { get; init; }
+    public int TubeStateProgress { get; init; }
+    public int DetectorStateProgress { get; init; }
 }
 
-public class XRayQualityAssurance
+public class XRayQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl):IQaOperation
 {
-    
+    public IObservable<IQaProgress> DoQa(Guid qaId)
+    {
+        const int totalStep = 2;
+        var step1 = Observable
+            .Interval(TimeSpan.FromMicroseconds(50))
+            .Select(v => v >= 99 ? 99 : (int)v)
+            .Select(v => new XRayQaProgress
+            {
+                QaId = qaId,
+                Total = v / totalStep,
+                TubeStateProgress = v,
+                DetectorStateProgress = 0
+            })
+            .TakeUntil(Observable.FromAsync(CheckDetector))
+            .Append(new XRayQaProgress
+            {
+                QaId = qaId,
+                Total = 100 / totalStep,
+                TubeStateProgress = 100,
+                DetectorStateProgress = 0
+            });
+        
+        var step2 = Observable
+            .Interval(TimeSpan.FromMicroseconds(50))
+            .Select(v => v >= 99 ? 99 : (int)v)
+            .Select(v => new XRayQaProgress
+            {
+                QaId = qaId,
+                Total = (100+v) / totalStep,
+                TubeStateProgress = 100,
+                DetectorStateProgress = v
+            })
+            .TakeUntil(Observable.FromAsync(CheckDetector))
+            .Append(new XRayQaProgress
+            {
+                QaId = qaId,
+                Total = 200 / totalStep,
+                TubeStateProgress = 100,
+                DetectorStateProgress = 100
+            });
+
+        return step1.Concat(step2);
+    }
+
+    public async Task StopQa(Guid qaId)
+    {
+        
+    }
+
+    private async Task CheckTube()
+    {
+        var s = await fullBodyDeviceControl.GetDeviceStatus(new CancellationToken());
+        if (s.Tube.State != "ok")
+        {
+            throw new Exception("Tube state is not ok");
+        }
+    }
+
+    private async Task CheckDetector()
+    {
+        var s = await fullBodyDeviceControl.GetDeviceStatus(new CancellationToken());
+    }
 }
