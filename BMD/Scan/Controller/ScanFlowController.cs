@@ -1,3 +1,4 @@
+using System.Net;
 using BMD.DeviceControl;
 using BMDControlClient;
 using DataModel;
@@ -19,7 +20,7 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
     }
 
     [HttpPost("{scanId:guid}/start")]
-    public async Task StartScan(Guid scanId, CancellationToken cancellationToken)
+    public async Task<IActionResult> StartScan(Guid scanId, CancellationToken cancellationToken)
     {
         var scan = await db.Scan.Scans.FindAsync(scanId, cancellationToken);
         if (scan is null)
@@ -40,8 +41,17 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
 
         var status = await deviceControl.GetDeviceStatus(cancellationToken);
         var startPos = new Position(status.Arm.TablePosition, status.Table.TablePosition);
-        var rowScanPositions = scanReqCreator.GenerateRowScanPositions(startPos, scanId, scanType, scan.ScanLengthMm,
+        IList<RowScanPosition> rowScanPositions;
+        try
+        {
+            rowScanPositions = scanReqCreator.GenerateRowScanPositions(startPos, scanId, scanType, scan.ScanLengthMm,
             scan.ScanWidthMm, mode.ScanSpeedMmPerSec, 50);
+        }
+        catch (Exception e)
+        {
+            return BadRequest(e.Message);
+        }
+
 
         var scanReq = new StartScanReq
         {
@@ -62,6 +72,7 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
         // the 'reconId' can also be used as the actual recon id if necessary
         var reconId = Guid.NewGuid();
         await scanControlService.StartScan(scanId, reconId, scanReq, cancellationToken);
+        return Ok();
     }
 
     int GetDetectorSumTimeByScanType(string scanType)
