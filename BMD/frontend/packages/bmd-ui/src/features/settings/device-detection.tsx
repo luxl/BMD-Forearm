@@ -2,12 +2,12 @@ import { userApiClient } from "@api/user-api"
 import { IsLoginAtom } from "@atoms/user-atom"
 import { message } from "antd"
 import { useAtom } from "jotai"
-import { FC, RefObject, useEffect, useState } from "react"
+import { FC, Ref, RefObject, useEffect, useState } from "react"
 import { useEventListener, useInterval } from "usehooks-ts"
 import { useLocation } from "wouter"
 
 export const DeviceDetection: FC<{
-  buttonRef: RefObject<HTMLDivElement>
+  buttonRef: React.RefObject<HTMLDivElement | null>
 }> = (buttonRef) => {
   const [location, setLocation] = useLocation()
   const [isLogin, setIsLogin] = useAtom(IsLoginAtom)
@@ -44,6 +44,7 @@ export const DeviceDetection: FC<{
   }
 
   useEventListener("scroll", onCountChange)
+  // @ts-ignore
   useEventListener("click", () => onCountChange(), buttonRef)
   useEventListener("keydown", onCountChange)
   useEventListener("wheel", onCountChange)

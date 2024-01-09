@@ -1,8 +1,8 @@
 import { userApiClient } from "@api/user-api.ts"
-import { IsLoginAtom } from "@atoms/user-atom"
 import { AuthRoute } from "@features/auth-route/auth-route.tsx"
 import { Footer } from "@features/global/footer"
 import { Header } from "@features/global/header"
+import { DeviceDetection } from "@features/settings/device-detection"
 import { Analysis } from "@pages/analysis/analysis"
 import { Control } from "@pages/control/control"
 import { CornerstoneView } from "@pages/devlop/cornerstone-demo/cornerstone-view.tsx"
@@ -21,18 +21,10 @@ import { Locale } from "antd/es/locale"
 import zhCN from "antd/locale/zh_CN"
 import dayjs from "dayjs"
 import "dayjs/locale/zh-cn"
-import { useAtom } from "jotai/react"
-import { ReactElement, useEffect, useRef, useState } from "react"
-import {
-  useDebounce,
-  useEventListener,
-  useInterval,
-  useTimeout,
-} from "usehooks-ts"
-import { Redirect, Route, Router, Switch, useLocation, useRoute } from "wouter"
+import { ReactElement, useRef, useState } from "react"
+import { Redirect, Route, Router, Switch, useRoute } from "wouter"
 import "./app.css"
 import "./styles/global/app.scss"
-import { DeviceDetection } from "@features/settings/device-detection"
 
 dayjs.locale("zh")
 

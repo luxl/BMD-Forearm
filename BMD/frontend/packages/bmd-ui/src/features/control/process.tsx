@@ -17,7 +17,7 @@ import style from "@styles/pages/control/control.module.scss"
 import { Button, Modal, Progress } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import { FC, useEffect, useState } from "react"
+import { FC, useEffect, useMemo, useState } from "react"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 
@@ -31,13 +31,12 @@ export const ControlProcess: FC<{}> = () => {
   const [qaId, setQaId] = useState(uuidv4())
 
   useEffect(() => {
-    if (qaType === "") {
+    if (qaStatus === "finished") {
       reset()
     }
-  }, [qaType])
+  }, [qaStatus])
 
   const onConfirm = () => {
-    setQaStatus("firing")
     setQaOpen(true)
   }
   const onBack = () => {
@@ -51,8 +50,11 @@ export const ControlProcess: FC<{}> = () => {
     setCurrentType("")
     reset()
   }
-
+  const onCancelFinish = () => {
+    setQaStatus("init")
+  }
   const endCurrent = () => {
+    setQaStatus("finished")
     setOpen(false)
     const stop = async () => {
       return await qaApiClient.stopQA(undefined, { params: { qaId } })
@@ -60,7 +62,6 @@ export const ControlProcess: FC<{}> = () => {
     stop()
       .then(() => {
         setQaId(uuidv4())
-        setQaStatus("init")
         setCurrentType("")
         reset()
       })
@@ -71,6 +72,7 @@ export const ControlProcess: FC<{}> = () => {
 
   const onStart = () => {
     setQaOpen(false)
+    setQaStatus("firing")
     setCurrentType("Base")
     const start = async () => {
       return await qaApiClient.startQA(undefined, { params: { qaId } })
@@ -85,7 +87,11 @@ export const ControlProcess: FC<{}> = () => {
       {qaStatus === "init" || qaStatus === "finished" ? (
         <InfoComponent onBack={onBack} onConfirm={onConfirm} />
       ) : (
-        <FiringComponent onEnd={onEnd} onFinish={onFinish} />
+        <FiringComponent
+          onEnd={onEnd}
+          onFinish={onFinish}
+          onCancelFinish={onCancelFinish}
+        />
       )}
       {/* 终止 */}
       <Modal
@@ -193,32 +199,35 @@ const InfoComponent: FC<{ onConfirm: () => void; onBack: () => void }> = ({
 const FiringComponent: FC<{
   onEnd: () => void
   onFinish: () => void
-}> = ({ onEnd, onFinish }) => {
+  onCancelFinish: () => void
+}> = ({ onEnd, onFinish, onCancelFinish }) => {
   const [controlStatus, setControlStatus] = useAtom(QaStatusAtom)
-  const currentControlList = useAtomValue(CurrentQaListAtom)
-  const [percent, setPercent] = useState(0)
+  const qaList = useAtomValue(CurrentQaListAtom)
 
-  useEffect(() => {
-    let pre = pipe(
-      currentControlList,
+  const pre = useMemo(() => {
+    return pipe(
+      qaList,
       D.values,
       A.flatMap((s) => s.percent),
-      A.reduce(0, (s) => s),
-      (s) => parseFloat((s / 5).toFixed(2)),
+      A.reduce(0, (a, b) => a + b),
+      (s) => parseFloat((s / 5).toFixed(0)),
     )
-    if (pre === 100) {
-      setControlStatus("finished")
-    }
-    setPercent(pre)
-  }, [currentControlList])
+  }, [
+    qaList,
+    qaList.Base.percent,
+    qaList.Machinery.percent,
+    qaList.Calibration.percent,
+    qaList.Model.percent,
+    qaList.XRay.percent,
+  ])
 
   return (
     <div className={csn("flex  column")}>
       <div className={csn(style.process, "")}>
         <Progress
-          percent={percent}
+          percent={pre}
           size={20}
-          status={percent === 100 ? "success" : "active"}
+          status={pre === 100 ? "success" : "active"}
         />
       </div>
       {controlStatus === "fired" ? (
@@ -227,7 +236,7 @@ const FiringComponent: FC<{
             className={csn(style.btn, style.cancel)}
             type="primary"
             size="large"
-            onClick={() => {}}
+            onClick={onCancelFinish}
           >
             取消
           </Button>

@@ -9,6 +9,7 @@ import {
   resetControlAtom,
 } from "@atoms/control/qa-atom"
 import { useAtom, useSetAtom } from "jotai"
+import { match } from "ts-pattern"
 
 export const Control: FC<{}> = () => {
   const [qaStatus, setQaStatus] = useAtom(QaStatusAtom)
@@ -40,7 +41,11 @@ export const Control: FC<{}> = () => {
           <ControlProcess />
         </div>
       </div>
-      <div className={qaStatus === "init" ? "hidden" : style.right}>
+      <div
+        className={match(qaStatus)
+          .with("init", "finished", () => "hidden")
+          .otherwise(() => style.right)}
+      >
         这里是图片
       </div>
     </div>
