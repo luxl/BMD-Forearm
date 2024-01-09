@@ -32,7 +32,7 @@ export const Inspect: FC<{
             setOpen(true)
           })
           .otherwise(() => {
-            setOpen(false)
+            if (open) setOpen(false)
           })
       },
     })
