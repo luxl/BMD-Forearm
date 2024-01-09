@@ -93,11 +93,47 @@ public record ReconResultMeta
     public InnerMeta Meta { get; init; }
 }
 
+
+
 public class ReconExecutor(
     IServiceProvider serviceProvider,
     ILogger<FakeImageReconExecutor> logger,
     IRawDataSaver dataSaver) : IReconExecutor
 {
+    private bool IsFileInUseGeneric(string path)
+    {
+        try
+        {
+            using var stream = File.OpenRead(path);
+        }
+        catch (IOException)
+        {
+            return true;
+        }
+        return false;
+    }
+
+    private async Task WaitUntilFileIsReleased(string path)
+    {
+        if (!File.Exists(path))
+        {
+            return;
+        }
+        var count = 50;
+        while (count > 0)
+        {
+            if (IsFileInUseGeneric(path))
+            {
+                count--;
+                await Task.Delay(TimeSpan.FromMicroseconds(100));
+                continue;
+            }
+            return;
+        }
+
+        throw new TimeoutException($"File {path} is in use");
+    }
+    
     public async Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId,
         ScanContext scanContext)
     {
@@ -107,8 +143,9 @@ public class ReconExecutor(
         {
             Directory.CreateDirectory(path);
         }
-
         var rawDataPath = Path.Join(path, $"{reconId}.parquet");
+        await WaitUntilFileIsReleased(rawDataPath);
+        
         var isAppend = File.Exists(rawDataPath);
         await using (var stream = File.Open(rawDataPath, FileMode.OpenOrCreate))
         {
@@ -267,13 +304,13 @@ public class ReconExecutor(
 
     private async Task<ProcessExitResult> _startAndWaitProcessExit(string workDir, string processPath, string args)
     {
-        var workDir1 = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+        // var workDir1 = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         var process = new ProcessStartInfo(processPath)
         {
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
-            WorkingDirectory = workDir1,
+            WorkingDirectory = Path.GetDirectoryName(processPath),
             Arguments = args
         };
         var p = Process.Start(process);

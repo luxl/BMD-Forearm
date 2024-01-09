@@ -60,24 +60,24 @@ public class FakeImageReconExecutor : IReconExecutor
         _dataSaver = dataSaver;
         _embeddedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
         _sliceInfos = new Dictionary<string, SliceInfo>();
-        _leftFemurData = GetImage("Resources/FakeImages/left_femur_fliped.png");
-        _leftFemurTsiData = GetImage("Resources/FakeImages/left_femur_tis_fliped.png");
-        _rightFemurData = GetImage("Resources/FakeImages/right_femur_fliped.png");
-        _rightFemurTsiData = GetImage("Resources/FakeImages/right_femur_tis_fliped.png");
-        _spinData = GetImage("Resources/FakeImages/spine_fliped.png");
-        _spinTsiData = GetImage("Resources/FakeImages/spine_tis_fliped.png");
+        _leftFemurData = GetImage("Resources/FakeImages/left_femur.png");
+        _leftFemurTsiData = GetImage("Resources/FakeImages/left_femur_tis.png");
+        _rightFemurData = GetImage("Resources/FakeImages/right_femur.png");
+        _rightFemurTsiData = GetImage("Resources/FakeImages/right_femur_tis.png");
+        _spinData = GetImage("Resources/FakeImages/spine.png");
+        _spinTsiData = GetImage("Resources/FakeImages/spine_tis.png");
         _fullbodyData = GetImage("Resources/FakeImages/fullbody.png");
         _fullbodyTsiData = GetImage("Resources/FakeImages/fullbody_tsi.png");
         _leftForearmData = GetImage("Resources/FakeImages/left_forearm.png");
         _leftForearmTsiData = GetImage("Resources/FakeImages/left_forearm_tsi.png");
         _rightForearmData = GetImage("Resources/FakeImages/right_forearm.png");
         _rightForearmTsiData = GetImage("Resources/FakeImages/right_forearm_tsi.png");
-        _leftHandData = GetImage("Resources/FakeImages/left_hand_fliped.png");
-        _leftHandTsiData = GetImage("Resources/FakeImages/left_hand_tis_fliped.png");
-        _rightHandData = GetImage("Resources/FakeImages/right_hand_fliped.png");
-        _rightHandTsiData = GetImage("Resources/FakeImages/right_hand_tis_fliped.png");
-        _lateralSpineData = GetImage("Resources/FakeImages/lateral_spine_fliped.png");
-        _lateralSpineTsiData = GetImage("Resources/FakeImages/lateral_spine_tis_fliped.png");
+        _leftHandData = GetImage("Resources/FakeImages/left_hand.png");
+        _leftHandTsiData = GetImage("Resources/FakeImages/left_hand_tis.png");
+        _rightHandData = GetImage("Resources/FakeImages/right_hand.png");
+        _rightHandTsiData = GetImage("Resources/FakeImages/right_hand_tis.png");
+        _lateralSpineData = GetImage("Resources/FakeImages/lateral_spine.png");
+        _lateralSpineTsiData = GetImage("Resources/FakeImages/lateral_spine_tis.png");
         _orthopedicKneeData = GetImage("Resources/FakeImages/orthopedic_knee.png");
         _orthopedicKneeTsiData = GetImage("Resources/FakeImages/orthopedic_knee_tis.png");
         _orthopedicHipData = GetImage("Resources/FakeImages/orthopedic_hip1.png");
@@ -318,20 +318,25 @@ public class FakeImageReconExecutor : IReconExecutor
             null
         );
         var imageData = finalData;
-        var scanType = Enum.Parse<ScanType>(scanContext.ScanParam.ScanType);
-        return scanType switch
+        return new ReconImage
         {
-            ScanType.Kid or ScanType.FullBody or ScanType.SmallAnimal or ScanType.LeftForearm or ScanType.RightForearm => new ReconImage
-            {
-                ImageMeta = meta,
-                ImageData = imageData,
-            },
-            _ => FlipImage(new ReconImage
-            {
-                ImageMeta = meta,
-                ImageData = imageData,
-            })
+            ImageMeta = meta,
+            ImageData = imageData,
         };
+        // var scanType = Enum.Parse<ScanType>(scanContext.ScanParam.ScanType);
+        // return scanType switch
+        // {
+        //     ScanType.Kid or ScanType.FullBody or ScanType.SmallAnimal or ScanType.LeftForearm or ScanType.RightForearm => new ReconImage
+        //     {
+        //         ImageMeta = meta,
+        //         ImageData = imageData,
+        //     },
+        //     _ => FlipImage(new ReconImage
+        //     {
+        //         ImageMeta = meta,
+        //         ImageData = imageData,
+        //     })
+        // };
     }
     
     private ReconImage FlipImage(ReconImage originImage)

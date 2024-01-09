@@ -26,10 +26,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.OpenApi.Models;
+using Serilog;
 using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json.Serialization;
+using BMD.QualityAssurance;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -40,6 +42,11 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
     Args = args,
     //    WebRootPath = "frontend_ui_dist"
 });
+var entry = Assembly.GetEntryAssembly() ?? throw new Exception("entry is empty");
+var appPath = Path.GetDirectoryName(entry.Location) ?? throw new Exception("appPath is empty"); ;
+
+builder.Logging.AddSerilog();
+builder.Logging.AddFile(Path.Combine(appPath, "log", "{Date}.log"), retainedFileCountLimit: 90);
 
 builder.Services.AddResponseCompression(options =>
 {
@@ -117,7 +124,7 @@ builder.Services.AddSwaggerGen(options =>
                     Id="Bearer"
                 }
             },
-            new string[]{}
+            Array.Empty<string>()
         }
     });
 });
@@ -126,14 +133,13 @@ var connStr = builder.Configuration.GetConnectionString("BMD");// ?? throw new E
 
 if (connStr == null)
 {
-    var entry = Assembly.GetEntryAssembly() ?? throw new Exception("entry is empty");
-    var appPath = Path.GetDirectoryName(entry.Location);
 
-    var server = new MysticMind.PostgresEmbed.PgServer("15.3.0", "postgres", appPath, Guid.Parse("8af78e6c-f928-4630-8ba4-81880a2c3524"));
+
+    var server = new MysticMind.PostgresEmbed.PgServer("15.3.0", "bbmmdd-admin", appPath, Guid.Parse("8af78e6c-f928-4630-8ba4-81880a2c3524"));
     Console.WriteLine($"PSQL PORT {server.PgPort}");
     server.Stop();
     server.Start();
-    connStr = $"Server=localhost;Port={server.PgPort};User Id=postgres;Database=postgres";
+    connStr = $"Server=localhost;Port={server.PgPort};User Id={server.PgUser};Database=postgres";
 }
 
 Func<DataOptions, DataOptions> dbConfig = new((options) =>
@@ -203,13 +209,14 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddSingleton<InitialCheck>();
 
-builder.Services.AddBmdGrpcClients(builder.Configuration);
+// builder.Services.AddBmdGrpcClients(builder.Configuration);
 builder.Services.AddFullBodyControlService();
 builder.Services.AddScanControlService();
-builder.Services.AddReconService();
+builder.Services.AddReconService(builder.Configuration);
 builder.Services.AddImageQueryService();
 builder.Services.AddAnalysisService();
 builder.Services.AddActivationService();
+builder.Services.AddQaService();
 
 builder.Services.AddSingleton<ImageFormatTransformService>();
 
@@ -298,6 +305,7 @@ app.Services.GetService<ImagePusher>();
 app.Services.GetService<ScanEventPusher>();
 app.Services.GetService<ScanDataHandler>();
 app.Services.GetService<AnalysisStatePusher>();
+app.Services.GetService<IQaStatePusher>();
 app.Services.InitActivationService();
 
 app.MapControllers().RequireAuthorization(p => p.AddRequirements(new EnsureUserNotNullRequierement()));

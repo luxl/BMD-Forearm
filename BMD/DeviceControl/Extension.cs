@@ -32,10 +32,10 @@ public static class Extension
             Names = { MethodName.Default },
             RetryPolicy = new RetryPolicy
             {
-                MaxAttempts = 3,
-                InitialBackoff = TimeSpan.FromMilliseconds(200),
-                MaxBackoff = TimeSpan.FromMilliseconds(500),
-                BackoffMultiplier = 1.5,
+                MaxAttempts = 2,
+                InitialBackoff = TimeSpan.FromMilliseconds(100),
+                MaxBackoff = TimeSpan.FromMilliseconds(200),
+                BackoffMultiplier = 2,
                 RetryableStatusCodes = { StatusCode.Unavailable }
             }
         };
@@ -63,6 +63,10 @@ public static class Extension
 
     public static IServiceCollection AddFullBodyControlService(this IServiceCollection services)
     {
+        services.AddGrpc(options =>
+        {
+            options.MaxReceiveMessageSize = 16 * 1024 * 1024;
+        });
         services.AddSingleton<FullBodyDeviceControl>();
         services.AddHostedService<FullBodyDeviceControl>(provider =>
             provider.GetService<FullBodyDeviceControl>() ?? throw new InvalidOperationException());

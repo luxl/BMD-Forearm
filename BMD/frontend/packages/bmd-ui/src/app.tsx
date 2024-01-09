@@ -1,8 +1,8 @@
 import { userApiClient } from "@api/user-api.ts"
-import { IsLoginAtom } from "@atoms/user-atom"
 import { AuthRoute } from "@features/auth-route/auth-route.tsx"
 import { Footer } from "@features/global/footer"
 import { Header } from "@features/global/header"
+import { DeviceDetection } from "@features/settings/device-detection"
 import { Analysis } from "@pages/analysis/analysis"
 import { Control } from "@pages/control/control"
 import { CornerstoneView } from "@pages/devlop/cornerstone-demo/cornerstone-view.tsx"
@@ -21,10 +21,8 @@ import { Locale } from "antd/es/locale"
 import zhCN from "antd/locale/zh_CN"
 import dayjs from "dayjs"
 import "dayjs/locale/zh-cn"
-import { useAtom } from "jotai/react"
-import { ReactElement, useEffect, useRef, useState } from "react"
-import { useDebounce, useEventListener } from "usehooks-ts"
-import { Redirect, Route, Router, Switch, useLocation, useRoute } from "wouter"
+import { ReactElement, useRef, useState } from "react"
+import { Redirect, Route, Router, Switch, useRoute } from "wouter"
 import "./app.css"
 import "./styles/global/app.scss"
 
@@ -141,59 +139,11 @@ function App() {
   const [locale, setLocal] = useState<Locale>(zhCN)
   const [isLoginPage] = useRoute("/login")
   const buttonRef = useRef<HTMLDivElement>(null)
-  const [location, setLocation] = useLocation()
-  const [isLogin, setIsLogin] = useAtom(IsLoginAtom)
-  const [count, setCount] = useState(0)
-  const debouncedValue = useDebounce(count, 500)
-
-  const MAX_TIME = 1 * 60 * 60
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCount(count + 1)
-      if (count > MAX_TIME) {
-        if (isLogin) {
-          logout()
-        }
-      }
-    }, 1000)
-
-    return () => {
-      clearInterval(timer)
-    }
-  }, [count, isLogin])
-
-  const onCountChange = () => {
-    setCount(0)
-  }
-
-  useEventListener("scroll", onCountChange)
-  useEventListener("click", () => onCountChange(), buttonRef)
-  useEventListener("keydown", onCountChange)
-  useEventListener("wheel", onCountChange)
-  useEventListener("mousemove", onCountChange)
-
-  const logout = async () => {
-    try {
-      await userApiClient
-        .logout(undefined)
-        .then(() => {
-          message.info("您1小时内未有任何操作，已退出登陆状态", 5)
-          setLocation("/login", { replace: true })
-          setIsLogin(false)
-        })
-        .catch((err: any) => {
-          console.log(err.message)
-          message.error("退出登录失败 ")
-        })
-    } catch (err: any) {
-      console.log(err.message)
-    }
-  }
 
   return (
     <ConfigProvider locale={locale} theme={{ token }}>
       <div ref={buttonRef}>
+        <DeviceDetection buttonRef={buttonRef} />
         {isLoginPage ? null : <Header />}
         <Switch>
           <Route path={"/login"}>
