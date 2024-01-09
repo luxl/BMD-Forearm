@@ -1,4 +1,5 @@
 using Microsoft.UI;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -49,7 +50,10 @@ namespace BMDApp
             if (mode == "Release")
             {
                 bmdProcess = InitBmdProcess(bmdProcessPath, bmdUri);
-                this.DispatcherQueue.TryEnqueue(BMDProcessAliveHeartBeat);
+                var timer = this.DispatcherQueue.CreateTimer();
+                timer.Tick += BMDProcessAliveHeartBeat;
+                timer.Interval = TimeSpan.FromSeconds(5);
+                timer.Start();
                 //Task.Run();
             }
             _appWindow = GetAppWindowForCurrentWindow();
@@ -119,17 +123,14 @@ namespace BMDApp
             ConfigureWindow();
         }
 
-        private void BMDProcessAliveHeartBeat()
+        private void BMDProcessAliveHeartBeat(object sender, object e)
         {
-            while (true)
+            if (bmdProcess.HasExited)
             {
-                if (bmdProcess.HasExited)
-                {
-                    MessageBoxUI.MessageBox(IntPtr.Zero, "Test", "Information", MessageBoxUI.MB_OK | MessageBoxUI.MB_ICONINFORMATION);
-                    this.Close();
-                }
-
-                Thread.Sleep(TimeSpan.FromSeconds(5));
+                var errTitle = "错误";
+                var errMsg = "程序异常退出，请联系工程师。";
+                MessageBoxUI.MessageBox(IntPtr.Zero, errMsg, errTitle, MessageBoxUI.MB_OK | MessageBoxUI.MB_ICONINFORMATION);
+                this.Close();
             }
         }
 
