@@ -32,6 +32,7 @@ import { deepEqual } from "fast-equals"
 import * as uuid from "uuid"
 import { usePrevious } from "ahooks"
 import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
+import { AxiosError } from "axios"
 
 const PreScanGroup: FC = () => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
@@ -118,9 +119,20 @@ const PreScanGroup: FC = () => {
             )
 
             const x = await s
-            if (R.isError(x)) {
-              message.error("开始扫描失败")
-            }
+            pipe(
+              x,
+              R.match(
+                (_) => {},
+                (err) => {
+                  message.error({
+                    key: "scan_error",
+                    content:
+                      "开始扫描失败: " + (err as AxiosError).response?.data,
+                    duration: 3,
+                  })
+                },
+              ),
+            )
           } else {
             message.error("扫描模式为空")
           }
