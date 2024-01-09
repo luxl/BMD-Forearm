@@ -84,7 +84,7 @@ public class ScanEventPusher
         
         // table moving state pusher
         var tableStateStream = Observable
-            .Interval(TimeSpan.FromMilliseconds(100))
+            .Interval(TimeSpan.FromMilliseconds(200))
             .CombineLatest(_scanService.TableMovingStateStream())
             .Select((tuple => tuple.Second));
         tableStateStream.Subscribe(async state =>
