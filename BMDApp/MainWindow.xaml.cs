@@ -127,9 +127,12 @@ namespace BMDApp
         {
             if (bmdProcess.HasExited)
             {
+                DispatcherQueueTimer timer = (DispatcherQueueTimer)sender;
+                timer.Stop();
+
                 var errTitle = "错误";
                 var errMsg = "程序异常退出，请联系工程师。";
-                MessageBoxUI.MessageBox(IntPtr.Zero, errMsg, errTitle, MessageBoxUI.MB_OK | MessageBoxUI.MB_ICONINFORMATION);
+                MessageBoxUI.MessageBox(IntPtr.Zero, errMsg, errTitle, MessageBoxUI.MB_OK | MessageBoxUI.MB_ICONERROR);
                 this.Close();
             }
         }
