@@ -5,6 +5,8 @@ using Polly;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using System.Threading.Channels;
+using Grpc.Net.Client;
+using Grpc.Net.Client.Configuration;
 using Status = BMDControlClient.Status;
 
 namespace BMD.DeviceControl;
@@ -26,12 +28,13 @@ public struct DeviceStatusStruct
 public class FullBodyDeviceControl : BackgroundService
 {
     private readonly ILogger<FullBodyDeviceControl> _logger;
+    private readonly IConfiguration _configuration;
 
-    private readonly ScanTable.ScanTableClient _scanTableClient;
-    private readonly ScanArm.ScanArmClient _scanArmClient;
-    private readonly Scanning.ScanningClient _scanningClient;
-    private readonly Tube.TubeClient _tubeClient;
-    private readonly Status.StatusClient _statusClient;
+    private  ScanTable.ScanTableClient _scanTableClient;
+    private  ScanArm.ScanArmClient _scanArmClient;
+    private  Scanning.ScanningClient _scanningClient;
+    private  Tube.TubeClient _tubeClient;
+    private  Status.StatusClient _statusClient;
 
     private readonly Subject<RawImageData> _imageDataSub = new();
     private readonly Subject<RowScanFinished> _rowScanDoneSub = new();
@@ -46,24 +49,72 @@ public class FullBodyDeviceControl : BackgroundService
         FullMode = BoundedChannelFullMode.DropOldest
     });
 
-    public IObservable<RawImageData> ImageDataObservable { get; }
-    public IObservable<RowScanFinished> RowScanFinishedObservable { get; }
-    public IObservable<ScanResult> ScanResultObservable { get; }
-    public IObservable<DeviceStatus> DeviceStatusObservable { get; }
-
-    public FullBodyDeviceControl(Scanning.ScanningClient scanningClient, ScanTable.ScanTableClient scanTableClient, ScanArm.ScanArmClient scanArmClient, Tube.TubeClient tubeClient, Status.StatusClient statusClient, ILogger<FullBodyDeviceControl> logger)
+    public FullBodyDeviceControl(ILogger<FullBodyDeviceControl> logger, IConfiguration configuration)
     {
-        _scanningClient = scanningClient;
-        _scanTableClient = scanTableClient;
-        _scanArmClient = scanArmClient;
-        _tubeClient = tubeClient;
-        _statusClient = statusClient;
         _logger = logger;
+        _configuration = configuration;
+        var channel = GetChannelFromAddress();
+        _scanArmClient = new ScanArm.ScanArmClient(channel);
+        _scanTableClient = new ScanTable.ScanTableClient(channel);
+        _scanningClient = new Scanning.ScanningClient(channel);
+        _tubeClient = new Tube.TubeClient(channel);
+        _statusClient = new Status.StatusClient(channel);
         ImageDataObservable = InitImageDataObservable();
         RowScanFinishedObservable = InitRowScanFinished();
         ScanResultObservable = InitScanResult();
         DeviceStatusObservable = InitDeviceStatus();
     }
+
+    private GrpcChannel GetChannelFromAddress()
+    {
+        var addr = _configuration.GetSection("BmdGrpc").GetValue<string>("addr");
+        if (addr is null)
+        {
+            throw new ArgumentException("BMD Grpc address can not be null.");
+        }
+
+        var logFactory = LoggerFactory.Create(x =>
+            x.AddConsole().AddFilter(l => l >= LogLevel.Error));
+
+        var grpcUri = new Uri(addr);
+        var defaultMethodConfig = new MethodConfig
+        {
+            Names = { MethodName.Default },
+            RetryPolicy = new RetryPolicy
+            {
+                MaxAttempts = 2,
+                InitialBackoff = TimeSpan.FromMilliseconds(100),
+                MaxBackoff = TimeSpan.FromMilliseconds(200),
+                BackoffMultiplier = 2,
+                RetryableStatusCodes = { StatusCode.Unavailable }
+            }
+        };
+
+        var channel = GrpcChannel.ForAddress(grpcUri, new GrpcChannelOptions
+        {
+            ServiceConfig = new ServiceConfig { MethodConfigs = { defaultMethodConfig } }
+        });
+        return channel;
+    }
+
+    public IObservable<RawImageData> ImageDataObservable { get; }
+    public IObservable<RowScanFinished> RowScanFinishedObservable { get; }
+    public IObservable<ScanResult> ScanResultObservable { get; }
+    public IObservable<DeviceStatus> DeviceStatusObservable { get; }
+
+    // public FullBodyDeviceControl(Scanning.ScanningClient scanningClient, ScanTable.ScanTableClient scanTableClient, ScanArm.ScanArmClient scanArmClient, Tube.TubeClient tubeClient, Status.StatusClient statusClient, ILogger<FullBodyDeviceControl> logger)
+    // {
+    //     _scanningClient = scanningClient;
+    //     _scanTableClient = scanTableClient;
+    //     _scanArmClient = scanArmClient;
+    //     _tubeClient = tubeClient;
+    //     _statusClient = statusClient;
+    //     _logger = logger;
+    //     ImageDataObservable = InitImageDataObservable();
+    //     RowScanFinishedObservable = InitRowScanFinished();
+    //     ScanResultObservable = InitScanResult();
+    //     DeviceStatusObservable = InitDeviceStatus();
+    // }
 
     private async Task ListenRawImageData(CancellationToken cancel)
     {
@@ -130,7 +181,13 @@ public class FullBodyDeviceControl : BackgroundService
         var policy = Policy.Handle<Exception>()
             .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
             {
-                _logger.LogError($"Disconnected from device status stream: {exception.Message}. Reconnecting...");
+                _logger.LogError("Disconnected from device status stream: {ExceptionMessage}. Reconnecting...", exception.Message);
+                var channel = GetChannelFromAddress();
+                _scanArmClient = new ScanArm.ScanArmClient(channel);
+                _scanTableClient = new ScanTable.ScanTableClient(channel);
+                _scanningClient = new Scanning.ScanningClient(channel);
+                _tubeClient = new Tube.TubeClient(channel);
+                _statusClient = new Status.StatusClient(channel);
             });
 
         await policy.ExecuteAsync(async cancellationToken =>
@@ -147,6 +204,7 @@ public class FullBodyDeviceControl : BackgroundService
                 isFirst = false;
                 // await _statusChannel.Writer.WriteAsync(ss, cancellationToken);
             }
+            
         }, token);
     }
 
