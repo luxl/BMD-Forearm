@@ -60,22 +60,21 @@ const MachineStatus = z.object({
     .or(z.string()),
 })
 
+const DetectorStatus = z.object({
+  State: z.enum(["disconnected", "hand_up", "idle", "busy"]),
+  PfbTemp: z.number(),
+  Pcm0Temp: z.number(),
+  Pcm1Temp: z.number(),
+  HighVoltage: z.number(),
+})
+
 const deviceStatusSchema = z.object({
-  // TablePosition: z.number(),
-  // TableSpeed: z.number(),
-  // ArmPosition: z.number(),
-  // ArmSpeed: z.number(),
-  // IsTubeOn: z.boolean(),
-  // TubeVoltage: z.number(),
-  // TubeCurrent: z.number(),
-  // IsBeamLimiterOn: z.boolean(),
-  // IsScanning: z.boolean(),
-  // IsEmergencyStop: z.boolean(),
   Machine: MachineStatus.nullable(),
   Arm: MotorStatus.nullable(),
   Table: MotorStatus.nullable(),
   Tube: TubeStatus.nullable(),
   Scan: ScanStatus.nullable(),
+  Detector: DetectorStatus.nullable(),
 })
 
 const StatusStreamAtom = atom((get) => {
