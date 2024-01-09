@@ -282,7 +282,6 @@ export function int16ToData3D(
   const format = gl.RED_INTEGER
   const type = gl.SHORT // 表示纹理数据类型为16位整数
 
-  console.log("262", data, shape)
   gl.texImage3D(
     gl.TEXTURE_3D,
     level,
@@ -644,17 +643,18 @@ export const TileComponent = ({
     (input$) =>
       input$.pipe(
         map((i) => {
-          if (!i[0] || !camera) {
+          if (!i[0] || !i[1] || !i[2]) {
             return { f: (x: number) => x }
           }
-          const t = DrawTargetTile.fromId(i[0], tileId)
+          const t = DrawTargetTile.fromId(i[0], i[2])
           if (!t || t.height === 0 || t.width === 0) {
             return { f: (x: number) => x }
           }
-          return { f: deltaFromClientToWorld(t, camera) }
+
+          return { f: deltaFromClientToWorld(t, i[1]) }
         }),
       ),
-    [gl, camera],
+    [gl, camera, tileId],
   )
   const fixedSize = useObservableState(fixedSize$)
 
@@ -915,7 +915,6 @@ export const TileComponent = ({
 
   const maskTexture = useMemo(() => {
     if (gl && image && mask) {
-      // console.log("mak", mask)
       const x = mask.find((x) => x === 2.0)
       return {
         meta: image.meta,
@@ -1800,13 +1799,13 @@ export const TileComponent = ({
             .with("rotate", () => "rotate" as EntityOperationMode)
             .with("moveAll", () => "moveAll" as EntityOperationMode)
             .otherwise(() => "shown" as EntityOperationMode)
-          const z = onE(
-            tools2,
-            mode,
-            deltaFromClientToWorld(t, camera),
-          )(p)?.hotZone(p, mode, deltaFromClientToWorld(t, camera))
+          // const z = onE(
+          //   tools2,
+          //   mode,
+          //   deltaFromClientToWorld(t, camera),
+          // )(p)?.hotZone(p, mode, deltaFromClientToWorld(t, camera))
 
-          setMouseOnHotzone((s) => (z ? z : "none"))
+          // setMouseOnHotzone((s) => (z ? z : "none"))
         }
 
         setMouseOn(true)
@@ -1842,8 +1841,9 @@ export const TileComponent = ({
 const deltaFromClientToWorld =
   (tile: DrawTargetTile, camera: RadonCamera | SampleCamera) =>
   (deltaClient: number) => {
+    // return (deltaClient * camera.size[1]) / tile.height
     const start = vec3.fromValues(0, 0, 0)
-    const end = vec3.fromValues(deltaClient, 0, 0)
+    const end = vec3.fromValues(1, 0, 0)
 
     const clientClip = mat4.invert(mat4.create(), tile.clipClientMatrix())
     const clientWorld = mat4.mul(
@@ -1853,7 +1853,8 @@ const deltaFromClientToWorld =
     )
     const startWorld = vec3.transformMat4(vec3.create(), start, clientWorld)
     const endWorld = vec3.transformMat4(vec3.create(), end, clientWorld)
-    const deltaWorld = vec3.distance(startWorld, endWorld)
+    const deltaWorld = vec3.distance(endWorld, startWorld) * deltaClient
+    // const deltaWorld = Math.abs(endWorld[0])*deltaClient
     return deltaWorld
   }
 
