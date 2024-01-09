@@ -1,16 +1,17 @@
 import { CaretRightOutlined } from "@ant-design/icons"
 import {
-  CalibrationSourceAtom,
   CurrentQaListAtom,
   CurrentQaTypeAtom,
-  FiringSourceAtom,
-  MachinerySourceAtom,
-  ModalSourceAtom,
   QaStatusAtom,
-  XRaySourceAtom,
+  XRaySource,
+  calibrationSource,
+  firingSource,
+  machinerySource,
+  makeDefaultQaList,
+  modalSource,
   resetControlAtom,
 } from "@atoms/control/qa-atom"
-import { D, pipe } from "@mobily/ts-belt"
+import { A, D, N, pipe } from "@mobily/ts-belt"
 import {
   BaseProcess,
   CalibrationProcess,
@@ -78,22 +79,33 @@ const FiringComponent: FC<{}> = () => {
   const [qaType, setQaType] = useAtom(CurrentQaTypeAtom)
   const [qaStatus, setQaStatus] = useAtom(QaStatusAtom)
   const [errorOpen, setErrorOpen] = useState(false)
-  const [firingSourceList] = useAtom(FiringSourceAtom)
-  const [machinerySourceList] = useAtom(MachinerySourceAtom)
-  const [XRaySourceList] = useAtom(XRaySourceAtom)
-  const [calibrationSourceList] = useAtom(CalibrationSourceAtom)
-  const [modalSourceList] = useAtom(ModalSourceAtom)
+  const [firingSourceList, setFiringSource] = useState(firingSource())
+  const [machinerySourceList, setMachinerySource] = useState(machinerySource())
+  const [XRaySourceList, setXRaySource] = useState(XRaySource())
+  const [calibrationSourceList, setCalibrationSource] =
+    useState(calibrationSource())
+  const [modalSourceList, setModalSource] = useState(modalSource())
   const [dataSource, setDataSource] =
-    useState<Record<string, DataType>>(firingSourceList)
+    useState<Record<string, DataType>>(firingSource)
   const [failedMsg, setFailedMsg] = useState<QaFailedState | null>(null)
+
+  useEffect(() => {
+    return () => {
+      setDataSource(firingSource())
+      setQaList(makeDefaultQaList())
+      setFiringSource(firingSource())
+      setMachinerySource(machinerySource())
+      setXRaySource(XRaySource())
+      setCalibrationSource(calibrationSource())
+      setModalSource(modalSource())
+    }
+  }, [])
 
   // @ts-ignore
   const qaState$ = useServerEventsR("qa-state", QaStateSchema)
-
   useEffect(() => {
     const sub = qaState$.subscribe({
       next(v) {
-        console.log(v)
         match<QaState>(v)
           .with({ State: "DoingQa" }, (item) => {
             match<QaProgress | null>(item.QaProgress)
@@ -113,6 +125,7 @@ const FiringComponent: FC<{}> = () => {
                 changeModel(vv)
               })
               .otherwise(() => {})
+            setQaList(Object.assign({}, qaList))
           })
           .with({ State: "QaSucceed" }, (item) => {
             setQaType("")
@@ -123,22 +136,13 @@ const FiringComponent: FC<{}> = () => {
             setErrorOpen(true)
           })
           .otherwise((vv) => console.log(vv))
-        setQaList(qaList)
       },
       error(e) {
         console.error(e)
       },
     })
     return () => sub.unsubscribe()
-  }, [
-    qaState$,
-    firingSourceList,
-    machinerySourceList,
-    XRaySourceList,
-    calibrationSourceList,
-    modalSourceList,
-    qaList,
-  ])
+  }, [qaState$])
 
   const changeBase = (vv: BaseProcess) => {
     firingSourceList["DbCheckProgress"].percent = vv.DbCheckProgress
@@ -149,7 +153,8 @@ const FiringComponent: FC<{}> = () => {
     if (vv.Total === 100) {
       qaList["Base"].status = "success"
     }
-    setDataSource(firingSourceList)
+
+    setDataSource(Object.assign({}, firingSourceList))
   }
 
   const changeMachinery = (vv: MachineryProcess) => {
@@ -161,7 +166,7 @@ const FiringComponent: FC<{}> = () => {
     if (vv.Total === 100) {
       qaList["Machinery"].status = "success"
     }
-    setDataSource(machinerySourceList)
+    setDataSource(Object.assign({}, machinerySourceList))
   }
 
   const changeXRay = (vv: XRayProcess) => {
@@ -172,7 +177,7 @@ const FiringComponent: FC<{}> = () => {
     if (vv.Total === 100) {
       qaList["XRay"].status = "success"
     }
-    setDataSource(XRaySourceList)
+    setDataSource(Object.assign({}, XRaySourceList))
   }
 
   const changeCalibration = (vv: CalibrationProcess) => {
@@ -188,7 +193,7 @@ const FiringComponent: FC<{}> = () => {
     if (vv.Total === 100) {
       qaList["Calibration"].status = "success"
     }
-    setDataSource(calibrationSourceList)
+    setDataSource(Object.assign({}, calibrationSourceList))
   }
 
   const changeModel = (vv: ModelProcess) => {
@@ -200,21 +205,22 @@ const FiringComponent: FC<{}> = () => {
     qaList["Model"].status = "active"
     if (vv.Total === 100) {
       qaList["Model"].status = "success"
-      setQaStatus("finished")
+      setQaStatus("fired")
     }
-    setDataSource(firingSourceList)
+    setDataSource(Object.assign({}, modalSourceList))
   }
-
   const columns = [
     {
       title: "项目",
       dataIndex: "name",
       key: "name",
+      width: "33%",
     },
     {
       title: "状态",
       dataIndex: "percent",
       key: "percent",
+      width: "33%",
       render: (percent: number) => {
         return (
           <Progress
@@ -243,7 +249,6 @@ const FiringComponent: FC<{}> = () => {
       },
     },
   ]
-
   return (
     <div className={csn(style.controlFiring, "flex a-center column")}>
       <div className={csn(style.top, "flex a-center")}>
