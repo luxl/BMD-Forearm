@@ -1799,13 +1799,13 @@ export const TileComponent = ({
             .with("rotate", () => "rotate" as EntityOperationMode)
             .with("moveAll", () => "moveAll" as EntityOperationMode)
             .otherwise(() => "shown" as EntityOperationMode)
-          // const z = onE(
-          //   tools2,
-          //   mode,
-          //   deltaFromClientToWorld(t, camera),
-          // )(p)?.hotZone(p, mode, deltaFromClientToWorld(t, camera))
+          const z = onE(
+            tools2,
+            mode,
+            deltaFromClientToWorld(t, camera),
+          )(p)?.hotZone(p, mode, deltaFromClientToWorld(t, camera))
 
-          // setMouseOnHotzone((s) => (z ? z : "none"))
+          setMouseOnHotzone((s) => (z ? z : "none"))
         }
 
         setMouseOn(true)
