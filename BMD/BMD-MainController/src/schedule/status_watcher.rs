@@ -1,13 +1,15 @@
 use crate::controller::bmd_control::{device_status, DeviceStatus};
 use crate::device::bmd_device::UpperCmdMsg;
 use crate::device::GrpcRequest;
+use crate::hw_comm::bmd_frames::detector::DetectorState;
 use crate::hw_comm::bmd_frames::motor::{Direction, MotorState};
 use crate::hw_comm::bmd_frames::tube::TubeState;
-use crate::hw_comm::bmd_frames::{motor, tube, HwResp, RpConnError};
-use crate::hw_comm::{MotorRawInstructions, TubeRawInstructions};
+use crate::hw_comm::bmd_frames::{detector, motor, tube, HwResp, RpConnError};
+use crate::hw_comm::{DetectorRawInstructions, MotorRawInstructions, TubeRawInstructions};
 use crate::schedule::scan::ScanState;
 use crate::schedule::self_check::{MachineState, SelfCheck};
 use crate::schedule::{scan, self_check};
+use log::Log;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::{broadcast, mpsc, Mutex};
@@ -27,6 +29,7 @@ pub struct StatusWatcher {
     tube_state: Arc<Mutex<Option<device_status::Tube>>>,
     scan_state: Arc<Mutex<Option<device_status::Scan>>>,
     machine_state: Arc<Mutex<Option<device_status::Machine>>>,
+    detector_state: Arc<Mutex<Option<device_status::Detector>>>,
 }
 
 impl StatusWatcher {
@@ -56,6 +59,7 @@ impl StatusWatcher {
             machine_state: Arc::new(Mutex::new(Some(device_status::Machine {
                 machine_state: "not-init".to_string(),
             }))),
+            detector_state: Arc::new(Mutex::new(None)),
         }
     }
 
@@ -73,6 +77,7 @@ impl StatusWatcher {
         let arm_state = self.arm_state.clone();
         let table_state = self.table_state.clone();
         let tube_state = self.tube_state.clone();
+        let detector_state = self.detector_state.clone();
         tokio::spawn(async move {
             while let Some(req) = self.grpc_req_rx.recv().await {
                 if let GrpcRequest::GetStatus { resp_tx } = req {
@@ -83,6 +88,7 @@ impl StatusWatcher {
                             table: (*table_state.lock().await).clone(),
                             tube: (*tube_state.lock().await).clone(),
                             scan: (scan_clone1.lock().await).clone(),
+                            detector: (*detector_state.lock().await).clone(),
                         })
                         .unwrap();
                 }
@@ -145,6 +151,17 @@ impl StatusWatcher {
                 }
             }
 
+            let detector_state = self.upper_cmd_tx.get_detector_state().await;
+            match detector_state {
+                Ok(s) => {
+                    *self.detector_state.lock().await = Some(s.into());
+                }
+                Err(e) => {
+                    log::warn!("get detector state failed: {}", e);
+                    *self.detector_state.lock().await = None;
+                }
+            }
+
             self.status_tx
                 .send(DeviceStatus {
                     machine: (*self.machine_state.lock().await).clone(),
@@ -152,6 +169,7 @@ impl StatusWatcher {
                     table: (*self.table_state.lock().await).clone(),
                     tube: (*self.tube_state.lock().await).clone(),
                     scan: (*self.scan_state.lock().await).clone(),
+                    detector: (*self.detector_state.lock().await).clone(),
                 })
                 .unwrap();
 
@@ -194,6 +212,18 @@ impl From<scan::ScanState> for device_status::Scan {
     fn from(value: ScanState) -> Self {
         Self {
             state: value.to_string(),
+        }
+    }
+}
+
+impl From<detector::DetectorState> for device_status::Detector {
+    fn from(value: DetectorState) -> Self {
+        Self {
+            state: value.state.to_string(),
+            pfb_temp: value.pfb_temp,
+            pcm0_temp: value.pcm0_temp,
+            pcm1_temp: value.pcm1_temp,
+            high_voltage: value.high_vol,
         }
     }
 }

@@ -164,12 +164,21 @@ message DeviceStatus {
     message Machine{
         string machine_state = 1;
     }
+    
+    message Detector{
+        string state = 1;
+        double pfb_temp = 2;
+        double pcm0_temp = 3;
+        double pcm1_temp = 4;
+        double high_voltage = 5;
+    }
 
     Machine machine = 1;
     Motor arm = 2;
     Motor table = 3;
     Tube tube = 4;
     Scan scan = 5;
+    Detector detector = 6;
 }
 
 message Event {
