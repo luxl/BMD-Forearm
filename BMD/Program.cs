@@ -129,11 +129,11 @@ if (connStr == null)
     var entry = Assembly.GetEntryAssembly() ?? throw new Exception("entry is empty");
     var appPath = Path.GetDirectoryName(entry.Location);
 
-    var server = new MysticMind.PostgresEmbed.PgServer("15.3.0", "postgres", appPath, Guid.Parse("8af78e6c-f928-4630-8ba4-81880a2c3524"));
+    var server = new MysticMind.PostgresEmbed.PgServer("15.3.0", "bbmmdd-admin", appPath, Guid.Parse("8af78e6c-f928-4630-8ba4-81880a2c3524"));
     Console.WriteLine($"PSQL PORT {server.PgPort}");
     server.Stop();
     server.Start();
-    connStr = $"Server=localhost;Port={server.PgPort};User Id=postgres;Database=postgres";
+    connStr = $"Server=localhost;Port={server.PgPort};User Id={server.PgUser};Database=postgres";
 }
 
 Func<DataOptions, DataOptions> dbConfig = new((options) =>
