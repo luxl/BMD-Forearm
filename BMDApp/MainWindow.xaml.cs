@@ -72,8 +72,8 @@ namespace BMDApp
                     Arguments = $"--urls {uri}",
                     UseShellExecute = false,
                     CreateNoWindow = true,
-                    RedirectStandardError = true,
-                    RedirectStandardOutput = true,
+                    RedirectStandardError = false,
+                    RedirectStandardOutput = false,
                     WorkingDirectory = System.IO.Path.GetDirectoryName(bmdPath)
                 }
             };
