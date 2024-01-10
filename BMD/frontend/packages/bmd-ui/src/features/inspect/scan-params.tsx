@@ -225,7 +225,7 @@ export const ScanParams: FC<{}> = () => {
       </div>
       <div className={csn(style.group)}>
         <div className={style.groupTitle}>球管</div>
-        <div className={csn(style.box, "flex a-center j-center wrap")}>
+        <div className={csn(style.box, "flex a-center  wrap")}>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.title}>电压</div>
             <div className={style.input}>
@@ -249,7 +249,7 @@ export const ScanParams: FC<{}> = () => {
             </div>
             <div className={style.unit}>(min:sec)</div>
           </div>
-          <div className={csn(style.item, style.marginTop24, "flex a-center")}>
+          <div className={csn(style.item, style.marginTop24, "flex a-center ")}>
             <div className={style.title}>电流</div>
             <div className={style.input}>
               <InputNumber
@@ -260,7 +260,7 @@ export const ScanParams: FC<{}> = () => {
             </div>
             <div className={style.unit}>(mA)</div>
           </div>
-          <div className={csn(style.item, style.marginTop24, "flex a-center")}>
+          {/* <div className={csn(style.item, style.marginTop24, "flex a-center")}>
             <div className={style.title}>剂量</div>
             <div className={style.input}>
               <InputNumber
@@ -273,7 +273,7 @@ export const ScanParams: FC<{}> = () => {
               />
             </div>
             <div className={style.unit}>(μGy)</div>
-          </div>
+          </div> */}
         </div>
       </div>
     </div>
