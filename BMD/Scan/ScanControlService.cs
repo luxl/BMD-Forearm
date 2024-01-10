@@ -122,7 +122,7 @@ public class ScanControlService : IScanFlow
             
             // real position
             "OrthostaticSpine" or "LateralSpine" => (300, 1220),
-            "FullBody" or "SmallAnimal" or "Kid" => (300, 1950),
+            "FullBody" or "SmallAnimal" or "Kid" => (325, 1900),
             "LeftFemur" => (225, 950),
             "RightFemur" => (425, 950),
             "LeftForearm" => (125, 1075),

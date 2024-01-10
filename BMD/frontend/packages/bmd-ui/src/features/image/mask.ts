@@ -13,6 +13,17 @@ export const anyNeibor = (n: number) => {
   }
   return x
 }
+
+export const anyNeiborXZ = (x: number, y: number) => {
+  let r: vec3[] = []
+  for (let i = 0; i < 2 * x; i++) {
+    for (let j = 0; j < 2 * y; j++) {
+      r.push(vec3.fromValues(i - x, 0, j - y))
+    }
+  }
+  return r
+}
+
 export const editMaskRegion = ([d, t, m, s, v, f]: [
   Drag,
   TileTransform,
@@ -22,6 +33,10 @@ export const editMaskRegion = ([d, t, m, s, v, f]: [
   (x: number) => number,
 ]) => {
   const shape = m.shape
+  const pixelSize = m.pixelSize
+  const px = m.affine[0] / m.shape[0]
+  const py = m.affine[5] / m.shape[1]
+  const pz = m.affine[10] / m.shape[2]
   const getImageSahpeCoord = (client: vec2) => {
     const currentWorld = vec3.transformMat4(
       vec3.create(),
@@ -53,6 +68,7 @@ export const editMaskRegion = ([d, t, m, s, v, f]: [
   )
 
   const n = Math.floor(Math.abs(distanceShapeCoord / (f ? f(s) : s))) + 1
+
   const deltaShapeCoord = vec3.sub(
     vec3.create(),
     lastImageShapeCoord,
@@ -72,19 +88,21 @@ export const editMaskRegion = ([d, t, m, s, v, f]: [
 
   const modify = (m: Int16Array) => {
     let result = m.slice()
-    anyNeibor(f ? f(s) : s).forEach((n) => {
-      points.forEach((p) => {
-        const coord = vec3.add(vec3.create(), p, n).map(Math.round) as vec3
-        if (
-          isInRange(0, shape[0])(coord[0]) &&
-          isInRange(0, shape[1])(coord[1]) &&
-          isInRange(0, shape[2])(coord[2])
-        ) {
-          const index = coord[0] + coord[2] * shape[0]
-          result[index] = v
-        }
-      })
-    })
+    anyNeiborXZ((f ? f(s) : s) / 2 / px, (f ? f(s) : s) / 2 / pz).forEach(
+      (n) => {
+        points.forEach((p) => {
+          const coord = vec3.add(vec3.create(), p, n).map(Math.round) as vec3
+          if (
+            isInRange(0, shape[0])(coord[0]) &&
+            isInRange(0, shape[1])(coord[1]) &&
+            isInRange(0, shape[2])(coord[2])
+          ) {
+            const index = coord[0] + coord[2] * shape[0]
+            result[index] = v
+          }
+        })
+      },
+    )
     return result
   }
 

@@ -45,6 +45,10 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl, ILogger<ScanReq
         var rowMiddleY = preStartPos.Y;
         var rowIndex = 0;
         var step = 10;
+        const int xMax = 640; // 速度模式有刹车距离，不能直接使用最大值
+        const int xMin = 10;
+        const int yMax = 1940;
+        const int yMin = 10;
         while (leftScanLength > 0)
         {
             var sign = (rowIndex % 2 == 0) switch
@@ -53,19 +57,19 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl, ILogger<ScanReq
                 _ => -1
             };
 
-            // todo: can not scan more than we can
+            // can not scan more than we can
             var xStartPos = rowMiddleX + width / 2.0 * sign;
-            if (!isSimulator && xStartPos is < 0 or > 650)
+            if (!isSimulator && xStartPos is < xMin or > xMax)
             {
-                throw new Exception($"X扫描起始范围超出限制：{xStartPos}");
+                throw new Exception($"X扫描起始范围超出限制：{xStartPos}, 请尝试将激光灯向病床中心移动或者减小扫描宽度");
             }
             var xEndPos = rowMiddleX + width / 2.0 * (-sign);
-            if (!isSimulator && xEndPos is < 0 or > 650)
+            if (!isSimulator && xEndPos is < xMin or > xMax)
             {
-                throw new Exception($"X扫描结束范围超出限制：{xEndPos}");
+                throw new Exception($"X扫描结束范围超出限制：{xEndPos}, 请尝试将激光灯向病床中心移动或者减小扫描宽度");
             }
             var yPos = rowMiddleY;
-            if (!isSimulator && yPos is < 0 or > 1950)
+            if (!isSimulator && yPos is < yMin or > yMax)
             {
                 logger.LogWarning("scan plan length is more than we can do, won't create it");
                 break;
@@ -87,7 +91,7 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl, ILogger<ScanReq
         return rowScanPositions;
     }
 
-    public void UpdateStartPositionByDelta(Guid scanId, double deltaX, double deltaY)
+    public void UpdateStartPositionByDelta(ScanType scanType, Guid scanId, double deltaX, double deltaY)
     {
         var prePos = _scanStartPositions[scanId];
         _scanStartPositions[scanId] = new Position(X: prePos.X + deltaX, Y: prePos.Y + deltaY);
@@ -96,6 +100,11 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl, ILogger<ScanReq
     public void RemoveStartPosByScanId(Guid scanId)
     {
         _scanStartPositions.Remove(scanId, out _);
+    }
+
+    public void Clear()
+    {
+        _scanStartPositions.Clear();
     }
 
     private int GetYScanDirection(ScanType scanType)
