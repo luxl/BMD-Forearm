@@ -407,14 +407,42 @@ public class ScanControlService : IScanFlow
                 var stop = s1
                     .Where(state => state.IsBusy())
                     .Select(state => _stopEvents.Select(_ => Observable.FromAsync(async () =>
-                        {
-                            var resp = await _deviceControl.CancelScan(new CancelScanReq());
-                            return resp.IsSucceed() switch
                             {
-                                true => new WaitingMachineStopState { ScanId = state.ScanId, ReconId = state.ReconId },
-                                _ => state
-                            };
-                        })).Switch()
+                                var resp = await _deviceControl.CancelScan(new CancelScanReq());
+                                return resp.IsSucceed() switch
+                                {
+                                    true => new WaitingMachineStopState
+                                        { ScanId = state.ScanId, ReconId = state.ReconId },
+                                    _ => state
+                                };
+                            })
+                            .Concat(Observable.FromAsync(async _ =>
+                                {
+                                    await Task.Delay(TimeSpan.FromSeconds(5));
+                                    throw new Exception("wait scan result timeout");
+                                }).Select(_ => new WaitingMachineStopState
+                                    { ScanId = state.ScanId, ReconId = state.ReconId })
+                            ).Amb(_deviceControl.ScanResultObservable
+                                .Take(1)
+                                .Select(r =>
+                                {
+                                    // code -1 means user stopped the scan
+                                    if (r.Code is 0 or -1)
+                                    {
+                                        return new ScanSucceedState
+                                            { ReconId = reconId, ScanId = scanId } as BmdScanState;
+                                    }
+
+                                    return new ScanFailedState
+                                    {
+                                        ReconId = reconId,
+                                        ScanId = scanId,
+                                        Code = r.Code,
+                                        ErrMsg = "Scan failed"
+                                    };
+                                }))
+                        )
+                        .Switch()
                     )
                     .Switch();
 
@@ -442,7 +470,7 @@ public class ScanControlService : IScanFlow
                     .Merge(pause)
                     .Merge(resume)
                     .Merge(stop)
-                    .Merge(finish)
+                    // .Merge(finish)
                     .WithLatestFrom(
                         heartbeat.Select(i => i == 0 ? throw new Exception("Lost connection to device") : i))
                     .Select(tuple => tuple.First)
