@@ -45,8 +45,10 @@ public class FakeImageReconExecutor : IReconExecutor
     private readonly ((int, int), short[]) _lateralSpineTsiData;
     private readonly ((int, int), short[]) _orthopedicKneeData;
     private readonly ((int, int), short[]) _orthopedicKneeTsiData;
-    private readonly ((int, int), short[]) _orthopedicHipData;
-    private readonly ((int, int), short[]) _orthopedicHipTsiData;
+    private readonly ((int, int), short[]) _leftOrthopedicHipData;
+    private readonly ((int, int), short[]) _leftOrthopedicHipTsiData;
+    private readonly ((int, int), short[]) _rightOrthopedicHipData;
+    private readonly ((int, int), short[]) _rightOrthopedicHipTsiData;
     private readonly ((int, int), short[]) _kidData;
     private readonly ((int, int), short[]) _kidTsiData;
     private readonly ((int, int), short[]) _animalData;
@@ -80,8 +82,10 @@ public class FakeImageReconExecutor : IReconExecutor
         _lateralSpineTsiData = GetImage("Resources/FakeImages/lateral_spine_tis.png");
         _orthopedicKneeData = GetImage("Resources/FakeImages/orthopedic_knee.png");
         _orthopedicKneeTsiData = GetImage("Resources/FakeImages/orthopedic_knee_tis.png");
-        _orthopedicHipData = GetImage("Resources/FakeImages/orthopedic_hip1.png");
-        _orthopedicHipTsiData = GetImage("Resources/FakeImages/orthopedic_hip1_tis.png");
+        _leftOrthopedicHipData = GetImage("Resources/FakeImages/left_orthopedic_hip.png");
+        _leftOrthopedicHipTsiData = GetImage("Resources/FakeImages/left_orthopedic_hip_tis.png");
+        _rightOrthopedicHipData = GetImage("Resources/FakeImages/right_orthopedic_hip.png");
+        _rightOrthopedicHipTsiData = GetImage("Resources/FakeImages/right_orthopedic_hip_tis.png");
         _kidData = GetImage("Resources/FakeImages/kid.png");
         _kidTsiData = GetImage("Resources/FakeImages/kid_tis.png");
         _animalData = GetImage("Resources/FakeImages/mouse.png");
@@ -164,8 +168,9 @@ public class FakeImageReconExecutor : IReconExecutor
             "LeftHand" => _leftHandData,
             "RightHand" => _rightHandData,
             "LateralSpine" => _lateralSpineData,
-            "OrthopedicKnee" => _orthopedicKneeData,
-            "OrthopedicHip" => _orthopedicHipData,
+            "OrthopedicKnee" or "LeftOrthopedicKnee" or "RightOrthopedicKnee" => _orthopedicKneeData,
+            "OrthopedicHip" or "LeftOrthopedicHip" => _leftOrthopedicHipData,
+            "RightOrthopedicHip" => _rightOrthopedicHipData,
             "SmallAnimal" => _animalData,
             "Kid" => _kidData,
             _ => _rightFemurData
@@ -184,8 +189,9 @@ public class FakeImageReconExecutor : IReconExecutor
             "LeftHand" => _leftHandTsiData,
             "RightHand" => _rightHandTsiData,
             "LateralSpine" => _lateralSpineTsiData,
-            "OrthopedicKnee" => _orthopedicKneeTsiData,
-            "OrthopedicHip" => _orthopedicHipTsiData,
+            "OrthopedicKnee" or "LeftOrthopedicKnee" or "RightOrthopedicKnee" => _orthopedicKneeTsiData,
+            "OrthopedicHip" or "LeftOrthopedicHip" => _leftOrthopedicHipTsiData,
+            "RightOrthopedicHip" => _rightOrthopedicHipTsiData,
             "SmallAnimal" => _animalTsiData,
             "Kid" => _kidTsiData,
             _ => _rightFemurTsiData
