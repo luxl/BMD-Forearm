@@ -91,7 +91,7 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl, ILogger<ScanReq
         return rowScanPositions;
     }
 
-    public void UpdateStartPositionByDelta(Guid scanId, double deltaX, double deltaY)
+    public void UpdateStartPositionByDelta(ScanType scanType, Guid scanId, double deltaX, double deltaY)
     {
         var prePos = _scanStartPositions[scanId];
         _scanStartPositions[scanId] = new Position(X: prePos.X + deltaX, Y: prePos.Y + deltaY);
@@ -100,6 +100,11 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl, ILogger<ScanReq
     public void RemoveStartPosByScanId(Guid scanId)
     {
         _scanStartPositions.Remove(scanId, out _);
+    }
+
+    public void Clear()
+    {
+        _scanStartPositions.Clear();
     }
 
     private int GetYScanDirection(ScanType scanType)

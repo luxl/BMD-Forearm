@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using BMD.DeviceControl;
 using BMDControlClient;
@@ -12,6 +13,8 @@ namespace BMD.Scan.Controller;
 [Route("/api/scan")]
 public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqCreator scanReqCreator, FullBodyDeviceControl deviceControl) : ControllerBase
 {
+    private readonly ConcurrentDictionary<Guid, ScanType> _scanTypes = new();
+    
     [HttpPost("{scanId:guid}/auto-position/start")]
     public async Task StartAutoPosition(Guid scanId)
     {
@@ -27,6 +30,9 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
         {
             throw new Exception($"Scan not found for id: {scanId}");
         }
+        // clear cache if we start a new scan
+        _scanTypes.Clear();
+        scanReqCreator.Clear();
 
         ScanSchema.ScanMode mode;
         try
@@ -135,7 +141,14 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
     [HttpPost("{scanId:guid}/start-pos/delta")]
     public async Task UpdateStartPositionByDelta(Guid scanId, PositionDelta delta)
     {
-        scanReqCreator.UpdateStartPositionByDelta(scanId, delta.DeltaX, delta.DeltaY);
+        if (!_scanTypes.ContainsKey(scanId))
+        {
+            var s = await db.Scan.Scans.Where(v => v.Id == scanId).SingleAsync();
+            _scanTypes.TryAdd(scanId, Enum.Parse<ScanType>(s.ScanType));
+        }
+
+        var scanType = _scanTypes[scanId];
+        scanReqCreator.UpdateStartPositionByDelta(scanType, scanId, delta.DeltaX, delta.DeltaY);
     }
 
     [HttpDelete("{scanId:guid}/start-pos")]
