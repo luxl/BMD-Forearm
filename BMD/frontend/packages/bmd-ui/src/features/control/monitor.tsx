@@ -6,7 +6,7 @@ import { DateTime } from "luxon"
 import { FC, useEffect, useRef, useState } from "react"
 import style from "@styles/features/control/acquisition.module.scss"
 import { useAtom } from "jotai"
-import { IsLoadingMonitorAtom } from "@atoms/control/qa-atom"
+import { IsLoadingMonitorAtom } from "@atoms/control/forearm-qa-atom"
 
 const serverUrl = "/camera"
 
