@@ -67,9 +67,9 @@ export const ControlProcess: FC<{ element: HTMLDivElement | null }> = ({
 
   const onFinish = () => {
     createPdf()
-    // setQaStatus("finished")
-    // setCurrentType("")
-    // reset()
+    setQaStatus("finished")
+    setCurrentType("")
+    reset()
   }
   const onCancelFinish = () => {
     setQaStatus("init")
