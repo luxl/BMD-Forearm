@@ -491,9 +491,9 @@ export const TileComponent = ({
   // 撤销
   const [undoRedoState, setUndoRedoState] = useAtom(UndoRedoAtom)
   const [allHistoryData, setAllHistoryData] = useState<{
-    camera: SampleCamera
-    mask: Int16Array
-    roiTools: ImageRoi
+    camera: SampleCamera | null
+    mask: Int16Array | null
+    roiTools: ImageRoi | null
   } | null>(null)
 
   useEffect(() => {
@@ -1321,7 +1321,10 @@ export const TileComponent = ({
     ) {
       return
     }
-    if (currentRoi?.ImageRoi && mask && imageTexture && scale && tAffine) {
+
+    let camera = null
+
+    if (imageTexture && scale && tAffine) {
       const pixelsize = imageTexture.meta.pixelSize
       const p = match(defaultDirection)
         .with("X", () => pixelsize[0])
@@ -1329,7 +1332,7 @@ export const TileComponent = ({
         .with("Z", () => pixelsize[2])
         .with("volume", () => 1000)
         .exhaustive()
-      const camera = initialSampleCamera(
+      camera = initialSampleCamera(
         scale,
         defaultDirection,
         p,
@@ -1337,12 +1340,13 @@ export const TileComponent = ({
         tAffine,
         imageTexture.meta.pixelSize,
       )
-      setAllHistoryData({
-        camera: camera,
-        mask: mask,
-        roiTools: currentRoi?.ImageRoi,
-      })
     }
+
+    setAllHistoryData({
+      camera: camera,
+      mask: mask,
+      roiTools: currentRoi?.ImageRoi,
+    })
   }, [currentRoi?.ImageRoi, mask, imageTexture, scale, tAffine])
 
   useEffect(() => {

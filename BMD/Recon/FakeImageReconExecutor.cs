@@ -108,7 +108,7 @@ public class FakeImageReconExecutor : IReconExecutor
             Directory.CreateDirectory(path);
         }
 
-        var filePath = Path.Join(path, $"{reconId}.parquet");
+        var filePath = Path.Join(path, $"fake-{reconId}.parquet");
         var isAppend = File.Exists(filePath);
         await using (var stream = File.Open(filePath, FileMode.OpenOrCreate))
         {
@@ -119,7 +119,7 @@ public class FakeImageReconExecutor : IReconExecutor
         }
         
         // create a work folder for recon
-        var workDir = Utils.GenerateReconWorkDir(reconId);
+        var workDir = Utils.GenerateReconWorkDir(reconId, true);
         if (!Directory.Exists(workDir))
         {
             Directory.CreateDirectory(workDir);

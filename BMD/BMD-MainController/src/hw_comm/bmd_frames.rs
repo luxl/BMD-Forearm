@@ -165,6 +165,14 @@ impl TryFrom<HwResp> for () {
                         code: -403,
                         msg: "X axial motor: unable to execute".to_string(),
                     },
+                    4 => RpConnError {
+                        code: -304,
+                        msg: "X axial motor: target exceed max value".to_string(),
+                    },
+                    5 => RpConnError {
+                        code: -304,
+                        msg: "X axial motor: invalid extend cmd".to_string(),
+                    },
                     _ => RpConnError {
                         code: -499,
                         msg: "X axial motor: unknown error".to_string(),
@@ -1024,11 +1032,22 @@ pub mod motor {
     };
     use byteorder::{ByteOrder, LittleEndian};
     use bytes::BytesMut;
+    use std::fmt::Display;
 
     #[derive(Clone, Copy)]
     pub enum Direction {
         X,
         Y,
+    }
+
+    impl Display for Direction {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let str = match self {
+                Direction::X => "X".to_string(),
+                Direction::Y => "Y".to_string(),
+            };
+            write!(f, "{}", str)
+        }
     }
 
     pub struct Ping {
@@ -1083,27 +1102,56 @@ pub mod motor {
     #[derive(Debug)]
     pub enum ConnectionState {
         Disconnected,
-        Connected,
+        Released,
         Fault,
+        Moving,
+        SpeedMoving,
+        Resetting,
+        SpeedSteady,
+        Anchored,
+        SpeedDecreasing,
+    }
+
+    impl ConnectionState {
+        pub fn is_ok(&self) -> bool {
+            match self {
+                ConnectionState::Disconnected | ConnectionState::Fault => false,
+                _ => true,
+            }
+        }
     }
 
     impl From<u32> for ConnectionState {
         fn from(value: u32) -> Self {
             match value {
                 0 => ConnectionState::Disconnected,
-                1 => ConnectionState::Connected,
+                1 => ConnectionState::Released,
+                2 => ConnectionState::Fault,
+                3 => ConnectionState::Moving,
+                4 => ConnectionState::SpeedMoving,
+                5 => ConnectionState::Resetting,
+                6 => ConnectionState::SpeedSteady,
+                7 => ConnectionState::Anchored,
+                8 => ConnectionState::SpeedDecreasing,
                 _ => ConnectionState::Fault,
             }
         }
     }
 
-    impl ToString for ConnectionState {
-        fn to_string(&self) -> String {
-            match self {
+    impl Display for ConnectionState {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let str = match self {
                 ConnectionState::Disconnected => "disconnected".to_string(),
-                ConnectionState::Connected => "connected".to_string(),
+                ConnectionState::Released => "released".to_string(),
                 ConnectionState::Fault => "fault".to_string(),
-            }
+                ConnectionState::Moving => "moving".to_string(),
+                ConnectionState::SpeedMoving => "speed_moving".to_string(),
+                ConnectionState::Resetting => "resetting".to_string(),
+                ConnectionState::SpeedSteady => "speed_steady".to_string(),
+                ConnectionState::Anchored => "anchored".to_string(),
+                ConnectionState::SpeedDecreasing => "speed_decreasing".to_string(),
+            };
+            write!(f, "{}", str)
         }
     }
 
@@ -1113,6 +1161,7 @@ pub mod motor {
         pub current_pos: f64,
         pub current_speed: f64,
         pub update_time: u64,
+        pub err_code: u32,
     }
 
     impl TryFrom<HwResp> for MotorState {
@@ -1124,7 +1173,8 @@ pub mod motor {
                 state: LittleEndian::read_u32(value.data[..4].as_ref()).into(),
                 current_pos: LittleEndian::read_i32(value.data[4..8].as_ref()) as f64 * 0.01,
                 current_speed: LittleEndian::read_i32(value.data[8..12].as_ref()) as f64 * 0.01,
-                update_time: LittleEndian::read_u64(value.data[12..].as_ref()),
+                update_time: LittleEndian::read_u64(value.data[12..20].as_ref()),
+                err_code: LittleEndian::read_u32(value.data[20..].as_ref()),
             })
         }
     }
@@ -1468,13 +1518,15 @@ pub mod motor {
     }
 
     #[derive(Debug)]
-    pub struct EventXFault;
+    pub struct EventXFault {
+        pub err_code: u32,
+    }
     impl TryFrom<HwResp> for EventXFault {
         type Error = RpConnError;
         fn try_from(value: HwResp) -> Result<Self, Self::Error> {
             let code = MOTOR_EVENT_FAULT;
             match value.id == code {
-                true => Ok(EventXFault),
+                true => Ok(EventXFault{err_code: LittleEndian::read_u32(value.data.as_ref())}),
                 _ => Err(RpConnError {
                     code: -109,
                     msg: "not a x fault event".to_string(),
@@ -1484,13 +1536,15 @@ pub mod motor {
     }
 
     #[derive(Debug)]
-    pub struct EventYFault;
+    pub struct EventYFault{
+        pub err_code: u32
+    }
     impl TryFrom<HwResp> for EventYFault {
         type Error = RpConnError;
         fn try_from(value: HwResp) -> Result<Self, Self::Error> {
             let code = MOTOR_EVENT_FAULT + MOTOR_XY_GAP;
             match value.id == code {
-                true => Ok(EventYFault),
+                true => Ok(EventYFault{err_code: LittleEndian::read_u32(value.data.as_ref())}),
                 _ => Err(RpConnError {
                     code: -109,
                     msg: "not a y fault event".to_string(),
