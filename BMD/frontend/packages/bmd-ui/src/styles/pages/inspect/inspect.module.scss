@@ -118,3 +118,32 @@
     }
   }
 }
+.modal {
+  :global {
+    .ant-modal-content {
+      padding: 4rem 3.2rem;
+    }
+  }
+  .modalBox {
+    .icon {
+      svg {
+        width: 6.4rem;
+        height: 6.4rem;
+        color: $error;
+      }
+    }
+    .title {
+      font-size: 2rem;
+      font-weight: 600;
+      margin: 2.4rem 0 1.6rem;
+    }
+    .desc {
+      font-size: 1.6rem;
+    }
+    .btn {
+      width: 8rem;
+      height: 4rem;
+      font-size: 1.6rem;
+    }
+  }
+}

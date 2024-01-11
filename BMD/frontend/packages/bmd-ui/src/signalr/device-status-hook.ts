@@ -37,7 +37,18 @@ interface SignalrStream<T> {
 }
 
 const MotorStatus = z.object({
-  State: z.enum(["disconnected", "connected", "fault"]),
+  State: z.enum([
+    "disconnected",
+    "released",
+    "fault",
+    "moving",
+    "speed_moving",
+    "resetting",
+    "speed_steady",
+    "anchored",
+    "speed_decreasing",
+    "connected",
+  ]),
   TablePosition: z.number(),
   TableSpeed: z.number(),
 })

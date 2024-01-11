@@ -286,12 +286,12 @@ pub trait MotorEvents {
     fn get_y_position_unreachable_event(
         &self,
     ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventYPositionUnreachable> + Send + 'static>>;
-    fn get_x_torque_too_high_event(
-        &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventXTorqueTooHigh> + Send + 'static>>;
-    fn get_y_torque_too_high_event(
-        &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventYTorqueTooHigh> + Send + 'static>>;
+    // fn get_x_torque_too_high_event(
+    //     &self,
+    // ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventXTorqueTooHigh> + Send + 'static>>;
+    // fn get_y_torque_too_high_event(
+    //     &self,
+    // ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventYTorqueTooHigh> + Send + 'static>>;
     fn get_x_reset_done_event(
         &self,
     ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventXResetDone> + Send + 'static>>;

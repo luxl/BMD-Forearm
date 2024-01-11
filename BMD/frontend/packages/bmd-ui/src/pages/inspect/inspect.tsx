@@ -17,14 +17,16 @@ import { StudyInformation } from "@features/inspect/study-information.tsx"
 import { A, AD, ADR, AR, D, F, O, pipe } from "@mobily/ts-belt"
 import { ScanMode } from "@schema/protocol/scan-schema"
 import style from "@styles/pages/inspect/inspect.module.scss"
-import { Spin, message } from "antd"
-import csn from "classnames"
 import { useAtom, useSetAtom } from "jotai/react"
-import { FC, useEffect, useState } from "react"
 import { P, match } from "ts-pattern"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
 import { cameraApiClient } from "@api/camera-api"
 import { IsLoadingMonitorAtom } from "@atoms/control/control-atom"
+import csn from "classnames"
+import { FC, useEffect, useState } from "react"
+import { Button, Modal, Spin, message } from "antd"
+import { CloseCircleFilled } from "@ant-design/icons"
+import { useDeviceStatusR } from "src/signalr/device-status-hook"
 
 export const Inspect: FC<{
   protocolId: string
@@ -139,6 +141,26 @@ export const Inspect: FC<{
       ),
     ),
   )
+  const [open, setOpen] = useState(false)
+  const status$ = useDeviceStatusR()
+
+  useEffect(() => {
+    const s = status$.subscribe({
+      next(v) {
+        match(v.Machine?.MachineState)
+          .with("emergency_stop", () => {
+            setOpen(true)
+          })
+          .otherwise(() => {
+            if (open) setOpen(false)
+          })
+      },
+    })
+
+    return () => {
+      s.unsubscribe()
+    }
+  }, [status$])
 
   useEffect(() => {
     return () => {
@@ -190,6 +212,24 @@ export const Inspect: FC<{
           </div>
         </div>
       </div>
+      <Modal
+        title=""
+        width={560}
+        className={csn(style.modal)}
+        open={open}
+        centered
+        closeIcon={false}
+        cancelText={null}
+        footer={null}
+      >
+        <div className={csn(style.modalBox, "flex a-center column")}>
+          <CloseCircleFilled className={style.icon} />
+          <div className={style.title}>紧急停止</div>
+          <div className={style.desc}>
+            您已触发紧急停止操作，请确认机械和人员安全
+          </div>
+        </div>
+      </Modal>
     </Spin>
   )
 }

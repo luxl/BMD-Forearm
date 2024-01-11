@@ -160,6 +160,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
   }, [studyId, selectedScanId])
 
   useEffect(() => {
+    if (!patientId) return
     const getStudyList = async () => {
       const data = doFilter(studyItemSchema)
         .Where((study, $) =>

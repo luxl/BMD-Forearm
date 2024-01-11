@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Net;
 using BMD.DeviceControl;
 using BMDControlClient;
 using DataModel;
@@ -11,6 +13,8 @@ namespace BMD.Scan.Controller;
 [Route("/api/scan")]
 public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqCreator scanReqCreator, FullBodyDeviceControl deviceControl) : ControllerBase
 {
+    private readonly ConcurrentDictionary<Guid, ScanType> _scanTypes = new();
+    
     [HttpPost("{scanId:guid}/auto-position/start")]
     public async Task StartAutoPosition(Guid scanId)
     {
@@ -19,13 +23,16 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
     }
 
     [HttpPost("{scanId:guid}/start")]
-    public async Task StartScan(Guid scanId, CancellationToken cancellationToken)
+    public async Task<IActionResult> StartScan(Guid scanId, CancellationToken cancellationToken)
     {
         var scan = await db.Scan.Scans.FindAsync(scanId, cancellationToken);
         if (scan is null)
         {
             throw new Exception($"Scan not found for id: {scanId}");
         }
+        // clear cache if we start a new scan
+        _scanTypes.Clear();
+        scanReqCreator.Clear();
 
         ScanSchema.ScanMode mode;
         try
@@ -40,8 +47,17 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
 
         var status = await deviceControl.GetDeviceStatus(cancellationToken);
         var startPos = new Position(status.Arm.TablePosition, status.Table.TablePosition);
-        var rowScanPositions = scanReqCreator.GenerateRowScanPositions(startPos, scanId, scanType, scan.ScanLengthMm,
+        IList<RowScanPosition> rowScanPositions;
+        try
+        {
+            rowScanPositions = scanReqCreator.GenerateRowScanPositions(startPos, scanId, scanType, scan.ScanLengthMm,
             scan.ScanWidthMm, mode.ScanSpeedMmPerSec, 50);
+        }
+        catch (Exception e)
+        {
+            return BadRequest(e.Message);
+        }
+
 
         var scanReq = new StartScanReq
         {
@@ -62,6 +78,7 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
         // the 'reconId' can also be used as the actual recon id if necessary
         var reconId = Guid.NewGuid();
         await scanControlService.StartScan(scanId, reconId, scanReq, cancellationToken);
+        return Ok();
     }
 
     int GetDetectorSumTimeByScanType(string scanType)
@@ -124,7 +141,14 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
     [HttpPost("{scanId:guid}/start-pos/delta")]
     public async Task UpdateStartPositionByDelta(Guid scanId, PositionDelta delta)
     {
-        scanReqCreator.UpdateStartPositionByDelta(scanId, delta.DeltaX, delta.DeltaY);
+        if (!_scanTypes.ContainsKey(scanId))
+        {
+            var s = await db.Scan.Scans.Where(v => v.Id == scanId).SingleAsync();
+            _scanTypes.TryAdd(scanId, Enum.Parse<ScanType>(s.ScanType));
+        }
+
+        var scanType = _scanTypes[scanId];
+        scanReqCreator.UpdateStartPositionByDelta(scanType, scanId, delta.DeltaX, delta.DeltaY);
     }
 
     [HttpDelete("{scanId:guid}/start-pos")]

@@ -45,6 +45,9 @@ public class ScanControlService : IScanFlow
         {
             _scanState.OnNext(s);
             _logger.LogInformation("current scan state is {ScanState}", s);
+        }, e =>
+        {
+            _logger.LogError("ScanStateStream error which should never happen: {}", e);
         });
         _TableMovingStateStream().Subscribe(s => _tableMovingState.OnNext(s));
     }
@@ -122,7 +125,7 @@ public class ScanControlService : IScanFlow
             
             // real position
             "OrthostaticSpine" or "LateralSpine" => (300, 1220),
-            "FullBody" or "SmallAnimal" or "Kid" => (300, 1950),
+            "FullBody" or "SmallAnimal" or "Kid" => (325, 1900),
             "LeftFemur" => (225, 950),
             "RightFemur" => (425, 950),
             "LeftForearm" => (125, 1075),
@@ -175,6 +178,7 @@ public class ScanControlService : IScanFlow
 
     public async Task StartScan(Guid scanId, Guid reconId, StartScanReq scanParams, CancellationToken token)
     {
+        _logger.LogInformation("get start scan request, scan-id: {}, recon-id: {}", scanId, reconId);
         var x = await GetCurrentState();
         if (x.IsBusy())
         {
@@ -188,6 +192,7 @@ public class ScanControlService : IScanFlow
         using var scope = _serviceProvider.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
         await UpsertScanProcess(db, scanId, tablePosition ?? 0.0, token);
+        _logger.LogInformation("upsert scan process into db succeed");
 
         _startScanEvents.OnNext(((scanId, reconId), scanParams));
     }
@@ -303,6 +308,7 @@ public class ScanControlService : IScanFlow
         var start =
             _startScanEvents.Select(s =>
             {
+                Console.WriteLine("111");
                 var ((scanId, reconId), scanReq) = s;
                 var s1 =
                     Observable
@@ -407,14 +413,17 @@ public class ScanControlService : IScanFlow
                 var stop = s1
                     .Where(state => state.IsBusy())
                     .Select(state => _stopEvents.Select(_ => Observable.FromAsync(async () =>
-                        {
-                            var resp = await _deviceControl.CancelScan(new CancelScanReq());
-                            return resp.IsSucceed() switch
                             {
-                                true => new WaitingMachineStopState { ScanId = state.ScanId, ReconId = state.ReconId },
-                                _ => state
-                            };
-                        })).Switch()
+                                var resp = await _deviceControl.CancelScan(new CancelScanReq());
+                                return resp.IsSucceed() switch
+                                {
+                                    true => new WaitingMachineStopState
+                                        { ScanId = state.ScanId, ReconId = state.ReconId },
+                                    _ => state
+                                };
+                            })
+                        )
+                        .Switch()
                     )
                     .Switch();
 
@@ -452,7 +461,16 @@ public class ScanControlService : IScanFlow
 
                         return Observable.FromAsync(async () =>
                         {
-                            await _deviceControl.CancelScan(new CancelScanReq());
+                            try
+                            {
+                                await _deviceControl.CancelScan(new CancelScanReq());
+                            }
+                            catch (Exception exception)
+                            {
+                                _logger.LogError(
+                                    "Exception happened in ScanStream:{}, try to cancel scan, but another exception happened: {}",
+                                    e.Message, exception.Message);
+                            }
                             return new ScanFailedState
                             {
                                 ReconId = reconId,
@@ -467,7 +485,7 @@ public class ScanControlService : IScanFlow
         var x =
             start
                 .Switch();
-        return x.StartWith(new WaitingLocatingState());
+        return x.StartWith(new WaitingLocatingState()).Retry();
     }
 
     public IObservable<BmdScanState> ScanStateStream()

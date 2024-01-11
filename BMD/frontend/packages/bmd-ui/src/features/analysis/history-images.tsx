@@ -63,7 +63,6 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
     HistorySelectedStudyScanIdAtom,
   ) //选中历史studyId中选中类型的scanId
   const [selectedStudyScanImageId, setSelectedStudyScanImageId] = useState("") //选中历史studyId中选中类型的iamgeId
-
   const CurrentRoiAtom = useMemo(
     () =>
       atom(
@@ -93,7 +92,6 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
       ),
     [selectedStudyScanId],
   )
-
   const CurrentMaskAtom = useMemo(
     () =>
       atom(
@@ -110,7 +108,6 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
       ),
     [selectedStudyScanId],
   )
-
   const [currentRoi, setCurrentRoi] = useAtom(CurrentRoiAtom)
   const [currentMask, setCurrentMask] = useAtom(CurrentMaskAtom)
 
@@ -248,6 +245,7 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
   }, [studyId])
 
   useEffect(() => {
+    if (!patientId) return
     const getStudyList = async () => {
       const data = doFilter(studyItemSchema)
         .Where((p, $) =>
@@ -456,7 +454,6 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
       },
     },
   ]
-
   return (
     <div className={style.main}>
       <div
