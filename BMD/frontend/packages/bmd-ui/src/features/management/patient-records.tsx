@@ -481,13 +481,11 @@ export const PatientRecords: FC<{}> = () => {
                         const studyId = selectedPatientIds?.study_id
                         if (!studyId) return
                         const path = "/api/Dicom/study/" + studyId
-                        // window.location.href = path
                         fetch(path)
                           .then((data) => {
                             return data.blob()
                           })
                           .then(async (b) => {
-                            console.log(b)
                             const fileHandles = await window.showSaveFilePicker(
                               {
                                 suggestedName:
