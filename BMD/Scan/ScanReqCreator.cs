@@ -94,7 +94,12 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl, ILogger<ScanReq
     public void UpdateStartPositionByDelta(ScanType scanType, Guid scanId, double deltaX, double deltaY)
     {
         var prePos = _scanStartPositions[scanId];
-        _scanStartPositions[scanId] = new Position(X: prePos.X + deltaX, Y: prePos.Y + deltaY);
+        var (newX, newY) = scanType switch
+        {
+            ScanType.RightHand or ScanType.RightForearm => (deltaX, deltaY),
+            _ => (-deltaX, -deltaY)
+        };
+        _scanStartPositions[scanId] = new Position(X: prePos.X + newX, Y: prePos.Y + newY);
     }
 
     public void RemoveStartPosByScanId(Guid scanId)
