@@ -6,7 +6,7 @@ import {
 import { cameraApiClient } from "@api/camera-api.ts"
 import { scanApiClient } from "@api/scan-api"
 import { scanFlowApiClient } from "@api/scan-flow"
-import { IsLoadingMonitorAtom } from "@atoms/control/control-atom.ts"
+import { IsLoadingMonitorAtom } from "@atoms/control/qa-atom.ts"
 import {
   BedArmMovingStatusAtom,
   CurrentScanIdAtom,

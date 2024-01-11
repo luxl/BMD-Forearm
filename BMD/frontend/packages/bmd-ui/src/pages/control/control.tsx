@@ -1,5 +1,5 @@
 import { TeamOutlined } from "@ant-design/icons"
-import { ControlStatus, ControlStatusAtom } from "@atoms/control/control-atom"
+import { QaStatus, QaStatusAtom } from "@atoms/control/qa-atom"
 import { Acquisition } from "@features/control/acquisition"
 import { getItem } from "@pages/system/system"
 import style from "@styles/pages/control/control.module.scss"
@@ -9,7 +9,7 @@ import { useAtom } from "jotai"
 import { FC, useState } from "react"
 
 export const Control: FC<{}> = () => {
-  const [selectedKeys, setSelectedKeys] = useAtom(ControlStatusAtom)
+  const [selectedKeys, setSelectedKeys] = useAtom(QaStatusAtom)
 
   return (
     <div className={csn(style.main, "flex a-center")}>
@@ -17,7 +17,7 @@ export const Control: FC<{}> = () => {
         <Menu
           className={style.menu}
           onClick={(e) => {
-            setSelectedKeys(e.key as ControlStatus)
+            setSelectedKeys(e.key as QaStatus)
           }}
           defaultOpenKeys={["allegation"]}
           selectedKeys={[selectedKeys]}

@@ -3,7 +3,7 @@ import { FC } from "react"
 import style from "@styles/features/control/acquisition.module.scss"
 import { CheckCircleFilled } from "@ant-design/icons"
 import csn from "classnames"
-import { AcquisitionStatusAtom } from "@atoms/control/control-atom"
+import { AcquisitionStatusAtom } from "@atoms/control/qa-atom"
 import { useAtomValue } from "jotai"
 
 export const ImageView: FC<{}> = () => {

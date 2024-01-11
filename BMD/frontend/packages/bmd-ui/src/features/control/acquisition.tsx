@@ -6,10 +6,9 @@ import { Monitor } from "./monitor"
 import { ImageView } from "./image"
 import {
   AcquisitionStatusAtom,
-  ControlStatus,
-  ControlStatusAtom,
+  QaStatusAtom,
   IsLoadingMonitorAtom,
-} from "@atoms/control/control-atom"
+} from "@atoms/control/qa-atom"
 import { cameraApiClient } from "@api/camera-api"
 import { useAtom, useAtomValue } from "jotai"
 import { P, match } from "ts-pattern"
@@ -17,7 +16,7 @@ import { ButtonType } from "antd/es/button"
 
 // 图像采集
 export const Acquisition: FC<{}> = ({}) => {
-  const controlStatus = useAtomValue(ControlStatusAtom)
+  const controlStatus = useAtomValue(QaStatusAtom)
   const [acquisitionStatus, setAcquisitionStatus] = useAtom(
     AcquisitionStatusAtom,
   )
@@ -102,7 +101,7 @@ const AcquisitionBtns = () => {
   const [acquisitionStatus, setAcquisitionStatus] = useAtom(
     AcquisitionStatusAtom,
   )
-  const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
+  const [controlStatus, setControlStatus] = useAtom(QaStatusAtom)
   const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
 
   return (
@@ -194,7 +193,7 @@ const MeasurementBtns = () => {
   const [acquisitionStatus, setAcquisitionStatus] = useAtom(
     AcquisitionStatusAtom,
   )
-  const [controlStatus, setControlStatus] = useAtom(ControlStatusAtom)
+  const [controlStatus, setControlStatus] = useAtom(QaStatusAtom)
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
