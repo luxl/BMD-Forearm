@@ -1,0 +1,55 @@
+@import "../../global/colors.scss";
+.main {
+  padding: 1.6rem 2.4rem 3.2rem;
+  width: 59.5rem;
+  background: white;
+  // position: absolute;
+  // left: 50%;
+  // transform: translateX(-30rem);
+  .hospital {
+    font-size: 1.8rem;
+    line-height: 2.6rem;
+    margin-bottom: 0.4rem;
+    text-align: center;
+  }
+  .report {
+    text-align: center;
+    font-size: 1.4rem;
+    line-height: 2.2rem;
+    margin-bottom: 1rem;
+  }
+  .content {
+    border-top: 2px solid #242424;
+    border-bottom: 2px solid #242424;
+    padding-top: 4px;
+    padding: 0 0.8rem;
+    .group {
+      margin-bottom: 4px;
+      &.groupLine {
+        padding-bottom: 2rem;
+        border-bottom: 1px solid #242424;
+      }
+      .theme {
+        font-size: 1rem;
+        line-height: 1.8rem;
+      }
+      .list {
+        .item {
+          width: calc(100% / 4);
+          font-size: 8px;
+        }
+      }
+      .chart {
+        width: 100%;
+        height: 30rem;
+        background: #f3f3f3;
+        margin-bottom: 1.6rem;
+      }
+      .notes {
+        margin-top: 3.5rem;
+        font-size: 1.2rem;
+        line-height: 2rem;
+      }
+    }
+  }
+}
