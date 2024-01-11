@@ -539,10 +539,16 @@ impl ScanScheduler {
                         self.event_broadcast_tx.tube_fatal_error_event().map(|e| ());
                     let emergency_stop_stream =
                         self.event_broadcast_tx.emergency_stop_event().map(|e| ());
+                    let x_motor_fault_event =
+                        self.event_broadcast_tx.get_x_fault_event().map(|e| ());
+                    let y_motor_fault_event =
+                        self.event_broadcast_tx.get_y_fault_event().map(|e| ());
+                    let motor_fault_stream = x_motor_fault_event.merge(y_motor_fault_event);
                     let mut error_stream = tube_runtime_error
                         .merge(tube_fatal_stream)
                         .merge(tube_disconnected_stream)
-                        .merge(emergency_stop_stream);
+                        .merge(emergency_stop_stream)
+                        .merge(motor_fault_stream);
                     let scan_id_clone = scan_id.clone();
                     let upper_cmd_tx2 = self.upper_cmd_tx.clone();
                     let buff = self.data_buff.clone();
@@ -726,10 +732,10 @@ impl ScanScheduler {
                     700
                 );
                 let bin_values = vec![
-                    detector::SetBinValue { value: 170, id: 0 },
-                    detector::SetBinValue { value: 250, id: 1 },
-                    detector::SetBinValue { value: 300, id: 2 },
-                    detector::SetBinValue { value: 550, id: 3 },
+                    detector::SetBinValue { value: 205, id: 0 },
+                    detector::SetBinValue { value: 350, id: 1 },
+                    detector::SetBinValue { value: 420, id: 2 },
+                    detector::SetBinValue { value: 580, id: 3 },
                     detector::SetBinValue { value: 0, id: 4 },
                 ];
                 let r = upper_cmd_tx
@@ -1104,7 +1110,7 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
     ) -> Result<(), RpConnError> {
         let mut reached_stream = event.get_x_position_reached_event();
         let mut unreachable_stream = event.get_x_position_unreachable_event();
-        let mut torque_too_high = event.get_x_torque_too_high_event();
+        // let mut torque_too_high = event.get_x_torque_too_high_event();
         let mut disconnect = event.get_x_disconnect_event();
         let mut fault = event.get_x_fault_event();
 
@@ -1117,9 +1123,9 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
             _ = unreachable_stream.next() => {
                 Err(RpConnError{code: -1, msg: "x position unreachable".to_string()})
             },
-            _ = torque_too_high.next() => {
-                Err(RpConnError{code: -1, msg: "x torque too high".to_string()})
-            },
+            // _ = torque_too_high.next() => {
+            //     Err(RpConnError{code: -1, msg: "x torque too high".to_string()})
+            // },
             _ = disconnect.next() => {
                 Err(RpConnError{code: -1, msg: "x disconnected".to_string()})
             },
@@ -1137,7 +1143,7 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
     ) -> Result<(), RpConnError> {
         let mut reached_stream = event.get_y_position_reached_event();
         let mut unreachable_stream = event.get_y_position_unreachable_event();
-        let mut torque_too_high = event.get_y_torque_too_high_event();
+        // let mut torque_too_high = event.get_y_torque_too_high_event();
         let mut disconnect = event.get_y_disconnect_event();
         let mut fault = event.get_y_fault_event();
 
@@ -1151,9 +1157,9 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
             _ = unreachable_stream.next() => {
                 Err(RpConnError{code: -1, msg: "y position unreachable".to_string()})
             },
-            _ = torque_too_high.next() => {
-                Err(RpConnError{code: -1, msg: "y torque too high".to_string()})
-            },
+            // _ = torque_too_high.next() => {
+            //     Err(RpConnError{code: -1, msg: "y torque too high".to_string()})
+            // },
             _ = disconnect.next() => {
                 Err(RpConnError{code: -1, msg: "y disconnected".to_string()})
             },
@@ -1171,7 +1177,7 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
     ) -> Result<(), RpConnError> {
         let mut reached_stream = event.get_x_stable_speed_move_done_event();
         let mut unreachable_stream = event.get_x_position_unreachable_event();
-        let mut torque_too_high = event.get_x_torque_too_high_event();
+        // let mut torque_too_high = event.get_x_torque_too_high_event();
         let mut disconnect = event.get_x_disconnect_event();
         let mut fault = event.get_x_fault_event();
 
@@ -1196,9 +1202,9 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
             _ = unreachable_stream.next() => {
                 Err(RpConnError{code: -1, msg: "x position unreachable".to_string()})
             },
-            _ = torque_too_high.next() => {
-                Err(RpConnError{code: -1, msg: "x torque too high".to_string()})
-            },
+            // _ = torque_too_high.next() => {
+            //     Err(RpConnError{code: -1, msg: "x torque too high".to_string()})
+            // },
             _ = disconnect.next() => {
                 Err(RpConnError{code: -1, msg: "x disconnected".to_string()})
             },
@@ -1216,7 +1222,7 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
     ) -> Result<(), RpConnError> {
         let mut reached_stream = event.get_y_stable_speed_move_done_event();
         let mut unreachable_stream = event.get_y_position_unreachable_event();
-        let mut torque_too_high = event.get_y_torque_too_high_event();
+        // let mut torque_too_high = event.get_y_torque_too_high_event();
         let mut disconnect = event.get_y_disconnect_event();
         let mut fault = event.get_y_fault_event();
 
@@ -1239,9 +1245,9 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
             _ = unreachable_stream.next() => {
                 Err(RpConnError{code: -1, msg: "y position unreachable".to_string()})
             },
-            _ = torque_too_high.next() => {
-                Err(RpConnError{code: -1, msg: "y torque too high".to_string()})
-            },
+            // _ = torque_too_high.next() => {
+            //     Err(RpConnError{code: -1, msg: "y torque too high".to_string()})
+            // },
             _ = disconnect.next() => {
                 Err(RpConnError{code: -1, msg: "y disconnected".to_string()})
             },

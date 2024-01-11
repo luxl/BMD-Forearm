@@ -183,19 +183,19 @@ impl MotorEvents for broadcast::Sender<HwResp> {
         Box::pin(ReceiverStream::new(rx))
     }
 
-    fn get_x_torque_too_high_event(
-        &self,
-    ) -> Pin<Box<dyn Stream<Item = motor::EventXTorqueTooHigh> + Send + 'static>> {
-        let rx = map_event::<motor::EventXTorqueTooHigh>(self);
-        Box::pin(ReceiverStream::new(rx))
-    }
-
-    fn get_y_torque_too_high_event(
-        &self,
-    ) -> Pin<Box<dyn Stream<Item = motor::EventYTorqueTooHigh> + Send + 'static>> {
-        let rx = map_event::<motor::EventYTorqueTooHigh>(self);
-        Box::pin(ReceiverStream::new(rx))
-    }
+    // fn get_x_torque_too_high_event(
+    //     &self,
+    // ) -> Pin<Box<dyn Stream<Item = motor::EventXTorqueTooHigh> + Send + 'static>> {
+    //     let rx = map_event::<motor::EventXTorqueTooHigh>(self);
+    //     Box::pin(ReceiverStream::new(rx))
+    // }
+    //
+    // fn get_y_torque_too_high_event(
+    //     &self,
+    // ) -> Pin<Box<dyn Stream<Item = motor::EventYTorqueTooHigh> + Send + 'static>> {
+    //     let rx = map_event::<motor::EventYTorqueTooHigh>(self);
+    //     Box::pin(ReceiverStream::new(rx))
+    // }
 
     fn get_x_reset_done_event(
         &self,

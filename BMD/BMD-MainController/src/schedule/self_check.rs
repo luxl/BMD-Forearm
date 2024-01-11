@@ -243,11 +243,10 @@ impl SelfCheck {
         // check state
         let state = cmd_tx.get_motor_state(direction).await?;
         log::info!("\tmotor state: {:?}", state);
-        let is_ok = matches!(state.state, motor::ConnectionState::Connected);
-        if !is_ok {
+        if !state.state.is_ok() {
             return Err(RpConnError {
                 code: -401,
-                msg: "motor state is not connected".to_string(),
+                msg: format!("{} motor is not ok, state is {}", direction, state.state),
             });
         }
 

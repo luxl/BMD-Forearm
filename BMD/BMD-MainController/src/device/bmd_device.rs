@@ -1,5 +1,7 @@
 use crate::hw_comm::bmd_frames::detector::{DetectorParam, DetectorState, Pong, SetEnabledBins};
-use crate::hw_comm::bmd_frames::motor::{ConnectionState, Direction, EventXPositionReached, MotorState, StableSpeedParam};
+use crate::hw_comm::bmd_frames::motor::{
+    ConnectionState, Direction, EventXPositionReached, MotorState, StableSpeedParam,
+};
 use crate::hw_comm::bmd_frames::power::PowerState;
 use crate::hw_comm::bmd_frames::tube::{TubeParam, TubeState};
 use crate::hw_comm::bmd_frames::{
@@ -407,8 +409,8 @@ impl MotorRawInstructions for mpsc::Sender<UpperCmdMsg> {
 
     async fn get_motor_pos_speed(&self, direction: Direction) -> Result<(f64, f64), RpConnError> {
         let state = self.get_motor_state(direction).await;
-        state.and_then(|e| match e.state {
-            ConnectionState::Connected => Ok((e.current_pos, e.current_speed)),
+        state.and_then(|e| match e.state.is_ok() {
+            true => Ok((e.current_pos, e.current_speed)),
             _ => Err(RpConnError {
                 code: -1,
                 msg: "unable get state, motor is fault or not connected".to_string(),
@@ -429,7 +431,12 @@ impl MotorRawInstructions for mpsc::Sender<UpperCmdMsg> {
             .await
     }
 
-    async fn set_motor_speed(&self, speed: f64, direction: Direction, stable_speed_param: Option<StableSpeedParam>) -> Result<(), RpConnError> {
+    async fn set_motor_speed(
+        &self,
+        speed: f64,
+        direction: Direction,
+        stable_speed_param: Option<StableSpeedParam>,
+    ) -> Result<(), RpConnError> {
         let cmd = motor::SetSpeed {
             direction,
             speed,
