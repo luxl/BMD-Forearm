@@ -481,8 +481,32 @@ export const PatientRecords: FC<{}> = () => {
                         const studyId = selectedPatientIds?.study_id
                         if (!studyId) return
                         const path = "/api/Dicom/study/" + studyId
-                        window.location.href = path
-                        message.success("导出成功")
+                        // window.location.href = path
+                        fetch(path)
+                          .then((data) => {
+                            return data.blob()
+                          })
+                          .then(async (b) => {
+                            console.log(b)
+                            const fileHandles = await window.showSaveFilePicker(
+                              {
+                                suggestedName:
+                                  "study-dicom-" + studyId + ".zip",
+                                types: [
+                                  {
+                                    description: "study dicom file",
+                                    accept: {
+                                      "application/zip": [".zip"],
+                                    },
+                                  },
+                                ],
+                                excludeAcceptAllOption: true,
+                              },
+                            )
+                            const writable = await fileHandles.createWritable()
+                            await writable.write(b)
+                            await writable.close()
+                          })
                       })
                       .otherwise(() => {
                         const path = v.url + "/" + selectedPatientIds?.study_id
