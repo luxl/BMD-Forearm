@@ -235,7 +235,7 @@ export const StatusWatcher: FC = () => {
                 className={"footer-popover flex j-center"}
                 style={{ width: 80 }}
               >
-                {isMovement ? "运动中" : "禁止"}
+                {isMovement ? "运动中" : "静止"}
               </div>
             </div>
           }
