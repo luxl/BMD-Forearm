@@ -16,12 +16,16 @@ import { QaResultStatus } from "@schema/control/control-result-schema"
 import style from "@styles/pages/control/control.module.scss"
 import { Button, Modal, Progress } from "antd"
 import csn from "classnames"
+import html2canvas from "html2canvas"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import { FC, useEffect, useMemo, useState } from "react"
+import jsPDF from "jspdf"
+import { FC, useCallback, useEffect, useMemo, useState } from "react"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 
-export const ControlProcess: FC<{}> = () => {
+export const ControlProcess: FC<{ element: HTMLDivElement | null }> = ({
+  element,
+}) => {
   const [qaStatus, setQaStatus] = useAtom(QaStatusAtom)
   const [location, setLocation] = useLocation()
   const [open, setOpen] = useState(false)
@@ -45,7 +49,24 @@ export const ControlProcess: FC<{}> = () => {
   const onEnd = () => {
     setOpen(true)
   }
+
+  const createPdf = () => {
+    let pdf = new jsPDF("p", "pt", "a4")
+    if (element) {
+      html2canvas(element, {
+        width: element.scrollWidth,
+        height: element.scrollHeight,
+        useCORS: true,
+      }).then((x) => {
+        x.toBlob((b) => {
+          console.log(b)
+        }, "image/jpeg")
+      })
+    }
+  }
+
   const onFinish = () => {
+    createPdf()
     setQaStatus("finished")
     setCurrentType("")
     reset()
