@@ -23,19 +23,9 @@ namespace DataModel
 		public partial class DataContext
 		{
 			private readonly IDataContext _dataContext;
-
-			public ITable<Calibration>           Calibrations           => _dataContext.GetTable<Calibration>();
-			public ITable<DetectorTest>          DetectorTests          => _dataContext.GetTable<DetectorTest>();
-			/// <summary>
-			/// initial test data
-			/// </summary>
-			public ITable<InitialTest>           InitialTests           => _dataContext.GetTable<InitialTest>();
-			public ITable<MechanicTest>          MechanicTests          => _dataContext.GetTable<MechanicTest>();
-			public ITable<Model>                 Models                 => _dataContext.GetTable<Model>();
 			public ITable<QualityAssurance>      QualityAssurances      => _dataContext.GetTable<QualityAssurance>();
 			public ITable<Report>                Reports                => _dataContext.GetTable<Report>();
 			public ITable<Result>                Results                => _dataContext.GetTable<Result>();
-			public ITable<WaterModelMeasurement> WaterModelMeasurements => _dataContext.GetTable<WaterModelMeasurement>();
 
 			public DataContext(IDataContext dataContext)
 			{
@@ -43,116 +33,33 @@ namespace DataModel
 			}
 		}
 
-		[Table("calibration", Schema = "quality_assurance")]
-		public class Calibration
-		{
-			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-		}
-
-		[Table("detector_test", Schema = "quality_assurance")]
-		public class DetectorTest
-		{
-			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-		}
-
-		/// <summary>
-		/// initial test data
-		/// </summary>
-		[Table("initial_test", Schema = "quality_assurance")]
-		public class InitialTest
-		{
-			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-		}
-
-		[Table("mechanic_test", Schema = "quality_assurance")]
-		public class MechanicTest
-		{
-			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-		}
-
-		[Table("model", Schema = "quality_assurance")]
-		public class Model
-		{
-			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-		}
-
 		[Table("quality_assurance", Schema = "quality_assurance")]
 		public class QualityAssurance
 		{
 			[Column("id"   , IsPrimaryKey = true )] public required Guid   Id    { get; set; } // uuid
 			[Column("state", CanBeNull    = false)] public required string State { get; set; } = null!; // text
-		}
+            [Column("start_date", CanBeNull = false)] public required DateTimeOffset StartDate { get; set; }
 
-		[Table("report", Schema = "quality_assurance")]
+        }
+
+        [Table("report", Schema = "quality_assurance")]
 		public class Report
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-		}
+            [Column("path", CanBeNull = false)] public required string Path { get; set; }
+        }
 
-		[Table("result", Schema = "quality_assurance")]
+        [Table("result", Schema = "quality_assurance")]
 		public class Result
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-		}
+            [Column("end_date", CanBeNull = false)] public required DateTimeOffset EndDate { get; set; }
+            [Column("result", CanBeNull = false)] public required string Result_ { get; set; }
 
-		[Table("water_model_measurement", Schema = "quality_assurance")]
-		public class WaterModelMeasurement
-		{
-			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
-		}
+        }
 
-		#region Table Extensions
-		public static Calibration? Find(this ITable<Calibration> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
-
-		public static Task<Calibration?> FindAsync(this ITable<Calibration> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
-
-		public static DetectorTest? Find(this ITable<DetectorTest> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
-
-		public static Task<DetectorTest?> FindAsync(this ITable<DetectorTest> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
-
-		public static InitialTest? Find(this ITable<InitialTest> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
-
-		public static Task<InitialTest?> FindAsync(this ITable<InitialTest> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
-
-		public static MechanicTest? Find(this ITable<MechanicTest> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
-
-		public static Task<MechanicTest?> FindAsync(this ITable<MechanicTest> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
-
-		public static Model? Find(this ITable<Model> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
-
-		public static Task<Model?> FindAsync(this ITable<Model> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
-
-		public static QualityAssurance? Find(this ITable<QualityAssurance> table, Guid id)
+        #region Table Extensions
+        public static QualityAssurance? Find(this ITable<QualityAssurance> table, Guid id)
 		{
 			return table.FirstOrDefault(e => e.Id == id);
 		}
@@ -178,16 +85,6 @@ namespace DataModel
 		}
 
 		public static Task<Result?> FindAsync(this ITable<Result> table, Guid id, CancellationToken cancellationToken = default)
-		{
-			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-		}
-
-		public static WaterModelMeasurement? Find(this ITable<WaterModelMeasurement> table, Guid id)
-		{
-			return table.FirstOrDefault(e => e.Id == id);
-		}
-
-		public static Task<WaterModelMeasurement?> FindAsync(this ITable<WaterModelMeasurement> table, Guid id, CancellationToken cancellationToken = default)
 		{
 			return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
 		}
