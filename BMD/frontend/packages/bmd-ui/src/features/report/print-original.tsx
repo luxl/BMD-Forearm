@@ -623,14 +623,17 @@ const AllReport: FC<{ params: { remarks: string; signature: string } }> = ({
                 <div className={csn(style.itemLeft, "flex a-center")}>
                   <div className={csn(style.img)}>
                     {v && v.result ? (
-                      <img
-                        alt="暂无图片"
-                        src={
-                          "/api/ImageFormatTransform/scan/" +
-                          v.id +
-                          "/high-energy/png"
-                        }
-                      />
+                      <div className={style.imgBox}>
+                        <img
+                          alt="暂无图片"
+                          src={
+                            "/api/ImageFormatTransform/scan/" +
+                            v.id +
+                            "/high-energy/png"
+                          }
+                        />
+                        <div className={style.tips}>影像不用于诊断</div>
+                      </div>
                     ) : (
                       ""
                     )}
@@ -696,14 +699,17 @@ const NotChartReport: FC<{
                     style={{ width: "100%", height: "100%" }}
                   >
                     {v && v.result ? (
-                      <img
-                        alt="暂无图片"
-                        src={
-                          "/api/ImageFormatTransform/scan/" +
-                          v.id +
-                          "/high-energy/png"
-                        }
-                      />
+                      <div className={style.imgBox}>
+                        <img
+                          alt="暂无图片"
+                          src={
+                            "/api/ImageFormatTransform/scan/" +
+                            v.id +
+                            "/high-energy/png"
+                          }
+                        />
+                        <div className={style.tips}>影像不用于诊断</div>
+                      </div>
                     ) : (
                       ""
                     )}
@@ -743,14 +749,17 @@ const FullReport: FC<{ params: { remarks: string; signature: string } }> = ({
                 <div className={csn(style.itemLeft, "flex a-center")}>
                   <div className={style.img}>
                     {v && v.result ? (
-                      <img
-                        alt="暂无图片"
-                        src={
-                          "/api/ImageFormatTransform/scan/" +
-                          v.id +
-                          "/high-energy/png"
-                        }
-                      />
+                      <div className={style.imgBox}>
+                        <img
+                          alt="暂无图片"
+                          src={
+                            "/api/ImageFormatTransform/scan/" +
+                            v.id +
+                            "/high-energy/png"
+                          }
+                        />
+                        <div className={style.tips}>影像不用于诊断</div>
+                      </div>
                     ) : (
                       ""
                     )}

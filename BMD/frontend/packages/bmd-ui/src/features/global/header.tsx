@@ -1,4 +1,3 @@
-import { maintenanceApiClient } from "@api/maintenance-api"
 import { operatorApiClient } from "@api/operator-api"
 import { userApiClient } from "@api/user-api"
 import UserIcon from "@assets/icons/global/user.svg"
@@ -16,6 +15,8 @@ import { useAtom, useSetAtom } from "jotai/react"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import { useLocation } from "wouter"
+import { maintenanceApiClient } from "@api/maintenance-api"
+import { PatientRegistration } from "@features/management/patient-registration"
 
 export const Header: FC<{}> = () => {
   const [location, setLocation] = useLocation()
@@ -172,6 +173,13 @@ export const Header: FC<{}> = () => {
         </div>
       </div>
       <div className={csn(style.right, "flex a-center")}>
+        {location.search("/inspect/patient/") > -1 ? (
+          <div className={style.patientAdd}>
+            <PatientRegistration position={"inspect"} />
+          </div>
+        ) : (
+          ""
+        )}
         <div
           className={style.help}
           onClick={() => {

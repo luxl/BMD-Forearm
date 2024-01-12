@@ -63,7 +63,9 @@ const defaultPatientItem: PatientStudyItem = {
   },
   studies: null,
 }
-export const PatientRegistration: FC<{}> = () => {
+export const PatientRegistration: FC<{ position?: "inspect" }> = ({
+  position,
+}) => {
   const [open, setOpen] = useState(false)
   const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([])
   const [indeterminate, setIndeterminate] = useState(false) //半选
@@ -146,7 +148,7 @@ export const PatientRegistration: FC<{}> = () => {
   return (
     <div className={style.main}>
       <Button
-        className={style.btn}
+        className={csn(style.btn, position ? "add-patient-btn" : "")}
         type="primary"
         size="large"
         onClick={() => {
@@ -173,10 +175,12 @@ export const PatientRegistration: FC<{}> = () => {
         患者登记
       </Button>
       <Modal
-        width={"96rem"}
+        className={position ? "add-patient-modal" : ""}
+        width={position ? "calc(100vw - 118.5rem)" : "96rem"}
         title={"患者登记"}
         open={open}
-        centered
+        centered={position ? false : true}
+        mask={position ? false : true}
         onOk={handleOk}
         onCancel={handleCancel}
         maskClosable={false}
