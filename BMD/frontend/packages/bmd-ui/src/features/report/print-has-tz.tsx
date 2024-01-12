@@ -152,14 +152,17 @@ export const PrintHasTZ: FC<{
                   <div
                     className={csn(style.img, template?.images ? "" : "hidden")}
                   >
-                    <img
-                      alt="暂无图片"
-                      src={
-                        "/api/ImageFormatTransform/scan/" +
-                        v.id +
-                        "/high-energy/png"
-                      }
-                    />
+                    <>
+                      <img
+                        alt="暂无图片"
+                        src={
+                          "/api/ImageFormatTransform/scan/" +
+                          v.id +
+                          "/high-energy/png"
+                        }
+                      />
+                      <div className={style.tips}>影像不用于诊断</div>
+                    </>
                   </div>
                   <div
                     className={csn(

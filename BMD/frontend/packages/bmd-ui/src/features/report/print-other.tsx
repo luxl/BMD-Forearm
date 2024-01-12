@@ -634,14 +634,17 @@ const AllReport: FC<{
             <div className={csn(style.itemLeft, "flex a-center")}>
               <div className={csn(style.img, template?.images ? "" : "hidden")}>
                 {projectItem.result ? (
-                  <img
-                    alt="暂无图片"
-                    src={
-                      "/api/ImageFormatTransform/scan/" +
-                      projectItem.id +
-                      "/high-energy/png"
-                    }
-                  />
+                  <>
+                    <img
+                      alt="暂无图片"
+                      src={
+                        "/api/ImageFormatTransform/scan/" +
+                        projectItem.id +
+                        "/high-energy/png"
+                      }
+                    />
+                    <div className={style.tips}>影像不用于诊断</div>
+                  </>
                 ) : (
                   ""
                 )}
