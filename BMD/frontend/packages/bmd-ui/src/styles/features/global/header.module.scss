@@ -38,7 +38,7 @@
       height: 3.2rem;
       line-height: 3.2rem;
       padding: 0 1.6rem;
-      margin-right: 2.4rem;
+      margin-right: 1.6rem;
       background: #5e5e5e;
     }
     .user {
@@ -75,5 +75,77 @@
     .ant-dropdown-menu-submenu-title
     .ant-dropdown-menu-submenu-expand-icon {
     line-height: 1.9rem;
+  }
+}
+.patientAdd {
+  position: relative;
+  height: 3.2rem;
+  overflow: hidden;
+  :global {
+    .add-patient-btn {
+      width: 12rem !important;
+      height: 3.2rem;
+      line-height: normal;
+      padding: 0 8px;
+      margin-right: 1.6rem;
+    }
+  }
+}
+:global {
+  .add-patient-modal {
+    margin-right: 0px;
+    top: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.6rem;
+    max-width: 41%;
+    &::before {
+      position: absolute;
+      content: "";
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: calc(100vh - 28.4rem);
+      background-color: rgba(0, 0, 0, 0.6);
+    }
+    .ant-modal-content {
+      position: relative;
+      width: 70rem;
+      top: calc(100vh - 101rem);
+    }
+    .patient-registration .list .item {
+      padding-left: 0;
+    }
+    .patient-registration .list .item .detail .input {
+      width: 20rem;
+    }
+    .patient-registration .list .item.line .input {
+      width: calc(100% - 2rem);
+    }
+    .patient-registration .list .item:nth-child(7) {
+      justify-content: end;
+    }
+    .patient-registration .list .item:nth-child(7) .title {
+      width: 5.5rem !important;
+      justify-content: start;
+    }
+    .patient-registration .risk .riskList {
+      width: 60rem;
+      overflow: hidden;
+    }
+    .patient-registration .risk .riskList .item:nth-child(1) {
+      width: 40rem;
+    }
+
+    .patient-registration .risk .riskList .item:nth-child(5),
+    .patient-registration .risk .riskList .item:nth-child(6),
+    .patient-registration .risk .riskList .item:nth-child(7),
+    .patient-registration .risk .riskList .item:nth-child(8),
+    .patient-registration .risk .riskList .item:nth-child(9) {
+      width: 16rem;
+      position: relative;
+      left: 125px;
+    }
   }
 }

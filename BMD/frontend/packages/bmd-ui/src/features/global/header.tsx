@@ -24,6 +24,7 @@ import {
   IsAdminAtom,
 } from "@atoms/maintenance/maintenance-atom"
 import { maintenanceApiClient } from "@api/maintenance-api"
+import { PatientRegistration } from "@features/management/patient-registration"
 
 export const Header: FC<{}> = () => {
   const [location, setLocation] = useLocation()
@@ -180,6 +181,13 @@ export const Header: FC<{}> = () => {
         </div>
       </div>
       <div className={csn(style.right, "flex a-center")}>
+        {location.search("/inspect/patient/") > -1 ? (
+          <div className={style.patientAdd}>
+            <PatientRegistration position={"inspect"} />
+          </div>
+        ) : (
+          ""
+        )}
         <div
           className={style.help}
           onClick={() => {
