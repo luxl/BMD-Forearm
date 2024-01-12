@@ -6,14 +6,14 @@ import {
   SelectedScanIdAtom,
   UpdateProtocolByScanAtom,
 } from "@atoms/study/protocol-scan-atom"
-import { A, D, F, O, pipe } from "@mobily/ts-belt"
+import { A, ADR, D, F, O, pipe } from "@mobily/ts-belt"
 import { ScanMode } from "@schema/protocol/scan-schema"
 import style from "@styles/features/inspect/checking-params.module.scss"
 import { Input, InputNumber, Select, TimePicker } from "antd"
 import csn from "classnames"
 import { useAtomValue, useSetAtom } from "jotai"
 import { FC, useCallback, useEffect, useMemo, useState } from "react"
-import { match } from "ts-pattern"
+import { match, P } from "ts-pattern"
 import dayjs from "dayjs"
 
 export const ScanParams: FC<{}> = () => {
@@ -64,14 +64,17 @@ export const ScanParams: FC<{}> = () => {
     pipe(
       scan,
       O.match((s) => {
-        const defaultMode = pipe(
+        const defaults = pipe(
           scanModes,
           D.get(selectedScanId),
+          O.flatMap((s) =>
+            s.length > 1 ? s.filter((v) => v.name === "Normal") : s,
+          ),
           O.flatMap(A.head),
         )
         s.scanMode = pipe(
           O.fromNullable(s.scanMode),
-          O.getWithDefault(O.toNullable(defaultMode)),
+          O.getWithDefault(O.toNullable(defaults)),
         )
         updateProtocolByScan({ ...s })
         return s
@@ -103,6 +106,21 @@ export const ScanParams: FC<{}> = () => {
       .otherwise(() => false)
   }, [scanStatus, selectedScanId])
 
+  const scanType = useMemo(
+    () =>
+      pipe(
+        getProtocolDetailFromResult(protocolDetails),
+        O.flatMap((p) =>
+          pipe(
+            p.scans,
+            A.find((s) => s.scan.id === selectedScanId),
+            O.flatMap((s) => s.scan.scanType),
+          ),
+        ),
+      ),
+    [protocolDetails, selectedScanId],
+  )
+
   const modeOptions:
     | {
         label: string
@@ -114,13 +132,26 @@ export const ScanParams: FC<{}> = () => {
       D.get(selectedScanId),
       O.flatMap((s) =>
         s.flatMap((v) => ({
-          label: v.name === "Fat" ? "厚" : v.name === "Thin" ? "薄" : "标准",
+          // 小动物
+          label: match(scanType)
+            .with("SmallAnimal", () => {
+              return match(v.name)
+                .with("Fat", () => "大")
+                .with("Thin", () => "小")
+                .otherwise(() => "中")
+            })
+            .otherwise(() => {
+              return match(v.name)
+                .with("Fat", () => "厚")
+                .with("Thin", () => "薄")
+                .otherwise(() => "标准")
+            }),
           value: v.name || "Normal",
         })),
       ),
       O.toUndefined,
     )
-  }, [scanModes, selectedScanId])
+  }, [scanModes, selectedScanId, scanType])
 
   return (
     <div className={style.main}>
