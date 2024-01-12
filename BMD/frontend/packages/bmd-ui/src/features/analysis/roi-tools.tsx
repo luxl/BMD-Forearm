@@ -237,8 +237,6 @@ export const RoiTools: FC<{
         setCurrentRoi((r) => (r ? { ...r, EditState: "updated" } : r))
 
         setCurrentMaskState("updated")
-
-        submitCallback()
       })
       .catch((err) => {
         message.destroy("analysis")
@@ -251,8 +249,6 @@ export const RoiTools: FC<{
     setCurrentRoi((r) => (r ? { ...r, EditState: "updated" } : r))
 
     setCurrentMaskState("updated")
-
-    submitCallback()
   }, [])
   const analysisFull = (analysisId: string, isUploadMask: boolean) => {
     const submit = AO.make(
@@ -285,7 +281,6 @@ export const RoiTools: FC<{
     )
     return pipe(submit, (o) =>
       o.then(() => {
-        submitCallback()
         return o
       }),
     )
@@ -298,6 +293,8 @@ export const RoiTools: FC<{
       O.map((s) => s.AnalysisId),
       O.getWithDefault(uuid.NIL),
     )
+    submitCallback()
+
     console.log("ananylsis id", analysisId)
     // submit full or param conditionally
     // if only ROI changed, some scan type need recalculate roi and param, while others only need recalculate param
@@ -313,9 +310,7 @@ export const RoiTools: FC<{
         ],
         () => {
           analysisFull(analysisId, false)
-            .then(() => {
-              submitCallback()
-            })
+            .then(() => {})
             .catch((err) => {
               message.destroy("analysis")
               message.error("提交分析失败")
@@ -348,9 +343,7 @@ export const RoiTools: FC<{
         [P._, P._, { EditState: "changed" }],
         () => {
           analysisFull(analysisId, true)
-            .then(() => {
-              submitCallback()
-            })
+            .then(() => {})
             .catch((err) => {
               message.destroy("analysis")
               message.error("提交分析失败")
