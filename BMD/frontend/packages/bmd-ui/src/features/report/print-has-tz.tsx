@@ -152,7 +152,7 @@ export const PrintHasTZ: FC<{
                   <div
                     className={csn(style.img, template?.images ? "" : "hidden")}
                   >
-                    <>
+                    <div className={style.imgBox}>
                       <img
                         alt="暂无图片"
                         src={
@@ -162,7 +162,7 @@ export const PrintHasTZ: FC<{
                         }
                       />
                       <div className={style.tips}>影像不用于诊断</div>
-                    </>
+                    </div>
                   </div>
                   <div
                     className={csn(

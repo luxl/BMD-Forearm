@@ -132,9 +132,8 @@ export const PrintNotTZ: FC<{
               if (!s) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
               return (
                 <div className={csn(style.item)} key={s}>
-                  <>
+                  <div className={style.imgBox}>
                     <img
-                      className={style.img}
                       alt="暂无图片"
                       src={
                         "/api/ImageFormatTransform/scan/" +
@@ -143,7 +142,7 @@ export const PrintNotTZ: FC<{
                       }
                     />
                     <div className={style.tips}>影像不用于诊断</div>
-                  </>
+                  </div>
                 </div>
               )
             })}
