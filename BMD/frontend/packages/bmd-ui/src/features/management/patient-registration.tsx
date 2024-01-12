@@ -148,7 +148,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
   return (
     <div className={style.main}>
       <Button
-        className={csn(style.btn, "add-patient-btn")}
+        className={csn(style.btn, position ? "add-patient-btn" : "")}
         type="primary"
         size="large"
         onClick={() => {
@@ -175,7 +175,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         患者登记
       </Button>
       <Modal
-        className="add-patient-modal"
+        className={position ? "add-patient-modal" : ""}
         width={position ? "calc(100vw - 118.5rem)" : "96rem"}
         title={"患者登记"}
         open={open}
