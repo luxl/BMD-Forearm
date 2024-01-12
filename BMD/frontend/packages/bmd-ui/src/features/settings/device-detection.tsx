@@ -1,10 +1,15 @@
 import { userApiClient } from "@api/user-api"
 import { IsLoginAtom } from "@atoms/user-atom"
-import { message } from "antd"
+import style from "@styles/pages/inspect/inspect.module.scss"
+import { Modal, message } from "antd"
+import csn from "classnames"
 import { useAtom } from "jotai"
-import { FC, Ref, RefObject, useEffect, useState } from "react"
+import { FC, useEffect, useState } from "react"
+import { useDeviceStatusR } from "src/signalr/device-status-hook"
+import { match } from "ts-pattern"
 import { useEventListener, useInterval } from "usehooks-ts"
 import { useLocation } from "wouter"
+import { CloseCircleFilled } from "@ant-design/icons"
 
 export const DeviceDetection: FC<{
   buttonRef: React.RefObject<HTMLDivElement | null>
@@ -14,6 +19,8 @@ export const DeviceDetection: FC<{
   const [count, setCount] = useState(0)
   const [delay, setDelay] = useState<number>(1000)
   const [isPlaying, setPlaying] = useState<boolean>(true)
+  const [open, setOpen] = useState(false)
+  const status$ = useDeviceStatusR()
 
   const MAX_TIME = 1 * 60 * 60
 
@@ -31,6 +38,24 @@ export const DeviceDetection: FC<{
   )
 
   useEffect(() => {
+    const s = status$.subscribe({
+      next(v) {
+        match(v.Machine?.MachineState)
+          .with("emergency_stop", () => {
+            setOpen(true)
+          })
+          .otherwise(() => {
+            setOpen(false)
+          })
+      },
+    })
+
+    return () => {
+      s.unsubscribe()
+    }
+  }, [status$])
+
+  useEffect(() => {
     if (isLogin) {
       setPlaying(true)
     }
@@ -44,6 +69,7 @@ export const DeviceDetection: FC<{
   }
 
   useEventListener("scroll", onCountChange)
+
   // @ts-ignore
   useEventListener("click", () => onCountChange(), buttonRef)
   useEventListener("keydown", onCountChange)
@@ -67,5 +93,26 @@ export const DeviceDetection: FC<{
       console.log(err.message)
     }
   }
-  return <></>
+  return (
+    <>
+      <Modal
+        title=""
+        width={560}
+        className={csn(style.modal)}
+        open={open}
+        centered
+        closeIcon={false}
+        cancelText={null}
+        footer={null}
+      >
+        <div className={csn(style.modalBox, "flex a-center column")}>
+          <CloseCircleFilled className={style.icon} />
+          <div className={style.title}>紧急停止</div>
+          <div className={style.desc}>
+            您已触发紧急停止操作，请确认机械和人员安全
+          </div>
+        </div>
+      </Modal>
+    </>
+  )
 }

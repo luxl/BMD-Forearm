@@ -5,14 +5,11 @@ import { ScanParams } from "@features/inspect/scan-params.tsx"
 import { ScanQueue } from "@features/inspect/scan-queue.tsx"
 import { StudyInformation } from "@features/inspect/study-information.tsx"
 import style from "@styles/pages/inspect/inspect.module.scss"
+import { Spin, message } from "antd"
 import csn from "classnames"
 import { useSetAtom } from "jotai/react"
 import { FC, useEffect, useState } from "react"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
-import { Button, Modal, Spin, message } from "antd"
-import { CloseCircleFilled } from "@ant-design/icons"
-import { useDeviceStatusR } from "src/signalr/device-status-hook"
-import { match } from "ts-pattern"
 
 export const Inspect: FC<{
   protocolId: string
@@ -21,26 +18,6 @@ export const Inspect: FC<{
 }> = ({ protocolId, studyId, patientId }) => {
   const reset = useSetAtom(resetScanAtom)
   const [spinning, setSpinning] = useState(true)
-  const [open, setOpen] = useState(false)
-  const status$ = useDeviceStatusR()
-
-  useEffect(() => {
-    const s = status$.subscribe({
-      next(v) {
-        match(v.Machine?.MachineState)
-          .with("emergency_stop", () => {
-            setOpen(true)
-          })
-          .otherwise(() => {
-            if (open) setOpen(false)
-          })
-      },
-    })
-
-    return () => {
-      s.unsubscribe()
-    }
-  }, [status$])
 
   useEffect(() => {
     return () => {
@@ -86,24 +63,6 @@ export const Inspect: FC<{
           </div>
         </div>
       </div>
-      <Modal
-        title=""
-        width={560}
-        className={csn(style.modal)}
-        open={open}
-        centered
-        closeIcon={false}
-        cancelText={null}
-        footer={null}
-      >
-        <div className={csn(style.modalBox, "flex a-center column")}>
-          <CloseCircleFilled className={style.icon} />
-          <div className={style.title}>紧急停止</div>
-          <div className={style.desc}>
-            您已触发紧急停止操作，请确认机械和人员安全
-          </div>
-        </div>
-      </Modal>
     </Spin>
   )
 }
