@@ -1,7 +1,7 @@
 import { FC, useRef, useState } from "react"
 import style from "@styles/features/system/settings-function.module.scss"
 import csn from "classnames"
-import { Button, Input } from "antd"
+import { Button, Input, message } from "antd"
 import { useAtom } from "jotai"
 import { FunctionAtom } from "@atoms/system/system-atom"
 import { D, pipe } from "@mobily/ts-belt"
@@ -34,7 +34,29 @@ export const SettingsReport: FC<{}> = () => {
             )
           }}
         />
-        <Button type="primary" size="large">
+        <Button
+          type="primary"
+          size="large"
+          onClick={() => {
+            window.chrome.webview.addEventListener("message", (event) => {
+              if (event.data.Tag === "Ok") {
+                setFunctions((prev) =>
+                  pipe(
+                    prev,
+                    D.set("reportSetting", {
+                      id: functions.reportSetting.id,
+                      savePath: event.data.Result,
+                    }),
+                  ),
+                )
+              } else {
+                message.error("选择文件夹失败，请重试")
+              }
+            })
+            // @ts-ignore
+            chrome.webview.postMessage("directory.picker")
+          }}
+        >
           选择
         </Button>
       </div>
