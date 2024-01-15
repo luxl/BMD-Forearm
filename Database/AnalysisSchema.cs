@@ -41,7 +41,6 @@ namespace DataModel
 		{
 			[Column("id"  , IsPrimaryKey = true )] public required Guid   Id   { get; set; } // uuid
             [Column("operator_id", CanBeNull = false)] public required Guid OperatorId { get; set; } // uuid
-
             [Column("type", CanBeNull    = false)] public required string Type { get; set; } = null!; // text
 		}
 

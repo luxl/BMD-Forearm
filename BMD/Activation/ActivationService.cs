@@ -171,7 +171,6 @@ namespace BMD.Activation
             var systemInfo = await
                 db.System.Infos.SingleAsync();
 
-
             return await CheckActivationStatus(systemInfo);
         }
 
