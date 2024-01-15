@@ -409,32 +409,36 @@ export const RoiTools: FC<{
     return p
   }
 
+  // const finishedDisabled = useMemo(() => {
+  //   return match([
+  //     currentAysState?.Kind,
+  //     currentMask?.EditState,
+  //     currentRoi?.EditState,
+  //   ])
+  //     .with(
+  //       [
+  //         P.union("full-ays-ok", "roi-ays-ok", "params-ays-ok"),
+  //         "changed",
+  //         P.any,
+  //       ],
+  //       [
+  //         P.union("full-ays-ok", "roi-ays-ok", "params-ays-ok"),
+  //         P.any,
+  //         "changed",
+  //       ],
+  //       [
+  //         P.union("full-ays-fail", "roi-ays-fail", "params-ays-fail"),
+  //         P.any,
+  //         P.any,
+  //       ],
+  //       () => false,
+  //     )
+  //     .otherwise(() => true)
+  // }, [currentAysState, currentMask?.EditState, currentRoi?.EditState])
+
   const finishedDisabled = useMemo(() => {
-    return match([
-      currentAysState?.Kind,
-      currentMask?.EditState,
-      currentRoi?.EditState,
-    ])
-      .with(
-        [
-          P.union("full-ays-ok", "roi-ays-ok", "params-ays-ok"),
-          "changed",
-          P.any,
-        ],
-        [
-          P.union("full-ays-ok", "roi-ays-ok", "params-ays-ok"),
-          P.any,
-          "changed",
-        ],
-        [
-          P.union("full-ays-fail", "roi-ays-fail", "params-ays-fail"),
-          P.any,
-          P.any,
-        ],
-        () => false,
-      )
-      .otherwise(() => true)
-  }, [currentAysState, currentMask?.EditState, currentRoi?.EditState])
+    return mouseEmpowerment === "default" || !mouseEmpowerment
+  }, [mouseEmpowerment])
 
   const saveAnalysis = async () => {
     if (S.isEmpty(analysisOperatorId)) return message.info("请选择分析医师")

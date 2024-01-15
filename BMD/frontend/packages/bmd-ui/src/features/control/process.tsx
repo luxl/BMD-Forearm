@@ -18,8 +18,7 @@ import { Button, Modal, Progress } from "antd"
 import csn from "classnames"
 import html2canvas from "html2canvas"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import jsPDF from "jspdf"
-import { FC, useCallback, useEffect, useMemo, useState } from "react"
+import { FC, useEffect, useMemo, useState } from "react"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 
@@ -51,7 +50,6 @@ export const ControlProcess: FC<{ element: HTMLDivElement | null }> = ({
   }
 
   const createPdf = () => {
-    let pdf = new jsPDF("p", "pt", "a4")
     if (element) {
       html2canvas(element, {
         width: element.scrollWidth,
