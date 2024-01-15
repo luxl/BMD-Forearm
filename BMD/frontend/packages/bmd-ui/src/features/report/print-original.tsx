@@ -632,7 +632,7 @@ const AllReport: FC<{ params: { remarks: string; signature: string } }> = ({
                         <div className={style.tips}>影像不用于诊断</div>
                       </div>
                     ) : (
-                      ""
+                      <div className={style.emptyImg}>暂无影像</div>
                     )}
                   </div>
                   <div className={style.chart}>
@@ -696,8 +696,9 @@ const NotChartReport: FC<{
                     style={{ width: "100%", height: "100%" }}
                   >
                     {v && v.result ? (
-                      <div className={style.imgBox}>
+                      <div className={style.imgBox} style={{ paddingTop: "0" }}>
                         <img
+                          style={{ maxHeight: "100%", maxWidth: "100%" }}
                           alt="暂无图片"
                           src={
                             "/api/ImageFormatTransform/scan/" +
@@ -708,14 +709,17 @@ const NotChartReport: FC<{
                         <div className={style.tips}>影像不用于诊断</div>
                       </div>
                     ) : (
-                      ""
+                      <div className={style.emptyImg}>暂无影像</div>
                     )}
                   </div>
                 </div>
               </div>
             )
           })}
-        <div className={csn(style.tableBox, style.tableHidden)}>
+        <div
+          className={csn(style.tableBox, style.tableHidden)}
+          style={{ marginTop: "1.2rem" }}
+        >
           <TableCom
             currentScanId={(scans && scans[0]?.id) || ""}
             type={(scans && scans[0]?.type) || ""}
@@ -758,7 +762,7 @@ const FullReport: FC<{ params: { remarks: string; signature: string } }> = ({
                         <div className={style.tips}>影像不用于诊断</div>
                       </div>
                     ) : (
-                      ""
+                      <div className={style.emptyImg}>暂无影像</div>
                     )}
                   </div>
                 </div>
