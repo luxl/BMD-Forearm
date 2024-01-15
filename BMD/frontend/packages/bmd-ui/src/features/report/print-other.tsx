@@ -64,7 +64,11 @@ export const PrintOther: FC<{
     <div className={style.other}>
       {projectList?.map((s) => {
         return (
-          <div className={style.contentBox} key={s?.id}>
+          <div
+            className={style.contentBox}
+            key={s?.id}
+            style={{ marginBottom: "10rem" }}
+          >
             <MoreFourReport projectItem={s} params={params} />
             <div className={csn(style.remarkBox)}>
               <div
@@ -646,7 +650,7 @@ const AllReport: FC<{
                     <div className={style.tips}>影像不用于诊断</div>
                   </div>
                 ) : (
-                  ""
+                  <div className={style.emptyImg}>暂无影像</div>
                 )}
               </div>
               <div
@@ -706,8 +710,9 @@ const NotChartReport: FC<{
                 style={{ width: "100%", height: "100%" }}
               >
                 {projectItem.result ? (
-                  <div className={style.imgBox}>
+                  <div className={style.imgBox} style={{ paddingTop: "0" }}>
                     <img
+                      style={{ maxWidth: "100%", maxHeight: "100%" }}
                       alt="暂无图片"
                       src={
                         "/api/ImageFormatTransform/scan/" +
@@ -718,7 +723,7 @@ const NotChartReport: FC<{
                     <div className={style.tips}>影像不用于诊断</div>
                   </div>
                 ) : (
-                  ""
+                  <div className={style.emptyImg}>暂无影像</div>
                 )}
               </div>
             </div>
@@ -760,7 +765,7 @@ const FullReport: FC<{
                     <div className={style.tips}>影像不用于诊断</div>
                   </div>
                 ) : (
-                  ""
+                  <div className={style.emptyImg}>暂无影像</div>
                 )}
               </div>
             </div>
