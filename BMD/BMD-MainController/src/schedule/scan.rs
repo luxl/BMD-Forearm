@@ -491,7 +491,11 @@ impl ScanScheduler {
                 }
 
                 GrpcRequest::StartScan { req, resp_tx } => {
-                    // todo: turn off laser
+                    // turn off laser
+                    if let Err(e) = self.upper_cmd_tx.set_laser_power(false).await {
+                        log::warn!("turn off laser failed: {}", e);
+                    }
+
                     let scan_id = req.scan_id.clone();
                     log::info!("get start scan request:scan_id--{0} wdith--{1}, length--{2}, voltage--{3}, current--{4}\n\t", req.scan_id, req.scan_width, req.scan_length, req.tube_voltage, req.tube_current);
                     // do not start scan if we are in scanning state
