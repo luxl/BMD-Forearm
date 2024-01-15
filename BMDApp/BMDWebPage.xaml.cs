@@ -14,8 +14,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Threading.Tasks;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
+using WinRT.Interop;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -65,7 +67,7 @@ namespace BMDApp
 
                 //RecreateWebView();
             };
-            BmdWeb.WebMessageReceived += CloseWindow;
+            BmdWeb.WebMessageReceived += ReceiveMessage;
         }
 
         void RecreateWebView()
@@ -77,13 +79,70 @@ namespace BMDApp
             this.InitializeComponent();
             ConfigureBmdWeb(_bmdUri);
         }
-        void CloseWindow(object sender, CoreWebView2WebMessageReceivedEventArgs args)
+
+        void ReceiveMessage(WebView2 sender, CoreWebView2WebMessageReceivedEventArgs args)
         {
             var msg = args.TryGetWebMessageAsString();
-            if(msg == "shutdown")
+
+            var action = msg switch
             {
-                App.m_window.Close();
-            }
+                "shutdown" => CloseWindow,
+                "directory.picker" => PickDirectoryAsync,
+                _ => SendErrorMsg("unknown subject")
+            };
+
+            action(sender);
         }
+
+        private static void CloseWindow(WebView2 sender)
+        {
+            App.m_window.Close();
+        }
+
+        private static Action<WebView2> SendErrorMsg(string msg) =>
+            (WebView2 sender) => sender.SendErrorResult(msg);
+        private static async void PickDirectoryAsync(WebView2 sender)
+        {
+
+   /*         try
+            {*/
+                var picker = new Windows.Storage.Pickers.FolderPicker
+                {
+                    ViewMode = Windows.Storage.Pickers.PickerViewMode.Thumbnail,
+                    SuggestedStartLocation = Windows.Storage.Pickers.PickerLocationId.DocumentsLibrary,
+                    FileTypeFilter = { "*" }
+                };
+                var hwnd = WindowNative.GetWindowHandle(App.m_window);
+                InitializeWithWindow.Initialize(picker, hwnd);
+
+            Windows.Storage.StorageFolder folder = await picker.PickSingleFolderAsync();
+                if (folder != null)
+                {
+                    sender.PostJsonMessage(new ResultPickerMessage
+                    {
+                        Tag = ResultTag.Ok,
+                        Result = folder.Path
+                    });
+                }
+                else
+                {
+                    sender.PostJsonMessage(new ResultPickerMessage
+                    {
+                        Tag = ResultTag.Error,
+                        Result = "folder path is empty"
+                    });
+                }
+/*            }
+            catch (Exception ex)
+            {
+                sender.PostJsonMessage(new ResultPickerMessage
+                {
+                    Tag = ResultTag.Error,
+                    Result = ex.Message
+                });
+            }*/
+        }
+
+
     }
 }

@@ -2,19 +2,12 @@ using Microsoft.UI;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Shapes;
-using Microsoft.Web.WebView2.Core;
 using System;
 using System.Configuration;
 using System.Diagnostics;
 using System.Net.Http;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Threading;
-using System.Threading.Tasks;
 using Windows.Graphics;
-using Windows.UI.Popups;
 
 //using Windows.UI.WindowManagement;
 using WinRT.Interop;
@@ -41,11 +34,11 @@ namespace BMDApp
 
             Title = "英纳瑞骨密度仪";
             ExtendsContentIntoTitleBar = true;
-            
+
             var bmdProcessPath = ConfigurationManager.AppSettings.Get("BmdExePath");
             var bmdUriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("BmdUri"));
             bmdUri = bmdUriBuilder.Uri;
-            
+
             mode = ConfigurationManager.AppSettings.Get("Mode");
             if (mode == "Release")
             {
@@ -132,7 +125,7 @@ namespace BMDApp
 
                 var errTitle = "错误";
                 var errMsg = "程序异常退出，请联系工程师。";
-                MessageBoxUI.MessageBox(IntPtr.Zero, errMsg, errTitle, MessageBoxUI.MB_OK | MessageBoxUI.MB_ICONERROR);
+                _ = MessageBoxUI.MessageBox(IntPtr.Zero, errMsg, errTitle, MessageBoxUI.MB_OK | MessageBoxUI.MB_ICONERROR);
                 this.Close();
             }
         }
@@ -180,7 +173,7 @@ namespace BMDApp
 
         public void Window_Closed(object sender, WindowEventArgs args)
         {
-            if(mode == "Release")
+            if (mode == "Release")
             {
                 bmdProcess.Close();
                 bmdProcess.Dispose();
