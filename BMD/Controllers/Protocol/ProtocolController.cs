@@ -16,15 +16,8 @@ namespace BMD.Controllers.Protocol;
 [ApiController]
 [Route("api/[controller]")]
 
-public class ProtocolController : ControllerBase
+public class ProtocolController(BmdDb db) : ControllerBase
 {
-    private readonly BmdDb db;
-
-    public ProtocolController(BmdDb db)
-    {
-        this.db = db;
-    }
-
     private IQueryable<HttpHQLProtocol> GetHttpProtocols() => db.Protocol.Protocols.GetHttpProtocols(db);
 
     private Task<HttpHQLProtocol> GetHttpProtocolByIdAsync(Guid id, CancellationToken cancel = default) => db.Protocol.Protocols.Where(p => p.Id == id).GetHttpProtocols(db).SingleAsync(cancel);
@@ -46,12 +39,10 @@ public class ProtocolController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
     public async Task<IActionResult> Filter(CancellationToken cancel)
     {
-        using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
-        {
-            var listToFilter = await GetHttpProtocols().ToArrayAsync();
+        using StreamReader reader = new(Request.Body, Encoding.UTF8);
+        var listToFilter = await GetHttpProtocols().ToArrayAsync(token: cancel);
 
-            return await ControllerTool.FilterMethod(reader, listToFilter.AsQueryable(), null, cancel);
-        }
+        return await ControllerTool.FilterMethod(reader, listToFilter.AsQueryable(), null, cancel);
     }
 
     private IQueryable<ProtocolSchema.Protocol> ProtocolTemplateQuery(IEnumerable<Guid> templateIds) =>
@@ -80,12 +71,10 @@ public class ProtocolController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
     public async Task<IActionResult> DisplayableTemplatesFilter(CancellationToken cancel)
     {
-        using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
-        {
-            var templateQuery = DisplayableProtocolTemplateQuery();
-            var listToFilter = await templateQuery.GetHttpProtocols(db).ToArrayAsync();
-            return await ControllerTool.FilterMethod(reader, listToFilter.AsQueryable(), q => q.OrderBy(p => p.Name), cancel);
-        }
+        using StreamReader reader = new(Request.Body, Encoding.UTF8);
+        var templateQuery = DisplayableProtocolTemplateQuery();
+        var listToFilter = await templateQuery.GetHttpProtocols(db).ToArrayAsync();
+        return await ControllerTool.FilterMethod(reader, listToFilter.AsQueryable(), q => q.OrderBy(p => p.Name), cancel);
     }
 
     //NEED FIX
@@ -153,7 +142,7 @@ public class ProtocolController : ControllerBase
 
     [ActivationAuthorization]
     [HttpPost("copy/{id}")]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpHQLProtocol))]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ProtocolSchema.Protocol))]
     public async Task<IActionResult> CopyProtocol([FromRoute] Guid id, CancellationToken cancel)
     {
         var protocol = await db.Protocol.Protocols.FindAsync(id, cancel);

@@ -56,7 +56,7 @@ export const SettingsFunction: FC<{}> = () => {
   return (
     <div className={style.main}>
       <div className={style.group}>
-        <SettingsProtocolTemplate />
+        <SettingsProtocolTemplate onRefresh={onReset} />
       </div>
       <div className={style.group}>
         <SettingsAnalysis />

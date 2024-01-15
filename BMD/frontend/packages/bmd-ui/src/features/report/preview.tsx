@@ -92,7 +92,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
             value={zoom}
             max={1.69}
             min={0.69}
-            step={0.1}
+            step={0.01}
             tooltip={{ formatter: null }}
             onChange={(e) => setZoom(e)}
           />

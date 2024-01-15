@@ -129,6 +129,10 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     defaultPatientItem.id = uuidv4()
     if (defaultPatientItem.riskFactor)
       defaultPatientItem.riskFactor.id = uuidv4()
+    defaultPatientItem.riskFactor = Object.assign(
+      {},
+      defaultPatientItem.riskFactor,
+    )
     setCheckAll(false)
     setIndeterminate(false)
     setCheckedList([])
@@ -139,6 +143,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     // Can not select days before today and today
     return current && current > dayjs().endOf("day")
   }
+  console.log(formData.riskFactor)
 
   useEffect(() => {
     return () => {
