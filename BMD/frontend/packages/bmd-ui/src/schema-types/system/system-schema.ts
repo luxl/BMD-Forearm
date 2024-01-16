@@ -77,7 +77,6 @@ export type ReportTemplate = z.infer<typeof ReportTemplateSchema>
 
 export const SettingOtherSchema = z.object({
   systemParameters: z.object({
-    productSerialNumber: z.string().nullable(),
     hospitalName: z.string().nullable(),
     autoQaReportPrint: z.boolean(),
     autoQaLogSave: z.boolean(),

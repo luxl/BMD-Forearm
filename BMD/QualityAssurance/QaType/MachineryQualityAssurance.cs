@@ -2,7 +2,7 @@ using System.Reactive.Linq;
 
 namespace BMD.QualityAssurance.QaType;
 
-public record MachineryQaProgress: IQaProgress
+public record MachineryQaProgress : IQaProgress
 {
     public Guid QaId { get; init; }
     public string Kind { get; init; } = QaKindTypes.Machinery.ToString();
@@ -12,7 +12,7 @@ public record MachineryQaProgress: IQaProgress
     public int YMoveProgress { get; init; }
 }
 
-public class MachineryQualityAssurance:IQaOperation
+public class MachineryQualityAssurance : IQaOperation
 {
     public IObservable<IQaProgress> DoQa(Guid qaId)
     {
@@ -38,7 +38,7 @@ public class MachineryQualityAssurance:IQaOperation
                 XMoveProgress = 0,
                 YMoveProgress = 0
             });
-            
+
         var step2 = Observable
             .Interval(TimeSpan.FromMilliseconds(50))
             .Select(v => v >= 99 ? 99 : (int)v)
@@ -60,7 +60,7 @@ public class MachineryQualityAssurance:IQaOperation
                 XMoveProgress = 100,
                 YMoveProgress = 0
             });
-        
+
         var step3 = Observable
             .Interval(TimeSpan.FromMilliseconds(50))
             .Select(v => v >= 99 ? 99 : (int)v)
@@ -88,7 +88,7 @@ public class MachineryQualityAssurance:IQaOperation
 
     public async Task StopQa(Guid qaId)
     {
-        
+
     }
 
     private async Task XRayStop()

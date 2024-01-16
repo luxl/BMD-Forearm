@@ -8,6 +8,7 @@ export const scanModeSchema = z.object({
   tubeCurrentMa: z.number(),
   name: z.string().nullable(),
   description: z.string().nullable(),
+  scanSpeedMmPerSec: z.number()
 })
 export type ScanMode = z.infer<typeof scanModeSchema>
 

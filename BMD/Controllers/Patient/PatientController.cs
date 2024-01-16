@@ -12,15 +12,8 @@ namespace BMD.Controllers.Patient;
 
 [ApiController]
 [Route("api/[controller]")]
-public class PatientController : ControllerBase
+public class PatientController(BmdDb db) : ControllerBase
 {
-
-
-    private readonly BmdDb db;
-    public PatientController(BmdDb db)
-    {
-        this.db = db;
-    }
     private IQueryable<RegisterPatientEntity> GetRegisterPatient()
     {
         // select the newest risk factor report for each patient

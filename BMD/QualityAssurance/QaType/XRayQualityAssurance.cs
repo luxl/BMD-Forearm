@@ -1,9 +1,9 @@
-using System.Reactive.Linq;
 using BMD.DeviceControl;
+using System.Reactive.Linq;
 
 namespace BMD.QualityAssurance.QaType;
 
-public record XRayQaProgress: IQaProgress
+public record XRayQaProgress : IQaProgress
 {
     public Guid QaId { get; init; }
     public string Kind { get; init; } = QaKindTypes.XRay.ToString();
@@ -12,7 +12,7 @@ public record XRayQaProgress: IQaProgress
     public int DetectorStateProgress { get; init; }
 }
 
-public class XRayQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl):IQaOperation
+public class XRayQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl) : IQaOperation
 {
     public IObservable<IQaProgress> DoQa(Guid qaId)
     {
@@ -35,14 +35,14 @@ public class XRayQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl):I
                 TubeStateProgress = 100,
                 DetectorStateProgress = 0
             });
-        
+
         var step2 = Observable
             .Interval(TimeSpan.FromMicroseconds(50))
             .Select(v => v >= 99 ? 99 : (int)v)
             .Select(v => new XRayQaProgress
             {
                 QaId = qaId,
-                Total = (100+v) / totalStep,
+                Total = (100 + v) / totalStep,
                 TubeStateProgress = 100,
                 DetectorStateProgress = v
             })
@@ -60,7 +60,7 @@ public class XRayQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl):I
 
     public async Task StopQa(Guid qaId)
     {
-        
+
     }
 
     private async Task CheckTube()

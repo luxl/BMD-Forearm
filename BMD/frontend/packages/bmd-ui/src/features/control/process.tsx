@@ -4,6 +4,7 @@ import {
   QuestionCircleOutlined,
 } from "@ant-design/icons"
 import { qaApiClient } from "@api/qa-api"
+import { systemApiClient } from "@api/system-api"
 import QaImg from "@assets/imgs/control/qa.jpg"
 import {
   CurrentQaListAtom,
@@ -11,6 +12,7 @@ import {
   QaStatusAtom,
   resetControlAtom,
 } from "@atoms/control/qa-atom"
+import { SettingOtherAtom } from "@atoms/system/system-atom"
 import { A, D, pipe } from "@mobily/ts-belt"
 import { QaResultStatus } from "@schema/control/control-result-schema"
 import style from "@styles/pages/control/control.module.scss"
@@ -21,17 +23,32 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useState } from "react"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
+import { jsPDF } from "jspdf"
+import { useReactToPrint } from "react-to-print"
 
-export const ControlProcess: FC<{ element: HTMLDivElement | null }> = ({
-  element,
-}) => {
+export const ControlProcess: FC<{
+  element: HTMLDivElement | null
+  handlePrint: () => void
+}> = ({ element, handlePrint }) => {
   const [qaStatus, setQaStatus] = useAtom(QaStatusAtom)
   const [location, setLocation] = useLocation()
   const [open, setOpen] = useState(false)
   const [qaOpen, setQaOpen] = useState(false)
   const [qaType, setCurrentType] = useAtom(CurrentQaTypeAtom)
   const reset = useSetAtom(resetControlAtom)
+  const [settingOther, setSettingOther] = useAtom(SettingOtherAtom)
   const [qaId, setQaId] = useState(uuidv4())
+
+  useEffect(() => {
+    const getSetting = async () => {
+      return await systemApiClient.getSettingOther()
+    }
+    getSetting()
+      .then((data) => {
+        setSettingOther(data)
+      })
+      .catch((err) => console.log(err))
+  }, [])
 
   useEffect(() => {
     if (qaStatus === "finished") {
@@ -50,16 +67,28 @@ export const ControlProcess: FC<{ element: HTMLDivElement | null }> = ({
   }
 
   const createPdf = () => {
-    if (element) {
-      html2canvas(element, {
-        width: element.scrollWidth,
-        height: element.scrollHeight,
-        useCORS: true,
-      }).then((x) => {
-        x.toBlob((b) => {
-          console.log(b)
-        }, "image/jpeg")
-      })
+    if (settingOther.systemParameters.autoQaLogSave) {
+      if (element) {
+        html2canvas(element, {
+          width: element.scrollWidth,
+          height: element.scrollHeight,
+          useCORS: true,
+        }).then((x) => {
+          const img = x.toDataURL()
+          const PDF = new jsPDF("p", "pt", "a4")
+          PDF.addImage(img, "JPEG", 0, 0, 585, 842)
+          const blob = PDF.output("arraybuffer")
+          const save = async () => {
+            return await qaApiClient.saveQA(blob)
+          }
+          save().catch((err) => console.log(err))
+        })
+      }
+    }
+    if (settingOther.systemParameters.autoQaReportPrint) {
+      if (element) {
+        handlePrint()
+      }
     }
   }
 

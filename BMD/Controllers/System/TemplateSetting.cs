@@ -76,8 +76,20 @@ namespace BMD.Controllers.System
         public static async Task UpdateToDb(this Template template, BmdDb db, CancellationToken cancel)
         {
             await template.Protocol.UpdateDbAsync(db, cancel);
-            await template.Protocol.DeleteRelatedAsync(db, cancel);
+            var protocolContext = new ProtocolSchema.DataContext(db);
+
+            //delete old protocol scan
+            var scanContext = new ScanSchema.DataContext(db);
+            var protocolScans = await scanContext.ProtocolScans.FindByProtocolIdAsync(template.Protocol.Id, cancel);
+            await scanContext.ProtocolScans.DeleteByProtocolIdAsync(template.Protocol.Id, cancel);
+
+            foreach (var sid in protocolScans.Select(ps => ps.ScanId))
+            {
+                await scanContext.Scans.FullDeleteByIdAsync(sid, cancel);
+            }
+
             await template.AddScans(db, cancel);
+
             var targetReportTemplate = await (
                 from protocolReportTemplate in db.Report.ProtocolReportTemplates
                 where protocolReportTemplate.ProtocolId == template.Protocol.Id

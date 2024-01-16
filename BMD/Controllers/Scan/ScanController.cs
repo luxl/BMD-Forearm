@@ -19,8 +19,6 @@ namespace BMD.Controllers.Scan;
 
 public class ScanController(BmdDb db) : ControllerBase
 {
-    private readonly BmdDb db = db;
-
     private IQueryable<HttpScan> GetHttpScans() => db.Scan.Scans.GetHttpScans(db);
 
     private Task<HttpScan> GetHttpScanByIdAsync(Guid id, CancellationToken cancel = default) => db.Scan.Scans.Where(s => s.Id == id).GetHttpScans(db).SingleAsync(cancel);
@@ -55,13 +53,20 @@ public class ScanController(BmdDb db) : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpScan))]
     public async Task<IActionResult> AddScan([FromBody] ScanSchema.Scan scan, CancellationToken cancel)
     {
-        using var transaction = await db.BeginTransactionAsync(cancel);
+        try
+        {
+            using var transaction = await db.BeginTransactionAsync(cancel);
 
-        await scan.InsertToDbAsync(db, cancel);
-        var mode = scan.FinalScanModeId == null ? null : await db.Scan.ScanModes.FindAsync(scan.FinalScanModeId.Value, cancel);
-        var result = scan.ToHttpScan(mode, null, null, null);
-        await transaction.CommitAsync(cancel);
-        return Ok(result);
+            await scan.InsertToDbAsync(db, cancel);
+            var mode = scan.FinalScanModeId == null ? null : await db.Scan.ScanModes.FindAsync(scan.FinalScanModeId.Value, cancel);
+            var result = scan.ToHttpScan(mode, null, null, null);
+            await transaction.CommitAsync(cancel);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            return Problem(ex.Message);
+        }
     }
 
     [ActivationAuthorization]
@@ -69,19 +74,26 @@ public class ScanController(BmdDb db) : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpScan))]
     public async Task<IActionResult> UpdateScan([FromBody] ScanSchema.Scan scan, CancellationToken cancel)
     {
-        if ((await db.Scan.Scans.FindAsync(scan.Id, cancel)) == null)
+        try
         {
-            return NotFound();
+            if ((await db.Scan.Scans.FindAsync(scan.Id, cancel)) == null)
+            {
+                return NotFound();
+            }
+
+            using var transaction = await db.BeginTransactionAsync(cancel);
+
+            await scan.UpdateDbAsync(db, cancel);
+            var mode = scan.FinalScanModeId == null ? null : await db.Scan.ScanModes.FindAsync(scan.FinalScanModeId.Value, cancel);
+
+            var result = scan.ToHttpScan(mode, null, null, null);
+            await transaction.CommitAsync(cancel);
+            return Ok(result);
         }
-
-        using var transaction = await db.BeginTransactionAsync(cancel);
-
-        await scan.UpdateDbAsync(db, cancel);
-        var mode = scan.FinalScanModeId == null ? null : await db.Scan.ScanModes.FindAsync(scan.FinalScanModeId.Value, cancel);
-
-        var result = scan.ToHttpScan(mode, null, null, null);
-        await transaction.CommitAsync(cancel);
-        return Ok(result);
+        catch (Exception ex)
+        {
+            return Problem(ex.Message);
+        }
     }
 
     [ActivationAuthorization]

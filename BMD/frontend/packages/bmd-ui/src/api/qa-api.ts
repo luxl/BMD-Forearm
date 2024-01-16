@@ -14,10 +14,24 @@ const stopQAEndPoint = makeEndpoint({
   path: "/api/QA/:qaId",
   response: z.any(),
 })
+const saveQAEndPoint = makeEndpoint({
+  method: "post",
+  alias: "saveQA",
+  path: "/api/qa/save/report",
+  requestFormat: "binary",
+  parameters: [
+    {
+      name: "QualityAssurance",
+      type: "Body",
+      schema: z.any()
+    }],
+  response: z.any(),
+})
 
 const qaApi = makeApi([
   startQAEndPoint,
   stopQAEndPoint,
+  saveQAEndPoint,
 ])
 
 export const qaApiClient = new Zodios(qaApi)

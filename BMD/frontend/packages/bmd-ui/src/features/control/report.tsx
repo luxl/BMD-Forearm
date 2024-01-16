@@ -1,6 +1,7 @@
 import style from "@styles/features/control/qa-report.module.scss"
 import csn from "classnames"
 import { FC, useEffect, useRef, useState } from "react"
+import { useReactToPrint } from "react-to-print"
 
 export const QaReport: FC<{
   setElement: React.Dispatch<React.SetStateAction<HTMLDivElement | null>>
@@ -30,7 +31,7 @@ export const QaReport: FC<{
             })}
           </div>
         </div>
-        <div className={style.group}>
+        <div className={csn(style.group, style.center)}>
           <div className={style.theme}>检测结果：</div>
           <div className={style.chart}></div>
           <div className={style.chart}></div>

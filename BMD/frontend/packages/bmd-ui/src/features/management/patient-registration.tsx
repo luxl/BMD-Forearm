@@ -127,8 +127,21 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
   const handleCancel = (e: React.MouseEvent<HTMLElement>) => {
     setOpen(false)
     defaultPatientItem.id = uuidv4()
-    if (defaultPatientItem.riskFactor)
-      defaultPatientItem.riskFactor.id = uuidv4()
+    defaultPatientItem.riskFactor = {
+      id: uuidv4(),
+      reportDate: null,
+      lumbarSpineFracture: false,
+      hipJointFracture: false,
+      forearmFracture: false,
+      excessiveSmoking: false,
+      chronicAlcoholism: false,
+      frequentCarbonatedDrinks: false,
+      oftenStayUpLate: false,
+      menopausalWomen: false,
+      exerciseRegularly: false,
+      longTermCoffeeIntake: false,
+      useHormoneDrugs: false,
+    }
     setCheckAll(false)
     setIndeterminate(false)
     setCheckedList([])

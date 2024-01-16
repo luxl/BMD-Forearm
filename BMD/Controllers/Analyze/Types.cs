@@ -114,7 +114,7 @@ namespace BMD.Controllers.Analyze
         }
 
         public static HttpAnalyzeProcess ToHttpAnalyzeProcess(this ProcessSchema.AnalysisProcess _, ProcessSchema.Process process)
-            => new HttpAnalyzeProcess
+            => new ()
             {
                 CreatedAt = process.CreatedAt,
                 StartTime = process.StartTime,
@@ -125,17 +125,17 @@ namespace BMD.Controllers.Analyze
             };
 
         public static HttpAnalyze ToHttpAnalyze(this AnalysisSchema.Analysis analysis, HttpAnalyzeProcess? analyzeProcess, AnalysisSchema.AnalysisResult? analysisResult)
-        => new HttpAnalyze
+        => new ()
         {
             Id = analysis.Id,
             Type = analysis.Type,
             OperatorId = analysis.OperatorId,
             Process = analyzeProcess,
-            Result = analysisResult == null ? null : analysisResult.Result
+            Result = analysisResult?.Result
         };
 
-        public static AnalysisSchema.Analysis ToAnalyze(this HttpAnalyze analysis, HttpAnalyzeProcess? analyzeProcess, AnalysisSchema.AnalysisResult? analysisResult)
-            => new AnalysisSchema.Analysis
+        public static AnalysisSchema.Analysis ToAnalyze(this HttpAnalyze analysis)
+            => new()
             {
                 Id = analysis.Id,
                 Type = analysis.Type,

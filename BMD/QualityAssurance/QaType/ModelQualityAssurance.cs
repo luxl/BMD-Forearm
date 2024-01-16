@@ -10,7 +10,7 @@ public record ModelResult
     public bool Edge { get; init; }
 }
 
-public record ModelQaProgress: IQaProgress
+public record ModelQaProgress : IQaProgress
 {
     public Guid QaId { get; init; }
     public string Kind { get; init; } = QaKindTypes.Model.ToString();
@@ -21,10 +21,10 @@ public record ModelQaProgress: IQaProgress
     public int EdgeProgress { get; init; }
 }
 
-public class ModelQualityAssurance: IQaOperation
+public class ModelQualityAssurance : IQaOperation
 {
     private readonly CancellationTokenSource _tokenSource = new();
-    
+
     public IObservable<IQaProgress> DoQa(Guid qaId)
     {
         var timer = Observable

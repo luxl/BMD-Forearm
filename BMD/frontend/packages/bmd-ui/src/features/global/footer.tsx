@@ -189,7 +189,7 @@ export const StatusWatcher: FC = () => {
   const isMovement = pipe(
     O.fromNullable(status),
     O.flatMap((s) => O.fromNullable(s.Table?.TableSpeed)),
-    O.map((s) => (Math.abs(s) > 0 ? true : false)),
+    O.map((s) => (Math.abs(s) > 0.5 ? true : false)),
     O.getWithDefault(false),
   )
 

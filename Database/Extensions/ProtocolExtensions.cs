@@ -430,11 +430,6 @@ namespace DataModel
             await reportContext.ProtocolReportTemplates.Where(r => r.ProtocolId == protocolId).Single().FullDeleteDbAsync(db, cancel);
         }
 
-        public static async Task DeleteRelatedAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
-        {
-            await ProtocolDeleteRelatedAsync(protocol.Id, db, cancel);
-        }
-
         public static async Task FullDeleteDbAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)
         {
             await ProtocolDeleteRelatedAsync(protocol.Id, db, cancel);
