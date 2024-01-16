@@ -369,18 +369,18 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
     window.addEventListener("resize", resizeChart)
     return () => {
       if (chart) {
-        chart?.dispose()
+        chart.dispose()
         window.removeEventListener("resize", resizeChart)
       }
     }
-  }, [reportResult, currentScanId])
+  }, [reportResult, currentScanId, chartRef.current])
 
   useEffect(() => {
     if (chartRef.current) {
       const chart = echarts.getInstanceByDom(chartRef.current)
       if (chart) chart.setOption(option)
     }
-  }, [option, currentScanId])
+  }, [option, currentScanId, chartRef.current])
 
   return (
     <>
