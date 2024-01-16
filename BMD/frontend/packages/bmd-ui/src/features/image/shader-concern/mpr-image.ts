@@ -22,8 +22,8 @@ export class MPRImage {
     texture: WebGLTexture,
     colormap: WebGLTexture,
     tileAffine: mat4,
-  ) => void
-  unsubscribe: () => void
+  ) => void = () => {}
+  unsubscribe: () => void = () => {}
 
   dataType: DataType
 
@@ -37,20 +37,25 @@ export class MPRImage {
     this.dataType = dataType
     const vertex = gl.createShader(gl.VERTEX_SHADER)
     if (!vertex) {
-      throw new Error(`Failed to create vertex shader`)
+      console.error(`Failed to create vertex shader`)
+      return
+      // throw new Error(`Failed to create vertex shader`)
     }
     gl.shaderSource(vertex, vertexShaderSource)
     gl.compileShader(vertex)
-    // if (!gl.getShaderParameter(vertex, gl.COMPILE_STATUS)) {
-    //   console.error(gl.getShaderInfoLog(vertex))
-    //   gl.deleteShader(vertex)
-    //   throw new Error(`Failed to compile vertex shader`)
-    // }
+    if (!gl.getShaderParameter(vertex, gl.COMPILE_STATUS)) {
+      console.error(gl.getShaderInfoLog(vertex))
+      gl.deleteShader(vertex)
+      return
+      throw new Error(`Failed to compile vertex shader`)
+    }
 
     const fragment = gl.createShader(gl.FRAGMENT_SHADER)
 
     if (!fragment) {
-      throw new Error(`Failed to create fragment shader`)
+      console.error(`Failed to create fragment shader`)
+      return
+      // throw new Error(`Failed to create fragment shader`)
     }
     gl.shaderSource(
       fragment,
@@ -61,13 +66,17 @@ export class MPRImage {
     if (!gl.getShaderParameter(fragment, gl.COMPILE_STATUS)) {
       console.error(gl.getShaderInfoLog(fragment))
       gl.deleteShader(fragment)
-      throw new Error(`Failed to compile fragment shader`)
+      console.error(`Failed to compile fragment shader`)
+      return
+      // throw new Error(`Failed to compile fragment shader`)
     }
 
     // program
     const program = gl.createProgram()
     if (!program) {
-      throw new Error(`Failed to create program`)
+      console.error(`Failed to create program`)
+      return
+      // throw new Error(`Failed to create program`)
     }
     gl.attachShader(program, vertex)
     gl.attachShader(program, fragment)
@@ -88,7 +97,9 @@ export class MPRImage {
     // vertices buffer
     const positionBuffer = gl.createBuffer()
     if (!positionBuffer) {
-      throw Error(`Failed to create buffer`)
+      console.error(`Failed to create buffer`)
+      return
+      // throw Error(`Failed to create buffer`)
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer)
     gl.bufferData(

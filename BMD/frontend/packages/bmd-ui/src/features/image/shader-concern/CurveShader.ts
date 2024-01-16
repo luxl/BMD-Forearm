@@ -34,26 +34,33 @@ export class DrawCurve {
     camera: camera$.RadonCamera | camera$.SampleCamera,
     vertexs: Float32Array,
     roiColor: vec4,
-  ) => void
-  unsubscribe: () => void
+  ) => void = () => {}
+  unsubscribe: () => void = () => {}
 
   constructor(gl: WebGL2RenderingContext) {
     // shaders
 
     const vertex = gl.createShader(gl.VERTEX_SHADER)
     if (!vertex) {
+      console.error(`Failed to create vertex shader`)
+      return
       throw new Error(`Failed to create vertex shader`)
     }
     gl.shaderSource(vertex, vertexSource)
     gl.compileShader(vertex)
     if (!gl.getShaderParameter(vertex, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(vertex))
+      console.error(
+        `Failed to compile vertex shader` + gl.getShaderInfoLog(vertex),
+      )
+      return
       throw new Error(`Failed to compile vertex shader`)
     }
 
     const fragment = gl.createShader(gl.FRAGMENT_SHADER)
 
     if (!fragment) {
+      console.error(`Failed to create fragment shader`)
+      return
       throw new Error(`Failed to create fragment shader`)
     }
     gl.shaderSource(
@@ -63,7 +70,10 @@ export class DrawCurve {
     )
     gl.compileShader(fragment)
     if (!gl.getShaderParameter(fragment, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(fragment))
+      console.error(
+        `Failed to compile fragment shader` + gl.getShaderInfoLog(fragment),
+      )
+      return
       throw new Error(`Failed to compile fragment shader`)
     }
 
@@ -83,7 +93,11 @@ export class DrawCurve {
           this.name = "WebGL2ProgramLinkErrorPlane2D"
         }
       }
-      throw new WebGL2ProgramLinkError(gl.getProgramInfoLog(program))
+      console.error(
+        new WebGL2ProgramLinkError(gl.getProgramInfoLog(program)).message,
+      )
+      return
+      // throw new WebGL2ProgramLinkError(gl.getProgramInfoLog(program))
     }
 
     gl.useProgram(program)
@@ -108,11 +122,15 @@ export class DrawCurve {
       tile.asDrawTarget()
       const vao = gl.createVertexArray()
       if (!vao) {
+        console.error(`Failed to create Vertex Array Object`)
+        return
         throw Error(`Failed to create Vertex Array Object`)
       }
       gl.bindVertexArray(vao)
       const positionBuffer = gl.createBuffer()
       if (!positionBuffer) {
+        console.error(`Failed to create buffer`)
+        return
         throw Error(`Failed to create buffer`)
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer)
