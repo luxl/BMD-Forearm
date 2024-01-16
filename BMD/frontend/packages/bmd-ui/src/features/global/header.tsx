@@ -82,6 +82,9 @@ export const Header: FC<{}> = () => {
         name: operatorList[0].name + "-" + operatorList[0].workId,
       })
     }
+    if (operatorList.length === 0) {
+      setOperator(null)
+    }
     const list: MenuProps["items"] = [
       {
         key: "check-operator",
@@ -143,7 +146,7 @@ export const Header: FC<{}> = () => {
   }
 
   const showOperator = useMemo(() => {
-    let src = operator?.name
+    let src = operator?.name || null
     if (src) {
       let index = src.search("-")
       let name = src.slice(0, index)
