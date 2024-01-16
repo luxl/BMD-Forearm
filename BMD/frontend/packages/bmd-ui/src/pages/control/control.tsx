@@ -11,6 +11,7 @@ import {
 import { useAtom, useSetAtom } from "jotai"
 import { match } from "ts-pattern"
 import { QaReport } from "@features/control/report"
+import { useReactToPrint } from "react-to-print"
 
 export const Control: FC<{}> = () => {
   const [qaStatus, setQaStatus] = useAtom(QaStatusAtom)
@@ -26,6 +27,17 @@ export const Control: FC<{}> = () => {
     }
   }, [])
 
+  const handlePrint = useReactToPrint({
+    onBeforePrint: () => {},
+    content: () => element,
+    onAfterPrint: () => {
+      console.log("打印结束")
+    },
+    onPrintError: (e) => {
+      console.log(e)
+    },
+  })
+
   return (
     <div className={csn(style.main, "flex j-between")}>
       <div className={csn(style.left, "flex column a-center j-between")}>
@@ -40,7 +52,7 @@ export const Control: FC<{}> = () => {
               : "",
           )}
         >
-          <ControlProcess element={element} />
+          <ControlProcess element={element} handlePrint={handlePrint} />
         </div>
       </div>
       <div
@@ -53,7 +65,7 @@ export const Control: FC<{}> = () => {
       <div
         style={{
           position: "absolute",
-          left: "40%",
+          left: "30%",
           zIndex: -1,
         }}
       >
