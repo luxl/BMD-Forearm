@@ -100,11 +100,11 @@ namespace BMD.Tube
 
     public class TubeProtocol
     {
-        private readonly byte[] CommandInitByte = [0xFF];
+        private static readonly byte[] CommandInitByte = [0xFF];
 
-        private readonly byte[] StartCommandEndByte = [ (byte)'\r', (byte)'\n'];
+        private static readonly byte[] StartCommandEndByte = [ (byte)'\r', (byte)'\n'];
 
-        public byte[] StartCommand(TubePayload payload) =>
+        public static byte[] StartCommand(TubePayload payload) =>
             [
                 .. CommandInitByte,
                 .. TubeProtocolTool.CalculateEnergyLowKVByte(payload.EnergyLowKV),
@@ -117,7 +117,7 @@ namespace BMD.Tube
                 .. StartCommandEndByte
             ];
         
-        public byte[] EndCommand() => 
+        public static byte[] EndCommand() => 
             [..CommandInitByte, 0x32, 0x26, 0x06, 0x5E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0x55];
     }
 }
