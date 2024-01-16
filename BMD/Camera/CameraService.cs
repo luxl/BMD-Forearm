@@ -1,91 +1,138 @@
-﻿using BMD.DeviceControl;
-using BMD.SignalRHub;
-using System.Reactive;
-using System.Reactive.Linq;
-using System.Reactive.Subjects;
-using static LinqToDB.Common.Configuration;
+﻿using BMD.SignalRHub;
+using System.Drawing;
+using System.Drawing.Imaging;
 
 namespace BMD.Camera
 {
-    public class CameraService
+    public class CameraException(string msg) : Exception(msg)
     {
-        private readonly string testFilePath = "C:\\juice\\project-map\\BMD\\vid0.webm";
-        private readonly IPushVideo _videoPusher;
+    }
 
-        private readonly Subject<Unit> open = new();
-        private readonly Subject<Unit> close = new();
+    public class CameraService(IPushVideo videoPusher) : ICamera
+    {
+        private readonly OkApi okApi = new();
+        private static int width = 0;
+        private static int height = 0;
+        private static int Stride = 0;
 
-        public CameraService(IPushVideo videoPusher)
+        unsafe static private bool BCapture(int hBoard)
         {
-            _videoPusher = videoPusher;
-
-            CameraOb().Subscribe();
+            fixed (int* p1 = &width, p2 = &height, p3 = &Stride)
+            {
+                //使用fixed获得采集图像BUFFER宽，高，跨距
+                _ = OkApi.okGetTargetInfo(hBoard, 1, 0, (short*)p1, (short*)p2, (int*)p3);
+            }
+            return true;
         }
 
-        private IObservable<Unit> CameraOb()
+        private static bool ECapture(int hBoard)
         {
-            return
-                open
-                    .ExhaustMap(_ =>
-                        Observable.FromAsync(async c =>
-                        {
-                            while (true)
-                            {
-                                var vid0Dir = "C:\\juice\\project-map\\BMD\\vid0.webm";
-                                var data = await File.ReadAllBytesAsync(vid0Dir, c);
+            OkApi.okSetSeqCallback(hBoard, null, null, null);
+            OkApi.okStopCapture(hBoard);
+            return true;
+        }
 
-                                //var base64Data = Convert.ToBase64String(data);
+        private async void DCapture(int hBoard, int no)
+        {
+            Console.WriteLine(no);
+            //mShowBox.Image = null;
+            //得到采集到的数据
+            nint addr = OkApi.okGetBufferAddr(hBoard, no);
+            /*在此添加图像处理函数*/
+            //pDat = (byte *)addr;
 
-                                Console.WriteLine($"total : {data.Length}");
+            //二值算法
+            /*for (jH = 0; jH < height; jH++){
+                for (iW = 0; iW < width; iW++){
+                    PointValue  = * (Int32*)(pDat + jH * Stride + iW * 4);
+                    if (PointValue > 32768)
+                    {
+                        *(Int32*)(pDat + jH * Stride + iW * 4) = 65535;
+                    }
+                    else
+                    {
+                        *(Int32*)(pDat + jH * Stride + iW * 4) = 0;
+                    }
 
-                                var splitN = 1;
-                                var chunckSize = data.Length / splitN;
-                                var index = 0;
-                                Console.WriteLine($"chunckSize : {chunckSize}");
+                }
+            }*/
 
-                                for (int i = 0; i < data.Length; i += chunckSize)
-                                {
+            /*以下为显示图像用*/
+            //根据采集目标的宽高，建立image对象，
+            //if (MyImage != null) {
+            //    MyImage.Dispose();
+            // }
 
-                                    var dataChunkBound = i + chunckSize >= data.Length
-                                        ? data.Length
-                                        : i + chunckSize;
+            using System.Drawing.Image image = new Bitmap(
+                width,
+                height,
+                Stride,
+                PixelFormat.Format24bppRgb,
+                addr);
+            using var stream = new MemoryStream();
 
-                                    Console.WriteLine($"{i} to {dataChunkBound}");
+            image.Save(stream, ImageFormat.Webp);
+            var vdata = new VideoData
+            {
+                Time = DateTimeOffset.Now,
+                Data = stream.ToArray()
+            };
+            await videoPusher.PushVideoAsync(vdata);
+        }
 
+        unsafe public void LoadCamera()
+        {
+            //TODO need change
+            Int32 iIndex = -1;
 
-                                    var dataChunk = data[i..dataChunkBound];
-
-                                    var vdata = new VideoData
-                                    {
-                                        Time = DateTimeOffset.Now,
-                                        Data = data
-                                    };
-
-                                    await _videoPusher.PushVideoAsync(vdata);
-
-                                    index++;
-
-                                    Thread.Sleep(TimeSpan.FromSeconds(4));
-                                }
-
-
-                                Thread.Sleep(TimeSpan.FromSeconds(5));
-                            }
-
-                        })
-                        .Merge(close.SelectMany(_ => Observable.Throw<Unit>(new Exception("camera close"))))
-                        .Catch(Observable.Empty<Unit>())
-                    );
+            okApi.hBoard = (Int32)OkApi.okOpenBoard(&iIndex);
+            if (okApi.hBoard <= 0)
+            {
+                throw new CameraException("采集卡错误");
+            }
         }
 
         public void OpenCamera()
         {
-            open.OnNext(Unit.Default);
+            LoadCamera();
+
+            //判断是否有信号源信息
+            var outputFreq = OkApi.okGetSignalParam(okApi.hBoard, OkApi.SIGNAL_VIDEOEXIST);
+            Int32 Ret = 0;
+
+            if (outputFreq > 0)
+            {
+                //设置采集buffer格式为rgb888
+                OkApi.okSetCaptureParam(okApi.hBoard, 4, 1);//CAPTURE_BUFRGBFORMAT
+                OkApi.okSetSeqCallback(okApi.hBoard, BCapture, DCapture, ECapture);
+
+                Ret = OkApi.okCaptureTo(okApi.hBoard, OkApi.BUFFER, (Int32)0, (Int32)(-1));
+            }
+            if (Ret <= 0)
+            {
+                Ret = OkApi.okGetLastError();
+                throw new CameraException("采集没有开始" + Ret.ToString());
+            }
         }
 
         public void CloseCamera()
         {
-            close.OnNext(Unit.Default);
+            if (okApi.hBoard <= 0)
+            {
+                throw new CameraException("采集卡错误");
+            }
+            //do next            
+            //设置回调函数
+            //    okapi32.okSetSeqCallback(okApi.hBoard, null, null, null);
+            //停止采集
+            OkApi.okStopCapture(okApi.hBoard);
+
+            var result = OkApi.okCloseBoard(okApi.hBoard);
+
+            if (!result)
+            {
+                throw new CameraException("采集卡关闭错误");
+            }
         }
     }
 }

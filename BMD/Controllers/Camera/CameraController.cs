@@ -9,9 +9,9 @@ namespace BMD.Controllers.Camera;
 
 public class CameraController : ControllerBase
 {
-    private readonly CameraService _camera;
+    private readonly ICamera _camera;
 
-    public CameraController(CameraService camera)
+    public CameraController(ICamera camera)
     {
         _camera = camera;
     }
