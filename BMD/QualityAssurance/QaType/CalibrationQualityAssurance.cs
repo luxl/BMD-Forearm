@@ -13,7 +13,7 @@ public record CalibrationResult
     public bool Trend { get; init; }
 }
 
-public record CalibrationQaProgress: IQaProgress
+public record CalibrationQaProgress : IQaProgress
 {
     public Guid QaId { get; init; }
     public string Kind { get; init; } = QaKindTypes.Calibration.ToString();
@@ -27,11 +27,11 @@ public record CalibrationQaProgress: IQaProgress
     public int TrendProgress { get; init; } // 趋势分析
 }
 
-public class CalibrationQualityAssurance: IQaOperation
+public class CalibrationQualityAssurance : IQaOperation
 {
 
     private readonly CancellationTokenSource _tokenSource = new();
-    public  IObservable<IQaProgress> DoQa(Guid qaId)
+    public IObservable<IQaProgress> DoQa(Guid qaId)
     {
         var timer = Observable
             .Interval(TimeSpan.FromMilliseconds(50))

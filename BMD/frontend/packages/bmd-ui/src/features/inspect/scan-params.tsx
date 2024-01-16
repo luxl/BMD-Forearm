@@ -6,14 +6,14 @@ import {
   SelectedScanIdAtom,
   UpdateProtocolByScanAtom,
 } from "@atoms/study/protocol-scan-atom"
-import { A, D, F, O, pipe } from "@mobily/ts-belt"
+import { A, ADR, D, F, O, pipe } from "@mobily/ts-belt"
 import { ScanMode } from "@schema/protocol/scan-schema"
 import style from "@styles/features/inspect/checking-params.module.scss"
 import { Input, InputNumber, Select, TimePicker } from "antd"
 import csn from "classnames"
 import { useAtomValue, useSetAtom } from "jotai"
 import { FC, useCallback, useEffect, useMemo, useState } from "react"
-import { match } from "ts-pattern"
+import { match, P } from "ts-pattern"
 import dayjs from "dayjs"
 
 export const ScanParams: FC<{}> = () => {
@@ -64,14 +64,17 @@ export const ScanParams: FC<{}> = () => {
     pipe(
       scan,
       O.match((s) => {
-        const defaultMode = pipe(
+        const defaults = pipe(
           scanModes,
           D.get(selectedScanId),
+          O.flatMap((s) =>
+            s.length > 1 ? s.filter((v) => v.name === "Normal") : s,
+          ),
           O.flatMap(A.head),
         )
         s.scanMode = pipe(
           O.fromNullable(s.scanMode),
-          O.getWithDefault(O.toNullable(defaultMode)),
+          O.getWithDefault(O.toNullable(defaults)),
         )
         updateProtocolByScan({ ...s })
         return s
@@ -79,14 +82,15 @@ export const ScanParams: FC<{}> = () => {
     )
   }, [scanModes, selectedScanId])
 
-  const getTime = useCallback(
-    (height = 0, width = 0) => {
-      let date = height + width
-      let time = date == 0 ? dayjs(0) : dayjs().second(date)
-      return time
-    },
-    [scan?.scanLengthMm, scan?.scanWidthMm],
-  )
+  const getTime = useCallback(() => {
+    const width = scan?.scanWidthMm || 0
+    const height = scan?.scanLengthMm || 0
+    const speed = scan?.scanMode?.scanSpeedMmPerSec || 0
+    const date = (0.5 + width / speed) * Math.ceil(height / 10) + height / 100
+    return (
+      Math.floor(date / 60) + ":" + ((date % 60) / 100).toFixed(2).slice(-2)
+    )
+  }, [scan?.scanLengthMm, scan?.scanWidthMm, scan])
 
   const getDose = useCallback(
     (voltage = 0, current = 0) => {
@@ -103,6 +107,21 @@ export const ScanParams: FC<{}> = () => {
       .otherwise(() => false)
   }, [scanStatus, selectedScanId])
 
+  const scanType = useMemo(
+    () =>
+      pipe(
+        getProtocolDetailFromResult(protocolDetails),
+        O.flatMap((p) =>
+          pipe(
+            p.scans,
+            A.find((s) => s.scan.id === selectedScanId),
+            O.flatMap((s) => s.scan.scanType),
+          ),
+        ),
+      ),
+    [protocolDetails, selectedScanId],
+  )
+
   const modeOptions:
     | {
         label: string
@@ -114,13 +133,26 @@ export const ScanParams: FC<{}> = () => {
       D.get(selectedScanId),
       O.flatMap((s) =>
         s.flatMap((v) => ({
-          label: v.name === "Fat" ? "厚" : v.name === "Thin" ? "薄" : "标准",
+          // 小动物
+          label: match(scanType)
+            .with("SmallAnimal", () => {
+              return match(v.name)
+                .with("Fat", () => "大")
+                .with("Thin", () => "小")
+                .otherwise(() => "中")
+            })
+            .otherwise(() => {
+              return match(v.name)
+                .with("Fat", () => "厚")
+                .with("Thin", () => "薄")
+                .otherwise(() => "标准")
+            }),
           value: v.name || "Normal",
         })),
       ),
       O.toUndefined,
     )
-  }, [scanModes, selectedScanId])
+  }, [scanModes, selectedScanId, scanType])
 
   return (
     <div className={style.main}>
@@ -240,12 +272,7 @@ export const ScanParams: FC<{}> = () => {
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.title}>时间</div>
             <div className={style.input}>
-              <TimePicker
-                format={"mm:ss"}
-                disabled
-                value={getTime(scan?.scanLengthMm, scan?.scanWidthMm)}
-                size="large"
-              />
+              <Input disabled value={getTime()} size="large" />
             </div>
             <div className={style.unit}>(min:sec)</div>
           </div>

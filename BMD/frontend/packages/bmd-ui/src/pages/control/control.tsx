@@ -1,40 +1,76 @@
-import { TeamOutlined } from "@ant-design/icons"
-import { QaStatus, QaStatusAtom } from "@atoms/control/qa-atom"
-import { Acquisition } from "@features/control/acquisition"
-import { getItem } from "@pages/system/system"
+import { FC, useEffect, useRef, useState } from "react"
 import style from "@styles/pages/control/control.module.scss"
-import { Menu, MenuProps } from "antd"
 import csn from "classnames"
-import { useAtom } from "jotai"
-import { FC, useState } from "react"
+import { ControlInfo } from "@features/control/info"
+import { ControlProcess } from "@features/control/process"
+import {
+  QaStatusAtom,
+  CurrentQaTypeAtom,
+  resetControlAtom,
+} from "@atoms/control/qa-atom"
+import { useAtom, useSetAtom } from "jotai"
+import { match } from "ts-pattern"
+import { QaReport } from "@features/control/report"
+import { useReactToPrint } from "react-to-print"
 
 export const Control: FC<{}> = () => {
-  const [selectedKeys, setSelectedKeys] = useAtom(QaStatusAtom)
+  const [qaStatus, setQaStatus] = useAtom(QaStatusAtom)
+  const reset = useSetAtom(resetControlAtom)
+  const [, setCurrentType] = useAtom(CurrentQaTypeAtom)
+  const [element, setElement] = useState<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    return () => {
+      reset()
+      setCurrentType("")
+      setQaStatus("init")
+    }
+  }, [])
+
+  const handlePrint = useReactToPrint({
+    onBeforePrint: () => {},
+    content: () => element,
+    onAfterPrint: () => {
+      console.log("打印结束")
+    },
+    onPrintError: (e) => {
+      console.log(e)
+    },
+  })
 
   return (
-    <div className={csn(style.main, "flex a-center")}>
-      <div className={style.left}>
-        <Menu
-          className={style.menu}
-          onClick={(e) => {
-            setSelectedKeys(e.key as QaStatus)
-          }}
-          defaultOpenKeys={["allegation"]}
-          selectedKeys={[selectedKeys]}
-          mode="inline"
-          items={items}
-        />
+    <div className={csn(style.main, "flex j-between")}>
+      <div className={csn(style.left, "flex column a-center j-between")}>
+        <div className={style.content}>
+          <ControlInfo />
+        </div>
+        <div
+          className={csn(
+            style.bottom,
+            qaStatus === "firing" || qaStatus === "fired"
+              ? style.firingBottom
+              : "",
+          )}
+        >
+          <ControlProcess element={element} handlePrint={handlePrint} />
+        </div>
       </div>
-      <div className={style.content}>
-        <Acquisition />
+      <div
+        className={match(qaStatus)
+          .with("init", "finished", () => "hidden")
+          .otherwise(() => style.right)}
+      >
+        这里是图片
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left: "30%",
+          zIndex: -1,
+        }}
+      >
+        <QaReport setElement={setElement} />
       </div>
     </div>
   )
 }
-
-const items: MenuProps["items"] = [
-  getItem("质控", "allegation", <TeamOutlined />, [
-    getItem("图像采集", "acquisition"),
-    getItem("质控测量", "measure"),
-  ]),
-]

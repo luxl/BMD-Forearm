@@ -138,7 +138,31 @@ export const SettingsOther: FC<{}> = () => {
                 )
               }}
             />
-            <Button type="primary" size="large">
+            <Button
+              type="primary"
+              size="large"
+              disabled={!data.systemParameters?.autoQaLogSave}
+              onClick={() => {
+                if (!data.systemParameters?.autoQaLogSave) return
+                window.chrome.webview.addEventListener("message", (event) => {
+                  if (event.data.Tag === "Ok") {
+                    setData((prev) =>
+                      pipe(
+                        prev,
+                        D.set("systemParameters", {
+                          ...data.systemParameters,
+                          qaLogSavePath: event.data.Result,
+                        }),
+                      ),
+                    )
+                  } else {
+                    message.error("选择文件夹失败，请重试")
+                  }
+                })
+                // @ts-ignore
+                chrome.webview.postMessage("directory.picker")
+              }}
+            >
               选择
             </Button>
           </div>
@@ -191,7 +215,29 @@ export const SettingsOther: FC<{}> = () => {
                 )
               }}
             />
-            <Button type="primary" size="large">
+            <Button
+              type="primary"
+              size="large"
+              onClick={() => {
+                window.chrome.webview.addEventListener("message", (event) => {
+                  if (event.data.Tag === "Ok") {
+                    setData((prev) =>
+                      pipe(
+                        prev,
+                        D.set("dicomSettings", {
+                          ...data.dicomSettings,
+                          dicomSavePath: event.data.Result,
+                        }),
+                      ),
+                    )
+                  } else {
+                    message.error("选择文件夹失败，请重试")
+                  }
+                })
+                // @ts-ignore
+                chrome.webview.postMessage("directory.picker")
+              }}
+            >
               选择
             </Button>
           </div>

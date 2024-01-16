@@ -5,10 +5,10 @@ import {
   CurrentStudyInfoAtom,
   ReportResultAtom,
 } from "@atoms/report/report-atom"
+import { ForearmTemplate } from "@features/report/forearm-template"
 import { PatientInfo } from "@features/report/info"
 import { Preview } from "@features/report/preview"
-import { Template } from "@features/report/template"
-import { A, F, O, S, pipe } from "@mobily/ts-belt"
+import { A, F, O, pipe } from "@mobily/ts-belt"
 import style from "@styles/pages/report/report.module.scss"
 import { Spin } from "antd"
 import csn from "classnames"
@@ -85,7 +85,7 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
           <div className={style.info}>
             <PatientInfo />
           </div>
-          <Template
+          <ForearmTemplate
             type={type ? type.join("") : ""}
             protocolNames={protocolNames || ""}
           />

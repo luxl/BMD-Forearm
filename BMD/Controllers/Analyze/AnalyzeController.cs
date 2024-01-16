@@ -67,13 +67,20 @@ public class AnalyzeController(BmdDb db) : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HttpAnalyze))]
     public async Task<IActionResult> AddAnalyze([FromBody] AnalysisSchema.Analysis analysis, CancellationToken cancel)
     {
-        using var transaction = await db.BeginTransactionAsync(cancel);
+        try
+        {
+            using var transaction = await db.BeginTransactionAsync(cancel);
 
-        await analysis.InsertToDbAsync(db, cancel);
-        var ap = await analysis.InitProcess(db, cancel);
-        var p = await ap.GetProcess(db, cancel);
-        await transaction.CommitAsync(cancel);
-        return Ok(analysis.ToHttpAnalyze(ap.ToHttpAnalyzeProcess(p), null));
+            await analysis.InsertToDbAsync(db, cancel);
+            var ap = await analysis.InitProcess(db, cancel);
+            var p = await ap.GetProcess(db, cancel);
+            await transaction.CommitAsync(cancel);
+            return Ok(analysis.ToHttpAnalyze(ap.ToHttpAnalyzeProcess(p), null));
+        }
+        catch (Exception ex)
+        {
+            return Problem(ex.Message);
+        }
     }
 
     [ActivationAuthorization]

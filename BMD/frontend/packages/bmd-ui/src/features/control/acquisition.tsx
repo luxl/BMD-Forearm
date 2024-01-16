@@ -8,7 +8,7 @@ import {
   AcquisitionStatusAtom,
   QaStatusAtom,
   IsLoadingMonitorAtom,
-} from "@atoms/control/qa-atom"
+} from "@atoms/control/forearm-qa-atom"
 import { cameraApiClient } from "@api/camera-api"
 import { useAtom, useAtomValue } from "jotai"
 import { P, match } from "ts-pattern"

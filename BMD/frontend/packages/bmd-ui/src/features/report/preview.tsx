@@ -19,7 +19,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
   const [_, setLocation] = useLocation()
   const [loading, setLoading] = useState(false)
   const printRef = useRef<HTMLDivElement>(null)
-  const [zoom, setZoom] = useState(1)
+  const [zoom, setZoom] = useState(0.69)
   const [open, setOpen] = useState(false)
   const operator = useAtomValue(OperatorAtom)
 
@@ -86,20 +86,20 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
         </div>
         <div className={csn(style.sliderBox, "flex a-center")}>
           <div className={style.title}>比例</div>
-          <div className={style.desc}>{((zoom - 0.8) * 100).toFixed(0)}%</div>
+          <div className={style.desc}>{((zoom - 0.69) * 100).toFixed(0)}%</div>
           <Slider
             className={style.slider}
             value={zoom}
-            max={1.6}
-            min={1}
-            step={0.1}
+            max={1.69}
+            min={0.69}
+            step={0.01}
             tooltip={{ formatter: null }}
             onChange={(e) => setZoom(e)}
           />
           <Button
             className={style.btn}
             type="primary"
-            onClick={() => setZoom(1)}
+            onClick={() => setZoom(0.69)}
           >
             重置
           </Button>

@@ -45,7 +45,9 @@ import { ReportModeNotTZ } from "./report-mode-not-tz"
 import { ReportModeOther } from "./report-mode-other"
 import { DateTime } from "luxon"
 
-export const SettingsProtocolTemplate: FC<{}> = ({}) => {
+export const SettingsProtocolTemplate: FC<{ onRefresh: () => void }> = ({
+  onRefresh,
+}) => {
   const [protocolTemplate, setProtocolTemplate] = useAtom(ProtocolTemplateAtom)
   const [options, setOptions] = useState<{ label: string; value: string }[]>()
   const [checkList, setCheckList] = useState<string[]>([])
@@ -110,6 +112,7 @@ export const SettingsProtocolTemplate: FC<{}> = ({}) => {
         type={addEditType}
         setType={setAddEditType}
         setReportOpen={setReportOpen}
+        onRefresh={onRefresh}
       />
       <AddReport
         addOpen={reportOpen}
@@ -130,7 +133,8 @@ const AddOrEditTemplate: FC<{
   setReportOpen: (value: boolean) => void
   type: "add" | "look"
   setType: (type: "add" | "look") => void
-}> = ({ addOpen, setAddOpen, type, setType, setReportOpen }) => {
+  onRefresh: () => void
+}> = ({ addOpen, setAddOpen, type, setType, setReportOpen, onRefresh }) => {
   const [templateData, setTemplateData] = useState<SettingTemplate[]>([])
   const [originalData, setOriginalData] = useState<ProtocolType[]>([])
   const [targetKeys, setTargetKeys] = useState<string[]>([]) //右边
@@ -299,6 +303,7 @@ const AddOrEditTemplate: FC<{
       .then(() => {
         message.success("修改成功")
         getTemplateList()
+        onRefresh()
       })
       .catch((err) => {
         console.log(err)
