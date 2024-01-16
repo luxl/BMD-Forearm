@@ -24,6 +24,7 @@ import {
   IsAdminAtom,
 } from "@atoms/maintenance/maintenance-atom"
 import { maintenanceApiClient } from "@api/maintenance-api"
+import { PatientRegistration } from "@features/management/patient-registration"
 
 export const Header: FC<{}> = () => {
   const [location, setLocation] = useLocation()
@@ -80,6 +81,9 @@ export const Header: FC<{}> = () => {
         id: operatorList[0].id,
         name: operatorList[0].name + "-" + operatorList[0].workId,
       })
+    }
+    if (operatorList.length === 0) {
+      setOperator(null)
     }
     const list: MenuProps["items"] = [
       {
@@ -142,7 +146,7 @@ export const Header: FC<{}> = () => {
   }
 
   const showOperator = useMemo(() => {
-    let src = operator?.name
+    let src = operator?.name || null
     if (src) {
       let index = src.search("-")
       let name = src.slice(0, index)
@@ -180,6 +184,13 @@ export const Header: FC<{}> = () => {
         </div>
       </div>
       <div className={csn(style.right, "flex a-center")}>
+        {location.search("/inspect/patient/") > -1 ? (
+          <div className={style.patientAdd}>
+            <PatientRegistration position={"inspect"} />
+          </div>
+        ) : (
+          ""
+        )}
         <div
           className={style.help}
           onClick={() => {

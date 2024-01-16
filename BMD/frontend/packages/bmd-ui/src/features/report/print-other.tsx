@@ -64,8 +64,16 @@ export const PrintOther: FC<{
     <div className={style.other}>
       {projectList?.map((s) => {
         return (
-          <div className={style.contentBox} key={s?.id}>
-            <MoreFourReport projectItem={s} params={params} />
+          <div
+            className={style.contentBox}
+            key={s?.id}
+            style={{ marginBottom: "10rem" }}
+          >
+            <MoreFourReport
+              projectItem={s}
+              params={params}
+              projectName={s && s.name ? s.name : ""}
+            />
             <div className={csn(style.remarkBox)}>
               <div
                 className={csn(
@@ -95,10 +103,11 @@ const MoreFourReport: FC<{
     remarks: string
     signature: string
   }
-}> = ({ projectItem, params }) => {
+  projectName?: string
+}> = ({ projectItem, params, projectName }) => {
   return (
     <>
-      <PrintInfo />
+      <PrintInfo name={projectName} />
       {match(projectItem?.type ? projectItem.type : "")
         .with(
           "LeftFemur",
@@ -436,7 +445,7 @@ const TableFull: FC<{ currentScanId: string }> = ({ currentScanId }) => {
     </div>
   )
 }
-export const PrintInfo: FC<{}> = () => {
+export const PrintInfo: FC<{ name?: string }> = ({ name }) => {
   const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
   const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
   const template = useAtomValue(ReportTemplateAtom)
@@ -569,7 +578,8 @@ export const PrintInfo: FC<{}> = () => {
               template?.patient_detail?.check_parts ? "" : "hidden",
             )}
           >
-            检查部位： {projectName ? projectName.join(" + ") : "-"}
+            检查部位：{" "}
+            {name ? name : projectName ? projectName.join(" + ") : "-"}
           </div>
         </div>
         <div
@@ -634,16 +644,19 @@ const AllReport: FC<{
             <div className={csn(style.itemLeft, "flex a-center")}>
               <div className={csn(style.img, template?.images ? "" : "hidden")}>
                 {projectItem.result ? (
-                  <img
-                    alt="暂无图片"
-                    src={
-                      "/api/ImageFormatTransform/scan/" +
-                      projectItem.id +
-                      "/high-energy/png"
-                    }
-                  />
+                  <div className={style.imgBox}>
+                    <img
+                      alt="暂无图片"
+                      src={
+                        "/api/ImageFormatTransform/scan/" +
+                        projectItem.id +
+                        "/high-energy/png"
+                      }
+                    />
+                    <div className={style.tips}>影像不用于诊断</div>
+                  </div>
                 ) : (
-                  ""
+                  <div className={style.emptyImg}>暂无影像</div>
                 )}
               </div>
               <div
@@ -703,16 +716,20 @@ const NotChartReport: FC<{
                 style={{ width: "100%", height: "100%" }}
               >
                 {projectItem.result ? (
-                  <img
-                    alt="暂无图片"
-                    src={
-                      "/api/ImageFormatTransform/scan/" +
-                      projectItem.id +
-                      "/high-energy/png"
-                    }
-                  />
+                  <div className={style.imgBox} style={{ paddingTop: "0" }}>
+                    <img
+                      style={{ maxWidth: "100%", maxHeight: "100%" }}
+                      alt="暂无图片"
+                      src={
+                        "/api/ImageFormatTransform/scan/" +
+                        projectItem.id +
+                        "/high-energy/png"
+                      }
+                    />
+                    <div className={style.tips}>影像不用于诊断</div>
+                  </div>
                 ) : (
-                  ""
+                  <div className={style.emptyImg}>暂无影像</div>
                 )}
               </div>
             </div>
@@ -742,16 +759,19 @@ const FullReport: FC<{
             <div className={csn(style.itemLeft, "flex a-center")}>
               <div className={csn(style.img, template?.images ? "" : "hidden")}>
                 {projectItem.result ? (
-                  <img
-                    alt="暂无图片"
-                    src={
-                      "/api/ImageFormatTransform/scan/" +
-                      projectItem.id +
-                      "/high-energy/png"
-                    }
-                  />
+                  <div className={style.imgBox}>
+                    <img
+                      alt="暂无图片"
+                      src={
+                        "/api/ImageFormatTransform/scan/" +
+                        projectItem.id +
+                        "/high-energy/png"
+                      }
+                    />
+                    <div className={style.tips}>影像不用于诊断</div>
+                  </div>
                 ) : (
-                  ""
+                  <div className={style.emptyImg}>暂无影像</div>
                 )}
               </div>
             </div>

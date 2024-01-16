@@ -14,25 +14,28 @@ namespace BMD.Activation
         {
             if (string.IsNullOrEmpty(fingerPrint))
             {
-                fingerPrint = GetHash(
-                    "CPU >> " + cpuId() +
-                    "\nBIOS >> " + biosId() +
-                    "\nBASE >> " + baseId() +
-                    //+"\nDISK >> "+ diskId() +
-                    "\nVIDEO >> " + videoId() +
-                    //"\nMAC >> " + macId() +
-                    //generate a unique id
-                    "\nPRODUCT >> " + productId
-                );
+                fingerPrint = CalculateFingerPrint(productId);
             }
             return fingerPrint;
         }
+
+        public static string CalculateFingerPrint(string productId)
+        =>  fingerPrint = GetHash(
+                "CPU >> " + cpuId() +
+                "\nBIOS >> " + biosId() +
+                "\nBASE >> " + baseId() +
+                //+"\nDISK >> "+ diskId() +
+                "\nVIDEO >> " + videoId() +
+                //"\nMAC >> " + macId() +
+                //generate a unique id
+                "\nPRODUCT >> " + productId
+            );
+        
         private static string GetHash(string s)
         {
-            MD5 sec = MD5.Create();
-            ASCIIEncoding enc = new ASCIIEncoding();
+            ASCIIEncoding enc = new();
             byte[] bt = enc.GetBytes(s);
-            return GetHexString(sec.ComputeHash(bt));
+            return GetHexString(MD5.HashData(bt));
         }
         private static string GetHexString(byte[] bt)
         {

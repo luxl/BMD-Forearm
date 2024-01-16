@@ -256,7 +256,8 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
             {
               name: "BMD(g/cm2)",
               nameTextStyle: {
-                fontSize: 12,
+                color: "#222",
+                fontSize: 10,
               },
               min: bmd ? Math.min(...bmd.BMD) : 0,
               max: bmd ? Math.max(...bmd.BMD) : 0,
@@ -286,7 +287,8 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
             {
               name: "YA T值",
               nameTextStyle: {
-                fontSize: 12,
+                fontSize: 10,
+                color: "#222",
               },
               data: bmdTChart?.Tvalue,
               min: bmdTChart ? Math.min(...bmdTChart.Tvalue) : -5,
@@ -385,17 +387,18 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
       {bmdTChart ? (
         <div
           style={{
-            width: "220px",
-            height: "180px",
+            width: "200px",
+            height: "160px",
           }}
           ref={chartRef}
         ></div>
       ) : (
         <div
           style={{
-            width: "220px",
-            height: "180px",
+            width: "200px",
+            height: "160px",
             background: "#eee",
+            marginTop: "2.1rem",
           }}
           className="flex a-center j-center"
         >

@@ -46,8 +46,6 @@ public class UserController : ControllerBase
         public required string Password { get; init; }
     }
 
-
-
     //TODO check user exist
     [HttpPost("register")]
     [Authorize(Roles = "Admin")]
@@ -95,7 +93,6 @@ public class UserController : ControllerBase
         public required string UserName { get; init; }
         public required string Password { get; init; }
         public required bool RememberMe { get; init; }
-
     }
 
     [HttpPost("login")]

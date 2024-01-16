@@ -1,9 +1,9 @@
-using System.Reactive.Linq;
 using BMD.DeviceControl;
+using System.Reactive.Linq;
 
 namespace BMD.QualityAssurance.QaType;
 
-public record BaseQaProgress: IQaProgress
+public record BaseQaProgress : IQaProgress
 {
     public Guid QaId { get; init; }
     public string Kind { get; init; } = QaKindTypes.Base.ToString();
@@ -13,7 +13,7 @@ public record BaseQaProgress: IQaProgress
     public int QaModelCheckProgress { get; init; }
 }
 
-public class BaseQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl): IQaOperation
+public class BaseQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl) : IQaOperation
 {
     public IObservable<IQaProgress> DoQa(Guid qaId)
     {
@@ -39,7 +39,7 @@ public class BaseQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl): 
                 ScannerCheckProgress = 0,
                 QaModelCheckProgress = 0
             });
-            
+
         var step2 = Observable
             .Interval(TimeSpan.FromMilliseconds(50))
             .Select(v => v >= 99 ? 99 : (int)v)
@@ -61,7 +61,7 @@ public class BaseQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl): 
                 ScannerCheckProgress = 100,
                 QaModelCheckProgress = 0
             });
-        
+
         var step3 = Observable
             .Interval(TimeSpan.FromMilliseconds(50))
             .Select(v => v >= 99 ? 99 : (int)v)

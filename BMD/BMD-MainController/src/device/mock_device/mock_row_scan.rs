@@ -133,7 +133,7 @@ impl MockRowScan {
                         // row scan done, change state and send result
                         ss.lock().await.is_stop = true;
                         ss.lock().await.is_pause = false;
-                        // sleep(Duration::from_millis(3000)).await;
+                        // sleep(Duration::from_millis(2000)).await;
                         tokio::time::sleep(Duration::from_millis(50)).await;
                         result_tx.send(row_scan_code).unwrap();
                         // ss.lock().await.row_scan_result.send(row_scan_code).await.unwrap();
