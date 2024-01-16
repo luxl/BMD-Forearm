@@ -1,3 +1,4 @@
+use crate::hw_comm::bmd_frames::motor::{EventXFault, EventYFault};
 use crate::hw_comm::bmd_frames::RespFlag::Ack;
 use crate::hw_comm::CmdId;
 use byteorder::{ByteOrder, LittleEndian};
@@ -352,6 +353,7 @@ pub mod tube {
     };
     use byteorder::{ByteOrder, LittleEndian};
     use bytes::{Bytes, BytesMut};
+    use std::fmt::Display;
 
     pub struct Ping;
 
@@ -408,15 +410,16 @@ pub mod tube {
         }
     }
 
-    impl ToString for TubeConnectionState {
-        fn to_string(&self) -> String {
-            match self {
+    impl Display for TubeConnectionState {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let str = match self {
                 TubeConnectionState::NotConnected => "disconnected".to_string(),
                 TubeConnectionState::HangUp => "hang_up".to_string(),
                 TubeConnectionState::QueryingParam => "querying_param".to_string(),
                 TubeConnectionState::Working => "ok".to_string(),
                 TubeConnectionState::Unknown(u) => "unknown".to_string(),
-            }
+            };
+            write!(f, "{}", str)
         }
     }
 
@@ -609,27 +612,29 @@ pub mod tube {
 
     #[derive(Debug)]
     pub struct EventTubeErr {
-        pub arc: bool,
-        pub over_temp: bool,
-        pub over_voltage: bool,
-        pub under_voltage: bool,
-        pub over_current: bool,
-        pub under_current: bool,
-        pub watchdog_timeout: bool,
-        pub open_inter_lock: bool,
+        pub err_code: u32,
+        // pub arc: bool,
+        // pub over_temp: bool,
+        // pub over_voltage: bool,
+        // pub under_voltage: bool,
+        // pub over_current: bool,
+        // pub under_current: bool,
+        // pub watchdog_timeout: bool,
+        // pub open_inter_lock: bool,
     }
 
     impl From<u32> for EventTubeErr {
         fn from(value: u32) -> Self {
             Self {
-                arc: (value & 0x01) == 1,
-                over_temp: value & 0x02 == 0x02,
-                over_voltage: value & 0x04 == 0x04,
-                under_voltage: value & 0x08 == 0x08,
-                over_current: value & 0x010 == 0x010,
-                under_current: value & 0x20 == 0x20,
-                watchdog_timeout: value & 0x40 == 0x40,
-                open_inter_lock: value & 0x80 == 0x80,
+                err_code: value,
+                // arc: (value & 0x01) == 1,
+                // over_temp: value & 0x02 == 0x02,
+                // over_voltage: value & 0x04 == 0x04,
+                // under_voltage: value & 0x08 == 0x08,
+                // over_current: value & 0x010 == 0x010,
+                // under_current: value & 0x20 == 0x20,
+                // watchdog_timeout: value & 0x40 == 0x40,
+                // open_inter_lock: value & 0x80 == 0x80,
             }
         }
     }
@@ -646,6 +651,38 @@ pub mod tube {
                     msg: "not a tube error event".to_string(),
                 }),
             }
+        }
+    }
+
+    #[derive(Debug, Copy, Clone)]
+    pub enum TubeError {
+        HangUp,
+        Disconnected,
+        ExecFailed,
+        OtherError(u32),
+    }
+
+    impl From<EventUnableConnect> for TubeError {
+        fn from(value: EventUnableConnect) -> Self {
+            Self::HangUp
+        }
+    }
+
+    impl From<EventConnLost> for TubeError {
+        fn from(value: EventConnLost) -> Self {
+            Self::Disconnected
+        }
+    }
+
+    impl From<EventRuntimeError> for TubeError {
+        fn from(value: EventRuntimeError) -> Self {
+            Self::ExecFailed
+        }
+    }
+
+    impl From<EventTubeErr> for TubeError {
+        fn from(value: EventTubeErr) -> Self {
+            Self::OtherError(value.err_code)
         }
     }
 }
@@ -1020,6 +1057,23 @@ pub mod detector {
             }
         }
     }
+
+    pub enum DetectorError {
+        HangUp,
+        Disconnected,
+    }
+
+    impl From<ErrConnLost> for DetectorError {
+        fn from(value: ErrConnLost) -> Self {
+            Self::Disconnected
+        }
+    }
+
+    impl From<ErrUnableConnect> for DetectorError {
+        fn from(value: ErrUnableConnect) -> Self {
+            Self::HangUp
+        }
+    }
 }
 
 pub mod motor {
@@ -1114,10 +1168,7 @@ pub mod motor {
 
     impl ConnectionState {
         pub fn is_ok(&self) -> bool {
-            match self {
-                ConnectionState::Disconnected | ConnectionState::Fault => false,
-                _ => true,
-            }
+            !matches!(self, ConnectionState::Disconnected | ConnectionState::Fault)
         }
     }
 
@@ -1526,7 +1577,9 @@ pub mod motor {
         fn try_from(value: HwResp) -> Result<Self, Self::Error> {
             let code = MOTOR_EVENT_FAULT;
             match value.id == code {
-                true => Ok(EventXFault{err_code: LittleEndian::read_u32(value.data.as_ref())}),
+                true => Ok(EventXFault {
+                    err_code: LittleEndian::read_u32(value.data.as_ref()),
+                }),
                 _ => Err(RpConnError {
                     code: -109,
                     msg: "not a x fault event".to_string(),
@@ -1536,15 +1589,17 @@ pub mod motor {
     }
 
     #[derive(Debug)]
-    pub struct EventYFault{
-        pub err_code: u32
+    pub struct EventYFault {
+        pub err_code: u32,
     }
     impl TryFrom<HwResp> for EventYFault {
         type Error = RpConnError;
         fn try_from(value: HwResp) -> Result<Self, Self::Error> {
             let code = MOTOR_EVENT_FAULT + MOTOR_XY_GAP;
             match value.id == code {
-                true => Ok(EventYFault{err_code: LittleEndian::read_u32(value.data.as_ref())}),
+                true => Ok(EventYFault {
+                    err_code: LittleEndian::read_u32(value.data.as_ref()),
+                }),
                 _ => Err(RpConnError {
                     code: -109,
                     msg: "not a y fault event".to_string(),
@@ -1552,6 +1607,8 @@ pub mod motor {
             }
         }
     }
+
+    pub enum MotorError {}
 }
 
 pub mod power {

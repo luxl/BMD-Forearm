@@ -52,6 +52,7 @@ public class ImagePusher
                 var isSimulator = BMD.Utils.IsUseSimulator(config);
                 if ((rowNum != scanContext.ScanParam.RowScanPositions.Count - 1) && (!isSimulator))
                 {
+                    _logger.LogInformation("scan end early, need to crop image");
                     var actualX = img.BmdImage.ImageMeta.Shape.X;
                     var actualY = img.BmdImage.ImageMeta.Shape.Z;
                     var pixelSize = img.BmdImage.ImageMeta.Affine.M33 / actualY;

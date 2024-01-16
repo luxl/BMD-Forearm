@@ -7,8 +7,9 @@ use crate::hw_comm::bmd_frames::motor::{Direction, StableSpeedParam};
 use crate::hw_comm::bmd_frames::{detector, motor, HwResp, RespFlag, RpConnError};
 use crate::hw_comm::{
     bmd_frames, AdvancedDetectorOperations, AdvancedMotorOperations, AdvancedTubeOperations,
-    DetectorEvents, DetectorRawInstructions, MotorEvents, MotorRawInstructions, PowerEvents,
-    PowerRawInstructions, TubeEvents, TubeRawInstructions, DETECTOR_LENGTH,
+    DetectorEvents, DetectorRawInstructions, KeypadRawInstructions, MotorEvents,
+    MotorRawInstructions, PowerEvents, PowerRawInstructions, TubeEvents, TubeRawInstructions,
+    DETECTOR_LENGTH,
 };
 use async_trait::async_trait;
 
@@ -491,7 +492,6 @@ impl ScanScheduler {
                 }
 
                 GrpcRequest::StartScan { req, resp_tx } => {
-                    // todo: turn off laser
                     let scan_id = req.scan_id.clone();
                     log::info!("get start scan request:scan_id--{0} wdith--{1}, length--{2}, voltage--{3}, current--{4}\n\t", req.scan_id, req.scan_width, req.scan_length, req.tube_voltage, req.tube_current);
                     // do not start scan if we are in scanning state
@@ -511,6 +511,16 @@ impl ScanScheduler {
                             desc: "success".to_string(),
                         })
                         .unwrap();
+
+                    // turn off laser
+                    if let Err(e) = self.upper_cmd_tx.set_laser_power(false).await {
+                        log::warn!("turn off laser failed: {}", e);
+                    }
+
+                    // disable keypad
+                    if let Err(e) = self.upper_cmd_tx.set_keypad_lock_unlock(true).await {
+                        log::warn!("lock keypad when start scan failed: {}", e);
+                    }
 
                     // start a new scan progress
                     let upper_cmd_tx = self.upper_cmd_tx.clone();
@@ -557,9 +567,18 @@ impl ScanScheduler {
                         tokio::select! {
                             _ = ScanScheduler::do_scan(
                                 req, upper_cmd_tx, event_broadcast_tx,
-                                    row_scan_result_tx, scan_result_tx, pause_rx, stop_rx, resume_rx, state_tx, state_rx, state_clone, buff) => {},
+                                    row_scan_result_tx, scan_result_tx, pause_rx, stop_rx, resume_rx, state_tx, state_rx, state_clone, buff) => {
+                                // enable keypad
+                                let _ = upper_cmd_tx2.set_keypad_lock_unlock(false).await;
+                                let _ = upper_cmd_tx2.set_x_ray_on_off(false).await;
+                                let _ = upper_cmd_tx2.stop_acquisition().await;
+                                let _ = state_tx2.send(ScanState::Idle);
+                            },
                             // if fatal error happened during scan, need to stop scan
                             _ = error_stream.next() => {
+                                // enable keypad
+                                let _ = upper_cmd_tx2.set_keypad_lock_unlock(false).await;
+
                                 // stop move
                                 let _ = upper_cmd_tx2.set_motor_speed(0.0, Direction::X, None).await;
 
@@ -719,8 +738,8 @@ impl ScanScheduler {
                 let pre_set_sum_time_ms = req.detector_sum_time as f64; // pre set 5ms sum time
                 let total_time_ms = width / speed * 1000.0;
                 let mut ideal_count = (total_time_ms / pre_set_sum_time_ms).ceil() as u32 + 100;
-                if ideal_count > 20000 {
-                    ideal_count = 20000;
+                if ideal_count > 30000 {
+                    ideal_count = 30000;
                     log::warn!("acquire count {} is more than 2000", ideal_count);
                 }
 
@@ -998,6 +1017,8 @@ impl ScanScheduler {
                 let _ = upper_cmd_tx.set_x_ray_on_off(false).await;
                 log::info!("set detector stop acquisition");
                 let _ = upper_cmd_tx.stop_acquisition().await;
+                log::info!("enable keypad");
+                let _ = upper_cmd_tx.set_keypad_lock_unlock(false).await;
 
                 state_tx.send(ScanState::Idle).unwrap();
                 time::sleep(Duration::from_millis(50)).await;

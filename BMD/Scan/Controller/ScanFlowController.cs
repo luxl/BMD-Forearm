@@ -31,8 +31,8 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
             throw new Exception($"Scan not found for id: {scanId}");
         }
         // clear cache if we start a new scan
-        _scanTypes.Clear();
-        scanReqCreator.Clear();
+        // _scanTypes.Clear();
+        // scanReqCreator.Clear();
 
         ScanSchema.ScanMode mode;
         try
