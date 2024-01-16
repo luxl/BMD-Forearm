@@ -1345,7 +1345,7 @@ export const TileComponent = ({
     setAllHistoryData({
       camera: camera,
       mask: mask,
-      roiTools: currentRoi?.ImageRoi,
+      roiTools: currentRoi?.ImageRoi ?? null,
     })
   }, [currentRoi?.ImageRoi, mask, imageTexture, scale, tAffine])
 
