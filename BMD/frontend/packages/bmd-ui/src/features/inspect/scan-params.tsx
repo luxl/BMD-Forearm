@@ -82,14 +82,15 @@ export const ScanParams: FC<{}> = () => {
     )
   }, [scanModes, selectedScanId])
 
-  const getTime = useCallback(
-    (height = 0, width = 0) => {
-      let date = height + width
-      let time = date == 0 ? dayjs(0) : dayjs().second(date)
-      return time
-    },
-    [scan?.scanLengthMm, scan?.scanWidthMm],
-  )
+  const getTime = useCallback(() => {
+    const width = scan?.scanWidthMm || 0
+    const height = scan?.scanLengthMm || 0
+    const speed = scan?.scanMode?.scanSpeedMmPerSec || 0
+    const date = (0.5 + width / speed) * Math.ceil(height / 10) + height / 100
+    return (
+      Math.floor(date / 60) + ":" + ((date % 60) / 100).toFixed(2).slice(-2)
+    )
+  }, [scan?.scanLengthMm, scan?.scanWidthMm, scan])
 
   const getDose = useCallback(
     (voltage = 0, current = 0) => {
@@ -271,12 +272,7 @@ export const ScanParams: FC<{}> = () => {
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.title}>时间</div>
             <div className={style.input}>
-              <TimePicker
-                format={"mm:ss"}
-                disabled
-                value={getTime(scan?.scanLengthMm, scan?.scanWidthMm)}
-                size="large"
-              />
+              <Input disabled value={getTime()} size="large" />
             </div>
             <div className={style.unit}>(min:sec)</div>
           </div>

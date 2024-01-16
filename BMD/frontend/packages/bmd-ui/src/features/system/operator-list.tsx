@@ -91,7 +91,6 @@ export const OperatorList: FC<{}> = () => {
 
   const getOperators = () => {
     const getOperatorList = async () => {
-      console.log(operatorFilter)
       const filter = doFilter(operatorItemSchema)
         .IfNotEmpty(operatorFilter.name, (nameFilter, f) =>
           f.Fuzzy((op) => op.name, nameFilter),
@@ -210,7 +209,7 @@ export const OperatorList: FC<{}> = () => {
         })
         .catch((err) => {
           console.log(err)
-          message.error("添加失败")
+          message.error("添加失败，请检查工号是否重复")
         })
     } else {
       let data: OperatorItem = {
