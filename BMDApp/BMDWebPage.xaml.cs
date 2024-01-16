@@ -1,22 +1,9 @@
-using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Data;
-using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Navigation;
 using Microsoft.Web.WebView2.Core;
 using System;
-using System.Collections.Generic;
 using System.Configuration;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Runtime.InteropServices.WindowsRuntime;
-using System.Threading.Tasks;
-using Windows.Foundation;
-using Windows.Foundation.Collections;
 using WinRT.Interop;
 
 // To learn more about WinUI, the WinUI project structure,
@@ -47,8 +34,9 @@ namespace BMDApp
             BmdWeb.VerticalAlignment = VerticalAlignment.Stretch;
 
             BmdWeb.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
-         //   BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
-            BmdWeb.CoreProcessFailed += (webView, arg) => {
+            BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
+            BmdWeb.CoreProcessFailed += (webView, arg) =>
+            {
                 Trace.WriteLine($"BmdWeb.CoreProcessFailed : FailKind > {arg.ProcessFailedKind}  Reason > {arg.Reason}");
                 switch (arg.ProcessFailedKind)
                 {
@@ -76,7 +64,7 @@ namespace BMDApp
 
             _contentLoaded = false;
 
-            this.InitializeComponent();
+            InitializeComponent();
             ConfigureBmdWeb(_bmdUri);
         }
 
@@ -101,11 +89,11 @@ namespace BMDApp
 
         private static Action<WebView2> SendErrorMsg(string msg) =>
             (WebView2 sender) => sender.SendErrorResult(msg);
+
         private static async void PickDirectoryAsync(WebView2 sender)
         {
-
-   /*         try
-            {*/
+            try
+            {
                 var picker = new Windows.Storage.Pickers.FolderPicker
                 {
                     ViewMode = Windows.Storage.Pickers.PickerViewMode.Thumbnail,
@@ -115,7 +103,7 @@ namespace BMDApp
                 var hwnd = WindowNative.GetWindowHandle(App.m_window);
                 InitializeWithWindow.Initialize(picker, hwnd);
 
-            Windows.Storage.StorageFolder folder = await picker.PickSingleFolderAsync();
+                Windows.Storage.StorageFolder folder = await picker.PickSingleFolderAsync();
                 if (folder != null)
                 {
                     sender.PostJsonMessage(new ResultPickerMessage
@@ -132,7 +120,7 @@ namespace BMDApp
                         Result = "folder path is empty"
                     });
                 }
-/*            }
+            }
             catch (Exception ex)
             {
                 sender.PostJsonMessage(new ResultPickerMessage
@@ -140,9 +128,7 @@ namespace BMDApp
                     Tag = ResultTag.Error,
                     Result = ex.Message
                 });
-            }*/
+            }
         }
-
-
     }
 }
