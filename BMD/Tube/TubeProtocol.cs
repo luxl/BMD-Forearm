@@ -100,13 +100,13 @@ namespace BMD.Tube
 
     public class TubeProtocol
     {
-        private const byte CommandInitByte = 0xFF;
+        private readonly byte[] CommandInitByte = [0xFF];
 
         private readonly byte[] StartCommandEndByte = [ (byte)'\r', (byte)'\n'];
 
         public byte[] StartCommand(TubePayload payload) =>
             [
-                CommandInitByte,
+                .. CommandInitByte,
                 .. TubeProtocolTool.CalculateEnergyLowKVByte(payload.EnergyLowKV),
                 .. TubeProtocolTool.CalculateEnergyHighKVByte(payload.EnergyHighKV),
                 .. TubeProtocolTool.CalculateTimeByte(payload.EnergyLowExplosureTime),
@@ -118,6 +118,6 @@ namespace BMD.Tube
             ];
         
         public byte[] EndCommand() => 
-            [CommandInitByte, 0x32, 0x26, 0x06, 0x5E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0x55];
+            [..CommandInitByte, 0x32, 0x26, 0x06, 0x5E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0x55];
     }
 }
