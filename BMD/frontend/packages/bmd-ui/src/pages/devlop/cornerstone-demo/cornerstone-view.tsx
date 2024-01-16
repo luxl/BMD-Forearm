@@ -13,6 +13,7 @@ import {
   BidirectionalTool,
   // init as toolInit,
   ToolGroupManager,
+  ZoomTool,
 } from "@cornerstonejs/tools"
 import { MouseBindings } from "@cornerstonejs/tools/dist/cjs/enums"
 
@@ -39,6 +40,7 @@ export const CornerstoneView: FC<{ scanId: string }> = ({ scanId }) => {
       return
     }
 
+    console.log("render")
     const renderingEngineId = "myRenderingEngine"
     const viewportId = "CT_AXIAL_STACK"
     const renderingEngine = new RenderingEngine(renderingEngineId)
@@ -56,14 +58,16 @@ export const CornerstoneView: FC<{ scanId: string }> = ({ scanId }) => {
       viewportInput.viewportId,
     ) as IStackViewport
 
-    addTool(BidirectionalTool)
+    addTool(ZoomTool)
+    // addTool(BidirectionalTool)
 
-    // const toolGroupId = "myToolGroup"
-    // const toolGroup = ToolGroupManager.createToolGroup(toolGroupId)
+    const toolGroupId = "myToolGroup"
+    const toolGroup = ToolGroupManager.createToolGroup(toolGroupId)
     // toolGroup?.addTool(BidirectionalTool.toolName)
+    toolGroup?.addTool(ZoomTool.toolName)
     //
-    // toolGroup?.addViewport(viewportId, renderingEngineId)
-    // toolGroup?.setToolActive(BidirectionalTool.toolName, {
+    toolGroup?.addViewport(viewportId, renderingEngineId)
+    // toolGroup?.setToolActive(ZoomTool.toolName, {
     //   bindings: [
     //     {
     //       mouseButton: MouseBindings.Primary, // Left Click

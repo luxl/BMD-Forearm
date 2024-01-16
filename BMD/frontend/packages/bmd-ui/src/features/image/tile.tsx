@@ -145,9 +145,10 @@ const fovPoints = [
 function uint8RGBAImageToTexture2D(
   gl: WebGL2RenderingContext,
   image: HTMLImageElement,
-): WebGLTexture {
+): WebGLTexture | null {
   const texture = gl.createTexture()
   if (!texture) {
+    return null
     throw Error("failed to create texutre")
   }
   gl.bindTexture(gl.TEXTURE_2D, texture)
@@ -163,7 +164,7 @@ const texture = (
   meta: ImageMeta,
   buffer: ArrayBuffer,
   order: ImageOrder,
-) => {
+): WebGLTexture | null => {
   const o = orderNumberToOther(order.orderNumber)
 
   return match([meta.dataType, order.orderType])
@@ -248,6 +249,8 @@ export function int16ToData3D(
 ) {
   const texture = gl.createTexture()
   if (!texture) {
+    console.error("failed to create texutre")
+    return null
     throw Error("failed to create texutre")
     // return;
   }
@@ -329,6 +332,9 @@ function int16Tofloat32Data3D(
 ) {
   const texture = gl.createTexture()
   if (!texture) {
+    console.error("failed to create texutre")
+    return null
+
     throw Error("failed to create texutre")
     // return;
   }
@@ -806,6 +812,9 @@ export const TileComponent = ({
           return
         }
         const texture = uint8RGBAImageToTexture2D(gl, image)
+        if (!texture) {
+          return
+        }
         setColormap(texture)
       })
     }
@@ -1345,7 +1354,7 @@ export const TileComponent = ({
     setAllHistoryData({
       camera: camera,
       mask: mask,
-      roiTools: currentRoi?.ImageRoi,
+      roiTools: currentRoi?.ImageRoi || null,
     })
   }, [currentRoi?.ImageRoi, mask, imageTexture, scale, tAffine])
 
@@ -1490,7 +1499,7 @@ export const TileComponent = ({
       if (!MPRI2) {
         return
       }
-      if (!imageTexture) {
+      if (!imageTexture || !imageTexture.texture) {
         return
       }
       if (!camera) {
@@ -1520,7 +1529,12 @@ export const TileComponent = ({
         colorMap,
         tAffine,
       )
-      if (maskTexture && maskRegionDraw && tileEnableOptions.showMask) {
+      if (
+        maskTexture &&
+        maskRegionDraw &&
+        tileEnableOptions.showMask &&
+        maskTexture.texture
+      ) {
         const isOnBrush = isMouseOnBrush(mouseEmpowerment)
         const color = isOnBrush
           ? brushColor(mouseEmpowerment as MouseOnBrush)
