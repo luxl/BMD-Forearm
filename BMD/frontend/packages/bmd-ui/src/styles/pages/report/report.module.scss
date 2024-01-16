@@ -387,6 +387,7 @@
       font-weight: 600;
       font-weight: 600;
       margin-bottom: 0.2rem;
+      line-height: 2.2rem;
     }
     &.remarks {
       font-weight: 600;
@@ -427,7 +428,7 @@
             width: 21.5rem;
             height: 18rem;
             background: rgb(238, 238, 238);
-            margin-top: 2.2rem;
+            margin-top: 2.4rem;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -441,7 +442,7 @@
           align-items: center;
           justify-content: center;
           flex-direction: column;
-          padding-top: 2.2rem;
+          padding-top: 2.4rem;
           .tips {
             font-size: 1rem;
             line-height: 1rem;
@@ -461,6 +462,7 @@
         text-align: center;
         font-weight: 400;
         font-size: 1.2rem;
+        margin-bottom: 0.4rem;
       }
       .table {
         padding: 0 0.6rem;
