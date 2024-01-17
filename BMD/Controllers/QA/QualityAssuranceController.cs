@@ -11,7 +11,7 @@ public static class QualityAssuranceControllerHelper
 
 [ApiController]
 [Route("api/qa")]
-public class QualityAssuranceController(BmdDb db) : ControllerBase
+public class ReportController(BmdDb db) : ControllerBase
 {
     [HttpPost("save/report")]
     public async Task<IActionResult> SaveReport(CancellationToken cancel)
