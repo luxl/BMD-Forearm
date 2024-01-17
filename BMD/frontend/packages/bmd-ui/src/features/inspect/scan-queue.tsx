@@ -17,7 +17,7 @@ import { Empty, message } from "antd"
 import csn from "classnames"
 import { useSetAtom } from "jotai"
 import { useAtom } from "jotai/react"
-import { FC, useEffect, useMemo, useState } from "react"
+import { FC, useEffect, useMemo, useRef, useState } from "react"
 import { P, match } from "ts-pattern"
 import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
 import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
@@ -50,6 +50,7 @@ export const ScanQueue: FC<{
   const [allScanStatus, setAllScanStatus] = useAtom(ScanStatusAtom)
   const [protocolDetailsInit, setProtocolDetailInit] = useState(false)
   const setCurrentScanId = useSetAtom(CurrentScanIdAtom)
+  const divRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     setProtocolDetails(ADR.makeLoading)
@@ -115,85 +116,107 @@ export const ScanQueue: FC<{
       .otherwise(F.ignore)
   }, [protocolDetails])
 
+  useEffect(() => {
+    let index = pipe(
+      scanItems,
+      A.flatMap((s) => s.scanId),
+      (s) =>
+        s.map((v, k) => {
+          if (v === selectedScanId) {
+            return k
+          } else {
+            return null
+          }
+        }),
+      A.filter((s) => s !== null),
+      A.head,
+      F.toMutable,
+    )
+    let top = 135 * (index || 0)
+    if (!divRef.current) return
+    divRef.current.scrollTo({ top: top, behavior: "smooth" })
+  }, [scanItems, selectedScanId])
+
   return (
-    <>
-      <div
-        className={csn(
-          scanItems.length === 0 ? "hidden" : "",
-          style.main,
-          "step",
-        )}
-      >
-        {scanItems.map((v, i) => {
-          return (
-            <div
-              className={csn(
-                style.item,
-                "step-item",
-                selectedScanId === v.scanId ? style.active : "",
+    <div
+      ref={divRef}
+      style={{
+        height: "260px",
+        overflowY: "scroll",
+      }}
+      className={csn(
+        scanItems.length === 0 ? "hidden" : "",
+        style.main,
+        "step",
+      )}
+    >
+      {scanItems.map((v, i) => {
+        return (
+          <div
+            className={csn(
+              style.item,
+              "step-item",
+              selectedScanId === v.scanId ? style.active : "",
+            )}
+            key={i}
+            onClick={() => setSelectedScanId(v.scanId)}
+          >
+            <div className={csn(style.icon, "step-icon")}>
+              {match(v.type)
+                .with("LeftFemur", () => <LeftFemurIcon />)
+                .with("RightFemur", () => <RightFemurIcon />)
+                .with("LateralSpine", () => <LateralSpineIcon />)
+                .with("FullBody", () => <FullBodyIcon />)
+                .with("SmallAnimal", () => <SmallAnimalIcon />)
+                .with("LeftForearm", () => <ForearmIcon />)
+                .with("RightForearm", () => <ForearmIcon />)
+                .with("LeftHand", () => <HandIcon />)
+                .with("RightHand", () => <RightHandIcon />)
+                .with("LeftOrthopedicHip", () => <OrthopedicHipIcon />)
+                .with("RightOrthopedicHip", () => <RightOrthopedicHipIcon />)
+                .with("LeftOrthopedicKnee", () => <OrthopedicKneeIcon />)
+                .with("RightOrthopedicKnee", () => <RightOrthopedicKneeIcon />)
+                .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
+                .with("AtypicalFemurFracture", () => (
+                  <AtypicalFemurFractureIcon />
+                ))
+                .with("LeftFemurOrthostaticSpine", () => <LeftFemurIcon />)
+                .otherwise(() => (
+                  <LeftFemurIcon />
+                ))}
+            </div>
+            <div className={csn(style.title, style.line, "flex a-center")}>
+              <div className={style.titleDesc}>{v.title}</div>
+              {pipe(
+                allScanStatus,
+                D.get(v.scanId),
+                O.map((status) =>
+                  match(status)
+                    .with("succeed", "failed", () => <SuccessIcon />)
+                    .otherwise(() => <PendingIcon />),
+                ),
+                O.getWithDefault(<PendingIcon />),
               )}
-              key={i}
-              onClick={() => setSelectedScanId(v.scanId)}
-            >
-              <div className={csn(style.icon, "step-icon")}>
-                {match(v.type)
-                  .with("LeftFemur", () => <LeftFemurIcon />)
-                  .with("RightFemur", () => <RightFemurIcon />)
-                  .with("LateralSpine", () => <LateralSpineIcon />)
-                  .with("FullBody", () => <FullBodyIcon />)
-                  .with("SmallAnimal", () => <SmallAnimalIcon />)
-                  .with("LeftForearm", () => <ForearmIcon />)
-                  .with("RightForearm", () => <ForearmIcon />)
-                  .with("LeftHand", () => <HandIcon />)
-                  .with("RightHand", () => <RightHandIcon />)
-                  .with("LeftOrthopedicHip", () => <OrthopedicHipIcon />)
-                  .with("RightOrthopedicHip", () => <RightOrthopedicHipIcon />)
-                  .with("LeftOrthopedicKnee", () => <OrthopedicKneeIcon />)
-                  .with("RightOrthopedicKnee", () => (
-                    <RightOrthopedicKneeIcon />
-                  ))
-                  .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
-                  .with("AtypicalFemurFracture", () => (
-                    <AtypicalFemurFractureIcon />
-                  ))
-                  .with("LeftFemurOrthostaticSpine", () => <LeftFemurIcon />)
-                  .otherwise(() => (
-                    <LeftFemurIcon />
-                  ))}
+            </div>
+            <div className={style.children}>
+              <div className={style.desc}>
+                <PositionIcon />
+                定位
               </div>
-              <div className={csn(style.title, style.line, "flex a-center")}>
-                <div className={style.titleDesc}>{v.title}</div>
-                {pipe(
-                  allScanStatus,
-                  D.get(v.scanId),
-                  O.map((status) =>
-                    match(status)
-                      .with("succeed", "failed", () => <SuccessIcon />)
-                      .otherwise(() => <PendingIcon />),
-                  ),
-                  O.getWithDefault(<PendingIcon />),
-                )}
-              </div>
-              <div className={style.children}>
-                <div className={style.desc}>
-                  <PositionIcon />
-                  定位
-                </div>
-                <div className={style.desc}>
-                  <ScanIcon />
-                  扫描
-                </div>
+              <div className={style.desc}>
+                <ScanIcon />
+                扫描
               </div>
             </div>
-          )
-        })}
-        {scanItems.length === 0 ? (
-          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-        ) : (
-          ""
-        )}
-      </div>
-    </>
+          </div>
+        )
+      })}
+      {scanItems.length === 0 ? (
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+      ) : (
+        ""
+      )}
+    </div>
   )
 }
 
@@ -211,10 +234,55 @@ export const StepLine: FC<{
   isShowFlow?: boolean
   onSelect?: (id: string) => void
   onSelectType?: (type: string) => void
-}> = ({ stepList, isShowStatus, onSelect, onSelectType }) => {
+  isAnalysisPage?: boolean
+  currentScanId?: string
+}> = ({
+  stepList,
+  isShowStatus,
+  onSelect,
+  onSelectType,
+  isAnalysisPage,
+  currentScanId,
+}) => {
+  const [selectedScanId] = useAtom(SelectedScanIdAtom)
+  const divRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    if (!isAnalysisPage) return
+    let index = pipe(
+      stepList,
+      A.flatMap((s) => s.id),
+      (s) =>
+        s.map((v, k) => {
+          if (v === currentScanId) {
+            return k
+          } else {
+            return null
+          }
+        }),
+      A.filter((s) => s !== null),
+      A.head,
+      F.toMutable,
+    )
+    let top = 58 * (index || 0)
+    if (!divRef.current || stepList.length <= 2) return
+    divRef.current.scrollTo({ top: top, behavior: "smooth" })
+  }, [stepList, currentScanId, isAnalysisPage])
+
   return (
     <>
-      <div className={stepList.length === 0 ? "hidden" : style.main}>
+      <div
+        ref={divRef}
+        className={stepList.length === 0 ? "hidden" : style.main}
+        style={
+          isAnalysisPage
+            ? {
+                overflowY: "scroll",
+                height: "12.5rem",
+              }
+            : {}
+        }
+      >
         {stepList.map((v, i) => {
           return (
             <div
