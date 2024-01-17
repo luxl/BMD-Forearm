@@ -5,8 +5,9 @@ import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
 import { match, P } from "ts-pattern"
 import { ScanItem, TableMovingState } from "@schema/protocol/scan-schema.ts"
 import { CameraState } from "@features/image/common"
-import { ImageState } from "@features/image/base.ts"
+import { ImageState, ImageWindow } from "@features/image/base.ts"
 import { z } from "zod"
+import { ViewImageWindowAtom } from "@atoms/viewing/view-template-atoms"
 
 export const ProtocolTypeEnum = z.enum([
   "LateralSpine",
@@ -93,6 +94,7 @@ export const BedArmMovingStatusAtom = atomWithReset<TableMovingState>(
 export const SelectedScanIdAtom = atomWithReset("")
 
 export const CurrentScanIdAtom = atomWithReset("")
+
 
 export const ScanStatusAtom = atomWithReset<Record<string, ScanStatus>>(
   D.makeEmpty(),
