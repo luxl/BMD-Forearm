@@ -21,6 +21,8 @@ export function uint16ToData3D(
 ) {
   const texture = gl.createTexture()
   if (!texture) {
+    console.error("failed to create texutre")
+    return null
     throw Error("failed to create texutre")
     // return;
   }
@@ -45,6 +47,7 @@ export function uint16ToData3D(
 
     data,
   )
+
   gl.bindTexture(gl.TEXTURE_3D, null)
   return texture
 }
@@ -56,10 +59,14 @@ export function uint16ToData3DWithMipmap(
 ) {
   const ext = gl.getExtension("EXT_color_buffer_float")
   if (!ext) {
+    console.error("need EXT_color_buffer_float")
+    return null
     throw Error("need EXT_color_buffer_float")
   }
   const texture = gl.createTexture()
   if (!texture) {
+    console.error("failed to create texutre")
+    return null
     throw Error("failed to create texutre")
     // return;
   }
@@ -105,10 +112,14 @@ export function int16ToData3DWithMipmap(
 ) {
   const ext = gl.getExtension("EXT_color_buffer_float")
   if (!ext) {
+    console.error("need EXT_color_buffer_float")
+    return null
     throw Error("need EXT_color_buffer_float")
   }
   const texture = gl.createTexture()
   if (!texture) {
+    console.error("failed to create texutre")
+    return null
     throw Error("failed to create texutre")
     // return;
   }
@@ -154,6 +165,8 @@ export function uint16ToData2D(
 ) {
   const texture = gl.createTexture()
   if (!texture) {
+    console.error("failed to create texutre")
+    return null
     throw Error("failed to create texutre")
     // return;
   }
@@ -188,10 +201,14 @@ export function uint16ToData2DWithMipmap(
 ) {
   const ext = gl.getExtension("EXT_color_buffer_float")
   if (!ext) {
+    console.error("need EXT_color_buffer_float")
+    return null
     throw Error("need EXT_color_buffer_float")
   }
   const texture = gl.createTexture()
   if (!texture) {
+    console.error("failed to create texutre")
+    return null
     throw Error("failed to create texutre")
     // return;
   }
@@ -235,10 +252,14 @@ export function int16ToData2DWithMipmap(
 ) {
   const ext = gl.getExtension("EXT_color_buffer_float")
   if (!ext) {
+    console.error("need EXT_color_buffer_float")
+    return null
     throw Error("need EXT_color_buffer_float")
   }
   const texture = gl.createTexture()
   if (!texture) {
+    console.error("failed to create texutre")
+    return null
     throw Error("failed to create texutre")
     // return;
   }
@@ -277,9 +298,11 @@ export function uint8RGBAToTexture2D(
   gl: WebGL2RenderingContext,
   data: Uint8Array,
   shape: vec2,
-): WebGLTexture {
+): WebGLTexture | null {
   const texture = gl.createTexture()
   if (!texture) {
+    console.error("failed to create texutre")
+    return null
     throw Error("failed to create texutre")
   }
   gl.bindTexture(gl.TEXTURE_2D, texture)
@@ -307,9 +330,11 @@ export function uint8RGBAToTexture2D(
 export function uint8RGBAImageToTexture2D(
   gl: WebGL2RenderingContext,
   image: HTMLImageElement,
-): WebGLTexture {
+): WebGLTexture | null {
   const texture = gl.createTexture()
   if (!texture) {
+    console.error("failed to create texutre")
+    return null
     throw Error("failed to create texutre")
   }
   gl.bindTexture(gl.TEXTURE_2D, texture)
@@ -328,6 +353,8 @@ export function int16ToData3D(
 ) {
   const texture = gl.createTexture()
   if (!texture) {
+    console.error("failed to create texutre")
+    return null
     throw Error("failed to create texutre")
     // return;
   }
@@ -361,6 +388,8 @@ export function int16ToData2D(
 ) {
   const texture = gl.createTexture()
   if (!texture) {
+    console.error("failed to create texutre")
+    return null
     throw Error("failed to create texutre")
     // return;
   }
@@ -389,7 +418,7 @@ export function int16ToData2D(
 export function singlePixelUint8RGBATexture2D(
   gl: WebGL2RenderingContext,
   color: vec4,
-): WebGLTexture {
+): WebGLTexture | null {
   return uint8RGBAToTexture2D(
     gl,
     new Uint8Array([color[0], color[1], color[2], color[2]]),
@@ -404,6 +433,8 @@ export function float32ToData3D(
 ) {
   const texture = gl.createTexture()
   if (!texture) {
+    console.error("failed to create texutre")
+    return null
     throw Error("failed to create texutre")
     // return;
   }
@@ -438,6 +469,8 @@ export function float32ToData2D(
 ) {
   const texture = gl.createTexture()
   if (!texture) {
+    console.error("failed to create texutre")
+    return null
     throw Error("failed to create texutre")
     // return;
   }

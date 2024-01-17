@@ -76,6 +76,8 @@ export const PositionAssistance: FC<{}> = () => {
     })
     .otherwise(() => A.makeEmpty<ScanQueueItem>())
 
+    
+
   // const scanCounts = useMemo(
   //   () => new Array<number>(scanItems.length).fill(0),
   //   [scanItems.length],

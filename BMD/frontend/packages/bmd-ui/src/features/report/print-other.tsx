@@ -69,7 +69,11 @@ export const PrintOther: FC<{
             key={s?.id}
             style={{ marginBottom: "10rem" }}
           >
-            <MoreFourReport projectItem={s} params={params} />
+            <MoreFourReport
+              projectItem={s}
+              params={params}
+              projectName={s && s.name ? s.name : ""}
+            />
             <div className={csn(style.remarkBox)}>
               <div
                 className={csn(
@@ -99,10 +103,11 @@ const MoreFourReport: FC<{
     remarks: string
     signature: string
   }
-}> = ({ projectItem, params }) => {
+  projectName?: string
+}> = ({ projectItem, params, projectName }) => {
   return (
     <>
-      <PrintInfo />
+      <PrintInfo name={projectName} />
       {match(projectItem?.type ? projectItem.type : "")
         .with(
           "LeftFemur",
@@ -443,7 +448,7 @@ const TableFull: FC<{ currentScanId: string }> = ({ currentScanId }) => {
     </div>
   )
 }
-export const PrintInfo: FC<{}> = () => {
+export const PrintInfo: FC<{ name?: string }> = ({ name }) => {
   const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
   const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
   const template = useAtomValue(ReportTemplateAtom)
@@ -576,7 +581,8 @@ export const PrintInfo: FC<{}> = () => {
               template?.patient_detail?.check_parts ? "" : "hidden",
             )}
           >
-            检查部位： {projectName ? projectName.join(" + ") : "-"}
+            检查部位：{" "}
+            {name ? name : projectName ? projectName.join(" + ") : "-"}
           </div>
         </div>
         <div
