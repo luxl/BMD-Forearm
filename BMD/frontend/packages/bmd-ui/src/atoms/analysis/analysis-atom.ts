@@ -3,7 +3,7 @@ import {
   ProtocolType,
 } from "@atoms/study/protocol-scan-atom"
 import { BMDAnalysisDataType } from "@features/analysis/bone-density-analysis"
-import { UndoRedoState } from "@features/image/base"
+import { ImageWindow, UndoRedoState } from "@features/image/base"
 import { MouseEmpowerment } from "@features/image/empowerment/empowerment"
 import { D, F, O, pipe } from "@mobily/ts-belt"
 import { AnalysisResult } from "@schema/analysis/analysis-result-schema"
@@ -19,6 +19,11 @@ import { date, z } from "zod"
 import { ProtocolItem } from "@schema/protocol/protocol-schema.ts"
 import { Function } from "@schema/system/system-schema"
 import { CheckboxValueType } from "antd/es/checkbox/Group"
+import {
+  ColorMap,
+  ViewImageWindowAtom,
+  ViewWindowColorizeAtom,
+} from "@atoms/viewing/view-template-atoms"
 
 export const CurrentProtocolDetailAtom = atomWithReset<ProtocolItem | null>(
   null,
@@ -30,6 +35,41 @@ export const CurrentAnalysisScanTypeAtom = atomWithReset<ProtocolType | "">("")
 export const IsDrawRoiAtom = atomWithReset(false)
 // 点击完成提交roi
 // export const IsClickFinishedAtom = atomWithReset(false)
+
+export const currentTileWindowAtom = atom(
+  (get) => {
+    const id = get(CurrentAnalysisScanIdAtom)
+    const windows = get(ViewImageWindowAtom)
+    const r = (windows[id] ? windows[id] : { min: 0, max: 300 }) as ImageWindow
+    return r
+  },
+  (get, set, f: (w: ImageWindow) => ImageWindow) => {
+    const w = get(currentTileWindowAtom)
+    const id = get(CurrentAnalysisScanIdAtom)
+    const windows = get(ViewImageWindowAtom)
+    const r = f(w)
+    set(ViewImageWindowAtom, { ...windows, [id]: r })
+  },
+)
+export const currentViewColorAtom = atom(
+  (get) => {
+    const id = get(CurrentAnalysisScanIdAtom)
+    const colors = get(ViewWindowColorizeAtom)
+    const r = (
+      colors[id]
+        ? colors[id]
+        : { color: "gray", opacity: 1, brightness: 0, contrast: 1 }
+    ) as ColorMap
+    return r
+  },
+  (get, set, f: (c: ColorMap) => ColorMap) => {
+    const c = get(currentViewColorAtom)
+    const id = get(CurrentAnalysisScanIdAtom)
+    const colors = get(ViewWindowColorizeAtom)
+    const r = f(c)
+    set(ViewWindowColorizeAtom, { ...colors, [id]: r })
+  },
+)
 
 export const CurrentMouseEmpowermentAtom =
   atomWithReset<MouseEmpowerment>("default")
@@ -178,3 +218,4 @@ export const resetAnalysisAtom = atom(null, (get, set) => {
 
 // 随访影像中的选中Id
 export const HistorySelectedStudyScanIdAtom = atom("")
+export const showBoneEdgeAtom = atom(true)

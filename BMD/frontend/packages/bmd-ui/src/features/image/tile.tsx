@@ -14,7 +14,7 @@ import { P, match } from "ts-pattern"
 import { mat3, mat4, vec2, vec3, vec4 } from "gl-matrix"
 import {
   ViewWindowColorizeAtom,
-  ViewWindowWindowLevenAtom,
+  ViewImageWindowAtom,
 } from "@atoms/viewing/view-template-atoms"
 import { RadonCamera, SampleCamera } from "@chongming/imagew/dist/camera"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
@@ -47,12 +47,7 @@ import {
   updateProtocolByScanParitalAtom,
 } from "@atoms/study/protocol-scan-atom"
 import { DrawCurve } from "./shader-concern/CurveShader"
-import {
-  pointsToIndices,
-  pointsToLinePoints,
-  v2ToV3,
-  vec3ToFloat32,
-} from "./points"
+import { pointsToIndices } from "./points"
 import { Fov, FovZone } from "./fov"
 import {
   BoxCenterSize,
@@ -74,6 +69,7 @@ import {
   ValueState,
   currentAnalysisPatientAtom,
   MaskAtom,
+  showBoneEdgeAtom,
 } from "@atoms/analysis/analysis-atom"
 import { useEventEmitter, useHistoryTravel, useSize } from "ahooks"
 import { CameraRecord } from "@atoms/study/protocol-scan-atom"
@@ -436,6 +432,7 @@ export const TileComponent = ({
 
   const brushSize = useAtomValue(BrushSizeAtom)
   const brushSize$ = useObservable(pluckFirst, [brushSize])
+  const showBoneEdge = useAtomValue(showBoneEdgeAtom)
   // const [fovEnable, setFovEnable] = useState(false)
   const [scale, setScale] = useState(vec2.fromValues(1, 1))
 
@@ -830,6 +827,8 @@ export const TileComponent = ({
             ? "jet"
             : "gray",
         opacity: 1,
+        brightness: 0,
+        contrast: 1,
       },
     }))
   }, [tileId])
@@ -1432,9 +1431,7 @@ export const TileComponent = ({
     }
   }, [interestStateHistory?.value?.roiTools])
 
-  const [tileWindowLevel, setTileWindowLevel] = useAtom(
-    ViewWindowWindowLevenAtom,
-  )
+  const [tileWindowLevel, setTileWindowLevel] = useAtom(ViewImageWindowAtom)
 
   const Imagewindow = useMemo(() => {
     const currentTileWindow = pipe(
@@ -1442,6 +1439,7 @@ export const TileComponent = ({
       D.get(tileId),
       O.getWithDefault({ min: 0, max: 300 }),
     )
+    console.log("1442", tileId, currentTileWindow)
     return currentTileWindow
   }, [tileWindowLevel])
 
@@ -1496,19 +1494,15 @@ export const TileComponent = ({
       // if (!MPRU2SPECT || !MPRI2SPECT || !MPRI2CT || !MPRU2CT) {
       //   return
       // }
-      if (!MPRI2) {
-        return
-      }
-      if (!imageTexture || !imageTexture.texture) {
-        return
-      }
-      if (!camera) {
-        return
-      }
-      if (!colorMap) {
-        return
-      }
-      if (!tAffine) {
+      if (
+        !MPRI2 ||
+        !imageTexture ||
+        !imageTexture.texture ||
+        !camera ||
+        !colorMap ||
+        !tAffine ||
+        !windowColorize
+      ) {
         return
       }
 
@@ -1528,6 +1522,11 @@ export const TileComponent = ({
         imageTexture.texture,
         colorMap,
         tAffine,
+        {
+          contrast: windowColorize.contrast,
+          brightness: windowColorize.brightness,
+          opacity: windowColorize.opacity,
+        },
       )
       if (
         maskTexture &&
@@ -1551,7 +1550,7 @@ export const TileComponent = ({
           // vec4.fromValues(0.0, 1.0, 0, 0.2),
           color,
           value,
-          !isOnBrush,
+          showBoneEdge,
           isOnBrush,
         )
       }
@@ -1704,6 +1703,8 @@ export const TileComponent = ({
     maskTexture,
     mouseEmpowerment,
     tools2,
+    showBoneEdge,
+    windowColorize,
   ])
 
   const cursor = useMemo(

@@ -20,7 +20,7 @@ import { vec4 } from "gl-matrix"
 import { P, match } from "ts-pattern"
 
 // }
-export type MouseOnImage = "pointer" | "move" | "scale" | "default"
+export type MouseOnImage = "pointer" | "move" | "scale" | "default" | "advanced"
 export type MouseOnBrush =
   | "bone"
   | "boundry"
@@ -64,6 +64,7 @@ export const mouseEmpowermentMap: Record<MouseEmpowerment, string> = {
   rotate: "rotate",
   exclude: "exclude",
   moveAll: "moveAll",
+  advanced: "advanced",
 }
 
 export const mouseEmpowermentOnBrushMap: Record<
@@ -92,6 +93,7 @@ export const mouseEmpowermentOnImageMap: Record<MouseOnImage, string> = {
   default: "default",
   pointer: "pointer",
   scale: "scale",
+  advanced: "advanced",
 }
 
 export const brushValue = (type: MouseOnBrush) =>
@@ -141,5 +143,5 @@ export const isMouseOnRoi = (t: MouseEmpowerment) =>
 
 export const isMouseOnView = (t: MouseEmpowerment) =>
   match(t)
-    .with(P.union("move", "pointer", "scale", "default"), () => true)
+    .with(P.union("move", "pointer", "scale", "default",'advanced'), () => true)
     .otherwise(() => false)

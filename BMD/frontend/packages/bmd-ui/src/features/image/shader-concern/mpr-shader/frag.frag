@@ -19,6 +19,9 @@ uniform highp sampler3D image;
 uniform highp isampler3D iImage;
 uniform highp usampler3D uImage;
 
+uniform highp float opacity;
+uniform highp float contrast;
+uniform highp float brightness;
 /* pixel index in 3*3 kernel
     +---+---+---+
     | 0 | 1 | 2 |
@@ -50,19 +53,19 @@ vec2 KERNEL_STEP_MAT[] = vec2[9](vec2(-1.0f, 1.0f), vec2(0.0f, 1.0f), vec2(1.0f,
 
 #define STEP_COUNT_MAX   12
 float RGB2LUMA(vec3 color) {
-          return dot(vec3(0.299f, 0.578f, 0.114f), color);
+    return dot(vec3(0.299f, 0.578f, 0.114f), color);
 }
 float QUALITY(int i) {
-          if(i < 5)
-                    return 1.0f;
-          if(i == 5)
-                    return 1.5f;
-          if(i < 10)
-                    return 2.0f;
-          if(i == 10)
-                    return 4.0f;
-          if(i == 11)
-                    return 8.0f;
+    if(i < 5)
+        return 1.0f;
+    if(i == 5)
+        return 1.5f;
+    if(i < 10)
+        return 2.0f;
+    if(i == 10)
+        return 4.0f;
+    if(i == 11)
+        return 8.0f;
 }
 
 #define EDGE_THRESHOLD_MIN  0.0312
@@ -197,43 +200,46 @@ float QUALITY(int i) {
 // }
 void main() {
 
-          vec3 worldCoord = (clip_world * vec4(local_coord.xyz, 1.0f)).xyz;
-          vec3 texcoords = (inverse(image_affine) * vec4(worldCoord, 1.0f)).xyz + 0.5f;
-          vec3 tileCoord = (inverse(tile_affine) * vec4(worldCoord, 1.0f)).xyz + 0.5f;
+    vec3 worldCoord = (clip_world * vec4(local_coord.xyz, 1.0f)).xyz;
+    vec3 texcoords = (inverse(image_affine) * vec4(worldCoord, 1.0f)).xyz + 0.5f;
+    vec3 tileCoord = (inverse(tile_affine) * vec4(worldCoord, 1.0f)).xyz + 0.5f;
 
-          float rValue = 0.0f;
-          if(texcoords.x >= 0.0f && texcoords.y >= 0.0f && texcoords.z >= 0.0f && texcoords.x <= 1.0f && texcoords.y <= 1.0f && texcoords.z <= 1.0f) {
+    float rValue = 0.0f;
+    if(texcoords.x >= 0.0f && texcoords.y >= 0.0f && texcoords.z >= 0.0f && texcoords.x <= 1.0f && texcoords.y <= 1.0f && texcoords.z <= 1.0f) {
         // rValue= cast_mip(start_LocalCoord,step_Vector,int(step_counts));
         // rValue = sample1(local_coord.xyz);
 
-                    vec2 uv = texcoords.xz;
-                    vec2 uvStep = uv / gl_FragCoord.xy;
+        vec2 uv = texcoords.xz;
+        vec2 uvStep = uv / gl_FragCoord.xy;
         // rValue = fxaa_3_11(dataType == 0.0?image:dataType == 1.0?iImage:uImage,uv,uvStep,texcoords.y).r;
 // rValue = vec4(texture(iImage, texcoords)).r;
                     // rValue = sample1(local_coord);
                     // float x = sample1(local_coord);
 
-                    vec3 tt = vec3(0.5f, 0.5f, 0.5f);
-                    if(dataType == 1.0f) {
-                              rValue = vec4(texture(iImage, texcoords)).r;
-                    } else if(dataType == 0.0f) {
-                              rValue = vec4(texture(image, texcoords)).r;
-                    } else if(dataType == 2.0f) {
-                              rValue = vec4(texture(uImage, texcoords)).r;
-                    } else {
-                              rValue = 100.0f;
-                    }
+        vec3 tt = vec3(0.5f, 0.5f, 0.5f);
+        if(dataType == 1.0f) {
+            rValue = vec4(texture(iImage, texcoords)).r;
+        } else if(dataType == 0.0f) {
+            rValue = vec4(texture(image, texcoords)).r;
+        } else if(dataType == 2.0f) {
+            rValue = vec4(texture(uImage, texcoords)).r;
+        } else {
+            rValue = 100.0f;
+        }
         // rValue = vec4(texture(dataType == 0.0?image:dataType == 1.0?iImage:uImage,vec3(0.5,0.5,0.5))).r;
-                    float r_throughWindow = (rValue - window.x) / (window.y - window.x);
-                    float val = max(min(r_throughWindow, 0.99999f), 0.0f);
-                    color = vec4(texture(colormap, vec2(val, 0.5f)).xyz, 1.0f);
+        float r_throughWindow = (rValue - window.x) / (window.y - window.x);
+        float val = max(min(r_throughWindow, 0.99999f), 0.0f);
+        color = vec4(texture(colormap, vec2(val, 0.5f)).xyz, 1.0f);
+        color.rgb *= contrast;
+        color.rgb += brightness;
 
-          } else if(tileCoord.x > 0.0f && tileCoord.x < 1.0f && tileCoord.z > 0.0f && tileCoord.z < 1.0f) {
-                    color = vec4(0.0f, 0.0f, 0.0f, 1.0f);
-          } else {
-                    rValue = 0.0f;
-                    color = vec4(1.0f, 1.0f, 1.0f, 1.0f);
-          }
 
+    } else if(tileCoord.x > 0.0f && tileCoord.x < 1.0f && tileCoord.z > 0.0f && tileCoord.z < 1.0f) {
+        color = vec4(0.0f, 0.0f, 0.0f, 1.0f);
+    } else {
+        rValue = 0.0f;
+        color = vec4(1.0f, 1.0f, 1.0f, 1.0f);
+    }
+        color.a = opacity;
 //     color = vec4(0.0,0.0,0.0,1.0);
 }
