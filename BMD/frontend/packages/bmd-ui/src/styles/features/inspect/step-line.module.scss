@@ -21,6 +21,11 @@
     }
     &.active {
       background: $lightMain;
+      .title {
+        svg {
+          fill: $main;
+        }
+      }
     }
     &:last-child {
       padding-bottom: 0;
@@ -42,7 +47,7 @@
     .icon {
       position: absolute;
       left: 2.8px;
-      top: 1.5px;
+      top: 8.5px;
       z-index: 1;
     }
     .title {

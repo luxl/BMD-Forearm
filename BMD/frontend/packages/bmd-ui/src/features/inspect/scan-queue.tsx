@@ -264,7 +264,7 @@ export const StepLine: FC<{
       A.head,
       F.toMutable,
     )
-    let top = 58 * (index || 0)
+    let top = 60 * (index || 0)
     if (!divRef.current || stepList.length <= 2) return
     divRef.current.scrollTo({ top: top, behavior: "smooth" })
   }, [stepList, currentScanId, isAnalysisPage])
