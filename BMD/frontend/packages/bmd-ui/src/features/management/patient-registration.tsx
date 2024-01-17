@@ -189,7 +189,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
       </Button>
       <Modal
         className={position ? "add-patient-modal" : ""}
-        width={position ? "calc(100vw - 118.5rem)" : "96rem"}
+        width={position ? "calc(100vw - 110.5rem)" : "96rem"}
         title={"患者登记"}
         open={open}
         centered={position ? false : true}

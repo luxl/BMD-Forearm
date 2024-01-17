@@ -1,5 +1,8 @@
+import { CloseCircleFilled } from "@ant-design/icons"
+import { cameraApiClient } from "@api/camera-api"
 import { protocolApiClient } from "@api/protocol-api"
 import { scanApiClient } from "@api/scan-api"
+import { IsLoadingMonitorAtom } from "@atoms/control/forearm-qa-atom"
 import {
   CurrentScanIdAtom,
   ProtocolDetailsAtom,
@@ -10,23 +13,20 @@ import {
   getProtocolDetailFromResult,
   resetScanAtom,
 } from "@atoms/study/protocol-scan-atom"
+import { ForearmScanQueue } from "@features/inspect/forearm-scan-queue"
 import { PositionAssistance } from "@features/inspect/position-assistance"
 import { ScanControl } from "@features/inspect/scan-control.tsx"
-import { ScanQueue } from "@features/inspect/scan-queue.tsx"
 import { StudyInformation } from "@features/inspect/study-information.tsx"
 import { A, AD, ADR, AR, D, F, O, pipe } from "@mobily/ts-belt"
 import { ScanMode } from "@schema/protocol/scan-schema"
-import style from "@styles/pages/inspect/inspect.module.scss"
+import style from "@styles/pages/inspect/forearm-inspect.module.scss"
+import { Modal, Spin, message } from "antd"
+import csn from "classnames"
 import { useAtom, useSetAtom } from "jotai/react"
+import { FC, useEffect, useState } from "react"
+import { useDeviceStatusR } from "src/signalr/device-status-hook"
 import { P, match } from "ts-pattern"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
-import { cameraApiClient } from "@api/camera-api"
-import { IsLoadingMonitorAtom } from "@atoms/control/forearm-qa-atom"
-import csn from "classnames"
-import { FC, useEffect, useState } from "react"
-import { Button, Modal, Spin, message } from "antd"
-import { CloseCircleFilled } from "@ant-design/icons"
-import { useDeviceStatusR } from "src/signalr/device-status-hook"
 
 export const ForearmInspect: FC<{
   protocolId: string
@@ -187,7 +187,7 @@ export const ForearmInspect: FC<{
           <div className={csn(style.scan, "scanQueue")}>
             <div className={style.theme}>扫描流程</div>
             <div className={csn(style.dateLine, "dateLine")}>
-              <ScanQueue protocolId={protocolId} />
+              <ForearmScanQueue protocolId={protocolId} />
             </div>
           </div>
           {/* <div className={style.params}>
