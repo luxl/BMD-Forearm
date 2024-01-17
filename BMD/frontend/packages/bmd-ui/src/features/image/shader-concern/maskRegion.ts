@@ -104,8 +104,8 @@ export class DrawMaskRegion {
     regionValue: number,
     showEdge: boolean,
     showRegion: boolean,
-  ) => void
-  unsubscribe: () => void
+  ) => void = () => {}
+  unsubscribe: () => void = () => {}
 
   dataType: DataType
 
@@ -118,18 +118,25 @@ export class DrawMaskRegion {
     this.dataType = dataType
     const vertex = gl.createShader(gl.VERTEX_SHADER)
     if (!vertex) {
+      console.error(`Failed to create vertex shader`)
+      return
       throw new Error(`Failed to create vertex shader`)
     }
     gl.shaderSource(vertex, vertexSource)
     gl.compileShader(vertex)
     if (!gl.getShaderParameter(vertex, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(vertex))
+      console.error(
+        `Failed to compile vertex shader` + gl.getShaderInfoLog(vertex),
+      )
+      return
       throw new Error(`Failed to compile vertex shader`)
     }
 
     const fragment = gl.createShader(gl.FRAGMENT_SHADER)
 
     if (!fragment) {
+      console.error(`Failed to create fragment shader`)
+      return
       throw new Error(`Failed to create fragment shader`)
     }
     gl.shaderSource(
@@ -139,13 +146,18 @@ export class DrawMaskRegion {
     )
     gl.compileShader(fragment)
     if (!gl.getShaderParameter(fragment, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(fragment))
+      console.error(
+        `Failed to compile fragment shader` + gl.getShaderInfoLog(fragment),
+      )
+      return
       throw new Error(`Failed to compile fragment shader`)
     }
 
     // program
     const program = gl.createProgram()
     if (!program) {
+      console.error(`Failed to create program`)
+      return
       throw new Error(`Failed to create program`)
     }
     gl.attachShader(program, vertex)
@@ -159,7 +171,11 @@ export class DrawMaskRegion {
           this.name = "WebGL2ProgramLinkErrorPlane2D"
         }
       }
-      throw new WebGL2ProgramLinkError(gl.getProgramInfoLog(program))
+      console.error(
+        new WebGL2ProgramLinkError(gl.getProgramInfoLog(program)).message,
+      )
+      return
+      // throw new WebGL2ProgramLinkError(gl.getProgramInfoLog(program))
     }
 
     gl.useProgram(program)
@@ -167,6 +183,8 @@ export class DrawMaskRegion {
     // vertices buffer
     const positionBuffer = gl.createBuffer()
     if (!positionBuffer) {
+      console.error(`Failed to create buffer`)
+      return
       throw Error(`Failed to create buffer`)
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer)

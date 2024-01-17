@@ -22,8 +22,9 @@ export class MPRImage {
     texture: WebGLTexture,
     colormap: WebGLTexture,
     tileAffine: mat4,
-  ) => void
-  unsubscribe: () => void
+    colors: { contrast: number; brightness: number; opacity: number },
+  ) => void = () => {}
+  unsubscribe: () => void = () => {}
 
   dataType: DataType
 
@@ -37,20 +38,25 @@ export class MPRImage {
     this.dataType = dataType
     const vertex = gl.createShader(gl.VERTEX_SHADER)
     if (!vertex) {
-      throw new Error(`Failed to create vertex shader`)
+      console.error(`Failed to create vertex shader`)
+      return
+      // throw new Error(`Failed to create vertex shader`)
     }
     gl.shaderSource(vertex, vertexShaderSource)
     gl.compileShader(vertex)
-    // if (!gl.getShaderParameter(vertex, gl.COMPILE_STATUS)) {
-    //   console.error(gl.getShaderInfoLog(vertex))
-    //   gl.deleteShader(vertex)
-    //   throw new Error(`Failed to compile vertex shader`)
-    // }
+    if (!gl.getShaderParameter(vertex, gl.COMPILE_STATUS)) {
+      console.error(gl.getShaderInfoLog(vertex))
+      gl.deleteShader(vertex)
+      return
+      throw new Error(`Failed to compile vertex shader`)
+    }
 
     const fragment = gl.createShader(gl.FRAGMENT_SHADER)
 
     if (!fragment) {
-      throw new Error(`Failed to create fragment shader`)
+      console.error(`Failed to create fragment shader`)
+      return
+      // throw new Error(`Failed to create fragment shader`)
     }
     gl.shaderSource(
       fragment,
@@ -61,13 +67,17 @@ export class MPRImage {
     if (!gl.getShaderParameter(fragment, gl.COMPILE_STATUS)) {
       console.error(gl.getShaderInfoLog(fragment))
       gl.deleteShader(fragment)
-      throw new Error(`Failed to compile fragment shader`)
+      console.error(`Failed to compile fragment shader`)
+      return
+      // throw new Error(`Failed to compile fragment shader`)
     }
 
     // program
     const program = gl.createProgram()
     if (!program) {
-      throw new Error(`Failed to create program`)
+      console.error(`Failed to create program`)
+      return
+      // throw new Error(`Failed to create program`)
     }
     gl.attachShader(program, vertex)
     gl.attachShader(program, fragment)
@@ -88,7 +98,9 @@ export class MPRImage {
     // vertices buffer
     const positionBuffer = gl.createBuffer()
     if (!positionBuffer) {
-      throw Error(`Failed to create buffer`)
+      console.error(`Failed to create buffer`)
+      return
+      // throw Error(`Failed to create buffer`)
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer)
     gl.bufferData(
@@ -131,6 +143,11 @@ export class MPRImage {
 
     const stepLengthUniform = gl.getUniformLocation(program, "stepLength")
     const dataTypeUniform = gl.getUniformLocation(program, "dataType")
+
+    const opacityUniform = gl.getUniformLocation(program, "opacity")
+    const contrasUniform = gl.getUniformLocation(program, "contrast")
+    const brightnessUniform = gl.getUniformLocation(program, "brightness")
+
     const t1 = gl.createTexture()
     const t2 = gl.createTexture()
 
@@ -149,6 +166,11 @@ export class MPRImage {
       texture: WebGLTexture,
       colormap: WebGLTexture,
       tileAffine: mat4,
+      colors: { contrast: number; brightness: number; opacity: number } = {
+        contrast: 1,
+        brightness: 1,
+        opacity: 1,
+      },
     ) => {
       tile.asDrawTarget()
       const clip2World = camera.clipWorld(tile)
@@ -173,6 +195,10 @@ export class MPRImage {
       const dataType: number = 0
 
       gl.uniform1f(dataTypeUniform, dataType)
+
+      gl.uniform1f(opacityUniform, colors.opacity)
+      gl.uniform1f(contrasUniform, colors.contrast)
+      gl.uniform1f(brightnessUniform, colors.brightness)
 
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_2D, colormap)

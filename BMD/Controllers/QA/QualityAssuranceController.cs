@@ -11,7 +11,7 @@ public static class QualityAssuranceControllerHelper
 
 [ApiController]
 [Route("api/qa")]
-public class QualityAssuranceController(BmdDb db) : ControllerBase
+public class ReportController(BmdDb db) : ControllerBase
 {
     [HttpPost("save/report")]
     public async Task<IActionResult> SaveReport(CancellationToken cancel)
@@ -20,7 +20,7 @@ public class QualityAssuranceController(BmdDb db) : ControllerBase
         
         var saveDir = await db.System.DefaultSettings.Select(s => s.QaLogSavePath).SingleAsync(cancel);
 
-        var path = Path.Combine(saveDir,DateTimeOffset.Now.ToString("yyyy-MM-dd-hhmmss"));
+        var path = Path.Combine(saveDir,$"{DateTimeOffset.Now:yyyy-MM-dd-hhmmss}.pdf");
 
         using var fileStream = QualityAssuranceControllerHelper.CreateFile(path);
         await body.CopyToAsync(fileStream,cancel);

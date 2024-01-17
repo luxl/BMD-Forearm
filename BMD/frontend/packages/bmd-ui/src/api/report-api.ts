@@ -15,10 +15,23 @@ const getReportTemplateEndpoint = makeEndpoint({
   path: "/api/Protocol/:id/report-template",
   response: ReportTemplateSchema,
 })
-
+const saveEndPoint = makeEndpoint({
+  method: "post",
+  alias: "saveReport",
+  path: "/api/qa/save/report",
+  requestFormat: "binary",
+  parameters: [
+    {
+      name: "autoSaveReport",
+      type: "Body",
+      schema: z.any()
+    }],
+  response: z.any(),
+})
 const reportApi = makeApi([
   getReportEndpoint,
   getReportTemplateEndpoint,
+  saveEndPoint,
 ])
 
 export const reportApiClient = new Zodios(reportApi)

@@ -26,6 +26,8 @@ import {
   CurrentMouseEmpowermentAtom,
   CurrentProtocolDetailAtom,
   CurrentRoiAtom,
+  currentTileWindowAtom,
+  currentViewColorAtom,
   CurrentZone,
   FollowUpComparisonDataAtom,
   HistorySelectedStudyScanIdAtom,
@@ -35,6 +37,7 @@ import {
   ResultAtom,
   RoiAtom,
   SetCurrentMaskStateAtom,
+  showBoneEdgeAtom,
   UndoRedoAtom,
 } from "@atoms/analysis/analysis-atom"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
@@ -42,11 +45,21 @@ import {
   MouseEmpowerment,
   isMouseOnBrush,
   mouseEmpowermentOnBrushMap,
+  mouseEmpowermentOnImageMap,
 } from "@features/image/empowerment/empowerment"
 import { ScanStepItem } from "@features/inspect/scan-queue"
 import { A, AO, D, F, O, S, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/analysis/roi-tools.module.scss"
-import { Button, Popconfirm, Radio, Slider, message, Modal } from "antd"
+import {
+  Button,
+  Popconfirm,
+  Radio,
+  Slider,
+  message,
+  Modal,
+  Switch,
+  InputNumber,
+} from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import React, {
@@ -773,11 +786,20 @@ const ImageSetting = ({
   const disabled =
     currentRoi?.EditState === "changed" || currentMask?.EditState === "changed"
 
+  const setIsDrawRoi = useSetAtom(IsDrawRoiAtom)
+
   useEffect(() => {
     if (viewStateHistory?.value?.mouseEmpowerment) {
       setMouseEmpowerment((_) => viewStateHistory?.value?.mouseEmpowerment!)
     }
   }, [viewStateHistory?.value?.mouseEmpowerment])
+
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [showBoneEdge, setShowBoneEdge] = useAtom(showBoneEdgeAtom)
+  const [currentTileWindow, setCurrentTileWindow] = useAtom(
+    currentTileWindowAtom,
+  )
+  const [currentViewColor, setCurrentViewColor] = useAtom(currentViewColorAtom)
 
   return (
     <div
@@ -845,9 +867,97 @@ const ImageSetting = ({
         </Button>
       </div>
       <div></div>
-      {/*<Button className={style.settings} onClick={() => setDrawRoi(!isDrawRoi)}>*/}
-      {/*  高级设置*/}
-      {/*</Button>*/}
+      <Button
+        className={style.settings}
+        onClick={() => {
+          // setIsDrawRoi((d) => !d)
+          setIsModalOpen(true)
+          setMouseEmpowerment((a) => "advanced")
+        }}
+      >
+        高级设置
+      </Button>
+      <Modal
+        open={isModalOpen}
+        onOk={(e) => {
+          setIsModalOpen(false)
+        }}
+        onCancel={(e) => {
+          setIsModalOpen(false)
+        }}
+      >
+        <div>
+          {"骨轮廓显示"}
+          <Switch
+            value={showBoneEdge}
+            onChange={(e) => {
+              setShowBoneEdge(e)
+            }}
+          ></Switch>
+        </div>
+        <div> 图像类型 ： 骨密度图像</div>
+        透明度
+          <Slider
+            value={currentViewColor.opacity}
+            max={1}
+            min={0}
+            step={0.01}
+            onChange={(e) => {
+              setCurrentViewColor((c) => ({ ...c, opacity: e }))
+            }}
+          ></Slider>
+        <div>
+          亮度
+          <Slider
+            value={currentViewColor.brightness}
+            max={1}
+            min={-1}
+            step={0.01}
+            onChange={(e) => {
+              setCurrentViewColor((c) => ({ ...c, brightness: e }))
+            }}
+          ></Slider>
+        </div>
+        <div>
+          对比度
+          <Slider
+            value={currentViewColor.contrast}
+            max={2}
+            min={0}
+            step={0.01}
+            onChange={(e) => {
+              setCurrentViewColor((c) => ({ ...c, contrast: e }))
+            }}
+          ></Slider>
+        </div>
+        <div>
+
+        </div>
+        <div>
+          <InputNumber
+            prefix={"窗位"}
+            value={(currentTileWindow.max + currentTileWindow.min) * 0.5}
+            onChange={(e) => {
+              const v = e as number
+              setCurrentTileWindow((w) => ({
+                min: v - (w.max - w.min) * 0.5,
+                max: v + (w.max - w.min) * 0.5,
+              }))
+            }}
+          ></InputNumber>
+          <InputNumber
+            prefix={"窗宽"}
+            value={currentTileWindow.max - currentTileWindow.min}
+            onChange={(e) => {
+              const v = e as number
+              setCurrentTileWindow((w) => ({
+                min: (w.max + w.min - v) * 0.5,
+                max: (w.max + w.min + v) * 0.5,
+              }))
+            }}
+          ></InputNumber>
+        </div>
+      </Modal>
     </div>
   )
 }

@@ -25,6 +25,7 @@ import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 import { jsPDF } from "jspdf"
 import { useReactToPrint } from "react-to-print"
+import { DateTime } from "luxon"
 
 export const ControlProcess: FC<{
   element: HTMLDivElement | null
@@ -67,23 +68,43 @@ export const ControlProcess: FC<{
   }
 
   const createPdf = () => {
+    let blob: ArrayBuffer | null = null
+    if (element) {
+      html2canvas(element, {
+        width: element.scrollWidth,
+        height: element.scrollHeight,
+        useCORS: true,
+      }).then((x) => {
+        const img = x.toDataURL()
+        const PDF = new jsPDF("p", "pt", "a4")
+        PDF.addImage(img, "JPEG", 0, 0, 585, 842)
+        blob = PDF.output("arraybuffer")
+      })
+    }
     if (settingOther.systemParameters.autoQaLogSave) {
-      if (element) {
-        html2canvas(element, {
-          width: element.scrollWidth,
-          height: element.scrollHeight,
-          useCORS: true,
-        }).then((x) => {
-          const img = x.toDataURL()
-          const PDF = new jsPDF("p", "pt", "a4")
-          PDF.addImage(img, "JPEG", 0, 0, 585, 842)
-          const blob = PDF.output("arraybuffer")
-          const save = async () => {
-            return await qaApiClient.saveQA(blob)
-          }
-          save().catch((err) => console.log(err))
-        })
+      const save = async () => {
+        return await qaApiClient.saveQA(blob)
       }
+      save().catch((err) => console.log(err))
+    } else {
+      const saveFilePicker = async () => {
+        const fileHandles = await window.showSaveFilePicker({
+          suggestedName: DateTime.now().toFormat("yyyy-LL-dd-HHmmss") + ".pdf",
+          types: [
+            {
+              description: "qa report",
+              accept: {
+                "application/pdf": [".pdf"],
+              },
+            },
+          ],
+          excludeAcceptAllOption: true,
+        })
+        const writable = await fileHandles.createWritable()
+        await writable.write(blob)
+        await writable.close()
+      }
+      saveFilePicker()
     }
     if (settingOther.systemParameters.autoQaReportPrint) {
       if (element) {
