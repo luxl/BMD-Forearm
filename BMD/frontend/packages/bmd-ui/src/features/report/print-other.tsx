@@ -67,7 +67,7 @@ export const PrintOther: FC<{
           <div
             className={style.contentBox}
             key={s?.id}
-            style={{ marginBottom: "10rem" }}
+            style={{ marginBottom: "1.6rem" }}
           >
             <MoreFourReport
               projectItem={s}
