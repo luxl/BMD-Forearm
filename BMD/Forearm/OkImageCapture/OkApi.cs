@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Runtime.InteropServices;
 
-namespace BMD.Camera
+namespace BMD.OkImageCapture
 {
     public delegate bool BeginCapture(Int32 hBoard);
     public delegate void Display(Int32 hBoard, Int32 no);

@@ -1,6 +1,6 @@
 ﻿using BMD.SignalRHub;
 
-namespace BMD.Camera
+namespace BMD.Forearm.Camera
 {
     [SignalRSubject("camera")]
     public record VideoData

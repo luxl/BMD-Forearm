@@ -1,39 +1,35 @@
-﻿using FSharpPlus.Control;
-using Parquet.Meta;
-using System.ComponentModel.DataAnnotations;
-
-namespace BMD.Tube
+﻿namespace BMD.Forearm.Tube
 {
     public static class TubeProtocolTool
     {
-        public static TimeSpan ReturnIfTimeIsValid (TimeSpan checkTime, string paramName) => 
-            checkTime < TimeSpan.FromMilliseconds(25600) && checkTime >= TimeSpan.Zero 
-            ? checkTime 
+        public static TimeSpan ReturnIfTimeIsValid(TimeSpan checkTime, string paramName) =>
+            checkTime.Milliseconds < TimeSpan.FromMilliseconds(25600).Milliseconds && checkTime.Milliseconds >= TimeSpan.Zero.Milliseconds
+            ? checkTime
             : throw new ArgumentException("Argumante out of tube protocol time range [0,256)", paramName);
 
-        public static double ReturnIfEnergyParamValid(double energy, string paramName) => 
-            energy >= 36 && energy <= 901 
-            ? energy 
-            : throw new ArgumentException($"energy param value {energy} out of range [36,901]",paramName);
+        public static double ReturnIfEnergyParamValid(double energy, string paramName) =>
+            energy >= 36 && energy <= 901
+            ? energy
+            : throw new ArgumentException($"energy param value {energy} out of range [36,901]", paramName);
 
         public static double ReturnIfEnergyCurrentValid(double electricCurrrent, string paramName) =>
             electricCurrrent >= 0.21 && electricCurrrent <= 0.45
             ? electricCurrrent
             : throw new ArgumentException($"energy current value {electricCurrrent} out of range [0.21,0.45]", paramName);
 
-        public static byte[] CalculateTimeByte(TimeSpan time) => 
-            [ 
+        public static byte[] CalculateTimeByte(TimeSpan time) =>
+            [
                 (byte)Math.Floor(time.TotalMilliseconds / 100),
                 (byte)Math.Floor(time.TotalMilliseconds % 100)
             ];
 
-        public static byte[] CalculateEnergyLowKVByte(double energyLowParam) => 
-            [ 
+        public static byte[] CalculateEnergyLowKVByte(double energyLowParam) =>
+            [
                 (byte)Math.Floor((energyLowParam - 33.5) * (2500.0 / 565.0) / 100),
                 (byte)Math.Floor((energyLowParam - 33.5) * (2500.0 / 565.0) % 100)
             ];
 
-        public static byte[] CalculateEnergyHighKVByte(double energyHighParam) => 
+        public static byte[] CalculateEnergyHighKVByte(double energyHighParam) =>
             [
                 (byte)Math.Floor((energyHighParam - 28.2) * (2500.0 / 567.5) / 100),
                 (byte)Math.Floor((energyHighParam - 28.2) * (2500.0 / 567.5) % 100)
@@ -42,17 +38,17 @@ namespace BMD.Tube
         public static byte[] CalculateEnergyElectricCurrentByte(double energyCurrent) =>
             [
                 (byte)Math.Floor((energyCurrent - 0.205) * 2500.0 / 100),
-                (byte)Math.Floor((energyCurrent - 0.205) * 2500.0 % 100),
+                (byte)Math.Floor((energyCurrent - 0.204) * 2500.0 % 100),
             ];
     }
 
     public record TubePayload
     {
         private readonly double energyLowKV;
-        public required double EnergyLowKV 
-        { 
-            get => energyLowKV; 
-            init => energyLowKV = TubeProtocolTool.ReturnIfEnergyParamValid(value,nameof(EnergyLowKV)); 
+        public required double EnergyLowKV
+        {
+            get => energyLowKV;
+            init => energyLowKV = TubeProtocolTool.ReturnIfEnergyParamValid(value, nameof(EnergyLowKV));
         }
 
         private readonly double energyHighKV;
@@ -63,15 +59,15 @@ namespace BMD.Tube
         }
 
         private readonly TimeSpan energyLowExplosureTime;
-        public required TimeSpan EnergyLowExplosureTime 
-        { 
-            get => energyLowExplosureTime; 
-            init => energyLowExplosureTime = TubeProtocolTool.ReturnIfTimeIsValid(value,nameof(EnergyLowExplosureTime)); 
+        public required TimeSpan EnergyLowExplosureTime
+        {
+            get => energyLowExplosureTime;
+            init => energyLowExplosureTime = TubeProtocolTool.ReturnIfTimeIsValid(value, nameof(EnergyLowExplosureTime));
         }
 
         private readonly TimeSpan energyHighExplosureTime;
-        public required TimeSpan EnergyHighExplosureTime 
-        { 
+        public required TimeSpan EnergyHighExplosureTime
+        {
             get => energyHighExplosureTime;
             init => energyHighExplosureTime = TubeProtocolTool.ReturnIfTimeIsValid(value, nameof(EnergyHighExplosureTime));
         }
@@ -102,7 +98,7 @@ namespace BMD.Tube
     {
         private static readonly byte[] CommandInitByte = [0xFF];
 
-        private static readonly byte[] StartCommandEndByte = [ (byte)'\r', (byte)'\n'];
+        private static readonly byte[] StartCommandEndByte = [(byte)'\r', (byte)'\n'];
 
         public static byte[] StartCommand(TubePayload payload) =>
             [
@@ -116,8 +112,8 @@ namespace BMD.Tube
                 .. TubeProtocolTool.CalculateEnergyElectricCurrentByte(payload.EnergyHighElectricCurrentMA),
                 .. StartCommandEndByte
             ];
-        
-        public static byte[] EndCommand() => 
-            [..CommandInitByte, 0x32, 0x26, 0x06, 0x5E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0x55];
+
+        public static byte[] EndCommand() =>
+            [.. CommandInitByte, 0x32, 0x26, 0x06, 0x5E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0x55];
     }
 }

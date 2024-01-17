@@ -1,4 +1,4 @@
-﻿namespace BMD.Camera
+﻿namespace BMD.Forearm.Camera
 {
     public interface ICamera
     {

@@ -1,26 +1,30 @@
-﻿using BMD.SignalRHub;
+﻿using BMD.Forearm.Camera;
+using BMD.OkImageCapture;
+using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Imaging;
 
-namespace BMD.Camera
+namespace BMD.Forearm.OkImageCapture
 {
-    public class CameraException(string msg) : Exception(msg)
-    {
-    }
-
-    public class CameraService(IPushVideo videoPusher) : ICamera
+    public class OkImageCaptureService(int boardIndex)
     {
         private readonly OkApi okApi = new();
         private static int width = 0;
         private static int height = 0;
         private static int Stride = 0;
 
+        public virtual void CaptureHandler(System.Drawing.Image image)
+        {
+
+        }
+
+
         unsafe static private bool BCapture(int hBoard)
         {
             fixed (int* p1 = &width, p2 = &height, p3 = &Stride)
             {
                 //使用fixed获得采集图像BUFFER宽，高，跨距
-                _ = OkApi.okGetTargetInfo(hBoard, 1, 0, (short*)p1, (short*)p2, (int*)p3);
+                _ = OkApi.okGetTargetInfo(hBoard, 1, 0, (short*)p1, (short*)p2, p3);
             }
             return true;
         }
@@ -34,7 +38,7 @@ namespace BMD.Camera
 
         private async void DCapture(int hBoard, int no)
         {
-            Console.WriteLine(no);
+            Debug.WriteLine($"DCpture {no}");
             //mShowBox.Image = null;
             //得到采集到的数据
             nint addr = OkApi.okGetBufferAddr(hBoard, no);
@@ -69,23 +73,19 @@ namespace BMD.Camera
                 Stride,
                 PixelFormat.Format24bppRgb,
                 addr);
-            using var stream = new MemoryStream();
 
-            image.Save(stream, ImageFormat.Webp);
-            var vdata = new VideoData
-            {
-                Time = DateTimeOffset.Now,
-                Data = stream.ToArray()
-            };
-            await videoPusher.PushVideoAsync(vdata);
+            CaptureHandler(image);
+
+
         }
 
         unsafe public void LoadCamera()
         {
-            //TODO need change
-            Int32 iIndex = -1;
+            fixed (int* index = &boardIndex)
+            {
+                okApi.hBoard = (int)OkApi.okOpenBoard(index);
+            }
 
-            okApi.hBoard = (Int32)OkApi.okOpenBoard(&iIndex);
             if (okApi.hBoard <= 0)
             {
                 throw new CameraException("采集卡错误");
@@ -98,7 +98,7 @@ namespace BMD.Camera
 
             //判断是否有信号源信息
             var outputFreq = OkApi.okGetSignalParam(okApi.hBoard, OkApi.SIGNAL_VIDEOEXIST);
-            Int32 Ret = 0;
+            int Ret = 0;
 
             if (outputFreq > 0)
             {
@@ -106,7 +106,7 @@ namespace BMD.Camera
                 OkApi.okSetCaptureParam(okApi.hBoard, 4, 1);//CAPTURE_BUFRGBFORMAT
                 OkApi.okSetSeqCallback(okApi.hBoard, BCapture, DCapture, ECapture);
 
-                Ret = OkApi.okCaptureTo(okApi.hBoard, OkApi.BUFFER, (Int32)0, (Int32)(-1));
+                Ret = OkApi.okCaptureTo(okApi.hBoard, OkApi.BUFFER, 0, -1);
             }
             if (Ret <= 0)
             {
@@ -123,7 +123,7 @@ namespace BMD.Camera
             }
             //do next            
             //设置回调函数
-            //    okapi32.okSetSeqCallback(okApi.hBoard, null, null, null);
+            //    OkApi.okSetSeqCallback(okApi.hBoard, null, null, null);
             //停止采集
             OkApi.okStopCapture(okApi.hBoard);
 

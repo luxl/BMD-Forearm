@@ -2,7 +2,6 @@ using BMD;
 using BMD.Activation;
 using BMD.Analysis;
 using BMD.Cache;
-using BMD.Camera;
 using BMD.Controllers.User;
 using BMD.DeviceControl;
 using BMD.Dicom;
@@ -32,6 +31,7 @@ using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json.Serialization;
 using BMD.QualityAssurance;
+using BMD.Forearm.Camera;
 
 // var builder = WebApplication.CreateBuilder(args);
 

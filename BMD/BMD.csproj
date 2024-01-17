@@ -52,6 +52,7 @@
         <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="7.2.0" />
         <PackageReference Include="System.Interactive" Version="6.0.1" />
         <PackageReference Include="System.Interactive.Async" Version="6.0.1" />
+        <PackageReference Include="System.IO.Ports" Version="8.0.0" />
         <PackageReference Include="System.Linq" Version="4.3.0" />
         <PackageReference Include="System.Linq.Dynamic.Core" Version="1.3.5" />
         <PackageReference Include="System.Management" Version="8.0.0" />
@@ -125,6 +126,10 @@
       <ProjectReference Include="..\HQLCache\HQLCache.csproj" />
       <ProjectReference Include="..\HQLHttpLibrary\HQLHttpLibrary.fsproj" />
       <ProjectReference Include="..\Storage\Storage.fsproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Forearm\ImageCapture\" />
     </ItemGroup>
 
 

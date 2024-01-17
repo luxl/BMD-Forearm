@@ -1,4 +1,4 @@
-﻿using BMD.Camera;
+﻿using BMD.Forearm.Camera;
 using Microsoft.AspNetCore.Mvc;
 
 

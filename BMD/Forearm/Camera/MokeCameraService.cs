@@ -1,11 +1,12 @@
-﻿using BMD.DeviceControl;
+﻿using BMD.Camera;
+using BMD.DeviceControl;
 using BMD.SignalRHub;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using static LinqToDB.Common.Configuration;
 
-namespace BMD.Camera
+namespace BMD.Forearm.Camera
 {
     public class MokeCameraService : ICamera
     {
