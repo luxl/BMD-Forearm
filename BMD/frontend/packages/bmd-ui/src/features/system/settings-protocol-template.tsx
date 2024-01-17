@@ -97,7 +97,7 @@ export const SettingsProtocolTemplate: FC<{ onRefresh: () => void }> = ({
             自定义检查
           </Button>
         </div>
-        <div className={style.list}>
+        <div className={style.protocolList}>
           <Checkbox.Group
             className={style.checkbox}
             options={options}

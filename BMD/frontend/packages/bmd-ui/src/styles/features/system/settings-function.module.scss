@@ -24,6 +24,10 @@
       flex: 1;
     }
   }
+  .protocolList {
+    max-height: 22rem;
+    overflow-y: auto;
+  }
   .checkbox {
     width: 100%;
     & > label {
