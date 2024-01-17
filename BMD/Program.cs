@@ -83,9 +83,10 @@ builder.WebHost.ConfigureKestrel(options =>
     // On Windows, the certificate loading inside Kestrel assumes you are always using a PFX-format certificate - PKCS12.
     // so have to use cert.export() method, or it will fail on windows(connection closed error). stupid error in x509cert and windows
     options.ConfigureEndpointDefaults(o => o.UseHttps(new X509Certificate2(cert.Export(X509ContentType.Pkcs12))));
+    options.Limits.MaxRequestBodySize = 1024 * 1024 * 100; // 100MB
     var http2 = options.Limits.Http2;
-    http2.InitialConnectionWindowSize = 1024 * 1024 * 16; // 16 MB
-    http2.InitialStreamWindowSize = 1024 * 1024 * 8; // 8 MB
+    http2.InitialConnectionWindowSize = 1024 * 1024 * 64; // 64 MB
+    http2.InitialStreamWindowSize = 1024 * 1024 * 64; // 64 MB
 });
 
 builder.Services

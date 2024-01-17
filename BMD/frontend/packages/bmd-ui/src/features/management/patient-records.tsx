@@ -229,7 +229,7 @@ export const PatientRecords: FC<{}> = () => {
       render: (createdAt) => {
         return (
           <div>
-            {DateTime.fromISO(createdAt).toFormat("yyyy/LL/dd hh:mm:ss")}
+            {DateTime.fromISO(createdAt).toFormat("yyyy/LL/dd HH:mm:ss")}
           </div>
         )
       },
