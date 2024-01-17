@@ -114,6 +114,7 @@ pub const COMMAND_ARR: &[CmdId] = &[
     POWER_TUBE,
     POWER_MOTOR,
     POWER_LASER,
+    KEY_LOCK_UNLOCK,
 ];
 
 pub const MOTOR_EVENT: &[CmdId] = &[MOTOR_EVENT_TARGET_REACHED];

@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using BMD.DeviceControl;
 using BMD.SignalRHub;
 using BMDControlClient;
@@ -5,6 +6,7 @@ using DataModel;
 using LinqToDB;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using System.Runtime.InteropServices;
 
 namespace BMD.Scan;
 
@@ -23,6 +25,7 @@ public class ScanControlService : IScanFlow
     private readonly BehaviorSubject<BmdScanState> _scanState = new(new WaitingStartScanState());
     private readonly BehaviorSubject<TableMovingState> _tableMovingState = new(new WaitingAutoPositionState());
     private readonly IObservable<(List<RawImageData>, ((Guid, RowScanFinished), StartScanReq))> _oneRowRawData;
+    private readonly bool _isSimulator;
 
     private readonly Subject<((Guid, Guid), StartScanReq)> _startScanEvents = new();
     private readonly Subject<Guid> _pauseScanEvents = new();
@@ -33,13 +36,14 @@ public class ScanControlService : IScanFlow
 
 
     public ScanControlService(FullBodyDeviceControl deviceControl, ILogger<ScanControlService> logger,
-        EventNotificator eventNotificator, IServiceProvider serviceProvider)
+        EventNotificator eventNotificator, IServiceProvider serviceProvider, IConfiguration config)
     {
         _deviceControl = deviceControl;
         _logger = logger;
         _eventNotificator = eventNotificator;
         _serviceProvider = serviceProvider;
         _oneRowRawData = OneRowImageDataStream();
+        _isSimulator = BMD.Utils.IsUseSimulator(config);
 
         _ScanStateStream().Subscribe(s =>
         {
@@ -270,7 +274,29 @@ public class ScanControlService : IScanFlow
                 .Select(s =>
                     s.Aggregate(new List<RawImageData>(), (acc, curr) =>
                         {
-                            acc.Add(curr);
+                            if (_isSimulator)
+                            {
+                                acc.Add(curr);
+                                return acc;
+                            }
+                            
+                            // validate check-sum
+                            var x = curr.Data.Span;
+                            var z = MemoryMarshal.Cast<byte, ushort>(x[32..]);
+                            ushort sum = 0;
+                            for (int i = 0; i < z.Length - 1; i++)
+                            {
+                                sum += z[i];
+                            }
+
+                            if (sum == z[^1])
+                            {
+                                acc.Add(curr);
+                            }
+                            else
+                            {
+                                _logger.LogWarning("found invalidate check-sum, this data is corrupted, ignore it");
+                            }
                             return acc;
                         })
                         .Zip(_deviceControl.RowScanFinishedObservable
