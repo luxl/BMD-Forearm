@@ -1,4 +1,5 @@
 ﻿using BMD.Activation;
+using BMD.Controllers.QualityAssurance;
 using BMD.Controllers.Tool;
 using Database.Tools;
 using DataModel;
@@ -221,4 +222,29 @@ public class ProtocolController(BmdDb db) : ControllerBase
 
         return Ok(result.TemplateJson);
     }
+
+    [HttpPost("{id}/report/save")]
+    public async Task<IActionResult> SaveProtocolReport([FromRoute] Guid id, CancellationToken cancel)
+    {
+        var body = Request.Body;
+
+        var patientName = await (
+            from sp in db.Protocol.StudyProtocols
+            where sp.ProtocolId == id
+            join study in db.Study.Studies on sp.StudyId equals study.Id
+            join patient in db.Patient.Patients on study.PatientId equals patient.Id
+            select patient.Name
+            ).SingleAsync(cancel);
+
+        var saveDir = await db.System.ReportSettings.Select(s => s.SavePath).SingleAsync(cancel);
+
+        var now = DateTimeOffset.Now;
+
+        var path = Path.Combine(saveDir, $"{now:yyyy-MM-dd}", $"{patientName}-p-{id}.pdf");
+
+        using var fileStream = QualityAssuranceControllerHelper.CreateFile(path);
+        await body.CopyToAsync(fileStream, cancel);
+        return Ok();
+    }
+
 }
