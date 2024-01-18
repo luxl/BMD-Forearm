@@ -369,15 +369,15 @@ const Tile: FC<{
         return
       }
       const drawable = MPRI2
-      drawable.draw(
-        t,
-        camera,
-        imageTexture.meta,
-        Imagewindow,
-        imageTexture.texture,
-        colorMap,
-        tAffine,
-      )
+      // drawable.draw(
+      //   t,
+      //   camera,
+      //   imageTexture.meta,
+      //   Imagewindow,
+      //   imageTexture.texture,
+      //   colorMap,
+      //   tAffine,
+      // )
     }
     const t = DrawTargetTile.fromId(gl, tileId)
     if (!t) {

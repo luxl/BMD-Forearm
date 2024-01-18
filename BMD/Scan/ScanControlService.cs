@@ -334,7 +334,6 @@ public class ScanControlService : IScanFlow
         var start =
             _startScanEvents.Select(s =>
             {
-                Console.WriteLine("111");
                 var ((scanId, reconId), scanReq) = s;
                 var s1 =
                     Observable

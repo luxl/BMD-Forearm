@@ -17,7 +17,8 @@
         LeftOrthopedicHip,
         RightOrthopedicHip,
         LeftOrthopedicKnee,
-        RightOrthopedicKnee
+        RightOrthopedicKnee,
+        QAPhantom
     }
 }
 

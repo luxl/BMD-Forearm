@@ -2,6 +2,9 @@ using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using BMD.DeviceControl;
 using BMD.QualityAssurance.QaType;
+using BMD.Recon;
+using BMD.Scan;
+using DataModel;
 
 namespace BMD.QualityAssurance;
 
@@ -9,13 +12,22 @@ public class FullBodyQaService: IQaService
 {
     private readonly ILogger<FullBodyQaService> _logger;
     private readonly FullBodyDeviceControl _deviceControl;
+    private readonly IScanFlow _scanControlService;
+    private readonly ScanReqCreator _scanReqCreator;
+    private readonly IReconFlow _reconService;
+    private readonly IServiceScopeFactory _serviceScope;
     private readonly Subject<Guid> _startQaEvents = new ();
     private readonly Subject<Guid> _stopQaEvents = new();
     private readonly BehaviorSubject<IQaState> _qaState = new(new WaitingStartState());
 
-    public FullBodyQaService(FullBodyDeviceControl deviceControl, ILogger<FullBodyQaService> logger)
+    public FullBodyQaService(FullBodyDeviceControl deviceControl, ILogger<FullBodyQaService> logger, IScanFlow scanControlService, 
+        IServiceScopeFactory serviceScopeFactory, IReconFlow reconService, ScanReqCreator scanReqCreator)
     {
         _deviceControl = deviceControl;
+        _scanControlService = scanControlService;
+        _scanReqCreator = scanReqCreator;
+        _reconService = reconService;
+        _serviceScope = serviceScopeFactory;
         _logger = logger;
         _QaStateStream().Subscribe(v =>
         {
@@ -86,10 +98,10 @@ public class FullBodyQaService: IQaService
     {
         return _startQaEvents.Select(qaId =>
         {
-            var baseQa = QaProgress(new BaseQualityAssurance(_deviceControl), qaId);
-            var machineryQa = QaProgress(new MachineryQualityAssurance(), qaId);
+            var baseQa = QaProgress(new BaseQualityAssurance(_deviceControl, _serviceScope), qaId);
+            var machineryQa = QaProgress(new MachineryQualityAssurance(_deviceControl, _serviceScope), qaId);
             var xRayQa = QaProgress(new XRayQualityAssurance(_deviceControl), qaId);
-            var caliQa = QaProgress(new CalibrationQualityAssurance(), qaId);
+            var caliQa = QaProgress(new CalibrationQualityAssurance(_scanControlService, _scanReqCreator, _deviceControl, _serviceScope, _reconService), qaId);
             var modelQa = QaProgress(new ModelQualityAssurance(), qaId);
             var succeed = Observable.Return(new QaSucceedState
             {

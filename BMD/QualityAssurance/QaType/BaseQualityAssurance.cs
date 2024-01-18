@@ -1,5 +1,7 @@
 using BMD.DeviceControl;
 using System.Reactive.Linq;
+using DataModel;
+using LinqToDB;
 
 namespace BMD.QualityAssurance.QaType;
 
@@ -13,10 +15,21 @@ public record BaseQaProgress : IQaProgress
     public int QaModelCheckProgress { get; init; }
 }
 
-public class BaseQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl) : IQaOperation
+public class BaseQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl, IServiceScopeFactory serviceScopeFactory) : IQaOperation
 {
     public IObservable<IQaProgress> DoQa(Guid qaId)
     {
+        // create QA record in DB first
+        using (var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>())
+        {
+            db.QualityAssurance.QualityAssurances.Insert(() => new QualityAssuranceSchema.QualityAssurance
+            {
+                Id = qaId,
+                State = QaKindTypes.Base.ToString(),
+                StartDate = DateTime.Now
+            });
+        }
+        
         const int totalStepCount = 3;
         var step1 = Observable
             .Interval(TimeSpan.FromMilliseconds(50))
