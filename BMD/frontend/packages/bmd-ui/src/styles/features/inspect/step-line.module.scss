@@ -21,11 +21,6 @@
     }
     &.active {
       background: $lightMain;
-      .title {
-        svg {
-          fill: $main;
-        }
-      }
     }
     &:last-child {
       padding-bottom: 0;

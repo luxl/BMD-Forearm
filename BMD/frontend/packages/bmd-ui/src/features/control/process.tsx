@@ -68,7 +68,6 @@ export const ControlProcess: FC<{
   }
 
   const createPdf = () => {
-    let blob: ArrayBuffer | null = null
     if (element) {
       html2canvas(element, {
         width: element.scrollWidth,
@@ -78,33 +77,34 @@ export const ControlProcess: FC<{
         const img = x.toDataURL()
         const PDF = new jsPDF("p", "pt", "a4")
         PDF.addImage(img, "JPEG", 0, 0, 585, 842)
-        blob = PDF.output("arraybuffer")
+        const blob = PDF.output("arraybuffer")
+        if (settingOther.systemParameters.autoQaLogSave) {
+          const save = async () => {
+            return await qaApiClient.saveQA(blob)
+          }
+          save().catch((err) => console.log(err))
+        } else {
+          const saveFilePicker = async () => {
+            const fileHandles = await window.showSaveFilePicker({
+              suggestedName:
+                DateTime.now().toFormat("yyyy-LL-dd-HHmmss") + ".pdf",
+              types: [
+                {
+                  description: "qa report",
+                  accept: {
+                    "application/pdf": [".pdf"],
+                  },
+                },
+              ],
+              excludeAcceptAllOption: true,
+            })
+            const writable = await fileHandles.createWritable()
+            await writable.write(blob)
+            await writable.close()
+          }
+          saveFilePicker()
+        }
       })
-    }
-    if (settingOther.systemParameters.autoQaLogSave) {
-      const save = async () => {
-        return await qaApiClient.saveQA(blob)
-      }
-      save().catch((err) => console.log(err))
-    } else {
-      const saveFilePicker = async () => {
-        const fileHandles = await window.showSaveFilePicker({
-          suggestedName: DateTime.now().toFormat("yyyy-LL-dd-HHmmss") + ".pdf",
-          types: [
-            {
-              description: "qa report",
-              accept: {
-                "application/pdf": [".pdf"],
-              },
-            },
-          ],
-          excludeAcceptAllOption: true,
-        })
-        const writable = await fileHandles.createWritable()
-        await writable.write(blob)
-        await writable.close()
-      }
-      saveFilePicker()
     }
     if (settingOther.systemParameters.autoQaReportPrint) {
       if (element) {

@@ -278,7 +278,7 @@ export const StepLine: FC<{
           isAnalysisPage
             ? {
                 overflowY: "scroll",
-                height: "12.5rem",
+                height: "12rem",
               }
             : {}
         }

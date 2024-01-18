@@ -300,7 +300,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                   </div>
                 </div>
                 <div className={csn(style.item, "flex a-center j-between")}>
-                  <div className={style.title}></div>
+                  <div className={style.title}>年龄</div>
                   <div className={style.desc}>{age}</div>
                 </div>
                 <div className={csn(style.item, "flex a-center j-between")}>
