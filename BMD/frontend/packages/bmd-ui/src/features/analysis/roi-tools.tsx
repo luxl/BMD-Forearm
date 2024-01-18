@@ -598,13 +598,17 @@ export const RoiTools: FC<{
       <div className={csn(style.left)}>
         <div className={showMask ? style.mask : "hidden"}></div>
         <div className={csn(style.top, "flex a-center")}>
-          <ImageSetting
-            mouseEmpowerment={mouseEmpowerment}
-            setMouseEmpowerment={setMouseEmpowerment}
-            viewStateHistory={viewStateHistory}
-            boneStateHistory={boneStateHistory}
-            interestStateHistory={interestStateHistory}
-          />
+          {mouseEmpowerment === "advanced" ? (
+            <AdvancedSetting setMouseEmpowerment={setMouseEmpowerment} />
+          ) : (
+            <ImageSetting
+              mouseEmpowerment={mouseEmpowerment}
+              setMouseEmpowerment={setMouseEmpowerment}
+              viewStateHistory={viewStateHistory}
+              boneStateHistory={boneStateHistory}
+              interestStateHistory={interestStateHistory}
+            />
+          )}
           <BonesSetting
             setMouseEmpowerment={setMouseEmpowerment}
             brushSize={brushSize}
@@ -796,11 +800,6 @@ const ImageSetting = ({
   }, [viewStateHistory?.value?.mouseEmpowerment])
 
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [showBoneEdge, setShowBoneEdge] = useAtom(showBoneEdgeAtom)
-  const [currentTileWindow, setCurrentTileWindow] = useAtom(
-    currentTileWindowAtom,
-  )
-  const [currentViewColor, setCurrentViewColor] = useAtom(currentViewColorAtom)
 
   return (
     <div
@@ -878,85 +877,6 @@ const ImageSetting = ({
       >
         高级设置
       </Button>
-      <Modal
-        open={isModalOpen}
-        onOk={(e) => {
-          setIsModalOpen(false)
-        }}
-        onCancel={(e) => {
-          setIsModalOpen(false)
-        }}
-      >
-        <div>
-          {"骨轮廓显示"}
-          <Switch
-            value={showBoneEdge}
-            onChange={(e) => {
-              setShowBoneEdge(e)
-            }}
-          ></Switch>
-        </div>
-        <div> 图像类型 ： 骨密度图像</div>
-        透明度
-        <Slider
-          value={currentViewColor.opacity}
-          max={1}
-          min={0}
-          step={0.01}
-          onChange={(e) => {
-            setCurrentViewColor((c) => ({ ...c, opacity: e }))
-          }}
-        ></Slider>
-        <div>
-          亮度
-          <Slider
-            value={currentViewColor.brightness}
-            max={1}
-            min={-1}
-            step={0.01}
-            onChange={(e) => {
-              setCurrentViewColor((c) => ({ ...c, brightness: e }))
-            }}
-          ></Slider>
-        </div>
-        <div>
-          对比度
-          <Slider
-            value={currentViewColor.contrast}
-            max={2}
-            min={0}
-            step={0.01}
-            onChange={(e) => {
-              setCurrentViewColor((c) => ({ ...c, contrast: e }))
-            }}
-          ></Slider>
-        </div>
-        <div></div>
-        <div>
-          <InputNumber
-            prefix={"窗位"}
-            value={(currentTileWindow.max + currentTileWindow.min) * 0.5}
-            onChange={(e) => {
-              const v = e as number
-              setCurrentTileWindow((w) => ({
-                min: v - (w.max - w.min) * 0.5,
-                max: v + (w.max - w.min) * 0.5,
-              }))
-            }}
-          ></InputNumber>
-          <InputNumber
-            prefix={"窗宽"}
-            value={currentTileWindow.max - currentTileWindow.min}
-            onChange={(e) => {
-              const v = e as number
-              setCurrentTileWindow((w) => ({
-                min: (w.max + w.min - v) * 0.5,
-                max: (w.max + w.min + v) * 0.5,
-              }))
-            }}
-          ></InputNumber>
-        </div>
-      </Modal>
     </div>
   )
 }
@@ -1236,6 +1156,109 @@ const InterestSetting = ({
       >
         复制随访ROI
       </Button>
+    </div>
+  )
+}
+
+const AdvancedSetting = ({
+  setMouseEmpowerment,
+}: {
+  setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
+}) => {
+  const [showBoneEdge, setShowBoneEdge] = useAtom(showBoneEdgeAtom)
+  const [currentTileWindow, setCurrentTileWindow] = useAtom(
+    currentTileWindowAtom,
+  )
+  const [currentViewColor, setCurrentViewColor] = useAtom(currentViewColorAtom)
+
+  return (
+    <div className={style.advanced}>
+      <div className={style.title}>高级设置</div>
+      <div className={style.boneOutline}>
+        <span>骨轮廓显示</span>
+        <Switch
+          className={style.switch}
+          size="small"
+          value={showBoneEdge}
+          onChange={(e) => {
+            setShowBoneEdge(e)
+          }}
+        ></Switch>
+        <span>图像类型</span>
+        <span className={style.boneImage}>骨密度图像</span>
+      </div>
+      {/*透明度*/}
+      {/*<Slider*/}
+      {/*  value={currentViewColor.opacity}*/}
+      {/*  max={1}*/}
+      {/*  min={0}*/}
+      {/*  step={0.01}*/}
+      {/*  onChange={(e) => {*/}
+      {/*    setCurrentViewColor((c) => ({ ...c, opacity: e }))*/}
+      {/*  }}*/}
+      {/*></Slider>*/}
+      <div className={style.brightness}>
+        <span>亮度</span>
+        <span className={style.advancedLimit}>0</span>
+        <Slider
+          className={style.advancedSlider}
+          value={(currentViewColor.brightness + 1) * 50}
+          max={100}
+          min={0}
+          step={1}
+          onChange={(e) => {
+            setCurrentViewColor((c) => ({ ...c, brightness: e / 50 - 1 }))
+          }}
+        />
+        <span className={style.advancedLimit}>100</span>
+        <span>窗宽</span>
+        <InputNumber
+          className={style.advancedInput}
+          controls={false}
+          value={currentTileWindow.max - currentTileWindow.min}
+          onChange={(e) => {
+            const v = e as number
+            setCurrentTileWindow((w) => ({
+              min: (w.max + w.min - v) * 0.5,
+              max: (w.max + w.min + v) * 0.5,
+            }))
+          }}
+        />
+      </div>
+      <div className={style.brightness}>
+        <span>对比度</span>
+        <span className={style.advancedLimit}>0</span>
+        <Slider
+          className={style.advancedSlider}
+          value={currentViewColor.contrast * 50}
+          max={100}
+          min={0}
+          step={1}
+          onChange={(e) => {
+            setCurrentViewColor((c) => ({ ...c, contrast: e / 50 }))
+          }}
+        />
+        <span className={style.advancedLimit}>100</span>
+        <span>窗位</span>
+        <InputNumber
+          className={style.advancedInput}
+          controls={false}
+          value={(currentTileWindow.max + currentTileWindow.min) * 0.5}
+          onChange={(e) => {
+            const v = e as number
+            setCurrentTileWindow((w) => ({
+              min: v - (w.max - w.min) * 0.5,
+              max: v + (w.max - w.min) * 0.5,
+            }))
+          }}
+        ></InputNumber>
+      </div>
+      <button
+        className={style.back}
+        onClick={() => setMouseEmpowerment((a) => "default")}
+      >
+        返回
+      </button>
     </div>
   )
 }
