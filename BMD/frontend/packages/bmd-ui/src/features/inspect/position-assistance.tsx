@@ -12,6 +12,7 @@ import RightOrthopedicKneeImg from "@assets/imgs/inspect/sketch-map/RightOrthope
 import OrthostaticSpineImg from "@assets/imgs/inspect/sketch-map/OrthostaticSpine.jpg"
 import RightFemurImg from "@assets/imgs/inspect/sketch-map/RightFemur.png"
 import SmallAnimalImg from "@assets/imgs/inspect/sketch-map/SmallAnimal.jpg"
+import AtypicalFemurFractureImg from "@assets/imgs/inspect/sketch-map/AtypicalFemurFracture.png"
 import {
   ImageData,
   ImageDataAtom,
@@ -88,8 +89,6 @@ export const PositionAssistance: FC<{}> = () => {
       return A.makeEmpty<ScanQueueItem>()
     })
     .otherwise(() => A.makeEmpty<ScanQueueItem>())
-
-    
 
   // const scanCounts = useMemo(
   //   () => new Array<number>(scanItems.length).fill(0),
@@ -331,6 +330,9 @@ const SketchMap: FC<{ type: string | null }> = ({ type }) => {
         .with("RightOrthopedicHip", () => <img src={RightOrthopedicHipImg} />)
         .with("LeftOrthopedicKnee", () => <img src={OrthopedicKneeImg} />)
         .with("RightOrthopedicKnee", () => <img src={RightOrthopedicKneeImg} />)
+        .with("AtypicalFemurFracture", () => (
+          <img src={AtypicalFemurFractureImg} />
+        ))
         .otherwise(() => (
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
         ))}

@@ -7,7 +7,7 @@ import {
   ActivationStatusAtom,
   IsAdminAtom,
 } from "@atoms/maintenance/maintenance-atom"
-import { IsLoginAtom, OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
+import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
 import { PatientRegistration } from "@features/management/patient-registration"
 import { A, F, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/global/header.module.scss"
@@ -26,7 +26,6 @@ export const Header: FC<{}> = () => {
   const [menuItems, setMenuItems] = useState<MenuProps["items"]>([])
   const setActivationStatus = useSetAtom(ActivationStatusAtom)
   const setAdminStatus = useSetAtom(IsAdminAtom)
-  const [, setLoginState] = useAtom(IsLoginAtom)
 
   useEffect(() => {
     const getOperatorList = async () => {
@@ -110,29 +109,14 @@ export const Header: FC<{}> = () => {
     setMenuItems(list)
   }, [operatorList])
 
-  const logout = async () => {
+  const logout = () => {
     match(location.search("/inspect/patient/") > -1)
       .with(true, () => {
         message.error("禁止跳转，请按照扫描步骤结束检查", 2000)
       })
-      .otherwise(async () => {
-        try {
-          await userApiClient
-            .logout(undefined)
-            .then(() => {
-              message.success("退出登录成功")
-              setOperatorList([])
-              setOperator(null)
-              setLocation("/login", { replace: true })
-              setLoginState(false)
-            })
-            .catch((err: any) => {
-              console.log(err.message)
-              message.error("退出登录失败 ")
-            })
-        } catch (err: any) {
-          console.log(err.message)
-        }
+      .otherwise(() => {
+        message.success("退出登录成功")
+        setOperator(null)
       })
   }
 
