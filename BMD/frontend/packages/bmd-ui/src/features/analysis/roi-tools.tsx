@@ -1201,12 +1201,12 @@ const AdvancedSetting = ({
         <span className={style.advancedLimit}>0</span>
         <Slider
           className={style.advancedSlider}
-          value={currentViewColor.brightness}
-          max={1}
-          min={-1}
-          step={0.01}
+          value={(currentViewColor.brightness + 1) * 50}
+          max={100}
+          min={0}
+          step={1}
           onChange={(e) => {
-            setCurrentViewColor((c) => ({ ...c, brightness: e }))
+            setCurrentViewColor((c) => ({ ...c, brightness: e / 50 - 1 }))
           }}
         />
         <span className={style.advancedLimit}>100</span>
@@ -1229,12 +1229,12 @@ const AdvancedSetting = ({
         <span className={style.advancedLimit}>0</span>
         <Slider
           className={style.advancedSlider}
-          value={currentViewColor.contrast}
-          max={2}
+          value={currentViewColor.contrast * 50}
+          max={100}
           min={0}
-          step={0.01}
+          step={1}
           onChange={(e) => {
-            setCurrentViewColor((c) => ({ ...c, contrast: e }))
+            setCurrentViewColor((c) => ({ ...c, contrast: e / 50 }))
           }}
         />
         <span className={style.advancedLimit}>100</span>
