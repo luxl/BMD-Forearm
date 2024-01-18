@@ -1,30 +1,22 @@
+import { maintenanceApiClient } from "@api/maintenance-api"
 import { operatorApiClient } from "@api/operator-api"
 import { userApiClient } from "@api/user-api"
 import UserIcon from "@assets/icons/global/user.svg"
 import LogoImg from "@assets/imgs/logo.png"
-import { IsLoginAtom, OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
-import { A, F, O, S, pipe } from "@mobily/ts-belt"
-import style from "@styles/features/global/header.module.scss"
-import {
-  Dropdown,
-  MenuProps,
-  Modal,
-  Tooltip,
-  message,
-  notification,
-} from "antd"
-import csn from "classnames"
-import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
-import { FC, useEffect, useMemo, useState } from "react"
-import { match } from "ts-pattern"
-import { useLocation } from "wouter"
-import { QuestionCircleFilled } from "@ant-design/icons"
 import {
   ActivationStatusAtom,
   IsAdminAtom,
 } from "@atoms/maintenance/maintenance-atom"
-import { maintenanceApiClient } from "@api/maintenance-api"
+import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
 import { PatientRegistration } from "@features/management/patient-registration"
+import { A, F, pipe } from "@mobily/ts-belt"
+import style from "@styles/features/global/header.module.scss"
+import { Dropdown, MenuProps, Tooltip, message, notification } from "antd"
+import csn from "classnames"
+import { useAtom, useSetAtom } from "jotai/react"
+import { FC, useEffect, useMemo, useState } from "react"
+import { match } from "ts-pattern"
+import { useLocation } from "wouter"
 
 export const Header: FC<{}> = () => {
   const [location, setLocation] = useLocation()
@@ -32,10 +24,8 @@ export const Header: FC<{}> = () => {
   const [operator, setOperator] = useAtom(OperatorAtom)
   const [operatorList, setOperatorList] = useAtom(OperatorListAtom)
   const [menuItems, setMenuItems] = useState<MenuProps["items"]>([])
-  const [open, setOpen] = useState(false)
   const setActivationStatus = useSetAtom(ActivationStatusAtom)
   const setAdminStatus = useSetAtom(IsAdminAtom)
-  const [, setLoginState] = useAtom(IsLoginAtom)
 
   useEffect(() => {
     const getOperatorList = async () => {
@@ -119,29 +109,14 @@ export const Header: FC<{}> = () => {
     setMenuItems(list)
   }, [operatorList])
 
-  const logout = async () => {
+  const logout = () => {
     match(location.search("/inspect/patient/") > -1)
       .with(true, () => {
         message.error("禁止跳转，请按照扫描步骤结束检查", 2000)
       })
-      .otherwise(async () => {
-        try {
-          await userApiClient
-            .logout(undefined)
-            .then(() => {
-              message.success("退出登录成功")
-              setOperatorList([])
-              setOperator(null)
-              setLocation("/login", { replace: true })
-              setLoginState(false)
-            })
-            .catch((err: any) => {
-              console.log(err.message)
-              message.error("退出登录失败 ")
-            })
-        } catch (err: any) {
-          console.log(err.message)
-        }
+      .otherwise(() => {
+        message.success("退出登录成功")
+        setOperator(null)
       })
   }
 

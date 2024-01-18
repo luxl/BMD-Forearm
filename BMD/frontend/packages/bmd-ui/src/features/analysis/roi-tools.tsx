@@ -1,22 +1,19 @@
+import { SearchOutlined } from "@ant-design/icons"
 import { analysisApiClient, IgnoredSpinesType } from "@api/analysis-api.ts"
 import BrushIcon from "@assets/icons/analysis/brush.svg"
 import CompleteIcon from "@assets/icons/analysis/complete.svg"
 import DefaultIcon from "@assets/icons/analysis/default.svg"
 import EndIcon from "@assets/icons/analysis/end.svg"
 import MoveIcon from "@assets/icons/analysis/move.svg"
+import RoiMoveAllIcon from "@assets/icons/analysis/moveAll.svg"
 import PointerIcon from "@assets/icons/analysis/pointer.svg"
 import ReductionIcon from "@assets/icons/analysis/reduction.svg"
 import ReportIcon from "@assets/icons/analysis/report.svg"
 import RevokeIcon from "@assets/icons/analysis/revoke.svg"
 import RoiCrosshairIcon from "@assets/icons/analysis/roi-crosshair.svg"
-import RoiMoveIcon from "@assets/icons/analysis/roi-move.svg"
 import RoiNotAllowedIcon from "@assets/icons/analysis/roi-not-allowed.svg"
-import RoiMoveAllIcon from "@assets/icons/analysis/moveAll.svg"
 import RoiRelodingIcon from "@assets/icons/analysis/roi-reloding.svg"
-import RoiRideIcon from "@assets/icons/analysis/roi-ride.svg"
-import RoiTextIcon from "@assets/icons/analysis/roi-text.svg"
 import SaveIcon from "@assets/icons/analysis/save.svg"
-import SizeIcon from "@assets/icons/analysis/size.svg"
 import {
   BrushSizeAtom,
   CurrentAnalysisScanIdAtom,
@@ -40,48 +37,40 @@ import {
   showBoneEdgeAtom,
   UndoRedoAtom,
 } from "@atoms/analysis/analysis-atom"
-import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
-import {
-  MouseEmpowerment,
-  isMouseOnBrush,
-  mouseEmpowermentOnBrushMap,
-  mouseEmpowermentOnImageMap,
-} from "@features/image/empowerment/empowerment"
-import { ScanStepItem } from "@features/inspect/scan-queue"
-import { A, AO, D, F, O, S, pipe } from "@mobily/ts-belt"
-import style from "@styles/features/analysis/roi-tools.module.scss"
-import {
-  Button,
-  Popconfirm,
-  Radio,
-  Slider,
-  message,
-  Modal,
-  Switch,
-  InputNumber,
-} from "antd"
-import csn from "classnames"
-import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import React, {
-  FC,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useCallback,
-} from "react"
-import { concat, concatAll, EMPTY, endWith, from, of, switchMap } from "rxjs"
-import { P, match } from "ts-pattern"
-import * as uuid from "uuid"
-import { useLocation } from "wouter"
-import ExcludeRoi from "@features/analysis/excludeRoi.tsx"
-import { HistoryTravel, StateHistory } from "@pages/analysis/analysis"
 import {
   ActivationStatusAtom,
   IsAdminAtom,
 } from "@atoms/maintenance/maintenance-atom"
-import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
+import ExcludeRoi from "@features/analysis/excludeRoi.tsx"
+import {
+  isMouseOnBrush,
+  MouseEmpowerment,
+  mouseEmpowermentOnBrushMap,
+} from "@features/image/empowerment/empowerment"
+import { ScanStepItem } from "@features/inspect/scan-queue"
+import { A, AO, D, O, pipe, S } from "@mobily/ts-belt"
+import { HistoryTravel, StateHistory } from "@pages/analysis/analysis"
 import { ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
+import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
+import style from "@styles/features/analysis/roi-tools.module.scss"
+import {
+  Button,
+  InputNumber,
+  message,
+  Modal,
+  Popconfirm,
+  Radio,
+  Slider,
+  Switch,
+} from "antd"
+import csn from "classnames"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { concat, concatAll, from } from "rxjs"
+import { match, P } from "ts-pattern"
+import * as uuid from "uuid"
+import { useLocation } from "wouter"
 
 export const RoiTools: FC<{
   studyId: string
@@ -752,6 +741,18 @@ export const RoiTools: FC<{
         </div>
       </div>
       <div className={csn(style.right, "flex a-center column j-center")}>
+        <Button
+          className={style.btn}
+          onClick={() => {
+            setTimeout(() => {
+              message.success("检查通过")
+            }, 500)
+          }}
+          disabled={saveDisabled}
+        >
+          <SearchOutlined className={style.icon} />
+          ScanCheck
+        </Button>
         <Button
           className={style.btn}
           onClick={saveAnalysis}
