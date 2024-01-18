@@ -147,6 +147,7 @@ export const RoiTools: FC<{
   useEffect(() => {
     return () => {
       setBrushSize(25)
+      setUndoRedoState((x) => ({ state: "none", version: 0 }))
     }
   }, [])
 
