@@ -140,6 +140,10 @@ export const RoiTools: FC<{
   const isAdmin = useAtomValue(IsAdminAtom)
   const [isDrawRoi, setDrawRoi] = useAtom(IsDrawRoiAtom)
 
+  const [viewType, setViewType] = useState<"ImageSetting" | "AdvancedSetting">(
+    "ImageSetting",
+  )
+
   useEffect(() => {
     return () => {
       setBrushSize(25)
@@ -609,8 +613,11 @@ export const RoiTools: FC<{
       <div className={csn(style.left)}>
         <div className={showMask ? style.mask : "hidden"}></div>
         <div className={csn(style.top, "flex a-center")}>
-          {mouseEmpowerment === "advanced" ? (
-            <AdvancedSetting setMouseEmpowerment={setMouseEmpowerment} />
+          {viewType === "AdvancedSetting" ? (
+            <AdvancedSetting
+              setViewType={setViewType}
+              setMouseEmpowerment={setMouseEmpowerment}
+            />
           ) : (
             <ImageSetting
               mouseEmpowerment={mouseEmpowerment}
@@ -618,6 +625,7 @@ export const RoiTools: FC<{
               viewStateHistory={viewStateHistory}
               boneStateHistory={boneStateHistory}
               interestStateHistory={interestStateHistory}
+              setViewType={setViewType}
             />
           )}
           <BonesSetting
@@ -777,12 +785,14 @@ const ImageSetting = ({
   viewStateHistory,
   boneStateHistory,
   interestStateHistory,
+  setViewType,
 }: {
   mouseEmpowerment: MouseEmpowerment
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
   viewStateHistory?: HistoryTravel<StateHistory>
   boneStateHistory?: HistoryTravel<StateHistory>
   interestStateHistory?: HistoryTravel<StateHistory>
+  setViewType: (u: "ImageSetting" | "AdvancedSetting") => void
 }) => {
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
@@ -869,8 +879,7 @@ const ImageSetting = ({
       <Button
         className={style.settings}
         onClick={() => {
-          // setIsDrawRoi((d) => !d)
-          setIsModalOpen(true)
+          setViewType("AdvancedSetting")
           setMouseEmpowerment((a) => "advanced")
         }}
       >
@@ -1160,18 +1169,22 @@ const InterestSetting = ({
 }
 
 const AdvancedSetting = ({
-  setMouseEmpowerment,
+  setViewType,
 }: {
-  setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
+  setViewType: (u: "ImageSetting" | "AdvancedSetting") => void
 }) => {
   const [showBoneEdge, setShowBoneEdge] = useAtom(showBoneEdgeAtom)
   const [currentTileWindow, setCurrentTileWindow] = useAtom(
     currentTileWindowAtom,
   )
   const [currentViewColor, setCurrentViewColor] = useAtom(currentViewColorAtom)
-
+  const currentRoi = useAtomValue(CurrentRoiAtom)
+  const currentMask = useAtomValue(CurrentMaskAtom)
+  const disabled =
+    currentRoi?.EditState === "changed" || currentMask?.EditState === "changed"
   return (
     <div className={style.advanced}>
+      <div className={disabled ? style.advancedMask : "hidden"}></div>
       <div className={style.title}>高级设置</div>
       <div className={style.boneOutline}>
         <span>骨轮廓显示</span>
@@ -1254,7 +1267,9 @@ const AdvancedSetting = ({
       </div>
       <button
         className={style.back}
-        onClick={() => setMouseEmpowerment((a) => "default")}
+        onClick={() => {
+          setViewType("ImageSetting")
+        }}
       >
         返回
       </button>
