@@ -16,8 +16,8 @@
         margin-bottom: 1.6rem;
       }
       .dateLine {
-        height: 26.4rem;
-        overflow-y: auto;
+        // height: 26.4rem;
+        // overflow-y: scroll;
       }
     }
     .params {
@@ -53,7 +53,7 @@
   :global {
     .step {
       .step-icon {
-        top: 8.5px;
+        top: 8.5px !important;
       }
       .step-item {
         &::before {

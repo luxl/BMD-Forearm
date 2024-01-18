@@ -8,6 +8,9 @@ import { useLocation } from "wouter"
 import { ReportTemplate } from "./print"
 import { OperatorAtom } from "@atoms/user-atom"
 import { useAtomValue } from "jotai"
+import html2canvas from "html2canvas"
+import jsPDF from "jspdf"
+import { reportApiClient } from "@api/report-api"
 
 export const Preview: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
@@ -36,6 +39,46 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
       console.log(e)
     },
   })
+
+  const autoSaveReport = async () => {
+    if (printRef.current) {
+      html2canvas(printRef.current, {
+        width: printRef.current.scrollWidth,
+        height: printRef.current.scrollHeight,
+        useCORS: true,
+      }).then((x) => {
+        var contentWidth = x.width
+        var contentHeight = x.height
+        var pageHeight = (contentWidth / 595) * 842
+        var leftHeight = contentHeight
+        var position = 0
+        var imgWidth = 595
+        var imgHeight = (595 / contentWidth) * contentHeight
+        var pageData = x.toDataURL("image/jpeg", 1.0)
+        var pdf = new jsPDF("p", "pt", "a4")
+        if (leftHeight < pageHeight) {
+          pdf.addImage(pageData, "JPEG", 0, 0, imgWidth, imgHeight)
+        } else {
+          while (leftHeight > 0) {
+            pdf.addImage(pageData, "JPEG", 0, position, imgWidth, imgHeight)
+            leftHeight -= pageHeight
+            position -= 842
+            if (leftHeight > 0) {
+              pdf.addPage()
+            }
+          }
+        }
+        const blob = pdf.output("arraybuffer")
+        const save = async () => {
+          return await reportApiClient.saveReport(blob)
+        }
+        save().catch((err) => {
+          console.log(err)
+        })
+      })
+    }
+  }
+
   useEffect(() => {
     if (operator?.name) {
       let name = operator.name.split("-")[0] || ""
@@ -131,7 +174,10 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
             type="primary"
             size="large"
             className={csn(style.btn)}
-            onClick={handlePrint}
+            onClick={() => {
+              handlePrint()
+              autoSaveReport()
+            }}
           >
             打印
           </Button>
