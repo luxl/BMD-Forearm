@@ -330,6 +330,7 @@ public class AnalysisController : ControllerBase
                     )
                 ), new CancellationToken());
 
+                // connect bmd image to its mask image, every bmd image can only have one mask image
                 await _db.Image.ImageMasks.InsertOrUpdateAsync(() => new ImageSchema.ImageMask
                 {
                     MaskId = saveReq.ImageMask.MaskId,

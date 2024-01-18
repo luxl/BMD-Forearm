@@ -1,6 +1,7 @@
 using System.Reactive.Linq;
 using BMD.DeviceControl;
 using DataModel;
+using LinqToDB;
 
 namespace BMD.QualityAssurance.QaType;
 
@@ -18,9 +19,15 @@ public class MachineryQualityAssurance(FullBodyDeviceControl fullBodyDeviceContr
 {
     public IObservable<IQaProgress> DoQa(Guid qaId)
     {
+        
         using (var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>())
         {
-            
+            db.QualityAssurance.QualityAssurances.Update(v => new QualityAssuranceSchema.QualityAssurance
+            {
+                Id = v.Id,
+                State = QaKindTypes.Machinery.ToString(),
+                StartDate = v.StartDate
+            });
         }
         
         const int totalStepCount = 3;

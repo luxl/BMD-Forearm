@@ -26,6 +26,7 @@ namespace DataModel
 			public ITable<QualityAssurance>      QualityAssurances      => _dataContext.GetTable<QualityAssurance>();
 			public ITable<Report>                Reports                => _dataContext.GetTable<Report>();
 			public ITable<Result>                Results                => _dataContext.GetTable<Result>();
+			public ITable<QaScan> QaScans => _dataContext.GetTable<QaScan>();
 
 			public DataContext(IDataContext dataContext)
 			{
@@ -57,6 +58,13 @@ namespace DataModel
             [Column("result", CanBeNull = false)] public required string Result_ { get; set; }
 
         }
+		
+		[Table("qa_scan", Schema = "quality_assurance")]
+		public class QaScan
+		{
+			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+			[Column("scan_id", CanBeNull = false)] public required Guid ScanId { get; set; }
+		}
 
         #region Table Extensions
         public static QualityAssurance? Find(this ITable<QualityAssurance> table, Guid id)

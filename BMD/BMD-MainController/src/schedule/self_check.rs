@@ -4,8 +4,8 @@ use crate::hw_comm::bmd_frames::motor::Direction;
 use crate::hw_comm::bmd_frames::power::PowerState;
 use crate::hw_comm::bmd_frames::{motor, power, tube, HwResp, RpConnError};
 use crate::hw_comm::{
-    DetectorRawInstructions, MotorEvents, MotorRawInstructions, PowerEvents, PowerRawInstructions,
-    TubeRawInstructions,
+    DetectorRawInstructions, KeypadRawInstructions, MotorEvents, MotorRawInstructions, PowerEvents,
+    PowerRawInstructions, TubeRawInstructions,
 };
 use std::sync::Arc;
 use std::time::Duration;
@@ -275,6 +275,9 @@ impl SelfCheck {
         //         return Err(RpConnError{code: -401, msg: "motor auto reset timeout".to_string()});
         //     }
         // }
+
+        // enable keypad
+        let _ = cmd_tx.set_keypad_lock_unlock(false).await;
 
         // ping motor
         cmd_tx.ping_motor(direction).await?;

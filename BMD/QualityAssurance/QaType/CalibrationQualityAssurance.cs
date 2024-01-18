@@ -10,9 +10,12 @@ using BMD.Scan;
 using BMDControlClient;
 using CommunityToolkit.HighPerformance;
 using DataModel;
+using DataModel.Types.Blob;
 using DataModel.Types.Scan;
+using HQLCache;
 using LinqToDB;
 using Newtonsoft.Json;
+using Storage;
 
 namespace BMD.QualityAssurance.QaType;
 
@@ -97,13 +100,24 @@ public record CalibrationQaProgress : IQaProgress
 }
 
 public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCreator scanReqCreator, 
-    FullBodyDeviceControl fullBodyDeviceControl, IServiceScopeFactory serviceScopeFactory, IReconFlow reconService) : IQaOperation
+    FullBodyDeviceControl fullBodyDeviceControl, IServiceScopeFactory serviceScopeFactory, IReconFlow reconService, 
+    IConfiguration config, LRUCache<Guid, BmdAndCompositionImage> imageCache, LRUCache<Guid, ImageMask> maskCache) : IQaOperation
 {
     private readonly CancellationTokenSource _tokenSource = new();
     private readonly Guid _scanId = Guid.NewGuid();
     private readonly Guid _reconId = Guid.NewGuid();
     public IObservable<IQaProgress> DoQa(Guid qaId)
     {
+        using (var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>())
+        {
+            db.QualityAssurance.QualityAssurances.Update(v => new QualityAssuranceSchema.QualityAssurance
+            {
+                Id = v.Id,
+                State = QaKindTypes.Calibration.ToString(),
+                StartDate = v.StartDate
+            });
+        }
+        
         var timer = Observable
             .Interval(TimeSpan.FromMilliseconds(1500))
             .Select(v => v >= 99 ? 99 : (int)v)
@@ -153,9 +167,19 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
         const double length = 200;
         const double width = 80;
         var scanReq = await GetScanReq(_scanId, length, width);
+        await using var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+        // connect scan with QA in DB
+        await db.QualityAssurance.QaScans.InsertAsync(() => new QualityAssuranceSchema.QaScan
+        {
+            Id = qaId,
+            ScanId = _scanId
+        });
+        
+        // start QA scan
         await scanControlService.StartScan(_scanId, _reconId, scanReq, _tokenSource.Token);
         var (_, image) = await reconService.BmdImageStream().Take(1).ToTask();
         
+        // do QA analysis
         var workDir = _createQaWorkDir(qaId);
         var paramResultPath = _generateNewResultPath(workDir, "qa-result.json");
         var maskResultPath = _generateNewResultPath(workDir, "qa-mask");
@@ -177,8 +201,65 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
             Data = maskData
         };
         
-        // update db
+        // upload image mask
+        var maskId = maskResult.MaskId;
+        var maskImage = new ImageSchema.Image
+        {
+            Id = maskId,
+            DataType = image.BmdImage.ImageMeta.Image.DataType
+        };
+        var imageId = image.BmdImage.ImageMeta.Image.Id;
+        var maskAffine = image.BmdImage.ImageMeta.Affine with { Id = maskId };
+        var maskShape = image.BmdImage.ImageMeta.Shape with { Id = maskId };
+        var storePath = config
+            .GetSection("Storage")
+            .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
+        var storeDir = new DirectoryInfo(storePath);
+        var localStorage = new LocalStorage.LocalStorage(
+            new(
+                dB: db,
+                storageDirectory: storeDir
+            ));
+        var hs = MemoryMarshal.Cast<short, byte>(maskData.AsSpan()).ToArray();
+        await localStorage.SubTodayDateDirectory().SubDirectory("image").Storage.Image.Save.SaveImageAsync(new(
+            imageMeta: new IStorage.Image.ImageMeta(maskImage, maskAffine, maskShape, null),
+            imageBlobParameters: new(
+                dataStream: new MemoryStream(hs),
+                blob: new(
+                    id: maskId,
+                    blobType: BlobType.HQLImage,
+                    description: "ImageMask")
+            )
+        ), new CancellationToken());
         
+        // connect mask image to bmd image
+        await db.Image.ImageMasks.InsertOrUpdateAsync(() => new ImageSchema.ImageMask
+        {
+            MaskId = maskId,
+            ImageId = imageId
+        }, prev => new ImageSchema.ImageMask
+        {
+            MaskId = maskId,
+            ImageId = imageId
+        });
+        
+        // insert cali result
+        await db.QualityAssurance.Results.InsertAsync(() => new QualityAssuranceSchema.Result
+        {
+            Id = qaId,
+            EndDate = DateTimeOffset.Now,
+            Result_ = JsonConvert.ToString(qaParamResult)
+        });
+        
+        // add result to cache so ModelQA step can get data directly
+        imageCache.Set(qaId, image);
+        maskCache.Set(qaId, new ImageMask
+        {
+            MaskId = maskId,
+            Width = maskShape.X,
+            Height = maskShape.Z,
+            Data = maskData
+        });
         
         return (qaParamResult, maskResult);
     }
@@ -290,10 +371,16 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
             ArmStartPosition = 0
         });
         var status = await fullBodyDeviceControl.GetDeviceStatus(new CancellationToken());
-        var startPos = new Position(status.Arm.TablePosition, status.Table.TablePosition);
-        var rowScanPositions = scanReqCreator.GenerateRowScanPositions(startPos, scanId, ScanType.QAPhantom,
-            length,
-            width, 50, 100);
+        var startPos = new Position(status.Arm.TablePosition + 25, status.Table.TablePosition - 60);
+        var rowScanPositions = new List<RowScanPosition>(1);
+        rowScanPositions.Add(new RowScanPosition
+        {
+            XStartPos = startPos.X,
+            XEndPos = startPos.X + 200,
+            XSpeed = 50,
+            YPos = startPos.Y,
+            YSpeed = 100
+        });
         
         return new StartScanReq
         {
