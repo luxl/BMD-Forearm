@@ -373,7 +373,7 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
             ArmStartPosition = 0
         });
         var status = await fullBodyDeviceControl.GetDeviceStatus(new CancellationToken());
-        var startPos = new Position(status.Arm.TablePosition + 25, status.Table.TablePosition - 60);
+        var startPos = new Position(status.Arm.TablePosition, status.Table.TablePosition);
         var rowScanPositions = scanReqCreator.GeneratePositionsForQa(startPos, scanId, ScanType.QAPhantom,
             length,
             width, 50, 100);

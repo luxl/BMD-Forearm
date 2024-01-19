@@ -297,8 +297,8 @@ namespace Database.Migrations._0._0._0._0
                             Id = Guid.Parse("fbd1b459-7eb0-40c2-99ce-bfca6e02b0fb"),
                             Name = "全身",
                             ScanType = DataModel.Types.Scan.ScanType.FullBody.ToString(),
-                            ScanLengthMm = 1950,
-                            ScanWidthMm = 650,
+                            ScanLengthMm = 1800,
+                            ScanWidthMm = 640,
                             TableStartPosition = 800,
                             ArmStartPosition = 50,
                             FinalScanModeId = null

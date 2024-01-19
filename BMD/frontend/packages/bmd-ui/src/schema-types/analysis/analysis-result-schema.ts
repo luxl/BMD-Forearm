@@ -664,17 +664,17 @@ export type RightFemurResult = z.infer<typeof RightFemurResultSchema>
 export const FullBodyInfor = z.object({
   AvgTissueThickness: z.number(),
   TissuePerFat: z.number(),
-  BodyMassIndex: z.number(),
-  VisceraFatMass: z.number(),
-  VisceraFatVolume: z.number(),
-  TrunkPerFat: z.number(),
-  LegPerFat: z.number(),
-  LimbsPerFat: z.number(),
-  RelativeSkeletalMuscleIndex: z.number(),
-  RestMetabolicRate: z.number(),
-  TotalBodyWater: z.number(),
-  IntracellularWater: z.number(),
-  ExtracellularWater: z.number(),
+  // BodyMassIndex: z.number(),
+  // VisceraFatMass: z.number(),
+  // VisceraFatVolume: z.number(),
+  // TrunkPerFat: z.number(),
+  // LegPerFat: z.number(),
+  // LimbsPerFat: z.number(),
+  // RelativeSkeletalMuscleIndex: z.number(),
+  // RestMetabolicRate: z.number(),
+  // TotalBodyWater: z.number(),
+  // IntracellularWater: z.number(),
+  // ExtracellularWater: z.number(),
 })
 
 export const SmallAnimalResultSchema = z

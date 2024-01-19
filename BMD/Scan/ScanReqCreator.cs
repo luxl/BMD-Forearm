@@ -94,7 +94,66 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl, ILogger<ScanReq
     public IList<RowScanPosition> GeneratePositionsForQa(Position startPos, Guid scanId, ScanType scanType, double length, 
         double width, double xSpeed, double ySpeed)
     {
-        throw new NotImplementedException();
+        // 以startPos为Y方向的中心点， X方向的起始点
+        var scanDirection = GetYScanDirection(scanType);
+        // 激光灯位置与射线位置不重合，假设的是重合的，所以这里需要坐标转换，-60, +25
+        var preStartPos = new Position(Y: startPos.Y -60, X: startPos.X + 25);
+
+        var rowScanPositions = new List<RowScanPosition>();
+        var leftScanLength = length;
+        var xMinPos = preStartPos.X;
+        var yMaxPos = preStartPos.Y;
+        var rowIndex = 0;
+        const int step = 12;
+        const int xMax = 640; // 速度模式有刹车距离，不能直接使用最大值
+        const int xMin = 10;
+        const int yMax = 1940;
+        const int yMin = 10;
+        while (leftScanLength > 0)
+        {
+            var sign = (rowIndex % 2 == 0) switch
+            {
+                true => 1,
+                _ => -1
+            };
+
+            // can not scan more than we can
+            var (xStartPos, xEndPos) = (sign > 0) switch
+            {
+                true => (xMinPos, xMinPos + width),
+                _ => (xMinPos + width, xMinPos),
+            };
+            // var xStartPos = xMinPos + width / 2.0 * sign;
+            if (xStartPos is < xMin or > xMax)
+            {
+                throw new Exception($"X扫描起始范围超出限制：{xStartPos}, 请尝试将激光灯向病床中心移动或者减小扫描宽度");
+            }
+            // var xEndPos = xMinPos + width / 2.0 * (-sign);
+            if (xEndPos is < xMin or > xMax)
+            {
+                throw new Exception($"X扫描结束范围超出限制：{xEndPos}, 请尝试将激光灯向病床中心移动或者减小扫描宽度");
+            }
+            var yPos = yMaxPos;
+            if (yPos is < yMin or > yMax)
+            {
+                logger.LogWarning("scan plan length is more than we can do, won't create it");
+                break;
+            }
+            rowScanPositions.Add(new RowScanPosition
+            {
+                XStartPos = xStartPos,
+                XEndPos = xEndPos,
+                XSpeed = xSpeed,
+                YPos = yPos,
+                YSpeed = ySpeed
+            });
+
+            leftScanLength -= step;
+            yMaxPos += step * scanDirection;
+            rowIndex += 1;
+        }
+
+        return rowScanPositions;
     }
 
     public void UpdateStartPositionByDelta(ScanType scanType, Guid scanId, double deltaX, double deltaY)
