@@ -3,10 +3,13 @@ import {
   QaStatusAtom,
   resetControlAtom,
 } from "@atoms/control/qa-atom"
+import { Image } from "@features/control/Image"
 import { ControlInfo } from "@features/control/info"
 import { ControlProcess } from "@features/control/process"
 import { QaReport } from "@features/control/report"
 import { D } from "@mobily/ts-belt"
+import { ImageMask } from "@schema/analysis/analysis-roi-schema"
+import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
 import style from "@styles/pages/control/control.module.scss"
 import csn from "classnames"
 import { useAtom, useSetAtom } from "jotai"
@@ -21,8 +24,10 @@ export const Control: FC<{}> = () => {
   const [, setCurrentType] = useAtom(CurrentQaTypeAtom)
   const [element, setElement] = useState<HTMLDivElement | null>(null)
   const [qaId, setQaId] = useState(uuidv4())
-  const [doubleEnergyImage, setDoubleEnergyImage] = useState(D.makeEmpty())
-  const [imageMask, setImageMask] = useState(D.makeEmpty())
+  const [doubleEnergyImage, setDoubleEnergyImage] = useState<DoubleEnergyImage>(
+    D.makeEmpty(),
+  )
+  const [imageMask, setImageMask] = useState<ImageMask>(D.makeEmpty())
 
   useEffect(() => {
     return () => {
@@ -78,7 +83,12 @@ export const Control: FC<{}> = () => {
         {!doubleEnergyImage ? (
           <div className={style.empty}>QA模型</div>
         ) : (
-          <div className={style.image}>图像</div>
+          <div className={style.image}>
+            <Image
+              doubleEnergyImage={doubleEnergyImage}
+              imageMask={imageMask}
+            />
+          </div>
         )}
       </div>
       <div

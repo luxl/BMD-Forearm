@@ -143,13 +143,15 @@ export const ControlProcess: FC<{
       }
     }
   }
-
+  // 完成
   const onFinish = () => {
     createPdf()
     setQaStatus("finished")
     setCurrentType("")
     reset()
   }
+
+  // 质控完成，不保存报告退出
   const onCancelFinish = () => {
     setQaStatus("init")
   }
@@ -373,7 +375,7 @@ const FiringComponent: FC<{
           <div className={csn(style.icon, style.warningIcon)}>
             <ExclamationCircleOutlined />
           </div>
-          <div className={style.title}>结果未保存，是否直接退出</div>
+          <div className={style.title}>报告未保存，是否直接退出</div>
           <div className={csn(style.btns, "flex a-center j-center")}>
             <Button className={style.btn} onClick={() => setReportOpen(false)}>
               取消
