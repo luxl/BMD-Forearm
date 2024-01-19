@@ -19,7 +19,7 @@ public record ImageMinMax
 [SignalRSubject("double-energy-image")]
 public record ReconImage
 {
-    // public required ImageMinMax ImageMinMax { get; init; }
+    public required ImageMinMax ImageMinMax { get; init; }
     public IStorage.Image.ImageMeta ImageMeta { get; init; }
     public float[] ImageData { get; init; }
     //public required double Scale { get; init; }

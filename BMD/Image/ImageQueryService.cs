@@ -45,6 +45,12 @@ public class ImageQueryService
             var imgShorts = MemoryMarshal.Cast<byte, float>(imgBytes).ToArray();
             var bmdImage = new ReconImage
             {
+                // todo: query from DB
+                ImageMinMax = new ImageMinMax
+                {
+                    Min = 0,
+                    Max = 2
+                },
                 ImageMeta = wrapper.Image,
                 ImageData = imgShorts
             };

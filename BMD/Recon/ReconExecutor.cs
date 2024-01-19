@@ -319,9 +319,34 @@ public class ReconExecutor(
         };
     }
 
+    private ImageMinMax FindMinMax(float[] image)
+    {
+        double min = 0.0;
+        double max = 0.0;
+        foreach (var v in image)
+        {
+            if (v < min)
+            {
+                min = v;
+            }
+
+            if (v > max)
+            {
+                max = v;
+            }
+        }
+
+        return new ImageMinMax
+        {
+            Min = min,
+            Max = max
+        };
+    }
+
     private async Task<ReconImage> _readReconImage(string imgPath, ReconResultMeta resultMeta, Guid imgId, ScanContext scanContext, bool isBmdImg)
     {
         var imageData = await _readResultBin(imgPath);
+        var minMax = FindMinMax(imageData);
 
         // generate IStorage.Image.ImageMeta
         var meta = new IStorage.Image.ImageMeta(new ImageSchema.Image
@@ -347,21 +372,25 @@ public class ReconExecutor(
         {
             ScanType.LeftForearm => VerticalFlipImage(new ReconImage
             {
+                ImageMinMax = minMax,
                 ImageMeta = meta,
                 ImageData = imageData,
             }),
             ScanType.RightForearm => HorizonFlipImage(new ReconImage
             {
+                ImageMinMax = minMax,
                 ImageMeta = meta,
                 ImageData = imageData,
             }),
             ScanType.RightHand=> new ReconImage
             {
+                ImageMinMax = minMax,
                 ImageMeta = meta,
                 ImageData = imageData,
             },
             _ => VerticalFlipImage(HorizonFlipImage(new ReconImage
             {
+                ImageMinMax = minMax,
                 ImageMeta = meta,
                 ImageData = imageData,
             }))

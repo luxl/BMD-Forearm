@@ -251,6 +251,11 @@ public class FakeImageReconExecutor : IReconExecutor
 
         return new ReconImage
         {
+            ImageMinMax = new ImageMinMax
+            {
+                Min = 0,
+                Max = 300
+            },
             ImageMeta = newMeta,
             ImageData = newData
         };
@@ -326,6 +331,11 @@ public class FakeImageReconExecutor : IReconExecutor
         var imageData = finalData;
         return new ReconImage
         {
+            ImageMinMax = new ImageMinMax
+            {
+                Min = 0,
+                Max = 300
+            },
             ImageMeta = meta,
             ImageData = imageData,
         };
@@ -392,6 +402,11 @@ public class FakeImageReconExecutor : IReconExecutor
         var imageData = actualData;
         var reconImage = new ReconImage
         {
+            ImageMinMax = new ImageMinMax
+            {
+                Min = 0,
+                Max = 300
+            },
             ImageMeta = meta,
             ImageData = imageData
         };

@@ -85,7 +85,7 @@ public class ImagePusher
                     var newTsuMeta = img.CompositionImage.ImageMeta;
                     newTsuMeta.Shape.Z = targetY;
                     newTsuMeta.Affine.M33 = pixelSize * targetY;
-                    img = img with { BmdImage = new ReconImage { ImageData = bmdBuf, ImageMeta = newBmdMeta }, CompositionImage = new ReconImage { ImageData = tsuBuf, ImageMeta = newTsuMeta }};
+                    img = img with { BmdImage = img.BmdImage with { ImageData = bmdBuf, ImageMeta = newBmdMeta }, CompositionImage = img.CompositionImage with { ImageData = tsuBuf, ImageMeta = newTsuMeta }};
                 }
                 
                 

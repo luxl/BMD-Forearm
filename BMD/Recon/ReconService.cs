@@ -78,6 +78,11 @@ public class ReconService : IReconFlow
     {
         return new ReconImage
         {
+            ImageMinMax = new ImageMinMax
+            {
+                Min = 0,
+                Max = 2
+            },
             ImageMeta = new IStorage.Image.ImageMeta(
                 new ImageSchema.Image
                 {
