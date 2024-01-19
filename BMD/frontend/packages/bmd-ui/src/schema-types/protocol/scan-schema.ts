@@ -8,7 +8,7 @@ export const scanModeSchema = z.object({
   tubeCurrentMa: z.number(),
   name: z.string().nullable(),
   description: z.string().nullable(),
-  scanSpeedMmPerSec: z.number()
+  scanSpeedMmPerSec: z.number(),
 })
 export type ScanMode = z.infer<typeof scanModeSchema>
 
@@ -133,7 +133,7 @@ export type BmdImageMeta = {
 // do not use zod schema if it contains large array-buffer
 export type BmdImage = {
   ImageMeta: BmdImageMeta
-
+  ImageMinmax: { Min: number; Max: number }
   ImageData: ArrayBuffer
 }
 
