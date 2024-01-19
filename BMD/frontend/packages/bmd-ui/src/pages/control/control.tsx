@@ -24,10 +24,9 @@ export const Control: FC<{}> = () => {
   const [, setCurrentType] = useAtom(CurrentQaTypeAtom)
   const [element, setElement] = useState<HTMLDivElement | null>(null)
   const [qaId, setQaId] = useState(uuidv4())
-  
-  const [doubleEnergyImage, setDoubleEnergyImage] = useState<DoubleEnergyImage>(
-    D.makeEmpty(),
-  )
+
+  const [doubleEnergyImage, setDoubleEnergyImage] =
+    useState<DoubleEnergyImage>()
   const [imageMask, setImageMask] = useState<ImageMask>(D.makeEmpty())
 
   useEffect(() => {
@@ -88,6 +87,7 @@ export const Control: FC<{}> = () => {
             <Image
               doubleEnergyImage={doubleEnergyImage}
               imageMask={imageMask}
+              id={qaId}
             />
           </div>
         )}
