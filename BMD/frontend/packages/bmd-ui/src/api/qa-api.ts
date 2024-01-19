@@ -3,6 +3,7 @@ import { z } from "zod"
 import {
   QaCalibrationResultSchema,
   QaTrendDataSchema,
+  SingleTrendData,
 } from "@schema/control/qa-schema.ts"
 
 const startQAEndPoint = makeEndpoint({
@@ -37,7 +38,7 @@ const getLatestQaResult = makeEndpoint({
   method: "get",
   alias: "getLatestQaResult",
   path: "/api/QA/latest",
-  response: QaCalibrationResultSchema,
+  response: SingleTrendData,
 })
 
 const getQaTrendData = makeEndpoint({

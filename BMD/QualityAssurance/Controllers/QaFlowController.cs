@@ -36,17 +36,22 @@ public class QaFlowController(FullBodyDeviceControl fullBodyDeviceControl, BmdDb
     }
 
     [HttpGet("latest")]
-    public async Task<CalibrationResult> GetLatestQaResult()
+    public async Task<SingleTrendData?> GetLatestQaResult()
     {
         try
         {
             var r = await db.QualityAssurance.Results.OrderByDescending(v => v.EndDate).FirstAsync();
-            return JsonConvert.DeserializeObject<CalibrationResult>(r.Result_)!;
+            var rr = JsonConvert.DeserializeObject<CalibrationResult>(r.Result_)!;
+            return new SingleTrendData
+            {
+                QaResult = rr,
+                QaDate = r.EndDate
+            };
         }
         catch (Exception e)
         {
             logger.LogError("try get latest QA Result failed: {}", e);
-            throw;
+            return null;
         }
     }
 
