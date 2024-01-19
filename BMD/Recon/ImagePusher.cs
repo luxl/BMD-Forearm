@@ -75,9 +75,9 @@ public class ImagePusher
                         true => 0,
                         _ => actualX * actualY - dataLength
                     };
-                    Buffer.BlockCopy(img.BmdImage.ImageData, startOffset*2, bmdBuf, 0, dataLength * sizeof(float));
+                    Buffer.BlockCopy(img.BmdImage.ImageData, startOffset * sizeof(float), bmdBuf, 0, dataLength * sizeof(float));
                     var tsuBuf = new float[dataLength];
-                    Buffer.BlockCopy(img.CompositionImage.ImageData, startOffset*2, tsuBuf, 0, dataLength * sizeof(float));
+                    Buffer.BlockCopy(img.CompositionImage.ImageData, startOffset * sizeof(float), tsuBuf, 0, dataLength * sizeof(float));
                     // update meta
                     var newBmdMeta = img.BmdImage.ImageMeta;
                     newBmdMeta.Shape.Z = targetY;

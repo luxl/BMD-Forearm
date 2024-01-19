@@ -319,7 +319,7 @@ const Tile: FC<{
   }, [gl, image])
 
   const Imagewindow = useMemo(() => {
-    const currentTileWindow = { min: 0, max: 300 }
+    const currentTileWindow = { min: 0, max: 9 }
     return currentTileWindow
   }, [])
 

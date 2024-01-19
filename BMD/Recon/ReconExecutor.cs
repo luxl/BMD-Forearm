@@ -374,8 +374,8 @@ public class ReconExecutor(
         var rowNum = originImage.ImageMeta.Shape.Z;
         var colNum = originImage.ImageMeta.Shape.X;
         
-        var flipped = new ushort[rowNum, colNum];
-        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(short));
+        var flipped = new float[rowNum, colNum];
+        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(float));
 
         for (int i = 0; i < rowNum/2; i++)
         {
@@ -384,7 +384,7 @@ public class ReconExecutor(
                 (flipped[i, j], flipped[rowNum - 1 - i, j]) = (flipped[rowNum - 1 - i, j], flipped[i, j]);
             }
         }
-        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(short));
+        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(float));
         return originImage;
     }
 
@@ -394,8 +394,8 @@ public class ReconExecutor(
         var rowNum = originImage.ImageMeta.Shape.Z;
         var colNum = originImage.ImageMeta.Shape.X;
         
-        var flipped = new ushort[rowNum, colNum];
-        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(short));
+        var flipped = new float[rowNum, colNum];
+        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(float));
 
         for (int i = 0; i <  colNum/2; i++)
         {
@@ -404,7 +404,7 @@ public class ReconExecutor(
                 (flipped[j, i], flipped[j, colNum - 1 - i]) = (flipped[j, colNum - 1 - i], flipped[j, i]);
             }
         }
-        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(short));
+        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(float));
         return originImage;
     }
     

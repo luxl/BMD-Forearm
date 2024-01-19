@@ -10,9 +10,16 @@ public static class DetectorFactors
     public const float Length = (float)63.464;
 }
 
+public record ImageMinMax
+{
+    public double Min { get; init; }
+    public double Max { get; init; }
+}
+
 [SignalRSubject("double-energy-image")]
 public record ReconImage
 {
+    // public required ImageMinMax ImageMinMax { get; init; }
     public IStorage.Image.ImageMeta ImageMeta { get; init; }
     public float[] ImageData { get; init; }
     //public required double Scale { get; init; }
