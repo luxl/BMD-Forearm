@@ -1,0 +1,14 @@
+@import "../../global/colors.scss";
+.main {
+  :global {
+    .ant-table-wrapper .ant-table.ant-table-middle .ant-table-thead > tr > th {
+      padding: 9px 0.8rem;
+      background: transparent;
+      color: rgba(0, 0, 0, 0.4);
+      font-weight: 400;
+    }
+    .ant-table-wrapper .ant-table.ant-table-middle .ant-table-tbody > tr > td {
+      padding: 1rem 0.8rem;
+    }
+  }
+}

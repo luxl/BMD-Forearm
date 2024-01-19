@@ -17,6 +17,7 @@ import { FractureRisk } from "./fracture-risk"
 import { HistoryImages } from "./history-images"
 import { systemApiClient } from "@api/system-api"
 import { EnhancedInformation } from "./enhanced-information"
+import { EnhancedAnalysis } from "./enhanced-analysis"
 
 export const CurrentAnalysis: FC<{
   studyId: string
@@ -63,9 +64,9 @@ export const CurrentAnalysis: FC<{
         isDrawRoi: false,
         isShow: match(currentScanType)
           .with(
-            "LeftFemur",
-            "RightFemur",
-            "OrthostaticSpine",
+            // "LeftFemur",
+            // "RightFemur",
+            // "OrthostaticSpine",
             "FullBody",
             () => true,
           )
@@ -102,6 +103,14 @@ export const CurrentAnalysis: FC<{
           )
           .otherwise(() => false),
       },
+      // {
+      //   label: "增强分析",
+      //   type: "enhanced-analysis",
+      //   isDrawRoi: false,
+      //   isShow: match([currentScanType])
+      //     .with([P.union("FullBody")], () => true)
+      //     .otherwise(() => false),
+      // },
     ],
     [currentScanType],
   )
@@ -154,6 +163,7 @@ export const CurrentAnalysis: FC<{
           .with("AHA", () => <AHA />) //aha
           .with("history-images", () => <HistoryImages studyId={studyId} />) //历史图像
           .with("enhanced-information", () => <EnhancedInformation />) //增强信息
+          .with("enhanced-analysis", () => <EnhancedAnalysis />) //增强信息
           .otherwise(() => (
             <div className={style.empty}>
               <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
@@ -171,3 +181,4 @@ type Type =
   | "AHA"
   | "history-images"
   | "enhanced-information"
+  | "enhanced-analysis"
