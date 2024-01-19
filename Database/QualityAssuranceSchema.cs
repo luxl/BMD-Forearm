@@ -55,7 +55,7 @@ namespace DataModel
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
             [Column("end_date", CanBeNull = false)] public required DateTimeOffset EndDate { get; set; }
-            [Column("result", CanBeNull = false)] public required string Result_ { get; set; }
+            [Column("result", CanBeNull = false, DataType = DataType.BinaryJson)] public required string Result_ { get; set; }
 
         }
 		

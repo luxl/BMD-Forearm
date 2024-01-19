@@ -94,36 +94,36 @@ const InfoComponent: FC<{}> = () => {
       <div className={style.result}>
         <div className={style.desc}>
           时间：
-          {qaResult.QaDate
-            ? DateTime.fromISO(qaResult.QaDate.toString()).toFormat("HH:mm:ss")
+          {qaResult.qaDate
+            ? DateTime.fromISO(qaResult.qaDate.toString()).toFormat("HH:mm:ss")
             : ""}
         </div>
         <div className={style.desc}>
           日期：
-          {qaResult.QaDate
-            ? DateTime.fromISO(qaResult.QaDate.toString()).toFormat(
+          {qaResult.qaDate
+            ? DateTime.fromISO(qaResult.qaDate.toString()).toFormat(
                 "yyyy-LL-dd",
               )
             : ""}
         </div>
         <div className={style.desc}>
           QA模块骨密度高：
-          {qaResult.QaResult?.BoneDensity.High.BMD}g/cm²
+          {qaResult.qaResult?.BoneDensity.High.BMD}g/cm²
         </div>
         <div className={style.desc}>
-          QA模块骨密度中：{qaResult.QaResult?.BoneDensity.Median.BMD}g/cm²
+          QA模块骨密度中：{qaResult.qaResult?.BoneDensity.Median.BMD}g/cm²
         </div>
         <div className={style.desc}>
-          QA模块骨密度低：{qaResult.QaResult?.BoneDensity.Low.BMD}g/cm²
+          QA模块骨密度低：{qaResult.qaResult?.BoneDensity.Low.BMD}g/cm²
         </div>
         <div className={style.desc}>
-          高骨密度区偏差：{qaResult.QaResult?.BoneDensity.High.Area}%
+          高骨密度区偏差：{qaResult.qaResult?.BoneDensity.High.Area}%
         </div>
         <div className={style.desc}>
-          正常骨密度区偏差：{qaResult.QaResult?.BoneDensity.Median.Area}%
+          正常骨密度区偏差：{qaResult.qaResult?.BoneDensity.Median.Area}%
         </div>
         <div className={style.desc}>
-          低骨密度区偏差：{qaResult.QaResult?.BoneDensity.Low.Area}%
+          低骨密度区偏差：{qaResult.qaResult?.BoneDensity.Low.Area}%
         </div>
       </div>
     </div>
@@ -290,6 +290,11 @@ const FiringComponent: FC<{
       vv.ModelResult?.Result.BoneDensity.Low.Area
     qaList["Model"].percent = vv.Total
     qaList["Model"].status = "active"
+    console.log(
+      "55555",
+      vv.ModelResult?.DoubleEnergyImage,
+      vv.ModelResult?.ImageMask,
+    )
     if (vv.ModelResult?.DoubleEnergyImage) {
       setDoubleEnergyImage(vv.ModelResult.DoubleEnergyImage)
     }
