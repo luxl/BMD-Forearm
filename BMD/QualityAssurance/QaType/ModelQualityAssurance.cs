@@ -49,6 +49,7 @@ public class ModelQualityAssurance(IServiceScopeFactory serviceScopeFactory, LRU
         var calc = Observable.FromAsync(async () => await CalcModel(qaId))
             .Select(v =>
             {
+                Console.WriteLine($"get QA model result: {v.Result}, {v.DoubleEnergyImage.BmdImage.ImageMinMax}");
                 return new ModelQaProgress
                 {
                     QaId = qaId,
@@ -74,7 +75,7 @@ public class ModelQualityAssurance(IServiceScopeFactory serviceScopeFactory, LRU
         var result = await db.QualityAssurance.Results.Where(v => v.Id == qaId).Select(v => v.Result_).SingleAsync();
         var r = JsonConvert.DeserializeObject<CalibrationResult>(result);
         
-        await Task.Delay(TimeSpan.FromMilliseconds(5000), _tokenSource.Token);
+        await Task.Delay(TimeSpan.FromMilliseconds(2000), _tokenSource.Token);
         return new ModelResult
         {
             Result = r!,

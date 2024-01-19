@@ -75,7 +75,7 @@ public class QaFlowController(FullBodyDeviceControl fullBodyDeviceControl, BmdDb
     {
         // move table to specific position
         const float xPos = 246 - 25;
-        const float yPos = 676 + 60;
+        const float yPos = 706 + 60;
         await fullBodyDeviceControl.MoveScanArmAndWait(xPos);
         await fullBodyDeviceControl.MoveScanTableAndWait(yPos);
     }

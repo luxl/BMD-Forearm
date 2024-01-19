@@ -178,7 +178,7 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
     private async Task<(CalibrationResult, ImageMask)> Calibration(Guid qaId)
     {
         // start a scan and do recon
-        const double length = 60;
+        const double length = 100;
         const double width = 150;
         var scanReq = await GetScanReq(_scanId, length, width);
         await using var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
@@ -387,7 +387,7 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
             ArmStartPosition = 0
         });
         var status = await fullBodyDeviceControl.GetDeviceStatus(new CancellationToken());
-        var startPos = new Position(status.Arm.TablePosition, status.Table.TablePosition);
+        var startPos = new Position(status.Arm.TablePosition, status.Table.TablePosition + length / 2);
         var rowScanPositions = scanReqCreator.GeneratePositionsForQa(startPos, scanId, ScanType.QAPhantom,
             length,
             width, 50, 100);
