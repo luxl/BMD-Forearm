@@ -136,7 +136,30 @@ public class ImagePusher
         try
         {
             await UploadBmdImage(image.BmdImage, localStorage);
+            await db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
+            {
+                Id = image.BmdImage.ImageMeta.Image.Id,
+                Min = image.BmdImage.ImageMinMax.Min,
+                Max = image.BmdImage.ImageMinMax.Max
+            }, v => new ImageSchema.ImageMinMax
+            {
+                Id = image.BmdImage.ImageMeta.Image.Id,
+                Min = image.BmdImage.ImageMinMax.Min,
+                Max = image.BmdImage.ImageMinMax.Max
+            });
+
             await UploadBmdImage(image.CompositionImage, localStorage);
+            await db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
+            {
+                Id = image.CompositionImage.ImageMeta.Image.Id,
+                Min = image.CompositionImage.ImageMinMax.Min,
+                Max = image.CompositionImage.ImageMinMax.Max
+            }, v => new ImageSchema.ImageMinMax
+            {
+                Id = image.CompositionImage.ImageMeta.Image.Id,
+                Min = image.CompositionImage.ImageMinMax.Min,
+                Max = image.CompositionImage.ImageMinMax.Max
+            });
 
             var doubleEnergyId = Guid.NewGuid();
             await UpdateDb(db, image.ScanId, doubleEnergyId, 

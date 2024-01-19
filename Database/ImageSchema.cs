@@ -33,6 +33,7 @@ namespace DataModel
             public ITable<ImageScale>  ImageScales  => _dataContext.GetTable<ImageScale>();
             public ITable<ImageShape>  ImageShapes  => _dataContext.GetTable<ImageShape>();
 			public ITable<RoiType>     RoiTypes     => _dataContext.GetTable<RoiType>();
+			public ITable<ImageMinMax> ImageMinMaxes => _dataContext.GetTable<ImageMinMax>();
 
 			public DataContext(IDataContext dataContext)
 			{
@@ -110,6 +111,17 @@ namespace DataModel
 		public class RoiType
 		{
 			[Column("roi_type", CanBeNull = false, IsPrimaryKey = true)] public required string RoiType1 { get; set; } = null!; // text
+		}
+
+		[Table("image_min_max", Schema = "image")]
+		public record ImageMinMax
+		{
+			[Column("id", CanBeNull = false, IsPrimaryKey = true)]
+			public required Guid Id { get; init; }
+			[Column("min")]
+			public required double Min { get; init; }
+			[Column("max")]
+			public required double Max { get; init; }
 		}
 
 		#region Table Extensions

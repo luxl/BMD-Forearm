@@ -42,17 +42,33 @@ public class ImageQueryService
         {
             var wrapper = await _storage.Storage.Image.Find.FindImageByIdAsync(imageId, token);
             var imgBytes = await wrapper.Blob.Stream.ToArrayAsync(token);
-            var imgShorts = MemoryMarshal.Cast<byte, float>(imgBytes).ToArray();
+            var isFloat = wrapper.Image.Image.DataType switch
+            {
+                "<f4" => true,
+                _ => false
+            };
+            float[] imgBinData;
+            if (!isFloat)
+            {
+                var data = MemoryMarshal.Cast<byte,  short>(imgBytes).ToArray();
+                imgBinData = new float[data.Length];
+                for (int i = 0; i < data.Length; i++)
+                {
+                    imgBinData[i] = data[i];
+                }
+            }
+            else
+            {
+                imgBinData = MemoryMarshal.Cast<byte,  float>(imgBytes).ToArray();
+            }
+
+            var minMax = await GetImageMinMax(imageId, imgBinData);
+            wrapper.Image.Image.DataType = "<f4";
             var bmdImage = new ReconImage
             {
-                // todo: query from DB
-                ImageMinMax = new ImageMinMax
-                {
-                    Min = 0,
-                    Max = 2
-                },
+                ImageMinMax = minMax,
                 ImageMeta = wrapper.Image,
-                ImageData = imgShorts
+                ImageData = imgBinData
             };
             return bmdImage;
         }
@@ -61,6 +77,50 @@ public class ImageQueryService
             throw new Exception("Failed get bmd image", e);
         }
 
+    }
+
+    public async Task<ImageMinMax> GetImageMinMax(Guid imageId, float[] imageData)
+    {
+        // try get from db first, if not found, then calc from image
+        try
+        {
+            var minMax = await _db.Image.ImageMinMaxes.Where(v => v.Id == imageId).SingleAsync();
+            return new ImageMinMax
+            {
+                Min = minMax.Min,
+                Max = minMax.Max
+            };
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine("not found min-max in db, will recalculate it");
+        }
+
+        return CalcMinMax(imageData);
+    }
+
+    private ImageMinMax CalcMinMax(float[] image)
+    {
+        double min = image[0];
+        double max = image[0];
+        foreach (var v in image)
+        {
+            if (v < min)
+            {
+                min = v;
+            }
+
+            if (v > max)
+            {
+                max = v;
+            }
+        }
+
+        return new ImageMinMax
+        {
+            Min = min,
+            Max = max
+        };
     }
 
     public async Task<BmdAndCompositionImage> GetDoubleEnergyImageByScanId(Guid scanId, CancellationToken token = default)

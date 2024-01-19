@@ -321,8 +321,8 @@ public class ReconExecutor(
 
     private ImageMinMax FindMinMax(float[] image)
     {
-        double min = 0.0;
-        double max = 0.0;
+        double min = image[0];
+        double max = image[0];
         foreach (var v in image)
         {
             if (v < min)
