@@ -42,7 +42,7 @@ public class ImageQueryService
         {
             var wrapper = await _storage.Storage.Image.Find.FindImageByIdAsync(imageId, token);
             var imgBytes = await wrapper.Blob.Stream.ToArrayAsync(token);
-            var imgShorts = MemoryMarshal.Cast<byte, short>(imgBytes).ToArray();
+            var imgShorts = MemoryMarshal.Cast<byte, float>(imgBytes).ToArray();
             var bmdImage = new ReconImage
             {
                 ImageMeta = wrapper.Image,

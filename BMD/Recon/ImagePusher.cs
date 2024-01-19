@@ -63,7 +63,7 @@ public class ImagePusher
                                                                scanContext.ScanParam.RowScanPositions.First().YPos) + x) /
                                                      pixelSize);
                     var dataLength = actualX * targetY;
-                    var bmdBuf = new short[dataLength];
+                    var bmdBuf = new float[dataLength];
                     // copy from end or head depends on scan-type
                     var isDataFromHead = Enum.Parse<ScanType>(scanContext.ScanParam.ScanType) switch
                     {
@@ -75,9 +75,9 @@ public class ImagePusher
                         true => 0,
                         _ => actualX * actualY - dataLength
                     };
-                    Buffer.BlockCopy(img.BmdImage.ImageData, startOffset*2, bmdBuf, 0, dataLength * 2);
-                    var tsuBuf = new short[dataLength];
-                    Buffer.BlockCopy(img.CompositionImage.ImageData, startOffset*2, tsuBuf, 0, dataLength * 2);
+                    Buffer.BlockCopy(img.BmdImage.ImageData, startOffset * sizeof(float), bmdBuf, 0, dataLength * sizeof(float));
+                    var tsuBuf = new float[dataLength];
+                    Buffer.BlockCopy(img.CompositionImage.ImageData, startOffset * sizeof(float), tsuBuf, 0, dataLength * sizeof(float));
                     // update meta
                     var newBmdMeta = img.BmdImage.ImageMeta;
                     newBmdMeta.Shape.Z = targetY;
@@ -155,7 +155,7 @@ public class ImagePusher
         //todo: upsert image scale to database
         try
         {
-            var hs = MemoryMarshal.Cast<short, byte>(image.ImageData.AsSpan()).ToArray();
+            var hs = MemoryMarshal.Cast<float, byte>(image.ImageData.AsSpan()).ToArray();
             await storage.SubTodayDateDirectory().SubDirectory("image").Storage.Image.Save.SaveImageAsync(new(
                 imageMeta: image.ImageMeta,
                 imageBlobParameters: new(

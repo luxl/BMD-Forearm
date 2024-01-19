@@ -242,7 +242,7 @@ public class FakeImageReconExecutor : IReconExecutor
             pre.ImageMeta.Scale
         );
 
-        var newData = new short[pre.ImageData.Length + curr.ImageData.Length];
+        var newData = new float[pre.ImageData.Length + curr.ImageData.Length];
         Buffer.BlockCopy(pre.ImageData, 0, newData, 0, pre.ImageData.Length * sizeof(short));
         Buffer.BlockCopy(curr.ImageData, 0, newData, pre.ImageData.Length * sizeof(short), curr.ImageData.Length * sizeof(short));
         //
@@ -306,7 +306,7 @@ public class FakeImageReconExecutor : IReconExecutor
         //     actualData = (new ReadOnlySpan<short>(grayImage)).Slice(0, begin + length).ToArray();
         // }
         // var actualData = (new ReadOnlySpan<short>(grayImage)).Slice(0, begin + length).ToArray();
-        var finalData = new short[grayImage.Length];
+        var finalData = new float[grayImage.Length];
         _logger.LogInformation("actual data length: {}", actualData.Length);
         actualData.CopyTo(finalData, 0);
         
@@ -365,7 +365,7 @@ public class FakeImageReconExecutor : IReconExecutor
         return originImage;
     }
 
-    private ReconImage GetReconImageFromData(((int, int), short[]) templateData, int total, int current, ScanContext scanContext)
+    private ReconImage GetReconImageFromData(((int, int), float[]) templateData, int total, int current, ScanContext scanContext)
     {
         var ((rowCount, colCount), grayImage) = templateData;
         Console.WriteLine($"row: {rowCount}, col: {colCount}");
@@ -373,7 +373,7 @@ public class FakeImageReconExecutor : IReconExecutor
         var lineCount = rowCount / actualTotal;
         var begin = current * lineCount * colCount;
         var length = lineCount * colCount;
-        var actualData = (new ReadOnlySpan<short>(grayImage)).Slice(begin, length).ToArray();
+        var actualData = (new ReadOnlySpan<float>(grayImage)).Slice(begin, length).ToArray();
 
 
         var imageId = Guid.NewGuid();

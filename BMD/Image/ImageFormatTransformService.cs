@@ -9,7 +9,7 @@ namespace BMD.Image
 
         // high is shape z width is shape x
 
-        public async Task<Stream> ToPNG(short[] rawData, float lowerWindow, float upperWindow, int high, int width, CancellationToken cancel = default)
+        public async Task<Stream> ToPNG(float[] rawData, float lowerWindow, float upperWindow, int high, int width, CancellationToken cancel = default)
         {
             // may be we can sub-sample the original data first
             var builder = PngBuilder.Create(width, high, false);
