@@ -138,23 +138,6 @@ const fovPoints = [
   vec3.fromValues(0.5, 0, 0.5),
   vec3.fromValues(-0.5, 0, 0.5),
 ]
-function uint8RGBAImageToTexture2D(
-  gl: WebGL2RenderingContext,
-  image: HTMLImageElement,
-): WebGLTexture | null {
-  const texture = gl.createTexture()
-  if (!texture) {
-    return null
-    throw Error("failed to create texutre")
-  }
-  gl.bindTexture(gl.TEXTURE_2D, texture)
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
-  gl.generateMipmap(gl.TEXTURE_2D)
-  gl.bindTexture(gl.TEXTURE_2D, null)
-  return texture
-}
 const texture = (
   gl: WebGL2RenderingContext,
   meta: ImageMeta,
@@ -198,7 +181,7 @@ const texture = (
         //   new Int16Array(buffer),
         //   vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),
         // ),
-        int16Tofloat32Data3D(
+        texture$.int16Tofloat32Data3D(
           gl,
           new Int16Array(buffer),
           vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),
@@ -209,187 +192,25 @@ const texture = (
       //     vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),)
     )
     .with(["<u2", "single"], () =>
-      texture$.uint16ToData2D(
+      // texture$.uint16ToData2D(
+      //   gl,
+      //   new Uint16Array(buffer),
+      //   vec2.fromValues(meta.shape[o[0]!], meta.shape[o[1]!]),
+      // ),
+      texture$.uint16Tofloat32Data3D(
         gl,
         new Uint16Array(buffer),
-        vec2.fromValues(meta.shape[o[0]!], meta.shape[o[1]!]),
+        vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),
       ),
     )
     .with(["<f4", "single"], () =>
-      texture$.float32ToData2D(
+      texture$.float32ToData3D(
         gl,
         new Float32Array(buffer),
-        vec2.fromValues(meta.shape[o[0]!], meta.shape[o[1]!]),
+        vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),
       ),
     )
     .exhaustive()
-}
-export function isMultipleOfFour(num: number): boolean {
-  return num % 4 === 0
-}
-
-export const needShape3Align = (shape: vec3) => {
-  return !(
-    isMultipleOfFour(shape[0]) &&
-    isMultipleOfFour(shape[1]) &&
-    isMultipleOfFour(shape[2])
-  )
-}
-export const needShape2Align = (shape: vec2) => {
-  return isMultipleOfFour(shape[0]) && isMultipleOfFour(shape[1])
-}
-export function int16ToData3D(
-  gl: WebGL2RenderingContext,
-  data: Int16Array,
-  shape: vec3,
-) {
-  const texture = gl.createTexture()
-  if (!texture) {
-    console.error("failed to create texutre")
-    return null
-    throw Error("failed to create texutre")
-    // return;
-  }
-
-  gl.bindTexture(gl.TEXTURE_3D, texture)
-  // gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_BASE_LEVEL, 0)
-
-  // gl.getExtension("OES_texture_float_linear")
-  // gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-  // gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-
-  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
-  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
-
-  // gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-
-  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE)
-
-  if (needShape3Align(shape)) {
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
-  }
-
-  // 生成纹理图像
-  const level = 0
-  const internalFormat = gl.R16I // 表示纹理内部格式为16位整数
-  const width = shape[0]
-  const height = shape[1]
-  const depth = shape[2]
-  const border = 0
-  const format = gl.RED_INTEGER
-  const type = gl.SHORT // 表示纹理数据类型为16位整数
-
-  gl.texImage3D(
-    gl.TEXTURE_3D,
-    level,
-    internalFormat,
-    width,
-    height,
-    depth,
-    border,
-    format,
-    type,
-    data,
-  )
-
-  // gl.texImage3D(
-  //   gl.TEXTURE_3D,
-  //   0,
-  //   gl.R16I,
-  //   shape[0],
-  //   shape[1],
-  //   shape[2],
-  //   0,
-  //   gl.RED_INTEGER,
-  //   gl.SHORT,
-  //   data,
-  // )
-  // gl.generateMipmap(gl.TEXTURE_3D);
-
-  gl.bindTexture(gl.TEXTURE_3D, null)
-
-  return texture
-}
-
-const int16ToFloat32 = (int16Array: Int16Array) => {
-  const float32Array = new Float32Array(int16Array.length).fill(0)
-  for (let i = 0; i < int16Array.length; i++) {
-    float32Array[i] = int16Array[i]!
-  }
-  return float32Array
-}
-
-function int16Tofloat32Data3D(
-  gl: WebGL2RenderingContext,
-  data: Int16Array,
-  shape: vec3,
-) {
-  const texture = gl.createTexture()
-  if (!texture) {
-    console.error("failed to create texutre")
-    return null
-
-    throw Error("failed to create texutre")
-    // return;
-  }
-
-  gl.bindTexture(gl.TEXTURE_3D, texture)
-  // gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_BASE_LEVEL, 0)
-
-  gl.getExtension("OES_texture_float_linear")
-  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-
-  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE)
-
-  if (needShape3Align(shape)) {
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
-  }
-
-  // 生成纹理图像
-  const level = 0
-  const internalFormat = gl.R32F // 内部格式为16位浮点数
-  const width = shape[0]
-  const height = shape[1]
-  const depth = shape[2]
-  const border = 0
-  const format = gl.RED
-  const type = gl.FLOAT
-
-  gl.texImage3D(
-    gl.TEXTURE_3D,
-    level,
-    internalFormat,
-    width,
-    height,
-    depth,
-    border,
-    format,
-    type,
-    int16ToFloat32(data),
-  )
-
-  // gl.texImage3D(
-  //   gl.TEXTURE_3D,
-  //   0,
-  //   gl.R16I,
-  //   shape[0],
-  //   shape[1],
-  //   shape[2],
-  //   0,
-  //   gl.RED_INTEGER,
-  //   gl.SHORT,
-  //   data,
-  // )
-  // gl.generateMipmap(gl.TEXTURE_3D);
-
-  gl.bindTexture(gl.TEXTURE_3D, null)
-
-  return texture
 }
 
 export const TileComponent = ({
@@ -808,7 +629,7 @@ export const TileComponent = ({
         if (!gl) {
           return
         }
-        const texture = uint8RGBAImageToTexture2D(gl, image)
+        const texture = texture$.uint8RGBAImageToTexture2D(gl, image)
         if (!texture) {
           return
         }
@@ -926,7 +747,7 @@ export const TileComponent = ({
       const x = mask.find((x) => x === 2.0)
       return {
         meta: image.meta,
-        texture: int16ToData3D(
+        texture: texture$.int16ToData3D(
           gl,
           new Int16Array(mask.buffer),
           vec3.fromValues(
@@ -1527,6 +1348,7 @@ export const TileComponent = ({
           brightness: windowColorize.brightness,
           opacity: windowColorize.opacity,
         },
+        "<f4",
       )
       if (
         maskTexture &&

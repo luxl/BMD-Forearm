@@ -23,6 +23,7 @@ export class MPRImage {
     colormap: WebGLTexture,
     tileAffine: mat4,
     colors: { contrast: number; brightness: number; opacity: number },
+    textureDataType: DataType,
   ) => void = () => {}
   unsubscribe: () => void = () => {}
 
@@ -166,11 +167,13 @@ export class MPRImage {
       texture: WebGLTexture,
       colormap: WebGLTexture,
       tileAffine: mat4,
+
       colors: { contrast: number; brightness: number; opacity: number } = {
         contrast: 1,
         brightness: 1,
         opacity: 1,
       },
+      textureDataType: DataType,
     ) => {
       tile.asDrawTarget()
       const clip2World = camera.clipWorld(tile)
@@ -190,9 +193,11 @@ export class MPRImage {
       // gl.uniformMatrix4fv(imageAffineUniform, false, m);
       gl.uniform2f(windowUniform, window.min, window.max)
       gl.uniform1f(stepLengthUniform, image.pixelSize[2])
+      const dataType =
+        textureDataType === "<f4" ? 0 : textureDataType === "<i2" ? 1 : 2
       // const dataType =
       //   image.dataType === "<f4" ? 0 : image.dataType === "<i2" ? 1 : 2
-      const dataType: number = 0
+      // const dataType: number = 0
 
       gl.uniform1f(dataTypeUniform, dataType)
 
