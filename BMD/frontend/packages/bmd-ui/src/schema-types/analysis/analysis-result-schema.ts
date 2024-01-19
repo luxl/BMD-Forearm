@@ -676,6 +676,7 @@ export const FullBodyInfor = z.object({
   IntracellularWater: z.number(),
   ExtracellularWater: z.number(),
 })
+export type FullBodyInforResult = z.infer<typeof FullBodyInfor>
 
 export const SmallAnimalResultSchema = z
   .object({

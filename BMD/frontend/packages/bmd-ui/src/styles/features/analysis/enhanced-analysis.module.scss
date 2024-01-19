@@ -1,14 +1,52 @@
 @import "../../global/colors.scss";
 .main {
-  :global {
-    .ant-table-wrapper .ant-table.ant-table-middle .ant-table-thead > tr > th {
-      padding: 9px 0.8rem;
-      background: transparent;
-      color: rgba(0, 0, 0, 0.4);
-      font-weight: 400;
+  overflow-y: auto;
+  padding: 1.6rem;
+  .group {
+    margin-bottom: 1.6rem;
+    .title {
+      font-size: 1.4rem;
+      line-height: 2.2rem;
+      margin-bottom: 0.8rem;
     }
-    .ant-table-wrapper .ant-table.ant-table-middle .ant-table-tbody > tr > td {
-      padding: 1rem 0.8rem;
+    .list {
+      border: 1px solid #e7e7e7;
+      .item {
+        border-right: 1px solid #e7e7e7;
+        flex: 1;
+        &:last-child {
+          border-right: none;
+        }
+        .label {
+          height: 4.6rem;
+          line-height: 4.6rem;
+          padding: 0 1.6rem;
+          font-size: 1.4rem;
+          color: rgba(0, 0, 0, 0.4);
+          border-bottom: 1px solid #e7e7e7;
+        }
+        .desc {
+          height: 4.6rem;
+          line-height: 4.6rem;
+          padding: 0 1.6rem;
+          font-size: 1.4rem;
+          color: rgba(0, 0, 0, 0.9);
+        }
+      }
+    }
+    .trim {
+      border: 1px solid#DCDCDC;
+      border-radius: 4px;
+      width: 24rem;
+      .label,
+      .desc {
+        height: 3.2rem;
+        line-height: 3.2rem;
+        margin-top: 0.8rem;
+        font-size: 1.4rem;
+        flex: 1;
+        padding: 0 0.8rem;
+      }
     }
   }
 }
