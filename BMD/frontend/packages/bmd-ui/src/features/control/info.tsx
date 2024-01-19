@@ -291,6 +291,7 @@ const FiringComponent: FC<{
     qaList["Model"].percent = vv.Total
     qaList["Model"].status = "active"
     if (vv.ModelResult?.DoubleEnergyImage) {
+      console.log('294',vv.ModelResult)
       setDoubleEnergyImage(vv.ModelResult.DoubleEnergyImage)
     }
     if (vv.ModelResult?.ImageMask) {
