@@ -63,6 +63,24 @@ public record struct Infor
     public double TissuePerFat { get; init; }
 }
 
+
+public record FullBodyInfor
+{
+    public double AvgTissueThickness { get; init; }
+    public double TissuePerFat { get; init; }
+    public double BodyMassIndex { get; init; }
+    public double VisceraFatMass { get; init; }
+    public double VisceraFatVolume { get; init; }
+    public double TrunkPerFat { get; init; }
+    public double LegPerFat { get; init; }
+    public double LimbsPerFat { get; init; }
+    public double RelativeSkeletalMuscleIndex { get; init; }
+    public double RestMetabolicRate { get; init; }
+    public double TotalBodyWater { get; init; }
+    public double IntracellularWater { get; init; }
+    public double ExtracellularWater { get; init; }
+}
+
 public static class AysRunner
 {
     public static async Task<ImageMaskAndRoi> CalcRoi<T>(AnalysisCmdRunner runner, MaskAndRoiAnalysisRequest request, bool hasMask = true) where T : MaskAndRoiAnalysisRequest

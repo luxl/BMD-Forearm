@@ -74,9 +74,6 @@ public class FullBodyDeviceControl : BackgroundService
             throw new ArgumentException("BMD Grpc address can not be null.");
         }
 
-        var logFactory = LoggerFactory.Create(x =>
-            x.AddConsole().AddFilter(l => l >= LogLevel.Error));
-
         var grpcUri = new Uri(addr);
         var defaultMethodConfig = new MethodConfig
         {
@@ -180,8 +177,9 @@ public class FullBodyDeviceControl : BackgroundService
     private async Task ListenDeviceStatus(CancellationToken token)
     {
         var policy = Policy.Handle<Exception>()
-            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3),  async (exception, timespan) =>
             {
+                await _channel.ShutdownAsync();
                 _channel.Dispose();
                 _logger.LogError("Disconnected from device status stream: {ExceptionMessage}. Reconnecting...", exception.Message);
                 _channel = GetChannelFromAddress();

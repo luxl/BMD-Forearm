@@ -312,7 +312,7 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
             ImageBMD = new ImageConfig
             {
                 ID = image.BmdImage.ImageMeta.Image.Id,
-                Type = "<i2",
+                Type = image.BmdImage.ImageMeta.Image.DataType,
                 Shape = new Shape
                 {
                     X = image.BmdImage.ImageMeta.Shape.X,
@@ -323,7 +323,7 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
             ImageTSU = new ImageConfig
             {
                 ID = image.CompositionImage.ImageMeta.Image.Id,
-                Type = "<i2",
+                Type = image.BmdImage.ImageMeta.Image.DataType,
                 Shape = new Shape
                 {
                     X = image.CompositionImage.ImageMeta.Shape.X,
@@ -457,7 +457,7 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
         var path = Path.Join(dirPath, image.ImageMeta.Image.Id.ToString());
         if (File.Exists(path)) return path;
         await using var f = File.OpenWrite(path);
-        var x = new ReadOnlyMemory<short>(image.ImageData);
+        var x = new ReadOnlyMemory<float>(image.ImageData);
         await f.WriteAsync(x.AsBytes());
 
         return path;

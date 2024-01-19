@@ -14,7 +14,7 @@ public static class DetectorFactors
 public record ReconImage
 {
     public IStorage.Image.ImageMeta ImageMeta { get; init; }
-    public short[] ImageData { get; init; }
+    public float[] ImageData { get; init; }
     //public required double Scale { get; init; }
 }
 

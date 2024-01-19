@@ -180,7 +180,7 @@ public class ReconExecutor(
 
         // read recon result
         var resultMeta = await _readJson<ReconResultMeta>(metaPath);
-        var rr = resultMeta with { Meta = resultMeta.Meta with { Type = "<i2", Shape = new InnerShape
+        var rr = resultMeta with { Meta = resultMeta.Meta with { Shape = new InnerShape
             {
                 X = resultMeta.Meta.Shape.Y,
                 Y = resultMeta.Meta.Shape.X
@@ -451,14 +451,14 @@ public class ReconExecutor(
         return affine;
     }
 
-    private async Task<short[]> _readResultBin(string binPath)
+    private async Task<float[]> _readResultBin(string binPath)
     {
         await using var stream = File.OpenRead(binPath);
         using var outStream = new MemoryStream();
         await stream.CopyToAsync(outStream);
         outStream.Position = 0;
         var x = new ReadOnlyMemory<byte>(outStream.ToArray());
-        return MemoryMarshal.Cast<byte, short>(x.Span).ToArray();
+        return MemoryMarshal.Cast<byte, float>(x.Span).ToArray();
     }
 
     private async Task<T> _readJson<T>(string resultPath)
