@@ -47,12 +47,20 @@ const getQaTrendData = makeEndpoint({
   response: QaTrendDataSchema,
 })
 
+const prepareQaTable = makeEndpoint({
+  method: "post",
+  alias: "prepareTable",
+  path: "/api/QA/prepare-table",
+  response: z.any(),
+})
+
 const qaApi = makeApi([
   startQAEndPoint,
   stopQAEndPoint,
   saveQAEndPoint,
   getLatestQaResult,
   getQaTrendData,
+  prepareQaTable,
 ])
 
 export const qaApiClient = new Zodios(qaApi)
