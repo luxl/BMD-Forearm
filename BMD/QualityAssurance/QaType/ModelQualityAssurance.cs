@@ -11,7 +11,7 @@ namespace BMD.QualityAssurance.QaType;
 public record ModelResult
 {
     public required CalibrationResult Result { get; init; }
-    public required BmdAndCompositionImage DoubleEnergyIMage { get; init; }
+    public required BmdAndCompositionImage DoubleEnergyImage { get; init; }
     public required ImageMask ImageMask { get; init; }
 }
 
@@ -78,7 +78,7 @@ public class ModelQualityAssurance(IServiceScopeFactory serviceScopeFactory, LRU
         return new ModelResult
         {
             Result = r!,
-            DoubleEnergyIMage = imageCache.Get(qaId).Value,
+            DoubleEnergyImage = imageCache.Get(qaId).Value,
             ImageMask = maskCache.Get(qaId).Value
         };
     }

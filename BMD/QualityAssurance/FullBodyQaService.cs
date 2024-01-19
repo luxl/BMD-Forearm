@@ -66,6 +66,8 @@ public class FullBodyQaService: IQaService
             .Catch((Exception e) =>
             {
                 _logger.LogError("Error in QA: {}", e);
+                // todo: enable keypad
+                
                 return Observable.FromAsync(async () =>
                 {
                     await qa.StopQa(qaId);

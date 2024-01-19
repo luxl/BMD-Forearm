@@ -164,8 +164,8 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
     private async Task<(CalibrationResult, ImageMask)> Calibration(Guid qaId)
     {
         // start a scan and do recon
-        const double length = 200;
-        const double width = 80;
+        const double length = 60;
+        const double width = 150;
         var scanReq = await GetScanReq(_scanId, length, width);
         await using var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
         // connect scan with QA in DB
@@ -260,6 +260,8 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
             Height = maskShape.Z,
             Data = maskData
         });
+        
+        // todo: enable keypad
         
         return (qaParamResult, maskResult);
     }
@@ -372,15 +374,18 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
         });
         var status = await fullBodyDeviceControl.GetDeviceStatus(new CancellationToken());
         var startPos = new Position(status.Arm.TablePosition + 25, status.Table.TablePosition - 60);
-        var rowScanPositions = new List<RowScanPosition>(1);
-        rowScanPositions.Add(new RowScanPosition
-        {
-            XStartPos = startPos.X,
-            XEndPos = startPos.X + 200,
-            XSpeed = 50,
-            YPos = startPos.Y,
-            YSpeed = 100
-        });
+        var rowScanPositions = scanReqCreator.GeneratePositionsForQa(startPos, scanId, ScanType.QAPhantom,
+            length,
+            width, 50, 100);
+        // var rowScanPositions = new List<RowScanPosition>(1);
+        // rowScanPositions.Add(new RowScanPosition
+        // {
+        //     XStartPos = startPos.X,
+        //     XEndPos = startPos.X + 200,
+        //     XSpeed = 50,
+        //     YPos = startPos.Y,
+        //     YSpeed = 100
+        // });
         
         return new StartScanReq
         {

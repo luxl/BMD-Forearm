@@ -107,16 +107,17 @@ public class BaseQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl, I
 
     private async Task CheckDb()
     {
-        await Task.Delay(TimeSpan.FromMilliseconds(2000));
+        await Task.Delay(TimeSpan.FromMilliseconds(1000));
     }
 
     private async Task ScannerSelfCheck()
     {
-        await Task.Delay(TimeSpan.FromMilliseconds(2000));
+        await Task.Delay(TimeSpan.FromMilliseconds(1000));
     }
 
     private async Task QaModelFind()
     {
+        // todo: disable keypad
         await Task.Delay(TimeSpan.FromMilliseconds(2000));
     }
 }
