@@ -81,7 +81,7 @@ export const CalibrationSchema = z
     TsuProgress: z.number(), // 组织
     TsuFatProgress: z.number(), // 组织脂肪比
     TrendProgress: z.number(), // 趋势分析
-    CalibrationResult: QaCalibrationResultSchema.nullable(),
+    CalibrationResult: QaCalibrationResultSchema.optional().nullable(),
   })
   .extend(_BaseResult.shape)
 
@@ -100,7 +100,7 @@ export const ModelSchema = z
     BmcProgress: z.number(), //骨矿含量
     AreaProgress: z.number(), //面积
     EdgeProgress: z.number(), //边缘检测
-    ModelResult: QaModelResultSchema.nullable(),
+    ModelResult: QaModelResultSchema.nullable().optional(),
   })
   .extend(_BaseResult.shape)
 
@@ -173,6 +173,8 @@ export const SingleTrendData = z.object({
   QaResult: QaCalibrationResultSchema,
   QaDate: luxonDate,
 })
+
+export type SingleTrendDataResult = z.infer<typeof SingleTrendData>
 
 export const QaTrendDataSchema = z.object({
   Trend: z.array(SingleTrendData),

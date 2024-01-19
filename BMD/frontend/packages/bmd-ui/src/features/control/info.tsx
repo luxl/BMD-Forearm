@@ -1,4 +1,8 @@
-import { CaretRightOutlined } from "@ant-design/icons"
+import {
+  CaretRightOutlined,
+  ExclamationCircleOutlined,
+} from "@ant-design/icons"
+import { qaApiClient } from "@api/qa-api"
 import {
   CurrentQaListAtom,
   CurrentQaTypeAtom,
@@ -9,9 +13,8 @@ import {
   machinerySource,
   makeDefaultQaList,
   modalSource,
-  resetControlAtom,
 } from "@atoms/control/qa-atom"
-import { A, D, N, pipe } from "@mobily/ts-belt"
+import { D, pipe } from "@mobily/ts-belt"
 import {
   BaseProcess,
   CalibrationProcess,
@@ -21,15 +24,18 @@ import {
   QaProgress,
   QaState,
   QaStateSchema,
+  SingleTrendDataResult,
   XRayProcess,
 } from "@schema/control/qa-schema"
 import style from "@styles/pages/control/control.module.scss"
 import { Button, Modal, Progress, Table } from "antd"
 import csn from "classnames"
-import { useAtom, useSetAtom } from "jotai"
+import { useAtom } from "jotai"
+import { DateTime } from "luxon"
 import { FC, useEffect, useState } from "react"
 import { useServerEventsR } from "src/signalr/server-events-hook"
 import { match } from "ts-pattern"
+import { v4 as uuidv4 } from "uuid"
 
 interface DataType {
   key: string
@@ -38,21 +44,41 @@ interface DataType {
   desc: string
 }
 
-export const ControlInfo: FC<{}> = () => {
+export const ControlInfo: FC<{
+  qaId: string
+  setQaId: (id: string) => void
+  setDoubleEnergyImage: (id: any) => void
+  setImageMask: (id: any) => void
+}> = ({ qaId, setQaId, setDoubleEnergyImage, setImageMask }) => {
   const [qaStatus, setQaStatus] = useAtom(QaStatusAtom)
-  const reset = useSetAtom(resetControlAtom)
 
   return (
     <>
       {qaStatus === "init" || qaStatus === "finished" ? (
         <InfoComponent />
       ) : (
-        <FiringComponent />
+        <FiringComponent
+          qaId={qaId}
+          setQaId={setQaId}
+          setDoubleEnergyImage={setDoubleEnergyImage}
+          setImageMask={setImageMask}
+        />
       )}
     </>
   )
 }
 const InfoComponent: FC<{}> = () => {
+  const [qaResult, setQaResult] = useState<SingleTrendDataResult>(D.makeEmpty())
+
+  useEffect(() => {
+    const getQaResult = async () => {
+      return qaApiClient.getLatestQaResult()
+    }
+    getQaResult()
+      .then(setQaResult)
+      .catch((err) => console.log(err))
+  }, [])
+
   return (
     <div className={csn(style.controlInfo, "flex a-center")}>
       <div className={csn(style.group, "flex a-center")}>
@@ -66,15 +92,49 @@ const InfoComponent: FC<{}> = () => {
         </div>
       </div>
       <div className={style.result}>
-        <div className={style.desc}>时间：18:19:57</div>
-        <div className={style.desc}>日期：2023-12-20</div>
-        <div className={style.desc}>QA模块骨密度：0.985g/cm²</div>
-        <div className={style.desc}>偏差：-.92%</div>
+        <div className={style.desc}>
+          时间：
+          {qaResult.QaDate
+            ? DateTime.fromISO(qaResult.QaDate.toString()).toFormat("HH:mm:ss")
+            : ""}
+        </div>
+        <div className={style.desc}>
+          日期：
+          {qaResult.QaDate
+            ? DateTime.fromISO(qaResult.QaDate.toString()).toFormat(
+                "yyyy-LL-dd",
+              )
+            : ""}
+        </div>
+        <div className={style.desc}>
+          QA模块骨密度高：
+          {qaResult.QaResult?.BoneDensity.High.BMD}g/cm²
+        </div>
+        <div className={style.desc}>
+          QA模块骨密度中：{qaResult.QaResult?.BoneDensity.Median.BMD}g/cm²
+        </div>
+        <div className={style.desc}>
+          QA模块骨密度低：{qaResult.QaResult?.BoneDensity.Low.BMD}g/cm²
+        </div>
+        <div className={style.desc}>
+          高骨密度区偏差：{qaResult.QaResult?.BoneDensity.High.Area}%
+        </div>
+        <div className={style.desc}>
+          正常骨密度区偏差：{qaResult.QaResult?.BoneDensity.Median.Area}%
+        </div>
+        <div className={style.desc}>
+          低骨密度区偏差：{qaResult.QaResult?.BoneDensity.Low.Area}%
+        </div>
       </div>
     </div>
   )
 }
-const FiringComponent: FC<{}> = () => {
+const FiringComponent: FC<{
+  qaId: string
+  setQaId: (id: string) => void
+  setDoubleEnergyImage: (id: any) => void
+  setImageMask: (id: any) => void
+}> = ({ qaId, setQaId, setDoubleEnergyImage, setImageMask }) => {
   const [qaList, setQaList] = useAtom(CurrentQaListAtom)
   const [qaType, setQaType] = useAtom(CurrentQaTypeAtom)
   const [qaStatus, setQaStatus] = useAtom(QaStatusAtom)
@@ -201,8 +261,41 @@ const FiringComponent: FC<{}> = () => {
     modalSourceList["BmcProgress"].percent = vv.BmcProgress
     modalSourceList["AreaProgress"].percent = vv.AreaProgress
     modalSourceList["EdgeProgress"].percent = vv.EdgeProgress
+    modalSourceList["BmdProgress"].desc =
+      "高： " +
+      vv.ModelResult?.Result.BoneDensity.High.BMD +
+      "\xa0\xa0\xa0\xa0\xa0\xa0" +
+      "中：" +
+      vv.ModelResult?.Result.BoneDensity.Median.BMD +
+      "\xa0\xa0\xa0\xa0\xa0\xa0" +
+      "低：" +
+      vv.ModelResult?.Result.BoneDensity.Low.BMD
+    modalSourceList["BmcProgress"].desc =
+      "高： " +
+      vv.ModelResult?.Result.BoneDensity.High.BMC +
+      "\xa0\xa0\xa0\xa0\xa0\xa0" +
+      "中：" +
+      vv.ModelResult?.Result.BoneDensity.Median.BMC +
+      "\xa0\xa0\xa0\xa0\xa0\xa0" +
+      "低：" +
+      vv.ModelResult?.Result.BoneDensity.Low.BMC
+    modalSourceList["AreaProgress"].desc =
+      "高： " +
+      vv.ModelResult?.Result.BoneDensity.High.Area +
+      "\xa0\xa0\xa0\xa0\xa0\xa0" +
+      "中：" +
+      vv.ModelResult?.Result.BoneDensity.Median.Area +
+      "\xa0\xa0\xa0\xa0\xa0\xa0" +
+      "低：" +
+      vv.ModelResult?.Result.BoneDensity.Low.Area
     qaList["Model"].percent = vv.Total
     qaList["Model"].status = "active"
+    if (vv.ModelResult?.DoubleEnergyImage) {
+      setDoubleEnergyImage(vv.ModelResult.Result.ID)
+    }
+    if (vv.ModelResult?.ImageMask) {
+      setImageMask(vv.ModelResult.Result.ID)
+    }
     if (vv.Total === 100) {
       qaList["Model"].status = "success"
       setQaStatus("fired")
@@ -307,6 +400,16 @@ const FiringComponent: FC<{}> = () => {
               setQaStatus("init")
               setQaType("")
               setErrorOpen(false)
+              const stop = async () => {
+                return await qaApiClient.stopQA(undefined, { params: { qaId } })
+              }
+              stop()
+                .then(() => {
+                  setQaId(uuidv4())
+                })
+                .catch((err) => {
+                  console.log(err)
+                })
             }}
           >
             确认
@@ -314,7 +417,13 @@ const FiringComponent: FC<{}> = () => {
         ]}
       >
         <div className={csn(style.modalBox, "flex a-center column")}>
-          <div className={style.desc}>发生错误：{failedMsg?.ErrMsg}</div>
+          <ExclamationCircleOutlined
+            className={csn(style.icon, style.errIcon)}
+          />
+          <div className={style.errTitle}>QA校验未通过，请联系工程师</div>
+          <div className={csn(style.desc, style.errDesc)}>
+            发生错误：{failedMsg?.ErrMsg}
+          </div>
         </div>
       </Modal>
     </div>

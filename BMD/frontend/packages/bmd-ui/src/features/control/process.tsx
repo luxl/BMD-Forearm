@@ -16,29 +16,30 @@ import { SettingOtherAtom } from "@atoms/system/system-atom"
 import { A, D, pipe } from "@mobily/ts-belt"
 import { QaResultStatus } from "@schema/control/control-result-schema"
 import style from "@styles/pages/control/control.module.scss"
-import { Button, Modal, Progress } from "antd"
+import { Button, Modal, Progress, message } from "antd"
 import csn from "classnames"
 import html2canvas from "html2canvas"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { jsPDF } from "jspdf"
+import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
-import { jsPDF } from "jspdf"
-import { useReactToPrint } from "react-to-print"
-import { DateTime } from "luxon"
 
 export const ControlProcess: FC<{
   element: HTMLDivElement | null
   handlePrint: () => void
-}> = ({ element, handlePrint }) => {
+  qaId: string
+  setQaId: (id: string) => void
+}> = ({ element, handlePrint, qaId, setQaId }) => {
   const [qaStatus, setQaStatus] = useAtom(QaStatusAtom)
   const [location, setLocation] = useLocation()
-  const [open, setOpen] = useState(false)
+  const [pauseOpen, setPauseOpen] = useState(false)
   const [qaOpen, setQaOpen] = useState(false)
+  const [isStartQa, setIsStartQa] = useState(true)
   const [qaType, setCurrentType] = useAtom(CurrentQaTypeAtom)
   const reset = useSetAtom(resetControlAtom)
   const [settingOther, setSettingOther] = useAtom(SettingOtherAtom)
-  const [qaId, setQaId] = useState(uuidv4())
 
   useEffect(() => {
     const getSetting = async () => {
@@ -57,14 +58,42 @@ export const ControlProcess: FC<{
     }
   }, [qaStatus])
 
-  const onConfirm = () => {
+  // 开始前移动机械臂
+  const onPreparationQa = () => {
     setQaOpen(true)
+    message.loading({
+      content: "机械臂移动中",
+      key: "prepareTable-loading",
+      duration: 0,
+    })
+    const prepare = async () => {
+      return qaApiClient.prepareTable(undefined)
+    }
+    prepare()
+      .then(() => {
+        message.destroy("prepareTable-loading")
+        setIsStartQa(false)
+      })
+      .catch((err) => console.log(err))
   }
+
+  // 开始qa
+  const onStart = () => {
+    setQaOpen(false)
+    setIsStartQa(true)
+    setQaStatus("firing")
+    setCurrentType("Base")
+    const start = async () => {
+      return await qaApiClient.startQA(undefined, { params: { qaId } })
+    }
+    start().catch((err) => {
+      console.log(err)
+    })
+  }
+
+  // 退出
   const onBack = () => {
     setLocation("/")
-  }
-  const onEnd = () => {
-    setOpen(true)
   }
 
   const createPdf = () => {
@@ -82,7 +111,9 @@ export const ControlProcess: FC<{
           const save = async () => {
             return await qaApiClient.saveQA(blob)
           }
-          save().catch((err) => console.log(err))
+          save()
+            .then(() => message.success("QA报告自动保存成功"))
+            .catch((err) => console.log(err))
         } else {
           const saveFilePicker = async () => {
             const fileHandles = await window.showSaveFilePicker({
@@ -112,19 +143,28 @@ export const ControlProcess: FC<{
       }
     }
   }
-
+  // 完成
   const onFinish = () => {
     createPdf()
     setQaStatus("finished")
     setCurrentType("")
     reset()
   }
+
+  // 质控完成，不保存报告退出
   const onCancelFinish = () => {
     setQaStatus("init")
   }
-  const endCurrent = () => {
+
+  // 是否终止停止
+  const onPausePrompt = () => {
+    setPauseOpen(true)
+  }
+
+  // 终止
+  const onPause = () => {
     setQaStatus("finished")
-    setOpen(false)
+    setPauseOpen(false)
     const stop = async () => {
       return await qaApiClient.stopQA(undefined, { params: { qaId } })
     }
@@ -139,25 +179,13 @@ export const ControlProcess: FC<{
       })
   }
 
-  const onStart = () => {
-    setQaOpen(false)
-    setQaStatus("firing")
-    setCurrentType("Base")
-    const start = async () => {
-      return await qaApiClient.startQA(undefined, { params: { qaId } })
-    }
-    start().catch((err) => {
-      console.log(err)
-    })
-  }
-
   return (
     <div className={csn(style.controlProcess, "flex  column")}>
       {qaStatus === "init" || qaStatus === "finished" ? (
-        <InfoComponent onBack={onBack} onConfirm={onConfirm} />
+        <InfoComponent onBack={onBack} onPreparationQa={onPreparationQa} />
       ) : (
         <FiringComponent
-          onEnd={onEnd}
+          onPausePrompt={onPausePrompt}
           onFinish={onFinish}
           onCancelFinish={onCancelFinish}
         />
@@ -166,7 +194,7 @@ export const ControlProcess: FC<{
       <Modal
         title=""
         className={style.modal}
-        open={open}
+        open={pauseOpen}
         centered
         footer={null}
       >
@@ -176,10 +204,10 @@ export const ControlProcess: FC<{
           </div>
           <div className={style.title}>本次QA未执行完成，是否退出</div>
           <div className={csn(style.btns, "flex a-center j-center")}>
-            <Button className={style.btn} onClick={() => setOpen(false)}>
+            <Button className={style.btn} onClick={() => setPauseOpen(false)}>
               取消
             </Button>
-            <Button className={style.btn} type="primary" onClick={endCurrent}>
+            <Button className={style.btn} type="primary" onClick={onPause}>
               确认
             </Button>
           </div>
@@ -196,6 +224,7 @@ export const ControlProcess: FC<{
         cancelText={null}
         footer={[
           <Button
+            disabled={isStartQa}
             key="ok"
             className={style.btn}
             type="primary"
@@ -215,10 +244,11 @@ export const ControlProcess: FC<{
     </div>
   )
 }
-const InfoComponent: FC<{ onConfirm: () => void; onBack: () => void }> = ({
-  onConfirm,
-  onBack,
-}) => {
+
+const InfoComponent: FC<{
+  onPreparationQa: () => void
+  onBack: () => void
+}> = ({ onPreparationQa, onBack }) => {
   const [systemState, setSystemState] = useState<QaResultStatus>("normal")
 
   return (
@@ -256,7 +286,7 @@ const InfoComponent: FC<{ onConfirm: () => void; onBack: () => void }> = ({
           className={style.btn}
           type="primary"
           size="large"
-          onClick={onConfirm}
+          onClick={onPreparationQa}
         >
           开始
         </Button>
@@ -266,12 +296,13 @@ const InfoComponent: FC<{ onConfirm: () => void; onBack: () => void }> = ({
 }
 
 const FiringComponent: FC<{
-  onEnd: () => void
+  onPausePrompt: () => void
   onFinish: () => void
   onCancelFinish: () => void
-}> = ({ onEnd, onFinish, onCancelFinish }) => {
+}> = ({ onPausePrompt, onFinish, onCancelFinish }) => {
   const [controlStatus, setControlStatus] = useAtom(QaStatusAtom)
   const qaList = useAtomValue(CurrentQaListAtom)
+  const [reportOpen, setReportOpen] = useState(false)
 
   const pre = useMemo(() => {
     return pipe(
@@ -305,7 +336,7 @@ const FiringComponent: FC<{
             className={csn(style.btn, style.cancel)}
             type="primary"
             size="large"
-            onClick={onCancelFinish}
+            onClick={() => setReportOpen(true)}
           >
             取消
           </Button>
@@ -324,7 +355,7 @@ const FiringComponent: FC<{
             className={style.btn}
             type="primary"
             size="large"
-            onClick={onEnd}
+            onClick={onPausePrompt}
           >
             终止
           </Button>
@@ -332,6 +363,33 @@ const FiringComponent: FC<{
       ) : (
         ""
       )}
+      {/* 保存报告提示 */}
+      <Modal
+        title=""
+        className={style.modal}
+        open={reportOpen}
+        centered
+        footer={null}
+      >
+        <div className={csn(style.modalBox, "flex a-center column")}>
+          <div className={csn(style.icon, style.warningIcon)}>
+            <ExclamationCircleOutlined />
+          </div>
+          <div className={style.title}>报告未保存，是否直接退出</div>
+          <div className={csn(style.btns, "flex a-center j-center")}>
+            <Button className={style.btn} onClick={() => setReportOpen(false)}>
+              取消
+            </Button>
+            <Button
+              className={style.btn}
+              type="primary"
+              onClick={onCancelFinish}
+            >
+              确认
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   )
 }
