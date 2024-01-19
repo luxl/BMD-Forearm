@@ -1,23 +1,28 @@
-import { FC, useEffect, useRef, useState } from "react"
-import style from "@styles/pages/control/control.module.scss"
-import csn from "classnames"
-import { ControlInfo } from "@features/control/info"
-import { ControlProcess } from "@features/control/process"
 import {
-  QaStatusAtom,
   CurrentQaTypeAtom,
+  QaStatusAtom,
   resetControlAtom,
 } from "@atoms/control/qa-atom"
-import { useAtom, useSetAtom } from "jotai"
-import { match } from "ts-pattern"
+import { ControlInfo } from "@features/control/info"
+import { ControlProcess } from "@features/control/process"
 import { QaReport } from "@features/control/report"
+import { D } from "@mobily/ts-belt"
+import style from "@styles/pages/control/control.module.scss"
+import csn from "classnames"
+import { useAtom, useSetAtom } from "jotai"
+import { FC, useEffect, useState } from "react"
 import { useReactToPrint } from "react-to-print"
+import { match } from "ts-pattern"
+import { v4 as uuidv4 } from "uuid"
 
 export const Control: FC<{}> = () => {
   const [qaStatus, setQaStatus] = useAtom(QaStatusAtom)
   const reset = useSetAtom(resetControlAtom)
   const [, setCurrentType] = useAtom(CurrentQaTypeAtom)
   const [element, setElement] = useState<HTMLDivElement | null>(null)
+  const [qaId, setQaId] = useState(uuidv4())
+  const [doubleEnergyImage, setDoubleEnergyImage] = useState(D.makeEmpty())
+  const [imageMask, setImageMask] = useState(D.makeEmpty())
 
   useEffect(() => {
     return () => {
@@ -42,7 +47,12 @@ export const Control: FC<{}> = () => {
     <div className={csn(style.main, "flex j-between")}>
       <div className={csn(style.left, "flex column a-center j-between")}>
         <div className={style.content}>
-          <ControlInfo />
+          <ControlInfo
+            qaId={qaId}
+            setQaId={setQaId}
+            setDoubleEnergyImage={setDoubleEnergyImage}
+            setImageMask={setImageMask}
+          />
         </div>
         <div
           className={csn(
@@ -52,7 +62,12 @@ export const Control: FC<{}> = () => {
               : "",
           )}
         >
-          <ControlProcess element={element} handlePrint={handlePrint} />
+          <ControlProcess
+            element={element}
+            handlePrint={handlePrint}
+            qaId={qaId}
+            setQaId={setQaId}
+          />
         </div>
       </div>
       <div
@@ -60,7 +75,11 @@ export const Control: FC<{}> = () => {
           .with("init", "finished", () => "hidden")
           .otherwise(() => style.right)}
       >
-        这里是图片
+        {!doubleEnergyImage ? (
+          <div className={style.empty}>QA模型</div>
+        ) : (
+          <div className={style.image}>图像</div>
+        )}
       </div>
       <div
         style={{
