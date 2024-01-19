@@ -109,9 +109,9 @@ export const CurrentRoiAtom = atom(
       prev: { ImageRoi: ImageRoi; EditState: ValueState } | undefined | null,
     ) =>
       | {
-          ImageRoi: ImageRoi
-          EditState: ValueState
-        }
+        ImageRoi: ImageRoi
+        EditState: ValueState
+      }
       | undefined
       | null,
   ) => {
@@ -219,3 +219,7 @@ export const resetAnalysisAtom = atom(null, (get, set) => {
 // 随访影像中的选中Id
 export const HistorySelectedStudyScanIdAtom = atom("")
 export const showBoneEdgeAtom = atom(true)
+
+// 记住当前男女，年龄
+export const CurrentAgeAtom = atom(0)
+export const CurrentSexAtom = atom<"Male" | "Female" | "Other">("Male")

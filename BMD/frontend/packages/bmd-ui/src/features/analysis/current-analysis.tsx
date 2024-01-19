@@ -17,6 +17,7 @@ import { FractureRisk } from "./fracture-risk"
 import { HistoryImages } from "./history-images"
 import { systemApiClient } from "@api/system-api"
 import { EnhancedInformation } from "./enhanced-information"
+import { EnhancedAnalysis } from "./enhanced-analysis"
 
 export const CurrentAnalysis: FC<{
   studyId: string
@@ -63,9 +64,9 @@ export const CurrentAnalysis: FC<{
         isDrawRoi: false,
         isShow: match(currentScanType)
           .with(
-            "LeftFemur",
-            "RightFemur",
-            "OrthostaticSpine",
+            // "LeftFemur",
+            // "RightFemur",
+            // "OrthostaticSpine",
             "FullBody",
             () => true,
           )
@@ -100,6 +101,14 @@ export const CurrentAnalysis: FC<{
             [P.union("LeftOrthopedicHip", "RightOrthopedicHip"), true],
             () => true,
           )
+          .otherwise(() => false),
+      },
+      {
+        label: "增强分析",
+        type: "enhanced-analysis",
+        isDrawRoi: false,
+        isShow: match([currentScanType])
+          .with([P.union("FullBody")], () => true)
           .otherwise(() => false),
       },
     ],
@@ -142,7 +151,13 @@ export const CurrentAnalysis: FC<{
       </div>
       <div
         className={style.image}
-        style={currentType === "history-images" ? { margin: 0 } : {}}
+        style={match(currentType)
+          .with("history-images", () => ({ margin: 0 }))
+          .with("enhanced-analysis", () => ({
+            margin: 0,
+            height: "calc(100% - 5.6rem)",
+          }))
+          .otherwise(() => ({}))}
       >
         {match(currentType)
           .with("bone-density-analysis", () => <BoneDensityAnalysis />) //骨密度分析
@@ -154,6 +169,7 @@ export const CurrentAnalysis: FC<{
           .with("AHA", () => <AHA />) //aha
           .with("history-images", () => <HistoryImages studyId={studyId} />) //历史图像
           .with("enhanced-information", () => <EnhancedInformation />) //增强信息
+          .with("enhanced-analysis", () => <EnhancedAnalysis />) //增强信息
           .otherwise(() => (
             <div className={style.empty}>
               <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
@@ -171,3 +187,4 @@ type Type =
   | "AHA"
   | "history-images"
   | "enhanced-information"
+  | "enhanced-analysis"
