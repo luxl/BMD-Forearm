@@ -296,6 +296,7 @@ const FiringComponent: FC<{
       vv.ModelResult?.ImageMask,
     )
     if (vv.ModelResult?.DoubleEnergyImage) {
+      console.log('294',vv.ModelResult)
       setDoubleEnergyImage(vv.ModelResult.DoubleEnergyImage)
     }
     if (vv.ModelResult?.ImageMask) {
