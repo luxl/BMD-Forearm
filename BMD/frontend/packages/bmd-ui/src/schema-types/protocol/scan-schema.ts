@@ -133,7 +133,7 @@ export type BmdImageMeta = {
 // do not use zod schema if it contains large array-buffer
 export type BmdImage = {
   ImageMeta: BmdImageMeta
-  ImageMinmax: { Min: number; Max: number }
+  ImageMinMax: { Min: number; Max: number }
   ImageData: ArrayBuffer
 }
 
