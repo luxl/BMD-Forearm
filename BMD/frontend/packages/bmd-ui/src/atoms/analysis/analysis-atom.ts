@@ -40,7 +40,7 @@ export const currentTileWindowAtom = atom(
   (get) => {
     const id = get(CurrentAnalysisScanIdAtom)
     const windows = get(ViewImageWindowAtom)
-    const r = (windows[id] ? windows[id] : { min: 0, max: 300 }) as ImageWindow
+    const r = (windows[id] ? windows[id] : { min: 0, max: 2 }) as ImageWindow
     return r
   },
   (get, set, f: (w: ImageWindow) => ImageWindow) => {

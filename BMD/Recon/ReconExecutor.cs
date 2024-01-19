@@ -180,7 +180,7 @@ public class ReconExecutor(
 
         // read recon result
         var resultMeta = await _readJson<ReconResultMeta>(metaPath);
-        var rr = resultMeta with { Meta = resultMeta.Meta with { Type = "<i2", Shape = new InnerShape
+        var rr = resultMeta with { Meta = resultMeta.Meta with { Shape = new InnerShape
             {
                 X = resultMeta.Meta.Shape.Y,
                 Y = resultMeta.Meta.Shape.X
@@ -374,8 +374,8 @@ public class ReconExecutor(
         var rowNum = originImage.ImageMeta.Shape.Z;
         var colNum = originImage.ImageMeta.Shape.X;
         
-        var flipped = new ushort[rowNum, colNum];
-        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(short));
+        var flipped = new float[rowNum, colNum];
+        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(float));
 
         for (int i = 0; i < rowNum/2; i++)
         {
@@ -384,7 +384,7 @@ public class ReconExecutor(
                 (flipped[i, j], flipped[rowNum - 1 - i, j]) = (flipped[rowNum - 1 - i, j], flipped[i, j]);
             }
         }
-        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(short));
+        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(float));
         return originImage;
     }
 
@@ -394,8 +394,8 @@ public class ReconExecutor(
         var rowNum = originImage.ImageMeta.Shape.Z;
         var colNum = originImage.ImageMeta.Shape.X;
         
-        var flipped = new ushort[rowNum, colNum];
-        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(short));
+        var flipped = new float[rowNum, colNum];
+        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(float));
 
         for (int i = 0; i <  colNum/2; i++)
         {
@@ -404,7 +404,7 @@ public class ReconExecutor(
                 (flipped[j, i], flipped[j, colNum - 1 - i]) = (flipped[j, colNum - 1 - i], flipped[j, i]);
             }
         }
-        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(short));
+        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(float));
         return originImage;
     }
     
@@ -451,14 +451,14 @@ public class ReconExecutor(
         return affine;
     }
 
-    private async Task<short[]> _readResultBin(string binPath)
+    private async Task<float[]> _readResultBin(string binPath)
     {
         await using var stream = File.OpenRead(binPath);
         using var outStream = new MemoryStream();
         await stream.CopyToAsync(outStream);
         outStream.Position = 0;
         var x = new ReadOnlyMemory<byte>(outStream.ToArray());
-        return MemoryMarshal.Cast<byte, short>(x.Span).ToArray();
+        return MemoryMarshal.Cast<byte, float>(x.Span).ToArray();
     }
 
     private async Task<T> _readJson<T>(string resultPath)

@@ -22,7 +22,7 @@ public record KidAysResult : IAnalysisResult
     public BmdTChartResult? BmdTChartResult { get; init; }
     public FullBodyBoneDensity BoneDensity { get; init; }
     public FullBodyAHA AHA { get; init; }
-    public Infor Infor { get; init; }
+    public FullBodyInfor Infor { get; init; }
 }
 
 public record KidRoi : IImageRoi

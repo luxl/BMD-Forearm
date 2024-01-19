@@ -113,7 +113,7 @@ public class ReconService : IReconFlow
                 },
                 null
             ),
-            ImageData = Array.Empty<short>()
+            ImageData = Array.Empty<float>()
         };
     }
 
