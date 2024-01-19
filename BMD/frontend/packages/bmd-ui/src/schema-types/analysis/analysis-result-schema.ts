@@ -661,11 +661,29 @@ export const RightFemurResultSchema = z
 
 export type RightFemurResult = z.infer<typeof RightFemurResultSchema>
 
+export const FullBodyInfor = z.object({
+  AvgTissueThickness: z.number(),
+  TissuePerFat: z.number(),
+  BodyMassIndex: z.number(),
+  VisceraFatMass: z.number(),
+  VisceraFatVolume: z.number(),
+  TrunkPerFat: z.number(),
+  LegPerFat: z.number(),
+  LimbsPerFat: z.number(),
+  RelativeSkeletalMuscleIndex: z.number(),
+  RestMetabolicRate: z.number(),
+  TotalBodyWater: z.number(),
+  IntracellularWater: z.number(),
+  ExtracellularWater: z.number(),
+})
+
 export const SmallAnimalResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["small-animal-result"]),
     AnalysisId: z.string().uuid(),
     BoneDensity: FullBodyBoneDensity,
+    AHA: FullBodyAHA,
+    Infor: FullBodyInfor,
   })
   .extend(_BaseResult.shape)
 
@@ -703,6 +721,8 @@ export const KidResultSchema = z
     Kind: AnalysisResultKindSchema.extract(["kid-result"]),
     AnalysisId: z.string().uuid(),
     BoneDensity: FullBodyBoneDensity,
+    AHA: FullBodyAHA,
+    Infor: FullBodyInfor,
   })
   .extend(_BaseResult.shape)
 
@@ -721,7 +741,7 @@ export const FullBodyResultSchema = z
     AnalysisId: z.string().uuid(),
     BoneDensity: FullBodyBoneDensity,
     AHA: FullBodyAHA,
-    Infor: Infor,
+    Infor: FullBodyInfor,
   })
   .extend(_BaseResult.shape)
 
