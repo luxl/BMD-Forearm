@@ -103,14 +103,14 @@ export const CurrentAnalysis: FC<{
           )
           .otherwise(() => false),
       },
-      // {
-      //   label: "增强分析",
-      //   type: "enhanced-analysis",
-      //   isDrawRoi: false,
-      //   isShow: match([currentScanType])
-      //     .with([P.union("FullBody")], () => true)
-      //     .otherwise(() => false),
-      // },
+      {
+        label: "增强分析",
+        type: "enhanced-analysis",
+        isDrawRoi: false,
+        isShow: match([currentScanType])
+          .with([P.union("FullBody")], () => true)
+          .otherwise(() => false),
+      },
     ],
     [currentScanType],
   )
@@ -151,7 +151,13 @@ export const CurrentAnalysis: FC<{
       </div>
       <div
         className={style.image}
-        style={currentType === "history-images" ? { margin: 0 } : {}}
+        style={match(currentType)
+          .with("history-images", () => ({ margin: 0 }))
+          .with("enhanced-analysis", () => ({
+            margin: 0,
+            height: "calc(100% - 5.6rem)",
+          }))
+          .otherwise(() => ({}))}
       >
         {match(currentType)
           .with("bone-density-analysis", () => <BoneDensityAnalysis />) //骨密度分析
