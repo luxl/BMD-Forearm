@@ -291,10 +291,10 @@ const FiringComponent: FC<{
     qaList["Model"].percent = vv.Total
     qaList["Model"].status = "active"
     if (vv.ModelResult?.DoubleEnergyImage) {
-      setDoubleEnergyImage(vv.ModelResult.Result.ID)
+      setDoubleEnergyImage(vv.ModelResult.DoubleEnergyImage)
     }
     if (vv.ModelResult?.ImageMask) {
-      setImageMask(vv.ModelResult.Result.ID)
+      setImageMask(vv.ModelResult.ImageMask)
     }
     if (vv.Total === 100) {
       qaList["Model"].status = "success"
