@@ -1,4 +1,7 @@
 using System.Reactive.Linq;
+using BMD.DeviceControl;
+using DataModel;
+using LinqToDB;
 
 namespace BMD.QualityAssurance.QaType;
 
@@ -12,10 +15,21 @@ public record MachineryQaProgress : IQaProgress
     public int YMoveProgress { get; init; }
 }
 
-public class MachineryQualityAssurance : IQaOperation
+public class MachineryQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl, IServiceScopeFactory serviceScopeFactory) : IQaOperation
 {
     public IObservable<IQaProgress> DoQa(Guid qaId)
     {
+        
+        using (var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>())
+        {
+            db.QualityAssurance.QualityAssurances.Update(v => new QualityAssuranceSchema.QualityAssurance
+            {
+                Id = v.Id,
+                State = QaKindTypes.Machinery.ToString(),
+                StartDate = v.StartDate
+            });
+        }
+        
         const int totalStepCount = 3;
         var step1 = Observable
             .Interval(TimeSpan.FromMilliseconds(50))

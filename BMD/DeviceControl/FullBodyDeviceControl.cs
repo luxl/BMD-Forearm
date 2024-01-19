@@ -35,6 +35,7 @@ public class FullBodyDeviceControl : BackgroundService
     private  Scanning.ScanningClient _scanningClient;
     private  Tube.TubeClient _tubeClient;
     private  Status.StatusClient _statusClient;
+    private GrpcChannel _channel;
 
     private readonly Subject<RawImageData> _imageDataSub = new();
     private readonly Subject<RowScanFinished> _rowScanDoneSub = new();
@@ -53,12 +54,12 @@ public class FullBodyDeviceControl : BackgroundService
     {
         _logger = logger;
         _configuration = configuration;
-        var channel = GetChannelFromAddress();
-        _scanArmClient = new ScanArm.ScanArmClient(channel);
-        _scanTableClient = new ScanTable.ScanTableClient(channel);
-        _scanningClient = new Scanning.ScanningClient(channel);
-        _tubeClient = new Tube.TubeClient(channel);
-        _statusClient = new Status.StatusClient(channel);
+        _channel = GetChannelFromAddress();
+        _scanArmClient = new ScanArm.ScanArmClient(_channel);
+        _scanTableClient = new ScanTable.ScanTableClient(_channel);
+        _scanningClient = new Scanning.ScanningClient(_channel);
+        _tubeClient = new Tube.TubeClient(_channel);
+        _statusClient = new Status.StatusClient(_channel);
         ImageDataObservable = InitImageDataObservable();
         RowScanFinishedObservable = InitRowScanFinished();
         ScanResultObservable = InitScanResult();
@@ -181,13 +182,14 @@ public class FullBodyDeviceControl : BackgroundService
         var policy = Policy.Handle<Exception>()
             .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
             {
+                _channel.Dispose();
                 _logger.LogError("Disconnected from device status stream: {ExceptionMessage}. Reconnecting...", exception.Message);
-                var channel = GetChannelFromAddress();
-                _scanArmClient = new ScanArm.ScanArmClient(channel);
-                _scanTableClient = new ScanTable.ScanTableClient(channel);
-                _scanningClient = new Scanning.ScanningClient(channel);
-                _tubeClient = new Tube.TubeClient(channel);
-                _statusClient = new Status.StatusClient(channel);
+                _channel = GetChannelFromAddress();
+                _scanArmClient = new ScanArm.ScanArmClient(_channel);
+                _scanTableClient = new ScanTable.ScanTableClient(_channel);
+                _scanningClient = new Scanning.ScanningClient(_channel);
+                _tubeClient = new Tube.TubeClient(_channel);
+                _statusClient = new Status.StatusClient(_channel);
             });
 
         await policy.ExecuteAsync(async cancellationToken =>

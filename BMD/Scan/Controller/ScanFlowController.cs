@@ -51,7 +51,7 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
         try
         {
             rowScanPositions = scanReqCreator.GenerateRowScanPositions(startPos, scanId, scanType, scan.ScanLengthMm,
-            scan.ScanWidthMm, mode.ScanSpeedMmPerSec, 50);
+            scan.ScanWidthMm, mode.ScanSpeedMmPerSec, 100);
         }
         catch (Exception e)
         {

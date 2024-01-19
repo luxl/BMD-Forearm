@@ -8,7 +8,7 @@ public class Utils
     {
         return scanType switch
         {   
-            ScanType.FullBody or ScanType.SmallAnimal or ScanType.LeftForearm or ScanType.RightHand => true,
+            ScanType.FullBody or ScanType.SmallAnimal or ScanType.LeftForearm or ScanType.RightHand or ScanType.QAPhantom => true,
             _ => false,
         };
     }

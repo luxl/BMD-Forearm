@@ -44,7 +44,7 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl, ILogger<ScanReq
         var rowMiddleX = preStartPos.X;
         var rowMiddleY = preStartPos.Y;
         var rowIndex = 0;
-        var step = 10;
+        const int step = 12;
         const int xMax = 640; // 速度模式有刹车距离，不能直接使用最大值
         const int xMin = 10;
         const int yMax = 1940;
@@ -89,6 +89,12 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl, ILogger<ScanReq
         }
         
         return rowScanPositions;
+    }
+
+    public IList<RowScanPosition> GeneratePositionsForQa(Position startPos, Guid scanId, ScanType scanType, double length, 
+        double width, double xSpeed, double ySpeed)
+    {
+        throw new NotImplementedException();
     }
 
     public void UpdateStartPositionByDelta(ScanType scanType, Guid scanId, double deltaX, double deltaY)
