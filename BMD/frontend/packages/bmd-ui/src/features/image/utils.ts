@@ -265,13 +265,15 @@ export function parseImageMeta(response: ImageMetaResponse): ImageMeta {
       response.pixel_size_z,
     )
   }
-
+  const minMax = { min: 0, max: 300 }
   const result: ImageMeta = {
     shape,
     pixelSize,
     affine,
     dataType: response.data_type,
+    minMax,
   }
+
   return result
 }
 
@@ -346,7 +348,8 @@ export function tempImage(dataType: DataType = "<f4"): {
     "linear",
     getArrayConstructorFromArrayType(dataType),
   )
-  return { imageMeta: { pixelSize, shape, affine, dataType }, data }
+  const minMax = { min: 0, max: 1000 }
+  return { imageMeta: { pixelSize, shape, affine, dataType, minMax }, data }
 }
 
 export function repeatN<T>(n: number, f: () => T): T[] {
@@ -435,7 +438,11 @@ const parseToImageMeta = (d: BmdImage): ImageMeta => {
   )
   console.log("xxx", pixelSize)
   const dataType = response.Image.DataType as DataType
-  return { shape, affine, pixelSize, dataType }
+  const minMax = {
+    min: d.ImageMinmax?.Min ? d.ImageMinmax?.Min : 0,
+    max: d.ImageMinmax?.Max ? d.ImageMinmax?.Max : 300,
+  }
+  return { shape, affine, pixelSize, dataType, minMax }
 }
 
 export const doubleEnergyImageToImageState = (

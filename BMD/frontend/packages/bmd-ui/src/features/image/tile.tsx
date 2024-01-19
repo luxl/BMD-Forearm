@@ -1011,6 +1011,18 @@ export const TileComponent = ({
     complete: () => {},
   })
 
+  useEffect(() => {
+    if (image) {
+      const w = image.meta.minMax.max - image.meta.minMax.min
+      const min = image.meta.minMax.min
+      const max = image.meta.minMax.max - 0.2 * w
+
+      setTileWindowLevel((v) => ({
+        ...v,
+        [tileId]: { min, max },
+      }))
+    }
+  }, [tileId, image])
   useSubscription(editFov$, {
     next: (f) => {
       if (tileEnableOptions.editFov) {
