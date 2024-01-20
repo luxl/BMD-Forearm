@@ -51,13 +51,28 @@ export const Params: FC<{
       },
       {
         label: "模式",
-        value: scan?.scanMode
-          ? scan.scanMode.name === "Fat"
-            ? "厚"
-            : scan.scanMode.name === "Thin"
-              ? "薄"
-              : "标准"
-          : "标准",
+        value: pipe(
+          O.fromNullable(scan),
+          O.flatMap((ss) => O.fromNullable(ss.scanMode?.name)),
+          O.map((v) =>
+            match(v)
+              .with("Fat", () => "厚11")
+              .with("Thin", () => "薄11")
+              .with("Normal", () => "标准11")
+              .with("QuickView", () => "快速预览11")
+              .otherwise(() => "未知模式"),
+          ),
+          O.getWithDefault("无"),
+        ),
+        // value: scan?.scanMode
+        //   ? scan.scanMode.name === "Fat"
+        //     ? "厚"
+        //     : scan.scanMode.name === "Thin"
+        //       ? "薄"
+        //       : scan.scanMode.name === "QuickView"
+        //         ? "快速预览"
+        //         : "标准"
+        //   : "标准",
       },
       {
         label: "宽度",

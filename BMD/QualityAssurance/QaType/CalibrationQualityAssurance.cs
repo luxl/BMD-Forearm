@@ -179,7 +179,7 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
     {
         // start a scan and do recon
         const double length = 100;
-        const double width = 170;
+        const double width = 160;
         var scanReq = await GetScanReq(_scanId, length, width);
         await using var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
         // connect scan with QA in DB
