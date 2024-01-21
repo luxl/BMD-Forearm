@@ -948,6 +948,11 @@ export const TileComponent = ({
     ],
   )
 
+  useEffect(() => {
+    if(tileEnableOptions.qa) {
+      
+    }
+  },[tileEnableOptions.qa])
   useSubscription(editCamera$, {
     next: (c) => {
       setCameras((cs) => {
