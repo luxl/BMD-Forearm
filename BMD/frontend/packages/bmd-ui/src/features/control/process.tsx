@@ -43,7 +43,7 @@ export const ControlProcess: FC<{
 
   useEffect(() => {
     return () => {
-      setQaId(uuidv4())
+      // setQaId(uuidv4())
     }
   }, [])
 
@@ -89,14 +89,17 @@ export const ControlProcess: FC<{
     setIsStartQa(true)
     setQaStatus("firing")
     setCurrentType("Base")
+    const id = uuidv4()
     const start = async () => {
       return await qaApiClient.startQA(undefined, {
-        params: { qaId: uuidv4() },
+        params: { qaId: id },
       })
     }
-    start().catch((err) => {
-      console.log(err)
-    })
+    start()
+      .then(() => setQaId(id))
+      .catch((err) => {
+        console.log(err)
+      })
   }
 
   // 退出
@@ -178,7 +181,6 @@ export const ControlProcess: FC<{
     }
     stop()
       .then(() => {
-        setQaId(uuidv4())
         setCurrentType("")
         reset()
       })

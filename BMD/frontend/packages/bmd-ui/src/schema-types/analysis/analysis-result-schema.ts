@@ -474,8 +474,8 @@ export const FullBodyAHA = z.object({
 })
 
 export const Infor = z.object({
-  AvgTissueThickness: z.number(),
-  TissuePerFat: z.number(),
+  AvgTissueThickness: z.number().or(z.nan()),
+  TissuePerFat: z.number().or(z.nan()),
 })
 
 // 左侧股骨

@@ -530,8 +530,8 @@ public class ScanControlService : IScanFlow
             return Observable.FromAsync(async () =>
                 {
                     _logger.LogInformation("begin resetting...");
-                    var xRespTask = _deviceControl.MoveScanArmAndWait(0);
-                    var yRespTask = _deviceControl.MoveScanTableAndWait(0);
+                    var xRespTask = _deviceControl.ResetScanArm();
+                    var yRespTask = _deviceControl.ResetScanTable();
                     var resps = await Task.WhenAll(xRespTask, yRespTask);
                     if (!resps[0].IsSucceed())
                     {
