@@ -797,7 +797,7 @@ export const TileComponent = ({
         .with("Z", () => pixelsize[2])
         .with("volume", () => 1000)
         .exhaustive()
-      const camera = initialSampleCamera(
+      let camera = initialSampleCamera(
         scale,
         defaultDirection,
         p,
@@ -805,9 +805,28 @@ export const TileComponent = ({
         tAffine,
         imageTexture.meta.pixelSize,
       )
+      if (tileEnableOptions.qa) {
+      const rotatePoint = vec3.transformMat4(
+        vec3.create(),
+        vec3.fromValues(0, 0, 0),
+        tAffine,
+      )
+      console.log("1211", rotatePoint)
+      const translation = mat4.fromTranslation(
+        mat4.create(),
+        vec3.clone(rotatePoint),
+      )
+      const translationInverse = mat4.invert(mat4.create(), translation)
+
+      const rotation = mat4.fromYRotation(mat4.create(), -Math.PI * 0.5)
+      const result = mat4.mul(mat4.create(), translation, rotation)
+      mat4.mul(result, result, translationInverse)
+      const c = mat4.mul(mat4.create(), result, camera.camera)
+      camera = camera.updateCameraMatrix(c) as SampleCamera
+      }
       setCameras((cs) => ({ ...cs, [tileId]: camera }))
     }
-  }, [imageTexture, tAffine, scale])
+  }, [imageTexture, tAffine, scale, tileEnableOptions.qa])
 
   const editMaskRegion$ = useObservable(
     (input$) =>
@@ -1183,7 +1202,7 @@ export const TileComponent = ({
       return
     }
 
-    let camera = null
+    let camera: SampleCamera | null = null
 
     if (imageTexture && scale && tAffine) {
       const pixelsize = imageTexture.meta.pixelSize
@@ -1246,6 +1265,7 @@ export const TileComponent = ({
       isMouseOnView(mouseEmpowerment)
     ) {
       const camera = viewStateHistory.value?.camera ?? allHistoryData?.camera
+
       setCameras(
         (cs) =>
           ({

@@ -20,18 +20,23 @@ export const Image: FC<{
     console.log(r)
     return r
   }, [doubleEnergyImage])
-  // useEffect(() => {
-  //   setMask((m) => ({
-  //     ...m,
-  //     [id]: { ImageMask: imageMask, EditState: "init" },
-  //   }))
-  // }, [imageMask])
+  useEffect(() => {
+    setMask((m) => ({
+      ...m,
+      [id]: { ImageMask: imageMask, EditState: "init" },
+    }))
+  }, [imageMask])
   return (
     <Viewer
       tileId={id}
       image={image}
       tileAffine={image?.meta.affine}
-      tileEnableOptions={{ showMask: true, showRoi: true, cornerInfo: true }}
+      tileEnableOptions={{
+        showMask: true,
+        showRoi: true,
+        cornerInfo: true,
+        qa: true,
+      }}
       refreshConcern={0}
     ></Viewer>
   )
