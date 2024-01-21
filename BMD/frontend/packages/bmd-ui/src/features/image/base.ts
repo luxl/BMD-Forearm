@@ -85,6 +85,8 @@ export interface TileEnableOptions {
   cornerInfo?: boolean
   cameraModify?: boolean
   composition?: boolean
+
+  qa?: boolean
 }
 
 export interface CommandHistoryState {
