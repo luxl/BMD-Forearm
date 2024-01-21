@@ -744,9 +744,10 @@ export const TileComponent = ({
 
   const maskTexture = useMemo(() => {
     if (gl && image && mask) {
+      console.log("747", image, new Int16Array(image.buffer), mask)
       const x = mask.find((x) => x === 2.0)
       return {
-        meta: image.meta,
+        meta: { ...image.meta, dataType: "<i2" } as ImageMeta,
         texture: texture$.int16ToData3D(
           gl,
           new Int16Array(mask.buffer),
@@ -763,6 +764,25 @@ export const TileComponent = ({
           image.buffer.byteLength,
         ),
       }
+
+      // return {
+      //   meta: image.meta,
+      //   texture: texture$.float32ToData3D(
+      //     gl,
+      //     new Float32Array(mask.buffer),
+      //     vec3.fromValues(
+      //       image.meta.shape[0],
+      //       image.meta.shape[1],
+      //       image.meta.shape[2],
+      //     ),
+      //   ),
+      //   type: image.modality,
+      //   order: parseImageOrder(
+      //     image.meta,
+      //     image.modality,
+      //     image.buffer.byteLength,
+      //   ),
+      // }
     }
 
     return undefined
@@ -1677,7 +1697,7 @@ export const TileComponent = ({
       }}
     >
       {infosElement(infoCollection.bottomLeft)}
-      {infosElement(infoCollection.bottomRight)}
+      {/* {infosElement(infoCollection.bottomRight)} */}
 
       <div
         style={{
@@ -1685,7 +1705,7 @@ export const TileComponent = ({
           userSelect: "none",
         }}
       >
-        {infosElement(infoCollection.bottom)}
+        {/* {infosElement(infoCollection.bottom)} */}
       </div>
     </div>
   )
