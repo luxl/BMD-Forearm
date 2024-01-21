@@ -58,7 +58,7 @@ public class QaFlowController(FullBodyDeviceControl fullBodyDeviceControl, BmdDb
     [HttpGet("trends")]
     public async Task<TrendData> GetTrendData()
     {
-        var r = await db.QualityAssurance.Results.OrderByDescending(v => v.EndDate).Page(0, 90).ToArrayAsync();
+        var r = await db.QualityAssurance.Results.OrderBy(v => v.EndDate).Page(1, 90).ToArrayAsync();
         var t = r.Select(v => new SingleTrendData
         {
             QaResult = JsonConvert.DeserializeObject<CalibrationResult>(v.Result_)!,

@@ -90,7 +90,7 @@ export const RoiAtom = atom<
 export const MaskAtom = atom<
   Record<string, { ImageMask: ImageMask; EditState: ValueState }>
 >({})
-export const ResultAtom = atom<Record<string, AnalysisResult>>({})
+export const AnalysisResultAtom = atom<Record<string, AnalysisResult>>({})
 export const IgnoredSpinesAtom = atom<CheckboxValueType[]>([])
 
 // scan roi-result
@@ -109,9 +109,9 @@ export const CurrentRoiAtom = atom(
       prev: { ImageRoi: ImageRoi; EditState: ValueState } | undefined | null,
     ) =>
       | {
-        ImageRoi: ImageRoi
-        EditState: ValueState
-      }
+          ImageRoi: ImageRoi
+          EditState: ValueState
+        }
       | undefined
       | null,
   ) => {

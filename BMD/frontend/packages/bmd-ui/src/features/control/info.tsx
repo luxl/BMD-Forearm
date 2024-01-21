@@ -14,7 +14,7 @@ import {
   makeDefaultQaList,
   modalSource,
 } from "@atoms/control/qa-atom"
-import { D, pipe } from "@mobily/ts-belt"
+import { D, O, pipe } from "@mobily/ts-belt"
 import {
   BaseProcess,
   CalibrationProcess,
@@ -24,6 +24,7 @@ import {
   QaProgress,
   QaState,
   QaStateSchema,
+  QaTrendDataArray,
   SingleTrendDataResult,
   XRayProcess,
 } from "@schema/control/qa-schema"
@@ -36,6 +37,11 @@ import { FC, useEffect, useState } from "react"
 import { useServerEventsR } from "src/signalr/server-events-hook"
 import { match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
+import {
+  TrendChart,
+  TrendItemBase,
+  TrendItemData,
+} from "@features/control/TrendChart.tsx"
 
 interface DataType {
   key: string
@@ -44,6 +50,50 @@ interface DataType {
   desc: string
 }
 
+const bmdScaleDelta = 0.35
+
+const bmdLowBase: TrendItemBase = {
+  base: 0.5,
+  maxDelta: 0.05,
+  idealDelta: 0.04,
+  scaleDelta: bmdScaleDelta,
+}
+
+const bmdMidBase: TrendItemBase = {
+  base: 1,
+  maxDelta: 0.05,
+  idealDelta: 0.04,
+  scaleDelta: bmdScaleDelta,
+}
+
+const bmdHighBase: TrendItemBase = {
+  base: 1.5,
+  maxDelta: 0.05,
+  idealDelta: 0.04,
+  scaleDelta: bmdScaleDelta,
+}
+
+const tisScaleDelta = 5
+const tisLowBase: TrendItemBase = {
+  base: 8,
+  maxDelta: 5,
+  idealDelta: 4,
+  scaleDelta: tisScaleDelta,
+}
+
+const tisMidBase: TrendItemBase = {
+  base: 37,
+  maxDelta: 5,
+  idealDelta: 4,
+  scaleDelta: tisScaleDelta,
+}
+
+const tisHighBase: TrendItemBase = {
+  base: 61,
+  maxDelta: 5,
+  idealDelta: 4,
+  scaleDelta: tisScaleDelta,
+}
 export const ControlInfo: FC<{
   qaId: string
   setQaId: (id: string) => void
@@ -69,6 +119,14 @@ export const ControlInfo: FC<{
 }
 const InfoComponent: FC<{}> = () => {
   const [qaResult, setQaResult] = useState<SingleTrendDataResult>(D.makeEmpty())
+  const [qaTrends, setQaTrends] = useState<QaTrendDataArray>()
+
+  useEffect(() => {
+    qaApiClient
+      .getQaTrendData()
+      .then((v) => setQaTrends(v))
+      .catch(console.log)
+  }, [])
 
   useEffect(() => {
     const getQaResult = async () => {
@@ -79,16 +137,72 @@ const InfoComponent: FC<{}> = () => {
       .catch((err) => console.log(err))
   }, [])
 
+  const bmdTrend = pipe(
+    O.fromNullable(qaTrends),
+    O.map((v) =>
+      v.trend.flatMap((vv) => [
+        {
+          date: vv.qaDate.startOf("day"),
+          value: vv.qaResult.BoneDensity.Low.BMD,
+        },
+        {
+          date: vv.qaDate.startOf("day"),
+          value: vv.qaResult.BoneDensity.Median.BMD - bmdScaleDelta,
+        },
+        {
+          date: vv.qaDate.startOf("day"),
+          value: vv.qaResult.BoneDensity.High.BMD - bmdScaleDelta * 2,
+        },
+      ]),
+    ),
+    O.getWithDefault([] as TrendItemData[]),
+  )
+
+  const tissueTrend = pipe(
+    O.fromNullable(qaTrends),
+    O.map((v) =>
+      v.trend.flatMap((vv) => [
+        {
+          date: vv.qaDate.startOf("day"),
+          value: vv.qaResult.TissuePercentage.Muscle,
+        },
+        {
+          date: vv.qaDate.startOf("day"),
+          value: vv.qaResult.TissuePercentage.Tissue,
+        },
+        {
+          date: vv.qaDate.startOf("day"),
+          value: vv.qaResult.TissuePercentage.Fat,
+        },
+      ]),
+    ),
+    O.getWithDefault([] as TrendItemData[]),
+  )
+
   return (
     <div className={csn(style.controlInfo, "flex a-center")}>
       <div className={csn(style.group, "flex a-center")}>
         <div className={style.item}>
-          <div className={style.img}></div>
-          <div className={style.title}>图标名称</div>
+          <div className={style.img}>
+            <TrendChart
+              low={bmdLowBase}
+              middle={bmdMidBase}
+              high={bmdHighBase}
+              trendData={bmdTrend}
+            />
+          </div>
+          <div className={style.title}>骨密度趋势</div>
         </div>
         <div className={style.item}>
-          <div className={style.img}></div>
-          <div className={style.title}>图标名称</div>
+          <div className={style.img}>
+            <TrendChart
+              low={tisLowBase}
+              middle={tisMidBase}
+              high={tisHighBase}
+              trendData={tissueTrend}
+            />
+          </div>
+          <div className={style.title}>体成分趋势</div>
         </div>
       </div>
       <div className={style.result}>
@@ -117,13 +231,28 @@ const InfoComponent: FC<{}> = () => {
           QA模块骨密度低：{qaResult.qaResult?.BoneDensity.Low.BMD}g/cm²
         </div>
         <div className={style.desc}>
-          高骨密度区偏差：{qaResult.qaResult?.BoneDensity.High.Area}%
+          高骨密度区偏差：
+          {(
+            ((qaResult.qaResult?.BoneDensity.High.BMD - 1.5) / 1.5) *
+            100
+          ).toFixed(2)}
+          %
         </div>
         <div className={style.desc}>
-          正常骨密度区偏差：{qaResult.qaResult?.BoneDensity.Median.Area}%
+          正常骨密度区偏差：
+          {(
+            ((qaResult.qaResult?.BoneDensity.Median.BMD - 1) / 1) *
+            100
+          ).toFixed(2)}
+          %
         </div>
         <div className={style.desc}>
-          低骨密度区偏差：{qaResult.qaResult?.BoneDensity.Low.Area}%
+          低骨密度区偏差：
+          {(
+            ((qaResult.qaResult?.BoneDensity.Low.BMD - 0.5) / 0.5) *
+            100
+          ).toFixed(2)}
+          %
         </div>
       </div>
     </div>
@@ -296,7 +425,7 @@ const FiringComponent: FC<{
       vv.ModelResult?.ImageMask,
     )
     if (vv.ModelResult?.DoubleEnergyImage) {
-      console.log('294',vv.ModelResult)
+      console.log("294", vv.ModelResult)
       setDoubleEnergyImage(vv.ModelResult.DoubleEnergyImage)
     }
     if (vv.ModelResult?.ImageMask) {

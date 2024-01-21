@@ -179,3 +179,5 @@ export type SingleTrendDataResult = z.infer<typeof SingleTrendData>
 export const QaTrendDataSchema = z.object({
   trend: z.array(SingleTrendData),
 })
+
+export type QaTrendDataArray = z.infer<typeof QaTrendDataSchema>

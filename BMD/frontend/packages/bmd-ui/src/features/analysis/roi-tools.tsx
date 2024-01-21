@@ -31,7 +31,7 @@ import {
   IgnoredSpinesAtom,
   IsDrawRoiAtom,
   MaskAtom,
-  ResultAtom,
+  AnalysisResultAtom,
   RoiAtom,
   SetCurrentMaskStateAtom,
   showBoneEdgeAtom,
@@ -118,7 +118,7 @@ export const RoiTools: FC<{
   )
   const [allRoi, setAllRoi] = useAtom(RoiAtom)
   const [allMask, setAllMask] = useAtom(MaskAtom)
-  const allScanAysResult = useAtomValue(ResultAtom)
+  const allScanAysResult = useAtomValue(AnalysisResultAtom)
   const [isToReport, setIsToReport] = useState(false)
   const [protocolDetail, setProtocolDetail] = useAtom(CurrentProtocolDetailAtom)
   const [currentScanIsAnalysed, setCurrentScanIsAnalysed] = useState<

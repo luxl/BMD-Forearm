@@ -264,7 +264,7 @@ public class AnalysisController : ControllerBase
                 var maskImage = new ImageSchema.Image
                 {
                     Id = saveReq.ImageMask.MaskId,
-                    DataType = imageMeta.image.DataType
+                    DataType = "<i2"
                 };
                 var xAffine = imageMeta.affine;
                 var maskAffine = xAffine with { Id = saveReq.ImageMask.MaskId };
