@@ -80,14 +80,17 @@ export const Control: FC<{}> = () => {
           .with("init", "finished", () => "hidden")
           .otherwise(() => style.right)}
       >
-
-        <div className={style.image}>
-          <Image
-            doubleEnergyImage={doubleEnergyImage}
-            imageMask={imageMask}
-            id={qaId}
-          />
-        </div>
+        {!doubleEnergyImage ? (
+          <div className={style.empty}>QA模型</div>
+        ) : (
+          <div className={style.image}>
+            <Image
+              doubleEnergyImage={doubleEnergyImage}
+              imageMask={imageMask}
+              id={qaId}
+            />
+          </div>
+        )}
       </div>
       <div
         style={{
