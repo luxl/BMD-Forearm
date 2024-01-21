@@ -280,6 +280,12 @@ const FiringComponent: FC<{
 
   useEffect(() => {
     return () => {
+      setDoubleEnergyImage(undefined)
+    }
+  }, [])
+
+  useEffect(() => {
+    return () => {
       setDataSource(firingSource())
       setQaList(makeDefaultQaList())
       setFiringSource(firingSource())

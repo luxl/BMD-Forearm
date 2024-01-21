@@ -42,6 +42,12 @@ export const ControlProcess: FC<{
   const [settingOther, setSettingOther] = useAtom(SettingOtherAtom)
 
   useEffect(() => {
+    return () => {
+      setQaId(uuidv4())
+    }
+  }, [])
+
+  useEffect(() => {
     const getSetting = async () => {
       return await systemApiClient.getSettingOther()
     }
@@ -84,7 +90,9 @@ export const ControlProcess: FC<{
     setQaStatus("firing")
     setCurrentType("Base")
     const start = async () => {
-      return await qaApiClient.startQA(undefined, { params: { qaId } })
+      return await qaApiClient.startQA(undefined, {
+        params: { qaId: uuidv4() },
+      })
     }
     start().catch((err) => {
       console.log(err)

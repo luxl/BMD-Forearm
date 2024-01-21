@@ -4,16 +4,23 @@ import "google/protobuf/empty.proto";
 
 option csharp_namespace = "BMDControlClient";
 
+service Keypad {
+    rpc ControlKeypadLock(LockKeypad) returns (CmdResp);
+    rpc ControlLaser(LaserControl) returns (CmdResp);
+}
+
 service ScanTable {
     rpc MoveScanTable(MoveScanTableReq) returns (CmdResp);
     rpc MoveScanTableAndWait(MoveScanTableReq) returns (CmdResp);
     rpc StopMoveScanTable(StopMoveScanTableReq) returns (CmdResp);
+    rpc ResetScanTableAndWait(google.protobuf.Empty) returns (CmdResp);
 }
 
 service ScanArm {
     rpc MoveScanArm(MoveScanArmReq) returns (CmdResp);
     rpc MoveScanArmAndWait(MoveScanArmReq) returns (CmdResp);
     rpc StopMoveScanArm(StopMoveScanTableReq) returns (CmdResp);
+    rpc ResetScanArmAndWait(google.protobuf.Empty) returns (CmdResp);
 }
 
 service Scanning {
@@ -50,6 +57,14 @@ service Status {
 message CmdResp {
     int32 code = 1;
     string desc = 2;
+}
+
+message LockKeypad {
+    bool lock = 1;
+}
+
+message LaserControl {
+    bool is_on = 1;
 }
 
 message MoveScanTableReq {
