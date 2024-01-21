@@ -1,9 +1,12 @@
-import { MaskAtom } from "@atoms/analysis/analysis-atom"
+import {
+  CurrentMouseEmpowermentAtom,
+  MaskAtom,
+} from "@atoms/analysis/analysis-atom"
 import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { Viewer } from "@features/image/viewer"
 import { ImageMask } from "@schema/analysis/analysis-roi-schema"
 import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
-import { useAtom } from "jotai"
+import { useAtom, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo } from "react"
 
 export const Image: FC<{
@@ -26,6 +29,10 @@ export const Image: FC<{
       [id]: { ImageMask: imageMask, EditState: "init" },
     }))
   }, [imageMask])
+  const setMouseEmpowerment = useSetAtom(CurrentMouseEmpowermentAtom)
+  useEffect(() => {
+    setMouseEmpowerment("bone")
+  }, [])
   return (
     <Viewer
       tileId={id}
