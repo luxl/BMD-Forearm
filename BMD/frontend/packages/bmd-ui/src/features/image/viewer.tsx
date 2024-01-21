@@ -27,7 +27,6 @@ const GLInit = (gl: WebGL2RenderingContext) => {
   // gl.sampleCoverage(0.5, false);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
   gl.clearColor(0, 0, 0, 0)
-  
 }
 
 export function Layout(

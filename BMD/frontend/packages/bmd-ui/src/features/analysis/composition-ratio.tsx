@@ -7,7 +7,7 @@ import { BMI } from "./bmi"
 import { useAtomValue } from "jotai"
 import {
   CurrentAnalysisScanIdAtom,
-  ResultAtom,
+  AnalysisResultAtom,
 } from "@atoms/analysis/analysis-atom"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import { match } from "ts-pattern"
@@ -30,7 +30,7 @@ type DataType = Composition & {
 // 成分
 export const CompositionRatio: FC<{}> = () => {
   const [arm, setArm] = useState(0)
-  const result = useAtomValue(ResultAtom)
+  const result = useAtomValue(AnalysisResultAtom)
   const [data, setData] = useState<DataType[]>([])
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
 

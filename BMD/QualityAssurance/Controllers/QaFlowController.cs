@@ -58,7 +58,7 @@ public class QaFlowController(FullBodyDeviceControl fullBodyDeviceControl, BmdDb
     [HttpGet("trends")]
     public async Task<TrendData> GetTrendData()
     {
-        var r = await db.QualityAssurance.Results.OrderByDescending(v => v.EndDate).Page(0, 90).ToArrayAsync();
+        var r = await db.QualityAssurance.Results.OrderBy(v => v.EndDate).Page(1, 90).ToArrayAsync();
         var t = r.Select(v => new SingleTrendData
         {
             QaResult = JsonConvert.DeserializeObject<CalibrationResult>(v.Result_)!,
@@ -74,8 +74,8 @@ public class QaFlowController(FullBodyDeviceControl fullBodyDeviceControl, BmdDb
     public async Task PrepareTableForQa()
     {
         // move table to specific position
-        const float xPos = 246 - 25;
-        const float yPos = 676 + 60;
+        const float xPos = 240 - 25;
+        const float yPos = 706 + 60;
         await fullBodyDeviceControl.MoveScanArmAndWait(xPos);
         await fullBodyDeviceControl.MoveScanTableAndWait(yPos);
     }

@@ -1,6 +1,6 @@
 import {
   CurrentAnalysisScanIdAtom,
-  ResultAtom,
+  AnalysisResultAtom,
   selectedRowDataAtom,
 } from "@atoms/analysis/analysis-atom"
 import { D, O, pipe } from "@mobily/ts-belt"
@@ -30,7 +30,7 @@ export type BMDAnalysisDataType = BoneDensity & {
 }
 // 增强信息
 export const EnhancedInformation: FC<{}> = () => {
-  const result = useAtomValue(ResultAtom)
+  const result = useAtomValue(AnalysisResultAtom)
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
   const [data, setData] = useState<BMDAnalysisDataType[]>([])
   const [row, setRow] = useAtom(selectedRowDataAtom)

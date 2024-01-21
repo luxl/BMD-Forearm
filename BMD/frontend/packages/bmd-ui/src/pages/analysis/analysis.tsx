@@ -10,7 +10,7 @@ import {
   CurrentProtocolDetailAtom,
   CurrentRoiAtom,
   MaskAtom,
-  ResultAtom,
+  AnalysisResultAtom,
   RoiAtom,
   ScanAnalysisResultAtom,
   SettingFunctionAtom,
@@ -132,7 +132,7 @@ const ListenAysState: FC<{
   )
   const [Roi, setRoi] = useAtom(RoiAtom)
   const [Mask, setMask] = useAtom(MaskAtom)
-  const [Result, setResult] = useAtom(ResultAtom)
+  const [Result, setResult] = useAtom(AnalysisResultAtom)
   const [ignoredSpines, setIgnoredSpines] = useAtom(IgnoredSpinesAtom)
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
@@ -377,6 +377,7 @@ const ListenAysState: FC<{
   useEffect(() => {
     const sub = analysisState$.subscribe({
       next(v) {
+        console.log("analysis-state", v)
         setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
         updateResultByAysState(currentScanId, v as AnalysisState)
         match(v.Kind)

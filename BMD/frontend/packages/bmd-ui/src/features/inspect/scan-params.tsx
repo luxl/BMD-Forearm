@@ -163,7 +163,9 @@ export const ScanParams: FC<{}> = () => {
               return match(v.name)
                 .with("Fat", () => "厚")
                 .with("Thin", () => "薄")
-                .otherwise(() => "标准")
+                .with("Normal", () => "标准")
+                .with("QuickView", () => "快速预览")
+                .otherwise(() => "未知模式")
             }),
           value: v.name || "Normal",
         })),

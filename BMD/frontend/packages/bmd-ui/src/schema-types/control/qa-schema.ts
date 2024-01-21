@@ -170,12 +170,14 @@ export const QaStateSchema = z.discriminatedUnion("State", [
 export type QaState = z.infer<typeof QaStateSchema>
 
 export const SingleTrendData = z.object({
-  QaResult: QaCalibrationResultSchema,
-  QaDate: luxonDate,
+  qaResult: QaCalibrationResultSchema,
+  qaDate: luxonDate,
 })
 
 export type SingleTrendDataResult = z.infer<typeof SingleTrendData>
 
 export const QaTrendDataSchema = z.object({
-  Trend: z.array(SingleTrendData),
+  trend: z.array(SingleTrendData),
 })
+
+export type QaTrendDataArray = z.infer<typeof QaTrendDataSchema>

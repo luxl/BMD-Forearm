@@ -2,7 +2,7 @@ import IconImg from "@assets/imgs/echarts/echarts-icon.png"
 import {
   CurrentAnalysisScanIdAtom,
   CurrentAnalysisScanTypeAtom,
-  ResultAtom,
+  AnalysisResultAtom,
   currentAnalysisPatientAtom,
   selectedRowDataAtom,
 } from "@atoms/analysis/analysis-atom"
@@ -69,7 +69,7 @@ export const BMDAnalysisCharts: FC<{
   bmd: BmdTValue | undefined
 }> = ({ width, height, bmdTChart, bmd }) => {
   const chartRef = useRef<HTMLDivElement>(null)
-  const result = useAtomValue(ResultAtom)
+  const result = useAtomValue(AnalysisResultAtom)
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
   const [row, setRow] = useAtom(selectedRowDataAtom)
   const patient = useAtomValue(currentAnalysisPatientAtom)
@@ -335,7 +335,7 @@ export const BMDAnalysisCharts: FC<{
 export const BMDAnalysisChartsBox: FC<{}> = ({}) => {
   const chartBoxRef = useRef<HTMLDivElement>(null)
   const size = useSize(chartBoxRef)
-  const result = useAtomValue(ResultAtom)
+  const result = useAtomValue(AnalysisResultAtom)
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
   const [row, setRow] = useAtom(selectedRowDataAtom)
   const currentScanType = useAtomValue(CurrentAnalysisScanTypeAtom)
@@ -367,10 +367,10 @@ export const BMDAnalysisChartsBox: FC<{}> = ({}) => {
           "right-femur-result",
           () => LeftFemurBMD_T_Map[row.key as LeftFemurBMD_TType],
         )
-        .with(
-          "biFemur-result",
-          () => LeftFemurBMD_T_Map[row.key as LeftFemurBMD_TType],
-        )
+        // .with(
+        //   "biFemur-result",
+        //   () => LeftFemurBMD_T_Map[row.key as LeftFemurBMD_TType],
+        // )
         .with(
           "orthostatic-spine-result",
           () => OrthostaticSpineBMD_T_Map[row.key as OrthostaticSpineBMD_TType],

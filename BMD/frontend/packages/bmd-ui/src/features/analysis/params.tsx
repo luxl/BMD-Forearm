@@ -1,9 +1,10 @@
 import {
+  AnalysisResultAtom,
   CurrentAnalysisScanIdAtom,
   ScanAnalysisResultAtom,
 } from "@atoms/analysis/analysis-atom"
 import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
-import { F, O, S, pipe } from "@mobily/ts-belt"
+import { F, O, S, pipe, D } from "@mobily/ts-belt"
 import { ScanItem } from "@schema/protocol/scan-schema"
 import style from "@styles/features/analysis/params.module.scss"
 import { Select } from "antd"
@@ -24,13 +25,45 @@ export const Params: FC<{
   const operator = useAtomValue(OperatorAtom)
   const result = useAtomValue(ScanAnalysisResultAtom)
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
+  const analysisResult = useAtomValue(AnalysisResultAtom)
 
-  const getThickness = () => {
-    return 19.0
-  }
-  const getTissueFat = () => {
-    return 19.0
-  }
+  // @ts-ignore
+  const thicknessAndFat: { avgTissueThickness: number; tisFat: number } | null =
+    pipe(
+      analysisResult,
+      D.get(currentScanId),
+      O.flatMap((v) =>
+        match(v)
+          .with(
+            { Kind: "base-result" },
+            { Kind: "atypical-femur-result" },
+            () => O.makeNone(),
+          )
+          .with(
+            { Kind: "full-body-result" },
+            { Kind: "kid-result" },
+            { Kind: "small-animal-result" },
+            (s) =>
+              O.makeSome({
+                avgTissueThickness: s.Infor.AvgTissueThickness,
+                tisFat: s.Infor.TissuePerFat,
+              }),
+          )
+          .otherwise((s) =>
+            O.makeSome({
+              avgTissueThickness: s.Infor.AvgTissueThickness,
+              tisFat: s.Infor.TissuePerFat,
+            }),
+          ),
+      ),
+      O.toNullable,
+    )
+  // const getThickness = () => {
+  //   return 19.0
+  // }
+  // const getTissueFat = () => {
+  //   return 19.0
+  // }
   const measurementParameters: {
     label: string
     value: string | null
@@ -51,13 +84,28 @@ export const Params: FC<{
       },
       {
         label: "模式",
-        value: scan?.scanMode
-          ? scan.scanMode.name === "Fat"
-            ? "厚"
-            : scan.scanMode.name === "Thin"
-              ? "薄"
-              : "标准"
-          : "标准",
+        value: pipe(
+          O.fromNullable(scan),
+          O.flatMap((ss) => O.fromNullable(ss.scanMode?.name)),
+          O.map((v) =>
+            match(v)
+              .with("Fat", () => "厚11")
+              .with("Thin", () => "薄11")
+              .with("Normal", () => "标准11")
+              .with("QuickView", () => "快速预览11")
+              .otherwise(() => "未知模式"),
+          ),
+          O.getWithDefault("无"),
+        ),
+        // value: scan?.scanMode
+        //   ? scan.scanMode.name === "Fat"
+        //     ? "厚"
+        //     : scan.scanMode.name === "Thin"
+        //       ? "薄"
+        //       : scan.scanMode.name === "QuickView"
+        //         ? "快速预览"
+        //         : "标准"
+        //   : "标准",
       },
       {
         label: "宽度",
@@ -100,11 +148,11 @@ export const Params: FC<{
       },
       {
         label: "组织厚度（平均）",
-        value: getThickness() + "（cm）",
+        value: thicknessAndFat?.avgTissueThickness + "（cm）",
       },
       {
         label: "组织%脂肪",
-        value: getTissueFat() + "（cm）",
+        value: thicknessAndFat?.tisFat + "（%）",
       },
     ]
   }, [scan, result, currentScanId])

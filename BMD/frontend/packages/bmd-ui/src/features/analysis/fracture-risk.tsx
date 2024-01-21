@@ -3,7 +3,7 @@ import { patientApiClient } from "@api/patient-api"
 import { studyApiClient } from "@api/study-api"
 import {
   CurrentProtocolDetailAtom,
-  ResultAtom,
+  AnalysisResultAtom,
   currentAnalysisPatientAtom,
 } from "@atoms/analysis/analysis-atom"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
@@ -75,7 +75,7 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
     majorOsteoporotic: 0,
   })
   const currentAnalysisPatient = useAtomValue(currentAnalysisPatientAtom)
-  const result = useAtomValue(ResultAtom)
+  const result = useAtomValue(AnalysisResultAtom)
   const protocolDetail = useAtomValue(CurrentProtocolDetailAtom)
 
   const stepList = useMemo(() => {

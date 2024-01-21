@@ -1,6 +1,6 @@
 import {
   CurrentAnalysisScanIdAtom,
-  ResultAtom,
+  AnalysisResultAtom,
 } from "@atoms/analysis/analysis-atom"
 import { A, D, O, S, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/analysis/aha.module.scss"
@@ -56,7 +56,7 @@ export const AHA: FC<{}> = () => {
     defaultMechanicalAnalysis,
   )
   const [hipGeometry, setHipGeometry] = useState(defaultHipGeometry)
-  const result = useAtomValue(ResultAtom)
+  const result = useAtomValue(AnalysisResultAtom)
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
 
   const r = pipe(result, O.fromNullable, O.flatMap(D.get(currentScanId))) as any

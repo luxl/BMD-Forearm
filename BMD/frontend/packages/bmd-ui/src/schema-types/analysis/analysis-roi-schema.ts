@@ -25,7 +25,7 @@ export const ImageMaskSchema = z.object({
   MaskId: z.string().uuid(),
   Width: z.number(),
   Height: z.number(),
-  Data: z.array(z.number()),
+  Data: z.any(),
 })
 export type ImageMask = z.infer<typeof ImageMaskSchema>
 

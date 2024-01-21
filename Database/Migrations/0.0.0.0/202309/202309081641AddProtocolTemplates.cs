@@ -297,8 +297,8 @@ namespace Database.Migrations._0._0._0._0
                             Id = Guid.Parse("fbd1b459-7eb0-40c2-99ce-bfca6e02b0fb"),
                             Name = "全身",
                             ScanType = DataModel.Types.Scan.ScanType.FullBody.ToString(),
-                            ScanLengthMm = 1950,
-                            ScanWidthMm = 650,
+                            ScanLengthMm = 1800,
+                            ScanWidthMm = 600,
                             TableStartPosition = 800,
                             ArmStartPosition = 50,
                             FinalScanModeId = null
@@ -309,7 +309,7 @@ namespace Database.Migrations._0._0._0._0
                                 Id = Guid.Parse("453d6615-eaf5-4627-9321-63869678ec98"),
                                 Name = "Thin",
                                 ScanSpeedMmPerSec = 150,
-                                TubeCurrentMa = 0.3,
+                                TubeCurrentMa = 0.6,
                                 TubeVoltageKv = 80,
                             },
                             new ScanSchema.ScanMode
@@ -317,7 +317,7 @@ namespace Database.Migrations._0._0._0._0
                                 Id = Guid.Parse("9fee5726-ffd6-4956-b5dc-54c04d255a4d"),
                                 Name = "Normal",
                                 ScanSpeedMmPerSec = 150,
-                                TubeCurrentMa = 0.3,
+                                TubeCurrentMa = 0.6,
                                 TubeVoltageKv = 80,
                             },
                             new ScanSchema.ScanMode
@@ -325,7 +325,7 @@ namespace Database.Migrations._0._0._0._0
                                 Id = Guid.Parse("94ab43aa-bace-462c-a903-2c5e944ddc72"),
                                 Name = "Fat",
                                 ScanSpeedMmPerSec = 150,
-                                TubeCurrentMa = 0.3,
+                                TubeCurrentMa = 0.6,
                                 TubeVoltageKv = 80,
                             },
                         }

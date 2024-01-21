@@ -714,6 +714,7 @@ export const LateralSpineResultSchema = z
     Kind: AnalysisResultKindSchema.extract(["lateral-spine-result"]),
     AnalysisId: z.string().uuid(),
     BoneDensity: LateralSpineBoneDensity,
+    Infor: Infor,
   })
   .extend(_BaseResult.shape)
 
@@ -780,7 +781,7 @@ export const AnalysisResultSchema = z.discriminatedUnion("Kind", [
   HandResultSchema,
   FullBodyResultSchema,
   ForearmResultSchema,
-  BiFemurResultSchema,
+  // BiFemurResultSchema,
 ])
 
 export type AnalysisResult = z.infer<typeof AnalysisResultSchema>

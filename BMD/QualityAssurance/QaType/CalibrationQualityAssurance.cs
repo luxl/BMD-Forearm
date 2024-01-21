@@ -3,6 +3,7 @@ using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text.Json.Serialization;
 using BMD.Analysis;
 using BMD.DeviceControl;
 using BMD.Recon;
@@ -57,30 +58,43 @@ public record CalibrationConfig
 
 public record CalcResult
 {
+    [JsonPropertyName("BMD")]
     public double BMD { get; init; }
+    [JsonPropertyName("BMC")]
     public double BMC { get; init; }
+    [JsonPropertyName("Area")]
     public double Area { get; init; }
 }
 
 public record BoneDensity
 {
+    [JsonPropertyName("High")]
     public CalcResult High { get; init; }
+    [JsonPropertyName("Median")]
     public CalcResult Median { get; init; }
+    [JsonPropertyName("Low")]
     public CalcResult Low { get; init; }
 }
 
 public record TissuePercent
 {
+    [JsonPropertyName("Fat")]
     public double Fat { get; init; }
+    [JsonPropertyName("Muscle")]
     public double Muscle { get; init; }
+    [JsonPropertyName("Tissue")]
     public double Tissue { get; init; }
 }
 
 public record CalibrationResult
 {
+    [JsonPropertyName("Type")]
     public string Type { get; init; }
+    [JsonPropertyName("ID")]
     public string ID { get; init; }
+    [JsonPropertyName("BoneDensity")]
     public BoneDensity BoneDensity { get; init; }
+    [JsonPropertyName("TissuePercentage")]
     public TissuePercent TissuePercentage { get; init; }
 }
 
@@ -164,8 +178,8 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
     private async Task<(CalibrationResult, ImageMask)> Calibration(Guid qaId)
     {
         // start a scan and do recon
-        const double length = 60;
-        const double width = 150;
+        const double length = 100;
+        const double width = 160;
         var scanReq = await GetScanReq(_scanId, length, width);
         await using var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
         // connect scan with QA in DB
@@ -248,7 +262,7 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
         {
             Id = qaId,
             EndDate = DateTimeOffset.Now,
-            Result_ = JsonConvert.ToString(qaParamResult)
+            Result_ = JsonConvert.SerializeObject(qaParamResult)
         });
         
         // add result to cache so ModelQA step can get data directly
@@ -373,7 +387,7 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
             ArmStartPosition = 0
         });
         var status = await fullBodyDeviceControl.GetDeviceStatus(new CancellationToken());
-        var startPos = new Position(status.Arm.TablePosition + 25, status.Table.TablePosition - 60);
+        var startPos = new Position(status.Arm.TablePosition, status.Table.TablePosition + length / 2);
         var rowScanPositions = scanReqCreator.GeneratePositionsForQa(startPos, scanId, ScanType.QAPhantom,
             length,
             width, 50, 100);
@@ -396,7 +410,7 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
             ScanLength = length,
             ScanWidth = width,
             ScanType = ScanType.QAPhantom.ToString(),
-            DetectorSumTime = 8,
+            DetectorSumTime = 2,
         };
     }
     

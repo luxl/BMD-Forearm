@@ -98,7 +98,7 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
       let num = match(type)
         .with("left-femur-result", () => LeftFemurBMD_T_Map["Neck"])
         .with("right-femur-result", () => LeftFemurBMD_T_Map["Neck"])
-        .with("biFemur-result", () => LeftFemurBMD_T_Map["Neck"])
+        // .with("biFemur-result", () => LeftFemurBMD_T_Map["Neck"])
         .with(
           "orthostatic-spine-result",
           () => OrthostaticSpineBMD_T_Map["L1L4"],
@@ -122,9 +122,9 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
         .with("right-femur-result", () =>
           pipe((s as any).BoneDensity, D.get("Neck")),
         )
-        .with("biFemur-result", () =>
-          pipe((s as any).BoneDensity, D.get("Neck")),
-        )
+        // .with("biFemur-result", () =>
+        //   pipe((s as any).BoneDensity, D.get("Neck")),
+        // )
         .with("orthostatic-spine-result", () =>
           pipe((s as any).BoneDensity, D.get("L1L4")),
         )
@@ -206,7 +206,7 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
                   "right-femur-result",
                   () => LeftFemurPositionTypeMap["Neck"],
                 )
-                .with("biFemur-result", () => LeftFemurPositionTypeMap["Neck"])
+                // .with("biFemur-result", () => LeftFemurPositionTypeMap["Neck"])
                 .with(
                   "orthostatic-spine-result",
                   () => OrthostaticSpinePositionTypeMap["L1L4"],

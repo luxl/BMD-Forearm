@@ -85,7 +85,7 @@ public class ImagePusher
                     var newTsuMeta = img.CompositionImage.ImageMeta;
                     newTsuMeta.Shape.Z = targetY;
                     newTsuMeta.Affine.M33 = pixelSize * targetY;
-                    img = img with { BmdImage = new ReconImage { ImageData = bmdBuf, ImageMeta = newBmdMeta }, CompositionImage = new ReconImage { ImageData = tsuBuf, ImageMeta = newTsuMeta }};
+                    img = img with { BmdImage = img.BmdImage with { ImageData = bmdBuf, ImageMeta = newBmdMeta }, CompositionImage = img.CompositionImage with { ImageData = tsuBuf, ImageMeta = newTsuMeta }};
                 }
                 
                 
@@ -136,7 +136,30 @@ public class ImagePusher
         try
         {
             await UploadBmdImage(image.BmdImage, localStorage);
+            await db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
+            {
+                Id = image.BmdImage.ImageMeta.Image.Id,
+                Min = image.BmdImage.ImageMinMax.Min,
+                Max = image.BmdImage.ImageMinMax.Max
+            }, v => new ImageSchema.ImageMinMax
+            {
+                Id = image.BmdImage.ImageMeta.Image.Id,
+                Min = image.BmdImage.ImageMinMax.Min,
+                Max = image.BmdImage.ImageMinMax.Max
+            });
+
             await UploadBmdImage(image.CompositionImage, localStorage);
+            await db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
+            {
+                Id = image.CompositionImage.ImageMeta.Image.Id,
+                Min = image.CompositionImage.ImageMinMax.Min,
+                Max = image.CompositionImage.ImageMinMax.Max
+            }, v => new ImageSchema.ImageMinMax
+            {
+                Id = image.CompositionImage.ImageMeta.Image.Id,
+                Min = image.CompositionImage.ImageMinMax.Min,
+                Max = image.CompositionImage.ImageMinMax.Max
+            });
 
             var doubleEnergyId = Guid.NewGuid();
             await UpdateDb(db, image.ScanId, doubleEnergyId, 
