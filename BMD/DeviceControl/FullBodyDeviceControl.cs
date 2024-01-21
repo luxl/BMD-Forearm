@@ -263,6 +263,11 @@ public class FullBodyDeviceControl : BackgroundService
         return await _scanTableClient.StopMoveScanTableAsync(new StopMoveScanTableReq());
     }
 
+    public async Task<CmdResp> ResetScanTable()
+    {
+        return await _scanTableClient.ResetScanTableAndWaitAsync(new Empty());
+    }
+
     public async Task<CmdResp> MoveScanArm(float position)
     {
         return await _scanArmClient.MoveScanArmAsync(new MoveScanArmReq { Position = position });
@@ -276,6 +281,11 @@ public class FullBodyDeviceControl : BackgroundService
     public async Task<CmdResp> StopMoveScanArm()
     {
         return await _scanArmClient.StopMoveScanArmAsync(new StopMoveScanTableReq());
+    }
+
+    public async Task<CmdResp> ResetScanArm()
+    {
+        return await _scanArmClient.ResetScanArmAndWaitAsync(new Empty());
     }
 
     public async Task<CmdResp> StartScan(StartScanReq req)

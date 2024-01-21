@@ -403,11 +403,11 @@ export type AnalysisResultKind = z.infer<typeof AnalysisResultKindSchema>
 
 // 前臂
 export const BoneDensityValue = z.object({
-  BMD: z.number(),
-  BMC: z.number(),
-  Area: z.number(),
-  Tvalue: z.number().nullable(),
-  Zvalue: z.number().nullable(),
+  BMD: z.number().or(z.nan()),
+  BMC: z.number().or(z.nan()),
+  Area: z.number().or(z.nan()),
+  Tvalue: z.number().or(z.nan()).nullable(),
+  Zvalue: z.number().or(z.nan()).nullable(),
 })
 
 export type BoneDensity = z.infer<typeof BoneDensityValue>
@@ -474,8 +474,8 @@ export const FullBodyAHA = z.object({
 })
 
 export const Infor = z.object({
-  AvgTissueThickness: z.number(),
-  TissuePerFat: z.number(),
+  AvgTissueThickness: z.number().or(z.nan()),
+  TissuePerFat: z.number().or(z.nan()),
 })
 
 // 左侧股骨
