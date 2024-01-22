@@ -1,13 +1,9 @@
-﻿using Microsoft.Extensions.Configuration;
-using System;
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO.Ports;
-using System.Management;
-using System.Text;
 
 namespace BMD.Forearm.Tube
 {
-    public class TubePortControl
+    public class TubePortControl : ITubePortControl<TubePayload>
     {
         private readonly SerialPort ComDevice;
         private const int _BaudRate = 115200;
@@ -18,9 +14,9 @@ namespace BMD.Forearm.Tube
         public TubePortControl(IConfiguration config)
         {
             var portName = config.GetRequiredSection("BmdTubePort").GetValue<string>("Name") ?? throw new ArgumentException("BmdTubePort Name Config is Empty", "portName");
-            
+
             ComDevice = new SerialPort
-            { 
+            {
                 PortName = portName,
                 BaudRate = _BaudRate,
                 DataBits = _DataBits,
@@ -31,16 +27,16 @@ namespace BMD.Forearm.Tube
 
         public static void AutoGetTubePort()
         {
-/*            using var searcher = new ManagementObjectSearcher("SELECT * FROM Win32_PnPEntity WHERE Caption like '%(COM%'");
-            var portnames = SerialPort.GetPortNames();
-            var ports = searcher.Get().Cast<ManagementBaseObject>().ToList().Select(p => p["Caption"].ToString());
+            /*            using var searcher = new ManagementObjectSearcher("SELECT * FROM Win32_PnPEntity WHERE Caption like '%(COM%'");
+                        var portnames = SerialPort.GetPortNames();
+                        var ports = searcher.Get().Cast<ManagementBaseObject>().ToList().Select(p => p["Caption"].ToString());
 
-            var portList = portnames.Select(n => n + " - " + ports.FirstOrDefault(s => s.Contains(n))).ToList();
+                        var portList = portnames.Select(n => n + " - " + ports.FirstOrDefault(s => s.Contains(n))).ToList();
 
-            foreach (string s in portList)
-            {
-                Console.WriteLine(s);
-            }*/
+                        foreach (string s in portList)
+                        {
+                            Console.WriteLine(s);
+                        }*/
         }
 
 
@@ -51,12 +47,12 @@ namespace BMD.Forearm.Tube
 
         public void SendData(byte[] data)
         {
-            if(!ComDevice.IsOpen)
+            if (!ComDevice.IsOpen)
             {
                 throw new Exception("ComDevice not open!");
             }
 
-            ComDevice.Write(data,0,data.Length);
+            ComDevice.Write(data, 0, data.Length);
             Debug.WriteLine("port send data " + data);
         }
 

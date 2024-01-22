@@ -32,6 +32,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text.Json.Serialization;
 using BMD.QualityAssurance;
 using BMD.Forearm.Camera;
+using BMD.Forearm;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -242,7 +243,7 @@ builder
 // .AddLogging(lb => lb.AddFluentMigratorConsole());
 
 builder.Services.AddSingleton<ImageCacheService>();
-builder.Services.AddCameraService();
+builder.Services.AddForearmService();
 builder.Services.AddSingleton<IAuthorizationHandler, EnsureUserNotNullHandler>();
 
 

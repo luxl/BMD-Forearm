@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 namespace BMD.OkImageCapture
 {
     public delegate bool BeginCapture(Int32 hBoard);
-    public delegate void Display(Int32 hBoard, Int32 no);
+    public delegate void DoCapture(Int32 hBoard, Int32 no);
     public delegate bool EndCapture(Int32 hBoard);
 
     /// <summary>
@@ -930,7 +930,7 @@ public static         unsafe partial Int32 okCaptureByBuffer(Int32 hBoard, Int32
 
         [LibraryImport("okapi32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
-        public static partial Boolean okSetSeqCallback(Int32 hBoard, BeginCapture BeginProc, Display SeqProc, EndCapture EndProc);
+        public static partial Boolean okSetSeqCallback(Int32 hBoard, BeginCapture BeginProc, DoCapture SeqProc, EndCapture EndProc);
         //set callback function for multi-frame capturing function
         //(which are okCaptureTo, okCaptureFrom,okCaptureToFile, okCaptureFromFile)
         //see follow

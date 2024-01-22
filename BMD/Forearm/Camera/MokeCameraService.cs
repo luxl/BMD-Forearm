@@ -1,10 +1,8 @@
-﻿using BMD.Camera;
-using BMD.DeviceControl;
+﻿using BMD.DeviceControl;
 using BMD.SignalRHub;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
-using static LinqToDB.Common.Configuration;
 
 namespace BMD.Forearm.Camera
 {

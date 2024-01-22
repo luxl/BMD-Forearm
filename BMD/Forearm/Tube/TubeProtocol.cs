@@ -1,4 +1,6 @@
-﻿namespace BMD.Forearm.Tube
+﻿using Google.Protobuf.WellKnownTypes;
+
+namespace BMD.Forearm.Tube
 {
     public static class TubeProtocolTool
     {
@@ -73,12 +75,12 @@
         }
 
         private readonly TimeSpan energySwitchTime;
-        public required TimeSpan EnergySwitchTime
-        {
+        public /* required */ TimeSpan EnergySwitchTime { get => TubeProtocolTool.ReturnIfTimeIsValid(TimeSpan.FromSeconds(3), nameof(EnergySwitchTime)); }
+/*        {
             get => energySwitchTime;
             init => energySwitchTime = TubeProtocolTool.ReturnIfTimeIsValid(value, nameof(EnergySwitchTime));
         }
-
+*/
         private readonly double energyLowElectricCurrentMA;
         public required double EnergyLowElectricCurrentMA
         {

@@ -1,7 +1,6 @@
 ﻿using BMD.Forearm.Camera;
 using Microsoft.AspNetCore.Mvc;
 
-
 namespace BMD.Controllers.Camera;
 
 [ApiController]
