@@ -44,11 +44,16 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl, ILogger<ScanReq
         var rowMiddleX = preStartPos.X;
         var rowMiddleY = preStartPos.Y;
         var rowIndex = 0;
+        var isFullBodyScan = scanType switch
+        {
+            ScanType.FullBody => true,
+            _ => false
+        };
         const int step = 12;
-        const int xMax = 640; // 速度模式有刹车距离，不能直接使用最大值
-        const int xMin = 10;
-        const int yMax = 1940;
-        const int yMin = 10;
+        var xMax = isFullBodyScan ? 650 : 640; // 速度模式有刹车距离，不能直接使用最大值
+        var xMin = isFullBodyScan ? 0 : 10;
+        const int yMax = 1949;
+        const int yMin = 1;
         while (leftScanLength > 0)
         {
             var sign = (rowIndex % 2 == 0) switch
@@ -59,12 +64,12 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl, ILogger<ScanReq
 
             // can not scan more than we can
             var xStartPos = rowMiddleX + width / 2.0 * sign;
-            if (!isSimulator && xStartPos is < xMin or > xMax)
+            if (!isSimulator && (xStartPos < xMin || xStartPos > xMax))
             {
                 throw new Exception($"X扫描起始范围超出限制：{xStartPos}, 请尝试将激光灯向病床中心移动或者减小扫描宽度");
             }
             var xEndPos = rowMiddleX + width / 2.0 * (-sign);
-            if (!isSimulator && xEndPos is < xMin or > xMax)
+            if (!isSimulator && (xEndPos < xMin ||  xEndPos > xMax))
             {
                 throw new Exception($"X扫描结束范围超出限制：{xEndPos}, 请尝试将激光灯向病床中心移动或者减小扫描宽度");
             }
@@ -104,11 +109,16 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl, ILogger<ScanReq
         var xMinPos = preStartPos.X;
         var yMaxPos = preStartPos.Y;
         var rowIndex = 0;
+        var isFullBodyScan = scanType switch
+        {
+            ScanType.FullBody => true,
+            _ => false
+        };
         const int step = 12;
-        const int xMax = 640; // 速度模式有刹车距离，不能直接使用最大值
-        const int xMin = 10;
-        const int yMax = 1940;
-        const int yMin = 10;
+        var xMax = isFullBodyScan ? 650 : 640; // 速度模式有刹车距离，不能直接使用最大值
+        var xMin = isFullBodyScan ? 0 : 10;
+        const int yMax = 1949;
+        const int yMin = 1;
         while (leftScanLength > 0)
         {
             var sign = (rowIndex % 2 == 0) switch
@@ -124,12 +134,12 @@ public class ScanReqCreator(FullBodyDeviceControl deviceControl, ILogger<ScanReq
                 _ => (xMinPos + width, xMinPos),
             };
             // var xStartPos = xMinPos + width / 2.0 * sign;
-            if (xStartPos is < xMin or > xMax)
+            if ((xStartPos < xMin) || (xStartPos > xMax))
             {
                 throw new Exception($"X扫描起始范围超出限制：{xStartPos}, 请尝试将激光灯向病床中心移动或者减小扫描宽度");
             }
             // var xEndPos = xMinPos + width / 2.0 * (-sign);
-            if (xEndPos is < xMin or > xMax)
+            if (xEndPos < xMin || xEndPos > xMax)
             {
                 throw new Exception($"X扫描结束范围超出限制：{xEndPos}, 请尝试将激光灯向病床中心移动或者减小扫描宽度");
             }

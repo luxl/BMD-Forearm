@@ -62,6 +62,7 @@ where
                 log::info!("event: {:?}", vv);
                 let r = tx.send(vv).await;
                 if r.is_err() {
+                    log::error!("send event failed: {:?}", r);
                     return;
                 }
             }

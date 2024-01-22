@@ -1168,7 +1168,17 @@ impl RowScanPlan {
         event: &broadcast::Sender<HwResp>,
     ) -> Result<(), RpConnError> {
         // todo: 限位条件判断
-
+        // 全身扫描模式，X的扫描范围比较接近最大值，并且速度比较快，使用速度模式容易撞，改为使用位置模式
+        let is_fullbody =
+            self.x_speed >= 100.0 && (self.x_start_pos - self.x_end_pos).abs() >= 500.0;
+        if is_fullbody {
+            log::warn!("switch to position mode due to scan width is very large");
+            let r = tx
+                .move_x_motor_and_wait(self.x_start_pos, self.x_speed, event.clone())
+                .await;
+            return r;
+        }
+        // otherwise using speed mode as usual
         let current_pos = tx.get_motor_pos_speed(Direction::X).await.unwrap().0;
         let actual_speed = match current_pos < self.x_start_pos {
             true => self.x_speed.abs(),
@@ -1184,6 +1194,17 @@ impl RowScanPlan {
         tx: &mpsc::Sender<UpperCmdMsg>,
         event: &broadcast::Sender<HwResp>,
     ) -> Result<(), RpConnError> {
+        // 全身扫描模式，X的扫描范围比较接近最大值，并且速度比较快，使用速度模式容易撞，改为使用位置模式
+        let is_fullbody =
+            self.x_speed >= 130.0 && (self.x_start_pos - self.x_end_pos).abs() >= 500.0;
+        if is_fullbody {
+            log::warn!("switch to position mode due to scan width is very large");
+            let r = tx
+                .move_x_motor_and_wait(self.x_end_pos, self.x_speed, event.clone())
+                .await;
+            return r;
+        }
+        // otherwise using speed mode as usual
         let current_pos = tx.get_motor_pos_speed(Direction::X).await.unwrap().0;
         let actual_speed = match current_pos < self.x_end_pos {
             true => self.x_speed.abs(),
@@ -1314,6 +1335,9 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
             },
             _ = fault.next() => {
                 Err(RpConnError{code: -1, msg: "x fault".to_string()})
+            },
+            _ = time::sleep(Duration::from_secs(8)) => {
+                Err(RpConnError{code: -999, msg: "timeout".to_string()})
             }
         }
     }
