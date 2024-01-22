@@ -901,7 +901,7 @@ public static         unsafe partial Int32 okCaptureByBuffer(Int32 hBoard, Int32
         //hDCBitmap: the handle created by okCreateDCBitmap
 
         [DllImport("okapi32.dll")]
-        unsafe public static extern Boolean okGetImageDevice([In, Out] OKDEVTYPE lpOkDevInfo, Int32* lParam);
+        unsafe public static extern int okGetImageDevice([In, Out] OKDEVTYPE lpOkDevInfo, Int32* lParam);
 
         //get and put signals
         [LibraryImport("okapi32.dll")]

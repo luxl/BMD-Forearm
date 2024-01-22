@@ -1,5 +1,7 @@
 ﻿using BMD.Forearm.Camera;
+using BMD.OkImageCapture;
 using Microsoft.AspNetCore.Mvc;
+using static BMD.OkImageCapture.OkApi;
 
 namespace BMD.Controllers.Camera;
 
@@ -14,6 +16,17 @@ public class CameraController : ControllerBase
     {
         _camera = camera;
     }
+
+/*    [HttpGet("info")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
+    unsafe public void InfoCamera()
+    {
+        int bFind = 3;
+
+        OKDEVTYPE? pDevInfo = null;
+
+        int cn = OkApi.okGetBoardName(&pDevInfo, &bFind);
+    }*/
 
     [HttpPost("open")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]

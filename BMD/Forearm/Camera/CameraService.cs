@@ -16,8 +16,8 @@ namespace BMD.Forearm.Camera
         private static int height = 0;
         private static int Stride = 0;
 
-        public void CloseCamera() => Open();
-        public void OpenCamera() => Close();
+        public void CloseCamera() => Close();
+        public void OpenCamera() => Open();
 
         public async void CaptureHandler(System.Drawing.Image image)
         {

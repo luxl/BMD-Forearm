@@ -2,11 +2,13 @@
 using BMD.Forearm.Detector;
 using BMD.Forearm.Tube;
 using BMD.SignalRHub;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BMD.Forearm.Test;
 
 [ApiController]
+[AllowAnonymous]
 [Route("api/[controller]")]
 
 public class ForearmController : ControllerBase
