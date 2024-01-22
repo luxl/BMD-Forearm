@@ -100,6 +100,7 @@ export const TrendChart: FC<{
       // data
       {
         type: "scatter",
+        animation: false,
         symbolSize: 6,
         itemStyle: {
           opacity: 0.8,
@@ -113,6 +114,7 @@ export const TrendChart: FC<{
       },
       // markLine
       {
+        animation: false,
         type: "scatter",
         markLine: {
           silent: true,
@@ -203,7 +205,7 @@ export const TrendChart: FC<{
                 label: {
                   show: true,
                   position: "insideLeft",
-                  fontSize: 10,
+                  fontSize: 8,
                   padding: 5,
                 },
                 yAxis: low.base + low.idealDelta,
@@ -247,7 +249,7 @@ export const TrendChart: FC<{
                 label: {
                   show: true,
                   position: "insideLeft",
-                  fontSize: 10,
+                  fontSize: 8,
                   padding: 5,
                 },
                 yAxis: middle.base - middle.scaleDelta + middle.idealDelta,
@@ -298,7 +300,7 @@ export const TrendChart: FC<{
                 label: {
                   show: true,
                   position: "insideLeft",
-                  fontSize: 10,
+                  fontSize: 8,
                   padding: 5,
                 },
                 yAxis: high.base - high.scaleDelta * 2 + high.maxDelta,
