@@ -347,6 +347,14 @@ pub trait KeypadRawInstructions {
 
 #[async_trait]
 pub trait AdvancedMotorOperations {
+    async fn reset_x_motor_and_wait(
+        &self,
+        event: broadcast::Sender<HwResp>,
+    ) -> Result<(), RpConnError>;
+    async fn reset_y_motor_and_wait(
+        &self,
+        event: broadcast::Sender<HwResp>,
+    ) -> Result<(), RpConnError>;
     async fn move_x_motor_and_wait(
         &self,
         pos: f64,

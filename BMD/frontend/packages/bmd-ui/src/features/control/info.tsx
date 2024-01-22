@@ -53,6 +53,7 @@ interface DataType {
 const bmdScaleDelta = 0.35
 
 const bmdLowBase: TrendItemBase = {
+  name: "低",
   base: 0.5,
   maxDelta: 0.05,
   idealDelta: 0.04,
@@ -60,6 +61,7 @@ const bmdLowBase: TrendItemBase = {
 }
 
 const bmdMidBase: TrendItemBase = {
+  name: "中",
   base: 1,
   maxDelta: 0.05,
   idealDelta: 0.04,
@@ -67,6 +69,7 @@ const bmdMidBase: TrendItemBase = {
 }
 
 const bmdHighBase: TrendItemBase = {
+  name: "高",
   base: 1.5,
   maxDelta: 0.05,
   idealDelta: 0.04,
@@ -75,6 +78,7 @@ const bmdHighBase: TrendItemBase = {
 
 const tisScaleDelta = 5
 const tisLowBase: TrendItemBase = {
+  name: "肌肉",
   base: 8,
   maxDelta: 5,
   idealDelta: 4,
@@ -82,6 +86,7 @@ const tisLowBase: TrendItemBase = {
 }
 
 const tisMidBase: TrendItemBase = {
+  name: "正常",
   base: 37,
   maxDelta: 5,
   idealDelta: 4,
@@ -89,6 +94,7 @@ const tisMidBase: TrendItemBase = {
 }
 
 const tisHighBase: TrendItemBase = {
+  name: "脂肪",
   base: 61,
   maxDelta: 5,
   idealDelta: 4,
@@ -277,6 +283,12 @@ const FiringComponent: FC<{
   const [dataSource, setDataSource] =
     useState<Record<string, DataType>>(firingSource)
   const [failedMsg, setFailedMsg] = useState<QaFailedState | null>(null)
+
+  useEffect(() => {
+    return () => {
+      setDoubleEnergyImage(undefined)
+    }
+  }, [])
 
   useEffect(() => {
     return () => {

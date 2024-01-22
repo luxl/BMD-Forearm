@@ -164,6 +164,46 @@ impl ScanScheduler {
 
         while let Some(grpc_req) = self.grpc_req_rx.recv().await {
             match grpc_req {
+                GrpcRequest::TableReset { is_block, resp_tx } => {
+                    log::info!("get reset Y motor request");
+                    if is_block {
+                        let event_broadcast_tx = self.event_broadcast_tx.clone();
+                        let upper_cmd_tx = self.upper_cmd_tx.clone();
+                        tokio::spawn(async move {
+                            let wait_resp = upper_cmd_tx
+                                .reset_y_motor_and_wait(event_broadcast_tx)
+                                .await;
+                            match wait_resp {
+                                Ok(_) => {
+                                    log::info!("reset and wait Y motor success");
+                                    resp_tx.send(().into()).unwrap();
+                                }
+                                Err(e) => {
+                                    log::error!(
+                                        "reset and wait Y motor failed with error: {}",
+                                        e.msg
+                                    );
+                                    resp_tx.send(e.into()).unwrap();
+                                }
+                            };
+                        });
+                        continue;
+                    }
+                    let r1 = tokio::select! {
+                        v = self.upper_cmd_tx.motor_auto_reset(Direction::Y) => v,
+                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "reset y motor timeout".to_string()})
+                    };
+                    match r1 {
+                        Ok(_) => {
+                            log::info!("reset Y motor success");
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("reset Y motor failed with error: {}", e.msg);
+                            resp_tx.send(e.into()).unwrap();
+                        }
+                    }
+                }
                 GrpcRequest::TableMove {
                     position,
                     speed,
@@ -230,6 +270,46 @@ impl ScanScheduler {
                         Err(e) => {
                             log::error!("stop Y motor command send failed with error: {}", e.msg);
                             resp_tx.send(().into()).unwrap();
+                        }
+                    }
+                }
+                GrpcRequest::ArmReset { is_block, resp_tx } => {
+                    log::info!("get reset X motor request");
+                    if is_block {
+                        let event_broadcast_tx = self.event_broadcast_tx.clone();
+                        let upper_cmd_tx = self.upper_cmd_tx.clone();
+                        tokio::spawn(async move {
+                            let wait_resp = upper_cmd_tx
+                                .reset_x_motor_and_wait(event_broadcast_tx)
+                                .await;
+                            match wait_resp {
+                                Ok(_) => {
+                                    log::info!("reset and wait X motor success");
+                                    resp_tx.send(().into()).unwrap();
+                                }
+                                Err(e) => {
+                                    log::error!(
+                                        "reset and wait X motor failed with error: {}",
+                                        e.msg
+                                    );
+                                    resp_tx.send(e.into()).unwrap();
+                                }
+                            };
+                        });
+                        continue;
+                    }
+                    let r1 = tokio::select! {
+                        v = self.upper_cmd_tx.motor_auto_reset(Direction::X) => v,
+                        _ = time::sleep(Duration::from_millis(1000)) => Err(RpConnError{code: -1, msg: "reset x motor timeout".to_string()})
+                    };
+                    match r1 {
+                        Ok(_) => {
+                            log::info!("reset X motor success");
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("reset X motor failed with error: {}", e.msg);
+                            resp_tx.send(e.into()).unwrap();
                         }
                     }
                 }
@@ -1123,6 +1203,62 @@ impl ScanState {
 
 #[async_trait]
 impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
+    async fn reset_x_motor_and_wait(&self, event: Sender<HwResp>) -> Result<(), RpConnError> {
+        let mut reset_done_stream = event.get_x_reset_done_event();
+        let mut unreachable_stream = event.get_x_position_unreachable_event();
+        // let mut torque_too_high = event.get_x_torque_too_high_event();
+        let mut disconnect = event.get_x_disconnect_event();
+        let mut fault = event.get_x_fault_event();
+
+        // self.set_motor_speed(speed, Direction::X, None).await?;
+        self.motor_auto_reset(Direction::X).await?;
+        tokio::select! {
+            _ = reset_done_stream.next() => {
+                Ok(())
+            },
+            _ = unreachable_stream.next() => {
+                Err(RpConnError{code: -1, msg: "x position unreachable".to_string()})
+            },
+            // _ = torque_too_high.next() => {
+            //     Err(RpConnError{code: -1, msg: "x torque too high".to_string()})
+            // },
+            _ = disconnect.next() => {
+                Err(RpConnError{code: -1, msg: "x disconnected".to_string()})
+            },
+            _ = fault.next() => {
+                Err(RpConnError{code: -1, msg: "x fault".to_string()})
+            }
+        }
+    }
+
+    async fn reset_y_motor_and_wait(&self, event: Sender<HwResp>) -> Result<(), RpConnError> {
+        let mut reset_done_stream = event.get_y_reset_done_event();
+        let mut unreachable_stream = event.get_y_position_unreachable_event();
+        // let mut torque_too_high = event.get_x_torque_too_high_event();
+        let mut disconnect = event.get_y_disconnect_event();
+        let mut fault = event.get_y_fault_event();
+
+        // self.set_motor_speed(speed, Direction::X, None).await?;
+        self.motor_auto_reset(Direction::Y).await?;
+        tokio::select! {
+            _ = reset_done_stream.next() => {
+                Ok(())
+            },
+            _ = unreachable_stream.next() => {
+                Err(RpConnError{code: -1, msg: "y position unreachable".to_string()})
+            },
+            // _ = torque_too_high.next() => {
+            //     Err(RpConnError{code: -1, msg: "x torque too high".to_string()})
+            // },
+            _ = disconnect.next() => {
+                Err(RpConnError{code: -1, msg: "y disconnected".to_string()})
+            },
+            _ = fault.next() => {
+                Err(RpConnError{code: -1, msg: "y fault".to_string()})
+            }
+        }
+    }
+
     async fn move_x_motor_and_wait(
         &self,
         pos: f64,

@@ -14,6 +14,7 @@ import { CanvasRenderer } from "echarts/renderers"
 import { UniversalTransition } from "echarts/features"
 
 export type TrendItemBase = {
+  name: string
   base: number
   maxDelta: number
   idealDelta: number
@@ -198,6 +199,13 @@ export const TrendChart: FC<{
             ],
             [
               {
+                name: low.name,
+                label: {
+                  show: true,
+                  position: "insideLeft",
+                  fontSize: 10,
+                  padding: 5,
+                },
                 yAxis: low.base + low.idealDelta,
                 itemStyle: {
                   color: "#9b861f",
@@ -235,6 +243,13 @@ export const TrendChart: FC<{
             ],
             [
               {
+                name: middle.name,
+                label: {
+                  show: true,
+                  position: "insideLeft",
+                  fontSize: 10,
+                  padding: 5,
+                },
                 yAxis: middle.base - middle.scaleDelta + middle.idealDelta,
                 itemStyle: {
                   color: "#9b861f",
@@ -279,6 +294,13 @@ export const TrendChart: FC<{
                 },
               },
               {
+                name: high.name,
+                label: {
+                  show: true,
+                  position: "insideLeft",
+                  fontSize: 10,
+                  padding: 5,
+                },
                 yAxis: high.base - high.scaleDelta * 2 + high.maxDelta,
               },
             ],
