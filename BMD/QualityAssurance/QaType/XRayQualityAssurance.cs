@@ -67,12 +67,12 @@ public class XRayQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl, I
                 DetectorStateProgress = 100
             });
 
-        return step1.Concat(step2);
+        return step1.Concat(step2).Publish().RefCount();
     }
 
     public async Task StopQa(Guid qaId)
     {
-
+        Console.WriteLine("x-ray QA stop...");
     }
 
     private async Task CheckTube()
@@ -86,6 +86,7 @@ public class XRayQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl, I
 
     private async Task CheckDetector()
     {
+        await Task.Delay(TimeSpan.FromSeconds(2));
         var s = await fullBodyDeviceControl.GetDeviceStatus(new CancellationToken());
     }
 }

@@ -61,7 +61,7 @@ public class ModelQualityAssurance(IServiceScopeFactory serviceScopeFactory, LRU
                     ModelResult = v
                 };
             }).PublishLast().RefCount();
-        return timer.TakeUntil(calc).Concat(calc);
+        return timer.TakeUntil(calc).Concat(calc).Publish().RefCount();
     }
 
     public async Task StopQa(Guid qaId)

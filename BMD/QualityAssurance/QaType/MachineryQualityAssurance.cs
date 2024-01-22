@@ -19,7 +19,6 @@ public class MachineryQualityAssurance(FullBodyDeviceControl fullBodyDeviceContr
 {
     public IObservable<IQaProgress> DoQa(Guid qaId)
     {
-        
         using (var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>())
         {
             db.QualityAssurance.QualityAssurances.Update(v => new QualityAssuranceSchema.QualityAssurance
@@ -97,12 +96,12 @@ public class MachineryQualityAssurance(FullBodyDeviceControl fullBodyDeviceContr
                 YMoveProgress = 100
             });
 
-        return step1.Concat(step2.Concat(step3));
+        return step1.Concat(step2.Concat(step3)).Publish().RefCount();
     }
 
     public async Task StopQa(Guid qaId)
     {
-
+        Console.WriteLine("machinery QA stop...");
     }
 
     private async Task XRayStop()
