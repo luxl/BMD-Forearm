@@ -186,6 +186,10 @@ export const StatusWatcher: FC = () => {
     }
   }, [status$])
 
+  const isArmFault = match(status?.Arm?.State)
+    .with("disconnected", "fault", () => true)
+    .otherwise(() => false)
+
   const isMovement = pipe(
     O.fromNullable(status),
     O.flatMap((s) => O.fromNullable(s.Table?.TableSpeed)),
@@ -230,18 +234,27 @@ export const StatusWatcher: FC = () => {
         </Popover>
         {/* <Popover
           content={
-            <div>
-              <div
-                className={"footer-popover flex j-center"}
-                style={{ width: 80 }}
-              >
-                {isMovement ? "运动中" : "静止"}
-              </div>
+            <div
+              className={csn("footer-popover flex j-center")}
+              style={{ width: 80 }}
+            >
+              {isArmFault
+                ? match(status?.Arm?.State)
+                    .with("disconnected", () => "断开连接")
+                    .with("fault", () => "异常")
+                    .otherwise(() => "")
+                : isMovement
+                  ? "运动中"
+                  : "静止"}
             </div>
           }
         >
           <div
-            className={csn(style.item, isMovement ? style.breatheSickbed : "")}
+            className={csn(
+              style.item,
+              isMovement ? style.breatheSickbed : "",
+              isArmFault ? style.error : "",
+            )}
           >
             <SickbedIcon />
           </div>

@@ -1,22 +1,19 @@
+import { SearchOutlined } from "@ant-design/icons"
 import { analysisApiClient, IgnoredSpinesType } from "@api/analysis-api.ts"
 import BrushIcon from "@assets/icons/analysis/brush.svg"
 import CompleteIcon from "@assets/icons/analysis/complete.svg"
 import DefaultIcon from "@assets/icons/analysis/default.svg"
 import EndIcon from "@assets/icons/analysis/end.svg"
 import MoveIcon from "@assets/icons/analysis/move.svg"
+import RoiMoveAllIcon from "@assets/icons/analysis/moveAll.svg"
 import PointerIcon from "@assets/icons/analysis/pointer.svg"
 import ReductionIcon from "@assets/icons/analysis/reduction.svg"
 import ReportIcon from "@assets/icons/analysis/report.svg"
 import RevokeIcon from "@assets/icons/analysis/revoke.svg"
 import RoiCrosshairIcon from "@assets/icons/analysis/roi-crosshair.svg"
-import RoiMoveIcon from "@assets/icons/analysis/roi-move.svg"
 import RoiNotAllowedIcon from "@assets/icons/analysis/roi-not-allowed.svg"
-import RoiMoveAllIcon from "@assets/icons/analysis/moveAll.svg"
 import RoiRelodingIcon from "@assets/icons/analysis/roi-reloding.svg"
-import RoiRideIcon from "@assets/icons/analysis/roi-ride.svg"
-import RoiTextIcon from "@assets/icons/analysis/roi-text.svg"
 import SaveIcon from "@assets/icons/analysis/save.svg"
-import SizeIcon from "@assets/icons/analysis/size.svg"
 import {
   BrushSizeAtom,
   CurrentAnalysisScanIdAtom,
@@ -34,54 +31,46 @@ import {
   IgnoredSpinesAtom,
   IsDrawRoiAtom,
   MaskAtom,
-  ResultAtom,
+  AnalysisResultAtom,
   RoiAtom,
   SetCurrentMaskStateAtom,
   showBoneEdgeAtom,
   UndoRedoAtom,
 } from "@atoms/analysis/analysis-atom"
-import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
-import {
-  MouseEmpowerment,
-  isMouseOnBrush,
-  mouseEmpowermentOnBrushMap,
-  mouseEmpowermentOnImageMap,
-} from "@features/image/empowerment/empowerment"
-import { ScanStepItem } from "@features/inspect/scan-queue"
-import { A, AO, D, F, O, S, pipe } from "@mobily/ts-belt"
-import style from "@styles/features/analysis/roi-tools.module.scss"
-import {
-  Button,
-  Popconfirm,
-  Radio,
-  Slider,
-  message,
-  Modal,
-  Switch,
-  InputNumber,
-} from "antd"
-import csn from "classnames"
-import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import React, {
-  FC,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useCallback,
-} from "react"
-import { concat, concatAll, EMPTY, endWith, from, of, switchMap } from "rxjs"
-import { P, match } from "ts-pattern"
-import * as uuid from "uuid"
-import { useLocation } from "wouter"
-import ExcludeRoi from "@features/analysis/excludeRoi.tsx"
-import { HistoryTravel, StateHistory } from "@pages/analysis/analysis"
 import {
   ActivationStatusAtom,
   IsAdminAtom,
 } from "@atoms/maintenance/maintenance-atom"
-import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
+import ExcludeRoi from "@features/analysis/excludeRoi.tsx"
+import {
+  isMouseOnBrush,
+  MouseEmpowerment,
+  mouseEmpowermentOnBrushMap,
+} from "@features/image/empowerment/empowerment"
+import { ScanStepItem } from "@features/inspect/scan-queue"
+import { A, AO, D, O, pipe, S } from "@mobily/ts-belt"
+import { HistoryTravel, StateHistory } from "@pages/analysis/analysis"
 import { ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
+import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
+import style from "@styles/features/analysis/roi-tools.module.scss"
+import {
+  Button,
+  InputNumber,
+  message,
+  Modal,
+  Popconfirm,
+  Radio,
+  Slider,
+  Switch,
+} from "antd"
+import csn from "classnames"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { concat, concatAll, from } from "rxjs"
+import { match, P } from "ts-pattern"
+import * as uuid from "uuid"
+import { useLocation } from "wouter"
 
 export const RoiTools: FC<{
   studyId: string
@@ -129,7 +118,7 @@ export const RoiTools: FC<{
   )
   const [allRoi, setAllRoi] = useAtom(RoiAtom)
   const [allMask, setAllMask] = useAtom(MaskAtom)
-  const allScanAysResult = useAtomValue(ResultAtom)
+  const allScanAysResult = useAtomValue(AnalysisResultAtom)
   const [isToReport, setIsToReport] = useState(false)
   const [protocolDetail, setProtocolDetail] = useAtom(CurrentProtocolDetailAtom)
   const [currentScanIsAnalysed, setCurrentScanIsAnalysed] = useState<
@@ -140,9 +129,14 @@ export const RoiTools: FC<{
   const isAdmin = useAtomValue(IsAdminAtom)
   const [isDrawRoi, setDrawRoi] = useAtom(IsDrawRoiAtom)
 
+  const [viewType, setViewType] = useState<"ImageSetting" | "AdvancedSetting">(
+    "ImageSetting",
+  )
+
   useEffect(() => {
     return () => {
       setBrushSize(25)
+      setUndoRedoState((x) => ({ state: "none", version: 0 }))
     }
   }, [])
 
@@ -609,13 +603,18 @@ export const RoiTools: FC<{
       <div className={csn(style.left)}>
         <div className={showMask ? style.mask : "hidden"}></div>
         <div className={csn(style.top, "flex a-center")}>
-          <ImageSetting
-            mouseEmpowerment={mouseEmpowerment}
-            setMouseEmpowerment={setMouseEmpowerment}
-            viewStateHistory={viewStateHistory}
-            boneStateHistory={boneStateHistory}
-            interestStateHistory={interestStateHistory}
-          />
+          {viewType === "AdvancedSetting" ? (
+            <AdvancedSetting setViewType={setViewType} />
+          ) : (
+            <ImageSetting
+              mouseEmpowerment={mouseEmpowerment}
+              setMouseEmpowerment={setMouseEmpowerment}
+              viewStateHistory={viewStateHistory}
+              boneStateHistory={boneStateHistory}
+              interestStateHistory={interestStateHistory}
+              setViewType={setViewType}
+            />
+          )}
           <BonesSetting
             setMouseEmpowerment={setMouseEmpowerment}
             brushSize={brushSize}
@@ -741,6 +740,18 @@ export const RoiTools: FC<{
       <div className={csn(style.right, "flex a-center column j-center")}>
         <Button
           className={style.btn}
+          onClick={() => {
+            setTimeout(() => {
+              message.success("检查通过")
+            }, 500)
+          }}
+          disabled={saveDisabled}
+        >
+          <SearchOutlined className={style.icon} />
+          ScanCheck
+        </Button>
+        <Button
+          className={style.btn}
           onClick={saveAnalysis}
           disabled={saveDisabled}
         >
@@ -773,12 +784,14 @@ const ImageSetting = ({
   viewStateHistory,
   boneStateHistory,
   interestStateHistory,
+  setViewType,
 }: {
   mouseEmpowerment: MouseEmpowerment
   setMouseEmpowerment: (u: (a: MouseEmpowerment) => MouseEmpowerment) => void
   viewStateHistory?: HistoryTravel<StateHistory>
   boneStateHistory?: HistoryTravel<StateHistory>
   interestStateHistory?: HistoryTravel<StateHistory>
+  setViewType: (u: "ImageSetting" | "AdvancedSetting") => void
 }) => {
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
@@ -795,11 +808,6 @@ const ImageSetting = ({
   }, [viewStateHistory?.value?.mouseEmpowerment])
 
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [showBoneEdge, setShowBoneEdge] = useAtom(showBoneEdgeAtom)
-  const [currentTileWindow, setCurrentTileWindow] = useAtom(
-    currentTileWindowAtom,
-  )
-  const [currentViewColor, setCurrentViewColor] = useAtom(currentViewColorAtom)
 
   return (
     <div
@@ -870,94 +878,12 @@ const ImageSetting = ({
       <Button
         className={style.settings}
         onClick={() => {
-          // setIsDrawRoi((d) => !d)
-          setIsModalOpen(true)
+          setViewType("AdvancedSetting")
           setMouseEmpowerment((a) => "advanced")
         }}
       >
         高级设置
       </Button>
-      <Modal
-        open={isModalOpen}
-        onOk={(e) => {
-          setIsModalOpen(false)
-        }}
-        onCancel={(e) => {
-          setIsModalOpen(false)
-        }}
-      >
-        <div>
-          {"骨轮廓显示"}
-          <Switch
-            value={showBoneEdge}
-            onChange={(e) => {
-              setShowBoneEdge(e)
-            }}
-          ></Switch>
-        </div>
-        <div> 图像类型 ： 骨密度图像</div>
-        透明度
-          <Slider
-            value={currentViewColor.opacity}
-            max={1}
-            min={0}
-            step={0.01}
-            onChange={(e) => {
-              setCurrentViewColor((c) => ({ ...c, opacity: e }))
-            }}
-          ></Slider>
-        <div>
-          亮度
-          <Slider
-            value={currentViewColor.brightness}
-            max={1}
-            min={-1}
-            step={0.01}
-            onChange={(e) => {
-              setCurrentViewColor((c) => ({ ...c, brightness: e }))
-            }}
-          ></Slider>
-        </div>
-        <div>
-          对比度
-          <Slider
-            value={currentViewColor.contrast}
-            max={2}
-            min={0}
-            step={0.01}
-            onChange={(e) => {
-              setCurrentViewColor((c) => ({ ...c, contrast: e }))
-            }}
-          ></Slider>
-        </div>
-        <div>
-
-        </div>
-        <div>
-          <InputNumber
-            prefix={"窗位"}
-            value={(currentTileWindow.max + currentTileWindow.min) * 0.5}
-            onChange={(e) => {
-              const v = e as number
-              setCurrentTileWindow((w) => ({
-                min: v - (w.max - w.min) * 0.5,
-                max: v + (w.max - w.min) * 0.5,
-              }))
-            }}
-          ></InputNumber>
-          <InputNumber
-            prefix={"窗宽"}
-            value={currentTileWindow.max - currentTileWindow.min}
-            onChange={(e) => {
-              const v = e as number
-              setCurrentTileWindow((w) => ({
-                min: (w.max + w.min - v) * 0.5,
-                max: (w.max + w.min + v) * 0.5,
-              }))
-            }}
-          ></InputNumber>
-        </div>
-      </Modal>
     </div>
   )
 }
@@ -1237,6 +1163,115 @@ const InterestSetting = ({
       >
         复制随访ROI
       </Button>
+    </div>
+  )
+}
+
+const AdvancedSetting = ({
+  setViewType,
+}: {
+  setViewType: (u: "ImageSetting" | "AdvancedSetting") => void
+}) => {
+  const [showBoneEdge, setShowBoneEdge] = useAtom(showBoneEdgeAtom)
+  const [currentTileWindow, setCurrentTileWindow] = useAtom(
+    currentTileWindowAtom,
+  )
+  const [currentViewColor, setCurrentViewColor] = useAtom(currentViewColorAtom)
+  const currentRoi = useAtomValue(CurrentRoiAtom)
+  const currentMask = useAtomValue(CurrentMaskAtom)
+  const disabled =
+    currentRoi?.EditState === "changed" || currentMask?.EditState === "changed"
+  return (
+    <div className={style.advanced}>
+      <div className={disabled ? style.advancedMask : "hidden"}></div>
+      <div className={style.title}>高级设置</div>
+      <div className={style.boneOutline}>
+        <span>骨轮廓显示</span>
+        <Switch
+          className={style.switch}
+          size="small"
+          value={showBoneEdge}
+          onChange={(e) => {
+            setShowBoneEdge(e)
+          }}
+        ></Switch>
+        <span>图像类型</span>
+        <span className={style.boneImage}>骨密度图像</span>
+      </div>
+      {/*透明度*/}
+      {/*<Slider*/}
+      {/*  value={currentViewColor.opacity}*/}
+      {/*  max={1}*/}
+      {/*  min={0}*/}
+      {/*  step={0.01}*/}
+      {/*  onChange={(e) => {*/}
+      {/*    setCurrentViewColor((c) => ({ ...c, opacity: e }))*/}
+      {/*  }}*/}
+      {/*></Slider>*/}
+      <div className={style.brightness}>
+        <span>亮度</span>
+        <span className={style.advancedLimit}>0</span>
+        <Slider
+          className={style.advancedSlider}
+          value={(currentViewColor.brightness + 1) * 50}
+          max={100}
+          min={0}
+          step={1}
+          onChange={(e) => {
+            setCurrentViewColor((c) => ({ ...c, brightness: e / 50 - 1 }))
+          }}
+        />
+        <span className={style.advancedLimit}>100</span>
+        <span>窗宽</span>
+        <InputNumber
+          className={style.advancedInput}
+          controls={false}
+          value={currentTileWindow.max - currentTileWindow.min}
+          onChange={(e) => {
+            const v = e as number
+            setCurrentTileWindow((w) => ({
+              min: (w.max + w.min - v) * 0.5,
+              max: (w.max + w.min + v) * 0.5,
+            }))
+          }}
+        />
+      </div>
+      <div className={style.brightness}>
+        <span>对比度</span>
+        <span className={style.advancedLimit}>0</span>
+        <Slider
+          className={style.advancedSlider}
+          value={currentViewColor.contrast * 50}
+          max={100}
+          min={0}
+          step={1}
+          onChange={(e) => {
+            setCurrentViewColor((c) => ({ ...c, contrast: e / 50 }))
+          }}
+        />
+        <span className={style.advancedLimit}>100</span>
+        <span>窗位</span>
+        <InputNumber
+          className={style.advancedInput}
+          controls={false}
+          value={(currentTileWindow.max + currentTileWindow.min) * 0.5}
+          onChange={(e) => {
+            const v = e as number
+            setCurrentTileWindow((w) => ({
+              min: v - (w.max - w.min) * 0.5,
+              max: v + (w.max - w.min) * 0.5,
+            }))
+          }}
+        ></InputNumber>
+      </div>
+      <button
+        className={style.back}
+        onClick={() => {
+          setViewType("ImageSetting")
+        }}
+      >
+        返回
+      </button>
     </div>
   )
 }

@@ -12,6 +12,10 @@ pub type RespSender = oneshot::Sender<CmdResp>;
 
 #[derive(Debug)]
 pub enum GrpcRequest {
+    TableReset {
+        is_block: bool,
+        resp_tx: RespSender,
+    },
     TableMove {
         position: f64,
         speed: f64,
@@ -19,6 +23,10 @@ pub enum GrpcRequest {
         resp_tx: RespSender,
     },
     TableStop {
+        resp_tx: RespSender,
+    },
+    ArmReset {
+        is_block: bool,
         resp_tx: RespSender,
     },
     ArmMove {

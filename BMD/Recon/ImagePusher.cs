@@ -63,7 +63,7 @@ public class ImagePusher
                                                                scanContext.ScanParam.RowScanPositions.First().YPos) + x) /
                                                      pixelSize);
                     var dataLength = actualX * targetY;
-                    var bmdBuf = new short[dataLength];
+                    var bmdBuf = new float[dataLength];
                     // copy from end or head depends on scan-type
                     var isDataFromHead = Enum.Parse<ScanType>(scanContext.ScanParam.ScanType) switch
                     {
@@ -75,9 +75,9 @@ public class ImagePusher
                         true => 0,
                         _ => actualX * actualY - dataLength
                     };
-                    Buffer.BlockCopy(img.BmdImage.ImageData, startOffset*2, bmdBuf, 0, dataLength * 2);
-                    var tsuBuf = new short[dataLength];
-                    Buffer.BlockCopy(img.CompositionImage.ImageData, startOffset*2, tsuBuf, 0, dataLength * 2);
+                    Buffer.BlockCopy(img.BmdImage.ImageData, startOffset * sizeof(float), bmdBuf, 0, dataLength * sizeof(float));
+                    var tsuBuf = new float[dataLength];
+                    Buffer.BlockCopy(img.CompositionImage.ImageData, startOffset * sizeof(float), tsuBuf, 0, dataLength * sizeof(float));
                     // update meta
                     var newBmdMeta = img.BmdImage.ImageMeta;
                     newBmdMeta.Shape.Z = targetY;
@@ -85,7 +85,7 @@ public class ImagePusher
                     var newTsuMeta = img.CompositionImage.ImageMeta;
                     newTsuMeta.Shape.Z = targetY;
                     newTsuMeta.Affine.M33 = pixelSize * targetY;
-                    img = img with { BmdImage = new ReconImage { ImageData = bmdBuf, ImageMeta = newBmdMeta }, CompositionImage = new ReconImage { ImageData = tsuBuf, ImageMeta = newTsuMeta }};
+                    img = img with { BmdImage = img.BmdImage with { ImageData = bmdBuf, ImageMeta = newBmdMeta }, CompositionImage = img.CompositionImage with { ImageData = tsuBuf, ImageMeta = newTsuMeta }};
                 }
                 
                 
@@ -136,7 +136,30 @@ public class ImagePusher
         try
         {
             await UploadBmdImage(image.BmdImage, localStorage);
+            await db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
+            {
+                Id = image.BmdImage.ImageMeta.Image.Id,
+                Min = image.BmdImage.ImageMinMax.Min,
+                Max = image.BmdImage.ImageMinMax.Max
+            }, v => new ImageSchema.ImageMinMax
+            {
+                Id = image.BmdImage.ImageMeta.Image.Id,
+                Min = image.BmdImage.ImageMinMax.Min,
+                Max = image.BmdImage.ImageMinMax.Max
+            });
+
             await UploadBmdImage(image.CompositionImage, localStorage);
+            await db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
+            {
+                Id = image.CompositionImage.ImageMeta.Image.Id,
+                Min = image.CompositionImage.ImageMinMax.Min,
+                Max = image.CompositionImage.ImageMinMax.Max
+            }, v => new ImageSchema.ImageMinMax
+            {
+                Id = image.CompositionImage.ImageMeta.Image.Id,
+                Min = image.CompositionImage.ImageMinMax.Min,
+                Max = image.CompositionImage.ImageMinMax.Max
+            });
 
             var doubleEnergyId = Guid.NewGuid();
             await UpdateDb(db, image.ScanId, doubleEnergyId, 
@@ -155,7 +178,7 @@ public class ImagePusher
         //todo: upsert image scale to database
         try
         {
-            var hs = MemoryMarshal.Cast<short, byte>(image.ImageData.AsSpan()).ToArray();
+            var hs = MemoryMarshal.Cast<float, byte>(image.ImageData.AsSpan()).ToArray();
             await storage.SubTodayDateDirectory().SubDirectory("image").Storage.Image.Save.SaveImageAsync(new(
                 imageMeta: image.ImageMeta,
                 imageBlobParameters: new(

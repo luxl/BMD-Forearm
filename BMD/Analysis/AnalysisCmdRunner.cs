@@ -474,7 +474,7 @@ public class AnalysisCmdRunner
         var path = Path.Join(dirPath, image.ImageMeta.Image.Id.ToString());
         if (File.Exists(path)) return path;
         await using var f = File.OpenWrite(path);
-        var x = new ReadOnlyMemory<short>(image.ImageData);
+        var x = new ReadOnlyMemory<float>(image.ImageData);
         await f.WriteAsync(x.AsBytes());
 
         return path;

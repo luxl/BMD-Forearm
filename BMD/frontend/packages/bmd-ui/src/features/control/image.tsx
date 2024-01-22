@@ -1,32 +1,50 @@
-import { Progress, Slider } from "antd"
-import { FC } from "react"
-import style from "@styles/features/control/acquisition.module.scss"
-import { CheckCircleFilled } from "@ant-design/icons"
-import csn from "classnames"
-import { AcquisitionStatusAtom } from "@atoms/control/forearm-qa-atom"
-import { useAtomValue } from "jotai"
+import {
+  CurrentMouseEmpowermentAtom,
+  MaskAtom,
+} from "@atoms/analysis/analysis-atom"
+import { doubleEnergyImageToImageState } from "@features/image/utils"
+import { Viewer } from "@features/image/viewer"
+import { ImageMask } from "@schema/analysis/analysis-roi-schema"
+import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
+import { useAtom, useSetAtom } from "jotai"
+import { FC, useEffect, useMemo } from "react"
 
-export const ImageView: FC<{}> = () => {
-  const acquisitionStatus = useAtomValue(AcquisitionStatusAtom)
-
+export const Image: FC<{
+  doubleEnergyImage: DoubleEnergyImage | undefined
+  imageMask: ImageMask
+  id: string
+}> = ({ doubleEnergyImage, imageMask, id }) => {
+  const [mask, setMask] = useAtom(MaskAtom)
+  const image = useMemo(() => {
+    console.log("16", doubleEnergyImage)
+    const r = doubleEnergyImage
+      ? doubleEnergyImageToImageState(doubleEnergyImage).bmd
+      : undefined
+    console.log(r)
+    return r
+  }, [doubleEnergyImage])
+  useEffect(() => {
+    setMask((m) => ({
+      ...m,
+      [id]: { ImageMask: imageMask, EditState: "init" },
+    }))
+  }, [imageMask])
+  const setMouseEmpowerment = useSetAtom(CurrentMouseEmpowermentAtom)
+  useEffect(() => {
+    setMouseEmpowerment("bone")
+  }, [])
   return (
-    <div className={style.imageView}>
-      <div
-        className={csn(
-          style.sliderBox,
-          acquisitionStatus === "gather" ? "" : "hidden",
-        )}
-      >
-        <Progress
-          className={style.process}
-          percent={50}
-          size={[520, 20]}
-          trailColor={"white"}
-        />
-        <div className={style.desc}>
-          {"图像采集中，请稍后..." || "采集完成"}
-        </div>
-      </div>
-    </div>
+    <Viewer
+      tileId={id}
+      image={image}
+      tileAffine={image?.meta.affine}
+      tileEnableOptions={{
+        showMask: true,
+        showRoi: true,
+        cornerInfo: true,
+        qa: true,
+      }}
+      refreshConcern={0}
+    ></Viewer>
   )
 }

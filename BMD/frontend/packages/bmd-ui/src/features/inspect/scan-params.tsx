@@ -76,6 +76,24 @@ export const ScanParams: FC<{}> = () => {
           O.fromNullable(s.scanMode),
           O.getWithDefault(O.toNullable(defaults)),
         )
+        match(s.scanType)
+          .with("SmallAnimal", () => {
+            match(s.scanMode?.name)
+              .with("Thin", () => {
+                s.scanLengthMm = 75.8
+                s.scanWidthMm = 25.0
+              })
+              .with("Normal", () => {
+                s.scanLengthMm = 101.1
+                s.scanWidthMm = 40.0
+              })
+              .with("Fat", () => {
+                s.scanLengthMm = 184.7
+                s.scanWidthMm = 65.3
+              })
+              .otherwise(() => "")
+          })
+          .otherwise(() => {})
         updateProtocolByScan({ ...s })
         return s
       }, F.ignore),
@@ -145,7 +163,9 @@ export const ScanParams: FC<{}> = () => {
               return match(v.name)
                 .with("Fat", () => "厚")
                 .with("Thin", () => "薄")
-                .otherwise(() => "标准")
+                .with("Normal", () => "标准")
+                .with("QuickView", () => "快速预览")
+                .otherwise(() => "未知模式")
             }),
           value: v.name || "Normal",
         })),
@@ -184,6 +204,24 @@ export const ScanParams: FC<{}> = () => {
                   )
                   if (scan) {
                     scan.scanMode = mode
+                    match(scan.scanType)
+                      .with("SmallAnimal", () => {
+                        match(scan.scanMode?.name)
+                          .with("Thin", () => {
+                            scan.scanLengthMm = 75.8
+                            scan.scanWidthMm = 25.0
+                          })
+                          .with("Normal", () => {
+                            scan.scanLengthMm = 101.1
+                            scan.scanWidthMm = 40.0
+                          })
+                          .with("Fat", () => {
+                            scan.scanLengthMm = 184.7
+                            scan.scanWidthMm = 65.3
+                          })
+                          .otherwise(() => "")
+                      })
+                      .otherwise(() => {})
                     updateProtocolByScan({ ...scan })
                   }
                 }}
@@ -201,19 +239,11 @@ export const ScanParams: FC<{}> = () => {
               <InputNumber
                 size="large"
                 max={195}
-                value={match(scan?.scanType)
-                  .with("SmallAnimal", () => {
-                    return match(scan?.scanMode?.name)
-                      .with("Thin", () => 75.8)
-                      .with("Normal", () => 101.1)
-                      .with("Fat", () => 184.7)
-                      .otherwise(() => 0)
-                  })
-                  .otherwise(() =>
-                    scan && scan.scanLengthMm
-                      ? parseFloat((scan.scanLengthMm / 10).toFixed(2))
-                      : 0,
-                  )}
+                value={
+                  scan && scan.scanLengthMm
+                    ? parseFloat((scan.scanLengthMm / 10).toFixed(2))
+                    : 0
+                }
                 disabled={!isLocating}
                 onChange={(e) => {
                   if (scan && e) {
@@ -230,19 +260,11 @@ export const ScanParams: FC<{}> = () => {
               <InputNumber
                 size="large"
                 max={65}
-                value={match(scan?.scanType)
-                  .with("SmallAnimal", () => {
-                    return match(scan?.scanMode?.name)
-                      .with("Thin", () => 25.0)
-                      .with("Normal", () => 40.0)
-                      .with("Fat", () => 65.3)
-                      .otherwise(() => 0)
-                  })
-                  .otherwise(() =>
-                    scan && scan.scanWidthMm
-                      ? parseFloat((scan.scanWidthMm / 10).toFixed(2))
-                      : 0,
-                  )}
+                value={
+                  scan && scan.scanWidthMm
+                    ? parseFloat((scan.scanWidthMm / 10).toFixed(2))
+                    : 0
+                }
                 disabled={!isLocating}
                 onChange={(e) => {
                   if (scan && e) {

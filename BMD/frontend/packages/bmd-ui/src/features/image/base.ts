@@ -40,6 +40,7 @@ export interface ImageMeta {
   pixelSize: vec3
   affine: mat4
   dataType: DataType
+  minMax: ImageWindow
 }
 export interface TileTransform {
   clipClient: mat4
@@ -63,6 +64,7 @@ export const initialMeta: ImageMeta = {
   pixelSize: vec3.create(),
   affine: mat4.create(),
   dataType: "<i2",
+  minMax: { min: 0, max: 300 },
 }
 
 export interface ImageState {
@@ -83,6 +85,8 @@ export interface TileEnableOptions {
   cornerInfo?: boolean
   cameraModify?: boolean
   composition?: boolean
+
+  qa?: boolean
 }
 
 export interface CommandHistoryState {

@@ -1,5 +1,10 @@
 import { makeApi, makeEndpoint, Zodios } from "@zodios/core"
 import { z } from "zod"
+import {
+  QaCalibrationResultSchema,
+  QaTrendDataSchema,
+  SingleTrendData,
+} from "@schema/control/qa-schema.ts"
 
 const startQAEndPoint = makeEndpoint({
   method: "post",
@@ -23,8 +28,30 @@ const saveQAEndPoint = makeEndpoint({
     {
       name: "QualityAssurance",
       type: "Body",
-      schema: z.any()
-    }],
+      schema: z.any(),
+    },
+  ],
+  response: z.any(),
+})
+
+const getLatestQaResult = makeEndpoint({
+  method: "get",
+  alias: "getLatestQaResult",
+  path: "/api/QA/latest",
+  response: SingleTrendData,
+})
+
+const getQaTrendData = makeEndpoint({
+  method: "get",
+  alias: "getQaTrendData",
+  path: "/api/QA/trends",
+  response: QaTrendDataSchema,
+})
+
+const prepareQaTable = makeEndpoint({
+  method: "post",
+  alias: "prepareTable",
+  path: "/api/QA/prepare-table",
   response: z.any(),
 })
 
@@ -32,6 +59,9 @@ const qaApi = makeApi([
   startQAEndPoint,
   stopQAEndPoint,
   saveQAEndPoint,
+  getLatestQaResult,
+  getQaTrendData,
+  prepareQaTable,
 ])
 
 export const qaApiClient = new Zodios(qaApi)

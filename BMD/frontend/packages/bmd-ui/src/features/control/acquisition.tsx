@@ -3,7 +3,6 @@ import csn from "classnames"
 import style from "@styles/features/control/acquisition.module.scss"
 import { Button, Modal } from "antd"
 import { Monitor } from "./monitor"
-import { ImageView } from "./image"
 import {
   AcquisitionStatusAtom,
   QaStatusAtom,
@@ -40,7 +39,7 @@ export const Acquisition: FC<{}> = ({}) => {
       <div className="flex">
         <div className={style.imageBox}>
           <div className={style.image}>
-            {acquisitionStatus === "monitor" ? <Monitor /> : <ImageView />}
+            {acquisitionStatus === "monitor" ? <Monitor /> : <>图像</>}
           </div>
           <div className={csn(style.descList, "flex a-center")}>
             <div className={style.desc}>当前点：X-273, Y-548</div>

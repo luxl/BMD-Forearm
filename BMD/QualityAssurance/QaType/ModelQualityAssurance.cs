@@ -1,13 +1,18 @@
 using System.Reactive.Linq;
+using BMD.Analysis;
+using BMD.Recon;
+using DataModel;
+using HQLCache;
+using LinqToDB;
+using Newtonsoft.Json;
 
 namespace BMD.QualityAssurance.QaType;
 
 public record ModelResult
 {
-    public double Bmd { get; init; }
-    public double Bmc { get; init; }
-    public double Area { get; init; }
-    public bool Edge { get; init; }
+    public required CalibrationResult Result { get; init; }
+    public required BmdAndCompositionImage DoubleEnergyImage { get; init; }
+    public required ImageMask ImageMask { get; init; }
 }
 
 public record ModelQaProgress : IQaProgress
@@ -19,9 +24,11 @@ public record ModelQaProgress : IQaProgress
     public int BmcProgress { get; init; }
     public int AreaProgress { get; init; }
     public int EdgeProgress { get; init; }
+    public ModelResult? ModelResult { get; init; }
 }
 
-public class ModelQualityAssurance : IQaOperation
+public class ModelQualityAssurance(IServiceScopeFactory serviceScopeFactory, LRUCache<Guid, BmdAndCompositionImage> imageCache, 
+    LRUCache<Guid, ImageMask> maskCache) : IQaOperation
 {
     private readonly CancellationTokenSource _tokenSource = new();
 
@@ -39,9 +46,10 @@ public class ModelQualityAssurance : IQaOperation
                 AreaProgress = 0,
                 EdgeProgress = 0,
             });
-        var calc = Observable.FromAsync(CalcModel)
+        var calc = Observable.FromAsync(async () => await CalcModel(qaId))
             .Select(v =>
             {
+                Console.WriteLine($"get QA model result: {v.Result}, {v.DoubleEnergyImage.BmdImage.ImageMinMax}");
                 return new ModelQaProgress
                 {
                     QaId = qaId,
@@ -49,10 +57,11 @@ public class ModelQualityAssurance : IQaOperation
                     BmdProgress = 100,
                     BmcProgress = 100,
                     AreaProgress = 100,
-                    EdgeProgress = 100
+                    EdgeProgress = 100,
+                    ModelResult = v
                 };
             }).PublishLast().RefCount();
-        return timer.TakeUntil(calc).Concat(calc);
+        return timer.TakeUntil(calc).Concat(calc).Publish().RefCount();
     }
 
     public async Task StopQa(Guid qaId)
@@ -60,15 +69,18 @@ public class ModelQualityAssurance : IQaOperation
         await _tokenSource.CancelAsync();
     }
 
-    private async Task<ModelResult> CalcModel()
+    private async Task<ModelResult> CalcModel(Guid qaId)
     {
-        await Task.Delay(TimeSpan.FromMilliseconds(5000), _tokenSource.Token);
+        await using var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+        var result = await db.QualityAssurance.Results.Where(v => v.Id == qaId).Select(v => v.Result_).SingleAsync();
+        var r = JsonConvert.DeserializeObject<CalibrationResult>(result);
+        
+        await Task.Delay(TimeSpan.FromMilliseconds(2000), _tokenSource.Token);
         return new ModelResult
         {
-            Bmd = 5,
-            Bmc = 5,
-            Area = 5,
-            Edge = true
+            Result = r!,
+            DoubleEnergyImage = imageCache.Get(qaId).Value,
+            ImageMask = maskCache.Get(qaId).Value
         };
     }
 }

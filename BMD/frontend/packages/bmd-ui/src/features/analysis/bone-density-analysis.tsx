@@ -1,6 +1,6 @@
 import {
   CurrentAnalysisScanIdAtom,
-  ResultAtom,
+  AnalysisResultAtom,
   selectedRowDataAtom,
 } from "@atoms/analysis/analysis-atom"
 import { BMDAnalysisChartsBox } from "@features/echarts/bmd-analysis-charts"
@@ -170,7 +170,7 @@ export const toAysDataType = (
 
 // 骨密度分析
 export const BoneDensityAnalysis: FC<{}> = () => {
-  const result = useAtomValue(ResultAtom)
+  const result = useAtomValue(AnalysisResultAtom)
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
   const [data, setData] = useState<BMDAnalysisDataType[]>([])
   const [row, setRow] = useAtom(selectedRowDataAtom)
@@ -271,7 +271,6 @@ export const BoneDensityAnalysis: FC<{}> = () => {
         "orthostatic-spine-result",
         "left-femur-result",
         "right-femur-result",
-        "biFemur-result",
         "full-body-result",
         "lateral-spine-result",
         "forearm-result",

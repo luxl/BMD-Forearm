@@ -40,7 +40,7 @@ export const currentTileWindowAtom = atom(
   (get) => {
     const id = get(CurrentAnalysisScanIdAtom)
     const windows = get(ViewImageWindowAtom)
-    const r = (windows[id] ? windows[id] : { min: 0, max: 300 }) as ImageWindow
+    const r = (windows[id] ? windows[id] : { min: 0, max: 2 }) as ImageWindow
     return r
   },
   (get, set, f: (w: ImageWindow) => ImageWindow) => {
@@ -90,7 +90,7 @@ export const RoiAtom = atom<
 export const MaskAtom = atom<
   Record<string, { ImageMask: ImageMask; EditState: ValueState }>
 >({})
-export const ResultAtom = atom<Record<string, AnalysisResult>>({})
+export const AnalysisResultAtom = atom<Record<string, AnalysisResult>>({})
 export const IgnoredSpinesAtom = atom<CheckboxValueType[]>([])
 
 // scan roi-result
@@ -219,3 +219,7 @@ export const resetAnalysisAtom = atom(null, (get, set) => {
 // 随访影像中的选中Id
 export const HistorySelectedStudyScanIdAtom = atom("")
 export const showBoneEdgeAtom = atom(true)
+
+// 记住当前男女，年龄
+export const CurrentAgeAtom = atom(0)
+export const CurrentSexAtom = atom<"Male" | "Female" | "Other">("Male")
