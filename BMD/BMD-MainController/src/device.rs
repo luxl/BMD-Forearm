@@ -98,4 +98,12 @@ pub enum GrpcRequest {
     DetectorReset {
         resp_tx: RespSender,
     },
+    KeypadLock {
+        lock: bool,
+        resp_tx: RespSender
+    },
+    LaserPower {
+        on: bool,
+        resp_tx: RespSender
+    }
 }

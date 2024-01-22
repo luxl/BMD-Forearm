@@ -33,6 +33,7 @@ mod scan_arm_controller;
 pub mod scan_controller;
 pub mod scan_table_controller;
 pub mod tube_controller;
+mod keypad_controller;
 
 pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::error::Error>> {
     let mut server = Server::builder();

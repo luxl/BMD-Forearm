@@ -35,6 +35,7 @@ public class FullBodyDeviceControl : BackgroundService
     private  Scanning.ScanningClient _scanningClient;
     private  Tube.TubeClient _tubeClient;
     private  Status.StatusClient _statusClient;
+    private Keypad.KeypadClient _keypadClient;
     private GrpcChannel _channel;
 
     private readonly Subject<RawImageData> _imageDataSub = new();
@@ -60,6 +61,7 @@ public class FullBodyDeviceControl : BackgroundService
         _scanningClient = new Scanning.ScanningClient(_channel);
         _tubeClient = new Tube.TubeClient(_channel);
         _statusClient = new Status.StatusClient(_channel);
+        _keypadClient = new Keypad.KeypadClient(_channel);
         ImageDataObservable = InitImageDataObservable();
         RowScanFinishedObservable = InitRowScanFinished();
         ScanResultObservable = InitScanResult();
@@ -188,6 +190,7 @@ public class FullBodyDeviceControl : BackgroundService
                 _scanningClient = new Scanning.ScanningClient(_channel);
                 _tubeClient = new Tube.TubeClient(_channel);
                 _statusClient = new Status.StatusClient(_channel);
+                _keypadClient = new Keypad.KeypadClient(_channel);
             });
 
         await policy.ExecuteAsync(async cancellationToken =>
@@ -246,6 +249,22 @@ public class FullBodyDeviceControl : BackgroundService
         {
             throw new Exception($"Cmd response not ok, detail: {resp.Desc}");
         }
+    }
+
+    public async Task<CmdResp> SetKeypadLock(bool lockKeypad)
+    {
+        return await _keypadClient.ControlKeypadLockAsync(new LockKeypad
+        {
+            Lock = lockKeypad
+        });
+    }
+
+    public async Task<CmdResp> SetLaserPower(bool isOn)
+    {
+        return await _keypadClient.ControlLaserAsync(new LaserControl
+        {
+            IsOn = isOn
+        });
     }
 
     public async Task<CmdResp> MoveScanTable(float position)

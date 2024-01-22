@@ -47,6 +47,7 @@ public class FullBodyQaService: IQaService
 
     public async Task StartQa(Guid qaId)
     {
+        await _deviceControl.SetLaserPower(true);
         _startQaEvents.OnNext(qaId);
     }
 

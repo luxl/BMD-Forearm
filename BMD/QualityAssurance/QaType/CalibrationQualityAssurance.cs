@@ -84,6 +84,8 @@ public record TissuePercent
     public double Muscle { get; init; }
     [JsonPropertyName("Tissue")]
     public double Tissue { get; init; }
+    [JsonPropertyName("Normal")]
+    public double Normal { get; init; }
 }
 
 public record CalibrationResult

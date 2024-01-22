@@ -164,6 +164,32 @@ impl ScanScheduler {
 
         while let Some(grpc_req) = self.grpc_req_rx.recv().await {
             match grpc_req {
+                GrpcRequest::KeypadLock { lock, resp_tx } => {
+                    log::info!("get keypad-lock-unlock request");
+                    let r = self.upper_cmd_tx.set_keypad_lock_unlock(lock).await;
+                    match r {
+                        Ok(_) => {
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("set keypad lock-unlock failed");
+                            resp_tx.send(e.into()).unwrap();
+                        }
+                    }
+                }
+                GrpcRequest::LaserPower { on, resp_tx } => {
+                    log::info!("get laser-power request");
+                    let r = self.upper_cmd_tx.set_laser_power(on).await;
+                    match r {
+                        Ok(_) => {
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("set laser-power failed");
+                            resp_tx.send(e.into()).unwrap();
+                        }
+                    }
+                }
                 GrpcRequest::TableReset { is_block, resp_tx } => {
                     log::info!("get reset Y motor request");
                     if is_block {

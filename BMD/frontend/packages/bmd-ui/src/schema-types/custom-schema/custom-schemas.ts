@@ -14,3 +14,4 @@ export const luxonDate = z
     { message: "failed parse data to luxon datetime" },
   )
   .transform((v: any) => DateTime.fromISO(v as string))
+  .pipe(z.custom<DateTime>())

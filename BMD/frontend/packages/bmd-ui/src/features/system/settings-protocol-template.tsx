@@ -299,6 +299,7 @@ const AddOrEditTemplate: FC<{
       reportTemplate: record.reportTemplate,
     }
     await systemApiClient
+      // @ts-ignore
       .putSettingTemplate(protocolTemplateItem)
       .then(() => {
         message.success("修改成功")
@@ -565,6 +566,7 @@ const AddReport: FC<{
     data.reportTemplate = JSON.stringify(newReportTemplate)
     data.createdAt = DateTime.now()
     const addTemplate = async () => {
+      // @ts-ignore
       return await systemApiClient.postSettingTemplate(data)
     }
     addTemplate()
