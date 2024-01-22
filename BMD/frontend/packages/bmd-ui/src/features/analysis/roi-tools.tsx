@@ -604,10 +604,7 @@ export const RoiTools: FC<{
         <div className={showMask ? style.mask : "hidden"}></div>
         <div className={csn(style.top, "flex a-center")}>
           {viewType === "AdvancedSetting" ? (
-            <AdvancedSetting
-              setViewType={setViewType}
-              setMouseEmpowerment={setMouseEmpowerment}
-            />
+            <AdvancedSetting setViewType={setViewType} />
           ) : (
             <ImageSetting
               mouseEmpowerment={mouseEmpowerment}
