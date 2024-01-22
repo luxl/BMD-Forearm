@@ -102,10 +102,11 @@ export const TrendChart: FC<{
       {
         type: "scatter",
         animation: false,
-        symbolSize: 6,
+        symbolSize: 8,
         itemStyle: {
-          opacity: 0.8,
-          color: "green",
+          borderWidth: 1,
+          borderColor: "#000",
+          color: "white",
         },
         data: pipe(
           trendData,
