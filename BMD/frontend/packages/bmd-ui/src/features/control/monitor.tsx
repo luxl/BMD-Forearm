@@ -17,7 +17,7 @@ type VideoData = {
 
 export const Monitor: FC<{}> = () => {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const webm9MimeCodec = 'video/webm; codecs="vp9, opus"'
+  const webm9MimeCodec = 'video/webp; codecs="vp8, vp8l"'
   const [mediaSource] = useState(new MediaSource())
   const [connection, setConnection] = useState<null | HubConnection>(null)
   const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)

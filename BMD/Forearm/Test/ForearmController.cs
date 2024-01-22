@@ -13,7 +13,7 @@ namespace BMD.Forearm.Test;
 
 public class ForearmController : ControllerBase
 {
-    public readonly CameraService testCamera;
+    public readonly OkCameraService testCamera;
     public readonly TubePortControl testDetectorPort;
 
     public readonly DetectorService testDetector;
@@ -22,6 +22,34 @@ public class ForearmController : ControllerBase
         testCamera = new(pushVideo);
         testDetectorPort = new TubePortControl(config);
         testDetector = new(pushVideo, testDetectorPort);
+    }
+
+    [HttpPost("tube/open")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
+    public void OpenTube()
+    {
+        testDetectorPort.OpenPort();
+    }
+
+    [HttpPost("tube/start")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
+    public void OpenTube([FromBody] TubePayload payload)
+    {
+        testDetectorPort.Start(payload);
+    }
+
+    [HttpPost("tube/stop")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
+    public void StopTube()
+    {
+        testDetectorPort.Stop();
+    }
+
+    [HttpPost("tube/close")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(void))]
+    public void CloseTube()
+    {
+        testDetectorPort.ClosePort();
     }
 
     [HttpPost("camera/open")]

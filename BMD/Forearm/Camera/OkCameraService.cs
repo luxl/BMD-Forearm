@@ -8,7 +8,7 @@ namespace BMD.Forearm.Camera
 {
 
     // change index
-    public class CameraService(IPushVideo videoPusher) : ICamera
+    public class OkCameraService(IPushVideo videoPusher) : ICamera
     {
         private readonly OkApi okApi = new();
         private readonly int boardIndex = 1;
