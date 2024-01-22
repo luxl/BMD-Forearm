@@ -35,6 +35,7 @@ public class FullBodyDeviceControl : BackgroundService
     private  Scanning.ScanningClient _scanningClient;
     private  Tube.TubeClient _tubeClient;
     private  Status.StatusClient _statusClient;
+    private GrpcChannel _channel;
 
     private readonly Subject<RawImageData> _imageDataSub = new();
     private readonly Subject<RowScanFinished> _rowScanDoneSub = new();
@@ -53,12 +54,12 @@ public class FullBodyDeviceControl : BackgroundService
     {
         _logger = logger;
         _configuration = configuration;
-        var channel = GetChannelFromAddress();
-        _scanArmClient = new ScanArm.ScanArmClient(channel);
-        _scanTableClient = new ScanTable.ScanTableClient(channel);
-        _scanningClient = new Scanning.ScanningClient(channel);
-        _tubeClient = new Tube.TubeClient(channel);
-        _statusClient = new Status.StatusClient(channel);
+        _channel = GetChannelFromAddress();
+        _scanArmClient = new ScanArm.ScanArmClient(_channel);
+        _scanTableClient = new ScanTable.ScanTableClient(_channel);
+        _scanningClient = new Scanning.ScanningClient(_channel);
+        _tubeClient = new Tube.TubeClient(_channel);
+        _statusClient = new Status.StatusClient(_channel);
         ImageDataObservable = InitImageDataObservable();
         RowScanFinishedObservable = InitRowScanFinished();
         ScanResultObservable = InitScanResult();
@@ -72,9 +73,6 @@ public class FullBodyDeviceControl : BackgroundService
         {
             throw new ArgumentException("BMD Grpc address can not be null.");
         }
-
-        var logFactory = LoggerFactory.Create(x =>
-            x.AddConsole().AddFilter(l => l >= LogLevel.Error));
 
         var grpcUri = new Uri(addr);
         var defaultMethodConfig = new MethodConfig
@@ -179,15 +177,17 @@ public class FullBodyDeviceControl : BackgroundService
     private async Task ListenDeviceStatus(CancellationToken token)
     {
         var policy = Policy.Handle<Exception>()
-            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3),  async (exception, timespan) =>
             {
+                await _channel.ShutdownAsync();
+                _channel.Dispose();
                 _logger.LogError("Disconnected from device status stream: {ExceptionMessage}. Reconnecting...", exception.Message);
-                var channel = GetChannelFromAddress();
-                _scanArmClient = new ScanArm.ScanArmClient(channel);
-                _scanTableClient = new ScanTable.ScanTableClient(channel);
-                _scanningClient = new Scanning.ScanningClient(channel);
-                _tubeClient = new Tube.TubeClient(channel);
-                _statusClient = new Status.StatusClient(channel);
+                _channel = GetChannelFromAddress();
+                _scanArmClient = new ScanArm.ScanArmClient(_channel);
+                _scanTableClient = new ScanTable.ScanTableClient(_channel);
+                _scanningClient = new Scanning.ScanningClient(_channel);
+                _tubeClient = new Tube.TubeClient(_channel);
+                _statusClient = new Status.StatusClient(_channel);
             });
 
         await policy.ExecuteAsync(async cancellationToken =>
@@ -263,6 +263,11 @@ public class FullBodyDeviceControl : BackgroundService
         return await _scanTableClient.StopMoveScanTableAsync(new StopMoveScanTableReq());
     }
 
+    public async Task<CmdResp> ResetScanTable()
+    {
+        return await _scanTableClient.ResetScanTableAndWaitAsync(new Empty());
+    }
+
     public async Task<CmdResp> MoveScanArm(float position)
     {
         return await _scanArmClient.MoveScanArmAsync(new MoveScanArmReq { Position = position });
@@ -276,6 +281,11 @@ public class FullBodyDeviceControl : BackgroundService
     public async Task<CmdResp> StopMoveScanArm()
     {
         return await _scanArmClient.StopMoveScanArmAsync(new StopMoveScanTableReq());
+    }
+
+    public async Task<CmdResp> ResetScanArm()
+    {
+        return await _scanArmClient.ResetScanArmAndWaitAsync(new Empty());
     }
 
     public async Task<CmdResp> StartScan(StartScanReq req)

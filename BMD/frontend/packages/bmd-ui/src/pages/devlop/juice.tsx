@@ -23,7 +23,7 @@ import { getInfoCollection } from "@features/image/corner-info/utils"
 import { LayeredCanvas } from "@features/image/layered-canvas"
 import { useDrawable, useWebGL2RenderingContext } from "@features/image/rx-hook"
 import { MPRImage } from "@features/image/shader-concern/mpr-image"
-import { TileComponent, int16ToData3D } from "@features/image/tile"
+import { TileComponent } from "@features/image/tile"
 import {
   doubleEnergyImageToImageState,
   parseImageOrder,
@@ -178,7 +178,7 @@ const texture = (
         //   new Int16Array(image[1]),
         //   vec2.fromValues(image[0].shape[o[0]!], image[0].shape[o[1]!])
         // )
-        int16ToData3D(
+        texture$.int16ToData3D(
           gl,
           new Int16Array(buffer),
           vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),
@@ -319,7 +319,7 @@ const Tile: FC<{
   }, [gl, image])
 
   const Imagewindow = useMemo(() => {
-    const currentTileWindow = { min: 0, max: 300 }
+    const currentTileWindow = { min: 0, max: 9 }
     return currentTileWindow
   }, [])
 
@@ -369,15 +369,15 @@ const Tile: FC<{
         return
       }
       const drawable = MPRI2
-      drawable.draw(
-        t,
-        camera,
-        imageTexture.meta,
-        Imagewindow,
-        imageTexture.texture,
-        colorMap,
-        tAffine,
-      )
+      // drawable.draw(
+      //   t,
+      //   camera,
+      //   imageTexture.meta,
+      //   Imagewindow,
+      //   imageTexture.texture,
+      //   colorMap,
+      //   tAffine,
+      // )
     }
     const t = DrawTargetTile.fromId(gl, tileId)
     if (!t) {

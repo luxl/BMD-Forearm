@@ -114,6 +114,7 @@ pub const COMMAND_ARR: &[CmdId] = &[
     POWER_TUBE,
     POWER_MOTOR,
     POWER_LASER,
+    KEY_LOCK_UNLOCK,
 ];
 
 pub const MOTOR_EVENT: &[CmdId] = &[MOTOR_EVENT_TARGET_REACHED];
@@ -346,6 +347,14 @@ pub trait KeypadRawInstructions {
 
 #[async_trait]
 pub trait AdvancedMotorOperations {
+    async fn reset_x_motor_and_wait(
+        &self,
+        event: broadcast::Sender<HwResp>,
+    ) -> Result<(), RpConnError>;
+    async fn reset_y_motor_and_wait(
+        &self,
+        event: broadcast::Sender<HwResp>,
+    ) -> Result<(), RpConnError>;
     async fn move_x_motor_and_wait(
         &self,
         pos: f64,

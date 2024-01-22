@@ -271,10 +271,16 @@ export const StepLine: FC<{
   return (
     <>
       <div
-        className={csn(
-          stepList.length === 0 ? "hidden" : style.main,
-          "step-box",
-        )}
+        ref={divRef}
+        className={stepList.length === 0 ? "hidden" : style.main}
+        style={
+          isAnalysisPage
+            ? {
+                overflowY: "scroll",
+                height: "12rem",
+              }
+            : {}
+        }
       >
         {stepList.map((v, i) => {
           return (

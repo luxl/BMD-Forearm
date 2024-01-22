@@ -133,7 +133,7 @@ public class ReconExecutor(
 
         throw new TimeoutException($"File {path} is in use");
     }
-    
+
     public async Task<BmdAndCompositionImage> DoRecon(IEnumerable<RawImageData> rowData, Guid reconId,
         ScanContext scanContext)
     {
@@ -145,7 +145,7 @@ public class ReconExecutor(
         }
         var rawDataPath = Path.Join(path, $"{reconId}.parquet");
         await WaitUntilFileIsReleased(rawDataPath);
-        
+
         var isAppend = File.Exists(rawDataPath);
         await using (var stream = File.Open(rawDataPath, FileMode.OpenOrCreate))
         {
@@ -213,7 +213,7 @@ public class ReconExecutor(
         await _writeConfig(config, configPath);
 
         var args = $"{configPath}";
-        var processPath = Path.Join(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location),"recon",RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmdRecon.exe" : "bmdRecon") ;
+        var processPath = Path.Join(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "recon", RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmdRecon.exe" : "bmdRecon");
         return await _startAndWaitProcessExit(workDir, processPath, args);
     }
 
@@ -221,11 +221,11 @@ public class ReconExecutor(
     {
         var scanType = Enum.Parse<ScanType>(scanContext.ScanParam.ScanType);
         return Scan.Utils.IsHeadToFootScan(scanType) switch
-        {   
+        {
             true => new OriginPoint
             {
-                X = scanContext.ScanParam.RowScanPositions.Last().XEndPos < scanContext.ScanParam.RowScanPositions.Last().XStartPos ? 
-                    scanContext.ScanParam.RowScanPositions.Last().XEndPos: scanContext.ScanParam.RowScanPositions.Last().XStartPos,
+                X = scanContext.ScanParam.RowScanPositions.Last().XEndPos < scanContext.ScanParam.RowScanPositions.Last().XStartPos ?
+                    scanContext.ScanParam.RowScanPositions.Last().XEndPos : scanContext.ScanParam.RowScanPositions.Last().XStartPos,
                 Y = scanContext.ScanParam.RowScanPositions.Last().YPos
             },
             _ => new OriginPoint
@@ -325,9 +325,34 @@ public class ReconExecutor(
         };
     }
 
+    private ImageMinMax FindMinMax(float[] image)
+    {
+        double min = image[0];
+        double max = image[0];
+        foreach (var v in image)
+        {
+            if (v < min)
+            {
+                min = v;
+            }
+
+            if (v > max)
+            {
+                max = v;
+            }
+        }
+
+        return new ImageMinMax
+        {
+            Min = min,
+            Max = max
+        };
+    }
+
     private async Task<ReconImage> _readReconImage(string imgPath, ReconResultMeta resultMeta, Guid imgId, ScanContext scanContext, bool isBmdImg)
     {
         var imageData = await _readResultBin(imgPath);
+        var minMax = FindMinMax(imageData);
 
         // generate IStorage.Image.ImageMeta
         var meta = new IStorage.Image.ImageMeta(new ImageSchema.Image
@@ -353,21 +378,25 @@ public class ReconExecutor(
         {
             ScanType.LeftForearm => VerticalFlipImage(new ReconImage
             {
+                ImageMinMax = minMax,
                 ImageMeta = meta,
                 ImageData = imageData,
             }),
             ScanType.RightForearm => HorizonFlipImage(new ReconImage
             {
+                ImageMinMax = minMax,
                 ImageMeta = meta,
                 ImageData = imageData,
             }),
-            ScanType.RightHand=> new ReconImage
+            ScanType.RightHand => new ReconImage
             {
+                ImageMinMax = minMax,
                 ImageMeta = meta,
                 ImageData = imageData,
             },
             _ => VerticalFlipImage(HorizonFlipImage(new ReconImage
             {
+                ImageMinMax = minMax,
                 ImageMeta = meta,
                 ImageData = imageData,
             }))
@@ -379,18 +408,18 @@ public class ReconExecutor(
         var originData = originImage.ImageData;
         var rowNum = originImage.ImageMeta.Shape.Z;
         var colNum = originImage.ImageMeta.Shape.X;
-        
-        var flipped = new ushort[rowNum, colNum];
-        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(short));
 
-        for (int i = 0; i < rowNum/2; i++)
+        var flipped = new float[rowNum, colNum];
+        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(float));
+
+        for (int i = 0; i < rowNum / 2; i++)
         {
             for (int j = 0; j < colNum; j++)
             {
                 (flipped[i, j], flipped[rowNum - 1 - i, j]) = (flipped[rowNum - 1 - i, j], flipped[i, j]);
             }
         }
-        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(short));
+        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(float));
         return originImage;
     }
 
@@ -399,26 +428,26 @@ public class ReconExecutor(
         var originData = originImage.ImageData;
         var rowNum = originImage.ImageMeta.Shape.Z;
         var colNum = originImage.ImageMeta.Shape.X;
-        
-        var flipped = new ushort[rowNum, colNum];
-        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(short));
 
-        for (int i = 0; i <  colNum/2; i++)
+        var flipped = new float[rowNum, colNum];
+        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(float));
+
+        for (int i = 0; i < colNum / 2; i++)
         {
             for (int j = 0; j < rowNum; j++)
             {
                 (flipped[j, i], flipped[j, colNum - 1 - i]) = (flipped[j, colNum - 1 - i], flipped[j, i]);
             }
         }
-        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(short));
+        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(float));
         return originImage;
     }
-    
+
     private int GetScanDirection(string scanType)
     {
         return scanType switch
-        {   
-            "FullBody" or "SmallAnimal" or "LeftForearm" or "LeftHand"  => 1,
+        {
+            "FullBody" or "SmallAnimal" or "LeftForearm" or "LeftHand" => 1,
             _ => -1,
         };
     }
@@ -457,14 +486,14 @@ public class ReconExecutor(
         return affine;
     }
 
-    private async Task<short[]> _readResultBin(string binPath)
+    private async Task<float[]> _readResultBin(string binPath)
     {
         await using var stream = File.OpenRead(binPath);
         using var outStream = new MemoryStream();
         await stream.CopyToAsync(outStream);
         outStream.Position = 0;
         var x = new ReadOnlyMemory<byte>(outStream.ToArray());
-        return MemoryMarshal.Cast<byte, short>(x.Span).ToArray();
+        return MemoryMarshal.Cast<byte, float>(x.Span).ToArray();
     }
 
     private async Task<T> _readJson<T>(string resultPath)

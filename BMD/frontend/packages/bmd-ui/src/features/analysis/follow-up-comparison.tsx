@@ -10,7 +10,7 @@ import {
   CurrentAnalysisScanTypeAtom,
   CurrentProtocolDetailAtom,
   FollowUpComparisonDataAtom,
-  ResultAtom,
+  AnalysisResultAtom,
   ScanAnalysisResultAtom,
 } from "@atoms/analysis/analysis-atom"
 import { D, O, pipe, A } from "@mobily/ts-belt"
@@ -61,7 +61,7 @@ export type ChartsDataType = {
 export const FollowUpComparison: FC<{
   patientId: string
 }> = ({ patientId }) => {
-  const result = useAtomValue(ResultAtom)
+  const result = useAtomValue(AnalysisResultAtom)
   const [scanAnalysisResult, setScanAnalysisResult] = useAtom(
     ScanAnalysisResultAtom,
   )

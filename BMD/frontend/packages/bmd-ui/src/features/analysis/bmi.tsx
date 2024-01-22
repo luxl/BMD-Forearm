@@ -27,7 +27,7 @@ export const BMI: FC<{ arm: number }> = ({ arm }) => {
   return (
     <div className={style.bmi}>
       <div className={style.title}>世界卫生组织BMI分类</div>
-      <div className={style.desc}> BMI={arm}（kg/cm²）</div>
+      <div className={style.desc}> BMI={arm}（kg/m²）</div>
       <div className={style.group}>
         <div
           className={style.arm}

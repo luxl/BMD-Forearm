@@ -264,7 +264,7 @@ public class AnalysisController : ControllerBase
                 var maskImage = new ImageSchema.Image
                 {
                     Id = saveReq.ImageMask.MaskId,
-                    DataType = imageMeta.image.DataType
+                    DataType = "<i2"
                 };
                 var xAffine = imageMeta.affine;
                 var maskAffine = xAffine with { Id = saveReq.ImageMask.MaskId };
@@ -330,6 +330,7 @@ public class AnalysisController : ControllerBase
                     )
                 ), new CancellationToken());
 
+                // connect bmd image to its mask image, every bmd image can only have one mask image
                 await _db.Image.ImageMasks.InsertOrUpdateAsync(() => new ImageSchema.ImageMask
                 {
                     MaskId = saveReq.ImageMask.MaskId,

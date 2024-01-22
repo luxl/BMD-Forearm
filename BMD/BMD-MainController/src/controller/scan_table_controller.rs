@@ -80,4 +80,20 @@ impl ScanTable for ScanTableController {
 
         Ok(Response::new(r))
     }
+
+    async fn reset_scan_table_and_wait(
+        &self,
+        request: Request<()>,
+    ) -> Result<Response<CmdResp>, Status> {
+        let (resp_tx, resp_rx) = tokio::sync::oneshot::channel();
+        self.tx
+            .send(GrpcRequest::TableReset {
+                is_block: true,
+                resp_tx,
+            })
+            .await
+            .unwrap();
+        let r = resp_rx.await.unwrap();
+        Ok(Response::new(r))
+    }
 }

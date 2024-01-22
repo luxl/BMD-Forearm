@@ -35,6 +35,7 @@ public record LateralSpineAysResult : IAnalysisResult
     public Guid AnalysisId { get; init; }
     public BmdTChartResult? BmdTChartResult { get; init; }
     public LateralSpineBoneDensity BoneDensity { get; init; }
+    public Infor Infor { get; init; }
 }
 
 public record LateralSpineRoi : IImageRoi

@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { luxonDate } from "@schema/custom-schema"
 
 export const QaTypeSchema = z.enum([
   "Base",
@@ -47,6 +48,29 @@ export const XRaySchema = z
 
 export type XRayProcess = z.infer<typeof XRaySchema>
 
+const CalcResult = z.object({
+  BMD: z.number(), // 骨密度
+  BMC: z.number(), // 骨矿含量
+  Area: z.number(), // 面积
+})
+
+export const QaCalibrationResultSchema = z.object({
+  Type: z.string(),
+  ID: z.string(),
+  BoneDensity: z.object({
+    High: CalcResult,
+    Median: CalcResult,
+    Low: CalcResult,
+  }),
+  TissuePercentage: z.object({
+    Fat: z.number(),
+    Muscle: z.number(),
+    Tissue: z.number(),
+  }),
+})
+
+export type QaCalibrationResult = z.infer<typeof QaCalibrationResultSchema>
+
 export const CalibrationSchema = z
   .object({
     Kind: QaTypeSchema.extract(["Calibration"]),
@@ -57,10 +81,17 @@ export const CalibrationSchema = z
     TsuProgress: z.number(), // 组织
     TsuFatProgress: z.number(), // 组织脂肪比
     TrendProgress: z.number(), // 趋势分析
+    CalibrationResult: QaCalibrationResultSchema.optional().nullable(),
   })
   .extend(_BaseResult.shape)
 
 export type CalibrationProcess = z.infer<typeof CalibrationSchema>
+
+export const QaModelResultSchema = z.object({
+  Result: QaCalibrationResultSchema,
+  DoubleEnergyImage: z.any(),
+  ImageMask: z.any(),
+})
 
 export const ModelSchema = z
   .object({
@@ -69,6 +100,7 @@ export const ModelSchema = z
     BmcProgress: z.number(), //骨矿含量
     AreaProgress: z.number(), //面积
     EdgeProgress: z.number(), //边缘检测
+    ModelResult: QaModelResultSchema.nullable().optional(),
   })
   .extend(_BaseResult.shape)
 
@@ -136,3 +168,16 @@ export const QaStateSchema = z.discriminatedUnion("State", [
 ])
 
 export type QaState = z.infer<typeof QaStateSchema>
+
+export const SingleTrendData = z.object({
+  qaResult: QaCalibrationResultSchema,
+  qaDate: luxonDate,
+})
+
+export type SingleTrendDataResult = z.infer<typeof SingleTrendData>
+
+export const QaTrendDataSchema = z.object({
+  trend: z.array(SingleTrendData),
+})
+
+export type QaTrendDataArray = z.infer<typeof QaTrendDataSchema>

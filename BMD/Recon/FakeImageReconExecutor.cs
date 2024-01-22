@@ -25,34 +25,34 @@ public class FakeImageReconExecutor : IReconExecutor
     private readonly EmbeddedFileProvider _embeddedFile;
     private readonly Dictionary<string, SliceInfo> _sliceInfos;
     private readonly ILogger<FakeImageReconExecutor> _logger;
-    private readonly ((int, int), short[]) _leftFemurData;
-    private readonly ((int, int), short[]) _leftFemurTsiData;
-    private readonly ((int, int), short[]) _rightFemurData;
-    private readonly ((int, int), short[]) _rightFemurTsiData;
-    private readonly ((int, int), short[]) _spinData;
-    private readonly ((int, int), short[]) _spinTsiData;
-    private readonly ((int, int), short[]) _fullbodyData;
-    private readonly ((int, int), short[]) _fullbodyTsiData;
-    private readonly ((int, int), short[]) _leftForearmData;
-    private readonly ((int, int), short[]) _leftForearmTsiData;
-    private readonly ((int, int), short[]) _rightForearmData;
-    private readonly ((int, int), short[]) _rightForearmTsiData;
-    private readonly ((int, int), short[]) _leftHandData;
-    private readonly ((int, int), short[]) _leftHandTsiData;    
-    private readonly ((int, int), short[]) _rightHandData;
-    private readonly ((int, int), short[]) _rightHandTsiData;
-    private readonly ((int, int), short[]) _lateralSpineData;
-    private readonly ((int, int), short[]) _lateralSpineTsiData;
-    private readonly ((int, int), short[]) _orthopedicKneeData;
-    private readonly ((int, int), short[]) _orthopedicKneeTsiData;
-    private readonly ((int, int), short[]) _leftOrthopedicHipData;
-    private readonly ((int, int), short[]) _leftOrthopedicHipTsiData;
-    private readonly ((int, int), short[]) _rightOrthopedicHipData;
-    private readonly ((int, int), short[]) _rightOrthopedicHipTsiData;
-    private readonly ((int, int), short[]) _kidData;
-    private readonly ((int, int), short[]) _kidTsiData;
-    private readonly ((int, int), short[]) _animalData;
-    private readonly ((int, int), short[]) _animalTsiData;
+    private readonly ((int, int), float[]) _leftFemurData;
+    private readonly ((int, int), float[]) _leftFemurTsiData;
+    private readonly ((int, int), float[]) _rightFemurData;
+    private readonly ((int, int), float[]) _rightFemurTsiData;
+    private readonly ((int, int), float[]) _spinData;
+    private readonly ((int, int), float[]) _spinTsiData;
+    private readonly ((int, int), float[]) _fullbodyData;
+    private readonly ((int, int), float[]) _fullbodyTsiData;
+    private readonly ((int, int), float[]) _leftForearmData;
+    private readonly ((int, int), float[]) _leftForearmTsiData;
+    private readonly ((int, int), float[]) _rightForearmData;
+    private readonly ((int, int), float[]) _rightForearmTsiData;
+    private readonly ((int, int), float[]) _leftHandData;
+    private readonly ((int, int), float[]) _leftHandTsiData;    
+    private readonly ((int, int), float[]) _rightHandData;
+    private readonly ((int, int), float[]) _rightHandTsiData;
+    private readonly ((int, int), float[]) _lateralSpineData;
+    private readonly ((int, int), float[]) _lateralSpineTsiData;
+    private readonly ((int, int), float[]) _orthopedicKneeData;
+    private readonly ((int, int), float[]) _orthopedicKneeTsiData;
+    private readonly ((int, int), float[]) _leftOrthopedicHipData;
+    private readonly ((int, int), float[]) _leftOrthopedicHipTsiData;
+    private readonly ((int, int), float[]) _rightOrthopedicHipData;
+    private readonly ((int, int), float[]) _rightOrthopedicHipTsiData;
+    private readonly ((int, int), float[]) _kidData;
+    private readonly ((int, int), float[]) _kidTsiData;
+    private readonly ((int, int), float[]) _animalData;
+    private readonly ((int, int), float[]) _animalTsiData;
     private int _index = 1;
 
     public FakeImageReconExecutor(IServiceProvider serviceProvider, ILogger<FakeImageReconExecutor> logger, IRawDataSaver dataSaver)
@@ -242,15 +242,20 @@ public class FakeImageReconExecutor : IReconExecutor
             pre.ImageMeta.Scale
         );
 
-        var newData = new short[pre.ImageData.Length + curr.ImageData.Length];
-        Buffer.BlockCopy(pre.ImageData, 0, newData, 0, pre.ImageData.Length * sizeof(short));
-        Buffer.BlockCopy(curr.ImageData, 0, newData, pre.ImageData.Length * sizeof(short), curr.ImageData.Length * sizeof(short));
+        var newData = new float[pre.ImageData.Length + curr.ImageData.Length];
+        Buffer.BlockCopy(pre.ImageData, 0, newData, 0, pre.ImageData.Length * sizeof(float));
+        Buffer.BlockCopy(curr.ImageData, 0, newData, pre.ImageData.Length * sizeof(float), curr.ImageData.Length * sizeof(float));
         //
         // pre.ImageData.CopyTo(newData, 0);
         // curr.ImageData.CopyTo(newData, pre.ImageData.Length);
 
         return new ReconImage
         {
+            ImageMinMax = new ImageMinMax
+            {
+                Min = 0,
+                Max = 300
+            },
             ImageMeta = newMeta,
             ImageData = newData
         };
@@ -278,7 +283,7 @@ public class FakeImageReconExecutor : IReconExecutor
         };
     }
 
-    private ReconImage GetReconImageFromData2(((int, int), short[]) templateData, int total, int current,
+    private ReconImage GetReconImageFromData2(((int, int), float[]) templateData, int total, int current,
         ScanContext scanContext)
     {
         var ((rowCount, colCount), grayImage) = templateData;
@@ -286,7 +291,7 @@ public class FakeImageReconExecutor : IReconExecutor
         var lineCount = rowCount / actualTotal;
         var begin = current * lineCount * colCount;
         var length = lineCount * colCount;
-        short[] actualData = (new ReadOnlySpan<short>(grayImage)).Slice(0, begin + length).ToArray();
+        float[] actualData = (new ReadOnlySpan<float>(grayImage)).Slice(0, begin + length).ToArray();
         // if (GetScanDirection(scanContext.ScanParam.ScanType) < 0)
         // {
         //     actualData = new short[begin + length];
@@ -306,7 +311,7 @@ public class FakeImageReconExecutor : IReconExecutor
         //     actualData = (new ReadOnlySpan<short>(grayImage)).Slice(0, begin + length).ToArray();
         // }
         // var actualData = (new ReadOnlySpan<short>(grayImage)).Slice(0, begin + length).ToArray();
-        var finalData = new short[grayImage.Length];
+        var finalData = new float[grayImage.Length];
         _logger.LogInformation("actual data length: {}", actualData.Length);
         actualData.CopyTo(finalData, 0);
         
@@ -317,7 +322,7 @@ public class FakeImageReconExecutor : IReconExecutor
             new ImageSchema.Image
             {
                 Id = imageId,
-                DataType = DataModel.Types.Image.DataType.SmallEndianInt16.GetEnumDisplayName()
+                DataType = "<f4"
             },
             affine,
             shape,
@@ -326,6 +331,11 @@ public class FakeImageReconExecutor : IReconExecutor
         var imageData = finalData;
         return new ReconImage
         {
+            ImageMinMax = new ImageMinMax
+            {
+                Min = 0,
+                Max = 300
+            },
             ImageMeta = meta,
             ImageData = imageData,
         };
@@ -365,7 +375,7 @@ public class FakeImageReconExecutor : IReconExecutor
         return originImage;
     }
 
-    private ReconImage GetReconImageFromData(((int, int), short[]) templateData, int total, int current, ScanContext scanContext)
+    private ReconImage GetReconImageFromData(((int, int), float[]) templateData, int total, int current, ScanContext scanContext)
     {
         var ((rowCount, colCount), grayImage) = templateData;
         Console.WriteLine($"row: {rowCount}, col: {colCount}");
@@ -373,7 +383,7 @@ public class FakeImageReconExecutor : IReconExecutor
         var lineCount = rowCount / actualTotal;
         var begin = current * lineCount * colCount;
         var length = lineCount * colCount;
-        var actualData = (new ReadOnlySpan<short>(grayImage)).Slice(begin, length).ToArray();
+        var actualData = (new ReadOnlySpan<float>(grayImage)).Slice(begin, length).ToArray();
 
 
         var imageId = Guid.NewGuid();
@@ -392,17 +402,22 @@ public class FakeImageReconExecutor : IReconExecutor
         var imageData = actualData;
         var reconImage = new ReconImage
         {
+            ImageMinMax = new ImageMinMax
+            {
+                Min = 0,
+                Max = 300
+            },
             ImageMeta = meta,
             ImageData = imageData
         };
         return reconImage;
     }
 
-    private ((int, int), short[]) GetImage(string path)
+    private ((int, int), float[]) GetImage(string path)
     {
         var stream = _embeddedFile.GetFileInfo(path).CreateReadStream();
         var png = Png.Open(stream);
-        var luminImage = new short[png.Width * png.Height];
+        var luminImage = new float[png.Width * png.Height];
         for (int h = 0; h < png.Height; h++)
         {
             for (int w = 0; w < png.Width; w++)
