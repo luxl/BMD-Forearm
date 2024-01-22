@@ -73,6 +73,7 @@ public class XRayQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl, I
     public async Task StopQa(Guid qaId)
     {
         Console.WriteLine("x-ray QA stop...");
+        await fullBodyDeviceControl.SetLaserPower(false);
     }
 
     private async Task CheckTube()

@@ -61,8 +61,7 @@ where
             if let Some(vv) = v {
                 log::info!("event: {:?}", vv);
                 let r = tx.send(vv).await;
-                if r.is_err() {
-                    log::error!("send event failed: {:?}", r);
+                if let Err(e) = r {
                     return;
                 }
             }

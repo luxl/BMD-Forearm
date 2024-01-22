@@ -1,4 +1,5 @@
 use crate::controller::bmd_control::detector_server::DetectorServer;
+use crate::controller::bmd_control::keypad_server::KeypadServer;
 use crate::controller::bmd_control::scan_arm_server::ScanArmServer;
 use crate::controller::bmd_control::scan_table_server::ScanTableServer;
 use crate::controller::bmd_control::scanning_server::ScanningServer;
@@ -6,6 +7,7 @@ use crate::controller::bmd_control::status_server::StatusServer;
 use crate::controller::bmd_control::tube_server::TubeServer;
 use crate::controller::detector_controller::DetectorController;
 use crate::controller::device_status_controller::DeviceStatusController;
+use crate::controller::keypad_controller::KeypadController;
 use crate::controller::scan_arm_controller::ScanArmController;
 use crate::controller::scan_controller::ScanController;
 use crate::controller::scan_table_controller::ScanTableController;
@@ -29,11 +31,11 @@ pub mod bmd_control {
 
 pub mod detector_controller;
 mod device_status_controller;
+mod keypad_controller;
 mod scan_arm_controller;
 pub mod scan_controller;
 pub mod scan_table_controller;
 pub mod tube_controller;
-mod keypad_controller;
 
 pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::error::Error>> {
     let mut server = Server::builder();
@@ -146,7 +148,8 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
         let arm_controller = ScanArmController::new(grpc_tx.clone());
         let table_controller = ScanTableController::new(grpc_tx.clone());
         let detector_controller = DetectorController::new(grpc_tx.clone());
-        let tube_controller = TubeController::new(grpc_tx);
+        let tube_controller = TubeController::new(grpc_tx.clone());
+        let keypad_controller = KeypadController::new(grpc_tx);
         let status_controller = DeviceStatusController::new(status_grpc_tx, status_tx);
 
         let mut server = Server::builder();
@@ -182,6 +185,7 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
             .add_service(ScanTableServer::new(table_controller))
             .add_service(TubeServer::new(tube_controller))
             .add_service(DetectorServer::new(detector_controller))
+            .add_service(KeypadServer::new(keypad_controller))
             .serve(addr)
             .await?;
     }

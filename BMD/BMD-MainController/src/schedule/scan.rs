@@ -843,7 +843,7 @@ impl ScanScheduler {
                 // won't finished earlier than scan, need to calculate the sum-time
                 let pre_set_sum_time_ms = req.detector_sum_time as f64; // pre set 5ms sum time
                 let total_time_ms = width / speed * 1000.0;
-                let mut ideal_count = (total_time_ms / pre_set_sum_time_ms).ceil() as u32 + 100;
+                let mut ideal_count = (total_time_ms / pre_set_sum_time_ms).ceil() as u32 + 200;
                 if ideal_count > 30000 {
                     ideal_count = 30000;
                     log::warn!("acquire count {} is more than 2000", ideal_count);

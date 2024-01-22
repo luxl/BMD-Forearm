@@ -102,6 +102,7 @@ public class MachineryQualityAssurance(FullBodyDeviceControl fullBodyDeviceContr
     public async Task StopQa(Guid qaId)
     {
         Console.WriteLine("machinery QA stop...");
+        await fullBodyDeviceControl.SetLaserPower(false);
     }
 
     private async Task XRayStop()

@@ -175,12 +175,16 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
     {
         Console.WriteLine("user cancel QA at calibration step, will stop scan...");
         await _tokenSource.CancelAsync();
+        await fullBodyDeviceControl.SetLaserPower(false);
         await scanControlService.StopCurrentScan(_scanId);
         Console.WriteLine("calibration QA canceled");
     }
 
     private async Task<(CalibrationResult, ImageMask)> Calibration(Guid qaId)
     {
+        // turn off laser
+        await fullBodyDeviceControl.SetLaserPower(false);
+        
         // start a scan and do recon
         const double length = 100;
         const double width = 160;
