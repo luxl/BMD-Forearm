@@ -166,13 +166,15 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
                 };
             }).PublishLast().RefCount();
 
-        return timer.TakeUntil(cali).Concat(cali);
+        return timer.TakeUntil(cali).Concat(cali).Publish().RefCount();
     }
 
     public async Task StopQa(Guid qaId)
     {
+        Console.WriteLine("user cancel QA at calibration step, will stop scan...");
         await _tokenSource.CancelAsync();
         await scanControlService.StopCurrentScan(_scanId);
+        Console.WriteLine("calibration QA canceled");
     }
 
     private async Task<(CalibrationResult, ImageMask)> Calibration(Guid qaId)
