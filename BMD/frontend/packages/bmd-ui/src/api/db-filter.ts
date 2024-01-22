@@ -1,4 +1,4 @@
-import z from "zod"
+import z, { ZodTypeDef } from "zod"
 
 export const dBFilterSchema = z.object({
   Pname: z.string(),
@@ -223,8 +223,8 @@ type Filter$<T> = {
   Done: (page?: DBPage) => DBFilter$
 }
 
-const filterOp = <A>(
-  t: z.ZodType<A> | z.Effect<z.ZodType<A>>,
+const filterOp = <A,B extends ZodTypeDef ,C>(
+  t: z.ZodType<A,B,C>,
 ): z.ZodType<Exclude<A, null | undefined>> => {
   if (isZodEmptyAble(t)) {
     return t.unwrap()
@@ -234,7 +234,7 @@ const filterOp = <A>(
 }
 
 export const filter$ =
-  <A>(ti: z.ZodType<A> | z.Effect<z.ZodType<A>>) =>
+  <A,B extends ZodTypeDef ,C>(ti: z.ZodType<A,B,C>) =>
   (last: DBFilter$): Filter$<A> => {
     const t = filterOp(ti)
     return {
@@ -244,7 +244,7 @@ export const filter$ =
           whereMaker$(last.Pname),
         ).done
         const newWhere = last.Where ? [...last.Where, thisWhere] : [thisWhere]
-        return filter$<A>(t)({
+        return filter$<A,B,C>(t as z.ZodType<A,B,C>)({
           ...last,
           Where: newWhere,
         })
@@ -257,7 +257,7 @@ export const filter$ =
           Value: val,
         }
         const newFuzzy = last.Fuzzy ? [...last.Fuzzy, thisFuzzy] : [thisFuzzy]
-        return filter$<A>(t)({
+        return filter$<A,B,C>(t as z.ZodType<A,B,C>)({
           ...last,
           Fuzzy: newFuzzy,
         })
@@ -268,7 +268,7 @@ export const filter$ =
         const newOrder: string[] = last.OrderBy
           ? [...last.OrderBy, `${last.Pname} => ${thisOrder}`]
           : [`${last.Pname} => ${thisOrder}`]
-        return filter$<A>(t)({
+        return filter$<A,B,C>(t as z.ZodType<A,B,C>)({
           ...last,
           OrderBy: newOrder,
         })
@@ -278,15 +278,15 @@ export const filter$ =
         const newOrder = last.OrderBy
           ? [...last.OrderBy, `${last.Pname} => ${thisOrder} desc`]
           : [`${last.Pname} => ${thisOrder} desc`]
-        return filter$<A>(t)({
+        return filter$<A,B,C>(t as z.ZodType<A,B,C>)({
           ...last,
           OrderBy: newOrder,
         })
       },
       IfNotEmpty: (b, f) => {
-        const self = filter$<A>(t)(last)
+        const self = filter$<A,B,C>(t as z.ZodType<A,B,C>)(last)
         if (b) {
-          return filter$<A>(t)(f(b, self).Done(undefined))
+          return filter$<A,B,C>(t as z.ZodType<A,B,C>)(f(b, self).Done(undefined))
         } else {
           return self
         }
@@ -301,7 +301,7 @@ export const filter$ =
     }
   }
 
-export const filter = <A>(
-  t: z.ZodType<A> | z.Effect<z.ZodType<A>>,
+export const filter = <A, B extends ZodTypeDef, C>(
+  t: z.ZodType<A,B,C> ,
   pname?: string,
-) => filter$<A>(t)({ Pname: pname ? pname : "v" })
+) => filter$<A,B,C>(t)({ Pname: pname ? pname : "v" })
