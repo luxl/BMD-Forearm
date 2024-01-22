@@ -112,7 +112,9 @@ export const PatientRecords: FC<{}> = () => {
       return await qaApiClient.getLatestQaResult()
     }
     getQa()
-      .then((data) => setExecuteQaDate(data.qaDate))
+      .then((data) => {
+        setExecuteQaDate(data.qaDate)
+      })
       .catch((err) => console.log(err))
   }, [])
 
@@ -412,6 +414,7 @@ export const PatientRecords: FC<{}> = () => {
   )
 
   const onInspect = (url: string) => {
+    const path = url + "/create-patient/" + selectedPatientIds?.patient_id
     if (activationStatus.state !== "Activated")
       return Modal.confirm({
         title:
@@ -428,10 +431,7 @@ export const PatientRecords: FC<{}> = () => {
           }
         },
       })
-    if (
-      !executeQaDate ||
-      DateTime.now().diff(executeQaDate, "day").valueOf() > 0
-    )
+    if (!executeQaDate || DateTime.now().diff(executeQaDate, "day").days > 1)
       return Modal.confirm({
         width: 560,
         footer: null,
@@ -458,8 +458,6 @@ export const PatientRecords: FC<{}> = () => {
                 type="primary"
                 onClick={() => {
                   Modal.destroyAll()
-                  const path =
-                    url + "/create-patient/" + selectedPatientIds?.patient_id
                   setLocation(path)
                 }}
               >
@@ -469,7 +467,6 @@ export const PatientRecords: FC<{}> = () => {
           </div>
         ),
       })
-    const path = url + "/create-patient/" + selectedPatientIds?.patient_id
     setLocation(path)
   }
 
