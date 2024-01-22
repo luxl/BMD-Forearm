@@ -21,9 +21,9 @@
       .theme {
         font-weight: 600;
       }
-      .dateLine {
-        height: 26.4rem;
-        overflow-y: auto;
+      .step {
+        // height: 12.5rem;
+        // overflow-y: auto;
       }
     }
     .imageList {
@@ -72,6 +72,9 @@
         left: 1rem;
         top: 33px;
         height: 89%;
+      }
+      .step-icon {
+        top: 1.5px;
       }
     }
     .step {

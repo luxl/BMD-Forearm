@@ -22,6 +22,7 @@ export class MPRImage {
     texture: WebGLTexture,
     colormap: WebGLTexture,
     tileAffine: mat4,
+    colors: { contrast: number; brightness: number; opacity: number },
   ) => void = () => {}
   unsubscribe: () => void = () => {}
 
@@ -142,6 +143,11 @@ export class MPRImage {
 
     const stepLengthUniform = gl.getUniformLocation(program, "stepLength")
     const dataTypeUniform = gl.getUniformLocation(program, "dataType")
+
+    const opacityUniform = gl.getUniformLocation(program, "opacity")
+    const contrasUniform = gl.getUniformLocation(program, "contrast")
+    const brightnessUniform = gl.getUniformLocation(program, "brightness")
+
     const t1 = gl.createTexture()
     const t2 = gl.createTexture()
 
@@ -160,6 +166,11 @@ export class MPRImage {
       texture: WebGLTexture,
       colormap: WebGLTexture,
       tileAffine: mat4,
+      colors: { contrast: number; brightness: number; opacity: number } = {
+        contrast: 1,
+        brightness: 1,
+        opacity: 1,
+      },
     ) => {
       tile.asDrawTarget()
       const clip2World = camera.clipWorld(tile)
@@ -184,6 +195,10 @@ export class MPRImage {
       const dataType: number = 0
 
       gl.uniform1f(dataTypeUniform, dataType)
+
+      gl.uniform1f(opacityUniform, colors.opacity)
+      gl.uniform1f(contrasUniform, colors.contrast)
+      gl.uniform1f(brightnessUniform, colors.brightness)
 
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_2D, colormap)

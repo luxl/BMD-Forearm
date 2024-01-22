@@ -650,8 +650,11 @@ export const Analysis: FC<{
             <div className={style.theme}>影像列表</div>
             <div className={csn(style.step, "step")}>
               <StepLine
+                // forearm false
+                isAnalysisPage={false}
                 stepList={stepList as ScanStepItem[]}
                 isShowStatus={false}
+                currentScanId={currentScanId}
                 onSelect={(id) => setCurrentScanId(id)}
                 onSelectType={(type) =>
                   setCurrentScanType(type as ProtocolType)

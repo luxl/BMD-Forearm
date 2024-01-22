@@ -18,8 +18,8 @@
         font-weight: 600;
       }
       .dateLine {
-        height: 26.4rem;
-        overflow-y: auto;
+        // height: 26.4rem;
+        // overflow-y: scroll;
       }
     }
     .params {
@@ -53,62 +53,9 @@
     }
   }
   :global {
-    .scanQueue {
-      flex: 1;
-      padding: 0 !important;
-      .dateLine {
-        height: auto !important;
-        border-bottom: 1px solid #e7e7e7;
-        border-bottom: none;
-        & > div {
-          height: 100%;
-        }
-      }
-      .step {
-        overflow: hidden;
-        padding-left: 0;
-        &::after {
-          left: 1rem;
-          top: 3.5rem;
-          height: 89%;
-        }
-        .step-item {
-          height: 100%;
-          padding-left: 3rem;
-          cursor: default;
-          padding-bottom: 0;
-          &.active {
-            background: $lightMain;
-            &:hover {
-              background: $lightMain;
-            }
-          }
-          &::before {
-            width: 1.6rem;
-            height: 1.6rem;
-            top: 1.8rem;
-          }
-          &:hover {
-            background: transparent;
-          }
-        }
-        .step-icon {
-          top: 9.5px;
-          svg {
-            width: 1.6rem;
-            height: 1.6rem;
-          }
-        }
-        .children {
-          .item {
-            height: 3.15rem;
-            align-items: start;
-            margin-bottom: 0;
-            svg {
-              margin-top: 5px;
-            }
-          }
-        }
+    .step {
+      .step-icon {
+        top: 8.5px !important;
       }
       .step-item {
         &::before {

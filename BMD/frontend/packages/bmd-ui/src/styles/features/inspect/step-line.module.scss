@@ -4,14 +4,6 @@
   font-size: 1.6rem;
   color: rgba(0, 0, 0, 0.9);
   padding-left: 1.6rem;
-  &::after {
-    position: absolute;
-    content: "";
-    left: 2.6rem;
-    top: 9px;
-    height: 96%;
-    border-left: 1px dashed rgba(0, 0, 0, 0.9);
-  }
   .item {
     position: relative;
     padding: 0 1.6rem 0 2.6rem;
@@ -19,8 +11,21 @@
     cursor: pointer;
     transition: all 0.2s linear;
     background: transparent;
+    &::after {
+      position: absolute;
+      content: "";
+      left: 1rem;
+      top: 9px;
+      height: 96%;
+      border-left: 1px dashed rgba(0, 0, 0, 0.9);
+    }
     &.active {
       background: $lightMain;
+      .title {
+        svg {
+          fill: $main;
+        }
+      }
     }
     &:last-child {
       padding-bottom: 0;
@@ -42,7 +47,7 @@
     .icon {
       position: absolute;
       left: 2.8px;
-      top: 1.5px;
+      top: 8.5px;
       z-index: 1;
     }
     .title {

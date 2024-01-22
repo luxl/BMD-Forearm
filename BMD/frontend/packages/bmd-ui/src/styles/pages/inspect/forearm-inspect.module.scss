@@ -1,0 +1,146 @@
+@import "../../global/colors.scss";
+.main {
+  height: calc(100vh - 9.6rem);
+  color: rgba(0, 0, 0, 0.9);
+  background: #f3f3f3;
+  font-size: 1.6rem;
+  .left {
+    width: 28rem;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-right: 1px solid #e7e7e7;
+    padding: 1.4rem 1.6rem 0;
+    .scan {
+      margin-top: 1rem;
+      padding: 0.8rem;
+      .theme {
+        font-weight: 600;
+      }
+      .dateLine {
+        // height: 26.4rem;
+        // overflow-y: scroll;
+      }
+    }
+    .params {
+    }
+  }
+  .content {
+    flex: 1;
+    padding: 1.6rem;
+    .top {
+      width: 100%;
+      height: calc(100% - 17.6rem);
+      margin-bottom: 1.6rem;
+      .auxiliary,
+      .followUp {
+        width: 50%;
+        background: #ffffff;
+        border-radius: 6px;
+      }
+      .auxiliary {
+        margin-right: 1.6rem;
+        height: 100%;
+        & > div {
+          height: 100%;
+        }
+      }
+    }
+    .control {
+      background: white;
+      height: 16rem;
+      border-radius: 6px;
+    }
+  }
+  :global {
+    .scanQueue {
+      flex: 1;
+      padding: 0 !important;
+      .dateLine {
+        height: auto !important;
+        border-bottom: 1px solid #e7e7e7;
+        border-bottom: none;
+        & > div {
+          height: 100%;
+        }
+      }
+      .step {
+        overflow: hidden;
+        padding-left: 0;
+        &::after {
+          left: 1rem;
+          top: 3.5rem;
+          height: 89%;
+        }
+        .step-item {
+          height: 100%;
+          padding-left: 3rem;
+          cursor: default;
+          padding-bottom: 0;
+          &.active {
+            background: $lightMain;
+            &:hover {
+              background: $lightMain;
+            }
+          }
+          &::before {
+            width: 1.6rem;
+            height: 1.6rem;
+            top: 1.8rem;
+          }
+        }
+        .step-icon {
+          top: 9.5px;
+          svg {
+            width: 1.6rem;
+            height: 1.6rem;
+          }
+        }
+        .children {
+          .item {
+            height: 3.15rem;
+            align-items: start;
+            margin-bottom: 0;
+            svg {
+              margin-top: 5px;
+            }
+          }
+        }
+      }
+      .step-item {
+        &::before {
+          top: 14px;
+        }
+      }
+    }
+  }
+}
+.modal {
+  :global {
+    .ant-modal-content {
+      padding: 4rem 3.2rem;
+    }
+  }
+  .modalBox {
+    .icon {
+      svg {
+        width: 6.4rem;
+        height: 6.4rem;
+        color: $error;
+      }
+    }
+    .title {
+      font-size: 2rem;
+      font-weight: 600;
+      margin: 2.4rem 0 1.6rem;
+    }
+    .desc {
+      font-size: 1.6rem;
+    }
+    .btn {
+      width: 8rem;
+      height: 4rem;
+      font-size: 1.6rem;
+    }
+  }
+}
