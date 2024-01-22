@@ -1,7 +1,7 @@
 import { atom } from "jotai/vanilla"
 import { HubConnectionBuilder } from "@microsoft/signalr"
 import { MessagePackHubProtocol } from "@microsoft/signalr-protocol-msgpack"
-import { ZodSchema } from "zod"
+import { ZodSchema, ZodTypeDef } from "zod"
 import { useAtomValue } from "jotai/react"
 import { useEffect, useState } from "react"
 import {
@@ -34,7 +34,10 @@ const EventConnAtom = atom((get) => {
   return conn
 })
 
-export function useServerEventsR<T>(subject: string, schema: ZodSchema<T>) {
+export function useServerEventsR<T, B extends ZodTypeDef, A>(
+  subject: string,
+  schema: ZodSchema<T, B, A>,
+) {
   const conn = useAtomValue(EventConnAtom)
   const [event, setEvent] = useState<Observable<T>>(EMPTY)
 
