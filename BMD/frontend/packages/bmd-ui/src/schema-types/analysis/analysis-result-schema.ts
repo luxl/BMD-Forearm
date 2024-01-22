@@ -473,6 +473,22 @@ export const FullBodyAHA = z.object({
   WB: FullBodyAHAValue,
 })
 
+export const FullBodyAhaKeysSchema = z.enum(["LeftUpLimb", "LeftLeg",
+  "LeftTrunk",
+  "LeftWB",
+  "RightUpLimb",
+  "RightLeg",
+  "RightTrunk",
+  "RightWB",
+  "Limb",
+  "Leg",
+  "Trunk",
+  "Android",
+  "Gynoid",
+  "WB",
+])
+export type FullBodyAHAKeysMap = z.infer<typeof FullBodyAhaKeysSchema>
+
 export const Infor = z.object({
   AvgTissueThickness: z.number().or(z.nan()),
   TissuePerFat: z.number().or(z.nan()),
@@ -746,6 +762,8 @@ export const FullBodyResultSchema = z
     Infor: FullBodyInfor,
   })
   .extend(_BaseResult.shape)
+
+export type FullBodyResult = z.infer<typeof FullBodyResultSchema>
 
 export const ForearmResultSchema = z
   .object({

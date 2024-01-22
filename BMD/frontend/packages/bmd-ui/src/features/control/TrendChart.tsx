@@ -90,6 +90,7 @@ export const TrendChart: FC<{
       ),
     },
     yAxis: {
+      name: "g/cm²",
       axisTick: { show: false },
       axisLabel: { show: false },
       splitLine: { show: false },
@@ -179,7 +180,7 @@ export const TrendChart: FC<{
               {
                 yAxis: 0,
                 itemStyle: {
-                  color: "#9b861f",
+                  color: "#83A58D",
                   opacity: 0.8,
                 },
               },
@@ -191,7 +192,7 @@ export const TrendChart: FC<{
               {
                 yAxis: low.base - low.idealDelta,
                 itemStyle: {
-                  color: "#d1ccbc",
+                  color: "#C5D8C8",
                   opacity: 0.8,
                 },
               },
@@ -210,7 +211,7 @@ export const TrendChart: FC<{
                 },
                 yAxis: low.base + low.idealDelta,
                 itemStyle: {
-                  color: "#9b861f",
+                  color: "#83A58D",
                   opacity: 0.8,
                 },
               },
@@ -223,7 +224,7 @@ export const TrendChart: FC<{
               {
                 yAxis: middle.base - middle.scaleDelta - middle.maxDelta,
                 itemStyle: {
-                  color: "#9b861f",
+                  color: "#83A58D",
                   opacity: 0.8,
                 },
               },
@@ -235,7 +236,7 @@ export const TrendChart: FC<{
               {
                 yAxis: middle.base - middle.scaleDelta - middle.idealDelta,
                 itemStyle: {
-                  color: "#d1ccbc",
+                  color: "#C5D8C8",
                   opacity: 0.8,
                 },
               },
@@ -254,7 +255,7 @@ export const TrendChart: FC<{
                 },
                 yAxis: middle.base - middle.scaleDelta + middle.idealDelta,
                 itemStyle: {
-                  color: "#9b861f",
+                  color: "#83A58D",
                   opacity: 0.8,
                 },
               },
@@ -267,7 +268,7 @@ export const TrendChart: FC<{
               {
                 yAxis: high.base - high.scaleDelta * 2 - high.maxDelta,
                 itemStyle: {
-                  color: "#9b861f",
+                  color: "#83A58D",
                   opacity: 0.8,
                 },
               },
@@ -279,7 +280,7 @@ export const TrendChart: FC<{
               {
                 yAxis: high.base - high.scaleDelta * 2 - high.idealDelta,
                 itemStyle: {
-                  color: "#d1ccbc",
+                  color: "#C5D8C8",
                   opacity: 0.8,
                 },
               },
@@ -291,7 +292,7 @@ export const TrendChart: FC<{
               {
                 yAxis: high.base - high.scaleDelta * 2 + high.idealDelta,
                 itemStyle: {
-                  color: "#9b861f",
+                  color: "#83A58D",
                   opacity: 0.8,
                 },
               },
