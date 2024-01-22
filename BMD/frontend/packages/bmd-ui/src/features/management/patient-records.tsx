@@ -17,6 +17,7 @@ import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import {
   ActivationStatusAtom,
   IsAdminAtom,
+  ExecuteQaDateAtom,
 } from "@atoms/maintenance/maintenance-atom"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
@@ -40,6 +41,8 @@ import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
 import { useLocation } from "wouter"
+import { QuestionCircleOutlined } from "@ant-design/icons"
+import { qaApiClient } from "@api/qa-api"
 
 type DataType = StudyItem & {
   key: string
@@ -61,6 +64,7 @@ export const PatientRecords: FC<{}> = () => {
   const activationStatus = useAtomValue(ActivationStatusAtom)
   const isAdmin = useAtomValue(IsAdminAtom)
   const [loading, setLoading] = useState(false)
+  const [executeQaDate, setExecuteQaDate] = useAtom(ExecuteQaDateAtom)
 
   const getStudyList = async (page = 1, size = 10) => {
     if (selectedPatientIds && selectedPatientIds.patient_id) {
@@ -102,6 +106,15 @@ export const PatientRecords: FC<{}> = () => {
         console.log(err.message)
       })
   }, [selectedPatientIds?.patient_id, refresh])
+
+  useEffect(() => {
+    const getQa = async () => {
+      return await qaApiClient.getLatestQaResult()
+    }
+    getQa()
+      .then((data) => setExecuteQaDate(data.qaDate))
+      .catch((err) => console.log(err))
+  }, [])
 
   const setRowClassName = (record: DataType) => {
     return selectedPatientIds?.study_id === record.id ? "selectedRow" : ""
@@ -398,6 +411,95 @@ export const PatientRecords: FC<{}> = () => {
     [selectedPatientIds],
   )
 
+  const onInspect = (url: string) => {
+    if (activationStatus.state !== "Activated")
+      return Modal.confirm({
+        title:
+          "骨密度仪" +
+          (ActivationStateEnumMap[activationStatus.state] || "未激活"),
+        content: isAdmin ? "是否去激活软件？" : "请联系售后工程师",
+        centered: true,
+        okText: "确认",
+        cancelText: "取消",
+        onCancel: () => {},
+        onOk: () => {
+          if (isAdmin) {
+            setLocation("/maintenance/software")
+          }
+        },
+      })
+    if (
+      !executeQaDate ||
+      DateTime.now().diff(executeQaDate, "day").valueOf() > 0
+    )
+      return Modal.confirm({
+        width: 560,
+        footer: null,
+        className: style.qaBox,
+        centered: true,
+        icon: <></>,
+        content: (
+          <div className={csn(style.qa, "flex a-center j-center column")}>
+            <QuestionCircleOutlined className={style.icon} />
+            <div className={style.title}>进行检查前，请进行每日QA检测</div>
+            <div className={csn(style.btns, "flex a-center")}>
+              <Button
+                className={csn(style.btn, style.default)}
+                type="default"
+                onClick={() => {
+                  Modal.destroyAll()
+                  setLocation("/control")
+                }}
+              >
+                前往质控
+              </Button>
+              <Button
+                className={style.btn}
+                type="primary"
+                onClick={() => {
+                  Modal.destroyAll()
+                  const path =
+                    url + "/create-patient/" + selectedPatientIds?.patient_id
+                  setLocation(path)
+                }}
+              >
+                继续检查
+              </Button>
+            </div>
+          </div>
+        ),
+      })
+    const path = url + "/create-patient/" + selectedPatientIds?.patient_id
+    setLocation(path)
+  }
+
+  const onExport = () => {
+    const studyId = selectedPatientIds?.study_id
+    if (!studyId) return
+    const path = "/api/Dicom/study/" + studyId
+    fetch(path)
+      .then((data) => {
+        return data.blob()
+      })
+      .then(async (b) => {
+        const fileHandles = await window.showSaveFilePicker({
+          suggestedName: "study-dicom-" + studyId + ".zip",
+          types: [
+            {
+              description: "study dicom file",
+              accept: {
+                "application/zip": [".zip"],
+              },
+            },
+          ],
+          excludeAcceptAllOption: true,
+        })
+        const writable = await fileHandles.createWritable()
+        await writable.write(b)
+        await writable.close()
+      })
+  }
+
   return (
     <div className={style.main}>
       <div className={csn(style.theme, "flex a-center j-between ")}>
@@ -440,32 +542,7 @@ export const PatientRecords: FC<{}> = () => {
                 onClick={() => {
                   if (v.url) {
                     match(v.url)
-                      .with("/inspect", () => {
-                        if (activationStatus.state !== "Activated")
-                          return Modal.confirm({
-                            title:
-                              "骨密度仪" +
-                              (ActivationStateEnumMap[activationStatus.state] ||
-                                "未激活"),
-                            content: isAdmin
-                              ? "是否去激活软件？"
-                              : "请联系售后工程师",
-                            centered: true,
-                            okText: "确认",
-                            cancelText: "取消",
-                            onCancel: () => {},
-                            onOk: () => {
-                              if (isAdmin) {
-                                setLocation("/maintenance/software")
-                              }
-                            },
-                          })
-                        const path =
-                          v.url +
-                          "/create-patient/" +
-                          selectedPatientIds?.patient_id
-                        setLocation(path)
-                      })
+                      .with("/inspect", () => onInspect(v.url))
                       .with("/analysis", () => {
                         const path =
                           v.url +
@@ -477,35 +554,7 @@ export const PatientRecords: FC<{}> = () => {
                           selectedPatientIds?.protocol_id
                         setLocation(path)
                       })
-                      .with("/export", () => {
-                        const studyId = selectedPatientIds?.study_id
-                        if (!studyId) return
-                        const path = "/api/Dicom/study/" + studyId
-                        fetch(path)
-                          .then((data) => {
-                            return data.blob()
-                          })
-                          .then(async (b) => {
-                            const fileHandles = await window.showSaveFilePicker(
-                              {
-                                suggestedName:
-                                  "study-dicom-" + studyId + ".zip",
-                                types: [
-                                  {
-                                    description: "study dicom file",
-                                    accept: {
-                                      "application/zip": [".zip"],
-                                    },
-                                  },
-                                ],
-                                excludeAcceptAllOption: true,
-                              },
-                            )
-                            const writable = await fileHandles.createWritable()
-                            await writable.write(b)
-                            await writable.close()
-                          })
-                      })
+                      .with("/export", () => onExport())
                       .otherwise(() => {
                         const path = v.url + "/" + selectedPatientIds?.study_id
                         setLocation(path)

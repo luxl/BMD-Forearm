@@ -134,3 +134,38 @@
     overflow: auto;
   }
 }
+.qaBox {
+  font-size: 1.6rem;
+  .qa {
+    padding: 1.6rem 0 1.6rem 3.2rem;
+    .icon {
+      font-size: 5.6rem;
+      color: rgba(0, 0, 0, 0.6);
+    }
+    .title {
+      font-weight: 600;
+      font-size: 2rem;
+      line-height: 2.8rem;
+      margin: 2.4rem 0 4rem;
+    }
+    .btn {
+      width: 10rem;
+      height: 4rem;
+      font-size: 1.6rem;
+      background: $main;
+      border-radius: 3px;
+      &:hover {
+        background: $main;
+      }
+      &.default {
+        margin-right: 5rem;
+        background: transparent;
+        &:hover {
+          background: transparent;
+          border-color: $main;
+          color: $main;
+        }
+      }
+    }
+  }
+}
