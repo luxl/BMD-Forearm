@@ -6,6 +6,7 @@ import { qaApiClient } from "@api/qa-api"
 import {
   CurrentQaListAtom,
   CurrentQaTypeAtom,
+  QaLasterResultAtom,
   QaStatusAtom,
   XRaySource,
   calibrationSource,
@@ -124,7 +125,7 @@ export const ControlInfo: FC<{
   )
 }
 const InfoComponent: FC<{}> = () => {
-  const [qaResult, setQaResult] = useState<SingleTrendDataResult>(D.makeEmpty())
+  const [qaResult, setQaResult] = useAtom(QaLasterResultAtom)
   const [qaTrends, setQaTrends] = useState<QaTrendDataArray>()
 
   useEffect(() => {

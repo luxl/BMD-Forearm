@@ -66,6 +66,10 @@ export const Header: FC<{}> = () => {
       }),
       F.toMutable,
     )
+    const isExit = operatorList.filter((s) => s.id === operator?.id)
+    if (operator && isExit.length === 0) {
+      logout()
+    }
     if (operatorList.length === 1 && operatorList[0]) {
       setOperator({
         id: operatorList[0].id,

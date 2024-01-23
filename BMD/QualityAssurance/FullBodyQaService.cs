@@ -47,6 +47,7 @@ public class FullBodyQaService: IQaService
 
     public async Task StartQa(Guid qaId)
     {
+        await _deviceControl.SetLaserPower(true);
         _startQaEvents.OnNext(qaId);
     }
 
@@ -57,19 +58,23 @@ public class FullBodyQaService: IQaService
 
     private IObservable<IQaState> QaProgress(IQaOperation qa, Guid qaId)
     {
-        return qa.DoQa(qaId).Select(v => new DoingQaState
+        var x = qa.DoQa(qaId);
+        return x.Select(v => new DoingQaState
             {
                 QaId = qaId,
                 QaProgress = v
             } as IQaState)
-            .Merge(_stopQaEvents.Select<Guid, IQaState>(_ => throw new Exception("user cancel QA")))
+            .Merge(_stopQaEvents.Select<Guid, IQaState>(_ => throw new Exception("user cancel QA"))
+                .TakeUntil(x.TakeLast(1)))
             .Catch((Exception e) =>
             {
                 _logger.LogError("Error in QA: {}", e);
                 // todo: enable keypad
                 
+
                 return Observable.FromAsync(async () =>
                 {
+                    Console.WriteLine($"qa type: {qa.GetType()}");
                     await qa.StopQa(qaId);
                     return new QaFailedState
                     {
@@ -78,7 +83,7 @@ public class FullBodyQaService: IQaService
                         ErrMsg = e.Message
                     };
                 });
-            });
+            }).Publish().RefCount();
     }
 
     private IObservable<IQaState> GoToNextIfDone(IObservable<IQaState> curr, IObservable<IQaState> next)
@@ -88,7 +93,7 @@ public class FullBodyQaService: IQaService
                 QaFailedState vv => Observable.Return(vv),
                 _ => (v.QaProgress.Total == 100) switch
                 {
-                    true => Observable.Return(v).Concat(next),
+                    true =>  next.Prepend(v),
                     false => Observable.Return(v)
                 }
             })
@@ -113,7 +118,7 @@ public class FullBodyQaService: IQaService
                 QaProgress(
                     new CalibrationQualityAssurance(_scanControlService, _scanReqCreator, _deviceControl, _serviceScope,
                         _reconService, _configuration, _imageCache, _maskCache), qaId);
-            var modelQa = QaProgress(new ModelQualityAssurance(_serviceScope, _imageCache, _maskCache), qaId);
+            var modelQa = QaProgress(new ModelQualityAssurance(_deviceControl, _serviceScope, _imageCache, _maskCache), qaId);
             var succeed = Observable.Return(new QaSucceedState
             {
                 QaId = qaId,

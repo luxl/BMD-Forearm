@@ -110,6 +110,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     if (formData.currentHeight > 300) return message.error("身高限制300cm以下")
     if (formData.currentWeight > 500) return message.error("体重限制500kg以下")
     const register = async () => {
+      // @ts-ignore
       return await patientApiClient.registerPatient(formData)
     }
     register()

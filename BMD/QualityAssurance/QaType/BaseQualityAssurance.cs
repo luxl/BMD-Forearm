@@ -97,12 +97,14 @@ public class BaseQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl, I
                 QaModelCheckProgress = 100
             });
 
-        return step1.Concat(step2).Concat(step3);
+        return step1.Concat(step2).Concat(step3).Publish().RefCount();
     }
 
     public async Task StopQa(Guid qaId)
     {
         // stop current work
+        Console.WriteLine("base QA stop...");
+        await fullBodyDeviceControl.SetLaserPower(false);
     }
 
     private async Task CheckDb()
@@ -118,6 +120,6 @@ public class BaseQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl, I
     private async Task QaModelFind()
     {
         // todo: disable keypad
-        await Task.Delay(TimeSpan.FromMilliseconds(2000));
+        await Task.Delay(TimeSpan.FromMilliseconds(5000));
     }
 }

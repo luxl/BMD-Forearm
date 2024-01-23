@@ -1,5 +1,6 @@
 using System.Reactive.Linq;
 using BMD.Analysis;
+using BMD.DeviceControl;
 using BMD.Recon;
 using DataModel;
 using HQLCache;
@@ -27,7 +28,7 @@ public record ModelQaProgress : IQaProgress
     public ModelResult? ModelResult { get; init; }
 }
 
-public class ModelQualityAssurance(IServiceScopeFactory serviceScopeFactory, LRUCache<Guid, BmdAndCompositionImage> imageCache, 
+public class ModelQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl, IServiceScopeFactory serviceScopeFactory, LRUCache<Guid, BmdAndCompositionImage> imageCache, 
     LRUCache<Guid, ImageMask> maskCache) : IQaOperation
 {
     private readonly CancellationTokenSource _tokenSource = new();
@@ -61,11 +62,12 @@ public class ModelQualityAssurance(IServiceScopeFactory serviceScopeFactory, LRU
                     ModelResult = v
                 };
             }).PublishLast().RefCount();
-        return timer.TakeUntil(calc).Concat(calc);
+        return timer.TakeUntil(calc).Concat(calc).Publish().RefCount();
     }
 
     public async Task StopQa(Guid qaId)
     {
+        await fullBodyDeviceControl.SetLaserPower(false);
         await _tokenSource.CancelAsync();
     }
 
