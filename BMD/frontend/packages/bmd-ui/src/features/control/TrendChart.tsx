@@ -44,23 +44,6 @@ export const TrendChart: FC<{
   high: TrendItemBase
   trendData: TrendItemData[]
 }> = ({ low, middle, high, trendData }) => {
-  console.log(trendData)
-  console.log(
-    pipe(
-      trendData,
-      A.head,
-      O.map((v) => v.date.toString()),
-      O.toNullable,
-    ),
-  )
-  console.log(
-    pipe(
-      trendData,
-      A.last,
-      O.map((v) => v.date.toString()),
-      O.toNullable,
-    ),
-  )
   const chartRef = useRef<HTMLDivElement>(null)
   const option: EChartsOption = {
     xAxis: {
