@@ -17,6 +17,7 @@ export const ScanTypeSchema = z.enum([
   "RightOrthopedicHip", //矫形髋
   "LeftOrthopedicKnee", //矫形膝
   "RightOrthopedicKnee", //矫形膝
+  "WaterModel", //脊柱水膜
 ])
 export type ScanType = z.infer<typeof ScanTypeSchema>
 
@@ -37,6 +38,7 @@ export enum ScanTypeMap {
   RightOrthopedicHip = "右矫形髋",
   LeftOrthopedicKnee = "左矫形膝",
   RightOrthopedicKnee = "右矫形膝",
+  WaterModel = "脊柱水膜",
 }
 
 // 左侧股骨部位
