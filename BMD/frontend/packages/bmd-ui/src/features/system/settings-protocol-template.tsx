@@ -173,7 +173,14 @@ const AddOrEditTemplate: FC<{
       return await systemApiClient.getAvailableScans()
     }
     getList()
-      .then(setOriginalData)
+      .then((data) => {
+        const list = pipe(
+          data,
+          A.filter((s) => s !== "WaterModel"),
+          F.toMutable,
+        )
+        setOriginalData(list)
+      })
       .catch((err) => console.log(err))
   }
 

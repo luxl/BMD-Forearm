@@ -177,6 +177,7 @@ export const ScanQueue: FC<{
                 .with("LeftOrthopedicKnee", () => <OrthopedicKneeIcon />)
                 .with("RightOrthopedicKnee", () => <RightOrthopedicKneeIcon />)
                 .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
+                .with("WaterModel", () => <OrthostaticSpineIcon />)
                 .with("AtypicalFemurFracture", () => (
                   <AtypicalFemurFractureIcon />
                 ))
