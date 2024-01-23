@@ -81,6 +81,9 @@ pub const POWER_EVENT_EMERGENCY_STOP_CANCEL: CmdId = 0x613;
 pub const POWER_EVENT_LASER_STATE: CmdId = 0x614;
 pub const KEY_LOCK_UNLOCK: CmdId = 0x609;
 
+// debug ID
+pub const EVENT_LOG: CmdId = 0x10;
+
 pub const COMMAND_ARR: &[CmdId] = &[
     TUBE_PING,
     TUBE_STATE,

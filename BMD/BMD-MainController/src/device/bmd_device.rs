@@ -12,7 +12,7 @@ use crate::hw_comm::{
     bmd_frames, AdvancedMotorOperations, DetectorControl, DetectorRawInstructions,
     KeypadRawInstructions, MotorEvents, MotorRawInstructions, PowerRawInstructions, ReturnCode,
     RowScanControl, RowScanParam, ScanArmControl, ScanTableControl, SendAndWaitResp, TubeControl,
-    TubeEvents, TubeRawInstructions, DATA_ARR,
+    TubeEvents, TubeRawInstructions, DATA_ARR, EVENT_LOG,
 };
 use async_trait::async_trait;
 use futures::{SinkExt, StreamExt};
@@ -124,6 +124,7 @@ impl CommandBridge {
         let (upper_commander_tx, upper_commander_rx) = mpsc::channel(8);
         let (event_tx, event_rx) = broadcast::channel(8);
         let (data_tx, data_rx) = broadcast::channel(4000);
+        let (log_tx, log_rx) = broadcast::channel(2000);
         let mut cmd_route = HashMap::new();
         for cmd in crate::hw_comm::COMMAND_ARR {
             cmd_route.insert(*cmd, crossbeam_queue::ArrayQueue::new(4));
@@ -224,8 +225,13 @@ impl CommandBridge {
                         continue;
                     }
 
+                    // log data
+                    if hw_resp.id == EVENT_LOG {}
+
                     // if it is not ack or data, then it is event
-                    log::info!("get event with id: 0x{:X}", hw_resp.id);
+                    if hw_resp.id != EVENT_LOG {
+                        log::info!("get event with id: 0x{:X}", hw_resp.id);
+                    }
                     self.event_tx.send(hw_resp).unwrap();
                 }
             },

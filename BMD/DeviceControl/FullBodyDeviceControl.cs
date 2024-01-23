@@ -119,7 +119,7 @@ public class FullBodyDeviceControl : BackgroundService
     private async Task ListenRawImageData(CancellationToken cancel)
     {
         var policy = Policy.Handle<Exception>()
-            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(5), (exception, timespan) =>
             {
                 // _logger.LogError("Disconnected from raw data stream. Reconnecting...");
             });
@@ -139,7 +139,7 @@ public class FullBodyDeviceControl : BackgroundService
     private async Task ListenRowScanFinished(CancellationToken cancel)
     {
         var policy = Policy.Handle<Exception>()
-            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(5), (exception, timespan) =>
             {
                 // _logger.LogError("Disconnected from row scan result stream. Reconnecting...");
             });
@@ -159,7 +159,7 @@ public class FullBodyDeviceControl : BackgroundService
     private async Task ListenScanResult(CancellationToken cancel)
     {
         var policy = Policy.Handle<Exception>()
-            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(5), (exception, timespan) =>
             {
                 // _logger.LogError("Disconnected from scan result stream. Reconnecting...");
             });
@@ -179,7 +179,7 @@ public class FullBodyDeviceControl : BackgroundService
     private async Task ListenDeviceStatus(CancellationToken token)
     {
         var policy = Policy.Handle<Exception>()
-            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3),  async (exception, timespan) =>
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(5),  async (exception, timespan) =>
             {
                 await _channel.ShutdownAsync();
                 _channel.Dispose();

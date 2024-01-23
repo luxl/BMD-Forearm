@@ -1825,3 +1825,5 @@ pub mod keypad {
         }
     }
 }
+
+pub mod log {}
