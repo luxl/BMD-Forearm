@@ -131,7 +131,7 @@ const ListenAysState: FC<{
   )
   const [Roi, setRoi] = useAtom(RoiAtom)
   const [Mask, setMask] = useAtom(MaskAtom)
-  const [Result, setResult] = useAtom(ResultAtom)
+  const [Result, setResult] = useAtom(AnalysisResultAtom)
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
   const currentAysState = useAtomValue(CurrentAysStateAtom)
