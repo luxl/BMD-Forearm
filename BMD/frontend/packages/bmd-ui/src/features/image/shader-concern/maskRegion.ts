@@ -31,9 +31,6 @@ uniform float region_value;
 uniform float showEdge;
 uniform float showRegion;
 
-
-
-
   void main() {
 
     vec3 worldCoord = (clip_world * vec4(local_coord.xyz,1.0)).xyz;
@@ -52,14 +49,11 @@ uniform float showRegion;
         // color =  color1;
       } else if(tileCoord.x > 0.0 && tileCoord.x< 1.0 && tileCoord.z > 0.0 
       && tileCoord.z < 1.0) {
-        // color = vec4(0.0,0.0,0.0,0.5);
+
       } else {
         rValue = 0.0;
-        // color = vec4(1.0,1.0,1.0,0.5);
+
       }
-        // color = vec4(1.0,1.0,1.0,0.5);
-        // color = vec4(rValue,rValue,rValue,0.8);
-        // color = color1;
 
         if((region_value >rValue- 0.000001) && ((region_value < rValue + 0.000001))  ) {
           if(showRegion == 1.0) 
@@ -68,19 +62,9 @@ uniform float showRegion;
             }
           
         }
-
         if(rValue == 100.0 && showEdge == 1.0) {
           color = vec4(198.0/255.0,195.0/255.0,0.0,1.0);
         }
-
-        // if(rValue == 28.0) {
-        //   color = vec4(1.0,0.0,0.0,1.0);
-        // }
-        // if(rValue == region_value ) {
-        //   color = color1;
-        // }
-
-        // color = vec4(showEdge,0.0,0.0,1.0);
   }
 `
 
