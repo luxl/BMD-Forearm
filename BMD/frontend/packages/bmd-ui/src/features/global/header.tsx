@@ -3,6 +3,7 @@ import { operatorApiClient } from "@api/operator-api"
 import { userApiClient } from "@api/user-api"
 import UserIcon from "@assets/icons/global/user.svg"
 import LogoImg from "@assets/imgs/logo.png"
+import { QaStatusAtom } from "@atoms/control/qa-atom"
 import {
   ActivationStatusAtom,
   IsAdminAtom,
@@ -13,9 +14,9 @@ import { A, F, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/global/header.module.scss"
 import { Dropdown, MenuProps, Tooltip, message, notification } from "antd"
 import csn from "classnames"
-import { useAtom, useSetAtom } from "jotai/react"
+import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { FC, useEffect, useMemo, useState } from "react"
-import { match } from "ts-pattern"
+import { P, match } from "ts-pattern"
 import { useLocation } from "wouter"
 
 export const Header: FC<{}> = () => {
@@ -26,6 +27,7 @@ export const Header: FC<{}> = () => {
   const [menuItems, setMenuItems] = useState<MenuProps["items"]>([])
   const setActivationStatus = useSetAtom(ActivationStatusAtom)
   const setAdminStatus = useSetAtom(IsAdminAtom)
+  const QaStatus = useAtomValue(QaStatusAtom)
 
   useEffect(() => {
     const getOperatorList = async () => {
@@ -140,10 +142,14 @@ export const Header: FC<{}> = () => {
         <div
           className={style.logo}
           onClick={(e) => {
-            match(location.search("/inspect/patient/") > -1)
-              .with(true, () => {
-                message.error("禁止跳转，请按照扫描步骤结束检查")
-              })
+            match([location, QaStatus])
+              .with(
+                [P.string.includes("/inspect/patient/"), P._],
+                [P.string.includes("/control"), "firing"],
+                () => {
+                  message.error("禁止跳转，请按照扫描步骤结束检查")
+                },
+              )
               .otherwise(() => {
                 setLocation("/home")
               })
