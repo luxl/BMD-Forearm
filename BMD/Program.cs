@@ -212,7 +212,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddSingleton<InitialCheck>();
 
 // builder.Services.AddBmdGrpcClients(builder.Configuration);
-builder.Services.AddFullBodyControlService();
+//builder.Services.AddFullBodyControlService();
 builder.Services.AddScanControlService();
 builder.Services.AddReconService();
 builder.Services.AddImageQueryService();
