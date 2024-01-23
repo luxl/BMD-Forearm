@@ -3,9 +3,18 @@ import csn from "classnames"
 import { FC, useEffect, useRef, useState } from "react"
 import { useReactToPrint } from "react-to-print"
 import { TrendChart, TrendItemBase, TrendItemData } from "./TrendChart"
-import { O, pipe } from "@mobily/ts-belt"
+import { D, O, pipe } from "@mobily/ts-belt"
 import { qaApiClient } from "@api/qa-api"
-import { QaTrendDataArray } from "@schema/control/qa-schema"
+import {
+  QaTrendDataArray,
+  SingleTrendDataResult,
+} from "@schema/control/qa-schema"
+import { useAtom, useAtomValue } from "jotai"
+import { SettingOtherAtom } from "@atoms/system/system-atom"
+import { systemApiClient } from "@api/system-api"
+import { DateTime } from "luxon"
+import { OperatorAtom } from "@atoms/user-atom"
+import { QaLasterResultAtom } from "@atoms/control/qa-atom"
 
 const bmdScaleDelta = 0.35
 
@@ -63,6 +72,61 @@ export const QaReport: FC<{
   const [list, setList] = useState(phantomInformation)
   const pdfRef = useRef<HTMLDivElement | null>(null)
   const [qaTrends, setQaTrends] = useState<QaTrendDataArray>()
+  const [settingOther, setSettingOther] = useAtom(SettingOtherAtom)
+  const [qaResult, setQaResult] = useAtom(QaLasterResultAtom)
+  const operator = useAtomValue(OperatorAtom)
+
+  useEffect(() => {
+    let src = operator?.name || null
+    let name = ""
+    if (src) {
+      let index = src.search("-")
+      name = src.slice(0, index)
+    }
+    const list: {
+      label: string
+      desc: string
+    }[] = [
+      {
+        label: "名称",
+        desc: "QA校准块",
+      },
+      {
+        label: "骨密度值高",
+        desc: qaResult.qaResult?.BoneDensity.High.BMD + "g/cm²",
+      },
+      {
+        label: "骨密度值中",
+        desc: qaResult.qaResult?.BoneDensity.Median.BMD + "g/cm²",
+      },
+      {
+        label: "骨密度值低",
+        desc: qaResult.qaResult?.BoneDensity.Low.BMD + "g/cm²",
+      },
+      {
+        label: "检查日期",
+        desc: qaResult.qaDate
+          ? DateTime.fromISO(qaResult.qaDate.toString()).toFormat("yyyy-LL-dd")
+          : "",
+      },
+      {
+        label: "操作员",
+        desc: name,
+      },
+    ]
+    setList([...list])
+  }, [qaResult, operator])
+
+  useEffect(() => {
+    const getSetting = async () => {
+      return await systemApiClient.getSettingOther()
+    }
+    getSetting()
+      .then((data) => {
+        setSettingOther(data)
+      })
+      .catch((err) => console.log(err))
+  }, [])
 
   useEffect(() => {
     if (pdfRef) setElement(pdfRef.current)
@@ -119,7 +183,9 @@ export const QaReport: FC<{
 
   return (
     <div className={style.main} ref={pdfRef}>
-      <div className={style.hospital}>xx 医院</div>
+      <div className={style.hospital}>
+        {settingOther.systemParameters?.hospitalName || ""} 医院
+      </div>
       <div className={style.report}>每日QA报告</div>
       <div className={style.content}>
         <div className={csn(style.group, style.groupLine)}>
