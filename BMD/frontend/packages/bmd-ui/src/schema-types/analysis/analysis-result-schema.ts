@@ -17,6 +17,7 @@ export const ScanTypeSchema = z.enum([
   "RightOrthopedicHip", //矫形髋
   "LeftOrthopedicKnee", //矫形膝
   "RightOrthopedicKnee", //矫形膝
+  "WaterModel", //脊柱水膜
 ])
 export type ScanType = z.infer<typeof ScanTypeSchema>
 
@@ -37,6 +38,7 @@ export enum ScanTypeMap {
   RightOrthopedicHip = "右矫形髋",
   LeftOrthopedicKnee = "左矫形膝",
   RightOrthopedicKnee = "右矫形膝",
+  WaterModel = "脊柱水膜",
 }
 
 // 左侧股骨部位
@@ -473,6 +475,22 @@ export const FullBodyAHA = z.object({
   WB: FullBodyAHAValue,
 })
 
+export const FullBodyAhaKeysSchema = z.enum(["LeftUpLimb", "LeftLeg",
+  "LeftTrunk",
+  "LeftWB",
+  "RightUpLimb",
+  "RightLeg",
+  "RightTrunk",
+  "RightWB",
+  "Limb",
+  "Leg",
+  "Trunk",
+  "Android",
+  "Gynoid",
+  "WB",
+])
+export type FullBodyAHAKeysMap = z.infer<typeof FullBodyAhaKeysSchema>
+
 export const Infor = z.object({
   AvgTissueThickness: z.number().or(z.nan()),
   TissuePerFat: z.number().or(z.nan()),
@@ -746,6 +764,8 @@ export const FullBodyResultSchema = z
     Infor: FullBodyInfor,
   })
   .extend(_BaseResult.shape)
+
+export type FullBodyResult = z.infer<typeof FullBodyResultSchema>
 
 export const ForearmResultSchema = z
   .object({

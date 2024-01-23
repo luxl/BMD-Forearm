@@ -29,6 +29,7 @@ export const ProtocolTypeEnum = z.enum([
   "LeftOrthopedicKnee",
   "RightOrthopedicKnee",
   "LeftRightForearm",
+  "WaterModel",
 ])
 export type ProtocolType = z.infer<typeof ProtocolTypeEnum>
 
@@ -52,6 +53,7 @@ export const ProtocolTypeZh: Record<ProtocolType, string> = {
   LeftOrthopedicKnee: "左矫形膝",
   RightOrthopedicKnee: "右矫形膝",
   LeftRightForearm: "左右前臂",
+  WaterModel: "脊柱水膜测试",
 }
 
 export const ProtocolTemplateIdMap: Record<ProtocolType, string> = {
@@ -74,6 +76,7 @@ export const ProtocolTemplateIdMap: Record<ProtocolType, string> = {
   LeftForearm: "9603da81-ca58-42dd-9a4c-7a5fbd0c9835",
   RightForearm: "67f06865-33c1-40df-b6ba-dc3d6e370537",
   LeftRightForearm: "2eb16b5f-3bc7-4af6-b238-b9f75e45db01",
+  WaterModel: "5916f432-52b5-4416-ae9a-892345c4ee3b",
 }
 
 export type ScanStatus =

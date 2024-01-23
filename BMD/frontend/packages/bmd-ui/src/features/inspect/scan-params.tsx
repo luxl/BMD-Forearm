@@ -104,7 +104,7 @@ export const ScanParams: FC<{}> = () => {
     const width = scan?.scanWidthMm || 0
     const height = scan?.scanLengthMm || 0
     const speed = scan?.scanMode?.scanSpeedMmPerSec || 0
-    const date = (0.5 + width / speed) * Math.ceil(height / 10) + height / 100
+    const date = (0.5 + width / speed) * Math.ceil(height / 12) + height / 100
     return (
       Math.floor(date / 60) + ":" + ((date % 60) / 100).toFixed(2).slice(-2)
     )

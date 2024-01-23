@@ -21,8 +21,10 @@ import {
   AnalysisResult,
   ForearmPositionType,
   ForearmPositionTypeMap,
+  FullBodyAHAKeysMap,
   FullBodyPositionType,
   FullBodyPositionTypeMap,
+  FullBodyResult,
   LateralSpinePositionType,
   LateralSpinePositionTypeMap,
   LeftFemurPositionType,
@@ -414,9 +416,72 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
     </>
   )
 }
+
+interface FullTable {
+  Area: string
+  TissuePerFat: number
+  Weight: number
+  AreaPerFat: number
+  Tissue: number
+  Fat: number
+  Lean: number
+  BMC: number
+}
 const TableFull: FC<{ currentScanId: string }> = ({ currentScanId }) => {
   const reportResult = useAtomValue(ReportResultAtom)
-  const [data, setData] = useState([])
+  const [data, setData] = useState<FullTable[]>([])
+  const result = useMemo(
+    () =>
+      pipe(
+        currentScanId,
+        O.fromNullable,
+        O.flatMap((s) => reportResult[s]?.result),
+        O.getWithDefault(D.makeEmpty()),
+        F.toMutable,
+      ) as FullBodyResult,
+    [currentScanId, reportResult],
+  )
+
+  useEffect(() => {
+    if (!result.AHA) return
+    const list = pipe(
+      result.AHA,
+      O.fromNullable,
+      O.flatMap(D.keys),
+      O.flatMap(
+        A.intersection([
+          "Limb",
+          "Leg",
+          "Trunk",
+          "Android",
+          "Gynoid",
+          "WB",
+        ] as FullBodyAHAKeysMap[]),
+      ),
+      O.flatMap(
+        A.map((s) => ({
+          Area: match(s)
+            .with("Limb", () => "上肢")
+            .with("Leg", () => "大腿")
+            .with("Trunk", () => "躯干")
+            .with("Android", () => "Android")
+            .with("Gynoid", () => "Gynoid")
+            .with("WB", () => "全身")
+            .otherwise(() => ""),
+          TissuePerFat: result.AHA[s].TissuePerFat,
+          Weight: result.AHA[s].Weight,
+          AreaPerFat: result.AHA[s].AreaPerFat,
+          Tissue: result.AHA[s].Tissue,
+          Fat: result.AHA[s].Fat,
+          Lean: result.AHA[s].Lean,
+          BMC: result.AHA[s].BMC,
+        })),
+      ),
+      O.getWithDefault(D.makeEmpty()),
+      F.toMutable,
+    )
+    setData(list)
+  }, [result])
 
   return (
     <div className={csn(style.tableFull)}>
@@ -431,19 +496,27 @@ const TableFull: FC<{ currentScanId: string }> = ({ currentScanId }) => {
         <div className={style.td}>骨矿盐含量(g)</div>
       </div>
       <div className={csn(style.body)}>
-        {[1, 2].map((v, i) => {
+        {data.map((v, i) => {
           return (
             <div className={csn(style.list, "flex a-end j-between")} key={i}>
-              <div className={style.td}>左侧股</div>
-              <div className={style.td}>1.050</div>
-              <div className={style.td}>-3.4</div>
-              <div className={style.td}></div>
-              <div className={style.td}></div>
-              <div className={style.td}></div>
-              <div className={style.td}></div>
+              <div className={style.td}>{v.Area}</div>
+              <div className={style.td}>{v.TissuePerFat}</div>
+              <div className={style.td}>{v.Weight}</div>
+              <div className={style.td}>{v.AreaPerFat}</div>
+              <div className={style.td}>{v.Tissue}</div>
+              <div className={style.td}>{v.Fat}</div>
+              <div className={style.td}>{v.Lean}</div>
+              <div className={style.td}>{v.BMC}</div>
             </div>
           )
         })}
+        {data.length === 0 ? (
+          <div className="flex a-center j-center">
+            <Empty />
+          </div>
+        ) : (
+          ""
+        )}
       </div>
     </div>
   )
@@ -753,6 +826,15 @@ const FullReport: FC<{
   projectItem: StudyProtocolScan | null
 }> = ({ params, projectItem }) => {
   const template = useAtomValue(ReportTemplateAtom)
+  const reportResult = useAtomValue(ReportResultAtom)
+
+  const result = pipe(
+    projectItem?.id,
+    O.fromNullable,
+    O.flatMap((s) => reportResult[s]?.result),
+    O.getWithDefault(D.makeEmpty()),
+    F.toMutable,
+  ) as FullBodyResult
   return (
     <>
       <div className={style.result}>
@@ -797,7 +879,13 @@ const FullReport: FC<{
         </div>
       </div>
       <div className={style.result}>
-        <BMI arm={22.9} />
+        <BMI
+          arm={
+            result && result.Infor && result.Infor.BodyMassIndex
+              ? result.Infor.BodyMassIndex
+              : 0
+          }
+        />
       </div>
     </>
   )

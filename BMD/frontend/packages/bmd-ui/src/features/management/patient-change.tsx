@@ -171,6 +171,7 @@ export const PatientChange: FC<{
     if (!formData.currentHeight) return message.info("请输入身高！")
     if (!formData.currentWeight) return message.info("请输入体重！")
     const register = async () => {
+      // @ts-ignore
       return await patientApiClient.changePatient(formData)
     }
     if (type === "add-inspect") {

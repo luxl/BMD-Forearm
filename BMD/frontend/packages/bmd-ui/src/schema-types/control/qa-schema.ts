@@ -49,9 +49,9 @@ export const XRaySchema = z
 export type XRayProcess = z.infer<typeof XRaySchema>
 
 const CalcResult = z.object({
-  BMD: z.number(), // 骨密度
-  BMC: z.number(), // 骨矿含量
-  Area: z.number(), // 面积
+  BMD: z.number().or(z.nan()), // 骨密度
+  BMC: z.number().or(z.nan()), // 骨矿含量
+  Area: z.number().or(z.nan()), // 面积
 })
 
 export const QaCalibrationResultSchema = z.object({
@@ -63,9 +63,10 @@ export const QaCalibrationResultSchema = z.object({
     Low: CalcResult,
   }),
   TissuePercentage: z.object({
-    Fat: z.number(),
-    Muscle: z.number(),
-    Tissue: z.number(),
+    Fat: z.number().or(z.nan()),
+    Muscle: z.number().or(z.nan()),
+    Tissue: z.number().or(z.nan()),
+    Normal: z.number().or(z.nan()),
   }),
 })
 

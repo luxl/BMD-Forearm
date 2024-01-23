@@ -198,6 +198,7 @@ export const OperatorList: FC<{}> = () => {
         registeredAt: DateTime.now(),
       }
       const register = async () => {
+        // @ts-ignore
         return await operatorApiClient.addOperator(data)
       }
       register()
@@ -222,6 +223,7 @@ export const OperatorList: FC<{}> = () => {
         registeredAt: selectedOperate.registeredAt,
       }
       const register = async () => {
+        // @ts-ignore
         return await operatorApiClient.editOperator(data)
       }
       register()

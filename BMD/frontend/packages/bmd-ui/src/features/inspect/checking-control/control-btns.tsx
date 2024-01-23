@@ -19,7 +19,6 @@ import {
   getProtocolDetailFromResult,
 } from "@atoms/study/protocol-scan-atom"
 import { A, AR, D, O, R, pipe } from "@mobily/ts-belt"
-import { ServerScanStateSchema } from "@schema/protocol/scan-schema.ts"
 import style from "@styles/features/inspect/check-control.module.scss"
 import { Button, message } from "antd"
 import { ButtonType } from "antd/es/button/buttonHelpers"
@@ -27,6 +26,11 @@ import csn from "classnames"
 import { deepEqual } from "fast-equals"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useState } from "react"
+import {
+  ServerScanStateSchema,
+  ServerTableMovingStateSchema,
+  TableMovingState,
+} from "@schema/protocol/scan-schema.ts"
 import { distinctUntilChanged } from "rxjs"
 import { P, match } from "ts-pattern"
 import * as uuid from "uuid"
@@ -34,6 +38,7 @@ import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
 import { usePrevious } from "ahooks"
 import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
 import { AxiosError } from "axios"
+import { next } from "million/compiler"
 
 const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
@@ -52,15 +57,33 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
         .otherwise(() => true),
     )
   }, [currentScanStatus])
+  const [tableState, setTableState] = useState<TableMovingState>()
+  const serverTableMovingState$ = useServerEventsR(
+    "server-table-moving-state",
+    ServerTableMovingStateSchema,
+  )
+
+  useEffect(() => {
+    const s = serverTableMovingState$.subscribe({
+      next: (v) => {
+        setTableState(v.State)
+      },
+    })
+    return () => s.unsubscribe()
+  }, [serverTableMovingState$])
 
   const isStartScanDisabled = match(currentScanStatus)
     .with("locating", "scanning", "paused", () => true)
     .otherwise(() => false)
 
+  const isTableMoving = match(tableState)
+    .with("auto-positioning", "resetting", () => true)
+    .otherwise(() => false)
+
   return (
     <>
       <Button
-        disabled={isStartScanDisabled}
+        disabled={isStartScanDisabled || isTableMoving}
         className={csn(style.btn, style.primary)}
         type={type}
         size="large"

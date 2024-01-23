@@ -104,6 +104,7 @@ public class BaseQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl, I
     {
         // stop current work
         Console.WriteLine("base QA stop...");
+        await fullBodyDeviceControl.SetLaserPower(false);
     }
 
     private async Task CheckDb()
