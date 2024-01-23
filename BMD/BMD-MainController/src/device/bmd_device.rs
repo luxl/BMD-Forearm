@@ -1,18 +1,21 @@
+use crate::controller::bmd_control::FirmwareVersion;
 use crate::hw_comm::bmd_frames::detector::{DetectorParam, DetectorState, Pong, SetEnabledBins};
+use crate::hw_comm::bmd_frames::log_guard::SetLevel;
 use crate::hw_comm::bmd_frames::motor::{
     ConnectionState, Direction, EventXPositionReached, MotorState, StableSpeedParam,
 };
 use crate::hw_comm::bmd_frames::power::PowerState;
 use crate::hw_comm::bmd_frames::tube::{TubeParam, TubeState};
 use crate::hw_comm::bmd_frames::{
-    detector, keypad, motor, power, tube, HwResp, ReqCmd, RpCodec, RpConnError,
+    detector, keypad, log_guard, motor, power, tube, HwResp, ReqCmd, RpCodec, RpConnError,
 };
 use crate::hw_comm::rpmsg_comm::RpMsgCommunicator;
 use crate::hw_comm::{
     bmd_frames, AdvancedMotorOperations, DetectorControl, DetectorRawInstructions,
-    KeypadRawInstructions, MotorEvents, MotorRawInstructions, PowerRawInstructions, ReturnCode,
-    RowScanControl, RowScanParam, ScanArmControl, ScanTableControl, SendAndWaitResp, TubeControl,
-    TubeEvents, TubeRawInstructions, DATA_ARR, EVENT_LOG,
+    KeypadRawInstructions, LogInstructions, MotorEvents, MotorRawInstructions,
+    PowerRawInstructions, ReturnCode, RowScanControl, RowScanParam, ScanArmControl,
+    ScanTableControl, SendAndWaitResp, TubeControl, TubeEvents, TubeRawInstructions, DATA_ARR,
+    EVENT_LOG,
 };
 use async_trait::async_trait;
 use futures::{SinkExt, StreamExt};
@@ -113,6 +116,8 @@ pub struct CommandBridge {
     event_rx: broadcast::Receiver<HwResp>,
     data_tx: broadcast::Sender<HwResp>,
     data_rx: broadcast::Receiver<HwResp>,
+    log_tx: broadcast::Sender<HwResp>,
+    log_rx: broadcast::Receiver<HwResp>,
     cmd_route: HashMap<crate::hw_comm::CmdId, crossbeam_queue::ArrayQueue<oneshot::Sender<HwResp>>>,
 }
 
@@ -139,6 +144,8 @@ impl CommandBridge {
             event_rx,
             data_tx,
             data_rx,
+            log_tx,
+            log_rx,
             cmd_route,
         }
     }
@@ -155,6 +162,10 @@ impl CommandBridge {
         self.data_tx.clone()
     }
 
+    pub fn log_info_broadcast_tx(&self) -> broadcast::Sender<HwResp> {
+        self.log_tx.clone()
+    }
+
     pub async fn serve(mut self) -> anyhow::Result<()> {
         let mut cmd_resp_rx = self.device_commander_hw_resp_tx.subscribe();
         // let mut event_rx = self.device_commander_hw_resp_tx.subscribe();
@@ -168,6 +179,10 @@ impl CommandBridge {
             async move {
                 // listen for data, drain run
                 while let Ok(_) = self.data_rx.recv().await {}
+            },
+            async move {
+                // listen for log data, drain run
+                while let Ok(_) = self.log_rx.recv().await {}
             },
             async move {
                 // listen for upper command and then sent to device
@@ -226,7 +241,10 @@ impl CommandBridge {
                     }
 
                     // log data
-                    if hw_resp.id == EVENT_LOG {}
+                    if hw_resp.id == EVENT_LOG {
+                        self.log_tx.send(hw_resp).unwrap();
+                        continue;
+                    }
 
                     // if it is not ack or data, then it is event
                     if hw_resp.id != EVENT_LOG {
@@ -504,5 +522,33 @@ impl KeypadRawInstructions for mpsc::Sender<UpperCmdMsg> {
         let cmd = keypad::SetKeyLock { is_lock };
         self.send_wait_resp_with_timeout(cmd, "set_keypad_lock_unlock".to_string())
             .await
+    }
+}
+
+#[async_trait]
+impl LogInstructions for mpsc::Sender<UpperCmdMsg> {
+    async fn get_firmware_version(&self) -> Result<FirmwareVersion, RpConnError> {
+        let cmd = log_guard::GetVersion;
+        self.send_wait_resp_with_timeout(cmd, "set_keypad_lock_unlock".to_string())
+            .await
+    }
+
+    async fn set_log_level(&self, level: i32) -> Result<(), RpConnError> {
+        let cmd = SetLevel { level };
+        self.send_wait_resp_with_timeout(cmd, "set_log_level".to_string())
+            .await
+    }
+}
+
+impl TryFrom<HwResp> for FirmwareVersion {
+    type Error = RpConnError;
+
+    fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+        value.validate_flag("Log: get firm-version failed")?;
+        let len = value.len as usize;
+
+        Ok(Self {
+            version: value.data.to_vec(),
+        })
     }
 }

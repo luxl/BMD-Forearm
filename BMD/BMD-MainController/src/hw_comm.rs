@@ -1,4 +1,4 @@
-use crate::controller::bmd_control::{CancelScanReq, PauseScanReq, RawImageData, StartScanReq};
+use crate::controller::bmd_control::{CancelScanReq, FirmwareVersion, PauseScanReq, RawImageData, StartScanReq};
 use crate::hw_comm::bmd_frames::{detector, motor, power, tube, HwResp, ReqCmd, RpConnError};
 use async_trait::async_trait;
 // use futures_core::stream::Stream;
@@ -82,6 +82,8 @@ pub const POWER_EVENT_LASER_STATE: CmdId = 0x614;
 pub const KEY_LOCK_UNLOCK: CmdId = 0x609;
 
 // debug ID
+pub const LOG_GET_VERSION: CmdId = 0x01;
+pub const LOG_SET_LEVEL: CmdId = 0x02;
 pub const EVENT_LOG: CmdId = 0x10;
 
 pub const COMMAND_ARR: &[CmdId] = &[
@@ -118,6 +120,8 @@ pub const COMMAND_ARR: &[CmdId] = &[
     POWER_MOTOR,
     POWER_LASER,
     KEY_LOCK_UNLOCK,
+    LOG_GET_VERSION,
+    LOG_SET_LEVEL,
 ];
 
 pub const MOTOR_EVENT: &[CmdId] = &[MOTOR_EVENT_TARGET_REACHED];
@@ -346,6 +350,12 @@ pub trait PowerEvents {
 #[async_trait]
 pub trait KeypadRawInstructions {
     async fn set_keypad_lock_unlock(&self, is_lock: bool) -> Result<(), RpConnError>;
+}
+
+#[async_trait]
+pub trait LogInstructions{
+    async fn get_firmware_version(&self) -> Result<FirmwareVersion, RpConnError>;
+    async fn set_log_level(&self, level: i32) -> Result<(), RpConnError>;
 }
 
 #[async_trait]
