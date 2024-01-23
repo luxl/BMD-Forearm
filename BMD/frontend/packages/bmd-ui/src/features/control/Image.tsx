@@ -30,9 +30,9 @@ export const Image: FC<{
     }))
   }, [imageMask])
   const setMouseEmpowerment = useSetAtom(CurrentMouseEmpowermentAtom)
-  useEffect(() => {
-    setMouseEmpowerment("bone")
-  }, [])
+  // useEffect(() => {
+  //   setMouseEmpowerment("bone")
+  // }, [])
   return (
     <Viewer
       tileId={id}
