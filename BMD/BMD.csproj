@@ -92,6 +92,10 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Compile Remove="Forearm\DxMedia\DxMediaApi1.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
       <None Remove="Activation\rsa.pem.pub" />
       <None Remove="App.xaml" />
     </ItemGroup>
@@ -119,6 +123,7 @@
 
     <ItemGroup>
       <None Include="..\.editorconfig" Link=".editorconfig" />
+      <None Include="Forearm\DxMedia\DxMediaApi1.cs" />
     </ItemGroup>
 
     <ItemGroup>
@@ -147,5 +152,42 @@
       </EmbeddedResource>
     </ItemGroup>
 
-
+    <ItemGroup>
+      <None Update="Forearm\DxMedia\dcmtkcrypto-1_1.dll">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		<TargetPath>dcmtkcrypto-1_1.dll</TargetPath>
+	  </None>
+      <None Update="Forearm\DxMedia\dcmtkssl-1_1.dll">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		<TargetPath>dcmtkssl-1_1.dll</TargetPath>
+	  </None>
+      <None Update="Forearm\DxMedia\dcmtkssl-1_11.dll">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		<TargetPath>dcmtkssl-1_11.dll</TargetPath>
+	  </None>
+      <None Update="Forearm\DxMedia\DXMediaCap.dll">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		<TargetPath>DXMediaCap.dll</TargetPath>
+      </None>
+      <None Update="Forearm\DxMedia\DXMediaCap.lib">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		<TargetPath>DXMediaCap.lib</TargetPath>
+      </None>
+      <None Update="Forearm\DxMedia\msvcr120.dll">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		<TargetPath>msvcr120.dll</TargetPath>
+      </None>
+      <None Update="Forearm\DxMedia\NetMedia.dll">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		<TargetPath>NetMedia.dll</TargetPath>
+      </None>
+      <None Update="Forearm\DxMedia\OSDLib.dll">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		<TargetPath>OSDLib.dll</TargetPath>		  
+      </None>
+      <None Update="Forearm\DxMedia\SDL2.dll">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		<TargetPath>SDL2.dll</TargetPath>
+	  </None>
+    </ItemGroup>
 </Project>

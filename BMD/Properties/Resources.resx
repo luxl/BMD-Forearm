@@ -117,32 +117,4 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
-  <data name="dcmtkcrypto-1_1" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Forearm\DxMedia\dcmtkcrypto-1_1.dll;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="dcmtkssl-1_1" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Forearm\DxMedia\dcmtkssl-1_1.dll;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="DxMediaApi" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Forearm\DxMedia\DxMediaApi.cs;System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089;utf-8</value>
-  </data>
-  <data name="DXMediaCap" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Forearm\DxMedia\DXMediaCap.dll;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="DXMediaCap1" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Forearm\DxMedia\DXMediaCap.lib;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="msvcr120" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Forearm\DxMedia\msvcr120.dll;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="NetMedia" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Forearm\DxMedia\NetMedia.dll;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="OSDLib" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Forearm\DxMedia\OSDLib.dll;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
-  <data name="SDL2" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Forearm\DxMedia\SDL2.dll;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
-  </data>
 </root>
