@@ -79,6 +79,7 @@ export const PrintOriginal: FC<{
             "LeftFemur",
             "RightFemur",
             "OrthostaticSpine",
+            "WaterModel",
             "LeftForearm",
             "RightForearm",
             () => <AllReport params={params} />,
