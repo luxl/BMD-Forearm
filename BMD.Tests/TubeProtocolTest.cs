@@ -55,7 +55,7 @@ namespace BMD.Tests
             {
                 EnergyLowKV = 40,
                 EnergyHighKV = 80,
-                EnergySwitchTime = TimeSpan.FromMilliseconds(3000),
+                //EnergySwitchTime = TimeSpan.FromMilliseconds(3000),
                 EnergyLowExplosureTime = TimeSpan.FromMilliseconds(3000),
                 EnergyHighExplosureTime = TimeSpan.FromMilliseconds(3000),
                 EnergyLowElectricCurrentMA = 0.45,

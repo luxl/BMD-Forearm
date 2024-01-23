@@ -143,5 +143,20 @@ namespace BMD.Forearm.Detector
 
             tubePortControl.Stop();
         }
+        public void ReDetect()
+        {
+            throw new NotImplementedException();
+        }
+
+        public enum DeviationStatus
+        {
+            Ok,
+            Cali,
+            Fail
+        }
+        public DeviationStatus CheckDeviation(double deviation)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

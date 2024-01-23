@@ -114,7 +114,7 @@ namespace BMD.Forearm.Camera
         {
             if(deviceHandlerValue is null)
             {
-                throw new DxCameraException($"Fail to close device as  deviceHandlerValue is null");
+                throw new DxCameraException($"Fail to close device as deviceHandlerValue is null");
             }
             EnsureApiReturnOk("DXStopCapture", DxMediaApi.DXStopCapture(deviceHandlerValue.Value));
             EnsureApiReturnOk("DXCloseDevice", DxMediaApi.DXCloseDevice(deviceHandlerValue.Value));
