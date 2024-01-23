@@ -1,0 +1,93 @@
+@import "../../global/colors.scss";
+.main {
+  width: 100%;
+  padding: 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  .spin {
+    width: 34rem;
+    .item {
+      width: 13.2rem;
+      position: relative;
+      min-height: 6.5rem;
+      max-height: 11rem !important;
+      border: 3px solid #000;
+      border-bottom: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      &:first-child,
+      &:last-child {
+        min-height: 4rem !important;
+        .desc {
+          display: none;
+        }
+      }
+      &:last-child {
+        border-bottom: 3px solid #000;
+        min-height: 2.8rem !important;
+        .bottom {
+          display: none;
+        }
+      }
+      &:nth-last-child(1),
+      &:nth-last-child(2) {
+        .bone {
+          &::after,
+          &::before {
+            border: none;
+          }
+        }
+      }
+      &:nth-child(2),
+      &:nth-child(3) {
+        .desc {
+          color: rgba(0, 0, 0, 0.9);
+        }
+      }
+      .bone {
+        flex: 1;
+        width: 100%;
+        position: relative;
+        &::after,
+        &::before {
+          position: absolute;
+          content: "";
+          top: 0;
+          width: 1.2rem;
+          height: 100%;
+        }
+        &::before {
+          border-right: 3px solid #000;
+          left: 0;
+        }
+        &::after {
+          border-left: 3px solid #000;
+          right: 0;
+        }
+      }
+      .desc {
+        position: absolute;
+        top: 0;
+        left: 12.9rem;
+        width: 12.7rem;
+        height: calc(100% - 1.2rem);
+        background: #d9e1ff;
+        font-size: 1.6rem;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.9);
+        padding: 0 1rem;
+        display: flex;
+        align-items: center;
+      }
+      .bottom {
+        width: 100%;
+        height: 1.2rem;
+        border-top: 3px solid #000;
+      }
+    }
+  }
+}
