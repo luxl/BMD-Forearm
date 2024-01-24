@@ -275,7 +275,7 @@ export const TileComponent = ({
   // destroy
   useEffect(() => {
     return () => {
-      setMouseEmpowerment("default")
+      // setMouseEmpowerment("default")
     }
   }, [])
   const adjustStartPosition = useCallback(
