@@ -317,6 +317,7 @@ const SketchMap: FC<{ type: string | null }> = ({ type }) => {
     <div className={style.sketchMap}>
       {match(type)
         .with("OrthostaticSpine", () => <img src={OrthostaticSpineImg} />)
+        .with("WaterModel", () => <img src={OrthostaticSpineImg} />)
         .with("LeftFemur", () => <img src={LeftFemurImg} />)
         .with("RightFemur", () => <img src={RightFemurImg} />)
         .with("FullBody", () => <img src={FullBodyImg} />)

@@ -316,6 +316,7 @@ export const StepLine: FC<{
                     <RightOrthopedicKneeIcon />
                   ))
                   .with("OrthostaticSpine", () => <OrthostaticSpineIcon />)
+                  .with("WaterModel", () => <OrthostaticSpineIcon />)
                   .with("AtypicalFemurFracture", () => (
                     <AtypicalFemurFractureIcon />
                   ))
