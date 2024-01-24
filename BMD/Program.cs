@@ -31,6 +31,7 @@ using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json.Serialization;
 using BMD.QualityAssurance;
+using Serilog.Filters;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -44,9 +45,26 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 var entry = Assembly.GetEntryAssembly() ?? throw new Exception("entry is empty");
 var appPath = Path.GetDirectoryName(entry.Location) ?? throw new Exception("appPath is empty"); ;
 
-builder.Logging.AddSerilog();
-builder.Logging.AddFile(Path.Combine(appPath, "log", "{Date}.log"), retainedFileCountLimit: 90);
+Log.Logger =
+    new LoggerConfiguration()
+        .WriteTo.Logger(lc =>
+            lc
+                .Filter
+                //.ByIncludingOnly(Matching.FromSource<DeviceStatusStreamHub>())
+                .ByIncludingOnly(Matching.FromSource("BMD.DeviceControl"))
+                .WriteTo.File(Path.Combine(appPath, "log", "device", "{Date}.log"))
+        )
+        .WriteTo.Logger(lc =>
+            lc
+                .Filter
+                //.ByIncludingOnly(Matching.FromSource<DeviceStatusStreamHub>())
+                .ByExcluding(Matching.FromSource("BMD.DeviceControl"))
+                .WriteTo.File(Path.Combine(appPath, "log", "general", "{Date}.log"))
+        )
+        .CreateLogger();
 
+builder.Logging.AddSerilog();
+//builder.Logging.AddFile(Path.Combine(appPath, "log", "{Date}.log"), retainedFileCountLimit: 90);
 builder.Services.AddResponseCompression(options =>
 {
     options.EnableForHttps = true;
