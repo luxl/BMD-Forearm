@@ -31,6 +31,7 @@ using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json.Serialization;
 using BMD.QualityAssurance;
+using Serilog.Filters;
 
 // var builder = WebApplication.CreateBuilder(args);
 
