@@ -248,7 +248,9 @@ export const TileComponent = ({
   const LinesDraw = useDrawable(gl, LinesDrawable)
   const maskRegionDraw = useDrawable(gl, roiRegionDrawable)
   const [mouseOn, setMouseOn] = useState<boolean>(false)
-  const mouseEmpowerment = useAtomValue(CurrentMouseEmpowermentAtom)
+  const [mouseEmpowerment, setMouseEmpowerment] = useAtom(
+    CurrentMouseEmpowermentAtom,
+  )
   const mouseEmpowerment$ = useObservable(pluckFirst, [mouseEmpowerment])
 
   const brushSize = useAtomValue(BrushSizeAtom)
@@ -270,6 +272,12 @@ export const TileComponent = ({
   const [currZone, setCurrZone] = useAtom(CurrentZone)
   const tools2$ = useObservable(pluckFirst, [tools2])
 
+  // destroy
+  useEffect(() => {
+    return () => {
+      // setMouseEmpowerment("default")
+    }
+  }, [])
   const adjustStartPosition = useCallback(
     (deltaX: number, deltaY: number) =>
       scanFlowApiClient.adjustStartPosition(
@@ -806,23 +814,23 @@ export const TileComponent = ({
         imageTexture.meta.pixelSize,
       )
       if (tileEnableOptions.qa) {
-      const rotatePoint = vec3.transformMat4(
-        vec3.create(),
-        vec3.fromValues(0, 0, 0),
-        tAffine,
-      )
-      console.log("1211", rotatePoint)
-      const translation = mat4.fromTranslation(
-        mat4.create(),
-        vec3.clone(rotatePoint),
-      )
-      const translationInverse = mat4.invert(mat4.create(), translation)
+        const rotatePoint = vec3.transformMat4(
+          vec3.create(),
+          vec3.fromValues(0, 0, 0),
+          tAffine,
+        )
+        console.log("1211", rotatePoint)
+        const translation = mat4.fromTranslation(
+          mat4.create(),
+          vec3.clone(rotatePoint),
+        )
+        const translationInverse = mat4.invert(mat4.create(), translation)
 
-      const rotation = mat4.fromYRotation(mat4.create(), -Math.PI * 0.5)
-      const result = mat4.mul(mat4.create(), translation, rotation)
-      mat4.mul(result, result, translationInverse)
-      const c = mat4.mul(mat4.create(), result, camera.camera)
-      camera = camera.updateCameraMatrix(c) as SampleCamera
+        const rotation = mat4.fromYRotation(mat4.create(), -Math.PI * 0.5)
+        const result = mat4.mul(mat4.create(), translation, rotation)
+        mat4.mul(result, result, translationInverse)
+        const c = mat4.mul(mat4.create(), result, camera.camera)
+        camera = camera.updateCameraMatrix(c) as SampleCamera
       }
       setCameras((cs) => ({ ...cs, [tileId]: camera }))
     }
@@ -949,10 +957,9 @@ export const TileComponent = ({
   )
 
   useEffect(() => {
-    if(tileEnableOptions.qa) {
-      
+    if (tileEnableOptions.qa) {
     }
-  },[tileEnableOptions.qa])
+  }, [tileEnableOptions.qa])
   useSubscription(editCamera$, {
     next: (c) => {
       setCameras((cs) => {

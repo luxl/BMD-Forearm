@@ -128,8 +128,8 @@ public class ScanControlService : IScanFlow
             // "RightHand" => (330, 1370),
             
             // real position
-            "OrthostaticSpine" or "LateralSpine" => (300, 1220),
-            "FullBody" or "SmallAnimal" or "Kid" => (325, 1900),
+            "OrthostaticSpine" or "LateralSpine" or "WaterModel" => (300, 1220),
+            "FullBody" or "SmallAnimal" or "Kid" => (325 - 25, 1800 + 60),
             "LeftFemur" or "AtypicalFemurFracture" => (225, 950),
             "RightFemur" => (425, 950),
             "LeftForearm" => (125, 1075),
@@ -341,11 +341,13 @@ public class ScanControlService : IScanFlow
                         {
                             var resp = await _deviceControl.StartScan(scanReq);
                             // todo: notify the start result to the caller(subject.onNext)
-                            return resp.IsSucceed() switch
+                            if (!resp.IsSucceed())
                             {
-                                true => new ScanningState { ReconId = reconId, ScanId = scanId },
-                                _ => new StartFailed { ReconId = reconId, ScanId = scanId } as BmdScanState
-                            };
+                                _logger.LogError("Start scan failed: {}, {}", resp.Code, resp.Desc);
+                                return new StartFailed { ReconId = reconId, ScanId = scanId } as BmdScanState;
+                            }
+
+                            return new ScanningState { ReconId = reconId, ScanId = scanId };
                         })
                         .StartWith(new StartingState { ScanId = scanId, ReconId = reconId })
                         .Catch((Exception e) =>

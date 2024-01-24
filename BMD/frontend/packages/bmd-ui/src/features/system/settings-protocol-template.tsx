@@ -173,7 +173,14 @@ const AddOrEditTemplate: FC<{
       return await systemApiClient.getAvailableScans()
     }
     getList()
-      .then(setOriginalData)
+      .then((data) => {
+        const list = pipe(
+          data,
+          A.filter((s) => s !== "WaterModel"),
+          F.toMutable,
+        )
+        setOriginalData(list)
+      })
       .catch((err) => console.log(err))
   }
 
@@ -299,6 +306,7 @@ const AddOrEditTemplate: FC<{
       reportTemplate: record.reportTemplate,
     }
     await systemApiClient
+      // @ts-ignore
       .putSettingTemplate(protocolTemplateItem)
       .then(() => {
         message.success("修改成功")
@@ -565,6 +573,7 @@ const AddReport: FC<{
     data.reportTemplate = JSON.stringify(newReportTemplate)
     data.createdAt = DateTime.now()
     const addTemplate = async () => {
+      // @ts-ignore
       return await systemApiClient.postSettingTemplate(data)
     }
     addTemplate()

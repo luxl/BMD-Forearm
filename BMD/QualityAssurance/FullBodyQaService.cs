@@ -47,6 +47,7 @@ public class FullBodyQaService: IQaService
 
     public async Task StartQa(Guid qaId)
     {
+        await _deviceControl.SetLaserPower(true);
         _startQaEvents.OnNext(qaId);
     }
 
@@ -69,6 +70,7 @@ public class FullBodyQaService: IQaService
             {
                 _logger.LogError("Error in QA: {}", e);
                 // todo: enable keypad
+                
 
                 return Observable.FromAsync(async () =>
                 {
@@ -116,7 +118,7 @@ public class FullBodyQaService: IQaService
                 QaProgress(
                     new CalibrationQualityAssurance(_scanControlService, _scanReqCreator, _deviceControl, _serviceScope,
                         _reconService, _configuration, _imageCache, _maskCache), qaId);
-            var modelQa = QaProgress(new ModelQualityAssurance(_serviceScope, _imageCache, _maskCache), qaId);
+            var modelQa = QaProgress(new ModelQualityAssurance(_deviceControl, _serviceScope, _imageCache, _maskCache), qaId);
             var succeed = Observable.Return(new QaSucceedState
             {
                 QaId = qaId,

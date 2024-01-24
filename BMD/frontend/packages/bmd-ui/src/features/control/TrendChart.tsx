@@ -44,23 +44,6 @@ export const TrendChart: FC<{
   high: TrendItemBase
   trendData: TrendItemData[]
 }> = ({ low, middle, high, trendData }) => {
-  console.log(trendData)
-  console.log(
-    pipe(
-      trendData,
-      A.head,
-      O.map((v) => v.date.toString()),
-      O.toNullable,
-    ),
-  )
-  console.log(
-    pipe(
-      trendData,
-      A.last,
-      O.map((v) => v.date.toString()),
-      O.toNullable,
-    ),
-  )
   const chartRef = useRef<HTMLDivElement>(null)
   const option: EChartsOption = {
     xAxis: {
@@ -102,10 +85,11 @@ export const TrendChart: FC<{
       {
         type: "scatter",
         animation: false,
-        symbolSize: 6,
+        symbolSize: 8,
         itemStyle: {
-          opacity: 0.8,
-          color: "green",
+          borderWidth: 1,
+          borderColor: "#000",
+          color: "white",
         },
         data: pipe(
           trendData,
@@ -126,7 +110,6 @@ export const TrendChart: FC<{
             position: "start",
           },
           precision: 5,
-
           data: [
             {
               name: (low.base - low.maxDelta).toString(),
@@ -140,7 +123,6 @@ export const TrendChart: FC<{
               name: (low.base + low.maxDelta).toString(),
               yAxis: low.base + low.maxDelta,
             },
-
             {
               name: (middle.base - middle.maxDelta).toString(),
               yAxis: middle.base - middle.maxDelta - middle.scaleDelta,
@@ -153,7 +135,6 @@ export const TrendChart: FC<{
               name: (middle.base + middle.maxDelta).toString(),
               yAxis: middle.base + middle.maxDelta - middle.scaleDelta,
             },
-
             {
               name: (high.base - high.maxDelta).toString(),
               yAxis: high.base - high.maxDelta - high.scaleDelta * 2,

@@ -1,4 +1,5 @@
-import { QaType } from "@schema/control/qa-schema"
+import { D } from "@mobily/ts-belt"
+import { QaType, SingleTrendDataResult } from "@schema/control/qa-schema"
 import { atom } from "jotai"
 import { atomWithReset } from "jotai/utils"
 
@@ -207,3 +208,4 @@ export const resetControlAtom = atom(null, (get, set) => {
   set(CurrentQaListAtom, makeDefaultQaList())
 })
 
+export const QaLasterResultAtom = atom<SingleTrendDataResult>(D.makeEmpty())

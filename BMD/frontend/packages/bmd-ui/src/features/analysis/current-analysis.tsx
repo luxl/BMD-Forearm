@@ -18,6 +18,7 @@ import { HistoryImages } from "./history-images"
 import { systemApiClient } from "@api/system-api"
 import { EnhancedInformation } from "./enhanced-information"
 import { EnhancedAnalysis } from "./enhanced-analysis"
+import { WaterModel } from "./water-model"
 
 export const CurrentAnalysis: FC<{
   studyId: string
@@ -111,6 +112,14 @@ export const CurrentAnalysis: FC<{
           .with([P.union("FullBody")], () => true)
           .otherwise(() => false),
       },
+      {
+        label: "椎骨高度",
+        type: "water-model",
+        isDrawRoi: false,
+        isShow: match([currentScanType])
+          .with([P.union("WaterModel")], () => true)
+          .otherwise(() => false),
+      },
     ],
     [currentScanType],
   )
@@ -170,6 +179,7 @@ export const CurrentAnalysis: FC<{
           .with("history-images", () => <HistoryImages studyId={studyId} />) //历史图像
           .with("enhanced-information", () => <EnhancedInformation />) //增强信息
           .with("enhanced-analysis", () => <EnhancedAnalysis />) //增强信息
+          .with("water-model", () => <WaterModel />) //脊柱水膜测试
           .otherwise(() => (
             <div className={style.empty}>
               <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
@@ -188,3 +198,4 @@ type Type =
   | "history-images"
   | "enhanced-information"
   | "enhanced-analysis"
+  | "water-model"

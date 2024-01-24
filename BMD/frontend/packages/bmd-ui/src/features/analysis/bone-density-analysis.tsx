@@ -247,8 +247,9 @@ export const BoneDensityAnalysis: FC<{}> = () => {
         setRow(r[0])
       }
       setData(r)
+    } else {
+      setData([])
     }
-    return
   }, [result, currentScanId])
 
   const setRowClassName = (record: BMDAnalysisDataType) => {

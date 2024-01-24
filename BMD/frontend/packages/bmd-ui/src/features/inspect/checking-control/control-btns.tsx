@@ -26,13 +26,18 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
 import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
-import { ServerScanStateSchema } from "@schema/protocol/scan-schema.ts"
+import {
+  ServerScanStateSchema,
+  ServerTableMovingStateSchema,
+  TableMovingState,
+} from "@schema/protocol/scan-schema.ts"
 import { distinctUntilChanged } from "rxjs"
 import { deepEqual } from "fast-equals"
 import * as uuid from "uuid"
 import { usePrevious } from "ahooks"
 import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
 import { AxiosError } from "axios"
+import { next } from "million/compiler"
 
 const PreScanGroup: FC = () => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
@@ -42,22 +47,33 @@ const PreScanGroup: FC = () => {
   const [images, setImages] = useAtom(ImageDataAtom)
   const isMachineConnect = useAtomValue(IsMachineConnectAtom)
 
-  // useEffect(() => {
-  //   setRequestStatus(
-  //     match(currentScanStatus)
-  //       .with(P.union("locating", "waiting-locating"), () => true)
-  //       .otherwise(() => false),
-  //   )
-  // }, [currentScanStatus])
+  const [tableState, setTableState] = useState<TableMovingState>()
+  const serverTableMovingState$ = useServerEventsR(
+    "server-table-moving-state",
+    ServerTableMovingStateSchema,
+  )
+
+  useEffect(() => {
+    const s = serverTableMovingState$.subscribe({
+      next: (v) => {
+        setTableState(v.State)
+      },
+    })
+    return () => s.unsubscribe()
+  }, [serverTableMovingState$])
 
   const isStartScanDisabled = match(currentScanStatus)
     .with("waiting-locating", "scanning", "paused", () => true)
     .otherwise(() => false)
 
+  const isTableMoving = match(tableState)
+    .with("auto-positioning", "resetting", () => true)
+    .otherwise(() => false)
+
   return (
     <>
       <Button
-        disabled={isStartScanDisabled}
+        disabled={isStartScanDisabled || isTableMoving}
         className={csn(style.btn, style.primary)}
         type="primary"
         size="large"

@@ -18,7 +18,8 @@
         RightOrthopedicHip,
         LeftOrthopedicKnee,
         RightOrthopedicKnee,
-        QAPhantom
+        QAPhantom,
+        WaterModel,
     }
 }
 

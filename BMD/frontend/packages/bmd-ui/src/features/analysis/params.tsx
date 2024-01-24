@@ -148,11 +148,15 @@ export const Params: FC<{
       },
       {
         label: "组织厚度（平均）",
-        value: thicknessAndFat?.avgTissueThickness + "（cm）",
+        value: thicknessAndFat?.avgTissueThickness
+          ? thicknessAndFat?.avgTissueThickness + "（cm）"
+          : "0（cm）",
       },
       {
         label: "组织%脂肪",
-        value: thicknessAndFat?.tisFat + "（%）",
+        value: thicknessAndFat?.tisFat
+          ? thicknessAndFat?.tisFat + "（cm）"
+          : "0（%）",
       },
     ]
   }, [scan, result, currentScanId])
