@@ -52,19 +52,19 @@ Log.Logger =
                 .Filter
                 //.ByIncludingOnly(Matching.FromSource<DeviceStatusStreamHub>())
                 .ByIncludingOnly(Matching.FromSource("BMD.DeviceControl"))
-                .WriteTo.File(Path.Combine(appPath, "log", "device", "{Date}.log"))
+                .WriteTo.File(Path.Combine(appPath, "log", "device", "device.log"), rollingInterval: RollingInterval.Day)
         )
         .WriteTo.Logger(lc =>
             lc
                 .Filter
                 //.ByIncludingOnly(Matching.FromSource<DeviceStatusStreamHub>())
                 .ByExcluding(Matching.FromSource("BMD.DeviceControl"))
-                .WriteTo.File(Path.Combine(appPath, "log", "general", "{Date}.log"))
+                .WriteTo.File(Path.Combine(appPath, "log", "general", "general.log"), rollingInterval: RollingInterval.Day)
         )
         .CreateLogger();
 
 builder.Logging.AddSerilog();
-//builder.Logging.AddFile(Path.Combine(appPath, "log", "{Date}.log"), retainedFileCountLimit: 90);
+// builder.Logging.AddFile(Path.Combine(appPath, "log", "{Date}.log"), retainedFileCountLimit: 90);
 builder.Services.AddResponseCompression(options =>
 {
     options.EnableForHttps = true;
