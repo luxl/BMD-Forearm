@@ -110,7 +110,6 @@ export const TrendChart: FC<{
             position: "start",
           },
           precision: 5,
-
           data: [
             {
               name: (low.base - low.maxDelta).toString(),
@@ -124,7 +123,6 @@ export const TrendChart: FC<{
               name: (low.base + low.maxDelta).toString(),
               yAxis: low.base + low.maxDelta,
             },
-
             {
               name: (middle.base - middle.maxDelta).toString(),
               yAxis: middle.base - middle.maxDelta - middle.scaleDelta,
@@ -137,7 +135,6 @@ export const TrendChart: FC<{
               name: (middle.base + middle.maxDelta).toString(),
               yAxis: middle.base + middle.maxDelta - middle.scaleDelta,
             },
-
             {
               name: (high.base - high.maxDelta).toString(),
               yAxis: high.base - high.maxDelta - high.scaleDelta * 2,
