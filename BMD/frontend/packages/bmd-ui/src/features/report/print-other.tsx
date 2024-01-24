@@ -116,6 +116,7 @@ const MoreFourReport: FC<{
           "RightFemur",
           "OrthostaticSpine",
           "LeftRightForearm",
+          "WaterModel",
           "LeftForearm",
           "RightForearm",
           () => <AllReport projectItem={projectItem} params={params} />,

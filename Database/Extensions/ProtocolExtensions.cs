@@ -443,7 +443,12 @@ namespace DataModel
             }
 
             var reportContext = new ReportSchema.DataContext(db);
-            await reportContext.ProtocolReportTemplates.Where(r => r.ProtocolId == protocolId).Single().FullDeleteDbAsync(db, cancel);
+            var report = await reportContext.ProtocolReportTemplates.Where(r => r.ProtocolId == protocolId).SingleOrDefaultAsync(cancel);
+           if(report is not null)
+            {
+                await report.FullDeleteDbAsync(db, cancel);
+            }
+
         }
 
         public static async Task FullDeleteDbAsync(this Protocol protocol, IDataContext db, CancellationToken cancel = default)

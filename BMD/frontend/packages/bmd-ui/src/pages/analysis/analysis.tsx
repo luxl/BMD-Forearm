@@ -16,6 +16,8 @@ import {
   SettingFunctionAtom,
   ValueState,
   resetAnalysisAtom,
+  IgnoredSpinesAtom,
+  CurrentMouseEmpowermentAtom,
 } from "@atoms/analysis/analysis-atom"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom.ts"
 import { ImageData, ProtocolType } from "@atoms/study/protocol-scan-atom"
@@ -448,6 +450,7 @@ export const Analysis: FC<{
   const [analysisOperatorId, setAnalysisOperatorId] = useState("")
   const setSettingFunction = useSetAtom(SettingFunctionAtom)
   const currentAysState = useAtomValue(CurrentAysStateAtom)
+  const setMouseEmpowerment = useSetAtom(CurrentMouseEmpowermentAtom)
 
   // 图像查看调整
   const viewStateHistory = useHistoryTravel<StateHistory>(undefined, 20)
@@ -516,6 +519,7 @@ export const Analysis: FC<{
       boneStateHistory?.reset()
       interestStateHistory?.reset()
       message.destroy()
+      setMouseEmpowerment("default")
     }
   }, [])
 

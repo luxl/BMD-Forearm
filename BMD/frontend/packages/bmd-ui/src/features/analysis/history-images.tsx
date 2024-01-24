@@ -19,6 +19,7 @@ import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import {
   CurrentAnalysisScanTypeAtom,
+  CurrentMouseEmpowermentAtom,
   HistorySelectedStudyScanIdAtom,
   MaskAtom,
   RoiAtom,
@@ -43,7 +44,7 @@ import style from "@styles/features/analysis/history-images.module.scss"
 import { Button, Empty, Table, Tooltip, message } from "antd"
 import { ColumnsType } from "antd/es/table"
 import csn from "classnames"
-import { atom, useAtom, useAtomValue } from "jotai"
+import { atom, useAtom, useAtomValue, useSetAtom } from "jotai"
 import { DateTime } from "luxon"
 import { unpack } from "msgpackr"
 import { FC, useEffect, useMemo, useState } from "react"
@@ -324,11 +325,14 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
           ),
           O.flatMap(A.head),
         )
-        if (scan && scan.result) {
+        if (scan) {
           setSelectedStudyScanId(scan.id)
-          setSelectedStudyScanImageId(scan.result.highEnergyImage ?? "")
-        } else {
-          message.info("暂无图像")
+          if (scan.result) {
+            setSelectedStudyScanImageId(scan.result.highEnergyImage ?? "")
+          } else {
+            setSelectedStudyScanImageId("")
+            message.info("暂无图像")
+          }
         }
       },
     }
@@ -391,6 +395,9 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
                       <RightOrthopedicHipIcon />
                     ))
                     .with(P.string.includes("OrthostaticSpine"), () => (
+                      <OrthostaticSpineIcon />
+                    ))
+                    .with(P.string.includes("WaterModel"), () => (
                       <OrthostaticSpineIcon />
                     ))
                     .with(P.string.includes("AtypicalFemurFracture"), () => (
@@ -557,6 +564,9 @@ const ShowTable: FC<{ data: DataType | null; scanType: string }> = ({
               <RightOrthopedicHipIcon />
             ))
             .with(P.string.includes("OrthostaticSpine"), () => (
+              <OrthostaticSpineIcon />
+            ))
+            .with(P.string.includes("WaterModel"), () => (
               <OrthostaticSpineIcon />
             ))
             .with(P.string.includes("AtypicalFemurFracture"), () => (

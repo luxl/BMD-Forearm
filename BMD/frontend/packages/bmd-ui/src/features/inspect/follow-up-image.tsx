@@ -344,6 +344,9 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
                     .with(P.string.includes("OrthostaticSpine"), () => (
                       <OrthostaticSpineIcon />
                     ))
+                    .with(P.string.includes("WaterModel"), () => (
+                      <OrthostaticSpineIcon />
+                    ))
                     .with(P.string.includes("AtypicalFemurFracture"), () => (
                       <AtypicalFemurFractureIcon />
                     ))
@@ -510,6 +513,9 @@ const ShowTable: FC<{ data: DataType | null; scanType: string }> = ({
               <RightOrthopedicHipIcon />
             ))
             .with(P.string.includes("OrthostaticSpine"), () => (
+              <OrthostaticSpineIcon />
+            ))
+            .with(P.string.includes("WaterModel"), () => (
               <OrthostaticSpineIcon />
             ))
             .with(P.string.includes("AtypicalFemurFracture"), () => (

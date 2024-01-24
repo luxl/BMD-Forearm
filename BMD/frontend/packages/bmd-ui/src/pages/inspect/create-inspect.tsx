@@ -256,6 +256,9 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                         .with(P.string.includes("OrthostaticSpine"), () => (
                           <OrthostaticSpineIcon />
                         ))
+                        .with(P.string.includes("WaterModel"), () => (
+                          <OrthostaticSpineIcon />
+                        ))
                         .with(
                           P.string.includes("AtypicalFemurFracture"),
                           () => <AtypicalFemurFractureIcon />,
