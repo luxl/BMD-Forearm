@@ -304,6 +304,7 @@ app.Services.GetService<ScanEventPusher>();
 app.Services.GetService<ScanDataHandler>();
 app.Services.GetService<AnalysisStatePusher>();
 app.Services.GetService<IQaStatePusher>();
+app.Services.GetService<DeviceLogService>();
 app.Services.InitActivationService();
 
 app.MapControllers().RequireAuthorization(p => p.AddRequirements(new EnsureUserNotNullRequierement()));
