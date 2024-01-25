@@ -187,7 +187,7 @@ export const TrendChart: FC<{
                 label: {
                   show: true,
                   position: "insideLeft",
-                  fontSize: 8,
+                  fontSize: 10,
                   padding: 5,
                 },
                 yAxis: low.base + low.idealDelta,
@@ -231,7 +231,7 @@ export const TrendChart: FC<{
                 label: {
                   show: true,
                   position: "insideLeft",
-                  fontSize: 8,
+                  fontSize: 10,
                   padding: 5,
                 },
                 yAxis: middle.base - middle.scaleDelta + middle.idealDelta,
@@ -282,7 +282,7 @@ export const TrendChart: FC<{
                 label: {
                   show: true,
                   position: "insideLeft",
-                  fontSize: 8,
+                  fontSize: 10,
                   padding: 5,
                 },
                 yAxis: high.base - high.scaleDelta * 2 + high.maxDelta,

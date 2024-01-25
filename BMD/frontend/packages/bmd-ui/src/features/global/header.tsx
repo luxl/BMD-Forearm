@@ -10,9 +10,17 @@ import {
 } from "@atoms/maintenance/maintenance-atom"
 import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
 import { PatientRegistration } from "@features/management/patient-registration"
+import { HelpInstructions } from "@features/system/help-instructions"
 import { A, F, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/global/header.module.scss"
-import { Dropdown, MenuProps, Tooltip, message, notification } from "antd"
+import {
+  Dropdown,
+  MenuProps,
+  Modal,
+  Tooltip,
+  message,
+  notification,
+} from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { FC, useEffect, useMemo, useState } from "react"
@@ -28,6 +36,7 @@ export const Header: FC<{}> = () => {
   const setActivationStatus = useSetAtom(ActivationStatusAtom)
   const setAdminStatus = useSetAtom(IsAdminAtom)
   const QaStatus = useAtomValue(QaStatusAtom)
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     const getOperatorList = async () => {
@@ -179,8 +188,8 @@ export const Header: FC<{}> = () => {
         <div
           className={style.help}
           onClick={() => {
-            // setOpen(true)
-            setLocation("/system/instructions")
+            setOpen(true)
+            // setLocation("/system/instructions")
           }}
         >
           帮助
@@ -215,6 +224,15 @@ export const Header: FC<{}> = () => {
           </Dropdown>
         </div>
       </div>
+      <Modal
+        footer={null}
+        onCancel={() => setOpen(false)}
+        open={open}
+        centered
+        width={"90%"}
+      >
+        <HelpInstructions />
+      </Modal>
     </div>
   )
 }
