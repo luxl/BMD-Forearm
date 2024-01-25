@@ -578,7 +578,7 @@ export const PrintInfo: FC<{ name?: string }> = ({ name }) => {
           ? template.hospital_name
           : settingOther?.systemParameters?.hospitalName
             ? settingOther.systemParameters.hospitalName
-            : "XX医院"}
+            : "医院"}
       </div>
       <div className={style.theme}>
         {template.report_name || "双能X射线骨密度检测报告单"}
