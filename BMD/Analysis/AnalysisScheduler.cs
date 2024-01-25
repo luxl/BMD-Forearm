@@ -43,6 +43,7 @@ public class AnalysisScheduler
             OrthostaticSpineRoiReq or OrthostaticSpineParamReq or OrthostaticSpineFullReq => new OrthostaticSpineAnalysis(_serviceProvider),
             RightFemurRoiReq or RightFemurParamReq or RightFemurFullReq => new RightFemurAnalysis(_serviceProvider),
             SmallAnimalRoiReq or SmallAnimalParamReq or SmallAnimalFullReq => new SmallAnimalAnalysis(_serviceProvider),
+            WaterModelRoiReq or WaterModelParamReq or WaterModelFullReq => new WaterModelAnalysis(_serviceProvider),
             _ => throw new Exception($"Unknown analysis request")
         };
     }
@@ -131,6 +132,7 @@ public class AnalysisScheduler
             OrthostaticSpineFullReq => new OrthostaticSpineRoiReq(simple),
             RightFemurFullReq => new RightFemurRoiReq(simple),
             SmallAnimalFullReq => new SmallAnimalRoiReq(simple),
+            WaterModelFullReq => new WaterModelRoiReq(simple),
             _ => throw new Exception("Unknown FullAnalysisRequest type")
         };
     }
@@ -166,6 +168,7 @@ public class AnalysisScheduler
                 OrthopedicKneeFullReq => new OrthopedicKneeParamReq(simple),
                 RightFemurFullReq => new RightFemurParamReq(simple),
                 SmallAnimalFullReq => new SmallAnimalParamReq(simple),
+                WaterModelFullReq => new WaterModelParamReq(simple),
                 _ => throw new Exception("Unknown FullAnalysisRequest type")
             };
     }
@@ -245,6 +248,22 @@ public class AnalysisScheduler
             ImageMask = mask,
             ImageRoi = roi
         };
+
+        // water-model only calc roi
+        if (request is WaterModelFullReq)
+        {
+            yield return new FullAysSuccessState
+            {
+                ScanId = request.ScanId,
+                AnalysisId = request.AnalysisId,
+                AnalysisDate = DateTime.Now,
+                AnalysisResult = null,
+                ImageRoi = roi,
+                ImageMask = mask,
+            };
+            yield break;
+        }
+        
         var paramStream = _StartParamPartAnalysis(GetDetailParamReq(request, maskAndRoi), true);
 
         await foreach (var s in paramStream)

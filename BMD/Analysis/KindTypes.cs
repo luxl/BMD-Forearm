@@ -15,6 +15,7 @@ public static class RoiKindTypes
     public const string OrthostaticSpine = "orthostatic-spine-roi";
     public const string RightFemur = "right-femur-roi";
     public const string SmallAnimal = "small-animal-roi";
+    public const string WaterModel = "water-model-roi";
 }
 
 public static class ResultKindTypes
@@ -32,6 +33,7 @@ public static class ResultKindTypes
     public const string OrthostaticSpine = "orthostatic-spine-result";
     public const string RightFemur = "right-femur-result";
     public const string SmallAnimal = "small-animal-result";
+    public const string WaterModel = "water-model-result";
 }
 
 public static class AysStateKindTypes

@@ -19,6 +19,7 @@ export const RoiKindSchema = z.enum([
   "full-body-roi", //全身
   "forearm-roi", //前臂分析
   "biFemur-roi", //双股骨
+  "water-model-roi", // 脊柱水模
 ])
 
 export const ImageMaskSchema = z.object({
@@ -156,6 +157,19 @@ export const OrthopedicHipRoiSchema = z
 
 export type OrthopedicHipRoi = z.infer<typeof OrthopedicHipRoiSchema>
 
+export const WaterModelRoiSchema = z.object({
+  Kind: RoiKindSchema.extract(["water-model-roi"]),
+  SpineLines: z.array(StraightLine),
+  SpineHeight: z.object({
+    L1: z.number(),
+    L2: z.number(),
+    L3: z.number(),
+    L4: z.number(),
+  }),
+})
+
+export type WaterModelRoi = z.infer<typeof WaterModelRoiSchema>
+
 export const LateralSpineRoiSchema = z
   .object({
     Kind: RoiKindSchema.extract(["lateral-spine-roi"]),
@@ -240,6 +254,7 @@ export const ImageRoiSchema = z.discriminatedUnion("Kind", [
   FullBodyRoiSchema,
   ForearmRoiSchema,
   BiFemurRoiSchema,
+  // WaterModelRoiSchema,
 ])
 
 export type ImageRoi = z.infer<typeof ImageRoiSchema>
