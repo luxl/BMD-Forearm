@@ -16,16 +16,23 @@ export const HelpContactUs: FC<{}> = () => {
         <img className={style.img} src={LogoImg} />
       </div>
       <div className={style.list}>
-        <h4 className={style.item}>英纳瑞医疗科技(上海)有限公司 </h4>
+        <h4 className={style.title}>公司简介</h4>
         <div className={style.item}>
-          本实用新型公开了一种可移动的骨密度仪，涉及骨密度仪技术领域。
+          英纳瑞医疗成立于2021年，是国内领先的骨健康医疗器械与解决方案供应商。经过多年的研发实践,公司已完成多项高新医疗器械产品的研究开发，研发产品应用广泛，应用场景覆盖各级医院的多学科诊室，同时提供家用级骨骼健康设备，公司研发团队成员均来自中国科学研究院和上海交通大学拥有强大的研发及创新能力。
           <br />
-          本实用新型包括箱体的顶部设置有检测架，检测架的内部开设有第一滑槽和第二滑槽，检测架的内部设置有齿轮，齿轮的一侧设置有第一滑杆，第一滑杆与第一滑槽滑动连接。本实用新型通过齿轮、第一滑杆、第二滑杆、第一握杆和第二握杆的配合使用，可以通过齿轮同时使第一滑杆和第二滑杆移动，且第一滑杆与第二滑杆移动方向相反，进而可以在被检测人员手握第一握杆或者第二握杆时使第一握杆和第二握杆相互靠近或者远离，进而可以通过第一握杆和第二握杆固定被检测人员的手臂，同时还可以适用手臂长度不同的人员进行固定，有效的提高了该专利的适用范围。
+          公司致力关爱每一个中国人的骨健康，从骨质疏松筛查诊断，随访药物疗效评估，康复治疗评估和家用骨痛治疗方案等五大板块，建立并完善中国人的骨质疏松数据库。
         </div>
-      </div>
-      <div className={csn(style.bottom, "flex a-center")}>
-        <div className={style.item}>联系方式：0000000000</div>
-        <div className={style.item}>公司网址：xxxxxxxxxxxx</div>
+        <div className={style.item}>
+          公司地址：中国（上海）自由贸易试验区临港新片新杨公路1666
+        </div>
+        <div className={style.item}>服务电话：400-1866-126</div>
+        <div className={style.item}>公司网址：innoray- healthcare.com</div>
+        <div className={style.item}>企业邮箱：postmaster@inno-ray.cn</div>
+        <h4 className={style.title}>版本信息</h4>
+        <div className={style.item}>设备名称：双能X射线骨密度仪</div>
+        <div className={style.item}>设备型号：INNO E</div>
+        <div className={style.item}>软件版本：V1.0</div>
+        <div className={style.item}>制造商：英纳瑞医疗科技（上海）有限公司</div>
       </div>
     </div>
   )
