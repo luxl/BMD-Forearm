@@ -1059,6 +1059,7 @@ const InterestSetting = ({
           "lateral-spine-roi", // 侧位脊柱
           "orthopedic-hip-roi", // 矫形髋
           "orthopedic-knee-roi", // 矫形膝
+          "water-model-roi",
         ].includes(currentRoi?.ImageRoi.Kind ?? "") && (
           <Button
             className={csn(

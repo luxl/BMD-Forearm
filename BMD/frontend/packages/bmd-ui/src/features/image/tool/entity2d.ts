@@ -31,6 +31,7 @@ export enum EntityName {
   roiRightFemur = "roiRightFemur",
   RoiFullBody = "roiFullBody",
   roiLateralSpine = "roiLateralSpine",
+  roiWaterModel = "roiWaterModel",
 }
 
 export interface RoiDemoBase {
@@ -101,6 +102,33 @@ export interface RoiFullBodyBase {
 export interface RoiOrthostaticBase {
   name: EntityName.roiOrthostatic
   spines: { point1: vec2; point2: vec2 }[]
+}
+export interface RoiWaterModelBase {
+  name: EntityName.roiWaterModel
+  spines: { point1: vec2; point2: vec2 }[]
+  spineHeight: { L1: number; L2: number; L3: number; L4: number }
+  boneDensity: {
+    L1: {
+      BMD: number
+      BMC: number
+      Area: number
+    }
+    L2: {
+      BMD: number
+      BMC: number
+      Area: number
+    }
+    L3: {
+      BMD: number
+      BMC: number
+      Area: number
+    }
+    L4: {
+      BMD: number
+      BMC: number
+      Area: number
+    }
+  }
 }
 
 export interface RoiForearmBase {
@@ -222,6 +250,7 @@ export type EntitylBase =
   | RoiRightFemurBase
   | RoiFullBodyBase
   | RoiLateralSpineBase
+  | RoiWaterModelBase
 
 export type EntityOperationMode =
   | "shown"
