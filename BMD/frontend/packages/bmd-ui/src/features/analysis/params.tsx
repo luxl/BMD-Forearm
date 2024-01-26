@@ -45,14 +45,14 @@ export const Params: FC<{
             { Kind: "small-animal-result" },
             (s) =>
               O.makeSome({
-                avgTissueThickness: s.Infor.AvgTissueThickness,
+                avgTissueThickness: s?.Infor.AvgTissueThickness,
                 tisFat: s.Infor.TissuePerFat,
               }),
           )
           .otherwise((s) =>
             O.makeSome({
-              avgTissueThickness: s.Infor.AvgTissueThickness,
-              tisFat: s.Infor.TissuePerFat,
+              avgTissueThickness: s?.Infor.AvgTissueThickness,
+              tisFat: s?.Infor.TissuePerFat,
             }),
           ),
       ),
