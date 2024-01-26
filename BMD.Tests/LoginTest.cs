@@ -244,7 +244,7 @@ namespace BMD.Tests
             cameraService.OpenCamera();
             Thread.Sleep(TimeSpan.FromSeconds(10));
             cameraService.CloseCamera();
-            var detector = ServiceGetter.GetService<DetectorService>();
+            var detector = ServiceGetter.GetService<ScanService>();
             var ex = new TubePayload
             {
                 EnergyLowKV = 40,
@@ -281,9 +281,9 @@ namespace BMD.Tests
             detector.StartDetect(ex);
             detector.StopDetect();
             detector.ReDetect();
-            Assert.Equal(DetectorService.DeviationStatus.Ok, detector.CheckDeviation(0.009));
-            Assert.Equal(DetectorService.DeviationStatus.Cali, detector.CheckDeviation(0.04));
-            Assert.Equal(DetectorService.DeviationStatus.Fail, detector.CheckDeviation(0.2));
+            Assert.Equal(ScanService.DeviationStatus.Ok, detector.CheckDeviation(0.009));
+            Assert.Equal(ScanService.DeviationStatus.Cali, detector.CheckDeviation(0.04));
+            Assert.Equal(ScanService.DeviationStatus.Fail, detector.CheckDeviation(0.2));
         }
     }
 }

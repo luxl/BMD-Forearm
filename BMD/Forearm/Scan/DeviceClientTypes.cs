@@ -1,6 +1,4 @@
-﻿using Google.Protobuf.WellKnownTypes;
-
-namespace BMD.Forearm.Tube
+﻿namespace BMD.Forearm.Scan
 {
     public static class TubeProtocolTool
     {
@@ -44,6 +42,7 @@ namespace BMD.Forearm.Tube
             ];
     }
 
+    [MessagePack.MessagePackObject(true)]
     public record TubePayload
     {
         private readonly double energyLowKV;
@@ -74,13 +73,13 @@ namespace BMD.Forearm.Tube
             init => energyHighExplosureTime = TubeProtocolTool.ReturnIfTimeIsValid(value, nameof(EnergyHighExplosureTime));
         }
 
-        private readonly TimeSpan energySwitchTime;
+        //private readonly TimeSpan energySwitchTime;
         public /* required */ TimeSpan EnergySwitchTime { get => TubeProtocolTool.ReturnIfTimeIsValid(TimeSpan.FromSeconds(3), nameof(EnergySwitchTime)); }
-/*        {
-            get => energySwitchTime;
-            init => energySwitchTime = TubeProtocolTool.ReturnIfTimeIsValid(value, nameof(EnergySwitchTime));
-        }
-*/
+        /*        {
+                    get => energySwitchTime;
+                    init => energySwitchTime = TubeProtocolTool.ReturnIfTimeIsValid(value, nameof(EnergySwitchTime));
+                }
+        */
         private readonly double energyLowElectricCurrentMA;
         public required double EnergyLowElectricCurrentMA
         {
@@ -95,27 +94,65 @@ namespace BMD.Forearm.Tube
             init => energyHighElectricCurrentMA = TubeProtocolTool.ReturnIfEnergyCurrentValid(value, nameof(EnergyHighElectricCurrentMA));
         }
     }
-
-    public class TubeProtocol
+    public record DetectorInit
     {
-        private static readonly byte[] CommandInitByte = [0xFF];
+        public required TimeSpan SnapLowTimeMs { get; set; }
+        public required TimeSpan SnapHeightTimeMs { get; set; }
+        public required TubePayload TubePayload { get; set; }
+    }
+    [MessagePack.MessagePackObject(true)]
+    public record ImageAffine
+    {
+        public required float M11 { get; set; }
+        public required float M12 { get; set; }
+        public required float M13 { get; set; }
+        public required float M14 { get; set; }
+        public required float M21 { get; set; }
+        public required float M22 { get; set; }
+        public required float M23 { get; set; }
+        public required float M24 { get; set; }
+        public required float M31 { get; set; }
+        public required float M32 { get; set; }
+        public required float M33 { get; set; }
+        public required float M34 { get; set; }
+        public required float M41 { get; set; }
+        public required float M42 { get; set; }
+        public required float M43 { get; set; }
+        public required float M44 { get; set; }
+    }
+    [MessagePack.MessagePackObject(true)]
+    public record ImageShape
+    {
+        public required int X { get; set; }
+        public required int Y { get; set; }
+        public required int Z { get; set; }
+    }
+    [MessagePack.MessagePackObject(true)]
+    public record ImagePixelSize
+    {
+        public required int X { get; set; }
+        public required int Y { get; set; }
+        public required int Z { get; set; }
+    }
 
-        private static readonly byte[] StartCommandEndByte = [(byte)'\r', (byte)'\n'];
+    [MessagePack.MessagePackObject(true)]
+    public record Image
+    {
+        public required ImageShape Shape { get; set; }
+        public required ImagePixelSize PixelSize { get; set; }
+        public required ImageAffine Affine { get; set; }
+        public required string DataType { get; set; }
+        public required byte[] Data { get; set; }
+    }
 
-        public static byte[] StartCommand(TubePayload payload) =>
-            [
-                .. CommandInitByte,
-                .. TubeProtocolTool.CalculateEnergyLowKVByte(payload.EnergyLowKV),
-                .. TubeProtocolTool.CalculateEnergyHighKVByte(payload.EnergyHighKV),
-                .. TubeProtocolTool.CalculateTimeByte(payload.EnergyLowExplosureTime),
-                .. TubeProtocolTool.CalculateTimeByte(payload.EnergyHighExplosureTime),
-                .. TubeProtocolTool.CalculateTimeByte(payload.EnergySwitchTime),
-                .. TubeProtocolTool.CalculateEnergyElectricCurrentByte(payload.EnergyLowElectricCurrentMA),
-                .. TubeProtocolTool.CalculateEnergyElectricCurrentByte(payload.EnergyHighElectricCurrentMA),
-                .. StartCommandEndByte
-            ];
+    [MessagePack.MessagePackObject(true)]
+    public record DetectorReturn
+    {
 
-        public static byte[] EndCommand() =>
-            [.. CommandInitByte, 0x32, 0x26, 0x06, 0x5E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0x55];
+        public required TimeSpan SnapLowTime { get; set; }
+        public required TimeSpan SnapHeightTime { get; set; }
+        public required TubePayload TubePayload { get; set; }
+        public required Image LowImage { get; set; }
+        public required Image HighImage { get; set; }
     }
 }

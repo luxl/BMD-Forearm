@@ -12,21 +12,21 @@ public record ScanResultEvent
 {
     public Guid ScanId;
     public int Code;
-    public string Description;
+    public string? Description;
 }
 
 [SignalRSubject("server-scan-state")]
 public record ServerScanState
 {
-    public string ScanId;
-    public string State;
+    public required string ScanId;
+    public required string State;
 }
 
 [SignalRSubject("server-table-moving-state")]
 public record ServerTableMovingState
 {
     public required string ScanId;
-    public string State;
+    public required string State;
 }
 
 public class ScanEventPusher

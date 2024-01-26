@@ -264,8 +264,6 @@ public class StudyController : ControllerBase
             }
         }
 
-
-
         var p = await study.GetStudyProcess(db, cancel);
 
         await using var transaction = await db.BeginTransactionAsync(cancel);

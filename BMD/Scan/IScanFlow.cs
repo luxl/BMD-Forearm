@@ -72,8 +72,6 @@ public record ScanFailedState : BmdScanState
     public string? ErrMsg { get; init; }
 }
 
-
-
 public interface IScanFlow
 {
     public Task ResetTable(Guid scanId);
