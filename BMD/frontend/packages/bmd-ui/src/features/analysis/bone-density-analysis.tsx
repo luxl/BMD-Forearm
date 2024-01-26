@@ -2,6 +2,9 @@ import {
   CurrentAnalysisScanIdAtom,
   AnalysisResultAtom,
   selectedRowDataAtom,
+  CurrentAnalysisScanTypeAtom,
+  RoiAtom,
+  ValueState,
 } from "@atoms/analysis/analysis-atom"
 import { BMDAnalysisChartsBox } from "@features/echarts/bmd-analysis-charts"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
@@ -38,6 +41,7 @@ import {
   OrthostaticSpinePositionType,
   OrthostaticSpinePositionTypeMap,
 } from "@schema/analysis/analysis-result-schema"
+import { ImageRoi, WaterModelRoi } from "@schema/analysis/analysis-roi-schema"
 import style from "@styles/features/analysis/bone-density-analysis.module.scss"
 import { Table } from "antd"
 import { ColumnsType } from "antd/es/table"
@@ -174,6 +178,8 @@ export const BoneDensityAnalysis: FC<{}> = () => {
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
   const [data, setData] = useState<BMDAnalysisDataType[]>([])
   const [row, setRow] = useAtom(selectedRowDataAtom)
+  const [currentScanType] = useAtom(CurrentAnalysisScanTypeAtom)
+  const [allRoi] = useAtom(RoiAtom)
 
   useEffect(() => {
     const colors = ["#F36F6E", "#F1B580", "#FFEE8C", "#B4EEB4", "#64CD65"]
@@ -283,30 +289,116 @@ export const BoneDensityAnalysis: FC<{}> = () => {
 
   return (
     <div className={style.main}>
-      <BMDAnalysisChartsBox />
+      {currentScanType === "WaterModel" ? <></> : <BMDAnalysisChartsBox />}
       <div className={style.table}>
-        <Table
-          bordered
-          scroll={isShowCharts ? { x: "100%", y: "calc(100vh - 87rem)" } : {}}
-          dataSource={data}
-          columns={match(result[currentScanId]?.Kind)
-            // todo 未完成
-            .with("left-femur-result", () => LeftFemurColumns)
-            .with("right-femur-result", () => LeftFemurColumns)
-            .with("orthostatic-spine-result", () => OrthostaticSpineColumns)
-            .with("full-body-result", () => FullBodyColumns)
-            .with("forearm-result", () => ForearmColumns)
-            .with("lateral-spine-result", () => LateralColumns)
-            .with("orthopedic-knee-result", () => OrthopedicKneeColumns)
-            .otherwise(() => OtherColumns)}
-          pagination={false}
-          onRow={onClickRow}
-          rowClassName={setRowClassName}
-        />
+        {currentScanType === "WaterModel" ? (
+          <WaterModelTable />
+        ) : (
+          <Table
+            bordered
+            scroll={isShowCharts ? { x: "100%", y: "calc(100vh - 87rem)" } : {}}
+            dataSource={data}
+            columns={match(result[currentScanId]?.Kind)
+              // todo 未完成
+              .with("left-femur-result", () => LeftFemurColumns)
+              .with("right-femur-result", () => LeftFemurColumns)
+              .with("orthostatic-spine-result", () => OrthostaticSpineColumns)
+              .with("full-body-result", () => FullBodyColumns)
+              .with("forearm-result", () => ForearmColumns)
+              .with("lateral-spine-result", () => LateralColumns)
+              .with("orthopedic-knee-result", () => OrthopedicKneeColumns)
+              .otherwise(() => OtherColumns)}
+            pagination={false}
+            onRow={onClickRow}
+            rowClassName={setRowClassName}
+          />
+        )}
       </div>
     </div>
   )
 }
+
+export const WaterModelTable = () => {
+  const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
+  const [data, setData] = useState<BMDAnalysisDataType[]>([])
+  const [allRoi] = useAtom(RoiAtom)
+
+  useEffect(() => {
+    const r = pipe(
+      allRoi,
+      D.get(currentScanId),
+      O.map((s) => {
+        return match<ImageRoi>(s.ImageRoi)
+          .with({ Kind: "water-model-roi" }, (v) =>
+            pipe(
+              v.BoneDensity,
+              D.keys,
+              A.map((a) => ({ Kind: v.Kind, vv: a })),
+              A.map(({ Kind, vv }) => {
+                return {
+                  key: vv,
+                  color: "",
+                  name: vv,
+                  Area: v.BoneDensity[vv].Area,
+                  BMD: v.BoneDensity[vv].BMD,
+                  BMC: v.BoneDensity[vv].BMC,
+                  Tvalue: 0,
+                  Zvalue: 0,
+                }
+              }),
+              F.toMutable,
+            ),
+          )
+          .otherwise(() => [])
+      }),
+      O.toNullable,
+    )
+    if (r) {
+      setData(r)
+    } else {
+      setData([])
+    }
+  }, [allRoi, currentScanId])
+
+  return (
+    <Table
+      bordered
+      dataSource={data}
+      columns={WaterModelColumns}
+      pagination={false}
+    />
+  )
+}
+const WaterModelColumns: ColumnsType<BMDAnalysisDataType> = [
+  {
+    title: "区域",
+    dataIndex: "name",
+    key: "name",
+    width: "33%",
+  },
+  {
+    title: "BMD（g/cm²）",
+    dataIndex: "BMD",
+    key: "BMD",
+    width: "33%",
+    render: (BMD) => {
+      return <div>{Math.round(BMD * 1000) / 1000 || "-"}</div>
+    },
+  },
+  {
+    title: "BMC（g）",
+    dataIndex: "BMC",
+    key: "BMC",
+    width: "33%",
+    render: (BMC) => {
+      return (
+        <div style={{ textAlign: "left" }}>
+          {Math.round(BMC * 1000) / 1000 || "-"}
+        </div>
+      )
+    },
+  },
+]
 const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
   {
     title: "",
