@@ -374,13 +374,13 @@ const WaterModelColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "区域",
     dataIndex: "name",
     key: "name",
-    width: "33%",
+    width: "25%",
   },
   {
     title: "BMD（g/cm²）",
     dataIndex: "BMD",
     key: "BMD",
-    width: "33%",
+    width: "25%",
     render: (BMD) => {
       return <div>{Math.round(BMD * 1000) / 1000 || "-"}</div>
     },
@@ -389,11 +389,24 @@ const WaterModelColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "BMC（g）",
     dataIndex: "BMC",
     key: "BMC",
-    width: "33%",
+    width: "25%",
     render: (BMC) => {
       return (
         <div style={{ textAlign: "left" }}>
           {Math.round(BMC * 1000) / 1000 || "-"}
+        </div>
+      )
+    },
+  },
+  {
+    title: "面积（cm²）",
+    dataIndex: "Area",
+    key: "Area",
+    width: "25%",
+    render: (area) => {
+      return (
+        <div style={{ textAlign: "left" }}>
+          {Math.round(area * 1000) / 1000 || "-"}
         </div>
       )
     },
