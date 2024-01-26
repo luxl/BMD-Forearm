@@ -30,6 +30,22 @@ public record WaterModelRoi: IImageRoi
     public Guid RoiId { get; init; }
     public StraightLine[] SpineLines { get; init; } = new StraightLine[5];
     public SpineHeight SpineHeight { get; init; }
+    public WaterModelBoneDensity BoneDensity { get; init; }
+}
+
+public record WaterModelBoneDensityValue
+{
+    public double BMD { get; init; }
+    public double BMC { get; init; }
+    public double Area { get; init; }
+}
+
+public record WaterModelBoneDensity
+{
+    public WaterModelBoneDensityValue L1 { get; init; }
+    public WaterModelBoneDensityValue L2 { get; init; }
+    public WaterModelBoneDensityValue L3 { get; init; }
+    public WaterModelBoneDensityValue L4 { get; init; }
 }
 
 public record WaterModelAysResult: IAnalysisResult
@@ -39,6 +55,7 @@ public record WaterModelAysResult: IAnalysisResult
     public BmdTChartResult? BmdTChartResult { get; init; }
     public StraightLine[] SpineLines { get; init; } = new StraightLine[5];
     public SpineHeight SpineHeight { get; init; }
+    public WaterModelBoneDensity BoneDensity { get; init; }
 }
 
 public class WaterModelAnalysis: IAnalysis

@@ -252,6 +252,7 @@ public class AnalysisScheduler
         // water-model only calc roi
         if (request is WaterModelFullReq)
         {
+            await Task.Delay(TimeSpan.FromMilliseconds(50));
             yield return new FullAysSuccessState
             {
                 ScanId = request.ScanId,

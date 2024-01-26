@@ -13,7 +13,8 @@ namespace BMD.Recon;
 
 public record RawDataConfig
 {
-    public string DataPath { get; init; }
+    public required string DataPath { get; init; }
+    public required string TableDataPath { get; init; }
 }
 
 public record CollimatorConfig
@@ -206,8 +207,9 @@ public class ReconExecutor(
     {
         await _writeConfig(config, configPath);
 
-        var args = $"{configPath}";
-        var processPath = Path.Join(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location),"recon",RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmdRecon.exe" : "bmdRecon") ;
+        var args = $"bmd-recon {configPath}";
+        var processPath = Path.Join(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "recon",
+            RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmdRecon.exe" : "bmdRecon");
         return await _startAndWaitProcessExit(workDir, processPath, args);
     }
 
@@ -239,7 +241,8 @@ public class ReconExecutor(
             ReconId = reconId.ToString(),
             RawData = new RawDataConfig
             {
-                DataPath = rawDataPath
+                DataPath = rawDataPath,
+                TableDataPath = Path.Join(Path.GetTempPath(), "bmd-raw", "table-data.s")
             },
             Geometry = new GeometryConfig
             {

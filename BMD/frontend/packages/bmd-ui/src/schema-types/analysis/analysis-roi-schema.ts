@@ -157,16 +157,32 @@ export const OrthopedicHipRoiSchema = z
 
 export type OrthopedicHipRoi = z.infer<typeof OrthopedicHipRoiSchema>
 
-export const WaterModelRoiSchema = z.object({
-  Kind: RoiKindSchema.extract(["water-model-roi"]),
-  SpineLines: z.array(StraightLine),
-  SpineHeight: z.object({
-    L1: z.number(),
-    L2: z.number(),
-    L3: z.number(),
-    L4: z.number(),
-  }),
+const WaterModelBoneDensityValue = z.object({
+  BMD: z.number().or(z.nan()),
+  BMC: z.number().or(z.nan()),
+  Area: z.number().or(z.nan()),
 })
+
+const WaterModelBoneDensity = z.object({
+  L1: WaterModelBoneDensityValue,
+  L2: WaterModelBoneDensityValue,
+  L3: WaterModelBoneDensityValue,
+  L4: WaterModelBoneDensityValue,
+})
+
+export const WaterModelRoiSchema = z
+  .object({
+    Kind: RoiKindSchema.extract(["water-model-roi"]),
+    SpineLines: z.array(StraightLine),
+    SpineHeight: z.object({
+      L1: z.number(),
+      L2: z.number(),
+      L3: z.number(),
+      L4: z.number(),
+    }),
+    BoneDensity: WaterModelBoneDensity,
+  })
+  .extend(_RoiBase.shape)
 
 export type WaterModelRoi = z.infer<typeof WaterModelRoiSchema>
 
@@ -254,7 +270,7 @@ export const ImageRoiSchema = z.discriminatedUnion("Kind", [
   FullBodyRoiSchema,
   ForearmRoiSchema,
   BiFemurRoiSchema,
-  // WaterModelRoiSchema,
+  WaterModelRoiSchema,
 ])
 
 export type ImageRoi = z.infer<typeof ImageRoiSchema>
