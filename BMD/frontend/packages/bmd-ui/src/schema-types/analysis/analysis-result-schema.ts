@@ -399,6 +399,7 @@ export const AnalysisResultKindSchema = z.enum([
   "full-body-result", //全身
   "forearm-result", //前臂分析
   "biFemur-result", //双股骨
+  "water-model-result", //水膜
 ])
 
 export type AnalysisResultKind = z.infer<typeof AnalysisResultKindSchema>
@@ -475,7 +476,9 @@ export const FullBodyAHA = z.object({
   WB: FullBodyAHAValue,
 })
 
-export const FullBodyAhaKeysSchema = z.enum(["LeftUpLimb", "LeftLeg",
+export const FullBodyAhaKeysSchema = z.enum([
+  "LeftUpLimb",
+  "LeftLeg",
   "LeftTrunk",
   "LeftWB",
   "RightUpLimb",
@@ -667,6 +670,14 @@ export const OrthostaticSpineResultSchema = z
   })
   .extend(_BaseResult.shape)
 
+export const WaterModelResultSchema = z
+  .object({
+    Kind: AnalysisResultKindSchema.extract(["water-model-result"]),
+    AnalysisId: z.string().uuid(),
+    BoneDensity: OrthSpinBoneDensity,
+  })
+  .extend(_BaseResult.shape)
+
 export const RightFemurResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["right-femur-result"]),
@@ -801,7 +812,7 @@ export const AnalysisResultSchema = z.discriminatedUnion("Kind", [
   HandResultSchema,
   FullBodyResultSchema,
   ForearmResultSchema,
-  // BiFemurResultSchema,
+  WaterModelResultSchema,
 ])
 
 export type AnalysisResult = z.infer<typeof AnalysisResultSchema>
