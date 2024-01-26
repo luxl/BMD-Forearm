@@ -3,21 +3,21 @@ import { imageApiClient } from "@api/image-api"
 import { protocolApiClient } from "@api/protocol-api"
 import { systemApiClient } from "@api/system-api.ts"
 import {
+  AnalysisResultAtom,
   CurrentAnalysisScanIdAtom,
   CurrentAnalysisScanTypeAtom,
   CurrentAysStateAtom,
   CurrentMaskAtom,
+  CurrentMouseEmpowermentAtom,
   CurrentProtocolDetailAtom,
   CurrentRoiAtom,
+  IgnoredSpinesAtom,
   MaskAtom,
-  AnalysisResultAtom,
   RoiAtom,
   ScanAnalysisResultAtom,
   SettingFunctionAtom,
   ValueState,
   resetAnalysisAtom,
-  IgnoredSpinesAtom,
-  CurrentMouseEmpowermentAtom,
 } from "@atoms/analysis/analysis-atom"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom.ts"
 import { ImageData, ProtocolType } from "@atoms/study/protocol-scan-atom"
@@ -450,16 +450,12 @@ export const Analysis: FC<{
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
-  const [scanAnalysisResult, setScanAnalysisResult] = useAtom(
-    ScanAnalysisResultAtom,
-  )
   const [showMask, setShowMask] = useState(false)
   const [images, setImages] = useState<ImageData>(D.makeEmpty())
   const reset = useSetAtom(resetAnalysisAtom)
   const operator = useAtomValue(OperatorAtom)
   const [analysisOperatorId, setAnalysisOperatorId] = useState("")
   const setSettingFunction = useSetAtom(SettingFunctionAtom)
-  const currentAysState = useAtomValue(CurrentAysStateAtom)
   const setMouseEmpowerment = useSetAtom(CurrentMouseEmpowermentAtom)
 
   // 图像查看调整

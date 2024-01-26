@@ -7,7 +7,6 @@
   height: 100%;
   padding: 3.2rem;
   .logo {
-    margin-bottom: 3.2rem;
     width: 13.7rem;
     height: 13.7rem;
     img {
@@ -17,13 +16,17 @@
   }
   .list {
     flex: 1;
-    .item {
-      margin-bottom: 0.8rem;
+    .title {
+      font-size: 2rem;
+      font-weight: 600;
+      margin-top: 3.2rem;
+      margin-bottom: 1.6rem;
+      color: rgba(0, 0, 0, 0.9);
     }
-  }
-  .bottom {
     .item {
-      margin-right: 10rem;
+      margin-bottom: 1.6rem;
+      color: rgba(0, 0, 0, 0.6);
+      line-height: 2.4rem;
     }
   }
 }

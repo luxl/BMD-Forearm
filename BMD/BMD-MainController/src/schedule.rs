@@ -14,6 +14,7 @@ pub mod scan;
 pub mod self_check;
 pub mod shutdown;
 pub mod status_watcher;
+pub mod log_guard;
 
 impl From<()> for CmdResp {
     fn from(_value: ()) -> Self {

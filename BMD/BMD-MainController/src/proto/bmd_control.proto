@@ -54,6 +54,24 @@ service Status {
     rpc ListenStatus(google.protobuf.Empty) returns (stream DeviceStatus);
 }
 
+service Log{
+    rpc GetVersion(google.protobuf.Empty) returns (FirmwareVersion);
+    rpc SetLogLevel(LogLevelSetting) returns (CmdResp);
+    rpc ListenLogData(google.protobuf.Empty) returns (stream LogData);
+}
+
+message FirmwareVersion{
+    bytes version = 1;
+}
+
+message LogLevelSetting{
+    string log_level = 1;
+}
+
+message LogData{
+    bytes data = 1;
+}
+
 message CmdResp {
     int32 code = 1;
     string desc = 2;

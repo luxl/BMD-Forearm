@@ -466,7 +466,10 @@ public class AnalysisController : ControllerBase
             {
                 IgnoredSpines = rReq.IgnoredSpines ?? []
             },
-            ScanType.SmallAnimal => new SmallAnimalFullReq(simple)
+            ScanType.SmallAnimal => new SmallAnimalFullReq(simple),
+            ScanType.QAPhantom => throw new Exception("QAPhantom scan is only allowed in QA, not normal scan"),
+            ScanType.WaterModel => new WaterModelFullReq(simple),
+            _ => throw new ArgumentOutOfRangeException(nameof(scanType), scanType, "unknown scanType, new added scan?")
         };
     }
 
@@ -502,7 +505,10 @@ public class AnalysisController : ControllerBase
             ScanType.LeftOrthopedicKnee => new OrthopedicKneeRoiReq(simple),
             ScanType.RightOrthopedicKnee => new OrthopedicKneeRoiReq(simple),
             ScanType.OrthostaticSpine => new OrthostaticSpineRoiReq(simple),
-            ScanType.SmallAnimal => new SmallAnimalRoiReq(simple)
+            ScanType.SmallAnimal => new SmallAnimalRoiReq(simple),
+            ScanType.QAPhantom => throw new Exception("QAPhantom scan is only allowed in QA, not normal scan"),
+            ScanType.WaterModel => new WaterModelRoiReq(simple),
+            _ => throw new ArgumentOutOfRangeException(nameof(scanType), scanType, "unknown scanType, new added scan?")
         };
     }
 
@@ -546,7 +552,10 @@ public class AnalysisController : ControllerBase
             {
                 IgnoredSpines = pReq.IgnoredSpines ?? []
             },
-            ScanType.SmallAnimal => new SmallAnimalParamReq(simple)
+            ScanType.SmallAnimal => new SmallAnimalParamReq(simple),
+            ScanType.QAPhantom => throw new Exception("QAPhantom scan is only allowed in QA, not normal scan"),
+            ScanType.WaterModel => new WaterModelParamReq(simple),
+            _ => throw new ArgumentOutOfRangeException(nameof(scanType), scanType, "unknown scanType, new added scan?")
         };
     }
 }

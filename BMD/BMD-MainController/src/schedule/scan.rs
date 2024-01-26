@@ -669,6 +669,9 @@ impl ScanScheduler {
                     let upper_cmd_tx2 = self.upper_cmd_tx.clone();
                     let buff = self.data_buff.clone();
 
+                    // clear buff before scan start
+                    buff.lock().await.clear();
+
                     tokio::spawn(async move {
                         tokio::select! {
                             _ = ScanScheduler::do_scan(
@@ -1045,7 +1048,7 @@ impl ScanScheduler {
                         _ = detector_done_event.next() => {
                             log::info!("** detector acq done **");
                         }
-                        _ = time::sleep(Duration::from_secs(15)) => {
+                        _ = time::sleep(Duration::from_secs(5)) => {
                             scan_result_code = -1010;
                             log::error!("!!! wait for detector acq done timeout !!!");
                             break;
@@ -1067,7 +1070,7 @@ impl ScanScheduler {
                     // }
 
                     // send row scan finished event
-                    time::sleep(Duration::from_millis(10)).await;
+                    time::sleep(Duration::from_millis(50)).await;
                     ScanScheduler::send_row_scan_result(
                         &row_scan_result_tx,
                         Result::Ok(()),
@@ -1076,6 +1079,8 @@ impl ScanScheduler {
                     )
                     .await;
                     log::info!("== send row scan result ==");
+                    log::info!("== left buff length: {} ==", buff.lock().await.len());
+                    log::info!("==========================");
                     // clear cached scan data to make sure no last row data is used
                     buff.lock().await.clear();
 
