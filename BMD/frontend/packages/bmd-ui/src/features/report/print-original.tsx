@@ -79,7 +79,6 @@ export const PrintOriginal: FC<{
             "LeftFemur",
             "RightFemur",
             "OrthostaticSpine",
-            "WaterModel",
             "LeftForearm",
             "RightForearm",
             () => <AllReport params={params} />,
@@ -179,6 +178,7 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
             { Kind: "orthopedic-knee-result" },
             { Kind: "small-animal-result" },
             { Kind: "atypical-femur-result" },
+            { Kind: "water-model-result" },
             (v) =>
               pipe(
                 v.BoneDensity,
@@ -213,6 +213,7 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
       "LeftOrthopedicHip",
       "RightOrthopedicHip",
       "LateralSpine",
+      "WaterModel",
       () => true,
     )
     .otherwise(() => false)
@@ -222,7 +223,14 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
         <div className={style.td}>区域</div>
         <div className={style.td}>骨密度值（g/cm²）</div>
         <div className={isShowBmc ? style.td : "hidden"}>骨矿含量BMC</div>
-        <div className={isShowBmc ? style.td : "hidden"}>面积</div>
+        <div
+          className={csn(
+            isShowBmc ? style.td : "hidden",
+            type === "WaterModel" ? "hidden" : "",
+          )}
+        >
+          面积
+        </div>
         <div className={!isShowBmc ? style.td : "hidden"}>年轻成人T-值评分</div>
         <div className={!isShowBmc ? style.td : "hidden"}>
           与正常同龄人的Z-值评分
