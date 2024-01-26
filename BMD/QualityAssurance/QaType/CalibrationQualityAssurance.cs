@@ -421,6 +421,12 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
             DetectorSumTime = 2,
         };
     }
+
+    // // 床板数据的扫描，在重建之前做
+    // private async Task<StartScanReq> GetTableScanReq(Guid scanId)
+    // {
+    //     
+    // }
     
     private async Task<short[]> _readResultBin(string binPath)
     {

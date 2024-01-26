@@ -85,7 +85,8 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
     {
         return Enum.Parse<ScanType>(scanType) switch
         {
-            _ => 4
+            ScanType.FullBody => 4,
+            _ => 2
         };
     }
 

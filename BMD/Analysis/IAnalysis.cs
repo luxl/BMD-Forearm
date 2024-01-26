@@ -26,6 +26,7 @@ public record ImageMask
 [Union(10, typeof(OrthostaticSpineRoi))]
 [Union(11, typeof(RightFemurRoi))]
 [Union(12, typeof(SmallAnimalRoi))]
+[Union(13, typeof(WaterModelRoi))]
 [Newtonsoft.Json.JsonConverter(typeof(JsonSubtypes), "Kind")]
 [JsonSubtypes.KnownSubType(typeof(LeftFemurRoi), RoiKindTypes.LeftFemur)]
 [JsonSubtypes.KnownSubType(typeof(AtypicalFemurFractureRoi), RoiKindTypes.AtypicalFemurFracture)]
@@ -40,6 +41,7 @@ public record ImageMask
 [JsonSubtypes.KnownSubType(typeof(OrthostaticSpineRoi), RoiKindTypes.OrthostaticSpine)]
 [JsonSubtypes.KnownSubType(typeof(RightFemurRoi), RoiKindTypes.RightFemur)]
 [JsonSubtypes.KnownSubType(typeof(SmallAnimalRoi), RoiKindTypes.SmallAnimal)]
+[JsonSubtypes.KnownSubType(typeof(WaterModelRoi), RoiKindTypes.WaterModel)]
 public interface IImageRoi
 {
     public string Kind { get; init; }
@@ -101,6 +103,7 @@ public record FullAnalysisRequest : AnalysisRequest
 [Union(10, typeof(OrthostaticSpineAysResult))]
 [Union(11, typeof(RightFemurAysResult))]
 [Union(12, typeof(SmallAnimalAysResult))]
+[Union(13, typeof(WaterModelAysResult))]
 [Newtonsoft.Json.JsonConverter(typeof(JsonSubtypes), "Kind")]
 [JsonSubtypes.KnownSubType(typeof(LeftFemurAysResult), ResultKindTypes.LeftFemur)]
 [JsonSubtypes.KnownSubType(typeof(AtypicalFemurFractureAysResult), RoiKindTypes.AtypicalFemurFracture)]
@@ -115,6 +118,7 @@ public record FullAnalysisRequest : AnalysisRequest
 [JsonSubtypes.KnownSubType(typeof(OrthostaticSpineAysResult), ResultKindTypes.OrthostaticSpine)]
 [JsonSubtypes.KnownSubType(typeof(RightFemurAysResult), ResultKindTypes.RightFemur)]
 [JsonSubtypes.KnownSubType(typeof(SmallAnimalAysResult), ResultKindTypes.SmallAnimal)]
+[JsonSubtypes.KnownSubType(typeof(WaterModelAysResult), ResultKindTypes.WaterModel)]
 public interface IAnalysisResult
 {
     public string Kind { get; init; }

@@ -78,6 +78,7 @@ public class ScanControlService : IScanFlow
                     .Set(p => p.ActualScanLength, value: null)
                     .UpdateAsync(token);
 
+                await db.CommitTransactionAsync(token);
                 return;
             }
 

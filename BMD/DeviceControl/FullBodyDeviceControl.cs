@@ -36,20 +36,14 @@ public class FullBodyDeviceControl : BackgroundService
     private  Tube.TubeClient _tubeClient;
     private  Status.StatusClient _statusClient;
     private Keypad.KeypadClient _keypadClient;
+    private Log.LogClient _logClient;
     private GrpcChannel _channel;
 
     private readonly Subject<RawImageData> _imageDataSub = new();
     private readonly Subject<RowScanFinished> _rowScanDoneSub = new();
     private readonly Subject<ScanResult> _scanResultSub = new();
     private readonly Subject<DeviceStatus> _deviceStatusSub = new();
-
-    private readonly Channel<DeviceStatus> _statusChannel = Channel.CreateBounded<DeviceStatus>(new BoundedChannelOptions(16)
-    {
-        AllowSynchronousContinuations = false,
-        SingleReader = false,
-        SingleWriter = true,
-        FullMode = BoundedChannelFullMode.DropOldest
-    });
+    private readonly Subject<LogData> _deviceLogSub = new();
 
     public FullBodyDeviceControl(ILogger<FullBodyDeviceControl> logger, IConfiguration configuration)
     {
@@ -62,10 +56,12 @@ public class FullBodyDeviceControl : BackgroundService
         _tubeClient = new Tube.TubeClient(_channel);
         _statusClient = new Status.StatusClient(_channel);
         _keypadClient = new Keypad.KeypadClient(_channel);
+        _logClient = new Log.LogClient(_channel);
         ImageDataObservable = InitImageDataObservable();
         RowScanFinishedObservable = InitRowScanFinished();
         ScanResultObservable = InitScanResult();
         DeviceStatusObservable = InitDeviceStatus();
+        DeviceLogObservable = InitDeviceLog();
     }
 
     private GrpcChannel GetChannelFromAddress()
@@ -101,25 +97,12 @@ public class FullBodyDeviceControl : BackgroundService
     public IObservable<RowScanFinished> RowScanFinishedObservable { get; }
     public IObservable<ScanResult> ScanResultObservable { get; }
     public IObservable<DeviceStatus> DeviceStatusObservable { get; }
-
-    // public FullBodyDeviceControl(Scanning.ScanningClient scanningClient, ScanTable.ScanTableClient scanTableClient, ScanArm.ScanArmClient scanArmClient, Tube.TubeClient tubeClient, Status.StatusClient statusClient, ILogger<FullBodyDeviceControl> logger)
-    // {
-    //     _scanningClient = scanningClient;
-    //     _scanTableClient = scanTableClient;
-    //     _scanArmClient = scanArmClient;
-    //     _tubeClient = tubeClient;
-    //     _statusClient = statusClient;
-    //     _logger = logger;
-    //     ImageDataObservable = InitImageDataObservable();
-    //     RowScanFinishedObservable = InitRowScanFinished();
-    //     ScanResultObservable = InitScanResult();
-    //     DeviceStatusObservable = InitDeviceStatus();
-    // }
+    public IObservable<LogData> DeviceLogObservable { get; }
 
     private async Task ListenRawImageData(CancellationToken cancel)
     {
         var policy = Policy.Handle<Exception>()
-            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(5), (exception, timespan) =>
             {
                 // _logger.LogError("Disconnected from raw data stream. Reconnecting...");
             });
@@ -139,7 +122,7 @@ public class FullBodyDeviceControl : BackgroundService
     private async Task ListenRowScanFinished(CancellationToken cancel)
     {
         var policy = Policy.Handle<Exception>()
-            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(5), (exception, timespan) =>
             {
                 // _logger.LogError("Disconnected from row scan result stream. Reconnecting...");
             });
@@ -159,7 +142,7 @@ public class FullBodyDeviceControl : BackgroundService
     private async Task ListenScanResult(CancellationToken cancel)
     {
         var policy = Policy.Handle<Exception>()
-            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3), (exception, timespan) =>
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(5), (exception, timespan) =>
             {
                 // _logger.LogError("Disconnected from scan result stream. Reconnecting...");
             });
@@ -179,7 +162,7 @@ public class FullBodyDeviceControl : BackgroundService
     private async Task ListenDeviceStatus(CancellationToken token)
     {
         var policy = Policy.Handle<Exception>()
-            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(3),  async (exception, timespan) =>
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(5),  async (exception, timespan) =>
             {
                 await _channel.ShutdownAsync();
                 _channel.Dispose();
@@ -211,6 +194,25 @@ public class FullBodyDeviceControl : BackgroundService
         }, token);
     }
 
+    private async Task ListenDeviceLog(CancellationToken token)
+    {
+        var policy = Policy.Handle<Exception>()
+            .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(5), (exception, timespan) =>
+            {
+                // _logger.LogError("Disconnected from scan result stream. Reconnecting...");
+            });
+        
+        await policy.ExecuteAsync(async cancellationToken =>
+        {
+            var x = _logClient.ListenLogData(new Empty(), cancellationToken:token).ResponseStream.ReadAllAsync(cancellationToken);
+
+            await foreach (var d in x)
+            {
+                _deviceLogSub.OnNext(d);
+            }
+        }, token);
+    }
+
     // do auto reconnect
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -218,7 +220,8 @@ public class FullBodyDeviceControl : BackgroundService
         var rowScanResult = Task.Run(() => ListenRowScanFinished(stoppingToken), stoppingToken);
         var scanResult = Task.Run(() => ListenScanResult(stoppingToken), stoppingToken);
         var statusResult = Task.Run(() => ListenDeviceStatus(stoppingToken), stoppingToken);
-        var taskArray = new Task[] { rawData, rowScanResult, scanResult, statusResult };
+        var logResult = Task.Run(() => ListenDeviceLog(stoppingToken), stoppingToken);
+        var taskArray = new Task[] { rawData, rowScanResult, scanResult, statusResult, logResult };
         await Task.WhenAll(taskArray);
     }
 
@@ -241,6 +244,11 @@ public class FullBodyDeviceControl : BackgroundService
     {
         // return _statusChannel.Reader.ReadAllAsync().ToObservable();
         return _deviceStatusSub.AsObservable().Publish().RefCount();
+    }
+
+    private IObservable<LogData> InitDeviceLog()
+    {
+        return _deviceLogSub.AsObservable().Publish().RefCount();
     }
 
     private void PanicIfNotOk(CmdResp resp)
