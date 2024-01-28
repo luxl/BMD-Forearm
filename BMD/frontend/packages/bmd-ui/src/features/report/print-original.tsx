@@ -79,7 +79,6 @@ export const PrintOriginal: FC<{
             "LeftFemur",
             "RightFemur",
             "OrthostaticSpine",
-            "WaterModel",
             "LeftForearm",
             "RightForearm",
             () => <AllReport params={params} />,
@@ -179,6 +178,7 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
             { Kind: "orthopedic-knee-result" },
             { Kind: "small-animal-result" },
             { Kind: "atypical-femur-result" },
+            { Kind: "water-model-result" },
             (v) =>
               pipe(
                 v.BoneDensity,
@@ -213,6 +213,7 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
       "LeftOrthopedicHip",
       "RightOrthopedicHip",
       "LateralSpine",
+      "WaterModel",
       () => true,
     )
     .otherwise(() => false)

@@ -403,7 +403,7 @@ export const AnalysisResultKindSchema = z.enum([
   "full-body-result", //全身
   "forearm-result", //前臂分析
   "biFemur-result", //双股骨
-  "water-model-result",
+  "water-model-result", //水膜
 ])
 
 export type AnalysisResultKind = z.infer<typeof AnalysisResultKindSchema>
