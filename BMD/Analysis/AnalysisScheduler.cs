@@ -253,12 +253,19 @@ public class AnalysisScheduler
         if (request is WaterModelFullReq)
         {
             await Task.Delay(TimeSpan.FromMilliseconds(50));
+            var t = roi as WaterModelRoi;
             yield return new FullAysSuccessState
             {
                 ScanId = request.ScanId,
                 AnalysisId = request.AnalysisId,
                 AnalysisDate = DateTime.Now,
-                AnalysisResult = null,
+                AnalysisResult = new WaterModelAysResult
+                {
+                    AnalysisId = request.AnalysisId,
+                    SpineLines = t!.SpineLines,
+                    SpineHeight = t.SpineHeight,
+                    BoneDensity = t.BoneDensity
+                },
                 ImageRoi = roi,
                 ImageMask = mask,
             };

@@ -7,14 +7,19 @@ public static class ConstVars
     public const double QaScanLength = 100;
     public const double QaScanWidth = 160;
     
-    public const double TableDataPosX = 5;
-    public const double TableDataPosY = 800;
-    public const double TableDataScanWidth = 500;
+    public const double TableDataPosX = 150;
+    public const double TableDataPosY = 500;
+    public const double TableDataScanWidth = 300;
     public const double TableDataScanLength = 50;
-    public const double TableDataScanSpeed = 50;
+    public const double TableDataScanSpeed = 25;
+    
+    
 }
 
-public class Utils
+public static class Utils
 {
-    
+    public static string LatestQaTableDataPath()
+    {
+        return Path.Join(Path.GetTempPath(), "table-data.s");
+    }
 }

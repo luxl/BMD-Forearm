@@ -1,4 +1,8 @@
 import { z } from "zod"
+import {
+  StraightLine,
+  WaterModelBoneDensity,
+} from "@schema/analysis/analysis-roi-schema.ts"
 
 export const ScanTypeSchema = z.enum([
   "AtypicalFemurFracture", //非典型股骨
@@ -670,14 +674,6 @@ export const OrthostaticSpineResultSchema = z
   })
   .extend(_BaseResult.shape)
 
-export const WaterModelResultSchema = z
-  .object({
-    Kind: AnalysisResultKindSchema.extract(["water-model-result"]),
-    AnalysisId: z.string().uuid(),
-    BoneDensity: OrthSpinBoneDensity,
-  })
-  .extend(_BaseResult.shape)
-
 export const RightFemurResultSchema = z
   .object({
     Kind: AnalysisResultKindSchema.extract(["right-femur-result"]),
@@ -798,6 +794,20 @@ export const BiFemurResultSchema = z
   })
   .extend(_BaseResult.shape)
 
+export const WaterModelResultSchema = z
+  .object({
+    Kind: AnalysisResultKindSchema.extract(["water-model-result"]),
+    SpineLines: z.array(StraightLine),
+    SpineHeight: z.object({
+      L1: z.number(),
+      L2: z.number(),
+      L3: z.number(),
+      L4: z.number(),
+    }),
+    BoneDensity: WaterModelBoneDensity,
+  })
+  .extend(_BaseResult.shape)
+
 export const AnalysisResultSchema = z.discriminatedUnion("Kind", [
   BaseResultSchema,
   LeftFemurResultSchema,
@@ -813,6 +823,7 @@ export const AnalysisResultSchema = z.discriminatedUnion("Kind", [
   FullBodyResultSchema,
   ForearmResultSchema,
   WaterModelResultSchema,
+  // BiFemurResultSchema,
 ])
 
 export type AnalysisResult = z.infer<typeof AnalysisResultSchema>

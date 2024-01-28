@@ -31,6 +31,7 @@ using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json.Serialization;
 using BMD.QualityAssurance;
+using Serilog.Events;
 using Serilog.Filters;
 using Serilog.Formatting.Json;
 
@@ -53,7 +54,7 @@ Log.Logger =
                 .Filter
                 //.ByIncludingOnly(Matching.FromSource<DeviceStatusStreamHub>())
                 .ByIncludingOnly(Matching.FromSource("BMD.DeviceControl"))
-                .WriteTo.File(new JsonFormatter(),Path.Combine(appPath, "log", "device", "device.log"), rollingInterval: RollingInterval.Day)
+                .WriteTo.File(Path.Combine(appPath, "log", "device", "device.log"), rollingInterval: RollingInterval.Day)
         )
         .WriteTo.Logger(lc =>
             lc
@@ -63,7 +64,15 @@ Log.Logger =
                 .WriteTo.File(new JsonFormatter(),Path.Combine(appPath, "log", "general", "general.log"), rollingInterval: RollingInterval.Day)
                 .WriteTo.Console()
                 .Filter
-                .ByExcluding(Matching.FromSource("Microsoft.AspNetCore"))
+                .ByExcluding(e =>
+                {
+                    if (e.Level <= LogEventLevel.Information && Matching.FromSource("Microsoft.AspNetCore")(e))
+                    {
+                        return true;
+                    }
+
+                    return false;
+                })
         )
         .CreateLogger();
 
@@ -268,6 +277,7 @@ builder.Services.AddSingleton<IAuthorizationHandler, EnsureUserNotNullHandler>()
 
 
 var app = builder.Build();
+app.UseSerilogRequestLogging();
 
 app.UseResponseCompression();
 

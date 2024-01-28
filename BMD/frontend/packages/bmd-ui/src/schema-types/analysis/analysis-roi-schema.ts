@@ -39,7 +39,7 @@ const Point = z.object({
   Y: z.number(),
 })
 
-const StraightLine = z.object({
+export const StraightLine = z.object({
   L1: Point,
   L2: Point,
 })
@@ -163,7 +163,7 @@ const WaterModelBoneDensityValue = z.object({
   Area: z.number().or(z.nan()),
 })
 
-const WaterModelBoneDensity = z.object({
+export const WaterModelBoneDensity = z.object({
   L1: WaterModelBoneDensityValue,
   L2: WaterModelBoneDensityValue,
   L3: WaterModelBoneDensityValue,

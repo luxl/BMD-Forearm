@@ -51,7 +51,7 @@ public class ScanControlService : IScanFlow
             _logger.LogInformation("current scan state is {ScanState}", s);
         }, e =>
         {
-            _logger.LogError("ScanStateStream error which should never happen: {}", e);
+            _logger.LogError("ScanStateStream error which should never happen: {E}", e);
         });
         _TableMovingStateStream().Subscribe(s => _tableMovingState.OnNext(s));
     }
@@ -143,7 +143,7 @@ public class ScanControlService : IScanFlow
             "RightOrthopedicHip" => (425, 950),
             _ => throw new ArgumentException($"unknown scan type: {scanType}")
         };
-        _logger.LogInformation("xPos: {}, yPos{}", xPos, yPos);
+        _logger.LogInformation("xPos: {X}, yPos{Y}", xPos, yPos);
         var xRespTask = _deviceControl.MoveScanArmAndWait(xPos);
         var yRespTask = _deviceControl.MoveScanTableAndWait(yPos);
         var resps = await Task.WhenAll(xRespTask, yRespTask);
@@ -183,7 +183,7 @@ public class ScanControlService : IScanFlow
 
     public async Task StartScan(Guid scanId, Guid reconId, StartScanReq scanParams, CancellationToken token)
     {
-        _logger.LogInformation("get start scan request, scan-id: {}, recon-id: {}", scanId, reconId);
+        _logger.LogInformation("get start scan request, scan-id: {ScanId}, recon-id: {ReconId}", scanId, reconId);
         var x = await GetCurrentState();
         if (x.IsBusy())
         {
@@ -344,7 +344,7 @@ public class ScanControlService : IScanFlow
                             // todo: notify the start result to the caller(subject.onNext)
                             if (!resp.IsSucceed())
                             {
-                                _logger.LogError("Start scan failed: {}, {}", resp.Code, resp.Desc);
+                                _logger.LogError($"Start scan failed: {resp.Code}, {resp.Desc}");
                                 return new StartFailed { ReconId = reconId, ScanId = scanId } as BmdScanState;
                             }
 
@@ -353,7 +353,7 @@ public class ScanControlService : IScanFlow
                         .StartWith(new StartingState { ScanId = scanId, ReconId = reconId })
                         .Catch((Exception e) =>
                         {
-                            _logger.LogError("Start scan failed: {E}", e.Message);
+                            _logger.LogError($"Start scan failed: {e.Message}");
                             return Observable.Return(new StartFailed { ReconId = reconId, ScanId = scanId });
                         })
                         // .Do(s => _logger.LogInformation("s1 state: {S}", s))
@@ -369,7 +369,7 @@ public class ScanControlService : IScanFlow
                             return _pauseScanEvents.Select(_ => Observable.FromAsync(async () =>
                             {
                                 var resp = await _deviceControl.PauseScan(new PauseScanReq());
-                                _logger.LogInformation("pause resp: {R}", resp);
+                                _logger.LogInformation($"pause resp: {resp}");
                                 return resp.IsSucceed() switch
                                 {
                                     true => new PausingState { ScanId = state.ScanId, ReconId = state.ReconId },
@@ -496,8 +496,7 @@ public class ScanControlService : IScanFlow
                             catch (Exception exception)
                             {
                                 _logger.LogError(
-                                    "Exception happened in ScanStream:{}, try to cancel scan, but another exception happened: {}",
-                                    e.Message, exception.Message);
+                                    $"Exception happened in ScanStream:{e.Message}, try to cancel scan, but another exception happened: {exception.Message}");
                             }
                             return new ScanFailedState
                             {
@@ -554,7 +553,7 @@ public class ScanControlService : IScanFlow
                 .Switch()
                 .Catch((Exception e) =>
                 {
-                    _logger.LogError("reset table failed: {}", e.Message);
+                    _logger.LogError("reset table failed: {E}", e.Message);
                     return Observable.Return(new ResetFailedState{ScanId = p});
                 });
         }).Switch().Publish().RefCount();
