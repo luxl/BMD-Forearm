@@ -401,6 +401,7 @@ export const RoiTools: FC<{
         }
       }),
       O.map((v) => {
+        console.log("ddd", v)
         return AO.make(
           analysisApiClient.saveAnalysisResult(v, {
             params: {
@@ -411,7 +412,12 @@ export const RoiTools: FC<{
           }),
         )
       }),
-      O.getWithDefault(AO.make(new Promise((resolve, reject) => {}))),
+      O.getWithDefault(
+        pipe(
+          () => console.error("无结果"),
+          () => AO.make(Promise.reject("无分析结果")),
+        ),
+      ),
     )
     return p
   }
@@ -452,11 +458,12 @@ export const RoiTools: FC<{
     const lx = pipe(
       stepList,
       A.map((v) => from(saveScanAnalysisResult(v.id))),
-      (v) => concat([...v]).pipe(concatAll()),
+      (v) => concat(v).pipe(concatAll()),
     )
 
     lx.subscribe({
       next: (v) => {
+        console.log("xxx", v)
         if (O.isNone(v)) {
           message.error("保存失败", 3)
           // 修改了点击保存进行分析后修改状态为saved

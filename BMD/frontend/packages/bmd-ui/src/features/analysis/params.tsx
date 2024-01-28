@@ -37,6 +37,7 @@ export const Params: FC<{
           .with(
             { Kind: "base-result" },
             { Kind: "atypical-femur-result" },
+            { Kind: "water-model-result" },
             () => O.makeNone(),
           )
           .with(
