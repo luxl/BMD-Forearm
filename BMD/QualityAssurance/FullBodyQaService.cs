@@ -41,7 +41,7 @@ public class FullBodyQaService: IQaService
             _qaState.OnNext(v);
         }, e =>
         {
-            _logger.LogError("Qa service exception: {}", e);
+            _logger.LogError("Qa service exception: {E}", e);
         });
     }
 
@@ -68,7 +68,7 @@ public class FullBodyQaService: IQaService
                 .TakeUntil(x.TakeLast(1)))
             .Catch((Exception e) =>
             {
-                _logger.LogError("Error in QA: {}", e);
+                _logger.LogError("Error in QA: {E}", e);
                 // todo: enable keypad
                 
 

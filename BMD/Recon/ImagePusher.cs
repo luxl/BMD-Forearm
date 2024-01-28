@@ -41,8 +41,8 @@ public class ImagePusher
                 
                 // clip recon image(when scan is completed in advance), do not need do this if finished as expected
                 var rowNum = scanContext.RowScanResult.RowNum;
-                logger.LogInformation("rowNum: {}", rowNum);
-                logger.LogInformation("Image Size, X: {}, Y: {}, PixelSize: {}", 
+                logger.LogInformation("rowNum: {N}", rowNum);
+                logger.LogInformation("Image Size, X: {X}, Y: {Y}, PixelSize: {P}", 
                     img.BmdImage.ImageMeta.Shape.X, img.BmdImage.ImageMeta.Shape.Z, img.BmdImage.ImageMeta.Affine.M33/img.BmdImage.ImageMeta.Shape.Z);
                 foreach (var po in scanContext.ScanParam.RowScanPositions)
                 {
@@ -109,7 +109,7 @@ public class ImagePusher
                 }
                 catch (Exception e)
                 {
-                    _logger.LogError("clean recon dir({}) failed: {}", reconDir, e.Message);
+                    _logger.LogError("clean recon dir({Dir}) failed: {E}", reconDir, e.Message);
                 }
             }, 
             e =>

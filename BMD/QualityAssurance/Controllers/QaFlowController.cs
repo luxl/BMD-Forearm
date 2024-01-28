@@ -50,7 +50,7 @@ public class QaFlowController(FullBodyDeviceControl fullBodyDeviceControl, BmdDb
         }
         catch (Exception e)
         {
-            logger.LogError("try get latest QA Result failed: {}", e);
+            logger.LogError("try get latest QA Result failed: {E}", e);
             return null;
         }
     }
@@ -58,8 +58,8 @@ public class QaFlowController(FullBodyDeviceControl fullBodyDeviceControl, BmdDb
     [HttpGet("trends")]
     public async Task<TrendData> GetTrendData()
     {
-        var r = await db.QualityAssurance.Results.OrderBy(v => v.EndDate).Page(1, 90).ToArrayAsync();
-        var t = r.Select(v => new SingleTrendData
+        var r = await db.QualityAssurance.Results.OrderByDescending(v => v.EndDate).Page(1, 15).ToArrayAsync();
+        var t = r.Reverse().Select(v => new SingleTrendData
         {
             QaResult = JsonConvert.DeserializeObject<CalibrationResult>(v.Result_)!,
             QaDate = v.EndDate
@@ -74,9 +74,9 @@ public class QaFlowController(FullBodyDeviceControl fullBodyDeviceControl, BmdDb
     public async Task PrepareTableForQa()
     {
         // move table to specific position
-        const float xPos = 246 - 25;
-        const float yPos = 696 + 60;
-        await fullBodyDeviceControl.MoveScanArmAndWait(xPos);
-        await fullBodyDeviceControl.MoveScanTableAndWait(yPos);
+        var xPos = ConstVars.QaPosX;
+        var yPos = ConstVars.QaPosY;
+        await fullBodyDeviceControl.MoveScanArmAndWait((float)xPos);
+        await fullBodyDeviceControl.MoveScanTableAndWait((float)yPos);
     }
 }
