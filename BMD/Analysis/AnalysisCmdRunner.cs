@@ -10,6 +10,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using DataModel.Types.Scan;
 
 namespace BMD.Analysis;
 
@@ -162,6 +163,21 @@ public class AnalysisCmdRunner
     public async Task<IAnalysisResult> CalcParams(BmdAndCompositionImage image, IImageRoi preRoi, ImageMask? mask, Guid patientId, Guid studyId,
         Guid scanId, Guid aysId)
     {
+        var (_, scanInfo) = await _getPatientScanInfo(patientId, studyId, scanId);
+        // water model only support roi calc, so use roi calc instead. fuck algorithm-lin
+        if (scanInfo.Type == ScanType.WaterModel.ToString())
+        {
+            var r = await CalcImageMaskAndRoi(image, preRoi, mask, patientId, studyId, scanId, aysId);
+            var waterModelRoi = r.ImageRoi as WaterModelRoi;
+            return new WaterModelAysResult
+            {
+                AnalysisId = aysId,
+                SpineLines = waterModelRoi!.SpineLines,
+                SpineHeight = waterModelRoi.SpineHeight,
+                BoneDensity = waterModelRoi.BoneDensity
+            };
+        }
+        
         var workDir = _createAysWorkDir(aysId);
         var bmdInputPath = await WriteImageData(image.BmdImage); // 骨密度图
         var compositionInputPath = await WriteImageData(image.CompositionImage); // 身体成分图
@@ -180,7 +196,6 @@ public class AnalysisCmdRunner
         var roiResult = await _readResultJson<IAnalysisResult>(paramResultPath);
 
         // read bmd-t from cache first, if not found, do the calculation
-        var (_, scanInfo) = await _getPatientScanInfo(patientId, studyId, scanId);
         // not all scan has bmd-t chart, if no, then skip calc
         var needCalcT = scanInfo.Type switch
         {
