@@ -151,24 +151,26 @@ public class ImageQueryService
         };
     }
 
+    public async Task<ValueTuple<Guid, Guid>> GetDoubleEnergyImageIdByScanId(Guid scanId, CancellationToken token = default)
+    {
+        var q = from scanResult in _db.Scan.ScanResults
+                join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
+                where scanResult.Id == scanId
+                select new { image.HighEnergyImageId, image.LowEnergyImageId };
+        var qq = await q.SingleAsync(token);
+        return new ValueTuple<Guid, Guid>(qq.HighEnergyImageId, qq.LowEnergyImageId);
+    }
     public async Task<ReconImage> GetHighEnergyImageByScanId(Guid scanId, CancellationToken token = default)
     {
-        ValueTuple<Guid, Guid> images;
         try
         {
-            var q = from scanResult in _db.Scan.ScanResults
-                    join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
-                    where scanResult.Id == scanId
-                    select new { image.HighEnergyImageId, image.LowEnergyImageId };
-            var qq = await q.SingleAsync(token);
-            images = new ValueTuple<Guid, Guid>(qq.HighEnergyImageId, qq.LowEnergyImageId);
+            var images = await GetDoubleEnergyImageIdByScanId(scanId,token);
+            return await GetBmdImageByImageId(images.Item1, token);
         }
         catch (Exception e)
         {
             throw new Exception($"Failed get scan result for ({scanId}) while querying double-energy image", e);
         }
-
-        return await GetBmdImageByImageId(images.Item1, token);
     }
 }
 

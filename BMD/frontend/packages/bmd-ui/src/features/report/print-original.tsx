@@ -613,9 +613,9 @@ export const PrintInfo: FC<{}> = () => {
           >
             出生日期：
             {currenPatientStudyInfo?.birthday
-              ? DateTime.fromISO(currenPatientStudyInfo.birthday + "").toFormat(
-                  "yyyy-LL-dd",
-                )
+              ? DateTime.fromISO(
+                  currenPatientStudyInfo.birthday.toString(),
+                ).toFormat("yyyy-LL-dd")
               : ""}
           </div>
           <div
