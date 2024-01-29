@@ -74,12 +74,11 @@ export const vec2ToFloat32ArrayClip = (
   v.forEach((x) => {
     const s = toWorld3(x)
     vec3.transformMat4(s, s, worldClip)
-    console.log("s", s)
     result.push(s[0])
     result.push(s[1])
     result.push(s[2])
   })
-  console.log("result: ", result)
+  // console.log("result: ", result)
   const float32Result = new Float32Array(result)
   return float32Result
 }

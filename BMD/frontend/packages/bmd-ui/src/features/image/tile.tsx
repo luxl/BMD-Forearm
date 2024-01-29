@@ -752,7 +752,7 @@ export const TileComponent = ({
 
   const maskTexture = useMemo(() => {
     if (gl && image && mask) {
-      console.log("747", image, new Int16Array(image.buffer), mask)
+      // console.log("747", image, new Int16Array(image.buffer), mask)
       const x = mask.find((x) => x === 2.0)
       return {
         meta: { ...image.meta, dataType: "<i2" } as ImageMeta,
@@ -819,7 +819,7 @@ export const TileComponent = ({
           vec3.fromValues(0, 0, 0),
           tAffine,
         )
-        console.log("1211", rotatePoint)
+        // console.log("1211", rotatePoint)
         const translation = mat4.fromTranslation(
           mat4.create(),
           vec3.clone(rotatePoint),
@@ -1102,7 +1102,7 @@ export const TileComponent = ({
           setOriginFov(f.fov)
           adjustStartPosition(deltaX, deltaY)
             .then((x) => {
-              console.log(x)
+              // console.log(x)
             })
             .catch((e) => {
               console.error(e)
@@ -1324,7 +1324,7 @@ export const TileComponent = ({
       D.get(tileId),
       O.getWithDefault({ min: 0, max: 300 }),
     )
-    console.log("1442", tileId, currentTileWindow)
+    // console.log("1442", tileId, currentTileWindow)
     return currentTileWindow
   }, [tileWindowLevel])
 
@@ -1360,7 +1360,7 @@ export const TileComponent = ({
       //     ? `Size: ${s[0]} * ${s[2]}`
       //     : `Size: ${s[1]} * ${s[2]}`
       const shape = `Size: ${s[0]} * ${s[2]}`
-      console.log(s)
+      // console.log(s)
       setInfoState((s) => ({ ...s, modality, shape }))
     } else {
       setInfoState((s) => pipe(s, D.deleteKeys(["modality", "shape"])))

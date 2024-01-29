@@ -106,11 +106,11 @@ export const tomoOrSingle = (m: ImageMeta): ImageOrder => {
   return one
     ? { orderType: "single", orderNumber: one, modality: "spect" }
     : {
-        orderType: "tomo",
-        modality: "spect",
-        orderNumber:
-          m.shape[0] === m.shape[1] ? 2 : m.shape[0] === m.shape[2] ? 1 : 0,
-      }
+      orderType: "tomo",
+      modality: "spect",
+      orderNumber:
+        m.shape[0] === m.shape[1] ? 2 : m.shape[0] === m.shape[2] ? 1 : 0,
+    }
 }
 const parseThumbDataBytes = (m: ImageMeta) => {
   const perPageBytes = m.shape[0] * m.shape[2] * unitBytesLength(m.dataType)
@@ -369,7 +369,7 @@ export const roundScanLength = (
 }
 
 export const tileAffineByScanLength = (meta: ImageMeta, scanLength: number) => {
-  console.log("meta", meta)
+  // console.log("meta", meta)
   const m = meta
 
   const center = mat4.getTranslation(vec3.create(), m.affine)
@@ -557,7 +557,7 @@ export const editFov = ([f, t]: [
   { fov: Fov; zone: FovZone; isUp: boolean },
   TileTransform,
 ]) => {
-  console.log(f)
+  // console.log(f)
   const b = boxToDiagonal(f.fov.box)
 
   const toWorld = (p: vec2) =>

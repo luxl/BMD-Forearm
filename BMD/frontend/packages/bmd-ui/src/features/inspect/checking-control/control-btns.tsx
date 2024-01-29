@@ -326,7 +326,7 @@ export const ControlBtns: FC<{}> = () => {
       .pipe(distinctUntilChanged((prev, curr) => deepEqual(prev, curr)))
       .subscribe({
         next(v) {
-          console.log("server scan state", v.State)
+          // console.log("server scan state", v.State)
           if (currentScanId === v.ScanId || v.ScanId === uuid.NIL) {
             // console.log("server scan state", v.State)
             match(v.State)

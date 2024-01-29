@@ -104,7 +104,7 @@ function RoiToMessagePackUnion(roi: ImageRoi | null) {
     .with({ Kind: "water-model-roi" }, (v) => [13, v])
     .with(null, () => null)
     .exhaustive()
-  console.log("roi msg-pack union(should not be null): ", x)
+  // console.log("roi msg-pack union(should not be null): ", x)
   return x
 }
 

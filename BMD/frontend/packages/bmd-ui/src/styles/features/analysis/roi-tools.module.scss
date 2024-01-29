@@ -273,8 +273,8 @@
             font-size: 1.2rem;
             display: inline-block;
             padding: 0.2rem 0.8rem;
-            background: linear-gradient(0deg, #DCDCDC, #DCDCDC),
-            linear-gradient(0deg, #EEEEF0, #EEEEF0);
+            background: linear-gradient(0deg, #dcdcdc, #dcdcdc),
+              linear-gradient(0deg, #eeeef0, #eeeef0);
             border-radius: 0.3rem;
           }
         }
@@ -288,13 +288,13 @@
             margin: 0;
           }
           .advancedLimit {
-            margin:  0 0.6rem;
+            margin: 0 0.6rem;
           }
           .advancedInput {
             width: 3.6rem;
             height: 2.4rem;
             margin-left: 0.8rem;
-            background: #E7E7E7;
+            background: #e7e7e7;
             input {
               padding: 0;
               text-align: center;
@@ -305,12 +305,11 @@
         .back {
           display: inline-block;
           padding: 0.8rem 2.4rem;
-          background: #E7E7E7;
+          background: #e7e7e7;
           border-radius: 0.3rem;
-          border: 1px solid #DCDCDC;
+          border: 1px solid #dcdcdc;
           cursor: pointer;
         }
-
       }
     }
     .bottom {
@@ -368,7 +367,7 @@
       }
       &:disabled {
         svg {
-          fill: rgba(0, 0, 0, 0.04);
+          fill: rgba(0, 0, 0, 0.26);
         }
       }
       &:hover:not(:disabled) {
