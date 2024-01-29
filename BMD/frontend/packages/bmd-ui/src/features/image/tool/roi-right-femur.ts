@@ -86,7 +86,7 @@ export class RoiRightFemur extends Entity2d {
     const box = boxToDiagonal(
       this.base.editableNeckHead.editableFemoralNeck.box,
     )
-    console.log(fixedSize(generalLineWidth), fixedSize(generalPointSize))
+    // console.log(fixedSize(generalLineWidth), fixedSize(generalPointSize))
 
     const toNeckHead = (p: vec2) =>
       vec2.transformMat3(
@@ -596,13 +596,13 @@ export class RoiRightFemur extends Entity2d {
         const xRange =
           femoral.point1[0] < femoral.point2[0]
             ? {
-                start: femoral.point1,
-                end: femoral.point2,
-              }
+              start: femoral.point1,
+              end: femoral.point2,
+            }
             : {
-                start: femoral.point2,
-                end: femoral.point1,
-              }
+              start: femoral.point2,
+              end: femoral.point1,
+            }
         // const yRange =
         //   femoral.point1[1] < femoral.point2[1]
         //     ? {

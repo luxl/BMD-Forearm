@@ -110,7 +110,7 @@ function getImageObject(
     getCanvas: () => {
       ref.height = 500
       ref.width = 500
-      console.log("get canvas")
+      // console.log("get canvas")
       return ref
     },
     getPixelData: () => buffer,
