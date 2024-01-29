@@ -5,14 +5,20 @@ namespace BMD.Forearm.Detector;
 
 public static class Extension
 {
-    public static IServiceCollection AddDetectorService(this IServiceCollection services)
+    public static IServiceCollection AddForearmScanService(this IServiceCollection services)
     {
         services.AddSingleton<DeviceClient>();
-
         services.AddSingleton<ScanService>();
-        services.AddSingleton<IScanFlow, ScanService>(p => p.GetRequiredService<ScanService>());
-        services.AddSingleton<IForearmScanFlow, ScanService>(p => p.GetRequiredService<ScanService>());
 
         return services;
+    }
+
+    public static WebApplication InitForearmScanService(this WebApplication app)
+    {
+        app.Services.GetRequiredService<DeviceClient>();
+
+        app.Services.GetRequiredService<ScanService>();
+
+        return app;
     }
 }

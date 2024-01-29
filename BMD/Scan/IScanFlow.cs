@@ -48,7 +48,6 @@ public record BmdScanState
     }
 }
 
-
 public record WaitingLocatingState: BmdScanState;
 public record WaitingStartScanState : BmdScanState { }
 

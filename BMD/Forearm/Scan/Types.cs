@@ -6,4 +6,6 @@ namespace BMD.Forearm.Scan
     {
         public IObservable<DetectorReturn> ImageDataStream();
     }
+
+    public class StopScanException() : Exception { }
 }

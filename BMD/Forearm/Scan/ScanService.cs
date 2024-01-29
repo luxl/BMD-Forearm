@@ -1,62 +1,121 @@
-﻿using BMD.Scan;
+﻿using BMD.Forearm.Tool;
+using BMD.Scan;
+using BMD.SignalRHub;
 using BMDControlClient;
 using DataModel;
+using FSharpPlus.Control;
 using LinqToDB;
+using Microsoft.FSharp.Data.UnitSystems.SI.UnitNames;
+using System.Diagnostics;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 
 namespace BMD.Forearm.Scan
 {
-    public class ScanService : IScanFlow
+    public class ScanService : IForearmScanService
     {
-        private readonly Subject<(Guid ScanId, Guid ReconId, DetectorInit scanInitParam)>  startScanSubject;
-        private readonly Subject<Unit> stopScanSubject;
+        private readonly Subject<(Guid ScanId, Guid ReconId, DetectorInit ScanInitParam)>  startScanSubject = new();
+
+        private readonly Subject<Unit> stopScanSubject = new();
         private readonly ILogger<ScanService> logger;
         private readonly IServiceProvider serviceProvider;
-        private readonly DeviceClient deviceClient;
+        private readonly DeviceClient deviceClient; 
+        private readonly EventNotificator notificator;
 
-        public ScanService(ILogger<ScanService> logger, IServiceProvider serviceProvider, DeviceClient deviceClient, IConfiguration config)
+        public IObservable<(Guid ScanId, Guid ReconId, DetectorReturn Result)> ScanDataOb { get; }
+        private readonly IObservable<BmdScanState> scanStateOb;
+
+        public ScanService(ILogger<ScanService> logger, IServiceProvider serviceProvider, DeviceClient deviceClient, EventNotificator notificator)
         {
             this.logger = logger;
             this.serviceProvider = serviceProvider;
             this.deviceClient = deviceClient;
-        }
+            this.notificator = notificator;
 
-        public Task AutoPrepareXYPosition(Guid scanId, string scanType)
-            => Task.CompletedTask;
+            var stateAndDataOb = GetScanStateAndDataOb();
+            stateAndDataOb.Subscribe();
 
-        public IObservable<(List<RawImageData>, ((Guid, RowScanFinished), StartScanReq))> OneRowRawImageDataStream()
-        {
-            return startScanSubject
-                .SelectMany(p => Observable.FromAsync(c =>
+            scanStateOb = 
+                stateAndDataOb.SelectMany(s => s.StateOb)
+                    .Catch<BmdScanState,Exception>(e =>
+                    {
+                        logger.LogError($"scanStateOb error : {e.Message}");
+                        return Observable.Empty<BmdScanState>();
+                    });
+            ScanDataOb = 
+                stateAndDataOb.SelectMany(s => s.DataOb)
+                .Catch<(Guid ScanId, Guid ReconId, DetectorReturn Result), Exception>(e =>
                 {
+                    logger.LogError($"ScanDataOb error : {e.Message}");
+                    return Observable.Empty<(Guid ScanId, Guid ReconId, DetectorReturn Result)>();
+                }); ;
 
-                    var result = new RawImageData { Data = new Google.Protobuf.ByteString() };
+            scanStateOb.Subscribe(s => Debug.WriteLine($"update state : {s}"));
+            ScanDataOb.Subscribe(s => Debug.WriteLine($"data for scan id : {s.ScanId} reconId : {s.ReconId}"));
 
-                }));
-
+            SubscribeScanStateNotificator();
+            SubscribeScanStopEvent();
         }
 
-        public Task PauseCurrentScan(Guid scanId)
-            => Task.CompletedTask;
+        private IObservable<(
+            IObservable<BmdScanState> StateOb,
+            IObservable<(Guid ScanId, Guid ReconId, DetectorReturn Result)> DataOb)>
+            GetScanStateAndDataOb()
+            => startScanSubject
+                .SelectMany(p =>
+                {
+                    var initOb = InitScan(p.ScanId, p.ReconId, p.ScanInitParam);
 
-        public Task ResetTable(Guid scanId)
-            => Task.CompletedTask;
+                    var dataOb = Observable.FromAsync(async c =>
+                    {
+                        var result = await deviceClient.DoDetect(p.ScanInitParam, c);
+                        return (p.ScanId, p.ReconId, result);
+                    })
+                    .TakeUntil(stopScanSubject.Take(1))
+                    .Publish().RefCount();
 
-        public Task ResumeCurrentScan(Guid scanId)
-            => Task.CompletedTask;
+                    var scanStateTmp = new BmdScanState
+                    {
+                        ScanId = p.ScanId,
+                        ReconId = p.ReconId
+                    };
 
-        public IObservable<RowScanFinished> RowScanFinishedEvents()
-            => Observable.Empty<RowScanFinished>();
+                    var stateOb =
+                        Observable.Return<BmdScanState>(scanStateTmp.ToStartState())
+                        .Concat(
+                            initOb
+                            .Select(_ => scanStateTmp.ToScanningState())
+                            .CatchReuturnFail(scanStateTmp)
+                        )
+                        .Concat(
+                            dataOb.Select(_ => scanStateTmp.ToScanningState())
+                            .CatchReuturnFail(scanStateTmp)
+                        )
+                        .CatchReuturnFail(scanStateTmp)
+                        .TakeUntil(stopScanSubject.Select(_ => scanStateTmp.ToStopState()).Take(1));
 
-        public IObservable<ScanResult> ScanResultEvents()
-            => Observable.Empty<ScanResult>();
+                    return 
+                        Observable
+                            .Return((stateOb, dataOb));
+                }).Publish().RefCount();
 
-        public IObservable<BmdScanState> ScanStateStream()
-        {
-            throw new NotImplementedException();
-        }
+        private void SubscribeScanStateNotificator() 
+            => 
+                scanStateOb
+                .SelectMany(s => Observable.FromAsync(c => notificator.NotifyScanState(s)))
+                .Subscribe();
+
+        private void SubscribeScanStopEvent()
+        =>
+            stopScanSubject
+                .Do(_ => logger.LogInformation("try stop scan"))
+                .SelectMany(_ => Observable.FromAsync(async c =>
+                {
+                    await deviceClient.StopDetect(c);
+                }))
+                .Do(_ => logger.LogInformation("stop scan done"))
+                .Subscribe();
 
         private static async Task UpdateScanProcess(BmdDb db, Guid scanId, CancellationToken token)
         {
@@ -120,23 +179,30 @@ namespace BMD.Forearm.Scan
             }
         }
 
+        public IObservable<Unit> InitScan(Guid scanId, Guid reconId, DetectorInit scanInitParam)
+         => Observable.Using(serviceProvider.CreateScope, scope => Observable.FromAsync(async c =>
+         {
+             logger.LogInformation("Get start scan request, scan-id: {}, recon-id: {}", scanId, reconId);
+             await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+             await SaveScanProcess(db, scanId, c);
+             logger.LogInformation("upsert scan process into db succeed");
+         })).Publish().RefCount();
+
         public async Task StartScan(Guid scanId, Guid reconId, DetectorInit scanInitParam, CancellationToken token)
         {
             logger.LogInformation("Get start scan request, scan-id: {}, recon-id: {}", scanId, reconId);
             using var scope = serviceProvider.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
             await SaveScanProcess(db, scanId, token);
-            logger.LogInformation("upsert scan process into db succeed");
+            logger.LogInformation("save scan process into db succeed");
 
             startScanSubject.OnNext((scanId, reconId, scanInitParam));
         }
 
         public Task StopCurrentScan(Guid scanId)
         {
-            throw new NotImplementedException();
+            stopScanSubject.OnNext(Unit.Default);
+            return Task.CompletedTask;
         }
-
-        public IObservable<TableMovingState> TableMovingStateStream()
-            => Observable.Empty<TableMovingState>();
     }
 }

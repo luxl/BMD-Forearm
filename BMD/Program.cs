@@ -34,6 +34,7 @@ using BMD.QualityAssurance;
 using BMD.Forearm.Camera;
 using BMD.Forearm;
 using Serilog.Filters;
+using Storage;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -230,13 +231,21 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddSingleton<InitialCheck>();
 
 // builder.Services.AddBmdGrpcClients(builder.Configuration);
-builder.Services.AddFullBodyControlService();
-builder.Services.AddScanControlService();
-builder.Services.AddReconService();
+//builder.Services.AddFullBodyControlService();
+//builder.Services.AddScanControlService();
+//builder.Services.AddReconService();
 builder.Services.AddImageQueryService();
 builder.Services.AddAnalysisService();
 builder.Services.AddActivationService();
-builder.Services.AddQaService();
+//builder.Services.AddQaService();
+
+builder.Services.AddForearmService();
+builder.Services.AddScoped<LocalStorage.LocalStorage>(p => new LocalStorage.LocalStorage(new IStorage.StorageManagerEnvironment(
+    dB : p.CreateScope().ServiceProvider.GetRequiredService<BmdDb>(),
+    storageDirectory : new DirectoryInfo (p.GetRequiredService<IConfiguration>()
+            .GetSection("Storage")
+            .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null"))
+    )));
 
 builder.Services.AddSingleton<ImageFormatTransformService>();
 
@@ -307,7 +316,9 @@ app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
 );
 
 app.MapHub<ServerEventsHub>("/events").AllowAnonymous();
-app.MapHub<DeviceStatusStreamHub>("/device-status").AllowAnonymous();
+//app.MapHub<DeviceStatusStreamHub>("/device-status").AllowAnonymous(); 
+app.MapHub<ForeDeviceStatusStreamHub>("/forearm/device-status").AllowAnonymous();
+
 app.MapHub<BmdImageHub>("/bmd-image").AllowAnonymous();
 app.MapHub<BmdVideoHub>("/camera").AllowAnonymous();
 
@@ -321,11 +332,12 @@ app.UseHttpsRedirection();
 
 app.Services.GetService<InitialCheck>();
 // warm up services
-app.Services.GetService<ImagePusher>();
+//app.Services.GetService<ImagePusher>();
 app.Services.GetService<ScanEventPusher>();
 app.Services.GetService<ScanDataHandler>();
 app.Services.GetService<AnalysisStatePusher>();
 app.Services.GetService<IQaStatePusher>();
+app.InitForearmService();
 app.Services.InitActivationService();
 
 app.MapControllers().RequireAuthorization(p => p.AddRequirements(new EnsureUserNotNullRequierement()));

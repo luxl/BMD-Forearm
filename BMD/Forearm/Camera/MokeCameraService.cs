@@ -30,7 +30,7 @@ namespace BMD.Forearm.Camera
                         {
                             while (true)
                             {
-                                var vid0Dir = "C:\\juice\\project-map\\BMD\\vid0.webm";
+                                var vid0Dir = "C:\\Users\\abell\\Desktop\\Dev\\aspnetcore-signalr\\6.Recepies\\VideoStreaming\\wwwroot\\vid0.webm";
                                 var data = await File.ReadAllBytesAsync(vid0Dir, c);
 
                                 //var base64Data = Convert.ToBase64String(data);

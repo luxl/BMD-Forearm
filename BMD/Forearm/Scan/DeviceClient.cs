@@ -1,21 +1,53 @@
 ﻿//using Refit;
 
+using BMDControlClient;
+using System.Reactive.Linq;
+
 namespace BMD.Forearm.Scan
 {
     public class DeviceClient
     {
-        public HttpClient Client { get; }
+        private readonly IServiceScopeFactory scopeFactory;
+        private readonly ILogger<DeviceClient> logger;
+        private readonly IConfiguration config;
 
-        public DeviceClient(IConfiguration config, HttpClient client)
+        public DeviceClient(IConfiguration config, IServiceScopeFactory scopeFactory, ILogger<DeviceClient> logger)
         {
-            var bmdDeviceHost = config.GetValue<string>("BmdDetectorHost") ?? throw new ArgumentNullException(nameof(config), "BmdDetectorHost is null");
-            client.BaseAddress = new Uri(bmdDeviceHost);
-            Client = client;
+            this.logger = logger;
+            this.scopeFactory = scopeFactory;
+            this.config = config;
+        }
+
+        public HttpClient GetDeviceClient()
+        {
+            var defClient = new HttpClient();
+            defClient.BaseAddress = new Uri(config.GetValue<string>("BmdDetectorHost") ?? throw new ArgumentNullException(nameof(config), "BmdDetectorHost is null"));
+            return defClient;
+        }
+
+        public IObservable<bool> HeartBeatOb
+        {
+            get => Observable.Interval(TimeSpan.FromSeconds(1)).SelectMany(_ => Observable.FromAsync(async c =>
+            {
+                try
+                {
+                    using var client = GetDeviceClient();
+                    var result = await client.GetAsync("/api/heartbeat", c);
+                    return true;
+                }
+                catch (Exception e)
+                {
+                    logger.LogError("{}", e.Message);
+                    return false;
+                }
+            }));
         }
 
         public async Task<DetectorReturn> DoDetect(DetectorInit initParam, CancellationToken cancel)
         {
-            var result = await Client.PostAsJsonAsync("/api/detector/do", initParam, cancel);
+            using var client = GetDeviceClient();
+
+            var result = await client.PostAsJsonAsync("/api/detector/do", initParam, cancel);
 
             if (!result.IsSuccessStatusCode)
             {
@@ -29,7 +61,9 @@ namespace BMD.Forearm.Scan
 
         public async Task StopDetect(CancellationToken cancel)
         {
-            var result = await Client.PostAsJsonAsync("/api/detector/close", cancel);
+            using var client = GetDeviceClient();
+
+            var result = await client.PostAsJsonAsync("/api/detector/close", cancel);
 
             if (!result.IsSuccessStatusCode)
             {

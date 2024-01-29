@@ -81,7 +81,7 @@ public class ScanEventPusher
                 _logger.LogError("send server scan state error: {E}", e.Message);
             }
         });
-        
+
         // table moving state pusher
         var tableStateStream = Observable
             .Interval(TimeSpan.FromMilliseconds(200))

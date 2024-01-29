@@ -12,6 +12,7 @@ using System.Text;
 using BMD.Scan;
 using static DataModel.PatientSchema;
 using static DataModel.StudySchema;
+using BMD.Forearm.Scan;
 
 namespace BMD.Controllers.Study;
 
@@ -21,9 +22,9 @@ public class StudyController : ControllerBase
 {
     private readonly BmdDb db;
     private readonly UserManager<UserSchema.IdentityUser> _userManager;
-    private readonly IScanFlow _scanControlService;
+    private readonly ScanService _scanControlService;
 
-    public StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> userManager, IScanFlow scanControlService)
+    public StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> userManager, ScanService scanControlService)
     {
         this.db = db;
         this._userManager = userManager;

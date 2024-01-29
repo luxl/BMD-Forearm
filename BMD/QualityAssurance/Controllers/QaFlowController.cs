@@ -1,4 +1,4 @@
-using System.Linq.Dynamic.Core;
+/*using System.Linq.Dynamic.Core;
 using BMD.DeviceControl;
 using BMD.QualityAssurance.QaType;
 using DataModel;
@@ -79,4 +79,4 @@ public class QaFlowController(FullBodyDeviceControl fullBodyDeviceControl, BmdDb
         await fullBodyDeviceControl.MoveScanArmAndWait(xPos);
         await fullBodyDeviceControl.MoveScanTableAndWait(yPos);
     }
-}
+}*/
