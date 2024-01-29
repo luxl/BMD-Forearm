@@ -1825,3 +1825,36 @@ pub mod keypad {
         }
     }
 }
+
+pub mod log_guard {
+    use crate::hw_comm::bmd_frames::ReqCmd;
+    use crate::hw_comm::{LOG_GET_VERSION, LOG_SET_LEVEL};
+    use byteorder::{ByteOrder, LittleEndian};
+    use bytes::BytesMut;
+
+    pub struct GetVersion;
+
+    impl From<GetVersion> for ReqCmd {
+        fn from(_: GetVersion) -> Self {
+            Self {
+                id: LOG_GET_VERSION,
+                payload: None,
+            }
+        }
+    }
+
+    pub struct SetLevel {
+        pub level: i32,
+    }
+
+    impl From<SetLevel> for ReqCmd {
+        fn from(value: SetLevel) -> Self {
+            let mut buf = BytesMut::zeroed(4);
+            LittleEndian::write_i32(buf.as_mut(), value.level);
+            Self {
+                id: LOG_SET_LEVEL,
+                payload: Some(buf.freeze()),
+            }
+        }
+    }
+}

@@ -27,6 +27,8 @@ namespace DataModel
 			public ITable<Report>                Reports                => _dataContext.GetTable<Report>();
 			public ITable<Result>                Results                => _dataContext.GetTable<Result>();
 			public ITable<QaScan> QaScans => _dataContext.GetTable<QaScan>();
+			public ITable<QaTableScan> QaTableScans => _dataContext.GetTable<QaTableScan>();
+			public ITable<QaTableScanResult> QaTableScanResults => _dataContext.GetTable<QaTableScanResult>();
 
 			public DataContext(IDataContext dataContext)
 			{
@@ -64,6 +66,26 @@ namespace DataModel
 		{
 			[Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
 			[Column("scan_id", CanBeNull = false)] public required Guid ScanId { get; set; }
+		}
+
+		[Table("qa_table_scan", Schema = "quality_assurance")]
+		public record QaTableScan
+		{
+			[Column("id", IsPrimaryKey = true)] 
+			public required Guid Id { get; set; } // uuid
+			[Column("scan_id", CanBeNull = false)] 
+			public required Guid ScanId { get; set; }
+		}
+
+		[Table("qa_table_scan_result", Schema = "quality_assurance")]
+		public record QaTableScanResult
+		{
+			[Column("id", IsPrimaryKey = true)] 
+			public required Guid Id { get; set; } // uuid
+			[Column("end_date", CanBeNull = false)] 
+			public required DateTimeOffset EndDate { get; set; }
+			[Column("data_bin", CanBeNull = false, DataType = DataType.VarBinary)] 
+			public required byte[] DataBin { get; set; }
 		}
 
         #region Table Extensions

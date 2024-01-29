@@ -101,8 +101,10 @@ function RoiToMessagePackUnion(roi: ImageRoi | null) {
     .with({ Kind: "orthostatic-spine-roi" }, (v) => [10, v])
     .with({ Kind: "right-femur-roi" }, (v) => [11, v])
     .with({ Kind: "small-animal-roi" }, (v) => [12, v])
-    .otherwise(() => null)
-  console.log("roi msg-pack union: ", x)
+    .with({ Kind: "water-model-roi" }, (v) => [13, v])
+    .with(null, () => null)
+    .exhaustive()
+  // console.log("roi msg-pack union(should not be null): ", x)
   return x
 }
 
@@ -122,6 +124,7 @@ function ResultToMessagePackUnion(result: AnalysisResult) {
     .with("orthostatic-spine-result", () => [10, result])
     .with("right-femur-result", () => [11, result])
     .with("small-animal-result", () => [12, result])
+    .with("water-model-result", () => [13, result])
     .exhaustive()
 }
 

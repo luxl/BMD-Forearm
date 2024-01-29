@@ -3,7 +3,9 @@ use crate::controller::bmd_control::{
     StartScanReq,
 };
 use async_trait::async_trait;
+use bytes::Bytes;
 use tokio::sync::oneshot;
+use crate::hw_comm::bmd_frames::RpConnError;
 
 pub mod bmd_device;
 pub mod mock_device;
@@ -100,10 +102,17 @@ pub enum GrpcRequest {
     },
     KeypadLock {
         lock: bool,
-        resp_tx: RespSender
+        resp_tx: RespSender,
     },
     LaserPower {
         on: bool,
-        resp_tx: RespSender
-    }
+        resp_tx: RespSender,
+    },
+    LogControl {
+        level: String,
+        resp_tx: RespSender,
+    },
+    FirmwareVersion {
+        resp_tx: oneshot::Sender<Result<Bytes, RpConnError>>
+    },
 }

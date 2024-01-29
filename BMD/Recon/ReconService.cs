@@ -39,7 +39,7 @@ public class ReconService : IReconFlow
     {
         // this stream needs to be hot, because it will be subscribed many times, we do not want start from the beginning
         return _scanService.OneRowRawImageDataStream()
-            .Window(_scanService.ScanResultEvents())
+            .Window(_scanService.ScanResultEvents()  )
             .Select(rowDatas =>
             {
                 return rowDatas.Select(rowData =>

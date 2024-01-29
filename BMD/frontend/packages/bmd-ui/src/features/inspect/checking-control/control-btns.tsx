@@ -112,24 +112,8 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
                 description: scan.description,
                 scanType: scan.scanType,
                 //todo: UI unit is cm, while backend is mm, need to do transformation
-                scanLengthMm: match(scan?.scanType)
-                  .with("SmallAnimal", () => {
-                    return match(scan?.scanMode?.name)
-                      .with("Thin", () => 758)
-                      .with("Normal", () => 1011)
-                      .with("Fat", () => 1847)
-                      .otherwise(() => 0)
-                  })
-                  .otherwise(() => scan.scanLengthMm),
-                scanWidthMm: match(scan?.scanType)
-                  .with("SmallAnimal", () => {
-                    return match(scan?.scanMode?.name)
-                      .with("Thin", () => 250)
-                      .with("Normal", () => 400)
-                      .with("Fat", () => 653)
-                      .otherwise(() => 0)
-                  })
-                  .otherwise(() => scan.scanWidthMm),
+                scanLengthMm: scan.scanLengthMm,
+                scanWidthMm: scan.scanWidthMm,
                 finalScanModeId: scan.scanMode.id,
               }),
             )
@@ -301,7 +285,7 @@ export const ControlBtns: FC<{}> = () => {
       .pipe(distinctUntilChanged((prev, curr) => deepEqual(prev, curr)))
       .subscribe({
         next(v) {
-          console.log("server scan state", v.State)
+          // console.log("server scan state", v.State)
           if (currentScanId === v.ScanId || v.ScanId === uuid.NIL) {
             // console.log("server scan state", v.State)
             match(v.State)

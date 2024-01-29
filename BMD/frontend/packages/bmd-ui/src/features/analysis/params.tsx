@@ -37,6 +37,7 @@ export const Params: FC<{
           .with(
             { Kind: "base-result" },
             { Kind: "atypical-femur-result" },
+            { Kind: "water-model-result" },
             () => O.makeNone(),
           )
           .with(
@@ -45,14 +46,14 @@ export const Params: FC<{
             { Kind: "small-animal-result" },
             (s) =>
               O.makeSome({
-                avgTissueThickness: s.Infor.AvgTissueThickness,
+                avgTissueThickness: s?.Infor.AvgTissueThickness,
                 tisFat: s.Infor.TissuePerFat,
               }),
           )
           .otherwise((s) =>
             O.makeSome({
-              avgTissueThickness: s.Infor.AvgTissueThickness,
-              tisFat: s.Infor.TissuePerFat,
+              avgTissueThickness: s?.Infor.AvgTissueThickness,
+              tisFat: s?.Infor.TissuePerFat,
             }),
           ),
       ),
@@ -89,10 +90,10 @@ export const Params: FC<{
           O.flatMap((ss) => O.fromNullable(ss.scanMode?.name)),
           O.map((v) =>
             match(v)
-              .with("Fat", () => "厚11")
-              .with("Thin", () => "薄11")
-              .with("Normal", () => "标准11")
-              .with("QuickView", () => "快速预览11")
+              .with("Fat", () => "厚")
+              .with("Thin", () => "薄")
+              .with("Normal", () => "标准")
+              .with("QuickView", () => "快速预览")
               .otherwise(() => "未知模式"),
           ),
           O.getWithDefault("无"),
@@ -150,13 +151,13 @@ export const Params: FC<{
         label: "组织厚度（平均）",
         value: thicknessAndFat?.avgTissueThickness
           ? thicknessAndFat?.avgTissueThickness + "（cm）"
-          : "0（cm）",
+          : "-（cm）",
       },
       {
         label: "组织%脂肪",
         value: thicknessAndFat?.tisFat
-          ? thicknessAndFat?.tisFat + "（cm）"
-          : "0（%）",
+          ? thicknessAndFat?.tisFat + "（%）"
+          : "-（%）",
       },
     ]
   }, [scan, result, currentScanId])

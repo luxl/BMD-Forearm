@@ -49,7 +49,9 @@ export const CurrentAnalysis: FC<{
         label: "随访对比",
         type: "follow-up-comparison",
         isDrawRoi: false,
-        isShow: true,
+        isShow: match(currentScanType)
+          .with("WaterModel", () => false)
+          .otherwise(() => true),
       },
       {
         label: "骨折风险",
@@ -189,7 +191,7 @@ export const CurrentAnalysis: FC<{
     </div>
   )
 }
-type Type =
+export type Type =
   | "bone-density-analysis"
   | "follow-up-comparison"
   | "fracture-risk"

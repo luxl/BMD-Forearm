@@ -41,7 +41,7 @@ export const Control: FC<{}> = () => {
     onBeforePrint: () => {},
     content: () => element,
     onAfterPrint: () => {
-      console.log("打印结束")
+      // console.log("打印结束")
     },
     onPrintError: (e) => {
       console.log(e)

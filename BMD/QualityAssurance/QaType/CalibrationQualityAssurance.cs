@@ -20,6 +20,21 @@ using Storage;
 
 namespace BMD.QualityAssurance.QaType;
 
+public record TableRawInput
+{
+    public string DataPath { get; init; }
+}
+
+public record TableRawOutput
+{
+    public string TableDataPath { get; init; }
+}
+public record TableDataConfig
+{
+    public TableRawInput RawData { get; init; }
+    public TableRawOutput Result { get; init; }
+}
+
 public record QaScan
 {
     public Guid ID { get; init; }
@@ -120,8 +135,12 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
     IConfiguration config, LRUCache<Guid, BmdAndCompositionImage> imageCache, LRUCache<Guid, ImageMask> maskCache) : IQaOperation
 {
     private readonly CancellationTokenSource _tokenSource = new();
-    private readonly Guid _scanId = Guid.NewGuid();
-    private readonly Guid _reconId = Guid.NewGuid();
+    private readonly Guid _qaScanId = Guid.NewGuid();
+    private readonly Guid _qaReconId = Guid.NewGuid();
+    private readonly Guid _tableScanId = Guid.NewGuid();
+
+    private readonly ILogger<CalibrationQualityAssurance> _logger = serviceScopeFactory.CreateScope().ServiceProvider
+        .GetService<ILogger<CalibrationQualityAssurance>>()!;
     public IObservable<IQaProgress> DoQa(Guid qaId)
     {
         using (var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>())
@@ -135,7 +154,7 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
         }
         
         var timer = Observable
-            .Interval(TimeSpan.FromMilliseconds(1500))
+            .Interval(TimeSpan.FromMilliseconds(2000))
             .Select(v => v >= 99 ? 99 : (int)v)
             .Select(v => new CalibrationQaProgress
             {
@@ -173,48 +192,70 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
 
     public async Task StopQa(Guid qaId)
     {
-        Console.WriteLine("user cancel QA at calibration step, will stop scan...");
+        Console.WriteLine("stop QA at calibration step, will stop scan...");
         await _tokenSource.CancelAsync();
         await fullBodyDeviceControl.SetLaserPower(false);
-        await scanControlService.StopCurrentScan(_scanId);
+        await scanControlService.StopCurrentScan(_qaScanId);
         Console.WriteLine("calibration QA canceled");
     }
 
     private async Task<(CalibrationResult, ImageMask)> Calibration(Guid qaId)
     {
+        _logger.LogInformation("calibration process start...");
+        await using var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
         // turn off laser
         await fullBodyDeviceControl.SetLaserPower(false);
         
+        _logger.LogInformation("get table data begin");
+        // get table data first
+        var tableData = await GetTableCaliData(_tableScanId, qaId);
+        if (tableData.Length == 0)
+        {
+            throw new Exception("table data size can not be 0, calc table data failed");
+        }
+        // insert table data to db, what is table data? It is used by recon program as an input.
+        await db.QualityAssurance.QaTableScanResults.InsertAsync(() => new QualityAssuranceSchema.QaTableScanResult
+        {
+            Id = qaId,
+            EndDate = DateTimeOffset.Now,
+            DataBin = tableData
+        });
+        // write latest table data to disk at the same path, then recon program just using it, instead of always querying
+        await WriteBytes(tableData, Utils.LatestQaTableDataPath());
+        _logger.LogInformation("get table data success");
+        
+        _logger.LogInformation("start scan QA model");
         // start a scan and do recon
-        const double length = 100;
-        const double width = 160;
-        var scanReq = await GetScanReq(_scanId, length, width);
-        await using var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+        // why add 40 here? to make model in the center, but I don't known why add this, but it works
+        var scanReq = await GetScanReq(_qaScanId, ConstVars.QaScanLength, ConstVars.QaScanWidth,
+            new Position(ConstVars.QaPosX, ConstVars.QaPosY + 40));
         // connect scan with QA in DB
         await db.QualityAssurance.QaScans.InsertAsync(() => new QualityAssuranceSchema.QaScan
         {
             Id = qaId,
-            ScanId = _scanId
+            ScanId = _qaScanId
         });
         
         // start QA scan
-        await scanControlService.StartScan(_scanId, _reconId, scanReq, _tokenSource.Token);
-        var (_, image) = await reconService.BmdImageStream().Take(1).ToTask();
+        await scanControlService.StartScan(_qaScanId, _qaReconId, scanReq, _tokenSource.Token);
+        var (_, image) = await reconService.BmdImageStream().Take(1).ToTask(_tokenSource.Token);
+        _logger.LogInformation("QA model scan done");
         
+        _logger.LogInformation("Start QA model analysis");
         // do QA analysis
         var workDir = _createQaWorkDir(qaId);
         var paramResultPath = _generateNewResultPath(workDir, "qa-result.json");
         var maskResultPath = _generateNewResultPath(workDir, "qa-mask");
         var configPath = _generateNewConfigPath(workDir, "qa-config.json");
 
-        var execResult = await CalcQaParam(image, qaId, length, width, configPath, paramResultPath, maskResultPath);
+        var execResult = await CalcQaParam(image, qaId, ConstVars.QaScanLength, ConstVars.QaScanWidth, configPath, paramResultPath, maskResultPath);
         if (!execResult.IsSucceed())
         {
             throw new Exception($"QA calc error: {execResult.OutputMessage}");
         }
 
         var qaParamResult = await _readResultJson<CalibrationResult>(paramResultPath);
-        var maskData = await _readResultBin(maskResultPath);
+        var maskData = await _readResultBinShort(maskResultPath);
         var maskResult = new ImageMask
         {
             MaskId = Guid.NewGuid(),
@@ -376,7 +417,7 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
         return dirPath;
     }
 
-    private async Task<StartScanReq> GetScanReq(Guid scanId, double length, double width)
+    private async Task<StartScanReq> GetScanReq(Guid scanId, double length, double width, Position? startPos = null)
     {
         const int voltage = 80;
         const double current = 1.25;
@@ -395,7 +436,7 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
             ArmStartPosition = 0
         });
         var status = await fullBodyDeviceControl.GetDeviceStatus(new CancellationToken());
-        var startPos = new Position(status.Arm.TablePosition, status.Table.TablePosition + length / 2);
+        startPos ??= new Position(status.Arm.TablePosition, status.Table.TablePosition + length / 2);
         var rowScanPositions = scanReqCreator.GeneratePositionsForQa(startPos, scanId, ScanType.QAPhantom,
             length,
             width, 50, 100);
@@ -421,8 +462,113 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
             DetectorSumTime = 2,
         };
     }
+
+    private async Task<byte[]> GetTableCaliData(Guid scanId, Guid qaId)
+    {
+        var req = await GetTableScanReq(scanId);
+        // connect scan to qa-table-scan
+        await using (var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>())
+        {
+            await db.QualityAssurance.QaTableScans.InsertAsync(() => new QualityAssuranceSchema.QaTableScan
+            {
+                Id = qaId,
+                ScanId = scanId
+            });
+        }
+        
+        // start QA table scan
+        var reconId = Guid.NewGuid();
+        await scanControlService.StartScan(_tableScanId, reconId, req, _tokenSource.Token);
+        // also call recon, but do not care its recon result, only the raw data it saved.
+        await reconService.BmdImageStream().Take(1).ToTask(_tokenSource.Token);
+
+        var rawDataPath = Recon.Utils.GenerateReconRawDataPath(reconId);
+        var workDir = _createQaWorkDir(qaId);
+        var tableDataResultPath = _generateNewResultPath(workDir, "table-data.s");
+        var configPath = _generateNewConfigPath(workDir, "table-config.json");
+
+        var processResult = await CalcTableData(rawDataPath, configPath, tableDataResultPath);
+        if (!processResult.IsSucceed())
+        {
+            throw new Exception($"QA Table data calc error: {processResult.OutputMessage}");
+        }
+        
+        // read result table data
+        return await _readResultBinBytes(tableDataResultPath);
+    }
+
+    private async Task<ProcessExitResult> CalcTableData(string rawDataPath, string configPath, string resultPath)
+    {
+        var tableConfig = new TableDataConfig
+        {
+            RawData = new TableRawInput
+            {
+                DataPath = rawDataPath
+            },
+            Result = new TableRawOutput
+            {
+                TableDataPath = resultPath
+            }
+        };
+        
+        // write config to file
+        await using (var stream = File.Open(configPath, FileMode.Create))
+        {
+            await using (var sw = new StreamWriter(stream))
+            {
+                await using (var writer = new JsonTextWriter(sw))
+                {
+                    var serializer = new JsonSerializer();
+                    serializer.Serialize(writer, tableConfig);
+                    await writer.FlushAsync();
+                }
+            }
+        }
+        await Task.Delay(10);
+
+        var args = $"table-data {configPath}";
+        var processPath = Recon.Utils.ReconProgramPath();
+        return await _startAndWaitProcessExit(processPath, args);
+    }
+
+    // 床板数据的扫描，在重建之前做
+    private async Task<StartScanReq> GetTableScanReq(Guid scanId)
+    {
+        const int voltage = 80;
+        const double current = 1.25;
+        await using var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+        // insert scan info into db
+        await db.Scan.Scans.InsertAsync(() => new ScanSchema.Scan
+        {
+            Id = scanId,
+            Name = "QA病床数据扫描",
+            Description = "QA病床数据",
+            ScanType = ScanType.QAPhantom.ToString(),
+            ScanLengthMm = ConstVars.TableDataScanLength,
+            ScanWidthMm = ConstVars.TableDataScanWidth,
+            FinalScanModeId = null,
+            TableStartPosition = 0,
+            ArmStartPosition = 0
+        });
+        var startPos = new Position(ConstVars.TableDataPosX, ConstVars.TableDataPosY);
+        var rowScanPositions = scanReqCreator.GeneratePositionsForQa(startPos, scanId, ScanType.QAPhantom,
+            ConstVars.TableDataScanLength,
+            ConstVars.TableDataScanWidth, ConstVars.TableDataScanSpeed, 100);
+        
+        return new StartScanReq
+        {
+            ScanId = scanId.ToString(),
+            RowScanPositions = { rowScanPositions },
+            TubeVoltage = voltage,
+            TubeCurrent = current,
+            ScanLength = ConstVars.TableDataScanLength,
+            ScanWidth = ConstVars.TableDataScanWidth,
+            ScanType = ScanType.QAPhantom.ToString(),
+            DetectorSumTime = 2,
+        };
+    }
     
-    private async Task<short[]> _readResultBin(string binPath)
+    private async Task<short[]> _readResultBinShort(string binPath)
     {
         await using var stream = File.OpenRead(binPath);
         using var outStream = new MemoryStream();
@@ -430,6 +576,14 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
         outStream.Position = 0;
         var x = new ReadOnlyMemory<byte>(outStream.ToArray());
         return MemoryMarshal.Cast<byte, short>(x.Span).ToArray();
+    }
+
+    private async Task<byte[]> _readResultBinBytes(string binPath)
+    {
+        await using var stream = File.OpenRead(binPath);
+        using var outStream = new MemoryStream();
+        await stream.CopyToAsync(outStream);
+        return outStream.ToArray();
     }
 
     private async Task<T> _readResultJson<T>(string resultPath)
@@ -483,6 +637,12 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
         await f.WriteAsync(x.AsBytes());
 
         return path;
+    }
+
+    private async Task WriteBytes(byte[] data, string path)
+    {
+        await using var f = File.OpenWrite(path);
+        await f.WriteAsync(data);
     }
     
     private string _generateNewConfigPath(string aysWorkDir, string fileName)

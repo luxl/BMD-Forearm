@@ -40,7 +40,7 @@ export const CornerstoneView: FC<{ scanId: string }> = ({ scanId }) => {
       return
     }
 
-    console.log("render")
+    // console.log("render")
     const renderingEngineId = "myRenderingEngine"
     const viewportId = "CT_AXIAL_STACK"
     const renderingEngine = new RenderingEngine(renderingEngineId)

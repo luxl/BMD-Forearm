@@ -180,6 +180,7 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
             { Kind: "orthopedic-knee-result" },
             { Kind: "small-animal-result" },
             { Kind: "atypical-femur-result" },
+            { Kind: "water-model-result" },
             (v) =>
               pipe(
                 v.BoneDensity,
@@ -214,6 +215,7 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
       "LeftOrthopedicHip",
       "RightOrthopedicHip",
       "LateralSpine",
+      "WaterModel",
       () => true,
     )
     .otherwise(() => false)
@@ -615,9 +617,9 @@ export const PrintInfo: FC<{}> = () => {
           >
             出生日期：
             {currenPatientStudyInfo?.birthday
-              ? DateTime.fromISO(currenPatientStudyInfo.birthday + "").toFormat(
-                  "yyyy-LL-dd",
-                )
+              ? DateTime.fromISO(
+                  currenPatientStudyInfo.birthday.toString(),
+                ).toFormat("yyyy-LL-dd")
               : ""}
           </div>
           <div

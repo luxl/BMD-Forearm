@@ -6,7 +6,6 @@ export const UseUndoDemo: FC<{}> = () => {
     let a = 0
     return () => {
       a = b
-      console.log(a)
     }
   }
 

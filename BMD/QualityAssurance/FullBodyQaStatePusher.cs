@@ -26,11 +26,11 @@ public class FullBodyQaStatePusher: IQaStatePusher
             }
             catch (Exception e)
             {
-                _logger.LogError("push qa state failed: {}", e);
+                _logger.LogError("push qa state failed: {S}", e);
             }
         }, e =>
         {
-            _logger.LogError("fullbody QA state push error: {}", e);
+            _logger.LogError("fullbody QA state push error: {E}", e);
         });
     }
 
