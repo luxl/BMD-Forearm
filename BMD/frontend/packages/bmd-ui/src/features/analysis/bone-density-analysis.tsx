@@ -91,6 +91,12 @@ export const toAysDataType = (
         ] as string,
       ]),
     )
+    .with("water-model-result", () =>
+      A.toTuple<[number, string]>([
+        OrthostaticSpineBMD_T_Map[key as OrthostaticSpineBMD_TType] as number,
+        key,
+      ]),
+    )
     .with("forearm-result", () =>
       A.toTuple<[number, string]>([
         ForearmBMD_T_Map[key as ForearmBMD_TType] as number,
