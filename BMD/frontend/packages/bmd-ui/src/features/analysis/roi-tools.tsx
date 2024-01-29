@@ -499,7 +499,9 @@ export const RoiTools: FC<{
 
   // first analysis and saved
   useEffect(() => {
+    const analysisResult = pipe(allScanAysResult, D.get(currentScanId))
     if (
+      analysisResult &&
       allRoi[currentScanId]?.EditState === "init" &&
       !currentScanIsAnalysed[currentScanId] &&
       analysisOperatorId
@@ -519,6 +521,7 @@ export const RoiTools: FC<{
     currentScanIsAnalysed,
     currentScanId,
     analysisOperatorId,
+    allScanAysResult,
   ])
 
   const cancelTitle = useMemo(() => {
@@ -529,7 +532,7 @@ export const RoiTools: FC<{
   }, [allMask[currentScanId]?.EditState, currentScanId])
 
   const onCancel = () => {
-    setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
+    // setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
     setLocation("/patient-list")
   }
 
