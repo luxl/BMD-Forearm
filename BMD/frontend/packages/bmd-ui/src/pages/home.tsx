@@ -76,7 +76,7 @@ export const Home: FC<{}> = () => {
         setList([...list])
       })
       .catch((err) => {
-        console.log("您不是管理员")
+        // console.log("您不是管理员")
         list[2]!.disabled = true
         setList([...list])
       })

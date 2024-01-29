@@ -432,13 +432,13 @@ const FiringComponent: FC<{
       vv.ModelResult?.Result.BoneDensity.Low.Area
     qaList["Model"].percent = vv.Total
     qaList["Model"].status = "active"
-    console.log(
-      "55555",
-      vv.ModelResult?.DoubleEnergyImage,
-      vv.ModelResult?.ImageMask,
-    )
+    // console.log(
+    //   "55555",
+    //   vv.ModelResult?.DoubleEnergyImage,
+    //   vv.ModelResult?.ImageMask,
+    // )
     if (vv.ModelResult?.DoubleEnergyImage) {
-      console.log("294", vv.ModelResult)
+      // console.log("294", vv.ModelResult)
       setDoubleEnergyImage(vv.ModelResult.DoubleEnergyImage)
     }
     if (vv.ModelResult?.ImageMask) {

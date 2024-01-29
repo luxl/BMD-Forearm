@@ -33,11 +33,11 @@ import { MouseEmpowerment } from "../empowerment/empowerment"
 export type Tools2 = Record<string, Entity2d>
 export const onE =
   (es: Tools2, mode: EntityOperationMode, fixedSize: (x: number) => number) =>
-  (p: vec2) =>
-    Object.keys(es)
-      .map((i) => es[i]!)
-      .filter((e) => e.isOn(p, mode, fixedSize))
-      .sort((a, b) => b.index - a.index)[0]
+    (p: vec2) =>
+      Object.keys(es)
+        .map((i) => es[i]!)
+        .filter((e) => e.isOn(p, mode, fixedSize))
+        .sort((a, b) => b.index - a.index)[0]
 
 // export const doEntities$ = (
 //   es$: Observable<Tools2>,
@@ -115,72 +115,72 @@ export const editEntities$ = (
       e === EntityName.none
         ? EMPTY
         : mouseEmpowerment$.pipe(
-            withLatestFrom(enableOptions$, fixedSize$),
-            switchMap(([m, e, f]) => {
-              const mode: EntityOperationMode = e.composition
-                ? "shown"
-                : match(m)
-                    .with("update", () => "move" as EntityOperationMode)
-                    .with("rotate", () => "rotate" as EntityOperationMode)
-                    .with("moveAll", () => "moveAll" as EntityOperationMode)
-                    .otherwise(() => "shown" as EntityOperationMode)
+          withLatestFrom(enableOptions$, fixedSize$),
+          switchMap(([m, e, f]) => {
+            const mode: EntityOperationMode = e.composition
+              ? "shown"
+              : match(m)
+                .with("update", () => "move" as EntityOperationMode)
+                .with("rotate", () => "rotate" as EntityOperationMode)
+                .with("moveAll", () => "moveAll" as EntityOperationMode)
+                .otherwise(() => "shown" as EntityOperationMode)
 
-              return !["move", "rotate", "update", "moveAll"].includes(m) ||
-                !e.editRoi
-                ? EMPTY
-                : singleDrag$.pipe(
-                    filter((d) => d.button === 0),
-                    withLatestFrom(es$),
-                    scan(
-                      (
-                        acc: {
-                          operationOn: Entity2d | undefined
-                          hotZone: GeneralZones | string
-                          cancelOn: Entity2d | undefined
-                          last: Entity2d | undefined
-                          finished: boolean
-                          mouseOn: Entity2d | undefined
-                          tag: MouseTag
-                        },
-                        [d, es]: [Drag, Tools2],
-                      ) => {
-                        // const f = (x: number) => x
+            return !["move", "rotate", "update", "moveAll"].includes(m) ||
+              !e.editRoi
+              ? EMPTY
+              : singleDrag$.pipe(
+                filter((d) => d.button === 0),
+                withLatestFrom(es$),
+                scan(
+                  (
+                    acc: {
+                      operationOn: Entity2d | undefined
+                      hotZone: GeneralZones | string
+                      cancelOn: Entity2d | undefined
+                      last: Entity2d | undefined
+                      finished: boolean
+                      mouseOn: Entity2d | undefined
+                      tag: MouseTag
+                    },
+                    [d, es]: [Drag, Tools2],
+                  ) => {
+                    // const f = (x: number) => x
 
-                        // console.log(acc.hotZone)
-                        const mouseOn =
-                          d.tag === "mousedown"
-                            ? onE(es, mode, f)(d.origin)
-                            : acc.mouseOn
+                    // console.log(acc.hotZone)
+                    const mouseOn =
+                      d.tag === "mousedown"
+                        ? onE(es, mode, f)(d.origin)
+                        : acc.mouseOn
 
-                        return mouseOn
-                          ? editEntity(
-                              acc.operationOn,
-                              acc.hotZone,
-                              mouseOn,
-                              d,
-                              mode,
-                              f,
-                            )
-                          : {
-                              ...acc,
-                              operationOn: undefined,
-                              hotZone: "zone",
-                              mouseOn: undefined,
-                            }
-                      },
-                      {
+                    return mouseOn
+                      ? editEntity(
+                        acc.operationOn,
+                        acc.hotZone,
+                        mouseOn,
+                        d,
+                        mode,
+                        f,
+                      )
+                      : {
+                        ...acc,
                         operationOn: undefined,
-                        hotZone: "none",
-                        last: undefined,
-                        cancelOn: undefined,
-                        finished: false,
+                        hotZone: "zone",
                         mouseOn: undefined,
-                        tag: "mousedown",
-                      },
-                    ),
-                  )
-            }),
-          ),
+                      }
+                  },
+                  {
+                    operationOn: undefined,
+                    hotZone: "none",
+                    last: undefined,
+                    cancelOn: undefined,
+                    finished: false,
+                    mouseOn: undefined,
+                    tag: "mousedown",
+                  },
+                ),
+              )
+          }),
+        ),
     ),
   )
 
@@ -224,7 +224,6 @@ const drawEntity = (
       tag: drag.tag,
     }))
     .with(["mousedown", false, false], () => {
-      console.log("down")
       const entity = operationOn!.drawOnDown(drag)
       return {
         operationOn: entity,
@@ -249,7 +248,6 @@ const drawEntity = (
       }
     })
     .with([P.union("mouseup", "mouseleave"), false, false], () => {
-      console.log("up")
       const { entity, hitCancel } = operationOn!.drawOnUp(drag)
 
       return {

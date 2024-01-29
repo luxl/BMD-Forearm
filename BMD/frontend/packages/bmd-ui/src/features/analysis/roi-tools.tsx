@@ -302,7 +302,7 @@ export const RoiTools: FC<{
     )
     submitCallback()
 
-    console.log("ananylsis id", analysisId)
+    // console.log("ananylsis id", analysisId)
     // submit full or param conditionally
     // if only ROI changed, some scan type need recalculate roi and param, while others only need recalculate param
     // if mask changed, then both ROI and param need to be recalculated
@@ -401,7 +401,7 @@ export const RoiTools: FC<{
         }
       }),
       O.map((v) => {
-        console.log("ddd", v)
+        // console.log("ddd", v)
         return AO.make(
           analysisApiClient.saveAnalysisResult(v, {
             params: {
@@ -463,7 +463,6 @@ export const RoiTools: FC<{
 
     lx.subscribe({
       next: (v) => {
-        console.log("xxx", v)
         if (O.isNone(v)) {
           message.error("保存失败", 3)
           // 修改了点击保存进行分析后修改状态为saved
@@ -512,7 +511,7 @@ export const RoiTools: FC<{
             pipe(prev, D.set(currentScanId, true)),
           )
           setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
-          console.log("first saved")
+          // console.log("first saved")
         })
         .catch((err) => console.log("first saved error" + err.msg))
     }

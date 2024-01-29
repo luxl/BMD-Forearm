@@ -41,7 +41,7 @@ export const BedArm: FC<{}> = () => {
       .pipe(distinctUntilChanged((prev, curr) => deepEqual(prev, curr)))
       .subscribe({
         next(v) {
-          console.log("table state: ", v.State)
+          // console.log("table state: ", v.State)
           if (v.ScanId !== currentScanIdRef.current) {
             return
           }
