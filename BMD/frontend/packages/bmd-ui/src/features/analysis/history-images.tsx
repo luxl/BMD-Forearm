@@ -122,10 +122,8 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
         })
       }
       if (selectedStudyScanId !== "") {
-        console.log("102", selectedStudyScanId)
         getStatus()
           .then((s) => {
-            console.log("ssss", s)
             match(s).with({ Kind: "full-ays-ok" }, (a) => {
               if (a.ImageRoi) {
                 setCurrentRoi((d) => ({

@@ -302,7 +302,7 @@ export const RoiTools: FC<{
     )
     submitCallback()
 
-    console.log("ananylsis id", analysisId)
+    // console.log("ananylsis id", analysisId)
     // submit full or param conditionally
     // if only ROI changed, some scan type need recalculate roi and param, while others only need recalculate param
     // if mask changed, then both ROI and param need to be recalculated
@@ -401,17 +401,23 @@ export const RoiTools: FC<{
         }
       }),
       O.map((v) => {
+        // console.log("ddd", v)
         return AO.make(
           analysisApiClient.saveAnalysisResult(v, {
             params: {
-              analysisId: v.AnalysisResult.AnalysisId,
+              analysisId: v.AnalysisResult?.AnalysisId,
               scanId: scanId,
               operatorId: analysisOperatorId, // todo: get operator id
             },
           }),
         )
       }),
-      O.getWithDefault(AO.make(new Promise((resolve, reject) => {}))),
+      O.getWithDefault(
+        pipe(
+          () => console.error("无结果"),
+          () => AO.make(Promise.reject("无分析结果")),
+        ),
+      ),
     )
     return p
   }
@@ -452,7 +458,7 @@ export const RoiTools: FC<{
     const lx = pipe(
       stepList,
       A.map((v) => from(saveScanAnalysisResult(v.id))),
-      (v) => concat([...v]).pipe(concatAll()),
+      (v) => concat(v).pipe(concatAll()),
     )
 
     lx.subscribe({
@@ -492,7 +498,9 @@ export const RoiTools: FC<{
 
   // first analysis and saved
   useEffect(() => {
+    const analysisResult = pipe(allScanAysResult, D.get(currentScanId))
     if (
+      analysisResult &&
       allRoi[currentScanId]?.EditState === "init" &&
       !currentScanIsAnalysed[currentScanId] &&
       analysisOperatorId
@@ -503,7 +511,7 @@ export const RoiTools: FC<{
             pipe(prev, D.set(currentScanId, true)),
           )
           setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
-          console.log("first saved")
+          // console.log("first saved")
         })
         .catch((err) => console.log("first saved error" + err.msg))
     }
@@ -512,6 +520,7 @@ export const RoiTools: FC<{
     currentScanIsAnalysed,
     currentScanId,
     analysisOperatorId,
+    allScanAysResult,
   ])
 
   const cancelTitle = useMemo(() => {
@@ -522,7 +531,7 @@ export const RoiTools: FC<{
   }, [allMask[currentScanId]?.EditState, currentScanId])
 
   const onCancel = () => {
-    setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
+    // setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
     setLocation("/patient-list")
   }
 
@@ -1059,6 +1068,7 @@ const InterestSetting = ({
           "lateral-spine-roi", // 侧位脊柱
           "orthopedic-hip-roi", // 矫形髋
           "orthopedic-knee-roi", // 矫形膝
+          "water-model-roi",
         ].includes(currentRoi?.ImageRoi.Kind ?? "") && (
           <Button
             className={csn(

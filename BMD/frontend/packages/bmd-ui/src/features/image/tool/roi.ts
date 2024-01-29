@@ -9,6 +9,7 @@ import {
   OrthopedicKneeRoi,
   OrthostaticSpineRoi,
   RightFemurRoi,
+  WaterModelRoi,
 } from "@schema/analysis/analysis-roi-schema"
 import { match, P } from "ts-pattern"
 import { mat3, mat4, vec2, vec3 } from "gl-matrix"
@@ -23,6 +24,7 @@ import {
   RoiOrthopedicHipBase,
   RoiOrthopedicKneeBase,
   RoiOrthostaticBase,
+  RoiWaterModelBase,
 } from "./entity2d"
 import { Box, BoxCenterSize, boxPoints } from "../geometry2d/box"
 import { Measureline } from "./measureline"
@@ -41,6 +43,7 @@ import { RoiFullBody } from "./roi-full-body"
 import { orientation } from "../math"
 import { Sex } from "@schema/patient/patient-item-schema"
 import { RoiLateralSpine } from "@features/image/tool/roi-lateral-spine.ts"
+import { RoiWaterMdodel } from "./roi-water-model"
 
 type V2 = { X: number; Y: number }
 
@@ -54,6 +57,7 @@ export type EntityRoi =
   | RoiOrthopedicHip
   | RoiFullBody
   | RoiLateralSpine
+  | RoiWaterMdodel
 
 export const world2ToWorld3 = (w2: vec2) => vec3.fromValues(w2[0], 800, w2[1])
 export const world3ToWorld2 = (w3: vec3) => vec2.fromValues(w3[0], w3[2])
@@ -214,6 +218,7 @@ export const roiToEntity = (
     .with({ Kind: "lateral-spine-roi" }, (r) =>
       lateralSpineRoiToEntity(r, meta),
     )
+    .with({ Kind: "water-model-roi" }, (r) => waterModelRoiToEntity(r, meta))
     .otherwise(() => defaultEntity)
 }
 
@@ -261,6 +266,10 @@ export const entityToRoi = (entity: EntityRoi, meta: ImageMeta): ImageRoi => {
     .with({ base: { name: EntityName.roiLateralSpine } }, (e) => {
       return EntityToLateralSpineRoi(e, meta, "lateral-spine-roi")
     })
+    .with({ base: { name: EntityName.roiWaterModel } }, (e) => {
+      return EntityToWaterModelRoi(e, meta, "water-model-roi")
+    })
+
     .exhaustive()
 }
 // export const entityToRoi=(entity:)
@@ -429,6 +438,23 @@ export const orthostaticSpineRoiToEntity = (
   }
 
   return new RoiOrthostatic(base, r.RoiId)
+}
+
+// 水膜脊柱
+export const waterModelRoiToEntity = (r: WaterModelRoi, meta: ImageMeta) => {
+  const toWorld2 = (p: V2) => imageCoordToWorld(toVec2(p), meta)
+
+  const base: RoiWaterModelBase = {
+    name: EntityName.roiWaterModel,
+    spines: r.SpineLines.map((curr) => ({
+      point1: toWorld2(curr.L1),
+      point2: toWorld2(curr.L2),
+    })),
+    spineHeight: r.SpineHeight,
+    boneDensity: r.BoneDensity,
+  }
+
+  return new RoiWaterMdodel(base, r.RoiId)
 }
 
 // 前臂
@@ -749,7 +775,22 @@ export const EntityToOrthostaticSpineRoi = (
 
   return { Kind, RoiId, SpineLines }
 }
+export const EntityToWaterModelRoi = (
+  entity: RoiWaterMdodel,
+  meta: ImageMeta,
+  Kind: "water-model-roi",
+): WaterModelRoi => {
+  const RoiId = entity.id
 
+  const SpineLines = entity?.base.spines.map((item) => {
+    return toLine(item)((p) =>
+      worldToImageCoord(vec2ApplyMat3(entity.modelMatrix)(p), meta),
+    )
+  })
+  const SpineHeight = entity.base.spineHeight
+  const BoneDensity = entity.base.boneDensity
+  return { Kind, RoiId, SpineLines, SpineHeight, BoneDensity }
+}
 export const EntityToOrthopedicHipRoi = (
   entity: RoiOrthopedicHip,
   meta: ImageMeta,

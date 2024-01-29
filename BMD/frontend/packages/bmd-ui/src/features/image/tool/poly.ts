@@ -139,7 +139,6 @@ export class Poly extends Entity2d {
             )
 
             const points = this.base.points.slice()
-            console.log(index)
             points[index - 1] = current
             return this.setOptions({
               base: {

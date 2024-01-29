@@ -16,11 +16,9 @@ export const Image: FC<{
 }> = ({ doubleEnergyImage, imageMask, id }) => {
   const [mask, setMask] = useAtom(MaskAtom)
   const image = useMemo(() => {
-    console.log("16", doubleEnergyImage)
     const r = doubleEnergyImage
       ? doubleEnergyImageToImageState(doubleEnergyImage).bmd
       : undefined
-    console.log(r)
     return r
   }, [doubleEnergyImage])
   useEffect(() => {

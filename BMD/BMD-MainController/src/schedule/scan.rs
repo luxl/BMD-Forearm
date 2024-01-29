@@ -599,7 +599,7 @@ impl ScanScheduler {
 
                 GrpcRequest::StartScan { req, resp_tx } => {
                     let scan_id = req.scan_id.clone();
-                    log::info!("get start scan request:scan_id--{0} wdith--{1}, length--{2}, voltage--{3}, current--{4}\n\t", req.scan_id, req.scan_width, req.scan_length, req.tube_voltage, req.tube_current);
+                    log::info!("get start scan request:scan_id--{0} width--{1}, length--{2}, voltage--{3}, current--{4}\n\t", req.scan_id, req.scan_width, req.scan_length, req.tube_voltage, req.tube_current);
                     // do not start scan if we are in scanning state
                     if self.scan_state.lock().await.is_scanning() {
                         resp_tx
@@ -622,6 +622,8 @@ impl ScanScheduler {
                     if let Err(e) = self.upper_cmd_tx.set_laser_power(false).await {
                         log::warn!("turn off laser failed: {}", e);
                     }
+
+                    time::sleep(Duration::from_millis(5)).await;
 
                     // disable keypad
                     if let Err(e) = self.upper_cmd_tx.set_keypad_lock_unlock(true).await {
@@ -668,6 +670,10 @@ impl ScanScheduler {
                     let scan_id_clone = scan_id.clone();
                     let upper_cmd_tx2 = self.upper_cmd_tx.clone();
                     let buff = self.data_buff.clone();
+                    let self_scan_state = self.scan_state.clone();
+
+                    // clear buff before scan start
+                    buff.lock().await.clear();
 
                     tokio::spawn(async move {
                         tokio::select! {
@@ -675,6 +681,7 @@ impl ScanScheduler {
                                 req, upper_cmd_tx, event_broadcast_tx,
                                     row_scan_result_tx, scan_result_tx, pause_rx, stop_rx, resume_rx, state_tx, state_rx, state_clone, buff) => {
                                 // enable keypad
+                                *self_scan_state.lock().await = ScanState::Idle;
                                 let _ = upper_cmd_tx2.set_keypad_lock_unlock(false).await;
                                 let _ = upper_cmd_tx2.set_x_ray_on_off(false).await;
                                 let _ = upper_cmd_tx2.stop_acquisition().await;
@@ -924,6 +931,7 @@ impl ScanScheduler {
                 let mut is_first_row = true;
                 for (index, plan) in plans.iter().enumerate() {
                     log::info!("++ begin one row scan ++");
+                    time::sleep(Duration::from_millis(5)).await;
                     // move and wait x to target position
                     if is_first_row {
                         log::info!("-- move x to scan start position: {} --", plan.x_start_pos);
@@ -951,6 +959,7 @@ impl ScanScheduler {
                     }
                     is_first_row = false;
 
+                    time::sleep(Duration::from_millis(5)).await;
                     // move and wait y to target position
                     let r2 = plan.move_to_y_pos(&upper_cmd_tx, &event_broadcast_tx).await;
                     if r2.is_err() {
@@ -965,6 +974,7 @@ impl ScanScheduler {
                         break;
                     }
 
+                    time::sleep(Duration::from_millis(5)).await;
                     // set tube voltage and current, tube exposure, turn on if it is off
                     log::info!("-- x-ray ON and wait tube-current stable --");
                     if let Err(e) = upper_cmd_tx
@@ -983,6 +993,7 @@ impl ScanScheduler {
                         break;
                     }
 
+                    time::sleep(Duration::from_millis(5)).await;
                     // detector on
                     log::info!("-- set detector ON --");
                     if let Err(e) = upper_cmd_tx.set_detector_start(ideal_count).await {
@@ -999,6 +1010,7 @@ impl ScanScheduler {
                     }
                     let mut detector_done_event = event_broadcast_tx.detector_acquisition_done();
 
+                    time::sleep(Duration::from_millis(5)).await;
                     // move to x end (the actual scan progress),
                     // need to stop this progress if stop event received
                     log::info!(
@@ -1045,7 +1057,7 @@ impl ScanScheduler {
                         _ = detector_done_event.next() => {
                             log::info!("** detector acq done **");
                         }
-                        _ = time::sleep(Duration::from_secs(15)) => {
+                        _ = time::sleep(Duration::from_secs(5)) => {
                             scan_result_code = -1010;
                             log::error!("!!! wait for detector acq done timeout !!!");
                             break;
@@ -1067,7 +1079,7 @@ impl ScanScheduler {
                     // }
 
                     // send row scan finished event
-                    time::sleep(Duration::from_millis(10)).await;
+                    time::sleep(Duration::from_millis(80)).await;
                     ScanScheduler::send_row_scan_result(
                         &row_scan_result_tx,
                         Result::Ok(()),
@@ -1076,11 +1088,13 @@ impl ScanScheduler {
                     )
                     .await;
                     log::info!("== send row scan result ==");
+                    log::info!("== left buff length: {} ==", buff.lock().await.len());
+                    log::info!("==========================");
                     // clear cached scan data to make sure no last row data is used
                     buff.lock().await.clear();
 
                     // check if paused or stop, if stop, break scan; if pause, wait resume or stop
-                    // if nothing got after 50ms, continue next scan
+                    // if nothing got after 80ms, continue next scan
                     tokio::select! {
                         _ = pause_rx.recv() => {
                             log::info!("&& get pause scan signal, pause scan &&");
@@ -1112,7 +1126,7 @@ impl ScanScheduler {
                             log::info!("&& get resume scan signal &&");
                             continue
                         },
-                        _ = time::sleep(Duration::from_millis(50)) => {continue},
+                        _ = time::sleep(Duration::from_millis(80)) => {continue},
                     }
                 }
                 log::info!("all scan plan finished");
@@ -1121,13 +1135,17 @@ impl ScanScheduler {
                 // (detector high voltage still exist, it will be remove when we shut down device)
                 log::info!("set x-ray OFF");
                 let _ = upper_cmd_tx.set_x_ray_on_off(false).await;
+                time::sleep(Duration::from_millis(5)).await;
+
                 log::info!("set detector stop acquisition");
                 let _ = upper_cmd_tx.stop_acquisition().await;
+                time::sleep(Duration::from_millis(5)).await;
+
                 log::info!("enable keypad");
                 let _ = upper_cmd_tx.set_keypad_lock_unlock(false).await;
 
                 state_tx.send(ScanState::Idle).unwrap();
-                time::sleep(Duration::from_millis(50)).await;
+                time::sleep(Duration::from_millis(100)).await;
                 scan_result_tx
                     .send(ScanResult {
                         code: scan_result_code,

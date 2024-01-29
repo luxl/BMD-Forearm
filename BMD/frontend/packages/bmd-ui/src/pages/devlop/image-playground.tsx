@@ -44,7 +44,7 @@ export const ImagePlayground: FC<{}> = ({}) => {
   const [time, setTime] = useState(0)
   const [isOn, setIsOn] = useState(false)
   useEffect(() => {
-    console.log(move?.clientX)
+    // console.log(move?.clientX)
   }, [move])
   const clear = useCallback(() => {
     if (!gl) return
@@ -86,9 +86,7 @@ export const ImagePlayground: FC<{}> = ({}) => {
     <LayeredCanvas setCanvas={setCanvas}>
       <div
         ref={ref}
-        onClick={(e) => {
-          console.log("eeee")
-        }}
+        onClick={(e) => {}}
         onMouseOver={(e) => {
           setIsOn(true)
         }}

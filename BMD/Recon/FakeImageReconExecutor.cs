@@ -314,7 +314,7 @@ public class FakeImageReconExecutor : IReconExecutor
         // }
         // var actualData = (new ReadOnlySpan<short>(grayImage)).Slice(0, begin + length).ToArray();
         var finalData = new float[grayImage.Length];
-        _logger.LogInformation("actual data length: {}", actualData.Length);
+        _logger.LogInformation("actual data length: {L}", actualData.Length);
         actualData.CopyTo(finalData, 0);
         
         var imageId = Guid.NewGuid();
@@ -417,7 +417,7 @@ public class FakeImageReconExecutor : IReconExecutor
 
     private ((int, int), float[]) GetImage(string path)
     {
-        var stream = _embeddedFile.GetFileInfo(path).CreateReadStream();
+        using var stream = _embeddedFile.GetFileInfo(path).CreateReadStream();
         var png = Png.Open(stream);
         var luminImage = new float[png.Width * png.Height];
         for (int h = 0; h < png.Height; h++)

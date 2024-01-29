@@ -259,7 +259,7 @@ const ListenAysState: FC<{
           return of(s)
         } else {
           let analysisId = uuid.v4()
-          console.log("analysisId: ", analysisId)
+          // console.log("analysisId: ", analysisId)
           return from(analysisFull(analysisId)).pipe(
             switchMap((v) => {
               if (O.isNone(v)) {
@@ -273,6 +273,7 @@ const ListenAysState: FC<{
     )
     const r = x.subscribe({
       next: (v) => {
+        // console.log("231", v)
         setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
         updateResultByAysState(currentScanId, v)
       },
@@ -368,7 +369,7 @@ const ListenAysState: FC<{
   useEffect(() => {
     const sub = analysisState$.subscribe({
       next(v) {
-        console.log("analysis-state", v)
+        // console.log("analysis-state", v)
         setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
         updateResultByAysState(currentScanId, v as AnalysisState)
         match(v.Kind)
@@ -535,6 +536,7 @@ export const Analysis: FC<{
           .then((img) => {
             try {
               const t = doubleEnergyImageToImageState(unpack(img))
+              // console.log("t", t, img, unpack(img))
               setImages((prev) =>
                 pipe(
                   prev,
@@ -741,7 +743,7 @@ const CleanUp: FC<{ scanIds: string[] }> = ({ scanIds }) => {
 
   useEffect(() => {
     return () => {
-      console.log("Clean Up!!!!", scanRef.current)
+      // console.log("Clean Up!!!!", scanRef.current)
       const a = scanRef.current.map((id) =>
         analysisApiClient.finishedAnalysis(undefined, {
           params: {

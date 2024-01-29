@@ -233,7 +233,7 @@ public class AnalysisController : ControllerBase
     [HttpPost("{analysisId:guid}/scan/{scanId:guid}/operator/{operatorId:guid}/save")]
     public async Task SaveAnalysisResult(Guid analysisId, Guid scanId, Guid operatorId, CancellationToken token)
     {
-        _logger.LogInformation("start saving analysis result for scan: {}", scanId);
+        _logger.LogInformation("start saving analysis result for scan: {ScanId}", scanId);
         //delete cached analysis state, because user may modify the result, if we only update DB,
         // the cache will be inconsistent with db, so we just delete the cache
         _analysisScheduler.DeleteAnalysisStateByScanId(scanId);
@@ -283,12 +283,12 @@ public class AnalysisController : ControllerBase
                 {
                     try
                     {
-                        _logger.LogInformation("delete previous mask: {}", imageMask.MaskId);
+                        _logger.LogInformation("delete previous mask: {MaskId}", imageMask.MaskId);
                         await imageManager.Delete.DeleteByIdAsync(imageMask.MaskId, token);
                     }
                     catch (Exception e)
                     {
-                        _logger.LogWarning("delete previous mask error: {}", e);
+                        _logger.LogWarning("delete previous mask error: {E}", e);
                     }
 
                     await _db.Image.ImageMasks.Where(v => v.MaskId == imageMask.MaskId).DeleteAsync(token);
@@ -466,7 +466,10 @@ public class AnalysisController : ControllerBase
             {
                 IgnoredSpines = rReq.IgnoredSpines ?? []
             },
-            ScanType.SmallAnimal => new SmallAnimalFullReq(simple)
+            ScanType.SmallAnimal => new SmallAnimalFullReq(simple),
+            ScanType.QAPhantom => throw new Exception("QAPhantom scan is only allowed in QA, not normal scan"),
+            ScanType.WaterModel => new WaterModelFullReq(simple),
+            _ => throw new ArgumentOutOfRangeException(nameof(scanType), scanType, "unknown scanType, new added scan?")
         };
     }
 
@@ -502,7 +505,10 @@ public class AnalysisController : ControllerBase
             ScanType.LeftOrthopedicKnee => new OrthopedicKneeRoiReq(simple),
             ScanType.RightOrthopedicKnee => new OrthopedicKneeRoiReq(simple),
             ScanType.OrthostaticSpine => new OrthostaticSpineRoiReq(simple),
-            ScanType.SmallAnimal => new SmallAnimalRoiReq(simple)
+            ScanType.SmallAnimal => new SmallAnimalRoiReq(simple),
+            ScanType.QAPhantom => throw new Exception("QAPhantom scan is only allowed in QA, not normal scan"),
+            ScanType.WaterModel => new WaterModelRoiReq(simple),
+            _ => throw new ArgumentOutOfRangeException(nameof(scanType), scanType, "unknown scanType, new added scan?")
         };
     }
 
@@ -546,7 +552,10 @@ public class AnalysisController : ControllerBase
             {
                 IgnoredSpines = pReq.IgnoredSpines ?? []
             },
-            ScanType.SmallAnimal => new SmallAnimalParamReq(simple)
+            ScanType.SmallAnimal => new SmallAnimalParamReq(simple),
+            ScanType.QAPhantom => throw new Exception("QAPhantom scan is only allowed in QA, not normal scan"),
+            ScanType.WaterModel => new WaterModelParamReq(simple),
+            _ => throw new ArgumentOutOfRangeException(nameof(scanType), scanType, "unknown scanType, new added scan?")
         };
     }
 }

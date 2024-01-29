@@ -1,5 +1,6 @@
 use crate::controller::bmd_control::detector_server::DetectorServer;
 use crate::controller::bmd_control::keypad_server::KeypadServer;
+use crate::controller::bmd_control::log_server::LogServer;
 use crate::controller::bmd_control::scan_arm_server::ScanArmServer;
 use crate::controller::bmd_control::scan_table_server::ScanTableServer;
 use crate::controller::bmd_control::scanning_server::ScanningServer;
@@ -8,13 +9,16 @@ use crate::controller::bmd_control::tube_server::TubeServer;
 use crate::controller::detector_controller::DetectorController;
 use crate::controller::device_status_controller::DeviceStatusController;
 use crate::controller::keypad_controller::KeypadController;
+use crate::controller::log_guard_controller::LogGuardController;
 use crate::controller::scan_arm_controller::ScanArmController;
 use crate::controller::scan_controller::ScanController;
 use crate::controller::scan_table_controller::ScanTableController;
 use crate::controller::tube_controller::TubeController;
 use crate::device::bmd_device::{BmdDevice, CommandBridge, UpperCmdMsg};
 use crate::device::mock_device::MockDevice;
+use crate::device::GrpcRequest;
 use crate::hw_comm::{RowScanControl, TubeRawInstructions};
+use crate::schedule::log_guard::LogGuard;
 use crate::schedule::scan::ScanScheduler;
 use crate::schedule::self_check::SelfCheck;
 use crate::schedule::status_watcher::StatusWatcher;
@@ -22,7 +26,7 @@ use bytes::Bytes;
 use std::net::SocketAddr;
 use std::sync::Arc;
 use tokio::join;
-use tokio::sync::Mutex;
+use tokio::sync::{mpsc, Mutex};
 use tonic::transport::Server;
 
 pub mod bmd_control {
@@ -32,6 +36,7 @@ pub mod bmd_control {
 pub mod detector_controller;
 mod device_status_controller;
 mod keypad_controller;
+mod log_guard_controller;
 mod scan_arm_controller;
 pub mod scan_controller;
 pub mod scan_table_controller;
@@ -122,6 +127,7 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
         let cmd_tx = bridge.cmd_tx();
         let event_brd_tx = bridge.event_broadcast_tx();
         let data_brd_tx = bridge.data_broadcast_tx();
+        let log_brd_tx = bridge.log_info_broadcast_tx();
 
         let scan_scheduler = ScanScheduler::new(cmd_tx.clone(), event_brd_tx.clone(), data_brd_tx);
         let grpc_tx = scan_scheduler.get_grpc_req_tx();
@@ -129,6 +135,9 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
         let row_result_tx = scan_scheduler.get_row_scan_result_tx();
         let scan_result_tx = scan_scheduler.get_scan_result_tx();
         let scan_state_tx = scan_scheduler.get_scan_state_tx();
+
+        let (log_grpc_tx, log_grpc_rx) = mpsc::channel::<GrpcRequest>(2);
+        let mut log_guard = LogGuard::new(cmd_tx.clone(), log_brd_tx.clone(), log_grpc_rx);
 
         let self_checker = SelfCheck::new(cmd_tx.clone(), event_brd_tx.clone());
         let self_check_state_tx = self_checker.get_state_tx();
@@ -151,6 +160,7 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
         let tube_controller = TubeController::new(grpc_tx.clone());
         let keypad_controller = KeypadController::new(grpc_tx);
         let status_controller = DeviceStatusController::new(status_grpc_tx, status_tx);
+        let log_controller = LogGuardController::new(log_grpc_tx, log_brd_tx);
 
         let mut server = Server::builder();
         tokio::spawn(async move {
@@ -177,6 +187,10 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
             )
         });
 
+        tokio::spawn(async move {
+            log_guard.serve().await.unwrap();
+        });
+
         // let status = DeviceStatusController::new(tx_status, device_status_tx);
         server
             .add_service(ScanningServer::new(scan_controller))
@@ -186,6 +200,7 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
             .add_service(TubeServer::new(tube_controller))
             .add_service(DetectorServer::new(detector_controller))
             .add_service(KeypadServer::new(keypad_controller))
+            .add_service(LogServer::new(log_controller))
             .serve(addr)
             .await?;
     }

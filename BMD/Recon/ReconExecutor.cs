@@ -8,12 +8,15 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using DataModel.Types.Scan;
+using LinqToDB;
+using Microsoft.Extensions.FileProviders;
 
 namespace BMD.Recon;
 
 public record RawDataConfig
 {
-    public string DataPath { get; init; }
+    public required string DataPath { get; init; }
+    public required string TableDataPath { get; init; }
 }
 
 public record CollimatorConfig
@@ -162,6 +165,8 @@ public class ReconExecutor(
             Directory.CreateDirectory(workDir);
         }
 
+        await WriteDefaultTableDataIfNotExist();
+
         // generate config for recon
         var bmdImgId = Guid.NewGuid();
         var tsuImgId = Guid.NewGuid();
@@ -212,8 +217,8 @@ public class ReconExecutor(
     {
         await _writeConfig(config, configPath);
 
-        var args = $"{configPath}";
-        var processPath = Path.Join(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "recon", RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmdRecon.exe" : "bmdRecon");
+        var args = $"bmd-recon {configPath}";
+        var processPath = Utils.ReconProgramPath();
         return await _startAndWaitProcessExit(workDir, processPath, args);
     }
 
@@ -236,6 +241,47 @@ public class ReconExecutor(
         };
     }
 
+    private async Task WriteDefaultTableDataIfNotExist()
+    {
+        var f = new FileInfo(QualityAssurance.Utils.LatestQaTableDataPath());
+        if (f is { Exists: true, Length: > 0 })
+        {
+            return;
+        }
+        logger.LogWarning("Table data not found, try get from DB...");
+        await using var db = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+        try
+        {
+            // use latest table data from db
+            var latest = await db.QualityAssurance.QaTableScanResults.OrderByDescending(v => v.EndDate).Select(v => v.DataBin)
+                .FirstOrDefaultAsync();
+            if (latest is null)
+            {
+                logger.LogWarning("table data not found in DB, fallback to default table-data");
+                await WriteFallbackTableData();
+                return;
+            }
+            logger.LogInformation("using table data queried from DB");
+            var targetPath = QualityAssurance.Utils.LatestQaTableDataPath();
+            await using var targetStream = File.Create(targetPath);
+            await targetStream.WriteAsync(latest);
+        }
+        catch (Exception e)
+        {
+            throw new Exception("write default table data failed", e);
+        }
+
+    }
+
+    private async Task WriteFallbackTableData()
+    {
+        var embedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
+        var targetPath = QualityAssurance.Utils.LatestQaTableDataPath();
+        await using var targetStream = File.Create(targetPath);
+        await using var src = embedFile.GetFileInfo("Resources/default-table-data.s").CreateReadStream();
+        await src.CopyToAsync(targetStream);
+    }
+
     private ReconConfig _generateReconConfig(Guid reconId, ScanContext scanContext, string rawDataPath, string metaPath,
         string bmdImgPath, string tsuImagePath)
     {
@@ -245,7 +291,8 @@ public class ReconExecutor(
             ReconId = reconId.ToString(),
             RawData = new RawDataConfig
             {
-                DataPath = rawDataPath
+                DataPath = rawDataPath,
+                TableDataPath = QualityAssurance.Utils.LatestQaTableDataPath()
             },
             Geometry = new GeometryConfig
             {
