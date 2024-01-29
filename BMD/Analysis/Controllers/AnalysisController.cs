@@ -181,10 +181,23 @@ public class AnalysisController : ControllerBase
             MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
 
         var scanTypeE = Enum.Parse<ScanType>(scanType);
-        var req = await GetFullAysByScan(patientId, studyId, scanId, analysisId, scanTypeE, aysReq, token);
+        var req = await GetFullAysByScan(false, patientId, studyId, scanId, analysisId, scanTypeE, aysReq, token);
         return await _analysisScheduler.StartAnalysis(req);
     }
 
+    // 开始全部分析，但是roi部分忽略mask, 参数部分使用mask
+    [ActivationAuthorization]
+    [HttpPost("{analysisId:guid}/patient/{patientId:guid}/study/{studyId:guid}/scan/{scanId:guid}/{scanType}/full/ignore-mask-for-roi")]
+    public async Task<bool> StartFullAysButIgnoreMaskForRoi(Guid patientId, Guid studyId, Guid scanId, Guid analysisId,
+        string scanType, CancellationToken token)
+    {
+        var aysReq = await MessagePackSerializer.DeserializeAsync<RoiAysReq>(Request.Body,
+            MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
+        var scanTypeE = Enum.Parse<ScanType>(scanType);
+        var req = await GetFullAysByScan(true, patientId, studyId, scanId, analysisId, scanTypeE, aysReq, token);
+        return await _analysisScheduler.StartAnalysis(req);
+    }
+    
     // 开始roi分析
     [ActivationAuthorization]
     [HttpPost("{analysisId:guid}/patient/{patientId:guid}/study/{studyId:guid}/scan/{scanId:guid}/{scanType}/roi")]
@@ -219,7 +232,7 @@ public class AnalysisController : ControllerBase
         var req = await GetParamReqByScan(patientId, studyId, scanId, analysisId, aysReq, scanTypeE, token);
         return await _analysisScheduler.StartAnalysis(req);
     }
-
+    
     [ActivationAuthorization]
     [HttpPost("fracture-risk")]
     public async Task<FractureProbability> TenYearFractureAnalysis(FractureAysConfig config)
@@ -431,10 +444,9 @@ public class AnalysisController : ControllerBase
         }
     }
 
-    private async Task<AnalysisRequest> GetFullAysByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, ScanType scanType, RoiAysReq rReq, CancellationToken token)
+    private async Task<AnalysisRequest> GetFullAysByScan(bool ignoreMaskForRoi, Guid patientId, Guid studyId, Guid scanId, Guid aysId, ScanType scanType, RoiAysReq rReq, CancellationToken token)
     {
         var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
-
         var simple = new FullAnalysisRequest
         {
             PatientId = patientId,
@@ -443,7 +455,8 @@ public class AnalysisController : ControllerBase
             ScanId = scanId,
             Images = img,
             ImageRoi = rReq.ImageRoi,
-            ImageMask = rReq.ImageMask
+            ImageMask = rReq.ImageMask,
+            IgnoreMaskForRoi = ignoreMaskForRoi,
         };
 
         return scanType switch

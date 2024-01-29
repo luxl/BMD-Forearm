@@ -15,6 +15,11 @@ public record RightFemurFullReq : FullAnalysisRequest
     public RightFemurFullReq(FullAnalysisRequest parent) : base(parent) { }
 }
 
+// public record RightFemurFullReqIgnoreMaskForRoi : FullAnalysisButIgnoreMaskForRoiRequest
+// {
+//     public RightFemurFullReqIgnoreMaskForRoi(FullAnalysisButIgnoreMaskForRoiRequest parent) : base(parent) { }
+// }
+
 public record RightFemurAysResult : IAnalysisResult
 {
     public new string Kind { get; init; } = ResultKindTypes.RightFemur;

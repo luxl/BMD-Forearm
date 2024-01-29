@@ -7,6 +7,7 @@ use crate::hw_comm::{
     DetectorRawInstructions, KeypadRawInstructions, MotorEvents, MotorRawInstructions, PowerEvents,
     PowerRawInstructions, TubeRawInstructions,
 };
+use std::fmt::Display;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::{broadcast, Mutex};
@@ -23,15 +24,16 @@ pub enum MachineState {
     EmergencyStop,
 }
 
-impl ToString for MachineState {
-    fn to_string(&self) -> String {
-        match self {
+impl Display for MachineState {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let str = match self {
             MachineState::UnInit => "not_init".to_string(),
             MachineState::SelfChecking => "self_checking".to_string(),
             MachineState::Fatal(e) => format!("fatal: {}", e).to_string(),
             MachineState::Normal => "normal".to_string(),
             MachineState::EmergencyStop => "emergency_stop".to_string(),
-        }
+        };
+        write!(f, "{}", str)
     }
 }
 
@@ -163,6 +165,7 @@ impl SelfCheck {
         }
         log::info!("+++ power state check ok +++");
 
+        time::sleep(Duration::from_millis(2000)).await;
         // make sure tube, detector, motor state is ok
         log::info!("+++ prepare tube... +++");
         if let Err(e) = SelfCheck::try_make_tube_ready(&cmd_tx).await {
@@ -299,6 +302,7 @@ impl SelfCheck {
         cmd_tx.ping_tube().await?;
 
         // check state is connected
+        time::sleep(Duration::from_millis(2000)).await;
         let state = cmd_tx.get_tube_state().await?;
         if let tube::TubeConnectionState::NotConnected = state.conn_state {
             return Err(RpConnError {
