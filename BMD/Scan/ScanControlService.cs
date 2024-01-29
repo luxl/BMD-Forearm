@@ -72,6 +72,7 @@ public class ScanControlService : IScanFlow
                     .Set(p => p.Status, value: null)
                     .UpdateAsync(token);
 
+                
                 await db.Process.ScanProcesses.Where(process => process.ScanId == scanId)
                     .Set(p => p.StartProsition, startPosition)
                     .Set(p => p.ResultCode, value: null)
@@ -193,9 +194,13 @@ public class ScanControlService : IScanFlow
 
         // insert or update scan-process to db
         var s = await _deviceControl.GetDeviceStatus(token);
+        if (s.Scan.State != "idle")
+        {
+            await _deviceControl.CancelScan(new CancelScanReq());
+        }
         var tablePosition = s.Table?.TablePosition;
         using var scope = _serviceProvider.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+        await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
         await UpsertScanProcess(db, scanId, tablePosition ?? 0.0, token);
         _logger.LogInformation("upsert scan process into db succeed");
 

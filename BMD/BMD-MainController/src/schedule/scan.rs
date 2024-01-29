@@ -848,7 +848,7 @@ impl ScanScheduler {
                 // prepare detectors
                 // because detector can only acquire 2000 data at a time, to make sure the data acquire
                 // won't finished earlier than scan, need to calculate the sum-time
-                let pre_set_sum_time_ms = req.detector_sum_time as f64; // pre set 5ms sum time
+                let pre_set_sum_time_ms = req.detector_sum_time as f64;
                 let total_time_ms = width / speed * 1000.0;
                 let mut ideal_count = (total_time_ms / pre_set_sum_time_ms).ceil() as u32 + 200;
                 if ideal_count > 30000 {
