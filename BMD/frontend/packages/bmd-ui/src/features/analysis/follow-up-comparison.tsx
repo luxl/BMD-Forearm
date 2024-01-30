@@ -250,7 +250,7 @@ export const FollowUpComparison: FC<{
         {chartsData ? (
           <CompositionCharts chartsData={chartsData} />
         ) : (
-          <div className={style.empty}></div>
+          <div className={style.empty}>暂无</div>
         )}
       </div>
       <div className={style.followTable}>
