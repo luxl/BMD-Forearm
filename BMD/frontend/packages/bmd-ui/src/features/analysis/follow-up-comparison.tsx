@@ -247,7 +247,11 @@ export const FollowUpComparison: FC<{
   return (
     <div className={style.main}>
       <div className={style.chart}>
-        <CompositionCharts chartsData={chartsData} />
+        {chartsData ? (
+          <CompositionCharts chartsData={chartsData} />
+        ) : (
+          <div className={style.empty}>暂无</div>
+        )}
       </div>
       <div className={style.followTable}>
         <div className={csn(style.filter, "flex a-center")}>

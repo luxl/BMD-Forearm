@@ -14,11 +14,11 @@ export const SettingsAnalysis: FC<{}> = () => {
   const [checkList, setCheckList] = useState<string[]>([])
   const [checkParams, setCheckParams] = useState<string>("chinese_2023")
   const [options, setOptions] = useState<{ label: string; value: string }[]>([
-    // { label: "AHA结果", value: "ahaResult" },
-    // {
-    //   label: "矫形髋增强分析",
-    //   value: "orthopedicHipEnhancementAnalysis",
-    // },
+    { label: "AHA结果", value: "ahaResult" },
+    {
+      label: "矫形髋增强分析",
+      value: "orthopedicHipEnhancementAnalysis",
+    },
     {
       label: "身体成分影像",
       value: "bodyCompositionImaging",
@@ -96,7 +96,7 @@ export const SettingsAnalysis: FC<{}> = () => {
       <div className={csn(style.header, "flex a-center")}>
         <div className={style.title}>分析设置</div>
       </div>
-      <div className={style.list}>
+      {/* <div className={style.list}>
         <div className={style.theme}>高级分析功能</div>
         <Checkbox.Group
           className={style.checkbox}
@@ -104,7 +104,7 @@ export const SettingsAnalysis: FC<{}> = () => {
           value={checkList}
           onChange={onChange}
         />
-      </div>
+      </div> */}
       <div className={style.list}>
         <div className={style.theme}>参考数据库</div>
         <Radio.Group
