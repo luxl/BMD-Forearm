@@ -73,11 +73,11 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   }, [serverTableMovingState$])
 
   const isStartScanDisabled = match(currentScanStatus)
-    .with("locating", "scanning", "paused", () => true)
+    .with("scanning", "paused", () => true)
     .otherwise(() => false)
 
   const isTableMoving = match(tableState)
-    .with("auto-positioning", "resetting", () => true)
+    .with("resetting", () => true)
     .otherwise(() => false)
 
   return (
@@ -333,14 +333,18 @@ export const ControlBtns: FC<{}> = () => {
         size="large"
         icon={<PlayCircleOutlined />}
         disabled={match(currentScanStatus)
-          .with(P.union("locating", "relocating"), () => false)
-          .otherwise(() => true)}
+          .with(P.union("locating", "relocating"), () => true)
+          .otherwise(() => false)}
         onClick={() => {
           setLoading(true)
           const open = async () => {
             return await cameraApiClient.openCamera(undefined)
           }
-          open().catch((err) => console.log(err))
+          open()
+            .then(() => {
+              setCurrentStatus("locating")
+            })
+            .catch((err) => console.log(err))
         }}
       >
         监控摆位
