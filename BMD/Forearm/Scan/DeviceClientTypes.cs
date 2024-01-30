@@ -96,8 +96,8 @@
     }
     public record DetectorInit
     {
-        public required TimeSpan SnapLowTimeMs { get; set; }
-        public required TimeSpan SnapHeightTimeMs { get; set; }
+        //public required TimeSpan SnapLowTimeMs { get; set; }
+        //public required TimeSpan SnapHighTimeMs { get; set; }
         public required TubePayload TubePayload { get; set; }
     }
     [MessagePack.MessagePackObject(true)]
@@ -142,15 +142,15 @@
         public required ImagePixelSize PixelSize { get; set; }
         public required ImageAffine Affine { get; set; }
         public required string DataType { get; set; }
-        public required byte[] Data { get; set; }
+        public required byte[][] Data { get; set; }
     }
 
     [MessagePack.MessagePackObject(true)]
     public record DetectorReturn
     {
 
-        public required TimeSpan SnapLowTime { get; set; }
-        public required TimeSpan SnapHeightTime { get; set; }
+        //public required TimeSpan SnapLowTime { get; set; }
+        //public required TimeSpan SnapHeightTime { get; set; }
         public required TubePayload TubePayload { get; set; }
         public required Image LowImage { get; set; }
         public required Image HighImage { get; set; }

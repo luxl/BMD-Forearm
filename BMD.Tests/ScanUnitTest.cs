@@ -13,7 +13,7 @@ namespace BMD.Tests
         {
             using var db = BMDConnection.DB();
             using var cancelSource = new CancellationTokenSource();
-            var scanService = new ForearmScanController(db);
+            var scanService = new ScanController(db);
             var getScan = await scanService.GetScan(scan.Id, cancelSource.Token);
 
             var httpscan = getScan.AssertOkResultAndGetReturn<HttpScan>();
@@ -33,7 +33,7 @@ namespace BMD.Tests
         {
             using var db = BMDConnection.DB();
             using var cancelSource = new CancellationTokenSource();
-            var scanService = new ForearmScanController(db);
+            var scanService = new ScanController(db);
             ScanId = Guid.NewGuid();
             var scan = new ScanSchema.Scan
             {
@@ -53,7 +53,7 @@ namespace BMD.Tests
         {
             using var db = BMDConnection.DB();
             using var cancelSource = new CancellationTokenSource();
-            var scanService = new ForearmScanController(db);
+            var scanService = new ScanController(db);
             var scan = new ScanSchema.Scan
             {
                 Id = Guid.NewGuid(),
@@ -72,7 +72,7 @@ namespace BMD.Tests
         {
             using var db = BMDConnection.DB();
             using var cancelSource = new CancellationTokenSource();
-            var scanService = new ForearmScanController(db);
+            var scanService = new ScanController(db);
             var scan = new ScanSchema.Scan
             {
                 Id = ScanId,
@@ -91,7 +91,7 @@ namespace BMD.Tests
         {
             using var db = BMDConnection.DB();
             using var cancelSource = new CancellationTokenSource();
-            var scanService = new ForearmScanController(db);
+            var scanService = new ScanController(db);
             var scan = new ScanSchema.Scan
             {
                 Id = ScanId,

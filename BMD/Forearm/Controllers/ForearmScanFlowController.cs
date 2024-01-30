@@ -66,8 +66,8 @@ public class ForearmScanFlowController(ScanService scanService, BmdDb db, ScanRe
 
         var param = new DetectorInit
         {
-            SnapLowTimeMs = TimeSpan.FromMilliseconds(2250),
-            SnapHeightTimeMs = TimeSpan.FromMilliseconds(82500),
+            //SnapLowTimeMs = TimeSpan.FromMilliseconds(2250),
+            //SnapHighTimeMs = TimeSpan.FromMilliseconds(82500),
             TubePayload = new TubePayload
             {
                 EnergyLowKV = 55,

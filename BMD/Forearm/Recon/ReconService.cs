@@ -137,11 +137,11 @@ namespace BMD.Forearm.Recon
         {
             var imgId = Guid.NewGuid();
             float[] data = new float[img.Data.Length];
-            Buffer.BlockCopy(img.Data, 0, data, 0, img.Data.Length);
+            Buffer.BlockCopy(img.Data.Last(), 0, data, 0, img.Data.Length);
 
             var highId = Guid.NewGuid();
             float[] highData = new float[img.Data.Length];
-            Buffer.BlockCopy(img.Data, 0, highData, 0, img.Data.Length);
+            Buffer.BlockCopy(img.Data.Last(), 0, highData, 0, img.Data.Length);
 
             return new ReconImage
             {

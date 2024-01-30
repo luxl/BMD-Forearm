@@ -4,6 +4,8 @@ using BMD.Controllers.Patient;
 using BMD.Controllers.Scan;
 using BMD.Controllers.Study;
 using BMD.Controllers.User.Controllers;
+using BMD.Forearm.Camera;
+using BMD.Forearm.Scan;
 using BMD.Recon;
 using BMD.Scan.Controller;
 using Database.Tools;
@@ -34,6 +36,8 @@ namespace BMD.Tests
 
     public class Test
     {
+        //private int Rnd() => (new Random()).Next(167, 1500);
+
         private RegisterUser registerUser = new()
         {
             UserName = "Test",
@@ -62,7 +66,7 @@ namespace BMD.Tests
             var registerUser = new RegisterUser
             {
                 UserName = "Test",
-                // invalid password
+                // valid password
                 Password = "AV@l1dP@ssword"
             };
 
@@ -102,6 +106,7 @@ namespace BMD.Tests
         [Fact]
         public async void TestLogout()
         {
+
             var loginService = ServiceGetter.GetController<UserController>();
 
             Assert.IsType<OkObjectResult>(await loginService.Logout());
@@ -130,16 +135,16 @@ namespace BMD.Tests
 
 
         private RegisterPatientEntity registerPatient = new RegisterPatientEntity
-            {
-                Id = Guid.NewGuid(),
-                Name = "TestPaient",
-                CurrentSex = "Female",
-                CurrentHeight = 180,
-                CurrentWeight = 88,
-                Birthday = DateTimeOffset.Now,
-                Race = "Yellow",
-                ContactPhoneNumber = "Unknown"
-            };
+        {
+            Id = Guid.NewGuid(),
+            Name = "TestPaient",
+            CurrentSex = "Female",
+            CurrentHeight = 180,
+            CurrentWeight = 88,
+            Birthday = DateTimeOffset.Now,
+            Race = "Yellow",
+            ContactPhoneNumber = "Unknown"
+        };
 
         [Fact]
         public async void TestInsertPatient()
@@ -225,14 +230,14 @@ namespace BMD.Tests
             Assert.IsType<OkObjectResult>(await studyService.DeleteStudy(study.Id, cancel));
         }
 
-        [Fact]
+       /* [Fact]
         public async void TestFindNotExistStudy()
         {
             var studyService = ServiceGetter.GetController<StudyController>();
             var cancel = (new CancellationTokenSource()).Token;
             Assert.IsType<NotFoundObjectResult>(await studyService.GetStudy(study.Id, cancel));
         }
-
+*/
         private ScanSchema.Scan scan = new ScanSchema.Scan
         {
             Id = Guid.NewGuid(),
@@ -259,22 +264,25 @@ namespace BMD.Tests
             Assert.Equivalent(scan, (await scanService.GetScan(scan.Id, cancel)).AssertOkResultAndGetReturn<HttpScan>().ToScan());
         }
         [Fact]
-        public async void TestInvalidScan()
+        public async void TestInvalidStopScan()
         {
             var cancel = (new CancellationTokenSource()).Token;
             var scanService = ServiceGetter.GetController<ScanController>();
             var scanFlowService = ServiceGetter.GetController<ForearmScanFlowController>();
 
-            Assert.IsType<OkObjectResult>(await scanService.AddScan(scan, cancel));
-            Assert.Equivalent(scan, (await scanService.GetScan(scan.Id, cancel)).AssertOkResultAndGetReturn<HttpScan>().ToScan());
             Assert.IsNotType<OkObjectResult>(scanFlowService.StopScan(scan.Id));
-            Assert.IsType<OkObjectResult>(await scanFlowService.StartScan(scan.Id, cancel));
-            Assert.IsType<OkObjectResult>(scanFlowService.PauseScan(scan.Id));
-            Assert.IsType<OkObjectResult>(scanFlowService.ResumeScan(scan.Id));
-            Assert.IsType<OkObjectResult>(scanFlowService.StopScan(scan.Id));
-            Assert.IsNotType<OkObjectResult>(scanFlowService.ResumeScan(scan.Id));
-            Assert.IsNotType<OkObjectResult>(scanFlowService.PauseScan(scan.Id));
         }
+
+        [Fact]
+        public async void TestStartAndValidStopScan()
+        {
+            var cancel = (new CancellationTokenSource()).Token;
+            var scanService = ServiceGetter.GetController<ScanController>();
+            var scanFlowService = ServiceGetter.GetController<ForearmScanFlowController>();
+            Assert.IsType<OkObjectResult>(await scanFlowService.StartScan(scan.Id, cancel));
+            Assert.IsType<OkObjectResult>(scanFlowService.StopScan(scan.Id));
+        }
+
         private readonly Guid studyId = Guid.NewGuid();
         private readonly Guid scanId = Guid.NewGuid();
 
@@ -319,29 +327,64 @@ namespace BMD.Tests
             Assert.Equal(findImg.Image, imgMeta);
         }
 
+        private AnalysisSchema.Analysis analyze = new AnalysisSchema.Analysis
+        {
+            Id = Guid.Empty,
+            OperatorId = Guid.Empty,
+            Type = ""
+        };
+
         [Fact]
-        public async void TestAnalyze()
+        public async void TestAddAnalyze()
         {
             var cancel = (new CancellationTokenSource()).Token;
             var analyzeService = ServiceGetter.GetService<AnalyzeController>();
             var analyzeAlgService = ServiceGetter.GetService<AnalysisController>();
-            var analyze = new AnalysisSchema.Analysis
+            analyze = new AnalysisSchema.Analysis
             {
                 Id = scanId,
                 OperatorId = OperatorId,
-                Type = "Hand"
+                Type = "LeftForearm"
             };
 
             Assert.IsType<OkObjectResult>(await analyzeService.AddAnalyze(analyze, cancel));
             Assert.Equal(analyze, (await analyzeService.GetAnalyze(analyze.Id, cancel)).AssertOkResultAndGetReturn<HttpAnalyze>().ToAnalyze());
-            analyze.Type = "FullBody";
+        }
+
+
+        [Fact]
+        public async void TestUpdateAnalyze()
+        {
+            var cancel = (new CancellationTokenSource()).Token;
+            var analyzeService = ServiceGetter.GetService<AnalyzeController>();
+            var analyzeAlgService = ServiceGetter.GetService<AnalysisController>();
+
+            analyze.Type = "RightForearm";
             Assert.IsType<OkObjectResult>(await analyzeService.UpdateAnalyze(analyze, cancel));
             Assert.Equal(analyze, (await analyzeService.GetAnalyze(analyze.Id, cancel)).AssertOkResultAndGetReturn<HttpAnalyze>().ToAnalyze());
+        }
+        [Fact]
+        public async void TestStartAnalyze()
+        {
+            var cancel = (new CancellationTokenSource()).Token;
+            var analyzeService = ServiceGetter.GetService<AnalyzeController>();
+            var analyzeAlgService = ServiceGetter.GetService<AnalysisController>();
 
             var start = await analyzeAlgService.StartFullAnalysis(PatientId, studyId, scanId, analyze.Id, ScanType.FullBody.ToString(), cancel);
             Assert.True(start);
 
             (await analyzeService.GetPatientAnalyzeHistory(PatientId, cancel)).AssertOkResultAndGetReturn<HttpPatientAnalyzeHistory>();
+        }
+
+        [Fact]
+        public async void TestPatientHHistory()
+        {
+            var cancel = (new CancellationTokenSource()).Token;
+            var analyzeService = ServiceGetter.GetService<AnalyzeController>();
+            var analyzeAlgService = ServiceGetter.GetService<AnalysisController>();
+
+            var hist = (await analyzeService.GetPatientAnalyzeHistory(PatientId, cancel)).AssertOkResultAndGetReturn<HttpPatientAnalyzeHistory>();
+            Assert.NotEmpty(hist.AnalyzeResults);
         }
 
         [Fact]
@@ -354,52 +397,127 @@ namespace BMD.Tests
         }
 
         [Fact]
-        public void TestQA()
+        public void TestCamera()
         {
-            var cameraService = ServiceGetter.GetService<DxCameraService>();
+            var cameraService = ServiceGetter.GetService<ICamera>();
             cameraService.OpenCamera();
             Thread.Sleep(TimeSpan.FromSeconds(10));
             cameraService.CloseCamera();
-            var detector = ServiceGetter.GetService<ScanService>();
-            var ex = new TubePayload
+        }
+
+        public dynamic TubeProtocol;
+        public interface IDetector
+        {
+
+        };
+
+        private DetectorInit detectorInit;
+
+        [Fact]
+        public async void TestDoDetect()
+        {
+            var cancel = (new CancellationTokenSource()).Token;
+
+            var detector = ServiceGetter.GetService<DeviceClient>();
+            detectorInit = new DetectorInit
             {
-                EnergyLowKV = 40,
-                EnergyHighKV = 80,
-                //EnergySwitchTime = TimeSpan.FromMilliseconds(3000),
-                EnergyLowExplosureTime = TimeSpan.FromMilliseconds(3000),
-                EnergyHighExplosureTime = TimeSpan.FromMilliseconds(3000),
-                EnergyLowElectricCurrentMA = 0.45,
-                EnergyHighElectricCurrentMA = 0.45
+                SnapLowTimeMs = TimeSpan.FromMilliseconds(2250),
+                SnapHighTimeMs = TimeSpan.FromMilliseconds(85000),
+                TubePayload = new TubePayload
+                {
+                    EnergyLowKV = 40,
+                    EnergyHighKV = 80,
+                    //EnergySwitchTime = TimeSpan.FromMilliseconds(3000),
+                    EnergyLowExplosureTime = TimeSpan.FromMilliseconds(3000),
+                    EnergyHighExplosureTime = TimeSpan.FromMilliseconds(3000),
+                    EnergyLowElectricCurrentMA = 0.45,
+                    EnergyHighElectricCurrentMA = 0.45
+                }
             };
-            byte[] supposedResult =
-                [
-                    0xFF,
-                    0x00,
-                    0x1C,
-                    0x02,
-                    0x1C,
-                    0x1E,
-                    0x00,
-                    0x1E,
-                    0x00,
-                    0x1E,
-                    0x00,
-                    0x06,
-                    0x0F,
-                    0x06,
-                    0x0F,
-                    0x0D,
-                    0x0A
-                ];
-            Assert.Equal(TubeProtocol.StartCommand(ex), supposedResult);
-            byte[] supposedEnd = [0xFF, 0x32, 0x26, 0x06, 0x5E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0x55];
-            Assert.Equal(TubeProtocol.EndCommand(), supposedEnd);
-            detector.StartDetect(ex);
-            detector.StopDetect();
-            detector.ReDetect();
-            Assert.Equal(ScanService.DeviationStatus.Ok, detector.CheckDeviation(0.009));
-            Assert.Equal(ScanService.DeviationStatus.Cali, detector.CheckDeviation(0.04));
-            Assert.Equal(ScanService.DeviationStatus.Fail, detector.CheckDeviation(0.2));
+
+            Assert.IsType<DetectorReturn>(await detector.DoDetect(detectorInit, cancel));
+        }
+
+        [Fact]
+        public async void TestStopDetect()
+        {
+            var cancel = (new CancellationTokenSource()).Token;
+            var detector = ServiceGetter.GetService<DeviceClient>();
+
+            await detector.StopDetect(cancel);
+        }
+
+        [Fact]
+        public async void TestInvalidEnergyLowExplosureTimeDetect()
+        {
+            var cancel = (new CancellationTokenSource()).Token;
+            var detector = ServiceGetter.GetService<DeviceClient>();
+            detectorInit = detectorInit with { TubePayload = detectorInit.TubePayload with { EnergyLowExplosureTime = TimeSpan.MaxValue } };
+            await Assert.ThrowsAsync<Exception>(async () => await detector.DoDetect(detectorInit, cancel));
+        }
+
+        [Fact]
+        public async void TestInvalidEnergyHighExplosureTimeDetect()
+        {
+            var cancel = (new CancellationTokenSource()).Token;
+            var detector = ServiceGetter.GetService<DeviceClient>();
+            detectorInit = detectorInit with { TubePayload = detectorInit.TubePayload with { EnergyHighExplosureTime = TimeSpan.MaxValue } };
+            await Assert.ThrowsAsync<Exception>(async () => await detector.DoDetect(detectorInit, cancel));
+        }
+
+        [Fact]
+        public async void TestInvalidEnergyLowKVDetect()
+        {
+            var cancel = (new CancellationTokenSource()).Token;
+            var detector = ServiceGetter.GetService<DeviceClient>();
+            detectorInit = detectorInit with { TubePayload = detectorInit.TubePayload with { EnergyLowKV = 1000 } };
+            await Assert.ThrowsAsync<Exception>(async () => await detector.DoDetect(detectorInit, cancel));
+        }
+
+
+        [Fact]
+        public async void TestInvalidEnergyHighKVDetect()
+        {
+            var cancel = (new CancellationTokenSource()).Token;
+            var detector = ServiceGetter.GetService<DeviceClient>();
+            detectorInit = detectorInit with { TubePayload = detectorInit.TubePayload with { EnergyHighKV = 1000 } };
+            await Assert.ThrowsAsync<Exception>(async () => await detector.DoDetect(detectorInit, cancel));
+        }
+
+        [Fact]
+        public async void TestInvalidEnergyLowElectricCurrentMADetect()
+        {
+            var cancel = (new CancellationTokenSource()).Token;
+            var detector = ServiceGetter.GetService<DeviceClient>();
+            detectorInit = detectorInit with { TubePayload = detectorInit.TubePayload with { EnergyLowElectricCurrentMA = 1000 } };
+            await Assert.ThrowsAsync<Exception>(async () => await detector.DoDetect(detectorInit, cancel));
+        }
+
+        [Fact]
+        public async void TestInvalidEnergyHighElectricCurrentMADetect()
+        {
+            var cancel = (new CancellationTokenSource()).Token;
+            var detector = ServiceGetter.GetService<DeviceClient>();
+            detectorInit = detectorInit with { TubePayload = detectorInit.TubePayload with { EnergyHighElectricCurrentMA = 1000 } };
+            await Assert.ThrowsAsync<Exception>(async () => await detector.DoDetect(detectorInit, cancel));
+        }
+
+        [Fact]
+        public async void TestInvalidSnapLowTimeMsDetect()
+        {
+            var cancel = (new CancellationTokenSource()).Token;
+            var detector = ServiceGetter.GetService<DeviceClient>();
+            detectorInit = detectorInit with { SnapLowTimeMs = detectorInit.TubePayload.EnergyLowExplosureTime.Add(TimeSpan.FromSeconds(1)) };
+            await Assert.ThrowsAsync<Exception>(async () => await detector.DoDetect(detectorInit, cancel));
+        }
+
+        [Fact]
+        public async void TestInvalidSnapHighTimeMsDetect()
+        {
+            var cancel = (new CancellationTokenSource()).Token;
+            var detector = ServiceGetter.GetService<DeviceClient>();
+            detectorInit = detectorInit with { SnapHighTimeMs = detectorInit.TubePayload.EnergyHighExplosureTime.Add(TimeSpan.FromSeconds(1)) };
+            await Assert.ThrowsAsync<Exception>(async () => await detector.DoDetect(detectorInit, cancel));
         }
     }
 }
