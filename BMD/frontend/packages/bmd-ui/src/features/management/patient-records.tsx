@@ -174,7 +174,7 @@ export const PatientRecords: FC<{}> = () => {
       title: "检查项目",
       dataIndex: "protocols",
       key: "protocols",
-      width: "27.5%",
+      width: "26.5%",
       render: (protocols: StudyProtocolItem[]) => {
         const types = protocols
           .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.type) : ""))
@@ -237,7 +237,9 @@ export const PatientRecords: FC<{}> = () => {
                       <LeftFemurIcon />
                     ))}
                 </div>
-                <div>{name || "暂无"}</div>
+                <div className="ellipsis" style={{ width: "100%" }}>
+                  {name || "暂无"}
+                </div>
               </div>
             </Tooltip>
           </div>
@@ -270,7 +272,7 @@ export const PatientRecords: FC<{}> = () => {
       title: "身高",
       dataIndex: "patientHeight",
       key: "patientHeight",
-      width: "11.1%",
+      width: "11.9%",
       render: (patientHeight) => {
         return <div>{patientHeight + "cm"}</div>
       },
