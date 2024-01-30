@@ -37,7 +37,7 @@ export const ScanStatusIndicator: FC<{}> = () => {
 
   useEffect(() => {
     match(scanStatus)
-      .with("locating", "relocating", () => {
+      .with("monitor", "locating", "relocating", () => {
         if (steps[0] && steps[1] && steps[2]) {
           steps[0].status = "process"
           steps[1].status = "wait"

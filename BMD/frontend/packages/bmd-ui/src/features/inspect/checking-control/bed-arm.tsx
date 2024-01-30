@@ -47,12 +47,12 @@ export const BedArm: FC<{}> = () => {
           }
           setTableState(v.State)
           // set scan status to 'waiting-scanning' if it is 'waiting-locating'
-          if (
-            scanStatusRef.current === "waiting-locating" &&
-            v.State === "auto-position-done"
-          ) {
-            setScanStatus("waiting-scanning")
-          }
+          // if (
+          //   scanStatusRef.current === "waiting-locating" &&
+          //   v.State === "auto-position-done"
+          // ) {
+          //   setScanStatus("waiting-scanning")
+          // }
         },
       })
     return () => s.unsubscribe()
