@@ -41,10 +41,20 @@ type MachineStatus = z.infer<typeof MachineStatusSchema>
 
 const StatusStreamAtom = atom((get) => {
   const conn = get(ForearmDeviceStatusConnAtom)
-
-  return from(conn.start())
+  const s: SignalrStream<MachineStatus> = {
+    subscribe(subscriber): Unsubscribable {
+      const x = conn.stream("DeviceStatus").subscribe(subscriber)
+      return {
+        unsubscribe() {
+          x.dispose()
+        },
+      }
+    },
+  }
+  return from(conn.state === "Disconnected" ? conn.start() : Promise.resolve())
     .pipe(
       takeLast(1),
+      concatMap(() => fromSubscribable(s)),
       map((v) => {
         return MachineStatusSchema.parse(v)
       }),
@@ -60,6 +70,12 @@ const StatusStreamAtom = atom((get) => {
               ),
             ),
           ),
+      }),
+    ).pipe(
+      share({
+        resetOnError: false,
+        resetOnComplete: false,
+        resetOnRefCountZero: false,
       }),
     )
 })

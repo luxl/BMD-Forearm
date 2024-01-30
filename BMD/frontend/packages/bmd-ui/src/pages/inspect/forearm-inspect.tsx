@@ -24,7 +24,7 @@ import { Modal, Spin, message } from "antd"
 import csn from "classnames"
 import { useAtom, useSetAtom } from "jotai/react"
 import { FC, useEffect, useState } from "react"
-import { useDeviceStatusR } from "src/signalr/device-status-hook"
+// import { useDeviceStatusR } from "src/signalr/device-status-hook"
 import { P, match } from "ts-pattern"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
 
@@ -142,25 +142,25 @@ export const ForearmInspect: FC<{
     ),
   )
   const [open, setOpen] = useState(false)
-  const status$ = useDeviceStatusR()
+  // const status$ = useDeviceStatusR()
 
-  useEffect(() => {
-    const s = status$.subscribe({
-      next(v) {
-        match(v.Machine?.MachineState)
-          .with("emergency_stop", () => {
-            setOpen(true)
-          })
-          .otherwise(() => {
-            if (open) setOpen(false)
-          })
-      },
-    })
+  // useEffect(() => {
+  //   const s = status$.subscribe({
+  //     next(v) {
+  //       match(v.Machine?.MachineState)
+  //         .with("emergency_stop", () => {
+  //           setOpen(true)
+  //         })
+  //         .otherwise(() => {
+  //           if (open) setOpen(false)
+  //         })
+  //     },
+  //   })
 
-    return () => {
-      s.unsubscribe()
-    }
-  }, [status$])
+  //   return () => {
+  //     s.unsubscribe()
+  //   }
+  // }, [status$])
 
   useEffect(() => {
     return () => {
