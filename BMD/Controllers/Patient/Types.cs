@@ -28,6 +28,7 @@ namespace BMD.Controllers.Patient
     public record RegisterPatientEntity
     {
         public required Guid Id { get; init; }
+        public required string ExternalId { get; init; }
         public required string Name { get; init; }
         public required string CurrentSex { get; init; }
         //public required DataModel.Types.Patient.Sex CurrentSex { get; init; }
@@ -57,6 +58,7 @@ namespace BMD.Controllers.Patient
     public record UpdatePatientEntity
     {
         public required Guid Id { get; init; }
+        public required string ExternalId { get; init; }
         public required string Name { get; init; }
         public required float CurrentHeight { get; init; }
         public required float CurrentWeight { get; init; }
@@ -122,6 +124,7 @@ namespace BMD.Controllers.Patient
             new PatientSchema.Patient
             {
                 Id = posPatient.Id,
+                ExternalId = posPatient.ExternalId,
                 Name = posPatient.Name,
                 CurrentSex = posPatient.CurrentSex.ToString(),
                 CurrentHeight = posPatient.CurrentHeight,
@@ -137,6 +140,7 @@ namespace BMD.Controllers.Patient
               new RegisterPatientEntity
               {
                   Id = patient.Id,
+                  ExternalId = patient.ExternalId,
                   Name = patient.Name,
                   CurrentSex = patient.CurrentSex.ToString(),
                   CurrentHeight = patient.CurrentHeight,

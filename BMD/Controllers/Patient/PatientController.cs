@@ -1,5 +1,6 @@
 ﻿using BMD.Activation;
 using BMD.Controllers.Tool;
+using BMD.His;
 using Database.Tools;
 using DataModel;
 using LinqToDB;
@@ -12,7 +13,7 @@ namespace BMD.Controllers.Patient;
 
 [ApiController]
 [Route("api/[controller]")]
-public class PatientController(BmdDb db) : ControllerBase
+public class PatientController(BmdDb db, IHisService hisService) : ControllerBase
 {
     private IQueryable<RegisterPatientEntity> GetRegisterPatient()
     {
@@ -49,6 +50,7 @@ public class PatientController(BmdDb db) : ControllerBase
             {
                 Id = patient.Id,
                 Name = patient.Name,
+                ExternalId = patient.ExternalId,
                 CurrentSex = patient.CurrentSex,
                 CurrentHeight = patient.CurrentHeight,
                 CurrentWeight = patient.CurrentWeight,
@@ -76,6 +78,49 @@ public class PatientController(BmdDb db) : ControllerBase
         var res = await GetRegisterPatient(patient, cancel);
         return Ok(res);
     }
+
+    [HttpGet("his/test")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HisPatientEntity))]
+    [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(void))]
+    public async Task<IActionResult> TestPatientHis(CancellationToken cancel)
+    {
+        await hisService.NotifyPatientEntity(await hisService.GetPatientEntity("",cancel),cancel);
+
+        return Ok();
+    }
+
+    [HttpGet("his/{externalId}")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HisPatientEntity))]
+    [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(void))]
+    public async Task<IActionResult> GetPatientHisInfo([FromRoute] string externalId, CancellationToken cancel)
+    {
+        var hisVal = await hisService.GetPatientEntity(externalId, cancel);
+        var patient = await db.Patient.Patients.Where(p => p.ExternalId == externalId).SingleOrDefaultAsync(cancel);
+
+        if(patient == null)
+        {
+            return Ok(hisVal);
+        }
+
+        var reg = await GetRegisterPatient(patient, cancel);
+
+        var res = hisVal with
+        {
+            Id = patient.Id,
+            Name = hisVal.Name != null ? hisVal.Name : patient.Name,
+            CurrentHeight = hisVal.CurrentHeight != null ? hisVal.CurrentHeight : patient.CurrentHeight,
+            CurrentWeight = hisVal.CurrentWeight != null ? hisVal.CurrentWeight : patient.CurrentWeight,
+            Birthday = hisVal.Birthday != null ? hisVal.Birthday : patient.Birthday,
+            CurrentSex = hisVal.CurrentSex != null ? hisVal.CurrentSex : patient.CurrentSex,
+            Race = hisVal.Race != null ? hisVal.Race : patient.Race,
+            ContactPhoneNumber = hisVal.ContactPhoneNumber != null ? hisVal.ContactPhoneNumber : patient.ContactPhoneNumber,
+            Address = hisVal.Address != null ? hisVal.Address : patient.Address,
+            RiskFactor = hisVal.RiskFactor != null ? hisVal.RiskFactor : reg.RiskFactor
+        };
+
+        return Ok(res);
+    }
+
 
     [HttpPost("filter")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(DbPage<RegisterPatientEntity[]>))]

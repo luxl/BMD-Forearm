@@ -34,6 +34,18 @@ public class SystemController(
         return Ok();
     }
 
+    public record ConnectionChecker
+    {
+        public required string Host { set; get; }
+    }
+
+    [HttpPost("check/pacs/connection")]
+    [ActivationAuthorization]
+    public IActionResult CheckPacsConnection([FromBody] ConnectionChecker connectionChecker)
+    {
+        return Ok(true);
+    }
+
     [HttpGet("activation/status")]
     [AllowAnonymous]
     public async Task<IActionResult> ActivationStatus()
