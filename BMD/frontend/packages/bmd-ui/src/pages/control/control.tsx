@@ -3,7 +3,7 @@ import {
   QaStatusAtom,
   resetControlAtom,
 } from "@atoms/control/qa-atom"
-import { Image } from "@features/control/Image"
+import { ImageViewer } from "@features/control/image-viewer"
 import { ControlInfo } from "@features/control/info"
 import { ControlProcess } from "@features/control/process"
 import { QaReport } from "@features/control/report"
@@ -84,7 +84,7 @@ export const Control: FC<{}> = () => {
           <div className={style.empty}>QA模型</div>
         ) : (
           <div className={style.image}>
-            <Image
+            <ImageViewer
               doubleEnergyImage={doubleEnergyImage}
               imageMask={imageMask}
               id={qaId}
