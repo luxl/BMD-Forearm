@@ -4,6 +4,7 @@ import {
   PlayCircleOutlined,
 } from "@ant-design/icons"
 import { cameraApiClient } from "@api/camera-api.ts"
+import ControlPositionIcon from "@assets/icons/inspect/control-position.svg"
 import { scanApiClient } from "@api/scan-api"
 import { scanFlowApiClient } from "@api/scan-flow"
 import { IsLoadingMonitorAtom } from "@atoms/control/forearm-qa-atom.ts"
@@ -79,8 +80,6 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   const isTableMoving = match(tableState)
     .with("resetting", () => true)
     .otherwise(() => false)
-
-  console.log(currentScanStatus)
 
   return (
     <>
@@ -165,7 +164,7 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
 
 const ScanningGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
-  // const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
 
   return (
     <>
@@ -175,15 +174,15 @@ const ScanningGroup: FC = () => {
         size="large"
         icon={<PauseCircleOutlined />}
         onClick={async () => {
-          // setScanStatus("paused")
+          // setScanStatus("succeed")
           await scanFlowApiClient
-            .scanFlowPause(undefined, { params: { scanId: currentScanId } })
+            .scanFlowStop(undefined, { params: { scanId: currentScanId } })
             .catch((err) => {
-              message.error("暂停扫描错误")
+              message.error("终止扫描错误")
             })
         }}
       >
-        暂停扫描
+        终止扫描
       </Button>
     </>
   )
@@ -225,6 +224,28 @@ const ScanFinishedGroup: FC = () => {
     <>
       <Button
         className={csn(style.btn, style.default)}
+        disabled={isDisabled}
+        type="default"
+        size="large"
+        icon={<ControlPositionIcon />}
+        onClick={async () => {
+          // clear current scan image
+          // setImages((prev) => {
+          //   return pipe(prev, D.deleteKey(currentScanId))
+          // })
+          // setScanStatus("locating")
+          await scanFlowApiClient
+            .scanFlowStop(undefined, { params: { scanId: currentScanId } })
+            .then(() => setScanStatus("relocating"))
+            .catch((err) => {
+              message.error("重新定位错误")
+            })
+        }}
+      >
+        重新定位
+      </Button>
+      <Button
+        className={csn(style.btn, style.default)}
         type="default"
         size="large"
         icon={<DoubleRightOutlined />}
@@ -257,12 +278,10 @@ export const ControlBtns: FC<{}> = () => {
       .pipe(distinctUntilChanged((prev, curr) => deepEqual(prev, curr)))
       .subscribe({
         next(v) {
-          // console.log("server scan state", v.State)
           if (currentScanId === v.ScanId || v.ScanId === uuid.NIL) {
-            // console.log("server scan state", v.State)
             match(v.State)
               .with("idle", "starting", "start-failed", () =>
-                setCurrentStatus("locating"),
+                setCurrentStatus("monitor"),
               )
               .with("scanning", () => setCurrentStatus("scanning"))
               .with("succeed", () => setCurrentStatus("succeed"))
@@ -280,6 +299,12 @@ export const ControlBtns: FC<{}> = () => {
       .with("succeed", () => message.success("扫描完成"))
       .with("failed", () => message.error("扫描失败"))
   }, [currentScanStatus])
+
+  useEffect(() => {
+    return () => {
+      setCurrentStatus("monitor")
+    }
+  }, [])
 
   return (
     <div className={style.controlBtns}>
@@ -311,7 +336,7 @@ export const ControlBtns: FC<{}> = () => {
         ))
         .with("scanning", () => <ScanningGroup />)
         .with("succeed", "failed", () => <ScanFinishedGroup />)
-        .exhaustive()}
+        .otherwise(() => "")}
     </div>
   )
 }

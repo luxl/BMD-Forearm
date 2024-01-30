@@ -93,7 +93,7 @@ export const BedArm: FC<{}> = () => {
   }, [tableState])
 
   const isScanning = match(scanStatus)
-    .with(P.union("scanning", "paused", "stopping"), () => true)
+    .with(P.union("scanning"), () => true)
     .otherwise(() => false)
 
   const isDisabled = match([tableState, isScanning])
