@@ -1,5 +1,8 @@
 ﻿using BMD.Dicom;
+using FellowOakDicom;
 using Microsoft.AspNetCore.Mvc;
+using SixLabors.ImageSharp.Formats;
+using SixLabors.ImageSharp.Formats.Jpeg;
 
 namespace BMD.Controllers.Dicom;
 
@@ -62,5 +65,20 @@ public class DicomController(IDicomService dicomService) : ControllerBase
         return File(stream, "application/octet-stream", $"scan-low_dicom_{id}.zip");
     }
 
+    [HttpPost("report/pacs/upload/{report_id}")]
+    [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(void))]
+    public async Task<IActionResult> UploadReportToPacs(CancellationToken cancel)
+    {
+        var body = Request.Body;
+/*        using var memo = new MemoryStream();
+        body.CopyTo(memo);*/
+
+        var img = await SixLabors.ImageSharp.Image.LoadAsync(Request.Body, cancel);
+        
+        using var jpegImageStream = new MemoryStream();
+        await img.SaveAsync(jpegImageStream, new JpegEncoder(), cancel);
+
+        return Ok();
+    }
 }
 

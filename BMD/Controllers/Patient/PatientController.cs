@@ -130,7 +130,7 @@ public class PatientController(BmdDb db, IHisService hisService) : ControllerBas
         using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
         {
             var listToFilter = GetRegisterPatient();
-            return await ControllerTool.FilterMethod(reader, listToFilter, fl => fl.OrderByDescending(f => f.RegisterTime), cancel);
+            return await ControllerTool.FilterMethod(reader, listToFilter, fl => fl.OrderByDescending(f => f.UpdateTime), cancel);
         }
     }
 
@@ -197,6 +197,7 @@ public class PatientController(BmdDb db, IHisService hisService) : ControllerBas
                 .Set(p => p.Race, upPatient.Race)
                 .Set(p => p.ContactPhoneNumber, upPatient.ContactPhoneNumber)
                 .Set(p => p.Address, upPatient.Address)
+                .Set(p => p.UpdateTime, DateTimeOffset.UtcNow)
                 .UpdateAsync(cancel);
 
             if (upPatient.RiskFactor != null)

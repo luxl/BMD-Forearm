@@ -52,6 +52,7 @@ namespace BMD.Controllers.Patient
         public required string ContactPhoneNumber { get; init; }
         public string? Address { get; init; }
         public DateTimeOffset? RegisterTime { get; init; }
+        public DateTimeOffset? UpdateTime {  get; init; }
         public HttpRiskFactor? RiskFactor { get; init; }
         public PatientStudyInfo[]? Studies { get; init; }
     }
@@ -133,7 +134,8 @@ namespace BMD.Controllers.Patient
                 Race = posPatient.Race.ToString(),
                 ContactPhoneNumber = posPatient.ContactPhoneNumber,
                 Address = posPatient.Address,
-                RegisterTime = posPatient.RegisterTime ?? DateTimeOffset.UtcNow
+                RegisterTime = posPatient.RegisterTime ?? DateTimeOffset.UtcNow,
+                UpdateTime = posPatient?.UpdateTime ?? DateTimeOffset.UtcNow,
             };
 
         public static RegisterPatientEntity ToRegisterPatient(this PatientSchema.Patient patient, HttpRiskFactor? riskFactor, PatientStudyInfo[]? patientStudyInfo) =>
@@ -150,6 +152,7 @@ namespace BMD.Controllers.Patient
                   ContactPhoneNumber = patient.ContactPhoneNumber,
                   Address = patient.Address,
                   RegisterTime = patient.RegisterTime,
+                  UpdateTime = patient.UpdateTime,
                   RiskFactor = riskFactor,
                   Studies = patientStudyInfo
               };
