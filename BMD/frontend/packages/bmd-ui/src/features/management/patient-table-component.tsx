@@ -167,7 +167,13 @@ export const PatientTableComponent: FC<{}> = () => {
       key: "name",
       width: "11.2%",
       render: (name) => {
-        return <div className="ellipsis">{name}</div>
+        return (
+          <Tooltip title={name}>
+            <div className="ellipsis" style={{ width: "100%" }}>
+              {name}
+            </div>
+          </Tooltip>
+        )
       },
     },
     {
