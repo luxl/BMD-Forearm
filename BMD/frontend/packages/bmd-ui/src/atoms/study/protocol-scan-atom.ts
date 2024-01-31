@@ -80,8 +80,8 @@ export const ProtocolTemplateIdMap: Record<ProtocolType, string> = {
 }
 
 export type ScanStatus =
-  | "monitor"
   | "locating"
+  | "monitor"
   | "relocating"
   | "scanning"
   | "succeed"
@@ -105,7 +105,7 @@ export const CurrentScanStatusAtom = atom(
     return pipe(
       get(ScanStatusAtom),
       D.get(get(CurrentScanIdAtom)),
-      O.getWithDefault<ScanStatus>("monitor"),
+      O.getWithDefault<ScanStatus>("locating"),
     )
   },
   (get, set, status: ScanStatus) => {

@@ -74,7 +74,7 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   }, [serverTableMovingState$])
 
   const isStartScanDisabled = match(currentScanStatus)
-    .with("monitor", "relocating", () => true)
+    .with("locating", "relocating", () => true)
     .otherwise(() => false)
 
   const isTableMoving = match(tableState)
@@ -281,7 +281,7 @@ export const ControlBtns: FC<{}> = () => {
           if (currentScanId === v.ScanId || v.ScanId === uuid.NIL) {
             match(v.State)
               .with("idle", "starting", "start-failed", () =>
-                setCurrentStatus("monitor"),
+                setCurrentStatus("locating"),
               )
               .with("scanning", () => setCurrentStatus("scanning"))
               .with("succeed", () => setCurrentStatus("succeed"))
@@ -302,9 +302,10 @@ export const ControlBtns: FC<{}> = () => {
 
   useEffect(() => {
     return () => {
-      setCurrentStatus("monitor")
+      setCurrentStatus("locating")
     }
   }, [])
+  console.log("1111111", currentScanStatus)
 
   return (
     <div className={style.controlBtns}>
@@ -314,7 +315,7 @@ export const ControlBtns: FC<{}> = () => {
         size="large"
         icon={<PlayCircleOutlined />}
         disabled={match(currentScanStatus)
-          .with(P.union("monitor", "relocating"), () => false)
+          .with(P.union("locating", "relocating"), () => false)
           .otherwise(() => true)}
         onClick={() => {
           setLoading(true)
@@ -323,7 +324,7 @@ export const ControlBtns: FC<{}> = () => {
           }
           open()
             .then(() => {
-              setCurrentStatus("locating")
+              setCurrentStatus("monitor")
             })
             .catch((err) => console.log(err))
         }}
