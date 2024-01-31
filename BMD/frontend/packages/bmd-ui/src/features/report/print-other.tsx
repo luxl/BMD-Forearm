@@ -255,18 +255,20 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
             return (
               <div className={csn(style.list, "flex a-end j-between")} key={i}>
                 <div className={style.td}>{v.name || "-"}</div>
-                <div className={style.td}>{v.BMD ? v.BMD.toFixed(3) : "-"}</div>
-                <div className={isShowBmc ? style.td : "hidden"}>
-                  {v.BMC ? v.BMC.toFixed(3) : "-"}
+                <div className={style.td}>
+                  {v.BMD ? Math.round(v.BMD * 1000) / 1000 : "-"}
                 </div>
                 <div className={isShowBmc ? style.td : "hidden"}>
-                  {v.Area ? v.Area.toFixed(3) : "-"}
+                  {v.BMC ? Math.round(v.BMC * 1000) / 1000 : "-"}
+                </div>
+                <div className={isShowBmc ? style.td : "hidden"}>
+                  {v.Area ? Math.round(v.Area * 1000) / 1000 : "-"}
                 </div>
                 <div className={!isShowBmc ? style.td : "hidden"}>
-                  {v.Tvalue ? v.Tvalue.toFixed(3) : "-"}
+                  {v.Tvalue ? Math.round(v.Tvalue * 1000) / 1000 : "-"}
                 </div>
                 <div className={!isShowBmc ? style.td : "hidden"}>
-                  {v.Zvalue ? v.Zvalue.toFixed(3) : "-"}
+                  {v.Zvalue ? Math.round(v.Zvalue * 1000) / 1000 : "-"}
                 </div>
               </div>
             )
@@ -371,16 +373,18 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
             return (
               <div className={csn(style.list, "flex a-end j-between")} key={i}>
                 <div className={style.td}>{v.name}</div>
-                <div className={style.td}>{v.BMD ? v.BMD.toFixed(3) : "-"}</div>
                 <div className={style.td}>
-                  {v.Tvalue ? v.Tvalue.toFixed(3) : "-"}
+                  {v.BMD ? Math.round(v.BMD * 1000) / 1000 : "-"}
                 </div>
                 <div className={style.td}>
-                  {v.Zvalue ? v.Zvalue.toFixed(3) : "-"}
+                  {v.Tvalue ? Math.round(v.Tvalue * 1000) / 1000 : "-"}
+                </div>
+                <div className={style.td}>
+                  {v.Zvalue ? Math.round(v.Zvalue * 1000) / 1000 : "-"}
                 </div>
                 {v.ISCD !== 0 ? (
                   <div className={style.td}>
-                    {v.ISCD !== 0 ? v.ISCD.toFixed(1) : "-"}
+                    {v.ISCD !== 0 ? Math.round(v.ISCD * 10) / 10 : "-"}
                   </div>
                 ) : (
                   <div className={style.iscd}>
