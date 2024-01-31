@@ -3,7 +3,8 @@ using FluentMigrator;
 namespace Database.Migrations._20240128;
 
 [Migration(202401281526)]
-public class _202401281526AddQaTableScan: Migration {
+public class _202401281526AddQaTableScan : Migration
+{
     public override void Up()
     {
         Create.Table("qa_table_scan").InSchema("quality_assurance")
