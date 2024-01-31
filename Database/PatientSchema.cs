@@ -50,9 +50,10 @@ namespace DataModel
             [Column("contact_phone_number", CanBeNull    = false)] public required string			ContactPhoneNumber { get; set; } = null!; // character varying(15)
 			[Column("address"                                   )] public string?					Address            { get; set; } // text
             [Column("register_time"								)] public required DateTimeOffset	RegisterTime	   { get; set; } // timestamp (6) with time zone
-		}
+            [Column("update_time"								)] public required DateTimeOffset UpdateTime { get; set; } // timestamp (6) with time zone
+        }
 
-		[Table("race", Schema = "patient")]
+        [Table("race", Schema = "patient")]
 		public class Race
 		{
 			[Column("race", CanBeNull = false, IsPrimaryKey = true)] public string Race1 { get; set; } = null!; // character varying(64)
