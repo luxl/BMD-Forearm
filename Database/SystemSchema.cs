@@ -86,12 +86,12 @@ namespace DataModel
         {
             [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
             [Column("dicom_save_path", CanBeNull = false)] public required string DicomSavePath { get; set; } = null!; // text
-            [Column("server_ae_title", CanBeNull = false)] public required string ServerAETitle { get; set; } = null!; // text
-            [Column("server_name", CanBeNull = false)] public required string ServerName { get; set; } = null!; // text
-            [Column("port", CanBeNull = false)] public required UInt16 Port { get; set; } 
-            [Column("host", CanBeNull = false)] public required string Host { get; set; } = null!; // text
-            [Column("client_ae_title", CanBeNull = false)] public required string ClientAETitle { get; set; } = null!; // text
-            [Column("client_name", CanBeNull = false)] public required string ClientName { get; set; } = null!; // text
+            [Column("server_ae_title", CanBeNull = false)] public required string? ServerAETitle { get; set; } = null!; // text
+            [Column("server_name", CanBeNull = false)] public required string? ServerName { get; set; } = null!; // text
+            [Column("port", CanBeNull = false)] public required UInt16? Port { get; set; } 
+            [Column("host", CanBeNull = false)] public required string? Host { get; set; } = null!; // text
+            [Column("client_ae_title", CanBeNull = false)] public required string? ClientAETitle { get; set; } = null!; // text
+            [Column("client_name", CanBeNull = false)] public required string? ClientName { get; set; } = null!; // text
         }
 
         [Table("his_setting", Schema = "system")]

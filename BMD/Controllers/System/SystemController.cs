@@ -237,7 +237,13 @@ public class SystemController(
             },
             DicomSettings = new HttpDicomSettings
             {
-                DicomSavePath = dicomSetting.DicomSavePath
+                DicomSavePath = dicomSetting.DicomSavePath,
+                ServerAETitle = dicomSetting.ServerAETitle,
+                ServerName = dicomSetting.ServerName,
+                Port = dicomSetting.Port,
+                Host = dicomSetting.Host,
+                ClientAETitle = dicomSetting.ClientAETitle,
+                ClientName = dicomSetting.ClientName,
             }
         };
     }

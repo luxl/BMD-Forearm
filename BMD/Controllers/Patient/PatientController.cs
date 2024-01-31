@@ -79,7 +79,7 @@ public class PatientController(BmdDb db, IHisService hisService) : ControllerBas
         return Ok(res);
     }
 
-    [HttpGet("his/test")]
+    [HttpPost("his/test")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(HisPatientEntity))]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(void))]
     public async Task<IActionResult> TestPatientHis(CancellationToken cancel)
