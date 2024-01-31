@@ -1,9 +1,4 @@
 ﻿using FluentMigrator;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Database.Migrations._0._0._0._0._202401
 {
@@ -23,25 +18,25 @@ namespace Database.Migrations._0._0._0._0._202401
                 .OnTable("dicom_setting")
                 .InSchema("system")
                 .AsString()
-                .Nullable(); 
+                .Nullable();
             Create
                 .Column("port")
                 .OnTable("dicom_setting")
                 .InSchema("system")
                 .AsInt16()
-                .Nullable(); 
+                .Nullable();
             Create
                 .Column("host")
                 .OnTable("dicom_setting")
                 .InSchema("system")
                 .AsString()
-                .Nullable(); 
+                .Nullable();
             Create
                 .Column("client_ae_title")
                 .OnTable("dicom_setting")
                 .InSchema("system")
                 .AsString()
-                .Nullable(); 
+                .Nullable();
             Create
                 .Column("client_name")
                 .OnTable("dicom_setting")
