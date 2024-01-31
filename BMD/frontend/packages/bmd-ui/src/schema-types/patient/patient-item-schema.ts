@@ -36,6 +36,7 @@ export const patientItemSchema = z.object({
   contactPhoneNumber: z.string().nullable(),
   address: z.string().nullable(),
   registerTime: luxonDate.nullable(),
+  updateTime: luxonDate.nullable(),
   riskFactor: riskFactorSchema,
   studies: z
     .array(
@@ -62,6 +63,7 @@ export const patientHisItemSchema = z.object({
   address: z.string().nullable(),
   riskFactor: riskFactorSchema.nullable(),
 })
+export type PatientHisItem = z.infer<typeof patientHisItemSchema>
 
 const riskFactorItemSchema = z.enum([
   "lumbarSpineFracture",

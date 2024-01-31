@@ -44,6 +44,12 @@ const getPatientHisEndPoint = makeEndpoint({
   path: "/api/Patient/his/:externalId",
   response: patientHisItemSchema,
 })
+const testPatientHisEndPoint = makeEndpoint({
+  method: "post",
+  alias: "testPatientHis",
+  path: "/api/Patient/his/test",
+  response: patientHisItemSchema,
+})
 
 
 const patientStudyApi = makeApi([
@@ -53,6 +59,7 @@ const patientStudyApi = makeApi([
   changePatientEndPoint,
   getPatientEndPoint,
   getPatientHisEndPoint,
+  testPatientHisEndPoint,
 ])
 
 export const patientApiClient = new Zodios(patientStudyApi)
