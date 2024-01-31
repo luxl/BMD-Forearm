@@ -17,7 +17,7 @@ namespace Database.Migrations._0._0._0._0._202401
                 .OnTable("patient")
                 .InSchema("patient")
                 .AsDateTimeOffset()
-                .WithDefault(SystemMethods.CurrentDateTimeOffset);
+                .WithDefault(SystemMethods.CurrentDateTime);
 
             Delete
                 .DefaultConstraint()
