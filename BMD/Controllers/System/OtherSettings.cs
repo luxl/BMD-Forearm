@@ -19,6 +19,12 @@ namespace BMD.Controllers.System
     public record HttpDicomSettings
     {
         public required string DicomSavePath { get; set; }
+        public required string? ServerAETitle { get; set; } = null!; // text
+        public required string? ServerName { get; set; } = null!; // text
+        public required UInt16? Port { get; set; }
+        public required string? Host { get; set; } = null!; // text
+        public required string? ClientAETitle { get; set; } = null!; // text
+        public required string? ClientName { get; set; } = null!; // text
     }
 
     public record OtherSettingsSaver
@@ -61,7 +67,13 @@ namespace BMD.Controllers.System
 
             var dicomSetting = await db.System.DicomSettings.SingleAsync(cancel);
             dicomSetting.DicomSavePath = otherSettingsSaver.DicomSettings.DicomSavePath;
-            await dicomSetting.UpdateDbAsync(db, cancel);
+            dicomSetting.ServerAETitle = otherSettingsSaver.DicomSettings.ServerAETitle;
+            dicomSetting.ServerName = otherSettingsSaver.DicomSettings.ServerName;
+            dicomSetting.Port = otherSettingsSaver.DicomSettings.Port;
+            dicomSetting.Host = otherSettingsSaver.DicomSettings.Host;
+            dicomSetting.ClientAETitle = otherSettingsSaver.DicomSettings.ClientAETitle;
+            dicomSetting.ClientName = otherSettingsSaver.DicomSettings.ClientName;
+        await dicomSetting.UpdateDbAsync(db, cancel);
         }
     }
 }

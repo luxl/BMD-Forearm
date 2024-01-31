@@ -37,6 +37,7 @@ using Serilog.Events;
 using Serilog.Filters;
 using Serilog.Formatting.Json;
 using Storage;
+using BMD.His;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -255,11 +256,13 @@ builder.Services.AddActivationService();
 
 builder.Services.AddForearmService();
 builder.Services.AddScoped<LocalStorage.LocalStorage>(p => new LocalStorage.LocalStorage(new IStorage.StorageManagerEnvironment(
-    dB : p.CreateScope().ServiceProvider.GetRequiredService<BmdDb>(),
-    storageDirectory : new DirectoryInfo (p.GetRequiredService<IConfiguration>()
+    dB: p.CreateScope().ServiceProvider.GetRequiredService<BmdDb>(),
+    storageDirectory: new DirectoryInfo(p.GetRequiredService<IConfiguration>()
             .GetSection("Storage")
             .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null"))
     )));
+builder.Services.AddQaService();
+builder.Services.AddHisService();
 
 builder.Services.AddSingleton<ImageFormatTransformService>();
 
@@ -331,7 +334,7 @@ app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
 );
 
 app.MapHub<ServerEventsHub>("/events").AllowAnonymous();
-//app.MapHub<DeviceStatusStreamHub>("/device-status").AllowAnonymous(); 
+//app.MapHub<DeviceStatusStreamHub>("/device-status").AllowAnonymous();
 app.MapHub<ForeDeviceStatusStreamHub>("/forearm/device-status").AllowAnonymous();
 
 app.MapHub<BmdImageHub>("/bmd-image").AllowAnonymous();
