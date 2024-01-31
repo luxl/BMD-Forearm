@@ -36,6 +36,7 @@ import { useLocation } from "wouter"
 const CheckboxGroup = Checkbox.Group
 const defaultPatientItem: PatientStudyItem = {
   id: uuidv4(),
+  externalId: "",
   name: "",
   address: null,
   birthday: null,
@@ -154,6 +155,22 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     return current && current > dayjs().endOf("day")
   }
 
+  const onSearchHis = () => {
+    if (!formData.externalId) return message.info("ID不能为空")
+    const search = async () => {
+      return await patientApiClient.getPatientHis({
+        params: { externalId: formData.externalId || "" },
+      })
+    }
+    search()
+      .then((data) => {
+        console.log(data)
+      })
+      .catch((err) => {
+        console.log(err)
+      })
+  }
+
   useEffect(() => {
     return () => {
       message.destroy()
@@ -202,10 +219,20 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         <div className={"patient-registration"}>
           <div className={csn("list flex a-center wrap")}>
             <div className={csn("item line flex")}>
-              <div className={"title"}>PID</div>
+              <div className={"title"}>ID</div>
               <div className={"detail"}>
-                <Input disabled className={"input"} value={formData?.id} />
+                <Input
+                  className={"input"}
+                  value={formData?.externalId || ""}
+                  onChange={(e) => {
+                    formData.externalId = e.target.value
+                    setFormData({ ...formData })
+                  }}
+                />
               </div>
+              <Button className="btn" type="primary" onClick={onSearchHis}>
+                查找
+              </Button>
             </div>
             <div className={csn("item flex")}>
               <div className={csn("title flex a-center")}>

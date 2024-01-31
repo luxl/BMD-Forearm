@@ -58,14 +58,17 @@
         }
         &.line {
           width: 100%;
+          .detail {
+            width: 24rem;
+          }
+          .btn {
+            margin-left: 0.8rem;
+          }
           .input {
             width: 100%;
           }
           .title {
             color: rgba(0, 0, 0, 0.26);
-          }
-          .detail {
-            width: 100%;
           }
         }
       }

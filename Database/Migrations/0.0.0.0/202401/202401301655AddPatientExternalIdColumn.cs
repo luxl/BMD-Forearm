@@ -24,13 +24,13 @@ namespace Database.Migrations._0._0._0._0._202401
                 .DefaultConstraint()
                 .OnTable("patient")
                 .InSchema("patient")
-                .OnColumn("pid");
+                .OnColumn("external_id");
         }
 
         public override void Down()
         {
             Delete
-                .Column("pid")
+                .Column("external_id")
                 .FromTable("patient")
                 .InSchema("patient");
         }
