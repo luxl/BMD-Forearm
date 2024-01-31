@@ -1055,7 +1055,6 @@ export const TileComponent = ({
                               ? vec2.fromValues(low, high)
                               : vec2.fromValues(high, low)
 
-                          console.log("1042", c, lt, rb, t.tile)
                           fov = acc.fov.editOnMove(acc.zone, cur, {
                             x: sort(lt[0], rb[0]),
                             y: sort(lt[1], rb[1]),

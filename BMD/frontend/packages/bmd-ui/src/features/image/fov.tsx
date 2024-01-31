@@ -198,7 +198,6 @@ export class Fov {
         ]
       : [current[0], current[1]]
 
-    console.log("192", range, x, y, current)
     // const x = Math.max(Math.min(current[0], range.x[1]), range.x[0])
     // const y = Math.max(Math.min(current[0], range.y[1]), range.y[0])
     return match(hotZone)
