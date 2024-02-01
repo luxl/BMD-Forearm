@@ -421,6 +421,16 @@ namespace DataModel
 
             var scanContext = new ScanSchema.DataContext(db);
             await scanContext.ScanResults.DeleteByIdAsync(scanId, cancel);
+            
+            // delete scan-recon
+            try
+            {
+                await scanContext.ScanRecons.Where(v => v.ScanId == scanId).DeleteAsync(cancel);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+            }
 
             var scanModes = scanContext.ScanModes;
 

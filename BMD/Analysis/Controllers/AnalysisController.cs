@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using Storage;
 using System.Runtime.InteropServices;
+using BMD.Recon;
 
 namespace BMD.Analysis.Controllers;
 
@@ -446,7 +447,22 @@ public class AnalysisController : ControllerBase
 
     private async Task<AnalysisRequest> GetFullAysByScan(bool ignoreMaskForRoi, Guid patientId, Guid studyId, Guid scanId, Guid aysId, ScanType scanType, RoiAysReq rReq, CancellationToken token)
     {
-        var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
+        BmdAndCompositionImage img = null;
+        try
+        {
+            var scanRecon = await _db.Scan.ScanRecons.Where(v => v.ScanId == scanId).SingleAsync();
+            img = await _imageQueryService.GetFixedBmdImage(scanRecon.ScanId, scanRecon.ReconId, scanType);
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+        }
+
+        if (img is null)
+        {
+            img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
+        }
+        // var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
         var simple = new FullAnalysisRequest
         {
             PatientId = patientId,
