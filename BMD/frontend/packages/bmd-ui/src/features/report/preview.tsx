@@ -2,7 +2,7 @@ import { QuestionCircleOutlined } from "@ant-design/icons"
 import style from "@styles/pages/report/report.module.scss"
 import { Button, Input, InputRef, Modal, Slider, message } from "antd"
 import csn from "classnames"
-import { FC, useEffect, useRef, useState } from "react"
+import { FC, useEffect, useMemo, useRef, useState } from "react"
 import { useReactToPrint } from "react-to-print"
 import { useLocation } from "wouter"
 import { ReportTemplate } from "./print"
@@ -15,6 +15,11 @@ import { encode } from "@msgpack/msgpack"
 import { set } from "ts-pattern/dist/patterns"
 import { systemApiClient } from "@api/dicom-api"
 import { ImageRoiSchema } from "@schema/analysis/analysis-roi-schema"
+import {
+  AddSettingTemplateAtom,
+  SettingOtherAtom,
+} from "@atoms/system/system-atom"
+import { P, match } from "ts-pattern"
 
 export const Preview: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
@@ -29,6 +34,8 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
   const [zoom, setZoom] = useState(0.69)
   const [open, setOpen] = useState(false)
   const operator = useAtomValue(OperatorAtom)
+  const SettingOther = useAtomValue(SettingOtherAtom)
+  const [imgs, setImgs] = useState<string[]>([])
 
   const handlePrint = useReactToPrint({
     onBeforePrint: () => {
@@ -93,49 +100,66 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
     let length = Math.ceil(allHeight / pageHeight)
     let list: Uint8Array[] = []
     while (count > 0) {
-      count -= 1
-      position += pageHeight
       html2canvas(printRef.current, {
         width: printRef.current.scrollWidth,
         height: pageHeight,
         y: position,
         useCORS: true,
       }).then((x) => {
+        imgs.push(x.toDataURL("image/png"))
         x.toBlob(async (blob) => {
           if (blob) {
             let data = new Uint8Array(await blob.arrayBuffer())
             list.push(data)
             if (count === 0 && list.length === length) {
               s(list)
+              setImgs([...imgs])
             }
           }
         })
       })
+      count -= 1
+      position += pageHeight
     }
   }
   const updatePacs = () => {
     message.loading({ key: "update-pacs", content: "正在上传中", duration: 0 })
     new Promise((s, j) => createImg(s))
       .then((data) => {
-        console.log(data)
-        const upload = async () => {
-          return await systemApiClient.uploadPacs(encode(data), {
-            params: { protocol_id: protocolId },
-          })
+        if (data) {
+          const upload = async () => {
+            return await systemApiClient.uploadPacs(encode(data), {
+              params: { protocol_id: protocolId },
+            })
+          }
+          upload()
+            .then(() => {
+              message.destroy("update-pacs")
+              message.success("上传成功")
+              setImgs([])
+            })
+            .catch((err) => {
+              message.destroy("update-pacs")
+              message.error("上传失败")
+              console.log(err)
+            })
+        } else {
+          message.info("上传失败，请重试")
         }
-        upload()
-          .then(() => {
-            message.destroy("update-pacs")
-            message.success("上传成功")
-          })
-          .catch((err) => {
-            message.destroy("update-pacs")
-            message.error("上传失败")
-            console.log(err)
-          })
       })
       .catch((err) => console.log(err))
   }
+
+  const isUpdatePacs = useMemo(() => {
+    return match([
+      SettingOther.dicomSettings?.host !== null,
+      SettingOther.dicomSettings?.port !== null,
+      SettingOther.dicomSettings?.serverAETitle !== null,
+      SettingOther.dicomSettings?.serverName !== null,
+    ])
+      .with([true, true, true, true], () => false)
+      .otherwise(() => true)
+  }, [SettingOther])
 
   useEffect(() => {
     if (operator?.name) {
@@ -146,6 +170,21 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
 
   return (
     <>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          overflow: "auto",
+          width: "820px",
+          height: "90vh",
+          border: "1px solid #000",
+          zIndex: 100,
+        }}
+      >
+        {imgs.map((s, k) => {
+          return <img style={{ border: "1px solid red" }} key={k} src={s} />
+        })}
+      </div>
       <div className={style.previewComponent}>
         <div className={style.pageBox}>
           <div className={style.page} style={{ zoom: zoom }}>
@@ -242,6 +281,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
           <Button
             type="primary"
             size="large"
+            disabled={isUpdatePacs}
             className={csn(style.btn)}
             onClick={() => {
               updatePacs()
