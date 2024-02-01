@@ -6,11 +6,12 @@ import style from "@styles/features/system/settings-other.module.scss"
 import { Button, Checkbox, Input, InputNumber, message } from "antd"
 import csn from "classnames"
 import { useAtom } from "jotai"
-import { FC, useEffect, useState } from "react"
+import { FC, useEffect, useMemo, useState } from "react"
 
 export const SettingsOther: FC<{}> = () => {
   const [settingOther, setSettingOther] = useAtom(SettingOtherAtom)
   const [data, setData] = useState<SettingOther>(D.makeEmpty())
+  const [path, setPath] = useState<"qaAutoPath" | "dicomPath">(D.makeEmpty())
 
   useEffect(() => {
     const getSetting = async () => {
@@ -54,6 +55,42 @@ export const SettingsOther: FC<{}> = () => {
         console.log(err)
       })
   }
+
+  useEffect(() => {
+    const handleClick = (event: any) => {
+      if (event.data.Tag === "Ok") {
+        if (path === "qaAutoPath") {
+          setData((prev) =>
+            pipe(
+              prev,
+              D.set("systemParameters", {
+                ...data.systemParameters,
+                qaLogSavePath: event.data.Result,
+              }),
+            ),
+          )
+        } else {
+          setData((prev) =>
+            pipe(
+              prev,
+              D.set("dicomSettings", {
+                ...data.dicomSettings,
+                dicomSavePath: event.data.Result,
+              }),
+            ),
+          )
+        }
+      } else {
+        message.error("选择文件夹失败，请重试")
+      }
+    }
+    const element = window.chrome.webview
+    element.addEventListener("message", handleClick)
+    return () => {
+      // @ts-ignore
+      element.removeEventListener("message", handleClick)
+    }
+  }, [path, data])
 
   return (
     <div className={style.main}>
@@ -143,21 +180,7 @@ export const SettingsOther: FC<{}> = () => {
               disabled={!data.systemParameters?.autoQaLogSave}
               onClick={() => {
                 if (!data.systemParameters?.autoQaLogSave) return
-                window.chrome.webview.addEventListener("message", (event) => {
-                  if (event.data.Tag === "Ok") {
-                    setData((prev) =>
-                      pipe(
-                        prev,
-                        D.set("systemParameters", {
-                          ...data.systemParameters,
-                          qaLogSavePath: event.data.Result,
-                        }),
-                      ),
-                    )
-                  } else {
-                    message.error("选择文件夹失败，请重试")
-                  }
-                })
+                setPath("qaAutoPath")
                 // @ts-ignore
                 chrome.webview.postMessage("directory.picker")
               }}
@@ -218,21 +241,7 @@ export const SettingsOther: FC<{}> = () => {
               type="primary"
               size="large"
               onClick={() => {
-                window.chrome.webview.addEventListener("message", (event) => {
-                  if (event.data.Tag === "Ok") {
-                    setData((prev) =>
-                      pipe(
-                        prev,
-                        D.set("dicomSettings", {
-                          ...data.dicomSettings,
-                          dicomSavePath: event.data.Result,
-                        }),
-                      ),
-                    )
-                  } else {
-                    message.error("选择文件夹失败，请重试")
-                  }
-                })
+                setPath("dicomPath")
                 // @ts-ignore
                 chrome.webview.postMessage("directory.picker")
               }}
