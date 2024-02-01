@@ -90,7 +90,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
     let pageHeight = (contentWidth / 595) * 842
     let position = 0
     let count = Math.ceil(allHeight / pageHeight)
-    let list: ArrayBuffer[] = []
+    let list: Uint8Array[] = []
     while (count > 0) {
       count -= 1
       position += pageHeight
