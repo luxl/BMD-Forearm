@@ -131,21 +131,21 @@ export const PatientTableComponent: FC<{}> = () => {
         return (
           <div
             className={csn(style.columnItem, "flex a-center ")}
-            onClick={() => sort("pid")}
+            onClick={() => sort("externalId")}
           >
-            PID
-            <SortComponent param="pid" />
+            ID
+            <SortComponent param="externalId" />
           </div>
         )
       },
-      dataIndex: "id",
-      key: "id",
+      dataIndex: "externalId",
+      key: "externalId",
       width: "20.4%",
-      render: (id) => {
+      render: (externalId) => {
         return (
-          <Tooltip title={id}>
+          <Tooltip title={externalId}>
             <div className={"ellipsis"} style={{ width: "100%" }}>
-              {id || "-"}
+              {externalId || "-"}
             </div>
           </Tooltip>
         )
@@ -167,7 +167,13 @@ export const PatientTableComponent: FC<{}> = () => {
       key: "name",
       width: "11.2%",
       render: (name) => {
-        return <div className="ellipsis">{name}</div>
+        return (
+          <Tooltip title={name}>
+            <div className="ellipsis" style={{ width: "100%" }}>
+              {name}
+            </div>
+          </Tooltip>
+        )
       },
     },
     {

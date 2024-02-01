@@ -3,7 +3,7 @@ using FluentMigrator;
 namespace Database.Migrations._0._0._0._0;
 
 [Migration(202401181053)]
-public class AddQaScanTable:Migration
+public class _202401181053AddQaScanTable : Migration
 {
     public override void Up()
     {

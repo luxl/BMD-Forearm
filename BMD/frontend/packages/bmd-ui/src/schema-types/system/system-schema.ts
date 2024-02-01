@@ -86,7 +86,13 @@ export const SettingOtherSchema = z.object({
     connectionString: z.string().nullable()
   }),
   dicomSettings: z.object({
-    dicomSavePath: z.string().nullable()
+    dicomSavePath: z.string().nullable(),
+    serverAETitle: z.string().nullable(),
+    serverName: z.string().nullable(),
+    port: z.number().nullable(),
+    host: z.string().nullable(),
+    clientAETitle: z.string().nullable(),
+    clientName: z.string().nullable(),
   })
 })
 
