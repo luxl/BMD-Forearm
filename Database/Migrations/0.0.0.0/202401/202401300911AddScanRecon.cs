@@ -1,6 +1,6 @@
 using FluentMigrator;
 
-namespace Database.Migrations._0._0._0._0._20240130;
+namespace Database.Migrations._0._0._0._0._202401;
 
 [Migration(202401300911)]
 public class _202401300911AddScanRecon: Migration {
