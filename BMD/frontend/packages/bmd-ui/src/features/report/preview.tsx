@@ -90,6 +90,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
     let pageHeight = (contentWidth / 595) * 842
     let position = 0
     let count = Math.ceil(allHeight / pageHeight)
+    let length = Math.ceil(allHeight / pageHeight)
     let list: Uint8Array[] = []
     while (count > 0) {
       count -= 1
@@ -104,7 +105,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
           if (blob) {
             let data = new Uint8Array(await blob.arrayBuffer())
             list.push(data)
-            if (count === 0) {
+            if (count === 0 && list.length === length) {
               s(list)
             }
           }
@@ -116,6 +117,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
     message.loading({ key: "update-pacs", content: "正在上传中", duration: 0 })
     new Promise((s, j) => createImg(s))
       .then((data) => {
+        console.log(data)
         const upload = async () => {
           return await systemApiClient.uploadPacs(encode(data), {
             params: { protocol_id: protocolId },
