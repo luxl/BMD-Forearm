@@ -52,14 +52,18 @@ import {
   concatAll,
   distinctUntilChanged,
   from,
+  groupBy,
+  map,
+  mergeMap,
   of,
   switchMap,
+  tap,
 } from "rxjs"
 import { match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
-import * as L from "lodash"
 import { deepEqual } from "fast-equals"
+import { pluckFirst, useObservable } from "observable-hooks"
 
 export interface StateHistory {
   tileId?: string
@@ -138,8 +142,13 @@ const ListenAysState: FC<{
 }> = ({ patientId, studyId, protocolId, allScanIdTypeList, setShowMask }) => {
   const analysisState$ = useServerEventsR("analysis-state", AnalysisStateSchema)
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
-  const [currentScanType, setCurrentScanType] = useAtom(
+  const [currentScanType, setCurrentScanType] = useAtom<ProtocolType | "">(
     CurrentAnalysisScanTypeAtom,
+  )
+
+  const currentScanParam$ = useObservable(
+    (input$) => input$.pipe(map((i) => ({ id: i[0], type: i[1] }))),
+    [currentScanId, currentScanType],
   )
   const [Roi, setRoi] = useAtom(RoiAtom)
   const [Mask, setMask] = useAtom(MaskAtom)
@@ -230,17 +239,18 @@ const ListenAysState: FC<{
       error: (e) => {},
     })
   }, [allScanIdTypeList])
-
   useEffect(() => {
-    if (!currentScanId) return
-    const getStatus = async () => {
-      console.log("analysis status(2): ", currentScanId)
+    const getStatus = async (id: string) => {
       return await analysisApiClient.getStatus({
         responseType: "arraybuffer",
-        params: { scanId: currentScanId },
+        params: { scanId: id },
       })
     }
-    const analysisFull = (analysisId: string) => {
+    const analysisFull = (
+      analysisId: string,
+      scanId: string,
+      scanType: ProtocolType | "",
+    ) => {
       return AO.make(
         analysisApiClient.analysisFull(
           {
@@ -260,37 +270,50 @@ const ListenAysState: FC<{
               patientId,
               studyId,
               analysisId,
-              scanId: currentScanId,
-              scanType: currentScanType,
+              scanId,
+              scanType,
             },
           },
         ),
       )
     }
 
-    const x = from(getStatus()).pipe(
-      switchMap((s) => {
-        if (s) {
-          return of(s)
-        } else {
-          let analysisId = uuid.v4()
-          // console.log("analysisId: ", analysisId)
-          return from(analysisFull(analysisId)).pipe(
-            switchMap((v) => {
-              if (O.isNone(v)) {
-                message.error("该扫描无法分析", 1.2)
-              }
-              return EMPTY
-            }),
-          )
-        }
-      }),
+    const x = currentScanParam$.pipe(
+      switchMap((param) =>
+        !param
+          ? EMPTY
+          : from(getStatus(param.id)).pipe(
+              switchMap((s) => {
+                if (s) {
+                  return of({ status: s, scanId: param.id })
+                } else {
+                  let analysisId = uuid.v4()
+                  // console.log("analysisId: ", analysisId)
+                  return from(
+                    analysisFull(analysisId, param.id, param.type),
+                  ).pipe(
+                    switchMap((v) => {
+                      if (O.isNone(v)) {
+                        message.error("该扫描无法分析", 1.2)
+                      }
+                      return EMPTY
+                    }),
+                  )
+                }
+              }),
+            ),
+      ),
+      groupBy((i) => i.scanId),
+      mergeMap((i$) => i$.pipe(distinctUntilChanged(deepEqual))),
     )
+
     const r = x.subscribe({
-      next: (v) => {
-        // console.log("231", v)
-        setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
-        updateResultByAysState(currentScanId, v)
+      next: ({ status, scanId }) => {
+        setScanAnalysisResult((prev) => pipe(prev, D.set(scanId, status)))
+        updateResultByAysState(scanId, status)
+      },
+      error: (e) => {
+        console.error(e)
       },
     })
     return () => {
@@ -298,7 +321,7 @@ const ListenAysState: FC<{
       message.destroy("analysis")
       setShowMask(false)
     }
-  }, [currentScanId])
+  }, [currentScanParam$])
 
   // set roi, mask or result according to analysis state
   const updateResultByAysState = (id: string, item: AnalysisState) => {
@@ -680,7 +703,7 @@ export const Analysis: FC<{
         .sort((a, b) => a.index - b.index) ||
       ([] as { index: number; id: string; type: string }[])
 
-    if (!L.isEqual(scanIds, ss)) {
+    if (!deepEqual(scanIds, ss)) {
       console.log("scan ids updated", ss)
       setScanIds(ss)
     }
