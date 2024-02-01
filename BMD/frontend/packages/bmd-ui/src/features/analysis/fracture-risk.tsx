@@ -153,7 +153,9 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
                 : 0,
             desc:
               bmdLeft && bmdRight
-                ? ((bmdRight?.BMD + bmdRight?.BMD) / 2).toFixed(3) + " g/cm²"
+                ? Math.round(((bmdRight?.BMD + bmdRight?.BMD) / 2) * 1000) /
+                    1000 +
+                  " g/cm²"
                 : "正在计算中",
             isDisabled:
               bmdLeft && bmdRight && bmdRight?.BMD && bmdRight?.BMD

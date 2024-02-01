@@ -5,7 +5,7 @@ namespace BMD.Controllers.System
 {
     public record HttpSystemSettingsSaver
     {
-        public required string HospitalName { get; set; }
+        public required string? HospitalName { get; set; }
         public required bool AutoQaReportPrint { get; set; }
         public required bool AutoQaLogSave { get; set; }
         public required string QaLogSavePath { get; set; }

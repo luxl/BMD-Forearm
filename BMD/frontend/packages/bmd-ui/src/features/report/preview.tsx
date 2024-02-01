@@ -79,6 +79,8 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
     }
   }
 
+  const updatePacs = () => {}
+
   useEffect(() => {
     if (operator?.name) {
       let name = operator.name.split("-")[0] || ""
@@ -180,6 +182,16 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
             }}
           >
             打印
+          </Button>
+          <Button
+            type="primary"
+            size="large"
+            className={csn(style.btn)}
+            onClick={() => {
+              updatePacs()
+            }}
+          >
+            上传PACS
           </Button>
         </div>
       </div>
