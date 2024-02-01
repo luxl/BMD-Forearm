@@ -2,7 +2,7 @@ import { QuestionCircleOutlined } from "@ant-design/icons"
 import style from "@styles/pages/report/report.module.scss"
 import { Button, Input, InputRef, Modal, Slider, message } from "antd"
 import csn from "classnames"
-import { FC, useEffect, useRef, useState } from "react"
+import { FC, useEffect, useMemo, useRef, useState } from "react"
 import { useReactToPrint } from "react-to-print"
 import { useLocation } from "wouter"
 import { ReportTemplate } from "./print"
@@ -11,6 +11,15 @@ import { useAtomValue } from "jotai"
 import html2canvas from "html2canvas"
 import jsPDF from "jspdf"
 import { reportApiClient } from "@api/report-api"
+import { encode } from "@msgpack/msgpack"
+import { set } from "ts-pattern/dist/patterns"
+import { systemApiClient } from "@api/dicom-api"
+import { ImageRoiSchema } from "@schema/analysis/analysis-roi-schema"
+import {
+  AddSettingTemplateAtom,
+  SettingOtherAtom,
+} from "@atoms/system/system-atom"
+import { P, match } from "ts-pattern"
 
 export const Preview: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
@@ -25,6 +34,8 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
   const [zoom, setZoom] = useState(0.69)
   const [open, setOpen] = useState(false)
   const operator = useAtomValue(OperatorAtom)
+  const SettingOther = useAtomValue(SettingOtherAtom)
+  const [imgs, setImgs] = useState<string[]>([])
 
   const handlePrint = useReactToPrint({
     onBeforePrint: () => {
@@ -47,15 +58,15 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
         height: printRef.current.scrollHeight,
         useCORS: true,
       }).then((x) => {
-        var contentWidth = x.width
-        var contentHeight = x.height
-        var pageHeight = (contentWidth / 595) * 842
-        var leftHeight = contentHeight
-        var position = 0
-        var imgWidth = 595
-        var imgHeight = (595 / contentWidth) * contentHeight
-        var pageData = x.toDataURL("image/jpeg", 1.0)
-        var pdf = new jsPDF("p", "pt", "a4")
+        let contentWidth = x.width
+        let contentHeight = x.height
+        let pageHeight = (contentWidth / 595) * 842
+        let leftHeight = contentHeight
+        let position = 0
+        let imgWidth = 595
+        let imgHeight = (595 / contentWidth) * contentHeight
+        let pageData = x.toDataURL("image/jpeg", 1.0)
+        let pdf = new jsPDF("p", "pt", "a4")
         if (leftHeight < pageHeight) {
           pdf.addImage(pageData, "JPEG", 0, 0, imgWidth, imgHeight)
         } else {
@@ -68,9 +79,9 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
             }
           }
         }
-        const blob = pdf.output("arraybuffer")
+        const data = pdf.output("arraybuffer")
         const save = async () => {
-          return await reportApiClient.saveReport(blob)
+          return await reportApiClient.saveReport(data)
         }
         save().catch((err) => {
           console.log(err)
@@ -78,6 +89,77 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
       })
     }
   }
+
+  const createImg = (s: (v: any) => void) => {
+    if (!printRef.current) return
+    let allHeight = printRef.current.scrollHeight
+    let contentWidth = printRef.current.scrollWidth
+    let pageHeight = (contentWidth / 595) * 842
+    let position = 0
+    let count = Math.ceil(allHeight / pageHeight)
+    let length = Math.ceil(allHeight / pageHeight)
+    let list: Uint8Array[] = []
+    while (count > 0) {
+      html2canvas(printRef.current, {
+        width: printRef.current.scrollWidth,
+        height: pageHeight,
+        y: position,
+        useCORS: true,
+      }).then((x) => {
+        imgs.push(x.toDataURL("image/png"))
+        x.toBlob(async (blob) => {
+          if (blob) {
+            let data = new Uint8Array(await blob.arrayBuffer())
+            list.push(data)
+            if (count === 0 && list.length === length) {
+              s(list)
+              setImgs([...imgs])
+            }
+          }
+        })
+      })
+      count -= 1
+      position += pageHeight
+    }
+  }
+  const updatePacs = () => {
+    message.loading({ key: "update-pacs", content: "正在上传中", duration: 0 })
+    new Promise((s, j) => createImg(s))
+      .then((data) => {
+        if (data) {
+          const upload = async () => {
+            return await systemApiClient.uploadPacs(encode(data), {
+              params: { protocol_id: protocolId },
+            })
+          }
+          upload()
+            .then(() => {
+              message.destroy("update-pacs")
+              message.success("上传成功")
+              setImgs([])
+            })
+            .catch((err) => {
+              message.destroy("update-pacs")
+              message.error("上传失败")
+              console.log(err)
+            })
+        } else {
+          message.info("上传失败，请重试")
+        }
+      })
+      .catch((err) => console.log(err))
+  }
+
+  const isUpdatePacs = useMemo(() => {
+    return match([
+      SettingOther.dicomSettings?.host !== null,
+      SettingOther.dicomSettings?.port !== null,
+      SettingOther.dicomSettings?.serverAETitle !== null,
+      SettingOther.dicomSettings?.serverName !== null,
+    ])
+      .with([true, true, true, true], () => false)
+      .otherwise(() => true)
+  }, [SettingOther])
 
   useEffect(() => {
     if (operator?.name) {
@@ -88,6 +170,21 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
 
   return (
     <>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          overflow: "auto",
+          width: "820px",
+          height: "90vh",
+          border: "1px solid #000",
+          zIndex: 100,
+        }}
+      >
+        {imgs.map((s, k) => {
+          return <img style={{ border: "1px solid red" }} key={k} src={s} />
+        })}
+      </div>
       <div className={style.previewComponent}>
         <div className={style.pageBox}>
           <div className={style.page} style={{ zoom: zoom }}>
@@ -180,6 +277,17 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
             }}
           >
             打印
+          </Button>
+          <Button
+            type="primary"
+            size="large"
+            disabled={isUpdatePacs}
+            className={csn(style.btn)}
+            onClick={() => {
+              updatePacs()
+            }}
+          >
+            上传PACS
           </Button>
         </div>
       </div>

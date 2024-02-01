@@ -34,6 +34,18 @@ public class SystemController(
         return Ok();
     }
 
+    public record ConnectionChecker
+    {
+        public required string Host { set; get; }
+    }
+
+    [HttpPost("check/pacs/connection")]
+    [ActivationAuthorization]
+    public IActionResult CheckPacsConnection([FromBody] ConnectionChecker connectionChecker)
+    {
+        return Ok(true);
+    }
+
     [HttpGet("activation/status")]
     [AllowAnonymous]
     public async Task<IActionResult> ActivationStatus()
@@ -225,7 +237,13 @@ public class SystemController(
             },
             DicomSettings = new HttpDicomSettings
             {
-                DicomSavePath = dicomSetting.DicomSavePath
+                DicomSavePath = dicomSetting.DicomSavePath,
+                ServerAETitle = dicomSetting.ServerAETitle,
+                ServerName = dicomSetting.ServerName,
+                Port = dicomSetting.Port,
+                Host = dicomSetting.Host,
+                ClientAETitle = dicomSetting.ClientAETitle,
+                ClientName = dicomSetting.ClientName,
             }
         };
     }

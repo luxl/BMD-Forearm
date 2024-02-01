@@ -34,6 +34,7 @@ using BMD.QualityAssurance;
 using Serilog.Events;
 using Serilog.Filters;
 using Serilog.Formatting.Json;
+using BMD.His;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -249,6 +250,7 @@ builder.Services.AddImageQueryService();
 builder.Services.AddAnalysisService();
 builder.Services.AddActivationService();
 builder.Services.AddQaService();
+builder.Services.AddHisService();
 
 builder.Services.AddSingleton<ImageFormatTransformService>();
 

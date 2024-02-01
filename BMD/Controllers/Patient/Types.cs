@@ -28,6 +28,7 @@ namespace BMD.Controllers.Patient
     public record RegisterPatientEntity
     {
         public required Guid Id { get; init; }
+        public required string ExternalId { get; init; }
         public required string Name { get; init; }
         public required string CurrentSex { get; init; }
         //public required DataModel.Types.Patient.Sex CurrentSex { get; init; }
@@ -51,12 +52,14 @@ namespace BMD.Controllers.Patient
         public required string ContactPhoneNumber { get; init; }
         public string? Address { get; init; }
         public DateTimeOffset? RegisterTime { get; init; }
+        public DateTimeOffset? UpdateTime {  get; init; }
         public HttpRiskFactor? RiskFactor { get; init; }
         public PatientStudyInfo[]? Studies { get; init; }
     }
     public record UpdatePatientEntity
     {
         public required Guid Id { get; init; }
+        public required string ExternalId { get; init; }
         public required string Name { get; init; }
         public required float CurrentHeight { get; init; }
         public required float CurrentWeight { get; init; }
@@ -122,6 +125,7 @@ namespace BMD.Controllers.Patient
             new PatientSchema.Patient
             {
                 Id = posPatient.Id,
+                ExternalId = posPatient.ExternalId,
                 Name = posPatient.Name,
                 CurrentSex = posPatient.CurrentSex.ToString(),
                 CurrentHeight = posPatient.CurrentHeight,
@@ -130,13 +134,15 @@ namespace BMD.Controllers.Patient
                 Race = posPatient.Race.ToString(),
                 ContactPhoneNumber = posPatient.ContactPhoneNumber,
                 Address = posPatient.Address,
-                RegisterTime = posPatient.RegisterTime ?? DateTimeOffset.UtcNow
+                RegisterTime = posPatient.RegisterTime ?? DateTimeOffset.UtcNow,
+                UpdateTime = posPatient?.UpdateTime ?? DateTimeOffset.UtcNow,
             };
 
         public static RegisterPatientEntity ToRegisterPatient(this PatientSchema.Patient patient, HttpRiskFactor? riskFactor, PatientStudyInfo[]? patientStudyInfo) =>
               new RegisterPatientEntity
               {
                   Id = patient.Id,
+                  ExternalId = patient.ExternalId,
                   Name = patient.Name,
                   CurrentSex = patient.CurrentSex.ToString(),
                   CurrentHeight = patient.CurrentHeight,
@@ -146,6 +152,7 @@ namespace BMD.Controllers.Patient
                   ContactPhoneNumber = patient.ContactPhoneNumber,
                   Address = patient.Address,
                   RegisterTime = patient.RegisterTime,
+                  UpdateTime = patient.UpdateTime,
                   RiskFactor = riskFactor,
                   Studies = patientStudyInfo
               };
