@@ -115,7 +115,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
       x.toBlob(async (blob) => {
         if (blob) {
           let data = await blob.arrayBuffer()
-          s(data)
+          s([data])
         }
       })
     })
