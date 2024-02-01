@@ -11,15 +11,20 @@ namespace Database.Migrations._0._0._0._0._202401
                 .Column("external_id")
                 .OnTable("patient")
                 .InSchema("patient")
-                .AsFixedLengthString(30)
+                .AsFixedLengthString(50)
                 .Unique()
-                .WithDefault(SystemMethods.CurrentDateTime);
+                .Nullable();
+            //.WithDefault(SystemMethods.CurrentDateTime);
 
-            Delete
-                .DefaultConstraint()
+            Execute.Sql("update patient.patient set external_id = id");
+
+            Alter
+                .Column("external_id")
                 .OnTable("patient")
                 .InSchema("patient")
-                .OnColumn("external_id");
+                .AsFixedLengthString(50)
+                //.Unique()
+                .NotNullable();
         }
 
         public override void Down()
