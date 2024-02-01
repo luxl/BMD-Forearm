@@ -113,12 +113,11 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
     new Promise((s, j) => createImg(s))
       .then((data) => {
         console.log(data)
-        console.log(encode(data))
+        console.log(encode({ imgs: data }))
         const upload = async () => {
-          return await systemApiClient.uploadPacs(
-            { imgs: encode(data) },
-            { params: { protocol_id: protocolId } },
-          )
+          return await systemApiClient.uploadPacs(encode({ imgs: data }), {
+            params: { protocol_id: protocolId },
+          })
         }
         upload()
           .then(() => {

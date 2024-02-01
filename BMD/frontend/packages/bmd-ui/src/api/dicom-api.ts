@@ -10,9 +10,7 @@ const uploadPacsEndpoint = makeEndpoint({
     {
       name: "uploadPacs",
       type: "Body",
-      schema: z.object({
-        imgs: z.any()
-      })
+      schema: z.any()
     }],
   response: z.any(),
 })
