@@ -11,6 +11,9 @@ import { useAtomValue } from "jotai"
 import html2canvas from "html2canvas"
 import jsPDF from "jspdf"
 import { reportApiClient } from "@api/report-api"
+import { encode } from "@msgpack/msgpack"
+import { set } from "ts-pattern/dist/patterns"
+import { systemApiClient } from "@api/dicom-api"
 
 export const Preview: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
@@ -47,15 +50,15 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
         height: printRef.current.scrollHeight,
         useCORS: true,
       }).then((x) => {
-        var contentWidth = x.width
-        var contentHeight = x.height
-        var pageHeight = (contentWidth / 595) * 842
-        var leftHeight = contentHeight
-        var position = 0
-        var imgWidth = 595
-        var imgHeight = (595 / contentWidth) * contentHeight
-        var pageData = x.toDataURL("image/jpeg", 1.0)
-        var pdf = new jsPDF("p", "pt", "a4")
+        let contentWidth = x.width
+        let contentHeight = x.height
+        let pageHeight = (contentWidth / 595) * 842
+        let leftHeight = contentHeight
+        let position = 0
+        let imgWidth = 595
+        let imgHeight = (595 / contentWidth) * contentHeight
+        let pageData = x.toDataURL("image/jpeg", 1.0)
+        let pdf = new jsPDF("p", "pt", "a4")
         if (leftHeight < pageHeight) {
           pdf.addImage(pageData, "JPEG", 0, 0, imgWidth, imgHeight)
         } else {
@@ -79,7 +82,57 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
     }
   }
 
-  const updatePacs = () => {}
+  const createImg = (s: (v: any) => void) => {
+    if (!printRef.current) return
+    let allHeight = printRef.current.scrollHeight
+    let contentWidth = printRef.current.scrollWidth
+    let pageHeight = (contentWidth / 595) * 842
+    let position = 0
+    let count = Math.ceil(allHeight / pageHeight)
+    let list: Blob[] = []
+    while (count > 0) {
+      count -= 1
+      position += pageHeight
+      html2canvas(printRef.current, {
+        width: printRef.current.scrollWidth,
+        height: pageHeight,
+        y: position,
+        useCORS: true,
+      }).then((x) => {
+        x.toBlob((blob) => {
+          if (blob) {
+            list.push(blob)
+            if (count === 0) s(list)
+          }
+        })
+      })
+    }
+  }
+  const updatePacs = () => {
+    message.loading({ key: "update-pacs", content: "正在上传中", duration: 0 })
+    new Promise((s, j) => createImg(s))
+      .then((data) => {
+        console.log(data)
+        console.log(encode(data))
+        const upload = async () => {
+          return await systemApiClient.uploadPacs(
+            { imgs: encode(data) },
+            { params: { protocol_id: protocolId } },
+          )
+        }
+        upload()
+          .then(() => {
+            message.destroy("update-pacs")
+            message.success("上传成功")
+          })
+          .catch((err) => {
+            message.destroy("update-pacs")
+            message.error("上传失败")
+            console.log(err)
+          })
+      })
+      .catch((err) => console.log(err))
+  }
 
   useEffect(() => {
     if (operator?.name) {
