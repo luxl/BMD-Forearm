@@ -273,12 +273,14 @@ export const TileComponent = ({
   const [currZone, setCurrZone] = useAtom(CurrentZone)
   const tools2$ = useObservable(pluckFirst, [tools2])
 
+  const rs = useAtomValue(RoiAtom)
   // destroy
   useEffect(() => {
+    console.log("roi atom: ", tileId, rs)
     return () => {
       // setMouseEmpowerment("default")
     }
-  }, [])
+  }, [rs, tileId])
   const adjustStartPosition = useCallback(
     (deltaX: number, deltaY: number) =>
       scanFlowApiClient.adjustStartPosition(
@@ -329,18 +331,21 @@ export const TileComponent = ({
     roiTools: ImageRoi | null
   } | null>(null)
 
+  useEffect(() => {}, [])
+
   useEffect(() => {
-    setTools2({})
+    // setTools2({})
     O.fold(
       currentRoi,
       (r) => {
         if (image && currentPatient.currentSex) {
+          console.log("340", tileId, r, r.ImageRoi.RoiId)
           const roi = roiToEntity(
             r.ImageRoi,
             image.meta,
             currentPatient.currentSex,
           )
-          setTools2((ts) => ({ ...ts, [roi.id]: roi }))
+          setTools2((ts) => ({ [roi.id]: roi }))
         }
       },
       () => {},

@@ -596,6 +596,7 @@ export const RoiTools: FC<{
   ])
 
   const getStatus = async () => {
+    console.log("analysis status (roi): ", currentScanId)
     return await analysisApiClient.getStatus({
       responseType: "arraybuffer",
       params: { scanId: currentScanId },

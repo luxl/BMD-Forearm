@@ -46,10 +46,20 @@ import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { unpack } from "msgpackr"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
-import { EMPTY, concat, concatAll, from, of, switchMap } from "rxjs"
+import {
+  EMPTY,
+  concat,
+  concatAll,
+  distinctUntilChanged,
+  from,
+  of,
+  switchMap,
+} from "rxjs"
 import { match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
+import * as L from "lodash"
+import { deepEqual } from "fast-equals"
 
 export interface StateHistory {
   tileId?: string
@@ -147,6 +157,7 @@ const ListenAysState: FC<{
   const initAnalysis = (id: string, type: string) => {
     if (!id) return "分析失败"
     const getStatus = async () => {
+      console.log("analysis status: ", id)
       return await analysisApiClient.getStatus({
         responseType: "arraybuffer",
         params: { scanId: id },
@@ -195,6 +206,7 @@ const ListenAysState: FC<{
           )
         }
       }),
+      distinctUntilChanged(deepEqual),
     )
     x.subscribe({
       next: (v) => {
@@ -215,12 +227,14 @@ const ListenAysState: FC<{
     )
     x.subscribe({
       next: (v) => {},
+      error: (e) => {},
     })
   }, [allScanIdTypeList])
 
   useEffect(() => {
     if (!currentScanId) return
     const getStatus = async () => {
+      console.log("analysis status(2): ", currentScanId)
       return await analysisApiClient.getStatus({
         responseType: "arraybuffer",
         params: { scanId: currentScanId },
@@ -298,7 +312,7 @@ const ListenAysState: FC<{
         setRoi((prev) =>
           pipe(
             prev,
-            D.set(id, {
+            D.set(item.ScanId, {
               ImageRoi: roi,
               EditState: RoiEditState ? RoiEditState : "init",
             }),
@@ -309,7 +323,7 @@ const ListenAysState: FC<{
         setMask((prev) =>
           pipe(
             prev,
-            D.set(id, {
+            D.set(item.ScanId, {
               ImageMask: mask,
               EditState: MaskEditState ? MaskEditState : "init",
             }),
@@ -652,6 +666,26 @@ export const Analysis: FC<{
     )
   }, [protocolDetail, currentScanId])
 
+  const [scanIds, setScanIds] = useState<
+    { index: number; id: string; type: string }[]
+  >([])
+  useEffect(() => {
+    const ss =
+      protocolDetail?.scans
+        .map((s) => ({
+          index: s.index,
+          id: s.scan.id,
+          type: s.scan.scanType || "",
+        }))
+        .sort((a, b) => a.index - b.index) ||
+      ([] as { index: number; id: string; type: string }[])
+
+    if (!L.isEqual(scanIds, ss)) {
+      console.log("scan ids updated", ss)
+      setScanIds(ss)
+    }
+  }, [protocolDetail, scanIds])
+
   return (
     <Spin size="large" tip="加载中..." spinning={!protocolDetail}>
       <CleanUp scanIds={stepList.map((v) => v.id)} />
@@ -684,22 +718,22 @@ export const Analysis: FC<{
         <div className={style.content}>
           <div className={csn(style.top, "flex a-center")}>
             <div className={style.auxiliary}>
-              {protocolDetail?.scans.map((s) => {
-                const isFullBody = s.scan.scanType === "FullBody"
+              {scanIds.map((s) => {
+                const isFullBody = s.type === "FullBody"
                 return (
                   <div
-                    key={s.scan.id}
+                    key={s.id}
                     className={
-                      s.scan.id === currentScanId
+                      s.id === currentScanId
                         ? csn(style.auxiliaryBox)
                         : "hidden"
                     }
                   >
                     <CurrentView
-                      scanId={s.scan.id}
-                      image={images[s.scan.id]}
+                      scanId={s.id}
+                      image={images[s.id]}
                       isFullBody={isFullBody}
-                      compositionImage={images[s.scan.id + "composition"]}
+                      compositionImage={images[s.id + "composition"]}
                       showMask={showMask}
                       viewStateHistory={viewStateHistory}
                       boneStateHistory={boneStateHistory}
