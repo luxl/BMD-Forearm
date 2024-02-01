@@ -23,7 +23,6 @@ namespace Database.Migrations._0._0._0._0._202401
                 .OnTable("patient")
                 .InSchema("patient")
                 .AsFixedLengthString(50)
-                //.Unique()
                 .NotNullable();
         }
 
