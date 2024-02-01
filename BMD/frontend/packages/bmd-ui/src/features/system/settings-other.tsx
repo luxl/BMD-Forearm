@@ -84,11 +84,11 @@ export const SettingsOther: FC<{}> = () => {
         message.error("选择文件夹失败，请重试")
       }
     }
-    const element = window.chrome.webview
-    element.addEventListener("message", handleClick)
+    // @ts-ignore
+    window.chrome.webview?.addEventListener("message", handleClick)
     return () => {
       // @ts-ignore
-      element.removeEventListener("message", handleClick)
+      window.chrome.webview?.removeEventListener("message", handleClick)
     }
   }, [path, data])
 
