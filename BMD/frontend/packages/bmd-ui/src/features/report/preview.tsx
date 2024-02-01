@@ -14,6 +14,7 @@ import { reportApiClient } from "@api/report-api"
 import { encode } from "@msgpack/msgpack"
 import { set } from "ts-pattern/dist/patterns"
 import { systemApiClient } from "@api/dicom-api"
+import { ImageRoiSchema } from "@schema/analysis/analysis-roi-schema"
 
 export const Preview: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
@@ -71,9 +72,9 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
             }
           }
         }
-        const blob = pdf.output("arraybuffer")
+        const data = pdf.output("arraybuffer")
         const save = async () => {
-          return await reportApiClient.saveReport(blob)
+          return await reportApiClient.saveReport(data)
         }
         save().catch((err) => {
           console.log(err)
@@ -114,7 +115,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
     }).then((x) => {
       x.toBlob(async (blob) => {
         if (blob) {
-          let data = await blob.arrayBuffer()
+          let data = new Uint8Array(await blob.arrayBuffer())
           s([data])
         }
       })

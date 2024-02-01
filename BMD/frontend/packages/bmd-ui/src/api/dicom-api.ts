@@ -6,6 +6,7 @@ const uploadPacsEndpoint = makeEndpoint({
   method: "post",
   alias: "uploadPacs",
   path: "/api/Dicom/report/pacs/upload/:protocol_id",
+  requestFormat: "binary",
   parameters: [
     {
       name: "uploadPacs",
