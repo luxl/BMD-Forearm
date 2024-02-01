@@ -90,43 +90,32 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
     let pageHeight = (contentWidth / 595) * 842
     let position = 0
     let count = Math.ceil(allHeight / pageHeight)
-    let list: Blob[] = []
-    // while (count > 0) {
-    //   count -= 1
-    //   position += pageHeight
-    //   html2canvas(printRef.current, {
-    //     width: printRef.current.scrollWidth,
-    //     height: pageHeight,
-    //     y: position,
-    //     useCORS: true,
-    //   }).then((x) => {
-    //     x.toBlob((blob) => {
-    //       if (blob) {
-    //         list.push(blob)
-    //         if (count === 0) s(list)
-    //       }
-    //     })
-    //   })
-    // }
-    html2canvas(printRef.current, {
-      width: printRef.current.scrollWidth,
-      height: printRef.current.scrollHeight,
-      useCORS: true,
-    }).then((x) => {
-      x.toBlob(async (blob) => {
-        if (blob) {
-          let data = new Uint8Array(await blob.arrayBuffer())
-          s([data])
-        }
+    let list: Uint8Array[] = []
+    while (count > 0) {
+      count -= 1
+      position += pageHeight
+      html2canvas(printRef.current, {
+        width: printRef.current.scrollWidth,
+        height: pageHeight,
+        y: position,
+        useCORS: true,
+      }).then((x) => {
+        x.toBlob(async (blob) => {
+          if (blob) {
+            let data = new Uint8Array(await blob.arrayBuffer())
+            list.push(data)
+            if (count === 0) {
+              s(list)
+            }
+          }
+        })
       })
-    })
+    }
   }
   const updatePacs = () => {
     message.loading({ key: "update-pacs", content: "正在上传中", duration: 0 })
     new Promise((s, j) => createImg(s))
       .then((data) => {
-        console.log(data)
-        console.log(encode(data))
         const upload = async () => {
           return await systemApiClient.uploadPacs(encode(data), {
             params: { protocol_id: protocolId },
