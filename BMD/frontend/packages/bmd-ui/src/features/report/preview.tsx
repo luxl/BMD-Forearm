@@ -90,23 +90,35 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
     let position = 0
     let count = Math.ceil(allHeight / pageHeight)
     let list: Blob[] = []
-    while (count > 0) {
-      count -= 1
-      position += pageHeight
-      html2canvas(printRef.current, {
-        width: printRef.current.scrollWidth,
-        height: pageHeight,
-        y: position,
-        useCORS: true,
-      }).then((x) => {
-        x.toBlob((blob) => {
-          if (blob) {
-            list.push(blob)
-            if (count === 0) s(list)
-          }
-        })
+    // while (count > 0) {
+    //   count -= 1
+    //   position += pageHeight
+    //   html2canvas(printRef.current, {
+    //     width: printRef.current.scrollWidth,
+    //     height: pageHeight,
+    //     y: position,
+    //     useCORS: true,
+    //   }).then((x) => {
+    //     x.toBlob((blob) => {
+    //       if (blob) {
+    //         list.push(blob)
+    //         if (count === 0) s(list)
+    //       }
+    //     })
+    //   })
+    // }
+    html2canvas(printRef.current, {
+      width: printRef.current.scrollWidth,
+      height: printRef.current.scrollHeight,
+      useCORS: true,
+    }).then((x) => {
+      x.toBlob(async (blob) => {
+        if (blob) {
+          let data = await blob.arrayBuffer()
+          s(data)
+        }
       })
-    }
+    })
   }
   const updatePacs = () => {
     message.loading({ key: "update-pacs", content: "正在上传中", duration: 0 })
