@@ -3,14 +3,15 @@ import { SettingOtherAtom } from "@atoms/system/system-atom"
 import { D, pipe } from "@mobily/ts-belt"
 import { SettingOther } from "@schema/system/system-schema"
 import style from "@styles/features/system/settings-other.module.scss"
-import { Button, Checkbox, Input, message } from "antd"
+import { Button, Checkbox, Input, InputNumber, message } from "antd"
 import csn from "classnames"
 import { useAtom } from "jotai"
-import { FC, useEffect, useState } from "react"
+import { FC, useEffect, useMemo, useState } from "react"
 
 export const SettingsOther: FC<{}> = () => {
   const [settingOther, setSettingOther] = useAtom(SettingOtherAtom)
   const [data, setData] = useState<SettingOther>(D.makeEmpty())
+  const [path, setPath] = useState<"qaAutoPath" | "dicomPath">(D.makeEmpty())
 
   useEffect(() => {
     const getSetting = async () => {
@@ -36,31 +37,66 @@ export const SettingsOther: FC<{}> = () => {
       })
   }
 
+  const onCheckPacs = () => {
+    const check = async () => {
+      return systemApiClient.checkPacsConnection({
+        host: data.dicomSettings.host,
+      })
+    }
+    check()
+      .then((data) => {
+        if (data) {
+          message.success("测试通过")
+        } else {
+          message.error("测试失败")
+        }
+      })
+      .catch((err) => {
+        console.log(err)
+      })
+  }
+
+  useEffect(() => {
+    const handleClick = (event: any) => {
+      if (event.data.Tag === "Ok") {
+        if (path === "qaAutoPath") {
+          setData((prev) =>
+            pipe(
+              prev,
+              D.set("systemParameters", {
+                ...data.systemParameters,
+                qaLogSavePath: event.data.Result,
+              }),
+            ),
+          )
+        } else {
+          setData((prev) =>
+            pipe(
+              prev,
+              D.set("dicomSettings", {
+                ...data.dicomSettings,
+                dicomSavePath: event.data.Result,
+              }),
+            ),
+          )
+        }
+      } else {
+        message.error("选择文件夹失败，请重试")
+      }
+    }
+    // @ts-ignore
+    window.chrome.webview?.addEventListener("message", handleClick)
+    return () => {
+      // @ts-ignore
+      window.chrome.webview?.removeEventListener("message", handleClick)
+    }
+  }, [path, data])
+
   return (
     <div className={style.main}>
       <div className={style.group}>
         <div className={style.theme}>系统参数设置</div>
         <div className={csn(style.list, "flex a-center")}>
-          {/* <div className={csn(style.item, "flex a-center")}>
-            <div className={style.label}>特征编码</div>
-            <div className={style.desc}>
-              <Input
-                size="large"
-                value={data.systemParameters?.productSerialNumber || ""}
-                onChange={(e) => {
-                  setData((prev) =>
-                    pipe(
-                      prev,
-                      D.set("systemParameters", {
-                        ...data.systemParameters,
-                        productSerialNumber: e.target.value,
-                      }),
-                    ),
-                  )
-                }}
-              />
-            </div>
-          </div> */}
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>医院名称</div>
             <div className={style.desc}>
@@ -144,21 +180,7 @@ export const SettingsOther: FC<{}> = () => {
               disabled={!data.systemParameters?.autoQaLogSave}
               onClick={() => {
                 if (!data.systemParameters?.autoQaLogSave) return
-                window.chrome.webview.addEventListener("message", (event) => {
-                  if (event.data.Tag === "Ok") {
-                    setData((prev) =>
-                      pipe(
-                        prev,
-                        D.set("systemParameters", {
-                          ...data.systemParameters,
-                          qaLogSavePath: event.data.Result,
-                        }),
-                      ),
-                    )
-                  } else {
-                    message.error("选择文件夹失败，请重试")
-                  }
-                })
+                setPath("qaAutoPath")
                 // @ts-ignore
                 chrome.webview.postMessage("directory.picker")
               }}
@@ -219,27 +241,140 @@ export const SettingsOther: FC<{}> = () => {
               type="primary"
               size="large"
               onClick={() => {
-                window.chrome.webview.addEventListener("message", (event) => {
-                  if (event.data.Tag === "Ok") {
-                    setData((prev) =>
-                      pipe(
-                        prev,
-                        D.set("dicomSettings", {
-                          ...data.dicomSettings,
-                          dicomSavePath: event.data.Result,
-                        }),
-                      ),
-                    )
-                  } else {
-                    message.error("选择文件夹失败，请重试")
-                  }
-                })
+                setPath("dicomPath")
                 // @ts-ignore
                 chrome.webview.postMessage("directory.picker")
               }}
             >
               选择
             </Button>
+          </div>
+        </div>
+        <div className={csn(style.list)}>
+          <div className={style.title}>PACS服务端连接设置</div>
+          <div className={csn(style.item, "flex a-center wrap")}>
+            <div className={csn(style.trim, "flex a-center")}>
+              <div className={style.label}>AE标题</div>
+              <Input
+                className={style.input}
+                size="large"
+                value={data.dicomSettings?.serverAETitle || ""}
+                onChange={(e) => {
+                  setData((prev) =>
+                    pipe(
+                      prev,
+                      D.set("dicomSettings", {
+                        ...data.dicomSettings,
+                        serverAETitle: e.target.value,
+                      }),
+                    ),
+                  )
+                }}
+              />
+            </div>
+            <div className={csn(style.trim, "flex a-center")}>
+              <div className={style.label}>名称</div>
+              <Input
+                className={style.input}
+                size="large"
+                value={data.dicomSettings?.serverName || ""}
+                onChange={(e) => {
+                  setData((prev) =>
+                    pipe(
+                      prev,
+                      D.set("dicomSettings", {
+                        ...data.dicomSettings,
+                        serverName: e.target.value,
+                      }),
+                    ),
+                  )
+                }}
+              />
+            </div>
+            <div className={csn(style.trim, "flex a-center")}>
+              <div className={style.label}>端口</div>
+              <InputNumber
+                className={style.input}
+                size="large"
+                value={data.dicomSettings?.port || ""}
+                onChange={(e) => {
+                  setData((prev) =>
+                    pipe(
+                      prev,
+                      D.set("dicomSettings", {
+                        ...data.dicomSettings,
+                        port: e,
+                      }),
+                    ),
+                  )
+                }}
+              />
+            </div>
+            <div className={csn(style.trim, "flex a-center")}>
+              <div className={style.label}>TCP/IP地址</div>
+              <Input
+                className={style.input}
+                size="large"
+                value={data.dicomSettings?.host || ""}
+                onChange={(e) => {
+                  setData((prev) =>
+                    pipe(
+                      prev,
+                      D.set("dicomSettings", {
+                        ...data.dicomSettings,
+                        host: e.target.value,
+                      }),
+                    ),
+                  )
+                }}
+              />
+              <Button type="primary" size="large" onClick={onCheckPacs}>
+                测试链接
+              </Button>
+            </div>
+          </div>
+        </div>
+        <div className={csn(style.list)}>
+          <div className={style.title}>PACS本机设置</div>
+          <div className={csn(style.item, "flex a-center wrap")}>
+            <div className={csn(style.trim, "flex a-center")}>
+              <div className={style.label}>AE标题</div>
+              <Input
+                className={style.input}
+                size="large"
+                value={data.dicomSettings?.clientAETitle || ""}
+                onChange={(e) => {
+                  setData((prev) =>
+                    pipe(
+                      prev,
+                      D.set("dicomSettings", {
+                        ...data.dicomSettings,
+                        clientAETitle: e.target.value,
+                      }),
+                    ),
+                  )
+                }}
+              />
+            </div>
+            <div className={csn(style.trim, "flex a-center")}>
+              <div className={style.label}>名称</div>
+              <Input
+                className={style.input}
+                size="large"
+                value={data.dicomSettings?.clientName || ""}
+                onChange={(e) => {
+                  setData((prev) =>
+                    pipe(
+                      prev,
+                      D.set("dicomSettings", {
+                        ...data.dicomSettings,
+                        clientName: e.target.value,
+                      }),
+                    ),
+                  )
+                }}
+              />
+            </div>
           </div>
         </div>
       </div>

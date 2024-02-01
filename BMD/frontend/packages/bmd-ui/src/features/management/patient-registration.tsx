@@ -5,8 +5,10 @@ import {
   IsAdminAtom,
 } from "@atoms/maintenance/maintenance-atom"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
+import { HubConnection, HubConnectionBuilder } from "@microsoft/signalr"
 import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
 import {
+  PatientHisItem,
   PatientStudyItem,
   RiskFactorItem,
 } from "@schema/patient/patient-item-schema"
@@ -30,12 +32,14 @@ import dayjs from "dayjs"
 import { useAtomValue, useSetAtom } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useState } from "react"
+import { match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 
 const CheckboxGroup = Checkbox.Group
 const defaultPatientItem: PatientStudyItem = {
   id: uuidv4(),
+  externalId: "",
   name: "",
   address: null,
   birthday: null,
@@ -46,6 +50,7 @@ const defaultPatientItem: PatientStudyItem = {
   currentWeight: 0,
   currentHeight: 0,
   contactPhoneNumber: "",
+  updateTime: null,
   riskFactor: {
     id: uuidv4(),
     reportDate: null,
@@ -75,6 +80,32 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
   const activationStatus = useAtomValue(ActivationStatusAtom)
   const [location, setLocation] = useLocation()
   const isAdmin = useAtomValue(IsAdminAtom)
+  const [connection, setConnection] = useState<null | HubConnection>(null)
+  const [hasHis, setHasHis] = useState(false)
+
+  useEffect(() => {
+    const connect = new HubConnectionBuilder().withUrl("/events").build()
+    setConnection(connect)
+  }, [])
+
+  useEffect(() => {
+    if (!connection) return
+    if (open) {
+      connection
+        .start()
+        .then(() => {
+          console.log("Connected to SignalR hub")
+        })
+        .catch((error) => {
+          console.log("Error connecting to SignalR hub:", error)
+        })
+      connection.on("patient.his", async (data: PatientHisItem) => {
+        setData(data)
+      })
+    } else {
+      connection.stop()
+    }
+  }, [open, connection])
 
   const onChange = (list: CheckboxValueType[]) => {
     setCheckedList(list)
@@ -113,21 +144,41 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
       // @ts-ignore
       return await patientApiClient.registerPatient(formData)
     }
-    register()
-      .then((e) => {
-        message.success("登记成功")
-        refresh()
-        handleCancel(e)
-      })
-      .catch((err) => {
-        console.log(err)
-        message.error("登记失败")
-      })
+
+    const change = async () => {
+      // @ts-ignore
+      return await patientApiClient.changePatient(formData)
+    }
+    if (hasHis) {
+      change()
+        .then((e) => {
+          message.success("修改成功")
+          refresh()
+          handleCancel(e)
+        })
+        .catch((err) => {
+          console.log(err)
+          message.error("修改失败")
+        })
+    } else {
+      register()
+        .then((e) => {
+          message.success("登记成功")
+          refresh()
+          handleCancel(e)
+        })
+        .catch((err) => {
+          console.log(err)
+          message.error("登记失败")
+        })
+    }
   }
 
   const handleCancel = (e: React.MouseEvent<HTMLElement>) => {
     setOpen(false)
+    setHasHis(false)
     defaultPatientItem.id = uuidv4()
+    defaultPatientItem.externalId = ""
     defaultPatientItem.riskFactor = {
       id: uuidv4(),
       reportDate: null,
@@ -154,6 +205,72 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     return current && current > dayjs().endOf("day")
   }
 
+  const onSearchHis = () => {
+    if (!formData.externalId) return message.info("ID不能为空")
+    const search = async () => {
+      return await patientApiClient.getPatientHis({
+        params: { externalId: formData.externalId || "" },
+      })
+    }
+    search()
+      .then((data) => {
+        setData(data)
+      })
+      .catch((err) => {
+        console.log(err)
+      })
+  }
+  const setData = (data: PatientHisItem) => {
+    if (data.id) setHasHis(true)
+    if (data.id) formData.id = data.id
+    if (data.externalId) formData.externalId = data.externalId
+    if (data.name) formData.name = data.name
+    if (data.birthday) formData.birthday = data.birthday
+    if (data.currentSex) formData.currentSex = data.currentSex
+    if (data.currentHeight) formData.currentHeight = data.currentHeight
+    if (data.currentWeight) formData.currentWeight = data.currentWeight
+    if (data.inspectTime) formData.inspectTime = data.inspectTime
+    if (data.race) formData.race = data.race
+    if (data.contactPhoneNumber)
+      formData.contactPhoneNumber = data.contactPhoneNumber
+    if (data.address) formData.address = data.address
+    if (data.riskFactor) formData.riskFactor = data.riskFactor
+    setFormData({ ...formData })
+    match(data.riskFactor?.lumbarSpineFracture)
+      .with(true, () => {
+        setIndeterminate(true)
+      })
+      .otherwise(() => {})
+    match(data.riskFactor?.hipJointFracture)
+      .with(true, () => {
+        setIndeterminate(true)
+      })
+      .otherwise(() => {})
+    match(data.riskFactor?.forearmFracture)
+      .with(true, () => {
+        setIndeterminate(true)
+      })
+      .otherwise(() => {})
+    match([
+      data.riskFactor?.lumbarSpineFracture,
+      data.riskFactor?.hipJointFracture,
+      data.riskFactor?.forearmFracture,
+    ])
+      .with([true, true, true], () => {
+        checkedList.push("lumbarSpineFracture")
+        checkedList.push("hipJointFracture")
+        checkedList.push("forearmFracture")
+        setCheckedList([...checkedList])
+        setCheckAll(true)
+        setIndeterminate(false)
+      })
+      .with([false, false, false], () => {
+        setIndeterminate(false)
+      })
+      .otherwise(() => {
+        setCheckAll(false)
+      })
+  }
   useEffect(() => {
     return () => {
       message.destroy()
@@ -199,13 +316,32 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         onCancel={handleCancel}
         maskClosable={false}
       >
+        {/* 测试his */}
+        {/* <Button
+          onClick={async () => {
+            await patientApiClient.testPatientHis(undefined)
+          }}
+        >
+          test
+        </Button> */}
         <div className={"patient-registration"}>
           <div className={csn("list flex a-center wrap")}>
             <div className={csn("item line flex")}>
-              <div className={"title"}>PID</div>
+              <div className={"title"}>ID</div>
               <div className={"detail"}>
-                <Input disabled className={"input"} value={formData?.id} />
+                <Input
+                  placeholder="请输入ID"
+                  className={"input"}
+                  value={formData?.externalId || ""}
+                  onChange={(e) => {
+                    formData.externalId = e.target.value
+                    setFormData({ ...formData })
+                  }}
+                />
               </div>
+              <Button className="btn" type="primary" onClick={onSearchHis}>
+                查找
+              </Button>
             </div>
             <div className={csn("item flex")}>
               <div className={csn("title flex a-center")}>
@@ -346,8 +482,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                   onChange={onCheckAllChange}
                   checked={checkAll}
                 >
-                  {" "}
-                  是否发生脆性骨折{" "}
+                  是否发生脆性骨折
                 </Checkbox>
                 <div className={csn("group flex a-center")}>
                   <div className={"title"}>脆性骨折发生部位</div>

@@ -58,6 +58,12 @@
         }
         &.line {
           width: 100%;
+          .detail {
+            width: 24rem;
+          }
+          .btn {
+            margin-left: 0.8rem;
+          }
           .input {
             width: 100%;
           }
@@ -66,9 +72,6 @@
             margin-left: 1rem;
             margin-right: 0;
             color: rgba(0, 0, 0, 0.26);
-          }
-          .detail {
-            width: 100%;
           }
         }
       }
