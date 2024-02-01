@@ -1,14 +1,18 @@
-﻿using BMD.Dicom;
+﻿using BMD.Analysis.Controllers;
+using BMD.Dicom;
+using DataModel;
 using FellowOakDicom;
+using MessagePack;
 using Microsoft.AspNetCore.Mvc;
 using SixLabors.ImageSharp.Formats;
 using SixLabors.ImageSharp.Formats.Jpeg;
+using System.Linq.Dynamic.Core.Tokenizer;
 
 namespace BMD.Controllers.Dicom;
 
 [ApiController]
 [Route("api/[controller]")]
-public class DicomController(IDicomService dicomService) : ControllerBase
+public class DicomController(BmdDb db, IDicomService dicomService) : ControllerBase
 {
     [HttpGet("study/{id}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(byte[]))]
@@ -65,18 +69,16 @@ public class DicomController(IDicomService dicomService) : ControllerBase
         return File(stream, "application/octet-stream", $"scan-low_dicom_{id}.zip");
     }
 
-    [HttpPost("report/pacs/upload/{report_id}")]
+    [HttpPost("report/pacs/upload/{protocolId}")]
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(void))]
-    public async Task<IActionResult> UploadReportToPacs(CancellationToken cancel)
+    public async Task<IActionResult> UploadReportToPacs([FromRoute] Guid protocolId, CancellationToken cancel)
     {
-        var body = Request.Body;
-/*        using var memo = new MemoryStream();
-        body.CopyTo(memo);*/
+        var images = await MessagePackSerializer.DeserializeAsync<byte[][]>(Request.Body,
+            MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: cancel);
 
-        var img = await SixLabors.ImageSharp.Image.LoadAsync(Request.Body, cancel);
-        
-        using var jpegImageStream = new MemoryStream();
-        await img.SaveAsync(jpegImageStream, new JpegEncoder(), cancel);
+        var dicom = await ImageToDicomTool.ImageToDicom(images, protocolId, db, cancel);
+
+        await dicomService.UploadDicom(dicom, cancel);
 
         return Ok();
     }

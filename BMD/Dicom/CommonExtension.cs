@@ -79,7 +79,7 @@ namespace BMD.Dicom
             this DicomDataset dataset,
             ProtocolSchema.Protocol protocol,
             ScanSchema.Scan scan,
-            int scanIndex,
+            int seriesNumber,
             ProcessSchema.Process scanProcess,
             UserSchema.Worker @operator
         )
@@ -94,14 +94,44 @@ namespace BMD.Dicom
                     .AddOrUpdate(DicomTag.ProtocolName, protocol.Name)
                     // .AddOrUpdate(DicomTag.PatientPosition, protocol.PatientPosition)
                     .AddOrUpdate(DicomTag.SeriesInstanceUID, scan.Id.ConvertGuidToUuidInteger())
-                    .AddOrUpdate(DicomTag.SeriesNumber, scanIndex)
+                    .AddOrUpdate(DicomTag.SeriesNumber, seriesNumber)
                     .AddOrUpdate(DicomTag.PerformedProcedureStepStartDate, scanProcess.StartTime?.FormatToDicomDate())
                     .AddOrUpdate(DicomTag.PerformedProcedureStepStartTime, scanProcess.StartTime?.FormatToDicomTime())
                     //.AddOrUpdate(DicomTag.PerformedProcedureStepID, scanProcess.Id.ConvertGuidToUuidInteger())
                     .AddOrUpdate(DicomTag.PerformedProcedureStepEndDate, scanProcess.EndTime?.FormatToDicomDate())
                     .AddOrUpdate(DicomTag.PerformedProcedureStepEndTime, scanProcess.EndTime?.FormatToDicomTime());
+            // TODO: The ExposedArea is unknown
+            //.AddOrUpdate(DicomTag.ExposedArea, [0,0]);
         }
 
+        // Series for Other Modality
+        public static DicomDataset AddOTSeriesInfo(
+            this DicomDataset dataset,
+            ProtocolSchema.Protocol protocol,
+            string seriesUID,
+            int seriesNumber,
+            DateTime startTime,
+            DateTime endTime,
+            UserSchema.Worker @operator
+        )
+        {
+            return
+                dataset
+                    .AddOrUpdate(DicomTag.SeriesDate, startTime)
+                    .AddOrUpdate(DicomTag.SeriesTime, startTime)
+                    .AddOrUpdate(DicomTag.Modality, "OT")
+                    .AddOrUpdate(DicomTag.SeriesDescription, protocol.Description)
+                    .AddOrUpdate(DicomTag.OperatorsName, @operator.Name)
+                    .AddOrUpdate(DicomTag.ProtocolName, protocol.Name)
+                    // .AddOrUpdate(DicomTag.PatientPosition, protocol.PatientPosition)
+                    .AddOrUpdate(DicomTag.SeriesInstanceUID, seriesUID)
+                    .AddOrUpdate(DicomTag.SeriesNumber, seriesNumber)
+                    .AddOrUpdate(DicomTag.PerformedProcedureStepStartDate, startTime)
+                    .AddOrUpdate(DicomTag.PerformedProcedureStepStartTime, startTime)
+                    //.AddOrUpdate(DicomTag.PerformedProcedureStepID, scanProcess.Id.ConvertGuidToUuidInteger())
+                    .AddOrUpdate(DicomTag.PerformedProcedureStepEndDate, endTime)
+                    .AddOrUpdate(DicomTag.PerformedProcedureStepEndTime, endTime);
+        }
 
         public static DicomDataset AddGeneralEquipment(
             this DicomDataset dataset,

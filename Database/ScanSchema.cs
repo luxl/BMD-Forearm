@@ -32,11 +32,21 @@ namespace DataModel
             public ITable<ScanScanMode> ScanScanModes => _dataContext.GetTable<ScanScanMode>();
             public ITable<ResultEnergyImage> ResultEnergyImages => _dataContext.GetTable<ResultEnergyImage>();
             public ITable<Type>         Types         => _dataContext.GetTable<Type>();
+            public ITable<ScanRecon> ScanRecons => _dataContext.GetTable<ScanRecon>();
 
 			public DataContext(IDataContext dataContext)
 			{
 				_dataContext = dataContext;
 			}
+		}
+		
+		[Table("scan_recon", Schema = "scan")]
+		public class ScanRecon
+		{
+			[Column("scan_id", IsPrimaryKey = true)]
+			public required Guid ScanId { get; init; }
+			[Column("recon_id")]
+			public required Guid ReconId { get; init; }
 		}
 
 		[Table("protocol_scan", Schema = "scan")]
