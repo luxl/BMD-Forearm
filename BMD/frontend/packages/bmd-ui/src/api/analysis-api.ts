@@ -60,6 +60,34 @@ const analysisFullEndpoint = makeEndpoint({
   ],
   response: z.any(),
 })
+
+const analysisFullButIgnoreMaskForRoiEndpoint = makeEndpoint({
+  method: "post",
+  alias: "analysisFullButIgnoreMaskForRoi",
+  path: "/api/analysis/:analysisId/patient/:patientId/study/:studyId/scan/:scanId/:scanType/full/ignore-mask-for-roi",
+  requestFormat: "binary",
+  parameters: [
+    {
+      name: "full-ays-req",
+      type: "Body",
+      schema: z
+        .object({
+          ImageRoi: ImageRoiSchema.nullable(),
+          ImageMask: ImageMaskSchema.nullable(),
+          IgnoredSpines: IgnoredSpinesSchema,
+        })
+        .transform((v) =>
+          encode({
+            ImageRoi: RoiToMessagePackUnion(v.ImageRoi),
+            ImageMask: v.ImageMask,
+            IgnoredSpines: v.IgnoredSpines,
+          }),
+        ),
+    },
+  ],
+  response: z.any(),
+})
+
 const setAnalysisRoiEndpoint = makeEndpoint({
   method: "post",
   alias: "calcImageRoiAndMask",
@@ -215,6 +243,7 @@ const calcTenYearFractureRiskEndpoint = makeEndpoint({
 const analysisApi = makeApi([
   getStatusEndpoint,
   analysisFullEndpoint,
+  analysisFullButIgnoreMaskForRoiEndpoint,
   setAnalysisRoiEndpoint,
   setAnalysisParamEndpoint,
   saveAnalysisResultEndpoint,
