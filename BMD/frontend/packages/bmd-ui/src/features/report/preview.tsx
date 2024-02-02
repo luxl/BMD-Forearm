@@ -35,7 +35,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
   const [open, setOpen] = useState(false)
   const operator = useAtomValue(OperatorAtom)
   const SettingOther = useAtomValue(SettingOtherAtom)
-  const [imgs, setImgs] = useState<string[]>([])
+  // const [imgs, setImgs] = useState<string[]>([])
 
   const handlePrint = useReactToPrint({
     onBeforePrint: () => {
@@ -106,14 +106,14 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
         y: position,
         useCORS: true,
       }).then((x) => {
-        imgs.push(x.toDataURL("image/png"))
+        // imgs.push(x.toDataURL("image/png"))
         x.toBlob(async (blob) => {
           if (blob) {
             let data = new Uint8Array(await blob.arrayBuffer())
             list.push(data)
             if (count === 0 && list.length === length) {
               s(list)
-              setImgs([...imgs])
+              // setImgs([...imgs])
             }
           }
         })
@@ -136,7 +136,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
             .then(() => {
               message.destroy("update-pacs")
               message.success("上传成功")
-              setImgs([])
+              // setImgs([])
             })
             .catch((err) => {
               message.destroy("update-pacs")
@@ -170,7 +170,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
 
   return (
     <>
-      <div
+      {/* <div
         style={{
           position: "absolute",
           left: 0,
@@ -184,7 +184,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
         {imgs.map((s, k) => {
           return <img style={{ border: "1px solid red" }} key={k} src={s} />
         })}
-      </div>
+      </div> */}
       <div className={style.previewComponent}>
         <div className={style.pageBox}>
           <div className={style.page} style={{ zoom: zoom }}>

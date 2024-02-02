@@ -863,7 +863,7 @@ const FullReport: FC<{
               </div>
             </div>
             <div className={csn(style.tableBox)}>
-              <div className={style.title}>正常脊柱：L1~L4（骨密度）</div>
+              <div className={style.title}>全身成分分析（骨密度）</div>
               <TableCom
                 currentScanId={projectItem.id || ""}
                 type={projectItem.type || ""}

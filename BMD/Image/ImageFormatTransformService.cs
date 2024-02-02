@@ -21,7 +21,7 @@ namespace BMD.Image
                 {
                     var currVal = rawData[i * width + j];
 
-                    var val = (byte)((currVal - lowerWindow) * 255 / (upperWindow - lowerWindow));
+                    var val = (byte)((currVal - lowerWindow) * 255.0f / (upperWindow - lowerWindow));
 
                     builder.SetPixel(val, val, val, j, i);
                 }
