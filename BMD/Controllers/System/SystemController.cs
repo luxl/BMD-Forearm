@@ -1,6 +1,7 @@
 ﻿using BMD.Activation;
 using BMD.Controllers.System;
 using BMD.Controllers.Tool;
+using BMD.Dicom;
 using Database.Tools;
 using DataModel;
 using DataModel.Types.Scan;
@@ -18,7 +19,7 @@ namespace BMD.Controllers.User.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 public class SystemController(
-    ActivationService activationService, BmdDb db) : ControllerBase
+    ActivationService activationService, BmdDb db, IDicomService dicomService) : ControllerBase
 {
     [HttpGet("test-a")]
     [ActivationAuthorization(AdvanceFunctionality.A)]
@@ -34,16 +35,11 @@ public class SystemController(
         return Ok();
     }
 
-    public record ConnectionChecker
-    {
-        public required string Host { set; get; }
-    }
-
     [HttpPost("check/pacs/connection")]
     [ActivationAuthorization]
-    public IActionResult CheckPacsConnection([FromBody] ConnectionChecker connectionChecker)
+    public async Task<IActionResult> CheckPacsConnection([FromBody] DicomService.PacsConfig connectionChecker, CancellationToken cancel)
     {
-        return Ok(true);
+        return Ok(await dicomService.CheckPacsConnection(connectionChecker, cancel));
     }
 
     [HttpGet("activation/status")]
