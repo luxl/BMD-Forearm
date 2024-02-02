@@ -90,7 +90,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
     }
   }
 
-  const createImg = (s: (v: any) => void) => {
+  const createImg = (s: (v: any) => void, j: (v: any) => void) => {
     if (!printRef.current) return
     let allHeight = printRef.current.scrollHeight
     let contentWidth = printRef.current.scrollWidth
@@ -105,26 +105,31 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
         height: pageHeight,
         y: position,
         useCORS: true,
-      }).then((x) => {
-        // imgs.push(x.toDataURL("image/png"))
-        x.toBlob(async (blob) => {
-          if (blob) {
-            let data = new Uint8Array(await blob.arrayBuffer())
-            list.push(data)
-            if (count === 0 && list.length === length) {
-              s(list)
-              // setImgs([...imgs])
-            }
-          }
-        })
       })
+        .then((x) => {
+          // imgs.push(x.toDataURL("image/png"))
+          x.toBlob(async (blob) => {
+            if (blob) {
+              let data = new Uint8Array(await blob.arrayBuffer())
+              list.push(data)
+              if (count === 0 && list.length === length) {
+                s(list)
+                // setImgs([...imgs])
+              }
+            }
+          })
+        })
+        .catch((err) => j(err))
       count -= 1
       position += pageHeight
     }
   }
+
+  const uploadTest = () => {}
+
   const updatePacs = () => {
     message.loading({ key: "update-pacs", content: "正在上传中", duration: 0 })
-    new Promise((s, j) => createImg(s))
+    new Promise((s, j) => createImg(s, j))
       .then((data) => {
         if (data) {
           const upload = async () => {
@@ -139,23 +144,29 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
               // setImgs([])
             })
             .catch((err) => {
-              message.destroy("update-pacs")
-              message.error("上传失败")
+              uploadFailedMsg()
               console.log(err)
             })
         } else {
-          message.info("上传失败，请重试")
+          uploadFailedMsg()
         }
       })
-      .catch((err) => console.log(err))
+      .catch((err) => {
+        uploadFailedMsg()
+        console.log(err)
+      })
+  }
+  const uploadFailedMsg = () => {
+    message.destroy("update-pacs")
+    message.info("上传失败，请重试")
   }
 
   const isUpdatePacs = useMemo(() => {
     return match([
-      SettingOther.dicomSettings?.host !== null,
-      SettingOther.dicomSettings?.port !== null,
-      SettingOther.dicomSettings?.serverAETitle !== null,
-      SettingOther.dicomSettings?.serverName !== null,
+      SettingOther.dicomSettings?.host !== (null || ""),
+      SettingOther.dicomSettings?.port !== (null || 0),
+      SettingOther.dicomSettings?.serverAETitle !== (null || ""),
+      SettingOther.dicomSettings?.serverName !== (null || ""),
     ])
       .with([true, true, true, true], () => false)
       .otherwise(() => true)
