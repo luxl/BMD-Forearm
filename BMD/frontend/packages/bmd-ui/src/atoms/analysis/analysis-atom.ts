@@ -29,7 +29,7 @@ export const CurrentProtocolDetailAtom = atomWithReset<ProtocolItem | null>(
   null,
 )
 
-export const CurrentAnalysisScanIdAtom = atomWithReset("")
+export const CurrentAnalysisScanIdAtom = atomWithReset<string>("")
 export const CurrentAnalysisScanTypeAtom = atomWithReset<ProtocolType | "">("")
 // 勾画roi的时候显示历史影像和成分分布
 export const IsDrawRoiAtom = atomWithReset(false)
