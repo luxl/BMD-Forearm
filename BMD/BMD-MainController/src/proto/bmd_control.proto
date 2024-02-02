@@ -70,7 +70,7 @@ service DeviceId{
 }
 
 message DevId{
-    string id = 1;
+    bytes id = 1;
 }
 
 message DevEvent{
