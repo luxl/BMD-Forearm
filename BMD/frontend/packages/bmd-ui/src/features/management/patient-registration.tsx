@@ -86,11 +86,16 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
   useEffect(() => {
     const connect = new HubConnectionBuilder().withUrl("/events").build()
     setConnection(connect)
+    connect.on("patient.his", async (data: PatientHisItem) => {
+      setData(data)
+    })
   }, [])
 
   useEffect(() => {
     if (!connection) return
+    if (!open) return
     if (open) {
+      // ? run mult times
       connection
         .start()
         .then(() => {
@@ -99,10 +104,10 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         .catch((error) => {
           console.log("Error connecting to SignalR hub:", error)
         })
-      connection.on("patient.his", async (data: PatientHisItem) => {
-        setData(data)
-      })
     } else {
+      connection.stop()
+    }
+    return () => {
       connection.stop()
     }
   }, [open, connection])
@@ -372,7 +377,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                   disabledDate={disabledDate}
                   value={
                     formData.birthday
-                      ? dayjs(formData.birthday?.toFormat("yyyy-LL-dd"))
+                      ? dayjs(formData.birthday.toString())
                       : null
                   }
                   onChange={(e) => {

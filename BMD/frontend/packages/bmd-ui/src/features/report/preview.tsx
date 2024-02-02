@@ -131,7 +131,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
       next: (v) => {
         list.push(v)
         if (list.length === count) {
-          // console.log("report", list)
+          // console.log("report-page-unit8Array", list)
           const upload = async () => {
             return await systemApiClient.uploadPacs(encode(list), {
               params: { protocol_id: protocolId },
