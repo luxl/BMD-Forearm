@@ -211,12 +211,12 @@ export const PrintHasTZ: FC<{
                                 {s?.BMD ? Math.round(s.BMD * 1000) / 1000 : "-"}
                               </div>
                               <div className={notTz ? style.td : "hidden"}>
-                                {s.Tvalue
+                                {s.Tvalue && !isNaN(s.Tvalue)
                                   ? Math.round(s.Tvalue * 1000) / 1000
                                   : "-"}
                               </div>
                               <div className={notTz ? style.td : "hidden"}>
-                                {s.Zvalue
+                                {s.Zvalue && !isNaN(s.Zvalue)
                                   ? Math.round(s.Zvalue * 1000) / 1000
                                   : "-"}
                               </div>

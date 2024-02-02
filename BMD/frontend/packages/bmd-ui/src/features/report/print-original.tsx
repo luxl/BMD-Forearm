@@ -245,10 +245,14 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
                   {v.Area ? Math.round(v.Area * 1000) / 1000 : "-"}
                 </div>
                 <div className={!isShowBmc ? style.td : "hidden"}>
-                  {v.Tvalue ? Math.round(v.Tvalue * 1000) / 1000 : "-"}
+                  {v.Tvalue && !isNaN(v.Tvalue)
+                    ? Math.round(v.Tvalue * 1000) / 1000
+                    : "-"}
                 </div>
                 <div className={!isShowBmc ? style.td : "hidden"}>
-                  {v.Zvalue ? Math.round(v.Zvalue * 1000) / 1000 : "-"}
+                  {v.Zvalue && !isNaN(v.Zvalue)
+                    ? Math.round(v.Zvalue * 1000) / 1000
+                    : "-"}
                 </div>
               </div>
             )
@@ -565,7 +569,7 @@ export const PrintInfo: FC<{}> = () => {
               template?.patient_detail?.id ? "" : "hidden",
             )}
           >
-            ID：{currenPatientStudyInfo?.id}
+            ID：{currenPatientStudyInfo?.externalId}
           </div>
           <div
             className={csn(
