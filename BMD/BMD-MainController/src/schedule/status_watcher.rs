@@ -98,6 +98,7 @@ impl StatusWatcher {
         // listen machine and scan state
         let machine_clone = self.machine_state.clone();
         let scan_clone = self.scan_state.clone();
+        let check_state_tx_clone = self.self_check_state_tx.clone();
         tokio::spawn(async move {
             tokio::join!(
                 async move { while self.status_rx.recv().await.is_ok() {} },
@@ -118,12 +119,14 @@ impl StatusWatcher {
 
         // get state and send every 100ms
         loop {
+            let mut state_ok = true;
             let arm_state = self.upper_cmd_tx.get_motor_state(Direction::X).await;
             match arm_state {
                 Ok(s) => {
                     *self.arm_state.lock().await = Some(s.into());
                 }
                 Err(e) => {
+                    state_ok = false;
                     log::warn!("get x motor state failed: {}", e);
                     *self.arm_state.lock().await = None;
                 }
@@ -135,6 +138,7 @@ impl StatusWatcher {
                     *self.table_state.lock().await = Some(s.into());
                 }
                 Err(e) => {
+                    state_ok = false;
                     log::warn!("get y motor state failed: {}", e);
                     *self.table_state.lock().await = None;
                 }
@@ -146,6 +150,7 @@ impl StatusWatcher {
                     *self.tube_state.lock().await = Some(s.into());
                 }
                 Err(e) => {
+                    state_ok = false;
                     log::warn!("get tube state failed: {}", e);
                     *self.tube_state.lock().await = None;
                 }
@@ -157,9 +162,13 @@ impl StatusWatcher {
                     *self.detector_state.lock().await = Some(s.into());
                 }
                 Err(e) => {
+                    state_ok = false;
                     log::warn!("get detector state failed: {}", e);
                     *self.detector_state.lock().await = None;
                 }
+            }
+            if state_ok {
+                check_state_tx_clone.send(MachineState::Normal).unwrap();
             }
 
             self.status_tx
@@ -173,7 +182,7 @@ impl StatusWatcher {
                 })
                 .unwrap();
 
-            time::sleep(Duration::from_millis(100)).await;
+            time::sleep(Duration::from_millis(160)).await;
         }
     }
 }

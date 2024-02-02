@@ -265,9 +265,13 @@ export const PatientChange: FC<{
                 type === "add-inspect" ? "add" : "line",
               )}
             >
-              <div className={"title"}>PID</div>
+              <div className={"title"}>ID</div>
               <div className={"detail"}>
-                <Input disabled className={"input"} value={formData.id} />
+                <Input
+                  disabled
+                  className={"input"}
+                  value={formData.externalId || ""}
+                />
               </div>
             </div>
             {type === "add-inspect" ? (

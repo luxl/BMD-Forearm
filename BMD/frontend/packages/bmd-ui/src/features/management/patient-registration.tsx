@@ -86,11 +86,16 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
   useEffect(() => {
     const connect = new HubConnectionBuilder().withUrl("/events").build()
     setConnection(connect)
+    connect.on("patient.his", async (data: PatientHisItem) => {
+      setData(data)
+    })
   }, [])
 
   useEffect(() => {
     if (!connection) return
+    if (!open) return
     if (open) {
+      // ? run mult times
       connection
         .start()
         .then(() => {
@@ -99,10 +104,10 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         .catch((error) => {
           console.log("Error connecting to SignalR hub:", error)
         })
-      connection.on("patient.his", async (data: PatientHisItem) => {
-        setData(data)
-      })
     } else {
+      connection.stop()
+    }
+    return () => {
       connection.stop()
     }
   }, [open, connection])
@@ -226,11 +231,11 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     if (data.externalId) formData.externalId = data.externalId
     if (data.name) formData.name = data.name
     if (data.birthday) formData.birthday = data.birthday
-    if (data.currentSex) formData.currentSex = data.currentSex
+    if (data.currentSex) formData.currentSex = data.currentSex || "Male"
     if (data.currentHeight) formData.currentHeight = data.currentHeight
     if (data.currentWeight) formData.currentWeight = data.currentWeight
     if (data.inspectTime) formData.inspectTime = data.inspectTime
-    if (data.race) formData.race = data.race
+    if (data.race) formData.race = data.race || "Yellow"
     if (data.contactPhoneNumber)
       formData.contactPhoneNumber = data.contactPhoneNumber
     if (data.address) formData.address = data.address
@@ -372,7 +377,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                   disabledDate={disabledDate}
                   value={
                     formData.birthday
-                      ? dayjs(formData.birthday?.toFormat("yyyy-LL-dd"))
+                      ? dayjs(formData.birthday.toString())
                       : null
                   }
                   onChange={(e) => {

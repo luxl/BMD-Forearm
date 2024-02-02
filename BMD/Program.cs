@@ -5,8 +5,10 @@ using BMD.Cache;
 using BMD.Controllers.User;
 using BMD.DeviceControl;
 using BMD.Dicom;
+using BMD.His;
 using BMD.Image;
 using BMD.Initial;
+using BMD.QualityAssurance;
 using BMD.Recon;
 using BMD.Scan;
 using BMD.SignalRHub;
@@ -26,6 +28,10 @@ using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.OpenApi.Models;
 using Serilog;
+using Serilog.Events;
+using Serilog.Filters;
+using Serilog.Formatting.Json;
+using Storage;
 using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
@@ -289,7 +295,12 @@ builder
 builder.Services.AddSingleton<ImageCacheService>();
 builder.Services.AddForearmService();
 builder.Services.AddSingleton<IAuthorizationHandler, EnsureUserNotNullHandler>();
-
+builder.Services.AddScoped<LocalStorage.LocalStorage>(p => new LocalStorage.LocalStorage(new IStorage.StorageManagerEnvironment(
+    dB: p.CreateScope().ServiceProvider.GetRequiredService<BmdDb>(),
+    storageDirectory: new DirectoryInfo(p.GetRequiredService<IConfiguration>()
+            .GetSection("Storage")
+            .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null"))
+    )));
 
 var app = builder.Build();
 app.UseSerilogRequestLogging();
@@ -357,7 +368,7 @@ app.Services.GetService<AnalysisStatePusher>();
 app.Services.GetService<IQaStatePusher>();
 app.InitForearmService();
 app.Services.InitActivationService();
-
+await app.Services.InitHisServiceAsync();
 app.MapControllers().RequireAuthorization(p => p.AddRequirements(new EnsureUserNotNullRequierement()));
 
 var apiRoute =

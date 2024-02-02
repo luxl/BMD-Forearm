@@ -48,7 +48,7 @@
         <PackageReference Include="Polly" Version="8.2.1" />
         <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
         <PackageReference Include="SixLabors.ImageSharp" Version="3.1.2" />
-		
+
         <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
         <PackageReference Include="Swashbuckle.AspNetCore.Annotations" Version="6.5.0" />
         <PackageReference Include="System.Drawing.Common" Version="8.0.1" />
@@ -62,11 +62,11 @@
         <PackageReference Include="System.Reactive" Version="6.0.0" />
         <PackageReference Include="System.Reactive.Linq" Version="6.0.0" />
     </ItemGroup>
-    
+
     <ItemGroup>
         <Protobuf Include="BMD-MainController\src\proto\bmd_control.proto" GrpcServices="Client" />
     </ItemGroup>
-    
+
     <ItemGroup>
         <Content Remove="Forearm\ImageCapture\**" />
         <Content Remove="frontend\**" />
@@ -143,6 +143,14 @@
         <DependentUpon>Resources.resx</DependentUpon>
       </Compile>
     </ItemGroup>
+      <Reference Include="HIS">
+        <HintPath>His\lib\HIS.dll</HintPath>
+      </Reference>
+      <Reference Include="HIS.Abstract">
+        <HintPath>His\lib\HIS.Abstract.dll</HintPath>
+      </Reference>
+    </ItemGroup>
+
 
     <ItemGroup>
       <EmbeddedResource Update="Properties\Resources.resx">

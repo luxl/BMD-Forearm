@@ -1,33 +1,19 @@
 ﻿using BMD.Image;
 using DataModel;
 using FellowOakDicom;
+using FellowOakDicom.Network;
+using FellowOakDicom.Network.Client;
 using LinqToDB;
 using Storage;
 using System.IO.Compression;
 
 namespace BMD.Dicom
 {
-    public class DicomService : IDicomService
+    public class DicomService(BmdDb db, LocalStorage.LocalStorage storage, ILogger<DicomService> logger) : IDicomService
     {
-        private readonly BmdDb db;
-        private readonly LocalStorage.LocalStorage storage;
-        public DicomService(BmdDb db, IConfiguration config)
-        {
-            this.db = db;
-            var storePath = config
-                .GetSection("Storage")
-                .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
-            var storeDir = new DirectoryInfo(storePath);
-
-            storage = new LocalStorage.LocalStorage(
-                new(
-                    dB: db,
-                    storageDirectory: storeDir
-                ));
-        }
-
         public async Task ExportDicomByStudy(Guid studyId, Stream stream, CancellationToken cancel)
         {
+            logger.LogInformation($"ExportDicomByStudy : studyId {studyId}");
             var protocols = await (
                 from studyProtocol in db.Protocol.StudyProtocols
                 where studyProtocol.StudyId == studyId
@@ -42,6 +28,8 @@ namespace BMD.Dicom
             }
 
             await ZipDicomFilesToStream(stream, dicoms);
+
+            logger.LogInformation($"ExportDicomByStudy done");
         }
         public async Task ExportDicomByProtocol(Guid protocolId, Stream outStream, CancellationToken cancel)
         {
@@ -51,6 +39,8 @@ namespace BMD.Dicom
 
         private async Task<IEnumerable<SingleDicomFileInfo>> ExportDicomByProtocol(Guid protocolId, string dirName, CancellationToken cancel)
         {
+            logger.LogInformation($"ExportDicomByProtocol : protocolId {protocolId}");
+
             var target = await (
                 from protocol in db.Protocol.Protocols
                 where protocol.Id == protocolId
@@ -65,6 +55,7 @@ namespace BMD.Dicom
             {
                 dicoms = dicoms.Concat(await ExportFullDicomsByScan(t.ScanId, Path.Combine(dirName, $"protocol-{t.Name}-{protocolId}"), cancel)).ToList();
             }
+            logger.LogInformation($"ExportDicomByProtocol : done");
             return dicoms;
         }
 
@@ -81,8 +72,10 @@ namespace BMD.Dicom
             public required DicomFile FileContent { get; set; }
         }
 
-        private static async Task ZipDicomFilesToStream(Stream outStream, IEnumerable<SingleDicomFileInfo> files)
+        private async Task ZipDicomFilesToStream(Stream outStream, IEnumerable<SingleDicomFileInfo> files)
         {
+            logger.LogInformation($"ZipDicomFilesToStream start");
+
             using var archive = new ZipArchive(outStream, ZipArchiveMode.Create, true);
             foreach (var item in files)
             {
@@ -92,6 +85,7 @@ namespace BMD.Dicom
                 await using var entryStream = file.Open();
                 await item.FileContent.SaveAsync(entryStream);
             }
+            logger.LogInformation($"ZipDicomFilesToStream done");
         }
 
         public async Task ExportFullDicomsByScan(Guid scanId, Stream outStream, CancellationToken cancel)
@@ -101,16 +95,21 @@ namespace BMD.Dicom
 
         private async Task<SingleDicomFileInfo[]> ExportFullDicomsByScan(Guid scanId, string dirName, CancellationToken cancel)
         {
+            logger.LogInformation($"ExportFullDicomsByScan scanId {scanId}");
+
             var highDicom = await ExportDicomByScan(scanId, true, dirName, cancel);
             var lowDicom = await ExportDicomByScan(scanId, false, dirName, cancel);
 
+            logger.LogInformation($"ExportFullDicomsByScan done");
             return [highDicom, lowDicom];
         }
 
         public async Task ExportDicomByScan(Guid scanId, Stream outStream, bool isHigh, CancellationToken cancel)
         {
-            var dicom = await ExportDicomByScan(scanId, isHigh, "", cancel);
+            logger.LogInformation($"ExportDicomByScan scanId {scanId} {(isHigh ? "high" : "low")}");
 
+            var dicom = await ExportDicomByScan(scanId, isHigh, "", cancel);
+            logger.LogInformation($"ExportDicomByScan done");
             await ZipDicomFilesToStream(outStream, new SingleDicomFileInfo[] { dicom });
         }
 
@@ -171,5 +170,75 @@ namespace BMD.Dicom
                 FileContent = file
             };
         }
+
+        public record PacsConfig
+        {
+            public required string ServerAETitle { get; set; } = null!;
+            public required string ServerName { get; set; } = null!;
+            public required ushort Port { get; set; }
+            public required string Host { get; set; } = null!; 
+            public required string? ClientAETitle { get; set; }
+            public required string? ClientName { get; set; }
+        }
+
+        public async Task<PacsConfig> GetPacsConfig(CancellationToken cancel)
+        {
+            var dicomSettings = await db.System.DicomSettings.SingleAsync(cancel);
+
+            if (dicomSettings.ServerAETitle == null
+                || dicomSettings.ServerName == null
+                || dicomSettings.Port == null
+                || dicomSettings.Host == null
+                || dicomSettings.ClientAETitle == null
+                || dicomSettings.ClientName == null)
+            {
+                var msg = "Pacs server config is empty";
+                logger.LogError(msg);
+                throw new Exception(msg);
+            }
+            return new PacsConfig
+            {
+                ServerAETitle = dicomSettings.ServerAETitle,
+                ServerName = dicomSettings.ServerName,
+                Port = dicomSettings.Port.Value,
+                Host = dicomSettings.Host,
+                ClientAETitle = dicomSettings.ClientAETitle,
+                ClientName = dicomSettings.ClientName,
+            };
+        }
+
+        public async Task UploadDicom(DicomFile dicomFile, CancellationToken cancel)
+        {
+            var pacsconfig = await GetPacsConfig(cancel);
+            logger.LogInformation($"Begin upload to PACS[ip: {pacsconfig.Host}, port: {pacsconfig.Port}, AETitle: {pacsconfig.ServerAETitle}]");
+            var client = DicomClientFactory.Create(pacsconfig.Host, pacsconfig.Port, false, pacsconfig.ClientAETitle ?? "Innray BMD", pacsconfig.ServerAETitle);
+            client.NegotiateAsyncOps();
+
+            await client.AddRequestAsync(new DicomCStoreRequest(dicomFile));
+
+            await client.SendAsync(cancel);
+            logger.LogInformation("Upload to PACS complete!");
+        }
+
+        public async Task<bool> CheckPacsConnection(PacsConfig pacsconfig, CancellationToken cancel)
+        {
+            try
+            {
+                logger.LogInformation($"Begin echo to PACS[ip: {pacsconfig.Host}, port: {pacsconfig.Port}, AETitle: {pacsconfig.ServerAETitle}]");
+                var client = DicomClientFactory.Create(pacsconfig.Host, pacsconfig.Port, false, pacsconfig.ClientAETitle ?? "Innray BMD", pacsconfig.ServerAETitle);
+                client.NegotiateAsyncOps();
+                await client.AddRequestAsync(new DicomCEchoRequest());
+                await client.SendAsync();
+                logger.LogInformation($"Ok echo to PACS[ip: {pacsconfig.Host}, port: {pacsconfig.Port}, AETitle: {pacsconfig.ServerAETitle}]");
+                return true;
+            }
+            catch
+            {
+                logger.LogInformation($"Fail echo to PACS[ip: {pacsconfig.Host}, port: {pacsconfig.Port}, AETitle: {pacsconfig.ServerAETitle}]");
+                return false;
+            }
+
+        }
+
     }
 }

@@ -266,10 +266,14 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
                   {v.Area ? Math.round(v.Area * 1000) / 1000 : "-"}
                 </div>
                 <div className={!isShowBmc ? style.td : "hidden"}>
-                  {v.Tvalue ? Math.round(v.Tvalue * 1000) / 1000 : "-"}
+                  {v.Tvalue && !isNaN(v.Tvalue)
+                    ? Math.round(v.Tvalue * 1000) / 1000
+                    : "-"}
                 </div>
                 <div className={!isShowBmc ? style.td : "hidden"}>
-                  {v.Zvalue ? Math.round(v.Zvalue * 1000) / 1000 : "-"}
+                  {v.Zvalue && !isNaN(v.Zvalue)
+                    ? Math.round(v.Zvalue * 1000) / 1000
+                    : "-"}
                 </div>
               </div>
             )
@@ -378,10 +382,14 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
                   {v.BMD ? Math.round(v.BMD * 1000) / 1000 : "-"}
                 </div>
                 <div className={style.td}>
-                  {v.Tvalue ? Math.round(v.Tvalue * 1000) / 1000 : "-"}
+                  {v.Tvalue && !isNaN(v.Tvalue)
+                    ? Math.round(v.Tvalue * 1000) / 1000
+                    : "-"}
                 </div>
                 <div className={style.td}>
-                  {v.Zvalue ? Math.round(v.Zvalue * 1000) / 1000 : "-"}
+                  {v.Zvalue && !isNaN(v.Zvalue)
+                    ? Math.round(v.Zvalue * 1000) / 1000
+                    : "-"}
                 </div>
                 {v.ISCD !== 0 ? (
                   <div className={style.td}>
@@ -596,7 +604,7 @@ export const PrintInfo: FC<{ name?: string }> = ({ name }) => {
               template?.patient_detail?.id ? "" : "hidden",
             )}
           >
-            ID：{currenPatientStudyInfo?.id}
+            ID：{currenPatientStudyInfo?.externalId}
           </div>
           <div
             className={csn(
@@ -866,7 +874,7 @@ const FullReport: FC<{
               </div>
             </div>
             <div className={csn(style.tableBox)}>
-              <div className={style.title}>正常脊柱：L1~L4（骨密度）</div>
+              <div className={style.title}>全身成分分析（骨密度）</div>
               <TableCom
                 currentScanId={projectItem.id || ""}
                 type={projectItem.type || ""}

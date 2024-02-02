@@ -15,6 +15,11 @@ public record LeftFemurFullReq : FullAnalysisRequest
     public LeftFemurFullReq(FullAnalysisRequest parent) : base(parent) { }
 }
 
+// public record LeftFemurFullReqIgnoreMaskForRoi : FullAnalysisButIgnoreMaskForRoiRequest
+// {
+//     public LeftFemurFullReqIgnoreMaskForRoi(FullAnalysisButIgnoreMaskForRoiRequest parent) : base(parent) { }
+// }
+
 public record LeftFemurBoneDensity
 {
     public BoneDensityValue Neck { get; init; }
