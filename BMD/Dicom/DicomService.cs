@@ -1,14 +1,11 @@
 ﻿using BMD.Image;
 using DataModel;
 using FellowOakDicom;
-using FellowOakDicom.Network.Client;
 using FellowOakDicom.Network;
+using FellowOakDicom.Network.Client;
 using LinqToDB;
 using Storage;
 using System.IO.Compression;
-using System.Threading;
-using static DataModel.StudySchema;
-using static DataModel.ProtocolSchema;
 
 namespace BMD.Dicom
 {
@@ -173,7 +170,7 @@ namespace BMD.Dicom
                 FileContent = file
             };
         }
-        
+
         public record PacsConfig
         {
             public required string ServerAETitle { get; set; } = null!; // text
@@ -184,13 +181,13 @@ namespace BMD.Dicom
             public required string ClientName { get; set; } = null!; // text
         }
 
-        public async Task<PacsConfig> GetPacsConfig(CancellationToken cancel) 
+        public async Task<PacsConfig> GetPacsConfig(CancellationToken cancel)
         {
             var dicomSettings = await db.System.DicomSettings.SingleAsync(cancel);
 
-            if (dicomSettings.ServerAETitle == null 
-                || dicomSettings.ServerName == null 
-                || dicomSettings.Port == null 
+            if (dicomSettings.ServerAETitle == null
+                || dicomSettings.ServerName == null
+                || dicomSettings.Port == null
                 || dicomSettings.Host == null
                 || dicomSettings.ClientAETitle == null
                 || dicomSettings.ClientName == null)
@@ -210,23 +207,37 @@ namespace BMD.Dicom
             };
         }
 
-
         public async Task UploadDicom(DicomFile dicomFile, CancellationToken cancel)
         {
-/*            var pacsconfig = await GetPacsConfig(cancel);
+            var pacsconfig = await GetPacsConfig(cancel);
             logger.LogInformation($"Begin upload to PACS[ip: {pacsconfig.Host}, port: {pacsconfig.Port}, AETitle: {pacsconfig.ServerAETitle}]");
-            var client = new DicomClient(pacsconfig.Host,pacsconfig.Port, false, pacsconfig.ClientAETitle, pacsconfig.ServerAETitle);
+            var client = DicomClientFactory.Create(pacsconfig.Host, pacsconfig.Port, false, pacsconfig.ClientAETitle, pacsconfig.ServerAETitle);
             client.NegotiateAsyncOps();
 
-            foreach (var file in files)
+            await client.AddRequestAsync(new DicomCStoreRequest(dicomFile));
+
+            await client.SendAsync(cancel);
+            logger.LogInformation("Upload to PACS complete!");
+        }
+
+        public async Task<bool> CheckPacsConnection(PacsConfig pacsconfig, CancellationToken cancel)
+        {
+            try
             {
-                await client.AddRequestAsync(new DicomCStoreRequest(file.FileContent));
+                logger.LogInformation($"Begin echo to PACS[ip: {pacsconfig.Host}, port: {pacsconfig.Port}, AETitle: {pacsconfig.ServerAETitle}]");
+                var client = DicomClientFactory.Create(pacsconfig.Host, pacsconfig.Port, false, pacsconfig.ClientAETitle, pacsconfig.ServerAETitle);
+                client.NegotiateAsyncOps();
+                await client.AddRequestAsync(new DicomCEchoRequest());
+                await client.SendAsync();
+                logger.LogInformation($"Ok echo to PACS[ip: {pacsconfig.Host}, port: {pacsconfig.Port}, AETitle: {pacsconfig.ServerAETitle}]");
+                return true;
+            }
+            catch
+            {
+                logger.LogInformation($"Fail echo to PACS[ip: {pacsconfig.Host}, port: {pacsconfig.Port}, AETitle: {pacsconfig.ServerAETitle}]");
+                return false;
             }
 
-            await client.SendAsync(cancellationToken);
-            logger.LogInformation("Upload to PACS complete!");
-*/
-            dicomFile.Save("C:\\Users\\abell\\Desktop\\Dev\\testsr\\testupload.dcm");
         }
 
     }

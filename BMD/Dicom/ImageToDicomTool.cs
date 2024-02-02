@@ -21,8 +21,6 @@ namespace BMD.Dicom
 
         public static async Task<DicomFile> ImageToDicom(byte[][] imageDatas, Guid protocolId, BmdDb db, CancellationToken cancel)
         {
-            await File.WriteAllBytesAsync("C:\\Users\\abell\\Desktop\\Dev\\testsr\\y.png", imageDatas[0]);
-
             if (imageDatas.Length == 0)
             {
                 throw new ArgumentNullException(nameof(imageDatas));
@@ -80,7 +78,6 @@ namespace BMD.Dicom
 
                 using var image = SixLabors.ImageSharp.Image.Load( imgdata);
 
-                await image.SaveAsPngAsync("C:\\Users\\abell\\Desktop\\Dev\\testsr\\x.png");
                 using var pixelImage = image.CloneAs<Rgb24>();
 
                 // ensure every image has a same width and heigt
@@ -95,9 +92,9 @@ namespace BMD.Dicom
 
                 pixelData.AddFrame(new CompositeByteBuffer(fragment));
             }
+
             var res = new DicomFile(dataset);
 
-            await res.SaveAsync("C:\\Users\\abell\\Desktop\\Dev\\testsr\\x.dcm");
             return res;
         }
     }
