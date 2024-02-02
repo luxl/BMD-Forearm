@@ -129,5 +129,14 @@
       <ProjectReference Include="..\Storage\Storage.fsproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Reference Include="HIS">
+        <HintPath>His\lib\HIS.dll</HintPath>
+      </Reference>
+      <Reference Include="HIS.Abstract">
+        <HintPath>His\lib\HIS.Abstract.dll</HintPath>
+      </Reference>
+    </ItemGroup>
+
 
 </Project>

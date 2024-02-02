@@ -5,8 +5,10 @@ using BMD.Cache;
 using BMD.Controllers.User;
 using BMD.DeviceControl;
 using BMD.Dicom;
+using BMD.His;
 using BMD.Image;
 using BMD.Initial;
+using BMD.QualityAssurance;
 using BMD.Recon;
 using BMD.Scan;
 using BMD.SignalRHub;
@@ -26,16 +28,14 @@ using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.OpenApi.Models;
 using Serilog;
+using Serilog.Events;
+using Serilog.Filters;
+using Serilog.Formatting.Json;
+using Storage;
 using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json.Serialization;
-using BMD.QualityAssurance;
-using Serilog.Events;
-using Serilog.Filters;
-using Serilog.Formatting.Json;
-using BMD.His;
-using Storage;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -63,7 +63,7 @@ Log.Logger =
                 .Filter
                 //.ByIncludingOnly(Matching.FromSource<DeviceStatusStreamHub>())
                 .ByExcluding(Matching.FromSource("BMD.DeviceControl"))
-                .WriteTo.File(new JsonFormatter(),Path.Combine(appPath, "log", "general", "general.log"), rollingInterval: RollingInterval.Day)
+                .WriteTo.File(new JsonFormatter(), Path.Combine(appPath, "log", "general", "general.log"), rollingInterval: RollingInterval.Day)
                 .WriteTo.Console()
                 .Filter
                 .ByExcluding(e =>
@@ -347,7 +347,7 @@ app.Services.GetService<AnalysisStatePusher>();
 app.Services.GetService<IQaStatePusher>();
 app.Services.GetService<DeviceLogService>();
 app.Services.InitActivationService();
-
+await app.Services.InitHisServiceAsync();
 app.MapControllers().RequireAuthorization(p => p.AddRequirements(new EnsureUserNotNullRequierement()));
 
 var apiRoute =
