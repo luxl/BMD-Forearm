@@ -21,7 +21,7 @@ import {
 } from "@atoms/system/system-atom"
 import { P, match } from "ts-pattern"
 import { A, pipe } from "@mobily/ts-belt"
-import { combineLatest, concat, concatAll, from } from "rxjs"
+import { concat, concatAll, from } from "rxjs"
 
 export const Preview: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
@@ -92,48 +92,48 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
     }
   }
 
-  const getImg = async (k: number) => {
-    if (!printRef.current) return new Uint8Array()
-    let contentWidth = printRef.current.scrollWidth
-    let pageHeight = (contentWidth / 595) * 842
-    let position = pageHeight * k
-    let list: Uint8Array = new Uint8Array()
-    await html2canvas(printRef.current, {
-      width: printRef.current.scrollWidth,
-      height: pageHeight,
-      y: position,
-      useCORS: true,
-    }).then((x) => {
-      // imgs.push(x.toDataURL("image/png"))
-      x.toBlob(async (blob) => {
-        if (blob) {
-          // setImgs([...imgs])
-          list = new Uint8Array(await blob.arrayBuffer())
-        }
-      })
-    })
-    return list
-  }
-  const uploadTest = () => {
+  const createImg = async (s: (v: any) => void, j: (v: any) => void) => {
     if (!printRef.current) return
-    message.loading({ key: "update-pacs", content: "正在上传中", duration: 0 })
     let allHeight = printRef.current.scrollHeight
     let contentWidth = printRef.current.scrollWidth
     let pageHeight = (contentWidth / 595) * 842
+    let position = 0
     let count = Math.ceil(allHeight / pageHeight)
-    const list: Uint8Array[] = []
-    let r$ = pipe(
-      Array(count).fill(1),
-      A.mapWithIndex((s, k) => from(getImg(k))),
-      (v) => concat(v).pipe(concatAll()),
-    )
-    r$.subscribe({
-      next: (v) => {
-        list.push(v)
-        if (list.length === count) {
-          // console.log("report-page-unit8Array", list)
+    let length = Math.ceil(allHeight / pageHeight)
+    let list: Uint8Array[] = []
+    while (count > 0) {
+      await html2canvas(printRef.current, {
+        width: printRef.current.scrollWidth,
+        height: pageHeight,
+        y: position,
+        useCORS: true,
+      })
+        .then((x) => {
+          // imgs.push(x.toDataURL("image/png"))
+          x.toBlob(async (blob) => {
+            if (blob) {
+              let data = new Uint8Array(await blob.arrayBuffer())
+              list.push(data)
+              if (count === 0 && list.length === length) {
+                s(list)
+                // setImgs([...imgs])
+              }
+            }
+          })
+        })
+        .catch((err) => j(err))
+      count -= 1
+      position += pageHeight
+    }
+  }
+
+  const updatePacs = () => {
+    message.loading({ key: "update-pacs", content: "正在上传中", duration: 0 })
+    new Promise((s, j) => createImg(s, j))
+      .then((data) => {
+        if (data) {
           const upload = async () => {
-            return await systemApiClient.uploadPacs(encode(list), {
+            return await systemApiClient.uploadPacs(encode(data), {
               params: { protocol_id: protocolId },
             })
           }
@@ -147,11 +147,15 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
               uploadFailedMsg()
               console.log(err)
             })
+        } else {
+          uploadFailedMsg()
         }
-      },
-    })
+      })
+      .catch((err) => {
+        uploadFailedMsg()
+        console.log(err)
+      })
   }
-
   const uploadFailedMsg = () => {
     message.destroy("update-pacs")
     message.info("上传失败，请重试")
@@ -291,8 +295,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
             disabled={isUpdatePacs}
             className={csn(style.btn)}
             onClick={() => {
-              // updatePacs()
-              uploadTest()
+              updatePacs()
             }}
           >
             上传PACS
