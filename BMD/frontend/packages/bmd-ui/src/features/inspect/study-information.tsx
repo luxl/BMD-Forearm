@@ -133,8 +133,11 @@ export const StudyInformation: FC<{
         </div>
         <div className={csn(style.item, "flex")}>
           <div className={style.title}>患者ID</div>
-          <div className={csn(style.desc, "ellipsis")} title={patient?.id}>
-            {patient?.id}
+          <div
+            className={csn(style.desc, "ellipsis")}
+            title={patient?.externalId || ""}
+          >
+            {patient?.externalId}
           </div>
         </div>
         <div className={csn(style.item, "flex")}>

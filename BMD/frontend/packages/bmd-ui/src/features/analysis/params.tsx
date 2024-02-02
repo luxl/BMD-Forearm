@@ -123,6 +123,7 @@ export const Params: FC<{
     label: string
     value: string
   }[] = useMemo(() => {
+    if (result[currentScanId]) return []
     const analysisDate = match(
       pipe(
         result[currentScanId],

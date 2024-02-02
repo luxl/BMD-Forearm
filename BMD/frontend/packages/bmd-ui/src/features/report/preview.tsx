@@ -20,6 +20,8 @@ import {
   SettingOtherAtom,
 } from "@atoms/system/system-atom"
 import { P, match } from "ts-pattern"
+import { A, pipe } from "@mobily/ts-belt"
+import { combineLatest, concat, concatAll, from } from "rxjs"
 
 export const Preview: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
@@ -90,45 +92,48 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
     }
   }
 
-  const createImg = (s: (v: any) => void) => {
+  const getImg = async (k: number) => {
+    if (!printRef.current) return new Uint8Array()
+    let contentWidth = printRef.current.scrollWidth
+    let pageHeight = (contentWidth / 595) * 842
+    let position = pageHeight * k
+    let list: Uint8Array = new Uint8Array()
+    await html2canvas(printRef.current, {
+      width: printRef.current.scrollWidth,
+      height: pageHeight,
+      y: position,
+      useCORS: true,
+    }).then((x) => {
+      // imgs.push(x.toDataURL("image/png"))
+      x.toBlob(async (blob) => {
+        if (blob) {
+          // setImgs([...imgs])
+          list = new Uint8Array(await blob.arrayBuffer())
+        }
+      })
+    })
+    return list
+  }
+  const uploadTest = () => {
     if (!printRef.current) return
+    message.loading({ key: "update-pacs", content: "正在上传中", duration: 0 })
     let allHeight = printRef.current.scrollHeight
     let contentWidth = printRef.current.scrollWidth
     let pageHeight = (contentWidth / 595) * 842
-    let position = 0
     let count = Math.ceil(allHeight / pageHeight)
-    let length = Math.ceil(allHeight / pageHeight)
-    let list: Uint8Array[] = []
-    while (count > 0) {
-      html2canvas(printRef.current, {
-        width: printRef.current.scrollWidth,
-        height: pageHeight,
-        y: position,
-        useCORS: true,
-      }).then((x) => {
-        // imgs.push(x.toDataURL("image/png"))
-        x.toBlob(async (blob) => {
-          if (blob) {
-            let data = new Uint8Array(await blob.arrayBuffer())
-            list.push(data)
-            if (count === 0 && list.length === length) {
-              s(list)
-              // setImgs([...imgs])
-            }
-          }
-        })
-      })
-      count -= 1
-      position += pageHeight
-    }
-  }
-  const updatePacs = () => {
-    message.loading({ key: "update-pacs", content: "正在上传中", duration: 0 })
-    new Promise((s, j) => createImg(s))
-      .then((data) => {
-        if (data) {
+    const list: Uint8Array[] = []
+    let r$ = pipe(
+      Array(count).fill(1),
+      A.mapWithIndex((s, k) => from(getImg(k))),
+      (v) => concat(v).pipe(concatAll()),
+    )
+    r$.subscribe({
+      next: (v) => {
+        list.push(v)
+        if (list.length === count) {
+          // console.log("report", list)
           const upload = async () => {
-            return await systemApiClient.uploadPacs(encode(data), {
+            return await systemApiClient.uploadPacs(encode(list), {
               params: { protocol_id: protocolId },
             })
           }
@@ -139,23 +144,25 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
               // setImgs([])
             })
             .catch((err) => {
-              message.destroy("update-pacs")
-              message.error("上传失败")
+              uploadFailedMsg()
               console.log(err)
             })
-        } else {
-          message.info("上传失败，请重试")
         }
-      })
-      .catch((err) => console.log(err))
+      },
+    })
+  }
+
+  const uploadFailedMsg = () => {
+    message.destroy("update-pacs")
+    message.info("上传失败，请重试")
   }
 
   const isUpdatePacs = useMemo(() => {
     return match([
-      SettingOther.dicomSettings?.host !== null,
-      SettingOther.dicomSettings?.port !== null,
-      SettingOther.dicomSettings?.serverAETitle !== null,
-      SettingOther.dicomSettings?.serverName !== null,
+      SettingOther.dicomSettings?.host !== (null || ""),
+      SettingOther.dicomSettings?.port !== (null || 0),
+      SettingOther.dicomSettings?.serverAETitle !== (null || ""),
+      SettingOther.dicomSettings?.serverName !== (null || ""),
     ])
       .with([true, true, true, true], () => false)
       .otherwise(() => true)
@@ -284,7 +291,8 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
             disabled={isUpdatePacs}
             className={csn(style.btn)}
             onClick={() => {
-              updatePacs()
+              // updatePacs()
+              uploadTest()
             }}
           >
             上传PACS

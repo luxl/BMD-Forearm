@@ -88,10 +88,16 @@ const checkPacsConnectionEndpoint = makeEndpoint({
   path: "/api/System/check/pacs/connection",
   parameters: [
     {
-      name: "postSettingTemplate",
+      name: "checkPacsConnection",
       type: "Body",
       schema: z.object({
-        host: z.string().nullable()
+        serverAETitle: z.string().nullable(),
+        serverName: z.string().nullable(),
+        port: z.number(),
+        host: z.string().nullable(),
+        clientAETitle: z.string().nullable(),
+        clientName: z.string().nullable(),
+
       })
     }],
   response: z.any(),
