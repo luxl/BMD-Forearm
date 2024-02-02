@@ -77,6 +77,16 @@ public class ScanFlowController(IScanFlow scanControlService, BmdDb db, ScanReqC
         // because one scan can be re-scan for any times, to identify each scan, using a uuid, and call it reconId
         // the 'reconId' can also be used as the actual recon id if necessary
         var reconId = Guid.NewGuid();
+
+        await db.Scan.ScanRecons.InsertOrUpdateAsync(() => new ScanSchema.ScanRecon
+        {
+            ScanId = scanId,
+            ReconId = reconId
+        }, v => new ScanSchema.ScanRecon
+        {
+            ScanId = scanId,
+            ReconId = reconId
+        });
         await scanControlService.StartScan(scanId, reconId, scanReq, cancellationToken);
         return Ok();
     }

@@ -35,6 +35,7 @@ using Serilog.Events;
 using Serilog.Filters;
 using Serilog.Formatting.Json;
 using BMD.His;
+using Storage;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -276,7 +277,12 @@ builder
 
 builder.Services.AddSingleton<ImageCacheService>();
 builder.Services.AddSingleton<IAuthorizationHandler, EnsureUserNotNullHandler>();
-
+builder.Services.AddScoped<LocalStorage.LocalStorage>(p => new LocalStorage.LocalStorage(new IStorage.StorageManagerEnvironment(
+    dB: p.CreateScope().ServiceProvider.GetRequiredService<BmdDb>(),
+    storageDirectory: new DirectoryInfo(p.GetRequiredService<IConfiguration>()
+            .GetSection("Storage")
+            .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null"))
+    )));
 
 var app = builder.Build();
 app.UseSerilogRequestLogging();

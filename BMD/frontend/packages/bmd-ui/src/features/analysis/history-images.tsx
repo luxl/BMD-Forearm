@@ -116,6 +116,7 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
     if (currentRoi || currentMask) {
     } else {
       const getStatus = async () => {
+        console.log("analysis status(image): ", selectedStudyScanId)
         return await analysisApiClient.getStatus({
           responseType: "arraybuffer",
           params: { scanId: selectedStudyScanId },

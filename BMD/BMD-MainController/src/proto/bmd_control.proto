@@ -60,6 +60,24 @@ service Log{
     rpc ListenLogData(google.protobuf.Empty) returns (stream LogData);
 }
 
+service DeviceEvent{
+    rpc ListenDeviceEvent(google.protobuf.Empty) returns (stream DevEvent);
+}
+
+service DeviceId{
+    rpc GetMainControlDevId(google.protobuf.Empty) returns (DevId);
+    rpc GetFpgaDevId(google.protobuf.Empty) returns (DevId);
+}
+
+message DevId{
+    string id = 1;
+}
+
+message DevEvent{
+    uint32 code = 1;
+    string desc = 2;
+}
+
 message FirmwareVersion{
     bytes version = 1;
 }

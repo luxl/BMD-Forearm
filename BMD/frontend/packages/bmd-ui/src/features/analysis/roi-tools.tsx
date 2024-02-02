@@ -175,7 +175,7 @@ export const RoiTools: FC<{
     setMouseEmpowerment("default")
   }
 
-  const submitRoi = () => {
+  const submitRoi = (isUploadMask: boolean) => {
     const setRoi = async () => {
       return await analysisApiClient.calcImageRoiAndMask(
         {
@@ -184,11 +184,13 @@ export const RoiTools: FC<{
             O.flatMap((s) => O.fromNullable(s.ImageRoi)),
             O.toNullable,
           ),
-          ImageMask: pipe(
-            currentMask,
-            O.map((s) => s.ImageMask),
-            O.toNullable,
-          ),
+          ImageMask: isUploadMask
+            ? pipe(
+                currentMask,
+                O.map((s) => s.ImageMask),
+                O.toNullable,
+              )
+            : null,
         },
         {
           params: {
@@ -316,13 +318,44 @@ export const RoiTools: FC<{
           P.not({ EditState: "changed" }),
         ],
         () => {
-          analysisFull(analysisId, false)
-            .then(() => {})
+          analysisApiClient
+            .analysisFullButIgnoreMaskForRoi(
+              {
+                ImageRoi: pipe(
+                  currentRoi,
+                  O.map((s) => s.ImageRoi),
+                  O.toNullable,
+                ),
+                ImageMask: pipe(
+                  currentMask,
+                  O.map((s) => s.ImageMask),
+                  O.toNullable,
+                ),
+                IgnoredSpines: currentIgnoredSpines as IgnoredSpinesType,
+              },
+              {
+                params: {
+                  patientId,
+                  studyId,
+                  analysisId,
+                  scanId: currentScanId,
+                  scanType: currentScanType,
+                },
+              },
+            )
             .catch((err) => {
               message.destroy("analysis")
               message.error("提交分析失败")
               console.log(err)
             })
+
+          // analysisFull(analysisId, false)
+          //   .then(() => {})
+          //   .catch((err) => {
+          //     message.destroy("analysis")
+          //     message.error("提交分析失败")
+          //     console.log(err)
+          //   })
         },
       )
       .with(
@@ -596,6 +629,7 @@ export const RoiTools: FC<{
   ])
 
   const getStatus = async () => {
+    console.log("analysis status (roi): ", currentScanId)
     return await analysisApiClient.getStatus({
       responseType: "arraybuffer",
       params: { scanId: currentScanId },
