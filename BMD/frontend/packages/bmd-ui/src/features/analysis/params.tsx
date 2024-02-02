@@ -127,7 +127,7 @@ export const Params: FC<{
       pipe(
         result[currentScanId],
         O.fromNullable,
-        O.flatMap((s) => O.fromNullable(s.AnalysisDate?.toString())),
+        O.flatMap((s) => O.fromNullable(s?.AnalysisDate?.toString())),
         O.map(S.isNotEmpty),
         O.getWithDefault(false),
       ),
