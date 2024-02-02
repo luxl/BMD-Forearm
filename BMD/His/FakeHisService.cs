@@ -99,5 +99,10 @@ namespace BMD.His
             };
             await notificator.Notify(fake);
         }
+
+        public Task InitializeAsync()
+        {
+            return Task.CompletedTask;
+        }
     }
 }
