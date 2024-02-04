@@ -5,6 +5,7 @@ using BMD.Dicom;
 using Database.Tools;
 using DataModel;
 using DataModel.Types.Scan;
+using HIS;
 using HQLHttpLibrary;
 using LinqToDB;
 using LinqToDB.Data;
@@ -20,7 +21,7 @@ namespace BMD.Controllers.User.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 public class SystemController(
-    ActivationService activationService, BmdDb db, IDicomService dicomService, IServiceProvider serviceProvider, IFingerprint fingerprintService) : ControllerBase
+    ActivationService activationService, BmdDb db, IDicomService dicomService, IServiceProvider serviceProvider, IFingerprint fingerprintService, IHis his) : ControllerBase
 {
     [HttpGet("test-a")]
     [ActivationAuthorization(AdvanceFunctionality.A)]
@@ -259,6 +260,9 @@ public class SystemController(
         await using var trans = await db.BeginTransactionAsync(cancel);
         await otherSettingsSaver.SaveToDbAsync(db, cancel);
         await trans.CommitAsync(cancel);
+
+        his.Reset(otherSettingsSaver.HisSettings.ConnectionString);
+
         return Ok();
     }
 }

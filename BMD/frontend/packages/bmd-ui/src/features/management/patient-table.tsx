@@ -16,7 +16,7 @@ const { Search } = Input
 
 export const PatientTable: FC<{ open: boolean }> = ({ open }) => {
   const [filter, setFilter] = useAtom(PatientFilterAtom)
-  const [type, setType] = useState<"id" | "name" | "currentSex">("name")
+  const [type, setType] = useState<"externalId" | "name" | "currentSex">("name")
   const [timeType, setTimeType] = useState<
     "birthday" | "registerTime" | "inspectTime"
   >("birthday")
@@ -131,7 +131,7 @@ export const PatientTable: FC<{ open: boolean }> = ({ open }) => {
 const searchFilter: SelectProps["options"] = [
   {
     label: "ID",
-    value: "id",
+    value: "externalId",
   },
   {
     label: "姓名",

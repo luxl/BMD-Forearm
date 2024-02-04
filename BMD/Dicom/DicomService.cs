@@ -173,12 +173,12 @@ namespace BMD.Dicom
 
         public record PacsConfig
         {
-            public required string ServerAETitle { get; set; } = null!; // text
-            public required string ServerName { get; set; } = null!; // text
+            public required string ServerAETitle { get; set; } = null!;
+            public required string ServerName { get; set; } = null!;
             public required ushort Port { get; set; }
-            public required string Host { get; set; } = null!; // text
-            public required string ClientAETitle { get; set; } = null!; // text
-            public required string ClientName { get; set; } = null!; // text
+            public required string Host { get; set; } = null!; 
+            public required string? ClientAETitle { get; set; }
+            public required string? ClientName { get; set; }
         }
 
         public async Task<PacsConfig> GetPacsConfig(CancellationToken cancel)
@@ -211,7 +211,7 @@ namespace BMD.Dicom
         {
             var pacsconfig = await GetPacsConfig(cancel);
             logger.LogInformation($"Begin upload to PACS[ip: {pacsconfig.Host}, port: {pacsconfig.Port}, AETitle: {pacsconfig.ServerAETitle}]");
-            var client = DicomClientFactory.Create(pacsconfig.Host, pacsconfig.Port, false, pacsconfig.ClientAETitle, pacsconfig.ServerAETitle);
+            var client = DicomClientFactory.Create(pacsconfig.Host, pacsconfig.Port, false, pacsconfig.ClientAETitle ?? "Innray BMD", pacsconfig.ServerAETitle);
             client.NegotiateAsyncOps();
 
             await client.AddRequestAsync(new DicomCStoreRequest(dicomFile));
@@ -225,7 +225,7 @@ namespace BMD.Dicom
             try
             {
                 logger.LogInformation($"Begin echo to PACS[ip: {pacsconfig.Host}, port: {pacsconfig.Port}, AETitle: {pacsconfig.ServerAETitle}]");
-                var client = DicomClientFactory.Create(pacsconfig.Host, pacsconfig.Port, false, pacsconfig.ClientAETitle, pacsconfig.ServerAETitle);
+                var client = DicomClientFactory.Create(pacsconfig.Host, pacsconfig.Port, false, pacsconfig.ClientAETitle ?? "Innray BMD", pacsconfig.ServerAETitle);
                 client.NegotiateAsyncOps();
                 await client.AddRequestAsync(new DicomCEchoRequest());
                 await client.SendAsync();

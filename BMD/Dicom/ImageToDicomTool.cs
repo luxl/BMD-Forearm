@@ -73,9 +73,7 @@ namespace BMD.Dicom
 
             // insert every image as a single frame
             foreach (var imgdata in imageDatas)
-            {
-
-
+            {                
                 using var image = SixLabors.ImageSharp.Image.Load( imgdata);
 
                 using var pixelImage = image.CloneAs<Rgb24>();

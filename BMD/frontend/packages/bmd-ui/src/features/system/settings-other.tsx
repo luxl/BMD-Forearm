@@ -13,10 +13,10 @@ export const SettingsOther: FC<{}> = () => {
   const [data, setData] = useState<SettingOther>(D.makeEmpty())
   const [path, setPath] = useState<"qaAutoPath" | "dicomPath">(D.makeEmpty())
 
+  const getSetting = async () => {
+    return await systemApiClient.getSettingOther()
+  }
   useEffect(() => {
-    const getSetting = async () => {
-      return await systemApiClient.getSettingOther()
-    }
     getSetting()
       .then((data) => {
         setSettingOther(data)
@@ -30,7 +30,15 @@ export const SettingsOther: FC<{}> = () => {
       return await systemApiClient.putSettingOther(data)
     }
     addSetting()
-      .then(() => message.success("设置成功"))
+      .then(() => {
+        message.success("设置成功")
+        getSetting()
+          .then((data) => {
+            setSettingOther(data)
+            setData(data)
+          })
+          .catch((err) => console.log(err))
+      })
       .catch((err) => {
         message.error("设置失败")
         console.log(err)
@@ -38,9 +46,20 @@ export const SettingsOther: FC<{}> = () => {
   }
 
   const onCheckPacs = () => {
+    if (!data.dicomSettings.host) return message.info("TCP/IP地址不能为空")
+    if (!data.dicomSettings.port) return message.info("端口不能为空")
+    if (!data.dicomSettings.serverAETitle)
+      return message.info("PACS服务端连接AE标题不能为空")
+    if (!data.dicomSettings.serverName)
+      return message.info("PACS服务端连接名称不能为空")
     const check = async () => {
       return systemApiClient.checkPacsConnection({
         host: data.dicomSettings.host,
+        port: data.dicomSettings.port as number,
+        serverAETitle: data.dicomSettings.serverAETitle,
+        serverName: data.dicomSettings.serverName,
+        clientName: data.dicomSettings.clientName || "",
+        clientAETitle: data.dicomSettings.clientAETitle || "",
       })
     }
     check()

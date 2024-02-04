@@ -186,9 +186,13 @@ export const PatientChange: FC<{
         <div className={"patient-registration"}>
           <div className={csn("list flex a-center wrap")}>
             <div className={csn("item line flex")}>
-              <div className={"title"}>PID</div>
+              <div className={"title"}>ID</div>
               <div className={"detail"}>
-                <Input disabled className={"input"} value={formData.id} />
+                <Input
+                  disabled
+                  className={"input"}
+                  value={formData.externalId || ""}
+                />
               </div>
             </div>
             <div className={csn("item flex")}>

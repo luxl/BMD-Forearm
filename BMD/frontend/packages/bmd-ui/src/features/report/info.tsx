@@ -48,7 +48,7 @@ export const PatientInfo: FC<{}> = () => {
         <div className={csn(style.item, "flex a-center")}>
           <div className={style.title}>患者ID</div>
           <div className={csn(style.desc, " ellipsis")}>
-            {currentPatientInfo?.id}
+            {currentPatientInfo?.externalId}
           </div>
         </div>
         <div className={csn(style.item, "flex a-center")}>

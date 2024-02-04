@@ -20,6 +20,8 @@ import {
   SettingOtherAtom,
 } from "@atoms/system/system-atom"
 import { P, match } from "ts-pattern"
+import { A, pipe } from "@mobily/ts-belt"
+import { concat, concatAll, from } from "rxjs"
 
 export const Preview: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
@@ -57,6 +59,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
         width: printRef.current.scrollWidth,
         height: printRef.current.scrollHeight,
         useCORS: true,
+        scale: window.devicePixelRatio * 2,
       }).then((x) => {
         let contentWidth = x.width
         let contentHeight = x.height
@@ -66,6 +69,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
         let imgWidth = 595
         let imgHeight = (595 / contentWidth) * contentHeight
         let pageData = x.toDataURL("image/jpeg", 1.0)
+
         let pdf = new jsPDF("p", "pt", "a4")
         if (leftHeight < pageHeight) {
           pdf.addImage(pageData, "JPEG", 0, 0, imgWidth, imgHeight)
@@ -90,7 +94,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
     }
   }
 
-  const createImg = (s: (v: any) => void) => {
+  const createImg = async (s: (v: any) => void, j: (v: any) => void) => {
     if (!printRef.current) return
     let allHeight = printRef.current.scrollHeight
     let contentWidth = printRef.current.scrollWidth
@@ -100,31 +104,35 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
     let length = Math.ceil(allHeight / pageHeight)
     let list: Uint8Array[] = []
     while (count > 0) {
-      html2canvas(printRef.current, {
+      await html2canvas(printRef.current, {
         width: printRef.current.scrollWidth,
         height: pageHeight,
         y: position,
         useCORS: true,
-      }).then((x) => {
-        // imgs.push(x.toDataURL("image/png"))
-        x.toBlob(async (blob) => {
-          if (blob) {
-            let data = new Uint8Array(await blob.arrayBuffer())
-            list.push(data)
-            if (count === 0 && list.length === length) {
-              s(list)
-              // setImgs([...imgs])
-            }
-          }
-        })
+        scale: window.devicePixelRatio * 2,
       })
+        .then((x) => {
+          // imgs.push(x.toDataURL("image/png"))
+          x.toBlob(async (blob) => {
+            if (blob) {
+              let data = new Uint8Array(await blob.arrayBuffer())
+              list.push(data)
+              if (count === 0 && list.length === length) {
+                s(list)
+                // setImgs([...imgs])
+              }
+            }
+          })
+        })
+        .catch((err) => j(err))
       count -= 1
       position += pageHeight
     }
   }
+
   const updatePacs = () => {
     message.loading({ key: "update-pacs", content: "正在上传中", duration: 0 })
-    new Promise((s, j) => createImg(s))
+    new Promise((s, j) => createImg(s, j))
       .then((data) => {
         if (data) {
           const upload = async () => {
@@ -139,23 +147,29 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
               // setImgs([])
             })
             .catch((err) => {
-              message.destroy("update-pacs")
-              message.error("上传失败")
+              uploadFailedMsg()
               console.log(err)
             })
         } else {
-          message.info("上传失败，请重试")
+          uploadFailedMsg()
         }
       })
-      .catch((err) => console.log(err))
+      .catch((err) => {
+        uploadFailedMsg()
+        console.log(err)
+      })
+  }
+  const uploadFailedMsg = () => {
+    message.destroy("update-pacs")
+    message.info("上传失败，请重试")
   }
 
   const isUpdatePacs = useMemo(() => {
     return match([
-      SettingOther.dicomSettings?.host !== null,
-      SettingOther.dicomSettings?.port !== null,
-      SettingOther.dicomSettings?.serverAETitle !== null,
-      SettingOther.dicomSettings?.serverName !== null,
+      SettingOther.dicomSettings?.host !== (null || ""),
+      SettingOther.dicomSettings?.port !== (null || 0),
+      SettingOther.dicomSettings?.serverAETitle !== (null || ""),
+      SettingOther.dicomSettings?.serverName !== (null || ""),
     ])
       .with([true, true, true, true], () => false)
       .otherwise(() => true)
