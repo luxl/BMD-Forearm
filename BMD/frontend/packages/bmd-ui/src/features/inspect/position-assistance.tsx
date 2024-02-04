@@ -55,6 +55,7 @@ export const PositionAssistance: FC<{}> = () => {
   const realTimeImage: DoubleEnergyImage | undefined = useRealtimeImage()
 
   useEffect(() => {
+    console.log("real time image", realTimeImage)
     if (realTimeImage) {
       const realTimeImageTransform =
         doubleEnergyImageToImageState(realTimeImage)
