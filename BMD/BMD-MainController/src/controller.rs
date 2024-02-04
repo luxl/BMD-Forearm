@@ -1,4 +1,5 @@
 use crate::controller::bmd_control::detector_server::DetectorServer;
+use crate::controller::bmd_control::device_id_server::DeviceIdServer;
 use crate::controller::bmd_control::keypad_server::KeypadServer;
 use crate::controller::bmd_control::log_server::LogServer;
 use crate::controller::bmd_control::scan_arm_server::ScanArmServer;
@@ -8,6 +9,7 @@ use crate::controller::bmd_control::status_server::StatusServer;
 use crate::controller::bmd_control::tube_server::TubeServer;
 use crate::controller::detector_controller::DetectorController;
 use crate::controller::device_status_controller::DeviceStatusController;
+use crate::controller::hw_id_controller::HwIdController;
 use crate::controller::keypad_controller::KeypadController;
 use crate::controller::log_guard_controller::LogGuardController;
 use crate::controller::scan_arm_controller::ScanArmController;
@@ -17,7 +19,9 @@ use crate::controller::tube_controller::TubeController;
 use crate::device::bmd_device::{BmdDevice, CommandBridge, UpperCmdMsg};
 use crate::device::mock_device::MockDevice;
 use crate::device::GrpcRequest;
+use crate::device::GrpcRequest::HwId;
 use crate::hw_comm::{RowScanControl, TubeRawInstructions};
+use crate::schedule::hw_id::HwIdQuery;
 use crate::schedule::log_guard::LogGuard;
 use crate::schedule::scan::ScanScheduler;
 use crate::schedule::self_check::SelfCheck;
@@ -35,6 +39,7 @@ pub mod bmd_control {
 
 pub mod detector_controller;
 mod device_status_controller;
+mod hw_id_controller;
 mod keypad_controller;
 mod log_guard_controller;
 mod scan_arm_controller;
@@ -139,6 +144,9 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
         let (log_grpc_tx, log_grpc_rx) = mpsc::channel::<GrpcRequest>(2);
         let mut log_guard = LogGuard::new(cmd_tx.clone(), log_brd_tx.clone(), log_grpc_rx);
 
+        let (hw_id_grpc_tx, hw_id_grpc_rx) = mpsc::channel::<GrpcRequest>(2);
+        let mut hw_id_query = HwIdQuery::new(hw_id_grpc_rx, "/dev/i2c-0".to_string());
+
         let self_checker = SelfCheck::new(cmd_tx.clone(), event_brd_tx.clone());
         let self_check_state_tx = self_checker.get_state_tx();
         let do_self_check_tx = self_checker.get_do_check_tx();
@@ -161,6 +169,7 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
         let keypad_controller = KeypadController::new(grpc_tx);
         let status_controller = DeviceStatusController::new(status_grpc_tx, status_tx);
         let log_controller = LogGuardController::new(log_grpc_tx, log_brd_tx);
+        let hw_id_controller = HwIdController::new(hw_id_grpc_tx);
 
         let mut server = Server::builder();
         tokio::spawn(async move {
@@ -191,6 +200,10 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
             log_guard.serve().await.unwrap();
         });
 
+        tokio::spawn(async move {
+            hw_id_query.serve().await.unwrap();
+        });
+
         // let status = DeviceStatusController::new(tx_status, device_status_tx);
         server
             .add_service(ScanningServer::new(scan_controller))
@@ -201,6 +214,7 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
             .add_service(DetectorServer::new(detector_controller))
             .add_service(KeypadServer::new(keypad_controller))
             .add_service(LogServer::new(log_controller))
+            .add_service(DeviceIdServer::new(hw_id_controller))
             .serve(addr)
             .await?;
     }

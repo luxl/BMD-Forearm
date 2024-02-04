@@ -7,46 +7,40 @@ using System.Text;
 
 namespace BMD.Activation
 {
-    public class ActivationService
+    public class ActivationService(IServiceProvider service, IFingerprint fingerprintService)
     {
-        private readonly IServiceProvider _service;
         public static ActivationStatus Status { get; private set; } = new();
 
 
-        public ActivationService(IServiceProvider service)
-        {
-            _service = service;
+        // CheckActivationHourly();
 
-            CheckActivationHourly();
-        }
-
-        public Task CheckActivationHourly()
-        {
-            return Task.Run(async delegate
-            {
-                while (true)
-                {
-                    var db = _service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
-
-                    var systemInfo = await db.System.Infos.SingleAsync();
-
-                    if (systemInfo.SystemActivationSecureTimeRecord < DateTimeOffset.Now)
-                    {
-                        systemInfo.SystemActivationSecureTimeRecord = DateTimeOffset.Now;
-                        await db.UpdateAsync(systemInfo);
-                    }
-                    await db.DisposeAsync();
-
-                    await CheckActivationStatus();
-
-                    Thread.Sleep(TimeSpan.FromHours(1));
-                }
-            });
-        }
+        // public Task CheckActivationHourly()
+        // {
+        //     return Task.Run(async delegate
+        //     {
+        //         while (true)
+        //         {
+        //             var db = _service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+        //
+        //             var systemInfo = await db.System.Infos.SingleAsync();
+        //
+        //             if (systemInfo.SystemActivationSecureTimeRecord < DateTimeOffset.Now)
+        //             {
+        //                 systemInfo.SystemActivationSecureTimeRecord = DateTimeOffset.Now;
+        //                 await db.UpdateAsync(systemInfo);
+        //             }
+        //             await db.DisposeAsync();
+        //
+        //             await CheckActivationStatus();
+        //
+        //             Thread.Sleep(TimeSpan.FromHours(1));
+        //         }
+        //     });
+        // }
 
         public async Task<ActivationStatus> UpdateActivationToken(string token)
         {
-            await using var db = _service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+            await using var db = service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
             var systemInfo = await db.System.Infos.SingleAsync();
             systemInfo.ActivationCode = token;
 
@@ -59,14 +53,14 @@ namespace BMD.Activation
 
             return status;
         }
-
-        private async Task ResetSerialNumber()
-        {
-            await using var db = _service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
-            var info = await db.System.Infos.SingleAsync();
-            info.ProductSerialNumber = FingerPrint.Value(info.ProductUniqueNumber.ToString());
-            await db.UpdateAsync(info);
-        }
+        
+        // private async Task ResetSerialNumber()
+        // {
+        //     await using var db = service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+        //     var info = await db.System.Infos.SingleAsync();
+        //     info.ProductSerialNumber = FingerPrint.Value(info.ProductUniqueNumber.ToString(), mainCode, fpgaCode);
+        //     await db.UpdateAsync(info);
+        // }
 
         public ActivationStatus BuildActivationStatus(ActivationState state, JwtSecurityToken token, SystemSchema.Info info, List<AdvanceFunctionality> advanceFunctionalities)
         {
@@ -83,6 +77,19 @@ namespace BMD.Activation
 
         private async Task<ActivationStatus> CheckActivationStatus(SystemSchema.Info systemInfo)
         {
+            // check fingerprint state first
+            if (!fingerprintService.FingerprintResult.IsOk())
+            {
+                Status = new ActivationStatus { State = ActivationState.Blocked };
+                return Status;
+            }
+
+            var fingerprint = fingerprintService.FingerprintResult switch
+            {
+                FingerprintOk v => v,
+                _ => throw new Exception("fingerprint is not ready")
+            };
+            
             var activationToken = systemInfo.ActivationCode;
 
             if (activationToken is null)
@@ -118,7 +125,9 @@ namespace BMD.Activation
 
             var readToken = new JwtSecurityTokenHandler().ReadJwtToken(systemInfo.ActivationCode);
             var expirationTime = readToken.ValidTo;
-            ActivationStatus getStatus(ActivationState state, List<AdvanceFunctionality> advanceFunctionalities) => BuildActivationStatus(state, readToken, systemInfo, advanceFunctionalities);
+
+            ActivationStatus getStatus(ActivationState state, List<AdvanceFunctionality> advanceFunctionalities) =>
+                BuildActivationStatus(state, readToken, systemInfo, advanceFunctionalities);
 
             try
             {
@@ -132,7 +141,7 @@ namespace BMD.Activation
                         .Select(c => Enum.Parse<AdvanceFunctionality>(c.Value))
                         .ToList();
 
-                if (tokenSerialNumber == null || systemInfo.ProductSerialNumber != tokenSerialNumber.Value)
+                if (tokenSerialNumber == null || fingerprint.Value != tokenSerialNumber.Value)
                 {
                     Status = getStatus(ActivationState.InvalidToken, advanceFunctionalities);
                     return Status;
@@ -166,20 +175,11 @@ namespace BMD.Activation
 
         public async Task<ActivationStatus> CheckActivationStatus()
         {
-            await ResetSerialNumber();
-            await using var db = _service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+            await using var db = service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
             var systemInfo = await
                 db.System.Infos.SingleAsync();
 
             return await CheckActivationStatus(systemInfo);
-        }
-
-        public async Task<string> GetSerialNumber()
-        {
-            //
-            await using var db = _service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
-            var info = await db.System.Infos.SingleAsync();
-            return info.ProductSerialNumber;
         }
     }
 }

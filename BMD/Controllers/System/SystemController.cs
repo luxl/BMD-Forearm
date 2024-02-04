@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SharpCompress;
 using System.Text;
+using BMD.DeviceControl;
 using static DataModel.ProtocolSchema;
 
 namespace BMD.Controllers.User.Controllers;
@@ -19,7 +20,7 @@ namespace BMD.Controllers.User.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 public class SystemController(
-    ActivationService activationService, BmdDb db, IDicomService dicomService) : ControllerBase
+    ActivationService activationService, BmdDb db, IDicomService dicomService, IServiceProvider serviceProvider, IFingerprint fingerprintService) : ControllerBase
 {
     [HttpGet("test-a")]
     [ActivationAuthorization(AdvanceFunctionality.A)]
@@ -46,6 +47,7 @@ public class SystemController(
     [AllowAnonymous]
     public async Task<IActionResult> ActivationStatus()
     {
+        await fingerprintService.CalculateFingerprint();
         return Ok(await activationService.CheckActivationStatus());
     }
 
@@ -66,8 +68,8 @@ public class SystemController(
     [AllowAnonymous]
     public async Task<IActionResult> GetProductSerialNumber()
     {
-        var result = await activationService.GetSerialNumber();
-        return Ok(result);
+        await fingerprintService.CalculateFingerprint();
+        return Ok(fingerprintService.FingerprintResult);
     }
 
     [HttpGet("setting/functional")]

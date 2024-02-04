@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using BMD;
 using BMD.Activation;
 using BMD.Analysis;
@@ -29,6 +30,7 @@ using Serilog;
 using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using System.Text.Json.Serialization;
 using BMD.QualityAssurance;
 using Serilog.Events;
@@ -244,6 +246,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddSingleton<InitialCheck>();
 
 // builder.Services.AddBmdGrpcClients(builder.Configuration);
+builder.Services.AddFingerprintService();
 builder.Services.AddFullBodyControlService();
 builder.Services.AddScanControlService();
 builder.Services.AddReconService(builder.Configuration);
@@ -347,6 +350,8 @@ app.Services.GetService<AnalysisStatePusher>();
 app.Services.GetService<IQaStatePusher>();
 app.Services.GetService<DeviceLogService>();
 app.Services.InitActivationService();
+var fingerprint = app.Services.GetRequiredService<IFingerprint>();
+await fingerprint.CalculateFingerprint();
 
 app.MapControllers().RequireAuthorization(p => p.AddRequirements(new EnsureUserNotNullRequierement()));
 

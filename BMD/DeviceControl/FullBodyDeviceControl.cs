@@ -27,6 +27,7 @@ public struct DeviceStatusStruct
 
 public class FullBodyDeviceControl : BackgroundService
 {
+    private readonly ChannelWriter<FullBodyConnState> _channelWriter;
     private readonly ILogger<FullBodyDeviceControl> _logger;
     private readonly IConfiguration _configuration;
 
@@ -37,6 +38,7 @@ public class FullBodyDeviceControl : BackgroundService
     private  Status.StatusClient _statusClient;
     private Keypad.KeypadClient _keypadClient;
     private Log.LogClient _logClient;
+    private DeviceId.DeviceIdClient _hwIdClient;
     private GrpcChannel _channel;
 
     private readonly Subject<RawImageData> _imageDataSub = new();
@@ -45,10 +47,11 @@ public class FullBodyDeviceControl : BackgroundService
     private readonly Subject<DeviceStatus> _deviceStatusSub = new();
     private readonly Subject<LogData> _deviceLogSub = new();
 
-    public FullBodyDeviceControl(ILogger<FullBodyDeviceControl> logger, IConfiguration configuration)
+    public FullBodyDeviceControl(ILogger<FullBodyDeviceControl> logger, IConfiguration configuration, ChannelWriter<FullBodyConnState> channelWriter)
     {
         _logger = logger;
         _configuration = configuration;
+        _channelWriter = channelWriter;
         _channel = GetChannelFromAddress();
         _scanArmClient = new ScanArm.ScanArmClient(_channel);
         _scanTableClient = new ScanTable.ScanTableClient(_channel);
@@ -57,6 +60,7 @@ public class FullBodyDeviceControl : BackgroundService
         _statusClient = new Status.StatusClient(_channel);
         _keypadClient = new Keypad.KeypadClient(_channel);
         _logClient = new Log.LogClient(_channel);
+        _hwIdClient = new DeviceId.DeviceIdClient(_channel);
         ImageDataObservable = InitImageDataObservable();
         RowScanFinishedObservable = InitRowScanFinished();
         ScanResultObservable = InitScanResult();
@@ -164,6 +168,7 @@ public class FullBodyDeviceControl : BackgroundService
         var policy = Policy.Handle<Exception>()
             .WaitAndRetryForeverAsync(_ => TimeSpan.FromSeconds(5),  async (exception, timespan) =>
             {
+                await _channelWriter.WriteAsync(FullBodyConnState.Disconnected, token);
                 await _channel.ShutdownAsync();
                 _channel.Dispose();
                 _logger.LogError("Disconnected from device status stream: {ExceptionMessage}. Reconnecting...", exception.Message);
@@ -174,6 +179,8 @@ public class FullBodyDeviceControl : BackgroundService
                 _tubeClient = new Tube.TubeClient(_channel);
                 _statusClient = new Status.StatusClient(_channel);
                 _keypadClient = new Keypad.KeypadClient(_channel);
+                _logClient = new Log.LogClient(_channel);
+                _hwIdClient = new DeviceId.DeviceIdClient(_channel);
             });
 
         await policy.ExecuteAsync(async cancellationToken =>
@@ -186,6 +193,7 @@ public class FullBodyDeviceControl : BackgroundService
             {
                 _deviceStatusSub.OnNext(ss);
                 if (!isFirst) continue;
+                await _channelWriter.WriteAsync(FullBodyConnState.Connected);
                 _logger.LogInformation("connected to device");
                 isFirst = false;
                 // await _statusChannel.Writer.WriteAsync(ss, cancellationToken);
@@ -349,5 +357,17 @@ public class FullBodyDeviceControl : BackgroundService
     {
         var t = token ?? new CancellationToken();
         return await _statusClient.GetStatusAsync(new Empty(), cancellationToken: t);
+    }
+
+    public async Task<DevId> GetLinuxId(CancellationToken? token)
+    {
+        var t = token ?? new CancellationToken();
+        return await _hwIdClient.GetMainControlDevIdAsync(new Empty(), cancellationToken: t);
+    }
+
+    public async Task<DevId> GetFpgaId(CancellationToken? token)
+    {
+        var t = token ?? new CancellationToken();
+        return await _hwIdClient.GetFpgaDevIdAsync(new Empty(), cancellationToken: t);
     }
 }

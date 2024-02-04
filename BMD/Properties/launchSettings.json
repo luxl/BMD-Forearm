@@ -43,8 +43,8 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Simulator__Use": "false",
         "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=allen;Password=1221;Database=bmd",
-        "Storage__LocalStoragePath": "/home/allen/bmd_data/"
-//        "BmdGrpc__addr": "http://10.20.22.59:9900"
+        "Storage__LocalStoragePath": "/home/allen/bmd_data/",
+        "BmdGrpc__addr": "http://10.20.22.59:9900"
       },
       "commandName": "Project"
     },
