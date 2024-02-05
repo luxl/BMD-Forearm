@@ -132,7 +132,34 @@ namespace BMD.Dicom
                     .AddOrUpdate(DicomTag.PerformedProcedureStepEndDate, endTime)
                     .AddOrUpdate(DicomTag.PerformedProcedureStepEndTime, endTime);
         }
-
+        // Series for Other Modality
+        public static DicomDataset AddOTSeriesInfo(
+            this DicomDataset dataset,
+            ProtocolSchema.Protocol protocol,
+            DicomUID seriesUID,
+            int seriesNumber,
+            DateTime startTime,
+            DateTime endTime,
+            UserSchema.Worker @operator
+        )
+        {
+            return
+                dataset
+                    .AddOrUpdate(DicomTag.SeriesDate, startTime)
+                    .AddOrUpdate(DicomTag.SeriesTime, startTime)
+                    .AddOrUpdate(DicomTag.Modality, "OT")
+                    .AddOrUpdate(DicomTag.SeriesDescription, protocol.Description)
+                    .AddOrUpdate(DicomTag.OperatorsName, @operator.Name)
+                    .AddOrUpdate(DicomTag.ProtocolName, protocol.Name)
+                    // .AddOrUpdate(DicomTag.PatientPosition, protocol.PatientPosition)
+                    .AddOrUpdate(DicomTag.SeriesInstanceUID, seriesUID)
+                    .AddOrUpdate(DicomTag.SeriesNumber, seriesNumber)
+                    .AddOrUpdate(DicomTag.PerformedProcedureStepStartDate, startTime)
+                    .AddOrUpdate(DicomTag.PerformedProcedureStepStartTime, startTime)
+                    //.AddOrUpdate(DicomTag.PerformedProcedureStepID, scanProcess.Id.ConvertGuidToUuidInteger())
+                    .AddOrUpdate(DicomTag.PerformedProcedureStepEndDate, endTime)
+                    .AddOrUpdate(DicomTag.PerformedProcedureStepEndTime, endTime);
+        }
         public static DicomDataset AddGeneralEquipment(
             this DicomDataset dataset,
             SystemSchema.Info systemInfo,

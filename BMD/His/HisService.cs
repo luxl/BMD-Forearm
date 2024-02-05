@@ -1,49 +1,86 @@
-﻿using BMD.Controllers.Analyze;
+﻿using BMD.Controllers.Patient;
 using BMD.SignalRHub;
 using DataModel;
-using DataModel.Types.Patient;
 using HIS;
+using HIS.Abstract;
+using HQLHttpLibrary;
 using LinqToDB;
+using System.Linq.Dynamic.Core.Tokenizer;
 using System.Reactive;
 using System.Reactive.Linq;
+using System.Reactive.Subjects;
 
 namespace BMD.His
 {
-    public class HisService(IServiceProvider service, EventNotificator notificator, IHis his) : IHisService
+    public class HisService(IServiceProvider service, EventNotificator notificator, IHis his, ILogger<HisService> logger) : IHisService
     {
-        private readonly IObservable<Unit> notifyOb =
+        private readonly Subject<HisMsgEntity> getPatientOb = new();
+
+        private IObservable<Unit> NotifyOb() =>
             his
                 .ListenHisPatientSubject()
-                .Select(ParsePatient)
+                .Select(p => p.Match<Patient, HisError, HisMsgEntity>(
+                    OkMatch: HisMsg.HisSucessful,
+                    ErrorMatch: HisMsg.HisError)
+                )
+                .Merge(getPatientOb)
                 .SelectMany(p => Observable.FromAsync(notificator.Notify(p).WaitAsync));
 
-        private static HisPatientEntity ParsePatient(HIS.Abstract.Patient patient)
-        => new()
+        public async Task GetPatientEntity(string externalId, CancellationToken cancel)
         {
-            ExternalId = patient.HisId,
-            Name = patient.Name,
-            Birthday = patient.Birthday,
-            CurrentHeight = patient.CurrentHeight,
-            CurrentWeight = patient.CurrentWeight,
-            CurrentSex = patient.CurrentSex,
-            Race = patient.Race,
-            Address = patient.Address,
-            ContactPhoneNumber = patient.ContactPhoneNumber,
-        };
+            logger.LogInformation($"GetPatientEntity {externalId}");
 
-        public async Task<HisPatientEntity?> GetPatientEntity(string externalId, CancellationToken cancel)
-        {
-            var patient = await his.FindPatient(externalId, cancel);
-            return patient == null ? null : ParsePatient(patient);
+            await using var db = service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+
+            getPatientOb.OnNext(HisMsg.HisFinding());
+
+            var hispatient = await his.FindPatient(externalId, cancel);
+
+            var hisMsg = hispatient.MatchResult(
+                OkMatch: HisMsg.HisSucessful,
+                ErrorMatch: HisMsg.HisError);
+
+            var patient = await db.Patient.Patients.Where(p => p.ExternalId == externalId).SingleOrDefaultAsync(cancel);
+            var patientNewestRiskFactors = await db.Patient.RiskFactors.PatientNewestRiskFactorsById(patient.Id).SingleOrDefaultAsync(cancel);
+
+            var hisMsgResult = hisMsg.MatchOk(
+                hisVal => hisVal with
+                {
+                    Id = patient.Id,
+                    Name = hisVal.Name != null ? hisVal.Name : patient.Name,
+                    CurrentHeight = hisVal.CurrentHeight != null ? hisVal.CurrentHeight : patient.CurrentHeight,
+                    CurrentWeight = hisVal.CurrentWeight != null ? hisVal.CurrentWeight : patient.CurrentWeight,
+                    Birthday = hisVal.Birthday,
+                    CurrentSex = hisVal.CurrentSex,
+                    Race = hisVal.Race != null ? hisVal.Race : patient.Race == null ? null : Enum.Parse<DataModel.Types.Patient.Race>(patient.Race),
+                    ContactPhoneNumber = hisVal.ContactPhoneNumber != null ? hisVal.ContactPhoneNumber : patient.ContactPhoneNumber,
+                    Address = hisVal.Address != null ? hisVal.Address : patient.Address,
+                    RiskFactor = hisVal.RiskFactor != null ? hisVal.RiskFactor : patientNewestRiskFactors?.ToHttpRiskFactor()
+                })
+                .Match<HisPatientEntity,HisErrorEntity,HisMsgEntity>(
+                    ok => ok,
+                    err => err
+                );
+
+            getPatientOb.OnNext(hisMsgResult);
         }
 
         public async Task InitializeAsync()
         {
-            using var db = service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
-            var defHisConnection = await db.System.HisSettings.Select(s => s.ConnectionString).SingleAsync();
+            logger.LogInformation($"InitializeAsync HisService");
 
-            his.Reset(defHisConnection);
-            notifyOb.Subscribe();
+            try
+            {
+                using var db = service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+                var defHisConnection = await db.System.HisSettings.Select(s => s.ConnectionString).SingleOrDefaultAsync();
+
+                his.Connect(defHisConnection);
+                NotifyOb().Subscribe();
+            }
+            catch (Exception e)
+            {
+                logger.LogInformation($"Initializec HisService Failed : {e.Message}");
+            }
         }
     }
 }

@@ -107,6 +107,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
         height: pageHeight,
         y: position,
         useCORS: true,
+        scale: window.devicePixelRatio * 2,
       })
         .then((x) => {
           // imgs.push(x.toDataURL("image/png"))
