@@ -127,6 +127,4 @@
         <HintPath>His\lib\HIS.Abstract.dll</HintPath>
       </Reference>
     </ItemGroup>
-
-
 </Project>
