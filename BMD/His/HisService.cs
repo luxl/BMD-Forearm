@@ -66,7 +66,7 @@ namespace BMD.His
             getPatientOb.OnNext(hisMsgResult);
         }
 
-        public async Task InitializeAsync()
+        public Task InitializeAsync()
         {
             logger.LogInformation($"InitializeAsync HisService");
 
