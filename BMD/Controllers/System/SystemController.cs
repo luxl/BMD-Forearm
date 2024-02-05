@@ -261,7 +261,7 @@ public class SystemController(
         await otherSettingsSaver.SaveToDbAsync(db, cancel);
         await trans.CommitAsync(cancel);
 
-        his.Reset(otherSettingsSaver.HisSettings.ConnectionString);
+        //his.Connect(otherSettingsSaver.HisSettings.ConnectionString);
 
         return Ok();
     }

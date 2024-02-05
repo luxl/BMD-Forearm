@@ -17,6 +17,7 @@ using Database;
 using Database.Migrations;
 using DataModel;
 using FluentMigrator.Runner;
+using HIS;
 using LinqToDB;
 using LinqToDB.AspNet;
 using LinqToDB.Data;
@@ -132,6 +133,7 @@ builder.WebHost.ConfigureKestrel(options =>
 
 builder.Services
     .AddControllers()
+    .AddApplicationPart(typeof(HisClient).Assembly)
     .AddJsonOptions(
         options =>
         {
@@ -356,6 +358,7 @@ app.Services.GetService<IQaStatePusher>();
 app.Services.GetService<DeviceLogService>();
 app.Services.InitActivationService();
 await app.Services.InitHisServiceAsync();
+app.InitHISClient<HisClient>();
 var fingerprint = app.Services.GetRequiredService<IFingerprint>();
 await fingerprint.CalculateFingerprint();
 app.MapControllers().RequireAuthorization(p => p.AddRequirements(new EnsureUserNotNullRequierement()));

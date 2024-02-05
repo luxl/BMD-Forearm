@@ -84,31 +84,9 @@ public class PatientController(BmdDb db, IHisService hisService) : ControllerBas
     [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(void))]
     public async Task<IActionResult> GetPatientHisInfo([FromRoute] string externalId, CancellationToken cancel)
     {
-        var hisVal = await hisService.GetPatientEntity(externalId, cancel);
-        var patient = await db.Patient.Patients.Where(p => p.ExternalId == externalId).SingleOrDefaultAsync(cancel);
+        await hisService.GetPatientEntity(externalId, cancel);
 
-        if(patient == null)
-        {
-            return Ok(hisVal);
-        }
-
-        var reg = await GetRegisterPatient(patient, cancel);
-
-        var res = hisVal with
-        {
-            Id = patient.Id,
-            Name = hisVal.Name != null ? hisVal.Name : patient.Name,
-            CurrentHeight = hisVal.CurrentHeight != null ? hisVal.CurrentHeight : patient.CurrentHeight,
-            CurrentWeight = hisVal.CurrentWeight != null ? hisVal.CurrentWeight : patient.CurrentWeight,
-            Birthday = hisVal.Birthday != null ? hisVal.Birthday : patient.Birthday,
-            CurrentSex = hisVal.CurrentSex != null ? hisVal.CurrentSex : patient.CurrentSex,
-            Race = hisVal.Race != null ? hisVal.Race : patient.Race,
-            ContactPhoneNumber = hisVal.ContactPhoneNumber != null ? hisVal.ContactPhoneNumber : patient.ContactPhoneNumber,
-            Address = hisVal.Address != null ? hisVal.Address : patient.Address,
-            RiskFactor = hisVal.RiskFactor != null ? hisVal.RiskFactor : reg.RiskFactor
-        };
-
-        return Ok(res);
+        return Ok();
     }
 
 
@@ -117,11 +95,9 @@ public class PatientController(BmdDb db, IHisService hisService) : ControllerBas
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
     public async Task<IActionResult> Filter(CancellationToken cancel)
     {
-        using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
-        {
-            var listToFilter = GetRegisterPatient();
-            return await ControllerTool.FilterMethod(reader, listToFilter, fl => fl.OrderByDescending(f => f.UpdateTime), cancel);
-        }
+        using StreamReader reader = new(Request.Body, Encoding.UTF8);
+        var listToFilter = GetRegisterPatient();
+        return await ControllerTool.FilterMethod(reader, listToFilter, fl => fl.OrderByDescending(f => f.UpdateTime), cancel);
     }
 
     // TODO
