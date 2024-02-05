@@ -41,20 +41,21 @@ namespace BMD.His
                 ErrorMatch: HisMsg.HisError);
 
             var patient = await db.Patient.Patients.Where(p => p.ExternalId == externalId).SingleOrDefaultAsync(cancel);
-            var patientNewestRiskFactors = await db.Patient.RiskFactors.PatientNewestRiskFactorsById(patient.Id).SingleOrDefaultAsync(cancel);
+            var patientNewestRiskFactors = patient != null ? await db.Patient.RiskFactors.PatientNewestRiskFactorsById(patient.Id).SingleOrDefaultAsync(cancel) : null;
+
 
             var hisMsgResult = hisMsg.MatchOk(
                 hisVal => hisVal with
                 {
-                    Id = patient.Id,
-                    Name = hisVal.Name != null ? hisVal.Name : patient.Name,
-                    CurrentHeight = hisVal.CurrentHeight != null ? hisVal.CurrentHeight : patient.CurrentHeight,
-                    CurrentWeight = hisVal.CurrentWeight != null ? hisVal.CurrentWeight : patient.CurrentWeight,
+                    Id = patient?.Id,
+                    Name =  hisVal.Name,
+                    CurrentHeight = hisVal.CurrentHeight != null ? hisVal.CurrentHeight : patient?.CurrentHeight,
+                    CurrentWeight = hisVal.CurrentWeight != null ? hisVal.CurrentWeight : patient?.CurrentWeight,
                     Birthday = hisVal.Birthday,
                     CurrentSex = hisVal.CurrentSex,
-                    Race = hisVal.Race != null ? hisVal.Race : patient.Race == null ? null : Enum.Parse<DataModel.Types.Patient.Race>(patient.Race),
-                    ContactPhoneNumber = hisVal.ContactPhoneNumber != null ? hisVal.ContactPhoneNumber : patient.ContactPhoneNumber,
-                    Address = hisVal.Address != null ? hisVal.Address : patient.Address,
+                    Race = hisVal.Race != null ? hisVal.Race : patient?.Race == null ? null : Enum.Parse<DataModel.Types.Patient.Race>(patient.Race),
+                    ContactPhoneNumber = hisVal.ContactPhoneNumber != null ? hisVal.ContactPhoneNumber : patient?.ContactPhoneNumber,
+                    Address = hisVal.Address != null ? hisVal.Address : patient?.Address,
                     RiskFactor = hisVal.RiskFactor != null ? hisVal.RiskFactor : patientNewestRiskFactors?.ToHttpRiskFactor()
                 })
                 .Match<HisPatientEntity,HisErrorEntity,HisMsgEntity>(
@@ -81,6 +82,7 @@ namespace BMD.His
             {
                 logger.LogInformation($"Initializec HisService Failed : {e.Message}");
             }
+            return Task.CompletedTask;
         }
     }
 }

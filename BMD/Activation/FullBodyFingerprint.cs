@@ -32,8 +32,8 @@ public class FullBodyFingerprint(FullBodyDeviceControl deviceControl, IServicePr
             return FingerprintResult;
         }
 
-        try
-        {
+/*        try
+        {*/
             IFingerprint defaultFingerprint = this;
             await using var db = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
             var sysInfo = await db.System.Infos.SingleAsync();
@@ -44,7 +44,7 @@ public class FullBodyFingerprint(FullBodyDeviceControl deviceControl, IServicePr
                 Value = hash
             };
             return FingerprintResult;
-        }
+/*        }
         catch (Exception e)
         {
             FingerprintResult = new FingerprintFailed
@@ -52,7 +52,7 @@ public class FullBodyFingerprint(FullBodyDeviceControl deviceControl, IServicePr
                 Err = "product-id-err"
             };
             return FingerprintResult;
-        }
+        }*/
     }
 
     private string GetHash(string pcInfo, byte[] linuxId, byte[] fpgaId)
@@ -60,7 +60,7 @@ public class FullBodyFingerprint(FullBodyDeviceControl deviceControl, IServicePr
         ASCIIEncoding enc = new();
         byte[] bt = enc.GetBytes(pcInfo);
         var newCode = bt.Concat(linuxId).Concat(fpgaId).ToArray();
-        var hash = SHA3_256.HashData(newCode);
+        var hash = SHA256.HashData(newCode);
         return GetHexString(hash);
     }
 
