@@ -1,7 +1,4 @@
-﻿//using Refit;
-
-using BMDControlClient;
-using System.Reactive.Linq;
+﻿using System.Reactive.Linq;
 
 namespace BMD.Forearm.Scan
 {
@@ -47,7 +44,7 @@ namespace BMD.Forearm.Scan
         {
             using var client = GetDeviceClient();
 
-            var result = await client.PostAsJsonAsync("/api/detector/do", initParam, cancel);
+            var result = await client.PostAsJsonAsync("/api/vid/detector/do", initParam, cancel);
 
             if (!result.IsSuccessStatusCode)
             {
@@ -56,6 +53,7 @@ namespace BMD.Forearm.Scan
             }
 
             var output = await result.Content.ReadAsByteArrayAsync(cancel);
+            var t = MessagePack.MessagePackSerializer.Deserialize<dynamic>(output);
             return MessagePack.MessagePackSerializer.Deserialize<DetectorReturn>(output);
         }
 

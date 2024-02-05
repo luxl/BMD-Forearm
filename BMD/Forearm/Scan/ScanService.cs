@@ -51,8 +51,8 @@ namespace BMD.Forearm.Scan
                     return Observable.Empty<(Guid ScanId, Guid ReconId, DetectorReturn Result)>();
                 }); ;
 
-            scanStateOb.Subscribe(s => Debug.WriteLine($"update state : {s}"));
-            ScanDataOb.Subscribe(s => Debug.WriteLine($"data for scan id : {s.ScanId} reconId : {s.ReconId}"));
+            //scanStateOb.Subscribe(s => Debug.WriteLine($"update state : {s}"));
+            //ScanDataOb.Subscribe(s => Debug.WriteLine($"data for scan id : {s.ScanId} reconId : {s.ReconId}"));
 
             SubscribeScanStateNotificator();
             SubscribeScanStopEvent();
@@ -89,9 +89,11 @@ namespace BMD.Forearm.Scan
                             .CatchReuturnFail(scanStateTmp)
                         )
                         .Concat(
-                            dataOb.Select(_ => scanStateTmp.ToScanningState())
+                            dataOb
+                            .Select(_ => scanStateTmp.ToScanningState())
                             .CatchReuturnFail(scanStateTmp)
                         )
+                        .Concat(Observable.Return(scanStateTmp.ToScanSucceedState()))
                         .CatchReuturnFail(scanStateTmp)
                         .TakeUntil(stopScanSubject.Select(_ => scanStateTmp.ToStopState()).Take(1));
 
@@ -103,6 +105,7 @@ namespace BMD.Forearm.Scan
         private void SubscribeScanStateNotificator() 
             => 
                 scanStateOb
+                .Do(s => Console.WriteLine($"try notify {s.GetType().FullName}"))
                 .SelectMany(s => Observable.FromAsync(c => notificator.NotifyScanState(s)))
                 .Subscribe();
 

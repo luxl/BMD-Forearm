@@ -143,6 +143,7 @@
         <DependentUpon>Resources.resx</DependentUpon>
       </Compile>
     </ItemGroup>
+	<ItemGroup>
       <Reference Include="HIS">
         <HintPath>His\lib\HIS.dll</HintPath>
       </Reference>

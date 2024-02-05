@@ -135,13 +135,13 @@ namespace BMD.Forearm.Recon
 
         private static ReconImage ToReconImage(Scan.Image img)
         {
-            var imgId = Guid.NewGuid();
-            float[] data = new float[img.Data.Length];
-            Buffer.BlockCopy(img.Data.Last(), 0, data, 0, img.Data.Length);
+            var tofloat = (byte[] arr) => {
+                var sarr = arr.Select(v => (float)v).ToArray();
+                return sarr;
+            };
 
-            var highId = Guid.NewGuid();
-            float[] highData = new float[img.Data.Length];
-            Buffer.BlockCopy(img.Data.Last(), 0, highData, 0, img.Data.Length);
+            var imgId = Guid.NewGuid();
+            float[] data = tofloat(img.Data.Last());
 
             return new ReconImage
             {
@@ -155,7 +155,7 @@ namespace BMD.Forearm.Recon
                     image: new ImageSchema.Image()
                     {
                         Id = imgId,
-                        DataType = img.DataType
+                        DataType = "<f4" //img.DataType
                     },
                     affine: new ImageSchema.ImageAffine
                     {
@@ -165,12 +165,15 @@ namespace BMD.Forearm.Recon
                         M13 = img.Affine.M13,
                         M14 = img.Affine.M14,
                         M21 = img.Affine.M21,
-                        M22 = img.Affine.M22,
+                        // !
+                        M22 = img.Affine.M33,
+                       
                         M23 = img.Affine.M23,
                         M24 = img.Affine.M24,
                         M31 = img.Affine.M31,
                         M32 = img.Affine.M32,
-                        M33 = img.Affine.M33,
+                        // !
+                        M33 = img.Affine.M22,
                         M34 = img.Affine.M34,
                         M41 = img.Affine.M41,
                         M42 = img.Affine.M42,
@@ -181,8 +184,8 @@ namespace BMD.Forearm.Recon
                     {
                         Id = imgId,
                         X = (ushort)img.Shape.X,
-                        Y = img.Shape.Y,
-                        Z = (ushort)img.Shape.Z
+                        Y = 1,
+                        Z = (ushort)img.Shape.Y
                     },
                     scale: new ImageSchema.ImageScale
                     {
@@ -195,11 +198,12 @@ namespace BMD.Forearm.Recon
         private static IObservable<BmdAndCompositionImage> DoReconObservable(Guid scanId, Guid reconId, DetectorReturn scanDoneParam)
             => Observable.FromAsync(c =>
             {
+
                 //do something
                 var fake = new BmdAndCompositionImage
                 {
                     ScanId = scanId,
-                    BmdImage = ToReconImage(scanDoneParam.LowImage),
+                    BmdImage = ToReconImage(scanDoneParam.HighImage),
                     CompositionImage = ToReconImage(scanDoneParam.LowImage),
                 };
 

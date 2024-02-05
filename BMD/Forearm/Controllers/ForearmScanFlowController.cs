@@ -1,8 +1,4 @@
-using System.Collections.Concurrent;
-using System.Net;
-using BMD.DeviceControl;
 using BMD.Forearm.Scan;
-using BMDControlClient;
 using DataModel;
 using DataModel.Types.Scan;
 using LinqToDB;
@@ -12,8 +8,8 @@ namespace BMD.Scan.Controller;
 
 [ApiController]
 [Route("/api/scan")]
-public class ForearmScanFlowController(ScanService scanService, BmdDb db, ScanReqCreator scanReqCreator, FullBodyDeviceControl deviceControl) : ControllerBase
-{    
+public class ForearmScanFlowController(ScanService scanService, BmdDb db) : ControllerBase
+{
     [HttpPost("{scanId:guid}/start")]
     public async Task<IActionResult> StartScan(Guid scanId, CancellationToken cancellationToken)
     {
@@ -37,32 +33,32 @@ public class ForearmScanFlowController(ScanService scanService, BmdDb db, ScanRe
         }
         var scanType = Enum.Parse<DataModel.Types.Scan.ScanType>(scan.ScanType);
 
-        var status = await deviceControl.GetDeviceStatus(cancellationToken);
-        var startPos = new Position(status.Arm.TablePosition, status.Table.TablePosition);
-        IList<RowScanPosition> rowScanPositions;
-        try
-        {
-            rowScanPositions = scanReqCreator.GenerateRowScanPositions(startPos, scanId, scanType, scan.ScanLengthMm,
-            scan.ScanWidthMm, mode.ScanSpeedMmPerSec, 100);
-        }
-        catch (Exception e)
-        {
-            return BadRequest(e.Message);
-        }
+        //var status = await deviceControl.GetDeviceStatus(cancellationToken);
+        //var startPos = new Position(status.Arm.TablePosition, status.Table.TablePosition);
+        /*        IList<RowScanPosition> rowScanPositions;
+                try
+                {
+                    rowScanPositions = scanReqCreator.GenerateRowScanPositions(startPos, scanId, scanType, scan.ScanLengthMm,
+                    scan.ScanWidthMm, mode.ScanSpeedMmPerSec, 100);
+                }
+                catch (Exception e)
+                {
+                    return BadRequest(e.Message);
+                }*/
 
-/*
-        var scanReq = new StartScanReq
-        {
-            ScanId = scanId.ToString(),
-            RowScanPositions = { rowScanPositions },
-            TubeVoltage = mode.TubeVoltageKv,
-            TubeCurrent = mode.TubeCurrentMa,
-            ScanLength = scan.ScanLengthMm,
-            ScanWidth = scan.ScanWidthMm,
-            ScanType = scan.ScanType,
-            DetectorSumTime = GetDetectorSumTimeByScanType(scan.ScanType)
-        };
-*/
+        /*
+                var scanReq = new StartScanReq
+                {
+                    ScanId = scanId.ToString(),
+                    RowScanPositions = { rowScanPositions },
+                    TubeVoltage = mode.TubeVoltageKv,
+                    TubeCurrent = mode.TubeCurrentMa,
+                    ScanLength = scan.ScanLengthMm,
+                    ScanWidth = scan.ScanWidthMm,
+                    ScanType = scan.ScanType,
+                    DetectorSumTime = GetDetectorSumTimeByScanType(scan.ScanType)
+                };
+        */
 
         var param = new DetectorInit
         {
