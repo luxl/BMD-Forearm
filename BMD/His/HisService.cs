@@ -71,10 +71,10 @@ namespace BMD.His
 
             try
             {
-                using var db = service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
-                var defHisConnection = await db.System.HisSettings.Select(s => s.ConnectionString).SingleOrDefaultAsync();
+                //using var db = service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+                //var defHisConnection = await db.System.HisSettings.Select(s => s.ConnectionString).SingleOrDefaultAsync();
 
-                his.Connect(defHisConnection);
+                //his.Connect(defHisConnection);
                 NotifyOb().Subscribe();
             }
             catch (Exception e)

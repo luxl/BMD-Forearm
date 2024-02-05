@@ -259,7 +259,7 @@ public class SystemController(
         await otherSettingsSaver.SaveToDbAsync(db, cancel);
         await trans.CommitAsync(cancel);
 
-        his.Connect(otherSettingsSaver.HisSettings.ConnectionString);
+        //his.Connect(otherSettingsSaver.HisSettings.ConnectionString);
 
         return Ok();
     }
