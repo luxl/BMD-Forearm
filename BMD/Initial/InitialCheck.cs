@@ -41,7 +41,7 @@ namespace BMD.Initial
                     DeviceModelNumber = "1.0.0.0.0",
                     SystemVersion = "0.0.0.0",
                     ProductUniqueNumber = uniqueId,
-                    ProductSerialNumber = "Do not store product-serial-number in Database!",
+                    ProductSerialNumber = "NoProductSerialNumberInDatabase",
                     SystemActivationSecureTimeRecord = DateTimeOffset.Now
                 };
                 await db.InsertAsync(info);
