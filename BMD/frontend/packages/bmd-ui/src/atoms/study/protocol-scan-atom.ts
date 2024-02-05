@@ -81,12 +81,9 @@ export const ProtocolTemplateIdMap: Record<ProtocolType, string> = {
 
 export type ScanStatus =
   | "locating"
+  | "monitor"
   | "relocating"
   | "scanning"
-  | "pausing"
-  | "paused"
-  // | "resuming"
-  | "stopping"
   | "succeed"
   | "failed"
 
@@ -115,9 +112,6 @@ export const CurrentScanStatusAtom = atom(
     const scanId = get(CurrentScanIdAtom)
     const prev = get(CurrentScanStatusAtom)
     const newStatus = match([prev, status])
-      .with(["relocating", "stopping"], () => {
-        return "relocating" as ScanStatus
-      })
       .with(
         ["relocating", "failed"],
         ["relocating", "succeed"],

@@ -673,8 +673,8 @@ namespace Database.Migrations._0._0._0._0
                             Id = Guid.Parse("0598d2b1-2dea-4562-85a3-8b7a2f8b6ae2"),
                             Name = "小动物",
                             ScanType = DataModel.Types.Scan.ScanType.SmallAnimal.ToString(),
-                            ScanLengthMm = 35,
-                            ScanWidthMm = 20,
+                            ScanLengthMm = 100,
+                            ScanWidthMm = 60,
                             TableStartPosition = 800,
                             ArmStartPosition = 50,
                             FinalScanModeId = null

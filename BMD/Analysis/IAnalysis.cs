@@ -86,9 +86,17 @@ public record BmdParamsAnalysisRequest : AnalysisRequest
 public record FullAnalysisRequest : AnalysisRequest
 {
     public new string Kind => "full";
+    public  bool IgnoreMaskForRoi { get; init; } 
     public IImageRoi? ImageRoi { get; init; }
     public ImageMask? ImageMask { get; init; }
 }
+
+// public record FullAnalysisButIgnoreMaskForRoiRequest : AnalysisRequest
+// {
+//     public new string Kind => "full";
+//     public IImageRoi? ImageRoi { get; init; }
+//     public ImageMask? ImageMask { get; init; }
+// }
 
 [Union(0, typeof(AtypicalFemurFractureAysResult))]
 [Union(1, typeof(BiFemurAysResult))]

@@ -40,19 +40,20 @@ namespace DataModel
 		public class Patient
 		{
 			[Column("id"                  , IsPrimaryKey = true )] public required Guid				Id                 { get; set; } // uuid
-			[Column("name"                , CanBeNull    = false)] public required string			Name               { get; set; } = null!; // text
+            [Column("external_id"		  , CanBeNull	 = false)] public required string			ExternalId		   { get; set; } // uuid
+            [Column("name"                , CanBeNull    = false)] public required string			Name               { get; set; } = null!; // text
             [Column("current_sex"		  , CanBeNull	 = false)] public required string			CurrentSex		   { get; set; } = null!; // text
             [Column("current_height"	  , CanBeNull	 = false)] public required float			CurrentHeight	   { get; set; } // real
             [Column("current_weight"	  , CanBeNull	 = false)] public required float			CurrentWeight	   { get; set; } // real
-
             [Column("birthday"                                  )] public required DateTimeOffset	Birthday           { get; set; } // timestamp (6) with time zone
 			[Column("race"				  , CanBeNull	 = false)] public required string			Race			   { get; set; } = null!; // character varying(64)
             [Column("contact_phone_number", CanBeNull    = false)] public required string			ContactPhoneNumber { get; set; } = null!; // character varying(15)
 			[Column("address"                                   )] public string?					Address            { get; set; } // text
             [Column("register_time"								)] public required DateTimeOffset	RegisterTime	   { get; set; } // timestamp (6) with time zone
-		}
+            [Column("update_time"								)] public required DateTimeOffset UpdateTime { get; set; } // timestamp (6) with time zone
+        }
 
-		[Table("race", Schema = "patient")]
+        [Table("race", Schema = "patient")]
 		public class Race
 		{
 			[Column("race", CanBeNull = false, IsPrimaryKey = true)] public string Race1 { get; set; } = null!; // character varying(64)

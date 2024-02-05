@@ -47,12 +47,12 @@ export const BedArm: FC<{}> = () => {
           }
           setTableState(v.State)
           // set scan status to 'waiting-scanning' if it is 'waiting-locating'
-          if (
-            scanStatusRef.current === "waiting-locating" &&
-            v.State === "auto-position-done"
-          ) {
-            setScanStatus("waiting-scanning")
-          }
+          // if (
+          //   scanStatusRef.current === "waiting-locating" &&
+          //   v.State === "auto-position-done"
+          // ) {
+          //   setScanStatus("waiting-scanning")
+          // }
         },
       })
     return () => s.unsubscribe()
@@ -93,7 +93,7 @@ export const BedArm: FC<{}> = () => {
   }, [tableState])
 
   const isScanning = match(scanStatus)
-    .with(P.union("scanning", "paused", "stopping"), () => true)
+    .with(P.union("scanning"), () => true)
     .otherwise(() => false)
 
   const isDisabled = match([tableState, isScanning])

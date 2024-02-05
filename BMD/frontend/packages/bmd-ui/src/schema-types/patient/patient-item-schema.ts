@@ -8,7 +8,7 @@ export type Race = z.infer<typeof Race>
 
 const riskFactorSchema = z
   .object({
-    id: z.string().uuid(),
+    id: z.string().uuid().nullable(),
     reportDate: luxonDate.nullable(),
     lumbarSpineFracture: z.boolean(),
     hipJointFracture: z.boolean(),
@@ -25,6 +25,7 @@ const riskFactorSchema = z
   .nullable()
 export const patientItemSchema = z.object({
   id: z.string().uuid(),
+  externalId: z.string().nullable(),
   name: z.string().nullable(),
   birthday: luxonDate.nullable(),
   currentSex: Sex,
@@ -35,6 +36,7 @@ export const patientItemSchema = z.object({
   contactPhoneNumber: z.string().nullable(),
   address: z.string().nullable(),
   registerTime: luxonDate.nullable(),
+  updateTime: luxonDate.nullable(),
   riskFactor: riskFactorSchema,
   studies: z
     .array(
@@ -44,7 +46,24 @@ export const patientItemSchema = z.object({
     )
     .nullable(),
 })
+
 export type PatientStudyItem = z.infer<typeof patientItemSchema>
+
+export const patientHisItemSchema = z.object({
+  id: z.string().uuid().nullable(),
+  externalId: z.string(),
+  name: z.string().nullable(),
+  birthday: luxonDate.nullable(),
+  currentSex: Sex.nullable(),
+  currentHeight: z.number().nullable(),
+  currentWeight: z.number().nullable(),
+  inspectTime: luxonDate.nullable(),
+  race: Race.nullable(),
+  contactPhoneNumber: z.string().nullable(),
+  address: z.string().nullable(),
+  riskFactor: riskFactorSchema.nullable(),
+})
+export type PatientHisItem = z.infer<typeof patientHisItemSchema>
 
 const riskFactorItemSchema = z.enum([
   "lumbarSpineFracture",

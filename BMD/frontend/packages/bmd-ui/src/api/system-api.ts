@@ -82,6 +82,27 @@ const putSettingOtherEndpoint = makeEndpoint({
   response: z.any(),
 })
 
+const checkPacsConnectionEndpoint = makeEndpoint({
+  method: "post",
+  alias: "checkPacsConnection",
+  path: "/api/System/check/pacs/connection",
+  parameters: [
+    {
+      name: "checkPacsConnection",
+      type: "Body",
+      schema: z.object({
+        serverAETitle: z.string().nullable(),
+        serverName: z.string().nullable(),
+        port: z.number(),
+        host: z.string().nullable(),
+        clientAETitle: z.string().nullable(),
+        clientName: z.string().nullable(),
+
+      })
+    }],
+  response: z.any(),
+})
+
 const SystemApi = makeApi([
   getFunctionalEndpoint,
   setFunctionalEndpoint,
@@ -92,6 +113,7 @@ const SystemApi = makeApi([
   getAvailableScansEndpoint,
   putSettingOtherEndpoint,
   getSettingOtherEndpoint,
+  checkPacsConnectionEndpoint,
 ])
 
 export const systemApiClient = new Zodios(SystemApi)

@@ -110,11 +110,11 @@ export const Params: FC<{
       },
       {
         label: "宽度",
-        value: (scan?.scanWidthMm / 10).toFixed(3) + "（cm）",
+        value: Math.round((scan?.scanWidthMm / 10) * 1000) / 1000 + "（cm）",
       },
       {
         label: "长度",
-        value: (scan?.scanLengthMm / 10).toFixed(3) + "（cm）",
+        value: Math.round((scan?.scanLengthMm / 10) * 1000) / 1000 + "（cm）",
       },
     ]
   }, [scan])
@@ -123,11 +123,12 @@ export const Params: FC<{
     label: string
     value: string
   }[] = useMemo(() => {
+    if (result[currentScanId]) return []
     const analysisDate = match(
       pipe(
         result[currentScanId],
         O.fromNullable,
-        O.map((s) => s.AnalysisDate.toString()),
+        O.flatMap((s) => O.fromNullable(s?.AnalysisDate?.toString())),
         O.map(S.isNotEmpty),
         O.getWithDefault(false),
       ),

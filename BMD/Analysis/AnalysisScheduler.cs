@@ -94,7 +94,17 @@ public class AnalysisScheduler
         {
             MaskAndRoiAnalysisRequest r => _StartRoiPartAnalysis(r),
             BmdParamsAnalysisRequest r => _StartParamPartAnalysis(r),
-            FullAnalysisRequest r => _StartFullAnalysis(r),
+            FullAnalysisRequest r => _StartFullAnalysis(r, r.IgnoreMaskForRoi),
+            // FullAnalysisButIgnoreMaskForRoiRequest r => _StartFullAnalysis(new FullAnalysisRequest
+            // {
+            //     PatientId = r.PatientId,
+            //     StudyId = r.StudyId,
+            //     AnalysisId = r.AnalysisId,
+            //     ScanId = r.ScanId,
+            //     Images = r.Images,
+            //     ImageRoi = r.ImageRoi,
+            //     ImageMask = r.ImageMask
+            // }, true),
             _ => AsyncEnumerable.Empty<IAnalysisState>()
         };
 
@@ -104,7 +114,7 @@ public class AnalysisScheduler
         }
     }
 
-    private MaskAndRoiAnalysisRequest GetDetailRoiReq(FullAnalysisRequest request)
+    private MaskAndRoiAnalysisRequest GetDetailRoiReq(FullAnalysisRequest request, bool ignoreMaskForRoi)
     {
         var simple = new MaskAndRoiAnalysisRequest
         {
@@ -114,7 +124,7 @@ public class AnalysisScheduler
             ScanId = request.ScanId,
             Images = request.Images,
             ImageRoi = request.ImageRoi,
-            ImageMask = request.ImageMask
+            ImageMask = ignoreMaskForRoi ? null : request.ImageMask
         };
 
         return request switch
@@ -173,7 +183,7 @@ public class AnalysisScheduler
             };
     }
 
-    private async IAsyncEnumerable<IAnalysisState> _StartFullAnalysis<T>(T request) where T : FullAnalysisRequest
+    private async IAsyncEnumerable<IAnalysisState> _StartFullAnalysis<T>(T request, bool ignoreMaskForRoi) where T : FullAnalysisRequest
     {
         //todo check if is analyzing
         var state = GetAnalysisStateByScanId(request.ScanId);
@@ -186,7 +196,7 @@ public class AnalysisScheduler
         // ImageMaskAndRoi? maskAndRoi = null;
         ImageMask? mask = request.ImageMask;
         IImageRoi? roi = request.ImageRoi;
-        var roiSteam = _StartRoiPartAnalysis(GetDetailRoiReq(request));
+        var roiSteam = _StartRoiPartAnalysis(GetDetailRoiReq(request, ignoreMaskForRoi));
 
         await foreach (var s in roiSteam)
         {
@@ -194,14 +204,19 @@ public class AnalysisScheduler
             {
                 case RoiOnlyAysSuccessState x:
                     {
-                        mask = x.ImageMask;
+                        // ignore mask for roi means that do not recalculate mask
+                        if (!ignoreMaskForRoi)
+                        {
+                            mask = x.ImageMask;
+                        }
+                        
                         roi = x.ImageRoi;
                         yield return new FullAysBusyState
                         {
                             ScanId = x.ScanId,
                             AnalysisId = x.AnalysisId,
                             AnalysisDate = DateTime.Now,
-                            ImageMask = x.ImageMask,
+                            ImageMask = mask,
                             ImageRoi = x.ImageRoi,
                         };
                         break;

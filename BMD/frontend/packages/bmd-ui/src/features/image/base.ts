@@ -1,3 +1,4 @@
+import { DrawTargetTile } from "@chongming/imagew"
 import { SampleCamera } from "@chongming/imagew/dist/camera"
 import { mat4, vec2, vec3 } from "gl-matrix"
 
@@ -49,15 +50,17 @@ export interface TileTransform {
   worldClip: mat4
   worldClient: mat4
   clientWorld: mat4
+  tile: DrawTargetTile
 }
-export const initialTileTransform = (): TileTransform => ({
-  clipClient: mat4.create(),
-  clipWorld: mat4.create(),
-  clientClip: mat4.create(),
-  worldClip: mat4.create(),
-  worldClient: mat4.create(),
-  clientWorld: mat4.create(),
-})
+// export const initialTileTransform = (): TileTransform => ({
+//   clipClient: mat4.create(),
+//   clipWorld: mat4.create(),
+//   clientClip: mat4.create(),
+//   worldClip: mat4.create(),
+//   worldClient: mat4.create(),
+//   clientWorld: mat4.create(),
+//   tile: undefined,
+// })
 
 export const initialMeta: ImageMeta = {
   shape: vec3.create(),

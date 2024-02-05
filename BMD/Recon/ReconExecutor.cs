@@ -60,6 +60,7 @@ public record OriginPoint
 public record ReconConfig
 {
     public string ScanId { get; init; }
+    public required string ScanType { get; init; }
     public string ReconId { get; init; }
     public RawDataConfig RawData { get; init; }
     public GeometryConfig Geometry { get; init; }
@@ -288,6 +289,7 @@ public class ReconExecutor(
         return new ReconConfig
         {
             ScanId = scanContext.ScanParam.ScanId,
+            ScanType = scanContext.ScanParam.ScanType,
             ReconId = reconId.ToString(),
             RawData = new RawDataConfig
             {
@@ -378,7 +380,7 @@ public class ReconExecutor(
         double max = image[0];
         foreach (var v in image)
         {
-            if (v < min)
+            if (v < min && v != 0)
             {
                 min = v;
             }

@@ -113,6 +113,7 @@ export const ControlProcess: FC<{
         width: element.scrollWidth,
         height: element.scrollHeight,
         useCORS: true,
+        scale: window.devicePixelRatio * 2,
       }).then((x) => {
         const img = x.toDataURL()
         const PDF = new jsPDF("p", "pt", "a4")

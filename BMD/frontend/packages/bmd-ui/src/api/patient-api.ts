@@ -1,4 +1,4 @@
-import { PatientFilterResponseSchema, patientItemSchema } from "@schema/patient/patient-item-schema";
+import { PatientFilterResponseSchema, patientHisItemSchema, patientItemSchema } from "@schema/patient/patient-item-schema";
 import { makeApi, makeEndpoint, Zodios } from "@zodios/core";
 import { dBFilter, dBFilterSchema } from "./db-filter";
 import { z } from "zod";
@@ -38,6 +38,18 @@ const changePatientEndPoint = makeEndpoint({
   parameters: [{ name: "put-patient", type: "Body", schema: patientItemSchema }],
   response: z.any(),
 })
+const getPatientHisEndPoint = makeEndpoint({
+  method: "get",
+  alias: "getPatientHis",
+  path: "/api/Patient/his/:externalId",
+  response: patientHisItemSchema,
+})
+const testPatientHisEndPoint = makeEndpoint({
+  method: "post",
+  alias: "testPatientHis",
+  path: "/api/Patient/his/test",
+  response: patientHisItemSchema,
+})
 
 
 const patientStudyApi = makeApi([
@@ -46,6 +58,8 @@ const patientStudyApi = makeApi([
   registerPatientEndPoint,
   changePatientEndPoint,
   getPatientEndPoint,
+  getPatientHisEndPoint,
+  testPatientHisEndPoint,
 ])
 
 export const patientApiClient = new Zodios(patientStudyApi)

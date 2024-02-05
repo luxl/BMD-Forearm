@@ -78,5 +78,6 @@ public class QaFlowController(FullBodyDeviceControl fullBodyDeviceControl, BmdDb
         var yPos = ConstVars.QaPosY;
         await fullBodyDeviceControl.MoveScanArmAndWait((float)xPos);
         await fullBodyDeviceControl.MoveScanTableAndWait((float)yPos);
+        await fullBodyDeviceControl.SetLaserPower(true);
     }
 }*/

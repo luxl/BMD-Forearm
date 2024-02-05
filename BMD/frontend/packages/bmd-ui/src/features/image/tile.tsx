@@ -117,6 +117,7 @@ import { error } from "console"
 import { atom } from "jotai"
 import { pointToIndices } from "./geometry2d/point"
 import { scanFlowApiClient } from "@api/scan-flow"
+import { inRange } from "./common"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawMaskRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -272,12 +273,6 @@ export const TileComponent = ({
   const [currZone, setCurrZone] = useAtom(CurrentZone)
   const tools2$ = useObservable(pluckFirst, [tools2])
 
-  // destroy
-  useEffect(() => {
-    return () => {
-      // setMouseEmpowerment("default")
-    }
-  }, [])
   const adjustStartPosition = useCallback(
     (deltaX: number, deltaY: number) =>
       scanFlowApiClient.adjustStartPosition(
@@ -328,8 +323,10 @@ export const TileComponent = ({
     roiTools: ImageRoi | null
   } | null>(null)
 
+  useEffect(() => {}, [])
+
   useEffect(() => {
-    setTools2({})
+    // setTools2({})
     O.fold(
       currentRoi,
       (r) => {
@@ -339,7 +336,7 @@ export const TileComponent = ({
             image.meta,
             currentPatient.currentSex,
           )
-          setTools2((ts) => ({ ...ts, [roi.id]: roi }))
+          setTools2((ts) => ({ [roi.id]: roi }))
         }
       },
       () => {},
@@ -404,6 +401,7 @@ export const TileComponent = ({
             worldClip,
             worldClient,
             clientWorld,
+            tile: t,
           }
         }),
         filter((x) => !!x),
@@ -563,6 +561,8 @@ export const TileComponent = ({
 
   // 仅取第一个有效值
   const [tAffine, setTAffine] = useState<mat4 | undefined>(tileAffine)
+
+  const tileAffine$ = useObservable(pluckFirst, [tileAffine])
   // useEffect(() => {
   //   if (!tAffine && tileAffine) {
   //     setTAffine(tileAffine)
@@ -985,20 +985,28 @@ export const TileComponent = ({
   const editFov$ = useObservable(
     (input$) =>
       input$.pipe(
-        switchMap(([drag$, fov$, fixedSize$]) =>
+        switchMap(([drag$, fov$, fixedSize$, camera$, t$]) =>
           match([tileEnableOptions])
             .with([P.when((t) => t.editFov)], () =>
               drag$.pipe(
                 filter((x) => x.button === 0),
                 withLatestFrom(
                   fov$.pipe(filter((f) => f !== undefined)) as Observable<Fov>,
-
                   fixedSize$.pipe(map((x) => x.f)),
+
+                  camera$,
+                  t$,
                 ),
                 scan(
                   (
                     acc: { fov: Fov; zone: FovZone; isUp: boolean },
-                    [cur, f, fixed]: [Drag, Fov, (x: number) => number],
+                    [cur, f, fixed, c, t]: [
+                      Drag,
+                      Fov,
+                      (x: number) => number,
+                      SampleCamera | undefined,
+                      TileTransform,
+                    ],
                   ) => {
                     return match(cur.tag)
                       .with("mousedown", () => {
@@ -1006,7 +1014,51 @@ export const TileComponent = ({
                         return { fov: f, zone, isUp: false }
                       })
                       .with("mousemove", () => {
-                        const fov = acc.fov.editOnMove(acc.zone, cur)
+                        let fov: Fov
+                        if (c) {
+                          const translation = world3ToWorld2(
+                            mat4.getTranslation(vec3.create(), c.camera),
+                          )
+                          const size = c.size
+
+                          const toWorld = (c: vec2) =>
+                            vec3.transformMat4(
+                              vec3.create(),
+                              vec3.fromValues(c[0], c[1], 0),
+                              t.clientWorld,
+                            )
+                          const lt = world3ToWorld2(
+                            toWorld(
+                              vec2.fromValues(
+                                t.tile.rect.left,
+                                t.tile.rect.top,
+                              ),
+                            ),
+                          )
+                          const rb = world3ToWorld2(
+                            toWorld(
+                              vec2.fromValues(
+                                t.tile.rect.right,
+                                t.tile.rect.bottom,
+                              ),
+                            ),
+                          )
+
+                          // const lt= vec3.fromValues()  t.clientWorld
+
+                          const sort = (low: number, high: number) =>
+                            low < high
+                              ? vec2.fromValues(low, high)
+                              : vec2.fromValues(high, low)
+
+                          fov = acc.fov.editOnMove(acc.zone, cur, {
+                            x: sort(lt[0], rb[0]),
+                            y: sort(lt[1], rb[1]),
+                          })
+                        } else {
+                          fov = acc.fov.editOnMove(acc.zone, cur)
+                        }
+
                         return { ...acc, fov, isUp: false }
                       })
                       .with(P.union("mouseup", "mouseleave"), () => {
@@ -1029,7 +1081,7 @@ export const TileComponent = ({
             .otherwise(() => EMPTY),
         ),
       ),
-    [dragWorld2$, fov$, fixedSize$],
+    [dragWorld2$, fov$, fixedSize$, camera$, tileTransform$],
   )
   useSubscription(dragWorld2$, {
     next: (value) => {
@@ -1737,7 +1789,7 @@ export const TileComponent = ({
           userSelect: "none",
         }}
       >
-        {/* {infosElement(infoCollection.bottom)} */}
+        {infosElement(infoCollection.bottom)}
       </div>
     </div>
   )

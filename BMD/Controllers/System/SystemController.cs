@@ -1,9 +1,11 @@
 ﻿using BMD.Activation;
 using BMD.Controllers.System;
 using BMD.Controllers.Tool;
+using BMD.Dicom;
 using Database.Tools;
 using DataModel;
 using DataModel.Types.Scan;
+using HIS;
 using HQLHttpLibrary;
 using LinqToDB;
 using LinqToDB.Data;
@@ -18,7 +20,7 @@ namespace BMD.Controllers.User.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 public class SystemController(
-    ActivationService activationService, BmdDb db) : ControllerBase
+    ActivationService activationService, BmdDb db, IDicomService dicomService, IHis his) : ControllerBase
 {
     [HttpGet("test-a")]
     [ActivationAuthorization(AdvanceFunctionality.A)]
@@ -32,6 +34,13 @@ public class SystemController(
     public IActionResult Test()
     {
         return Ok();
+    }
+
+    [HttpPost("check/pacs/connection")]
+    [ActivationAuthorization]
+    public async Task<IActionResult> CheckPacsConnection([FromBody] DicomService.PacsConfig connectionChecker, CancellationToken cancel)
+    {
+        return Ok(await dicomService.CheckPacsConnection(connectionChecker, cancel));
     }
 
     [HttpGet("activation/status")]
@@ -225,7 +234,13 @@ public class SystemController(
             },
             DicomSettings = new HttpDicomSettings
             {
-                DicomSavePath = dicomSetting.DicomSavePath
+                DicomSavePath = dicomSetting.DicomSavePath,
+                ServerAETitle = dicomSetting.ServerAETitle,
+                ServerName = dicomSetting.ServerName,
+                Port = dicomSetting.Port,
+                Host = dicomSetting.Host,
+                ClientAETitle = dicomSetting.ClientAETitle,
+                ClientName = dicomSetting.ClientName,
             }
         };
     }
@@ -243,6 +258,9 @@ public class SystemController(
         await using var trans = await db.BeginTransactionAsync(cancel);
         await otherSettingsSaver.SaveToDbAsync(db, cancel);
         await trans.CommitAsync(cancel);
+
+        his.Reset(otherSettingsSaver.HisSettings.ConnectionString);
+
         return Ok();
     }
 }

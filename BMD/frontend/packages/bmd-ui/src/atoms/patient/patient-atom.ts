@@ -20,7 +20,7 @@ export const PatientAsyncAtom = atom(
     const data: dBFilter = {
       Pname: "patient", Page: { PageIndex: filter.current_page, PageSize: filter.page_size },
     }
-    if (filter.key_word && (filter.key_type === "name" || filter.key_type === "id")) {
+    if (filter.key_word && (filter.key_type === "name" || filter.key_type === "externalId")) {
       data.Fuzzy = [{ Key: filter.key_type, Value: filter.key_word }]
     }
     if (filter.key_word && filter.key_type === "currentSex") {
@@ -70,8 +70,8 @@ export const PatientAsyncAtom = atom(
       const orderData = doFilter(patientItemSchema)
       let orderName = (k: SimpleKeyGetter<z.infer<typeof patientItemSchema>>) => k.name
       match(filter.order.name)
-        .with("pid", () => {
-          orderName = (k: SimpleKeyGetter<z.infer<typeof patientItemSchema>>) => k.id
+        .with("externalId", () => {
+          orderName = (k: SimpleKeyGetter<z.infer<typeof patientItemSchema>>) => k.externalId
         })
         .with("currentSex", () => {
           orderName = (k: SimpleKeyGetter<z.infer<typeof patientItemSchema>>) => k.currentSex

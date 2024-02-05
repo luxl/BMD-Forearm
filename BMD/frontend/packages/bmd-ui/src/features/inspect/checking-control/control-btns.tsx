@@ -4,6 +4,7 @@ import {
   PlayCircleOutlined,
 } from "@ant-design/icons"
 import { cameraApiClient } from "@api/camera-api.ts"
+import ControlPositionIcon from "@assets/icons/inspect/control-position.svg"
 import { scanApiClient } from "@api/scan-api"
 import { scanFlowApiClient } from "@api/scan-flow"
 import { IsLoadingMonitorAtom } from "@atoms/control/forearm-qa-atom.ts"
@@ -73,7 +74,7 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   }, [serverTableMovingState$])
 
   const isStartScanDisabled = match(currentScanStatus)
-    .with("scanning", "paused", () => true)
+    .with("locating", "relocating", () => true)
     .otherwise(() => false)
 
   const isTableMoving = match(tableState)
@@ -163,7 +164,7 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
 
 const ScanningGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
-  // const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
 
   return (
     <>
@@ -173,45 +174,15 @@ const ScanningGroup: FC = () => {
         size="large"
         icon={<PauseCircleOutlined />}
         onClick={async () => {
-          // setScanStatus("paused")
+          // setScanStatus("succeed")
           await scanFlowApiClient
-            .scanFlowPause(undefined, { params: { scanId: currentScanId } })
+            .scanFlowStop(undefined, { params: { scanId: currentScanId } })
             .catch((err) => {
-              message.error("暂停扫描错误")
+              message.error("终止扫描错误")
             })
         }}
       >
-        暂停扫描
-      </Button>
-    </>
-  )
-}
-
-const ScanPausedGroup: FC = () => {
-  const currentScanId = useAtomValue(CurrentScanIdAtom)
-  const [scanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
-
-  const disableWhilePausing = match(scanStatus)
-    .with("pausing", () => true)
-    .otherwise(() => false)
-
-  return (
-    <>
-      <Button
-        className={csn(style.btn, style.primary)}
-        type="primary"
-        size="large"
-        icon={<PlayCircleOutlined />}
-        disabled={disableWhilePausing}
-        onClick={async () => {
-          await scanFlowApiClient
-            .scanFlowResume(undefined, { params: { scanId: currentScanId } })
-            .catch((err) => {
-              message.error("继续扫描错误")
-            })
-        }}
-      >
-        继续扫描
+        终止扫描
       </Button>
     </>
   )
@@ -253,6 +224,28 @@ const ScanFinishedGroup: FC = () => {
     <>
       <Button
         className={csn(style.btn, style.default)}
+        disabled={isDisabled}
+        type="default"
+        size="large"
+        icon={<ControlPositionIcon />}
+        onClick={async () => {
+          // clear current scan image
+          // setImages((prev) => {
+          //   return pipe(prev, D.deleteKey(currentScanId))
+          // })
+          // setScanStatus("locating")
+          await scanFlowApiClient
+            .scanFlowStop(undefined, { params: { scanId: currentScanId } })
+            .then(() => setScanStatus("relocating"))
+            .catch((err) => {
+              message.error("重新定位错误")
+            })
+        }}
+      >
+        重新定位
+      </Button>
+      <Button
+        className={csn(style.btn, style.default)}
         type="default"
         size="large"
         icon={<DoubleRightOutlined />}
@@ -285,17 +278,12 @@ export const ControlBtns: FC<{}> = () => {
       .pipe(distinctUntilChanged((prev, curr) => deepEqual(prev, curr)))
       .subscribe({
         next(v) {
-          // console.log("server scan state", v.State)
           if (currentScanId === v.ScanId || v.ScanId === uuid.NIL) {
-            // console.log("server scan state", v.State)
             match(v.State)
               .with("idle", "starting", "start-failed", () =>
                 setCurrentStatus("locating"),
               )
               .with("scanning", () => setCurrentStatus("scanning"))
-              .with("pausing", () => setCurrentStatus("pausing"))
-              .with("paused", () => setCurrentStatus("paused"))
-              .with("waiting-stop", () => setCurrentStatus("stopping"))
               .with("succeed", () => setCurrentStatus("succeed"))
               .with("failed", () => setCurrentStatus("failed"))
               .exhaustive()
@@ -305,25 +293,19 @@ export const ControlBtns: FC<{}> = () => {
     return () => s.unsubscribe()
   }, [serverStateEvent$, setCurrentStatus, currentScanId])
 
-  useEffect(() => {
-    match(currentScanStatus)
-      .with("pausing", () =>
-        message.loading({
-          key: "pausing",
-          content: "扫描暂停中，请稍候",
-          duration: 0,
-        }),
-      )
-      .otherwise(() => message.destroy("pausing"))
-  }, [currentScanStatus])
-
   // do message notify
   useEffect(() => {
     match(currentScanStatus)
-      .with("paused", () => message.success("已暂停"))
       .with("succeed", () => message.success("扫描完成"))
       .with("failed", () => message.error("扫描失败"))
   }, [currentScanStatus])
+
+  useEffect(() => {
+    return () => {
+      setCurrentStatus("locating")
+    }
+  }, [])
+  console.log("1111111", currentScanStatus)
 
   return (
     <div className={style.controlBtns}>
@@ -333,8 +315,8 @@ export const ControlBtns: FC<{}> = () => {
         size="large"
         icon={<PlayCircleOutlined />}
         disabled={match(currentScanStatus)
-          .with(P.union("locating", "relocating"), () => true)
-          .otherwise(() => false)}
+          .with(P.union("locating", "relocating"), () => false)
+          .otherwise(() => true)}
         onClick={() => {
           setLoading(true)
           const open = async () => {
@@ -342,7 +324,7 @@ export const ControlBtns: FC<{}> = () => {
           }
           open()
             .then(() => {
-              setCurrentStatus("locating")
+              setCurrentStatus("monitor")
             })
             .catch((err) => console.log(err))
         }}
@@ -350,12 +332,12 @@ export const ControlBtns: FC<{}> = () => {
         监控摆位
       </Button>
       {match(currentScanStatus)
-        .with("locating", "relocating", () => <PreScanGroup type={"primary"} />)
+        .with("monitor", "locating", "relocating", () => (
+          <PreScanGroup type={"primary"} />
+        ))
         .with("scanning", () => <ScanningGroup />)
-        .with("stopping", () => <ScanPausedGroup />)
-        .with("pausing", "paused", () => <ScanPausedGroup />)
         .with("succeed", "failed", () => <ScanFinishedGroup />)
-        .exhaustive()}
+        .otherwise(() => "")}
     </div>
   )
 }

@@ -5,6 +5,8 @@ using DataModel;
 using LinqToDB;
 using Storage;
 using System.Runtime.InteropServices;
+using DataModel.Types.Scan;
+
 namespace BMD.Image;
 
 public class ImageQueryService
@@ -26,6 +28,64 @@ public class ImageQueryService
                 dB: db,
                 storageDirectory: storeDir
             ));
+    }
+
+    private async Task<ReconImage> GetFixImg(Guid imageId, Guid reconId, bool isBmd, ScanType scanType)
+    {
+        var fileName = isBmd ? $"bmd-img-{imageId}.1" : $"tsu-img-{imageId}.2";
+        using var f = File.OpenRead(Path.Join(Path.GetTempPath(), $"bmd-recon-{reconId}", fileName));
+        var tmp_img = await GetBmdImageByImageId(imageId);
+        var data = await f.ToArrayAsync();
+        var dd = MemoryMarshal.Cast<byte, float>(data.AsSpan()).ToArray();
+        var newBmd = tmp_img with { ImageData = dd };
+        
+        return scanType switch
+        {
+            ScanType.LeftForearm => VerticalFlipImage(newBmd),
+            ScanType.RightForearm => HorizonFlipImage(newBmd),
+            ScanType.RightHand=> newBmd,
+            _ => VerticalFlipImage(HorizonFlipImage(newBmd))
+        };
+    }
+    
+    private ReconImage VerticalFlipImage(ReconImage originImage)
+    {
+        var originData = originImage.ImageData;
+        var rowNum = originImage.ImageMeta.Shape.Z;
+        var colNum = originImage.ImageMeta.Shape.X;
+        
+        var flipped = new float[rowNum, colNum];
+        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(float));
+
+        for (int i = 0; i < rowNum/2; i++)
+        {
+            for (int j = 0; j < colNum; j++)
+            {
+                (flipped[i, j], flipped[rowNum - 1 - i, j]) = (flipped[rowNum - 1 - i, j], flipped[i, j]);
+            }
+        }
+        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(float));
+        return originImage;
+    }
+
+    private ReconImage HorizonFlipImage(ReconImage originImage)
+    {
+        var originData = originImage.ImageData;
+        var rowNum = originImage.ImageMeta.Shape.Z;
+        var colNum = originImage.ImageMeta.Shape.X;
+        
+        var flipped = new float[rowNum, colNum];
+        Buffer.BlockCopy(originData, 0, flipped, 0, originData.Length * sizeof(float));
+
+        for (int i = 0; i <  colNum/2; i++)
+        {
+            for (int j = 0; j < rowNum; j++)
+            {
+                (flipped[j, i], flipped[j, colNum - 1 - i]) = (flipped[j, colNum - 1 - i], flipped[j, i]);
+            }
+        }
+        Buffer.BlockCopy(flipped, 0, originImage.ImageData, 0, originData.Length * sizeof(float));
+        return originImage;
     }
 
     public async Task<ReconImage> GetBmdImageByImageId(Guid imageId, CancellationToken token = default)
@@ -148,6 +208,33 @@ public class ImageQueryService
             ScanId = scanId,
             BmdImage = high,
             CompositionImage = low
+        };
+    }
+
+    public async Task<BmdAndCompositionImage> GetFixedBmdImage(Guid scanId, Guid reconId, ScanType scanType)
+    {
+        ValueTuple<Guid, Guid> images;
+        try
+        {
+            var q = from scanResult in _db.Scan.ScanResults
+                join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
+                where scanResult.Id == scanId
+                select new { image.HighEnergyImageId, image.LowEnergyImageId };
+            var qq = await q.SingleAsync();
+            images = new ValueTuple<Guid, Guid>(qq.HighEnergyImageId, qq.LowEnergyImageId);
+        }
+        catch (Exception e)
+        {
+            throw new Exception($"Failed get scan result for ({scanId}) while querying double-energy image", e);
+        }
+
+        var bmd = await GetFixImg(images.Item1, reconId, true, scanType);
+        var tsu = await GetFixImg(images.Item2, reconId, false, scanType);
+        return new BmdAndCompositionImage
+        {
+            ScanId = scanId,
+            BmdImage = bmd,
+            CompositionImage = tsu
         };
     }
 
