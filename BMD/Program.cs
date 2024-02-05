@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using BMD;
 using BMD.Activation;
 using BMD.Analysis;
@@ -16,6 +17,7 @@ using Database;
 using Database.Migrations;
 using DataModel;
 using FluentMigrator.Runner;
+using HIS;
 using LinqToDB;
 using LinqToDB.AspNet;
 using LinqToDB.Data;
@@ -28,6 +30,12 @@ using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.OpenApi.Models;
 using Serilog;
+using System.IO.Compression;
+using System.Reflection;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
+using System.Text.Json.Serialization;
+using BMD.QualityAssurance;
 using Serilog.Events;
 using Serilog.Filters;
 using Serilog.Formatting.Json;
@@ -133,6 +141,7 @@ builder.WebHost.ConfigureKestrel(options =>
 
 builder.Services
     .AddControllers()
+    .AddApplicationPart(typeof(HisClient).Assembly)
     .AddJsonOptions(
         options =>
         {
@@ -252,9 +261,10 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddSingleton<InitialCheck>();
 
 // builder.Services.AddBmdGrpcClients(builder.Configuration);
+builder.Services.AddFingerprintService();
 //builder.Services.AddFullBodyControlService();
 //builder.Services.AddScanControlService();
-//builder.Services.AddReconService();
+//builder.Services.AddReconService(builder.Configuration);
 builder.Services.AddImageQueryService();
 builder.Services.AddAnalysisService();
 builder.Services.AddActivationService();
@@ -369,6 +379,9 @@ app.Services.GetService<IQaStatePusher>();
 app.InitForearmService();
 app.Services.InitActivationService();
 await app.Services.InitHisServiceAsync();
+app.InitHISClient<HisClient>();
+var fingerprint = app.Services.GetRequiredService<IFingerprint>();
+await fingerprint.CalculateFingerprint();
 app.MapControllers().RequireAuthorization(p => p.AddRequirements(new EnsureUserNotNullRequierement()));
 
 var apiRoute =

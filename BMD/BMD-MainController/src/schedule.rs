@@ -10,11 +10,12 @@ use tokio::sync::{broadcast, mpsc};
 use tokio_stream::wrappers::{BroadcastStream, ReceiverStream};
 use tokio_stream::StreamExt;
 
+pub mod hw_id;
+pub mod log_guard;
 pub mod scan;
 pub mod self_check;
 pub mod shutdown;
 pub mod status_watcher;
-pub mod log_guard;
 
 impl From<()> for CmdResp {
     fn from(_value: ()) -> Self {

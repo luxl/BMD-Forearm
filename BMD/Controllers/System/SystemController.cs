@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SharpCompress;
 using System.Text;
+using BMD.DeviceControl;
 using static DataModel.ProtocolSchema;
 
 namespace BMD.Controllers.User.Controllers;
@@ -20,7 +21,7 @@ namespace BMD.Controllers.User.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 public class SystemController(
-    ActivationService activationService, BmdDb db, IDicomService dicomService, IHis his) : ControllerBase
+    ActivationService activationService, BmdDb db, IDicomService dicomService, IServiceProvider serviceProvider, IFingerprint fingerprintService, IHis his) : ControllerBase
 {
     [HttpGet("test-a")]
     [ActivationAuthorization(AdvanceFunctionality.A)]
@@ -36,6 +37,13 @@ public class SystemController(
         return Ok();
     }
 
+    [HttpGet("his/version")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetDllVersion()
+    {
+        return Ok(his.GetDllInfo());
+    }
+
     [HttpPost("check/pacs/connection")]
     [ActivationAuthorization]
     public async Task<IActionResult> CheckPacsConnection([FromBody] DicomService.PacsConfig connectionChecker, CancellationToken cancel)
@@ -47,6 +55,7 @@ public class SystemController(
     [AllowAnonymous]
     public async Task<IActionResult> ActivationStatus()
     {
+        await fingerprintService.CalculateFingerprint();
         return Ok(await activationService.CheckActivationStatus());
     }
 
@@ -67,8 +76,8 @@ public class SystemController(
     [AllowAnonymous]
     public async Task<IActionResult> GetProductSerialNumber()
     {
-        var result = await activationService.GetSerialNumber();
-        return Ok(result);
+        await fingerprintService.CalculateFingerprint();
+        return Ok(fingerprintService.FingerprintResult);
     }
 
     [HttpGet("setting/functional")]
@@ -259,7 +268,7 @@ public class SystemController(
         await otherSettingsSaver.SaveToDbAsync(db, cancel);
         await trans.CommitAsync(cancel);
 
-        his.Reset(otherSettingsSaver.HisSettings.ConnectionString);
+        //his.Connect(otherSettingsSaver.HisSettings.ConnectionString);
 
         return Ok();
     }

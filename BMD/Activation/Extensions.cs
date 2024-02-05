@@ -2,6 +2,12 @@
 {
     public static class Extensions
     {
+        public static IServiceCollection AddFingerprintService(this IServiceCollection services)
+        {
+            services.AddSingleton<IFingerprint, FullBodyFingerprint>();
+            return services;
+        }
+        
         public static IServiceCollection AddActivationService(this IServiceCollection services)
         {
             services.AddSingleton<ActivationService>();

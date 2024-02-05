@@ -24,6 +24,8 @@ futures = "0.3.28"
 byteorder = "1.5.0"
 tokio-util = {version = "0.7.10" , features = ["full"]}
 crossbeam-queue = "0.3"
+i2cdev = "0.6.0"
+memmap = "0.7.0"
 
 [build-dependencies]
 tonic-build = "0.10.1"
