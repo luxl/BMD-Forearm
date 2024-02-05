@@ -2,6 +2,7 @@ using Grpc.Core;
 using Grpc.Net.Client;
 using Grpc.Net.Client.Configuration;
 using System.Reactive.Linq;
+using System.Threading.Channels;
 
 namespace BMD.DeviceControl;
 using BMDControlClient;
@@ -14,6 +15,11 @@ public static class Extension
         {
             options.MaxReceiveMessageSize = 16 * 1024 * 1024;
         });
+        services.AddSingleton(Channel.CreateBounded<FullBodyConnState>(new BoundedChannelOptions(8)));
+        services.AddSingleton(svc => svc.GetRequiredService<Channel<FullBodyConnState>>().Reader);
+        services.AddSingleton(svc => svc.GetRequiredService<Channel<FullBodyConnState>>().Writer);
+        
+        services.AddHostedService<FullBodyDevConnectStateHandler>();
         services.AddSingleton<FullBodyDeviceControl>();
         services.AddHostedService<FullBodyDeviceControl>(provider =>
             provider.GetService<FullBodyDeviceControl>() ?? throw new InvalidOperationException());

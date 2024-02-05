@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using BMD;
 using BMD.Activation;
 using BMD.Analysis;
@@ -28,6 +29,12 @@ using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.OpenApi.Models;
 using Serilog;
+using System.IO.Compression;
+using System.Reflection;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
+using System.Text.Json.Serialization;
+using BMD.QualityAssurance;
 using Serilog.Events;
 using Serilog.Filters;
 using Serilog.Formatting.Json;
@@ -244,6 +251,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddSingleton<InitialCheck>();
 
 // builder.Services.AddBmdGrpcClients(builder.Configuration);
+builder.Services.AddFingerprintService();
 builder.Services.AddFullBodyControlService();
 builder.Services.AddScanControlService();
 builder.Services.AddReconService(builder.Configuration);
@@ -348,6 +356,8 @@ app.Services.GetService<IQaStatePusher>();
 app.Services.GetService<DeviceLogService>();
 app.Services.InitActivationService();
 await app.Services.InitHisServiceAsync();
+var fingerprint = app.Services.GetRequiredService<IFingerprint>();
+await fingerprint.CalculateFingerprint();
 app.MapControllers().RequireAuthorization(p => p.AddRequirements(new EnsureUserNotNullRequierement()));
 
 var apiRoute =

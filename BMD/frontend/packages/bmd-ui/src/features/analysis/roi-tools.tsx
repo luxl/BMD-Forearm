@@ -447,8 +447,8 @@ export const RoiTools: FC<{
       }),
       O.getWithDefault(
         pipe(
-          () => console.error("无结果"),
-          () => AO.make(Promise.reject("无分析结果")),
+          () => console.warn("无结果"),
+          () => AO.make(Promise.resolve("无分析结果")),
         ),
       ),
     )

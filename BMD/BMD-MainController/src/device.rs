@@ -2,15 +2,21 @@ use crate::controller::bmd_control::{
     CmdResp, DetectorBinEnable, DetectorBinValue, DetectorParam, DetectorState, DeviceStatus,
     StartScanReq,
 };
+use crate::hw_comm::bmd_frames::RpConnError;
 use async_trait::async_trait;
 use bytes::Bytes;
 use tokio::sync::oneshot;
-use crate::hw_comm::bmd_frames::RpConnError;
 
 pub mod bmd_device;
 pub mod mock_device;
 
 pub type RespSender = oneshot::Sender<CmdResp>;
+
+#[derive(Debug)]
+pub enum HwIdType {
+    Fpga,
+    Linux,
+}
 
 #[derive(Debug)]
 pub enum GrpcRequest {
@@ -113,6 +119,10 @@ pub enum GrpcRequest {
         resp_tx: RespSender,
     },
     FirmwareVersion {
-        resp_tx: oneshot::Sender<Result<Bytes, RpConnError>>
+        resp_tx: oneshot::Sender<Result<Bytes, RpConnError>>,
+    },
+    HwId {
+        id_type: HwIdType,
+        resp_tx: oneshot::Sender<Result<Bytes, RpConnError>>,
     },
 }

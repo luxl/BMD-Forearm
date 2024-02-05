@@ -552,7 +552,7 @@ public class ScanControlService : IScanFlow
 
                     return new ResetDoneState{ScanId = p} as TableMovingState;
                 })
-                .Timeout(TimeSpan.FromSeconds(30))
+                .Timeout(TimeSpan.FromSeconds(100))
                 .StartWith(new ResettingState{ScanId = p})
                 .GroupBy(p => p.ScanId)
                 .Switch()
