@@ -15,7 +15,7 @@ export const ActivationStateEnumMap: Record<ActivationState, string> = {
   Activated: "激活成功",
   Unactivated: "未激活",
   Expired: "已过期",
-  Blocked: "已锁定",
+  Blocked: "已锁定（请勿修改系统时间并确保骨密度仪设备在线）",
   InvalidToken: "激活失败",
 }
 

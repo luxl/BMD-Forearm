@@ -43,7 +43,7 @@ export const Software: FC<{}> = () => {
             match(vv.err)
               .with("device-not-connect", () =>
                 setProductSerialNumber(
-                  "需要与真实骨密度仪设备连接后才能生成特征编码（此段文字并非特征编码，复制无效）！",
+                  "需要与真实骨密度仪设备连接后才能生成特征编码，拥有特征编码才能验证激活状态（此段文字并非特征编码，复制无效）！",
                 ),
               )
               .otherwise(() =>

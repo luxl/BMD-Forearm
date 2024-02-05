@@ -118,11 +118,13 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
             scan_row_result_out_tx,
             scan_result_tx,
         );
+        let hw_id_controller = HwIdController::new(cmd_tx.clone());
         server
             .add_service(ScanTableServer::new(table))
             .add_service(ScanningServer::new(scan))
             .add_service(ScanArmServer::new(arm))
             .add_service(StatusServer::new(status))
+            .add_service(DeviceIdServer::new(hw_id_controller))
             .serve(addr)
             .await?;
     } else {
