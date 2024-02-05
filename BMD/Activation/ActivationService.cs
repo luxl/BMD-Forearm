@@ -141,6 +141,7 @@ namespace BMD.Activation
                         .Select(c => Enum.Parse<AdvanceFunctionality>(c.Value))
                         .ToList();
 
+                // Attention: now the product-serial-id is not from Db, just use the IFingerprint service 
                 if (tokenSerialNumber == null || fingerprint.Value != tokenSerialNumber.Value)
                 {
                     Status = getStatus(ActivationState.InvalidToken, advanceFunctionalities);
