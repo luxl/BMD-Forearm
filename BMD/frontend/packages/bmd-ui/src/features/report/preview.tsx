@@ -59,6 +59,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
         width: printRef.current.scrollWidth,
         height: printRef.current.scrollHeight,
         useCORS: true,
+        scale: window.devicePixelRatio * 2,
       }).then((x) => {
         let contentWidth = x.width
         let contentHeight = x.height
@@ -68,6 +69,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
         let imgWidth = 595
         let imgHeight = (595 / contentWidth) * contentHeight
         let pageData = x.toDataURL("image/jpeg", 1.0)
+
         let pdf = new jsPDF("p", "pt", "a4")
         if (leftHeight < pageHeight) {
           pdf.addImage(pageData, "JPEG", 0, 0, imgWidth, imgHeight)

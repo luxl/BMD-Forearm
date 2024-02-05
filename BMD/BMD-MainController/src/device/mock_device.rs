@@ -13,7 +13,7 @@ use crate::device::mock_device::mock_beam::MockBeam;
 use crate::device::mock_device::mock_row_scan::MockRowScan;
 use crate::device::mock_device::mock_table::MockTable;
 use crate::device::mock_device::mock_tube::MockTube;
-use crate::device::GrpcRequest;
+use crate::device::{GrpcRequest, HwIdType};
 use crate::hw_comm::{
     BeamControl, DetectorControl, ReturnCode, RowScanControl, RowScanParam, ScanArmControl,
     ScanTableControl, TubeControl,
@@ -144,6 +144,20 @@ impl MockDevice {
                     let _inner_row_scan_result = row_scan_result_inner_tx.clone();
                     let _inner_scan_result_tx = device.lock().await.scan_result_tx.clone();
                     match msg {
+                        GrpcRequest::HwId { id_type, resp_tx } => {
+                            match id_type {
+                                HwIdType::Linux => resp_tx
+                                    .send(Ok(Bytes::from(vec![0xfc, 0x0f, 0xe7, 0x18, 0x5a, 0x99])))
+                                    .unwrap(),
+                                HwIdType::Fpga => resp_tx
+                                    .send(Ok(Bytes::from(vec![
+                                        0x00, 0x68, 0x54, 0x0A, 0x44, 0xC9, 0x68,
+                                        0x5C,
+                                        // 0x5C, 0x68, 0xC9, 0x44, 0x0A, 0x54, 0x68, 0x00,
+                                    ])))
+                                    .unwrap(),
+                            };
+                        }
                         GrpcRequest::TableMove {
                             position,
                             speed,

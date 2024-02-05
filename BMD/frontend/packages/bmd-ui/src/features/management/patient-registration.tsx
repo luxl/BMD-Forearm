@@ -231,11 +231,11 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     if (data.externalId) formData.externalId = data.externalId
     if (data.name) formData.name = data.name
     if (data.birthday) formData.birthday = data.birthday
-    if (data.currentSex) formData.currentSex = data.currentSex
+    if (data.currentSex) formData.currentSex = data.currentSex || "Male"
     if (data.currentHeight) formData.currentHeight = data.currentHeight
     if (data.currentWeight) formData.currentWeight = data.currentWeight
     if (data.inspectTime) formData.inspectTime = data.inspectTime
-    if (data.race) formData.race = data.race
+    if (data.race) formData.race = data.race || "Yellow"
     if (data.contactPhoneNumber)
       formData.contactPhoneNumber = data.contactPhoneNumber
     if (data.address) formData.address = data.address
