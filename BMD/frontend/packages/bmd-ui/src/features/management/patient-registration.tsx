@@ -8,7 +8,9 @@ import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-at
 import { HubConnection, HubConnectionBuilder } from "@microsoft/signalr"
 import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
 import {
-  PatientHisItem,
+  HisPatientInfo,
+  HisPatientInfoSchema,
+  HisPatientQueryOk,
   PatientStudyItem,
   RiskFactorItem,
 } from "@schema/patient/patient-item-schema"
@@ -35,6 +37,7 @@ import { FC, useEffect, useState } from "react"
 import { match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
+import { useServerEventsR } from "../../signalr/server-events-hook.ts"
 
 const CheckboxGroup = Checkbox.Group
 const defaultPatientItem: PatientStudyItem = {
@@ -80,37 +83,41 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
   const activationStatus = useAtomValue(ActivationStatusAtom)
   const [location, setLocation] = useLocation()
   const isAdmin = useAtomValue(IsAdminAtom)
-  const [connection, setConnection] = useState<null | HubConnection>(null)
+  // const [connection, setConnection] = useState<null | HubConnection>(null)
   const [hasHis, setHasHis] = useState(false)
 
-  useEffect(() => {
-    const connect = new HubConnectionBuilder().withUrl("/events").build()
-    setConnection(connect)
-    connect.on("patient.his", async (data: PatientHisItem) => {
-      setData(data)
-    })
-  }, [])
+  const hisPatientInfo$ = useServerEventsR("patient.his", HisPatientInfoSchema)
 
   useEffect(() => {
-    if (!connection) return
-    if (!open) return
-    if (open) {
-      // ? run mult times
-      connection
-        .start()
-        .then(() => {
-          console.log("Connected to SignalR hub")
-        })
-        .catch((error) => {
-          console.log("Error connecting to SignalR hub:", error)
-        })
-    } else {
-      connection.stop()
-    }
+    const s = hisPatientInfo$.subscribe({
+      next(v) {
+        match(v)
+          .with({ Kind: "Error" }, (vv) =>
+            message.error({
+              key: "his-query",
+              content: "病人信息获取失败：".concat(vv.Error.ErrorMsg ?? " "),
+            }),
+          )
+          .with({ Kind: "Finding" }, (vv) =>
+            message.loading({ key: "his-query", content: "病人信息获取中" }),
+          )
+          .with({ Kind: "Successful" }, (vv) => {
+            message.success({ key: "his-query", content: "病人信息获取成功" })
+            setData(vv)
+          })
+          .exhaustive()
+      },
+    })
     return () => {
-      connection.stop()
+      s.unsubscribe()
     }
-  }, [open, connection])
+  }, [hisPatientInfo$])
+
+  useEffect(() => {
+    return () => {
+      message.destroy("his-query")
+    }
+  }, [])
 
   const onChange = (list: CheckboxValueType[]) => {
     setCheckedList(list)
@@ -225,41 +232,41 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         console.log(err)
       })
   }
-  const setData = (data: PatientHisItem) => {
-    if (data.id) setHasHis(true)
-    if (data.id) formData.id = data.id
-    if (data.externalId) formData.externalId = data.externalId
-    if (data.name) formData.name = data.name
-    if (data.birthday) formData.birthday = data.birthday
-    if (data.currentSex) formData.currentSex = data.currentSex || "Male"
-    if (data.currentHeight) formData.currentHeight = data.currentHeight
-    if (data.currentWeight) formData.currentWeight = data.currentWeight
-    if (data.inspectTime) formData.inspectTime = data.inspectTime
-    if (data.race) formData.race = data.race || "Yellow"
-    if (data.contactPhoneNumber)
-      formData.contactPhoneNumber = data.contactPhoneNumber
-    if (data.address) formData.address = data.address
-    if (data.riskFactor) formData.riskFactor = data.riskFactor
+  const setData = (data: HisPatientQueryOk) => {
+    if (data.Id) setHasHis(true)
+    if (data.Id) formData.id = data.Id
+    if (data.ExternalId) formData.externalId = data.ExternalId
+    if (data.Name) formData.name = data.Name
+    if (data.Birthday) formData.birthday = DateTime.fromJSDate(data.Birthday)
+    if (data.CurrentSex) formData.currentSex = data.CurrentSex || "Male"
+    if (data.CurrentHeight) formData.currentHeight = data.CurrentHeight
+    if (data.CurrentWeight) formData.currentWeight = data.CurrentWeight
+    if (data.InspectTime) formData.inspectTime = data.InspectTime
+    if (data.Race) formData.race = data.Race || "Yellow"
+    if (data.ContactPhoneNumber)
+      formData.contactPhoneNumber = data.ContactPhoneNumber
+    if (data.Address) formData.address = data.Address
+    if (data.RiskFactor) formData.riskFactor = data.RiskFactor
     setFormData({ ...formData })
-    match(data.riskFactor?.lumbarSpineFracture)
+    match(data.RiskFactor?.lumbarSpineFracture)
       .with(true, () => {
         setIndeterminate(true)
       })
       .otherwise(() => {})
-    match(data.riskFactor?.hipJointFracture)
+    match(data.RiskFactor?.hipJointFracture)
       .with(true, () => {
         setIndeterminate(true)
       })
       .otherwise(() => {})
-    match(data.riskFactor?.forearmFracture)
+    match(data.RiskFactor?.forearmFracture)
       .with(true, () => {
         setIndeterminate(true)
       })
       .otherwise(() => {})
     match([
-      data.riskFactor?.lumbarSpineFracture,
-      data.riskFactor?.hipJointFracture,
-      data.riskFactor?.forearmFracture,
+      data.RiskFactor?.lumbarSpineFracture,
+      data.RiskFactor?.hipJointFracture,
+      data.RiskFactor?.forearmFracture,
     ])
       .with([true, true, true], () => {
         checkedList.push("lumbarSpineFracture")
