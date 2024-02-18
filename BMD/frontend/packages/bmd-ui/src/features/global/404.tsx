@@ -1,7 +1,7 @@
 import { Button, Result } from "antd"
 import { FC } from "react"
 import { useLocation } from "wouter"
-import { navigate } from "wouter/use-location"
+import { navigate } from "wouter/use-browser-location"
 
 export const Page404: FC<{}> = () => {
   const [location, setLocation] = useLocation()
