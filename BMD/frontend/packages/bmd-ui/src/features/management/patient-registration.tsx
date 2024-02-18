@@ -95,7 +95,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
           .with({ Kind: "Error" }, (vv) =>
             message.error({
               key: "his-query",
-              content: "病人信息获取失败：".concat(vv.Error.ErrorMsg ?? " "),
+              content: "病人信息获取失败：" + (vv.Error.ErrorCode ?? " "),
             }),
           )
           .with({ Kind: "Finding" }, (vv) =>
@@ -233,6 +233,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
       })
   }
   const setData = (data: HisPatientQueryOk) => {
+    if (!data) return
     if (data.Id) setHasHis(true)
     if (data.Id) formData.id = data.Id
     if (data.ExternalId) formData.externalId = data.ExternalId
