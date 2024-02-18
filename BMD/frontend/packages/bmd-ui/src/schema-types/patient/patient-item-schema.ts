@@ -81,18 +81,18 @@ export const HisPatientQueryErrSchema = z.object({
 
 export const HisPatientQueryOkSchema = z.object({
   Kind: HisQueryStateSchema.extract(["Successful"]),
-  id: z.string().uuid().nullable(),
-  externalId: z.string(),
-  name: z.string().nullable(),
-  birthday: luxonDate.nullable(),
-  currentSex: Sex.nullable(),
-  currentHeight: z.number().nullable(),
-  currentWeight: z.number().nullable(),
-  inspectTime: luxonDate.nullable(),
-  race: Race.nullable(),
-  contactPhoneNumber: z.string().nullable(),
-  address: z.string().nullable(),
-  riskFactor: riskFactorSchema.nullable(),
+  Id: z.string().uuid().nullable(),
+  ExternalId: z.string(),
+  Name: z.string().nullable(),
+  Birthday: z.date().nullable(),
+  CurrentSex: Sex.nullable(),
+  CurrentHeight: z.number().nullable(),
+  CurrentWeight: z.number().nullable(),
+  InspectTime: luxonDate.nullable(),
+  Race: Race.nullable(),
+  ContactPhoneNumber: z.string().nullable(),
+  Address: z.string().nullable(),
+  RiskFactor: riskFactorSchema.nullable(),
 })
 
 export type HisPatientQueryOk = z.infer<typeof HisPatientQueryOkSchema>

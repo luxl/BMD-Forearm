@@ -57,27 +57,38 @@ namespace BMD.His
         [JsonConverter(typeof(JsonStringEnumConverter))]
         public new HisState Kind { get; init; } = HisState.Successful;
 
+        [Key("id")]
         public Guid? Id { get; init; }
+        [Key("externalId")]
         public required string ExternalId { get; init; }
+        [Key("name")]
         public required string Name { get; init; }
+        [Key("currentHeight")]
         public float? CurrentHeight { get; init; }
+        [Key("currentWeight")]
         public float? CurrentWeight { get; init; }
 
-        private DateTimeOffset _birthday;
-        public required DateTimeOffset Birthday
-        {
-            get => _birthday;
-            init
-            {
-                if (value > DateTimeOffset.UtcNow)
-                    throw new BadHttpRequestException("Birthday cannot be a date in future!");
-                _birthday = value;
-            }
-        }
+        // private DateTimeOffset _birthday;
+        [Key("birthday")]
+        public required DateTime Birthday { get; init; }
+        // {
+        //     get => _birthday;
+        //     init
+        //     {
+        //         if (value > DateTimeOffset.UtcNow)
+        //             throw new BadHttpRequestException("Birthday cannot be a date in future!");
+        //         _birthday = value;
+        //     }
+        // }
+        [Key("currentSex")]
         public required DataModel.Types.Patient.Sex CurrentSex { get; init; }
+        [Key("race")]
         public DataModel.Types.Patient.Race? Race { get; init; }
+        [Key("contactPhoneNumber")]
         public string? ContactPhoneNumber { get; init; }
+        [Key("address")]
         public string? Address { get; init; }
+        [Key("riskFactor")]
         public HttpRiskFactor? RiskFactor { get; init; }
     }
 
@@ -102,7 +113,7 @@ namespace BMD.His
             {
                 ExternalId = patient.IdInfo.UniqueId,
                 Name = patient.PatientInfo.Name,
-                Birthday = patient.PatientInfo.Birthday,
+                Birthday = patient.PatientInfo.Birthday.DateTime,
                 CurrentHeight = patient.PatientInfo.Height,
                 CurrentWeight = patient.PatientInfo.Weight,
                 CurrentSex = patient.PatientInfo.Gender.ToPatientSex(),

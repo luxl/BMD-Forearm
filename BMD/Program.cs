@@ -137,6 +137,7 @@ builder.Services
     .AddJsonOptions(
         options =>
         {
+            options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
             // options.JsonSerializerOptions.PropertyNamingPolicy = new SnakeCaseNamingPolicy();
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         });
@@ -272,6 +273,8 @@ builder.Services.AddSignalR().AddMessagePackProtocol(options =>
     // 'DynamicEnumAsStringResolver' is useful for [EnumMember] attribute
     options.SerializerOptions = MessagePackSerializerOptions.Standard
         .WithResolver(CompositeResolver.Create(
+            BuiltinResolver.Instance,
+            AttributeFormatterResolver.Instance,
             DynamicEnumAsStringResolver.Instance,
             ContractlessStandardResolver.Instance 
             ))

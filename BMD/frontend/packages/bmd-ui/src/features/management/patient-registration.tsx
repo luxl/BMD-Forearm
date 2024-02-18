@@ -108,37 +108,16 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
           .exhaustive()
       },
     })
-    return () => s.unsubscribe()
+    return () => {
+      s.unsubscribe()
+    }
   }, [hisPatientInfo$])
 
-  // useEffect(() => {
-  //   const connect = new HubConnectionBuilder().withUrl("/events").build()
-  //   setConnection(connect)
-  //   connect.on("patient.his", async (data: PatientHisItem) => {
-  //     setData(data)
-  //   })
-  // }, [])
-
-  // useEffect(() => {
-  //   if (!connection) return
-  //   if (!open) return
-  //   if (open) {
-  //     // ? run mult times
-  //     connection
-  //       .start()
-  //       .then(() => {
-  //         console.log("Connected to SignalR hub")
-  //       })
-  //       .catch((error) => {
-  //         console.log("Error connecting to SignalR hub:", error)
-  //       })
-  //   } else {
-  //     connection.stop()
-  //   }
-  //   return () => {
-  //     connection.stop()
-  //   }
-  // }, [open, connection])
+  useEffect(() => {
+    return () => {
+      message.destroy("his-query")
+    }
+  }, [])
 
   const onChange = (list: CheckboxValueType[]) => {
     setCheckedList(list)
@@ -254,40 +233,40 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
       })
   }
   const setData = (data: HisPatientQueryOk) => {
-    if (data.id) setHasHis(true)
-    if (data.id) formData.id = data.id
-    if (data.externalId) formData.externalId = data.externalId
-    if (data.name) formData.name = data.name
-    if (data.birthday) formData.birthday = data.birthday
-    if (data.currentSex) formData.currentSex = data.currentSex || "Male"
-    if (data.currentHeight) formData.currentHeight = data.currentHeight
-    if (data.currentWeight) formData.currentWeight = data.currentWeight
-    if (data.inspectTime) formData.inspectTime = data.inspectTime
-    if (data.race) formData.race = data.race || "Yellow"
-    if (data.contactPhoneNumber)
-      formData.contactPhoneNumber = data.contactPhoneNumber
-    if (data.address) formData.address = data.address
-    if (data.riskFactor) formData.riskFactor = data.riskFactor
+    if (data.Id) setHasHis(true)
+    if (data.Id) formData.id = data.Id
+    if (data.ExternalId) formData.externalId = data.ExternalId
+    if (data.Name) formData.name = data.Name
+    if (data.Birthday) formData.birthday = DateTime.fromJSDate(data.Birthday)
+    if (data.CurrentSex) formData.currentSex = data.CurrentSex || "Male"
+    if (data.CurrentHeight) formData.currentHeight = data.CurrentHeight
+    if (data.CurrentWeight) formData.currentWeight = data.CurrentWeight
+    if (data.InspectTime) formData.inspectTime = data.InspectTime
+    if (data.Race) formData.race = data.Race || "Yellow"
+    if (data.ContactPhoneNumber)
+      formData.contactPhoneNumber = data.ContactPhoneNumber
+    if (data.Address) formData.address = data.Address
+    if (data.RiskFactor) formData.riskFactor = data.RiskFactor
     setFormData({ ...formData })
-    match(data.riskFactor?.lumbarSpineFracture)
+    match(data.RiskFactor?.lumbarSpineFracture)
       .with(true, () => {
         setIndeterminate(true)
       })
       .otherwise(() => {})
-    match(data.riskFactor?.hipJointFracture)
+    match(data.RiskFactor?.hipJointFracture)
       .with(true, () => {
         setIndeterminate(true)
       })
       .otherwise(() => {})
-    match(data.riskFactor?.forearmFracture)
+    match(data.RiskFactor?.forearmFracture)
       .with(true, () => {
         setIndeterminate(true)
       })
       .otherwise(() => {})
     match([
-      data.riskFactor?.lumbarSpineFracture,
-      data.riskFactor?.hipJointFracture,
-      data.riskFactor?.forearmFracture,
+      data.RiskFactor?.lumbarSpineFracture,
+      data.RiskFactor?.hipJointFracture,
+      data.RiskFactor?.forearmFracture,
     ])
       .with([true, true, true], () => {
         checkedList.push("lumbarSpineFracture")
