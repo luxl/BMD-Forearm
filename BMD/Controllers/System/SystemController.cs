@@ -37,6 +37,13 @@ public class SystemController(
         return Ok();
     }
 
+    [HttpGet("his/version")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetDllVersion()
+    {
+        return Ok(his.GetDllInfo());
+    }
+
     [HttpPost("check/pacs/connection")]
     [ActivationAuthorization]
     public async Task<IActionResult> CheckPacsConnection([FromBody] DicomService.PacsConfig connectionChecker, CancellationToken cancel)
