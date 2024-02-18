@@ -156,7 +156,7 @@ export const Viewer: FC<{
       <LayeredCanvas setCanvas={setCanvas}>
         <div
           ref={tileAreaRef}
-          className={csn("item", Layout(1, width, height, 1))}
+          className={csn("item", Layout(1, width ?? 0, height ?? 0, 1))}
         >
           <div key={tileId.concat("_wrapper")} className={"overflow-hidden"}>
             <TileComponent
