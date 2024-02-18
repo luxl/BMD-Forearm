@@ -42,7 +42,7 @@ import {
 } from "@atoms/maintenance/maintenance-atom"
 import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
 import { useLocation } from "wouter"
-import { navigate } from "wouter/use-location"
+import { navigate } from "wouter/use-browser-location"
 
 const layout = {
   labelCol: { span: 5 },
