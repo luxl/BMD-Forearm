@@ -8,7 +8,9 @@ import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-at
 import { HubConnection, HubConnectionBuilder } from "@microsoft/signalr"
 import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
 import {
-  PatientHisItem,
+  HisPatientInfo,
+  HisPatientInfoSchema,
+  HisPatientQueryOk,
   PatientStudyItem,
   RiskFactorItem,
 } from "@schema/patient/patient-item-schema"
@@ -35,6 +37,7 @@ import { FC, useEffect, useState } from "react"
 import { match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
+import { useServerEventsR } from "../../signalr/server-events-hook.ts"
 
 const CheckboxGroup = Checkbox.Group
 const defaultPatientItem: PatientStudyItem = {
@@ -80,37 +83,62 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
   const activationStatus = useAtomValue(ActivationStatusAtom)
   const [location, setLocation] = useLocation()
   const isAdmin = useAtomValue(IsAdminAtom)
-  const [connection, setConnection] = useState<null | HubConnection>(null)
+  // const [connection, setConnection] = useState<null | HubConnection>(null)
   const [hasHis, setHasHis] = useState(false)
 
-  useEffect(() => {
-    const connect = new HubConnectionBuilder().withUrl("/events").build()
-    setConnection(connect)
-    connect.on("patient.his", async (data: PatientHisItem) => {
-      setData(data)
-    })
-  }, [])
+  const hisPatientInfo$ = useServerEventsR("patient.his", HisPatientInfoSchema)
 
   useEffect(() => {
-    if (!connection) return
-    if (!open) return
-    if (open) {
-      // ? run mult times
-      connection
-        .start()
-        .then(() => {
-          console.log("Connected to SignalR hub")
-        })
-        .catch((error) => {
-          console.log("Error connecting to SignalR hub:", error)
-        })
-    } else {
-      connection.stop()
-    }
-    return () => {
-      connection.stop()
-    }
-  }, [open, connection])
+    const s = hisPatientInfo$.subscribe({
+      next(v) {
+        match(v)
+          .with({ Kind: "Error" }, (vv) =>
+            message.error({
+              key: "his-query",
+              content: "病人信息获取失败：".concat(vv.Error.ErrorMsg ?? " "),
+            }),
+          )
+          .with({ Kind: "Finding" }, (vv) =>
+            message.loading({ key: "his-query", content: "病人信息获取中" }),
+          )
+          .with({ Kind: "Successful" }, (vv) => {
+            message.success({ key: "his-query", content: "病人信息获取成功" })
+            setData(vv)
+          })
+          .exhaustive()
+      },
+    })
+    return () => s.unsubscribe()
+  }, [hisPatientInfo$])
+
+  // useEffect(() => {
+  //   const connect = new HubConnectionBuilder().withUrl("/events").build()
+  //   setConnection(connect)
+  //   connect.on("patient.his", async (data: PatientHisItem) => {
+  //     setData(data)
+  //   })
+  // }, [])
+
+  // useEffect(() => {
+  //   if (!connection) return
+  //   if (!open) return
+  //   if (open) {
+  //     // ? run mult times
+  //     connection
+  //       .start()
+  //       .then(() => {
+  //         console.log("Connected to SignalR hub")
+  //       })
+  //       .catch((error) => {
+  //         console.log("Error connecting to SignalR hub:", error)
+  //       })
+  //   } else {
+  //     connection.stop()
+  //   }
+  //   return () => {
+  //     connection.stop()
+  //   }
+  // }, [open, connection])
 
   const onChange = (list: CheckboxValueType[]) => {
     setCheckedList(list)
@@ -225,7 +253,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         console.log(err)
       })
   }
-  const setData = (data: PatientHisItem) => {
+  const setData = (data: HisPatientQueryOk) => {
     if (data.id) setHasHis(true)
     if (data.id) formData.id = data.id
     if (data.externalId) formData.externalId = data.externalId

@@ -1,4 +1,6 @@
-﻿using BMD.Analysis;
+﻿using System.Runtime.Serialization;
+using System.Text.Json.Serialization;
+using BMD.Analysis;
 using BMD.Controllers.Patient;
 using BMD.SignalRHub;
 using FSharpPlus.Control;
@@ -8,11 +10,15 @@ using MessagePack;
 namespace BMD.His
 {
 
+    [DataContract]
     public enum HisState
     {
+        [EnumMember(Value = "Finding")]
         Finding,
+        [EnumMember(Value = "Error")]
         Error,
-        Sucessful
+        [EnumMember(Value = "Successful")]
+        Successful
     }
 
     public static class HisMsg
@@ -26,16 +32,31 @@ namespace BMD.His
     [Union(0, typeof(HisErrorEntity))]
     [Union(1, typeof(HisFindingEntity))]
     [Union(2, typeof(HisPatientEntity))]
-    public record HisMsgEntity(HisState Kind);
+    public record HisMsgEntity
+    {
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public HisState Kind { get; init; }
+    }
 
-    public record HisErrorEntity() : HisMsgEntity(HisState.Error)
-    { 
+    public record HisErrorEntity() : HisMsgEntity
+    {
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public new HisState Kind { get; init; } = HisState.Error;
         public required HIS.HisError Error { get; init; }
     }
-    public record HisFindingEntity() : HisMsgEntity(HisState.Finding) { }
 
-    public record HisPatientEntity() : HisMsgEntity(HisState.Sucessful)
+    public record HisFindingEntity() : HisMsgEntity
     {
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public new HisState Kind { get; init; } = HisState.Finding;
+
+    }
+
+    public record HisPatientEntity() : HisMsgEntity
+    {
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public new HisState Kind { get; init; } = HisState.Successful;
+
         public Guid? Id { get; init; }
         public required string ExternalId { get; init; }
         public required string Name { get; init; }
