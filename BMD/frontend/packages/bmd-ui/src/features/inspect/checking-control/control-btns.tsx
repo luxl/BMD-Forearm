@@ -8,39 +8,38 @@ import { scanFlowApiClient } from "@api/scan-flow"
 import ControlPositionIcon from "@assets/icons/inspect/control-position.svg"
 import ScanFinishIcon from "@assets/icons/inspect/scan-finish.svg"
 import {
+  BedArmMovingStatusAtom,
   CurrentScanIdAtom,
   CurrentScanStatusAtom,
+  ImageDataAtom,
   ProtocolDetailsAtom,
   ScanStatus,
   ScanStatusAtom,
   SelectedScanIdAtom,
   getProtocolDetailFromResult,
-  ImageDataAtom,
-  BedArmMovingStatusAtom,
 } from "@atoms/study/protocol-scan-atom"
-import { A, AR, D, O, pipe, R } from "@mobily/ts-belt"
-import style from "@styles/features/inspect/check-control.module.scss"
-import { Button, message } from "antd"
-import csn from "classnames"
-import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import { FC, useEffect, useMemo, useState } from "react"
-import { P, match } from "ts-pattern"
-import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
+import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
+import { A, AR, D, O, R, pipe } from "@mobily/ts-belt"
 import {
   ServerScanStateSchema,
   ServerTableMovingStateSchema,
   TableMovingState,
 } from "@schema/protocol/scan-schema.ts"
-import { distinctUntilChanged } from "rxjs"
-import { deepEqual } from "fast-equals"
-import * as uuid from "uuid"
-import { usePrevious } from "ahooks"
-import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
+import style from "@styles/features/inspect/check-control.module.scss"
+import { Button, message } from "antd"
 import { AxiosError } from "axios"
-import { next } from "million/compiler"
+import csn from "classnames"
+import { deepEqual } from "fast-equals"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { FC, useEffect, useMemo, useState } from "react"
+import { distinctUntilChanged } from "rxjs"
+import { P, match } from "ts-pattern"
+import * as uuid from "uuid"
+import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
 
 const PreScanGroup: FC = () => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
+  const selectedScanId = useAtomValue(SelectedScanIdAtom)
   const [currentScanStatus] = useAtom(CurrentScanStatusAtom)
   // const [isRequestStatus, setRequestStatus] = useState(false)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
@@ -70,10 +69,14 @@ const PreScanGroup: FC = () => {
     .with("auto-positioning", "resetting", () => true)
     .otherwise(() => false)
 
+  const isCurrentScanId = useMemo(() => {
+    return currentScanId === selectedScanId
+  }, [currentScanId, selectedScanId])
+
   return (
     <>
       <Button
-        disabled={isStartScanDisabled || isTableMoving}
+        disabled={isStartScanDisabled || isTableMoving || !isCurrentScanId}
         className={csn(style.btn, style.primary)}
         type="primary"
         size="large"
@@ -146,7 +149,11 @@ const PreScanGroup: FC = () => {
 
 const ScanningGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
+  const selectedScanId = useAtomValue(SelectedScanIdAtom)
   // const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const isCurrentScanId = useMemo(() => {
+    return currentScanId === selectedScanId
+  }, [currentScanId, selectedScanId])
 
   return (
     <>
@@ -154,6 +161,7 @@ const ScanningGroup: FC = () => {
         className={csn(style.btn, style.primary)}
         type="primary"
         size="large"
+        disabled={!isCurrentScanId}
         icon={<PauseCircleOutlined />}
         onClick={async () => {
           // setScanStatus("paused")
@@ -172,11 +180,15 @@ const ScanningGroup: FC = () => {
 
 const ScanPausedGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
+  const selectedScanId = useAtomValue(SelectedScanIdAtom)
   const [scanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
 
   const disableWhilePausing = match(scanStatus)
     .with("pausing", () => true)
     .otherwise(() => false)
+  const isCurrentScanId = useMemo(() => {
+    return currentScanId === selectedScanId
+  }, [currentScanId, selectedScanId])
 
   return (
     <>
@@ -185,7 +197,7 @@ const ScanPausedGroup: FC = () => {
         type="default"
         size="large"
         icon={<PlayCircleOutlined />}
-        disabled={disableWhilePausing}
+        disabled={disableWhilePausing || !isCurrentScanId}
         onClick={async () => {
           // setScanStatus("scanning")
           await scanFlowApiClient
@@ -203,6 +215,7 @@ const ScanPausedGroup: FC = () => {
         type="default"
         size="large"
         icon={<ControlPositionIcon />}
+        disabled={!isCurrentScanId}
         onClick={async () => {
           await scanFlowApiClient
             .scanFlowStop(undefined, { params: { scanId: currentScanId } })
@@ -219,6 +232,7 @@ const ScanPausedGroup: FC = () => {
         className={csn(style.btn, style.default)}
         type="default"
         size="large"
+        disabled={!isCurrentScanId}
         icon={<ScanFinishIcon />}
         onClick={async () => {
           // setScanStatus("succeed")
@@ -237,6 +251,7 @@ const ScanPausedGroup: FC = () => {
 
 const ScanFinishedGroup: FC = () => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
+  const selectedScanId = useAtomValue(SelectedScanIdAtom)
   const [currentScanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
   const setSelectedScanId = useSetAtom(SelectedScanIdAtom)
   const allScanStatus = useAtomValue(ScanStatusAtom)
@@ -268,11 +283,15 @@ const ScanFinishedGroup: FC = () => {
     )
   }, [protocolDetails, allScanStatus])
 
+  const isCurrentScanId = useMemo(() => {
+    return currentScanId === selectedScanId
+  }, [currentScanId, selectedScanId])
+
   return (
     <>
       <Button
         className={csn(style.btn, style.default)}
-        disabled={isDisabled}
+        disabled={isDisabled || !isCurrentScanId}
         type="default"
         size="large"
         icon={<ControlPositionIcon />}
@@ -298,7 +317,7 @@ const ScanFinishedGroup: FC = () => {
         type="default"
         size="large"
         icon={<DoubleRightOutlined />}
-        disabled={O.isNone(nextScanId)}
+        disabled={O.isNone(nextScanId) || !isCurrentScanId}
         onClick={() => {
           if (O.isSome(nextScanId)) {
             setCurrentScanId(nextScanId)
