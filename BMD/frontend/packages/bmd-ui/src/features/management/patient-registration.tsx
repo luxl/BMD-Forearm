@@ -93,15 +93,17 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     const s = hisPatientInfo$.subscribe({
       next(v) {
         match(v)
-          .with({ Kind: "Error" }, (vv) =>
+          .with({ Kind: "Error" }, (vv) => {
             message.error({
               key: "his-query",
               content: "病人信息获取失败：" + (vv.Error.ErrorCode ?? " "),
             }),
-          )
-          .with({ Kind: "Finding" }, (vv) =>
+              setData(null)
+          })
+          .with({ Kind: "Finding" }, (vv) => {
             message.loading({ key: "his-query", content: "病人信息获取中" }),
-          )
+              setData(null)
+          })
           .with({ Kind: "Successful" }, (vv) => {
             message.success({ key: "his-query", content: "病人信息获取成功" })
             setData(vv)
@@ -188,29 +190,13 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
   }
 
   const handleCancel = (e: React.MouseEvent<HTMLElement>) => {
-    setOpen(false)
     setHasHis(false)
-    defaultPatientItem.id = uuidv4()
-    defaultPatientItem.externalId = ""
-    defaultPatientItem.riskFactor = {
-      id: uuidv4(),
-      reportDate: null,
-      lumbarSpineFracture: false,
-      hipJointFracture: false,
-      forearmFracture: false,
-      excessiveSmoking: false,
-      chronicAlcoholism: false,
-      frequentCarbonatedDrinks: false,
-      oftenStayUpLate: false,
-      menopausalWomen: false,
-      exerciseRegularly: false,
-      longTermCoffeeIntake: false,
-      useHormoneDrugs: false,
-    }
     setCheckAll(false)
     setIndeterminate(false)
     setCheckedList([])
+    defaultPatientItem.id = uuidv4()
     setFormData(Object.assign({}, defaultPatientItem))
+    setOpen(false)
   }
 
   const disabledDate: RangePickerProps["disabledDate"] = (current) => {
@@ -236,73 +222,86 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         console.log(err)
       })
   }
-  const setData = (data: HisPatientQueryOk) => {
-    if (data.Id) setHasHis(true)
-    if (data.Id) formData.id = data.Id
-    if (data.ExternalId) formData.externalId = data.ExternalId
-    if (data.Name) formData.name = data.Name
-    if (data.Birthday) formData.birthday = DateTime.fromJSDate(data.Birthday)
-    if (data.CurrentSex) formData.currentSex = data.CurrentSex || "Male"
-    if (data.CurrentHeight) formData.currentHeight = data.CurrentHeight
-    if (data.CurrentWeight) formData.currentWeight = data.CurrentWeight
-    if (data.InspectTime) formData.inspectTime = data.InspectTime
-    if (data.Race) formData.race = data.Race || "Yellow"
-    if (data.ContactPhoneNumber)
-      formData.contactPhoneNumber = data.ContactPhoneNumber
-    if (data.Address) formData.address = data.Address
-    if (data.RiskFactor)
-      formData.riskFactor = {
-        id: data.RiskFactor.Id || "",
-        reportDate: data.RiskFactor.ReportDate,
-        lumbarSpineFracture: data.RiskFactor.LumbarSpineFracture || false,
-        hipJointFracture: data.RiskFactor.HipJointFracture || false,
-        forearmFracture: data.RiskFactor.ForearmFracture || false,
-        excessiveSmoking: data.RiskFactor.ExcessiveSmoking || false,
-        chronicAlcoholism: data.RiskFactor.ChronicAlcoholism || false,
-        frequentCarbonatedDrinks:
-          data.RiskFactor.FrequentCarbonatedDrinks || false,
-        oftenStayUpLate: data.RiskFactor.OftenStayUpLate || false,
-        menopausalWomen: data.RiskFactor.MenopausalWomen || false,
-        exerciseRegularly: data.RiskFactor.ExerciseRegularly || false,
-        longTermCoffeeIntake: data.RiskFactor.LongTermCoffeeIntake || false,
-        useHormoneDrugs: data.RiskFactor.UseHormoneDrugs || false,
-      }
-    setFormData({ ...formData })
-    match(data.RiskFactor?.LumbarSpineFracture)
-      .with(true, () => {
-        setIndeterminate(true)
-      })
-      .otherwise(() => {})
-    match(data.RiskFactor?.HipJointFracture)
-      .with(true, () => {
-        setIndeterminate(true)
-      })
-      .otherwise(() => {})
-    match(data.RiskFactor?.ForearmFracture)
-      .with(true, () => {
-        setIndeterminate(true)
-      })
-      .otherwise(() => {})
-    match([
-      data.RiskFactor?.LumbarSpineFracture,
-      data.RiskFactor?.HipJointFracture,
-      data.RiskFactor?.ForearmFracture,
-    ])
-      .with([true, true, true], () => {
-        checkedList.push("lumbarSpineFracture")
-        checkedList.push("hipJointFracture")
-        checkedList.push("forearmFracture")
-        setCheckedList([...checkedList])
-        setCheckAll(true)
-        setIndeterminate(false)
-      })
-      .with([false, false, false], () => {
-        setIndeterminate(false)
-      })
-      .otherwise(() => {
-        setCheckAll(false)
-      })
+  const setData = (data: HisPatientQueryOk | null) => {
+    if (data) {
+      if (data.Id) setHasHis(true)
+      if (data.Id) formData.id = data.Id
+      if (data.ExternalId) formData.externalId = data.ExternalId
+      if (data.Name) formData.name = data.Name
+      if (data.Birthday) formData.birthday = DateTime.fromJSDate(data.Birthday)
+      if (data.CurrentSex) formData.currentSex = data.CurrentSex || "Male"
+      if (data.CurrentHeight) formData.currentHeight = data.CurrentHeight
+      if (data.CurrentWeight) formData.currentWeight = data.CurrentWeight
+      if (data.InspectTime) formData.inspectTime = data.InspectTime
+      if (data.Race) formData.race = data.Race || "Yellow"
+      if (data.ContactPhoneNumber)
+        formData.contactPhoneNumber = data.ContactPhoneNumber
+      if (data.Address) formData.address = data.Address
+      if (data.RiskFactor)
+        formData.riskFactor = {
+          id: data.RiskFactor.Id || "",
+          reportDate: data.RiskFactor.ReportDate,
+          lumbarSpineFracture: data.RiskFactor.LumbarSpineFracture || false,
+          hipJointFracture: data.RiskFactor.HipJointFracture || false,
+          forearmFracture: data.RiskFactor.ForearmFracture || false,
+          excessiveSmoking: data.RiskFactor.ExcessiveSmoking || false,
+          chronicAlcoholism: data.RiskFactor.ChronicAlcoholism || false,
+          frequentCarbonatedDrinks:
+            data.RiskFactor.FrequentCarbonatedDrinks || false,
+          oftenStayUpLate: data.RiskFactor.OftenStayUpLate || false,
+          menopausalWomen: data.RiskFactor.MenopausalWomen || false,
+          exerciseRegularly: data.RiskFactor.ExerciseRegularly || false,
+          longTermCoffeeIntake: data.RiskFactor.LongTermCoffeeIntake || false,
+          useHormoneDrugs: data.RiskFactor.UseHormoneDrugs || false,
+        }
+      setFormData({ ...formData })
+      match(data.RiskFactor?.LumbarSpineFracture)
+        .with(true, () => {
+          setIndeterminate(true)
+        })
+        .otherwise(() => {})
+      match(data.RiskFactor?.HipJointFracture)
+        .with(true, () => {
+          setIndeterminate(true)
+        })
+        .otherwise(() => {})
+      match(data.RiskFactor?.ForearmFracture)
+        .with(true, () => {
+          setIndeterminate(true)
+        })
+        .otherwise(() => {})
+      match([
+        data.RiskFactor?.LumbarSpineFracture,
+        data.RiskFactor?.HipJointFracture,
+        data.RiskFactor?.ForearmFracture,
+      ])
+        .with([true, true, true], () => {
+          checkedList.push("lumbarSpineFracture")
+          checkedList.push("hipJointFracture")
+          checkedList.push("forearmFracture")
+          setCheckedList([...checkedList])
+          setCheckAll(true)
+          setIndeterminate(false)
+        })
+        .with([false, false, false], () => {
+          setIndeterminate(false)
+        })
+        .otherwise(() => {
+          setCheckAll(false)
+        })
+    } else {
+      setCheckAll(false)
+      setIndeterminate(false)
+      setCheckedList([])
+      setFormData(
+        Object.assign({}, defaultPatientItem, {
+          id: uuidv4(),
+          externalId: formData.externalId,
+        }),
+      )
+    }
   }
+
   useEffect(() => {
     return () => {
       message.destroy()
