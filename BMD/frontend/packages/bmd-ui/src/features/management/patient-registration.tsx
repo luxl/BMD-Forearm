@@ -196,7 +196,9 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     setCheckedList([])
     defaultPatientItem.id = uuidv4()
     setFormData(Object.assign({}, defaultPatientItem))
-    setOpen(false)
+    setTimeout(() => {
+      setOpen(false)
+    }, 200)
   }
 
   const disabledDate: RangePickerProps["disabledDate"] = (current) => {
@@ -301,6 +303,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
       )
     }
   }
+  console.log(formData)
 
   useEffect(() => {
     return () => {
