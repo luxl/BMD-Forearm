@@ -118,7 +118,7 @@ namespace BMD.Forearm.QA
         {
             // DoSomeThing here
             var rnd = new Random();
-            return $"{{ \"density_g_per_cm\" : {rnd.NextDouble()}, \"deviation_per_cent\" : {rnd.Next(3) * 33} }}";
+            return $"{{ \"DensityGPerCm\" : {rnd.NextDouble()}, \"DeviationPerCent\" : {rnd.Next(3) * 33} }}";
         }
 
     }
