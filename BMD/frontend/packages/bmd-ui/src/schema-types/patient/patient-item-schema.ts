@@ -79,6 +79,23 @@ export const HisPatientQueryErrSchema = z.object({
 // })
 // export type PatientHisItem = z.infer<typeof patientHisItemSchema>
 
+const hisRiskFactorSchema = z
+  .object({
+    Id: z.string().uuid().nullish(),
+    ReportDate: luxonDate.nullable(),
+    LumbarSpineFracture: z.boolean().nullish(),
+    HipJointFracture: z.boolean().nullish(),
+    ForearmFracture: z.boolean().nullish(),
+    ExcessiveSmoking: z.boolean().nullish(),
+    ChronicAlcoholism: z.boolean().nullish(),
+    FrequentCarbonatedDrinks: z.boolean().nullish(),
+    OftenStayUpLate: z.boolean().nullish(),
+    MenopausalWomen: z.boolean().nullish(),
+    ExerciseRegularly: z.boolean().nullish(),
+    LongTermCoffeeIntake: z.boolean().nullish(),
+    UseHormoneDrugs: z.boolean().nullish(),
+  })
+  .nullable()
 export const HisPatientQueryOkSchema = z.object({
   Kind: HisQueryStateSchema.extract(["Successful"]),
   Id: z.string().uuid().nullable(),
@@ -92,7 +109,7 @@ export const HisPatientQueryOkSchema = z.object({
   Race: Race.nullable(),
   ContactPhoneNumber: z.string().nullable(),
   Address: z.string().nullable(),
-  RiskFactor: riskFactorSchema.nullable(),
+  RiskFactor: hisRiskFactorSchema.nullable(),
 })
 
 export type HisPatientQueryOk = z.infer<typeof HisPatientQueryOkSchema>
