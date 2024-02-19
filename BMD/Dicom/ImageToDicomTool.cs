@@ -13,6 +13,7 @@ namespace BMD.Dicom
     {
         private static DicomDataset DefDataset()
             => new DicomDataset(DicomTransferSyntax.ImplicitVRLittleEndian)
+            .AddOrUpdate(DicomTag.SpecificCharacterSet, "ISO_IR 192")
             .AddOrUpdate(DicomTag.SOPClassUID, DicomUID.SecondaryCaptureImageStorage)
             .AddOrUpdate(DicomTag.SOPInstanceUID, DicomUIDGenerator.GenerateDerivedFromUUID())
             .AddOrUpdate(DicomTag.MediaStorageSOPClassUID, DicomUID.SecondaryCaptureImageStorage)
