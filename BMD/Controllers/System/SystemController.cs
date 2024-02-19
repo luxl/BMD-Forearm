@@ -21,7 +21,7 @@ namespace BMD.Controllers.User.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 public class SystemController(
-    ActivationService activationService, BmdDb db, IDicomService dicomService, IServiceProvider serviceProvider, IFingerprint fingerprintService, IHis his) : ControllerBase
+    ActivationService activationService, BmdDb db, IDicomService dicomService, IFingerprint fingerprintService, IHis his) : ControllerBase
 {
     [HttpGet("test-a")]
     [ActivationAuthorization(AdvanceFunctionality.A)]

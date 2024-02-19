@@ -1,4 +1,3 @@
-using System.Buffers.Binary;
 using BMD;
 using BMD.Activation;
 using BMD.Analysis;
@@ -30,12 +29,6 @@ using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.OpenApi.Models;
 using Serilog;
-using System.IO.Compression;
-using System.Reflection;
-using System.Security.Cryptography.X509Certificates;
-using System.Text;
-using System.Text.Json.Serialization;
-using BMD.QualityAssurance;
 using Serilog.Events;
 using Serilog.Filters;
 using Serilog.Formatting.Json;
@@ -96,7 +89,7 @@ builder.Services.AddResponseCompression(options =>
     options.Providers.Add<GzipCompressionProvider>();
     options.MimeTypes =
         ResponseCompressionDefaults.MimeTypes.Concat(
-            new[] { "image/svg+xml", "application/octet-stream" });
+            ["image/svg+xml", "application/octet-stream"]);
 });
 
 builder.Services.Configure<BrotliCompressionProviderOptions>(options =>
@@ -276,7 +269,7 @@ builder.Services.AddSignalR().AddMessagePackProtocol(options =>
             BuiltinResolver.Instance,
             AttributeFormatterResolver.Instance,
             DynamicEnumAsStringResolver.Instance,
-            ContractlessStandardResolver.Instance 
+            ContractlessStandardResolver.Instance
             ))
         .WithSecurity(MessagePackSecurity.UntrustedData);
 });
