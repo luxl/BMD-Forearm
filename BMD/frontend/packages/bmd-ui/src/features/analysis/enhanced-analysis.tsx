@@ -40,15 +40,21 @@ export const EnhancedAnalysis: FC<{}> = () => {
         <div className={csn(style.list, "flex a-center")}>
           <div className={style.item}>
             <div className={style.label}>躯干脂肪重量/全身脂肪重量</div>
-            <div className={style.desc}>{infor?.TrunkPerFat! * 100}%</div>
+            <div className={style.desc}>
+              {Math.floor(infor?.TrunkPerFat! * 100 * 100) / 100}%
+            </div>
           </div>
           <div className={style.item}>
             <div className={style.label}>腿部脂肪重量/全身脂肪重量</div>
-            <div className={style.desc}>{infor?.LegPerFat! * 100}%</div>
+            <div className={style.desc}>
+              {Math.floor(infor?.LegPerFat! * 100 * 100) / 100}%
+            </div>
           </div>
           <div className={style.item}>
             <div className={style.label}>四肢脂肪重量/躯干脂肪重量</div>
-            <div className={style.desc}>{infor?.LimbsPerFat! * 100}%</div>
+            <div className={style.desc}>
+              {Math.floor(infor?.LimbsPerFat! * 100 * 100) / 100}%
+            </div>
           </div>
         </div>
       </div>

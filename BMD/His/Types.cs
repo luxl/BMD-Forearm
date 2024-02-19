@@ -1,4 +1,6 @@
-﻿using BMD.Analysis;
+﻿using System.Runtime.Serialization;
+using System.Text.Json.Serialization;
+using BMD.Analysis;
 using BMD.Controllers.Patient;
 using BMD.SignalRHub;
 using FSharpPlus.Control;
@@ -8,11 +10,15 @@ using MessagePack;
 namespace BMD.His
 {
 
+    [DataContract]
     public enum HisState
     {
+        [EnumMember(Value = "Finding")]
         Finding,
+        [EnumMember(Value = "Error")]
         Error,
-        Sucessful
+        [EnumMember(Value = "Successful")]
+        Successful
     }
 
     public static class HisMsg
@@ -26,37 +32,63 @@ namespace BMD.His
     [Union(0, typeof(HisErrorEntity))]
     [Union(1, typeof(HisFindingEntity))]
     [Union(2, typeof(HisPatientEntity))]
-    public record HisMsgEntity(HisState Kind);
+    public record HisMsgEntity
+    {
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public HisState Kind { get; init; }
+    }
 
-    public record HisErrorEntity() : HisMsgEntity(HisState.Error)
-    { 
+    public record HisErrorEntity() : HisMsgEntity
+    {
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public new HisState Kind { get; init; } = HisState.Error;
         public required HIS.HisError Error { get; init; }
     }
-    public record HisFindingEntity() : HisMsgEntity(HisState.Finding) { }
 
-    public record HisPatientEntity() : HisMsgEntity(HisState.Sucessful)
+    public record HisFindingEntity() : HisMsgEntity
     {
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public new HisState Kind { get; init; } = HisState.Finding;
+
+    }
+
+    public record HisPatientEntity() : HisMsgEntity
+    {
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public new HisState Kind { get; init; } = HisState.Successful;
+
+        [Key("id")]
         public Guid? Id { get; init; }
+        [Key("externalId")]
         public required string ExternalId { get; init; }
+        [Key("name")]
         public required string Name { get; init; }
+        [Key("currentHeight")]
         public float? CurrentHeight { get; init; }
+        [Key("currentWeight")]
         public float? CurrentWeight { get; init; }
 
-        private DateTimeOffset _birthday;
-        public required DateTimeOffset Birthday
-        {
-            get => _birthday;
-            init
-            {
-                if (value > DateTimeOffset.UtcNow)
-                    throw new BadHttpRequestException("Birthday cannot be a date in future!");
-                _birthday = value;
-            }
-        }
+        // private DateTimeOffset _birthday;
+        [Key("birthday")]
+        public required DateTime Birthday { get; init; }
+        // {
+        //     get => _birthday;
+        //     init
+        //     {
+        //         if (value > DateTimeOffset.UtcNow)
+        //             throw new BadHttpRequestException("Birthday cannot be a date in future!");
+        //         _birthday = value;
+        //     }
+        // }
+        [Key("currentSex")]
         public required DataModel.Types.Patient.Sex CurrentSex { get; init; }
+        [Key("race")]
         public DataModel.Types.Patient.Race? Race { get; init; }
+        [Key("contactPhoneNumber")]
         public string? ContactPhoneNumber { get; init; }
+        [Key("address")]
         public string? Address { get; init; }
+        [Key("riskFactor")]
         public HttpRiskFactor? RiskFactor { get; init; }
     }
 
@@ -81,7 +113,7 @@ namespace BMD.His
             {
                 ExternalId = patient.IdInfo.UniqueId,
                 Name = patient.PatientInfo.Name,
-                Birthday = patient.PatientInfo.Birthday,
+                Birthday = patient.PatientInfo.Birthday.DateTime,
                 CurrentHeight = patient.PatientInfo.Height,
                 CurrentWeight = patient.PatientInfo.Weight,
                 CurrentSex = patient.PatientInfo.Gender.ToPatientSex(),
