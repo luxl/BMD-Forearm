@@ -474,7 +474,7 @@ public class ScanControlService : IScanFlow
                         }
 
                         return new ScanFailedState
-                        {
+                        { 
                             ReconId = reconId,
                             ScanId = scanId,
                             Code = r.Code,

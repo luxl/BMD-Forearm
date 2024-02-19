@@ -63,7 +63,7 @@ namespace BMD.Dicom
         {
             var endian = image3D.DataType.First();
             var syntax = endian == '<' ? DicomTransferSyntax.ExplicitVRLittleEndian : DicomTransferSyntax.ExplicitVRBigEndian;
-            return new DicomDataset(syntax);
+            return (new DicomDataset(syntax)).AddOrUpdate(DicomTag.SpecificCharacterSet, "ISO_IR 192");
         }
 
         internal record SingleDicomFileInfo
