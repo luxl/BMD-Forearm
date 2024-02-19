@@ -208,24 +208,24 @@ export const PrintHasTZ: FC<{
                             >
                               <div className={style.td}>{s?.name || "-"}</div>
                               <div className={style.td}>
-                                {s?.BMD ? Math.round(s.BMD * 1000) / 1000 : "-"}
+                                {s?.BMD ? Math.floor(s.BMD * 1000) / 1000 : "-"}
                               </div>
                               <div className={notTz ? style.td : "hidden"}>
                                 {s.Tvalue && !isNaN(s.Tvalue)
-                                  ? Math.round(s.Tvalue * 1000) / 1000
+                                  ? Math.floor(s.Tvalue * 1000) / 1000
                                   : "-"}
                               </div>
                               <div className={notTz ? style.td : "hidden"}>
                                 {s.Zvalue && !isNaN(s.Zvalue)
-                                  ? Math.round(s.Zvalue * 1000) / 1000
+                                  ? Math.floor(s.Zvalue * 1000) / 1000
                                   : "-"}
                               </div>
                               <div className={!notTz ? style.td : "hidden"}>
-                                {s.BMC ? Math.round(s.BMC * 1000) / 1000 : "-"}
+                                {s.BMC ? Math.floor(s.BMC * 1000) / 1000 : "-"}
                               </div>
                               <div className={!notTz ? style.td : "hidden"}>
                                 {s.Area
-                                  ? Math.round(s.Area * 1000) / 1000
+                                  ? Math.floor(s.Area * 1000) / 1000
                                   : "-"}
                               </div>
                             </div>
