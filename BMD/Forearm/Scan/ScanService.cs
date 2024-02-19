@@ -24,7 +24,7 @@ namespace BMD.Forearm.Scan
         private readonly EventNotificator notificator;
 
         public IObservable<(Guid ScanId, Guid ReconId, DetectorReturn Result)> ScanDataOb { get; }
-        private readonly IObservable<BmdScanState> scanStateOb;
+        public IObservable<BmdScanState> ScanStateOb { get; }
 
         public ScanService(ILogger<ScanService> logger, IServiceProvider serviceProvider, DeviceClient deviceClient, EventNotificator notificator)
         {
@@ -36,7 +36,7 @@ namespace BMD.Forearm.Scan
             var stateAndDataOb = GetScanStateAndDataOb();
             stateAndDataOb.Subscribe();
 
-            scanStateOb = 
+            ScanStateOb = 
                 stateAndDataOb.SelectMany(s => s.StateOb)
                     .Catch<BmdScanState,Exception>(e =>
                     {
@@ -104,7 +104,7 @@ namespace BMD.Forearm.Scan
 
         private void SubscribeScanStateNotificator() 
             => 
-                scanStateOb
+                ScanStateOb
                 .Do(s => Console.WriteLine($"try notify {s.GetType().FullName}"))
                 .SelectMany(s => Observable.FromAsync(c => notificator.NotifyScanState(s)))
                 .Subscribe();

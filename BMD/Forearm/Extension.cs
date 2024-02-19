@@ -1,5 +1,6 @@
 using BMD.Forearm.Camera;
 using BMD.Forearm.Detector;
+using BMD.Forearm.QA;
 using BMD.Forearm.Recon;
 
 namespace BMD.Forearm;
@@ -11,6 +12,7 @@ public static class Extension
         services.AddCameraService();
         services.AddForearmScanService();
         services.AddForearmReconService();
+        services.AddForearmQaService();
 
         return services;
     }

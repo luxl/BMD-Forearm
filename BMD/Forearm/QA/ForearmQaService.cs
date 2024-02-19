@@ -1,0 +1,125 @@
+﻿using BMD.Controllers.Scan;
+using BMD.Forearm.Scan;
+using BMD.SignalRHub;
+using DataModel;
+using DataModel.Types.Scan;
+using LinqToDB;
+using Storage;
+using System.Reactive.Linq;
+
+namespace BMD.Forearm.QA
+{
+    public class ForearmQaService(IServiceProvider services, ScanService scanService, EventNotificator notificator)
+    {
+        public async Task<Guid> StartQACapture(Guid qaId, CancellationToken cancel)
+        {
+            await using var db = services.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+
+            var scan = new ScanSchema.Scan { 
+                Id = Guid.NewGuid(),
+                Name = "QA",
+                ScanType = ScanType.WaterModel.ToString(),
+                ScanLengthMm = 40,
+                ScanWidthMm = 60,
+            };
+
+            await scan.InsertToDbAsync(db, cancel: cancel);
+
+            var qaScan = new QualityAssuranceSchema.QaScan
+            {
+                Id = qaId,
+                ScanId = scan.Id
+            };
+            await db.InsertAsync(qaScan,token: cancel);
+
+            var param = new DetectorInit
+            {
+                //SnapLowTimeMs = TimeSpan.FromMilliseconds(2250),
+                //SnapHighTimeMs = TimeSpan.FromMilliseconds(82500),
+                TubePayload = new TubePayload
+                {
+                    EnergyLowKV = 55,
+                    EnergyHighKV = 85,
+                    EnergyLowExplosureTime = TimeSpan.FromMilliseconds(3000),
+                    EnergyHighExplosureTime = TimeSpan.FromMilliseconds(3000),
+                    EnergyLowElectricCurrentMA = 0.35,
+                    EnergyHighElectricCurrentMA = 0.45
+                }
+            };
+
+            //start scan
+            await scanService.StartScan(scan.Id, Guid.NewGuid(), param, cancel);
+
+            return scan.Id;
+        }
+
+        public async Task StartQACalc(Guid qaId, CancellationToken cancel)
+        {
+            await using var db = services.CreateAsyncScope().ServiceProvider.GetRequiredService<BmdDb>();
+            var scanId = await
+                db
+                    .QualityAssurance
+                    .QaScans
+                    .Where(s => s.Id == qaId)
+                    .Select(s => s.ScanId)
+                    .SingleAsync(cancel);
+
+            var imgs = await
+                (from res in db.Scan.ScanResults
+                 where res.Id == scanId
+                 join resImg in db.Scan.ResultEnergyImages on res.ResultEnergyImageId equals resImg.Id
+                 select resImg).SingleAsync(cancel);
+
+            var storage = services.CreateScope().ServiceProvider.GetRequiredService<LocalStorage.LocalStorage>();
+
+            var lowImg =
+                await storage.Storage.Image.Find.FindImageByIdAsync(imgs.LowEnergyImageId, cancel);
+
+            var hightImg =
+                await storage.Storage.Image.Find.FindImageByIdAsync(imgs.HighEnergyImageId, cancel);
+
+            var result = await CalcQA(lowImg, hightImg, cancel);
+
+            await using var trans = await db.BeginTransactionAsync(cancel);
+
+            try
+            {
+                var qaResultEntity = new QualityAssuranceSchema.Result
+                {
+                    Id = qaId,
+                    EndDate = DateTimeOffset.Now,
+                    Result_ = result
+                };
+                await db.InsertAsync(qaResultEntity, token: cancel);
+
+                //TODO notify here
+
+                await notificator.Notify(new QaOkMessage
+                {
+                    Result = result
+                });
+
+                await trans.CommitAsync(cancel);
+            }
+            catch (Exception e)
+            {
+
+                await notificator.Notify(new QaErrorMessage
+                {
+                    Message = e.Message
+                });
+
+                await trans.RollbackAsync(cancel);
+                throw;
+            }
+        }
+
+        private async Task<string> CalcQA(IStorage.Image.Wrapper lowImg, IStorage.Image.Wrapper highImg, CancellationToken cancel)
+        {
+            // DoSomeThing here
+            var rnd = new Random();
+            return $"{{ \"density_g_per_cm\" : {rnd.NextDouble()}, \"deviation_per_cent\" : {rnd.Next(3) * 33} }}";
+        }
+
+    }
+}
