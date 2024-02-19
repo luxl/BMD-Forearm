@@ -1,6 +1,4 @@
-﻿using DataModel;
-
-namespace BMD.Forearm.QA
+﻿namespace BMD.Forearm.QA
 {
     public enum QaMessageEnum
     {
@@ -9,11 +7,11 @@ namespace BMD.Forearm.QA
     }
 
     [SignalRHub.SignalRSubject("forearm.qa")]
-    public record QaMessage (QaMessageEnum Kind);
+    public record QaMessage(QaMessageEnum Kind);
 
     public record QaOkMessage() : QaMessage(QaMessageEnum.Ok)
     {
-        public required string Result {  get; init; }
+        public required string Result { get; init; }
     }
 
     public record QaErrorMessage() : QaMessage(QaMessageEnum.Error)

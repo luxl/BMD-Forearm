@@ -86,12 +86,12 @@ namespace BMD.Forearm.Scan
                         .Concat(
                             initOb
                             .Select(_ => scanStateTmp.ToScanningState())
-                            .CatchReuturnFail(scanStateTmp)
+                            //.CatchReuturnFail(scanStateTmp)
                         )
                         .Concat(
                             dataOb
                             .Select(_ => scanStateTmp.ToScanningState())
-                            .CatchReuturnFail(scanStateTmp)
+                            //.CatchReuturnFail(scanStateTmp)
                         )
                         .Concat(Observable.Return(scanStateTmp.ToScanSucceedState()))
                         .CatchReuturnFail(scanStateTmp)
