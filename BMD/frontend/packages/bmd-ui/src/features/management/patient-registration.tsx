@@ -307,6 +307,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
       message.destroy()
     }
   }, [])
+
   return (
     <div className={style.main}>
       <Button
