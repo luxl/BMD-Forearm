@@ -79,7 +79,9 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
   const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([])
   const [indeterminate, setIndeterminate] = useState(false) //半选
   const [checkAll, setCheckAll] = useState(false)
-  const [formData, setFormData] = useState<PatientStudyItem>(defaultPatientItem)
+  const [formData, setFormData] = useState<PatientStudyItem>(
+    Object.assign({}, defaultPatientItem),
+  )
   const refresh = useSetAtom(RefreshImageManagementPageAtom)
   const activationStatus = useAtomValue(ActivationStatusAtom)
   const [location, setLocation] = useLocation()
@@ -101,8 +103,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
               setData(null)
           })
           .with({ Kind: "Finding" }, (vv) => {
-            message.loading({ key: "his-query", content: "病人信息获取中" }),
-              setData(null)
+            message.loading({ key: "his-query", content: "病人信息获取中" })
           })
           .with({ Kind: "Successful" }, (vv) => {
             message.success({ key: "his-query", content: "病人信息获取成功" })
@@ -297,13 +298,11 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
       setCheckedList([])
       setFormData(
         Object.assign({}, defaultPatientItem, {
-          id: uuidv4(),
           externalId: formData.externalId,
         }),
       )
     }
   }
-  console.log(formData)
 
   useEffect(() => {
     return () => {
