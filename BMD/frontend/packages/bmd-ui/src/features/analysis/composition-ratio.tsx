@@ -152,7 +152,7 @@ export const CompositionRatio: FC<{}> = () => {
         <Table
           className={style.table}
           bordered
-          scroll={{ y: 106 }}
+          scroll={{ y: "calc(100vh - 97rem)" }}
           size="middle"
           dataSource={data}
           columns={columns}

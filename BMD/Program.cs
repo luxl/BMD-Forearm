@@ -145,6 +145,7 @@ builder.Services
     .AddJsonOptions(
         options =>
         {
+            options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
             // options.JsonSerializerOptions.PropertyNamingPolicy = new SnakeCaseNamingPolicy();
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         });
@@ -285,8 +286,15 @@ builder.Services.AddSingleton<ImageFormatTransformService>();
 // signalR
 builder.Services.AddSignalR().AddMessagePackProtocol(options =>
 {
+    // config composite resolver, the 'DynamicEnumAsStringResolver' must be in front of 'ContractlessStandardResolver'.
+    // 'DynamicEnumAsStringResolver' is useful for [EnumMember] attribute
     options.SerializerOptions = MessagePackSerializerOptions.Standard
-        .WithResolver(ContractlessStandardResolver.Instance)
+        .WithResolver(CompositeResolver.Create(
+            BuiltinResolver.Instance,
+            AttributeFormatterResolver.Instance,
+            DynamicEnumAsStringResolver.Instance,
+            ContractlessStandardResolver.Instance 
+            ))
         .WithSecurity(MessagePackSecurity.UntrustedData);
 });
 builder.Services.AddEventNotificatorService();

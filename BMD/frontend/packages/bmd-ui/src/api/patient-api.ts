@@ -1,22 +1,29 @@
-import { PatientFilterResponseSchema, patientHisItemSchema, patientItemSchema } from "@schema/patient/patient-item-schema";
-import { makeApi, makeEndpoint, Zodios } from "@zodios/core";
-import { dBFilter, dBFilterSchema } from "./db-filter";
-import { z } from "zod";
-import { RedirectToLoginPlugin } from "@api/redirect-to-login-plugin.ts";
-
+import {
+  HisPatientInfoSchema,
+  PatientFilterResponseSchema,
+  patientItemSchema,
+} from "@schema/patient/patient-item-schema"
+import { makeApi, makeEndpoint, Zodios } from "@zodios/core"
+import { dBFilter, dBFilterSchema } from "./db-filter"
+import { z } from "zod"
+import { RedirectToLoginPlugin } from "@api/redirect-to-login-plugin.ts"
 
 const filterPatientEndPoint = makeEndpoint({
   method: "post",
   alias: "getPatientListByFilter",
   path: "/api/Patient/filter",
   response: PatientFilterResponseSchema,
-  parameters: [{ name: "filter-patient-list", type: "Body", schema: dBFilterSchema }]
+  parameters: [
+    { name: "filter-patient-list", type: "Body", schema: dBFilterSchema },
+  ],
 })
 const registerPatientEndPoint = makeEndpoint({
   method: "post",
   alias: "registerPatient",
   path: "/api/Patient/register",
-  parameters: [{ name: "register-patient", type: "Body", schema: patientItemSchema }],
+  parameters: [
+    { name: "register-patient", type: "Body", schema: patientItemSchema },
+  ],
   response: z.any(),
 })
 const deletePatientEndPoint = makeEndpoint({
@@ -35,22 +42,23 @@ const changePatientEndPoint = makeEndpoint({
   method: "put",
   alias: "changePatient",
   path: "/api/Patient",
-  parameters: [{ name: "put-patient", type: "Body", schema: patientItemSchema }],
+  parameters: [
+    { name: "put-patient", type: "Body", schema: patientItemSchema },
+  ],
   response: z.any(),
 })
 const getPatientHisEndPoint = makeEndpoint({
   method: "get",
   alias: "getPatientHis",
   path: "/api/Patient/his/:externalId",
-  response: patientHisItemSchema,
+  response: z.any(),
 })
 const testPatientHisEndPoint = makeEndpoint({
   method: "post",
   alias: "testPatientHis",
   path: "/api/Patient/his/test",
-  response: patientHisItemSchema,
+  response: z.any(),
 })
-
 
 const patientStudyApi = makeApi([
   filterPatientEndPoint,

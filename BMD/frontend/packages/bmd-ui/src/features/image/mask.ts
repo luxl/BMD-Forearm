@@ -91,7 +91,7 @@ export const editMaskRegion = ([d, t, m, s, v, f]: [
     anyNeiborXZ((f ? f(s) : s) / 2 / px, (f ? f(s) : s) / 2 / pz).forEach(
       (n) => {
         points.forEach((p) => {
-          const coord = vec3.add(vec3.create(), p, n).map(Math.round) as vec3
+          const coord = vec3.add(vec3.create(), p, n).map(Math.floor) as vec3
           if (
             isInRange(0, shape[0])(coord[0]) &&
             isInRange(0, shape[1])(coord[1]) &&

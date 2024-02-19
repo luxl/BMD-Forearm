@@ -49,21 +49,61 @@ export const patientItemSchema = z.object({
 
 export type PatientStudyItem = z.infer<typeof patientItemSchema>
 
-export const patientHisItemSchema = z.object({
-  id: z.string().uuid().nullable(),
-  externalId: z.string(),
-  name: z.string().nullable(),
-  birthday: luxonDate.nullable(),
-  currentSex: Sex.nullable(),
-  currentHeight: z.number().nullable(),
-  currentWeight: z.number().nullable(),
-  inspectTime: luxonDate.nullable(),
-  race: Race.nullable(),
-  contactPhoneNumber: z.string().nullable(),
-  address: z.string().nullable(),
-  riskFactor: riskFactorSchema.nullable(),
+export const HisQueryStateSchema = z.enum(["Finding", "Error", "Successful"])
+
+export const HisPatientQueryingSchema = z.object({
+  Kind: HisQueryStateSchema.extract(["Finding"]),
 })
-export type PatientHisItem = z.infer<typeof patientHisItemSchema>
+
+export const HisPatientQueryErrSchema = z.object({
+  Kind: HisQueryStateSchema.extract(["Error"]),
+  Error: z.object({
+    ErrorCode: z.string(),
+    ErrorMsg: z.string().nullable(),
+  }),
+})
+
+// export const patientHisItemSchema = z.object({
+//   id: z.string().uuid().nullable(),
+//   externalId: z.string(),
+//   name: z.string().nullable(),
+//   birthday: luxonDate.nullable(),
+//   currentSex: Sex.nullable(),
+//   currentHeight: z.number().nullable(),
+//   currentWeight: z.number().nullable(),
+//   inspectTime: luxonDate.nullable(),
+//   race: Race.nullable(),
+//   contactPhoneNumber: z.string().nullable(),
+//   address: z.string().nullable(),
+//   riskFactor: riskFactorSchema.nullable(),
+// })
+// export type PatientHisItem = z.infer<typeof patientHisItemSchema>
+
+export const HisPatientQueryOkSchema = z.object({
+  Kind: HisQueryStateSchema.extract(["Successful"]),
+  Id: z.string().uuid().nullable(),
+  ExternalId: z.string(),
+  Name: z.string().nullable(),
+  Birthday: z.date().nullable(),
+  CurrentSex: Sex.nullable(),
+  CurrentHeight: z.number().nullable(),
+  CurrentWeight: z.number().nullable(),
+  InspectTime: luxonDate.nullable(),
+  Race: Race.nullable(),
+  ContactPhoneNumber: z.string().nullable(),
+  Address: z.string().nullable(),
+  RiskFactor: riskFactorSchema.nullable(),
+})
+
+export type HisPatientQueryOk = z.infer<typeof HisPatientQueryOkSchema>
+
+export const HisPatientInfoSchema = z.discriminatedUnion("Kind", [
+  HisPatientQueryingSchema,
+  HisPatientQueryErrSchema,
+  HisPatientQueryOkSchema,
+])
+
+export type HisPatientInfo = z.infer<typeof HisPatientInfoSchema>
 
 const riskFactorItemSchema = z.enum([
   "lumbarSpineFracture",

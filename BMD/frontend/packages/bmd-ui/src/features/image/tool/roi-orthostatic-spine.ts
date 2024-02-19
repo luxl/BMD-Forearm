@@ -243,7 +243,7 @@ export class RoiOrthostatic extends Entity2d {
             (hotZone.match(/\d+/g)?.map(Number) || []).join(""),
           )
           const points = this.base.spines.slice()
-          const currIndexPoint = points[Math.round(index / 2) - 1]!
+          const currIndexPoint = points[Math.floor(index / 2) - 1]!
 
           const rotationPoint = vec2.fromValues(
             (currIndexPoint.point1[0] + currIndexPoint.point2[0]) * 0.5,

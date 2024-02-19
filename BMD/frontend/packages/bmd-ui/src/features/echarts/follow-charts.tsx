@@ -178,7 +178,6 @@ export const FollowCharts: FC<{ arm: number }> = ({ arm }) => {
       return [s, null]
     },
   )
-
   let option: EChartsOption
   option = {
     title: {
