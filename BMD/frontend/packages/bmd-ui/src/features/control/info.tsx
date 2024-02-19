@@ -229,36 +229,43 @@ const InfoComponent: FC<{}> = () => {
         </div>
         <div className={style.desc}>
           QA模块骨密度高：
-          {qaResult.qaResult?.BoneDensity.High.BMD}g/cm²
+          {qaResult.qaResult?.BoneDensity.High.BMD || " - "}g/cm²
         </div>
         <div className={style.desc}>
-          QA模块骨密度中：{qaResult.qaResult?.BoneDensity.Median.BMD}g/cm²
+          QA模块骨密度中：{qaResult.qaResult?.BoneDensity.Median.BMD || " - "}
+          g/cm²
         </div>
         <div className={style.desc}>
-          QA模块骨密度低：{qaResult.qaResult?.BoneDensity.Low.BMD}g/cm²
+          QA模块骨密度低：{qaResult.qaResult?.BoneDensity.Low.BMD || " - "}g/cm²
         </div>
         <div className={style.desc}>
           高骨密度区偏差：
-          {(
-            ((qaResult.qaResult?.BoneDensity.High.BMD - 1.5) / 1.5) *
-            100
-          ).toFixed(2)}
+          {qaResult
+            ? (
+                ((qaResult.qaResult?.BoneDensity.High.BMD - 1.5) / 1.5) *
+                100
+              ).toFixed(2)
+            : " - "}
           %
         </div>
         <div className={style.desc}>
           正常骨密度区偏差：
-          {(
-            ((qaResult.qaResult?.BoneDensity.Median.BMD - 1) / 1) *
-            100
-          ).toFixed(2)}
+          {qaResult
+            ? (
+                ((qaResult.qaResult?.BoneDensity.Median.BMD - 1) / 1) *
+                100
+              ).toFixed(2)
+            : " - "}
           %
         </div>
         <div className={style.desc}>
           低骨密度区偏差：
-          {(
-            ((qaResult.qaResult?.BoneDensity.Low.BMD - 0.5) / 0.5) *
-            100
-          ).toFixed(2)}
+          {qaResult
+            ? (
+                ((qaResult.qaResult?.BoneDensity.Low.BMD - 0.5) / 0.5) *
+                100
+              ).toFixed(2)
+            : " - "}
           %
         </div>
       </div>
