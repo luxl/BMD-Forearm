@@ -3,6 +3,8 @@ using System.Text.Json.Serialization;
 using BMD.Analysis;
 using BMD.Controllers.Patient;
 using BMD.SignalRHub;
+using DataModel;
+using DataModel.Types.Patient;
 using FSharpPlus.Control;
 using HIS;
 using MessagePack;
@@ -120,6 +122,22 @@ namespace BMD.His
                 Race = patient.PatientInfo.Race?.ToPatientRace(),
                 Address = patient.ContactInfo?.Addr,
                 ContactPhoneNumber = patient.ContactInfo?.Tel,
+            };
+
+        public static HisPatientEntity ParsePatient(this PatientSchema.Patient patient, PatientSchema.RiskFactor? riskFactor)
+            => new()
+            {
+                Id = patient.Id,
+                ExternalId = patient.ExternalId,
+                Name = patient.Name,
+                Birthday = patient.Birthday.DateTime,
+                CurrentHeight = patient.CurrentHeight,
+                CurrentWeight = patient.CurrentWeight,
+                CurrentSex = Enum.Parse<Sex>( patient.CurrentSex),
+                Race = Enum.Parse<Race>(patient.Race),
+                Address = patient.Address,
+                ContactPhoneNumber = patient.ContactPhoneNumber,
+                RiskFactor = riskFactor?.ToHttpRiskFactor()
             };
     }
 }

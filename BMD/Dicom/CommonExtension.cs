@@ -70,7 +70,7 @@ namespace BMD.Dicom
             //.AddOrUpdate(DicomTag.StudyID, study.Id.ToString());
         }
 
-        public static string GetModality(ScanSchema.Scan scan)
+        public static string GetModality(ScanSchema.Scan _)
         {
             return "OT";
         }
@@ -199,7 +199,7 @@ namespace BMD.Dicom
             this DicomDataset dataset,
             ImageSchema.Image image3D)
         {
-            var endian = image3D.DataType.First();
+            //var endian = image3D.DataType.First();
             var @type = image3D.DataType.Skip(1).First();
             var bit = (ushort)(ushort.Parse(image3D.DataType[2..]) * 8);
 

@@ -72,7 +72,6 @@ namespace BMD.Dicom
             pixelData.Height = (ushort)height;
 
             // insert every image as a single frame
-            var i = 0;
             foreach (var imgdata in imageDatas)
             {
                 using var image = SixLabors.ImageSharp.Image.Load(imgdata);

@@ -14,7 +14,6 @@ namespace BMD.Image
             // may be we can sub-sample the original data first
             var builder = PngBuilder.Create(width, high, false);
 
-
             for (int i = 0; i < high; i += 1)
             {
                 for (int j = 0; j < width; j += 1)
