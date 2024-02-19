@@ -38,6 +38,7 @@ import { match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
+import { HipJointAxisLength } from "@schema/analysis/analysis-result-schema.ts"
 
 const CheckboxGroup = Checkbox.Group
 const defaultPatientItem: PatientStudyItem = {
@@ -226,14 +227,16 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     }
     search()
       .then((data) => {
-        setData(data)
+        console.log()
+        if (data) {
+          setData(data)
+        }
       })
       .catch((err) => {
         console.log(err)
       })
   }
   const setData = (data: HisPatientQueryOk) => {
-    if (!data) return
     if (data.Id) setHasHis(true)
     if (data.Id) formData.id = data.Id
     if (data.ExternalId) formData.externalId = data.ExternalId
@@ -247,27 +250,43 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     if (data.ContactPhoneNumber)
       formData.contactPhoneNumber = data.ContactPhoneNumber
     if (data.Address) formData.address = data.Address
-    if (data.RiskFactor) formData.riskFactor = data.RiskFactor
+    if (data.RiskFactor)
+      formData.riskFactor = {
+        id: data.RiskFactor.Id || "",
+        reportDate: data.RiskFactor.ReportDate,
+        lumbarSpineFracture: data.RiskFactor.LumbarSpineFracture || false,
+        hipJointFracture: data.RiskFactor.HipJointFracture || false,
+        forearmFracture: data.RiskFactor.ForearmFracture || false,
+        excessiveSmoking: data.RiskFactor.ExcessiveSmoking || false,
+        chronicAlcoholism: data.RiskFactor.ChronicAlcoholism || false,
+        frequentCarbonatedDrinks:
+          data.RiskFactor.FrequentCarbonatedDrinks || false,
+        oftenStayUpLate: data.RiskFactor.OftenStayUpLate || false,
+        menopausalWomen: data.RiskFactor.MenopausalWomen || false,
+        exerciseRegularly: data.RiskFactor.ExerciseRegularly || false,
+        longTermCoffeeIntake: data.RiskFactor.LongTermCoffeeIntake || false,
+        useHormoneDrugs: data.RiskFactor.UseHormoneDrugs || false,
+      }
     setFormData({ ...formData })
-    match(data.RiskFactor?.lumbarSpineFracture)
+    match(data.RiskFactor?.LumbarSpineFracture)
       .with(true, () => {
         setIndeterminate(true)
       })
       .otherwise(() => {})
-    match(data.RiskFactor?.hipJointFracture)
+    match(data.RiskFactor?.HipJointFracture)
       .with(true, () => {
         setIndeterminate(true)
       })
       .otherwise(() => {})
-    match(data.RiskFactor?.forearmFracture)
+    match(data.RiskFactor?.ForearmFracture)
       .with(true, () => {
         setIndeterminate(true)
       })
       .otherwise(() => {})
     match([
-      data.RiskFactor?.lumbarSpineFracture,
-      data.RiskFactor?.hipJointFracture,
-      data.RiskFactor?.forearmFracture,
+      data.RiskFactor?.LumbarSpineFracture,
+      data.RiskFactor?.HipJointFracture,
+      data.RiskFactor?.ForearmFracture,
     ])
       .with([true, true, true], () => {
         checkedList.push("lumbarSpineFracture")
