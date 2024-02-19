@@ -92,7 +92,7 @@ export const WaterModel: FC<{}> = () => {
                   width: (12.7 * v.label) / 2.47 + "rem",
                 }}
               >
-                {"L" + i + "：" + Math.round(v.label * 100) / 100 + "cm"}
+                {"L" + i + "：" + Math.floor(v.label * 100) / 100 + "cm"}
               </div>
               <div className={style.bottom}></div>
             </div>

@@ -1,23 +1,25 @@
-import style from "@styles/features/inspect/check-control.module.scss"
-import { Button, message } from "antd"
-import csn from "classnames"
-import { FC, useEffect, useMemo, useRef } from "react"
+import { scanFlowApiClient } from "@api/scan-flow.ts"
 import {
   BedArmMovingStatusAtom,
   CurrentScanIdAtom,
   CurrentScanStatusAtom,
+  SelectedScanIdAtom,
 } from "@atoms/study/protocol-scan-atom"
-import { match, P } from "ts-pattern"
-import { useAtomValue } from "jotai/react"
-import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
 import { ServerTableMovingStateSchema } from "@schema/protocol/scan-schema.ts"
-import { distinctUntilChanged } from "rxjs"
+import style from "@styles/features/inspect/check-control.module.scss"
+import { Button, message } from "antd"
+import csn from "classnames"
 import { deepEqual } from "fast-equals"
 import { useAtom } from "jotai"
-import { scanFlowApiClient } from "@api/scan-flow.ts"
+import { useAtomValue } from "jotai/react"
+import { FC, useEffect, useMemo, useRef } from "react"
+import { distinctUntilChanged } from "rxjs"
+import { P, match } from "ts-pattern"
+import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
 
 export const BedArm: FC<{}> = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
+  const selectedScanId = useAtomValue(SelectedScanIdAtom)
   const [scanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
   const scanStatusRef = useRef(scanStatus)
   const currentScanIdRef = useRef(currentScanId)
@@ -101,13 +103,17 @@ export const BedArm: FC<{}> = () => {
     .with([P.union("auto-positioning", "resetting"), false], () => true)
     .otherwise(() => false)
 
+  const isCurrentScanId = useMemo(() => {
+    return currentScanId === selectedScanId
+  }, [currentScanId, selectedScanId])
+
   return (
     <div className={style.bedArm}>
       <div className={style.title}>床臂控制</div>
       <div className={csn(style.btns, "flex a-center j-center")}>
         <Button
           className={style.btn}
-          disabled={isDisabled}
+          disabled={isDisabled || !isCurrentScanId}
           type="text"
           size="large"
           onClick={() => {
@@ -122,7 +128,7 @@ export const BedArm: FC<{}> = () => {
         </Button>
         <Button
           className={style.btn}
-          disabled={isDisabled}
+          disabled={isDisabled || !isCurrentScanId}
           type="text"
           size="large"
           onClick={() => {

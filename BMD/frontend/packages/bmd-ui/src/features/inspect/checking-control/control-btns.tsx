@@ -20,29 +20,29 @@ import {
   getProtocolDetailFromResult,
 } from "@atoms/study/protocol-scan-atom"
 import { A, AR, D, O, R, pipe } from "@mobily/ts-belt"
-import style from "@styles/features/inspect/check-control.module.scss"
-import { Button, message } from "antd"
-import { ButtonType } from "antd/es/button/buttonHelpers"
-import csn from "classnames"
-import { deepEqual } from "fast-equals"
-import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import { FC, useEffect, useMemo, useState } from "react"
 import {
   ServerScanStateSchema,
   ServerTableMovingStateSchema,
   TableMovingState,
 } from "@schema/protocol/scan-schema.ts"
+import { usePrevious } from "ahooks"
+import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
+import style from "@styles/features/inspect/check-control.module.scss"
+import { Button, message } from "antd"
+import { AxiosError } from "axios"
+import csn from "classnames"
+import { deepEqual } from "fast-equals"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { FC, useEffect, useMemo, useState } from "react"
 import { distinctUntilChanged } from "rxjs"
 import { P, match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
-import { usePrevious } from "ahooks"
-import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
-import { AxiosError } from "axios"
-import { next } from "million/compiler"
+import { ButtonType } from "antd/es/button/buttonHelpers"
 
 const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
+  const selectedScanId = useAtomValue(SelectedScanIdAtom)
   const [currentScanStatus] = useAtom(CurrentScanStatusAtom)
   const [isRequestStatus, setRequestStatus] = useState(false)
   // const [isRequestStatus, setRequestStatus] = useState(false)
@@ -81,10 +81,14 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
     .with("resetting", () => true)
     .otherwise(() => false)
 
+  const isCurrentScanId = useMemo(() => {
+    return currentScanId === selectedScanId
+  }, [currentScanId, selectedScanId])
+
   return (
     <>
       <Button
-        disabled={isStartScanDisabled || isTableMoving}
+        disabled={isStartScanDisabled || isTableMoving || !isCurrentScanId}
         className={csn(style.btn, style.primary)}
         type={type}
         size="large"
@@ -165,6 +169,11 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
 const ScanningGroup: FC = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
   const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const selectedScanId = useAtomValue(SelectedScanIdAtom)
+  // const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const isCurrentScanId = useMemo(() => {
+    return currentScanId === selectedScanId
+  }, [currentScanId, selectedScanId])
 
   return (
     <>
@@ -172,17 +181,18 @@ const ScanningGroup: FC = () => {
         className={csn(style.btn, style.primary)}
         type="primary"
         size="large"
+        disabled={!isCurrentScanId}
         icon={<PauseCircleOutlined />}
         onClick={async () => {
-          // setScanStatus("succeed")
+          // setScanStatus("paused")
           await scanFlowApiClient
-            .scanFlowStop(undefined, { params: { scanId: currentScanId } })
+            .scanFlowPause(undefined, { params: { scanId: currentScanId } })
             .catch((err) => {
-              message.error("终止扫描错误")
+              message.error("暂停扫描错误")
             })
         }}
       >
-        终止扫描
+        暂停扫描
       </Button>
     </>
   )
@@ -190,6 +200,7 @@ const ScanningGroup: FC = () => {
 
 const ScanFinishedGroup: FC = () => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
+  const selectedScanId = useAtomValue(SelectedScanIdAtom)
   const [currentScanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
   const setSelectedScanId = useSetAtom(SelectedScanIdAtom)
   const allScanStatus = useAtomValue(ScanStatusAtom)
@@ -220,11 +231,16 @@ const ScanFinishedGroup: FC = () => {
       O.map((s) => s.scan.id),
     )
   }, [protocolDetails, allScanStatus])
+
+  const isCurrentScanId = useMemo(() => {
+    return currentScanId === selectedScanId
+  }, [currentScanId, selectedScanId])
+
   return (
     <>
       <Button
         className={csn(style.btn, style.default)}
-        disabled={isDisabled}
+        disabled={isDisabled || !isCurrentScanId}
         type="default"
         size="large"
         icon={<ControlPositionIcon />}
@@ -249,7 +265,7 @@ const ScanFinishedGroup: FC = () => {
         type="default"
         size="large"
         icon={<DoubleRightOutlined />}
-        disabled={O.isNone(nextScanId)}
+        disabled={O.isNone(nextScanId) || !isCurrentScanId}
         onClick={() => {
           if (O.isSome(nextScanId)) {
             setCurrentScanId(nextScanId)
