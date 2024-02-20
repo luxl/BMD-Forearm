@@ -20,8 +20,8 @@ public class ReconService : IReconFlow
         _scanService = scanService;
         _reconExecutor = reconExecutor;
         _logger = logger;
-        _highOrderImage = _HighOrderImageStream();
-        _highOrderAccuImages = _HighOrderAccuImages();
+        _highOrderImage = InitHighOrderImageStream();
+        _highOrderAccuImages = InitHighOrderAccuImages();
 
         // Observable.Interval(TimeSpan.FromMilliseconds(100))
         //     .Window(TimeSpan.FromSeconds(1))
@@ -35,7 +35,7 @@ public class ReconService : IReconFlow
         throw new NotImplementedException();
     }
 
-    private IObservable<IObservable<((Guid, ScanContext), BmdAndCompositionImage)>> _HighOrderImageStream()
+    private IObservable<IObservable<((Guid, ScanContext), BmdAndCompositionImage)>> InitHighOrderImageStream()
     {
         // this stream needs to be hot, because it will be subscribed many times, we do not want start from the beginning
         return _scanService.OneRowRawImageDataStream()
@@ -74,7 +74,7 @@ public class ReconService : IReconFlow
         return _highOrderImage.Merge();
     }
 
-    private ReconImage MakeEmptyBmdImage()
+    private static ReconImage MakeEmptyBmdImage()
     {
         return new ReconImage
         {
@@ -118,11 +118,11 @@ public class ReconService : IReconFlow
                 },
                 null
             ),
-            ImageData = Array.Empty<float>()
+            ImageData = []
         };
     }
 
-    private BmdAndCompositionImage MakeEmptyDoubleEnergyImage()
+    private static BmdAndCompositionImage MakeEmptyDoubleEnergyImage()
     {
         return new BmdAndCompositionImage
         {
@@ -132,7 +132,7 @@ public class ReconService : IReconFlow
         };
     }
 
-    private IObservable<IObservable<((Guid, ScanContext), BmdAndCompositionImage)>> _HighOrderAccuImages()
+    private IObservable<IObservable<((Guid, ScanContext), BmdAndCompositionImage)>> InitHighOrderAccuImages()
     {
         return _highOrderImage
             .Select(imgs =>
@@ -141,7 +141,7 @@ public class ReconService : IReconFlow
                 return imgs
                     // .Select(tuple => )
                     // .Select((tuple => tuple.Item2))
-                    .Scan(((Guid.Empty, new ScanContext()),MakeEmptyDoubleEnergyImage()), _reconExecutor.MergeNewRowImage);
+                    .Scan(((Guid.Empty, new ScanContext()), MakeEmptyDoubleEnergyImage()), _reconExecutor.MergeNewRowImage);
                 
             })
             .Replay(1)

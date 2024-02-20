@@ -13,6 +13,7 @@ namespace BMD.Dicom
     {
         private static DicomDataset DefDataset()
             => new DicomDataset(DicomTransferSyntax.ImplicitVRLittleEndian)
+            .AddOrUpdate(DicomTag.SpecificCharacterSet, "ISO_IR 192")
             .AddOrUpdate(DicomTag.SOPClassUID, DicomUID.SecondaryCaptureImageStorage)
             .AddOrUpdate(DicomTag.SOPInstanceUID, DicomUIDGenerator.GenerateDerivedFromUUID())
             .AddOrUpdate(DicomTag.MediaStorageSOPClassUID, DicomUID.SecondaryCaptureImageStorage)
@@ -71,7 +72,6 @@ namespace BMD.Dicom
             pixelData.Height = (ushort)height;
 
             // insert every image as a single frame
-            var i = 0;
             foreach (var imgdata in imageDatas)
             {
                 using var image = SixLabors.ImageSharp.Image.Load(imgdata);

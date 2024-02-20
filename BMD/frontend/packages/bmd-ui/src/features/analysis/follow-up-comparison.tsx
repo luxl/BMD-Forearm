@@ -314,7 +314,7 @@ const columns: ColumnsType<DataType> = [
     key: "bmd",
     align: "left",
     render: (bmd) => {
-      return <div>{bmd || "-"}</div>
+      return <div>{Math.floor(bmd * 100) / 100 || "-"}</div>
     },
   },
   {

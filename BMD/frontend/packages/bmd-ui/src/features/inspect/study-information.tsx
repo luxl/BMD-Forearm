@@ -204,6 +204,22 @@ export const StudyInformation: FC<{
             <div className={style.desc}>{operator?.name}</div>
           </div>
         </div>
+        <div className={csn(style.item, "flex")}>
+          <div className={style.title}>年龄</div>
+          <div className={style.desc}>{age}</div>
+        </div>
+        <div className={csn(style.item, "flex")}>
+          <div className={style.title}>身高</div>
+          <div className={style.desc}>
+            {Math.floor(patient?.currentHeight * 100) / 100 || " - "}（cm）
+          </div>
+        </div>
+        <div className={csn(style.item, "flex")}>
+          <div className={style.title}>体重</div>
+          <div className={style.desc}>
+            {Math.floor(patient?.currentWeight * 100) / 100 || " - "}（kg）
+          </div>
+        </div>
       </div>
       <div className={csn(style.riskBox, "riskBox")}>
         <div className={csn(style.risk, "risk")}>

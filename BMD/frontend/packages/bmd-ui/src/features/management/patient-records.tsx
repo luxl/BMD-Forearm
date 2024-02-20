@@ -274,7 +274,7 @@ export const PatientRecords: FC<{}> = () => {
       key: "patientHeight",
       width: "11.9%",
       render: (patientHeight) => {
-        return <div>{patientHeight + "cm"}</div>
+        return <div>{Math.floor(patientHeight * 100) / 100 || " - "}cm</div>
       },
     },
     {
@@ -283,7 +283,7 @@ export const PatientRecords: FC<{}> = () => {
       key: "patientWeight",
       width: "10%",
       render: (patientWeight) => {
-        return <div>{patientWeight + "kg"}</div>
+        return <div>{Math.floor(patientWeight * 100) / 100}kg</div>
       },
     },
     {

@@ -37,28 +37,9 @@ public record SaveAysResultReq
 
 [ApiController]
 [Route("/api/analysis")]
-public class AnalysisController : ControllerBase
+public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, AnalysisScheduler analysisScheduler, ILogger<AnalysisController> logger, IConfiguration config, TenYearFractureAnalysis tenYearFractureAnalysis, IWebHostEnvironment hostEnvironment) : ControllerBase
 {
-    private readonly ILogger<AnalysisController> _logger;
-    private readonly BmdDb _db;
-    private readonly ImageQueryService _imageQueryService;
-    private readonly AnalysisScheduler _analysisScheduler;
-    private readonly IConfiguration _config;
-    private readonly TenYearFractureAnalysis _tenYearFractureAnalysis;
-    private readonly IWebHostEnvironment _hostEnvironment;
-
-    public AnalysisController(BmdDb db, ImageQueryService imageQueryService, AnalysisScheduler analysisScheduler, ILogger<AnalysisController> logger, IConfiguration config, TenYearFractureAnalysis tenYearFractureAnalysis, IWebHostEnvironment hostEnvironment)
-    {
-        _db = db;
-        _imageQueryService = imageQueryService;
-        _analysisScheduler = analysisScheduler;
-        _logger = logger;
-        _config = config;
-        _tenYearFractureAnalysis = tenYearFractureAnalysis;
-        _hostEnvironment = hostEnvironment;
-    }
-
-    private async Task<T> _ParseAysReq<T>(Stream stream, CancellationToken token)
+/*    private async Task<T> _ParseAysReq<T>(Stream stream, CancellationToken token)
     {
         // not using System.Text.Json, it sucks!!!
         var memStream = new MemoryStream();
@@ -74,7 +55,7 @@ public class AnalysisController : ControllerBase
         }
 
         return aysReq;
-    }
+    }*/
 
     // 获取scan的分析状态
     [HttpGet("state/scan-id/{scanId:guid}")]
@@ -89,7 +70,7 @@ public class AnalysisController : ControllerBase
         var writer = new JsonTextWriter(sw);
         var serializer = new JsonSerializer();
         // get from memory first
-        var s = _analysisScheduler.GetAnalysisStateByScanId(scanId);
+        var s = analysisScheduler.GetAnalysisStateByScanId(scanId);
         if (s is not null)
         {
             await MessagePackSerializer.SerializeAsync(typeof(IAnalysisState), Response.Body, s, MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
@@ -99,21 +80,21 @@ public class AnalysisController : ControllerBase
         // get from db from not found
         try
         {
-            var query = from scanResult in _db.Scan.ScanResults
-                        join resultEnergyImage in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals
+            var query = from scanResult in db.Scan.ScanResults
+                        join resultEnergyImage in db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals
                             resultEnergyImage.Id
-                        join image in _db.Image.Images on resultEnergyImage.HighEnergyImageId equals image.Id
-                        join scanAnalysis in _db.Analysis.ScanAnalyses on scanResult.Id equals scanAnalysis.ScanId
-                        join analysisResult in _db.Analysis.AnalysisResults on scanAnalysis.AnalysisId equals analysisResult.Id
-                        let roi = (from imageRoi in _db.Image.ImageRois
+                        join image in db.Image.Images on resultEnergyImage.HighEnergyImageId equals image.Id
+                        join scanAnalysis in db.Analysis.ScanAnalyses on scanResult.Id equals scanAnalysis.ScanId
+                        join analysisResult in db.Analysis.AnalysisResults on scanAnalysis.AnalysisId equals analysisResult.Id
+                        let roi = (from imageRoi in db.Image.ImageRois
                                    where imageRoi.Id == image.Id
                                    select imageRoi.Roi)
-                        let mask = from imageMask in _db.Image.ImageMasks
-                                   join shape in _db.Image.ImageShapes on imageMask.MaskId equals shape.Id
+                        let mask = from imageMask in db.Image.ImageMasks
+                                   join shape in db.Image.ImageShapes on imageMask.MaskId equals shape.Id
                                    where imageMask.ImageId == image.Id
                                    select new { imageMask.MaskId, shape }
                         where scanResult.Id == scanId
-                        select new { Result = analysisResult.Result, ImageId = image.Id, ImageRoi = roi.SingleOrDefault(), Mask = mask.SingleOrDefault() };
+                        select new { analysisResult.Result, ImageId = image.Id, ImageRoi = roi.SingleOrDefault(), Mask = mask.SingleOrDefault() };
             var x = await query.ToArrayAsync(token);
             var result = await query.SingleAsync(token);
 
@@ -121,13 +102,13 @@ public class AnalysisController : ControllerBase
             ImageMask? imageMask = null;
             try
             {
-                var storePath = _config
+                var storePath = config
                     .GetSection("Storage")
                     .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
                 var storeDir = new DirectoryInfo(storePath);
                 var blobManager =
                     LocalStorage.Blob.storageManager(
-                        new IStorage.StorageManagerEnvironment(dB: _db, storageDirectory: storeDir));
+                        new IStorage.StorageManagerEnvironment(dB: db, storageDirectory: storeDir));
                 await using var maskBlobStream = await blobManager.Find.FindBinaryDataOnlyAsync(result.Mask.MaskId, token); // need to add using!! or the file won't closed
                 var maskBytes = await maskBlobStream.ToArrayAsync(token);
                 var maskData = MemoryMarshal.Cast<byte, short>(maskBytes).ToArray();
@@ -141,14 +122,14 @@ public class AnalysisController : ControllerBase
             }
             catch (Exception e)
             {
-                _logger.LogWarning("mask not found, it will be empty");
+                logger.LogWarning("mask not found, it will be empty");
             }
 
 
             var roiObj = JsonConvert.DeserializeObject<IImageRoi>(result.ImageRoi == String.Empty ? null : result.ImageRoi);
             var aysResult = JsonConvert.DeserializeObject<IAnalysisResult>(result.Result);
 
-            var sdb = await _db.Analysis.ScanAnalyses.Where(sa => sa.ScanId == scanId).SingleAsync(token);
+            var sdb = await db.Analysis.ScanAnalyses.Where(sa => sa.ScanId == scanId).SingleAsync(token);
             var ss = new FullAysSuccessState
             {
                 ScanId = sdb.ScanId,
@@ -163,7 +144,7 @@ public class AnalysisController : ControllerBase
         }
         catch (Exception e)
         {
-            _logger.LogWarning("get analysis state from db failed: {E}", e);
+            logger.LogWarning("get analysis state from db failed: {E}", e);
         }
 
         // return null if both not found
@@ -175,7 +156,7 @@ public class AnalysisController : ControllerBase
     [HttpPost("{analysisId:guid}/patient/{patientId:guid}/study/{studyId:guid}/scan/{scanId:guid}/{scanType}/full")]
     public async Task<bool> StartFullAnalysis(Guid patientId, Guid studyId, Guid scanId, Guid analysisId, string scanType, CancellationToken token)
     {
-        _logger.LogInformation("bmd-ays start");
+        logger.LogInformation("bmd-ays start");
         //        var json = MessagePackSerializer.ConvertToJson(await Request.Body.ToArrayAsync());
 
         var aysReq = await MessagePackSerializer.DeserializeAsync<RoiAysReq>(Request.Body,
@@ -183,7 +164,7 @@ public class AnalysisController : ControllerBase
 
         var scanTypeE = Enum.Parse<ScanType>(scanType);
         var req = await GetFullAysByScan(false, patientId, studyId, scanId, analysisId, scanTypeE, aysReq, token);
-        return await _analysisScheduler.StartAnalysis(req);
+        return await analysisScheduler.StartAnalysis(req);
     }
 
     // 开始全部分析，但是roi部分忽略mask, 参数部分使用mask
@@ -196,7 +177,7 @@ public class AnalysisController : ControllerBase
             MessagePack.Resolvers.ContractlessStandardResolver.Options, cancellationToken: token);
         var scanTypeE = Enum.Parse<ScanType>(scanType);
         var req = await GetFullAysByScan(true, patientId, studyId, scanId, analysisId, scanTypeE, aysReq, token);
-        return await _analysisScheduler.StartAnalysis(req);
+        return await analysisScheduler.StartAnalysis(req);
     }
     
     // 开始roi分析
@@ -210,7 +191,7 @@ public class AnalysisController : ControllerBase
         var scanTypeE = Enum.Parse<ScanType>(scanType);
 
         var req = await GetRoiReqByScan(patientId, studyId, scanId, analysisId, scanTypeE, aysReq, token);
-        return await _analysisScheduler.StartAnalysis(req);
+        return await analysisScheduler.StartAnalysis(req);
     }
 
     // 开始bmd参数分析, using signalR may be a better choice
@@ -227,18 +208,18 @@ public class AnalysisController : ControllerBase
             throw new Exception("image-roi must exist to start analysis");
         }
 
-        _logger.LogInformation($"param ays image-mask is null? {aysReq.ImageMask is null}");
+        logger.LogInformation($"param ays image-mask is null? {aysReq.ImageMask is null}");
         var scanTypeE = Enum.Parse<ScanType>(scanType);
 
         var req = await GetParamReqByScan(patientId, studyId, scanId, analysisId, aysReq, scanTypeE, token);
-        return await _analysisScheduler.StartAnalysis(req);
+        return await analysisScheduler.StartAnalysis(req);
     }
     
     [ActivationAuthorization]
     [HttpPost("fracture-risk")]
     public async Task<FractureProbability> TenYearFractureAnalysis(FractureAysConfig config)
     {
-        return await _tenYearFractureAnalysis.CalcFractureProbability(config);
+        return await tenYearFractureAnalysis.CalcFractureProbability(config);
     }
 
     // 保存分析结果(update or insert db, not insert, at most one analysis per scan),
@@ -247,19 +228,19 @@ public class AnalysisController : ControllerBase
     [HttpPost("{analysisId:guid}/scan/{scanId:guid}/operator/{operatorId:guid}/save")]
     public async Task SaveAnalysisResult(Guid analysisId, Guid scanId, Guid operatorId, CancellationToken token)
     {
-        _logger.LogInformation("start saving analysis result for scan: {ScanId}", scanId);
+        logger.LogInformation("start saving analysis result for scan: {ScanId}", scanId);
         //delete cached analysis state, because user may modify the result, if we only update DB,
         // the cache will be inconsistent with db, so we just delete the cache
-        _analysisScheduler.DeleteAnalysisStateByScanId(scanId);
+        analysisScheduler.DeleteAnalysisStateByScanId(scanId);
         try
         {
             // await _db.BeginTransactionAsync(token);
             // get image id by scanId
-            var query = from scanResult in _db.Scan.ScanResults
-                        join resultEnergyImage in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals resultEnergyImage.Id
-                        join affine in _db.Image.ImageAffines on resultEnergyImage.HighEnergyImageId equals affine.Id
-                        join sha in _db.Image.ImageShapes on resultEnergyImage.HighEnergyImageId equals sha.Id
-                        join image in _db.Image.Images on resultEnergyImage.HighEnergyImageId equals image.Id
+            var query = from scanResult in db.Scan.ScanResults
+                        join resultEnergyImage in db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals resultEnergyImage.Id
+                        join affine in db.Image.ImageAffines on resultEnergyImage.HighEnergyImageId equals affine.Id
+                        join sha in db.Image.ImageShapes on resultEnergyImage.HighEnergyImageId equals sha.Id
+                        join image in db.Image.Images on resultEnergyImage.HighEnergyImageId equals image.Id
                         where scanResult.Id == scanId
                         select new { image, affine, sha };
             var imageMeta = await query.SingleAsync(token);
@@ -283,29 +264,29 @@ public class AnalysisController : ControllerBase
                 var xAffine = imageMeta.affine;
                 var maskAffine = xAffine with { Id = saveReq.ImageMask.MaskId };
                 var maskShape = imageMeta.sha with { Id = saveReq.ImageMask.MaskId };
-                var storePath = _config
+                var storePath = config
                     .GetSection("Storage")
                     .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
                 var storeDir = new DirectoryInfo(storePath);
 
                 Console.WriteLine($"mask id: {maskImage.Id}");
                 // delete previous mask first, one image id can only have one mask!!!
-                var prevImageMask = await _db.Image.ImageMasks.Where(v => v.ImageId == imageId).ToArrayAsync(token);
+                var prevImageMask = await db.Image.ImageMasks.Where(v => v.ImageId == imageId).ToArrayAsync(token);
                 var imageManager = LocalStorage.Image.storageManager(
-                    new IStorage.StorageManagerEnvironment(dB: _db, storageDirectory: storeDir));
+                    new IStorage.StorageManagerEnvironment(dB: db, storageDirectory: storeDir));
                 foreach (var imageMask in prevImageMask)
                 {
                     try
                     {
-                        _logger.LogInformation("delete previous mask: {MaskId}", imageMask.MaskId);
+                        logger.LogInformation("delete previous mask: {MaskId}", imageMask.MaskId);
                         await imageManager.Delete.DeleteByIdAsync(imageMask.MaskId, token);
                     }
                     catch (Exception e)
                     {
-                        _logger.LogWarning("delete previous mask error: {E}", e);
+                        logger.LogWarning("delete previous mask error: {E}", e);
                     }
 
-                    await _db.Image.ImageMasks.Where(v => v.MaskId == imageMask.MaskId).DeleteAsync(token);
+                    await db.Image.ImageMasks.Where(v => v.MaskId == imageMask.MaskId).DeleteAsync(token);
                 }
 
                 // var hasPreviousMask = await _db.Image.ImageMasks.AnyAsync(m => m.MaskId == saveReq.ImageMask.MaskId, token);
@@ -327,7 +308,7 @@ public class AnalysisController : ControllerBase
 
                 var localStorage = new LocalStorage.LocalStorage(
                     new(
-                        dB: _db,
+                        dB: db,
                         storageDirectory: storeDir
                     ));
                 // upload mask, mask image id equals mask id
@@ -345,7 +326,7 @@ public class AnalysisController : ControllerBase
                 ), new CancellationToken());
 
                 // connect bmd image to its mask image, every bmd image can only have one mask image
-                await _db.Image.ImageMasks.InsertOrUpdateAsync(() => new ImageSchema.ImageMask
+                await db.Image.ImageMasks.InsertOrUpdateAsync(() => new ImageSchema.ImageMask
                 {
                     MaskId = saveReq.ImageMask.MaskId,
                     ImageId = imageId
@@ -359,7 +340,7 @@ public class AnalysisController : ControllerBase
             // roi
             Console.WriteLine($"roi kind: {saveReq.ImageRoi.Kind}");
             var roiJson = JsonConvert.SerializeObject(saveReq.ImageRoi);
-            await _db.Image.ImageRois.InsertOrUpdateAsync(() => new ImageSchema.ImageRoi
+            await db.Image.ImageRois.InsertOrUpdateAsync(() => new ImageSchema.ImageRoi
             {
                 Id = imageId,
                 RoiType = "Test",
@@ -374,7 +355,7 @@ public class AnalysisController : ControllerBase
             // result
             Console.WriteLine($"result kind: {saveReq.AnalysisResult.Kind}");
             var rJson = JsonConvert.SerializeObject(saveReq.AnalysisResult);
-            await _db.Analysis.Analyses.InsertOrUpdateAsync(() => new AnalysisSchema.Analysis
+            await db.Analysis.Analyses.InsertOrUpdateAsync(() => new AnalysisSchema.Analysis
             {
                 Id = analysisId,
                 OperatorId = operatorId,
@@ -386,7 +367,7 @@ public class AnalysisController : ControllerBase
                 Type = prev.Type
             }, token);
 
-            await _db.Analysis.AnalysisResults.InsertOrUpdateAsync(() => new AnalysisSchema.AnalysisResult
+            await db.Analysis.AnalysisResults.InsertOrUpdateAsync(() => new AnalysisSchema.AnalysisResult
             {
                 Id = analysisId,
                 Result = rJson
@@ -398,8 +379,8 @@ public class AnalysisController : ControllerBase
             }, token);
 
             //if scan id already exist, delete old analysis and then add new one
-            await _db.Analysis.ScanAnalyses.Where(sa => sa.ScanId == scanId).DeleteAsync(token);
-            await _db.Analysis.ScanAnalyses.InsertOrUpdateAsync(() => new AnalysisSchema.ScanAnalysis
+            await db.Analysis.ScanAnalyses.Where(sa => sa.ScanId == scanId).DeleteAsync(token);
+            await db.Analysis.ScanAnalyses.InsertOrUpdateAsync(() => new AnalysisSchema.ScanAnalysis
             {
                 AnalysisId = analysisId,
                 ScanId = scanId,
@@ -424,11 +405,11 @@ public class AnalysisController : ControllerBase
     [HttpPost("{analysisId:guid}/scan/{scanId:guid}/finish")]
     public async Task EndAnalysis(Guid scanId, Guid analysisId, CancellationToken token)
     {
-        _analysisScheduler.RemoveCachedStateByScanId(scanId);
-        var aysIds = await _db.Analysis.ScanAnalyses.Where(v => v.ScanId == scanId).ToArrayAsync(token);
+        analysisScheduler.RemoveCachedStateByScanId(scanId);
+        var aysIds = await db.Analysis.ScanAnalyses.Where(v => v.ScanId == scanId).ToArrayAsync(token);
         
         // clean analysis working directory, only in production mode
-        if (_hostEnvironment.IsProduction())
+        if (hostEnvironment.IsProduction())
         {
             var aysPaths = aysIds.Select(v => AnalysisCmdRunner.GetAysWorkPath(v.AnalysisId)) ;
             try
@@ -447,21 +428,18 @@ public class AnalysisController : ControllerBase
 
     private async Task<AnalysisRequest> GetFullAysByScan(bool ignoreMaskForRoi, Guid patientId, Guid studyId, Guid scanId, Guid aysId, ScanType scanType, RoiAysReq rReq, CancellationToken token)
     {
-        BmdAndCompositionImage img = null;
+        BmdAndCompositionImage? img = null;
         try
         {
-            var scanRecon = await _db.Scan.ScanRecons.Where(v => v.ScanId == scanId).SingleAsync();
-            img = await _imageQueryService.GetFixedBmdImage(scanRecon.ScanId, scanRecon.ReconId, scanType);
+            var scanRecon = await db.Scan.ScanRecons.Where(v => v.ScanId == scanId).SingleAsync(token: token);
+            img = await imageQueryService.GetFixedBmdImage(scanRecon.ScanId, scanRecon.ReconId, scanType);
         }
         catch (Exception e)
         {
             Console.WriteLine(e);
         }
 
-        if (img is null)
-        {
-            img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
-        }
+        img ??= await imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
         // var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
         var simple = new FullAnalysisRequest
         {
@@ -504,7 +482,7 @@ public class AnalysisController : ControllerBase
 
     private async Task<AnalysisRequest> GetRoiReqByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, ScanType scanType, RoiAysReq rReq, CancellationToken token)
     {
-        var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
+        var img = await imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
 
         var simple = new MaskAndRoiAnalysisRequest
         {
@@ -543,7 +521,7 @@ public class AnalysisController : ControllerBase
 
     private async Task<AnalysisRequest> GetParamReqByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, ParamAysReq pReq, ScanType scanType, CancellationToken token)
     {
-        var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
+        var img = await imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
 
         var imageMaskAndRoi = new ImageMaskAndRoi
         {

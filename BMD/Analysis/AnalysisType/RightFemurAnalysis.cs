@@ -49,16 +49,10 @@ public record RightFemurRoi : IImageRoi
 /// <summary>
 /// 右侧股骨
 /// </summary>
-public class RightFemurAnalysis : IAnalysis
+public class RightFemurAnalysis(IServiceProvider serviceProvider) : IAnalysis
 {
-    private readonly AnalysisCmdRunner _analyzer;
-    private readonly ILogger<RightFemurAnalysis> _logger;
-
-    public RightFemurAnalysis(IServiceProvider serviceProvider)
-    {
-        _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
-        _logger = serviceProvider.GetRequiredService<ILogger<RightFemurAnalysis>>();
-    }
+    private readonly AnalysisCmdRunner _analyzer = serviceProvider.GetRequiredService<AnalysisCmdRunner>();
+    private readonly ILogger<RightFemurAnalysis> _logger = serviceProvider.GetRequiredService<ILogger<RightFemurAnalysis>>();
 
     public async Task<ImageMaskAndRoi> GetImageMaskAndRoi(MaskAndRoiAnalysisRequest request)
     {
