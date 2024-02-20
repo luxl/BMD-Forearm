@@ -169,10 +169,52 @@ const columns: ColumnsType<DataType> = [
     key: "Area",
     width: 145,
   },
-  { title: "上肢", dataIndex: "Limb", key: "Limb" },
-  { title: "大腿", dataIndex: "Leg", key: "Leg" },
-  { title: "躯干", dataIndex: "Trunk", key: "Trunk" },
-  { title: "Android", dataIndex: "Android", key: "Android" },
-  { title: "Gynoid", dataIndex: "Gynoid", key: "Gynoid" },
-  { title: "全身", dataIndex: "WB", key: "WB" },
+  {
+    title: "上肢",
+    dataIndex: "Limb",
+    key: "Limb",
+    render: (data) => {
+      return <div>{Math.floor(data * 100) / 100 || "-"}</div>
+    },
+  },
+  {
+    title: "大腿",
+    dataIndex: "Leg",
+    key: "Leg",
+    render: (data) => {
+      return <div>{Math.floor(data * 100) / 100 || "-"}</div>
+    },
+  },
+  {
+    title: "躯干",
+    dataIndex: "Trunk",
+    key: "Trunk",
+    render: (data) => {
+      return <div>{Math.floor(data * 100) / 100 || "-"}</div>
+    },
+  },
+  {
+    title: "Android",
+    dataIndex: "Android",
+    key: "Android",
+    render: (data) => {
+      return <div>{Math.floor(data * 100) / 100 || "-"}</div>
+    },
+  },
+  {
+    title: "Gynoid",
+    dataIndex: "Gynoid",
+    key: "Gynoid",
+    render: (data) => {
+      return <div>{Math.floor(data * 100) / 100 || "-"}</div>
+    },
+  },
+  {
+    title: "全身",
+    dataIndex: "WB",
+    key: "WB",
+    render: (data) => {
+      return <div>{Math.floor(data * 100) / 100 || "-"}</div>
+    },
+  },
 ]

@@ -180,7 +180,7 @@ export const CurrentAnalysis: FC<{
           .with("AHA", () => <AHA />) //aha
           .with("history-images", () => <HistoryImages studyId={studyId} />) //历史图像
           .with("enhanced-information", () => <EnhancedInformation />) //增强信息
-          .with("enhanced-analysis", () => <EnhancedAnalysis />) //增强信息
+          .with("enhanced-analysis", () => <EnhancedAnalysis />) //增强分析
           .with("water-model", () => <WaterModel />) //脊柱水膜测试
           .otherwise(() => (
             <div className={style.empty}>
