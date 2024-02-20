@@ -20,18 +20,6 @@ namespace BMD.Controllers.Study;
 [Route("api/[controller]")]
 public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> userManager, IScanFlow scanControlService) : ControllerBase
 {
-    private readonly BmdDb db;
-    private readonly UserManager<UserSchema.IdentityUser> _userManager;
-    private readonly ScanService _scanControlService;
-
-    public StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> userManager, ScanService scanControlService)
-    {
-        this.db = db;
-        this._userManager = userManager;
-        _scanControlService = scanControlService;
-    }
-
-
     private IQueryable<HttpStudy> GetHttpStudys(bool containScanResult) => db.Study.Studies.GetHttpStudys(db, containScanResult);
 
     private Task<HttpStudy> GetHttpStudyByIdAsync(Guid id, bool containScanResult, CancellationToken cancel = default) => db.Study.Studies.Where(s => s.Id == id).GetHttpStudys(db, containScanResult).SingleAsync(cancel);
