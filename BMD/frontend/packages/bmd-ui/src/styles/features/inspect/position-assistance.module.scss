@@ -64,6 +64,7 @@
   }
   &.currentImg {
     .img {
+      position: relative;
       height: calc(100% - 5.4rem);
       & > div {
         height: 100%;
@@ -87,4 +88,39 @@
 }
 .image {
   height: calc(100vh - 47.6rem);
+}
+.processBox {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: white;
+  z-index: 1;
+  background: #000;
+  .process {
+    color: white;
+    text-align: center;
+  }
+  .desc {
+    margin-top: 3.2rem;
+  }
+  :global {
+    .ant-progress {
+      .ant-progress-text {
+        color: white;
+      }
+      .ant-progress-inner {
+        background: #e7e7e7;
+      }
+      .ant-progress-text .anticon {
+        color: #44a755;
+      }
+    }
+    .ant-progress.ant-progress-status-success .ant-progress-bg {
+      background: #44a755 !important;
+    }
+  }
 }

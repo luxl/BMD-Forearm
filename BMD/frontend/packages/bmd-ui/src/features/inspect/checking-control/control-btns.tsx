@@ -321,7 +321,6 @@ export const ControlBtns: FC<{}> = () => {
       setCurrentStatus("locating")
     }
   }, [])
-  console.log("1111111", currentScanStatus)
 
   return (
     <div className={style.controlBtns}>

@@ -12,6 +12,9 @@ import { cameraApiClient } from "@api/camera-api"
 import { useAtom, useAtomValue } from "jotai"
 import { P, match } from "ts-pattern"
 import { ButtonType } from "antd/es/button"
+import { forearmQaApiClient } from "@api/forearm-qa-api"
+import { v4 as uuidv4 } from "uuid"
+import { Image } from "./image"
 
 // 图像采集
 export const Acquisition: FC<{}> = ({}) => {
@@ -39,7 +42,7 @@ export const Acquisition: FC<{}> = ({}) => {
       <div className="flex">
         <div className={style.imageBox}>
           <div className={style.image}>
-            {acquisitionStatus === "monitor" ? <Monitor /> : <>图像</>}
+            {acquisitionStatus === "monitor" ? <Monitor /> : <Image />}
           </div>
           <div className={csn(style.descList, "flex a-center")}>
             <div className={style.desc}>当前点：X-273, Y-548</div>
@@ -102,6 +105,56 @@ const AcquisitionBtns = () => {
   )
   const [controlStatus, setControlStatus] = useAtom(QaStatusAtom)
   const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
+  const [qaId, setQaId] = useState(uuidv4())
+
+  // 监控摆位
+  const onMonitor = () => {
+    setAcquisitionStatus("monitor")
+    const open = async () => {
+      return await cameraApiClient.openCamera(undefined)
+    }
+    open()
+      .then(() => {
+        setLoading(true)
+      })
+      .catch((err) => console.log(err))
+  }
+
+  // 开始扫描
+  const onStart = () => {
+    const close = async () => {
+      return await cameraApiClient.closeCamera(undefined)
+    }
+    close().catch((err) => console.log(err))
+    setAcquisitionStatus("gather")
+    // const start = async () => {
+    //   return await forearmQaApiClient.startQA(undefined, { params: { qaId } })
+    // }
+    // start()
+    //   .then(() => {
+    //     setAcquisitionStatus("gather")
+    //   })
+    //   .catch((err) => console.log(err))
+  }
+  // 停止采集
+  const onStop = () => {
+    setAcquisitionStatus("stopping")
+    const start = async () => {
+      return await forearmQaApiClient.stopQA(undefined, { params: { qaId } })
+    }
+    start()
+      .then(() => {})
+      .catch((err) => console.log(err))
+  }
+  // 重新采集
+  const reStart = () => {
+    setAcquisitionStatus("recapture")
+  }
+  // 采集完成
+  const onFinished = () => {
+    setAcquisitionStatus("finished")
+    setControlStatus("measure")
+  }
 
   return (
     <>
@@ -115,17 +168,7 @@ const AcquisitionBtns = () => {
         disabled={match(acquisitionStatus)
           .with(P.union("default", "recapture"), () => false)
           .otherwise(() => true)}
-        onClick={() => {
-          setAcquisitionStatus("monitor")
-          const open = async () => {
-            return await cameraApiClient.openCamera(undefined)
-          }
-          open()
-            .then(() => {
-              setLoading(true)
-            })
-            .catch((err) => console.log(err))
-        }}
+        onClick={() => onMonitor()}
       >
         监控摆位
       </Button>
@@ -142,13 +185,7 @@ const AcquisitionBtns = () => {
         disabled={match(acquisitionStatus)
           .with(P.union("monitor", "recapture"), () => false)
           .otherwise(() => true)}
-        onClick={() => {
-          setAcquisitionStatus("gather")
-          const close = async () => {
-            return await cameraApiClient.closeCamera(undefined)
-          }
-          close().catch((err) => console.log(err))
-        }}
+        onClick={() => onStart()}
       >
         开始采集
       </Button>
@@ -158,9 +195,7 @@ const AcquisitionBtns = () => {
           acquisitionStatus === "stopping" ? "" : "hidden",
         )}
         type={"primary"}
-        onClick={() => {
-          setAcquisitionStatus("recapture")
-        }}
+        onClick={reStart}
       >
         重新采集
       </Button>
@@ -168,9 +203,7 @@ const AcquisitionBtns = () => {
         className={csn(style.btn)}
         type={acquisitionStatus === "gather" ? "primary" : "default"}
         disabled={acquisitionStatus !== "gather"}
-        onClick={() => {
-          setAcquisitionStatus("stopping")
-        }}
+        onClick={onStop}
       >
         停止采集
       </Button>
@@ -178,10 +211,7 @@ const AcquisitionBtns = () => {
         className={csn(style.btn)}
         type={acquisitionStatus === "finished" ? "primary" : "default"}
         disabled={acquisitionStatus !== "finished"}
-        onClick={() => {
-          setAcquisitionStatus("finished")
-          setControlStatus("measure")
-        }}
+        onClick={onFinished}
       >
         采集完成
       </Button>

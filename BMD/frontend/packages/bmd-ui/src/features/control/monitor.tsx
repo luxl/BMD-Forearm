@@ -25,12 +25,6 @@ export const Monitor: FC<{}> = () => {
   useEffect(() => {
     const connect = new HubConnectionBuilder().withUrl(serverUrl).build()
     setConnection(connect)
-    return () => {
-      const close = async () => {
-        return await cameraApiClient.closeCamera(undefined)
-      }
-      close().catch((err) => console.log(err))
-    }
   }, [])
 
   useEffect(() => {

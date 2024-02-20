@@ -88,6 +88,9 @@
             height: 1.6rem;
             top: 1.8rem;
           }
+          &::after {
+            top: 1.5rem;
+          }
         }
         .step-icon {
           top: 9.5px;

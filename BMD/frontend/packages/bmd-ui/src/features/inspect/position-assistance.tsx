@@ -16,7 +16,7 @@ import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
 import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
 import style from "@styles/features/inspect/position-assistance.module.scss"
 import { useDebounceEffect } from "ahooks"
-import { Empty } from "antd"
+import { Empty, Progress } from "antd"
 import csn from "classnames"
 import { vec2 } from "gl-matrix"
 import { useAtomValue, useSetAtom } from "jotai"
@@ -76,64 +76,12 @@ export const PositionAssistance: FC<{}> = () => {
     })
     .otherwise(() => A.makeEmpty<ScanQueueItem>())
 
-  // const scanCounts = useMemo(
-  //   () => new Array<number>(scanItems.length).fill(0),
-  //   [scanItems.length],
-  // )
-  // const locatingState = useCallback(
-  //   (id: string) =>
-  //     match([scanStatus[id]])
-  //       .with(["locating"], (): LocatingState => "locating")
-  //       .with(["relocating"], (): LocatingState => "relocating")
-  //       .otherwise((): LocatingState => "others"),
-  //   [scanStatus],
-  // )
-  // const isShowPositionAssistance = useCallback(
-  //   (id: string) =>
-  //     match([scanStatus[id]])
-  //       .with(["locating"], ["relocating"], (x) => {
-  //         return true
-  //       })
-  //       .otherwise(() => false),
-  //   [scanStatus],
-  // )
-  // return (
-  //   <>
-  //     {scanCounts.map((v, i) => {
-  //       return (
-  //         <div
-  //           key={i}
-  //           className={scanItems[i]!.scanId === selectedScanId ? "" : "hidden"}
-  //         >
-  //           {isShowPositionAssistance(scanItems[i]!.scanId) ? (
-  //             <PositionAssistanceItem
-  //               locatingState={locatingState(scanItems[i]!.scanId)}
-  //               type={scanItems[i]!.type}
-  //               scanItem={scanItems[i]!}
-  //             />
-  //           ) : (
-  //             <CurrentImage
-  //               type={scanItems[i]!.type}
-  //               scanItem={scanItems[i]!}
-  //             />
-  //           )}
-  //         </div>
-  //       )
-  //     })}
-  //     {scanItems.length === 0 ? (
-  //       <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-  //     ) : (
-  //       <></>
-  //     )}
-  //   </>
-  // )
-
   return (
     <>
       {scanItems.map((v, i) => {
         if (!scanItems) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
         const isShowPositionAssistance = match(scanStatus[v.scanId])
-          .with("relocating", "locating", (x) => {
+          .with("relocating", "locating", "monitor", (x) => {
             return true
           })
           .otherwise(() => false)
@@ -207,7 +155,7 @@ const PositionAssistanceItem: FC<{
 
   useEffect(() => {
     match(locatingState)
-      .with(P.union("relocating", "others"), () => setTabKey("image"))
+      .with(P.union("relocating"), () => setTabKey("image"))
       .otherwise(() => setTabKey("monitor"))
   }, [locatingState])
 
@@ -278,13 +226,25 @@ const CurrentImage: FC<{
       <div className={style.theme}>当前影像</div>
       <div className={style.img}>
         <div>
-          <Viewer
-            tileId={scanItem.scanId}
-            image={image}
-            tileAffine={tileAffine}
-            refreshConcern={refreshConcern}
-            tileEnableOptions={{}}
-          />
+          {tileAffine ? (
+            <Viewer
+              tileId={scanItem.scanId}
+              image={image}
+              tileAffine={tileAffine}
+              refreshConcern={refreshConcern}
+              tileEnableOptions={{}}
+            />
+          ) : (
+            <div className={style.processBox}>
+              <Progress
+                className={style.process}
+                status="active"
+                percent={80}
+                size={[492, 20]}
+              />
+              <div className={style.desc}>图像采集中，请稍后...</div>
+            </div>
+          )}
         </div>
       </div>
     </div>
