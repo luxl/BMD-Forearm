@@ -18,8 +18,7 @@ public class ForearmFingerprint(IServiceProvider serviceProvider): IFingerprint
         {
             await using var db = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
             var sysInfo = await db.System.Infos.SingleAsync();
-            IFingerprint baseFingerprint = this;
-            var pcInfo = baseFingerprint.PcInfo(sysInfo.ProductUniqueNumber.ToString());
+            var pcInfo = IFingerprint.PcInfo(sysInfo.ProductUniqueNumber.ToString());
             var hash = GetHash(pcInfo);
             FingerprintResult = new FingerprintOk
             {
@@ -27,7 +26,7 @@ public class ForearmFingerprint(IServiceProvider serviceProvider): IFingerprint
             };
             return FingerprintResult;
         }
-        catch (Exception e)
+        catch
         {
             FingerprintResult = new FingerprintFailed
             {
@@ -37,7 +36,7 @@ public class ForearmFingerprint(IServiceProvider serviceProvider): IFingerprint
         }
     }
     
-    private string GetHash(string pcInfo)
+    private static string GetHash(string pcInfo)
     {
         ASCIIEncoding enc = new();
         var bt = enc.GetBytes(pcInfo);
@@ -45,7 +44,7 @@ public class ForearmFingerprint(IServiceProvider serviceProvider): IFingerprint
         return GetHexString(hash);
     }
     
-    private string GetHexString(byte[] bt)
+    private static string GetHexString(byte[] bt)
     {
         string s = string.Empty;
         for (int i = 0; i < bt.Length; i++)

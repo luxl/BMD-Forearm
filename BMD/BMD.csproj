@@ -1,7 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
-
-    <Import Condition=" '$(EAZFUSCATOR_NET_HOME)' != '' and Exists('$(EAZFUSCATOR_NET_HOME)\Integration\MSBuild\Eazfuscator.NET.targets') " Project="$(EAZFUSCATOR_NET_HOME)\Integration\MSBuild\Eazfuscator.NET.targets" />
-
     <PropertyGroup>
         <TargetFramework>net8.0</TargetFramework>
         <Nullable>enable</Nullable>
@@ -9,14 +6,6 @@
         <UserSecretsId>  </UserSecretsId>
         <ServerGarbageCollection>false</ServerGarbageCollection>
 	</PropertyGroup>
-
-    <PropertyGroup>
-        <!-- Eazfuscator.NET is integrated with this project at MSBuild level: https://help.gapotchenko.com/eazfuscator.net/kb/100036 -->
-        <EazfuscatorIntegration>MSBuild</EazfuscatorIntegration>
-        <EazfuscatorActiveConfiguration>Release</EazfuscatorActiveConfiguration>
-        <EazfuscatorCompatibilityVersion>2023.4</EazfuscatorCompatibilityVersion>
-        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="AvroConvert" Version="3.4.0" />
@@ -150,13 +139,5 @@
       <Reference Include="HIS.Abstract">
         <HintPath>His\lib\HIS.Abstract.dll</HintPath>
       </Reference>
-    </ItemGroup>
-
-
-    <ItemGroup>
-      <EmbeddedResource Update="Properties\Resources.resx">
-        <Generator>ResXFileCodeGenerator</Generator>
-        <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-      </EmbeddedResource>
     </ItemGroup>
 </Project>

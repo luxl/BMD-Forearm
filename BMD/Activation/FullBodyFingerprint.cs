@@ -23,7 +23,7 @@ public class FullBodyFingerprint(FullBodyDeviceControl deviceControl, IServicePr
             linuxId = await deviceControl.GetLinuxId(null);
             fpgaId = await deviceControl.GetFpgaId(null);
         }
-        catch (Exception e)
+        catch
         {
             FingerprintResult = new FingerprintFailed
             {
@@ -34,10 +34,9 @@ public class FullBodyFingerprint(FullBodyDeviceControl deviceControl, IServicePr
 
 /*        try
         {*/
-            IFingerprint defaultFingerprint = this;
             await using var db = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
             var sysInfo = await db.System.Infos.SingleAsync();
-            var pcInfo = defaultFingerprint.PcInfo(sysInfo.ProductUniqueNumber.ToString());
+            var pcInfo = IFingerprint.PcInfo(sysInfo.ProductUniqueNumber.ToString());
             var hash = GetHash(pcInfo, linuxId.Id.ToByteArray(), fpgaId.Id.ToByteArray());
             FingerprintResult = new FingerprintOk
             {
@@ -55,7 +54,7 @@ public class FullBodyFingerprint(FullBodyDeviceControl deviceControl, IServicePr
         }*/
     }
 
-    private string GetHash(string pcInfo, byte[] linuxId, byte[] fpgaId)
+    private static string GetHash(string pcInfo, byte[] linuxId, byte[] fpgaId)
     {
         ASCIIEncoding enc = new();
         byte[] bt = enc.GetBytes(pcInfo);
@@ -64,7 +63,7 @@ public class FullBodyFingerprint(FullBodyDeviceControl deviceControl, IServicePr
         return GetHexString(hash);
     }
 
-    private string GetHexString(byte[] bt)
+    private static string GetHexString(byte[] bt)
     {
         string s = string.Empty;
         for (int i = 0; i < bt.Length; i++)

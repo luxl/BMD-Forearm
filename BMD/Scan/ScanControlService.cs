@@ -19,7 +19,7 @@ public record TestEvent
 public class ScanControlService : IScanFlow
 {
     private readonly FullBodyDeviceControl _deviceControl;
-    private readonly EventNotificator _eventNotificator;
+    //private readonly EventNotificator _eventNotificator;
     private readonly ILogger<ScanControlService> _logger;
     private readonly IServiceProvider _serviceProvider;
     private readonly BehaviorSubject<BmdScanState> _scanState = new(new WaitingStartScanState());
@@ -36,16 +36,16 @@ public class ScanControlService : IScanFlow
 
 
     public ScanControlService(FullBodyDeviceControl deviceControl, ILogger<ScanControlService> logger,
-        EventNotificator eventNotificator, IServiceProvider serviceProvider, IConfiguration config)
+        IServiceProvider serviceProvider, IConfiguration config)
     {
         _deviceControl = deviceControl;
         _logger = logger;
-        _eventNotificator = eventNotificator;
+        //_eventNotificator = eventNotificator;
         _serviceProvider = serviceProvider;
         _oneRowRawData = OneRowImageDataStream();
         _isSimulator = BMD.Utils.IsUseSimulator(config);
 
-        _ScanStateStream().Subscribe(s =>
+        InitScanStateStream().Subscribe(s =>
         {
             _scanState.OnNext(s);
             _logger.LogInformation("current scan state is {ScanState}", s);
@@ -53,10 +53,10 @@ public class ScanControlService : IScanFlow
         {
             _logger.LogError("ScanStateStream error which should never happen: {E}", e);
         });
-        _TableMovingStateStream().Subscribe(s => _tableMovingState.OnNext(s));
+        InitTableMovingStateStream().Subscribe(s => _tableMovingState.OnNext(s));
     }
 
-    private async Task UpsertScanProcess(BmdDb db, Guid scanId, double startPosition, CancellationToken token)
+    private static async Task UpsertScanProcess(BmdDb db, Guid scanId, double startPosition, CancellationToken token)
     {
         try
         {
@@ -115,7 +115,7 @@ public class ScanControlService : IScanFlow
         }
     }
 
-    private async Task _AutoPrepareXYPosition(Guid scanId, string scanType)
+    private async Task DoAutoPrepareXYPosition(Guid scanId, string scanType)
     {
         var (xPos, yPos) = scanType switch
         {
@@ -207,9 +207,9 @@ public class ScanControlService : IScanFlow
         _startScanEvents.OnNext(((scanId, reconId), scanParams));
     }
 
-    private async Task<BmdScanState> GetCurrentState()
+    private Task<BmdScanState> GetCurrentState()
     {
-        return _scanState.Value;
+        return Task.FromResult(_scanState.Value);
     }
 
     public async Task PauseCurrentScan(Guid scanId)
@@ -318,7 +318,7 @@ public class ScanControlService : IScanFlow
         return x.Publish().RefCount();
     }
 
-    private IObservable<BmdScanState> _ScanStateStream()
+    private IObservable<BmdScanState> InitScanStateStream()
     {
         var heartbeat =
             _deviceControl
@@ -472,7 +472,7 @@ public class ScanControlService : IScanFlow
                         }
 
                         return new ScanFailedState
-                        {
+                        { 
                             ReconId = reconId,
                             ScanId = scanId,
                             Code = r.Code,
@@ -530,7 +530,7 @@ public class ScanControlService : IScanFlow
         return _tableMovingState;
     }
 
-    private IObservable<TableMovingState> _TableMovingStateStream()
+    private IObservable<TableMovingState> InitTableMovingStateStream()
     {
         var resetTable = _resetEvents.Select(p =>
         {
@@ -569,7 +569,7 @@ public class ScanControlService : IScanFlow
             var s = Observable.FromAsync(async () =>
                 {
                     Console.WriteLine("准备自动定位...");
-                    await _AutoPrepareXYPosition(p.Item1, p.Item2);
+                    await DoAutoPrepareXYPosition(p.Item1, p.Item2);
                     Console.WriteLine("自动定位完成");
                     return new AutoPositionDoneState{ScanId = scanId} as TableMovingState;
                 })

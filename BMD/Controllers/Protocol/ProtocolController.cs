@@ -74,7 +74,7 @@ public class ProtocolController(BmdDb db) : ControllerBase
     {
         using StreamReader reader = new(Request.Body, Encoding.UTF8);
         var templateQuery = DisplayableProtocolTemplateQuery();
-        var listToFilter = await templateQuery.GetHttpProtocols(db).ToArrayAsync();
+        var listToFilter = await templateQuery.GetHttpProtocols(db).ToArrayAsync(token: cancel);
         return await ControllerTool.FilterMethod(reader, listToFilter.AsQueryable(), q => q.OrderBy(p => p.Name), cancel);
     }
 

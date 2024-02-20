@@ -24,7 +24,7 @@ namespace BMD.Dicom
 
             foreach (var protocol in protocols)
             {
-                dicoms = dicoms.Concat(await ExportDicomByProtocol(protocol, studyId.ToString(), cancel)).ToList();
+                dicoms = [.. dicoms, .. await ExportDicomByProtocol(protocol, studyId.ToString(), cancel)];
             }
 
             await ZipDicomFilesToStream(stream, dicoms);
@@ -53,7 +53,7 @@ namespace BMD.Dicom
 
             foreach (var t in target)
             {
-                dicoms = dicoms.Concat(await ExportFullDicomsByScan(t.ScanId, Path.Combine(dirName, $"protocol-{t.Name}-{protocolId}"), cancel)).ToList();
+                dicoms = [.. dicoms, .. await ExportFullDicomsByScan(t.ScanId, Path.Combine(dirName, $"protocol-{t.Name}-{protocolId}"), cancel)];
             }
             logger.LogInformation($"ExportDicomByProtocol : done");
             return dicoms;
@@ -63,7 +63,7 @@ namespace BMD.Dicom
         {
             var endian = image3D.DataType.First();
             var syntax = endian == '<' ? DicomTransferSyntax.ExplicitVRLittleEndian : DicomTransferSyntax.ExplicitVRBigEndian;
-            return new DicomDataset(syntax);
+            return (new DicomDataset(syntax)).AddOrUpdate(DicomTag.SpecificCharacterSet, "ISO_IR 192");
         }
 
         internal record SingleDicomFileInfo
@@ -110,7 +110,7 @@ namespace BMD.Dicom
 
             var dicom = await ExportDicomByScan(scanId, isHigh, "", cancel);
             logger.LogInformation($"ExportDicomByScan done");
-            await ZipDicomFilesToStream(outStream, new SingleDicomFileInfo[] { dicom });
+            await ZipDicomFilesToStream(outStream, [dicom]);
         }
 
         private async Task<SingleDicomFileInfo> ExportDicomByScan(Guid scanId, bool isHighEnergy, string dirName, CancellationToken cancel)
@@ -166,7 +166,7 @@ namespace BMD.Dicom
 
             return new SingleDicomFileInfo
             {
-                FileName = Path.Combine(scanDir, $"{requiredData.patient.Name}-{DateTime.Now.ToString("yyyymmddhhmmss")}-{(isHighEnergy ? "骨密度" : "身体成分")}.dcm"),
+                FileName = Path.Combine(scanDir, $"{requiredData.patient.Name}-{DateTime.Now:yyyymmddhhmmss}-{(isHighEnergy ? "骨密度" : "身体成分")}.dcm"),
                 FileContent = file
             };
         }

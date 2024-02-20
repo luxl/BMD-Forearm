@@ -43,24 +43,24 @@ namespace BMD.His
             var patient = await db.Patient.Patients.Where(p => p.ExternalId == externalId).SingleOrDefaultAsync(cancel);
             var patientNewestRiskFactors = patient != null ? await db.Patient.RiskFactors.PatientNewestRiskFactorsById(patient.Id).SingleOrDefaultAsync(cancel) : null;
 
-
             var hisMsgResult = hisMsg.MatchOk(
                 hisVal => hisVal with
                 {
                     Id = patient?.Id,
                     Name =  hisVal.Name,
-                    CurrentHeight = hisVal.CurrentHeight != null ? hisVal.CurrentHeight : patient?.CurrentHeight,
-                    CurrentWeight = hisVal.CurrentWeight != null ? hisVal.CurrentWeight : patient?.CurrentWeight,
+                    CurrentHeight = hisVal.CurrentHeight ?? patient?.CurrentHeight,
+                    CurrentWeight = hisVal.CurrentWeight ?? patient?.CurrentWeight,
                     Birthday = hisVal.Birthday,
                     CurrentSex = hisVal.CurrentSex,
-                    Race = hisVal.Race != null ? hisVal.Race : patient?.Race == null ? null : Enum.Parse<DataModel.Types.Patient.Race>(patient.Race),
-                    ContactPhoneNumber = hisVal.ContactPhoneNumber != null ? hisVal.ContactPhoneNumber : patient?.ContactPhoneNumber,
-                    Address = hisVal.Address != null ? hisVal.Address : patient?.Address,
-                    RiskFactor = hisVal.RiskFactor != null ? hisVal.RiskFactor : patientNewestRiskFactors?.ToHttpRiskFactor()
-                })
+                    Race = hisVal.Race ?? (patient?.Race == null ? null : Enum.Parse<DataModel.Types.Patient.Race>(patient.Race)),
+                    ContactPhoneNumber = hisVal.ContactPhoneNumber ?? (patient?.ContactPhoneNumber),
+                    Address = hisVal.Address ?? (patient?.Address),
+                    RiskFactor = hisVal.RiskFactor ?? (patientNewestRiskFactors?.ToHttpRiskFactor())
+                }
+                )
                 .Match<HisPatientEntity,HisErrorEntity,HisMsgEntity>(
                     ok => ok,
-                    err => err
+                    err => patient is null ? err : patient.ParsePatient(patientNewestRiskFactors)
                 );
 
             getPatientOb.OnNext(hisMsgResult);

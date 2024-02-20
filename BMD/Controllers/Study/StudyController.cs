@@ -18,7 +18,7 @@ namespace BMD.Controllers.Study;
 
 [ApiController]
 [Route("api/[controller]")]
-public class StudyController : ControllerBase
+public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> userManager, IScanFlow scanControlService) : ControllerBase
 {
     private readonly BmdDb db;
     private readonly UserManager<UserSchema.IdentityUser> _userManager;
@@ -70,11 +70,9 @@ public class StudyController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
     public async Task<IActionResult> Filter(CancellationToken cancel, [FromQuery] bool? containScanResult = false)
     {
-        using (StreamReader reader = new StreamReader(Request.Body, Encoding.UTF8))
-        {
-            var listToFilter = await GetHttpStudys(containScanResult ?? false).ToArrayAsync();
-            return await ControllerTool.FilterMethod(reader, listToFilter.AsQueryable(), fl => fl.OrderByDescending(f => f.CreatedAt), cancel);
-        }
+        using var reader = new StreamReader(Request.Body, Encoding.UTF8);
+        var listToFilter = await GetHttpStudys(containScanResult ?? false).ToArrayAsync();
+        return await ControllerTool.FilterMethod(reader, listToFilter.AsQueryable(), fl => fl.OrderByDescending(f => f.CreatedAt), cancel);
     }
 
     [ActivationAuthorization]
@@ -85,7 +83,7 @@ public class StudyController : ControllerBase
         using var transaction = await db.BeginTransactionAsync(cancel);
         var study = await httpStudy.ToStudy(db, cancel);
         //Check Operator ID for User
-        var user = (await _userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
+        var user = (await userManager.GetUserAsync(User)) ?? throw new Exception("_userManager.GetUserAsync is null");
         var opValid = await user.CheckOperatorExistByOpId(httpStudy.OperatorId, db, cancel);
 
         if (!opValid)
@@ -222,16 +220,16 @@ public class StudyController : ControllerBase
     {
         // stop study scan
         var scanQuery = from st in db.Study.Studies
-            join stProtols in db.Protocol.StudyProtocols on st.Id equals stProtols.StudyId
-            join protocolScan in db.Scan.ProtocolScans on stProtols.ProtocolId equals protocolScan.ProtocolId
-            where st.Id == id
-            select protocolScan.ScanId;
+                        join stProtols in db.Protocol.StudyProtocols on st.Id equals stProtols.StudyId
+                        join protocolScan in db.Scan.ProtocolScans on stProtols.ProtocolId equals protocolScan.ProtocolId
+                        where st.Id == id
+                        select protocolScan.ScanId;
         var scanIds = await scanQuery.ToArrayAsync(cancel);
         foreach (var scanId in scanIds)
         {
-            await _scanControlService.StopCurrentScan(scanId);
+            await scanControlService.StopCurrentScan(scanId);
         }
-        
+
         var study = await db.Study.Studies.FindAsync(id, cancel);
         if (study == null)
         {
@@ -285,16 +283,16 @@ public class StudyController : ControllerBase
     {
         // stop study scan
         var scanQuery = from st in db.Study.Studies
-            join stProtols in db.Protocol.StudyProtocols on st.Id equals stProtols.StudyId
-            join protocolScan in db.Scan.ProtocolScans on stProtols.ProtocolId equals protocolScan.ProtocolId
-            where st.Id == id
-            select protocolScan.ScanId;
+                        join stProtols in db.Protocol.StudyProtocols on st.Id equals stProtols.StudyId
+                        join protocolScan in db.Scan.ProtocolScans on stProtols.ProtocolId equals protocolScan.ProtocolId
+                        where st.Id == id
+                        select protocolScan.ScanId;
         var scanIds = await scanQuery.ToArrayAsync(cancel);
         foreach (var scanId in scanIds)
         {
-            await _scanControlService.StopCurrentScan(scanId);
+            await scanControlService.StopCurrentScan(scanId);
         }
-        
+
         var study = await db.Study.Studies.FindAsync(id, cancel);
 
         if (study == null)
