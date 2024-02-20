@@ -40,7 +40,7 @@ public interface IFingerprint
     public IFingerprintResult FingerprintResult { get; }
     public Task<IFingerprintResult> CalculateFingerprint();
 
-    public string PcInfo(string productId)
+    public static string PcInfo(string productId)
     {
         return "CPU >> " + CpuId() +
                "\nBIOS >> " + BiosId() +
@@ -52,12 +52,12 @@ public interface IFingerprint
                "\nPRODUCT >> " + productId;
     }
 
-    private string Identifier(string wmiClass, string wmiProperty, string wmiMustBeTrue)
+/*    private static string Identifier(string wmiClass, string wmiProperty, string wmiMustBeTrue)
     {
         string result = "";
-        System.Management.ManagementClass mc = new System.Management.ManagementClass(wmiClass);
-        System.Management.ManagementObjectCollection moc = mc.GetInstances();
-        foreach (System.Management.ManagementObject mo in moc)
+        var mc = new System.Management.ManagementClass(wmiClass);
+        var moc = mc.GetInstances();
+        foreach (var mo in moc)
         {
             if (mo[wmiMustBeTrue].ToString() == "True")
             {
@@ -76,18 +76,18 @@ public interface IFingerprint
             }
         }
         return result;
-    }
+    }*/
 
-    private string Identifier(string wmiClass, string wmiProperty)
+    private static string Identifier(string wmiClass, string wmiProperty)
     {
         if (OperatingSystem.IsWindows() is false)
         {
             return Guid.Empty.ToString();
         }
         string result = "";
-        System.Management.ManagementClass mc = new System.Management.ManagementClass(wmiClass);
-        System.Management.ManagementObjectCollection moc = mc.GetInstances();
-        foreach (System.Management.ManagementObject mo in moc)
+        var mc = new System.Management.ManagementClass(wmiClass);
+        var moc = mc.GetInstances();
+        foreach (var mo in moc)
         {
             //Only get the first one
             if (result == "")
@@ -105,7 +105,7 @@ public interface IFingerprint
         return result;
     }
 
-    private string CpuId()
+    private static string CpuId()
     {
         //Uses first CPU identifier available in order of preference
         //Don't get all identifiers, as it is very time consuming
@@ -127,7 +127,7 @@ public interface IFingerprint
         return retVal;
     }
     
-    private string BiosId()
+    private static string BiosId()
     {
         return Identifier("Win32_BIOS", "Manufacturer")
                + Identifier("Win32_BIOS", "SMBIOSBIOSVersion")
@@ -137,15 +137,15 @@ public interface IFingerprint
                + Identifier("Win32_BIOS", "Version");
     }
 
-    private string DiskId()
+/*    private static string DiskId()
     {
         return Identifier("Win32_DiskDrive", "Model")
                + Identifier("Win32_DiskDrive", "Manufacturer")
                + Identifier("Win32_DiskDrive", "Signature")
                + Identifier("Win32_DiskDrive", "TotalHeads");
-    }
+    }*/
 
-    private string BaseId()
+    private static string BaseId()
     {
         return Identifier("Win32_BaseBoard", "Model")
                + Identifier("Win32_BaseBoard", "Manufacturer")
@@ -153,15 +153,15 @@ public interface IFingerprint
                + Identifier("Win32_BaseBoard", "SerialNumber");
     }
 
-    private string VideoId()
+    private static string VideoId()
     {
         return Identifier("Win32_VideoController", "DriverVersion")
                + Identifier("Win32_VideoController", "Name");
     }
 
-    private string EthMacAddr()
+/*    private static string EthMacAddr()
     {
         return Identifier("Win32_NetworkAdapterConfiguration",
             "MACAddress", "IPEnabled");
-    }
+    }*/
 }

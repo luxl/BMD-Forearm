@@ -443,7 +443,7 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
       width: "19%",
       ellipsis: true,
       render: (patientHeight) => {
-        return <div>{patientHeight + "cm"}</div>
+        return <div>{Math.floor(patientHeight * 100) / 100 || "-"}cm</div>
       },
     },
     {
@@ -453,7 +453,7 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
       width: "19%",
       ellipsis: true,
       render: (patientWeight) => {
-        return <div>{patientWeight + "kg"}</div>
+        return <div>{Math.floor(patientWeight * 100) / 100 || "-"}kg</div>
       },
     },
   ]

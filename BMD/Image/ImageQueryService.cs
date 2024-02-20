@@ -48,7 +48,7 @@ public class ImageQueryService
         };
     }
     
-    private ReconImage VerticalFlipImage(ReconImage originImage)
+    private static ReconImage VerticalFlipImage(ReconImage originImage)
     {
         var originData = originImage.ImageData;
         var rowNum = originImage.ImageMeta.Shape.Z;
@@ -68,7 +68,7 @@ public class ImageQueryService
         return originImage;
     }
 
-    private ReconImage HorizonFlipImage(ReconImage originImage)
+    private static ReconImage HorizonFlipImage(ReconImage originImage)
     {
         var originData = originImage.ImageData;
         var rowNum = originImage.ImageMeta.Shape.Z;
@@ -159,7 +159,7 @@ public class ImageQueryService
         return CalcMinMax(imageData);
     }
 
-    private ImageMinMax CalcMinMax(float[] image)
+    private static ImageMinMax CalcMinMax(float[] image)
     {
         double min = image[0];
         double max = image[0];
