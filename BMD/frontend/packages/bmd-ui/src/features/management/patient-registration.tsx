@@ -197,9 +197,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     setCheckedList([])
     defaultPatientItem.id = uuidv4()
     setFormData(Object.assign({}, defaultPatientItem))
-    setTimeout(() => {
-      setOpen(false)
-    }, 200)
+    setOpen(false)
   }
 
   const disabledDate: RangePickerProps["disabledDate"] = (current) => {
@@ -216,7 +214,6 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     }
     search()
       .then((data) => {
-        console.log()
         if (data) {
           setData(data)
         }
@@ -297,9 +294,27 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
       setIndeterminate(false)
       setCheckedList([])
       setFormData(
-        Object.assign({}, defaultPatientItem, {
-          externalId: formData.externalId,
-        }),
+        Object.assign(
+          {
+            ...defaultPatientItem,
+            riskFactor: {
+              id: uuidv4(),
+              reportDate: null,
+              lumbarSpineFracture: false,
+              hipJointFracture: false,
+              forearmFracture: false,
+              excessiveSmoking: false,
+              chronicAlcoholism: false,
+              frequentCarbonatedDrinks: false,
+              oftenStayUpLate: false,
+              menopausalWomen: false,
+              exerciseRegularly: false,
+              longTermCoffeeIntake: false,
+              useHormoneDrugs: false,
+            },
+          },
+          { externalId: formData.externalId },
+        ),
       )
     }
   }
@@ -368,8 +383,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                   className={"input"}
                   value={formData?.externalId || ""}
                   onChange={(e) => {
-                    formData.externalId = e.target.value
-                    setFormData({ ...formData })
+                    setFormData({ ...formData, externalId: e.target.value })
                   }}
                 />
               </div>
@@ -431,6 +445,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                     formData.currentHeight > 300 ? "validation-error" : "",
                     "input",
                   )}
+                  precision={2}
                   min={0}
                   placeholder="请输入身高 （300cm以下）"
                   value={formData.currentHeight || null}
@@ -454,6 +469,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                     formData.currentWeight > 500 ? "validation-error" : "",
                     "input",
                   )}
+                  precision={2}
                   min={0}
                   value={formData.currentWeight || null}
                   placeholder="请输入体重 （500kg以下）"
@@ -549,8 +565,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                         setFormData({ ...formData })
                       }}
                     >
-                      {" "}
-                      {v.label}{" "}
+                      {v.label}
                     </Checkbox>
                   </div>
                 )
