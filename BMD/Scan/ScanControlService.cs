@@ -191,13 +191,15 @@ public class ScanControlService : IScanFlow
             _logger.LogError("Unable to start scan, current state is {S}", x.ToString());
             throw new Exception("scan state is not idle, can't start new scan");
         }
-
-        // insert or update scan-process to db
+        
+        // stop bmd machine scan if it is not in 'idle' state
         var s = await _deviceControl.GetDeviceStatus(token);
         if (s.Scan.State != "idle")
         {
             await _deviceControl.CancelScan(new CancelScanReq());
         }
+
+        // insert or update scan-process to db
         var tablePosition = s.Table?.TablePosition;
         using var scope = _serviceProvider.CreateScope();
         await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
