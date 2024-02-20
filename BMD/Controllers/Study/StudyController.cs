@@ -18,7 +18,7 @@ namespace BMD.Controllers.Study;
 
 [ApiController]
 [Route("api/[controller]")]
-public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> userManager, IScanFlow scanControlService) : ControllerBase
+public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> userManager, ScanService scanControlService) : ControllerBase
 {
     private IQueryable<HttpStudy> GetHttpStudys(bool containScanResult) => db.Study.Studies.GetHttpStudys(db, containScanResult);
 
