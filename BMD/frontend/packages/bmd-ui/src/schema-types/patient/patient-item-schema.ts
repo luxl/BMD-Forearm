@@ -23,6 +23,9 @@ const riskFactorSchema = z
     useHormoneDrugs: z.boolean(),
   })
   .nullable()
+
+export type RiskFactor = z.infer<typeof riskFactorSchema>
+
 export const patientItemSchema = z.object({
   id: z.string().uuid(),
   externalId: z.string().nullable(),

@@ -13,6 +13,7 @@ import {
   HisPatientQueryOk,
   PatientStudyItem,
   RiskFactorItem,
+  RiskFactor,
 } from "@schema/patient/patient-item-schema"
 import style from "@styles/features/management/patient-registration.module.scss"
 import {
@@ -41,6 +42,21 @@ import { useServerEventsR } from "../../signalr/server-events-hook.ts"
 import { HipJointAxisLength } from "@schema/analysis/analysis-result-schema.ts"
 
 const CheckboxGroup = Checkbox.Group
+const defaultRiskFactor: RiskFactor = {
+  id: uuidv4(),
+  reportDate: null,
+  lumbarSpineFracture: false,
+  hipJointFracture: false,
+  forearmFracture: false,
+  excessiveSmoking: false,
+  chronicAlcoholism: false,
+  frequentCarbonatedDrinks: false,
+  oftenStayUpLate: false,
+  menopausalWomen: false,
+  exerciseRegularly: false,
+  longTermCoffeeIntake: false,
+  useHormoneDrugs: false,
+}
 const defaultPatientItem: PatientStudyItem = {
   id: uuidv4(),
   externalId: "",
@@ -55,21 +71,7 @@ const defaultPatientItem: PatientStudyItem = {
   currentHeight: 0,
   contactPhoneNumber: "",
   updateTime: null,
-  riskFactor: {
-    id: uuidv4(),
-    reportDate: null,
-    lumbarSpineFracture: false,
-    hipJointFracture: false,
-    forearmFracture: false,
-    excessiveSmoking: false,
-    chronicAlcoholism: false,
-    frequentCarbonatedDrinks: false,
-    oftenStayUpLate: false,
-    menopausalWomen: false,
-    exerciseRegularly: false,
-    longTermCoffeeIntake: false,
-    useHormoneDrugs: false,
-  },
+  riskFactor: defaultRiskFactor,
   studies: null,
 }
 export const PatientRegistration: FC<{ position?: "inspect" }> = ({
@@ -196,7 +198,15 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     setIndeterminate(false)
     setCheckedList([])
     defaultPatientItem.id = uuidv4()
-    setFormData(Object.assign({}, defaultPatientItem))
+    setFormData(
+      Object.assign(
+        {},
+        {
+          ...defaultPatientItem,
+          riskFactor: Object.assign({}, defaultRiskFactor),
+        },
+      ),
+    )
     setOpen(false)
   }
 
@@ -237,7 +247,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
       if (data.ContactPhoneNumber)
         formData.contactPhoneNumber = data.ContactPhoneNumber
       if (data.Address) formData.address = data.Address
-      if (data.RiskFactor)
+      if (data.RiskFactor) {
         formData.riskFactor = {
           id: data.RiskFactor.Id || "",
           reportDate: data.RiskFactor.ReportDate,
@@ -254,6 +264,9 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
           longTermCoffeeIntake: data.RiskFactor.LongTermCoffeeIntake || false,
           useHormoneDrugs: data.RiskFactor.UseHormoneDrugs || false,
         }
+      } else {
+        formData.riskFactor = Object.assign({}, defaultRiskFactor)
+      }
       setFormData({ ...formData })
       match(data.RiskFactor?.LumbarSpineFracture)
         .with(true, () => {
@@ -297,21 +310,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         Object.assign(
           {
             ...defaultPatientItem,
-            riskFactor: {
-              id: uuidv4(),
-              reportDate: null,
-              lumbarSpineFracture: false,
-              hipJointFracture: false,
-              forearmFracture: false,
-              excessiveSmoking: false,
-              chronicAlcoholism: false,
-              frequentCarbonatedDrinks: false,
-              oftenStayUpLate: false,
-              menopausalWomen: false,
-              exerciseRegularly: false,
-              longTermCoffeeIntake: false,
-              useHormoneDrugs: false,
-            },
+            riskFactor: Object.assign({}, defaultRiskFactor),
           },
           { externalId: formData.externalId },
         ),
