@@ -6,6 +6,7 @@ using Parquet.Data;
 using Parquet.Schema;
 using Storage;
 using System.Buffers.Binary;
+using System.Collections;
 
 namespace BMD.Scan;
 
@@ -189,14 +190,14 @@ public class Kev351dwDataSaver : IRawDataSaver
     private async Task _saveOneRowUsingParquet(IEnumerable<RawImageData> oneRowData, ParquetWriter writer)
     {
         using var rgw = writer.CreateRowGroup(); // rowGroupWriter need to be disposed when row-group is done
-        var frames = oneRowData.Select(RawImageData2FrameData).ToArray();
-
+        var frames = oneRowData.Select(RawImageData2FrameData);
+        
         // repeat-level, one frame has 128 pixels, so it should be 0 at the times of 128.
-        var r = frames.SelectMany(f => f.Pixels.Select(p => 1)).ToArray();
-        for (int i = 0; i < frames.Length; i++)
-        {
-            r[128 * i] = 0;
-        }
+        var r = frames.SelectMany(f => f.Pixels.Select(p => 1)).Select((v, idx) => idx % 128 == 0 ? 0 : v);
+        // for (int i = 0; i < frames.Count(); i++)
+        // {
+        //     r[128 * i] = 0;
+        // }
         await rgw.WriteColumnAsync(new DataColumn(
             _timeField,
             frames.Select(f => f.Time).ToArray()
@@ -238,7 +239,7 @@ public class Kev351dwDataSaver : IRawDataSaver
             await rgw.WriteColumnAsync(new DataColumn(
                 _binFields[ii],
                 frames.SelectMany(f => f.Pixels.Select(p => p.Bins[ii])).ToArray(),
-                r
+                r.ToArray()
             ));
         }
     }
