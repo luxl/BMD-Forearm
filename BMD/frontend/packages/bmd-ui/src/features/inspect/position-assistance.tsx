@@ -20,10 +20,11 @@ import { Empty, Progress } from "antd"
 import csn from "classnames"
 import { vec2 } from "gl-matrix"
 import { useAtomValue, useSetAtom } from "jotai"
-import { FC, useEffect, useMemo, useState } from "react"
+import { FC, useEffect, useMemo, useRef, useState } from "react"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
 import { P, match } from "ts-pattern"
 import { Monitor } from "@features/control/monitor"
+import { CurrentAnalysisScanIdAtom } from "@atoms/analysis/analysis-atom"
 
 type ScanQueueItem = {
   scanId: string
@@ -208,10 +209,36 @@ const CurrentImage: FC<{
   scanItem: ScanQueueItem
 }> = ({ type, scanItem }) => {
   const [refreshConcern, setRefreshConcern] = useState(0)
-
   // TODO: distinctUntilChanged
   const images = useAtomValue(ImageDataAtom)
   const image = pipe(images, D.get(scanItem.scanId), O.toUndefined)
+  const scanStatus = useAtomValue(ScanStatusAtom)
+  const currentScanId = useAtomValue(SelectedScanIdAtom)
+  const [percent, setPercent] = useState(0)
+  const time = useRef<NodeJS.Timeout | null>(null)
+
+  useEffect(() => {
+    let count = 0
+    match(scanStatus[currentScanId])
+      .with("scanning", (x) => {
+        time.current = setInterval(() => {
+          if (count < 99) {
+            setPercent((prev) => prev + 1)
+            count++
+          } else {
+            time.current && clearInterval(time.current)
+          }
+        }, 100)
+      })
+      .with("failed", "succeed", () => {
+        setPercent(100)
+        time.current && clearInterval(time.current)
+      })
+      .otherwise(() => {
+        setPercent(0)
+        time.current && clearInterval(time.current)
+      })
+  }, [scanStatus, currentScanId])
 
   const tileAffine = useMemo(() => {
     if (!!image && !!scanItem) {
@@ -239,7 +266,7 @@ const CurrentImage: FC<{
               <Progress
                 className={style.process}
                 status="active"
-                percent={80}
+                percent={percent}
                 size={[492, 20]}
               />
               <div className={style.desc}>图像采集中，请稍后...</div>

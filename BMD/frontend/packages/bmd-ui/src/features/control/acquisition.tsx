@@ -22,6 +22,7 @@ export const Acquisition: FC<{}> = ({}) => {
   const [acquisitionStatus, setAcquisitionStatus] = useAtom(
     AcquisitionStatusAtom,
   )
+  const [qaId, setQaId] = useState(uuidv4())
 
   useEffect(() => {
     return () => {
@@ -81,31 +82,22 @@ export const Acquisition: FC<{}> = ({}) => {
           </div>
           <div className={style.btns}>
             {controlStatus === "acquisition" ? (
-              <AcquisitionBtns />
+              <AcquisitionBtns qaId={qaId} />
             ) : (
               <MeasurementBtns />
             )}
-          </div>
-          <div
-            className={csn(
-              style.message,
-              acquisitionStatus === "recapture" ? "" : "hidden",
-            )}
-          >
-            本次采集未完成
           </div>
         </div>
       </div>
     </div>
   )
 }
-const AcquisitionBtns = () => {
+const AcquisitionBtns = ({ qaId }: { qaId: string }) => {
   const [acquisitionStatus, setAcquisitionStatus] = useAtom(
     AcquisitionStatusAtom,
   )
   const [controlStatus, setControlStatus] = useAtom(QaStatusAtom)
   const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
-  const [qaId, setQaId] = useState(uuidv4())
 
   // 监控摆位
   const onMonitor = () => {
@@ -125,7 +117,11 @@ const AcquisitionBtns = () => {
     const close = async () => {
       return await cameraApiClient.closeCamera(undefined)
     }
-    close().catch((err) => console.log(err))
+    close()
+      .then(() => {
+        setLoading(false)
+      })
+      .catch((err) => console.log(err))
     setAcquisitionStatus("gather")
     // const start = async () => {
     //   return await forearmQaApiClient.startQA(undefined, { params: { qaId } })
@@ -138,7 +134,7 @@ const AcquisitionBtns = () => {
   }
   // 停止采集
   const onStop = () => {
-    setAcquisitionStatus("stopping")
+    setAcquisitionStatus("recapture")
     const start = async () => {
       return await forearmQaApiClient.stopQA(undefined, { params: { qaId } })
     }
@@ -187,7 +183,7 @@ const AcquisitionBtns = () => {
           .otherwise(() => true)}
         onClick={() => onStart()}
       >
-        开始采集
+        {acquisitionStatus === "recapture" ? "重新采集" : "开始采集"}
       </Button>
       <Button
         className={csn(
