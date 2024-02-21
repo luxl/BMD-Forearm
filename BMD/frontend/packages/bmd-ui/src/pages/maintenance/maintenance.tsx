@@ -1,6 +1,7 @@
-import { BulbOutlined } from "@ant-design/icons"
+import { BulbOutlined, SettingOutlined } from "@ant-design/icons"
 import { resetScanAtom } from "@atoms/system/system-atom"
 import { Page404 } from "@features/global/404"
+import { Functions } from "@features/maintenance/functions"
 import { Software } from "@features/maintenance/software"
 import style from "@styles/pages/system/system.module.scss"
 import { Menu, MenuProps } from "antd"
@@ -40,7 +41,7 @@ export const Maintenance: FC<{}> = () => {
             setSelectedKeys(e.key)
             setLocation("/" + e.key)
           }}
-          defaultOpenKeys={["version"]}
+          defaultOpenKeys={["version", "settings"]}
           selectedKeys={[selectedKeys]}
           mode="inline"
           items={items}
@@ -51,6 +52,9 @@ export const Maintenance: FC<{}> = () => {
           <Route path="/software">
             <Software />
           </Route>
+          <Route path="/functions">
+            <Functions />
+          </Route>
           <Route>
             <Page404 />
           </Route>
@@ -59,6 +63,7 @@ export const Maintenance: FC<{}> = () => {
     </div>
   )
 }
+
 function getItem(
   label: React.ReactNode,
   key: React.Key,
@@ -77,5 +82,8 @@ function getItem(
 const items: MenuProps["items"] = [
   getItem("版本管理", "version", <BulbOutlined />, [
     getItem("软件激活", "software"),
+  ]),
+  getItem("设置", "settings", <SettingOutlined />, [
+    getItem("功能设置", "functions"),
   ]),
 ]
