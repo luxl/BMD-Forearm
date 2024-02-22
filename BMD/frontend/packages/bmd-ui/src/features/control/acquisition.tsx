@@ -1,20 +1,20 @@
-import { FC, useEffect, useState } from "react"
-import csn from "classnames"
-import style from "@styles/features/control/acquisition.module.scss"
-import { Button, Modal } from "antd"
-import { Monitor } from "./monitor"
+import { cameraApiClient } from "@api/camera-api"
+import { forearmQaApiClient } from "@api/forearm-qa-api"
 import {
   AcquisitionStatusAtom,
-  QaStatusAtom,
   IsLoadingMonitorAtom,
+  QaStatusAtom,
 } from "@atoms/control/forearm-qa-atom"
-import { cameraApiClient } from "@api/camera-api"
-import { useAtom, useAtomValue } from "jotai"
-import { P, match } from "ts-pattern"
+import style from "@styles/features/control/acquisition.module.scss"
+import { Button, Modal } from "antd"
 import { ButtonType } from "antd/es/button"
-import { forearmQaApiClient } from "@api/forearm-qa-api"
+import csn from "classnames"
+import { useAtom, useAtomValue } from "jotai"
+import { FC, useEffect, useState } from "react"
+import { P, match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
 import { Image } from "./image"
+import { Monitor } from "./monitor"
 
 // 图像采集
 export const Acquisition: FC<{}> = ({}) => {
@@ -102,14 +102,7 @@ const AcquisitionBtns = ({ qaId }: { qaId: string }) => {
   // 监控摆位
   const onMonitor = () => {
     setAcquisitionStatus("monitor")
-    const open = async () => {
-      return await cameraApiClient.openCamera(undefined)
-    }
-    open()
-      .then(() => {
-        setLoading(true)
-      })
-      .catch((err) => console.log(err))
+    setLoading(true)
   }
 
   // 开始扫描
@@ -123,14 +116,14 @@ const AcquisitionBtns = ({ qaId }: { qaId: string }) => {
       })
       .catch((err) => console.log(err))
     setAcquisitionStatus("gather")
-    // const start = async () => {
-    //   return await forearmQaApiClient.startQA(undefined, { params: { qaId } })
-    // }
-    // start()
-    //   .then(() => {
-    //     setAcquisitionStatus("gather")
-    //   })
-    //   .catch((err) => console.log(err))
+    const start = async () => {
+      return await forearmQaApiClient.startQA(undefined, { params: { qaId } })
+    }
+    start()
+      .then(() => {
+        setAcquisitionStatus("gather")
+      })
+      .catch((err) => console.log(err))
   }
   // 停止采集
   const onStop = () => {

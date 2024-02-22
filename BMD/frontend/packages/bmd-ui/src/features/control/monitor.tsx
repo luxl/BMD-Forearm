@@ -1,59 +1,37 @@
-import { cameraApiClient } from "@api/camera-api"
-import { HubConnection, HubConnectionBuilder } from "@microsoft/signalr"
-import { Spin } from "antd"
-import * as base64js from "base64-js"
+import { IsLoadingMonitorAtom } from "@atoms/control/forearm-qa-atom"
+import style from "@styles/features/control/acquisition.module.scss"
+import { Spin, message } from "antd"
+import { useAtom } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useRef, useState } from "react"
-import style from "@styles/features/control/acquisition.module.scss"
-import { useAtom } from "jotai"
-import { IsLoadingMonitorAtom } from "@atoms/control/forearm-qa-atom"
 
-const serverUrl = "/camera"
-
-type VideoData = {
-  time: DateTime
-  data: string
-}
+// @ts-ignore
+const constraints = (window.constraints = {
+  audio: false,
+  video: true,
+})
 
 export const Monitor: FC<{}> = () => {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const webm9MimeCodec = 'video/webp; codecs="vp8, vp8l"'
   const [mediaSource] = useState(new MediaSource())
-  const [connection, setConnection] = useState<null | HubConnection>(null)
   const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
 
-  useEffect(() => {
-    const connect = new HubConnectionBuilder().withUrl(serverUrl).build()
-    setConnection(connect)
-  }, [])
-
-  useEffect(() => {
-    if (connection) {
-      connection
-        .start()
-        .then(() => {
-          console.log("Connected to SignalR hub")
-        })
-        .catch((error) => {
-          console.error("Error connecting to SignalR hub:", error)
-        })
-      mediaSource.addEventListener("sourceopen", async () => {
-        const sourceBuffer = mediaSource.addSourceBuffer(webm9MimeCodec)
-        sourceBuffer.mode = "sequence"
-
-        connection!.on("camera", async (r: VideoData) => {
-          setLoading(false)
-          const ba = base64js.toByteArray(r.data)
-          console.log("camera ", r.time, " ", ba.length)
-          if (r.data.length === 0) {
-            return
-          }
-
-          sourceBuffer.appendBuffer(ba)
-        })
-      })
+  async function init() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia(constraints)
+      // @ts-ignore
+      videoRef.current.srcObject = stream
+      setLoading(false)
+    } catch (e) {
+      console.log(e)
+      message.error("调用摄像头失败，请重试")
     }
-  }, [connection])
+  }
+  useEffect(() => {
+    if (loading && videoRef.current) {
+      init()
+    }
+  }, [loading])
 
   useEffect(() => {
     videoRef.current!.src = URL.createObjectURL(mediaSource)
