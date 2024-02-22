@@ -24,5 +24,12 @@
     .ant-menu .ant-menu-submenu-title .ant-menu-item-icon {
       font-size: 1.6rem;
     }
+    .ant-menu .ant-menu-submenu-selected {
+      svg {
+        path {
+          fill: #44a755;
+        }
+      }
+    }
   }
 }
