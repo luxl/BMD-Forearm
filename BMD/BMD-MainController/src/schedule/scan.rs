@@ -8,8 +8,8 @@ use crate::hw_comm::bmd_frames::{detector, motor, HwResp, RespFlag, RpConnError}
 use crate::hw_comm::{
     bmd_frames, AdvancedDetectorOperations, AdvancedMotorOperations, AdvancedTubeOperations,
     DetectorEvents, DetectorRawInstructions, KeypadRawInstructions, MotorEvents,
-    MotorRawInstructions, PowerEvents, PowerRawInstructions, TubeEvents, TubeRawInstructions,
-    DETECTOR_LENGTH,
+    MotorRawInstructions, PcConnLostEvents, PowerEvents, PowerRawInstructions, TubeEvents,
+    TubeRawInstructions, DETECTOR_LENGTH,
 };
 use async_trait::async_trait;
 
@@ -662,11 +662,14 @@ impl ScanScheduler {
                     let y_motor_fault_event =
                         self.event_broadcast_tx.get_y_fault_event().map(|e| ());
                     let motor_fault_stream = x_motor_fault_event.merge(y_motor_fault_event);
+                    let pc_conn_lost_stream =
+                        self.event_broadcast_tx.pc_conn_lost_events().map(|e| ());
                     let mut error_stream = tube_runtime_error
                         .merge(tube_fatal_stream)
                         .merge(tube_disconnected_stream)
                         .merge(emergency_stop_stream)
-                        .merge(motor_fault_stream);
+                        .merge(motor_fault_stream)
+                        .merge(pc_conn_lost_stream);
                     let scan_id_clone = scan_id.clone();
                     let upper_cmd_tx2 = self.upper_cmd_tx.clone();
                     let buff = self.data_buff.clone();
