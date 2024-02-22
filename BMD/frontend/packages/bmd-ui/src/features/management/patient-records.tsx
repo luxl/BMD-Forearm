@@ -43,6 +43,7 @@ import { P, match } from "ts-pattern"
 import { useLocation } from "wouter"
 import { QuestionCircleOutlined } from "@ant-design/icons"
 import { qaApiClient } from "@api/qa-api"
+import { QaFunctionsSettings } from "@atoms/system/system-atom"
 
 type DataType = StudyItem & {
   key: string
@@ -65,6 +66,7 @@ export const PatientRecords: FC<{}> = () => {
   const isAdmin = useAtomValue(IsAdminAtom)
   const [loading, setLoading] = useState(false)
   const [executeQaDate, setExecuteQaDate] = useAtom(ExecuteQaDateAtom)
+  const [functionSettings] = useAtom(QaFunctionsSettings)
 
   const getStudyList = async (page = 1, size = 10) => {
     if (selectedPatientIds && selectedPatientIds.patient_id) {
@@ -449,7 +451,12 @@ export const PatientRecords: FC<{}> = () => {
             <div className={style.title}>进行检查前，请进行每日QA检测</div>
             <div className={csn(style.btns, "flex a-center")}>
               <Button
-                className={csn(style.btn, style.default)}
+                className={csn(
+                  style.btn,
+                  functionSettings.functionalSettings.enforceQaDaily
+                    ? style.primary
+                    : style.default,
+                )}
                 type="default"
                 onClick={() => {
                   Modal.destroyAll()
@@ -458,16 +465,20 @@ export const PatientRecords: FC<{}> = () => {
               >
                 前往质控
               </Button>
-              <Button
-                className={style.btn}
-                type="primary"
-                onClick={() => {
-                  Modal.destroyAll()
-                  setLocation(path)
-                }}
-              >
-                继续检查
-              </Button>
+              {functionSettings.functionalSettings.enforceQaDaily ? (
+                ""
+              ) : (
+                <Button
+                  className={style.btn}
+                  type="primary"
+                  onClick={() => {
+                    Modal.destroyAll()
+                    setLocation(path)
+                  }}
+                >
+                  继续检查
+                </Button>
+              )}
             </div>
           </div>
         ),

@@ -97,3 +97,11 @@ export const SettingOtherSchema = z.object({
 })
 
 export type SettingOther = z.infer<typeof SettingOtherSchema>
+
+export const FunctionalSettingsSchema = z.object({
+  functionalSettings: z.object({
+    enforceQaDaily: z.boolean()
+  })
+})
+
+export type FunctionalSettings = z.infer<typeof FunctionalSettingsSchema>
