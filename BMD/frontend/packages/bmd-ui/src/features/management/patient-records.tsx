@@ -477,7 +477,7 @@ export const PatientRecords: FC<{}> = () => {
                   type="primary"
                   onClick={() => {
                     Modal.destroyAll()
-                    setLocation(path)
+                    setChangePatient(true)
                   }}
                 >
                   继续检查
