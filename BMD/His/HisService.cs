@@ -3,9 +3,7 @@ using BMD.SignalRHub;
 using DataModel;
 using HIS;
 using HIS.Abstract;
-using HQLHttpLibrary;
 using LinqToDB;
-using System.Linq.Dynamic.Core.Tokenizer;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
@@ -47,7 +45,7 @@ namespace BMD.His
                 hisVal => hisVal with
                 {
                     Id = patient?.Id,
-                    Name =  hisVal.Name,
+                    Name = hisVal.Name,
                     CurrentHeight = hisVal.CurrentHeight ?? patient?.CurrentHeight,
                     CurrentWeight = hisVal.CurrentWeight ?? patient?.CurrentWeight,
                     Birthday = hisVal.Birthday,
@@ -58,7 +56,7 @@ namespace BMD.His
                     RiskFactor = hisVal.RiskFactor ?? (patientNewestRiskFactors?.ToHttpRiskFactor())
                 }
                 )
-                .Match<HisPatientEntity,HisErrorEntity,HisMsgEntity>(
+                .Match<HisPatientEntity, HisErrorEntity, HisMsgEntity>(
                     ok => ok,
                     err => patient is null ? err : patient.ParsePatient(patientNewestRiskFactors)
                 );
@@ -80,7 +78,7 @@ namespace BMD.His
             }
             catch (Exception e)
             {
-                logger.LogInformation($"Initializec HisService Failed : {e.Message}");
+                logger.LogInformation($"InitializeAsync HisService Failed : {e.Message}");
             }
             return Task.CompletedTask;
         }

@@ -1858,3 +1858,25 @@ pub mod log_guard {
         }
     }
 }
+
+pub mod pc {
+    use crate::hw_comm::bmd_frames::{HwResp, RpConnError};
+    use crate::hw_comm::PC_CONN_LOST;
+
+    #[derive(Debug)]
+    pub struct PcConnLostEvent;
+
+    impl TryFrom<HwResp> for PcConnLostEvent {
+        type Error = RpConnError;
+
+        fn try_from(value: HwResp) -> Result<Self, Self::Error> {
+            match value.id == PC_CONN_LOST {
+                true => Ok(PcConnLostEvent),
+                _ => Err(RpConnError {
+                    code: -109,
+                    msg: "not a pc conn lost event".to_string(),
+                }),
+            }
+        }
+    }
+}

@@ -1,6 +1,8 @@
 import { DoubleLeftOutlined, DoubleRightOutlined } from "@ant-design/icons"
 import { operatorApiClient } from "@api/operator-api"
+import { systemApiClient } from "@api/system-api"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
+import { QaFunctionsSettings } from "@atoms/system/system-atom"
 import { OperatorListAtom } from "@atoms/user-atom"
 import { Disk } from "@features/management/disk"
 import { PatientRecords } from "@features/management/patient-records"
@@ -15,12 +17,22 @@ import { FC, useEffect, useState } from "react"
 export const PatientList: FC<{}> = () => {
   const [open, setOpen] = useState(false)
   const [operatorList, setOperatorList] = useAtom(OperatorListAtom)
+  const [, setFunctionSettings] = useAtom(QaFunctionsSettings)
 
   useEffect(() => {
     if (operatorList.length === 0) {
       getOperators()
     }
+    const getFunctions = async () => {
+      return await systemApiClient.getFunctionalSettings()
+    }
+    getFunctions()
+      .then((data) => {
+        setFunctionSettings(data)
+      })
+      .catch(console.log)
   }, [])
+
   const getOperators = () => {
     if (operatorList.length > 0) return
     // 获取医师列表
