@@ -43,6 +43,7 @@ import {
 import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
 import { useLocation } from "wouter"
 import { navigate } from "wouter/use-browser-location"
+import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
 
 const layout = {
   labelCol: { span: 5 },
@@ -71,6 +72,8 @@ export const OperatorList: FC<{}> = () => {
   const activationStatus = useAtomValue(ActivationStatusAtom)
   const isAdmin = useAtomValue(IsAdminAtom)
   const [location, setLocation] = useLocation()
+
+  const activateStatusHandler = useActivationWithDefaultFail()
 
   useEffect(() => {
     getOperators()
@@ -390,27 +393,10 @@ export const OperatorList: FC<{}> = () => {
                 className={style.addBtn}
                 type="primary"
                 onClick={() => {
-                  if (activationStatus.state !== "Activated")
-                    return Modal.confirm({
-                      title:
-                        "骨密度仪" +
-                        (ActivationStateEnumMap[activationStatus.state] ||
-                          "未激活"),
-                      content: isAdmin
-                        ? "是否去激活软件？"
-                        : "请联系售后工程师",
-                      centered: true,
-                      okText: "确认",
-                      cancelText: "取消",
-                      onCancel: () => {},
-                      onOk: () => {
-                        if (isAdmin) {
-                          navigate("/maintenance/software", { replace: true })
-                        }
-                      },
-                    })
-                  setType("add")
-                  setOpen(true)
+                  activateStatusHandler((v) => {
+                    setType("add")
+                    setOpen(true)
+                  }).catch(console.error)
                 }}
               >
                 <PlusOutlined /> 添加医生
