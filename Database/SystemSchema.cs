@@ -33,6 +33,7 @@ namespace DataModel
             public ITable<HisSetting> HisSettings => _dataContext.GetTable<HisSetting>();
             public ITable<Info> Infos => _dataContext.GetTable<Info>();
             public ITable<ReportTemplateSetting> ReportTemplateSettings => _dataContext.GetTable<ReportTemplateSetting>();
+            public ITable<MaintainanceFunctionalSetting> MaintainanceFunctionalSettings => _dataContext.GetTable<MaintainanceFunctionalSetting>();
             public ITable<Setting> Settings => _dataContext.GetTable<Setting>();
 
             public DataContext(IDataContext dataContext)
@@ -119,6 +120,13 @@ namespace DataModel
         public class ReportTemplateSetting
         {
             [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+        }
+
+        [Table("maintainance_functional_setting", Schema = "system")]
+        public class MaintainanceFunctionalSetting
+        {
+            [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
+            [Column("enforce_qa_daily", CanBeNull = false)] public required bool EnforceQaDaily { get; set; }
         }
 
         [Table("setting", Schema = "system")]

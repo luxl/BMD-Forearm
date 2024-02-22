@@ -272,4 +272,29 @@ public class SystemController(
 
         return Ok();
     }
+
+    private static async Task<MaintainanceSettings> GetMaintainanceSetting(BmdDb db, CancellationToken cancel)
+    {
+        var funcSetting = await db.System.MaintainanceFunctionalSettings.SingleAsync(cancel);
+        return new MaintainanceSettings
+        {
+            FunctionalSettings = new HttpMaintainanceFunctionalSettings { EnforceQaDaily = funcSetting.EnforceQaDaily },
+        };
+    }
+    [HttpGet("setting/maintainance")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(MaintainanceSettings))]
+    public async Task<IActionResult> GetMaintainanceSettings(CancellationToken cancel)
+    {
+        return Ok(await GetMaintainanceSetting(db, cancel));
+    }
+    [HttpPut("setting/maintainance")]
+    [ActivationAuthorization]
+    public async Task<IActionResult> UpdateMaintainanceSettings([FromBody] MaintainanceSettings maintainanceSettings, CancellationToken cancel)
+    {
+        await using var trans = await db.BeginTransactionAsync(cancel);
+        await maintainanceSettings.SaveToDbAsync(db, cancel);
+        await trans.CommitAsync(cancel);
+
+        return Ok();
+    }
 }
