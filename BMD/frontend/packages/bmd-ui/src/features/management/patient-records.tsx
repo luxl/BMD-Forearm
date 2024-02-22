@@ -43,6 +43,7 @@ import { P, match } from "ts-pattern"
 import { useLocation } from "wouter"
 import { QuestionCircleOutlined } from "@ant-design/icons"
 import { qaApiClient } from "@api/qa-api"
+import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
 
 type DataType = StudyItem & {
   key: string
@@ -65,6 +66,7 @@ export const PatientRecords: FC<{}> = () => {
   const isAdmin = useAtomValue(IsAdminAtom)
   const [loading, setLoading] = useState(false)
   const [executeQaDate, setExecuteQaDate] = useAtom(ExecuteQaDateAtom)
+  const activateStatusHandler = useActivationWithDefaultFail()
 
   const getStudyList = async (page = 1, size = 10) => {
     if (selectedPatientIds && selectedPatientIds.patient_id) {
@@ -420,59 +422,46 @@ export const PatientRecords: FC<{}> = () => {
 
   const onInspect = (url: string) => {
     const path = url + "/create-patient/" + selectedPatientIds?.patient_id
-    if (activationStatus.state !== "Activated")
-      return Modal.confirm({
-        title:
-          "骨密度仪" +
-          (ActivationStateEnumMap[activationStatus.state] || "未激活"),
-        content: isAdmin ? "是否去激活软件？" : "请联系售后工程师",
-        centered: true,
-        okText: "确认",
-        cancelText: "取消",
-        onCancel: () => {},
-        onOk: () => {
-          if (isAdmin) {
-            setLocation("/maintenance/software")
-          }
-        },
-      })
-    if (!executeQaDate || DateTime.now().diff(executeQaDate, "day").days > 1)
-      return Modal.confirm({
-        width: 560,
-        footer: null,
-        className: style.qaBox,
-        centered: true,
-        icon: <></>,
-        content: (
-          <div className={csn(style.qa, "flex a-center j-center column")}>
-            <QuestionCircleOutlined className={style.icon} />
-            <div className={style.title}>进行检查前，请进行每日QA检测</div>
-            <div className={csn(style.btns, "flex a-center")}>
-              <Button
-                className={csn(style.btn, style.default)}
-                type="default"
-                onClick={() => {
-                  Modal.destroyAll()
-                  setLocation("/control")
-                }}
-              >
-                前往质控
-              </Button>
-              <Button
-                className={style.btn}
-                type="primary"
-                onClick={() => {
-                  Modal.destroyAll()
-                  setLocation(path)
-                }}
-              >
-                继续检查
-              </Button>
+    const f = () => {
+      if (!executeQaDate || DateTime.now().diff(executeQaDate, "day").days > 1)
+        return Modal.confirm({
+          width: 560,
+          footer: null,
+          className: style.qaBox,
+          centered: true,
+          icon: <></>,
+          content: (
+            <div className={csn(style.qa, "flex a-center j-center column")}>
+              <QuestionCircleOutlined className={style.icon} />
+              <div className={style.title}>进行检查前，请进行每日QA检测</div>
+              <div className={csn(style.btns, "flex a-center")}>
+                <Button
+                  className={csn(style.btn, style.default)}
+                  type="default"
+                  onClick={() => {
+                    Modal.destroyAll()
+                    setLocation("/control")
+                  }}
+                >
+                  前往质控
+                </Button>
+                <Button
+                  className={style.btn}
+                  type="primary"
+                  onClick={() => {
+                    Modal.destroyAll()
+                    setLocation(path)
+                  }}
+                >
+                  继续检查
+                </Button>
+              </div>
             </div>
-          </div>
-        ),
-      })
-    setLocation(path)
+          ),
+        })
+      setLocation(path)
+    }
+    activateStatusHandler((s) => f()).catch(console.error)
   }
 
   const onExport = () => {

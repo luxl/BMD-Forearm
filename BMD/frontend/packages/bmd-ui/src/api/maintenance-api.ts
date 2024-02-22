@@ -7,7 +7,7 @@ import { z } from "zod"
 
 const getActivationStatusEndpoint = makeEndpoint({
   method: "get",
-  alias: "getSettingOther",
+  alias: "getActivationStatus",
   path: "/api/System/activation/status",
   response: ActivationStatusSchema,
 })
