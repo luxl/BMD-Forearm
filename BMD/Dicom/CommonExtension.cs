@@ -29,11 +29,11 @@ namespace BMD.Dicom
         }
         private static string FormatToDicomDate(this DateTimeOffset dateTime)
         {
-            return dateTime.Date.ToString("yyyymmdd");
+            return dateTime.ToString("yyyyMMdd");
         }
         private static string FormatToDicomTime(this DateTimeOffset dateTime)
         {
-            return dateTime.Date.ToString("hhmmss.ffffff");
+            return dateTime.ToString("HHmmss.ffffff");
         }
         public static DicomDataset AddSOP(this DicomDataset dataset)
         {
@@ -43,14 +43,34 @@ namespace BMD.Dicom
                     .AddOrUpdate(DicomTag.SOPInstanceUID, DicomUIDGenerator.GenerateDerivedFromUUID());
         }
 
+        public static string ToDicomAgeNum(this int val)
+        {
+            var sval = val.ToString();
+            if(sval.Length < 3)
+            {
+                return sval.PadLeft(3, '0');
+            }
+            if(sval.Length > 3)
+            {
+                return sval.Substring(sval.Length - 3,sval.Length);
+            }
+            return sval;
+        }
+
+
         public static DicomDataset AddPatientInfo(this DicomDataset dataset, StudySchema.Study study, PatientSchema.Patient patient)
         {
+            var yearAge = DateTimeOffset.Now.Year - patient.Birthday.Year;
+            var monthAge = DateTimeOffset.Now.Month - patient.Birthday.Month;
+            var dayAge = DateTimeOffset.Now.Day - patient.Birthday.Day;
+
             return
                 dataset
                 .AddOrUpdate(DicomTag.PatientName, patient.Name)
-                .AddOrUpdate(DicomTag.PatientID, patient.Id.ConvertGuidToUuidInteger())
+                .AddOrUpdate(DicomTag.PatientID, patient.ExternalId)
                 .AddOrUpdate(DicomTag.PatientBirthDate, patient.Birthday.FormatToDicomDate())
                 .AddOrUpdate(DicomTag.PatientBirthTime, patient.Birthday.FormatToDicomTime())
+                .AddOrUpdate(DicomTag.PatientAge, yearAge != 0 ? $"{yearAge.ToDicomAgeNum()}Y" : monthAge != 0 ? $"{monthAge.ToDicomAgeNum()}M" : $"{dayAge.ToDicomAgeNum()}D")
                 .AddOrUpdate(DicomTag.PatientSex, study.PatientSex.ToString().ToUpper().First().ToString())
                 .AddOrUpdate(DicomTag.PatientSize, study.PatientHeight)
                 .AddOrUpdate(DicomTag.PatientWeight, study.PatientWeight)
@@ -59,11 +79,15 @@ namespace BMD.Dicom
 
         public static DicomDataset AddStudyInfo(this DicomDataset dataset, StudySchema.Study study, ProcessSchema.Process studyProcess)
         {
+            var studyDate = studyProcess.StartTime ?? study.CreatedAt;
+            var studyDicomDate = studyDate.FormatToDicomDate();
+            var studyDicomTime = studyDate.FormatToDicomTime();
+
             return
                 dataset
-                    .AddOrUpdate(DicomTag.StudyDate, studyProcess.StartTime?.FormatToDicomDate())
-                    .AddOrUpdate(DicomTag.StudyTime, studyProcess.StartTime?.FormatToDicomTime())
-                    .AddOrUpdate(DicomTag.AccessionNumber, studyProcess.CreatedAt?.DateTime.ToString("yyyymmddhhmmss"))
+                    .AddOrUpdate(DicomTag.StudyDate, studyDicomDate)
+                    .AddOrUpdate(DicomTag.StudyTime, studyDicomTime)
+                    .AddOrUpdate(DicomTag.AccessionNumber, studyProcess.CreatedAt?.DateTime.ToString("yyyyMMddHHmmss"))
                     //   .AddOrUpdate(DicomTag.ReferringPhysicianName, @operator.Name)
                     //   .AddOrUpdate(DicomTag.StudyDescription, study.Description)
                     .AddOrUpdate(DicomTag.StudyInstanceUID, study.Id.ConvertGuidToUuidInteger());

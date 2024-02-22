@@ -214,7 +214,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     setOpen(false)
   }
 
-  const disabledDate: RangePickerProps["disabledDate"] = (current) => {
+  const disabledDate: RangePickerProps["disabledDate"] = (current: any) => {
     // Can not select days before today and today
     return current && current > dayjs().endOf("day")
   }
