@@ -23,7 +23,6 @@
     <Content Include="pg_embed\binaries\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Folder Include="Migrations\0.0.0.0\202402\" />
     <Folder Include="pg_embed\binaries\" />
   </ItemGroup>
 

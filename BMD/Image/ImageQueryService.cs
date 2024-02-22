@@ -165,7 +165,7 @@ public class ImageQueryService
         double max = image[0];
         foreach (var v in image)
         {
-            if (v < min)
+            if (v < min && v != 0)
             {
                 min = v;
             }

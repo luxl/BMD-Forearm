@@ -20,7 +20,8 @@ use crate::device::bmd_device::{BmdDevice, CommandBridge, UpperCmdMsg};
 use crate::device::mock_device::MockDevice;
 use crate::device::GrpcRequest;
 use crate::device::GrpcRequest::HwId;
-use crate::hw_comm::{RowScanControl, TubeRawInstructions};
+use crate::hw_comm::bmd_frames::HwResp;
+use crate::hw_comm::{RowScanControl, TubeRawInstructions, PC_CONN_LOST};
 use crate::schedule::hw_id::HwIdQuery;
 use crate::schedule::log_guard::LogGuard;
 use crate::schedule::scan::ScanScheduler;
@@ -30,7 +31,7 @@ use bytes::Bytes;
 use std::net::SocketAddr;
 use std::sync::Arc;
 use tokio::join;
-use tokio::sync::{mpsc, Mutex};
+use tokio::sync::{broadcast, mpsc, Mutex};
 use tonic::transport::Server;
 
 pub mod bmd_control {
@@ -109,7 +110,16 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
             .await;
         });
 
-        let status = DeviceStatusController::new(tx_status, device_status_tx);
+        let (event_tx, mut event_rx) = broadcast::channel::<HwResp>(2);
+        tokio::spawn(async move {
+            while let Ok(v) = event_rx.recv().await {
+                if v.id == PC_CONN_LOST {
+                    log::warn!("lost connection to PC");
+                }
+            }
+        });
+
+        let status = DeviceStatusController::new(tx_status, device_status_tx, event_tx);
         let table = ScanTableController::new(tx_table);
         let arm = ScanArmController::new(tx_arm);
         let scan = ScanController::new(
@@ -169,7 +179,8 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
         let detector_controller = DetectorController::new(grpc_tx.clone());
         let tube_controller = TubeController::new(grpc_tx.clone());
         let keypad_controller = KeypadController::new(grpc_tx);
-        let status_controller = DeviceStatusController::new(status_grpc_tx, status_tx);
+        let status_controller =
+            DeviceStatusController::new(status_grpc_tx, status_tx, event_brd_tx.clone());
         let log_controller = LogGuardController::new(log_grpc_tx, log_brd_tx);
         let hw_id_controller = HwIdController::new(hw_id_grpc_tx);
 

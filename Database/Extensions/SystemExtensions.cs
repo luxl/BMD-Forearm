@@ -43,7 +43,8 @@ namespace DataModel
 
         public static Task<int> UpdateDbAsync(this ReportTemplateSetting reportTemplateSetting, IDataContext db, CancellationToken cancel = default)
             => db.UpdateAsync(reportTemplateSetting, token: cancel);
-
+        public static Task<int> UpdateDbAsync(this MaintainanceFunctionalSetting maintainanceFunctionalSetting, IDataContext db, CancellationToken cancel = default)
+            => db.UpdateAsync(maintainanceFunctionalSetting, token: cancel);
         public static Task<int> UpdateDbAsync(this Setting setting, IDataContext db, CancellationToken cancel = default)
             => db.UpdateAsync(setting, token: cancel);
         #endregion
