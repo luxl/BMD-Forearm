@@ -1,16 +1,41 @@
 import { AcquisitionStatusAtom } from "@atoms/control/forearm-qa-atom"
 import { Viewer } from "@features/image/viewer"
+import { ServerScanStateSchema } from "@schema/protocol/scan-schema"
 import style from "@styles/features/control/image.module.scss"
 import { Progress } from "antd"
 import csn from "classnames"
+import { deepEqual } from "fast-equals"
 import { useAtom } from "jotai"
 import { FC, useEffect, useRef, useState } from "react"
+import { distinctUntilChanged } from "rxjs"
+import { useServerEventsR } from "src/signalr/server-events-hook"
 import { match } from "ts-pattern"
 
 export const Image: FC<{}> = () => {
   const [percent, setPercent] = useState(0)
-  const [acquisitionStatus] = useAtom(AcquisitionStatusAtom)
+  const [acquisitionStatus, setAcquisitionStatus] = useAtom(
+    AcquisitionStatusAtom,
+  )
   const time = useRef<NodeJS.Timeout | null>(null)
+  const serverStateEvent$ = useServerEventsR(
+    "server-scan-state",
+    ServerScanStateSchema,
+  )
+  useEffect(() => {
+    const s = serverStateEvent$
+      .pipe(distinctUntilChanged((prev, curr) => deepEqual(prev, curr)))
+      .subscribe({
+        next(v) {
+          match(v.State)
+            .with("succeed", () => {
+              setPercent(100)
+              setAcquisitionStatus("finished")
+            })
+            .otherwise(() => {})
+        },
+      })
+    return () => s.unsubscribe()
+  }, [serverStateEvent$])
 
   useEffect(() => {
     let count = 0
@@ -23,7 +48,7 @@ export const Image: FC<{}> = () => {
           } else {
             time.current && clearInterval(time.current)
           }
-        }, 100)
+        }, 60)
       })
       .with("finished", () => {
         setPercent(100)
@@ -40,7 +65,9 @@ export const Image: FC<{}> = () => {
       <div
         className={csn(
           style.processBox,
-          acquisitionStatus === "gather" ? "" : "hidden",
+          acquisitionStatus === "gather" || acquisitionStatus === "finished"
+            ? ""
+            : "hidden",
         )}
       >
         <Progress
@@ -49,7 +76,13 @@ export const Image: FC<{}> = () => {
           percent={percent}
           size={[492, 20]}
         />
-        <div className={style.desc}>图像采集中，请稍后...</div>
+        <div className={style.desc}>
+          {acquisitionStatus === "gather"
+            ? "  图像采集中，请稍后..."
+            : acquisitionStatus === "finished"
+              ? "采集完成"
+              : ""}
+        </div>
       </div>
       <div
         className={csn(

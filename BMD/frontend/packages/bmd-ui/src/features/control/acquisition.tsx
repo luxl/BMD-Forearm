@@ -149,6 +149,7 @@ const AcquisitionBtns = ({
     }
     stop()
       .then(() => {
+        setQaId(uuidv4())
         setAcquisitionStatus("recapture")
       })
       .catch(console.log)
@@ -156,7 +157,6 @@ const AcquisitionBtns = ({
   // 重新采集
   const reStart = () => {
     setAcquisitionStatus("recapture")
-    setQaId(uuidv4())
   }
   // 采集完成
   const onFinished = () => {
