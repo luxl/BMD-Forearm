@@ -84,7 +84,7 @@ export function useServerEventsR<T, B extends ZodTypeDef, A>(
       mergeMap(() => y),
     )
     setEvent(r)
-  }, [conn, schema, subject])
+  }, [conn, subject])
 
   return event
 }
