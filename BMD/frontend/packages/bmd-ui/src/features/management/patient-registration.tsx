@@ -40,6 +40,8 @@ import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
 import { HipJointAxisLength } from "@schema/analysis/analysis-result-schema.ts"
+import { CheckActivation } from "@features/activation/check-activation.ts"
+import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
 
 const CheckboxGroup = Checkbox.Group
 const defaultRiskFactor: RiskFactor = {
@@ -92,6 +94,8 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
   const [hasHis, setHasHis] = useState(false)
 
   const hisPatientInfo$ = useServerEventsR("patient.his", HisPatientInfoSchema)
+
+  const activateStatusHandler = useActivationWithDefaultFail()
 
   useEffect(() => {
     const s = hisPatientInfo$.subscribe({
@@ -331,23 +335,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         type="primary"
         size="large"
         onClick={() => {
-          if (activationStatus.state !== "Activated")
-            return Modal.confirm({
-              title:
-                "骨密度仪" +
-                (ActivationStateEnumMap[activationStatus.state] || "未激活"),
-              content: isAdmin ? "是否去激活软件？" : "请联系售后工程师",
-              centered: true,
-              okText: "确认",
-              cancelText: "取消",
-              onCancel: () => {},
-              onOk: () => {
-                if (isAdmin) {
-                  setLocation("/maintenance/software")
-                }
-              },
-            })
-          setOpen(true)
+          activateStatusHandler((v) => setOpen(true)).catch(console.error)
         }}
       >
         <UserAddOutlined className={style.icon} />

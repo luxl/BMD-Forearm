@@ -48,7 +48,7 @@ export const Header: FC<{}> = () => {
       })
       .catch((err) => console.log(err.message))
     const getActivationStatus = async () => {
-      return maintenanceApiClient.getSettingOther()
+      return maintenanceApiClient.getActivationStatus()
     }
     getActivationStatus()
       .then(setActivationStatus)
