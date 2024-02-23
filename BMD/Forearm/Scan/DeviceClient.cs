@@ -61,7 +61,7 @@ namespace BMD.Forearm.Scan
         {
             using var client = GetDeviceClient();
 
-            var result = await client.PostAsJsonAsync("/api/detector/close", cancel);
+            var result = await client.PostAsync("/api/detector/close", null, cancellationToken: cancel);
 
             if (!result.IsSuccessStatusCode)
             {

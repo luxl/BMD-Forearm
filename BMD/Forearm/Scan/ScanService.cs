@@ -72,7 +72,7 @@ namespace BMD.Forearm.Scan
                         var result = await deviceClient.DoDetect(p.ScanInitParam, c);
                         return (p.ScanId, p.ReconId, result);
                     })
-                    .TakeUntil(stopScanSubject.Take(1))
+                    .TakeUntil(stopScanSubject)
                     .Publish().RefCount();
 
                     var scanStateTmp = new BmdScanState
@@ -95,7 +95,7 @@ namespace BMD.Forearm.Scan
                         )
                         .Concat(Observable.Return(scanStateTmp.ToScanSucceedState()))
                         .CatchReuturnFail(scanStateTmp)
-                        .TakeUntil(stopScanSubject.Select(_ => scanStateTmp.ToStopState()).Take(1));
+                        .TakeUntil(stopScanSubject.Select(_ => scanStateTmp.ToStopState()));
 
                     return 
                         Observable
@@ -115,9 +115,15 @@ namespace BMD.Forearm.Scan
                 .Do(_ => logger.LogInformation("try stop scan"))
                 .SelectMany(_ => Observable.FromAsync(async c =>
                 {
+                    Console.WriteLine("stopping");
                     await deviceClient.StopDetect(c);
                 }))
                 .Do(_ => logger.LogInformation("stop scan done"))
+                .Catch<Unit,Exception>(e =>
+                {
+                    logger.LogError($"stop detector failed with msg {e.Message}");
+                    return Observable.Empty<Unit>();
+                })
                 .Subscribe();
 
         private static async Task UpdateScanProcess(BmdDb db, Guid scanId, CancellationToken token)
@@ -201,7 +207,7 @@ namespace BMD.Forearm.Scan
 
             startScanSubject.OnNext((scanId, reconId, scanInitParam));
         }
-
+ 
         public Task StopCurrentScan(Guid scanId)
         {
             stopScanSubject.OnNext(Unit.Default);
