@@ -17,7 +17,8 @@ const constraints = (window.constraints = {
 export const Monitor: FC<{}> = () => {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [mediaSource] = useState(new MediaSource())
-  const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
+  const [loadingMonitor, setLoadingMonitor] = useAtom(IsLoadingMonitorAtom)
+  const [loading, setLoading] = useState(false)
   const [mediaStream, setMediaStream] = useAtom(MediaStreamAtom)
 
   async function init() {
@@ -33,10 +34,13 @@ export const Monitor: FC<{}> = () => {
     }
   }
   useEffect(() => {
-    if (loading && videoRef.current) {
+    if (loadingMonitor) {
+      setLoading(true)
       init()
+    } else {
+      mediaStream?.getTracks().forEach((track) => track.stop())
     }
-  }, [loading])
+  }, [loadingMonitor])
 
   useEffect(() => {
     videoRef.current!.src = URL.createObjectURL(mediaSource)
@@ -49,13 +53,6 @@ export const Monitor: FC<{}> = () => {
         spinning={loading}
         style={{ position: "absolute", top: "50%", left: "48.5%" }}
       />
-      {/* <Button
-        onClick={async () => {
-          mediaStream?.getTracks().forEach((track) => track.stop())
-        }}
-      >
-        关闭
-      </Button> */}
       <div className={style.crosshair}>
         <div className={style.horizontal}></div>
         <div className={style.vertical}></div>

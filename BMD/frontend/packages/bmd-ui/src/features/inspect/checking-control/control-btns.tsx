@@ -28,7 +28,7 @@ import {
 import { usePrevious } from "ahooks"
 import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
 import style from "@styles/features/inspect/check-control.module.scss"
-import { Button, message } from "antd"
+import { Button, Switch, message } from "antd"
 import { AxiosError } from "axios"
 import csn from "classnames"
 import { deepEqual } from "fast-equals"
@@ -39,16 +39,19 @@ import { P, match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
 import { ButtonType } from "antd/es/button/buttonHelpers"
+import { DateTime } from "luxon"
+import useTreeSelectStyle from "antd/es/tree-select/style/index"
 
 const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
   const selectedScanId = useAtomValue(SelectedScanIdAtom)
-  const [currentScanStatus] = useAtom(CurrentScanStatusAtom)
+  const [currentScanStatus, setCurrentScanStatus] = useAtom(
+    CurrentScanStatusAtom,
+  )
   const [isRequestStatus, setRequestStatus] = useState(false)
   // const [isRequestStatus, setRequestStatus] = useState(false)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
   const [images, setImages] = useAtom(ImageDataAtom)
-  const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
   const isMachineConnect = useAtomValue(IsMachineConnectAtom)
 
   useEffect(() => {
@@ -74,7 +77,7 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   }, [serverTableMovingState$])
 
   const isStartScanDisabled = match(currentScanStatus)
-    .with("locating", "relocating", "scanning", () => true)
+    .with("scanning", () => true)
     .otherwise(() => false)
 
   const isTableMoving = match(tableState)
@@ -94,7 +97,6 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
         size="large"
         icon={<PlayCircleOutlined />}
         onClick={async () => {
-          setLoading(false)
           if (!isMachineConnect) return message.info("设备未连接，无法扫描")
           setImages((prev) => {
             return pipe(prev, D.deleteKey(currentScanId))
@@ -213,11 +215,6 @@ const ScanFinishedGroup: FC = () => {
         size="large"
         icon={<ControlPositionIcon />}
         onClick={async () => {
-          // clear current scan image
-          // setImages((prev) => {
-          //   return pipe(prev, D.deleteKey(currentScanId))
-          // })
-          // setScanStatus("locating")
           await scanFlowApiClient
             .scanFlowStop(undefined, { params: { scanId: currentScanId } })
             .then(() => setScanStatus("relocating"))
@@ -228,21 +225,38 @@ const ScanFinishedGroup: FC = () => {
       >
         重新扫描
       </Button>
-      {/* <Button
+    </>
+  )
+}
+const ScanScanningGroup: FC = () => {
+  const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
+  const selectedScanId = useAtomValue(SelectedScanIdAtom)
+  const [currentScanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const setSelectedScanId = useSetAtom(SelectedScanIdAtom)
+  const allScanStatus = useAtomValue(ScanStatusAtom)
+  const protocolDetails = useAtomValue(ProtocolDetailsAtom)
+  const tableState = useAtomValue(BedArmMovingStatusAtom)
+
+  return (
+    <>
+      <Button
         className={csn(style.btn, style.default)}
         type="default"
         size="large"
-        icon={<DoubleRightOutlined />}
-        disabled={O.isNone(nextScanId) || !isCurrentScanId}
-        onClick={() => {
-          if (O.isSome(nextScanId)) {
-            setCurrentScanId(nextScanId)
-            setSelectedScanId(nextScanId)
-          }
+        icon={<PlayCircleOutlined />}
+        onClick={async () => {
+          await scanFlowApiClient
+            .scanFlowStop(undefined, {
+              params: { scanId: selectedScanId },
+            })
+            .then(() => {
+              setScanStatus("relocating")
+            })
+            .catch(console.log)
         }}
       >
-        下个扫描
-      </Button> */}
+        终止扫描
+      </Button>
     </>
   )
 }
@@ -265,7 +279,7 @@ export const ControlBtns: FC<{}> = () => {
           if (currentScanId === v.ScanId || v.ScanId === uuid.NIL) {
             match(v.State)
               .with("idle", "starting", "start-failed", () =>
-                setCurrentStatus("locating"),
+                setCurrentStatus("monitor"),
               )
               .with("scanning", () => setCurrentStatus("scanning"))
               .with("succeed", () => setCurrentStatus("succeed"))
@@ -285,41 +299,31 @@ export const ControlBtns: FC<{}> = () => {
   }, [currentScanStatus])
 
   useEffect(() => {
+    setLoading(true)
     return () => {
-      setCurrentStatus("locating")
+      setCurrentStatus("monitor")
     }
   }, [])
 
   return (
     <div className={style.controlBtns}>
-      <Button
-        className={csn(style.btn, style.primary)}
-        type={"primary"}
-        size="large"
-        icon={<PlayCircleOutlined />}
-        disabled={match(currentScanStatus)
-          .with(P.union("locating", "relocating"), () => false)
-          .otherwise(() => true)}
-        onClick={() => {
-          setLoading(true)
-          const open = async () => {
-            return await cameraApiClient.openCamera(undefined)
-          }
-          open()
-            .then(() => {
-              setCurrentStatus("monitor")
-            })
-            .catch((err) => console.log(err))
-        }}
-      >
-        监控摆位
-      </Button>
       {match(currentScanStatus)
-        .with("monitor", "locating", "relocating", "scanning", () => (
+        .with("monitor", "locating", "relocating", () => (
           <PreScanGroup type={"primary"} />
         ))
+        .with("scanning", () => <ScanScanningGroup />)
         .with("succeed", "failed", () => <ScanFinishedGroup />)
         .otherwise(() => "")}
+      <div className={csn(style.btn, style.camera, "flex a-center")}>
+        <div className={style.title}>质控摆位</div>
+        <Switch
+          size="small"
+          defaultChecked
+          onChange={(e) => {
+            setLoading(e)
+          }}
+        />
+      </div>
     </div>
   )
 }

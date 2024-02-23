@@ -1,8 +1,6 @@
 import { CloseCircleFilled } from "@ant-design/icons"
-import { cameraApiClient } from "@api/camera-api"
 import { protocolApiClient } from "@api/protocol-api"
 import { scanApiClient } from "@api/scan-api"
-import { IsLoadingMonitorAtom } from "@atoms/control/forearm-qa-atom"
 import {
   CurrentScanIdAtom,
   ProtocolDetailsAtom,
@@ -44,7 +42,6 @@ export const ForearmInspect: FC<{
     D.makeEmpty,
   )
   const updateProtocolByScan = useSetAtom(UpdateProtocolByScanAtom)
-  const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
 
   useEffect(() => {
     setProtocolDetails(ADR.makeLoading)
@@ -166,12 +163,6 @@ export const ForearmInspect: FC<{
     return () => {
       reset()
       message.destroy()
-      // 关闭监控
-      setLoading(false)
-      const close = async () => {
-        return await cameraApiClient.closeCamera(undefined)
-      }
-      close().catch((err) => console.log(err))
     }
   }, [])
 

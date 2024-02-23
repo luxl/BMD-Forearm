@@ -6,7 +6,7 @@ import {
   QaStatusAtom,
 } from "@atoms/control/forearm-qa-atom"
 import style from "@styles/features/control/acquisition.module.scss"
-import { Button, Modal } from "antd"
+import { Button, Modal, message } from "antd"
 import { ButtonType } from "antd/es/button"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
@@ -20,6 +20,7 @@ import { z } from "zod"
 import { HisPatientInfoSchema } from "@schema/patient/patient-item-schema"
 import { scanApiClient } from "@api/scan-api"
 import { scanFlowApiClient } from "@api/scan-flow"
+import { MeasurementResultSchema } from "@schema/control/qa-schema"
 
 // 图像采集
 export const Acquisition: FC<{}> = ({}) => {
@@ -28,7 +29,9 @@ export const Acquisition: FC<{}> = ({}) => {
     AcquisitionStatusAtom,
   )
   const [qaId, setQaId] = useState(uuidv4())
-  const qaMsg$ = useServerEventsR("forearm.qa", z.any())
+  const [densityGPerCm, setDensityGPerCm] = useState(0)
+  const [deviationPerCent, setDeviationPerCent] = useState(0)
+  const qaMsg$ = useServerEventsR("forearm.qa", MeasurementResultSchema)
 
   useEffect(() => {
     return () => {
@@ -39,7 +42,18 @@ export const Acquisition: FC<{}> = ({}) => {
   useEffect(() => {
     const s = qaMsg$.subscribe({
       next(v) {
-        console.log(v)
+        match(v)
+          .with({ Kind: "Ok" }, (vv) => {
+            let result = JSON.parse(vv.Result)
+            setDensityGPerCm(Math.floor(result.DensityGPerCm * 100) / 100 || 0)
+            setDeviationPerCent(
+              Math.floor(result.DeviationPerCent * 100) / 100 || 0,
+            )
+          })
+          .with({ Kind: "Error" }, (vv) => {
+            message.error("测量错误，" + vv.Message)
+          })
+          .otherwise(() => {})
       },
     })
     return () => {
@@ -90,18 +104,18 @@ export const Acquisition: FC<{}> = ({}) => {
           >
             <div className={csn(style.item, "flex a-center")}>
               <div className={style.label}>体模密度： </div>
-              <div className={style.desc}>0.368g/cm²</div>
+              <div className={style.desc}>{densityGPerCm}g/cm²</div>
             </div>
             <div className={csn(style.item, "flex a-center")}>
               <div className={style.label}>计算误差：</div>
-              <div className={style.desc}>1%</div>
+              <div className={style.desc}>{deviationPerCent}%</div>
             </div>
           </div>
           <div className={style.btns}>
             {controlStatus === "acquisition" ? (
               <AcquisitionBtns qaId={qaId} setQaId={setQaId} />
             ) : (
-              <MeasurementBtns />
+              <MeasurementBtns deviationPerCent={deviationPerCent} />
             )}
           </div>
         </div>
@@ -241,7 +255,11 @@ const AcquisitionBtns = ({
     </>
   )
 }
-const MeasurementBtns = () => {
+const MeasurementBtns = ({
+  deviationPerCent,
+}: {
+  deviationPerCent: number
+}) => {
   const [acquisitionStatus, setAcquisitionStatus] = useAtom(
     AcquisitionStatusAtom,
   )
@@ -250,9 +268,11 @@ const MeasurementBtns = () => {
 
   useEffect(() => {
     if (controlStatus === "measure") {
-      setOpen(true)
+      if (deviationPerCent > 3) {
+        setOpen(true)
+      }
     }
-  }, [controlStatus])
+  }, [controlStatus, deviationPerCent])
 
   return (
     <>
@@ -278,17 +298,41 @@ const MeasurementBtns = () => {
         className={style.modalBox}
       >
         <div className={csn(style.modal, "flex column a-center")}>
-          <div className={style.desc}>是否矫正</div>
-          {/* <div className={ style.desc}>系统误差较大，请重新质控</div> */}
+          {deviationPerCent > 3 && deviationPerCent < 5 ? (
+            <div className={style.desc}>是否矫正</div>
+          ) : (
+            <div className={style.desc}>系统误差较大，请重新质控</div>
+          )}
+          {deviationPerCent > 5 ? (
+            <Button
+              className={style.btn}
+              size="large"
+              type="primary"
+              onClick={() => {
+                setOpen(false)
+                // >5%     重新质控，弹框 - 是
+                // 1% - 3% 自动质控，弹框 - 是
+                // <1%     选择(重新质控，完成质控)
+              }}
+            >
+              取消
+            </Button>
+          ) : (
+            ""
+          )}
           <Button
             className={style.btn}
             size="large"
             type="primary"
             onClick={() => {
-              setOpen(false)
               // >5%     重新质控，弹框 - 是
               // 1% - 3% 自动质控，弹框 - 是
               // <1%     选择(重新质控，完成质控)
+              if (deviationPerCent > 5) {
+                setAcquisitionStatus("default")
+                setControlStatus("acquisition")
+              }
+              setOpen(false)
             }}
           >
             是

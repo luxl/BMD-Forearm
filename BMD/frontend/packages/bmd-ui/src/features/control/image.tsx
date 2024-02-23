@@ -17,6 +17,7 @@ export const Image: FC<{}> = () => {
     AcquisitionStatusAtom,
   )
   const time = useRef<NodeJS.Timeout | null>(null)
+  const [imageId, setImageId] = useState("")
   const serverStateEvent$ = useServerEventsR(
     "server-scan-state",
     ServerScanStateSchema,
@@ -29,6 +30,7 @@ export const Image: FC<{}> = () => {
           match(v.State)
             .with("succeed", () => {
               setAcquisitionStatus("finished")
+              setImageId(v.ScanId)
             })
             .with("failed", () => {
               message.error("采集失败，请重新采集")

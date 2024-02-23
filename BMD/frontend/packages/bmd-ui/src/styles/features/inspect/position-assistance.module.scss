@@ -105,7 +105,7 @@
     text-align: center;
   }
   .desc {
-    margin-top: 3.2rem;
+    margin-top: 2.4rem;
   }
   :global {
     .ant-progress {
@@ -121,6 +121,9 @@
     }
     .ant-progress.ant-progress-status-success .ant-progress-bg {
       background: #44a755 !important;
+    }
+    .ant-progress.ant-progress-status-exception .ant-progress-text .anticon {
+      color: #ff4d4f !important;
     }
   }
 }

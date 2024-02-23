@@ -105,7 +105,7 @@ export const CurrentScanStatusAtom = atom(
     return pipe(
       get(ScanStatusAtom),
       D.get(get(CurrentScanIdAtom)),
-      O.getWithDefault<ScanStatus>("locating"),
+      O.getWithDefault<ScanStatus>("monitor"),
     )
   },
   (get, set, status: ScanStatus) => {

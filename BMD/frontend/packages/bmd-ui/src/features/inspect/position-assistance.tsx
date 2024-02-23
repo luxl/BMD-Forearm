@@ -1,4 +1,5 @@
 import {
+  CurrentScanStatusAtom,
   ImageData,
   ImageDataAtom,
   ProtocolDetailsAtom,
@@ -112,7 +113,6 @@ const PositionAssistanceItem: FC<{
   type: string | null
   scanItem: ScanQueueItem
 }> = ({ locatingState, type, scanItem }) => {
-  const [tabKey, setTabKey] = useState<"image" | "monitor">("monitor")
   const selectedScanId = useAtomValue(SelectedScanIdAtom)
   const [refreshConcern, setRefreshConcern] = useState(0)
 
@@ -120,15 +120,6 @@ const PositionAssistanceItem: FC<{
   const images = useAtomValue(ImageDataAtom)
   const image = pipe(images, D.get(scanItem.scanId), O.toUndefined)
 
-  useDebounceEffect(
-    () => {
-      if (tabKey === "image") {
-        setRefreshConcern((r) => r + 1)
-      }
-    },
-    [tabKey],
-    { wait: 96 },
-  )
   useDebounceEffect(
     () => {
       if (selectedScanId === scanItem.scanId) {
@@ -153,49 +144,15 @@ const PositionAssistanceItem: FC<{
     [locatingState],
   )
 
-  useEffect(() => {
-    match(locatingState)
-      .with(P.union("relocating"), () => setTabKey("image"))
-      .otherwise(() => setTabKey("monitor"))
-  }, [locatingState])
-
   return (
     <div className={style.main}>
       <div className={style.theme}> 定位辅助</div>
       <div className={csn(style.tabs)}>
         <div className={csn(style.title, "flex a-center")}>
-          <div
-            className={csn(style.tab, tabKey === "monitor" ? style.active : "")}
-            onClick={() => setTabKey("monitor")}
-          >
-            监视器
-          </div>
-          <div
-            className={csn(style.tab, tabKey === "image" ? style.active : "")}
-            onClick={() => setTabKey("image")}
-          >
-            图像
-          </div>
+          <div className={csn(style.tab, style.active)}>监视器</div>
         </div>
         <div className={style.img}>
-          <div
-            className={style.positionImg}
-            style={{ display: tabKey === "image" ? "" : "none" }}
-          >
-            <Viewer
-              tileId={scanItem.scanId}
-              image={image}
-              tileAffine={tileAffine}
-              refreshConcern={refreshConcern}
-              initialCameraScale={initialCameraScale}
-              // initalFovEnable={locatingState === "relocating"}
-              tileEnableOptions={{
-                showFov: locatingState === "relocating",
-                editFov: locatingState === "relocating",
-              }}
-            />
-          </div>
-          <div style={{ display: tabKey === "monitor" ? "" : "none" }}>
+          <div>
             <MonitorModule />
           </div>
         </div>
@@ -215,6 +172,7 @@ const CurrentImage: FC<{
   const currentScanId = useAtomValue(SelectedScanIdAtom)
   const [percent, setPercent] = useState(0)
   const time = useRef<NodeJS.Timeout | null>(null)
+  const currentScanStatus = useAtomValue(CurrentScanStatusAtom)
 
   useEffect(() => {
     let count = 0
@@ -264,11 +222,17 @@ const CurrentImage: FC<{
             <div className={style.processBox}>
               <Progress
                 className={style.process}
-                status="active"
+                status={currentScanStatus === "failed" ? "exception" : "active"}
                 percent={percent}
                 size={[492, 20]}
               />
-              <div className={style.desc}>图像采集中，请稍后...</div>
+              <div className={style.desc}>
+                {match(currentScanStatus)
+                  .with("scanning", () => " 图像采集中，请稍后...")
+                  .with("succeed", () => "采集完成")
+                  .with("failed", () => "采集失败")
+                  .otherwise(() => "")}
+              </div>
             </div>
           )}
         </div>

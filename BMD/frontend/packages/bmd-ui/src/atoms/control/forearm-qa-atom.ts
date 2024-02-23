@@ -10,7 +10,7 @@ export const CurrentQaTypeAtom = atom<QaType | "">("")
 export type QaStatus = "acquisition" | "measure"
 export const QaStatusAtom = atom<QaStatus>("acquisition")
 
-export const IsLoadingMonitorAtom = atom(false)
+export const IsLoadingMonitorAtom = atom(true)
 
 export type AcquisitionStatus = "monitor" | "gather" | "stopping" | "recapture" | "finished" | "default"
 
