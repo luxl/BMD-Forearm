@@ -2,7 +2,7 @@ import { AcquisitionStatusAtom } from "@atoms/control/forearm-qa-atom"
 import { Viewer } from "@features/image/viewer"
 import { ServerScanStateSchema } from "@schema/protocol/scan-schema"
 import style from "@styles/features/control/image.module.scss"
-import { Progress } from "antd"
+import { Progress, message } from "antd"
 import csn from "classnames"
 import { deepEqual } from "fast-equals"
 import { useAtom } from "jotai"
@@ -28,8 +28,11 @@ export const Image: FC<{}> = () => {
         next(v) {
           match(v.State)
             .with("succeed", () => {
-              setPercent(100)
               setAcquisitionStatus("finished")
+            })
+            .with("failed", () => {
+              message.error("采集失败，请重新采集")
+              setAcquisitionStatus("recapture")
             })
             .otherwise(() => {})
         },
@@ -48,7 +51,7 @@ export const Image: FC<{}> = () => {
           } else {
             time.current && clearInterval(time.current)
           }
-        }, 60)
+        }, 150)
       })
       .with("finished", () => {
         setPercent(100)

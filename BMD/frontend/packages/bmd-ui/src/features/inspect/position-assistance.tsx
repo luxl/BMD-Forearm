@@ -227,7 +227,7 @@ const CurrentImage: FC<{
           } else {
             time.current && clearInterval(time.current)
           }
-        }, 60)
+        }, 150)
       })
       .with("failed", "succeed", () => {
         setPercent(100)

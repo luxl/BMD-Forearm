@@ -45,7 +45,7 @@ export const Acquisition: FC<{}> = ({}) => {
     return () => {
       s.unsubscribe()
     }
-  }, [])
+  }, [qaMsg$])
 
   return (
     <div className={csn(style.main)}>
@@ -122,6 +122,12 @@ const AcquisitionBtns = ({
   const [controlStatus, setControlStatus] = useAtom(QaStatusAtom)
   const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
 
+  useEffect(() => {
+    if (acquisitionStatus === "recapture") {
+      setQaId(uuidv4())
+    }
+  }, [acquisitionStatus])
+
   // 监控摆位
   const onMonitor = () => {
     setAcquisitionStatus("monitor")
@@ -130,7 +136,6 @@ const AcquisitionBtns = ({
 
   // 开始扫描
   const onStart = () => {
-    setAcquisitionStatus("gather")
     const start = async () => {
       return await forearmQaApiClient.startQA(undefined, { params: { qaId } })
     }
@@ -156,6 +161,7 @@ const AcquisitionBtns = ({
   }
   // 重新采集
   const reStart = () => {
+    setQaId(uuidv4())
     setAcquisitionStatus("recapture")
   }
   // 采集完成
