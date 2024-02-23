@@ -15,6 +15,15 @@ namespace BMD.Forearm.QA
         {
             await using var db = services.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
 
+            var qa = new QualityAssuranceSchema.QualityAssurance
+            {
+                Id = qaId,
+                State = "Start",
+                StartDate = DateTimeOffset.Now,
+            };
+
+            await qa.InsertToDbAsync(db, cancel);
+
             var scan = new ScanSchema.Scan { 
                 Id = Guid.NewGuid(),
                 Name = "QA",
@@ -56,6 +65,10 @@ namespace BMD.Forearm.QA
         public async Task StartQACalc(Guid qaId, CancellationToken cancel)
         {
             await using var db = services.CreateAsyncScope().ServiceProvider.GetRequiredService<BmdDb>();
+            var qa = await db.QualityAssurance.QualityAssurances.FindSingleAsync(q => q.Id == qaId, cancel);
+            qa.State = "Calc";
+            await qa.UpdateDbAsync(db, cancel);
+
             var scanId = await
                 db
                     .QualityAssurance
@@ -92,12 +105,13 @@ namespace BMD.Forearm.QA
                 };
                 await db.InsertAsync(qaResultEntity, token: cancel);
 
-                //TODO notify here
-
                 await notificator.Notify(new QaOkMessage
                 {
                     Result = result
                 });
+
+                qa.State = "Done";
+                await qa.UpdateDbAsync(db, cancel);
 
                 await trans.CommitAsync(cancel);
             }
