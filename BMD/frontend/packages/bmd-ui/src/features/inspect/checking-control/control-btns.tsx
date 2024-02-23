@@ -74,7 +74,7 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   }, [serverTableMovingState$])
 
   const isStartScanDisabled = match(currentScanStatus)
-    .with("locating", "relocating", () => true)
+    .with("locating", "relocating", "scanning", () => true)
     .otherwise(() => false)
 
   const isTableMoving = match(tableState)
@@ -166,38 +166,6 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   )
 }
 
-const ScanningGroup: FC = () => {
-  const currentScanId = useAtomValue(CurrentScanIdAtom)
-  const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
-  const selectedScanId = useAtomValue(SelectedScanIdAtom)
-  // const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
-  const isCurrentScanId = useMemo(() => {
-    return currentScanId === selectedScanId
-  }, [currentScanId, selectedScanId])
-
-  return (
-    <>
-      <Button
-        className={csn(style.btn, style.primary)}
-        type="primary"
-        size="large"
-        disabled={!isCurrentScanId}
-        icon={<PauseCircleOutlined />}
-        onClick={async () => {
-          // setScanStatus("paused")
-          await scanFlowApiClient
-            .scanFlowPause(undefined, { params: { scanId: currentScanId } })
-            .catch((err) => {
-              message.error("暂停扫描错误")
-            })
-        }}
-      >
-        暂停扫描
-      </Button>
-    </>
-  )
-}
-
 const ScanFinishedGroup: FC = () => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
   const selectedScanId = useAtomValue(SelectedScanIdAtom)
@@ -258,9 +226,9 @@ const ScanFinishedGroup: FC = () => {
             })
         }}
       >
-        重新定位
+        重新扫描
       </Button>
-      <Button
+      {/* <Button
         className={csn(style.btn, style.default)}
         type="default"
         size="large"
@@ -274,7 +242,7 @@ const ScanFinishedGroup: FC = () => {
         }}
       >
         下个扫描
-      </Button>
+      </Button> */}
     </>
   )
 }
@@ -347,10 +315,9 @@ export const ControlBtns: FC<{}> = () => {
         监控摆位
       </Button>
       {match(currentScanStatus)
-        .with("monitor", "locating", "relocating", () => (
+        .with("monitor", "locating", "relocating", "scanning", () => (
           <PreScanGroup type={"primary"} />
         ))
-        .with("scanning", () => <ScanningGroup />)
         .with("succeed", "failed", () => <ScanFinishedGroup />)
         .otherwise(() => "")}
     </div>

@@ -13,16 +13,17 @@ const startQAEndPoint = makeEndpoint({
   response: z.any(),
 })
 
-const stopQAEndPoint = makeEndpoint({
+// 计算结果接口
+const getResultQAEndPoint = makeEndpoint({
   method: "post",
-  alias: "stopQA",
+  alias: "getResultQA",
   path: "/api/ForearmQa/:qaId/calc",
   response: z.any(),
 })
 
 const forearmQaApi = makeApi([
   startQAEndPoint,
-  stopQAEndPoint,
+  getResultQAEndPoint,
 ])
 
 export const forearmQaApiClient = new Zodios(forearmQaApi)

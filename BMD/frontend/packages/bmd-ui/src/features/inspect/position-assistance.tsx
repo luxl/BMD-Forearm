@@ -10,6 +10,7 @@ import {
   tileAffineByScanLength,
 } from "@features/image/utils"
 
+import { Monitor } from "@features/control/monitor"
 import { ImageState } from "@features/image/base"
 import { Viewer } from "@features/image/viewer"
 import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
@@ -23,8 +24,6 @@ import { useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
 import { P, match } from "ts-pattern"
-import { Monitor } from "@features/control/monitor"
-import { CurrentAnalysisScanIdAtom } from "@atoms/analysis/analysis-atom"
 
 type ScanQueueItem = {
   scanId: string

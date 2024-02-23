@@ -1,24 +1,11 @@
-import { cameraApiClient } from "@api/camera-api"
-import { HubConnection, HubConnectionBuilder } from "@microsoft/signalr"
-import { Progress, Spin } from "antd"
-import * as base64js from "base64-js"
-import { DateTime } from "luxon"
-import { FC, useEffect, useRef, useState } from "react"
+import { AcquisitionStatusAtom } from "@atoms/control/forearm-qa-atom"
+import { Viewer } from "@features/image/viewer"
 import style from "@styles/features/control/image.module.scss"
-import { useAtom, useAtomValue } from "jotai"
-import {
-  AcquisitionStatusAtom,
-  IsLoadingMonitorAtom,
-} from "@atoms/control/forearm-qa-atom"
+import { Progress } from "antd"
 import csn from "classnames"
-import { useServerEventsR } from "src/signalr/server-events-hook"
-import { z } from "zod"
-import {
-  ScanStatusAtom,
-  SelectedScanIdAtom,
-} from "@atoms/study/protocol-scan-atom"
+import { useAtom } from "jotai"
+import { FC, useEffect, useRef, useState } from "react"
 import { match } from "ts-pattern"
-import { CurrentAnalysisScanIdAtom } from "@atoms/analysis/analysis-atom"
 
 export const Image: FC<{}> = () => {
   const [percent, setPercent] = useState(0)
@@ -48,19 +35,6 @@ export const Image: FC<{}> = () => {
       })
   }, [acquisitionStatus])
 
-  // const qaMsg$ = useServerEventsR("forearm.qa", z.any())
-
-  // useEffect(() => {
-  //   const s = qaMsg$.subscribe({
-  //     next(v) {
-  //       console.log(v)
-  //     },
-  //   })
-  //   return () => {
-  //     s.unsubscribe()
-  //   }
-  // }, [qaMsg$])
-
   return (
     <div className={style.main}>
       <div
@@ -85,7 +59,15 @@ export const Image: FC<{}> = () => {
       >
         本次采集未完成
       </div>
-      <div>图像</div>
+      <div>
+        {/* <Viewer
+          tileId={scanItem.scanId}
+          image={image}
+          tileAffine={tileAffine}
+          refreshConcern={0}
+          tileEnableOptions={{}}
+        /> */}
+      </div>
     </div>
   )
 }

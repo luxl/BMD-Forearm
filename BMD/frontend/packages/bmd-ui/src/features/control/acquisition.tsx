@@ -15,6 +15,11 @@ import { P, match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
 import { Image } from "./image"
 import { Monitor } from "./monitor"
+import { useServerEventsR } from "src/signalr/server-events-hook"
+import { z } from "zod"
+import { HisPatientInfoSchema } from "@schema/patient/patient-item-schema"
+import { scanApiClient } from "@api/scan-api"
+import { scanFlowApiClient } from "@api/scan-flow"
 
 // 图像采集
 export const Acquisition: FC<{}> = ({}) => {
@@ -23,10 +28,22 @@ export const Acquisition: FC<{}> = ({}) => {
     AcquisitionStatusAtom,
   )
   const [qaId, setQaId] = useState(uuidv4())
+  const qaMsg$ = useServerEventsR("forearm.qa", z.any())
 
   useEffect(() => {
     return () => {
       setAcquisitionStatus("default")
+    }
+  }, [])
+
+  useEffect(() => {
+    const s = qaMsg$.subscribe({
+      next(v) {
+        console.log(v)
+      },
+    })
+    return () => {
+      s.unsubscribe()
     }
   }, [])
 
@@ -82,7 +99,7 @@ export const Acquisition: FC<{}> = ({}) => {
           </div>
           <div className={style.btns}>
             {controlStatus === "acquisition" ? (
-              <AcquisitionBtns qaId={qaId} />
+              <AcquisitionBtns qaId={qaId} setQaId={setQaId} />
             ) : (
               <MeasurementBtns />
             )}
@@ -92,7 +109,13 @@ export const Acquisition: FC<{}> = ({}) => {
     </div>
   )
 }
-const AcquisitionBtns = ({ qaId }: { qaId: string }) => {
+const AcquisitionBtns = ({
+  qaId,
+  setQaId,
+}: {
+  qaId: string
+  setQaId: (id: string) => void
+}) => {
   const [acquisitionStatus, setAcquisitionStatus] = useAtom(
     AcquisitionStatusAtom,
   )
@@ -107,14 +130,6 @@ const AcquisitionBtns = ({ qaId }: { qaId: string }) => {
 
   // 开始扫描
   const onStart = () => {
-    const close = async () => {
-      return await cameraApiClient.closeCamera(undefined)
-    }
-    close()
-      .then(() => {
-        setLoading(false)
-      })
-      .catch((err) => console.log(err))
     setAcquisitionStatus("gather")
     const start = async () => {
       return await forearmQaApiClient.startQA(undefined, { params: { qaId } })
@@ -127,22 +142,35 @@ const AcquisitionBtns = ({ qaId }: { qaId: string }) => {
   }
   // 停止采集
   const onStop = () => {
-    setAcquisitionStatus("recapture")
-    const start = async () => {
-      return await forearmQaApiClient.stopQA(undefined, { params: { qaId } })
+    const stop = async () => {
+      return await scanFlowApiClient.scanFlowStop(undefined, {
+        params: { scanId: qaId },
+      })
     }
-    start()
-      .then(() => {})
-      .catch((err) => console.log(err))
+    stop()
+      .then(() => {
+        setAcquisitionStatus("recapture")
+      })
+      .catch(console.log)
   }
   // 重新采集
   const reStart = () => {
     setAcquisitionStatus("recapture")
+    setQaId(uuidv4())
   }
   // 采集完成
   const onFinished = () => {
-    setAcquisitionStatus("finished")
-    setControlStatus("measure")
+    const measure = async () => {
+      return await forearmQaApiClient.getResultQA(undefined, {
+        params: { qaId },
+      })
+    }
+    measure()
+      .then(() => {
+        setAcquisitionStatus("finished")
+        setControlStatus("measure")
+      })
+      .catch((err) => console.log(err))
   }
 
   return (

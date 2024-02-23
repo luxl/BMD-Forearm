@@ -24,7 +24,7 @@ export const Monitor: FC<{}> = () => {
       setLoading(false)
     } catch (e) {
       console.log(e)
-      message.error("调用摄像头失败，请重试")
+      message.error("调用摄像头失败，请检查摄像头")
     }
   }
   useEffect(() => {
@@ -42,7 +42,7 @@ export const Monitor: FC<{}> = () => {
       <Spin
         size="large"
         spinning={loading}
-        style={{ position: "absolute", top: "50%", left: "50%" }}
+        style={{ position: "absolute", top: "50%", left: "48.5%" }}
       />
       <div className={style.crosshair}>
         <div className={style.horizontal}></div>

@@ -289,7 +289,7 @@ export const PatientChange: FC<{
                     options={[
                       { value: "LeftForearm", label: "左前臂" },
                       { value: "RightForearm", label: "右前臂" },
-                      { value: "LeftRightForearm", label: "左右前臂" },
+                      // { value: "LeftRightForearm", label: "左右前臂" },
                     ]}
                   />
                 </div>
