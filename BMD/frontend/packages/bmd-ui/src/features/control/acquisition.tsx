@@ -115,7 +115,10 @@ export const Acquisition: FC<{}> = ({}) => {
             {controlStatus === "acquisition" ? (
               <AcquisitionBtns qaId={qaId} setQaId={setQaId} />
             ) : (
-              <MeasurementBtns deviationPerCent={deviationPerCent} />
+              <MeasurementBtns
+                setQaId={setQaId}
+                deviationPerCent={deviationPerCent}
+              />
             )}
           </div>
         </div>
@@ -257,8 +260,10 @@ const AcquisitionBtns = ({
 }
 const MeasurementBtns = ({
   deviationPerCent,
+  setQaId,
 }: {
   deviationPerCent: number
+  setQaId: (id: string) => void
 }) => {
   const [acquisitionStatus, setAcquisitionStatus] = useAtom(
     AcquisitionStatusAtom,
@@ -280,6 +285,7 @@ const MeasurementBtns = ({
         className={csn(style.btn)}
         type="primary"
         onClick={() => {
+          setQaId(uuidv4())
           setAcquisitionStatus("default")
           setControlStatus("acquisition")
         }}
@@ -303,40 +309,40 @@ const MeasurementBtns = ({
           ) : (
             <div className={style.desc}>系统误差较大，请重新质控</div>
           )}
-          {deviationPerCent > 5 ? (
+          <div className="flex a-center j-center">
+            {deviationPerCent < 5 ? (
+              <Button
+                style={{ marginRight: "3.2rem" }}
+                className={style.btn}
+                size="large"
+                type="primary"
+                onClick={() => {
+                  setOpen(false)
+                  // >5%     重新质控，弹框 - 是
+                  // 1% - 3% 自动质控，弹框 - 是
+                  // <1%     选择(重新质控，完成质控)
+                }}
+              >
+                取消
+              </Button>
+            ) : (
+              ""
+            )}
             <Button
               className={style.btn}
               size="large"
               type="primary"
               onClick={() => {
+                if (deviationPerCent > 5) {
+                  setAcquisitionStatus("default")
+                  setControlStatus("acquisition")
+                }
                 setOpen(false)
-                // >5%     重新质控，弹框 - 是
-                // 1% - 3% 自动质控，弹框 - 是
-                // <1%     选择(重新质控，完成质控)
               }}
             >
-              取消
+              是
             </Button>
-          ) : (
-            ""
-          )}
-          <Button
-            className={style.btn}
-            size="large"
-            type="primary"
-            onClick={() => {
-              // >5%     重新质控，弹框 - 是
-              // 1% - 3% 自动质控，弹框 - 是
-              // <1%     选择(重新质控，完成质控)
-              if (deviationPerCent > 5) {
-                setAcquisitionStatus("default")
-                setControlStatus("acquisition")
-              }
-              setOpen(false)
-            }}
-          >
-            是
-          </Button>
+          </div>
         </div>
       </Modal>
     </>
