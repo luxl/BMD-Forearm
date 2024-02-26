@@ -160,7 +160,8 @@ export const Software: FC<{}> = () => {
         </div>
         <div className={csn(style.item, "flex a-center")}>
           <div className={style.label}>激活码：</div>
-          <Input
+          <Input.TextArea
+            minLength={100}
             className={style.input}
             placeholder="请输入"
             value={activationNumber}
