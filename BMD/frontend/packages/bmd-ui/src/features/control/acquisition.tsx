@@ -21,6 +21,9 @@ import { HisPatientInfoSchema } from "@schema/patient/patient-item-schema"
 import { scanApiClient } from "@api/scan-api"
 import { scanFlowApiClient } from "@api/scan-flow"
 import { MeasurementResultSchema } from "@schema/control/qa-schema"
+import FinishedIcon from "@assets/icons/control/finished.svg"
+import WarningIcon from "@assets/icons/control/warning.svg"
+import { useLocation } from "wouter"
 
 // 图像采集
 export const Acquisition: FC<{}> = ({}) => {
@@ -270,14 +273,32 @@ const MeasurementBtns = ({
   )
   const [controlStatus, setControlStatus] = useAtom(QaStatusAtom)
   const [open, setOpen] = useState(false)
+  const [location, setLocation] = useLocation()
+  const [status, setStatus] = useState<"default" | "check" | "notCheck">(
+    "default",
+  )
 
   useEffect(() => {
     if (controlStatus === "measure") {
-      if (deviationPerCent > 3) {
-        setOpen(true)
-      }
+      setOpen(true)
     }
   }, [controlStatus, deviationPerCent])
+
+  useEffect(() => {
+    match(status)
+      .with("check", () => {
+        // 头都自动矫正后关闭
+        setTimeout(() => {
+          setOpen(false)
+        }, 2000)
+      })
+      .with("notCheck", () => {
+        setTimeout(() => {
+          setOpen(false)
+        }, 2000)
+      })
+      .otherwise(() => {})
+  }, [status])
 
   return (
     <>
@@ -292,7 +313,13 @@ const MeasurementBtns = ({
       >
         重新质控
       </Button>
-      <Button className={csn(style.btn)} type="primary">
+      <Button
+        className={csn(style.btn)}
+        type="primary"
+        onClick={() => {
+          setLocation("/")
+        }}
+      >
         质控完成
       </Button>
       <Modal
@@ -303,46 +330,63 @@ const MeasurementBtns = ({
         closeIcon={null}
         className={style.modalBox}
       >
-        <div className={csn(style.modal, "flex column a-center")}>
-          {deviationPerCent > 3 && deviationPerCent < 5 ? (
-            <div className={style.desc}>是否矫正</div>
-          ) : (
-            <div className={style.desc}>系统误差较大，请重新质控</div>
+        <div
+          className={csn(
+            style.modal,
+            "flex column a-center",
+            status === "default" ? "" : "hidden",
           )}
+        >
+          <div className={style.desc}>是否矫正</div>
           <div className="flex a-center j-center">
-            {deviationPerCent < 5 ? (
-              <Button
-                style={{ marginRight: "3.2rem" }}
-                className={style.btn}
-                size="large"
-                type="primary"
-                onClick={() => {
-                  setOpen(false)
-                  // >5%     重新质控，弹框 - 是
-                  // 1% - 3% 自动质控，弹框 - 是
-                  // <1%     选择(重新质控，完成质控)
-                }}
-              >
-                否
-              </Button>
-            ) : (
-              ""
-            )}
+            <Button
+              style={{ marginRight: "1.6rem" }}
+              className={style.btn}
+              size="large"
+              type="default"
+              onClick={() => {
+                setStatus("notCheck")
+              }}
+            >
+              否
+            </Button>
             <Button
               className={style.btn}
               size="large"
               type="primary"
               onClick={() => {
-                if (deviationPerCent > 5) {
-                  setAcquisitionStatus("default")
-                  setControlStatus("acquisition")
-                }
-                setOpen(false)
+                setStatus("check")
               }}
             >
               是
             </Button>
           </div>
+        </div>
+        <div
+          className={csn(
+            style.modal,
+            "flex column a-center",
+            status === "check" ? "" : "hidden",
+          )}
+        >
+          <div className={style.icon}>
+            <FinishedIcon />
+          </div>
+          <div className={style.desc}>
+            校正已完成，建议重新质控，已确认设备符合标准
+          </div>
+        </div>
+        <div
+          className={csn(
+            style.modal,
+            "flex column a-center",
+            status === "notCheck" ? "" : "hidden",
+          )}
+        >
+          <div className={style.icon}>
+            <WarningIcon />
+          </div>
+          <div className={style.desc}>系统可能存在误差，请谨慎使用</div>
         </div>
       </Modal>
     </>
