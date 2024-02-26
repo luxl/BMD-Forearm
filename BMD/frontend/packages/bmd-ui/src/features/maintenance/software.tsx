@@ -158,11 +158,11 @@ export const Software: FC<{}> = () => {
           <div className={style.label}>特征编码：</div>
           <Input className={style.input} disabled value={productSerialNumber} />
         </div>
-        <div className={csn(style.item, "flex a-center")}>
+        <div className={csn(style.item, "flex")}>
           <div className={style.label}>激活码：</div>
           <Input.TextArea
             minLength={100}
-            className={style.input}
+            className={style.textArea}
             placeholder="请输入"
             value={activationNumber}
             disabled={activationStatus.state === "Activated"}
