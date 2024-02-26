@@ -19,7 +19,7 @@ public record TestEvent
 public class ScanControlService : IScanFlow
 {
     private readonly FullBodyDeviceControl _deviceControl;
-    private readonly EventNotificator _eventNotificator;
+    //private readonly EventNotificator _eventNotificator;
     private readonly ILogger<ScanControlService> _logger;
     private readonly IServiceProvider _serviceProvider;
     private readonly BehaviorSubject<BmdScanState> _scanState = new(new WaitingStartScanState());
@@ -36,16 +36,16 @@ public class ScanControlService : IScanFlow
 
 
     public ScanControlService(FullBodyDeviceControl deviceControl, ILogger<ScanControlService> logger,
-        EventNotificator eventNotificator, IServiceProvider serviceProvider, IConfiguration config)
+        IServiceProvider serviceProvider, IConfiguration config)
     {
         _deviceControl = deviceControl;
         _logger = logger;
-        _eventNotificator = eventNotificator;
+        //_eventNotificator = eventNotificator;
         _serviceProvider = serviceProvider;
         _oneRowRawData = OneRowImageDataStream();
         _isSimulator = BMD.Utils.IsUseSimulator(config);
 
-        _ScanStateStream().Subscribe(s =>
+        InitScanStateStream().Subscribe(s =>
         {
             _scanState.OnNext(s);
             _logger.LogInformation("current scan state is {ScanState}", s);
@@ -53,15 +53,47 @@ public class ScanControlService : IScanFlow
         {
             _logger.LogError("ScanStateStream error which should never happen: {E}", e);
         });
-        _TableMovingStateStream().Subscribe(s => _tableMovingState.OnNext(s));
+        InitTableMovingStateStream().Subscribe(s => _tableMovingState.OnNext(s));
     }
 
-    private async Task UpsertScanProcess(BmdDb db, Guid scanId, double startPosition, CancellationToken token)
+    private static async Task UpdateStudyStartDateIfNotExist(BmdDb db, Guid scanId)
     {
+        await using var transaction = await db.BeginTransactionAsync();
+        try
+        {
+            var q = from protocolScan in db.Scan.ProtocolScans
+                join studyProtocol in db.Protocol.StudyProtocols on protocolScan.ProtocolId equals studyProtocol
+                    .ProtocolId
+                join studyProcess in db.Process.StudyProcesses on studyProtocol.StudyId equals studyProcess.StudyId
+                join process in db.Process.Processes on studyProcess.Id equals process.Id 
+                where protocolScan.ScanId == scanId
+                select process;
+            await q.Where(p => p.StartTime == null).UpdateAsync(prev => new ProcessSchema.Process
+            {
+                Id = prev.Id,
+                CreatedAt = prev.CreatedAt,
+                StartTime = DateTimeOffset.Now,
+                EndTime = prev.EndTime,
+                UpdateTime = prev.UpdateTime,
+                Status = prev.Status,
+                Description = prev.Description
+            });
+            
+            await transaction.CommitAsync();
+        }
+        catch (Exception e)
+        {
+            var ex = new Exception("Failed update study start time", e);
+            throw ex;
+        }
+    }
+
+    private static async Task UpsertScanProcess(BmdDb db, Guid scanId, double startPosition, CancellationToken token)
+    {
+        await using var transaction = await db.BeginTransactionAsync(token);
         try
         {
             var hasProcess = await db.Process.ScanProcesses.AnyAsync(process => process.ScanId == scanId, token: token);
-            await db.BeginTransactionAsync(token);
             if (hasProcess)
             {
                 await db.Process.ScanProcesses
@@ -79,7 +111,7 @@ public class ScanControlService : IScanFlow
                     .Set(p => p.ActualScanLength, value: null)
                     .UpdateAsync(token);
 
-                await db.CommitTransactionAsync(token);
+                await transaction.CommitAsync(token);
                 return;
             }
 
@@ -104,18 +136,17 @@ public class ScanControlService : IScanFlow
                 ResultCode = null
             }, token: token);
 
-            await db.CommitTransactionAsync(token);
+            await transaction.CommitAsync(token);
 
         }
         catch (Exception e)
         {
-            await db.DisposeTransactionAsync();
             var ex = new Exception($"Failed to insert or update scan-process to db when starting scan({scanId})", e);
             throw ex;
         }
     }
 
-    private async Task _AutoPrepareXYPosition(Guid scanId, string scanType)
+    private async Task DoAutoPrepareXYPosition(Guid scanId, string scanType)
     {
         var (xPos, yPos) = scanType switch
         {
@@ -191,25 +222,30 @@ public class ScanControlService : IScanFlow
             _logger.LogError("Unable to start scan, current state is {S}", x.ToString());
             throw new Exception("scan state is not idle, can't start new scan");
         }
-
-        // insert or update scan-process to db
+        
+        // stop bmd machine scan if it is not in 'idle' state
         var s = await _deviceControl.GetDeviceStatus(token);
         if (s.Scan.State != "idle")
         {
             await _deviceControl.CancelScan(new CancelScanReq());
         }
+        
+        // insert or update scan-process to db
         var tablePosition = s.Table?.TablePosition;
         using var scope = _serviceProvider.CreateScope();
         await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
         await UpsertScanProcess(db, scanId, tablePosition ?? 0.0, token);
         _logger.LogInformation("upsert scan process into db succeed");
+        
+        // insert study start time if it is null
+        await UpdateStudyStartDateIfNotExist(db, scanId);
 
         _startScanEvents.OnNext(((scanId, reconId), scanParams));
     }
 
-    private async Task<BmdScanState> GetCurrentState()
+    private Task<BmdScanState> GetCurrentState()
     {
-        return _scanState.Value;
+        return Task.FromResult(_scanState.Value);
     }
 
     public async Task PauseCurrentScan(Guid scanId)
@@ -318,7 +354,7 @@ public class ScanControlService : IScanFlow
         return x.Publish().RefCount();
     }
 
-    private IObservable<BmdScanState> _ScanStateStream()
+    private IObservable<BmdScanState> InitScanStateStream()
     {
         var heartbeat =
             _deviceControl
@@ -472,7 +508,7 @@ public class ScanControlService : IScanFlow
                         }
 
                         return new ScanFailedState
-                        {
+                        { 
                             ReconId = reconId,
                             ScanId = scanId,
                             Code = r.Code,
@@ -530,7 +566,7 @@ public class ScanControlService : IScanFlow
         return _tableMovingState;
     }
 
-    private IObservable<TableMovingState> _TableMovingStateStream()
+    private IObservable<TableMovingState> InitTableMovingStateStream()
     {
         var resetTable = _resetEvents.Select(p =>
         {
@@ -552,7 +588,7 @@ public class ScanControlService : IScanFlow
 
                     return new ResetDoneState{ScanId = p} as TableMovingState;
                 })
-                .Timeout(TimeSpan.FromSeconds(30))
+                .Timeout(TimeSpan.FromSeconds(100))
                 .StartWith(new ResettingState{ScanId = p})
                 .GroupBy(p => p.ScanId)
                 .Switch()
@@ -569,7 +605,7 @@ public class ScanControlService : IScanFlow
             var s = Observable.FromAsync(async () =>
                 {
                     Console.WriteLine("准备自动定位...");
-                    await _AutoPrepareXYPosition(p.Item1, p.Item2);
+                    await DoAutoPrepareXYPosition(p.Item1, p.Item2);
                     Console.WriteLine("自动定位完成");
                     return new AutoPositionDoneState{ScanId = scanId} as TableMovingState;
                 })

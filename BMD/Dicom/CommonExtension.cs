@@ -29,11 +29,11 @@ namespace BMD.Dicom
         }
         private static string FormatToDicomDate(this DateTimeOffset dateTime)
         {
-            return dateTime.Date.ToString("yyyymmdd");
+            return dateTime.ToString("yyyyMMdd");
         }
         private static string FormatToDicomTime(this DateTimeOffset dateTime)
         {
-            return dateTime.Date.ToString("hhmmss.ffffff");
+            return dateTime.ToString("HHmmss.ffffff");
         }
         public static DicomDataset AddSOP(this DicomDataset dataset)
         {
@@ -43,14 +43,34 @@ namespace BMD.Dicom
                     .AddOrUpdate(DicomTag.SOPInstanceUID, DicomUIDGenerator.GenerateDerivedFromUUID());
         }
 
+        public static string ToDicomAgeNum(this int val)
+        {
+            var sval = val.ToString();
+            if(sval.Length < 3)
+            {
+                return sval.PadLeft(3, '0');
+            }
+            if(sval.Length > 3)
+            {
+                return sval.Substring(sval.Length - 3,sval.Length);
+            }
+            return sval;
+        }
+
+
         public static DicomDataset AddPatientInfo(this DicomDataset dataset, StudySchema.Study study, PatientSchema.Patient patient)
         {
+            var yearAge = DateTimeOffset.Now.Year - patient.Birthday.Year;
+            var monthAge = DateTimeOffset.Now.Month - patient.Birthday.Month;
+            var dayAge = DateTimeOffset.Now.Day - patient.Birthday.Day;
+
             return
                 dataset
                 .AddOrUpdate(DicomTag.PatientName, patient.Name)
-                .AddOrUpdate(DicomTag.PatientID, patient.Id.ConvertGuidToUuidInteger())
+                .AddOrUpdate(DicomTag.PatientID, patient.ExternalId)
                 .AddOrUpdate(DicomTag.PatientBirthDate, patient.Birthday.FormatToDicomDate())
                 .AddOrUpdate(DicomTag.PatientBirthTime, patient.Birthday.FormatToDicomTime())
+                .AddOrUpdate(DicomTag.PatientAge, yearAge != 0 ? $"{yearAge.ToDicomAgeNum()}Y" : monthAge != 0 ? $"{monthAge.ToDicomAgeNum()}M" : $"{dayAge.ToDicomAgeNum()}D")
                 .AddOrUpdate(DicomTag.PatientSex, study.PatientSex.ToString().ToUpper().First().ToString())
                 .AddOrUpdate(DicomTag.PatientSize, study.PatientHeight)
                 .AddOrUpdate(DicomTag.PatientWeight, study.PatientWeight)
@@ -59,18 +79,22 @@ namespace BMD.Dicom
 
         public static DicomDataset AddStudyInfo(this DicomDataset dataset, StudySchema.Study study, ProcessSchema.Process studyProcess)
         {
+            var studyDate = studyProcess.StartTime ?? study.CreatedAt;
+            var studyDicomDate = studyDate.FormatToDicomDate();
+            var studyDicomTime = studyDate.FormatToDicomTime();
+
             return
                 dataset
-                    .AddOrUpdate(DicomTag.StudyDate, studyProcess.StartTime?.FormatToDicomDate())
-                    .AddOrUpdate(DicomTag.StudyTime, studyProcess.StartTime?.FormatToDicomTime())
-                    .AddOrUpdate(DicomTag.AccessionNumber, studyProcess.CreatedAt?.DateTime.ToString("yyyymmddhhmmss"))
+                    .AddOrUpdate(DicomTag.StudyDate, studyDicomDate)
+                    .AddOrUpdate(DicomTag.StudyTime, studyDicomTime)
+                    .AddOrUpdate(DicomTag.AccessionNumber, studyProcess.CreatedAt?.DateTime.ToString("yyyyMMddHHmmss"))
                     //   .AddOrUpdate(DicomTag.ReferringPhysicianName, @operator.Name)
                     //   .AddOrUpdate(DicomTag.StudyDescription, study.Description)
                     .AddOrUpdate(DicomTag.StudyInstanceUID, study.Id.ConvertGuidToUuidInteger());
             //.AddOrUpdate(DicomTag.StudyID, study.Id.ToString());
         }
 
-        public static string GetModality(ScanSchema.Scan scan)
+        public static string GetModality(ScanSchema.Scan _)
         {
             return "OT";
         }
@@ -132,7 +156,34 @@ namespace BMD.Dicom
                     .AddOrUpdate(DicomTag.PerformedProcedureStepEndDate, endTime)
                     .AddOrUpdate(DicomTag.PerformedProcedureStepEndTime, endTime);
         }
-
+        // Series for Other Modality
+        public static DicomDataset AddOTSeriesInfo(
+            this DicomDataset dataset,
+            ProtocolSchema.Protocol protocol,
+            DicomUID seriesUID,
+            int seriesNumber,
+            DateTime startTime,
+            DateTime endTime,
+            UserSchema.Worker @operator
+        )
+        {
+            return
+                dataset
+                    .AddOrUpdate(DicomTag.SeriesDate, startTime)
+                    .AddOrUpdate(DicomTag.SeriesTime, startTime)
+                    .AddOrUpdate(DicomTag.Modality, "OT")
+                    .AddOrUpdate(DicomTag.SeriesDescription, protocol.Description)
+                    .AddOrUpdate(DicomTag.OperatorsName, @operator.Name)
+                    .AddOrUpdate(DicomTag.ProtocolName, protocol.Name)
+                    // .AddOrUpdate(DicomTag.PatientPosition, protocol.PatientPosition)
+                    .AddOrUpdate(DicomTag.SeriesInstanceUID, seriesUID)
+                    .AddOrUpdate(DicomTag.SeriesNumber, seriesNumber)
+                    .AddOrUpdate(DicomTag.PerformedProcedureStepStartDate, startTime)
+                    .AddOrUpdate(DicomTag.PerformedProcedureStepStartTime, startTime)
+                    //.AddOrUpdate(DicomTag.PerformedProcedureStepID, scanProcess.Id.ConvertGuidToUuidInteger())
+                    .AddOrUpdate(DicomTag.PerformedProcedureStepEndDate, endTime)
+                    .AddOrUpdate(DicomTag.PerformedProcedureStepEndTime, endTime);
+        }
         public static DicomDataset AddGeneralEquipment(
             this DicomDataset dataset,
             SystemSchema.Info systemInfo,
@@ -172,7 +223,7 @@ namespace BMD.Dicom
             this DicomDataset dataset,
             ImageSchema.Image image3D)
         {
-            var endian = image3D.DataType.First();
+            //var endian = image3D.DataType.First();
             var @type = image3D.DataType.Skip(1).First();
             var bit = (ushort)(ushort.Parse(image3D.DataType[2..]) * 8);
 

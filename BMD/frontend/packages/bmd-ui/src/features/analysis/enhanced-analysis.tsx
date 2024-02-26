@@ -40,15 +40,21 @@ export const EnhancedAnalysis: FC<{}> = () => {
         <div className={csn(style.list, "flex a-center")}>
           <div className={style.item}>
             <div className={style.label}>躯干脂肪重量/全身脂肪重量</div>
-            <div className={style.desc}>{infor?.TrunkPerFat! * 100}%</div>
+            <div className={style.desc}>
+              {Math.floor(infor?.TrunkPerFat! * 100 * 100) / 100 || " - "}%
+            </div>
           </div>
           <div className={style.item}>
             <div className={style.label}>腿部脂肪重量/全身脂肪重量</div>
-            <div className={style.desc}>{infor?.LegPerFat! * 100}%</div>
+            <div className={style.desc}>
+              {Math.floor(infor?.LegPerFat! * 100 * 100) / 100 || " - "}%
+            </div>
           </div>
           <div className={style.item}>
             <div className={style.label}>四肢脂肪重量/躯干脂肪重量</div>
-            <div className={style.desc}>{infor?.LimbsPerFat! * 100}%</div>
+            <div className={style.desc}>
+              {Math.floor(infor?.LimbsPerFat! * 100 * 100) / 100 || " - "}%
+            </div>
           </div>
         </div>
       </div>
@@ -57,18 +63,33 @@ export const EnhancedAnalysis: FC<{}> = () => {
         <div className={csn(style.list, "flex a-center")}>
           <div className={style.item}>
             <div className={style.label}>体积</div>
-            <div className={style.desc}>{infor?.VisceraFatVolume}cm^3</div>
+            <div className={style.desc}>
+              {infor?.VisceraFatVolume
+                ? Math.floor(infor.VisceraFatVolume * 100) / 100
+                : " - "}
+              cm^3
+            </div>
           </div>
           <div className={style.item}>
             <div className={style.label}>质量</div>
-            <div className={style.desc}>{infor?.VisceraFatMass}g</div>
+            <div className={style.desc}>
+              {infor?.VisceraFatMass
+                ? Math.floor(infor.VisceraFatMass * 100) / 100
+                : " - "}
+              g
+            </div>
           </div>
         </div>
       </div>
       <div className={style.group}>
         <div className={style.title}>静息代谢率（RMR）：</div>
         <div className={csn(style.trim, "flex a-center")}>
-          <div className={style.label}>{infor?.RestMetabolicRate} 卡/日</div>
+          <div className={style.label}>
+            {infor?.RestMetabolicRate
+              ? Math.floor(infor.RestMetabolicRate * 100) / 100
+              : " - "}
+            卡/日
+          </div>
           {/*<div className={style.desc}>Mifflin-St Jeor</div>*/}
         </div>
       </div>
@@ -76,7 +97,10 @@ export const EnhancedAnalysis: FC<{}> = () => {
         <div className={style.title}>相对骨骼肌肉指数（RSMI）</div>
         <div className={csn(style.trim, "flex a-center")}>
           <div className={style.label}>
-            {infor?.RelativeSkeletalMuscleIndex}kg/m^2
+            {infor?.RelativeSkeletalMuscleIndex
+              ? Math.floor(infor.RelativeSkeletalMuscleIndex * 100) / 100
+              : " - "}
+            kg/m^2
           </div>
           {/*<div className={style.desc}>Baumgartner</div>*/}
         </div>
@@ -86,15 +110,30 @@ export const EnhancedAnalysis: FC<{}> = () => {
         <div className={csn(style.list, "flex a-center")}>
           <div className={style.item}>
             <div className={style.label}>全身含水量（TBW）</div>
-            <div className={style.desc}>{infor?.TotalBodyWater}kg</div>
+            <div className={style.desc}>
+              {infor?.TotalBodyWater
+                ? Math.floor(infor.TotalBodyWater * 100) / 100
+                : " - "}
+              kg
+            </div>
           </div>
           <div className={style.item}>
             <div className={style.label}>细胞内液</div>
-            <div className={style.desc}>{infor?.IntracellularWater}kg</div>
+            <div className={style.desc}>
+              {infor?.IntracellularWater
+                ? Math.floor(infor.IntracellularWater * 100) / 100
+                : " - "}
+              kg
+            </div>
           </div>
           <div className={style.item}>
             <div className={style.label}>细胞外液</div>
-            <div className={style.desc}>{infor?.ExtracellularWater}kg</div>
+            <div className={style.desc}>
+              {infor?.ExtracellularWater
+                ? Math.floor(infor.ExtracellularWater * 100) / 100
+                : " - "}
+              kg
+            </div>
           </div>
         </div>
       </div>

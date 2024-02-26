@@ -237,12 +237,12 @@ export const FollowUpComparison: FC<{
     } else {
       monthDiff = dayDiff > 0 ? monthDiff : monthDiff - 1
     }
-    const transformMonth = Math.round((monthDiff / 12) * 10) / 10
+    const transformMonth = Math.floor((monthDiff / 12) * 10) / 10
     return year + transformMonth
   }
 
   const handleCalcAccuracy = (value: number) =>
-    isNaN(value) ? value : Math.round(value * 1000) / 1000
+    isNaN(value) ? value : Math.floor(value * 1000) / 1000
 
   return (
     <div className={style.main}>
@@ -314,7 +314,7 @@ const columns: ColumnsType<DataType> = [
     key: "bmd",
     align: "left",
     render: (bmd) => {
-      return <div>{bmd || "-"}</div>
+      return <div>{Math.floor(bmd * 100) / 100 || "-"}</div>
     },
   },
   {

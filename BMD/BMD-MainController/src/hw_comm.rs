@@ -1,5 +1,7 @@
-use crate::controller::bmd_control::{CancelScanReq, FirmwareVersion, PauseScanReq, RawImageData, StartScanReq};
-use crate::hw_comm::bmd_frames::{detector, motor, power, tube, HwResp, ReqCmd, RpConnError};
+use crate::controller::bmd_control::{
+    CancelScanReq, FirmwareVersion, PauseScanReq, RawImageData, StartScanReq,
+};
+use crate::hw_comm::bmd_frames::{detector, motor, pc, power, tube, HwResp, ReqCmd, RpConnError};
 use async_trait::async_trait;
 // use futures_core::stream::Stream;
 use crate::hw_comm::bmd_frames::motor::StableSpeedParam;
@@ -18,6 +20,8 @@ pub const DETECTOR_LENGTH: f64 = 8.5;
 pub const DETECTOR_WIDTH: f64 = 4.6;
 
 pub type CmdId = u32;
+
+pub const PC_CONN_LOST: CmdId = 0x99999999;
 
 pub const TUBE_PING: CmdId = 0x0200;
 pub const TUBE_STATE: CmdId = 0x0201;
@@ -149,6 +153,7 @@ pub const EVENT_ARR: &[CmdId] = &[
     MOTOR_EVENT_FAULT,
     POWER_EVENT_EMERGENCY_STOP,
     POWER_EVENT_EMERGENCY_STOP_CANCEL,
+    PC_CONN_LOST,
 ];
 
 pub const DATA_ARR: &[CmdId] = &[
@@ -185,6 +190,12 @@ pub trait SendAndWaitResp {
     where
         T: Send + Into<ReqCmd>,
         V: TryFrom<HwResp, Error = RpConnError>;
+}
+
+pub trait PcConnLostEvents {
+    fn pc_conn_lost_events(
+        &self,
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item = pc::PcConnLostEvent> + Send + 'static>>;
 }
 
 #[async_trait]
@@ -353,7 +364,7 @@ pub trait KeypadRawInstructions {
 }
 
 #[async_trait]
-pub trait LogInstructions{
+pub trait LogInstructions {
     async fn get_firmware_version(&self) -> Result<FirmwareVersion, RpConnError>;
     async fn set_log_level(&self, level: i32) -> Result<(), RpConnError>;
 }

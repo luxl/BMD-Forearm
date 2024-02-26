@@ -35,7 +35,7 @@ public class FullBodyQaService: IQaService
         _reconService = reconService;
         _serviceScope = serviceScopeFactory;
         _logger = logger;
-        _QaStateStream().Subscribe(v =>
+        InitQaStateStream().Subscribe(v =>
         {
             // Console.WriteLine($"{v.QaProgress.Kind}");
             _qaState.OnNext(v);
@@ -51,9 +51,10 @@ public class FullBodyQaService: IQaService
         _startQaEvents.OnNext(qaId);
     }
 
-    public async Task StopQa(Guid qaId)
+    public Task StopQa(Guid qaId)
     {
         _stopQaEvents.OnNext(qaId);
+        return Task.CompletedTask;
     }
 
     private IObservable<IQaState> QaProgress(IQaOperation qa, Guid qaId)
@@ -86,7 +87,7 @@ public class FullBodyQaService: IQaService
             }).Publish().RefCount();
     }
 
-    private IObservable<IQaState> GoToNextIfDone(IObservable<IQaState> curr, IObservable<IQaState> next)
+    private static IObservable<IQaState> GoToNextIfDone(IObservable<IQaState> curr, IObservable<IQaState> next)
     {
         return curr.Select(v => v switch
             {
@@ -100,14 +101,14 @@ public class FullBodyQaService: IQaService
             .Switch();
     }
 
-    private IObservable<IQaState> MergeSteps(IEnumerable<IObservable<IQaState>> steps)
+    private static IObservable<IQaState> MergeSteps(IEnumerable<IObservable<IQaState>> steps)
     {
         var observables = steps as IObservable<IQaState>[] ?? steps.ToArray();
         return GoToNextIfDone(observables.First(), 
             observables.Length == 2 ? observables.Last() : MergeSteps(observables.Skip(1)));
     }
 
-    private IObservable<IQaState> _QaStateStream()
+    private IObservable<IQaState> InitQaStateStream()
     {
         return _startQaEvents.Select(qaId =>
         {

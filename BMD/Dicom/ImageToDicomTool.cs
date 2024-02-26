@@ -3,7 +3,6 @@ using FellowOakDicom;
 using FellowOakDicom.Imaging;
 using FellowOakDicom.IO.Buffer;
 using LinqToDB;
-using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing;
 using System.Runtime.CompilerServices;
@@ -14,6 +13,7 @@ namespace BMD.Dicom
     {
         private static DicomDataset DefDataset()
             => new DicomDataset(DicomTransferSyntax.ImplicitVRLittleEndian)
+            .AddOrUpdate(DicomTag.SpecificCharacterSet, "ISO_IR 192")
             .AddOrUpdate(DicomTag.SOPClassUID, DicomUID.SecondaryCaptureImageStorage)
             .AddOrUpdate(DicomTag.SOPInstanceUID, DicomUIDGenerator.GenerateDerivedFromUUID())
             .AddOrUpdate(DicomTag.MediaStorageSOPClassUID, DicomUID.SecondaryCaptureImageStorage)
@@ -50,7 +50,7 @@ namespace BMD.Dicom
                     .AddPatientInfo(reqStudyInfo.study, reqStudyInfo.patient)
                     .AddStudyInfo(reqStudyInfo.study, reqStudyInfo.studyProcess)
                     // series number 1 因为只有一个
-                    .AddOTSeriesInfo(reqStudyInfo.protocol, reqStudyInfo.report.TemplateId.ConvertGuidToUuidInteger(), 1, nowDatetime, nowDatetime, reqStudyInfo.@operator)
+                    .AddOTSeriesInfo(reqStudyInfo.protocol, /*reqStudyInfo.report.TemplateId.ConvertGuidToUuidInteger()*/ DicomUIDGenerator.GenerateDerivedFromUUID(), 1, nowDatetime, nowDatetime, reqStudyInfo.@operator)
                     .AddGeneralEquipment(systemData, defSetting)
                     .AddOrUpdate(DicomTag.AcquisitionDate, nowDatetime)
                     .AddOrUpdate(DicomTag.AcquisitionTime, nowDatetime)
@@ -73,26 +73,26 @@ namespace BMD.Dicom
 
             // insert every image as a single frame
             foreach (var imgdata in imageDatas)
-            {                
-                using var image = SixLabors.ImageSharp.Image.Load( imgdata);
+            {
+                using var image = SixLabors.ImageSharp.Image.Load(imgdata);
+
 
                 using var pixelImage = image.CloneAs<Rgb24>();
 
                 // ensure every image has a same width and heigt
                 // 这里会把图片拉伸，有可能以后需要修改这个
                 pixelImage.Mutate(p => p.Resize(width, height));
+
+                //await pixelImage.SaveAsPngAsync($"C:\\Users\\abell\\Desktop\\Dev\\testsr\\x\\{i++}.png");
+
                 var pixelArray = new byte[pixelImage.Width * pixelImage.Height * Unsafe.SizeOf<Rgb24>()];
 
                 pixelImage.CopyPixelDataTo(pixelArray);
 
-                var fragment = new DicomOtherByteFragment(DicomTag.PixelData);
-                fragment.Fragments.Add(EvenLengthBuffer.Create(new MemoryByteBuffer(pixelArray)));
-
-                pixelData.AddFrame(new CompositeByteBuffer(fragment));
+                pixelData.AddFrame(new MemoryByteBuffer(pixelArray));
             }
 
             var res = new DicomFile(dataset);
-
             return res;
         }
     }

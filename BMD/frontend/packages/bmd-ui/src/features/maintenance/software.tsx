@@ -24,7 +24,7 @@ export const Software: FC<{}> = () => {
   const [activationNumber, setActivationNumber] = useState("")
 
   const getActivationStatus = async () => {
-    return maintenanceApiClient.getSettingOther()
+    return maintenanceApiClient.getActivationStatus()
   }
 
   useEffect(() => {
@@ -36,7 +36,26 @@ export const Software: FC<{}> = () => {
       return maintenanceApiClient.getProductSerialNumber()
     }
     getProductSerialNumberEve()
-      .then(setProductSerialNumber)
+      .then((v) => {
+        match(v)
+          .with({ kind: "Success" }, (vv) => setProductSerialNumber(vv.value))
+          .with({ kind: "Error" }, (vv) =>
+            match(vv.err)
+              .with("device-not-connect", () =>
+                setProductSerialNumber(
+                  "需要与真实骨密度仪设备连接后才能生成特征编码，拥有特征编码才能验证激活状态（此段文字并非特征编码，复制无效）！",
+                ),
+              )
+              .otherwise(() =>
+                setProductSerialNumber(
+                  "生成特征编码失败："
+                    .concat(vv.err)
+                    .concat("，请联系管理员或售后"),
+                ),
+              ),
+          )
+          .exhaustive()
+      })
       .catch((err) => console.log(err))
   }, [])
 
@@ -139,10 +158,11 @@ export const Software: FC<{}> = () => {
           <div className={style.label}>特征编码：</div>
           <Input className={style.input} disabled value={productSerialNumber} />
         </div>
-        <div className={csn(style.item, "flex a-center")}>
+        <div className={csn(style.item, "flex")}>
           <div className={style.label}>激活码：</div>
-          <Input
-            className={style.input}
+          <Input.TextArea
+            minLength={100}
+            className={style.textArea}
             placeholder="请输入"
             value={activationNumber}
             disabled={activationStatus.state === "Activated"}

@@ -62,7 +62,13 @@ export function useServerEventsR<T, B extends ZodTypeDef, A>(
     const s = fromEvent<T>(conn, subject)
     const y = pipe(
       s,
+      tap((v) => {
+        if (subject === "patient.his") {
+          console.log(v)
+        }
+      }),
       map((t) => schema.parse(t)), //todo: if parse failed, the latter data will be lost which is incorrect
+
       retry({
         delay: (error, retryCount) =>
           pipe(
@@ -78,7 +84,7 @@ export function useServerEventsR<T, B extends ZodTypeDef, A>(
       mergeMap(() => y),
     )
     setEvent(r)
-  }, [conn, schema, subject])
+  }, [conn, subject])
 
   return event
 }

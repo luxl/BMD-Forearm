@@ -90,11 +90,19 @@ public record InnerMeta
     public double ScaleTissue { get; init; }
 }
 
+public record InnerImgThreshold
+{
+    public double Vmin { get; init; }
+    public double Vmax { get; init; }
+}
+
 public record ReconResultMeta
 {
     public Guid ScanId { get; init; }
     public Guid ReconId { get; init; }
     public InnerMeta Meta { get; init; }
+    public InnerImgThreshold? BoneThreshold { get; init; }
+    public InnerImgThreshold? TissueThreshold { get; init; }
 }
 
 
@@ -395,7 +403,21 @@ public class ReconExecutor(
     private async Task<ReconImage> _readReconImage(string imgPath, ReconResultMeta resultMeta, Guid imgId, ScanContext scanContext, bool isBmdImg)
     {
         var imageData = await _readResultBin(imgPath);
-        var minMax = FindMinMax(imageData);
+        // if meta's min-max is null, then recalculate it; or just use meta value
+        ImageMinMax minMax;
+        if (resultMeta.TissueThreshold is null || resultMeta.BoneThreshold is null)
+        {
+            minMax = FindMinMax(imageData);
+        }
+        else
+        {
+            minMax = new ImageMinMax
+            {
+                Min = isBmdImg ? resultMeta.BoneThreshold.Vmin : resultMeta.TissueThreshold.Vmin,
+                Max = isBmdImg ? resultMeta.BoneThreshold.Vmax : resultMeta.TissueThreshold.Vmax
+            };
+        }
+        
 
         // generate IStorage.Image.ImageMeta
         var meta = new IStorage.Image.ImageMeta(new ImageSchema.Image

@@ -26,6 +26,7 @@ namespace BMD.Initial
 
         private static async Task InitSystemInfo(IServiceProvider serviceProvider)
         {
+            
             await using var db = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
 
             var checkInfoExist = await db.System.Infos.AnyAsync();
@@ -40,7 +41,7 @@ namespace BMD.Initial
                     DeviceModelNumber = "1.0.0.0.0",
                     SystemVersion = "0.0.0.0",
                     ProductUniqueNumber = uniqueId,
-                    ProductSerialNumber = FingerPrint.Value(uniqueId.ToString()),
+                    ProductSerialNumber = "NoProductSerialNumberInDatabase",
                     SystemActivationSecureTimeRecord = DateTimeOffset.Now
                 };
                 await db.InsertAsync(info);

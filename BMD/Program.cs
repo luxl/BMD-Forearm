@@ -16,6 +16,7 @@ using Database;
 using Database.Migrations;
 using DataModel;
 using FluentMigrator.Runner;
+using HIS;
 using LinqToDB;
 using LinqToDB.AspNet;
 using LinqToDB.Data;
@@ -51,6 +52,13 @@ var appPath = Path.GetDirectoryName(entry.Location) ?? throw new Exception("appP
 
 Log.Logger =
     new LoggerConfiguration()
+/*        .Filter
+        .ByExcluding(lc => {
+            if (!lc.Properties.ContainsKey("Path"))
+                return false;
+            var check = !lc.Properties["Path"].ToString().StartsWith("/api")
+            return check;
+        })*/
         .WriteTo.Logger(lc =>
             lc
                 .Filter
@@ -88,7 +96,7 @@ builder.Services.AddResponseCompression(options =>
     options.Providers.Add<GzipCompressionProvider>();
     options.MimeTypes =
         ResponseCompressionDefaults.MimeTypes.Concat(
-            new[] { "image/svg+xml", "application/octet-stream" });
+            ["image/svg+xml", "application/octet-stream"]);
 });
 
 builder.Services.Configure<BrotliCompressionProviderOptions>(options =>
@@ -125,9 +133,11 @@ builder.WebHost.ConfigureKestrel(options =>
 
 builder.Services
     .AddControllers()
+    .AddApplicationPart(typeof(HisClient).Assembly)
     .AddJsonOptions(
         options =>
         {
+            options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
             // options.JsonSerializerOptions.PropertyNamingPolicy = new SnakeCaseNamingPolicy();
             options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
         });
@@ -244,6 +254,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddSingleton<InitialCheck>();
 
 // builder.Services.AddBmdGrpcClients(builder.Configuration);
+builder.Services.AddFingerprintService();
 builder.Services.AddFullBodyControlService();
 builder.Services.AddScanControlService();
 builder.Services.AddReconService(builder.Configuration);
@@ -258,8 +269,15 @@ builder.Services.AddSingleton<ImageFormatTransformService>();
 // signalR
 builder.Services.AddSignalR().AddMessagePackProtocol(options =>
 {
+    // config composite resolver, the 'DynamicEnumAsStringResolver' must be in front of 'ContractlessStandardResolver'.
+    // 'DynamicEnumAsStringResolver' is useful for [EnumMember] attribute
     options.SerializerOptions = MessagePackSerializerOptions.Standard
-        .WithResolver(ContractlessStandardResolver.Instance)
+        .WithResolver(CompositeResolver.Create(
+            BuiltinResolver.Instance,
+            AttributeFormatterResolver.Instance,
+            DynamicEnumAsStringResolver.Instance,
+            ContractlessStandardResolver.Instance
+            ))
         .WithSecurity(MessagePackSecurity.UntrustedData);
 });
 builder.Services.AddEventNotificatorService();
@@ -285,7 +303,6 @@ builder.Services.AddScoped<LocalStorage.LocalStorage>(p => new LocalStorage.Loca
     )));
 
 var app = builder.Build();
-app.UseSerilogRequestLogging();
 
 app.UseResponseCompression();
 
@@ -323,6 +340,7 @@ app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
     {
         appBuilder.UseAuthentication();
         appBuilder.UseAuthorization();
+        appBuilder.UseSerilogRequestLogging();
     }
 );
 
@@ -348,6 +366,9 @@ app.Services.GetService<IQaStatePusher>();
 app.Services.GetService<DeviceLogService>();
 app.Services.InitActivationService();
 await app.Services.InitHisServiceAsync();
+app.InitHISClient<HisClient>();
+var fingerprint = app.Services.GetRequiredService<IFingerprint>();
+await fingerprint.CalculateFingerprint();
 app.MapControllers().RequireAuthorization(p => p.AddRequirements(new EnsureUserNotNullRequierement()));
 
 var apiRoute =

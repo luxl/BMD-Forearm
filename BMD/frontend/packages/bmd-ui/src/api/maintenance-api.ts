@@ -1,10 +1,13 @@
-import { ActivationStatusSchema } from "@schema/maintenance/maintenance-schema";
-import { Zodios, makeApi, makeEndpoint } from "@zodios/core";
-import { z } from "zod";
+import {
+  ActivationStatusSchema,
+  ProductSerialNumberSchema,
+} from "@schema/maintenance/maintenance-schema"
+import { Zodios, makeApi, makeEndpoint } from "@zodios/core"
+import { z } from "zod"
 
 const getActivationStatusEndpoint = makeEndpoint({
   method: "get",
-  alias: "getSettingOther",
+  alias: "getActivationStatus",
   path: "/api/System/activation/status",
   response: ActivationStatusSchema,
 })
@@ -13,7 +16,7 @@ const getProductSerialNumberEndpoint = makeEndpoint({
   method: "get",
   alias: "getProductSerialNumber",
   path: "/api/System/product-serial-number",
-  response: z.string(),
+  response: ProductSerialNumberSchema,
 })
 
 const postActivationEndpoint = makeEndpoint({
@@ -25,7 +28,7 @@ const postActivationEndpoint = makeEndpoint({
       name: "postActivation",
       type: "Body",
       schema: z.object({
-        token: z.string()
+        token: z.string(),
       }),
     },
   ],
@@ -35,7 +38,7 @@ const postActivationEndpoint = makeEndpoint({
 const MaintenanceApi = makeApi([
   getActivationStatusEndpoint,
   getProductSerialNumberEndpoint,
-  postActivationEndpoint
+  postActivationEndpoint,
 ])
 
 export const maintenanceApiClient = new Zodios(MaintenanceApi)

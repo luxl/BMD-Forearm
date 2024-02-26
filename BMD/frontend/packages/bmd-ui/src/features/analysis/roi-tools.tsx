@@ -71,6 +71,7 @@ import { concat, concatAll, from } from "rxjs"
 import { match, P } from "ts-pattern"
 import * as uuid from "uuid"
 import { useLocation } from "wouter"
+import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
 
 export const RoiTools: FC<{
   studyId: string
@@ -132,6 +133,8 @@ export const RoiTools: FC<{
   const [viewType, setViewType] = useState<"ImageSetting" | "AdvancedSetting">(
     "ImageSetting",
   )
+
+  const activateStatusHandler = useActivationWithDefaultFail()
 
   useEffect(() => {
     return () => {
@@ -447,8 +450,8 @@ export const RoiTools: FC<{
       }),
       O.getWithDefault(
         pipe(
-          () => console.error("无结果"),
-          () => AO.make(Promise.reject("无分析结果")),
+          () => console.warn("无结果"),
+          () => AO.make(Promise.resolve("无分析结果")),
         ),
       ),
     )
@@ -754,25 +757,7 @@ export const RoiTools: FC<{
             className={style.btn}
             disabled={finishedDisabled}
             onClick={() => {
-              if (activationStatus.state !== "Activated")
-                return Modal.confirm({
-                  title:
-                    "骨密度仪" +
-                    (ActivationStateEnumMap[activationStatus.state] ||
-                      "未激活"),
-                  content: isAdmin ? "是否去激活软件？" : "请联系售后工程师",
-                  centered: true,
-                  okText: "确认",
-                  cancelText: "取消",
-                  onCancel: () => {},
-                  onOk: () => {
-                    if (isAdmin) {
-                      setLocation("/maintenance/software")
-                    }
-                  },
-                })
-              //todo: when roi or mask is changed, submit roi; or submit param only
-              submit()
+              activateStatusHandler((v) => submit()).catch(console.error)
             }}
           >
             <CompleteIcon />

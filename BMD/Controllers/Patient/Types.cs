@@ -1,22 +1,36 @@
 ﻿using DataModel;
+using MessagePack;
 using static DataModel.PatientSchema;
 
 namespace BMD.Controllers.Patient
 {
     public record HttpRiskFactor
     {
+        [Key("id")]
         public required Guid? Id { get; init; } // uuid
+        [Key("reportDate")]
         public DateTimeOffset? ReportDate { get; init; }
+        [Key("lumbarSpineFracture")]
         public required bool LumbarSpineFracture { get; init; }
+        [Key("hipJointFracture")]
         public required bool HipJointFracture { get; init; }
+        [Key("forearmFracture")]
         public required bool ForearmFracture { get; init; }
+        [Key("excessiveSmoking")]
         public required bool ExcessiveSmoking { get; init; }
+        [Key("chronicAlcoholism")]
         public required bool ChronicAlcoholism { get; init; }
+        [Key("frequentCarbonatedDrinks")]
         public required bool FrequentCarbonatedDrinks { get; init; }
+        [Key("oftenStayUpLate")]
         public required bool OftenStayUpLate { get; init; }
+        [Key("menopausalWomen")]
         public required bool MenopausalWomen { get; init; }
+        [Key("exerciseRegularly")]
         public required bool ExerciseRegularly { get; init; }
+        [Key("longTermCoffeeIntake")]
         public required bool LongTermCoffeeIntake { get; init; }
+        [Key("useHormoneDrugs")]
         public required bool UseHormoneDrugs { get; init; }
     }
 

@@ -14,12 +14,12 @@ namespace BMD.Image
             // may be we can sub-sample the original data first
             var builder = PngBuilder.Create(width, high, false);
 
-
             for (int i = 0; i < high; i += 1)
             {
                 for (int j = 0; j < width; j += 1)
                 {
-                    var currVal = rawData[i * width + j];
+                    // 反色，用upperWindow - 当前像素值
+                    var currVal = upperWindow - rawData[i * width + j];
 
                     var val = (byte)((currVal - lowerWindow) * 255.0f / (upperWindow - lowerWindow));
 

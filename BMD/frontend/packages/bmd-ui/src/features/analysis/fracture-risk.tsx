@@ -153,8 +153,8 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
                 : 0,
             desc:
               bmdLeft && bmdRight
-                ? Math.round(((bmdRight?.BMD + bmdRight?.BMD) / 2) * 1000) /
-                    1000 +
+                ? Math.floor(((bmdRight?.BMD + bmdRight?.BMD) / 2) * 100) /
+                    100 +
                   " g/cm²"
                 : "正在计算中",
             isDisabled:
@@ -175,7 +175,9 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
             Tvalue: bmdLeft?.Tvalue || 0,
             Zvalue: bmdLeft?.Zvalue || 0,
             desc:
-              bmdLeft && bmdLeft?.BMD ? bmdLeft?.BMD + " g/cm²" : "正在计算中",
+              bmdLeft && bmdLeft?.BMD
+                ? Math.floor(bmdLeft.BMD * 100) / 100 + " g/cm²"
+                : "正在计算中",
             isDisabled: bmdLeft && bmdLeft?.BMD ? false : true,
           },
         ]
@@ -192,7 +194,7 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
             Zvalue: bmdRight?.Zvalue || 0,
             desc:
               bmdRight && bmdRight?.BMD
-                ? bmdRight?.BMD + " g/cm²"
+                ? Math.floor(bmdRight?.BMD * 100) / 100 + " g/cm²"
                 : "正在计算中",
             isDisabled: bmdRight && bmdRight?.BMD ? false : true,
           },
@@ -342,7 +344,7 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
           </div>
         </div>
         <div className={style.item}>
-          <div className={style.title}>3. 治疗史</div>
+          <div className={style.title}>2. 治疗史</div>
           <div className={style.group}>
             <CheckboxGroup
               className={style.checkBox}
@@ -378,7 +380,7 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
           </div>
         </div>
         <div className={style.item}>
-          <div className={style.title}>3. 参考人群</div>
+          <div className={style.title}>4. 参考人群</div>
           <Select
             className={style.nationality}
             defaultValue={"Yellow"}
@@ -407,13 +409,15 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>髋关节</div>
             <div className={style.desc}>
-              {fractureResult.hipFracture.toFixed(1)}%
+              {Math.floor(fractureResult.hipFracture * 100) / 100 || "0.0"}%
             </div>
           </div>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>原发性骨质疏松骨折</div>
             <div className={style.desc}>
-              {fractureResult.majorOsteoporotic.toFixed(1)}%
+              {Math.floor(fractureResult.majorOsteoporotic * 100) / 100 ||
+                "0.0"}
+              %
             </div>
           </div>
         </div>

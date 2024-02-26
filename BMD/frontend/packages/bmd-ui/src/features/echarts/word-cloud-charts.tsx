@@ -39,9 +39,9 @@ export const WordCloudCharts: FC<{}> = () => {
             return (
               "rgb(" +
               [
-                Math.round(Math.random() * 160),
-                Math.round(Math.random() * 160),
-                Math.round(Math.random() * 160),
+                Math.floor(Math.random() * 160),
+                Math.floor(Math.random() * 160),
+                Math.floor(Math.random() * 160),
               ].join(",") +
               ")"
             )

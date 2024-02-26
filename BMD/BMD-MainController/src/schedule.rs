@@ -1,7 +1,8 @@
 use crate::controller::bmd_control::CmdResp;
 use crate::hw_comm::bmd_frames::motor::EventYStableSpeedMoveDone;
-use crate::hw_comm::bmd_frames::{detector, motor, power, tube, HwResp, RpConnError};
-use crate::hw_comm::{DetectorEvents, MotorEvents, PowerEvents, TubeEvents};
+use crate::hw_comm::bmd_frames::pc::PcConnLostEvent;
+use crate::hw_comm::bmd_frames::{detector, motor, pc, power, tube, HwResp, RpConnError};
+use crate::hw_comm::{DetectorEvents, MotorEvents, PcConnLostEvents, PowerEvents, TubeEvents};
 use async_trait::async_trait;
 use futures_core::Stream;
 use std::fmt::Debug;
@@ -10,11 +11,12 @@ use tokio::sync::{broadcast, mpsc};
 use tokio_stream::wrappers::{BroadcastStream, ReceiverStream};
 use tokio_stream::StreamExt;
 
+pub mod hw_id;
+pub mod log_guard;
 pub mod scan;
 pub mod self_check;
 pub mod shutdown;
 pub mod status_watcher;
-pub mod log_guard;
 
 impl From<()> for CmdResp {
     fn from(_value: ()) -> Self {
@@ -274,6 +276,15 @@ impl PowerEvents for broadcast::Sender<HwResp> {
         &self,
     ) -> Pin<Box<dyn Stream<Item = power::EventLaserState> + Send + 'static>> {
         let rx = map_event::<power::EventLaserState>(self);
+        Box::pin(ReceiverStream::new(rx))
+    }
+}
+
+impl PcConnLostEvents for broadcast::Sender<HwResp> {
+    fn pc_conn_lost_events(
+        &self,
+    ) -> Pin<Box<dyn Stream<Item = pc::PcConnLostEvent> + Send + 'static>> {
+        let rx = map_event::<PcConnLostEvent>(self);
         Box::pin(ReceiverStream::new(rx))
     }
 }

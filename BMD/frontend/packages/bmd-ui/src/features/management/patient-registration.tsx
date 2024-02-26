@@ -8,9 +8,12 @@ import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-at
 import { HubConnection, HubConnectionBuilder } from "@microsoft/signalr"
 import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
 import {
-  PatientHisItem,
+  HisPatientInfo,
+  HisPatientInfoSchema,
+  HisPatientQueryOk,
   PatientStudyItem,
   RiskFactorItem,
+  RiskFactor,
 } from "@schema/patient/patient-item-schema"
 import style from "@styles/features/management/patient-registration.module.scss"
 import {
@@ -35,8 +38,27 @@ import { FC, useEffect, useState } from "react"
 import { match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
+import { useServerEventsR } from "../../signalr/server-events-hook.ts"
+import { HipJointAxisLength } from "@schema/analysis/analysis-result-schema.ts"
+import { CheckActivation } from "@features/activation/check-activation.ts"
+import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
 
 const CheckboxGroup = Checkbox.Group
+const defaultRiskFactor: RiskFactor = {
+  id: uuidv4(),
+  reportDate: null,
+  lumbarSpineFracture: false,
+  hipJointFracture: false,
+  forearmFracture: false,
+  excessiveSmoking: false,
+  chronicAlcoholism: false,
+  frequentCarbonatedDrinks: false,
+  oftenStayUpLate: false,
+  menopausalWomen: false,
+  exerciseRegularly: false,
+  longTermCoffeeIntake: false,
+  useHormoneDrugs: false,
+}
 const defaultPatientItem: PatientStudyItem = {
   id: uuidv4(),
   externalId: "",
@@ -51,21 +73,7 @@ const defaultPatientItem: PatientStudyItem = {
   currentHeight: 0,
   contactPhoneNumber: "",
   updateTime: null,
-  riskFactor: {
-    id: uuidv4(),
-    reportDate: null,
-    lumbarSpineFracture: false,
-    hipJointFracture: false,
-    forearmFracture: false,
-    excessiveSmoking: false,
-    chronicAlcoholism: false,
-    frequentCarbonatedDrinks: false,
-    oftenStayUpLate: false,
-    menopausalWomen: false,
-    exerciseRegularly: false,
-    longTermCoffeeIntake: false,
-    useHormoneDrugs: false,
-  },
+  riskFactor: defaultRiskFactor,
   studies: null,
 }
 export const PatientRegistration: FC<{ position?: "inspect" }> = ({
@@ -75,42 +83,51 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
   const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([])
   const [indeterminate, setIndeterminate] = useState(false) //半选
   const [checkAll, setCheckAll] = useState(false)
-  const [formData, setFormData] = useState<PatientStudyItem>(defaultPatientItem)
+  const [formData, setFormData] = useState<PatientStudyItem>(
+    Object.assign({}, defaultPatientItem),
+  )
   const refresh = useSetAtom(RefreshImageManagementPageAtom)
   const activationStatus = useAtomValue(ActivationStatusAtom)
   const [location, setLocation] = useLocation()
   const isAdmin = useAtomValue(IsAdminAtom)
-  const [connection, setConnection] = useState<null | HubConnection>(null)
+  // const [connection, setConnection] = useState<null | HubConnection>(null)
   const [hasHis, setHasHis] = useState(false)
 
-  useEffect(() => {
-    const connect = new HubConnectionBuilder().withUrl("/events").build()
-    setConnection(connect)
-    connect.on("patient.his", async (data: PatientHisItem) => {
-      setData(data)
-    })
-  }, [])
+  const hisPatientInfo$ = useServerEventsR("patient.his", HisPatientInfoSchema)
+
+  const activateStatusHandler = useActivationWithDefaultFail()
 
   useEffect(() => {
-    if (!connection) return
-    if (!open) return
-    if (open) {
-      // ? run mult times
-      connection
-        .start()
-        .then(() => {
-          console.log("Connected to SignalR hub")
-        })
-        .catch((error) => {
-          console.log("Error connecting to SignalR hub:", error)
-        })
-    } else {
-      connection.stop()
-    }
+    const s = hisPatientInfo$.subscribe({
+      next(v) {
+        match(v)
+          .with({ Kind: "Error" }, (vv) => {
+            message.error({
+              key: "his-query",
+              content: "病人信息获取失败：" + (vv.Error.ErrorCode ?? " "),
+            }),
+              setData(null)
+          })
+          .with({ Kind: "Finding" }, (vv) => {
+            message.loading({ key: "his-query", content: "病人信息获取中" })
+          })
+          .with({ Kind: "Successful" }, (vv) => {
+            message.success({ key: "his-query", content: "病人信息获取成功" })
+            setData(vv)
+          })
+          .exhaustive()
+      },
+    })
     return () => {
-      connection.stop()
+      s.unsubscribe()
     }
-  }, [open, connection])
+  }, [hisPatientInfo$])
+
+  useEffect(() => {
+    return () => {
+      message.destroy("his-query")
+    }
+  }, [])
 
   const onChange = (list: CheckboxValueType[]) => {
     setCheckedList(list)
@@ -180,32 +197,24 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
   }
 
   const handleCancel = (e: React.MouseEvent<HTMLElement>) => {
-    setOpen(false)
     setHasHis(false)
-    defaultPatientItem.id = uuidv4()
-    defaultPatientItem.externalId = ""
-    defaultPatientItem.riskFactor = {
-      id: uuidv4(),
-      reportDate: null,
-      lumbarSpineFracture: false,
-      hipJointFracture: false,
-      forearmFracture: false,
-      excessiveSmoking: false,
-      chronicAlcoholism: false,
-      frequentCarbonatedDrinks: false,
-      oftenStayUpLate: false,
-      menopausalWomen: false,
-      exerciseRegularly: false,
-      longTermCoffeeIntake: false,
-      useHormoneDrugs: false,
-    }
     setCheckAll(false)
     setIndeterminate(false)
     setCheckedList([])
-    setFormData(Object.assign({}, defaultPatientItem))
+    defaultPatientItem.id = uuidv4()
+    setFormData(
+      Object.assign(
+        {},
+        {
+          ...defaultPatientItem,
+          riskFactor: Object.assign({}, defaultRiskFactor),
+        },
+      ),
+    )
+    setOpen(false)
   }
 
-  const disabledDate: RangePickerProps["disabledDate"] = (current) => {
+  const disabledDate: RangePickerProps["disabledDate"] = (current: any) => {
     // Can not select days before today and today
     return current && current > dayjs().endOf("day")
   }
@@ -219,68 +228,106 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     }
     search()
       .then((data) => {
-        setData(data)
+        if (data) {
+          setData(data)
+        }
       })
       .catch((err) => {
         console.log(err)
       })
   }
-  const setData = (data: PatientHisItem) => {
-    if (data.id) setHasHis(true)
-    if (data.id) formData.id = data.id
-    if (data.externalId) formData.externalId = data.externalId
-    if (data.name) formData.name = data.name
-    if (data.birthday) formData.birthday = data.birthday
-    if (data.currentSex) formData.currentSex = data.currentSex || "Male"
-    if (data.currentHeight) formData.currentHeight = data.currentHeight
-    if (data.currentWeight) formData.currentWeight = data.currentWeight
-    if (data.inspectTime) formData.inspectTime = data.inspectTime
-    if (data.race) formData.race = data.race || "Yellow"
-    if (data.contactPhoneNumber)
-      formData.contactPhoneNumber = data.contactPhoneNumber
-    if (data.address) formData.address = data.address
-    if (data.riskFactor) formData.riskFactor = data.riskFactor
-    setFormData({ ...formData })
-    match(data.riskFactor?.lumbarSpineFracture)
-      .with(true, () => {
-        setIndeterminate(true)
-      })
-      .otherwise(() => {})
-    match(data.riskFactor?.hipJointFracture)
-      .with(true, () => {
-        setIndeterminate(true)
-      })
-      .otherwise(() => {})
-    match(data.riskFactor?.forearmFracture)
-      .with(true, () => {
-        setIndeterminate(true)
-      })
-      .otherwise(() => {})
-    match([
-      data.riskFactor?.lumbarSpineFracture,
-      data.riskFactor?.hipJointFracture,
-      data.riskFactor?.forearmFracture,
-    ])
-      .with([true, true, true], () => {
-        checkedList.push("lumbarSpineFracture")
-        checkedList.push("hipJointFracture")
-        checkedList.push("forearmFracture")
-        setCheckedList([...checkedList])
-        setCheckAll(true)
-        setIndeterminate(false)
-      })
-      .with([false, false, false], () => {
-        setIndeterminate(false)
-      })
-      .otherwise(() => {
-        setCheckAll(false)
-      })
+  const setData = (data: HisPatientQueryOk | null) => {
+    if (data) {
+      if (data.Id) setHasHis(true)
+      if (data.Id) formData.id = data.Id
+      if (data.ExternalId) formData.externalId = data.ExternalId
+      if (data.Name) formData.name = data.Name
+      if (data.Birthday) formData.birthday = DateTime.fromJSDate(data.Birthday)
+      if (data.CurrentSex) formData.currentSex = data.CurrentSex || "Male"
+      if (data.CurrentHeight) formData.currentHeight = data.CurrentHeight
+      if (data.CurrentWeight) formData.currentWeight = data.CurrentWeight
+      if (data.InspectTime) formData.inspectTime = data.InspectTime
+      if (data.Race) formData.race = data.Race || "Yellow"
+      if (data.ContactPhoneNumber)
+        formData.contactPhoneNumber = data.ContactPhoneNumber
+      if (data.Address) formData.address = data.Address
+      if (data.RiskFactor) {
+        formData.riskFactor = {
+          id: data.RiskFactor.Id || "",
+          reportDate: data.RiskFactor.ReportDate,
+          lumbarSpineFracture: data.RiskFactor.LumbarSpineFracture || false,
+          hipJointFracture: data.RiskFactor.HipJointFracture || false,
+          forearmFracture: data.RiskFactor.ForearmFracture || false,
+          excessiveSmoking: data.RiskFactor.ExcessiveSmoking || false,
+          chronicAlcoholism: data.RiskFactor.ChronicAlcoholism || false,
+          frequentCarbonatedDrinks:
+            data.RiskFactor.FrequentCarbonatedDrinks || false,
+          oftenStayUpLate: data.RiskFactor.OftenStayUpLate || false,
+          menopausalWomen: data.RiskFactor.MenopausalWomen || false,
+          exerciseRegularly: data.RiskFactor.ExerciseRegularly || false,
+          longTermCoffeeIntake: data.RiskFactor.LongTermCoffeeIntake || false,
+          useHormoneDrugs: data.RiskFactor.UseHormoneDrugs || false,
+        }
+      } else {
+        formData.riskFactor = Object.assign({}, defaultRiskFactor)
+      }
+      setFormData({ ...formData })
+      match(data.RiskFactor?.LumbarSpineFracture)
+        .with(true, () => {
+          setIndeterminate(true)
+        })
+        .otherwise(() => {})
+      match(data.RiskFactor?.HipJointFracture)
+        .with(true, () => {
+          setIndeterminate(true)
+        })
+        .otherwise(() => {})
+      match(data.RiskFactor?.ForearmFracture)
+        .with(true, () => {
+          setIndeterminate(true)
+        })
+        .otherwise(() => {})
+      match([
+        data.RiskFactor?.LumbarSpineFracture,
+        data.RiskFactor?.HipJointFracture,
+        data.RiskFactor?.ForearmFracture,
+      ])
+        .with([true, true, true], () => {
+          checkedList.push("lumbarSpineFracture")
+          checkedList.push("hipJointFracture")
+          checkedList.push("forearmFracture")
+          setCheckedList([...checkedList])
+          setCheckAll(true)
+          setIndeterminate(false)
+        })
+        .with([false, false, false], () => {
+          setIndeterminate(false)
+        })
+        .otherwise(() => {
+          setCheckAll(false)
+        })
+    } else {
+      setCheckAll(false)
+      setIndeterminate(false)
+      setCheckedList([])
+      setFormData(
+        Object.assign(
+          {
+            ...defaultPatientItem,
+            riskFactor: Object.assign({}, defaultRiskFactor),
+          },
+          { externalId: formData.externalId },
+        ),
+      )
+    }
   }
+
   useEffect(() => {
     return () => {
       message.destroy()
     }
   }, [])
+
   return (
     <div className={style.main}>
       <Button
@@ -288,23 +335,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         type="primary"
         size="large"
         onClick={() => {
-          if (activationStatus.state !== "Activated")
-            return Modal.confirm({
-              title:
-                "骨密度仪" +
-                (ActivationStateEnumMap[activationStatus.state] || "未激活"),
-              content: isAdmin ? "是否去激活软件？" : "请联系售后工程师",
-              centered: true,
-              okText: "确认",
-              cancelText: "取消",
-              onCancel: () => {},
-              onOk: () => {
-                if (isAdmin) {
-                  setLocation("/maintenance/software")
-                }
-              },
-            })
-          setOpen(true)
+          activateStatusHandler((v) => setOpen(true)).catch(console.error)
         }}
       >
         <UserAddOutlined className={style.icon} />
@@ -339,8 +370,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                   className={"input"}
                   value={formData?.externalId || ""}
                   onChange={(e) => {
-                    formData.externalId = e.target.value
-                    setFormData({ ...formData })
+                    setFormData({ ...formData, externalId: e.target.value })
                   }}
                 />
               </div>
@@ -402,6 +432,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                     formData.currentHeight > 300 ? "validation-error" : "",
                     "input",
                   )}
+                  precision={2}
                   min={0}
                   placeholder="请输入身高 （300cm以下）"
                   value={formData.currentHeight || null}
@@ -425,6 +456,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                     formData.currentWeight > 500 ? "validation-error" : "",
                     "input",
                   )}
+                  precision={2}
                   min={0}
                   value={formData.currentWeight || null}
                   placeholder="请输入体重 （500kg以下）"
@@ -520,8 +552,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                         setFormData({ ...formData })
                       }}
                     >
-                      {" "}
-                      {v.label}{" "}
+                      {v.label}
                     </Checkbox>
                   </div>
                 )
