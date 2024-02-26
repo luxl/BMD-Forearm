@@ -40,9 +40,10 @@ public interface IFingerprint
     public IFingerprintResult FingerprintResult { get; }
     public Task<IFingerprintResult> CalculateFingerprint();
 
-    public static string PcInfo(string productId)
+    private static string? pcInfoCache;
+    private static void InitPcInfo(string productId)
     {
-        return "CPU >> " + CpuId() +
+        pcInfoCache = "CPU >> " + CpuId() +
                "\nBIOS >> " + BiosId() +
                "\nBASE >> " + BaseId() +
                //+"\nDISK >> "+ diskId() +
@@ -50,6 +51,15 @@ public interface IFingerprint
                //"\nMAC >> " + macId() +
                //generate a unique id
                "\nPRODUCT >> " + productId;
+    }
+
+    public static string PcInfo(string productId)
+    {
+        if(pcInfoCache == null)
+        {
+            InitPcInfo(productId);
+        }
+        return pcInfoCache ?? throw new Exception("pcInfoCache not inited");
     }
 
 /*    private static string Identifier(string wmiClass, string wmiProperty, string wmiMustBeTrue)
