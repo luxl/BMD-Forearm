@@ -24,7 +24,7 @@ export const Software: FC<{}> = () => {
   const [activationNumber, setActivationNumber] = useState("")
 
   const getActivationStatus = async () => {
-    return maintenanceApiClient.getSettingOther()
+    return maintenanceApiClient.getActivationStatus()
   }
 
   useEffect(() => {
