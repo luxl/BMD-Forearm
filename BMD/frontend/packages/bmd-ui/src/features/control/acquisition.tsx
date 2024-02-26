@@ -323,7 +323,7 @@ const MeasurementBtns = ({
                   // <1%     选择(重新质控，完成质控)
                 }}
               >
-                取消
+                否
               </Button>
             ) : (
               ""
