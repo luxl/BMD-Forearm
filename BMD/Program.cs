@@ -52,6 +52,13 @@ var appPath = Path.GetDirectoryName(entry.Location) ?? throw new Exception("appP
 
 Log.Logger =
     new LoggerConfiguration()
+/*        .Filter
+        .ByExcluding(lc => {
+            if (!lc.Properties.ContainsKey("Path"))
+                return false;
+            var check = !lc.Properties["Path"].ToString().StartsWith("/api")
+            return check;
+        })*/
         .WriteTo.Logger(lc =>
             lc
                 .Filter
@@ -296,7 +303,6 @@ builder.Services.AddScoped<LocalStorage.LocalStorage>(p => new LocalStorage.Loca
     )));
 
 var app = builder.Build();
-app.UseSerilogRequestLogging();
 
 app.UseResponseCompression();
 
@@ -334,6 +340,7 @@ app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
     {
         appBuilder.UseAuthentication();
         appBuilder.UseAuthorization();
+        appBuilder.UseSerilogRequestLogging();
     }
 );
 
