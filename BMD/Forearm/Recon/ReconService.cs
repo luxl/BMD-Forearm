@@ -6,7 +6,6 @@ using LinqToDB;
 using Storage;
 using System.Reactive;
 using System.Reactive.Linq;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace BMD.Forearm.Recon
@@ -15,7 +14,7 @@ namespace BMD.Forearm.Recon
     {
         private readonly IServiceScopeFactory serviceScopeFactory;
         private readonly ILogger<ReconService> logger;
-     //   private readonly ScanService scanService;
+        //   private readonly ScanService scanService;
         public ReconService(IServiceScopeFactory serviceScopeFactory, ILogger<ReconService> logger, ScanService scanService, IPushImage notificator)
         {
             this.serviceScopeFactory = serviceScopeFactory;
@@ -29,7 +28,7 @@ namespace BMD.Forearm.Recon
         => rawDataOb
             .SelectMany(r => ReconObservable(r.ScanId, r.ReconId, r.Result))
             .SelectMany(r => Observable.FromAsync(notificator.PushImage(r).WaitAsync))
-            .Catch<Unit,Exception>(e => Observable.Return(Unit.Default).Do(_ => logger.LogError($"SubscribeReconOb Error : {e.Message}")))
+            .Catch<Unit, Exception>(e => Observable.Return(Unit.Default).Do(_ => logger.LogError($"SubscribeReconOb Error : {e.Message}")))
             .Subscribe();
 
 
@@ -135,7 +134,8 @@ namespace BMD.Forearm.Recon
 
         private static ReconImage ToReconImage(Scan.Image img)
         {
-            var tofloat = (byte[] arr) => {
+            var tofloat = (byte[] arr) =>
+            {
                 var sarr = arr.Select(v => (float)v).ToArray();
                 return sarr;
             };
@@ -167,7 +167,7 @@ namespace BMD.Forearm.Recon
                         M21 = img.Affine.M21,
                         // !
                         M22 = img.Affine.M33,
-                       
+
                         M23 = img.Affine.M23,
                         M24 = img.Affine.M24,
                         M31 = img.Affine.M31,
