@@ -9,7 +9,7 @@ import { PatientRecords } from "@features/management/patient-records"
 import { PatientTable } from "@features/management/patient-table"
 import { O } from "@mobily/ts-belt"
 import style from "@styles/pages/management/patient-list.module.scss"
-import { Button } from "antd"
+import { Button, message } from "antd"
 import csn from "classnames"
 import { useAtom, useSetAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
@@ -31,6 +31,9 @@ export const PatientList: FC<{}> = () => {
         setFunctionSettings(data)
       })
       .catch(console.log)
+    return () => {
+      message.destroy()
+    }
   }, [])
 
   const getOperators = () => {
