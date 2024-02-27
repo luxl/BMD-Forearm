@@ -241,7 +241,7 @@ const ScanScanningGroup: FC = () => {
     <>
       <Button
         className={csn(style.btn, style.default)}
-        type="default"
+        type="primary"
         size="large"
         icon={<PlayCircleOutlined />}
         onClick={async () => {
