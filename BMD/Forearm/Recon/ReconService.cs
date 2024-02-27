@@ -6,7 +6,6 @@ using LinqToDB;
 using Storage;
 using System.Reactive;
 using System.Reactive.Linq;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace BMD.Forearm.Recon
@@ -15,22 +14,27 @@ namespace BMD.Forearm.Recon
     {
         private readonly IServiceScopeFactory serviceScopeFactory;
         private readonly ILogger<ReconService> logger;
-     //   private readonly ScanService scanService;
-        public ReconService(IServiceScopeFactory serviceScopeFactory, ILogger<ReconService> logger, ScanService scanService, IPushImage notificator)
+        //   private readonly ScanService scanService;
+        public ReconService(IServiceScopeFactory serviceScopeFactory, ILogger<ReconService> logger, ScanService scanService, IPushImage notificator, EventNotificator eventNotificator)
         {
             this.serviceScopeFactory = serviceScopeFactory;
             this.logger = logger;
             //this.scanService = scanService;
-
-            SubscribeReconOb(scanService.ScanDataOb, notificator);
+            SubscribeReconOb(scanService.ScanDataOb, notificator, eventNotificator);
         }
 
-        private void SubscribeReconOb(IObservable<(Guid ScanId, Guid ReconId, DetectorReturn Result)> rawDataOb, IPushImage notificator)
+        private void SubscribeReconOb(IObservable<(Guid ScanId, Guid ReconId, DetectorReturn Result)> rawDataOb, IPushImage notificator, EventNotificator eventNotificator)
         => rawDataOb
-            .SelectMany(r => ReconObservable(r.ScanId, r.ReconId, r.Result))
-            .SelectMany(r => Observable.FromAsync(notificator.PushImage(r).WaitAsync))
-            .Catch<Unit,Exception>(e => Observable.Return(Unit.Default).Do(_ => logger.LogError($"SubscribeReconOb Error : {e.Message}")))
-            .Subscribe();
+            .Do(v => logger.LogInformation("do rawDataOb"))
+            .SelectMany(r => 
+                ReconObservable(r.ScanId, r.ReconId, r.Result)
+                .SelectMany(r => Observable.FromAsync(notificator.PushImage(r).WaitAsync))
+                .Catch<Unit, Exception>(e =>
+                    Observable.FromAsync(c => eventNotificator.Notify(new ReconFailed()))
+                        .Do(_ => logger.LogError($"SubscribeReconOb Error : {e.Message}"))
+                )
+            )
+            .Subscribe(Observer.Create<Unit>(v => logger.LogInformation("next"), e => logger.LogError($"error: {e}"), () => logger.LogError("complete")));
 
 
         private static async Task UploadBmdImage(ReconImage image, LocalStorage.LocalStorage storage)
@@ -135,7 +139,8 @@ namespace BMD.Forearm.Recon
 
         private static ReconImage ToReconImage(Scan.Image img)
         {
-            var tofloat = (byte[] arr) => {
+            var tofloat = (byte[] arr) =>
+            {
                 var sarr = arr.Select(v => (float)v).ToArray();
                 return sarr;
             };
@@ -167,7 +172,7 @@ namespace BMD.Forearm.Recon
                         M21 = img.Affine.M21,
                         // !
                         M22 = img.Affine.M33,
-                       
+
                         M23 = img.Affine.M23,
                         M24 = img.Affine.M24,
                         M31 = img.Affine.M31,
