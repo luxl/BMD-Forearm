@@ -72,7 +72,11 @@ export const Acquisition: FC<{}> = ({}) => {
       <div className="flex">
         <div className={style.imageBox}>
           <div className={style.image}>
-            {acquisitionStatus === "monitor" ? <Monitor /> : <Image />}
+            {acquisitionStatus === "monitor" ? (
+              <Monitor />
+            ) : (
+              <Image setQaId={setQaId} />
+            )}
           </div>
           <div className={csn(style.descList, "flex a-center")}>
             <div className={style.desc}>当前点：X-273, Y-548</div>
@@ -118,7 +122,7 @@ const AcquisitionBtns = ({
     AcquisitionStatusAtom,
   )
   const [controlStatus, setControlStatus] = useAtom(QaStatusAtom)
-  const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
+  const [loadingMonitor, setMonitorLoading] = useAtom(IsLoadingMonitorAtom)
   const [isMachineConnect] = useAtom(IsMachineConnectAtom)
 
   useEffect(() => {
@@ -130,7 +134,7 @@ const AcquisitionBtns = ({
   // 监控摆位
   const onMonitor = () => {
     setAcquisitionStatus("monitor")
-    setLoading(true)
+    setMonitorLoading(true)
     if (!isMachineConnect) {
       Modal.error({
         centered: true,
@@ -162,6 +166,7 @@ const AcquisitionBtns = ({
     start()
       .then(() => {
         setAcquisitionStatus("gather")
+        setMonitorLoading(false)
       })
       .catch((err) => console.log(err))
   }
@@ -210,7 +215,7 @@ const AcquisitionBtns = ({
         onClick={() => onMonitor()}
       >
         <MonitorIcon />
-        监控摆位
+        测试
       </Button>
       <Button
         className={csn(
@@ -219,23 +224,12 @@ const AcquisitionBtns = ({
         )}
         type={"primary"}
         disabled={match([acquisitionStatus, isMachineConnect])
-          .with(P.union(["monitor", true], ["recapture", true]), () => false)
+          .with(P.union(["monitor", true]), () => false)
           .otherwise(() => true)}
         onClick={() => onStart()}
       >
         <StartIcon />
-        {acquisitionStatus === "recapture" ? "重新采集" : "开始采集"}
-      </Button>
-      <Button
-        className={csn(
-          style.btn,
-          acquisitionStatus === "stopping" ? "" : "hidden",
-        )}
-        type={"primary"}
-        onClick={reStart}
-      >
-        <StartIcon />
-        重新采集
+        采集
       </Button>
       <Button
         className={csn(style.btn)}
@@ -246,7 +240,7 @@ const AcquisitionBtns = ({
         onClick={onStop}
       >
         <StopIcon />
-        停止采集
+        停止
       </Button>
       <Button
         className={csn(style.btn)}
@@ -257,7 +251,7 @@ const AcquisitionBtns = ({
         onClick={onFinished}
       >
         <GatherFinishedIcon />
-        采集完成
+        完成
       </Button>
     </div>
   )
@@ -280,7 +274,7 @@ const MeasurementBtns = ({
   )
 
   useEffect(() => {
-    if (controlStatus === "measure") {
+    if (controlStatus === "measure" && acquisitionStatus === "finished") {
       setOpen(true)
     }
   }, [controlStatus, deviationPerCent])

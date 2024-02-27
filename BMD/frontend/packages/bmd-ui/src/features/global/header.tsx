@@ -155,14 +155,17 @@ export const Header: FC<{}> = () => {
             match([location, QaStatus])
               .with(
                 [P.string.includes("/inspect/patient/"), P._],
-                [P.string.includes("/control"), "gather"],
+                [
+                  P.string.includes("/control"),
+                  P.union("gather", "stopping", "finished"),
+                ],
                 () => {
                   match(location)
                     .with(P.string.includes("/inspect/patient/"), () => {
                       message.error("禁止跳转，请按照扫描步骤结束检查")
                     })
                     .with(P.string.includes("/control"), () => {
-                      message.error("禁止跳转，正在质控采集")
+                      message.error("禁止跳转，请按照质控流程结束质控")
                     })
                     .otherwise(() => "")
                 },

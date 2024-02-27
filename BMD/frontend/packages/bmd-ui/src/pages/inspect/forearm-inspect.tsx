@@ -25,6 +25,12 @@ import { FC, useEffect, useState } from "react"
 // import { useDeviceStatusR } from "src/signalr/device-status-hook"
 import { P, match } from "ts-pattern"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
+import { useServerEventsR } from "src/signalr/server-events-hook"
+import { z } from "zod"
+
+const ReconStateSchema = z.object({
+  Kind: z.enum(["ERROR"]),
+})
 
 export const ForearmInspect: FC<{
   protocolId: string
@@ -42,6 +48,22 @@ export const ForearmInspect: FC<{
     D.makeEmpty,
   )
   const updateProtocolByScan = useSetAtom(UpdateProtocolByScanAtom)
+  const reconState$ = useServerEventsR("recon.state", ReconStateSchema)
+
+  useEffect(() => {
+    const s = reconState$.subscribe({
+      next(v) {
+        match(v)
+          .with({ Kind: "ERROR" }, () => {
+            message.error("重建失败")
+          })
+          .otherwise(() => {})
+      },
+    })
+    return () => {
+      s.unsubscribe()
+    }
+  }, [reconState$])
 
   useEffect(() => {
     setProtocolDetails(ADR.makeLoading)

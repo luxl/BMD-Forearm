@@ -1,15 +1,23 @@
 import { TeamOutlined } from "@ant-design/icons"
-import { QaStatus, QaStatusAtom } from "@atoms/control/forearm-qa-atom"
+import {
+  AcquisitionStatusAtom,
+  QaStatus,
+  QaStatusAtom,
+} from "@atoms/control/forearm-qa-atom"
 import { Acquisition } from "@features/control/acquisition"
 import { getItem } from "@pages/system/system"
 import style from "@styles/pages/control/control.module.scss"
 import { Menu, MenuProps, message } from "antd"
 import csn from "classnames"
 import { useAtom } from "jotai"
-import { FC, useEffect, useState } from "react"
+import { FC, useEffect } from "react"
+import { P, match } from "ts-pattern"
 
 export const ForearmControl: FC<{}> = () => {
   const [selectedKeys, setSelectedKeys] = useAtom(QaStatusAtom)
+  const [acquisitionStatus, setAcquisitionStatus] = useAtom(
+    AcquisitionStatusAtom,
+  )
 
   useEffect(() => {
     return () => {
@@ -24,7 +32,11 @@ export const ForearmControl: FC<{}> = () => {
         <Menu
           className={style.menu}
           onClick={(e) => {
-            // setSelectedKeys(e.key as QaStatus)
+            match(acquisitionStatus)
+              .with(P.union("default", "recapture"), () => {
+                setSelectedKeys(e.key as QaStatus)
+              })
+              .otherwise(() => {})
           }}
           defaultOpenKeys={["allegation"]}
           selectedKeys={[selectedKeys]}
