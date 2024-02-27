@@ -23,7 +23,7 @@ export const ForearmControl: FC<{}> = () => {
         <Menu
           className={style.menu}
           onClick={(e) => {
-            setSelectedKeys(e.key as QaStatus)
+            // setSelectedKeys(e.key as QaStatus)
           }}
           defaultOpenKeys={["allegation"]}
           selectedKeys={[selectedKeys]}

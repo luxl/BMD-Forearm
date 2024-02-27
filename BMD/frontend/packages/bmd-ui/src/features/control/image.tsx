@@ -36,10 +36,8 @@ export const Image: FC<{}> = () => {
   const [image, setImage] = useState<ImageState | undefined>(undefined)
 
   useEffect(() => {
-    console.log("35", realTimeImage)
     if (realTimeImage) {
       const i = doubleEnergyImageToImageState(realTimeImage)
-      console.log("38", i)
       setImage(i.bmd)
     }
   }, [realTimeImage])
