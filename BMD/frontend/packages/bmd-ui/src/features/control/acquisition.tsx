@@ -11,6 +11,7 @@ import WarningIcon from "@assets/icons/control/warning.svg"
 import {
   AcquisitionStatusAtom,
   IsLoadingMonitorAtom,
+  QaLastResultAtom,
   QaStatusAtom,
 } from "@atoms/control/forearm-qa-atom"
 import { MeasurementResultSchema } from "@schema/control/qa-schema"
@@ -18,7 +19,7 @@ import style from "@styles/features/control/acquisition.module.scss"
 import { Button, Modal, message } from "antd"
 import { ButtonType } from "antd/es/button"
 import csn from "classnames"
-import { useAtom, useAtomValue } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
 import { useServerEventsR } from "src/signalr/server-events-hook"
 import { P, match } from "ts-pattern"
@@ -37,9 +38,23 @@ export const Acquisition: FC<{}> = ({}) => {
   const [qaId, setQaId] = useState(uuidv4())
   const [densityGPerCm, setDensityGPerCm] = useState(0)
   const [deviationPerCent, setDeviationPerCent] = useState(0)
+  const [QaLastResult, setQaLastResult] = useAtom(QaLastResultAtom)
   const qaMsg$ = useServerEventsR("forearm.qa", MeasurementResultSchema)
 
   useEffect(() => {
+    const getResult = async () => {
+      return await forearmQaApiClient.getLastResultQA()
+    }
+    getResult()
+      .then((data) => {
+        setQaLastResult(data)
+        let result = JSON.parse(data.result.result_)
+        setDensityGPerCm(result.DensityGPerCm)
+        setDeviationPerCent(result.DeviationPerCent)
+      })
+      .catch((err) => {
+        console.log(err)
+      })
     return () => {
       setAcquisitionStatus("default")
     }
@@ -102,8 +117,12 @@ export const Acquisition: FC<{}> = ({}) => {
               deviationPerCent={deviationPerCent}
             />
             <div className={csn(style.results, "flex a-center")}>
-              <div className={style.result}>体模密度：{densityGPerCm}g/cm²</div>
-              <div className={style.result}>计算误差：{deviationPerCent}%</div>
+              <div className={style.result}>
+                体模密度：{Math.floor(densityGPerCm * 100) / 100}g/cm²
+              </div>
+              <div className={style.result}>
+                计算误差：{Math.floor(deviationPerCent * 100) / 100}%
+              </div>
             </div>
           </div>
         )}

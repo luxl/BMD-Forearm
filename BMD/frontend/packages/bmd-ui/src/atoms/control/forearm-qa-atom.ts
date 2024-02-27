@@ -1,7 +1,7 @@
 import { D } from "@mobily/ts-belt"
+import { LastQaResult } from "@schema/control/forearm-qa-schema"
 import { QaType } from "@schema/control/qa-schema"
 import { atom } from "jotai"
-import { atomWithReset } from "jotai/utils"
 
 // 当前质控
 export const CurrentQaTypeAtom = atom<QaType | "">("")
@@ -18,5 +18,8 @@ export const AcquisitionStatusAtom = atom<AcquisitionStatus>("default")
 
 //监控stream
 export const MediaStreamAtom = atom<MediaStream | null>(null)
+
+// 最后一次质控结果
+export const QaLastResultAtom = atom<LastQaResult | null>(null)
 
 
