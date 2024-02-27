@@ -7,7 +7,6 @@ namespace BMD.Forearm.Controller;
 [Route("api/[controller]")]
 public class ForearmQaController(ForearmQaService forearmQa) : ControllerBase
 {
-
     [HttpGet("last")]
     public async Task<IActionResult> GetLastQa(CancellationToken cancellationToken)
     {

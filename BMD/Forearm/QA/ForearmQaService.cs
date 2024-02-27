@@ -1,5 +1,4 @@
-﻿using BMD.Controllers.Scan;
-using BMD.Forearm.Scan;
+﻿using BMD.Forearm.Scan;
 using BMD.SignalRHub;
 using DataModel;
 using DataModel.Types.Scan;
@@ -15,12 +14,12 @@ namespace BMD.Forearm.QA
         {
             await using var db = services.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
 
-            var qa = await db.QualityAssurance.QualityAssurances.OrderByDescending(q => q.StartDate).FirstAsync(cancel);
-            if (qa == null)
+            var qaResult = await db.QualityAssurance.Results.OrderByDescending(q => q.EndDate).FirstAsync(cancel);
+            if (qaResult == null)
             {
                 return null;
             }
-            var qaResult = await db.QualityAssurance.Results.FindSingleAsync(q => q.Id == qa.Id,cancel);
+            var qa = await db.QualityAssurance.QualityAssurances.FindSingleAsync(q => q.Id == qaResult.Id, cancel);
             var imgId =
                 from qs in db.QualityAssurance.QaScans
                 where qs.Id == qa.Id
@@ -49,7 +48,8 @@ namespace BMD.Forearm.QA
 
             await qa.InsertToDbAsync(db, cancel);
 
-            var scan = new ScanSchema.Scan { 
+            var scan = new ScanSchema.Scan
+            {
                 Id = Guid.NewGuid(),
                 Name = "QA",
                 ScanType = ScanType.WaterModel.ToString(),
@@ -65,7 +65,7 @@ namespace BMD.Forearm.QA
                 ScanId = scan.Id
             };
 
-            await db.InsertAsync(qaScan,token: cancel);
+            await db.InsertAsync(qaScan, token: cancel);
 
             //start scan
             await scanService.StartScan(scan.Id, Guid.NewGuid(), DetectorInit.DefaultParam(), cancel);
