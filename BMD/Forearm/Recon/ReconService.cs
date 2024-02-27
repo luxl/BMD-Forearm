@@ -15,21 +15,26 @@ namespace BMD.Forearm.Recon
         private readonly IServiceScopeFactory serviceScopeFactory;
         private readonly ILogger<ReconService> logger;
         //   private readonly ScanService scanService;
-        public ReconService(IServiceScopeFactory serviceScopeFactory, ILogger<ReconService> logger, ScanService scanService, IPushImage notificator)
+        public ReconService(IServiceScopeFactory serviceScopeFactory, ILogger<ReconService> logger, ScanService scanService, IPushImage notificator, EventNotificator eventNotificator)
         {
             this.serviceScopeFactory = serviceScopeFactory;
             this.logger = logger;
             //this.scanService = scanService;
-
-            SubscribeReconOb(scanService.ScanDataOb, notificator);
+            SubscribeReconOb(scanService.ScanDataOb, notificator, eventNotificator);
         }
 
-        private void SubscribeReconOb(IObservable<(Guid ScanId, Guid ReconId, DetectorReturn Result)> rawDataOb, IPushImage notificator)
+        private void SubscribeReconOb(IObservable<(Guid ScanId, Guid ReconId, DetectorReturn Result)> rawDataOb, IPushImage notificator, EventNotificator eventNotificator)
         => rawDataOb
-            .SelectMany(r => ReconObservable(r.ScanId, r.ReconId, r.Result))
-            .SelectMany(r => Observable.FromAsync(notificator.PushImage(r).WaitAsync))
-            .Catch<Unit, Exception>(e => Observable.Return(Unit.Default).Do(_ => logger.LogError($"SubscribeReconOb Error : {e.Message}")))
-            .Subscribe();
+            .Do(v => logger.LogInformation("do rawDataOb"))
+            .SelectMany(r => 
+                ReconObservable(r.ScanId, r.ReconId, r.Result)
+                .SelectMany(r => Observable.FromAsync(notificator.PushImage(r).WaitAsync))
+                .Catch<Unit, Exception>(e =>
+                    Observable.FromAsync(c => eventNotificator.Notify(new ReconFailed()))
+                        .Do(_ => logger.LogError($"SubscribeReconOb Error : {e.Message}"))
+                )
+            )
+            .Subscribe(Observer.Create<Unit>(v => logger.LogInformation("next"), e => logger.LogError($"error: {e}"), () => logger.LogError("complete")));
 
 
         private static async Task UploadBmdImage(ReconImage image, LocalStorage.LocalStorage storage)
