@@ -38,7 +38,7 @@ export const Acquisition: FC<{}> = ({}) => {
   const [qaId, setQaId] = useState(uuidv4())
   const [densityGPerCm, setDensityGPerCm] = useState(0)
   const [deviationPerCent, setDeviationPerCent] = useState(0)
-  const [QaLastResult, setQaLastResult] = useAtom(QaLastResultAtom)
+  const [qaLastResult, setQaLastResult] = useAtom(QaLastResultAtom)
   const qaMsg$ = useServerEventsR("forearm.qa", MeasurementResultSchema)
 
   useEffect(() => {
@@ -46,12 +46,7 @@ export const Acquisition: FC<{}> = ({}) => {
       return await forearmQaApiClient.getLastResultQA()
     }
     getResult()
-      .then((data) => {
-        setQaLastResult(data)
-        let result = JSON.parse(data.result.result_)
-        setDensityGPerCm(result.DensityGPerCm)
-        setDeviationPerCent(result.DeviationPerCent)
-      })
+      .then(setQaLastResult)
       .catch((err) => {
         console.log(err)
       })
@@ -59,6 +54,13 @@ export const Acquisition: FC<{}> = ({}) => {
       setAcquisitionStatus("default")
     }
   }, [])
+
+  useEffect(() => {
+    if (!qaLastResult) return
+    let result = JSON.parse(qaLastResult.result.result_)
+    setDensityGPerCm(result.DensityGPerCm)
+    setDeviationPerCent(result.DeviationPerCent)
+  }, [qaLastResult])
 
   useEffect(() => {
     const s = qaMsg$.subscribe({
@@ -291,6 +293,7 @@ const MeasurementBtns = ({
   const [status, setStatus] = useState<"default" | "check" | "notCheck">(
     "default",
   )
+  const [QaLastResult, setQaLastResult] = useAtom(QaLastResultAtom)
 
   useEffect(() => {
     if (controlStatus === "measure" && acquisitionStatus === "finished") {
@@ -298,17 +301,29 @@ const MeasurementBtns = ({
     }
   }, [controlStatus, deviationPerCent])
 
+  const refresh = () => {
+    const getResult = async () => {
+      return await forearmQaApiClient.getLastResultQA()
+    }
+    getResult()
+      .then(setQaLastResult)
+      .catch((err) => {
+        console.log(err)
+      })
+  }
   useEffect(() => {
     match(status)
       .with("check", () => {
         // 头都自动矫正后关闭
         setTimeout(() => {
           setOpen(false)
+          refresh()
         }, 3000)
       })
       .with("notCheck", () => {
         setTimeout(() => {
           setOpen(false)
+          refresh()
         }, 3000)
       })
       .otherwise(() => {})
