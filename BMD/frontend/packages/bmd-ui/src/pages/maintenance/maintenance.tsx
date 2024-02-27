@@ -4,7 +4,7 @@ import { Page404 } from "@features/global/404"
 import { Functions } from "@features/maintenance/functions"
 import { Software } from "@features/maintenance/software"
 import style from "@styles/pages/system/system.module.scss"
-import { Menu, MenuProps } from "antd"
+import { Menu, MenuProps, message } from "antd"
 import csn from "classnames"
 import { useSetAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
@@ -29,6 +29,7 @@ export const Maintenance: FC<{}> = () => {
       })
     return () => {
       refresh()
+      message.destroy()
     }
   }, [])
 

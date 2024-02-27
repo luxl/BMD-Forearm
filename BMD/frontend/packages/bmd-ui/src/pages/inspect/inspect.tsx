@@ -22,6 +22,13 @@ import csn from "classnames"
 import { useSetAtom } from "jotai/react"
 import { FC, useEffect, useState } from "react"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
+import { z } from "zod"
+import { useServerEventsR } from "src/signalr/server-events-hook"
+import { match } from "ts-pattern"
+
+const ReconStateSchema = z.object({
+  Kind: z.enum(["ERROR"]),
+})
 
 export const Inspect: FC<{
   protocolId: string
@@ -30,7 +37,22 @@ export const Inspect: FC<{
 }> = ({ protocolId, studyId, patientId }) => {
   const reset = useSetAtom(resetScanAtom)
   const [spinning, setSpinning] = useState(true)
+  const reconState$ = useServerEventsR("recon.state", ReconStateSchema)
 
+  useEffect(() => {
+    const s = reconState$.subscribe({
+      next(v) {
+        match(v)
+          .with({ Kind: "ERROR" }, () => {
+            message.error("重建失败")
+          })
+          .otherwise(() => {})
+      },
+    })
+    return () => {
+      s.unsubscribe()
+    }
+  }, [reconState$])
   useEffect(() => {
     return () => {
       reset()
