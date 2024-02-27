@@ -3,6 +3,7 @@ import { operatorApiClient } from "@api/operator-api"
 import { userApiClient } from "@api/user-api"
 import UserIcon from "@assets/icons/global/user.svg"
 import LogoImg from "@assets/imgs/logo.png"
+import { AcquisitionStatusAtom } from "@atoms/control/forearm-qa-atom"
 import { QaStatusAtom } from "@atoms/control/qa-atom"
 import {
   ActivationStatusAtom,
@@ -35,7 +36,7 @@ export const Header: FC<{}> = () => {
   const [menuItems, setMenuItems] = useState<MenuProps["items"]>([])
   const setActivationStatus = useSetAtom(ActivationStatusAtom)
   const setAdminStatus = useSetAtom(IsAdminAtom)
-  const QaStatus = useAtomValue(QaStatusAtom)
+  const QaStatus = useAtomValue(AcquisitionStatusAtom)
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -154,9 +155,16 @@ export const Header: FC<{}> = () => {
             match([location, QaStatus])
               .with(
                 [P.string.includes("/inspect/patient/"), P._],
-                [P.string.includes("/control"), "firing"],
+                [P.string.includes("/control"), "gather"],
                 () => {
-                  message.error("禁止跳转，请按照扫描步骤结束检查")
+                  match(location)
+                    .with(P.string.includes("/inspect/patient/"), () => {
+                      message.error("禁止跳转，请按照扫描步骤结束检查")
+                    })
+                    .with(P.string.includes("/control"), () => {
+                      message.error("禁止跳转，正在质控采集")
+                    })
+                    .otherwise(() => "")
                 },
               )
               .otherwise(() => {

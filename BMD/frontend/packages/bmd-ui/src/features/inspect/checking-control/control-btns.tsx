@@ -1,12 +1,7 @@
-import {
-  DoubleRightOutlined,
-  PauseCircleOutlined,
-  PlayCircleOutlined,
-} from "@ant-design/icons"
-import { cameraApiClient } from "@api/camera-api.ts"
-import ControlPositionIcon from "@assets/icons/inspect/control-position.svg"
+import { PlayCircleOutlined } from "@ant-design/icons"
 import { scanApiClient } from "@api/scan-api"
 import { scanFlowApiClient } from "@api/scan-flow"
+import ControlPositionIcon from "@assets/icons/inspect/control-position.svg"
 import { IsLoadingMonitorAtom } from "@atoms/control/forearm-qa-atom.ts"
 import {
   BedArmMovingStatusAtom,
@@ -19,16 +14,16 @@ import {
   SelectedScanIdAtom,
   getProtocolDetailFromResult,
 } from "@atoms/study/protocol-scan-atom"
+import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
 import { A, AR, D, O, R, pipe } from "@mobily/ts-belt"
 import {
   ServerScanStateSchema,
   ServerTableMovingStateSchema,
   TableMovingState,
 } from "@schema/protocol/scan-schema.ts"
-import { usePrevious } from "ahooks"
-import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
 import style from "@styles/features/inspect/check-control.module.scss"
 import { Button, Switch, message } from "antd"
+import { ButtonType } from "antd/es/button/buttonHelpers"
 import { AxiosError } from "axios"
 import csn from "classnames"
 import { deepEqual } from "fast-equals"
@@ -38,9 +33,6 @@ import { distinctUntilChanged } from "rxjs"
 import { P, match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
-import { ButtonType } from "antd/es/button/buttonHelpers"
-import { DateTime } from "luxon"
-import useTreeSelectStyle from "antd/es/tree-select/style/index"
 
 const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
@@ -155,11 +147,6 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
             setRequestStatus(false)
             message.error("扫描模式为空")
           }
-          // 开始扫描关闭监控
-          const close = async () => {
-            return await cameraApiClient.closeCamera(undefined)
-          }
-          close().catch((err) => console.log(err))
         }}
       >
         开始扫描
@@ -240,7 +227,7 @@ const ScanScanningGroup: FC = () => {
   return (
     <>
       <Button
-        className={csn(style.btn, style.default)}
+        className={csn(style.btn, style.primary)}
         type="primary"
         size="large"
         icon={<PlayCircleOutlined />}

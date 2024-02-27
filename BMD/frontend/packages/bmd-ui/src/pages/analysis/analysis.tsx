@@ -542,6 +542,7 @@ export const Analysis: FC<{
       .catch((err) => console.log(err.message))
     return () => {
       setProtocolDetail(null)
+      message.destroy()
     }
   }, [])
 

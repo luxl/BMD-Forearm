@@ -11,6 +11,7 @@ import { D } from "@mobily/ts-belt"
 import { ImageMask } from "@schema/analysis/analysis-roi-schema"
 import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
 import style from "@styles/pages/control/control.module.scss"
+import { message } from "antd"
 import csn from "classnames"
 import { useAtom, useSetAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
@@ -34,6 +35,7 @@ export const Control: FC<{}> = () => {
       reset()
       setCurrentType("")
       setQaStatus("init")
+      message.destroy()
     }
   }, [])
 
