@@ -10,7 +10,7 @@ import { PatientInfo } from "@features/report/info"
 import { Preview } from "@features/report/preview"
 import { A, F, O, pipe } from "@mobily/ts-belt"
 import style from "@styles/pages/report/report.module.scss"
-import { Spin } from "antd"
+import { Spin, message } from "antd"
 import csn from "classnames"
 import { useAtom, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useState } from "react"
@@ -75,6 +75,7 @@ export const Report: FC<{ studyId: string }> = ({ studyId }) => {
   useEffect(() => {
     return () => {
       setReportResult({})
+      message.destroy()
     }
   }, [])
 
