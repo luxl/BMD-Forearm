@@ -78,18 +78,9 @@
         justify-content: center;
         svg {
           margin-right: 1.6rem;
-          svg {
-            path {
-              fill: white;
-            }
-          }
-        }
-        &:not(:disabled)[type="default"] {
-          background: #e7e7e7;
-          svg {
-            path {
-              fill: rgba(0, 0, 0, 0.26);
-            }
+          path {
+            fill: rgba(255, 255, 255, 0.9);
+            fill-opacity: 1;
           }
         }
         &:disabled {
@@ -97,7 +88,8 @@
           color: rgba(0, 0, 0, 0.26);
           svg {
             path {
-              fill: rgba(0, 0, 0, 0.26);
+              fill: rgb(0, 0, 0);
+              fill-opacity: 0.26;
             }
           }
         }

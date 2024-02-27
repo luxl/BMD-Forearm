@@ -1,4 +1,7 @@
-import { AcquisitionStatusAtom } from "@atoms/control/forearm-qa-atom"
+import {
+  AcquisitionStatusAtom,
+  QaStatusAtom,
+} from "@atoms/control/forearm-qa-atom"
 import { ImageState } from "@features/image/base"
 import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { Viewer } from "@features/image/viewer"
@@ -24,6 +27,7 @@ export const Image: FC<{}> = () => {
   )
   const time = useRef<NodeJS.Timeout | null>(null)
   const [imageId, setImageId] = useState("")
+  const [controlStatus, setControlStatus] = useAtom(QaStatusAtom)
   const serverStateEvent$ = useServerEventsR(
     "server-scan-state",
     ServerScanStateSchema,
@@ -85,45 +89,50 @@ export const Image: FC<{}> = () => {
 
   return (
     <div className={style.main}>
-      <div
-        className={csn(
-          style.processBox,
-          acquisitionStatus === "gather" || acquisitionStatus === "finished"
-            ? ""
-            : "hidden",
-        )}
-      >
-        <Progress
-          className={csn(style.process)}
-          status="active"
-          percent={percent}
-          size={[492, 20]}
-        />
-        <div className={style.desc}>
-          {acquisitionStatus === "gather"
-            ? "  图像采集中，请稍后..."
-            : acquisitionStatus === "finished"
-              ? "采集完成"
-              : ""}
+      {controlStatus === "acquisition" ? (
+        <>
+          <div
+            className={csn(
+              style.processBox,
+              acquisitionStatus === "gather" || acquisitionStatus === "finished"
+                ? ""
+                : "hidden",
+            )}
+          >
+            <Progress
+              className={csn(style.process)}
+              status="active"
+              percent={percent}
+              size={[492, 20]}
+            />
+            <div className={style.desc}>
+              {acquisitionStatus === "gather"
+                ? "  图像采集中，请稍后..."
+                : acquisitionStatus === "finished"
+                  ? "采集完成"
+                  : ""}
+            </div>
+          </div>
+          <div
+            className={csn(
+              style.errMsg,
+              acquisitionStatus === "recapture" ? "" : "hidden",
+            )}
+          >
+            本次采集未完成
+          </div>
+        </>
+      ) : (
+        <div>
+          <Viewer
+            tileId={"qa"}
+            image={image}
+            tileAffine={image?.meta.affine}
+            refreshConcern={0}
+            tileEnableOptions={{}}
+          />
         </div>
-      </div>
-      <div
-        className={csn(
-          style.errMsg,
-          acquisitionStatus === "recapture" ? "" : "hidden",
-        )}
-      >
-        本次采集未完成
-      </div>
-      <div>
-        <Viewer
-          tileId={"qa"}
-          image={image}
-          tileAffine={image?.meta.affine}
-          refreshConcern={0}
-          tileEnableOptions={{}}
-        />
-      </div>
+      )}
     </div>
   )
 }

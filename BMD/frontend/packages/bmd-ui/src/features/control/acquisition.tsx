@@ -180,11 +180,7 @@ const AcquisitionBtns = ({
     <div className={style.btns}>
       <Button
         className={csn(style.btn)}
-        type={
-          match(acquisitionStatus)
-            .with(P.union("default", "recapture"), () => "primary")
-            .otherwise(() => "default") as ButtonType
-        }
+        type={"primary"}
         disabled={match(acquisitionStatus)
           .with(P.union("default", "recapture"), () => false)
           .otherwise(() => true)}
@@ -198,11 +194,7 @@ const AcquisitionBtns = ({
           style.btn,
           acquisitionStatus === "stopping" ? "hidden" : "",
         )}
-        type={
-          match(acquisitionStatus)
-            .with(P.union("monitor", "recapture"), () => "primary")
-            .otherwise(() => "default") as ButtonType
-        }
+        type={"primary"}
         disabled={match(acquisitionStatus)
           .with(P.union("monitor", "recapture"), () => false)
           .otherwise(() => true)}
@@ -224,8 +216,10 @@ const AcquisitionBtns = ({
       </Button>
       <Button
         className={csn(style.btn)}
-        type={acquisitionStatus === "gather" ? "primary" : "default"}
-        disabled={acquisitionStatus !== "gather"}
+        type={"primary"}
+        disabled={match(acquisitionStatus)
+          .with(P.union("gather"), () => false)
+          .otherwise(() => true)}
         onClick={onStop}
       >
         <StopIcon />
@@ -233,8 +227,10 @@ const AcquisitionBtns = ({
       </Button>
       <Button
         className={csn(style.btn)}
-        type={acquisitionStatus === "finished" ? "primary" : "default"}
-        disabled={acquisitionStatus !== "finished"}
+        type={"primary"}
+        disabled={match(acquisitionStatus)
+          .with(P.union("finished"), () => false)
+          .otherwise(() => true)}
         onClick={onFinished}
       >
         <GatherFinishedIcon />
