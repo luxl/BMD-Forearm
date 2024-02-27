@@ -6,10 +6,16 @@ import style from "@styles/pages/control/control.module.scss"
 import { Menu, MenuProps } from "antd"
 import csn from "classnames"
 import { useAtom } from "jotai"
-import { FC, useState } from "react"
+import { FC, useEffect, useState } from "react"
 
 export const ForearmControl: FC<{}> = () => {
   const [selectedKeys, setSelectedKeys] = useAtom(QaStatusAtom)
+
+  useEffect(() => {
+    return () => {
+      setSelectedKeys("acquisition")
+    }
+  }, [])
 
   return (
     <div className={csn(style.main, "flex a-center")}>
@@ -17,7 +23,7 @@ export const ForearmControl: FC<{}> = () => {
         <Menu
           className={style.menu}
           onClick={(e) => {
-            // setSelectedKeys(e.key as QaStatus)
+            setSelectedKeys(e.key as QaStatus)
           }}
           defaultOpenKeys={["allegation"]}
           selectedKeys={[selectedKeys]}
@@ -34,7 +40,7 @@ export const ForearmControl: FC<{}> = () => {
 
 const items: MenuProps["items"] = [
   getItem("质控", "allegation", <TeamOutlined />, [
-    getItem("图像采集", "acquisition"),
+    getItem("质控采集", "acquisition"),
     getItem("质控测量", "measure"),
   ]),
 ]

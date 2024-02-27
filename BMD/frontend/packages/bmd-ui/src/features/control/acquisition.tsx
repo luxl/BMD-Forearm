@@ -1,29 +1,31 @@
-import { cameraApiClient } from "@api/camera-api"
 import { forearmQaApiClient } from "@api/forearm-qa-api"
+import { scanFlowApiClient } from "@api/scan-flow"
+import FinishedIcon from "@assets/icons/control/finished.svg"
+import GatherFinishedIcon from "@assets/icons/control/gather-finished.svg"
+import MeasureIcon from "@assets/icons/control/measure.svg"
+import MonitorIcon from "@assets/icons/control/monitor.svg"
+import ReQaIcon from "@assets/icons/control/re-qa.svg"
+import StartIcon from "@assets/icons/control/start.svg"
+import StopIcon from "@assets/icons/control/stop.svg"
+import WarningIcon from "@assets/icons/control/warning.svg"
 import {
   AcquisitionStatusAtom,
   IsLoadingMonitorAtom,
   QaStatusAtom,
 } from "@atoms/control/forearm-qa-atom"
+import { MeasurementResultSchema } from "@schema/control/qa-schema"
 import style from "@styles/features/control/acquisition.module.scss"
 import { Button, Modal, message } from "antd"
 import { ButtonType } from "antd/es/button"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { FC, useEffect, useState } from "react"
+import { useServerEventsR } from "src/signalr/server-events-hook"
 import { P, match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
+import { useLocation } from "wouter"
 import { Image } from "./image"
 import { Monitor } from "./monitor"
-import { useServerEventsR } from "src/signalr/server-events-hook"
-import { z } from "zod"
-import { HisPatientInfoSchema } from "@schema/patient/patient-item-schema"
-import { scanApiClient } from "@api/scan-api"
-import { scanFlowApiClient } from "@api/scan-flow"
-import { MeasurementResultSchema } from "@schema/control/qa-schema"
-import FinishedIcon from "@assets/icons/control/finished.svg"
-import WarningIcon from "@assets/icons/control/warning.svg"
-import { useLocation } from "wouter"
 
 // 图像采集
 export const Acquisition: FC<{}> = ({}) => {
@@ -66,14 +68,6 @@ export const Acquisition: FC<{}> = ({}) => {
 
   return (
     <div className={csn(style.main)}>
-      <div
-        className={csn(
-          style.tips,
-          controlStatus === "measure" ? style.visibility : "",
-        )}
-      >
-        注意：图像采集前请移除前臂体外异物（首饰等）
-      </div>
       <div className="flex">
         <div className={style.imageBox}>
           <div className={style.image}>
@@ -84,47 +78,30 @@ export const Acquisition: FC<{}> = ({}) => {
             <div className={style.desc}>灰度值：00000000</div>
           </div>
         </div>
-        <div className={style.info}>
-          <div className={style.table}>
-            <div className={csn(style.item, "flex a-center")}>
-              <div className={style.label}>体模名称</div>
-              <div className={style.desc}>水模</div>
-            </div>
-            <div className={csn(style.item, "flex a-center")}>
-              <div className={style.label}>体模规格</div>
-              <div className={style.desc}>40*60*80 mm</div>
-            </div>
-            <div className={csn(style.item, "flex a-center")}>
-              <div className={style.label}>体模材料</div>
-              <div className={style.desc}>有机玻璃</div>
+        {controlStatus === "acquisition" ? (
+          <div className={style.gather}>
+            <div className={style.theme}>质控采集</div>
+            <AcquisitionBtns qaId={qaId} setQaId={setQaId} />
+            <div className={style.msgs}>
+              <div className={style.msg}>体模信息：INNO铝体模</div>
+              <div className={style.msg}>
+                注意：图像采集前请移除前臂体外异物（首饰等）
+              </div>
             </div>
           </div>
-          <div
-            className={csn(
-              style.measurement,
-              controlStatus === "measure" ? "" : "hidden",
-            )}
-          >
-            <div className={csn(style.item, "flex a-center")}>
-              <div className={style.label}>体模密度： </div>
-              <div className={style.desc}>{densityGPerCm}g/cm²</div>
-            </div>
-            <div className={csn(style.item, "flex a-center")}>
-              <div className={style.label}>计算误差：</div>
-              <div className={style.desc}>{deviationPerCent}%</div>
+        ) : (
+          <div className={style.measure}>
+            <div className={style.theme}>质控测量</div>
+            <MeasurementBtns
+              setQaId={setQaId}
+              deviationPerCent={deviationPerCent}
+            />
+            <div className={csn(style.results, "flex a-center")}>
+              <div className={style.result}>体模密度：{densityGPerCm}g/cm²</div>
+              <div className={style.result}>计算误差：{deviationPerCent}%</div>
             </div>
           </div>
-          <div className={style.btns}>
-            {controlStatus === "acquisition" ? (
-              <AcquisitionBtns qaId={qaId} setQaId={setQaId} />
-            ) : (
-              <MeasurementBtns
-                setQaId={setQaId}
-                deviationPerCent={deviationPerCent}
-              />
-            )}
-          </div>
-        </div>
+        )}
       </div>
     </div>
   )
@@ -200,7 +177,7 @@ const AcquisitionBtns = ({
   }
 
   return (
-    <>
+    <div className={style.btns}>
       <Button
         className={csn(style.btn)}
         type={
@@ -213,6 +190,7 @@ const AcquisitionBtns = ({
           .otherwise(() => true)}
         onClick={() => onMonitor()}
       >
+        <MonitorIcon />
         监控摆位
       </Button>
       <Button
@@ -230,6 +208,7 @@ const AcquisitionBtns = ({
           .otherwise(() => true)}
         onClick={() => onStart()}
       >
+        <StartIcon />
         {acquisitionStatus === "recapture" ? "重新采集" : "开始采集"}
       </Button>
       <Button
@@ -240,6 +219,7 @@ const AcquisitionBtns = ({
         type={"primary"}
         onClick={reStart}
       >
+        <StartIcon />
         重新采集
       </Button>
       <Button
@@ -248,6 +228,7 @@ const AcquisitionBtns = ({
         disabled={acquisitionStatus !== "gather"}
         onClick={onStop}
       >
+        <StopIcon />
         停止采集
       </Button>
       <Button
@@ -256,9 +237,10 @@ const AcquisitionBtns = ({
         disabled={acquisitionStatus !== "finished"}
         onClick={onFinished}
       >
+        <GatherFinishedIcon />
         采集完成
       </Button>
-    </>
+    </div>
   )
 }
 const MeasurementBtns = ({
@@ -290,36 +272,41 @@ const MeasurementBtns = ({
         // 头都自动矫正后关闭
         setTimeout(() => {
           setOpen(false)
-        }, 2000)
+        }, 3000)
       })
       .with("notCheck", () => {
         setTimeout(() => {
           setOpen(false)
-        }, 2000)
+        }, 3000)
       })
       .otherwise(() => {})
   }, [status])
 
+  const onFinished = () => {
+    // todo质控完成需要保存结果
+    setLocation("/")
+  }
+
   return (
-    <>
+    <div className={csn(style.btns, style.measureBtn)}>
       <Button
-        className={csn(style.btn)}
-        type="primary"
+        className={csn(style.btn, open ? style.default : "")}
+        type={open ? "default" : "primary"}
         onClick={() => {
           setQaId(uuidv4())
           setAcquisitionStatus("default")
           setControlStatus("acquisition")
         }}
       >
+        <ReQaIcon />
         重新质控
       </Button>
       <Button
-        className={csn(style.btn)}
-        type="primary"
-        onClick={() => {
-          setLocation("/")
-        }}
+        className={csn(style.btn, style.default)}
+        type="default"
+        onClick={() => onFinished()}
       >
+        <MeasureIcon />
         质控完成
       </Button>
       <Modal
@@ -387,8 +374,9 @@ const MeasurementBtns = ({
             <WarningIcon />
           </div>
           <div className={style.desc}>系统可能存在误差，请谨慎使用</div>
+          <div className={style.concat}>请联系英纳瑞售后服务</div>
         </div>
       </Modal>
-    </>
+    </div>
   )
 }
