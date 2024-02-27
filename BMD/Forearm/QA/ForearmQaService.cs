@@ -1,5 +1,4 @@
-﻿using BMD.Controllers.Scan;
-using BMD.Forearm.Scan;
+﻿using BMD.Forearm.Scan;
 using BMD.SignalRHub;
 using DataModel;
 using DataModel.Types.Scan;
@@ -11,6 +10,31 @@ namespace BMD.Forearm.QA
 {
     public class ForearmQaService(IServiceProvider services, ScanService scanService, EventNotificator notificator)
     {
+        public async Task<QaHistory?> GetLastQa(CancellationToken cancel)
+        {
+            await using var db = services.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+
+            var qaResult = await db.QualityAssurance.Results.OrderByDescending(q => q.EndDate).FirstAsync(cancel);
+            if (qaResult == null)
+            {
+                return null;
+            }
+            var qa = await db.QualityAssurance.QualityAssurances.FindSingleAsync(q => q.Id == qaResult.Id, cancel);
+            var imgId =
+                from qs in db.QualityAssurance.QaScans
+                where qs.Id == qa.Id
+                join s in db.Scan.ScanResults on qs.ScanId equals s.Id
+                join res in db.Scan.ResultEnergyImages on s.ResultEnergyImageId equals res.Id
+                select res.HighEnergyImageId;
+
+            return new QaHistory
+            {
+                Qa = qa,
+                Result = qaResult,
+                ImageId = await imgId.SingleAsync(cancel)
+            };
+        }
+
         public async Task<Guid> StartQACapture(Guid qaId, CancellationToken cancel)
         {
             await using var db = services.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
@@ -24,7 +48,8 @@ namespace BMD.Forearm.QA
 
             await qa.InsertToDbAsync(db, cancel);
 
-            var scan = new ScanSchema.Scan { 
+            var scan = new ScanSchema.Scan
+            {
                 Id = Guid.NewGuid(),
                 Name = "QA",
                 ScanType = ScanType.WaterModel.ToString(),
@@ -39,25 +64,11 @@ namespace BMD.Forearm.QA
                 Id = qaId,
                 ScanId = scan.Id
             };
-            await db.InsertAsync(qaScan,token: cancel);
 
-            var param = new DetectorInit
-            {
-                //SnapLowTimeMs = TimeSpan.FromMilliseconds(2250),
-                //SnapHighTimeMs = TimeSpan.FromMilliseconds(82500),
-                TubePayload = new TubePayload
-                {
-                    EnergyLowKV = 55,
-                    EnergyHighKV = 85,
-                    EnergyLowExplosureTime = TimeSpan.FromMilliseconds(3000),
-                    EnergyHighExplosureTime = TimeSpan.FromMilliseconds(3000),
-                    EnergyLowElectricCurrentMA = 0.35,
-                    EnergyHighElectricCurrentMA = 0.45
-                }
-            };
+            await db.InsertAsync(qaScan, token: cancel);
 
             //start scan
-            await scanService.StartScan(scan.Id, Guid.NewGuid(), param, cancel);
+            await scanService.StartScan(scan.Id, Guid.NewGuid(), DetectorInit.DefaultParam(), cancel);
 
             return scan.Id;
         }
@@ -85,13 +96,10 @@ namespace BMD.Forearm.QA
 
             var storage = services.CreateScope().ServiceProvider.GetRequiredService<LocalStorage.LocalStorage>();
 
-            var lowImg =
-                await storage.Storage.Image.Find.FindImageByIdAsync(imgs.LowEnergyImageId, cancel);
-
-            var hightImg =
+            var img =
                 await storage.Storage.Image.Find.FindImageByIdAsync(imgs.HighEnergyImageId, cancel);
 
-            var result = await CalcQA(lowImg, hightImg, cancel);
+            var result = await CalcQA(img, cancel);
 
             await using var trans = await db.BeginTransactionAsync(cancel);
 
@@ -128,7 +136,7 @@ namespace BMD.Forearm.QA
             }
         }
 
-        private async Task<string> CalcQA(IStorage.Image.Wrapper lowImg, IStorage.Image.Wrapper highImg, CancellationToken cancel)
+        private async Task<string> CalcQA(IStorage.Image.Wrapper img, CancellationToken cancel)
         {
             // DoSomeThing here
             var rnd = new Random();

@@ -3,14 +3,14 @@
     public static class TubeProtocolTool
     {
         public static TimeSpan ReturnIfTimeIsValid(TimeSpan checkTime, string paramName) =>
-            checkTime.Milliseconds < TimeSpan.FromMilliseconds(25600).Milliseconds && checkTime.Milliseconds >= TimeSpan.Zero.Milliseconds
+            checkTime < TimeSpan.FromMilliseconds(25600) && checkTime.Milliseconds >= TimeSpan.Zero.Milliseconds
             ? checkTime
             : throw new ArgumentException("Argumante out of tube protocol time range [0,256)", paramName);
 
         public static double ReturnIfEnergyParamValid(double energy, string paramName) =>
-            energy >= 36 && energy <= 901
+            energy >= 36 && energy <= 90
             ? energy
-            : throw new ArgumentException($"energy param value {energy} out of range [36,901]", paramName);
+            : throw new ArgumentException($"energy param value {energy} out of range [36,90]", paramName);
 
         public static double ReturnIfEnergyCurrentValid(double electricCurrrent, string paramName) =>
             electricCurrrent >= 0.21 && electricCurrrent <= 0.45
@@ -73,14 +73,14 @@
             init => energyHighExplosureTime = TubeProtocolTool.ReturnIfTimeIsValid(value, nameof(EnergyHighExplosureTime));
         }
 
-        //private readonly TimeSpan energySwitchTime;
-        public /* required */ TimeSpan EnergySwitchTime { get => TubeProtocolTool.ReturnIfTimeIsValid(TimeSpan.FromSeconds(3), nameof(EnergySwitchTime)); }
-        /*        {
-                    get => energySwitchTime;
-                    init => energySwitchTime = TubeProtocolTool.ReturnIfTimeIsValid(value, nameof(EnergySwitchTime));
-                }
-        */
-        private readonly double energyLowElectricCurrentMA;
+        private readonly TimeSpan energySwitchTime;
+        public required TimeSpan EnergySwitchTime 
+        {
+            get => energySwitchTime;
+            init => energySwitchTime = TubeProtocolTool.ReturnIfTimeIsValid(value, nameof(EnergySwitchTime));
+        }
+
+    private readonly double energyLowElectricCurrentMA;
         public required double EnergyLowElectricCurrentMA
         {
             get => energyLowElectricCurrentMA;
@@ -96,10 +96,25 @@
     }
     public record DetectorInit
     {
-        //public required TimeSpan SnapLowTimeMs { get; set; }
-        //public required TimeSpan SnapHighTimeMs { get; set; }
+        public required int FrameRate { get; set; }
         public required TubePayload TubePayload { get; set; }
+
+        public static DetectorInit DefaultParam() => new()
+        {
+            FrameRate = 20,
+            TubePayload = new ()
+            {
+                EnergyLowKV = 50,
+                EnergyHighKV = 75,
+                EnergyLowExplosureTime = TimeSpan.FromSeconds(2.6),
+                EnergySwitchTime = TimeSpan.Zero,
+                EnergyHighExplosureTime = TimeSpan.FromSeconds(2.4),
+                EnergyLowElectricCurrentMA = 0.45,
+                EnergyHighElectricCurrentMA = 0.25
+            }
+        };
     }
+
     [MessagePack.MessagePackObject(true)]
     public record ImageAffine
     {
@@ -148,11 +163,8 @@
     [MessagePack.MessagePackObject(true)]
     public record DetectorReturn
     {
-
-        //public required TimeSpan SnapLowTime { get; set; }
-        //public required TimeSpan SnapHeightTime { get; set; }
+        public required int FrameRate { get; set; }
         public required TubePayload TubePayload { get; set; }
-        public required Image LowImage { get; set; }
-        public required Image HighImage { get; set; }
+        public required Image Image { get; set; }
     }
 }

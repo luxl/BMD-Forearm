@@ -1,8 +1,4 @@
 ﻿using BMD.Forearm.QA;
-using BMD.Forearm.Scan;
-using DataModel;
-using DataModel.Types.Scan;
-using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BMD.Forearm.Controller;
@@ -11,6 +7,12 @@ namespace BMD.Forearm.Controller;
 [Route("api/[controller]")]
 public class ForearmQaController(ForearmQaService forearmQa) : ControllerBase
 {
+    [HttpGet("last")]
+    public async Task<IActionResult> GetLastQa(CancellationToken cancellationToken)
+    {
+        return Ok(await forearmQa.GetLastQa(cancellationToken));
+    }
+
     [HttpPost("{qaId:guid}/scan")]
     public async Task<IActionResult> StartQaScan(Guid qaId, CancellationToken cancellationToken)
     {

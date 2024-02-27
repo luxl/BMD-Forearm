@@ -27,6 +27,8 @@ import { distinctUntilChanged } from "rxjs"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
 import { useServerEventsR } from "src/signalr/server-events-hook"
 import { match } from "ts-pattern"
+import { z } from "zod"
+import { v4 as uuidv4 } from "uuid"
 
 const initCornerInfoQa = (): Partial<CornerInfoQa> => {
   return {
@@ -38,7 +40,11 @@ const initCornerInfoQa = (): Partial<CornerInfoQa> => {
   }
 }
 
-export const Image: FC<{}> = () => {
+const ReconStateSchema = z.object({
+  Kind: z.enum(["ERROR"]),
+})
+
+export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
   const [percent, setPercent] = useState(0)
   const [acquisitionStatus, setAcquisitionStatus] = useAtom(
     AcquisitionStatusAtom,
@@ -50,10 +56,13 @@ export const Image: FC<{}> = () => {
     "server-scan-state",
     ServerScanStateSchema,
   )
+  const reconState$ = useServerEventsR("recon.state", ReconStateSchema)
   const realTimeImage: DoubleEnergyImage | undefined = useRealtimeImage()
   const [image, setImage] = useState<ImageState | undefined>(undefined)
   const [infoState, setInfoState] =
     useState<Partial<CornerInfo>>(initCornerInfoQa())
+  const [reconState, setReconState] = useState(false)
+  const [gatherState, setGatherState] = useState(false)
 
   const infoCollection = useMemo(
     () => getInfoCollection(infoState),
@@ -77,18 +86,48 @@ export const Image: FC<{}> = () => {
         next(v) {
           match(v.State)
             .with("succeed", () => {
-              setAcquisitionStatus("finished")
               setImageId(v.ScanId)
+              setGatherState(true)
             })
             .with("failed", () => {
               message.error("采集失败，请重新采集", 4)
-              setAcquisitionStatus("recapture")
+              setGatherState(false)
             })
             .otherwise(() => {})
         },
       })
     return () => s.unsubscribe()
   }, [serverStateEvent$])
+
+  useEffect(() => {
+    const s = reconState$.subscribe({
+      next(v) {
+        match(v)
+          .with({ Kind: "ERROR" }, () => {
+            message.error("重建失败")
+            setReconState(false)
+          })
+          .otherwise(() => {
+            setReconState(true)
+          })
+      },
+    })
+    return () => {
+      s.unsubscribe()
+    }
+  }, [reconState$, setReconState])
+
+  useEffect(() => {
+    match([acquisitionStatus, reconState, gatherState])
+      .with(["gather", true, true], () => {
+        setAcquisitionStatus("finished")
+      })
+      .with(["gather", false, true], ["gather", true, false], () => {
+        setAcquisitionStatus("default")
+        setQaId(uuidv4())
+      })
+      .otherwise(() => {})
+  }, [acquisitionStatus, reconState, gatherState])
 
   useEffect(() => {
     let count = 0
