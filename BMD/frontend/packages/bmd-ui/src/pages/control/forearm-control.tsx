@@ -3,7 +3,7 @@ import { QaStatus, QaStatusAtom } from "@atoms/control/forearm-qa-atom"
 import { Acquisition } from "@features/control/acquisition"
 import { getItem } from "@pages/system/system"
 import style from "@styles/pages/control/control.module.scss"
-import { Menu, MenuProps } from "antd"
+import { Menu, MenuProps, message } from "antd"
 import csn from "classnames"
 import { useAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
@@ -14,6 +14,7 @@ export const ForearmControl: FC<{}> = () => {
   useEffect(() => {
     return () => {
       setSelectedKeys("acquisition")
+      message.destroy()
     }
   }, [])
 

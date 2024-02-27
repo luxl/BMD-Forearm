@@ -53,7 +53,7 @@ export const Image: FC<{}> = () => {
               setImageId(v.ScanId)
             })
             .with("failed", () => {
-              message.error("采集失败，请重新采集")
+              message.error("采集失败，请重新采集", 4)
               setAcquisitionStatus("recapture")
             })
             .otherwise(() => {})

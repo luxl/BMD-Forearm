@@ -26,6 +26,7 @@ import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 import { Image } from "./image"
 import { Monitor } from "./monitor"
+import { IsMachineConnectAtom } from "@atoms/user-atom"
 
 // 图像采集
 export const Acquisition: FC<{}> = ({}) => {
@@ -118,6 +119,7 @@ const AcquisitionBtns = ({
   )
   const [controlStatus, setControlStatus] = useAtom(QaStatusAtom)
   const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
+  const [isMachineConnect] = useAtom(IsMachineConnectAtom)
 
   useEffect(() => {
     if (acquisitionStatus === "recapture") {
@@ -129,6 +131,27 @@ const AcquisitionBtns = ({
   const onMonitor = () => {
     setAcquisitionStatus("monitor")
     setLoading(true)
+    if (!isMachineConnect) {
+      Modal.error({
+        centered: true,
+        title: "设备未连接",
+        content: "设备未连接，请检查设备",
+        footer: (
+          <div className="flex a-center j-end">
+            <Button
+              type="primary"
+              size="large"
+              style={{ background: "#44A755" }}
+              onClick={() => {
+                Modal.destroyAll()
+              }}
+            >
+              关闭
+            </Button>
+          </div>
+        ),
+      })
+    }
   }
 
   // 开始扫描
@@ -195,8 +218,8 @@ const AcquisitionBtns = ({
           acquisitionStatus === "stopping" ? "hidden" : "",
         )}
         type={"primary"}
-        disabled={match(acquisitionStatus)
-          .with(P.union("monitor", "recapture"), () => false)
+        disabled={match([acquisitionStatus, isMachineConnect])
+          .with(P.union(["monitor", true], ["recapture", true]), () => false)
           .otherwise(() => true)}
         onClick={() => onStart()}
       >
