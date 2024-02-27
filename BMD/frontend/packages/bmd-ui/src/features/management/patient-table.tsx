@@ -30,7 +30,7 @@ export const PatientTable: FC<{ open: boolean }> = ({ open }) => {
           <div className={csn(style.filterTimeBox, "flex a-center")}>
             <Select
               size="large"
-              bordered={false}
+              variant={"borderless"}
               style={{ width: 108 }}
               className={style.time}
               options={dateFilter}
