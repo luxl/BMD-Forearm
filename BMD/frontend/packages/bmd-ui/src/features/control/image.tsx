@@ -1,6 +1,11 @@
 import { AcquisitionStatusAtom } from "@atoms/control/forearm-qa-atom"
+import { ImageState } from "@features/image/base"
+import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { Viewer } from "@features/image/viewer"
-import { ServerScanStateSchema } from "@schema/protocol/scan-schema"
+import {
+  DoubleEnergyImage,
+  ServerScanStateSchema,
+} from "@schema/protocol/scan-schema"
 import style from "@styles/features/control/image.module.scss"
 import { Progress, message } from "antd"
 import csn from "classnames"
@@ -8,6 +13,7 @@ import { deepEqual } from "fast-equals"
 import { useAtom } from "jotai"
 import { FC, useEffect, useRef, useState } from "react"
 import { distinctUntilChanged } from "rxjs"
+import { useRealtimeImage } from "src/signalr/realtime-image-hook"
 import { useServerEventsR } from "src/signalr/server-events-hook"
 import { match } from "ts-pattern"
 
@@ -22,6 +28,16 @@ export const Image: FC<{}> = () => {
     "server-scan-state",
     ServerScanStateSchema,
   )
+  const realTimeImage: DoubleEnergyImage | undefined = useRealtimeImage()
+  const [image, setImage] = useState<ImageState | undefined>(undefined)
+
+  useEffect(() => {
+    if (realTimeImage) {
+      const i = doubleEnergyImageToImageState(realTimeImage)
+      setImage(i.bmd)
+    }
+  }, [realTimeImage])
+
   useEffect(() => {
     const s = serverStateEvent$
       .pipe(distinctUntilChanged((prev, curr) => deepEqual(prev, curr)))
@@ -98,13 +114,13 @@ export const Image: FC<{}> = () => {
         本次采集未完成
       </div>
       <div>
-        {/* <Viewer
-          tileId={scanItem.scanId}
+        <Viewer
+          tileId={"qa"}
           image={image}
-          tileAffine={tileAffine}
+          tileAffine={image?.meta.affine}
           refreshConcern={0}
           tileEnableOptions={{}}
-        /> */}
+        />
       </div>
     </div>
   )

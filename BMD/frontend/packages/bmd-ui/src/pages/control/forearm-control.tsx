@@ -6,7 +6,7 @@ import style from "@styles/pages/control/control.module.scss"
 import { Menu, MenuProps } from "antd"
 import csn from "classnames"
 import { useAtom } from "jotai"
-import { FC, useState } from "react"
+import { FC } from "react"
 
 export const ForearmControl: FC<{}> = () => {
   const [selectedKeys, setSelectedKeys] = useAtom(QaStatusAtom)
