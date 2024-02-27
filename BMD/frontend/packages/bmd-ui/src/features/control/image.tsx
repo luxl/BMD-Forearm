@@ -123,15 +123,13 @@ export const Image: FC<{}> = () => {
           </div>
         </>
       ) : (
-        <div>
-          <Viewer
-            tileId={"qa"}
-            image={image}
-            tileAffine={image?.meta.affine}
-            refreshConcern={0}
-            tileEnableOptions={{}}
-          />
-        </div>
+        <Viewer
+          tileId={"qa"}
+          image={image}
+          tileAffine={image?.meta.affine}
+          refreshConcern={0}
+          tileEnableOptions={{}}
+        />
       )}
     </div>
   )
