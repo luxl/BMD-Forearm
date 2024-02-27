@@ -37,19 +37,19 @@ namespace BMD.Forearm.Scan
             stateAndDataOb.Subscribe();
 
             ScanStateOb = 
-                stateAndDataOb.SelectMany(s => s.StateOb)
+                stateAndDataOb.SelectMany(s => s.StateOb
                     .Catch<BmdScanState,Exception>(e =>
                     {
                         logger.LogError($"scanStateOb error : {e.Message}");
                         return Observable.Empty<BmdScanState>();
-                    });
+                    }));
             ScanDataOb = 
-                stateAndDataOb.SelectMany(s => s.DataOb)
-                .Catch<(Guid ScanId, Guid ReconId, DetectorReturn Result), Exception>(e =>
+                stateAndDataOb.SelectMany(s => s.DataOb.Catch<(Guid ScanId, Guid ReconId, DetectorReturn Result), Exception>(e =>
                 {
                     logger.LogError($"ScanDataOb error : {e.Message}");
                     return Observable.Empty<(Guid ScanId, Guid ReconId, DetectorReturn Result)>();
-                })
+                }))
+
                 .Do(v => logger.LogInformation("ScanDataOb"));
 
             //scanStateOb.Subscribe(s => Debug.WriteLine($"update state : {s}"));

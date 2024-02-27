@@ -26,7 +26,7 @@ namespace BMD.Forearm.Recon
         private void SubscribeReconOb(IObservable<(Guid ScanId, Guid ReconId, DetectorReturn Result)> rawDataOb, IPushImage notificator, EventNotificator eventNotificator)
         => rawDataOb
             .Do(v => logger.LogInformation("do rawDataOb"))
-            .SelectMany(r => 
+            .SelectMany(r =>
                 ReconObservable(r.ScanId, r.ReconId, r.Result)
                 .SelectMany(r => Observable.FromAsync(notificator.PushImage(r).WaitAsync))
                 .Catch<Unit, Exception>(e =>
@@ -61,7 +61,7 @@ namespace BMD.Forearm.Recon
                 throw newE;
             }
         }
-        private static async Task UpdateDb(BmdDb db, Guid scanId, Guid doubleEnergyId, Guid lowImgId, Guid highImgId)
+        private static async Task UpdateDb(BmdDb db, Guid scanId, Guid doubleEnergyId, Guid imgId)
         {
             try
             {
@@ -69,8 +69,8 @@ namespace BMD.Forearm.Recon
                 await db.Scan.ResultEnergyImages.InsertAsync(() => new ScanSchema.ResultEnergyImage
                 {
                     Id = doubleEnergyId,
-                    HighEnergyImageId = highImgId,
-                    LowEnergyImageId = lowImgId
+                    HighEnergyImageId = imgId,
+                    LowEnergyImageId = null
                 });
 
                 await db.Scan.ScanResults.InsertOrUpdateAsync(() => new ScanSchema.ScanResult
@@ -113,7 +113,7 @@ namespace BMD.Forearm.Recon
                     Max = image.BmdImage.ImageMinMax.Max
                 });
 
-                await UploadBmdImage(image.CompositionImage, localStorage);
+/*                await UploadBmdImage(image.CompositionImage, localStorage);
                 await db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
                 {
                     Id = image.CompositionImage.ImageMeta.Image.Id,
@@ -124,11 +124,11 @@ namespace BMD.Forearm.Recon
                     Id = image.CompositionImage.ImageMeta.Image.Id,
                     Min = image.CompositionImage.ImageMinMax.Min,
                     Max = image.CompositionImage.ImageMinMax.Max
-                });
+                });*/
 
                 var doubleEnergyId = Guid.NewGuid();
                 await UpdateDb(db, image.ScanId, doubleEnergyId,
-                    image.CompositionImage.ImageMeta.Image.Id,
+                    //image.CompositionImage.ImageMeta.Image.Id,
                     image.BmdImage.ImageMeta.Image.Id);
             }
             catch (Exception e)
@@ -200,19 +200,69 @@ namespace BMD.Forearm.Recon
             };
         }
 
-        private static IObservable<BmdAndCompositionImage> DoReconObservable(Guid scanId, Guid reconId, DetectorReturn scanDoneParam)
-            => Observable.FromAsync(c =>
+        //通过实验得出需要以下几帧图像，这里是对应帧的index
+        private readonly int[] defAlgRequiredFrame = [41, 42, 43, 44, 88, 89, 90, 91];
+        //A temporary dir use to save input params
+        private readonly DirectoryInfo tmpDir = new("./forearm-recon-tmp");
+        private Task<string[]> SaveAndGetDefImagePaths(byte[][] datas) => 
+            Task.WhenAll(defAlgRequiredFrame
+                .Select(async i => {
+                    var path = Path.Combine(tmpDir.FullName, $"{i}.data");
+
+                    await File.WriteAllBytesAsync(path, datas[i]);
+
+                    return path;
+                }));
+
+        public static void Empty(System.IO.DirectoryInfo directory)
+        {
+            foreach (System.IO.FileInfo file in directory.GetFiles()) file.Delete();
+            foreach (System.IO.DirectoryInfo subDirectory in directory.GetDirectories()) subDirectory.Delete(true);
+        }
+
+        private IObservable<BmdAndCompositionImage> DoReconObservable(Guid scanId, Guid reconId, DetectorReturn scanDoneParam)
+            => Observable.FromAsync(async c =>
             {
+                await using var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+
+                // ensure tmp file is created
+                tmpDir.Create();
+                // ensure tmp file is clean
+                Empty(tmpDir);
+
+                var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync(c);
+                var reconInput = new ReconAlgParam
+                {
+                    ScanId = scanId,
+                    ScanType = scanType,
+                    Input = new ReconAlgImageParam
+                    {
+                        FrameRate = scanDoneParam.FrameRate,
+                        Meta = new ReconAlgImageMetaParam
+                        {
+                            DataType = scanDoneParam.Image.DataType,
+                            Shape = scanDoneParam.Image.Shape,
+                            PixelSize = scanDoneParam.Image.PixelSize
+                        },
+                        TubePayload = scanDoneParam.TubePayload,
+                        ImageDataPaths = await SaveAndGetDefImagePaths(scanDoneParam.Image.Data)
+                    },
+                    Result = new ReconAlgResultParam
+                    {
+                        MetaPath = Path.Combine(tmpDir.FullName, $"result.meta"),
+                        ImageBMD = new() { DataPath = Path.Combine(tmpDir.FullName, $"result-bmd.data") },
+                    }
+                };
 
                 //do something
                 var fake = new BmdAndCompositionImage
                 {
                     ScanId = scanId,
-                    BmdImage = ToReconImage(scanDoneParam.HighImage),
-                    CompositionImage = ToReconImage(scanDoneParam.LowImage),
+                    BmdImage = ToReconImage(scanDoneParam.Image),
+                    CompositionImage = null
                 };
 
-                return Task.FromResult(fake);
+                return fake;
             });
 
         private IObservable<BmdAndCompositionImage> ReconObservable(Guid scanId, Guid reconId, DetectorReturn scanDoneParam)

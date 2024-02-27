@@ -60,21 +60,6 @@ public class ForearmScanFlowController(ScanService scanService, BmdDb db) : Cont
                 };
         */
 
-        var param = new DetectorInit
-        {
-            //SnapLowTimeMs = TimeSpan.FromMilliseconds(2250),
-            //SnapHighTimeMs = TimeSpan.FromMilliseconds(82500),
-            TubePayload = new TubePayload
-            {
-                EnergyLowKV = 55,
-                EnergyHighKV = 85,
-                EnergyLowExplosureTime = TimeSpan.FromMilliseconds(3000),
-                EnergyHighExplosureTime = TimeSpan.FromMilliseconds(3000),
-                EnergyLowElectricCurrentMA = 0.35,
-                EnergyHighElectricCurrentMA = 0.45
-            }
-        };
-
         // //test purpose
         // scanReq.TubeVoltage = 70;
         // scanReq.TubeCurrent = 1;
@@ -82,7 +67,7 @@ public class ForearmScanFlowController(ScanService scanService, BmdDb db) : Cont
         // because one scan can be re-scan for any times, to identify each scan, using a uuid, and call it reconId
         // the 'reconId' can also be used as the actual recon id if necessary
         var reconId = Guid.NewGuid();
-        await scanService.StartScan(scanId, reconId, param, cancellationToken);
+        await scanService.StartScan(scanId, reconId, DetectorInit.DefaultParam(), cancellationToken);
         return Ok();
     }
 
