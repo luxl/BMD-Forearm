@@ -65,7 +65,7 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
   const [image, setImage] = useState<ImageState | undefined>(undefined)
   const [infoState, setInfoState] =
     useState<Partial<CornerInfo>>(initCornerInfoQa())
-  const [reconState, setReconState] = useState(false)
+  const [reconState, setReconState] = useState(true)
   const [gatherState, setGatherState] = useState<
     "default" | "success" | "failed"
   >("default")
