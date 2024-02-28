@@ -179,6 +179,9 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
       })
   }, [acquisitionStatus])
 
+  useEffect(() => {
+    console.log("183", controlStatus)
+  }, [controlStatus])
   return (
     <div className={style.main}>
       {controlStatus === "acquisition" ? (
