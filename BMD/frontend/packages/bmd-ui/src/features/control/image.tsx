@@ -22,7 +22,7 @@ import style from "@styles/features/control/image.module.scss"
 import { Progress, message } from "antd"
 import csn from "classnames"
 import { deepEqual } from "fast-equals"
-import { useAtom } from "jotai"
+import { useAtom, useAtomValue } from "jotai"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import { distinctUntilChanged } from "rxjs"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
@@ -42,6 +42,7 @@ const initCornerInfoQa = (): Partial<CornerInfoQa> => {
     // acquisitionTime:''
   }
 }
+import { DateTime } from "luxon"
 
 const ReconStateSchema = z.object({
   Kind: z.enum(["ERROR"]),
@@ -65,13 +66,14 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
   const [infoState, setInfoState] =
     useState<Partial<CornerInfo>>(initCornerInfoQa())
   const [reconState, setReconState] = useState(false)
-  const [gatherState, setGatherState] = useState(false)
-  const [QaLastResult, setQaLastResult] = useAtom(QaLastResultAtom)
-
+  const [gatherState, setGatherState] = useState<
+    "default" | "success" | "failed"
+  >("default")
   const infoCollection = useMemo(
     () => getInfoCollection(infoState),
     [infoState],
   )
+  const QaLastResult = useAtomValue(QaLastResultAtom)
 
   useEffect(() => {
     if (realTimeImage) {
@@ -91,7 +93,7 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
           ),
         )
       : null
-    QaLastResult?.imageId
+    // QaLastResult?.imageId
     // QaLastResult.
   }, [QaLastResult])
   useEffect(() => {
@@ -102,11 +104,12 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
           match(v.State)
             .with("succeed", () => {
               setImageId(v.ScanId)
-              setGatherState(true)
+              setGatherState("success")
+              // console.log("22222222222", DateTime.now())
             })
             .with("failed", () => {
               message.error("采集失败，请重新采集", 4)
-              setGatherState(false)
+              setGatherState("failed")
             })
             .otherwise(() => {})
         },
@@ -134,13 +137,18 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
 
   useEffect(() => {
     match([acquisitionStatus, reconState, gatherState])
-      .with(["gather", true, true], () => {
+      .with(["gather", true, "success"], () => {
         setAcquisitionStatus("finished")
       })
-      .with(["gather", false, true], ["gather", true, false], () => {
-        setAcquisitionStatus("default")
-        setQaId(uuidv4())
-      })
+      .with(
+        ["gather", true, "failed"],
+        ["gather", false, "success"],
+        ["gather", false, "failed"],
+        () => {
+          setAcquisitionStatus("default")
+          setQaId(uuidv4())
+        },
+      )
       .otherwise(() => {})
   }, [acquisitionStatus, reconState, gatherState])
 

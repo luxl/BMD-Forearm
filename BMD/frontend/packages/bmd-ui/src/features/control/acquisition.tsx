@@ -10,7 +10,7 @@ import StopIcon from "@assets/icons/control/stop.svg"
 import WarningIcon from "@assets/icons/control/warning.svg"
 import {
   AcquisitionStatusAtom,
-  IsLoadingMonitorAtom,
+  IsConnectedMonitorAtom,
   QaLastResultAtom,
   QaStatusAtom,
 } from "@atoms/control/forearm-qa-atom"
@@ -28,6 +28,7 @@ import { useLocation } from "wouter"
 import { Image } from "./image"
 import { Monitor } from "./monitor"
 import { IsMachineConnectAtom } from "@atoms/user-atom"
+import { DateTime } from "luxon"
 
 // 图像采集
 export const Acquisition: FC<{}> = ({}) => {
@@ -38,7 +39,7 @@ export const Acquisition: FC<{}> = ({}) => {
   const [qaId, setQaId] = useState(uuidv4())
   const [densityGPerCm, setDensityGPerCm] = useState(0)
   const [deviationPerCent, setDeviationPerCent] = useState(0)
-  const [QaLastResult, setQaLastResult] = useAtom(QaLastResultAtom)
+  const [qaLastResult, setQaLastResult] = useAtom(QaLastResultAtom)
   const qaMsg$ = useServerEventsR("forearm.qa", MeasurementResultSchema)
 
   useEffect(() => {
@@ -46,19 +47,22 @@ export const Acquisition: FC<{}> = ({}) => {
       return await forearmQaApiClient.getLastResultQA()
     }
     getResult()
-      .then((data) => {
-        setQaLastResult(data)
-        let result = JSON.parse(data.result.result_)
-        setDensityGPerCm(result.DensityGPerCm)
-        setDeviationPerCent(result.DeviationPerCent)
-      })
+      .then(setQaLastResult)
       .catch((err) => {
         console.log(err)
       })
     return () => {
       setAcquisitionStatus("default")
+      setQaLastResult(null)
     }
   }, [])
+
+  useEffect(() => {
+    if (!qaLastResult) return
+    let result = JSON.parse(qaLastResult.result.result_)
+    setDensityGPerCm(result.DensityGPerCm)
+    setDeviationPerCent(result.DeviationPerCent)
+  }, [qaLastResult])
 
   useEffect(() => {
     const s = qaMsg$.subscribe({
@@ -141,7 +145,9 @@ const AcquisitionBtns = ({
     AcquisitionStatusAtom,
   )
   const [controlStatus, setControlStatus] = useAtom(QaStatusAtom)
-  const [loadingMonitor, setMonitorLoading] = useAtom(IsLoadingMonitorAtom)
+  const [isConnectedMonitor, setConnectedMonitor] = useAtom(
+    IsConnectedMonitorAtom,
+  )
   const [isMachineConnect] = useAtom(IsMachineConnectAtom)
 
   useEffect(() => {
@@ -153,7 +159,7 @@ const AcquisitionBtns = ({
   // 监控摆位
   const onMonitor = () => {
     setAcquisitionStatus("monitor")
-    setMonitorLoading(true)
+    setConnectedMonitor(true)
     if (!isMachineConnect) {
       Modal.error({
         centered: true,
@@ -185,7 +191,8 @@ const AcquisitionBtns = ({
     start()
       .then(() => {
         setAcquisitionStatus("gather")
-        setMonitorLoading(false)
+        // console.log("1111", DateTime.now())
+        setConnectedMonitor(false)
       })
       .catch((err) => console.log(err))
   }
@@ -291,6 +298,7 @@ const MeasurementBtns = ({
   const [status, setStatus] = useState<"default" | "check" | "notCheck">(
     "default",
   )
+  const [QaLastResult, setQaLastResult] = useAtom(QaLastResultAtom)
 
   useEffect(() => {
     if (controlStatus === "measure" && acquisitionStatus === "finished") {
@@ -298,24 +306,35 @@ const MeasurementBtns = ({
     }
   }, [controlStatus, deviationPerCent])
 
+  const refresh = () => {
+    const getResult = async () => {
+      return await forearmQaApiClient.getLastResultQA()
+    }
+    getResult()
+      .then(setQaLastResult)
+      .catch((err) => {
+        console.log(err)
+      })
+  }
   useEffect(() => {
     match(status)
       .with("check", () => {
-        // 头都自动矫正后关闭
+        // todo 选择是否校正，是-自动矫正后关闭
         setTimeout(() => {
           setOpen(false)
+          refresh()
         }, 3000)
       })
       .with("notCheck", () => {
         setTimeout(() => {
           setOpen(false)
+          refresh()
         }, 3000)
       })
       .otherwise(() => {})
   }, [status])
 
   const onFinished = () => {
-    // todo质控完成需要保存结果
     setLocation("/")
   }
 

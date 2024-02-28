@@ -2,8 +2,11 @@
 using BMD.Recon;
 using BMD.SignalRHub;
 using DataModel;
+using FluentMigrator.Runner.Generators.Firebird;
 using LinqToDB;
+using Newtonsoft.Json;
 using Storage;
+using System;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Runtime.InteropServices;
@@ -214,10 +217,114 @@ namespace BMD.Forearm.Recon
                     return path;
                 }));
 
-        public static void Empty(System.IO.DirectoryInfo directory)
+        private static void Empty(DirectoryInfo directory)
         {
-            foreach (System.IO.FileInfo file in directory.GetFiles()) file.Delete();
-            foreach (System.IO.DirectoryInfo subDirectory in directory.GetDirectories()) subDirectory.Delete(true);
+            foreach (FileInfo file in directory.GetFiles()) file.Delete();
+            foreach (DirectoryInfo subDirectory in directory.GetDirectories()) subDirectory.Delete(true);
+        }
+
+        private void CreateOrEmptyTmpDir()
+        {
+            // ensure tmp dir is created
+            tmpDir.Create();
+            // ensure tmp dir is clean
+            Empty(tmpDir);
+        }
+
+        private async Task<ReconAlgParam> GenerateReconAlgParam(BmdDb db, Guid scanId, Guid reconId, DetectorReturn scanDoneParam, CancellationToken cancel)
+        {
+            var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync(cancel);
+            return new ReconAlgParam
+            {
+                ScanId = scanId,
+                ScanType = scanType,
+                Input = new ReconAlgImageParam
+                {
+                    FrameRate = scanDoneParam.FrameRate,
+                    Meta = new ReconAlgImageMetaParam
+                    {
+                        DataType = scanDoneParam.Image.DataType,
+                        Shape = scanDoneParam.Image.Shape,
+                        PixelSize = scanDoneParam.Image.PixelSize
+                    },
+                    TubePayload = scanDoneParam.TubePayload,
+                    ImageDataPaths = await SaveAndGetDefImagePaths(scanDoneParam.Image.Data)
+                },
+                Result = new ReconAlgResultParam
+                {
+                    MetaPath = Path.Combine(tmpDir.FullName, $"result.meta"),
+                    ImageBMD = new() { DataPath = Path.Combine(tmpDir.FullName, $"result-bmd.data") },
+                }
+            };
+        }
+
+        private ReconImage ToReconImage(Guid imgId, float[] data, ReconAlgResultImageMeta meta)
+        {
+            return new ReconImage
+            {
+                ImageData = data,
+                ImageMinMax = new()
+                {
+                    Max = meta.BoneThreshold.Vmax,
+                    Min = meta.BoneThreshold.Vmin
+                },
+                ImageMeta = new(
+                    image: new()
+                    {
+                        Id = imgId,
+                        DataType = meta.DataType
+                    },
+                    affine: new ImageSchema.ImageAffine
+                    {
+                        Id = imgId,
+                        M11 = meta.Shape.X * meta.PixelSize.X,
+                        M12 = 0,
+                        M13 = 0,
+                        M14 = 0,
+                        M21 = 0,
+                        // !
+                        M22 = meta.Shape.Z * meta.PixelSize.Z,
+
+                        M23 = 0,
+                        M24 = 0,
+                        M31 = 0,
+                        M32 = 0,
+                        // !
+                        M33 = meta.Shape.Y * meta.PixelSize.Y,
+                        M34 = 0,
+                        M41 = 0,
+                        M42 = 0,
+                        M43 = 0,
+                        M44 = 1
+                    },
+                    shape: new ImageSchema.ImageShape
+                    {
+                        Id = imgId,
+                        X = (ushort)meta.Shape.X,
+                        Y = 1,
+                        Z = (ushort)meta.Shape.Y
+                    },
+                    scale: new ImageSchema.ImageScale
+                    {
+                        Id = imgId,
+                        Scale = 1
+                    })
+            };
+        }
+
+        private static float[] ToFloatArray(byte[] array, ReconAlgResultImageMeta meta)
+        {
+            if(meta.DataType == "<f4")
+            {
+                float[] floats = new float[array.Length / 4];
+                for (int i = 0; i < floats.Length; i++)
+                    floats[i] = BitConverter.ToSingle(array, i * 4);
+                return floats;
+            }
+            else
+            {
+                throw new NotImplementedException(meta.DataType);
+            }
         }
 
         private IObservable<BmdAndCompositionImage> DoReconObservable(Guid scanId, Guid reconId, DetectorReturn scanDoneParam)
@@ -225,36 +332,28 @@ namespace BMD.Forearm.Recon
             {
                 await using var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
 
-                // ensure tmp file is created
-                tmpDir.Create();
-                // ensure tmp file is clean
-                Empty(tmpDir);
+                // ensure tmp dir is created and clean
+                CreateOrEmptyTmpDir();
+                var reconInput = await GenerateReconAlgParam(db, scanId, reconId, scanDoneParam, c);
 
-                var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync(c);
-                var reconInput = new ReconAlgParam
+                //TODO:  waiting alg processing
+
+                //
+
+/*                var img = await File.ReadAllBytesAsync(reconInput.Result.ImageBMD.DataPath, c);
+
+                var metaStr = await File.ReadAllTextAsync(reconInput.Result.MetaPath, c);
+                var meta = JsonConvert.DeserializeObject<ReconAlgResultImageMeta>(metaStr) ?? throw new Exception("Deserialize meta failed!");
+
+                float[] fImage = ToFloatArray(img, meta);
+
+                var result = new BmdAndCompositionImage
                 {
                     ScanId = scanId,
-                    ScanType = scanType,
-                    Input = new ReconAlgImageParam
-                    {
-                        FrameRate = scanDoneParam.FrameRate,
-                        Meta = new ReconAlgImageMetaParam
-                        {
-                            DataType = scanDoneParam.Image.DataType,
-                            Shape = scanDoneParam.Image.Shape,
-                            PixelSize = scanDoneParam.Image.PixelSize
-                        },
-                        TubePayload = scanDoneParam.TubePayload,
-                        ImageDataPaths = await SaveAndGetDefImagePaths(scanDoneParam.Image.Data)
-                    },
-                    Result = new ReconAlgResultParam
-                    {
-                        MetaPath = Path.Combine(tmpDir.FullName, $"result.meta"),
-                        ImageBMD = new() { DataPath = Path.Combine(tmpDir.FullName, $"result-bmd.data") },
-                    }
-                };
+                    BmdImage = ToReconImage(Guid.NewGuid(), fImage, meta),
+                    CompositionImage = null
+                };*/
 
-                //do something
                 var fake = new BmdAndCompositionImage
                 {
                     ScanId = scanId,
