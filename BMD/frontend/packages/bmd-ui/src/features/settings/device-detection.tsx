@@ -5,7 +5,7 @@ import { Modal, message } from "antd"
 import csn from "classnames"
 import { useAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
-// import { useDeviceStatusR } from "src/signalr/device-status-hook"
+import { useDeviceStatusR } from "src/signalr/device-status-hook"
 import { match } from "ts-pattern"
 import { useEventListener, useInterval } from "usehooks-ts"
 import { useLocation } from "wouter"
@@ -20,7 +20,7 @@ export const DeviceDetection: FC<{
   const [delay, setDelay] = useState<number>(1000)
   const [isPlaying, setPlaying] = useState<boolean>(true)
   const [open, setOpen] = useState(false)
-  // const status$ = useDeviceStatusR()
+  const status$ = useDeviceStatusR()
 
   const MAX_TIME = 1 * 60 * 60
 
@@ -37,23 +37,23 @@ export const DeviceDetection: FC<{
     isPlaying ? delay : null,
   )
 
-  // useEffect(() => {
-  //   const s = status$.subscribe({
-  //     next(v) {
-  //       match(v.Machine?.MachineState)
-  //         .with("emergency_stop", () => {
-  //           setOpen(true)
-  //         })
-  //         .otherwise(() => {
-  //           setOpen(false)
-  //         })
-  //     },
-  //   })
+  useEffect(() => {
+    const s = status$.subscribe({
+      next(v) {
+        match(v.Machine?.MachineState)
+          .with("emergency_stop", () => {
+            setOpen(true)
+          })
+          .otherwise(() => {
+            setOpen(false)
+          })
+      },
+    })
 
-  //   return () => {
-  //     s.unsubscribe()
-  //   }
-  // }, [status$])
+    return () => {
+      s.unsubscribe()
+    }
+  }, [status$])
 
   useEffect(() => {
     if (isLogin) {

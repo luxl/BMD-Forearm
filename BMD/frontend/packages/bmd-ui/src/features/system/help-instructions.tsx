@@ -6,6 +6,7 @@ import { Document, Outline, Page, Thumbnail, pdfjs } from "react-pdf"
 import csn from "classnames"
 import "react-pdf/dist/esm/Page/AnnotationLayer.css"
 import "react-pdf/dist/esm/Page/TextLayer.css"
+// never use CDN resources in project!!!
 import * as pdfJS from "pdfjs-dist"
 import pdfJSWorkerURL from "pdfjs-dist/build/pdf.worker?url"
 pdfJS.GlobalWorkerOptions.workerSrc = pdfJSWorkerURL
@@ -32,10 +33,7 @@ export const HelpInstructions: FC<{}> = () => {
         )}
         file={PdfSrc}
         loading={
-          <div
-            className={csn(style.lading, "flex a-center j-center")}
-            style={{ height: "100%" }}
-          >
+          <div className={csn(style.lading, "flex a-center j-center")}>
             <Spin size="large" />
           </div>
         }

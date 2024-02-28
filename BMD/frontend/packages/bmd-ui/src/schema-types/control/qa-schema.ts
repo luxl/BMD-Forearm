@@ -182,22 +182,3 @@ export const QaTrendDataSchema = z.object({
 })
 
 export type QaTrendDataArray = z.infer<typeof QaTrendDataSchema>
-
-export const MeasurementStateSchema = z.enum(["Ok", "Error",])
-
-export const MeasurementResultOkSchema = z.object({
-  Kind: MeasurementStateSchema.extract(["Ok"]),
-  Result: z.string()
-})
-
-export const MeasurementResultErrSchema = z.object({
-  Kind: MeasurementStateSchema.extract(["Error"]),
-  Message: z.string(),
-})
-
-export const MeasurementResultSchema = z.discriminatedUnion("Kind", [
-  MeasurementResultOkSchema,
-  MeasurementResultErrSchema,
-])
-
-export type MeasurementResult = z.infer<typeof MeasurementResultSchema>

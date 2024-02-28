@@ -12,21 +12,21 @@ public record ScanResultEvent
 {
     public Guid ScanId;
     public int Code;
-    public string? Description;
+    public string Description;
 }
 
 [SignalRSubject("server-scan-state")]
 public record ServerScanState
 {
-    public required string ScanId;
-    public required string State;
+    public string ScanId;
+    public string State;
 }
 
 [SignalRSubject("server-table-moving-state")]
 public record ServerTableMovingState
 {
     public required string ScanId;
-    public required string State;
+    public string State;
 }
 
 public class ScanEventPusher
@@ -81,7 +81,7 @@ public class ScanEventPusher
                 _logger.LogError("send server scan state error: {E}", e.Message);
             }
         });
-
+        
         // table moving state pusher
         var tableStateStream = Observable
             .Interval(TimeSpan.FromMilliseconds(200))

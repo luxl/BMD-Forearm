@@ -139,8 +139,8 @@ export type BmdImage = {
 
 export type DoubleEnergyImage = {
   ScanId: string
-  BmdImage?: BmdImage
-  CompositionImage?: BmdImage
+  BmdImage: BmdImage
+  CompositionImage: BmdImage
 }
 
 export const ScanResultSchema = z.object({
@@ -152,10 +152,14 @@ export const ScanResultSchema = z.object({
 export const ServerScanStateSchema = z.object({
   ScanId: z.string().uuid(),
   State: z.enum([
-    "idle",
+    "waiting-locating",
+    "waiting-start-scan",
     "starting",
     "start-failed",
     "scanning",
+    "pausing",
+    "paused",
+    "waiting-stop",
     "succeed",
     "failed",
   ]),

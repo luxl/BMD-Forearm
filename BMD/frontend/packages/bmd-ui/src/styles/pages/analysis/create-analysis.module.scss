@@ -9,31 +9,30 @@
   -ms-user-select: none;
   user-select: none;
   .left {
-    width: 28rem;
-    display: flex;
-    flex-direction: column;
+    position: relative;
+    width: 44rem;
+    background: white;
     height: 100%;
-    border-right: 1px solid #e7e7e7;
-    padding: 1.4rem 1.6rem 0;
-    .scan {
-      margin-top: 1rem;
-      padding: 0.8rem;
+    .imageList {
+      margin-top: 0.8rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid #e7e7e7;
       .theme {
+        height: 4rem;
+        line-height: 4rem;
+        padding: 0 0.8rem;
         font-weight: 600;
+        font-size: 1.6rem;
+        margin-bottom: 0.8rem;
       }
       .step {
         // height: 12.5rem;
         // overflow-y: auto;
       }
     }
-    .imageList {
-      .theme {
-        font-weight: 600;
-        margin-top: 1.4rem;
-        margin-bottom: 0.5rem;
-      }
-    }
     .params {
+      margin-top: 0.8rem;
+      flex: 1;
     }
   }
 
@@ -66,62 +65,21 @@
     }
   }
   :global {
-    .step-box {
-      padding-left: 0;
-      margin-top: 0.6rem;
-      &::after {
-        left: 1rem;
-        top: 33px;
-        height: 89%;
+    .step-item {
+      margin-bottom: 1.2rem;
+      &:last-child {
+        padding-bottom: 0.8rem;
       }
       .step-icon {
         top: 1.5px;
       }
     }
-    .step {
-      overflow: hidden;
-      padding-left: 0;
-      .step-item {
-        height: 100%;
-        padding-left: 3rem;
-        padding-top: 9px;
-        cursor: default;
-        padding-bottom: 0;
-        &.active {
-          background: $lightMain;
-          &:hover {
-            background: $lightMain;
-          }
-        }
-        &::before {
-          width: 1.6rem;
-          height: 1.6rem;
-          top: 1.8rem;
-        }
-        &:hover {
-          background: transparent;
-        }
-      }
-      .step-icon {
-        top: 9.5px;
-        svg {
-          width: 1.6rem;
-          height: 1.6rem;
-        }
-      }
-      .step-children {
-        .item {
-          height: 3.15rem;
-          align-items: start;
-          margin-bottom: 0;
-          svg {
-            margin-top: 5px;
-          }
-        }
-      }
+    .step-children {
+      display: none;
     }
-  }
-  .ant-empty {
-    margin: 0;
+    .ant-empty {
+      margin: 0;
+      margin-top: 1rem;
+    }
   }
 }

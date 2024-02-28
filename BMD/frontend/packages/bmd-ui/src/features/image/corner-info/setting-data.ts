@@ -52,8 +52,6 @@ export enum CornerTopLeftType {
   AcquiaitionDate = "acquisition date",
   AcquisitionTime = "acquisition time",
   PatientPosture = "patient posture",
-  MembraneSize = "membrane size",
-  MembraneName = "membrane name",
 }
 export enum CornerBottomLeftCTType {
   Current = "current",
@@ -80,7 +78,7 @@ export enum CornerNameType {
 }
 export type CornerBottomLeftType =
   | CornerBottomLeftCTType[]
-  | CornerBottomLeftPETType[]
+  | CornerBottomLeftPETType[];
 export enum CornerBottomRightPETType {
   Scale = "scale",
   Shape = "shape",
@@ -97,12 +95,12 @@ export enum CornerBottomRightCTType {
 
 export type CornerBottomRightType =
   | CornerBottomRightCTType[]
-  | CornerBottomRightPETType[]
+  | CornerBottomRightPETType[];
 export interface CornerSelectedSettings {
-  topLeft: CornerTopLeftType[]
-  topRight: CornerTopRightType[]
-  bottomLeft: CornerBottomLeftType
-  bottomRight: CornerBottomRightType
+  topLeft: CornerTopLeftType[];
+  topRight: CornerTopRightType[];
+  bottomLeft: CornerBottomLeftType;
+  bottomRight: CornerBottomRightType;
 }
 export const CornerTopLeftAvailableSettings: CornerItem<CornerTopLeftType>[] = [
   { value: CornerTopLeftType.PatientName, span: 24, label: "patient-name" },
@@ -137,17 +135,7 @@ export const CornerTopLeftAvailableSettings: CornerItem<CornerTopLeftType>[] = [
     span: 24,
     label: "patient-posture",
   },
-  {
-    value: CornerTopLeftType.MembraneSize,
-    span: 24,
-    label: "membrane-size",
-  },
-  {
-    value: CornerTopLeftType.MembraneName,
-    span: 24,
-    label: "membrane-name",
-  },
-]
+];
 export const CornerTopRightAvailableSettings: CornerItem<CornerTopRightType>[] =
   [
     {
@@ -172,7 +160,7 @@ export const CornerTopRightAvailableSettings: CornerItem<CornerTopRightType>[] =
       span: 24,
       label: "operator-name",
     },
-  ]
+  ];
 
 export const CornerBottomLeftCTAvailableSettings: CornerItem<CornerBottomLeftCTType>[] =
   [
@@ -194,7 +182,7 @@ export const CornerBottomLeftCTAvailableSettings: CornerItem<CornerBottomLeftCTT
       span: 24,
       label: "image-instance",
     },
-  ]
+  ];
 export const CornerBottomLeftPETAvailableSettings: CornerItem<CornerBottomLeftPETType>[] =
   [
     { value: CornerBottomLeftPETType.Drug, span: 24, label: "drug" },
@@ -215,7 +203,7 @@ export const CornerBottomLeftPETAvailableSettings: CornerItem<CornerBottomLeftPE
       label: "image-instance",
     },
     // { value: CornerBottomLeftPETType.WidthLevel, span: 24, label: 'Width/Level' },
-  ]
+  ];
 export const CornerBottomRightCTAvailableSettings: CornerItem<CornerBottomRightCTType>[] =
   [
     { value: CornerBottomRightCTType.Scale, span: 24, label: "scale" },
@@ -231,7 +219,7 @@ export const CornerBottomRightCTAvailableSettings: CornerItem<CornerBottomRightC
       span: 24,
       label: "window-level",
     },
-  ]
+  ];
 
 export const CornerBottomRightPETAvailableSettings: CornerItem<CornerBottomRightPETType>[] =
   [
@@ -247,7 +235,7 @@ export const CornerBottomRightPETAvailableSettings: CornerItem<CornerBottomRight
       span: 24,
       label: "window-level",
     },
-  ]
+  ];
 
 export const CornerAvailableSettings = {
   topLeft: CornerTopLeftAvailableSettings,
@@ -256,32 +244,32 @@ export const CornerAvailableSettings = {
   bottomLeftPET: CornerBottomLeftPETAvailableSettings,
   bottomRightCT: CornerBottomRightCTAvailableSettings,
   bottomRightPET: CornerBottomRightPETAvailableSettings,
-}
+};
 
 export interface CornerItem<T> {
-  value: T
-  span: number
-  label: string
+  value: T;
+  span: number;
+  label: string;
 }
 export function getCornerValues<T>(x: CornerItem<T>[]): T[] {
-  return x.map((item) => item.value)
+  return x.map((item) => item.value);
 }
 export interface CornerAvailableSettingsType {
-  topLeft: CornerItem<CornerTopLeftType>[]
-  topRight: CornerItem<CornerTopRightType>[]
-  bottomLeft: CornerItem<CornerBottomLeftType>[]
-  bottomRight: CornerItem<CornerBottomRightType>[]
+  topLeft: CornerItem<CornerTopLeftType>[];
+  topRight: CornerItem<CornerTopRightType>[];
+  bottomLeft: CornerItem<CornerBottomLeftType>[];
+  bottomRight: CornerItem<CornerBottomRightType>[];
 }
 
 export interface CornerSelectedSettingsType {
-  topLeft: CornerTopLeftType[]
-  topRight: CornerTopRightType[]
-  bottomLeft: (CornerBottomLeftCTType | CornerBottomLeftCTType[])[]
-  bottomRight: (CornerBottomRightCTType | CornerBottomRightCTType[])[]
-  bottom: (CornerBottomCTType | CornerBottomPETType | CornerBottomSPECTType)[]
-  left: CornerLeftType[]
-  right: CornerRightType[]
-  top: CornerTopType[]
+  topLeft: CornerTopLeftType[];
+  topRight: CornerTopRightType[];
+  bottomLeft: (CornerBottomLeftCTType | CornerBottomLeftCTType[])[];
+  bottomRight: (CornerBottomRightCTType | CornerBottomRightCTType[])[];
+  bottom: (CornerBottomCTType | CornerBottomPETType | CornerBottomSPECTType)[];
+  left: CornerLeftType[];
+  right: CornerRightType[];
+  top: CornerTopType[];
 }
 
 export const CornerSettingTemp: CornerSelectedSettingsType = {
@@ -294,8 +282,6 @@ export const CornerSettingTemp: CornerSelectedSettingsType = {
     CornerTopLeftType.AcquiaitionDate,
     CornerTopLeftType.AcquisitionTime,
     CornerTopLeftType.PatientPosture,
-    CornerTopLeftType.MembraneSize,
-    CornerTopLeftType.MembraneName,
   ],
   topRight: [
     CornerTopRightType.InstitutionName,
@@ -330,7 +316,7 @@ export const CornerSettingTemp: CornerSelectedSettingsType = {
   left: [CornerLeftType.Direction],
   right: [CornerRightType.Direction],
   top: [CornerTopType.Direction],
-}
+};
 
 export const infoColor = {
   // static: "#FFFFFF",
@@ -338,7 +324,7 @@ export const infoColor = {
   dynamic: "#A64F21",
   editable: "#007FD4",
   // editable: "#A64F21",
-}
+};
 export type CornerType =
   | CornerBottomLeftCTType
   | CornerBottomLeftPETType
@@ -351,10 +337,10 @@ export type CornerType =
   | CornerLeftType
   | CornerRightType
   | CornerTopType
-  | CornerBottomSPECTType
+  | CornerBottomSPECTType;
 export const CornerInfoColor: {
-  dynamic: CornerType[]
-  editable: CornerType[]
+  dynamic: CornerType[];
+  editable: CornerType[];
 } = {
   dynamic: [
     CornerBottomLeftCTType.Instance,
@@ -365,15 +351,15 @@ export const CornerInfoColor: {
     CornerBottomRightCTType.WindowLevel,
     CornerBottomRightCTType.WindowWidth,
   ],
-}
+};
 
 export const getCornerInfoColor = (x: CornerType) => {
   // return infoColor.static;
   if (CornerInfoColor.dynamic.includes(x)) {
-    return infoColor.static // TODO:
+    return infoColor.static; // TODO:
   }
   if (CornerInfoColor.editable.includes(x)) {
-    return infoColor.editable
+    return infoColor.editable;
   }
-  return infoColor.static
-}
+  return infoColor.static;
+};
