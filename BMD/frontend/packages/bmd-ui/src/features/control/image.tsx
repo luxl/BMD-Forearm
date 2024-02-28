@@ -163,7 +163,7 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
           } else {
             time.current && clearInterval(time.current)
           }
-        }, 150)
+        }, 190)
       })
       .with("finished", () => {
         setPercent(100)
@@ -179,9 +179,6 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
       })
   }, [acquisitionStatus])
 
-  useEffect(() => {
-    console.log("183", controlStatus)
-  }, [controlStatus])
   return (
     <div className={style.main}>
       {controlStatus === "acquisition" ? (

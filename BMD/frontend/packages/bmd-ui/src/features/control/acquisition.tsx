@@ -58,9 +58,6 @@ export const Acquisition: FC<{}> = ({}) => {
   }, [])
 
   useEffect(() => {
-    console.log("61", acquisitionStatus)
-  }, [acquisitionStatus])
-  useEffect(() => {
     if (!qaLastResult) return
     let result = JSON.parse(qaLastResult.result.result_)
     setDensityGPerCm(result.DensityGPerCm)
@@ -194,7 +191,7 @@ const AcquisitionBtns = ({
     start()
       .then(() => {
         setAcquisitionStatus("gather")
-        // console.log("1111", DateTime.now())
+        // console.log("1111111", DateTime.now())
         setConnectedMonitor(false)
       })
       .catch((err) => console.log(err))

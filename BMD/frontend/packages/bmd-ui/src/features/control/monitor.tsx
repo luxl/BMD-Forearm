@@ -44,7 +44,8 @@ export const Monitor: FC<{}> = () => {
   }, [isConnectedMonitor])
 
   useEffect(() => {
-    videoRef.current!.src = URL.createObjectURL(mediaSource)
+    if (videoRef.current)
+      videoRef.current.src = URL.createObjectURL(mediaSource)
   }, [videoRef])
 
   return (
@@ -62,8 +63,6 @@ export const Monitor: FC<{}> = () => {
         className={style.video}
         autoPlay
         muted={true}
-        width={"100%"}
-        height={"100%"}
         ref={videoRef}
       ></video>
     </div>
