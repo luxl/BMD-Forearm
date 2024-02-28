@@ -231,7 +231,9 @@ export const Header: FC<{}> = () => {
         centered
         width={"90%"}
       >
-        <HelpInstructions />
+        <div style={{ minHeight: "80vh" }}>
+          <HelpInstructions />
+        </div>
       </Modal>
     </div>
   )
