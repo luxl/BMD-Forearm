@@ -14,7 +14,7 @@ import {
 import { Monitor } from "@features/control/monitor"
 import { ImageState } from "@features/image/base"
 import { Viewer } from "@features/image/viewer"
-import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
+import { A, ADR, D, F, O, pipe } from "@mobily/ts-belt"
 import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
 import style from "@styles/features/inspect/position-assistance.module.scss"
 import { useDebounceEffect } from "ahooks"
@@ -42,20 +42,25 @@ export const PositionAssistance: FC<{}> = () => {
   const realTimeImage: DoubleEnergyImage | undefined = useRealtimeImage()
 
   useEffect(() => {
+    console.log("real time image", realTimeImage)
     if (realTimeImage) {
       const realTimeImageTransform =
         doubleEnergyImageToImageState(realTimeImage)
       setImages((prev) =>
         pipe(
           prev,
-          D.set<ImageData, string, ImageState>(
-            realTimeImage.ScanId,
-            realTimeImageTransform.bmd,
-          ),
-          D.set<ImageData, string, ImageState>(
-            realTimeImage.ScanId + "composition",
-            realTimeImageTransform.composition,
-          ),
+          realTimeImageTransform.bmd
+            ? D.set<ImageData, string, ImageState>(
+                realTimeImage.ScanId,
+                realTimeImageTransform.bmd,
+              )
+            : F.identity,
+          realTimeImageTransform.composition
+            ? D.set<ImageData, string, ImageState>(
+                realTimeImage.ScanId + "composition",
+                realTimeImageTransform.composition,
+              )
+            : F.identity,
         ),
       )
     }

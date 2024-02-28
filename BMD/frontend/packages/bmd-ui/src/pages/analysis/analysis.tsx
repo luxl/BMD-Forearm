@@ -218,8 +218,8 @@ const ListenAysState: FC<{
     )
     x.subscribe({
       next: (v) => {
-        setScanAnalysisResult((prev) => pipe(prev, D.set(id, v)))
-        updateResultByAysState(id, v)
+        setScanAnalysisResult((prev) => pipe(prev, D.set(v.ScanId, v)))
+        updateResultByAysState(v.ScanId, v)
       },
     })
     return "分析成功"
@@ -308,8 +308,11 @@ const ListenAysState: FC<{
 
     const r = x.subscribe({
       next: ({ status, scanId }) => {
-        setScanAnalysisResult((prev) => pipe(prev, D.set(scanId, status)))
-        updateResultByAysState(scanId, status)
+        console.log("status", status, scanId)
+        setScanAnalysisResult((prev) =>
+          pipe(prev, D.set(status.ScanId, status)),
+        )
+        updateResultByAysState(status.ScanId, status)
       },
       error: (e) => {
         console.error(e)
@@ -407,8 +410,8 @@ const ListenAysState: FC<{
     const sub = analysisState$.subscribe({
       next(v) {
         // console.log("analysis-state", v)
-        setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
-        updateResultByAysState(currentScanId, v as AnalysisState)
+        setScanAnalysisResult((prev) => pipe(prev, D.set(v.ScanId, v)))
+        updateResultByAysState(v.ScanId, v as AnalysisState)
         match(v.Kind)
           .with("roi-ays-ok", () => {
             submitParam()
@@ -578,11 +581,15 @@ export const Analysis: FC<{
               setImages((prev) =>
                 pipe(
                   prev,
-                  D.set<ImageData, string, ImageState>(scanId, t.bmd),
-                  D.set<ImageData, string, ImageState>(
-                    scanId + "composition",
-                    t.composition,
-                  ),
+                  t.bmd
+                    ? D.set<ImageData, string, ImageState>(scanId, t.bmd)
+                    : F.identity,
+                  t.composition
+                    ? D.set<ImageData, string, ImageState>(
+                        scanId + "composition",
+                        t.composition,
+                      )
+                    : F.identity,
                 ),
               )
               // setImages((prev) => pipe(prev, D.set(scanId + "composition", t)))
