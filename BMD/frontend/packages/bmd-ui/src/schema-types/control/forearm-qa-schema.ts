@@ -13,7 +13,7 @@ export const LastQaResultSchema = z.object({
     endDate: luxonDate,
     result_: z.string(),
   }),
-  imageId: z.string(),
+  imageId: z.string().nullish(),
 })
 
 export type LastQaResult = z.infer<typeof LastQaResultSchema>

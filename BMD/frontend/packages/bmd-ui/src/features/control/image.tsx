@@ -6,14 +6,13 @@ import {
 import { ImageState } from "@features/image/base"
 import {
   CornerInfo,
-  CornerInfoCT,
   CornerInfoQa,
-  initCornerInfoCT,
 } from "@features/image/corner-info/cornor-info"
 import { infosElement } from "@features/image/corner-info/info-position"
 import { getInfoCollection } from "@features/image/corner-info/utils"
 import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { Viewer } from "@features/image/viewer"
+import { D } from "@mobily/ts-belt"
 import {
   DoubleEnergyImage,
   ServerScanStateSchema,
@@ -28,10 +27,8 @@ import { distinctUntilChanged } from "rxjs"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
 import { useServerEventsR } from "src/signalr/server-events-hook"
 import { match } from "ts-pattern"
-import { z } from "zod"
 import { v4 as uuidv4 } from "uuid"
-import { D } from "@mobily/ts-belt"
-import { qaApiClient } from "@api/qa-api"
+import { z } from "zod"
 
 const initCornerInfoQa = (): Partial<CornerInfoQa> => {
   return {
@@ -42,7 +39,6 @@ const initCornerInfoQa = (): Partial<CornerInfoQa> => {
     // acquisitionTime:''
   }
 }
-import { DateTime } from "luxon"
 
 const ReconStateSchema = z.object({
   Kind: z.enum(["ERROR"]),
@@ -65,7 +61,7 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
   const [image, setImage] = useState<ImageState | undefined>(undefined)
   const [infoState, setInfoState] =
     useState<Partial<CornerInfo>>(initCornerInfoQa())
-  const [reconState, setReconState] = useState(false)
+  const [reconState, setReconState] = useState(true)
   const [gatherState, setGatherState] = useState<
     "default" | "success" | "failed"
   >("default")
@@ -93,9 +89,8 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
           ),
         )
       : null
-    // QaLastResult?.imageId
-    // QaLastResult.
   }, [QaLastResult])
+
   useEffect(() => {
     const s = serverStateEvent$
       .pipe(distinctUntilChanged((prev, curr) => deepEqual(prev, curr)))
@@ -179,9 +174,6 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
       })
   }, [acquisitionStatus])
 
-  useEffect(() => {
-    console.log("183", controlStatus)
-  }, [controlStatus])
   return (
     <div className={style.main}>
       {controlStatus === "acquisition" ? (

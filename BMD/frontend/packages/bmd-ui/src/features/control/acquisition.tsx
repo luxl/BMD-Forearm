@@ -58,9 +58,6 @@ export const Acquisition: FC<{}> = ({}) => {
   }, [])
 
   useEffect(() => {
-    console.log("61", acquisitionStatus)
-  }, [acquisitionStatus])
-  useEffect(() => {
     if (!qaLastResult) return
     let result = JSON.parse(qaLastResult.result.result_)
     setDensityGPerCm(result.DensityGPerCm)
