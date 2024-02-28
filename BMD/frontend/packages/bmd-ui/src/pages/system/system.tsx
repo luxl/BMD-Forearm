@@ -88,7 +88,7 @@ export const System: FC<{}> = () => {
     </div>
   )
 }
-export function getItem(
+function getItem(
   label: React.ReactNode,
   key: React.Key,
   icon?: React.ReactNode,

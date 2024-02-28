@@ -24,9 +24,8 @@ import { useOnClickOutside } from "usehooks-ts"
 import { useLocation } from "wouter"
 import {
   DeviceStatus,
-  // useDeviceStatusR,
+  useDeviceStatusR,
 } from "../../signalr/device-status-hook.ts"
-import { useForearmDeviceStatusR } from "../../signalr/forearm-device-status-hook.ts"
 
 export const Footer: FC<{}> = () => {
   const [dateTime, setDateTime] = useState(DateTime.now())
@@ -152,61 +151,40 @@ export const Footer: FC<{}> = () => {
 export const StatusWatcher: FC = () => {
   const [status, setStatus] = useState<DeviceStatus>()
   const [isMachineConnect, setMachineConnect] = useAtom(IsMachineConnectAtom)
-  // const status$ = useDeviceStatusR()
-  const machineConnect$ = useForearmDeviceStatusR()
+  const status$ = useDeviceStatusR()
   const isExposure = match(status?.Tube)
     .with({ IsTubeOn: true }, () => true)
     .otherwise(() => false)
 
-  // useEffect(() => {
-  //   const s = status$.subscribe({
-  //     next(v) {
-  //       setStatus(v)
-  //       console.log()
-  //     },
-  //   })
-  //   const sec = interval(1000)
-  //   const result = status$
-  //     .pipe(
-  //       windowRxjs(sec),
-  //       map((win) => win.pipe(count())),
-  //       mergeAll(),
-  //     )
-  //     .pipe(distinctUntilChanged())
-  //   const c = result.subscribe({
-  //     next(v) {
-  //       if (v === 0) {
-  //         setStatus(undefined)
-  //         setMachineConnect(false)
-  //       } else {
-  //         setMachineConnect(true)
-  //       }
-  //     },
-  //   })
-  //   return () => {
-  //     c.unsubscribe()
-  //     s.unsubscribe()
-  //   }
-  // }, [status$])
-
   useEffect(() => {
-    const s = machineConnect$.subscribe({
+    const s = status$.subscribe({
       next(v) {
-        setMachineConnect(v)
+        setStatus(v)
       },
     })
-    // const sec = interval(1000)
-    // const result = machineConnect$
-    //   .pipe(
-    //     windowRxjs(sec),
-    //     map((win) => win.pipe(count())),
-    //     mergeAll(),
-    //   )
-    //   .pipe(distinctUntilChanged())
+    const sec = interval(1000)
+    const result = status$
+      .pipe(
+        windowRxjs(sec),
+        map((win) => win.pipe(count())),
+        mergeAll(),
+      )
+      .pipe(distinctUntilChanged())
+    const c = result.subscribe({
+      next(v) {
+        if (v === 0) {
+          setStatus(undefined)
+          setMachineConnect(false)
+        } else {
+          setMachineConnect(true)
+        }
+      },
+    })
     return () => {
+      c.unsubscribe()
       s.unsubscribe()
     }
-  }, [machineConnect$])
+  }, [status$])
 
   const isArmFault = match(status?.Arm?.State)
     .with("disconnected", "fault", () => true)
@@ -254,7 +232,7 @@ export const StatusWatcher: FC = () => {
             <BulbIcon />
           </div>
         </Popover>
-        {/* <Popover
+        <Popover
           content={
             <div
               className={csn("footer-popover flex j-center")}
@@ -280,7 +258,7 @@ export const StatusWatcher: FC = () => {
           >
             <SickbedIcon />
           </div>
-        </Popover> */}
+        </Popover>
         <Popover>
           <div
             className={csn(style.item, !isMachineConnect ? style.error : "")}

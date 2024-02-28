@@ -37,14 +37,6 @@ using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json.Serialization;
-using BMD.QualityAssurance;
-using BMD.Forearm.Camera;
-using BMD.Forearm;
-using Serilog.Events;
-using Serilog.Filters;
-using Serilog.Formatting.Json;
-using Storage;
-using BMD.His;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -263,21 +255,12 @@ builder.Services.AddSingleton<InitialCheck>();
 
 // builder.Services.AddBmdGrpcClients(builder.Configuration);
 builder.Services.AddFingerprintService();
-//builder.Services.AddFullBodyControlService();
-//builder.Services.AddScanControlService();
-//builder.Services.AddReconService(builder.Configuration);
+builder.Services.AddFullBodyControlService();
+builder.Services.AddScanControlService();
+builder.Services.AddReconService(builder.Configuration);
 builder.Services.AddImageQueryService();
 builder.Services.AddAnalysisService();
 builder.Services.AddActivationService();
-//builder.Services.AddQaService();
-
-builder.Services.AddForearmService();
-builder.Services.AddScoped<LocalStorage.LocalStorage>(p => new LocalStorage.LocalStorage(new IStorage.StorageManagerEnvironment(
-    dB: p.CreateScope().ServiceProvider.GetRequiredService<BmdDb>(),
-    storageDirectory: new DirectoryInfo(p.GetRequiredService<IConfiguration>()
-            .GetSection("Storage")
-            .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null"))
-    )));
 builder.Services.AddQaService();
 builder.Services.AddHisService();
 
@@ -311,7 +294,6 @@ builder
 // .AddLogging(lb => lb.AddFluentMigratorConsole());
 
 builder.Services.AddSingleton<ImageCacheService>();
-builder.Services.AddForearmService();
 builder.Services.AddSingleton<IAuthorizationHandler, EnsureUserNotNullHandler>();
 builder.Services.AddScoped<LocalStorage.LocalStorage>(p => new LocalStorage.LocalStorage(new IStorage.StorageManagerEnvironment(
     dB: p.CreateScope().ServiceProvider.GetRequiredService<BmdDb>(),
@@ -363,13 +345,10 @@ app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
 );
 
 app.MapHub<ServerEventsHub>("/events").AllowAnonymous();
-//app.MapHub<DeviceStatusStreamHub>("/device-status").AllowAnonymous();
-app.MapHub<ForeDeviceStatusStreamHub>("/forearm/device-status").AllowAnonymous();
-
+app.MapHub<DeviceStatusStreamHub>("/device-status").AllowAnonymous();
 app.MapHub<BmdImageHub>("/bmd-image").AllowAnonymous();
-app.MapHub<BmdVideoHub>("/camera").AllowAnonymous();
 
-// 'UseEndpoints' should be put before 'UseSpa'
+// 'UseEndpoints' should be put before 'UseSpa' 
 app.UseEndpoints(e =>
 {
     e.MapControllers();
@@ -379,12 +358,12 @@ app.UseHttpsRedirection();
 
 app.Services.GetService<InitialCheck>();
 // warm up services
-//app.Services.GetService<ImagePusher>();
+app.Services.GetService<ImagePusher>();
 app.Services.GetService<ScanEventPusher>();
 app.Services.GetService<ScanDataHandler>();
 app.Services.GetService<AnalysisStatePusher>();
 app.Services.GetService<IQaStatePusher>();
-app.InitForearmService();
+app.Services.GetService<DeviceLogService>();
 app.Services.InitActivationService();
 await app.Services.InitHisServiceAsync();
 app.InitHISClient<HisClient>();

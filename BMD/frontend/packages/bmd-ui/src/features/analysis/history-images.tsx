@@ -184,15 +184,11 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
               setImages((prev) =>
                 pipe(
                   prev,
-                  t.bmd
-                    ? D.set<ImageData, string, ImageState>(scanId, t.bmd)
-                    : F.identity,
-                  t.composition
-                    ? D.set<ImageData, string, ImageState>(
-                        scanId + "composition",
-                        t.composition,
-                      )
-                    : F.identity,
+                  D.set<ImageData, string, ImageState>(scanId, t.bmd),
+                  D.set<ImageData, string, ImageState>(
+                    scanId + "composition",
+                    t.composition,
+                  ),
                 ),
               )
             } catch (e) {
@@ -378,9 +374,6 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
                     .with(P.string.includes("SmallAnimal"), () => (
                       <SmallAnimalIcon />
                     ))
-                    .with(P.string.includes("LeftRightForearm"), () => (
-                      <ForearmIcon />
-                    ))
                     .with(P.string.includes("LeftForearm"), () => (
                       <ForearmIcon />
                     ))
@@ -555,7 +548,6 @@ const ShowTable: FC<{ data: DataType | null; scanType: string }> = ({
             ))
             .with(P.string.includes("FullBody"), () => <FullBodyIcon />)
             .with(P.string.includes("SmallAnimal"), () => <SmallAnimalIcon />)
-            .with(P.string.includes("LeftRightForearm"), () => <ForearmIcon />)
             .with(P.string.includes("LeftForearm"), () => <ForearmIcon />)
             .with(P.string.includes("RightForearm"), () => <ForearmIcon />)
             .with(P.string.includes("LeftHand"), () => <HandIcon />)

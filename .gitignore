@@ -34,4 +34,3 @@ frontend/*.sln
 *.sw?
 /BMD/Properties/PublishProfiles
 /BMDApp/Properties/PublishProfiles
-/BMD/forearm-recon-tmp

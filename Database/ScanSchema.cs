@@ -109,7 +109,7 @@ namespace DataModel
         {
             [Column("id")] public required Guid Id { get; set; } // uuid
             [Column("high_energy_image_id")] public required Guid HighEnergyImageId { get; set; } // uuid
-            [Column("low_energy_image_id")] public required Guid? LowEnergyImageId { get; set; } // uuid
+            [Column("low_energy_image_id")] public required Guid LowEnergyImageId { get; set; } // uuid
         }
 
 

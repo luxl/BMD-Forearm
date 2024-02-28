@@ -9,7 +9,7 @@ import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
 import { useAtom, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo } from "react"
 
-export const ImageViewer: FC<{
+export const Image: FC<{
   doubleEnergyImage: DoubleEnergyImage | undefined
   imageMask: ImageMask
   id: string

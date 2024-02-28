@@ -50,7 +50,7 @@ namespace BMD.Initial
 
         private static async Task CreateRoles(IServiceProvider serviceProvider)
         {
-            //initializing custom roles
+            //initializing custom roles 
             using var RoleManager = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<RoleManager<UserSchema.IdentityRole>>();
             using var UserManager = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<UserManager<UserSchema.IdentityUser>>();
 

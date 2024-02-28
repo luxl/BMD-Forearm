@@ -12,13 +12,12 @@ using System.Text;
 using BMD.Scan;
 using static DataModel.PatientSchema;
 using static DataModel.StudySchema;
-using BMD.Forearm.Scan;
 
 namespace BMD.Controllers.Study;
 
 [ApiController]
 [Route("api/[controller]")]
-public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> userManager, ScanService scanControlService) : ControllerBase
+public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> userManager, IScanFlow scanControlService) : ControllerBase
 {
     private IQueryable<HttpStudy> GetHttpStudys(bool containScanResult) => db.Study.Studies.GetHttpStudys(db, containScanResult);
 
@@ -208,16 +207,16 @@ public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> user
     {
         // stop study scan
         var scanQuery = from st in db.Study.Studies
-                        join stProtols in db.Protocol.StudyProtocols on st.Id equals stProtols.StudyId
-                        join protocolScan in db.Scan.ProtocolScans on stProtols.ProtocolId equals protocolScan.ProtocolId
-                        where st.Id == id
-                        select protocolScan.ScanId;
+            join stProtols in db.Protocol.StudyProtocols on st.Id equals stProtols.StudyId
+            join protocolScan in db.Scan.ProtocolScans on stProtols.ProtocolId equals protocolScan.ProtocolId
+            where st.Id == id
+            select protocolScan.ScanId;
         var scanIds = await scanQuery.ToArrayAsync(cancel);
         foreach (var scanId in scanIds)
         {
             await scanControlService.StopCurrentScan(scanId);
         }
-
+        
         var study = await db.Study.Studies.FindAsync(id, cancel);
         if (study == null)
         {
@@ -251,6 +250,8 @@ public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> user
             }
         }
 
+
+
         var p = await study.GetStudyProcess(db, cancel);
 
         await using var transaction = await db.BeginTransactionAsync(cancel);
@@ -271,16 +272,16 @@ public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> user
     {
         // stop study scan
         var scanQuery = from st in db.Study.Studies
-                        join stProtols in db.Protocol.StudyProtocols on st.Id equals stProtols.StudyId
-                        join protocolScan in db.Scan.ProtocolScans on stProtols.ProtocolId equals protocolScan.ProtocolId
-                        where st.Id == id
-                        select protocolScan.ScanId;
+            join stProtols in db.Protocol.StudyProtocols on st.Id equals stProtols.StudyId
+            join protocolScan in db.Scan.ProtocolScans on stProtols.ProtocolId equals protocolScan.ProtocolId
+            where st.Id == id
+            select protocolScan.ScanId;
         var scanIds = await scanQuery.ToArrayAsync(cancel);
         foreach (var scanId in scanIds)
         {
             await scanControlService.StopCurrentScan(scanId);
         }
-
+        
         var study = await db.Study.Studies.FindAsync(id, cancel);
 
         if (study == null)

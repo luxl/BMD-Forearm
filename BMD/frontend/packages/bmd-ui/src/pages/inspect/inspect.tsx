@@ -1,21 +1,9 @@
-import { protocolApiClient } from "@api/protocol-api"
-import { scanApiClient } from "@api/scan-api"
-import {
-  CurrentScanIdAtom,
-  ProtocolDetailsAtom,
-  ScanStatus,
-  ScanStatusAtom,
-  SelectedScanIdAtom,
-  UpdateProtocolByScanAtom,
-  getProtocolDetailFromResult,
-  resetScanAtom,
-} from "@atoms/study/protocol-scan-atom"
+import { resetScanAtom } from "@atoms/study/protocol-scan-atom"
 import { PositionAssistance } from "@features/inspect/position-assistance"
 import { ScanControl } from "@features/inspect/scan-control.tsx"
+import { ScanParams } from "@features/inspect/scan-params.tsx"
 import { ScanQueue } from "@features/inspect/scan-queue.tsx"
 import { StudyInformation } from "@features/inspect/study-information.tsx"
-import { A, AD, ADR, AR, D, F, O, pipe } from "@mobily/ts-belt"
-import { ScanMode } from "@schema/protocol/scan-schema"
 import style from "@styles/pages/inspect/inspect.module.scss"
 import { Spin, message } from "antd"
 import csn from "classnames"
@@ -69,15 +57,15 @@ export const Inspect: FC<{
       <div className={csn(style.main, "flex")}>
         <div className={style.left}>
           <StudyInformation studyId={studyId} closeSpin={closeSpin} />
-          <div className={csn(style.scan, "scanQueue")}>
-            <div className={style.theme}>扫描流程</div>
-            <div className={csn(style.dateLine, "dateLine")}>
+          <div className={style.scan}>
+            <div className={style.theme}>扫描队列</div>
+            <div className={style.dateLine}>
               <ScanQueue protocolId={protocolId} />
             </div>
           </div>
-          {/* <div className={style.params}>
+          <div className={style.params}>
             <ScanParams />
-          </div> */}
+          </div>
         </div>
         <div className={style.content}>
           <div className={csn(style.top, "flex")}>

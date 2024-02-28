@@ -6,8 +6,6 @@ public static class Extension
     {
         services.AddSingleton<EventNotificator>();
         services.AddSingleton<IPushImage, BmdImageNotificator>();
-        services.AddSingleton<IPushVideo, BmdVideoPusher>();
-
         return services;
     }
 }
