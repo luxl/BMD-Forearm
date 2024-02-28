@@ -328,7 +328,7 @@ export const TileComponent = ({
   useEffect(() => {
     // setTools2({})
     O.fold(
-      currentRoi,
+    currentRoi,
       (r) => {
         if (image && currentPatient.currentSex) {
           const roi = roiToEntity(
