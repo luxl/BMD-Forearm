@@ -93,7 +93,7 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
           ),
         )
       : null
-    // QaLastResult?.imageId
+    QaLastResult?.imageId
     // QaLastResult.
   }, [QaLastResult])
   useEffect(() => {
