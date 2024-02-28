@@ -40,11 +40,7 @@ using System.Text.Json.Serialization;
 using BMD.QualityAssurance;
 using BMD.Forearm.Camera;
 using BMD.Forearm;
-using Serilog.Events;
 using Serilog.Filters;
-using Serilog.Formatting.Json;
-using Storage;
-using BMD.His;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -60,34 +56,24 @@ var appPath = Path.GetDirectoryName(entry.Location) ?? throw new Exception("appP
 
 Log.Logger =
     new LoggerConfiguration()
-/*        .Filter
-        .ByExcluding(lc => {
-            if (!lc.Properties.ContainsKey("Path"))
-                return false;
-            var check = !lc.Properties["Path"].ToString().StartsWith("/api")
-            return check;
-        })*/
         .WriteTo.Logger(lc =>
             lc
                 .Filter
                 //.ByIncludingOnly(Matching.FromSource<DeviceStatusStreamHub>())
                 .ByIncludingOnly(Matching.FromSource("BMD.DeviceControl"))
-                .WriteTo.File(Path.Combine(appPath, "log", "device", "device.log"), rollingInterval: RollingInterval.Day)
+                .WriteTo.File(Path.Combine(appPath, "log", "device", "{Date}.log"))
         )
         .WriteTo.Logger(lc =>
             lc
                 .Filter
                 //.ByIncludingOnly(Matching.FromSource<DeviceStatusStreamHub>())
                 .ByExcluding(Matching.FromSource("BMD.DeviceControl"))
-                .WriteTo.File(new JsonFormatter(), Path.Combine(appPath, "log", "general", "general.log"), rollingInterval: RollingInterval.Day)
-                .WriteTo.Console()
-                .Filter
-                .ByExcluding(e =>
-                {
-                    if (e.Level <= LogEventLevel.Information && Matching.FromSource("Microsoft.AspNetCore")(e))
-                    {
-                        return true;
-                    }
+                .WriteTo.File(Path.Combine(appPath, "log", "general", "{Date}.log"))
+        )
+        .CreateLogger();
+
+builder.Logging.AddSerilog();
+//builder.Logging.AddFile(Path.Combine(appPath, "log", "{Date}.log"), retainedFileCountLimit: 90);
 
                     return false;
                 })
