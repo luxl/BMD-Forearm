@@ -8,6 +8,7 @@ import { CornerInfoQa } from "@features/image/corner-info/cornor-info"
 import {
   InfoPositon,
   Infos,
+  InfosElement2,
   infosElement,
 } from "@features/image/corner-info/info-position"
 import { getInfoCollection } from "@features/image/corner-info/utils"
@@ -85,8 +86,7 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
   const reconState$ = useServerEventsR("recon.state", ReconStateSchema)
   const realTimeImage: DoubleEnergyImage | undefined = useRealtimeImage()
   const [image, setImage] = useState<ImageState | undefined>(undefined)
-
-  const [reconState, setReconState] = useState(false)
+  const [reconState, setReconState] = useState(true)
   const [gatherState, setGatherState] = useState<
     "default" | "success" | "failed"
   >("default")
@@ -343,10 +343,10 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
           />
         </div>
       )}
-      {infosElement(infos.tl)}
-      {infosElement(infos.tr)}
-      {infosElement(infos.bl)}
-      {infosElement(infos.br)}
+      {controlStatus === "measure" ? <InfosElement2 infos={infos.tl} /> : ""}
+      {controlStatus === "measure" ? <InfosElement2 infos={infos.tr} /> : ""}
+      {controlStatus === "measure" ? <InfosElement2 infos={infos.bl} /> : ""}
+      {controlStatus === "measure" ? <InfosElement2 infos={infos.br} /> : ""}
     </div>
   )
 }
