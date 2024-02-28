@@ -1,15 +1,34 @@
-import { resetScanAtom } from "@atoms/study/protocol-scan-atom"
+import { protocolApiClient } from "@api/protocol-api"
+import { scanApiClient } from "@api/scan-api"
+import {
+  CurrentScanIdAtom,
+  ProtocolDetailsAtom,
+  ScanStatus,
+  ScanStatusAtom,
+  SelectedScanIdAtom,
+  UpdateProtocolByScanAtom,
+  getProtocolDetailFromResult,
+  resetScanAtom,
+} from "@atoms/study/protocol-scan-atom"
 import { PositionAssistance } from "@features/inspect/position-assistance"
 import { ScanControl } from "@features/inspect/scan-control.tsx"
-import { ScanParams } from "@features/inspect/scan-params.tsx"
 import { ScanQueue } from "@features/inspect/scan-queue.tsx"
 import { StudyInformation } from "@features/inspect/study-information.tsx"
+import { A, AD, ADR, AR, D, F, O, pipe } from "@mobily/ts-belt"
+import { ScanMode } from "@schema/protocol/scan-schema"
 import style from "@styles/pages/inspect/inspect.module.scss"
 import { Spin, message } from "antd"
 import csn from "classnames"
 import { useSetAtom } from "jotai/react"
 import { FC, useEffect, useState } from "react"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
+import { z } from "zod"
+import { useServerEventsR } from "src/signalr/server-events-hook"
+import { match } from "ts-pattern"
+
+const ReconStateSchema = z.object({
+  Kind: z.enum(["ERROR"]),
+})
 
 export const Inspect: FC<{
   protocolId: string
@@ -18,7 +37,22 @@ export const Inspect: FC<{
 }> = ({ protocolId, studyId, patientId }) => {
   const reset = useSetAtom(resetScanAtom)
   const [spinning, setSpinning] = useState(true)
+  const reconState$ = useServerEventsR("recon.state", ReconStateSchema)
 
+  useEffect(() => {
+    const s = reconState$.subscribe({
+      next(v) {
+        match(v)
+          .with({ Kind: "ERROR" }, () => {
+            message.error("重建失败")
+          })
+          .otherwise(() => {})
+      },
+    })
+    return () => {
+      s.unsubscribe()
+    }
+  }, [reconState$])
   useEffect(() => {
     return () => {
       reset()
@@ -35,15 +69,15 @@ export const Inspect: FC<{
       <div className={csn(style.main, "flex")}>
         <div className={style.left}>
           <StudyInformation studyId={studyId} closeSpin={closeSpin} />
-          <div className={style.scan}>
-            <div className={style.theme}>扫描队列</div>
-            <div className={style.dateLine}>
+          <div className={csn(style.scan, "scanQueue")}>
+            <div className={style.theme}>扫描流程</div>
+            <div className={csn(style.dateLine, "dateLine")}>
               <ScanQueue protocolId={protocolId} />
             </div>
           </div>
-          <div className={style.params}>
+          {/* <div className={style.params}>
             <ScanParams />
-          </div>
+          </div> */}
         </div>
         <div className={style.content}>
           <div className={csn(style.top, "flex")}>

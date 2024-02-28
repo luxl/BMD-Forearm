@@ -64,6 +64,7 @@ import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
 import { deepEqual } from "fast-equals"
 import { pluckFirst, useObservable } from "observable-hooks"
+import { identity } from "@mobily/ts-belt/dist/types/Function/index"
 
 export interface StateHistory {
   tileId?: string
@@ -153,7 +154,6 @@ const ListenAysState: FC<{
   const [Roi, setRoi] = useAtom(RoiAtom)
   const [Mask, setMask] = useAtom(MaskAtom)
   const [Result, setResult] = useAtom(AnalysisResultAtom)
-  const [ignoredSpines, setIgnoredSpines] = useAtom(IgnoredSpinesAtom)
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
   const currentAysState = useAtomValue(CurrentAysStateAtom)
@@ -363,10 +363,6 @@ const ListenAysState: FC<{
         setShowMask(false)
         initRoiMask(vv.ImageRoi, vv.ImageMask)
         setResult((prev) => pipe(prev, D.set(id, vv.AnalysisResult)))
-        // set 正位脊柱排除的区域值
-        if (vv.AnalysisResult?.Kind === "orthostatic-spine-result") {
-          setIgnoredSpines(vv.AnalysisResult.IgnoredSpines ?? [])
-        }
       })
       .with({ Kind: "full-ays-busy" }, (vv) => {
         message.loading({ key: "analysis", content: "正在分析中", duration: 0 })
@@ -392,10 +388,6 @@ const ListenAysState: FC<{
           initRoiMask(vv.ImageRoi, vv.ImageMask)
         }
         setResult((prev) => pipe(prev, D.set(id, vv.AnalysisResult)))
-        // set 正位脊柱排除的区域值
-        if (vv.AnalysisResult?.Kind === "orthostatic-spine-result") {
-          setIgnoredSpines(vv.AnalysisResult.IgnoredSpines ?? [])
-        }
         setShowMask(false)
       })
       .with(
@@ -554,6 +546,7 @@ export const Analysis: FC<{
       .catch((err) => console.log(err.message))
     return () => {
       setProtocolDetail(null)
+      message.destroy()
     }
   }, [])
 
@@ -589,11 +582,15 @@ export const Analysis: FC<{
               setImages((prev) =>
                 pipe(
                   prev,
-                  D.set<ImageData, string, ImageState>(scanId, t.bmd),
-                  D.set<ImageData, string, ImageState>(
-                    scanId + "composition",
-                    t.composition,
-                  ),
+                  t.bmd
+                    ? D.set<ImageData, string, ImageState>(scanId, t.bmd)
+                    : identity,
+                  t.composition
+                    ? D.set<ImageData, string, ImageState>(
+                        scanId + "composition",
+                        t.composition,
+                      )
+                    : identity,
                 ),
               )
               // setImages((prev) => pipe(prev, D.set(scanId + "composition", t)))
@@ -720,9 +717,10 @@ export const Analysis: FC<{
           <StudyInformation studyId={studyId} closeSpin={() => {}} />
           <div className={style.imageList}>
             <div className={style.theme}>影像列表</div>
-            <div className={style.step}>
+            <div className={csn(style.step, "step")}>
               <StepLine
-                isAnalysisPage={true}
+                // forearm false
+                isAnalysisPage={false}
                 stepList={stepList as ScanStepItem[]}
                 isShowStatus={false}
                 currentScanId={currentScanId}
@@ -733,13 +731,13 @@ export const Analysis: FC<{
               />
             </div>
           </div>
-          <div className={style.params}>
+          {/* <div className={style.params}>
             <Params
               scan={scan as ScanItem}
               analysisOperatorId={analysisOperatorId}
               setAnalysisOperatorId={setAnalysisOperatorId}
             />
-          </div>
+          </div> */}
         </div>
         <div className={style.content}>
           <div className={csn(style.top, "flex a-center")}>

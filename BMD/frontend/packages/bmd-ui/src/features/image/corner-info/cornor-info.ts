@@ -1,52 +1,59 @@
 export interface CornerInfo {
-  institutionName: string;
-  equipment: string;
-  manufacturer: string;
-  softwareVersion: string;
-  modality: string;
-  operatorName: string;
-  patientName: string;
-  patientId: string;
-  patientBirthday: string;
-  patientSex: string;
-  patientAge: string;
-  acquisitionDate: string;
-  acquisitionTime: string;
-  patientPosture: string;
-  instance: string;
-  scale: string;
-  shape: string;
-  position: string;
+  institutionName: string
+  equipment: string
+  manufacturer: string
+  softwareVersion: string
+  modality: string
+  operatorName: string
+  patientName: string
+  patientId: string
+  patientBirthday: string
+  patientSex: string
+  patientAge: string
+  acquisitionDate: string
+  acquisitionTime: string
+  patientPosture: string
+  instance: string
+  scale: string
+  shape: string
+  position: string
 }
 
+export interface CornerInfoQa extends CornerInfo {
+  current: string
+  voltage: string
+  exposureTime: string
+  membraneSize: string
+  membraneName: string
+}
 export interface CornerInfoCT extends CornerInfo {
-  current: string;
-  voltage: string;
-  exposureTime: string;
-  thickness: string;
-  increment: string;
-  windowWidth: string;
-  windowLevel: string;
-  FOV: string;
-  CTValue: string;
+  current: string
+  voltage: string
+  exposureTime: string
+  thickness: string
+  increment: string
+  windowWidth: string
+  windowLevel: string
+  FOV: string
+  CTValue: string
 }
 
 export interface CornerInfoPET extends CornerInfo {
-  drug: string;
-  isotope: string;
-  singleAcquisitionTime: string; // what different
-  thickness: string;
+  drug: string
+  isotope: string
+  singleAcquisitionTime: string // what different
+  thickness: string
   // widthLevel: string;
-  windowWidth: string;
-  windowLevel: string;
-  SUV: string;
+  windowWidth: string
+  windowLevel: string
+  SUV: string
 }
 
 export interface CornerInfoSPECT extends CornerInfo {
-  value: string;
-  windowWidth: string;
-  windowLevel: string;
-  FOV: string;
+  value: string
+  windowWidth: string
+  windowLevel: string
+  FOV: string
 }
 export function initCornerInfoCT(): Partial<CornerInfoCT> {
   return {
@@ -76,7 +83,7 @@ export function initCornerInfoCT(): Partial<CornerInfoCT> {
     // windowWidth: "width: 379",
     // windowLevel: "level: -125",
     // FOV: "500mm",
-  };
+  }
 }
 export function initCornerInfoPET(): Partial<CornerInfoPET> {
   return {
@@ -85,7 +92,7 @@ export function initCornerInfoPET(): Partial<CornerInfoPET> {
     softwareVersion: "Pokemon",
     modality: "PET",
     scale: "1.0",
-  };
+  }
 }
 
 export function initCornerInfoSPECT() {
@@ -98,26 +105,26 @@ export function initCornerInfoSPECT() {
     // value: "Value:0.00",
     patientPosture: "HFS",
     FOV: "500mm",
-  };
+  }
 }
 export function infoFromStudy(): Partial<CornerInfo> {
-  return {};
+  return {}
 }
 
 export function infoFromProtocol(): Partial<CornerInfo> {
-  return {};
+  return {}
 }
 
 export function infoFromScanCT(): Partial<CornerInfo> {
-  return {};
+  return {}
 }
 export function infoFromScanPET(): Partial<CornerInfo> {
-  return {};
+  return {}
 }
 
 export function infoFromReconCT(): Partial<CornerInfo> {
-  return {};
+  return {}
 }
 export function infoFromReconPET(): Partial<CornerInfo> {
-  return {};
+  return {}
 }

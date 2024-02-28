@@ -1,19 +1,5 @@
-import LeftForearmImg from "@assets/imgs/inspect/sketch-map/Forearm.jpg"
-import RightForearmImg from "@assets/imgs/inspect/sketch-map/RightForearm.jpg"
-import FullBodyImg from "@assets/imgs/inspect/sketch-map/FullBody.jpg"
-import HandImg from "@assets/imgs/inspect/sketch-map/Hand.jpg"
-import RightHandImg from "@assets/imgs/inspect/sketch-map/RightHand.jpg"
-import LateralSpineImg from "@assets/imgs/inspect/sketch-map/LateralSpine.jpg"
-import LeftFemurImg from "@assets/imgs/inspect/sketch-map/LeftFemur.jpg"
-import OrthopedicHipImg from "@assets/imgs/inspect/sketch-map/OrthopedicHip.jpg"
-import RightOrthopedicHipImg from "@assets/imgs/inspect/sketch-map/RightOrthopedicHip.jpg"
-import OrthopedicKneeImg from "@assets/imgs/inspect/sketch-map/OrthopedicKnee.jpg"
-import RightOrthopedicKneeImg from "@assets/imgs/inspect/sketch-map/RightOrthopedicKnee.jpg"
-import OrthostaticSpineImg from "@assets/imgs/inspect/sketch-map/OrthostaticSpine.jpg"
-import RightFemurImg from "@assets/imgs/inspect/sketch-map/RightFemur.png"
-import SmallAnimalImg from "@assets/imgs/inspect/sketch-map/SmallAnimal.jpg"
-import AtypicalFemurFractureImg from "@assets/imgs/inspect/sketch-map/AtypicalFemurFracture.png"
 import {
+  CurrentScanStatusAtom,
   ImageData,
   ImageDataAtom,
   ProtocolDetailsAtom,
@@ -25,19 +11,21 @@ import {
   tileAffineByScanLength,
 } from "@features/image/utils"
 
+import { Monitor } from "@features/control/monitor"
 import { ImageState } from "@features/image/base"
 import { Viewer } from "@features/image/viewer"
 import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
 import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
 import style from "@styles/features/inspect/position-assistance.module.scss"
 import { useDebounceEffect } from "ahooks"
-import { Empty } from "antd"
+import { Empty, Progress } from "antd"
 import csn from "classnames"
 import { vec2 } from "gl-matrix"
 import { useAtomValue, useSetAtom } from "jotai"
-import { FC, useEffect, useMemo, useState } from "react"
+import { FC, useEffect, useMemo, useRef, useState } from "react"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
 import { P, match } from "ts-pattern"
+import { identity } from "@mobily/ts-belt/dist/types/Function"
 
 type ScanQueueItem = {
   scanId: string
@@ -62,14 +50,18 @@ export const PositionAssistance: FC<{}> = () => {
       setImages((prev) =>
         pipe(
           prev,
-          D.set<ImageData, string, ImageState>(
-            realTimeImage.ScanId,
-            realTimeImageTransform.bmd,
-          ),
-          D.set<ImageData, string, ImageState>(
-            realTimeImage.ScanId + "composition",
-            realTimeImageTransform.composition,
-          ),
+          realTimeImageTransform.bmd
+            ? D.set<ImageData, string, ImageState>(
+                realTimeImage.ScanId,
+                realTimeImageTransform.bmd,
+              )
+            : identity,
+          realTimeImageTransform.composition
+            ? D.set<ImageData, string, ImageState>(
+                realTimeImage.ScanId + "composition",
+                realTimeImageTransform.composition,
+              )
+            : identity,
         ),
       )
     }
@@ -91,74 +83,18 @@ export const PositionAssistance: FC<{}> = () => {
     })
     .otherwise(() => A.makeEmpty<ScanQueueItem>())
 
-  // const scanCounts = useMemo(
-  //   () => new Array<number>(scanItems.length).fill(0),
-  //   [scanItems.length],
-  // )
-  // const locatingState = useCallback(
-  //   (id: string) =>
-  //     match([scanStatus[id]])
-  //       .with(["locating"], (): LocatingState => "locating")
-  //       .with(["relocating"], (): LocatingState => "relocating")
-  //       .otherwise((): LocatingState => "others"),
-  //   [scanStatus],
-  // )
-  // const isShowPositionAssistance = useCallback(
-  //   (id: string) =>
-  //     match([scanStatus[id]])
-  //       .with(["locating"], ["relocating"], (x) => {
-  //         return true
-  //       })
-  //       .otherwise(() => false),
-  //   [scanStatus],
-  // )
-  // return (
-  //   <>
-  //     {scanCounts.map((v, i) => {
-  //       return (
-  //         <div
-  //           key={i}
-  //           className={scanItems[i]!.scanId === selectedScanId ? "" : "hidden"}
-  //         >
-  //           {isShowPositionAssistance(scanItems[i]!.scanId) ? (
-  //             <PositionAssistanceItem
-  //               locatingState={locatingState(scanItems[i]!.scanId)}
-  //               type={scanItems[i]!.type}
-  //               scanItem={scanItems[i]!}
-  //             />
-  //           ) : (
-  //             <CurrentImage
-  //               type={scanItems[i]!.type}
-  //               scanItem={scanItems[i]!}
-  //             />
-  //           )}
-  //         </div>
-  //       )
-  //     })}
-  //     {scanItems.length === 0 ? (
-  //       <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-  //     ) : (
-  //       <></>
-  //     )}
-  //   </>
-  // )
-
   return (
     <>
       {scanItems.map((v, i) => {
         if (!scanItems) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
         const isShowPositionAssistance = match(scanStatus[v.scanId])
-          .with("relocating", "waiting-scanning", "waiting-locating", (x) => {
+          .with("relocating", "locating", "monitor", (x) => {
             return true
           })
           .otherwise(() => false)
 
         const locatingState: LocatingState = match(scanStatus[v.scanId])
-          .with(
-            "waiting-locating",
-            "waiting-scanning",
-            (): LocatingState => "locating",
-          )
+          .with("locating", (): LocatingState => "locating")
           .with("relocating", (): LocatingState => "relocating")
           .otherwise((): LocatingState => "others")
         return (
@@ -183,7 +119,6 @@ const PositionAssistanceItem: FC<{
   type: string | null
   scanItem: ScanQueueItem
 }> = ({ locatingState, type, scanItem }) => {
-  const [tabKey, setTabKey] = useState<"image" | "sketchMap">("sketchMap")
   const selectedScanId = useAtomValue(SelectedScanIdAtom)
   const [refreshConcern, setRefreshConcern] = useState(0)
 
@@ -191,15 +126,6 @@ const PositionAssistanceItem: FC<{
   const images = useAtomValue(ImageDataAtom)
   const image = pipe(images, D.get(scanItem.scanId), O.toUndefined)
 
-  useDebounceEffect(
-    () => {
-      if (tabKey === "image") {
-        setRefreshConcern((r) => r + 1)
-      }
-    },
-    [tabKey],
-    { wait: 96 },
-  )
   useDebounceEffect(
     () => {
       if (selectedScanId === scanItem.scanId) {
@@ -224,53 +150,16 @@ const PositionAssistanceItem: FC<{
     [locatingState],
   )
 
-  useEffect(() => {
-    match(locatingState)
-      .with(P.union("relocating", "others"), () => setTabKey("image"))
-      .otherwise(() => setTabKey("sketchMap"))
-  }, [locatingState])
-
   return (
     <div className={style.main}>
       <div className={style.theme}> 定位辅助</div>
       <div className={csn(style.tabs)}>
         <div className={csn(style.title, "flex a-center")}>
-          <div
-            className={csn(
-              style.tab,
-              tabKey === "sketchMap" ? style.active : "",
-            )}
-            onClick={() => setTabKey("sketchMap")}
-          >
-            示意图
-          </div>
-          <div
-            className={csn(style.tab, tabKey === "image" ? style.active : "")}
-            onClick={() => setTabKey("image")}
-          >
-            图像
-          </div>
+          <div className={csn(style.tab, style.active)}>监视器</div>
         </div>
         <div className={style.img}>
-          <div
-            className={style.positionImg}
-            style={{ display: tabKey === "image" ? "" : "none" }}
-          >
-            <Viewer
-              tileId={scanItem.scanId}
-              image={image}
-              tileAffine={tileAffine}
-              refreshConcern={refreshConcern}
-              initialCameraScale={initialCameraScale}
-              // initalFovEnable={locatingState === "relocating"}
-              tileEnableOptions={{
-                showFov: locatingState === "relocating",
-                editFov: locatingState === "relocating",
-              }}
-            />
-          </div>
-          <div style={{ display: tabKey === "sketchMap" ? "" : "none" }}>
-            <SketchMap type={type} />
+          <div>
+            <MonitorModule />
           </div>
         </div>
       </div>
@@ -282,10 +171,37 @@ const CurrentImage: FC<{
   scanItem: ScanQueueItem
 }> = ({ type, scanItem }) => {
   const [refreshConcern, setRefreshConcern] = useState(0)
-
   // TODO: distinctUntilChanged
   const images = useAtomValue(ImageDataAtom)
   const image = pipe(images, D.get(scanItem.scanId), O.toUndefined)
+  const scanStatus = useAtomValue(ScanStatusAtom)
+  const currentScanId = useAtomValue(SelectedScanIdAtom)
+  const [percent, setPercent] = useState(0)
+  const time = useRef<NodeJS.Timeout | null>(null)
+  const currentScanStatus = useAtomValue(CurrentScanStatusAtom)
+
+  useEffect(() => {
+    let count = 0
+    match(scanStatus[currentScanId])
+      .with("scanning", (x) => {
+        time.current = setInterval(() => {
+          if (count < 99) {
+            setPercent((prev) => prev + 1)
+            count++
+          } else {
+            time.current && clearInterval(time.current)
+          }
+        }, 150)
+      })
+      .with("failed", "succeed", () => {
+        setPercent(100)
+        time.current && clearInterval(time.current)
+      })
+      .otherwise(() => {
+        setPercent(0)
+        time.current && clearInterval(time.current)
+      })
+  }, [scanStatus, currentScanId])
 
   const tileAffine = useMemo(() => {
     if (!!image && !!scanItem) {
@@ -300,44 +216,41 @@ const CurrentImage: FC<{
       <div className={style.theme}>当前影像</div>
       <div className={style.img}>
         <div>
-          <Viewer
-            tileId={scanItem.scanId}
-            image={image}
-            tileAffine={tileAffine}
-            refreshConcern={refreshConcern}
-            tileEnableOptions={{}}
-          />
+          {tileAffine ? (
+            <Viewer
+              tileId={scanItem.scanId}
+              image={image}
+              tileAffine={tileAffine}
+              refreshConcern={refreshConcern}
+              tileEnableOptions={{}}
+            />
+          ) : (
+            <div className={style.processBox}>
+              <Progress
+                className={style.process}
+                status={currentScanStatus === "failed" ? "exception" : "active"}
+                percent={percent}
+                size={[492, 20]}
+              />
+              <div className={style.desc}>
+                {match(currentScanStatus)
+                  .with("scanning", () => " 图像采集中，请稍后...")
+                  .with("succeed", () => "采集完成")
+                  .with("failed", () => "采集失败")
+                  .otherwise(() => "")}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
   )
 }
 
-const SketchMap: FC<{ type: string | null }> = ({ type }) => {
+const MonitorModule: FC<{}> = ({}) => {
   return (
     <div className={style.sketchMap}>
-      {match(type)
-        .with("OrthostaticSpine", () => <img src={OrthostaticSpineImg} />)
-        .with("WaterModel", () => <img src={OrthostaticSpineImg} />)
-        .with("LeftFemur", () => <img src={LeftFemurImg} />)
-        .with("RightFemur", () => <img src={RightFemurImg} />)
-        .with("FullBody", () => <img src={FullBodyImg} />)
-        .with("LateralSpine", () => <img src={LateralSpineImg} />)
-        .with("SmallAnimal", () => <img src={SmallAnimalImg} />)
-        .with("LeftForearm", () => <img src={LeftForearmImg} />)
-        .with("RightForearm", () => <img src={RightForearmImg} />)
-        .with("LeftHand", () => <img src={HandImg} />)
-        .with("RightHand", () => <img src={RightHandImg} />)
-        .with("LeftOrthopedicHip", () => <img src={OrthopedicHipImg} />)
-        .with("RightOrthopedicHip", () => <img src={RightOrthopedicHipImg} />)
-        .with("LeftOrthopedicKnee", () => <img src={OrthopedicKneeImg} />)
-        .with("RightOrthopedicKnee", () => <img src={RightOrthopedicKneeImg} />)
-        .with("AtypicalFemurFracture", () => (
-          <img src={AtypicalFemurFractureImg} />
-        ))
-        .otherwise(() => (
-          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
-        ))}
+      <Monitor />
     </div>
   )
 }

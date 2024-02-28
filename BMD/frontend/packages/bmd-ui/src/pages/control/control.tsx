@@ -3,7 +3,7 @@ import {
   QaStatusAtom,
   resetControlAtom,
 } from "@atoms/control/qa-atom"
-import { Image } from "@features/control/Image"
+import { ImageViewer } from "@features/control/image-viewer"
 import { ControlInfo } from "@features/control/info"
 import { ControlProcess } from "@features/control/process"
 import { QaReport } from "@features/control/report"
@@ -11,6 +11,7 @@ import { D } from "@mobily/ts-belt"
 import { ImageMask } from "@schema/analysis/analysis-roi-schema"
 import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
 import style from "@styles/pages/control/control.module.scss"
+import { message } from "antd"
 import csn from "classnames"
 import { useAtom, useSetAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
@@ -34,6 +35,7 @@ export const Control: FC<{}> = () => {
       reset()
       setCurrentType("")
       setQaStatus("init")
+      message.destroy()
     }
   }, [])
 
@@ -84,7 +86,7 @@ export const Control: FC<{}> = () => {
           <div className={style.empty}>QA模型</div>
         ) : (
           <div className={style.image}>
-            <Image
+            <ImageViewer
               doubleEnergyImage={doubleEnergyImage}
               imageMask={imageMask}
               id={qaId}

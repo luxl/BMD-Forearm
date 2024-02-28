@@ -302,7 +302,6 @@ export const BoneDensityAnalysis: FC<{}> = () => {
           <WaterModelTable />
         ) : (
           <Table
-            bordered
             scroll={isShowCharts ? { x: "100%", y: "calc(100vh - 87rem)" } : {}}
             dataSource={data}
             columns={match(result[currentScanId]?.Kind)
@@ -368,12 +367,7 @@ export const WaterModelTable = () => {
   }, [allRoi, currentScanId])
 
   return (
-    <Table
-      bordered
-      dataSource={data}
-      columns={WaterModelColumns}
-      pagination={false}
-    />
+    <Table dataSource={data} columns={WaterModelColumns} pagination={false} />
   )
 }
 const WaterModelColumns: ColumnsType<BMDAnalysisDataType> = [

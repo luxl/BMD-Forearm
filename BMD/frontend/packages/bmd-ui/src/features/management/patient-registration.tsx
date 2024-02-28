@@ -343,7 +343,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
       </Button>
       <Modal
         className={position ? "add-patient-modal" : ""}
-        width={position ? "calc(100vw - 118.5rem)" : "96rem"}
+        width={position ? "calc(100vw - 110.5rem)" : "96rem"}
         title={"患者登记"}
         open={open}
         centered={position ? false : true}
@@ -396,7 +396,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
               </div>
             </div>
             <div className={csn("item flex")}>
-              <div className={csn("title flex a-center")}>
+              <div className={csn("title flex a-center rightWidth")}>
                 <div className={"name"}>出生日期</div>
                 <div className={"tips"}>*</div>
               </div>
@@ -446,7 +446,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
               <div className={"unit"}>cm</div>
             </div>
             <div className={csn("item flex")}>
-              <div className={csn("title flex a-center")}>
+              <div className={csn("title flex a-center rightWidth")}>
                 <div className={"name"}>体重</div>
                 <div className={"tips"}>*</div>
               </div>
@@ -490,7 +490,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
               </div>
             </div>
             <div className={csn("item radio flex")}>
-              <div className={csn("title flex a-center")}>
+              <div className={csn("title flex a-center rightWidth")}>
                 <div className={"name"}>族裔</div>
                 <div className={"tips"}>*</div>
               </div>

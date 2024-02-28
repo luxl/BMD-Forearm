@@ -80,6 +80,9 @@ export const Home: FC<{}> = () => {
         list[2]!.disabled = true
         setList([...list])
       })
+    return () => {
+      message.destroy()
+    }
   }, [])
 
   return (
