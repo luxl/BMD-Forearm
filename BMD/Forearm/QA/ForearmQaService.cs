@@ -20,18 +20,16 @@ namespace BMD.Forearm.QA
                 return null;
             }
             var qa = await db.QualityAssurance.QualityAssurances.FindSingleAsync(q => q.Id == qaResult.Id, cancel);
-            var imgId =
+            var scanId =
                 from qs in db.QualityAssurance.QaScans
                 where qs.Id == qa.Id
-                join s in db.Scan.ScanResults on qs.ScanId equals s.Id
-                join res in db.Scan.ResultEnergyImages on s.ResultEnergyImageId equals res.Id
-                select res.HighEnergyImageId;
+                select qs.ScanId;
 
             return new QaHistory
             {
                 Qa = qa,
                 Result = qaResult,
-                ImageId = await imgId.SingleAsync(cancel)
+                ScanId = await scanId.SingleAsync(cancel)
             };
         }
 
