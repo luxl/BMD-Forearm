@@ -1,5 +1,5 @@
 import {
-  IsLoadingMonitorAtom,
+  IsConnectedMonitorAtom,
   MediaStreamAtom,
 } from "@atoms/control/forearm-qa-atom"
 import style from "@styles/features/control/acquisition.module.scss"
@@ -17,7 +17,7 @@ const constraints = (window.constraints = {
 export const Monitor: FC<{}> = () => {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [mediaSource] = useState(new MediaSource())
-  const [loadingMonitor, setLoadingMonitor] = useAtom(IsLoadingMonitorAtom)
+  const [isConnectedMonitor] = useAtom(IsConnectedMonitorAtom)
   const [loading, setLoading] = useState(false)
   const [mediaStream, setMediaStream] = useAtom(MediaStreamAtom)
 
@@ -34,13 +34,13 @@ export const Monitor: FC<{}> = () => {
     }
   }
   useEffect(() => {
-    if (loadingMonitor) {
+    if (isConnectedMonitor) {
       setLoading(true)
       init()
     } else {
       mediaStream?.getTracks().forEach((track) => track.stop())
     }
-  }, [loadingMonitor])
+  }, [isConnectedMonitor])
 
   useEffect(() => {
     videoRef.current!.src = URL.createObjectURL(mediaSource)

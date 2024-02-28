@@ -10,7 +10,7 @@ import StopIcon from "@assets/icons/control/stop.svg"
 import WarningIcon from "@assets/icons/control/warning.svg"
 import {
   AcquisitionStatusAtom,
-  IsLoadingMonitorAtom,
+  IsConnectedMonitorAtom,
   QaLastResultAtom,
   QaStatusAtom,
 } from "@atoms/control/forearm-qa-atom"
@@ -28,6 +28,7 @@ import { useLocation } from "wouter"
 import { Image } from "./image"
 import { Monitor } from "./monitor"
 import { IsMachineConnectAtom } from "@atoms/user-atom"
+import { DateTime } from "luxon"
 
 // 图像采集
 export const Acquisition: FC<{}> = ({}) => {
@@ -52,6 +53,7 @@ export const Acquisition: FC<{}> = ({}) => {
       })
     return () => {
       setAcquisitionStatus("default")
+      setQaLastResult(null)
     }
   }, [])
 
@@ -143,7 +145,9 @@ const AcquisitionBtns = ({
     AcquisitionStatusAtom,
   )
   const [controlStatus, setControlStatus] = useAtom(QaStatusAtom)
-  const [loadingMonitor, setMonitorLoading] = useAtom(IsLoadingMonitorAtom)
+  const [isConnectedMonitor, setConnectedMonitor] = useAtom(
+    IsConnectedMonitorAtom,
+  )
   const [isMachineConnect] = useAtom(IsMachineConnectAtom)
 
   useEffect(() => {
@@ -155,7 +159,7 @@ const AcquisitionBtns = ({
   // 监控摆位
   const onMonitor = () => {
     setAcquisitionStatus("monitor")
-    setMonitorLoading(true)
+    setConnectedMonitor(true)
     if (!isMachineConnect) {
       Modal.error({
         centered: true,
@@ -187,7 +191,8 @@ const AcquisitionBtns = ({
     start()
       .then(() => {
         setAcquisitionStatus("gather")
-        setMonitorLoading(false)
+        // console.log("1111", DateTime.now())
+        setConnectedMonitor(false)
       })
       .catch((err) => console.log(err))
   }
@@ -314,7 +319,7 @@ const MeasurementBtns = ({
   useEffect(() => {
     match(status)
       .with("check", () => {
-        // 头都自动矫正后关闭
+        // todo 选择是否校正，是-自动矫正后关闭
         setTimeout(() => {
           setOpen(false)
           refresh()
@@ -330,7 +335,6 @@ const MeasurementBtns = ({
   }, [status])
 
   const onFinished = () => {
-    // todo质控完成需要保存结果
     setLocation("/")
   }
 

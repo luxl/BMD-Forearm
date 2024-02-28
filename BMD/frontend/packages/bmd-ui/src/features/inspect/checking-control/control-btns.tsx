@@ -2,7 +2,7 @@ import { PlayCircleOutlined } from "@ant-design/icons"
 import { scanApiClient } from "@api/scan-api"
 import { scanFlowApiClient } from "@api/scan-flow"
 import ControlPositionIcon from "@assets/icons/inspect/control-position.svg"
-import { IsLoadingMonitorAtom } from "@atoms/control/forearm-qa-atom.ts"
+import { IsConnectedMonitorAtom } from "@atoms/control/forearm-qa-atom.ts"
 import {
   BedArmMovingStatusAtom,
   CurrentScanIdAtom,
@@ -251,7 +251,9 @@ const ScanScanningGroup: FC = () => {
 export const ControlBtns: FC<{}> = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
   const [currentScanStatus, setCurrentStatus] = useAtom(CurrentScanStatusAtom)
-  const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
+  const [connectedMonitor, setConnectedMonitor] = useAtom(
+    IsConnectedMonitorAtom,
+  )
 
   // use backend scan state as our ui state, to make sure they are the same
   const serverStateEvent$ = useServerEventsR(
@@ -286,7 +288,7 @@ export const ControlBtns: FC<{}> = () => {
   }, [currentScanStatus])
 
   useEffect(() => {
-    setLoading(true)
+    setConnectedMonitor(true)
     return () => {
       setCurrentStatus("monitor")
     }
@@ -307,7 +309,7 @@ export const ControlBtns: FC<{}> = () => {
           size="small"
           defaultChecked
           onChange={(e) => {
-            setLoading(e)
+            setConnectedMonitor(e)
           }}
         />
       </div>
