@@ -14,7 +14,7 @@ import {
 import { Monitor } from "@features/control/monitor"
 import { ImageState } from "@features/image/base"
 import { Viewer } from "@features/image/viewer"
-import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
+import { A, ADR, D, F, O, pipe } from "@mobily/ts-belt"
 import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
 import style from "@styles/features/inspect/position-assistance.module.scss"
 import { useDebounceEffect } from "ahooks"
@@ -25,7 +25,6 @@ import { useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
 import { P, match } from "ts-pattern"
-import { identity } from "@mobily/ts-belt/dist/types/Function"
 
 type ScanQueueItem = {
   scanId: string
@@ -55,13 +54,13 @@ export const PositionAssistance: FC<{}> = () => {
                 realTimeImage.ScanId,
                 realTimeImageTransform.bmd,
               )
-            : identity,
+            : F.identity,
           realTimeImageTransform.composition
             ? D.set<ImageData, string, ImageState>(
                 realTimeImage.ScanId + "composition",
                 realTimeImageTransform.composition,
               )
-            : identity,
+            : F.identity,
         ),
       )
     }

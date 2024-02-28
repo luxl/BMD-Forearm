@@ -28,8 +28,7 @@ import {
   doubleEnergyImageToImageState,
   parseImageOrder,
 } from "@features/image/utils"
-import { D, pipe } from "@mobily/ts-belt"
-import { identity } from "@mobily/ts-belt/dist/types/Function"
+import { D, pipe ,F} from "@mobily/ts-belt"
 import { useSize } from "ahooks"
 import csn from "classnames"
 import { mat4, vec2, vec3 } from "gl-matrix"
@@ -68,13 +67,13 @@ export const Juice: FC<{}> = () => {
         setImages((prev) =>
           pipe(
             prev,
-            t.bmd ? D.set<ImageData, string, ImageState>(id, t.bmd) : identity,
+            t.bmd ? D.set<ImageData, string, ImageState>(id, t.bmd) :F.identity,
             t.composition
               ? D.set<ImageData, string, ImageState>(
                   id + "composition",
                   t.composition,
                 )
-              : identity,
+              : F.identity,
           ),
         )
       })

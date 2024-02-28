@@ -64,7 +64,6 @@ import * as uuid from "uuid"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
 import { deepEqual } from "fast-equals"
 import { pluckFirst, useObservable } from "observable-hooks"
-import { identity } from "@mobily/ts-belt/dist/types/Function/index"
 
 export interface StateHistory {
   tileId?: string
@@ -584,13 +583,13 @@ export const Analysis: FC<{
                   prev,
                   t.bmd
                     ? D.set<ImageData, string, ImageState>(scanId, t.bmd)
-                    : identity,
+                    : F.identity,
                   t.composition
                     ? D.set<ImageData, string, ImageState>(
                         scanId + "composition",
                         t.composition,
                       )
-                    : identity,
+                    : F.identity,
                 ),
               )
               // setImages((prev) => pipe(prev, D.set(scanId + "composition", t)))

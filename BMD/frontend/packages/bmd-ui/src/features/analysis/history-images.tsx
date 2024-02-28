@@ -50,7 +50,6 @@ import { unpack } from "msgpackr"
 import { FC, useEffect, useMemo, useState } from "react"
 import { from } from "rxjs"
 import { P, match } from "ts-pattern"
-import { identity } from "@mobily/ts-belt/dist/types/Function"
 
 type DataType = { key: string } & StudyItem
 
@@ -187,13 +186,13 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
                   prev,
                   t.bmd
                     ? D.set<ImageData, string, ImageState>(scanId, t.bmd)
-                    : identity,
+                    : F.identity,
                   t.composition
                     ? D.set<ImageData, string, ImageState>(
                         scanId + "composition",
                         t.composition,
                       )
-                    : identity,
+                    : F.identity,
                 ),
               )
             } catch (e) {
