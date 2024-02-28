@@ -32,13 +32,7 @@ export const getInfoCollection = (i: Partial<CornerInfo>): InfoCollection => {
           text: info[stringToCamel(i) as InfoKey],
           color: getCornerInfoColor(i),
         }
-        console.log(
-          "aaa",
-          result,
-          i,
-          stringToCamel(i),
-          info[stringToCamel(i) as InfoKey],
-        )
+
         return result
       })
       .filter((x) => x.text) as InfoText[],
@@ -55,15 +49,7 @@ export const getInfoCollection = (i: Partial<CornerInfo>): InfoCollection => {
     position: InfoPositon.topRight,
     display: true,
   }
-  const a = stringToCamel("membrane size")
-  console.log(
-    "topleft: ",
-    CornerSettingTemp.topLeft,
-    topLeft,
-    i,
-    a,
-    i[a as InfoKey],
-  )
+
   const bottomLeft = {
     info: CornerSettingTemp.bottomLeft
       .map((x) => {

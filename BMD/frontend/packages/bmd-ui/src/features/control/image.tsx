@@ -1,5 +1,6 @@
 import {
   AcquisitionStatusAtom,
+  QaLastResultAtom,
   QaStatusAtom,
 } from "@atoms/control/forearm-qa-atom"
 import { ImageState } from "@features/image/base"
@@ -29,6 +30,8 @@ import { useServerEventsR } from "src/signalr/server-events-hook"
 import { match } from "ts-pattern"
 import { z } from "zod"
 import { v4 as uuidv4 } from "uuid"
+import { D } from "@mobily/ts-belt"
+import { qaApiClient } from "@api/qa-api"
 
 const initCornerInfoQa = (): Partial<CornerInfoQa> => {
   return {
@@ -63,6 +66,7 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
     useState<Partial<CornerInfo>>(initCornerInfoQa())
   const [reconState, setReconState] = useState(false)
   const [gatherState, setGatherState] = useState(false)
+  const [QaLastResult, setQaLastResult] = useAtom(QaLastResultAtom)
 
   const infoCollection = useMemo(
     () => getInfoCollection(infoState),
@@ -70,15 +74,26 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
   )
 
   useEffect(() => {
-    console.log("666", infoCollection)
-  }, [infoCollection])
-  useEffect(() => {
     if (realTimeImage) {
       const i = doubleEnergyImageToImageState(realTimeImage)
+      console.log("75", realTimeImage, i)
       setImage(i.bmd)
     }
   }, [realTimeImage])
 
+  useEffect(() => {
+    const s = QaLastResult?.qa.startDate.toISOTime()
+    s
+      ? setInfoState(
+          D.set<Partial<CornerInfoQa>, "exposureTime", string>(
+            "exposureTime",
+            s,
+          ),
+        )
+      : null
+    QaLastResult?.imageId
+    // QaLastResult.
+  }, [QaLastResult])
   useEffect(() => {
     const s = serverStateEvent$
       .pipe(distinctUntilChanged((prev, curr) => deepEqual(prev, curr)))
@@ -200,7 +215,6 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
             refreshConcern={0}
             tileEnableOptions={{}}
           />
-          {666}
           {infosElement(infoCollection.topLeft)}
           {infosElement(infoCollection.topRight)}
         </div>
