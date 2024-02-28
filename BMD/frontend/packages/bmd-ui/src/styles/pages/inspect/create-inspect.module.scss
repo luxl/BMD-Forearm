@@ -4,176 +4,148 @@
   color: rgba(0, 0, 0, 0.9);
   background: #f3f3f3;
   font-size: 1.6rem;
-  .protocol {
-    width: 108rem;
-  }
-  .preview {
-    flex: 1;
-  }
-  .protocol {
-    padding: 2.4rem;
-    background: #ffffff;
-    box-shadow: 10px 0px 20px rgba(0, 0, 0, 0.05);
-    .theme {
-      font-weight: 600;
-      font-size: 2rem;
-      margin-bottom: 3.2rem;
-    }
-    .bodyContent {
-      height: calc(100% - 5.6rem);
-    }
-
-    .list {
-      width: 28.8rem;
-      border: 1px solid #e7e7e7;
-      border-radius: 6px;
-      margin-left: 1.6rem;
-      padding: 2.4rem;
-      overflow-y: auto;
-      .item {
-        height: 5.4rem;
-        padding: 0 2.4rem;
-        border-bottom: 1px solid #e7e7e7;
-        cursor: pointer;
-        transition: all 0.2s linear;
-        .icon {
-          position: relative;
-          width: 2.4rem;
-          height: 2.4rem;
-          margin-right: 1rem;
-          svg {
-            scale: 1.5;
-            position: absolute;
-            left: 4px;
-            top: 4px;
-          }
-        }
-        &.active {
-          background: $lightMain;
-        }
-        &:hover {
-          background: $lightMain;
-        }
-      }
-    }
-  }
-  .preview {
-    padding: 2.4rem;
-    .previewList {
-      background: #ffffff;
-      border-radius: 6px;
-      margin-bottom: 1.6rem;
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  .left {
+    position: relative;
+    width: 44rem;
+    background: white;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    .imageList {
+      margin-top: 0.8rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid #e7e7e7;
+      flex: 1;
+      margin-bottom: 1.2rem;
       .theme {
+        height: 4rem;
+        line-height: 4rem;
+        padding: 0 0.8rem;
         font-weight: 600;
-        font-size: 2rem;
-        margin-bottom: 3.2rem;
-        line-height: 2.8rem;
-        padding: 1.6rem;
-        padding-bottom: 0;
+        font-size: 1.6rem;
+        margin-bottom: 0.8rem;
       }
-      .previewItem {
-        padding: 0.6rem 2.4rem 2.4rem;
-      }
-      .info,
-      .risk,
-      .doctor {
-        border-bottom: 1px solid #e7e7e7;
-        .item {
-          margin-bottom: 2.4rem;
-          width: 50%;
-          .title {
-            width: 15rem;
-            line-height: 2.4rem;
-            color: rgba(0, 0, 0, 0.4);
-          }
-          .desc {
-            flex: 1;
-          }
-        }
-      }
-      .risk {
-        .title {
-          width: 15rem;
-          height: 5.4rem;
-          line-height: 5.4rem;
-          padding-top: 1.6rem;
-          color: rgba(0, 0, 0, 0.4);
-        }
-        .list {
-          padding: 1.4rem 0;
-          height: 13.6rem;
-          overflow-y: auto;
-          width: 100%;
-          .item {
-            padding-left: 1.8rem;
-            position: relative;
-            height: 5.4rem;
-            line-height: 5.4rem;
-            margin-bottom: 0;
-            &::before {
-              position: absolute;
-              left: 0;
-              top: 50%;
-              transform: translateY(-3.1px);
-              content: "";
-              width: 6.25px;
-              height: 6.25px;
-              border-radius: 50%;
-              background: rgba(0, 0, 0, 0.26);
-            }
-          }
-        }
-        :global {
-          .ant-empty-normal {
-            margin: 0;
-            display: flex;
-            align-items: center;
-            flex-direction: column;
-            justify-content: center;
-          }
-        }
-      }
-      .doctor {
-        margin-top: 3.2rem;
-        border-bottom: 0;
-        .item {
-          &:nth-last-child(1),
-          &:nth-last-child(2) {
-            margin-bottom: 0;
-          }
-        }
-      }
-    }
-    .scan {
-      background: #ffffff;
-      border-radius: 6px;
-      padding: 1.6rem;
-      .theme {
-        font-weight: 600;
-        font-size: 2rem;
-        margin-bottom: 3.2rem;
-      }
-      .dateLine {
-        height: calc(100vh - 84rem);
+      .step {
+        height: 12.5rem;
         overflow-y: auto;
       }
     }
-    .btns {
-      margin-top: 2.6rem;
-      padding: 1.2rem 1.6rem;
-      .btn {
+    .params {
+      margin-top: 0.8rem;
+      flex: 1;
+    }
+  }
+
+  .content {
+    flex: 1;
+    padding: 1.6rem;
+    .top {
+      width: 100%;
+      height: calc(100% - 35.2rem);
+      margin-bottom: 1.6rem;
+      .auxiliary,
+      .followUp {
+        width: 50%;
+        height: 100%;
+        background: #ffffff;
+        border-radius: 6px;
+        padding: 1.6rem;
+        overflow: hidden;
+      }
+      .auxiliary {
         margin-right: 1.6rem;
       }
+      .auxiliaryBox {
+        width: 100%;
+        height: 100%;
+      }
+    }
+    .control {
+      height: 33.6rem;
     }
   }
   :global {
-    .step-children {
-      & > div:first-child {
-        margin-bottom: 1.2rem !important;
+    .step {
+      height: calc(100% - 4rem) !important;
+      border-bottom: 1px solid #e7e7e7;
+      & > div {
+        height: 98%;
+        &::after {
+          left: 2.8rem;
+        }
+      }
+      overflow: hidden;
+      &::after {
+        left: 2.9rem;
+        top: 4rem;
+        height: 89%;
+      }
+      .step-item {
+        height: 100%;
+        padding-left: 4rem;
+        cursor: default;
+        background: transparent;
+        &.active {
+          background: transparent;
+        }
+        &::before {
+          width: 2.8rem;
+          height: 3rem;
+          top: 0.5rem;
+        }
+        &:hover {
+          background: transparent;
+        }
+      }
+      .step-icon {
+        top: 0;
+      }
+      .step-children {
+        height: calc(100% - 5rem);
+        & > div {
+          height: 50%;
+          align-items: start;
+          svg {
+            margin-top: 5px;
+          }
+        }
+      }
+    }
+    .information {
+      .info {
+        .item {
+          height: 3.2rem;
+          &:nth-last-child(4),
+          &:nth-last-child(3),
+          &:nth-last-child(2),
+          &:nth-last-child(1) {
+            margin-bottom: 1.2rem;
+            height: 3.689rem;
+          }
+        }
+      }
+    }
+    .risk {
+      display: flex;
+      margin-bottom: 2.4rem;
+      .list {
+        flex: 1;
+        height: 13.467rem;
+        padding-top: 1.967rem;
+        .item {
+          height: 6.133rem;
+        }
       }
     }
     .step-icon {
       top: 1.5px !important;
     }
+  }
+  .ant-empty {
+    margin: 0;
   }
 }

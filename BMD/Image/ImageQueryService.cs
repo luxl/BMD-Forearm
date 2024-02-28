@@ -186,7 +186,7 @@ public class ImageQueryService
     public async Task<BmdAndCompositionImage> GetDoubleEnergyImageByScanId(Guid scanId, CancellationToken token = default)
     {
 
-        ValueTuple<Guid, Guid> images;
+        ValueTuple<Guid, Guid?> images;
         try
         {
             var q = from scanResult in _db.Scan.ScanResults
@@ -194,7 +194,7 @@ public class ImageQueryService
                     where scanResult.Id == scanId
                     select new { image.HighEnergyImageId, image.LowEnergyImageId };
             var qq = await q.SingleAsync(token);
-            images = new ValueTuple<Guid, Guid>(qq.HighEnergyImageId, qq.LowEnergyImageId);
+            images = new ValueTuple<Guid, Guid?>(qq.HighEnergyImageId, qq.LowEnergyImageId);
         }
         catch (Exception e)
         {
@@ -202,7 +202,7 @@ public class ImageQueryService
         }
 
         var high = await GetBmdImageByImageId(images.Item1, token);
-        var low = await GetBmdImageByImageId(images.Item2, token);
+        var low = images.Item2 == null ? null : await GetBmdImageByImageId(images.Item2.Value, token);
         return new BmdAndCompositionImage
         {
             ScanId = scanId,
@@ -213,7 +213,7 @@ public class ImageQueryService
 
     public async Task<BmdAndCompositionImage> GetFixedBmdImage(Guid scanId, Guid reconId, ScanType scanType)
     {
-        ValueTuple<Guid, Guid> images;
+        ValueTuple<Guid, Guid?> images;
         try
         {
             var q = from scanResult in _db.Scan.ScanResults
@@ -221,7 +221,7 @@ public class ImageQueryService
                 where scanResult.Id == scanId
                 select new { image.HighEnergyImageId, image.LowEnergyImageId };
             var qq = await q.SingleAsync();
-            images = new ValueTuple<Guid, Guid>(qq.HighEnergyImageId, qq.LowEnergyImageId);
+            images = new ValueTuple<Guid, Guid?>(qq.HighEnergyImageId, qq.LowEnergyImageId);
         }
         catch (Exception e)
         {
@@ -229,7 +229,7 @@ public class ImageQueryService
         }
 
         var bmd = await GetFixImg(images.Item1, reconId, true, scanType);
-        var tsu = await GetFixImg(images.Item2, reconId, false, scanType);
+        var tsu = images.Item2 != null ? await GetFixImg(images.Item2.Value, reconId, false, scanType) : null;
         return new BmdAndCompositionImage
         {
             ScanId = scanId,
@@ -238,14 +238,14 @@ public class ImageQueryService
         };
     }
 
-    public async Task<ValueTuple<Guid, Guid>> GetDoubleEnergyImageIdByScanId(Guid scanId, CancellationToken token = default)
+    public async Task<ValueTuple<Guid, Guid?>> GetDoubleEnergyImageIdByScanId(Guid scanId, CancellationToken token = default)
     {
         var q = from scanResult in _db.Scan.ScanResults
                 join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
                 where scanResult.Id == scanId
                 select new { image.HighEnergyImageId, image.LowEnergyImageId };
         var qq = await q.SingleAsync(token);
-        return new ValueTuple<Guid, Guid>(qq.HighEnergyImageId, qq.LowEnergyImageId);
+        return new ValueTuple<Guid, Guid?>(qq.HighEnergyImageId, qq.LowEnergyImageId);
     }
     public async Task<ReconImage> GetHighEnergyImageByScanId(Guid scanId, CancellationToken token = default)
     {

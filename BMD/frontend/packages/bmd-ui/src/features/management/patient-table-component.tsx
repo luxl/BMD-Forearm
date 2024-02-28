@@ -331,6 +331,7 @@ export const PatientTableComponent: FC<{}> = () => {
         }}
       />
       <PatientChange
+        type="edit"
         id={changeId}
         open={isChangePatient}
         setOpen={setChangePatient}

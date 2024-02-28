@@ -104,7 +104,7 @@ export const StudyInformation: FC<{
   }, [patient])
 
   const riskFactorList = useMemo(() => {
-    return pipe(
+    const list = pipe(
       patient?.riskFactor,
       O.fromNullable,
       O.map((s) =>
@@ -119,105 +119,116 @@ export const StudyInformation: FC<{
       ),
       F.toMutable,
     )
+    const shot: string[] = []
+    const long: string[] = []
+    list &&
+      list.map((s) => {
+        if (s && s.length >= 6) {
+          long.push(s)
+        } else if (s && s.length < 6) {
+          shot.push(s)
+        }
+      })
+    return shot.concat(long)
   }, [patient, study])
 
   const name = study?.protocols?.flatMap((v) => v.protocolName)
 
   return (
-    <div className={style.information}>
-      <div className={style.theme}>检查信息</div>
-      <div className={csn(style.info, "flex a-center wrap")}>
-        <div className={csn(style.item, "flex")}>
-          <div className={style.title}>姓名</div>
-          <div className={style.desc}>{patient?.name}</div>
-        </div>
-        <div className={csn(style.item, "flex")}>
-          <div className={style.title}>患者ID</div>
-          <div
-            className={csn(style.desc, "ellipsis")}
-            title={patient?.externalId || ""}
-          >
-            {patient?.externalId}
+    <>
+      <div className={csn(style.information, "information")}>
+        <div className={style.theme}>检查信息</div>
+        <div className={csn(style.info, "flex a-center wrap info")}>
+          <div className={csn(style.item, "item")}>
+            <div className={style.title}>姓名</div>
+            <div className={style.desc}>{patient?.name}</div>
           </div>
-        </div>
-        <div className={csn(style.item, "flex")}>
-          <div className={style.title}>性别</div>
-          <div className={style.desc}>
-            {patient?.currentSex === "Male"
-              ? "男"
-              : patient?.currentSex === "Female"
-                ? "女"
-                : "其他"}
+          <div className={csn(style.item, "item")}>
+            <div className={style.title}>患者ID</div>
+            <div
+              className={csn(style.desc, "ellipsis")}
+              title={patient?.externalId || ""}
+            >
+              {patient?.externalId}
+            </div>
           </div>
-        </div>
-        <div className={csn(style.item, "flex")}>
-          <div className={style.title}>年龄</div>
-          <div className={style.desc}>{age}</div>
-        </div>
-        <div className={csn(style.item, "flex")}>
-          <div className={style.title}>身高</div>
-          <div className={style.desc}>
-            {Math.floor(patient?.currentHeight * 100) / 100 || " - "}（cm）
+          <div className={csn(style.item, "item")}>
+            <div className={style.title}>性别</div>
+            <div className={style.desc}>
+              {patient?.currentSex === "Male"
+                ? "男"
+                : patient?.currentSex === "Female"
+                  ? "女"
+                  : "其他"}
+            </div>
           </div>
-        </div>
-        <div className={csn(style.item, "flex")}>
-          <div className={style.title}>体重</div>
-          <div className={style.desc}>
-            {Math.floor(patient?.currentWeight * 100) / 100 || " - "}（kg）
+          <div className={csn(style.item, "item")}>
+            <div className={style.title}>年龄</div>
+            <div className={style.desc}>{age}</div>
+          </div>
+          <div className={csn(style.item, "item")}>
+            <div className={style.title}>身高</div>
+            <div className={style.desc}>{patient?.currentHeight} （cm）</div>
+          </div>
+          <div className={csn(style.item, "item")}>
+            <div className={style.title}>体重</div>
+            <div className={style.desc}>{patient?.currentWeight} （kg）</div>
+          </div>
+          <div className={csn(style.item, "item")}>
+            <div className={style.title}>检查项目</div>
+            <div
+              className={csn(style.desc, "ellipsis")}
+              title={name ? name.toString() : "暂无"}
+            >
+              {name}
+            </div>
+          </div>
+          <div className={csn(style.item, "item")}>
+            <div className={style.title}>检查ID</div>
+            <div className={csn(style.desc, "ellipsis")} title={study?.id}>
+              {study?.id}
+            </div>
+          </div>
+          <div className={csn(style.item, "item")}>
+            <div className={style.title}>检查时间</div>
+            <div className={style.desc}>
+              {study?.createdAt
+                ? DateTime.fromISO(study?.createdAt as any).toFormat(
+                    "yyyy-LL-dd",
+                  )
+                : ""}
+            </div>
+          </div>
+          <div className={csn(style.item, "item")}>
+            <div className={style.title}>检查医师</div>
+            <div className={style.desc}>{operator?.name}</div>
           </div>
         </div>
       </div>
-      <div className={csn(style.risk, "flex")}>
-        <div className={style.title}>风险因素</div>
-        <div className={csn(style.list, "flex wrap")}>
-          {riskFactorList
-            ? riskFactorList.map((v, i) => {
-                return (
-                  <div className={style.item} key={i}>
-                    {v}
-                  </div>
-                )
-              })
-            : ""}
-          {riskFactorList && riskFactorList.length === 0 ? (
-            <Empty
-              className={style.empty}
-              image={Empty.PRESENTED_IMAGE_SIMPLE}
-            />
-          ) : (
-            ""
-          )}
-        </div>
-      </div>
-      <div className={csn(style.info, style.check, "flex wrap")}>
-        <div className={csn(style.item, "flex")}>
-          <div className={style.title}>检查项目</div>
-          <div
-            className={csn(style.desc, "ellipsis")}
-            title={name ? name.toString() : "暂无"}
-          >
-            {name}
-          </div>
-        </div>
-        <div className={csn(style.item, "flex")}>
-          <div className={style.title}>检查ID</div>
-          <div className={csn(style.desc, "ellipsis")} title={study?.id}>
-            {study?.id}
-          </div>
-        </div>
-        <div className={csn(style.item, "flex")}>
-          <div className={style.title}>检查时间</div>
-          <div className={style.desc}>
-            {study?.createdAt
-              ? DateTime.fromISO(study?.createdAt as any).toFormat("yyyy/LL/dd")
+      <div className={csn(style.riskBox, "riskBox")}>
+        <div className={csn(style.risk, "risk")}>
+          <div className={style.title}>风险因素</div>
+          <div className={csn(style.list, "flex wrap list")}>
+            {riskFactorList
+              ? riskFactorList.map((v, i) => {
+                  return (
+                    <div className={csn(style.item, "item")} key={i}>
+                      {v}
+                    </div>
+                  )
+                })
               : ""}
+            {riskFactorList && riskFactorList.length === 0 ? (
+              <Empty
+                className={style.empty}
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+              />
+            ) : (
+              ""
+            )}
           </div>
         </div>
-        <div className={csn(style.item, "flex")}>
-          <div className={style.title}>检查医师</div>
-          <div className={style.desc}>{operator?.name}</div>
-        </div>
       </div>
-    </div>
+    </>
   )
 }

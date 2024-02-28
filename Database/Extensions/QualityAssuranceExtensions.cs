@@ -18,7 +18,6 @@ namespace DataModel
         #region Update
         public static Task<int> UpdateDbAsync(this QualityAssurance qualityAssurance, IDataContext db, CancellationToken cancel = default)
             => db.UpdateAsync(qualityAssurance, token: cancel);
-
         public static Task<int> UpdateDbAsync(this Report report, IDataContext db, CancellationToken cancel = default)
             => db.UpdateAsync(report, token: cancel);
 

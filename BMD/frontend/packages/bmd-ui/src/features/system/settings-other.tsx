@@ -137,8 +137,8 @@ export const SettingsOther: FC<{}> = () => {
             </div>
           </div>
         </div>
-        <div className={style.title}>QA</div>
-        <div className={csn(style.list)}>
+        <div className={csn(style.title, "hidden")}>QA</div>
+        <div className={csn(style.list, "hidden")}>
           <div className={csn(style.item, style.qa, "flex a-center")}>
             <Checkbox
               className={style.checkbox}
