@@ -4,13 +4,12 @@ import {
   QaStatusAtom,
 } from "@atoms/control/forearm-qa-atom"
 import { ImageState } from "@features/image/base"
+import { CornerInfoQa } from "@features/image/corner-info/cornor-info"
 import {
-  CornerInfo,
-  CornerInfoCT,
-  CornerInfoQa,
-  initCornerInfoCT,
-} from "@features/image/corner-info/cornor-info"
-import { infosElement } from "@features/image/corner-info/info-position"
+  InfoPositon,
+  Infos,
+  infosElement,
+} from "@features/image/corner-info/info-position"
 import { getInfoCollection } from "@features/image/corner-info/utils"
 import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { Viewer } from "@features/image/viewer"
@@ -30,8 +29,10 @@ import { useServerEventsR } from "src/signalr/server-events-hook"
 import { match } from "ts-pattern"
 import { z } from "zod"
 import { v4 as uuidv4 } from "uuid"
-import { D } from "@mobily/ts-belt"
-import { qaApiClient } from "@api/qa-api"
+import { D, F, O, pipe } from "@mobily/ts-belt"
+import { DateTime } from "luxon"
+import { imageApiClient } from "@api/image-api"
+import { unpack } from "msgpackr"
 
 const initCornerInfoQa = (): Partial<CornerInfoQa> => {
   return {
@@ -39,10 +40,30 @@ const initCornerInfoQa = (): Partial<CornerInfoQa> => {
     equipment: "Dexa Pro-I",
     membraneSize: "体膜规格：40*60*80 (mm)",
     membraneName: "铝体膜",
+    current: "mA=0.20/0.40",
+    voltage: "kV=85/55",
     // acquisitionTime:''
   }
 }
-import { DateTime } from "luxon"
+
+interface TopLeft {
+  membraneSize: string
+  membraneName: string
+  acqusitionTime: string
+}
+interface TopRight {
+  institutionName: string
+  equipment: string
+}
+interface BottomLeft {
+  current: string
+  voltage: string
+}
+
+interface BottomRight {
+  widthLevel: string
+  shape: string
+}
 
 const ReconStateSchema = z.object({
   Kind: z.enum(["ERROR"]),
@@ -63,39 +84,135 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
   const reconState$ = useServerEventsR("recon.state", ReconStateSchema)
   const realTimeImage: DoubleEnergyImage | undefined = useRealtimeImage()
   const [image, setImage] = useState<ImageState | undefined>(undefined)
-  const [infoState, setInfoState] =
-    useState<Partial<CornerInfo>>(initCornerInfoQa())
+
   const [reconState, setReconState] = useState(false)
   const [gatherState, setGatherState] = useState<
     "default" | "success" | "failed"
   >("default")
-  const infoCollection = useMemo(
-    () => getInfoCollection(infoState),
-    [infoState],
-  )
-  const QaLastResult = useAtomValue(QaLastResultAtom)
+
+  const qaLastResult = useAtomValue(QaLastResultAtom)
+  const [is, setIs] = useState<{
+    topLeft: TopLeft
+    topRight: TopRight
+    bottomLeft: BottomLeft
+    bottomRight: BottomRight
+  }>(() => ({
+    topLeft: {
+      membraneSize: "体膜规格：40*60*80 (mm)",
+      membraneName: "铝体膜",
+      acqusitionTime: "",
+    },
+    topRight: {
+      institutionName: "徐州市第一人民医院",
+      equipment: "Dexa Pro-I",
+    },
+    bottomLeft: { current: "mA=0.20/0.40", voltage: "kV=85/55" },
+    bottomRight: { widthLevel: "", shape: "" },
+  }))
+  const infos = useMemo<{
+    tl: Infos
+    tr: Infos
+    bl: Infos
+    br: Infos
+  }>(() => {
+    const color = "#44A755"
+    const tl = {
+      info: [
+        is.topLeft.membraneSize,
+        is.topLeft.membraneName,
+        is.topLeft.acqusitionTime,
+      ]
+        .filter((x) => x !== "")
+        .map((x) => ({ text: x, color })),
+      position: InfoPositon.topLeft,
+      display: true,
+    }
+    const tr = {
+      info: [is.topRight.institutionName, is.topRight.equipment]
+        .filter((x) => x !== "")
+        .map((x) => ({ text: x, color })),
+      position: InfoPositon.topRight,
+      display: true,
+    }
+    const bl = {
+      info: [is.bottomLeft.current, is.bottomLeft.voltage]
+        .filter((x) => x !== "")
+        .map((x) => ({ text: x, color })),
+      position: InfoPositon.bottomLeft,
+      display: true,
+    }
+    const br = {
+      info: [is.bottomRight.widthLevel, is.bottomRight.shape]
+        .filter((x) => x !== "")
+        .map((x) => ({ text: x, color })),
+      position: InfoPositon.bottomRight,
+      display: true,
+    }
+    return { tl, tr, bl, br }
+  }, [is])
 
   useEffect(() => {
     if (realTimeImage) {
       const i = doubleEnergyImageToImageState(realTimeImage)
       console.log("75", realTimeImage, i)
-      setImage(i.bmd)
+      const m = i.bmd?.meta
+      if (m) {
+        const ww = m.minMax.max - m.minMax.min
+        const wl = m.minMax.min + ww * 0.5
+        setImage(i.bmd)
+        setIs((s) => ({
+          ...s,
+          bottomRight: {
+            ...s.bottomRight,
+            widthLevel: `WW=${ww}/WL=${wl}`,
+            shape: `${m.shape[0]}*${m.shape[2]}`,
+          },
+        }))
+      }
     }
   }, [realTimeImage])
 
   useEffect(() => {
-    const s = QaLastResult?.qa.startDate.toISOTime()
-    s
-      ? setInfoState(
-          D.set<Partial<CornerInfoQa>, "exposureTime", string>(
-            "exposureTime",
-            s,
-          ),
+    const t = qaLastResult?.qa.startDate.toString()
+    t
+      ? setIs((s) => ({ ...s, topLeft: { ...s.topLeft, acqusitionTime: t } }))
+      : null
+    qaLastResult
+      ? pipe(
+          qaLastResult.scanId,
+          O.match(async (scanId) => {
+            await imageApiClient
+              .getDoubleEnergyImageData({
+                params: { scanId: scanId },
+                responseType: "arraybuffer",
+              })
+              .then((img) => {
+                try {
+                  const t = doubleEnergyImageToImageState(unpack(img))
+                  const m = t.bmd?.meta
+                  if (m) {
+                    setImage(t.bmd)
+
+                    const ww = m.minMax.max - m.minMax.min
+                    const wl = m.minMax.min + ww * 0.5
+                    setIs((s) => ({
+                      ...s,
+                      bottomRight: {
+                        ...s.bottomRight,
+                        widthLevel: `WW=${ww}/WL=${wl}`,
+                        shape: `${m.shape[0]}*${m.shape[2]}`,
+                      },
+                    }))
+                  }
+                } catch (e) {
+                  console.error("parse double energy failed", e)
+                }
+              })
+              .catch((e) => console.error("get image failed", e))
+          }, F.ignore),
         )
       : null
-    QaLastResult?.imageId
-    // QaLastResult.
-  }, [QaLastResult])
+  }, [qaLastResult])
   useEffect(() => {
     const s = serverStateEvent$
       .pipe(distinctUntilChanged((prev, curr) => deepEqual(prev, curr)))
@@ -168,10 +285,10 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
       .with("finished", () => {
         setPercent(100)
         time.current && clearInterval(time.current)
-        setInfoState((s) => ({
-          ...s,
-          acquisitionTime: new Date().toLocaleString(),
-        }))
+        // setInfoState((s) => ({
+        //   ...s,
+        //   acquisitionTime: new Date().toDateString(),
+        // }))
       })
       .otherwise(() => {
         setPercent(0)
@@ -179,9 +296,6 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
       })
   }, [acquisitionStatus])
 
-  useEffect(() => {
-    console.log("183", controlStatus)
-  }, [controlStatus])
   return (
     <div className={style.main}>
       {controlStatus === "acquisition" ? (
@@ -224,12 +338,14 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
             image={image}
             tileAffine={image?.meta.affine}
             refreshConcern={0}
-            tileEnableOptions={{}}
+            tileEnableOptions={{ qa: true }}
           />
-          {infosElement(infoCollection.topLeft)}
-          {infosElement(infoCollection.topRight)}
         </div>
       )}
+      {infosElement(infos.tl)}
+      {infosElement(infos.tr)}
+      {infosElement(infos.bl)}
+      {infosElement(infos.br)}
     </div>
   )
 }
