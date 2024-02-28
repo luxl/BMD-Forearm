@@ -40,7 +40,7 @@ public class ForearmFingerprint(IServiceProvider serviceProvider): IFingerprint
     {
         ASCIIEncoding enc = new();
         var bt = enc.GetBytes(pcInfo);
-        var hash = SHA256.HashData(bt);
+        var hash = SHA3_256.HashData(bt);
         return GetHexString(hash);
     }
     

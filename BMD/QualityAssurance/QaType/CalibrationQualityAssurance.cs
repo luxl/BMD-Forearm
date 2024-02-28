@@ -238,7 +238,6 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
         
         // start QA scan
         await scanControlService.StartScan(_qaScanId, _qaReconId, scanReq, _tokenSource.Token);
-
         var (_, image) = await reconService.BmdImageStream().Take(1).ToTask(_tokenSource.Token);
         _logger.LogInformation("QA model scan done");
         

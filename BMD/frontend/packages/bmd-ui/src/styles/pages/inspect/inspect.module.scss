@@ -5,17 +5,15 @@
   background: #f3f3f3;
   font-size: 1.6rem;
   .left {
-    width: 28rem;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    border-right: 1px solid #e7e7e7;
-    padding: 1.4rem 1.6rem 0;
+    width: 44rem;
+    background: white;
     .scan {
       margin-top: 1rem;
       padding: 0.8rem;
+      border-bottom: 1px solid #e7e7e7;
       .theme {
         font-weight: 600;
+        margin-bottom: 1.6rem;
       }
       .dateLine {
         // height: 26.4rem;

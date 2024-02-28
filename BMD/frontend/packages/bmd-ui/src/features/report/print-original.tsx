@@ -79,8 +79,6 @@ export const PrintOriginal: FC<{
             "LeftFemur",
             "RightFemur",
             "OrthostaticSpine",
-            "LeftRightForearm",
-            "WaterModel",
             "LeftForearm",
             "RightForearm",
             () => <AllReport params={params} />,
@@ -389,9 +387,7 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
       </div>
       <div
         className={
-          type === "LeftForearm" ||
-          type === "RightForearm" ||
-          type === "LeftRightForearm"
+          type === "LeftForearm" || type === "RightForearm"
             ? style.tip
             : "hidden"
         }

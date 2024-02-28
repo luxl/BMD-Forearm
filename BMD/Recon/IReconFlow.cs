@@ -28,9 +28,9 @@ public record ReconImage
 [SignalRSubject("double-energy-image")]
 public record BmdAndCompositionImage
 {
-    public required Guid ScanId { get; init; }
-    public required ReconImage BmdImage { get; init; }
-    public required ReconImage? CompositionImage { get; init; }  // stand for Tissue
+    public Guid ScanId { get; init; }
+    public ReconImage BmdImage { get; init; }
+    public ReconImage CompositionImage { get; init; }  // stand for Tissue
 }
 
 public record ScanContext

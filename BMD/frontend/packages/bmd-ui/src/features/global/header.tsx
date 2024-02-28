@@ -3,7 +3,6 @@ import { operatorApiClient } from "@api/operator-api"
 import { userApiClient } from "@api/user-api"
 import UserIcon from "@assets/icons/global/user.svg"
 import LogoImg from "@assets/imgs/logo.png"
-import { AcquisitionStatusAtom } from "@atoms/control/forearm-qa-atom"
 import { QaStatusAtom } from "@atoms/control/qa-atom"
 import {
   ActivationStatusAtom,
@@ -36,7 +35,7 @@ export const Header: FC<{}> = () => {
   const [menuItems, setMenuItems] = useState<MenuProps["items"]>([])
   const setActivationStatus = useSetAtom(ActivationStatusAtom)
   const setAdminStatus = useSetAtom(IsAdminAtom)
-  const QaStatus = useAtomValue(AcquisitionStatusAtom)
+  const QaStatus = useAtomValue(QaStatusAtom)
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -155,19 +154,9 @@ export const Header: FC<{}> = () => {
             match([location, QaStatus])
               .with(
                 [P.string.includes("/inspect/patient/"), P._],
-                [
-                  P.string.includes("/control"),
-                  P.union("gather", "stopping", "finished"),
-                ],
+                [P.string.includes("/control"), "firing"],
                 () => {
-                  match(location)
-                    .with(P.string.includes("/inspect/patient/"), () => {
-                      message.error("禁止跳转，请按照扫描步骤结束检查")
-                    })
-                    .with(P.string.includes("/control"), () => {
-                      message.error("禁止跳转，请按照质控流程结束质控")
-                    })
-                    .otherwise(() => "")
+                  message.error("禁止跳转，请按照扫描步骤结束检查")
                 },
               )
               .otherwise(() => {
@@ -242,9 +231,7 @@ export const Header: FC<{}> = () => {
         centered
         width={"90%"}
       >
-        <div style={{ minHeight: "80vh" }}>
-          <HelpInstructions />
-        </div>
+        <HelpInstructions />
       </Modal>
     </div>
   )

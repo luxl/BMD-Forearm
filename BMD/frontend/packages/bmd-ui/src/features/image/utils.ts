@@ -13,7 +13,7 @@ import { BmdImage, DoubleEnergyImage } from "@schema/protocol/scan-schema"
 import { SampleCamera } from "@chongming/imagew/dist/camera"
 import { v2ToV3 } from "./points"
 import { Fov, FovZone } from "./fov"
-import { O, pipe } from "@mobily/ts-belt"
+import { pipe } from "@mobily/ts-belt"
 import { Drag } from "./geometry2d/drag"
 import { boxToDiagonal } from "./geometry2d/box"
 
@@ -106,11 +106,11 @@ export const tomoOrSingle = (m: ImageMeta): ImageOrder => {
   return one
     ? { orderType: "single", orderNumber: one, modality: "spect" }
     : {
-        orderType: "tomo",
-        modality: "spect",
-        orderNumber:
-          m.shape[0] === m.shape[1] ? 2 : m.shape[0] === m.shape[2] ? 1 : 0,
-      }
+      orderType: "tomo",
+      modality: "spect",
+      orderNumber:
+        m.shape[0] === m.shape[1] ? 2 : m.shape[0] === m.shape[2] ? 1 : 0,
+    }
 }
 const parseThumbDataBytes = (m: ImageMeta) => {
   const perPageBytes = m.shape[0] * m.shape[2] * unitBytesLength(m.dataType)
@@ -436,23 +436,19 @@ const parseToImageMeta = (d: BmdImage): ImageMeta => {
 
 export const doubleEnergyImageToImageState = (
   d: DoubleEnergyImage,
-): { bmd: ImageState | undefined; composition: ImageState | undefined } => {
+): { bmd: ImageState; composition: ImageState } => {
   const modality = "ct"
   return {
-    bmd: d.BmdImage
-      ? {
-          meta: parseToImageMeta(d.BmdImage),
-          buffer: d.BmdImage.ImageData,
-          modality,
-        }
-      : undefined,
-    composition: d.CompositionImage
-      ? {
-          meta: parseToImageMeta(d.CompositionImage),
-          buffer: d.CompositionImage.ImageData,
-          modality,
-        }
-      : undefined,
+    bmd: {
+      meta: parseToImageMeta(d.BmdImage),
+      buffer: d.BmdImage.ImageData,
+      modality,
+    },
+    composition: {
+      meta: parseToImageMeta(d.CompositionImage),
+      buffer: d.CompositionImage.ImageData,
+      modality,
+    },
   }
 }
 

@@ -1,8 +1,12 @@
-import { PlayCircleOutlined } from "@ant-design/icons"
+import {
+  DoubleRightOutlined,
+  PauseCircleOutlined,
+  PlayCircleOutlined,
+} from "@ant-design/icons"
 import { scanApiClient } from "@api/scan-api"
 import { scanFlowApiClient } from "@api/scan-flow"
 import ControlPositionIcon from "@assets/icons/inspect/control-position.svg"
-import { IsConnectedMonitorAtom } from "@atoms/control/forearm-qa-atom.ts"
+import ScanFinishIcon from "@assets/icons/inspect/scan-finish.svg"
 import {
   BedArmMovingStatusAtom,
   CurrentScanIdAtom,
@@ -22,8 +26,7 @@ import {
   TableMovingState,
 } from "@schema/protocol/scan-schema.ts"
 import style from "@styles/features/inspect/check-control.module.scss"
-import { Button, Switch, message } from "antd"
-import { ButtonType } from "antd/es/button/buttonHelpers"
+import { Button, message } from "antd"
 import { AxiosError } from "axios"
 import csn from "classnames"
 import { deepEqual } from "fast-equals"
@@ -34,25 +37,15 @@ import { P, match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
 
-const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
+const PreScanGroup: FC = () => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
   const selectedScanId = useAtomValue(SelectedScanIdAtom)
-  const [currentScanStatus, setCurrentScanStatus] = useAtom(
-    CurrentScanStatusAtom,
-  )
-  const [isRequestStatus, setRequestStatus] = useState(false)
+  const [currentScanStatus] = useAtom(CurrentScanStatusAtom)
   // const [isRequestStatus, setRequestStatus] = useState(false)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
   const [images, setImages] = useAtom(ImageDataAtom)
   const isMachineConnect = useAtomValue(IsMachineConnectAtom)
 
-  useEffect(() => {
-    setRequestStatus(
-      match(currentScanStatus)
-        .with(P.union("locating"), () => false)
-        .otherwise(() => true),
-    )
-  }, [currentScanStatus])
   const [tableState, setTableState] = useState<TableMovingState>()
   const serverTableMovingState$ = useServerEventsR(
     "server-table-moving-state",
@@ -69,11 +62,11 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   }, [serverTableMovingState$])
 
   const isStartScanDisabled = match(currentScanStatus)
-    .with("scanning", () => true)
+    .with("waiting-locating", "scanning", "paused", () => true)
     .otherwise(() => false)
 
   const isTableMoving = match(tableState)
-    .with("resetting", () => true)
+    .with("auto-positioning", "resetting", () => true)
     .otherwise(() => false)
 
   const isCurrentScanId = useMemo(() => {
@@ -85,7 +78,7 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
       <Button
         disabled={isStartScanDisabled || isTableMoving || !isCurrentScanId}
         className={csn(style.btn, style.primary)}
-        type={type}
+        type="primary"
         size="large"
         icon={<PlayCircleOutlined />}
         onClick={async () => {
@@ -144,12 +137,113 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
               ),
             )
           } else {
-            setRequestStatus(false)
             message.error("扫描模式为空")
           }
         }}
       >
         开始扫描
+      </Button>
+    </>
+  )
+}
+
+const ScanningGroup: FC = () => {
+  const currentScanId = useAtomValue(CurrentScanIdAtom)
+  const selectedScanId = useAtomValue(SelectedScanIdAtom)
+  // const [, setScanStatus] = useAtom(CurrentScanStatusAtom)
+  const isCurrentScanId = useMemo(() => {
+    return currentScanId === selectedScanId
+  }, [currentScanId, selectedScanId])
+
+  return (
+    <>
+      <Button
+        className={csn(style.btn, style.primary)}
+        type="primary"
+        size="large"
+        disabled={!isCurrentScanId}
+        icon={<PauseCircleOutlined />}
+        onClick={async () => {
+          // setScanStatus("paused")
+          await scanFlowApiClient
+            .scanFlowPause(undefined, { params: { scanId: currentScanId } })
+            .catch((err) => {
+              message.error("暂停扫描错误")
+            })
+        }}
+      >
+        暂停扫描
+      </Button>
+    </>
+  )
+}
+
+const ScanPausedGroup: FC = () => {
+  const currentScanId = useAtomValue(CurrentScanIdAtom)
+  const selectedScanId = useAtomValue(SelectedScanIdAtom)
+  const [scanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
+
+  const disableWhilePausing = match(scanStatus)
+    .with("pausing", () => true)
+    .otherwise(() => false)
+  const isCurrentScanId = useMemo(() => {
+    return currentScanId === selectedScanId
+  }, [currentScanId, selectedScanId])
+
+  return (
+    <>
+      <Button
+        className={csn(style.btn, style.default)}
+        type="default"
+        size="large"
+        icon={<PlayCircleOutlined />}
+        disabled={disableWhilePausing || !isCurrentScanId}
+        onClick={async () => {
+          // setScanStatus("scanning")
+          await scanFlowApiClient
+            .scanFlowResume(undefined, { params: { scanId: currentScanId } })
+            .catch((err) => {
+              message.error("继续扫描错误")
+            })
+        }}
+      >
+        继续扫描
+      </Button>
+
+      <Button
+        className={csn(style.btn, style.default)}
+        type="default"
+        size="large"
+        icon={<ControlPositionIcon />}
+        disabled={!isCurrentScanId}
+        onClick={async () => {
+          await scanFlowApiClient
+            .scanFlowStop(undefined, { params: { scanId: currentScanId } })
+            .then(() => setScanStatus("relocating"))
+            .catch((err) => {
+              message.error("重新定位错误")
+            })
+        }}
+      >
+        重新定位
+      </Button>
+
+      <Button
+        className={csn(style.btn, style.default)}
+        type="default"
+        size="large"
+        disabled={!isCurrentScanId}
+        icon={<ScanFinishIcon />}
+        onClick={async () => {
+          // setScanStatus("succeed")
+          await scanFlowApiClient
+            .scanFlowStop(undefined, { params: { scanId: currentScanId } })
+            .catch((err) => {
+              message.error("完成扫描错误")
+            })
+        }}
+      >
+        完成扫描
       </Button>
     </>
   )
@@ -180,7 +274,7 @@ const ScanFinishedGroup: FC = () => {
               allScanStatus,
               D.get(s.scan.id),
               O.getWithDefault<ScanStatus>("succeed"),
-              (x) => x === "locating",
+              (x) => x === "waiting-locating",
             ),
           ),
         ),
@@ -202,6 +296,11 @@ const ScanFinishedGroup: FC = () => {
         size="large"
         icon={<ControlPositionIcon />}
         onClick={async () => {
+          // clear current scan image
+          // setImages((prev) => {
+          //   return pipe(prev, D.deleteKey(currentScanId))
+          // })
+          // setScanStatus("locating")
           await scanFlowApiClient
             .scanFlowStop(undefined, { params: { scanId: currentScanId } })
             .then(() => setScanStatus("relocating"))
@@ -210,39 +309,23 @@ const ScanFinishedGroup: FC = () => {
             })
         }}
       >
-        重新扫描
+        重新定位
       </Button>
-    </>
-  )
-}
-const ScanScanningGroup: FC = () => {
-  const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
-  const selectedScanId = useAtomValue(SelectedScanIdAtom)
-  const [currentScanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
-  const setSelectedScanId = useSetAtom(SelectedScanIdAtom)
-  const allScanStatus = useAtomValue(ScanStatusAtom)
-  const protocolDetails = useAtomValue(ProtocolDetailsAtom)
-  const tableState = useAtomValue(BedArmMovingStatusAtom)
 
-  return (
-    <>
       <Button
-        className={csn(style.btn, style.primary)}
-        type="primary"
+        className={csn(style.btn, style.default)}
+        type="default"
         size="large"
-        icon={<PlayCircleOutlined />}
-        onClick={async () => {
-          await scanFlowApiClient
-            .scanFlowStop(undefined, {
-              params: { scanId: selectedScanId },
-            })
-            .then(() => {
-              setScanStatus("relocating")
-            })
-            .catch(console.log)
+        icon={<DoubleRightOutlined />}
+        disabled={O.isNone(nextScanId) || !isCurrentScanId}
+        onClick={() => {
+          if (O.isSome(nextScanId)) {
+            setCurrentScanId(nextScanId)
+            setSelectedScanId(nextScanId)
+          }
         }}
       >
-        终止扫描
+        下个扫描
       </Button>
     </>
   )
@@ -251,9 +334,6 @@ const ScanScanningGroup: FC = () => {
 export const ControlBtns: FC<{}> = () => {
   const currentScanId = useAtomValue(CurrentScanIdAtom)
   const [currentScanStatus, setCurrentStatus] = useAtom(CurrentScanStatusAtom)
-  const [connectedMonitor, setConnectedMonitor] = useAtom(
-    IsConnectedMonitorAtom,
-  )
 
   // use backend scan state as our ui state, to make sure they are the same
   const serverStateEvent$ = useServerEventsR(
@@ -265,12 +345,30 @@ export const ControlBtns: FC<{}> = () => {
       .pipe(distinctUntilChanged((prev, curr) => deepEqual(prev, curr)))
       .subscribe({
         next(v) {
+          // console.log("server scan state", v.State)
           if (currentScanId === v.ScanId || v.ScanId === uuid.NIL) {
+            // console.log("server scan state", v.State)
             match(v.State)
-              .with("idle", "starting", "start-failed", () =>
-                setCurrentStatus("monitor"),
+              // .with("waiting-auto-position", () =>
+              //   setCurrentStatus("waiting-locating"),
+              // )
+              // .with("auto-positioning", () => setCurrentStatus("locating"))
+              // .with("auto-position-failed", () =>
+              //   setCurrentStatus("locating-failed"),
+              // )
+              .with("waiting-locating", () =>
+                setCurrentStatus("waiting-locating"),
               )
+              .with("waiting-start-scan", "starting", "start-failed", (v) => {
+                if (v === "start-failed") {
+                  message.error("开始扫描失败")
+                }
+                setCurrentStatus("waiting-scanning")
+              })
               .with("scanning", () => setCurrentStatus("scanning"))
+              .with("pausing", () => setCurrentStatus("pausing"))
+              .with("paused", () => setCurrentStatus("paused"))
+              .with("waiting-stop", () => setCurrentStatus("stopping"))
               .with("succeed", () => setCurrentStatus("succeed"))
               .with("failed", () => setCurrentStatus("failed"))
               .exhaustive()
@@ -280,39 +378,49 @@ export const ControlBtns: FC<{}> = () => {
     return () => s.unsubscribe()
   }, [serverStateEvent$, setCurrentStatus, currentScanId])
 
+  // send auto-position request if in waiting-locating state
+  useEffect(() => {
+    if (currentScanStatus === "waiting-locating" && currentScanId !== "") {
+      scanFlowApiClient
+        .startAutoPosition(undefined, { params: { scanId: currentScanId } })
+        .catch((e) => {
+          message.error("发送自动定位请求失败")
+          console.error(e)
+        })
+    }
+  }, [currentScanId, currentScanStatus])
+
+  useEffect(() => {
+    match(currentScanStatus)
+      .with("pausing", () =>
+        message.loading({
+          key: "pausing",
+          content: "扫描暂停中，请稍候",
+          duration: 0,
+        }),
+      )
+      .otherwise(() => message.destroy("pausing"))
+  }, [currentScanStatus])
+
   // do message notify
   useEffect(() => {
     match(currentScanStatus)
+      .with("paused", () => message.success("已暂停"))
       .with("succeed", () => message.success("扫描完成"))
       .with("failed", () => message.error("扫描失败"))
   }, [currentScanStatus])
 
-  useEffect(() => {
-    setConnectedMonitor(true)
-    return () => {
-      setCurrentStatus("monitor")
-    }
-  }, [])
-
   return (
     <div className={style.controlBtns}>
       {match(currentScanStatus)
-        .with("monitor", "locating", "relocating", () => (
-          <PreScanGroup type={"primary"} />
+        .with("waiting-locating", "waiting-scanning", "relocating", () => (
+          <PreScanGroup />
         ))
-        .with("scanning", () => <ScanScanningGroup />)
+        .with("scanning", () => <ScanningGroup />)
+        .with("stopping", () => <ScanPausedGroup />)
+        .with("pausing", "paused", () => <ScanPausedGroup />)
         .with("succeed", "failed", () => <ScanFinishedGroup />)
-        .otherwise(() => "")}
-      <div className={csn(style.btn, style.camera, "flex a-center")}>
-        <div className={style.title}>质控摆位</div>
-        <Switch
-          size="small"
-          defaultChecked
-          onChange={(e) => {
-            setConnectedMonitor(e)
-          }}
-        />
-      </div>
+        .exhaustive()}
     </div>
   )
 }

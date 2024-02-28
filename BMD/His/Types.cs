@@ -1,11 +1,13 @@
-﻿using BMD.Controllers.Patient;
+﻿using System.Runtime.Serialization;
+using System.Text.Json.Serialization;
+using BMD.Analysis;
+using BMD.Controllers.Patient;
 using BMD.SignalRHub;
 using DataModel;
 using DataModel.Types.Patient;
+using FSharpPlus.Control;
 using HIS;
 using MessagePack;
-using System.Runtime.Serialization;
-using System.Text.Json.Serialization;
 
 namespace BMD.His
 {
@@ -23,8 +25,8 @@ namespace BMD.His
 
     public static class HisMsg
     {
-        public static HisErrorEntity HisError(HisError error) => new() { Error = error };
-        public static HisFindingEntity HisFinding() => new();
+        public static HisErrorEntity HisError(HisError error) => new () { Error = error };
+        public static HisFindingEntity HisFinding() => new ();
         public static HisPatientEntity HisSucessful(HIS.Abstract.Patient patient) => patient.ParsePatient();
     }
 
@@ -131,7 +133,7 @@ namespace BMD.His
                 Birthday = patient.Birthday.DateTime,
                 CurrentHeight = patient.CurrentHeight,
                 CurrentWeight = patient.CurrentWeight,
-                CurrentSex = Enum.Parse<Sex>(patient.CurrentSex),
+                CurrentSex = Enum.Parse<Sex>( patient.CurrentSex),
                 Race = Enum.Parse<Race>(patient.Race),
                 Address = patient.Address,
                 ContactPhoneNumber = patient.ContactPhoneNumber,

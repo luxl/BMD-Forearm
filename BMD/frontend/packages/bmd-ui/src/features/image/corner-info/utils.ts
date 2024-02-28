@@ -27,15 +27,11 @@ export const getInfoCollection = (i: Partial<CornerInfo>): InfoCollection => {
   type InfoKey = keyof typeof info
   const topLeft = {
     info: CornerSettingTemp.topLeft
-      .map((i) => {
-        const result = {
-          text: info[stringToCamel(i) as InfoKey],
-          color: getCornerInfoColor(i),
-        }
-
-        return result
-      })
-      .filter((x) => x.text) as InfoText[],
+      .map((i) => ({
+        text: info[stringToCamel(i) as InfoKey],
+        color: getCornerInfoColor(i),
+      }))
+      .filter((x) => x) as InfoText[],
     position: InfoPositon.topLeft,
     display: true,
   }
@@ -45,11 +41,10 @@ export const getInfoCollection = (i: Partial<CornerInfo>): InfoCollection => {
         text: info[stringToCamel(i) as InfoKey],
         color: getCornerInfoColor(i),
       }))
-      .filter((x) => x.text) as InfoText[],
+      .filter((x) => x) as InfoText[],
     position: InfoPositon.topRight,
     display: true,
   }
-
   const bottomLeft = {
     info: CornerSettingTemp.bottomLeft
       .map((x) => {
@@ -63,7 +58,7 @@ export const getInfoCollection = (i: Partial<CornerInfo>): InfoCollection => {
                 text: info[stringToCamel(i) as InfoKey],
                 color: getCornerInfoColor(i),
               }))
-              .filter((x) => x.text)
+              .filter((x) => x)
       })
       .filter((x) => x) as (InfoText | InfoText[])[],
     position: InfoPositon.bottomLeft,
@@ -82,7 +77,7 @@ export const getInfoCollection = (i: Partial<CornerInfo>): InfoCollection => {
                 text: info[stringToCamel(i) as InfoKey],
                 color: getCornerInfoColor(i),
               }))
-              .filter((x) => x.text)
+              .filter((x) => x)
       })
       .filter((x) => x) as (InfoText | InfoText[])[],
     position: InfoPositon.bottomRight,
@@ -94,7 +89,7 @@ export const getInfoCollection = (i: Partial<CornerInfo>): InfoCollection => {
         text: info[stringToCamel(i) as InfoKey],
         color: getCornerInfoColor(i),
       }))
-      .filter((x) => x.text) as InfoText[],
+      .filter((x) => x) as InfoText[],
     position: InfoPositon.bottom,
     display: true,
   }
@@ -104,7 +99,7 @@ export const getInfoCollection = (i: Partial<CornerInfo>): InfoCollection => {
         text: info[stringToCamel(i) as InfoKey],
         color: getCornerInfoColor(i),
       }))
-      .filter((x) => x.text) as InfoText[],
+      .filter((x) => x) as InfoText[],
     position: InfoPositon.left,
     display: true,
   }
@@ -114,7 +109,7 @@ export const getInfoCollection = (i: Partial<CornerInfo>): InfoCollection => {
         text: info[stringToCamel(i) as InfoKey],
         color: getCornerInfoColor(i),
       }))
-      .filter((x) => x.text) as InfoText[],
+      .filter((x) => x) as InfoText[],
     position: InfoPositon.right,
     display: true,
   }
@@ -124,7 +119,7 @@ export const getInfoCollection = (i: Partial<CornerInfo>): InfoCollection => {
         text: info[stringToCamel(i) as InfoKey],
         color: getCornerInfoColor(i),
       }))
-      .filter((x) => x.text) as InfoText[],
+      .filter((x) => x) as InfoText[],
     position: InfoPositon.top,
     display: true,
   }

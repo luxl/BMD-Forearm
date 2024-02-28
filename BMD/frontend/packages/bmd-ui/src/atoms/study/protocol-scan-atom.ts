@@ -28,7 +28,6 @@ export const ProtocolTypeEnum = z.enum([
   "RightOrthopedicHip",
   "LeftOrthopedicKnee",
   "RightOrthopedicKnee",
-  "LeftRightForearm",
   "WaterModel",
 ])
 export type ProtocolType = z.infer<typeof ProtocolTypeEnum>
@@ -52,7 +51,6 @@ export const ProtocolTypeZh: Record<ProtocolType, string> = {
   RightOrthopedicHip: "右矫形髋",
   LeftOrthopedicKnee: "左矫形膝",
   RightOrthopedicKnee: "右矫形膝",
-  LeftRightForearm: "左右前臂",
   WaterModel: "脊柱水膜测试",
 }
 
@@ -67,23 +65,28 @@ export const ProtocolTemplateIdMap: Record<ProtocolType, string> = {
   OrthostaticSpine: "118a750d-d778-4ab2-94fc-20170598edb4",
   AtypicalFemurFracture: "4481cd22-41b0-4681-ae56-be4866367b95",
   LeftFemurOrthostaticSpine: "e22efe2d-e259-4c29-8997-16a6658ac2cb",
-  LeftOrthopedicHip: "c86efef0-5113-43e9-9aeb-037d0e0fa424",
-  RightOrthopedicHip: "c0538e67-bfde-429b-8e43-53c89c642fb8",
-  LeftOrthopedicKnee: "a97dc6bb-6375-48e7-841e-cc02d3413530",
-  RightOrthopedicKnee: "ac6db2ad-c2e7-400c-bcb0-17b59af553cd",
-  LeftHand: "d06f12c9-8a78-400b-b1e4-846cc00542a3",
-  RightHand: "c59e7253-ae1a-4a47-881f-f693aa0f08b2",
   LeftForearm: "9603da81-ca58-42dd-9a4c-7a5fbd0c9835",
   RightForearm: "67f06865-33c1-40df-b6ba-dc3d6e370537",
-  LeftRightForearm: "2eb16b5f-3bc7-4af6-b238-b9f75e45db01",
+  LeftOrthopedicHip: "c86efef0-5113-43e9-9aeb-037d0e0fa424",
+  RightOrthopedicHip: "c0538e67-bfde-429b-8e43-53c89c642fb8",
+  LeftHand: "d06f12c9-8a78-400b-b1e4-846cc00542a3",
+  RightHand: "c59e7253-ae1a-4a47-881f-f693aa0f08b2",
+  LeftOrthopedicKnee: "a97dc6bb-6375-48e7-841e-cc02d3413530",
+  RightOrthopedicKnee: "ac6db2ad-c2e7-400c-bcb0-17b59af553cd",
   WaterModel: "5916f432-52b5-4416-ae9a-892345c4ee3b",
 }
 
 export type ScanStatus =
-  | "locating"
-  | "monitor"
+  | "waiting-locating"
+  // | "locating"
+  // | "locating-failed"
+  | "waiting-scanning"
   | "relocating"
   | "scanning"
+  | "pausing"
+  | "paused"
+  // | "resuming"
+  | "stopping"
   | "succeed"
   | "failed"
 
@@ -105,13 +108,16 @@ export const CurrentScanStatusAtom = atom(
     return pipe(
       get(ScanStatusAtom),
       D.get(get(CurrentScanIdAtom)),
-      O.getWithDefault<ScanStatus>("monitor"),
+      O.getWithDefault<ScanStatus>("waiting-locating"),
     )
   },
   (get, set, status: ScanStatus) => {
     const scanId = get(CurrentScanIdAtom)
     const prev = get(CurrentScanStatusAtom)
     const newStatus = match([prev, status])
+      .with(["relocating", "stopping"], () => {
+        return "relocating" as ScanStatus
+      })
       .with(
         ["relocating", "failed"],
         ["relocating", "succeed"],
