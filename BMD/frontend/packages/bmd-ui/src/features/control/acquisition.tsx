@@ -47,7 +47,10 @@ export const Acquisition: FC<{}> = ({}) => {
       return await forearmQaApiClient.getLastResultQA()
     }
     getResult()
-      .then(setQaLastResult)
+      .then((s) => {
+        console.log("51", s)
+        setQaLastResult(s)
+      })
       .catch((err) => {
         console.log(err)
       })
