@@ -30,6 +30,7 @@ export const Monitor: FC<{}> = () => {
       setLoading(false)
     } catch (e) {
       console.log(e)
+      setLoading(false)
       message.error("调用摄像头失败，请检查摄像头")
     }
   }
