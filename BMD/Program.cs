@@ -56,29 +56,42 @@ var appPath = Path.GetDirectoryName(entry.Location) ?? throw new Exception("appP
 
 Log.Logger =
     new LoggerConfiguration()
+/*        .Filter
+        .ByExcluding(lc => {
+            if (!lc.Properties.ContainsKey("Path"))
+                return false;
+            var check = !lc.Properties["Path"].ToString().StartsWith("/api")
+            return check;
+        })*/
         .WriteTo.Logger(lc =>
             lc
                 .Filter
                 //.ByIncludingOnly(Matching.FromSource<DeviceStatusStreamHub>())
                 .ByIncludingOnly(Matching.FromSource("BMD.DeviceControl"))
-                .WriteTo.File(Path.Combine(appPath, "log", "device", "{Date}.log"))
+                .WriteTo.File(Path.Combine(appPath, "log", "device", "device.log"), rollingInterval: RollingInterval.Day)
         )
         .WriteTo.Logger(lc =>
             lc
                 .Filter
                 //.ByIncludingOnly(Matching.FromSource<DeviceStatusStreamHub>())
                 .ByExcluding(Matching.FromSource("BMD.DeviceControl"))
-                .WriteTo.File(Path.Combine(appPath, "log", "general", "{Date}.log"))
-        )
-        .CreateLogger();
-
-builder.Logging.AddSerilog();
-//builder.Logging.AddFile(Path.Combine(appPath, "log", "{Date}.log"), retainedFileCountLimit: 90);
+                .WriteTo.File(new JsonFormatter(), Path.Combine(appPath, "log", "general", "general.log"), rollingInterval: RollingInterval.Day)
+                .WriteTo.Console()
+                .Filter
+                .ByExcluding(e =>
+                {
+                    if (e.Level <= LogEventLevel.Information && Matching.FromSource("Microsoft.AspNetCore")(e))
+                    {
+                        return true;
+                    }
 
                     return false;
                 })
         )
         .CreateLogger();
+
+//builder.Logging.AddSerilog();
+//builder.Logging.AddFile(Path.Combine(appPath, "log", "{Date}.log"), retainedFileCountLimit: 90);
 
 builder.Host.UseSerilog();
 // builder.Logging.AddSerilog();
