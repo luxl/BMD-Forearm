@@ -29,6 +29,7 @@ export const Monitor: FC<{}> = () => {
       videoRef.current.srcObject = stream
       setLoading(false)
     } catch (e) {
+      setLoading(false)
       console.log(e)
       message.error("调用摄像头失败，请检查摄像头")
     }

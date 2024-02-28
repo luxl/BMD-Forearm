@@ -98,8 +98,8 @@ export const ScanControl: FC<{
           </Button>
         </Popconfirm>
         <Button
-          className={style.btn}
-          type="text"
+          className={(style.btn, style.primary)}
+          type="primary"
           disabled={isScanning}
           size="large"
           onClick={async () => {
