@@ -42,6 +42,7 @@ import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
 import RightOrthopedicKneeIcon from "@assets/icons/body-parts/RightOrthopedicKnee.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import { ImageState } from "@features/image/base"
+import { identity } from "@mobily/ts-belt/dist/types/Function"
 
 type DataType = { key: string } & StudyItem
 type ScanQueueItem = {
@@ -102,11 +103,15 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
               setImages((prev) =>
                 pipe(
                   prev,
-                  D.set<ImageData, string, ImageState>(scanId, t.bmd),
-                  D.set<ImageData, string, ImageState>(
-                    scanId + "composition",
-                    t.composition,
-                  ),
+                  t.bmd
+                    ? D.set<ImageData, string, ImageState>(scanId, t.bmd)
+                    : identity,
+                  t.composition
+                    ? D.set<ImageData, string, ImageState>(
+                        scanId + "composition",
+                        t.composition,
+                      )
+                    : identity,
                 ),
               )
             } catch (e) {

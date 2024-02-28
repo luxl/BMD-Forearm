@@ -139,8 +139,8 @@ export type BmdImage = {
 
 export type DoubleEnergyImage = {
   ScanId: string
-  BmdImage: BmdImage
-  CompositionImage: BmdImage
+  BmdImage?: BmdImage
+  CompositionImage?: BmdImage
 }
 
 export const ScanResultSchema = z.object({

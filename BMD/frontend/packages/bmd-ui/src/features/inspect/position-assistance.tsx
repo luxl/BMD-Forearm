@@ -25,6 +25,7 @@ import { useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
 import { P, match } from "ts-pattern"
+import { identity } from "@mobily/ts-belt/dist/types/Function"
 
 type ScanQueueItem = {
   scanId: string
@@ -48,14 +49,18 @@ export const PositionAssistance: FC<{}> = () => {
       setImages((prev) =>
         pipe(
           prev,
-          D.set<ImageData, string, ImageState>(
-            realTimeImage.ScanId,
-            realTimeImageTransform.bmd,
-          ),
-          D.set<ImageData, string, ImageState>(
-            realTimeImage.ScanId + "composition",
-            realTimeImageTransform.composition,
-          ),
+          realTimeImageTransform.bmd
+            ? D.set<ImageData, string, ImageState>(
+                realTimeImage.ScanId,
+                realTimeImageTransform.bmd,
+              )
+            : identity,
+          realTimeImageTransform.composition
+            ? D.set<ImageData, string, ImageState>(
+                realTimeImage.ScanId + "composition",
+                realTimeImageTransform.composition,
+              )
+            : identity,
         ),
       )
     }
