@@ -273,7 +273,7 @@ module Image =
 
                 GetImageRoi =
                     fun app -> 
-                        get |> routeHandler"/" getImageRoi app 
+                        get |> routeHandler "/" getImageRoi app 
                         |> name "getImageRoi" 
                         |> produces<ImageSchema.ImageRoi> StatusCodes.Status200OK
 

@@ -254,6 +254,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
       }),
       O.toNullable,
     )
+
     if (r) {
       if (r[0]) {
         setRow(r[0])

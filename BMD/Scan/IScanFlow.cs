@@ -48,7 +48,6 @@ public record BmdScanState
     }
 }
 
-
 public record WaitingLocatingState: BmdScanState;
 public record WaitingStartScanState : BmdScanState { }
 
@@ -71,8 +70,6 @@ public record ScanFailedState : BmdScanState
     public int Code { get; init; }
     public string? ErrMsg { get; init; }
 }
-
-
 
 public interface IScanFlow
 {

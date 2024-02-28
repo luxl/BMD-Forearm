@@ -1,8 +1,22 @@
-import { protocolApiClient } from "@api/protocol-api.ts"
+import { protocolApiClient } from "@api/protocol-api"
+import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
+import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
+import HandIcon from "@assets/icons/body-parts/Hand.svg"
+import LateralSpineIcon from "@assets/icons/body-parts/LateralSpine.svg"
+import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
+import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
+import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
+import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
+import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
+import RightHandIcon from "@assets/icons/body-parts/RightHand.svg"
+import RightOrthopedicHipIcon from "@assets/icons/body-parts/RightOrthopedicHip.svg"
+import RightOrthopedicKneeIcon from "@assets/icons/body-parts/RightOrthopedicKnee.svg"
+import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import PendingIcon from "@assets/icons/inspect/pending.svg"
 import PositionIcon from "@assets/icons/inspect/scan-flow-position.svg"
 import ScanIcon from "@assets/icons/inspect/scan-flow-scan.svg"
 import SuccessIcon from "@assets/icons/inspect/success.svg"
+import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
 import {
   CurrentScanIdAtom,
   ProtocolDetailsAtom,
@@ -19,21 +33,6 @@ import { useSetAtom } from "jotai"
 import { useAtom } from "jotai/react"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import { P, match } from "ts-pattern"
-import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
-import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
-import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
-import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
-import BiFemurIcon from "@assets/icons/body-parts/BiFemur.svg"
-import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
-import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
-import HandIcon from "@assets/icons/body-parts/Hand.svg"
-import RightHandIcon from "@assets/icons/body-parts/RightHand.svg"
-import LateralSpineIcon from "@assets/icons/body-parts/LateralSpine.svg"
-import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
-import RightOrthopedicHipIcon from "@assets/icons/body-parts/RightOrthopedicHip.svg"
-import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
-import RightOrthopedicKneeIcon from "@assets/icons/body-parts/RightOrthopedicKnee.svg"
-import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 
 export type ScanQueueItem = {
   scanId: string
@@ -45,9 +44,9 @@ export type ScanQueueItem = {
 export const ScanQueue: FC<{
   protocolId: string
 }> = ({ protocolId }) => {
-  const [protocolDetails, setProtocolDetails] = useAtom(ProtocolDetailsAtom)
   const [selectedScanId, setSelectedScanId] = useAtom(SelectedScanIdAtom)
   const [allScanStatus, setAllScanStatus] = useAtom(ScanStatusAtom)
+  const [protocolDetails, setProtocolDetails] = useAtom(ProtocolDetailsAtom)
   const [protocolDetailsInit, setProtocolDetailInit] = useState(false)
   const setCurrentScanId = useSetAtom(CurrentScanIdAtom)
   const divRef = useRef<HTMLDivElement | null>(null)
@@ -73,7 +72,7 @@ export const ScanQueue: FC<{
       .with(ADR.CompleteOk(P.select()), (p) => {
         const scanStatusArray = pipe(
           p.scans,
-          A.map((s) => [s.scan.id, "waiting-locating"] as [string, ScanStatus]),
+          A.map((s) => [s.scan.id, "locating"] as [string, ScanStatus]),
         )
         const status = pipe(scanStatusArray, D.fromPairs)
         setAllScanStatus(status)
@@ -81,8 +80,8 @@ export const ScanQueue: FC<{
         // set the entry current-scan-id and select-scan-id, they are the same at the beginning
         const firstNotStartOrScanningId = pipe(
           scanStatusArray,
-          A.find((s) => s[1] === "waiting-locating"),
-          O.getWithDefault<[string, ScanStatus]>(["", "waiting-locating"]),
+          A.find((s) => s[1] === "locating"),
+          O.getWithDefault<[string, ScanStatus]>(["", "locating"]),
           (p) => p[0],
         )
         setCurrentScanId(firstNotStartOrScanningId)
@@ -291,6 +290,7 @@ export const StepLine: FC<{
                 "step-item",
                 style.item,
                 v.isCurrent ? style.active : "",
+                v.isCurrent ? "active" : "",
               )}
               key={i}
               onClick={() => {
@@ -305,6 +305,7 @@ export const StepLine: FC<{
                   .with("LateralSpine", () => <LateralSpineIcon />)
                   .with("FullBody", () => <FullBodyIcon />)
                   .with("SmallAnimal", () => <SmallAnimalIcon />)
+                  .with("LeftRightForearm", () => <ForearmIcon />)
                   .with("LeftForearm", () => <ForearmIcon />)
                   .with("RightForearm", () => <ForearmIcon />)
                   .with("LeftHand", () => <HandIcon />)
@@ -341,11 +342,11 @@ export const StepLine: FC<{
                   : ""}
               </div>
               <div className={csn(style.children, "step-children")}>
-                <div className={style.desc}>
+                <div className={csn(style.desc, "item")}>
                   <PositionIcon />
                   定位
                 </div>
-                <div className={style.desc}>
+                <div className={csn(style.desc, "item")}>
                   <ScanIcon />
                   扫描
                 </div>

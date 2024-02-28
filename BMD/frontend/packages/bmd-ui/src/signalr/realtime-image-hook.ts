@@ -51,7 +51,12 @@ export const useRealtimeImage = (): DoubleEnergyImage | undefined => {
           ),
       }),
     )
-    const sub = image$.subscribe((img) => setImage(img))
+    const sub = image$.subscribe(
+      (img) => setImage(img),
+      (e) => {
+        console.error(e)
+      },
+    )
     return () => sub.unsubscribe()
   }, [conn])
 

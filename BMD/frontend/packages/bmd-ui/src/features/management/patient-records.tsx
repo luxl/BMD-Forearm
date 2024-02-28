@@ -41,11 +41,11 @@ import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
 import { useLocation } from "wouter"
+import { PatientChange } from "./patient-change"
 import { QuestionCircleOutlined } from "@ant-design/icons"
 import { qaApiClient } from "@api/qa-api"
 import { QaFunctionsSettings } from "@atoms/system/system-atom"
 import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
-
 
 type DataType = StudyItem & {
   key: string
@@ -66,6 +66,7 @@ export const PatientRecords: FC<{}> = () => {
   const refresh = useAtomValue(RefreshImageManagementPageAtom)
   const activationStatus = useAtomValue(ActivationStatusAtom)
   const isAdmin = useAtomValue(IsAdminAtom)
+  const [isChangePatient, setChangePatient] = useState(false)
   const [loading, setLoading] = useState(false)
   const [executeQaDate, setExecuteQaDate] = useAtom(ExecuteQaDateAtom)
   const activateStatusHandler = useActivationWithDefaultFail()
@@ -207,6 +208,9 @@ export const PatientRecords: FC<{}> = () => {
                     .with(P.string.includes("FullBody"), () => <FullBodyIcon />)
                     .with(P.string.includes("SmallAnimal"), () => (
                       <SmallAnimalIcon />
+                    ))
+                    .with(P.string.includes("LeftRightForearm"), () => (
+                      <ForearmIcon />
                     ))
                     .with(P.string.includes("LeftForearm"), () => (
                       <ForearmIcon />
@@ -461,7 +465,7 @@ export const PatientRecords: FC<{}> = () => {
                     type="primary"
                     onClick={() => {
                       Modal.destroyAll()
-                      setLocation(path)
+                      setChangePatient(true)
                     }}
                   >
                     继续检查
@@ -471,7 +475,7 @@ export const PatientRecords: FC<{}> = () => {
             </div>
           ),
         })
-      setLocation(path)
+      setChangePatient(true)
     }
     activateStatusHandler((s) => f()).catch(console.error)
   }
@@ -571,6 +575,15 @@ export const PatientRecords: FC<{}> = () => {
           })}
         </div>
       </div>
+      {selectedPatientIds?.patient_id && (
+        <PatientChange
+          id={selectedPatientIds.patient_id}
+          open={isChangePatient}
+          setOpen={setChangePatient}
+          setChangeId={() => {}}
+          type="add-inspect"
+        />
+      )}
       <div className={style.table}>
         <Table
           className={style.tableBox}

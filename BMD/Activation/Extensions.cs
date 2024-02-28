@@ -4,7 +4,7 @@
     {
         public static IServiceCollection AddFingerprintService(this IServiceCollection services)
         {
-            services.AddSingleton<IFingerprint, FullBodyFingerprint>();
+            services.AddSingleton<IFingerprint, ForearmFingerprint>();
             return services;
         }
         
