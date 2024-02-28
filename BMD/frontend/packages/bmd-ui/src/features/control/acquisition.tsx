@@ -50,7 +50,6 @@ export const Acquisition: FC<{}> = ({}) => {
     }
     getResult()
       .then((s) => {
-        console.log("51", s)
         setQaLastResult(s)
       })
       .catch((err) => {
