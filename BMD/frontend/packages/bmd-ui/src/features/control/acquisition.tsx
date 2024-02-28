@@ -11,6 +11,7 @@ import WarningIcon from "@assets/icons/control/warning.svg"
 import {
   AcquisitionStatusAtom,
   IsLoadingMonitorAtom,
+  QaLastResultAtom,
   QaStatusAtom,
 } from "@atoms/control/forearm-qa-atom"
 import { MeasurementResultSchema } from "@schema/control/qa-schema"
@@ -18,7 +19,7 @@ import style from "@styles/features/control/acquisition.module.scss"
 import { Button, Modal, message } from "antd"
 import { ButtonType } from "antd/es/button"
 import csn from "classnames"
-import { useAtom, useAtomValue } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
 import { useServerEventsR } from "src/signalr/server-events-hook"
 import { P, match } from "ts-pattern"
@@ -37,13 +38,29 @@ export const Acquisition: FC<{}> = ({}) => {
   const [qaId, setQaId] = useState(uuidv4())
   const [densityGPerCm, setDensityGPerCm] = useState(0)
   const [deviationPerCent, setDeviationPerCent] = useState(0)
+  const [qaLastResult, setQaLastResult] = useAtom(QaLastResultAtom)
   const qaMsg$ = useServerEventsR("forearm.qa", MeasurementResultSchema)
 
   useEffect(() => {
+    const getResult = async () => {
+      return await forearmQaApiClient.getLastResultQA()
+    }
+    getResult()
+      .then(setQaLastResult)
+      .catch((err) => {
+        console.log(err)
+      })
     return () => {
       setAcquisitionStatus("default")
     }
   }, [])
+
+  useEffect(() => {
+    if (!qaLastResult) return
+    let result = JSON.parse(qaLastResult.result.result_)
+    setDensityGPerCm(result.DensityGPerCm)
+    setDeviationPerCent(result.DeviationPerCent)
+  }, [qaLastResult])
 
   useEffect(() => {
     const s = qaMsg$.subscribe({
@@ -72,7 +89,11 @@ export const Acquisition: FC<{}> = ({}) => {
       <div className="flex">
         <div className={style.imageBox}>
           <div className={style.image}>
-            {acquisitionStatus === "monitor" ? <Monitor /> : <Image />}
+            {acquisitionStatus === "monitor" ? (
+              <Monitor />
+            ) : (
+              <Image setQaId={setQaId} />
+            )}
           </div>
           <div className={csn(style.descList, "flex a-center")}>
             <div className={style.desc}>当前点：X-273, Y-548</div>
@@ -98,8 +119,12 @@ export const Acquisition: FC<{}> = ({}) => {
               deviationPerCent={deviationPerCent}
             />
             <div className={csn(style.results, "flex a-center")}>
-              <div className={style.result}>体模密度：{densityGPerCm}g/cm²</div>
-              <div className={style.result}>计算误差：{deviationPerCent}%</div>
+              <div className={style.result}>
+                体模密度：{Math.floor(densityGPerCm * 100) / 100}g/cm²
+              </div>
+              <div className={style.result}>
+                计算误差：{Math.floor(deviationPerCent * 100) / 100}%
+              </div>
             </div>
           </div>
         )}
@@ -118,7 +143,7 @@ const AcquisitionBtns = ({
     AcquisitionStatusAtom,
   )
   const [controlStatus, setControlStatus] = useAtom(QaStatusAtom)
-  const [loading, setLoading] = useAtom(IsLoadingMonitorAtom)
+  const [loadingMonitor, setMonitorLoading] = useAtom(IsLoadingMonitorAtom)
   const [isMachineConnect] = useAtom(IsMachineConnectAtom)
 
   useEffect(() => {
@@ -130,7 +155,7 @@ const AcquisitionBtns = ({
   // 监控摆位
   const onMonitor = () => {
     setAcquisitionStatus("monitor")
-    setLoading(true)
+    setMonitorLoading(true)
     if (!isMachineConnect) {
       Modal.error({
         centered: true,
@@ -162,6 +187,7 @@ const AcquisitionBtns = ({
     start()
       .then(() => {
         setAcquisitionStatus("gather")
+        setMonitorLoading(false)
       })
       .catch((err) => console.log(err))
   }
@@ -210,7 +236,7 @@ const AcquisitionBtns = ({
         onClick={() => onMonitor()}
       >
         <MonitorIcon />
-        监控摆位
+        测试
       </Button>
       <Button
         className={csn(
@@ -219,23 +245,12 @@ const AcquisitionBtns = ({
         )}
         type={"primary"}
         disabled={match([acquisitionStatus, isMachineConnect])
-          .with(P.union(["monitor", true], ["recapture", true]), () => false)
+          .with(P.union(["monitor", true]), () => false)
           .otherwise(() => true)}
         onClick={() => onStart()}
       >
         <StartIcon />
-        {acquisitionStatus === "recapture" ? "重新采集" : "开始采集"}
-      </Button>
-      <Button
-        className={csn(
-          style.btn,
-          acquisitionStatus === "stopping" ? "" : "hidden",
-        )}
-        type={"primary"}
-        onClick={reStart}
-      >
-        <StartIcon />
-        重新采集
+        采集
       </Button>
       <Button
         className={csn(style.btn)}
@@ -246,7 +261,7 @@ const AcquisitionBtns = ({
         onClick={onStop}
       >
         <StopIcon />
-        停止采集
+        停止
       </Button>
       <Button
         className={csn(style.btn)}
@@ -257,7 +272,7 @@ const AcquisitionBtns = ({
         onClick={onFinished}
       >
         <GatherFinishedIcon />
-        采集完成
+        完成
       </Button>
     </div>
   )
@@ -278,24 +293,37 @@ const MeasurementBtns = ({
   const [status, setStatus] = useState<"default" | "check" | "notCheck">(
     "default",
   )
+  const [QaLastResult, setQaLastResult] = useAtom(QaLastResultAtom)
 
   useEffect(() => {
-    if (controlStatus === "measure") {
+    if (controlStatus === "measure" && acquisitionStatus === "finished") {
       setOpen(true)
     }
   }, [controlStatus, deviationPerCent])
 
+  const refresh = () => {
+    const getResult = async () => {
+      return await forearmQaApiClient.getLastResultQA()
+    }
+    getResult()
+      .then(setQaLastResult)
+      .catch((err) => {
+        console.log(err)
+      })
+  }
   useEffect(() => {
     match(status)
       .with("check", () => {
         // 头都自动矫正后关闭
         setTimeout(() => {
           setOpen(false)
+          refresh()
         }, 3000)
       })
       .with("notCheck", () => {
         setTimeout(() => {
           setOpen(false)
+          refresh()
         }, 3000)
       })
       .otherwise(() => {})
