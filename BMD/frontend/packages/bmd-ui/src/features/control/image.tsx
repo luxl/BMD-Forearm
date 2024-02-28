@@ -30,9 +30,9 @@ import { match } from "ts-pattern"
 import { z } from "zod"
 import { v4 as uuidv4 } from "uuid"
 import { D, F, O, pipe } from "@mobily/ts-belt"
-import { DateTime } from "luxon"
 import { imageApiClient } from "@api/image-api"
 import { unpack } from "msgpackr"
+import { qaApiClient } from "@api/qa-api"
 
 const initCornerInfoQa = (): Partial<CornerInfoQa> => {
   return {
@@ -45,6 +45,7 @@ const initCornerInfoQa = (): Partial<CornerInfoQa> => {
     // acquisitionTime:''
   }
 }
+import { DateTime } from "luxon"
 
 interface TopLeft {
   membraneSize: string
@@ -296,6 +297,9 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
       })
   }, [acquisitionStatus])
 
+  useEffect(() => {
+    console.log("183", controlStatus)
+  }, [controlStatus])
   return (
     <div className={style.main}>
       {controlStatus === "acquisition" ? (

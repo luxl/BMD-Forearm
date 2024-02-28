@@ -1,7 +1,6 @@
 import { z } from "zod"
 import { luxonDate } from "@schema/custom-schema"
 
-
 export const LastQaResultSchema = z.object({
   qa: z.object({
     id: z.string(),

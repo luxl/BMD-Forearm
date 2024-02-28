@@ -41,3 +41,25 @@ Forearm 前臂
 
 3.  图像 骨密度 全身分析 BMI
     全身
+    const [gatherState, setGatherState] = useState<
+    "default" | "success" | "failed"
+
+    > ("default")
+
+        useEffect(() => {
+        match([acquisitionStatus, reconState, gatherState])
+          .with(["gather", true, "success"], () => {
+            setAcquisitionStatus("finished")
+          })
+          .with(
+            ["gather", true, "failed"],
+            ["gather", false, "success"],
+            ["gather", false, "failed"],
+            () => {
+              setAcquisitionStatus("default")
+              setQaId(uuidv4())
+            },
+          )
+          .otherwise(() => {})
+
+    }, [acquisitionStatus, reconState, gatherState])

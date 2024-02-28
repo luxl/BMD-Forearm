@@ -1,33 +1,22 @@
-﻿{
-  "$schema": "https://json.schemastore.org/launchsettings.json",
-  "iisSettings": {
-    "windowsAuthentication": false,
-    "anonymousAuthentication": true,
-    "iisExpress": {
-      "applicationUrl": "http://localhost:27048",
-      "sslPort": 44309
-    }
-  },
+{
   "profiles": {
     "BMD": {
       "commandName": "Project",
-      "dotnetRunMessages": true,
-      "launchBrowser": false,
       "launchUrl": "swagger",
-      "applicationUrl": "https://localhost:5223;http://localhost:5224",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
-      }
+      },
+      "dotnetRunMessages": true,
+      "applicationUrl": "https://localhost:5223;http://localhost:5224"
     },
     "X": {
       "commandName": "Project",
-      "dotnetRunMessages": true,
-      "launchBrowser": false,
       "launchUrl": "swagger",
-      "applicationUrl": "https://localhost:5223",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
-      }
+      },
+      "dotnetRunMessages": true,
+      "applicationUrl": "https://localhost:5223"
     },
     "IIS Express": {
       "commandName": "IISExpress",
@@ -38,7 +27,7 @@
       }
     },
     "DevAllen": {
-      "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224",
+      "commandName": "Project",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Simulator__Use": "true",
@@ -46,51 +35,59 @@
         "Storage__LocalStoragePath": "/home/allen/bmd_data/"
 //        "BmdGrpc__addr": "http://10.20.22.59:9900"
       },
-      "commandName": "Project"
+      "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224"
     },
     "DevSunAo": {
-      "applicationUrl": "https://0.0.0.0:5223;",
+      "commandName": "Project",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Simulator__Use": "true",
         "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=postgres;Password=123456;Database=bmd",
         "Storage__LocalStoragePath": "C:\\store"
       },
-      "commandName": "Project"
+      "applicationUrl": "https://0.0.0.0:5223;"
     },
     "DevLiz": {
-      "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224",
+      "commandName": "Project",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=postgres;Password=123456;Database=bmdf",
         "Storage__LocalStoragePath": "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\bmdStore"
       },
-      "commandName": "Project"
+      "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224",
+      "nativeDebugging": false
     },
     "DevJuice": {
       "commandName": "Project",
-      "dotnetRunMessages": true,
-      "launchBrowser": false,
-      "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=juice;Password=123456;Database=bmd-forearm",
         "BmdGrpc__addr": "http://localhost:9900",
         "Storage__LocalStoragePath": "C:\\juice\\project-map\\BMD\\local-storage"
-      }
+      },
+      "dotnetRunMessages": true,
+      "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224"
     },
     "DevVince": {
       "commandName": "Project",
-      "dotnetRunMessages": true,
-      "launchBrowser": false,
-      "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Simulator__Use": "true",
         "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=vince;Password=123456;Database=bmd",
         "BmdGrpc_addr": "http://localhost:9900",
         "Storage__LocalStoragePath": "E:\\data\\bmd"
-      }
+      },
+      "dotnetRunMessages": true,
+      "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224"
+    }
+  },
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "iisSettings": {
+    "windowsAuthentication": false,
+    "anonymousAuthentication": true,
+    "iisExpress": {
+      "applicationUrl": "http://localhost:27048",
+      "sslPort": 44309
     }
   }
 }

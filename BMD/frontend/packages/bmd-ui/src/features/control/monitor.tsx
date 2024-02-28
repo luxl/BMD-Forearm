@@ -3,8 +3,9 @@ import {
   MediaStreamAtom,
 } from "@atoms/control/forearm-qa-atom"
 import style from "@styles/features/control/acquisition.module.scss"
-import { Spin, message } from "antd"
+import { Button, Spin, message } from "antd"
 import { useAtom } from "jotai"
+import { DateTime } from "luxon"
 import { FC, useEffect, useRef, useState } from "react"
 
 // @ts-ignore
@@ -28,8 +29,8 @@ export const Monitor: FC<{}> = () => {
       videoRef.current.srcObject = stream
       setLoading(false)
     } catch (e) {
-      console.log(e)
       setLoading(false)
+      console.log(e)
       message.error("调用摄像头失败，请检查摄像头")
     }
   }
