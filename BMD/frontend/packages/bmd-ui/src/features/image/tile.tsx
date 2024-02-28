@@ -118,6 +118,7 @@ import { atom } from "jotai"
 import { pointToIndices } from "./geometry2d/point"
 import { scanFlowApiClient } from "@api/scan-flow"
 import { inRange } from "./common"
+import { QaCurrentPointAtom } from "@atoms/control/forearm-qa-atom"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawMaskRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -272,6 +273,7 @@ export const TileComponent = ({
   const [currentTool, setCurrentTool] = useState<Entity2d>()
   const [currZone, setCurrZone] = useAtom(CurrentZone)
   const tools2$ = useObservable(pluckFirst, [tools2])
+  const [qaCurrentPoint, setQaCurrentPoint] = useAtom(QaCurrentPointAtom)
 
   const adjustStartPosition = useCallback(
     (deltaX: number, deltaY: number) =>
@@ -328,7 +330,7 @@ export const TileComponent = ({
   useEffect(() => {
     // setTools2({})
     O.fold(
-    currentRoi,
+      currentRoi,
       (r) => {
         if (image && currentPatient.currentSex) {
           const roi = roiToEntity(
@@ -1778,9 +1780,16 @@ export const TileComponent = ({
           2,
         )},${world[2].toFixed(2)})`
         setInfoState((s) => ({ ...s, position }))
+        setQaCurrentPoint((p) => ({
+          ...p,
+          position: vec2.fromValues(
+            parseFloat(world[0].toFixed(2)),
+            parseFloat(world[2].toFixed(2)),
+          ),
+        }))
       }}
     >
-      {infosElement(infoCollection.bottomLeft)}
+      {!tileEnableOptions.qa ? infosElement(infoCollection.bottomLeft) : <></>}
       {/* {infosElement(infoCollection.bottomRight)} */}
 
       <div

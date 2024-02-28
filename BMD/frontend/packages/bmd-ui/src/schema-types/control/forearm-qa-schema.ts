@@ -1,7 +1,6 @@
 import { z } from "zod"
 import { luxonDate } from "@schema/custom-schema"
 
-
 export const LastQaResultSchema = z.object({
   qa: z.object({
     id: z.string(),
@@ -13,7 +12,7 @@ export const LastQaResultSchema = z.object({
     endDate: luxonDate,
     result_: z.string(),
   }),
-  imageId: z.string(),
+  scanId: z.string(),
 })
 
 export type LastQaResult = z.infer<typeof LastQaResultSchema>

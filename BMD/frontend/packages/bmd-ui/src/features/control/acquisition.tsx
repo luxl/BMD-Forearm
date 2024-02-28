@@ -11,6 +11,7 @@ import WarningIcon from "@assets/icons/control/warning.svg"
 import {
   AcquisitionStatusAtom,
   IsConnectedMonitorAtom,
+  QaCurrentPointAtom,
   QaLastResultAtom,
   QaStatusAtom,
 } from "@atoms/control/forearm-qa-atom"
@@ -41,13 +42,17 @@ export const Acquisition: FC<{}> = ({}) => {
   const [deviationPerCent, setDeviationPerCent] = useState(0)
   const [qaLastResult, setQaLastResult] = useAtom(QaLastResultAtom)
   const qaMsg$ = useServerEventsR("forearm.qa", MeasurementResultSchema)
+  const qaCurrentPotion = useAtomValue(QaCurrentPointAtom)
 
   useEffect(() => {
     const getResult = async () => {
       return await forearmQaApiClient.getLastResultQA()
     }
     getResult()
-      .then(setQaLastResult)
+      .then((s) => {
+        console.log("51", s)
+        setQaLastResult(s)
+      })
       .catch((err) => {
         console.log(err)
       })
@@ -101,8 +106,11 @@ export const Acquisition: FC<{}> = ({}) => {
             )}
           </div>
           <div className={csn(style.descList, "flex a-center")}>
-            <div className={style.desc}>当前点：X-273, Y-548</div>
-            <div className={style.desc}>灰度值：00000000</div>
+            <div className={style.desc}>
+              当前点：X {qaCurrentPotion.position[0].toFixed(2)}, Y
+              {qaCurrentPotion.position[1].toFixed(2)}
+            </div>
+            <div className={style.desc}>灰度值：{qaCurrentPotion.value}</div>
           </div>
         </div>
         {controlStatus === "acquisition" ? (
