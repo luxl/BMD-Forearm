@@ -157,11 +157,11 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
     if (realTimeImage) {
       const i = doubleEnergyImageToImageState(realTimeImage)
       console.log("75", realTimeImage, i)
-      const m = i.bmd?.meta
+      const m = i.low?.meta
       if (m) {
         const ww = m.minMax.max - m.minMax.min
         const wl = m.minMax.min + ww * 0.5
-        setImage(i.bmd)
+        setImage(i.low)
         setIs((s) => ({
           ...s,
           bottomRight: {
@@ -191,9 +191,9 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
               .then((img) => {
                 try {
                   const t = doubleEnergyImageToImageState(unpack(img))
-                  const m = t.bmd?.meta
+                  const m = t.low?.meta
                   if (m) {
-                    setImage(t.bmd)
+                    setImage(t.low)
 
                     const ww = m.minMax.max - m.minMax.min
                     const wl = m.minMax.min + ww * 0.5
@@ -272,17 +272,30 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
   }, [acquisitionStatus, reconState, gatherState])
 
   useEffect(() => {
-    const getSetting = async () => {
+    const getSettingOther = async () => {
       return await systemApiClient.getSettingOther()
     }
-    getSetting()
+    getSettingOther()
       .then((s) => {
         const institutionName = s.systemParameters.hospitalName
-        const equipment = s.systemParameters.productSerialNumber
-        if (institutionName && equipment) {
+        if (institutionName) {
           setIs((is) => ({
             ...is,
-            topRight: { ...is.topRight, institutionName, equipment },
+            topRight: { ...is.topRight, institutionName },
+          }))
+        }
+      })
+      .catch((e) => console.error(e))
+    const getSettingInfo = async () => {
+      return await systemApiClient.getSettingInfo()
+    }
+    getSettingInfo()
+      .then((s) => {
+        const equipment = s.deviceName
+        if (equipment) {
+          setIs((is) => ({
+            ...is,
+            topRight: { ...is.topRight, equipment },
           }))
         }
       })

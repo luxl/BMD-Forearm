@@ -1794,7 +1794,7 @@ export const TileComponent = ({
 
       <div
         style={{
-          display: mouseOn ? "block" : "none",
+          display: !tileEnableOptions.qa && mouseOn ? "block" : "none",
           userSelect: "none",
         }}
       >

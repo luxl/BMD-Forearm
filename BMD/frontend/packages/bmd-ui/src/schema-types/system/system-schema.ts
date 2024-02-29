@@ -102,6 +102,16 @@ export const SettingOtherSchema = z.object({
   }),
 })
 
+export const SettingInfoSchema = z.object({
+  manufacturer: z.string().nullable(),
+  deviceName: z.string().nullable(),
+  deviceModelNumber: z.string().nullable(),
+  systemVersion: z.string().nullable(),
+  productSerialNumber: z.string().nullable(),
+  productUniqueNumber: z.string().nullable(),
+  systemActivationSecureTimeRecord: z.string().nullable(),
+  activationCode: z.string().nullable(),
+})
 export type SettingOther = z.infer<typeof SettingOtherSchema>
 
 export const FunctionalSettingsSchema = z.object({

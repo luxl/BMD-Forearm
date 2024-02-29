@@ -436,23 +436,27 @@ const parseToImageMeta = (d: BmdImage): ImageMeta => {
 
 export const doubleEnergyImageToImageState = (
   d: DoubleEnergyImage,
-): { bmd: ImageState | undefined; composition: ImageState | undefined } => {
+): {
+  bmd: ImageState | undefined
+  composition: ImageState | undefined
+  high: ImageState | undefined
+  low: ImageState | undefined
+} => {
   const modality = "ct"
+  const bmdImageToImageState = (image: BmdImage | undefined) => {
+    return image
+      ? ({
+          meta: parseToImageMeta(image),
+          buffer: image.ImageData,
+          modality,
+        } as ImageState)
+      : undefined
+  }
   return {
-    bmd: d.BmdImage
-      ? {
-          meta: parseToImageMeta(d.BmdImage),
-          buffer: d.BmdImage.ImageData,
-          modality,
-        }
-      : undefined,
-    composition: d.CompositionImage
-      ? {
-          meta: parseToImageMeta(d.CompositionImage),
-          buffer: d.CompositionImage.ImageData,
-          modality,
-        }
-      : undefined,
+    bmd: bmdImageToImageState(d.BmdImage),
+    composition: bmdImageToImageState(d.CompositionImage),
+    high: bmdImageToImageState(d.High),
+    low: bmdImageToImageState(d.Low),
   }
 }
 

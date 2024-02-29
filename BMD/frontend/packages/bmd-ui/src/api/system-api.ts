@@ -1,5 +1,11 @@
 import { ProtocolTypeEnum } from "@atoms/study/protocol-scan-atom"
-import { FunctionSchema, FunctionalSettingsSchema, SettingOtherSchema, SettingTemplateSchema } from "@schema/system/system-schema"
+import {
+  FunctionSchema,
+  FunctionalSettingsSchema,
+  SettingInfoSchema,
+  SettingOtherSchema,
+  SettingTemplateSchema,
+} from "@schema/system/system-schema"
 import { Zodios, makeApi, makeEndpoint } from "@zodios/core"
 import { z } from "zod"
 import { dBFilterSchema } from "./db-filter"
@@ -32,11 +38,9 @@ const getSettingTemplateEndpoint = makeEndpoint({
   response: z.object({
     totalCount: z.number(),
     totalPage: z.number(),
-    value: z.array(SettingTemplateSchema).nullable()
+    value: z.array(SettingTemplateSchema).nullable(),
   }),
-  parameters: [
-    { name: "study-patient", type: "Body", schema: dBFilterSchema },
-  ],
+  parameters: [{ name: "study-patient", type: "Body", schema: dBFilterSchema }],
 })
 // 获取原始协议模板列表
 const getAvailableScansEndpoint = makeEndpoint({
@@ -54,8 +58,9 @@ const postSettingTemplateEndpoint = makeEndpoint({
     {
       name: "postSettingTemplate",
       type: "Body",
-      schema: SettingTemplateSchema
-    }],
+      schema: SettingTemplateSchema,
+    },
+  ],
   response: z.any(),
 })
 // 修改模板
@@ -63,7 +68,9 @@ const putSettingTemplateEndpoint = makeEndpoint({
   method: "put",
   alias: "putSettingTemplate",
   path: "/api/System/setting/template",
-  parameters: [{ name: "putSettingTemplate", type: "Body", schema: SettingTemplateSchema }],
+  parameters: [
+    { name: "putSettingTemplate", type: "Body", schema: SettingTemplateSchema },
+  ],
   response: z.any(),
 })
 // 获取设置其他
@@ -78,7 +85,9 @@ const putSettingOtherEndpoint = makeEndpoint({
   method: "put",
   alias: "putSettingOther",
   path: "/api/System/setting/other",
-  parameters: [{ name: "putSettingOther", type: "Body", schema: SettingOtherSchema }],
+  parameters: [
+    { name: "putSettingOther", type: "Body", schema: SettingOtherSchema },
+  ],
   response: z.any(),
 })
 
@@ -97,9 +106,9 @@ const checkPacsConnectionEndpoint = makeEndpoint({
         host: z.string().nullable(),
         clientAETitle: z.string().nullable(),
         clientName: z.string().nullable(),
-
-      })
-    }],
+      }),
+    },
+  ],
   response: z.any(),
 })
 
@@ -120,11 +129,18 @@ const putFunctionalSettingsEndpoint = makeEndpoint({
     {
       name: "putFunctionalSettings",
       type: "Body",
-      schema: FunctionalSettingsSchema
-    }],
+      schema: FunctionalSettingsSchema,
+    },
+  ],
   response: z.any(),
 })
 
+const getSettingInfoEndpoint = makeEndpoint({
+  method: "get",
+  alias: "getSettingInfo",
+  path: "api/System/info",
+  response: SettingInfoSchema,
+})
 const SystemApi = makeApi([
   getFunctionalEndpoint,
   setFunctionalEndpoint,
@@ -138,7 +154,7 @@ const SystemApi = makeApi([
   checkPacsConnectionEndpoint,
   functionalSettingsEndpoint,
   putFunctionalSettingsEndpoint,
-
+  getSettingInfoEndpoint,
 ])
 
 export const systemApiClient = new Zodios(SystemApi)
