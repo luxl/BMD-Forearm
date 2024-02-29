@@ -17,7 +17,7 @@ export const ImageViewer: FC<{
   const [mask, setMask] = useAtom(MaskAtom)
   const image = useMemo(() => {
     const r = doubleEnergyImage
-      ? doubleEnergyImageToImageState(doubleEnergyImage).bmd
+      ? doubleEnergyImageToImageState(doubleEnergyImage).low
       : undefined
     return r
   }, [doubleEnergyImage])
