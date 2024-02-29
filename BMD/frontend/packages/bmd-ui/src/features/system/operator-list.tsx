@@ -51,7 +51,7 @@ export const OperatorList: FC<{}> = () => {
   )
   const [operatorFilter, setOperatorFilter] = useAtom(OperatorFilterAtom)
   const [currentPage, setCurrentPage] = useState(1)
-  const [pageSize, setPageSize] = useState(2)
+  const [pageSize, setPageSize] = useState(10)
   const [totalCount, setTotalCount] = useState(1)
   const [totalPage, setTotalPage] = useState(1)
   const [operator, setOperator] = useAtom(OperatorAtom)
