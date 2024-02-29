@@ -100,6 +100,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
   useEffect(() => {
     const s = hisPatientInfo$.subscribe({
       next(v) {
+        if (!open) return
         match(v)
           .with({ Kind: "Error" }, (vv) => {
             message.error({

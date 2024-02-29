@@ -122,7 +122,11 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
       info: [
         is.topLeft.membraneSize,
         is.topLeft.membraneName,
-        is.topLeft.acqusitionTime,
+        is.topLeft.acqusitionTime
+          ? DateTime.fromISO(is.topLeft.acqusitionTime).toFormat(
+              "yyyy-LL-dd HH:mm:ss",
+            )
+          : "",
       ]
         .filter((x) => x !== "")
         .map((x) => ({ text: x, color })),
