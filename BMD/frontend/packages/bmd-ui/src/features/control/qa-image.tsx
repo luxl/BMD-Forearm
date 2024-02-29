@@ -160,7 +160,6 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
   useEffect(() => {
     if (realTimeImage) {
       const i = doubleEnergyImageToImageState(realTimeImage)
-      console.log("75", realTimeImage, i)
       const m = i.low?.meta
       if (m) {
         const ww = m.minMax.max - m.minMax.min
