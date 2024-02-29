@@ -206,6 +206,8 @@ public class ImageQueryService
         return new BmdAndCompositionImage
         {
             ScanId = scanId,
+            Low = low,
+            High = high,
             BmdImage = high,
             CompositionImage = low
         };
@@ -233,6 +235,8 @@ public class ImageQueryService
         return new BmdAndCompositionImage
         {
             ScanId = scanId,
+            Low = tsu,
+            High = bmd,
             BmdImage = bmd,
             CompositionImage = tsu
         };

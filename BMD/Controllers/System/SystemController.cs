@@ -80,6 +80,14 @@ public class SystemController(
         return Ok(fingerprintService.FingerprintResult);
     }
 
+    [HttpGet("info")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetSystemInfo()
+    {
+        var info = await db.System.Infos.FirstOrDefaultAsync();
+        return Ok(info);
+    }
+
     [HttpGet("setting/functional")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(FunctionalSettings))]
     public async Task<IActionResult> GetFunctionalSetting(CancellationToken token)

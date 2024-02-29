@@ -204,6 +204,8 @@ public class FakeImageReconExecutor : IReconExecutor
         return new BmdAndCompositionImage
         {
             ScanId = Guid.Parse(scanContext.ScanParam.ScanId),
+            Low = lowImage,
+            High = highImage,
             BmdImage = highImage,
             CompositionImage = lowImage
         };
@@ -267,11 +269,16 @@ public class FakeImageReconExecutor : IReconExecutor
     {
         var (_, pre) = preT;
         var (currReconId, curr) = currT;
+        var bmdImg = MergeBmdImage(pre.BmdImage, curr.BmdImage);
+        var tsuImg = MergeBmdImage(pre.CompositionImage, curr.CompositionImage);
+
         var newImg = new BmdAndCompositionImage
         {
             ScanId = curr.ScanId,
-            BmdImage = MergeBmdImage(pre.BmdImage, curr.BmdImage),
-            CompositionImage = MergeBmdImage(pre.CompositionImage, curr.CompositionImage)
+            Low = tsuImg,
+            High = bmdImg,
+            BmdImage = bmdImg,
+            CompositionImage = tsuImg
         };
         return (currReconId, newImg);
     }

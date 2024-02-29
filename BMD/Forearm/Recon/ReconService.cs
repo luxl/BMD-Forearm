@@ -340,24 +340,28 @@ namespace BMD.Forearm.Recon
 
                 //
 
-/*                var img = await File.ReadAllBytesAsync(reconInput.Result.ImageBMD.DataPath, c);
+                /*                var img = await File.ReadAllBytesAsync(reconInput.Result.ImageBMD.DataPath, c);
 
-                var metaStr = await File.ReadAllTextAsync(reconInput.Result.MetaPath, c);
-                var meta = JsonConvert.DeserializeObject<ReconAlgResultImageMeta>(metaStr) ?? throw new Exception("Deserialize meta failed!");
+                                var metaStr = await File.ReadAllTextAsync(reconInput.Result.MetaPath, c);
+                                var meta = JsonConvert.DeserializeObject<ReconAlgResultImageMeta>(metaStr) ?? throw new Exception("Deserialize meta failed!");
 
-                float[] fImage = ToFloatArray(img, meta);
+                                float[] fImage = ToFloatArray(img, meta);
 
-                var result = new BmdAndCompositionImage
-                {
-                    ScanId = scanId,
-                    BmdImage = ToReconImage(Guid.NewGuid(), fImage, meta),
-                    CompositionImage = null
-                };*/
+                                var result = new BmdAndCompositionImage
+                                {
+                                    ScanId = scanId,
+                                    BmdImage = ToReconImage(Guid.NewGuid(), fImage, meta),
+                                    CompositionImage = null
+                                };*/
+
+                var fakeImg = ToReconImage(scanDoneParam.Image);
 
                 var fake = new BmdAndCompositionImage
                 {
                     ScanId = scanId,
-                    BmdImage = ToReconImage(scanDoneParam.Image),
+                    Low = fakeImg,
+                    High = fakeImg,
+                    BmdImage = fakeImg,
                     CompositionImage = null
                 };
 
