@@ -47,6 +47,7 @@ const initCornerInfoQa = (): Partial<CornerInfoQa> => {
   }
 }
 import { DateTime } from "luxon"
+import { systemApiClient } from "@api/system-api"
 
 interface TopLeft {
   membraneSize: string
@@ -270,6 +271,23 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
       .otherwise(() => {})
   }, [acquisitionStatus, reconState, gatherState])
 
+  useEffect(() => {
+    const getSetting = async () => {
+      return await systemApiClient.getSettingOther()
+    }
+    getSetting()
+      .then((s) => {
+        const institutionName = s.systemParameters.hospitalName
+        const equipment = s.systemParameters.productSerialNumber
+        if (institutionName && equipment) {
+          setIs((is) => ({
+            ...is,
+            topRight: { ...is.topRight, institutionName, equipment },
+          }))
+        }
+      })
+      .catch((e) => console.error(e))
+  }, [])
   useEffect(() => {
     let count = 0
     match(acquisitionStatus)
