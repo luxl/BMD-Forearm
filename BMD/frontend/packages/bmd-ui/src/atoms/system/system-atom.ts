@@ -23,7 +23,7 @@ export function emptyFilter(): OperatorFilter {
     workId: null,
     name: null,
     current_page: 1,
-    page_size: 10,
+    page_size: 2,
     order: null
   }
 }

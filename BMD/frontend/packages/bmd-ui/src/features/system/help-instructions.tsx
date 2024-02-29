@@ -12,7 +12,7 @@ pdfJS.GlobalWorkerOptions.workerSrc = pdfJSWorkerURL
 
 export const HelpInstructions: FC<{}> = () => {
   const [totalPages, setTotalPage] = useState(0)
-  const [currentPage, setCurrentPage] = useState(3)
+  const [currentPage, setCurrentPage] = useState(1)
   const [render, setRender] = useState(true)
 
   const onDocumentLoadSuccess = useCallback(

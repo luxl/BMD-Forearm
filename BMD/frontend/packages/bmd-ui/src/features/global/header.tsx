@@ -4,12 +4,16 @@ import { userApiClient } from "@api/user-api"
 import UserIcon from "@assets/icons/global/user.svg"
 import LogoImg from "@assets/imgs/logo.png"
 import { AcquisitionStatusAtom } from "@atoms/control/forearm-qa-atom"
-import { QaStatusAtom } from "@atoms/control/qa-atom"
 import {
   ActivationStatusAtom,
   IsAdminAtom,
 } from "@atoms/maintenance/maintenance-atom"
-import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
+import { OperatorFilterAtom } from "@atoms/system/system-atom"
+import {
+  ChangeUserAtom,
+  OperatorAtom,
+  OperatorListAtom,
+} from "@atoms/user-atom"
 import { PatientRegistration } from "@features/management/patient-registration"
 import { HelpInstructions } from "@features/system/help-instructions"
 import { A, F, pipe } from "@mobily/ts-belt"
@@ -38,6 +42,7 @@ export const Header: FC<{}> = () => {
   const setAdminStatus = useSetAtom(IsAdminAtom)
   const QaStatus = useAtomValue(AcquisitionStatusAtom)
   const [open, setOpen] = useState(false)
+  const changeUser = useAtomValue(ChangeUserAtom)
 
   useEffect(() => {
     const getOperatorList = async () => {
@@ -65,7 +70,7 @@ export const Header: FC<{}> = () => {
       .catch((err) => {
         setAdminStatus(false)
       })
-  }, [])
+  }, [changeUser])
 
   useEffect(() => {
     const itemChild = pipe(

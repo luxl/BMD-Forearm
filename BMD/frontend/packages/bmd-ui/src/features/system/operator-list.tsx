@@ -1,5 +1,14 @@
+import { PlusOutlined, ReloadOutlined } from "@ant-design/icons"
+import { SimpleKeyGetter, filter as doFilter } from "@api/db-filter"
 import { operatorApiClient } from "@api/operator-api"
-import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
+import { OperatorFilterAtom, emptyFilter } from "@atoms/system/system-atom"
+import { ChangeUserAtom, OperatorAtom } from "@atoms/user-atom"
+import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
+import { A, D, F, O, pipe } from "@mobily/ts-belt"
+import {
+  OperatorItem,
+  operatorItemSchema,
+} from "@schema/operator/operator-schema"
 import style from "@styles/features/system/operator-list.module.scss"
 import {
   Button,
@@ -11,39 +20,17 @@ import {
   Table,
   message,
 } from "antd"
-import { FormInstance } from "antd/lib/form/Form"
-import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import { FC, RefObject, useCallback, useEffect, useRef, useState } from "react"
-import * as uuid from "uuid"
-import csn from "classnames"
-import { DateTime } from "luxon"
-import { TableProps } from "antd/lib"
 import { ColumnsType } from "antd/es/table"
-import { ReloadOutlined, PlusOutlined } from "@ant-design/icons"
-import { OperatorFilterAtom, emptyFilter } from "@atoms/system/system-atom"
 import { SorterResult } from "antd/es/table/interface"
-import { A, D, F, O, S, pipe } from "@mobily/ts-belt"
-import {
-  SimpleKeyGetter,
-  dBFilter,
-  filter as doFilter,
-  F as f$,
-} from "@api/db-filter"
-import {
-  OperatorItem,
-  operatorItemSchema,
-} from "@schema/operator/operator-schema"
-import { z } from "zod"
+import { TableProps } from "antd/lib"
+import { FormInstance } from "antd/lib/form/Form"
+import csn from "classnames"
+import { useAtom, useSetAtom } from "jotai"
+import { DateTime } from "luxon"
+import { FC, RefObject, useEffect, useRef, useState } from "react"
 import { match } from "ts-pattern"
-import { or } from "@mobily/ts-belt/dist/types/Bool"
-import {
-  ActivationStatusAtom,
-  IsAdminAtom,
-} from "@atoms/maintenance/maintenance-atom"
-import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
-import { useLocation } from "wouter"
-import { navigate } from "wouter/use-browser-location"
-import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
+import * as uuid from "uuid"
+import { z } from "zod"
 
 const layout = {
   labelCol: { span: 5 },
@@ -64,20 +51,16 @@ export const OperatorList: FC<{}> = () => {
   )
   const [operatorFilter, setOperatorFilter] = useAtom(OperatorFilterAtom)
   const [currentPage, setCurrentPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(2)
   const [totalCount, setTotalCount] = useState(1)
   const [totalPage, setTotalPage] = useState(1)
-  const [operatorList, setOperatorList] = useAtom(OperatorListAtom)
   const [operator, setOperator] = useAtom(OperatorAtom)
-  const activationStatus = useAtomValue(ActivationStatusAtom)
-  const isAdmin = useAtomValue(IsAdminAtom)
-  const [location, setLocation] = useLocation()
-
   const activateStatusHandler = useActivationWithDefaultFail()
+  const changeUser = useSetAtom(ChangeUserAtom)
 
   useEffect(() => {
     getOperators()
-  }, [operatorFilter, currentPage])
+  }, [operatorFilter])
 
   const setRowClassName = (record: DataType) => {
     return selectedOperate.id === record.key ? "selectedRow" : ""
@@ -92,6 +75,7 @@ export const OperatorList: FC<{}> = () => {
     }
   }
 
+  //增删改
   const getOperators = () => {
     const getOperatorList = async () => {
       const filter = doFilter(operatorItemSchema)
@@ -149,11 +133,8 @@ export const OperatorList: FC<{}> = () => {
           O.map(A.map((s) => ({ key: s.id, ...s }))),
           F.toMutable,
         )
-        if (data.value) {
-          let list = data.value.filter((s) => s.activeState === true)
-          setOperatorList(list)
-        }
         list && setData(list)
+        setCurrentPage(operatorFilter.current_page)
         setTotalCount(data.totalCount)
         setTotalPage(data.totalPage)
       })
@@ -206,6 +187,7 @@ export const OperatorList: FC<{}> = () => {
       }
       register()
         .then(() => {
+          changeUser((prev) => prev + 1)
           message.success("添加成功")
           getOperators()
           onReset()
@@ -225,12 +207,13 @@ export const OperatorList: FC<{}> = () => {
         workId: values.workId,
         registeredAt: selectedOperate.registeredAt,
       }
-      const register = async () => {
+      const edit = async () => {
         // @ts-ignore
         return await operatorApiClient.editOperator(data)
       }
-      register()
+      edit()
         .then(() => {
+          changeUser((prev) => prev + 1)
           message.success("修改成功")
           onReset()
           getOperators()
@@ -262,6 +245,15 @@ export const OperatorList: FC<{}> = () => {
     register()
       .then(() => {
         message.success("删除成功")
+        changeUser((prev) => prev + 1)
+        let nextPage =
+          Math.ceil((totalCount - 1) / operatorFilter.page_size) >=
+          operatorFilter.current_page
+            ? operatorFilter.current_page
+            : operatorFilter.current_page - 1 > 1
+              ? operatorFilter.current_page - 1
+              : 1
+        setOperatorFilter((prev) => pipe(prev, D.set("current_page", nextPage)))
         getOperators()
       })
       .catch((err) => {
@@ -364,11 +356,11 @@ export const OperatorList: FC<{}> = () => {
               className={style.input}
               placeholder="请输入姓名"
               value={operatorFilter.name || ""}
-              onChange={(e) =>
-                setOperatorFilter((prev) =>
-                  pipe(prev, D.set("name", e.target.value)),
-                )
-              }
+              onChange={(e) => {
+                operatorFilter.name = e.target.value
+                operatorFilter.current_page = 1
+                setOperatorFilter({ ...operatorFilter })
+              }}
             />
           </div>
           <div className={csn(style.item, "flex a-center")}>
@@ -377,11 +369,11 @@ export const OperatorList: FC<{}> = () => {
               className={style.input}
               placeholder="请输入工号"
               value={operatorFilter.workId || ""}
-              onChange={(e) =>
-                setOperatorFilter((prev) =>
-                  pipe(prev, D.set("workId", e.target.value)),
-                )
-              }
+              onChange={(e) => {
+                operatorFilter.workId = e.target.value
+                operatorFilter.current_page = 1
+                setOperatorFilter({ ...operatorFilter })
+              }}
             />
           </div>
         </div>
