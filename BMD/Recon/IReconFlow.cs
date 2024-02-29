@@ -29,6 +29,8 @@ public record ReconImage
 public record BmdAndCompositionImage
 {
     public required Guid ScanId { get; init; }
+    public required ReconImage Low { get; init; }
+    public required ReconImage High { get; init; }
     public required ReconImage BmdImage { get; init; }
     public required ReconImage? CompositionImage { get; init; }  // stand for Tissue
 }

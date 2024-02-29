@@ -127,6 +127,8 @@ public class ReconService : IReconFlow
         return new BmdAndCompositionImage
         {
             ScanId = Guid.Empty,
+            Low = MakeEmptyBmdImage(),
+            High = MakeEmptyBmdImage(),
             BmdImage = MakeEmptyBmdImage(),
             CompositionImage = MakeEmptyBmdImage()
         };

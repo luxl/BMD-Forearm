@@ -211,6 +211,8 @@ public class ReconExecutor(
         return new BmdAndCompositionImage
         {
             ScanId = Guid.Parse(scanContext.ScanParam.ScanId),
+            Low = tsuImg,
+            High = bmdImg,
             BmdImage = bmdImg,
             CompositionImage = tsuImg,
         };
