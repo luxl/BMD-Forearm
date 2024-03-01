@@ -1,3 +1,5 @@
+import { imageApiClient } from "@api/image-api"
+import { systemApiClient } from "@api/system-api"
 import {
   AcquisitionStatusAtom,
   QaLastResultAtom,
@@ -9,31 +11,20 @@ import {
   InfoPositon,
   Infos,
   InfosElement2,
-  infosElement,
 } from "@features/image/corner-info/info-position"
-import { getInfoCollection } from "@features/image/corner-info/utils"
 import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { Viewer } from "@features/image/viewer"
-import {
-  DoubleEnergyImage,
-  ServerScanStateSchema,
-} from "@schema/protocol/scan-schema"
+import { F, O, pipe } from "@mobily/ts-belt"
+import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
 import style from "@styles/features/control/image.module.scss"
-import { Progress, message } from "antd"
+import { Progress } from "antd"
 import csn from "classnames"
-import { deepEqual } from "fast-equals"
 import { useAtom, useAtomValue } from "jotai"
-import { FC, useEffect, useMemo, useRef, useState } from "react"
-import { distinctUntilChanged } from "rxjs"
-import { useRealtimeImage } from "src/signalr/realtime-image-hook"
-import { useServerEventsR } from "src/signalr/server-events-hook"
-import { match } from "ts-pattern"
-import { z } from "zod"
-import { v4 as uuidv4 } from "uuid"
-import { D, F, O, pipe } from "@mobily/ts-belt"
-import { imageApiClient } from "@api/image-api"
+import { DateTime } from "luxon"
 import { unpack } from "msgpackr"
-import { qaApiClient } from "@api/qa-api"
+import { FC, useEffect, useMemo, useRef, useState } from "react"
+import { useRealtimeImage } from "src/signalr/realtime-image-hook"
+import { P, match } from "ts-pattern"
 
 const initCornerInfoQa = (): Partial<CornerInfoQa> => {
   return {
@@ -46,8 +37,6 @@ const initCornerInfoQa = (): Partial<CornerInfoQa> => {
     // acquisitionTime:''
   }
 }
-import { DateTime } from "luxon"
-import { systemApiClient } from "@api/system-api"
 
 interface TopLeft {
   membraneSize: string
@@ -68,29 +57,18 @@ interface BottomRight {
   shape: string
 }
 
-const ReconStateSchema = z.object({
-  Kind: z.enum(["ERROR"]),
-})
-
-export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
+export const Image: FC<{ reconState: "default" | "failed" | "success" }> = ({
+  reconState,
+}) => {
   const [percent, setPercent] = useState(0)
   const [acquisitionStatus, setAcquisitionStatus] = useAtom(
     AcquisitionStatusAtom,
   )
   const time = useRef<NodeJS.Timeout | null>(null)
-  const [imageId, setImageId] = useState("")
+
   const [controlStatus, setControlStatus] = useAtom(QaStatusAtom)
-  const serverStateEvent$ = useServerEventsR(
-    "server-scan-state",
-    ServerScanStateSchema,
-  )
-  const reconState$ = useServerEventsR("recon.state", ReconStateSchema)
   const realTimeImage: DoubleEnergyImage | undefined = useRealtimeImage()
   const [image, setImage] = useState<ImageState | undefined>(undefined)
-  const [reconState, setReconState] = useState(true)
-  const [gatherState, setGatherState] = useState<
-    "default" | "success" | "failed"
-  >("default")
 
   const qaLastResult = useAtomValue(QaLastResultAtom)
   const [is, setIs] = useState<{
@@ -219,67 +197,6 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
         )
       : null
   }, [qaLastResult])
-  useEffect(() => {
-    const s = serverStateEvent$
-      .pipe(distinctUntilChanged((prev, curr) => deepEqual(prev, curr)))
-      .subscribe({
-        next(v) {
-          match(v.State)
-            .with("succeed", () => {
-              setImageId(v.ScanId)
-              setGatherState("success")
-              // console.log("22222222222", DateTime.now())
-            })
-            .with("failed", () => {
-              message.error("采集失败，请重新采集", 4)
-              setGatherState("failed")
-            })
-            .otherwise(() => {})
-        },
-      })
-    return () => s.unsubscribe()
-  }, [serverStateEvent$])
-
-  useEffect(() => {
-    const s = reconState$.subscribe({
-      next(v) {
-        match(v)
-          .with({ Kind: "ERROR" }, () => {
-            message.error("重建失败")
-            setReconState(false)
-          })
-          .otherwise(() => {
-            setReconState(true)
-          })
-      },
-    })
-    return () => {
-      s.unsubscribe()
-    }
-  }, [reconState$, setReconState])
-
-  useEffect(() => {
-    // console.log(acquisitionStatus, reconState, gatherState)
-    match([acquisitionStatus, reconState, gatherState])
-      .with(["gather", true, "success"], () => {
-        setAcquisitionStatus("finished")
-      })
-      .with(
-        ["gather", true, "failed"],
-        ["gather", false, "success"],
-        ["gather", false, "failed"],
-        ["finished", true, "failed"],
-        ["finished", false, "success"],
-        ["finished", false, "failed"],
-        () => {
-          setAcquisitionStatus("default")
-          setQaId(uuidv4())
-          setReconState(true)
-          setGatherState("default")
-        },
-      )
-      .otherwise(() => {})
-  }, [acquisitionStatus, reconState, gatherState])
 
   useEffect(() => {
     const getSettingOther = async () => {
@@ -313,8 +230,8 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
   }, [])
   useEffect(() => {
     let count = 0
-    match(acquisitionStatus)
-      .with("gather", (x) => {
+    match([acquisitionStatus, reconState])
+      .with(["gather", P._], (x) => {
         time.current = setInterval(() => {
           if (count < 99) {
             setPercent((prev) => prev + 1)
@@ -324,19 +241,15 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
           }
         }, 190)
       })
-      .with("finished", () => {
+      .with(["finished", "success"], () => {
         setPercent(100)
         time.current && clearInterval(time.current)
-        // setInfoState((s) => ({
-        //   ...s,
-        //   acquisitionTime: new Date().toDateString(),
-        // }))
       })
       .otherwise(() => {
         setPercent(0)
         time.current && clearInterval(time.current)
       })
-  }, [acquisitionStatus])
+  }, [acquisitionStatus, reconState])
 
   return (
     <div className={style.main}>

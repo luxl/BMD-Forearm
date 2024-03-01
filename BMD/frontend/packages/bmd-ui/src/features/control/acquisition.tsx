@@ -30,6 +30,14 @@ import { Monitor } from "./monitor"
 import { IsMachineConnectAtom } from "@atoms/user-atom"
 import { DateTime } from "luxon"
 import { Image } from "./qa-image"
+import { ServerScanStateSchema } from "@schema/protocol/scan-schema"
+import { distinctUntilChanged } from "rxjs"
+import { deepEqual } from "fast-equals"
+import { z } from "zod"
+
+const ReconStateSchema = z.object({
+  Kind: z.enum(["ERROR"]),
+})
 
 // 图像采集
 export const Acquisition: FC<{}> = ({}) => {
@@ -43,6 +51,88 @@ export const Acquisition: FC<{}> = ({}) => {
   const [qaLastResult, setQaLastResult] = useAtom(QaLastResultAtom)
   const qaMsg$ = useServerEventsR("forearm.qa", MeasurementResultSchema)
   const qaCurrentPotion = useAtomValue(QaCurrentPointAtom)
+  const serverStateEvent$ = useServerEventsR(
+    "server-scan-state",
+    ServerScanStateSchema,
+  )
+  const reconState$ = useServerEventsR("recon.state", ReconStateSchema)
+  const [imageId, setImageId] = useState("")
+  const [reconState, setReconState] = useState<
+    "default" | "success" | "failed"
+  >("default")
+  const [gatherState, setGatherState] = useState<
+    "default" | "success" | "failed"
+  >("default")
+
+  useEffect(() => {
+    if (acquisitionStatus === "recapture") {
+      setQaId(uuidv4())
+    }
+  }, [acquisitionStatus])
+
+  // 采集是否成功
+  useEffect(() => {
+    const s = serverStateEvent$
+      .pipe(distinctUntilChanged((prev, curr) => deepEqual(prev, curr)))
+      .subscribe({
+        next(v) {
+          match(v.State)
+            .with("succeed", () => {
+              setImageId(v.ScanId)
+              setGatherState("success")
+              // console.log("22222222222", DateTime.now())
+            })
+            .with("failed", () => {
+              message.error("采集失败，请重新采集", 4)
+              setGatherState("failed")
+            })
+            .otherwise(() => {})
+        },
+      })
+    return () => s.unsubscribe()
+  }, [serverStateEvent$])
+
+  // 重建
+  useEffect(() => {
+    const s = reconState$.subscribe({
+      next(v) {
+        match(v)
+          .with({ Kind: "ERROR" }, () => {
+            message.error("重建失败")
+            setReconState("failed")
+          })
+          .otherwise(() => {
+            setReconState("success")
+          })
+      },
+    })
+    return () => {
+      s.unsubscribe()
+    }
+  }, [reconState$, setReconState])
+
+  useEffect(() => {
+    // console.log(acquisitionStatus, reconState, gatherState)
+    match([acquisitionStatus, reconState, gatherState])
+      .with(["gather", "success", "success"], () => {
+        setAcquisitionStatus("finished")
+      })
+      .with(
+        ["gather", "success", "failed"],
+        ["gather", "failed", "success"],
+        ["gather", "failed", "failed"],
+        ["finished", "success", "failed"],
+        ["finished", "failed", "success"],
+        ["finished", "failed", "failed"],
+        () => {
+          setAcquisitionStatus("default")
+          setQaId(uuidv4())
+          setReconState("default")
+          setGatherState("default")
+        },
+      )
+      .otherwise(() => {})
+  }, [acquisitionStatus, reconState, gatherState])
 
   useEffect(() => {
     const getResult = async () => {
@@ -98,7 +188,7 @@ export const Acquisition: FC<{}> = ({}) => {
             {acquisitionStatus === "monitor" ? (
               <Monitor />
             ) : (
-              <Image setQaId={setQaId} />
+              <Image reconState={reconState} />
             )}
           </div>
           <div
@@ -118,7 +208,11 @@ export const Acquisition: FC<{}> = ({}) => {
         {controlStatus === "acquisition" ? (
           <div className={style.gather}>
             <div className={style.theme}>质控采集</div>
-            <AcquisitionBtns qaId={qaId} setQaId={setQaId} />
+            <AcquisitionBtns
+              qaId={qaId}
+              setQaId={setQaId}
+              reconState={reconState}
+            />
             <div className={style.msgs}>
               <div className={style.msg}>体模信息：INNO铝体模</div>
               <div className={style.msg}>
@@ -150,9 +244,11 @@ export const Acquisition: FC<{}> = ({}) => {
 const AcquisitionBtns = ({
   qaId,
   setQaId,
+  reconState,
 }: {
   qaId: string
   setQaId: (id: string) => void
+  reconState: "default" | "failed" | "success"
 }) => {
   const [acquisitionStatus, setAcquisitionStatus] = useAtom(
     AcquisitionStatusAtom,
@@ -162,12 +258,6 @@ const AcquisitionBtns = ({
     IsConnectedMonitorAtom,
   )
   const [isMachineConnect] = useAtom(IsMachineConnectAtom)
-
-  useEffect(() => {
-    if (acquisitionStatus === "recapture") {
-      setQaId(uuidv4())
-    }
-  }, [acquisitionStatus])
 
   // 监控摆位
   const onMonitor = () => {
@@ -284,8 +374,8 @@ const AcquisitionBtns = ({
       <Button
         className={csn(style.btn)}
         type={"primary"}
-        disabled={match(acquisitionStatus)
-          .with(P.union("finished"), () => false)
+        disabled={match([acquisitionStatus, reconState])
+          .with([P.union("finished"), "success"], () => false)
           .otherwise(() => true)}
         onClick={onFinished}
       >

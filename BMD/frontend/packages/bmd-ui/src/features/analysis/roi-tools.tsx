@@ -605,6 +605,12 @@ export const RoiTools: FC<{
   }, [currentAysState?.Kind, currentMask, currentRoi, isToReport])
 
   const saveDisabled = useMemo(() => {
+    console.log(
+      currentAysState?.Kind,
+      currentScanIsAnalysed[currentScanId],
+      currentMask?.EditState,
+      currentRoi?.EditState,
+    )
     return match([
       currentAysState?.Kind,
       currentScanIsAnalysed[currentScanId],
