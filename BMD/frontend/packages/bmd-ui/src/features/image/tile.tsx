@@ -1666,7 +1666,7 @@ export const TileComponent = ({
     tools2,
     showBoneEdge,
     windowColorize,
-    // move,
+    move,
   ])
 
   const cursor = useMemo(
@@ -1727,6 +1727,9 @@ export const TileComponent = ({
     [mouseOnHotzone, mouseEmpowerment, brushSize],
   )
 
+  useEffect(() => {
+    console.log(move)
+  }, [move])
   return (
     <div
       data-tile-id={tileId}
@@ -1790,7 +1793,7 @@ export const TileComponent = ({
         }
 
         setMouseOn(true)
-        setMove((m) => vec2.fromValues(move.clientX, move.clientY))
+        setMove(vec2.fromValues(move.clientX, move.clientY))
 
         if (!tileTransform) {
           return
