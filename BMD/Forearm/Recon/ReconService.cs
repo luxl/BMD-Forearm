@@ -144,11 +144,11 @@ namespace BMD.Forearm.Recon
 
         private static ReconImage ToReconImage(Scan.Image img)
         {
-            var tofloat = (byte[] arr) =>
+            static float[] tofloat(byte[] arr)
             {
                 var sarr = arr.Select(v => (float)v).ToArray();
                 return sarr;
-            };
+            }
 
             var imgId = Guid.NewGuid();
             float[] data = tofloat(img.Data.Last());
@@ -262,7 +262,7 @@ namespace BMD.Forearm.Recon
             };
         }
 
-        private ReconImage ToReconImage(Guid imgId, byte[] data, ReconAlgResultImageMeta meta, ReconAlgResultBoneThreshold minmax)
+        private static ReconImage ToReconImage(Guid imgId, byte[] data, ReconAlgResultImageMeta meta, ReconAlgResultBoneThreshold minmax)
         {
             return new ReconImage
             {
@@ -286,7 +286,7 @@ namespace BMD.Forearm.Recon
                         M14 = 0,
                         M21 = 0,
                         // !
-                        M22 = meta.Meta.Shape.Z * meta.Meta.PixelSize.Z,
+                        M22 = 1,//meta.Meta.Shape.Z * meta.Meta.PixelSize.Z,
 
                         M23 = 0,
                         M24 = 0,
