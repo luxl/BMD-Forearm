@@ -46,7 +46,6 @@ import { qaApiClient } from "@api/qa-api"
 import { QaFunctionsSettings } from "@atoms/system/system-atom"
 import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
 
-
 type DataType = StudyItem & {
   key: string
 }
@@ -177,7 +176,7 @@ export const PatientRecords: FC<{}> = () => {
       title: "检查项目",
       dataIndex: "protocols",
       key: "protocols",
-      width: "26.5%",
+      width: "25.5%",
       render: (protocols: StudyProtocolItem[]) => {
         const types = protocols
           .flatMap((v) => (v.scans ? v.scans.flatMap((s) => s.type) : ""))
@@ -272,7 +271,7 @@ export const PatientRecords: FC<{}> = () => {
       title: "身高",
       dataIndex: "patientHeight",
       key: "patientHeight",
-      width: "11.9%",
+      width: "11.5%",
       render: (patientHeight) => {
         return <div>{Math.floor(patientHeight * 100) / 100 || " - "}cm</div>
       },
@@ -281,7 +280,7 @@ export const PatientRecords: FC<{}> = () => {
       title: "体重",
       dataIndex: "patientWeight",
       key: "patientWeight",
-      width: "10%",
+      width: "11.5%",
       render: (patientWeight) => {
         return <div>{Math.floor(patientWeight * 100) / 100}kg</div>
       },
