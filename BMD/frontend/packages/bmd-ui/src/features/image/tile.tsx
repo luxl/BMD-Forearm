@@ -671,6 +671,7 @@ export const TileComponent = ({
 
   const imageTexture = useMemo(() => {
     if (gl && image) {
+      console.log("674", image)
       const buffer = image.buffer
 
       return {

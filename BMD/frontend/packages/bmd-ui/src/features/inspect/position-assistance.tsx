@@ -49,10 +49,10 @@ export const PositionAssistance: FC<{}> = () => {
       setImages((prev) =>
         pipe(
           prev,
-          realTimeImageTransform.bmd
+          realTimeImageTransform.low
             ? D.set<ImageData, string, ImageState>(
                 realTimeImage.ScanId,
-                realTimeImageTransform.bmd,
+                realTimeImageTransform.low,
               )
             : F.identity,
           realTimeImageTransform.composition
