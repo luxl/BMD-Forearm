@@ -1459,19 +1459,19 @@ export const TileComponent = ({
       //   .with(["<u2", "ct"], () => MPRU2CT)
       //   .otherwise(() => MPRI2CT)
 
-      if (getValue && move)
-        getValue.draw(
-          t,
-          camera,
-          imageTexture.meta,
-          imageTexture.texture,
-          tAffine,
-          "<f4",
-          move,
-          (f: (x: number) => number) => {
-            setQaCurrentPoint((s) => ({ ...s, value: f(s.value) }))
-          },
-        )
+      // if (getValue && move)
+      //   getValue.draw(
+      //     t,
+      //     camera,
+      //     imageTexture.meta,
+      //     imageTexture.texture,
+      //     tAffine,
+      //     "<f4",
+      //     move,
+      //     (f: (x: number) => number) => {
+      //       setQaCurrentPoint((s) => ({ ...s, value: f(s.value) }))
+      //     },
+      //   )
 
       const drawable = MPRI2
       drawable.draw(
@@ -1666,7 +1666,7 @@ export const TileComponent = ({
     tools2,
     showBoneEdge,
     windowColorize,
-    move,
+    // move,
   ])
 
   const cursor = useMemo(
@@ -1790,6 +1790,7 @@ export const TileComponent = ({
         }
 
         setMouseOn(true)
+        setMove((m) => vec2.fromValues(move.clientX, move.clientY))
 
         if (!tileTransform) {
           return
@@ -1802,7 +1803,7 @@ export const TileComponent = ({
           2,
         )},${world[2].toFixed(2)})`
         setInfoState((s) => ({ ...s, position }))
-        // setMove((m) => vec2.fromValues(move.clientX, move.clientY))
+
         setQaCurrentPoint((p) => ({
           ...p,
           position: vec2.fromValues(

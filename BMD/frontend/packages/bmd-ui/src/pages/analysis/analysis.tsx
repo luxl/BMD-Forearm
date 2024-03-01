@@ -581,8 +581,8 @@ export const Analysis: FC<{
               setImages((prev) =>
                 pipe(
                   prev,
-                  t.bmd
-                    ? D.set<ImageData, string, ImageState>(scanId, t.bmd)
+                  t.low
+                    ? D.set<ImageData, string, ImageState>(scanId, t.low)
                     : F.identity,
                   t.composition
                     ? D.set<ImageData, string, ImageState>(
