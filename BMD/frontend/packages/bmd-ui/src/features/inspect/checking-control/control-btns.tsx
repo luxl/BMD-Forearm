@@ -283,7 +283,7 @@ export const ControlBtns: FC<{}> = () => {
   // do message notify
   useEffect(() => {
     match(currentScanStatus)
-      .with("succeed", () => message.success("扫描完成"))
+      .with("succeed", () => {})
       .with("failed", () => message.error("扫描失败"))
   }, [currentScanStatus])
 

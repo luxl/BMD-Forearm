@@ -36,7 +36,7 @@ import { deepEqual } from "fast-equals"
 import { z } from "zod"
 
 const ReconStateSchema = z.object({
-  Kind: z.enum(["ERROR"]),
+  Kind: z.enum(["ERROR", "OK"]),
 })
 
 // 图像采集
@@ -101,8 +101,11 @@ export const Acquisition: FC<{}> = ({}) => {
             message.error("重建失败")
             setReconState("failed")
           })
-          .otherwise(() => {
+          .with({ Kind: "OK" }, () => {
             setReconState("success")
+          })
+          .otherwise(() => {
+            setReconState("default")
           })
       },
     })

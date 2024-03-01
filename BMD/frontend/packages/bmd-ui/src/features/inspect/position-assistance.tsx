@@ -18,7 +18,7 @@ import { A, ADR, D, F, O, pipe } from "@mobily/ts-belt"
 import { DoubleEnergyImage } from "@schema/protocol/scan-schema"
 import style from "@styles/features/inspect/position-assistance.module.scss"
 import { useDebounceEffect } from "ahooks"
-import { Empty, Progress } from "antd"
+import { Empty, Progress, message } from "antd"
 import csn from "classnames"
 import { vec2 } from "gl-matrix"
 import { useAtomValue, useSetAtom } from "jotai"
@@ -179,6 +179,14 @@ const CurrentImage: FC<{
   const time = useRef<NodeJS.Timeout | null>(null)
   const currentScanStatus = useAtomValue(CurrentScanStatusAtom)
 
+  const tileAffine = useMemo(() => {
+    if (!!image && !!scanItem) {
+      return tileAffineByScanLength(image.meta, scanItem.scanLength)
+    } else {
+      return undefined
+    }
+  }, [scanItem, image])
+
   useEffect(() => {
     let count = 0
     match(scanStatus[currentScanId])
@@ -192,23 +200,27 @@ const CurrentImage: FC<{
           }
         }, 190)
       })
-      .with("failed", "succeed", () => {
+      .with("failed", () => {
         setPercent(100)
         time.current && clearInterval(time.current)
       })
-      .otherwise(() => {
-        setPercent(0)
+      .with("succeed", () => {
+        setPercent(100)
         time.current && clearInterval(time.current)
+        message.loading({
+          content: "正在重建，请稍等",
+          key: "recon-loading",
+          duration: 0,
+        })
+      })
+      .otherwise(() => {
+        // time.current && clearInterval(time.current)
       })
   }, [scanStatus, currentScanId])
 
-  const tileAffine = useMemo(() => {
-    if (!!image && !!scanItem) {
-      return tileAffineByScanLength(image.meta, scanItem.scanLength)
-    } else {
-      return undefined
-    }
-  }, [scanItem, image])
+  useEffect(() => {
+    if (tileAffine) message.destroy("recon-loading")
+  }, [tileAffine])
 
   return (
     <div className={csn(style.main, style.currentImg)}>

@@ -27,7 +27,7 @@ import { useServerEventsR } from "src/signalr/server-events-hook"
 import { match } from "ts-pattern"
 
 const ReconStateSchema = z.object({
-  Kind: z.enum(["ERROR"]),
+  Kind: z.enum(["ERROR", "OK"]),
 })
 
 export const Inspect: FC<{
