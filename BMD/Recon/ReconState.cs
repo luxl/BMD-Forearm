@@ -4,7 +4,8 @@ namespace BMD.Recon
 {
     public enum ReconStateEnum
     {
-        ERROR
+        ERROR,
+        OK,
     }
 
 
@@ -12,6 +13,9 @@ namespace BMD.Recon
     public record ReconState(ReconStateEnum Kind);
 
     public record ReconFailed() : ReconState(ReconStateEnum.ERROR)
+    {
+    }
+    public record ReconDone() : ReconState(ReconStateEnum.OK)
     {
     }
 }
