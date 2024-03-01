@@ -101,7 +101,13 @@ export const Acquisition: FC<{}> = ({}) => {
               <Image setQaId={setQaId} />
             )}
           </div>
-          <div className={csn(style.descList, "flex a-center")}>
+          <div
+            className={csn(
+              style.descList,
+              "flex a-center",
+              controlStatus === "acquisition" ? "hidden" : "",
+            )}
+          >
             <div className={style.desc}>
               当前点：X {qaCurrentPotion.position[0].toFixed(2)}, Y
               {qaCurrentPotion.position[1].toFixed(2)}
