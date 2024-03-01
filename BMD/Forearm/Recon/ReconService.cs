@@ -7,6 +7,7 @@ using LinqToDB;
 using Newtonsoft.Json;
 using Storage;
 using System;
+using System.Diagnostics;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Runtime.InteropServices;
@@ -64,7 +65,7 @@ namespace BMD.Forearm.Recon
                 throw newE;
             }
         }
-        private static async Task UpdateDb(BmdDb db, Guid scanId, Guid doubleEnergyId, Guid imgId)
+        private static async Task UpdateDb(BmdDb db, Guid scanId, Guid doubleEnergyId, Guid avgLowId, Guid avgHighId, Guid bmdImgId)
         {
             try
             {
@@ -72,7 +73,9 @@ namespace BMD.Forearm.Recon
                 await db.Scan.ResultEnergyImages.InsertAsync(() => new ScanSchema.ResultEnergyImage
                 {
                     Id = doubleEnergyId,
-                    HighEnergyImageId = imgId,
+                    AvgLowEnergyImageId = avgLowId,
+                    AvgHighEnergyImageId = avgHighId,
+                    HighEnergyImageId = bmdImgId,
                     LowEnergyImageId = null
                 });
 
@@ -101,37 +104,36 @@ namespace BMD.Forearm.Recon
         {
             logger.LogInformation("Uploading double-energy image...");
             var localStorage = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<LocalStorage.LocalStorage>();
+
+            Task SaveMinMax(ReconImage img)
+            {
+                return db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
+                {
+                    Id = img.ImageMeta.Image.Id,
+                    Min = img.ImageMinMax.Min,
+                    Max = img.ImageMinMax.Max
+                }, v => new ImageSchema.ImageMinMax
+                {
+                    Id = img.ImageMeta.Image.Id,
+                    Min = img.ImageMinMax.Min,
+                    Max = img.ImageMinMax.Max
+                });
+            }
             try
             {
                 await UploadBmdImage(image.BmdImage, localStorage);
-                await db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
-                {
-                    Id = image.BmdImage.ImageMeta.Image.Id,
-                    Min = image.BmdImage.ImageMinMax.Min,
-                    Max = image.BmdImage.ImageMinMax.Max
-                }, v => new ImageSchema.ImageMinMax
-                {
-                    Id = image.BmdImage.ImageMeta.Image.Id,
-                    Min = image.BmdImage.ImageMinMax.Min,
-                    Max = image.BmdImage.ImageMinMax.Max
-                });
-
-/*                await UploadBmdImage(image.CompositionImage, localStorage);
-                await db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
-                {
-                    Id = image.CompositionImage.ImageMeta.Image.Id,
-                    Min = image.CompositionImage.ImageMinMax.Min,
-                    Max = image.CompositionImage.ImageMinMax.Max
-                }, v => new ImageSchema.ImageMinMax
-                {
-                    Id = image.CompositionImage.ImageMeta.Image.Id,
-                    Min = image.CompositionImage.ImageMinMax.Min,
-                    Max = image.CompositionImage.ImageMinMax.Max
-                });*/
+                await SaveMinMax(image.BmdImage);
+                
+                await UploadBmdImage(image.Low, localStorage);
+                await SaveMinMax(image.Low); 
+                
+                await UploadBmdImage(image.High, localStorage);
+                await SaveMinMax(image.High);
 
                 var doubleEnergyId = Guid.NewGuid();
                 await UpdateDb(db, image.ScanId, doubleEnergyId,
-                    //image.CompositionImage.ImageMeta.Image.Id,
+                    image.Low.ImageMeta.Image.Id,
+                    image.High.ImageMeta.Image.Id,
                     image.BmdImage.ImageMeta.Image.Id);
             }
             catch (Exception e)
@@ -253,44 +255,45 @@ namespace BMD.Forearm.Recon
                 Result = new ReconAlgResultParam
                 {
                     MetaPath = Path.Combine(tmpDir.FullName, $"result.meta"),
-                    ImageBMD = new() { DataPath = Path.Combine(tmpDir.FullName, $"result-bmd.data") },
+                    LowAvgImgPath = Path.Combine(tmpDir.FullName, $"low-avg.data"),
+                    HighAvgImgPath = Path.Combine(tmpDir.FullName, $"high-avg.data"),
+                    ImageBMDPath = Path.Combine(tmpDir.FullName, $"result-bmd.data"),
                 }
             };
         }
 
-        private ReconImage ToReconImage(Guid imgId, float[] data, ReconAlgResultImageMeta meta)
+        private ReconImage ToReconImage(Guid imgId, byte[] data, ReconAlgResultImageMeta meta, ReconAlgResultBoneThreshold minmax)
         {
             return new ReconImage
             {
-                ImageData = data,
-                ImageMinMax = new()
+                ImageData = ToFloatArray(data, meta),
+                ImageMinMax = new ImageMinMax
                 {
-                    Max = meta.BoneThreshold.Vmax,
-                    Min = meta.BoneThreshold.Vmin
+                    Min = minmax.Vmin, Max = minmax.Vmax
                 },
                 ImageMeta = new(
                     image: new()
                     {
                         Id = imgId,
-                        DataType = meta.DataType
+                        DataType = meta.Meta.DataType
                     },
                     affine: new ImageSchema.ImageAffine
                     {
                         Id = imgId,
-                        M11 = meta.Shape.X * meta.PixelSize.X,
+                        M11 = meta.Meta.Shape.X * meta.Meta.PixelSize.X,
                         M12 = 0,
                         M13 = 0,
                         M14 = 0,
                         M21 = 0,
                         // !
-                        M22 = meta.Shape.Z * meta.PixelSize.Z,
+                        M22 = meta.Meta.Shape.Z * meta.Meta.PixelSize.Z,
 
                         M23 = 0,
                         M24 = 0,
                         M31 = 0,
                         M32 = 0,
                         // !
-                        M33 = meta.Shape.Y * meta.PixelSize.Y,
+                        M33 = meta.Meta.Shape.Y * meta.Meta.PixelSize.Y,
                         M34 = 0,
                         M41 = 0,
                         M42 = 0,
@@ -300,9 +303,9 @@ namespace BMD.Forearm.Recon
                     shape: new ImageSchema.ImageShape
                     {
                         Id = imgId,
-                        X = (ushort)meta.Shape.X,
+                        X = (ushort)meta.Meta.Shape.X,
                         Y = 1,
-                        Z = (ushort)meta.Shape.Y
+                        Z = (ushort)meta.Meta.Shape.Y
                     },
                     scale: new ImageSchema.ImageScale
                     {
@@ -314,7 +317,7 @@ namespace BMD.Forearm.Recon
 
         private static float[] ToFloatArray(byte[] array, ReconAlgResultImageMeta meta)
         {
-            if(meta.DataType == "<f4")
+            if(meta.Meta.DataType == "<f4")
             {
                 float[] floats = new float[array.Length / 4];
                 for (int i = 0; i < floats.Length; i++)
@@ -323,7 +326,7 @@ namespace BMD.Forearm.Recon
             }
             else
             {
-                throw new NotImplementedException(meta.DataType);
+                throw new NotImplementedException(meta.Meta.DataType);
             }
         }
 
@@ -336,24 +339,50 @@ namespace BMD.Forearm.Recon
                 CreateOrEmptyTmpDir();
                 var reconInput = await GenerateReconAlgParam(db, scanId, reconId, scanDoneParam, c);
 
-                //TODO:  waiting alg processing
+                var jsonInput = JsonConvert.SerializeObject(reconInput);
+                var configPath = Path.Combine(tmpDir.FullName, "config.json");
+                await File.WriteAllTextAsync(configPath, jsonInput, c);
 
+                //TODO:  waiting alg processing
+               
+                var algDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"recon");
+                var processInfo = new ProcessStartInfo
+                {
+                    FileName = Path.Combine(algDir, "forearm.exe"),
+                    WorkingDirectory = algDir,
+                    Arguments = configPath,
+                    CreateNoWindow = true,
+                    UseShellExecute = false,
+                    RedirectStandardError = true,
+                    RedirectStandardOutput = true,
+                };
+
+                var process = Process.Start(processInfo) ?? throw new Exception("alg process is null");
                 //
 
-                /*                var img = await File.ReadAllBytesAsync(reconInput.Result.ImageBMD.DataPath, c);
+                await process.WaitForExitAsync(c);
 
-                                var metaStr = await File.ReadAllTextAsync(reconInput.Result.MetaPath, c);
-                                var meta = JsonConvert.DeserializeObject<ReconAlgResultImageMeta>(metaStr) ?? throw new Exception("Deserialize meta failed!");
+                if(process.ExitCode != 0)
+                {
+                    throw new Exception($"alg process failwith code {process.ExitCode}\nError: {process.StandardError}\nOutput: {process.StandardOutput}");
+                }
 
-                                float[] fImage = ToFloatArray(img, meta);
+                var bmdImg = await File.ReadAllBytesAsync(reconInput.Result.ImageBMDPath, c);
+                var lowAvgImg = await File.ReadAllBytesAsync(reconInput.Result.LowAvgImgPath, c);
+                var highAvgImg = await File.ReadAllBytesAsync(reconInput.Result.HighAvgImgPath, c);
 
-                                var result = new BmdAndCompositionImage
-                                {
-                                    ScanId = scanId,
-                                    BmdImage = ToReconImage(Guid.NewGuid(), fImage, meta),
-                                    CompositionImage = null
-                                };*/
+                var metaStr = await File.ReadAllTextAsync(reconInput.Result.MetaPath, c);
+                var meta = JsonConvert.DeserializeObject<ReconAlgResultImageMeta>(metaStr) ?? throw new Exception("Deserialize meta failed!");
 
+                var result = new BmdAndCompositionImage
+                {
+                    ScanId = scanId,
+                    Low = ToReconImage(Guid.NewGuid(),lowAvgImg,meta,meta.LowImg),
+                    High = ToReconImage(Guid.NewGuid(),highAvgImg,meta, meta.HighImg),
+                    BmdImage = ToReconImage(Guid.NewGuid(), bmdImg, meta, meta.BoneImg),
+                    CompositionImage = null
+                };
+/*
                 var fakeImg = ToReconImage(scanDoneParam.Image);
 
                 var fake = new BmdAndCompositionImage
@@ -363,9 +392,9 @@ namespace BMD.Forearm.Recon
                     High = fakeImg,
                     BmdImage = fakeImg,
                     CompositionImage = null
-                };
+                };*/
 
-                return fake;
+                return result;
             });
 
         private IObservable<BmdAndCompositionImage> ReconObservable(Guid scanId, Guid reconId, DetectorReturn scanDoneParam)

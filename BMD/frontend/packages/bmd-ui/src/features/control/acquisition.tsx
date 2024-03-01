@@ -26,10 +26,10 @@ import { useServerEventsR } from "src/signalr/server-events-hook"
 import { P, match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
-import { Image } from "./image"
 import { Monitor } from "./monitor"
 import { IsMachineConnectAtom } from "@atoms/user-atom"
 import { DateTime } from "luxon"
+import { Image } from "./qa-image"
 
 // 图像采集
 export const Acquisition: FC<{}> = ({}) => {
@@ -101,7 +101,13 @@ export const Acquisition: FC<{}> = ({}) => {
               <Image setQaId={setQaId} />
             )}
           </div>
-          <div className={csn(style.descList, "flex a-center")}>
+          <div
+            className={csn(
+              style.descList,
+              "flex a-center",
+              controlStatus === "acquisition" ? "hidden" : "",
+            )}
+          >
             <div className={style.desc}>
               当前点：X {qaCurrentPotion.position[0].toFixed(2)}, Y
               {qaCurrentPotion.position[1].toFixed(2)}
@@ -308,7 +314,11 @@ const MeasurementBtns = ({
   const [QaLastResult, setQaLastResult] = useAtom(QaLastResultAtom)
 
   useEffect(() => {
-    if (controlStatus === "measure" && acquisitionStatus === "finished") {
+    if (
+      controlStatus === "measure" &&
+      acquisitionStatus === "finished" &&
+      deviationPerCent > 1
+    ) {
       setOpen(true)
     }
   }, [controlStatus, deviationPerCent])
@@ -382,7 +392,7 @@ const MeasurementBtns = ({
             status === "default" ? "" : "hidden",
           )}
         >
-          <div className={style.desc}>是否矫正</div>
+          <div className={style.desc}>是否校正</div>
           <div className="flex a-center j-center">
             <Button
               style={{ marginRight: "1.6rem" }}

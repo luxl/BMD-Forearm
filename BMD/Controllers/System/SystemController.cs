@@ -13,7 +13,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SharpCompress;
 using System.Text;
-using BMD.DeviceControl;
 using static DataModel.ProtocolSchema;
 
 namespace BMD.Controllers.User.Controllers;

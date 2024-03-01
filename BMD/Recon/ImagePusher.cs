@@ -206,6 +206,8 @@ public class ImagePusher
             await db.Scan.ResultEnergyImages.InsertAsync(() => new ScanSchema.ResultEnergyImage
             {
                 Id = doubleEnergyId,
+                AvgLowEnergyImageId = lowImgId,
+                AvgHighEnergyImageId = highImgId,
                 HighEnergyImageId = highImgId,
                 LowEnergyImageId = lowImgId
             });

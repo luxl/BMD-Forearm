@@ -57,8 +57,8 @@ namespace DataModel
             [Column("orthopedic_hip_enhancement_analysis", CanBeNull = false)] public required bool OrthopedicHipEnhancementAnalysis { get; set; }
             [Column("body_composition_imaging", CanBeNull = false)] public required bool BodyCompositionImaging { get; set; }
             [Column("race_dataset", CanBeNull = false)] public required string RaceDataset { get; set; }
-
         }
+
         [Table("available_race_dataset", Schema = "system")]
         public class AvailableRaceDataset
         {
@@ -100,7 +100,6 @@ namespace DataModel
         {
             [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
             [Column("connection_string", CanBeNull = true)] public required string? ConnectionString { get; set; } // text
-
         }
 
         [Table("info", Schema = "system")]
@@ -145,6 +144,7 @@ namespace DataModel
         {
             return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
         }
+
         public static ReportSetting? Find(this ITable<ReportSetting> table, Guid id)
         {
             return table.FirstOrDefault(e => e.Id == id);
@@ -154,6 +154,7 @@ namespace DataModel
         {
             return table.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
         }
+
         public static AvailableLanguage? Find(this ITable<AvailableLanguage> table, string language)
         {
             return table.FirstOrDefault(e => e.Language == language);
