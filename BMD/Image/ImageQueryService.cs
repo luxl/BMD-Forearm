@@ -186,28 +186,29 @@ public class ImageQueryService
     public async Task<BmdAndCompositionImage> GetDoubleEnergyImageByScanId(Guid scanId, CancellationToken token = default)
     {
 
-        ValueTuple<Guid, Guid?> images;
+        ValueTuple<Guid,Guid,Guid, Guid?> images;
         try
         {
             var q = from scanResult in _db.Scan.ScanResults
                     join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
                     where scanResult.Id == scanId
-                    select new { image.HighEnergyImageId, image.LowEnergyImageId };
+                    select image;
             var qq = await q.SingleAsync(token);
-            images = new ValueTuple<Guid, Guid?>(qq.HighEnergyImageId, qq.LowEnergyImageId);
+            images = new ValueTuple<Guid, Guid, Guid, Guid?>(qq.AvgLowEnergyImageId,qq.AvgHighEnergyImageId, qq.HighEnergyImageId, qq.LowEnergyImageId);
         }
         catch (Exception e)
         {
             throw new Exception($"Failed get scan result for ({scanId}) while querying double-energy image", e);
         }
-
-        var high = await GetBmdImageByImageId(images.Item1, token);
-        var low = images.Item2 == null ? null : await GetBmdImageByImageId(images.Item2.Value, token);
+        var avgLow = await GetBmdImageByImageId(images.Item1, token);
+        var avgHigh = await GetBmdImageByImageId(images.Item2, token);
+        var high = await GetBmdImageByImageId(images.Item3, token);
+        var low = images.Item4 == null ? null : await GetBmdImageByImageId(images.Item4.Value, token);
         return new BmdAndCompositionImage
         {
             ScanId = scanId,
-            Low = low,
-            High = high,
+            Low = avgLow,
+            High = avgHigh,
             BmdImage = high,
             CompositionImage = low
         };
