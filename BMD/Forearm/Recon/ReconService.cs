@@ -65,7 +65,7 @@ namespace BMD.Forearm.Recon
                 throw newE;
             }
         }
-        private static async Task UpdateDb(BmdDb db, Guid scanId, Guid doubleEnergyId, Guid avgLowId, Guid avgHighId, Guid bmdImgId)
+        private static async Task UpdateDb(BmdDb db, Guid scanId, Guid doubleEnergyId, Guid avgLowId, Guid avgHighId, Guid bmdImgId, Guid compositionImgId)
         {
             try
             {
@@ -76,7 +76,7 @@ namespace BMD.Forearm.Recon
                     AvgLowEnergyImageId = avgLowId,
                     AvgHighEnergyImageId = avgHighId,
                     HighEnergyImageId = bmdImgId,
-                    LowEnergyImageId = null
+                    LowEnergyImageId = compositionImgId
                 });
 
                 await db.Scan.ScanResults.InsertOrUpdateAsync(() => new ScanSchema.ScanResult
@@ -130,11 +130,15 @@ namespace BMD.Forearm.Recon
                 await UploadBmdImage(image.High, localStorage);
                 await SaveMinMax(image.High);
 
+                await UploadBmdImage(image.CompositionImage, localStorage);
+                await SaveMinMax(image.CompositionImage);
+                
                 var doubleEnergyId = Guid.NewGuid();
                 await UpdateDb(db, image.ScanId, doubleEnergyId,
                     image.Low.ImageMeta.Image.Id,
                     image.High.ImageMeta.Image.Id,
-                    image.BmdImage.ImageMeta.Image.Id);
+                    image.BmdImage.ImageMeta.Image.Id,
+                    image.CompositionImage.ImageMeta.Image.Id);
             }
             catch (Exception e)
             {
@@ -258,6 +262,7 @@ namespace BMD.Forearm.Recon
                     LowAvgImgPath = Path.Combine(tmpDir.FullName, $"low-avg.data"),
                     HighAvgImgPath = Path.Combine(tmpDir.FullName, $"high-avg.data"),
                     ImageBMDPath = Path.Combine(tmpDir.FullName, $"result-bmd.data"),
+                    ImageTissuePath = Path.Combine(tmpDir.FullName, $"result-tissue.data")
                 }
             };
         }
@@ -370,6 +375,7 @@ namespace BMD.Forearm.Recon
                 var bmdImg = await File.ReadAllBytesAsync(reconInput.Result.ImageBMDPath, c);
                 var lowAvgImg = await File.ReadAllBytesAsync(reconInput.Result.LowAvgImgPath, c);
                 var highAvgImg = await File.ReadAllBytesAsync(reconInput.Result.HighAvgImgPath, c);
+                var tissueAvgImg = await File.ReadAllBytesAsync(reconInput.Result.ImageTissuePath, c);
 
                 var metaStr = await File.ReadAllTextAsync(reconInput.Result.MetaPath, c);
                 var meta = JsonConvert.DeserializeObject<ReconAlgResultImageMeta>(metaStr) ?? throw new Exception("Deserialize meta failed!");
@@ -380,7 +386,7 @@ namespace BMD.Forearm.Recon
                     Low = ToReconImage(Guid.NewGuid(),lowAvgImg,meta,meta.LowImg),
                     High = ToReconImage(Guid.NewGuid(),highAvgImg,meta, meta.HighImg),
                     BmdImage = ToReconImage(Guid.NewGuid(), bmdImg, meta, meta.BoneImg),
-                    CompositionImage = null
+                    CompositionImage = ToReconImage(Guid.NewGuid(), tissueAvgImg, meta, meta.TissueImg),
                 };
 /*
                 var fakeImg = ToReconImage(scanDoneParam.Image);

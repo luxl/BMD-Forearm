@@ -16,7 +16,7 @@ namespace BMD.Forearm.Recon
         public required ReconAlgResultBoneThreshold BoneImg { get; set; }
         public required ReconAlgResultBoneThreshold LowImg { get; set; }
         public required ReconAlgResultBoneThreshold HighImg { get; set; }
-
+        public required ReconAlgResultBoneThreshold TissueImg { get; set; }
     }
 
     public class ReconAlgImageMetaParam
@@ -45,6 +45,8 @@ namespace BMD.Forearm.Recon
         public required string LowAvgImgPath { get; set; }
         public required string HighAvgImgPath { get; set; }
         public required string ImageBMDPath { get; set; }
+        public required string ImageTissuePath { get; set; }
+
     }
 
     public class ReconAlgParam

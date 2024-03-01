@@ -104,8 +104,8 @@
             FrameRate = 20,
             TubePayload = new ()
             {
-                EnergyLowKV = 50,
-                EnergyHighKV = 75,
+                EnergyLowKV = 40,
+                EnergyHighKV = 70,
                 EnergyLowExplosureTime = TimeSpan.FromSeconds(2.6),
                 EnergySwitchTime = TimeSpan.Zero,
                 EnergyHighExplosureTime = TimeSpan.FromSeconds(2.4),

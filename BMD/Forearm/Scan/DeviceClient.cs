@@ -2,23 +2,14 @@
 
 namespace BMD.Forearm.Scan
 {
-    public class DeviceClient
+    public class DeviceClient(IConfiguration config, ILogger<DeviceClient> logger)
     {
-        private readonly IServiceScopeFactory scopeFactory;
-        private readonly ILogger<DeviceClient> logger;
-        private readonly IConfiguration config;
-
-        public DeviceClient(IConfiguration config, IServiceScopeFactory scopeFactory, ILogger<DeviceClient> logger)
-        {
-            this.logger = logger;
-            this.scopeFactory = scopeFactory;
-            this.config = config;
-        }
-
         public HttpClient GetDeviceClient()
         {
-            var defClient = new HttpClient();
-            defClient.BaseAddress = new Uri(config.GetValue<string>("BmdDetectorHost") ?? throw new ArgumentNullException(nameof(config), "BmdDetectorHost is null"));
+            var defClient = new HttpClient
+            {
+                BaseAddress = new Uri(config.GetValue<string>("BmdDetectorHost") ?? throw new ArgumentNullException(nameof(config), "BmdDetectorHost is null"))
+            };
             return defClient;
         }
 
@@ -31,10 +22,10 @@ namespace BMD.Forearm.Scan
                     using var client = GetDeviceClient();
                     var result = await client.GetAsync("/api/heartbeat", c);
                     return true;
-                }
+                } 
                 catch (Exception e)
                 {
-                    logger.LogError("{}", e.Message);
+                    logger.LogError(e.Message);
                     return false;
                 }
             }));

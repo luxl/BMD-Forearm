@@ -32,7 +32,7 @@ public record BmdAndCompositionImage
     public required ReconImage Low { get; init; }
     public required ReconImage High { get; init; }
     public required ReconImage BmdImage { get; init; }
-    public required ReconImage? CompositionImage { get; init; }  // stand for Tissue
+    public required ReconImage CompositionImage { get; init; }  // stand for Tissue
 }
 
 public record ScanContext

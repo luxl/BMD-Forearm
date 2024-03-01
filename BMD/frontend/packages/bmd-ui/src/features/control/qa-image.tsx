@@ -259,7 +259,7 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
   }, [reconState$, setReconState])
 
   useEffect(() => {
-    console.log(acquisitionStatus, reconState, gatherState)
+    // console.log(acquisitionStatus, reconState, gatherState)
     match([acquisitionStatus, reconState, gatherState])
       .with(["gather", true, "success"], () => {
         setAcquisitionStatus("finished")
