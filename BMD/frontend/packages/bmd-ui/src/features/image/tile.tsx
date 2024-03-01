@@ -255,6 +255,7 @@ export const TileComponent = ({
   const LinesDraw = useDrawable(gl, LinesDrawable)
   const maskRegionDraw = useDrawable(gl, roiRegionDrawable)
   const [mouseOn, setMouseOn] = useState<boolean>(false)
+  const [move, setMove] = useState<vec2>()
   const [mouseEmpowerment, setMouseEmpowerment] = useAtom(
     CurrentMouseEmpowermentAtom,
   )
@@ -1458,6 +1459,20 @@ export const TileComponent = ({
       //   .with(["<u2", "ct"], () => MPRU2CT)
       //   .otherwise(() => MPRI2CT)
 
+      if (getValue && move)
+        getValue.draw(
+          t,
+          camera,
+          imageTexture.meta,
+          imageTexture.texture,
+          tAffine,
+          "<f4",
+          move,
+          (f: (x: number) => number) => {
+            setQaCurrentPoint((s) => ({ ...s, value: f(s.value) }))
+          },
+        )
+
       const drawable = MPRI2
       drawable.draw(
         t,
@@ -1651,6 +1666,7 @@ export const TileComponent = ({
     tools2,
     showBoneEdge,
     windowColorize,
+    move,
   ])
 
   const cursor = useMemo(
@@ -1786,6 +1802,7 @@ export const TileComponent = ({
           2,
         )},${world[2].toFixed(2)})`
         setInfoState((s) => ({ ...s, position }))
+        // setMove((m) => vec2.fromValues(move.clientX, move.clientY))
         setQaCurrentPoint((p) => ({
           ...p,
           position: vec2.fromValues(
@@ -1793,40 +1810,6 @@ export const TileComponent = ({
             parseFloat(world[2].toFixed(2)),
           ),
         }))
-
-        if (
-          !MPRI2 ||
-          !imageTexture ||
-          !imageTexture.texture ||
-          !camera ||
-          !colorMap ||
-          !tAffine ||
-          !windowColorize
-        ) {
-          return
-        }
-
-        // const drawable = match([imageTexture.meta.dataType, imageTexture.type])
-        //   .with(["<i2", P.union("spect", "pet")], () => MPRI2)
-        //   .with(["<i2", "ct"], () => MPRI2CT)
-        //   .with(["<u2", P.union("pet", "spect")], () => MPRU2SPECT)
-        //   .with(["<u2", "ct"], () => MPRU2CT)
-        //   .otherwise(() => MPRI2CT)
-
-        const drawable = getValue
-        if (drawable)
-          drawable.draw(
-            t,
-            camera,
-            imageTexture.meta,
-            imageTexture.texture,
-            tAffine,
-            "<f4",
-            vec2.fromValues(move.clientX, move.clientY),
-            (f: (x: number) => number) => {
-              setQaCurrentPoint((s) => ({ ...s, value: f(s.value) }))
-            },
-          )
       }}
     >
       {!tileEnableOptions.qa ? infosElement(infoCollection.bottomLeft) : <></>}

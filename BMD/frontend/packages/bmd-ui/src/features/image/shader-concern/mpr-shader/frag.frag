@@ -232,14 +232,13 @@ void main() {
         color = vec4(texture(colormap, vec2(val, 0.5f)).xyz, 1.0f);
         color.rgb *= contrast;
         color.rgb += brightness;
-
+        // color = vec4(1.0f, 1.0f, 0.0f, 1.0f);
 
     } else if(tileCoord.x > 0.0f && tileCoord.x < 1.0f && tileCoord.z > 0.0f && tileCoord.z < 1.0f) {
         color = vec4(0.0f, 0.0f, 0.0f, 1.0f);
     } else {
-        rValue = 0.0f;
         color = vec4(1.0f, 1.0f, 1.0f, 1.0f);
     }
-        color.a = opacity;
+    color.a = opacity;
 //     color = vec4(0.0,0.0,0.0,1.0);
 }
