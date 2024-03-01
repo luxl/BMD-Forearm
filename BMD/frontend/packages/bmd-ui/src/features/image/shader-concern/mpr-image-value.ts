@@ -22,7 +22,7 @@ export class MPRImageValue {
     tileAffine: mat4,
     textureDataType: DataType,
     currentPoint: vec2,
-    setValue: (u: (x: number) => number) => void,
+    setValue?: (u: (x: number) => number) => void,
   ) => void = () => {}
   unsubscribe: () => void = () => {}
 
@@ -155,7 +155,7 @@ export class MPRImageValue {
       tileAffine: mat4,
       textureDataType: DataType,
       currentPoint: vec2,
-      setValue: (u: (x: number) => number) => void,
+      setValue?: (u: (x: number) => number) => void,
     ) => {
       tile.asDrawTarget()
       const clip2World = camera.clipWorld(tile)

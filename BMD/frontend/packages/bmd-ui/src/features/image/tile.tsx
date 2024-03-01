@@ -279,7 +279,7 @@ export const TileComponent = ({
   const [currentTool, setCurrentTool] = useState<Entity2d>()
   const [currZone, setCurrZone] = useAtom(CurrentZone)
   const tools2$ = useObservable(pluckFirst, [tools2])
-  const [qaCurrentPoint, setQaCurrentPoint] = useAtom(QaCurrentPointAtom)
+  const setQaCurrentPoint = useSetAtom(QaCurrentPointAtom)
 
   const adjustStartPosition = useCallback(
     (deltaX: number, deltaY: number) =>
@@ -1452,14 +1452,7 @@ export const TileComponent = ({
         return
       }
 
-      // const drawable = match([imageTexture.meta.dataType, imageTexture.type])
-      //   .with(["<i2", P.union("spect", "pet")], () => MPRI2)
-      //   .with(["<i2", "ct"], () => MPRI2CT)
-      //   .with(["<u2", P.union("pet", "spect")], () => MPRU2SPECT)
-      //   .with(["<u2", "ct"], () => MPRU2CT)
-      //   .otherwise(() => MPRI2CT)
-
-      // if (getValue && move)
+      // if (getValue && move) {
       //   getValue.draw(
       //     t,
       //     camera,
@@ -1468,10 +1461,13 @@ export const TileComponent = ({
       //     tAffine,
       //     "<f4",
       //     move,
+
       //     (f: (x: number) => number) => {
       //       setQaCurrentPoint((s) => ({ ...s, value: f(s.value) }))
       //     },
+
       //   )
+      // }
 
       const drawable = MPRI2
       drawable.draw(

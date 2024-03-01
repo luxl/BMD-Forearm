@@ -7,7 +7,6 @@ import { Analysis } from "@pages/analysis/analysis"
 import { ForearmControl } from "@pages/control/forearm-control"
 import { CornerstoneView } from "@pages/devlop/cornerstone-demo/cornerstone-view.tsx"
 import { ImagePlayground } from "@pages/devlop/image-playground"
-import { Juice } from "@pages/devlop/juice"
 import { Home } from "@pages/home"
 import { CreateInspect } from "@pages/inspect/create-inspect"
 import { ForearmInspect } from "@pages/inspect/forearm-inspect"
@@ -106,15 +105,7 @@ const routes: {
       </div>
     ),
   },
-  {
-    title: "juice test",
-    url: "/develop/juice",
-    component: (params) => (
-      <div className="app-content">
-        <Juice />
-      </div>
-    ),
-  },
+
   {
     title: "cornerstone test",
     url: "/develop/cornerstone/:scanId",

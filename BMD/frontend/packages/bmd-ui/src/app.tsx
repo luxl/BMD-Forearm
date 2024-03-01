@@ -7,7 +7,6 @@ import { Analysis } from "@pages/analysis/analysis"
 import { Control } from "@pages/control/control"
 import { CornerstoneView } from "@pages/devlop/cornerstone-demo/cornerstone-view.tsx"
 import { ImagePlayground } from "@pages/devlop/image-playground"
-import { Juice } from "@pages/devlop/juice"
 import { Home } from "@pages/home"
 import { CreateInspect } from "@pages/inspect/create-inspect"
 import { Inspect } from "@pages/inspect/inspect"
@@ -103,15 +102,6 @@ const routes: {
     component: (params) => (
       <div className="app-content">
         <Report studyId={params.studyId} />
-      </div>
-    ),
-  },
-  {
-    title: "juice test",
-    url: "/develop/juice",
-    component: (params) => (
-      <div className="app-content">
-        <Juice />
       </div>
     ),
   },

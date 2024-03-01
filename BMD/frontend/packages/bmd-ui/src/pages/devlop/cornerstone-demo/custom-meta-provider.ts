@@ -21,8 +21,8 @@ const metaCache: Record<string, BmdImageMeta> = {}
 
 const canvas = document.createElement("canvas")
 
-function addMeta(imageId: string, scalingMetaData: BmdImageMeta) {
-  metaCache[imageId] = scalingMetaData
+function addMeta(imageId: string, scalingMetaData: BmdImageMeta | undefined) {
+  if (scalingMetaData) metaCache[imageId] = scalingMetaData
 }
 
 export function getMeta(
@@ -60,41 +60,41 @@ export function getMeta(
   }
 }
 
-export async function getImagePromise(
-  csImageId: string,
-  ref: HTMLCanvasElement,
-) {
-  const scanId = csImageId.split("://")[1]
-  if (!scanId) {
-    return Promise.reject("no scanId found in CornerStoneImageId, wrong schema")
-  }
-  const metaAndPixel = await imageApiClient.getDoubleEnergyImageData({
-    params: { scanId: scanId },
-    responseType: "arraybuffer",
-  })
-  const t = unpack(metaAndPixel) as DoubleEnergyImage
-  const bmdImage = pipe(
-    AO.make(
-      imageApiClient.getDoubleEnergyImageData({
-        params: { scanId: scanId },
-        responseType: "arraybuffer",
-      }),
-    ),
-    AO.map(unpack),
-    AO.map((v) => v as DoubleEnergyImage),
-    AO.map((v) => {
-      addMeta(csImageId, v.BmdImage.ImageMeta)
-      return v.BmdImage
-    }),
-    AO.map((v) => getImageObject(v, ref, csImageId)),
-  )
+// export async function getImagePromise(
+//   csImageId: string,
+//   ref: HTMLCanvasElement,
+// ) {
+//   const scanId = csImageId.split("://")[1]
+//   if (!scanId) {
+//     return Promise.reject("no scanId found in CornerStoneImageId, wrong schema")
+//   }
+//   const metaAndPixel = await imageApiClient.getDoubleEnergyImageData({
+//     params: { scanId: scanId },
+//     responseType: "arraybuffer",
+//   })
+//   const t = unpack(metaAndPixel) as DoubleEnergyImage
+//   const bmdImage = pipe(
+//     AO.make(
+//       imageApiClient.getDoubleEnergyImageData({
+//         params: { scanId: scanId },
+//         responseType: "arraybuffer",
+//       }),
+//     ),
+//     AO.map(unpack),
+//     AO.map((v) => v as DoubleEnergyImage),
+//     AO.map((v) => {
+//       addMeta(csImageId, v.BmdImage?.ImageMeta)
+//       return v.BmdImage
+//     }),
+//     AO.map((v) => getImageObject(v, ref, csImageId)),
+//   )
 
-  const r = await bmdImage
+//   const r = await bmdImage
 
-  return match(O.isSome(r))
-    .with(true, () => O.toUndefined(r) as IImage)
-    .otherwise(() => Promise.reject())
-}
+//   return match(O.isSome(r))
+//     .with(true, () => O.toUndefined(r) as IImage)
+//     .otherwise(() => Promise.reject())
+// }
 
 // imageId is cornerstone's ImageId (example: schema://sdf/sdf/sdf), not normal uuid
 function getImageObject(
@@ -140,8 +140,8 @@ export function useBmdImageMetaLoader() {
 }
 export function useBmdImageDataLoader() {
   useEffect(() => {
-    imageLoader.registerImageLoader("bmd", (id) => ({
-      promise: getImagePromise(id, canvas),
-    }))
+    // imageLoader.registerImageLoader("bmd", (id) => ({
+    //   promise: getImagePromise(id, canvas),
+    // }))
   }, [])
 }
