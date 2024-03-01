@@ -4,15 +4,8 @@ using System.Runtime.CompilerServices;
 
 namespace BMD.SignalRHub;
 
-public class ForeDeviceStatusStreamHub : Hub
+public class ForeDeviceStatusStreamHub(DeviceClient device) : Hub
 {
-    private readonly DeviceClient _device;
-
-    public ForeDeviceStatusStreamHub(DeviceClient device)
-    {
-        _device = device;
-    }
-
     public override Task OnConnectedAsync()
     {
         return base.OnConnectedAsync();
@@ -25,7 +18,7 @@ public class ForeDeviceStatusStreamHub : Hub
 
     public async IAsyncEnumerable<bool> DeviceStatus([EnumeratorCancellation] CancellationToken token)
     {
-        var t = _device.HeartBeatOb.ToAsyncEnumerable().WithCancellation(token);
+        var t = device.HeartBeatOb.ToAsyncEnumerable().WithCancellation(token);
         await foreach (var s in t)
         {
             yield return s;
