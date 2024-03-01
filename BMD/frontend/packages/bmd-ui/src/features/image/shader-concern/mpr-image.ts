@@ -1,6 +1,6 @@
 import { camera$, DrawTargetTile } from "@chongming/imagew"
 import { DataType, ImageMeta, ImageWindow, OutsideBodyValue } from "../base"
-import { mat4 } from "gl-matrix"
+import { mat4, vec2 } from "gl-matrix"
 import vertexShaderSource from "./mpr-shader/vertex.vert?raw"
 import fragShaderSource from "./mpr-shader/frag.frag?raw"
 
@@ -32,7 +32,6 @@ export class MPRImage {
   constructor(
     gl: WebGL2RenderingContext,
     dataType: DataType,
-    outsideBodyValue: OutsideBodyValue,
   ) {
     const ext = gl.getExtension("KHR_parallel_shader_compile")
     // shaders
@@ -232,6 +231,7 @@ export class MPRImage {
       gl.uniform1i(dataType === 2 ? imageUniform : uintImageUniform, 3)
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+
       // gl.bindVertexArray(null);
       gl.bindBuffer(gl.ARRAY_BUFFER, null)
       gl.bindTexture(gl.TEXTURE_3D, null)

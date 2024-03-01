@@ -119,12 +119,16 @@ import { pointToIndices } from "./geometry2d/point"
 import { scanFlowApiClient } from "@api/scan-flow"
 import { inRange } from "./common"
 import { QaCurrentPointAtom } from "@atoms/control/forearm-qa-atom"
+import { MPRImageValue } from "./shader-concern/mpr-image-value"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawMaskRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
 
 const MPRImageI2Drawable = (gl: WebGL2RenderingContext) =>
-  new MPRImage(gl, "<i2", OutsideBodyValue.OutSideBodyPetvalue)
+  new MPRImage(gl, "<i2")
+
+const MPRImageGetValueDrawable = (gl: WebGL2RenderingContext) =>
+  new MPRImageValue(gl, "<i2")
 
 const fovDrawable = (gl: WebGL2RenderingContext) => new DrawCurve(gl)
 const LinesDrawable = (gl: WebGL2RenderingContext) => new ThickLines(gl)
@@ -244,12 +248,14 @@ export const TileComponent = ({
 }) => {
   // const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect)
   const MPRI2 = useDrawable(gl, MPRImageI2Drawable)
+  const getValue = useDrawable(gl, MPRImageGetValueDrawable)
   // const MPRU2CT = useDrawable(gl, MPRImageU2DrawableCT)
   // const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT)
   const fovDraw = useDrawable(gl, fovDrawable)
   const LinesDraw = useDrawable(gl, LinesDrawable)
   const maskRegionDraw = useDrawable(gl, roiRegionDrawable)
   const [mouseOn, setMouseOn] = useState<boolean>(false)
+  const [move, setMove] = useState<vec2>()
   const [mouseEmpowerment, setMouseEmpowerment] = useAtom(
     CurrentMouseEmpowermentAtom,
   )
@@ -666,6 +672,7 @@ export const TileComponent = ({
 
   const imageTexture = useMemo(() => {
     if (gl && image) {
+      console.log("674", image)
       const buffer = image.buffer
 
       return {
@@ -1452,6 +1459,20 @@ export const TileComponent = ({
       //   .with(["<u2", "ct"], () => MPRU2CT)
       //   .otherwise(() => MPRI2CT)
 
+      if (getValue && move)
+        getValue.draw(
+          t,
+          camera,
+          imageTexture.meta,
+          imageTexture.texture,
+          tAffine,
+          "<f4",
+          move,
+          (f: (x: number) => number) => {
+            setQaCurrentPoint((s) => ({ ...s, value: f(s.value) }))
+          },
+        )
+
       const drawable = MPRI2
       drawable.draw(
         t,
@@ -1645,6 +1666,7 @@ export const TileComponent = ({
     tools2,
     showBoneEdge,
     windowColorize,
+    move,
   ])
 
   const cursor = useMemo(
@@ -1780,6 +1802,7 @@ export const TileComponent = ({
           2,
         )},${world[2].toFixed(2)})`
         setInfoState((s) => ({ ...s, position }))
+        // setMove((m) => vec2.fromValues(move.clientX, move.clientY))
         setQaCurrentPoint((p) => ({
           ...p,
           position: vec2.fromValues(
