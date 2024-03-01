@@ -29,7 +29,7 @@ import { useServerEventsR } from "src/signalr/server-events-hook"
 import { z } from "zod"
 
 const ReconStateSchema = z.object({
-  Kind: z.enum(["ERROR"]),
+  Kind: z.enum(["ERROR", "OK"]),
 })
 
 export const ForearmInspect: FC<{

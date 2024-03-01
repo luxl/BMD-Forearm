@@ -33,6 +33,7 @@ namespace BMD.Forearm.Recon
             .SelectMany(r =>
                 ReconObservable(r.ScanId, r.ReconId, r.Result)
                 .SelectMany(r => Observable.FromAsync(notificator.PushImage(r).WaitAsync))
+                .SelectMany(_ => Observable.FromAsync(c => eventNotificator.Notify(new ReconDone())))
                 .Catch<Unit, Exception>(e =>
                     Observable.FromAsync(c => eventNotificator.Notify(new ReconFailed()))
                         .Do(_ => logger.LogError($"SubscribeReconOb Error : {e.Message}"))
