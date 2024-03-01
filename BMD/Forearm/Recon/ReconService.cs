@@ -262,12 +262,15 @@ namespace BMD.Forearm.Recon
             };
         }
 
-        private ReconImage ToReconImage(Guid imgId, byte[] data, ReconAlgResultImageMeta meta)
+        private ReconImage ToReconImage(Guid imgId, byte[] data, ReconAlgResultImageMeta meta, ReconAlgResultBoneThreshold minmax)
         {
             return new ReconImage
             {
                 ImageData = ToFloatArray(data, meta),
-                ImageMinMax = null,
+                ImageMinMax = new ImageMinMax
+                {
+                    Min = minmax.Vmin, Max = minmax.Vmax
+                },
                 ImageMeta = new(
                     image: new()
                     {
@@ -333,7 +336,7 @@ namespace BMD.Forearm.Recon
                 await using var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
 
                 // ensure tmp dir is created and clean
-/*                CreateOrEmptyTmpDir();
+                CreateOrEmptyTmpDir();
                 var reconInput = await GenerateReconAlgParam(db, scanId, reconId, scanDoneParam, c);
 
                 var jsonInput = JsonConvert.SerializeObject(reconInput);
@@ -342,7 +345,7 @@ namespace BMD.Forearm.Recon
 
                 //TODO:  waiting alg processing
                
-                var algDir = Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory,"recon");
+                var algDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"recon");
                 var processInfo = new ProcessStartInfo
                 {
                     FileName = Path.Combine(algDir, "forearm.exe"),
@@ -374,12 +377,12 @@ namespace BMD.Forearm.Recon
                 var result = new BmdAndCompositionImage
                 {
                     ScanId = scanId,
-                    Low = ToReconImage(Guid.NewGuid(),lowAvgImg,meta),
-                    High = ToReconImage(Guid.NewGuid(),highAvgImg,meta),
-                    BmdImage = ToReconImage(Guid.NewGuid(), bmdImg, meta),
+                    Low = ToReconImage(Guid.NewGuid(),lowAvgImg,meta,meta.LowImg),
+                    High = ToReconImage(Guid.NewGuid(),highAvgImg,meta, meta.HighImg),
+                    BmdImage = ToReconImage(Guid.NewGuid(), bmdImg, meta, meta.BoneImg),
                     CompositionImage = null
-                };*/
-
+                };
+/*
                 var fakeImg = ToReconImage(scanDoneParam.Image);
 
                 var fake = new BmdAndCompositionImage
@@ -389,9 +392,9 @@ namespace BMD.Forearm.Recon
                     High = fakeImg,
                     BmdImage = fakeImg,
                     CompositionImage = null
-                };
+                };*/
 
-                return fake;
+                return result;
             });
 
         private IObservable<BmdAndCompositionImage> ReconObservable(Guid scanId, Guid reconId, DetectorReturn scanDoneParam)

@@ -3,16 +3,20 @@ using FSharpPlus.Control;
 
 namespace BMD.Forearm.Recon
 {
-/*    public class ReconAlgResultBoneThreshold : ReconAlgImageMetaParam
+    public class ReconAlgResultBoneThreshold
     {
         public required double Vmin { get; set; }
         public required double Vmax { get; set; }
-    }*/
+    }
 
     public class ReconAlgResultImageMeta
     {
         public required Guid ScanId {  get; set; }
         public required ReconAlgImageMetaParam Meta { get; set; }
+        public required ReconAlgResultBoneThreshold BoneImg { get; set; }
+        public required ReconAlgResultBoneThreshold LowImg { get; set; }
+        public required ReconAlgResultBoneThreshold HighImg { get; set; }
+
     }
 
     public class ReconAlgImageMetaParam

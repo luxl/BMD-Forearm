@@ -1,6 +1,4 @@
-using BMD.DeviceControl;
 using BMD.Forearm.Scan;
-using BMDControlClient;
 using Microsoft.AspNetCore.SignalR;
 using System.Runtime.CompilerServices;
 
