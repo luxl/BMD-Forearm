@@ -258,6 +258,7 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
   }, [reconState$, setReconState])
 
   useEffect(() => {
+    console.log(acquisitionStatus, reconState, gatherState)
     match([acquisitionStatus, reconState, gatherState])
       .with(["gather", true, "success"], () => {
         setAcquisitionStatus("finished")
@@ -266,9 +267,14 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
         ["gather", true, "failed"],
         ["gather", false, "success"],
         ["gather", false, "failed"],
+        ["finished", true, "failed"],
+        ["finished", false, "success"],
+        ["finished", false, "failed"],
         () => {
           setAcquisitionStatus("default")
           setQaId(uuidv4())
+          setReconState(true)
+          setGatherState("default")
         },
       )
       .otherwise(() => {})
