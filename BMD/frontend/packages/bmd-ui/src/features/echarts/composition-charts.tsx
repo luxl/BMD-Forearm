@@ -98,7 +98,11 @@ export const CompositionCharts: FC<{
   }
   useEffect(() => {
     let chart: echarts.ECharts | undefined
-    if (chartRef.current) {
+    if (
+      chartRef.current &&
+      chartRef.current.clientHeight &&
+      chartRef.current.clientWidth
+    ) {
       chart = echarts.init(chartRef.current)
     }
     function resizeChart() {
