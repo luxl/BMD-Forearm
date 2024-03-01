@@ -119,12 +119,16 @@ import { pointToIndices } from "./geometry2d/point"
 import { scanFlowApiClient } from "@api/scan-flow"
 import { inRange } from "./common"
 import { QaCurrentPointAtom } from "@atoms/control/forearm-qa-atom"
+import { MPRImageValue } from "./shader-concern/mpr-image-value"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawMaskRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
 
 const MPRImageI2Drawable = (gl: WebGL2RenderingContext) =>
-  new MPRImage(gl, "<i2", OutsideBodyValue.OutSideBodyPetvalue)
+  new MPRImage(gl, "<i2")
+
+const MPRImageGetValueDrawable = (gl: WebGL2RenderingContext) =>
+  new MPRImageValue(gl, "<i2")
 
 const fovDrawable = (gl: WebGL2RenderingContext) => new DrawCurve(gl)
 const LinesDrawable = (gl: WebGL2RenderingContext) => new ThickLines(gl)
@@ -244,6 +248,7 @@ export const TileComponent = ({
 }) => {
   // const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect)
   const MPRI2 = useDrawable(gl, MPRImageI2Drawable)
+  const getValue = useDrawable(gl, MPRImageGetValueDrawable)
   // const MPRU2CT = useDrawable(gl, MPRImageU2DrawableCT)
   // const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT)
   const fovDraw = useDrawable(gl, fovDrawable)
@@ -1787,6 +1792,40 @@ export const TileComponent = ({
             parseFloat(world[2].toFixed(2)),
           ),
         }))
+
+        if (
+          !MPRI2 ||
+          !imageTexture ||
+          !imageTexture.texture ||
+          !camera ||
+          !colorMap ||
+          !tAffine ||
+          !windowColorize
+        ) {
+          return
+        }
+
+        // const drawable = match([imageTexture.meta.dataType, imageTexture.type])
+        //   .with(["<i2", P.union("spect", "pet")], () => MPRI2)
+        //   .with(["<i2", "ct"], () => MPRI2CT)
+        //   .with(["<u2", P.union("pet", "spect")], () => MPRU2SPECT)
+        //   .with(["<u2", "ct"], () => MPRU2CT)
+        //   .otherwise(() => MPRI2CT)
+
+        const drawable = getValue
+        if (drawable)
+          drawable.draw(
+            t,
+            camera,
+            imageTexture.meta,
+            imageTexture.texture,
+            tAffine,
+            "<f4",
+            vec2.fromValues(move.clientX, move.clientY),
+            (f: (x: number) => number) => {
+              setQaCurrentPoint((s) => ({ ...s, value: f(s.value) }))
+            },
+          )
       }}
     >
       {!tileEnableOptions.qa ? infosElement(infoCollection.bottomLeft) : <></>}

@@ -195,9 +195,10 @@ export const Image: FC<{ setQaId: (id: string) => void }> = ({ setQaId }) => {
               .then((img) => {
                 try {
                   const t = doubleEnergyImageToImageState(unpack(img))
-                  const m = t.low?.meta
+                  console.log("198", t)
+                  const m = t.high?.meta
                   if (m) {
-                    setImage(t.low)
+                    setImage(t.high)
 
                     const ww = m.minMax.max - m.minMax.min
                     const wl = m.minMax.min + ww * 0.5

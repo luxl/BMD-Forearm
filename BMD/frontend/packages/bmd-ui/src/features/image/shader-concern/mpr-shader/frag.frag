@@ -216,7 +216,6 @@ void main() {
                     // rValue = sample1(local_coord);
                     // float x = sample1(local_coord);
 
-        vec3 tt = vec3(0.5f, 0.5f, 0.5f);
         if(dataType == 1.0f) {
             rValue = vec4(texture(iImage, texcoords)).r;
         } else if(dataType == 0.0f) {
