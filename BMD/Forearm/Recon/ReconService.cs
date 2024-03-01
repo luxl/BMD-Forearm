@@ -104,8 +104,8 @@ namespace BMD.Forearm.Recon
         {
             logger.LogInformation("Uploading double-energy image...");
             var localStorage = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<LocalStorage.LocalStorage>();
-            
-/*            Task SaveMinMax(ReconImage img)
+
+            Task SaveMinMax(ReconImage img)
             {
                 return db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
                 {
@@ -118,17 +118,17 @@ namespace BMD.Forearm.Recon
                     Min = img.ImageMinMax.Min,
                     Max = img.ImageMinMax.Max
                 });
-            }*/
+            }
             try
             {
                 await UploadBmdImage(image.BmdImage, localStorage);
-                //await SaveMinMax(image.BmdImage);
+                await SaveMinMax(image.BmdImage);
                 
                 await UploadBmdImage(image.Low, localStorage);
-                //await SaveMinMax(image.Low); 
+                await SaveMinMax(image.Low); 
                 
                 await UploadBmdImage(image.High, localStorage);
-                //await SaveMinMax(image.High);
+                await SaveMinMax(image.High);
 
                 var doubleEnergyId = Guid.NewGuid();
                 await UpdateDb(db, image.ScanId, doubleEnergyId,
@@ -333,7 +333,7 @@ namespace BMD.Forearm.Recon
                 await using var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
 
                 // ensure tmp dir is created and clean
-                CreateOrEmptyTmpDir();
+/*                CreateOrEmptyTmpDir();
                 var reconInput = await GenerateReconAlgParam(db, scanId, reconId, scanDoneParam, c);
 
                 var jsonInput = JsonConvert.SerializeObject(reconInput);
@@ -378,8 +378,8 @@ namespace BMD.Forearm.Recon
                     High = ToReconImage(Guid.NewGuid(),highAvgImg,meta),
                     BmdImage = ToReconImage(Guid.NewGuid(), bmdImg, meta),
                     CompositionImage = null
-                };
-/*
+                };*/
+
                 var fakeImg = ToReconImage(scanDoneParam.Image);
 
                 var fake = new BmdAndCompositionImage
@@ -389,9 +389,9 @@ namespace BMD.Forearm.Recon
                     High = fakeImg,
                     BmdImage = fakeImg,
                     CompositionImage = null
-                };*/
+                };
 
-                return result;
+                return fake;
             });
 
         private IObservable<BmdAndCompositionImage> ReconObservable(Guid scanId, Guid reconId, DetectorReturn scanDoneParam)
