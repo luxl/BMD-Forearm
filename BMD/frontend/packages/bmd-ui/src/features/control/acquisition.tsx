@@ -115,7 +115,7 @@ export const Acquisition: FC<{}> = ({}) => {
   }, [reconState$, setReconState])
 
   useEffect(() => {
-    // console.log(acquisitionStatus, reconState, gatherState)
+    console.log(acquisitionStatus, reconState, gatherState)
     match([acquisitionStatus, reconState, gatherState])
       .with(["gather", "success", "success"], () => {
         setAcquisitionStatus("finished")
@@ -183,6 +183,11 @@ export const Acquisition: FC<{}> = ({}) => {
     }
   }, [qaMsg$])
 
+  const onFresh = () => {
+    setReconState("default")
+    setGatherState("default")
+  }
+
   return (
     <div className={csn(style.main)}>
       <div className="flex">
@@ -212,6 +217,7 @@ export const Acquisition: FC<{}> = ({}) => {
           <div className={style.gather}>
             <div className={style.theme}>质控采集</div>
             <AcquisitionBtns
+              onFresh={onFresh}
               qaId={qaId}
               setQaId={setQaId}
               reconState={reconState}
@@ -248,10 +254,12 @@ const AcquisitionBtns = ({
   qaId,
   setQaId,
   reconState,
+  onFresh,
 }: {
   qaId: string
   setQaId: (id: string) => void
   reconState: "default" | "failed" | "success"
+  onFresh: () => void
 }) => {
   const [acquisitionStatus, setAcquisitionStatus] = useAtom(
     AcquisitionStatusAtom,
@@ -332,6 +340,7 @@ const AcquisitionBtns = ({
       .then(() => {
         setAcquisitionStatus("finished")
         setControlStatus("measure")
+        onFresh()
       })
       .catch((err) => console.log(err))
   }
