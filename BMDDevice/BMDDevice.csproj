@@ -1,0 +1,60 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Platforms>AnyCPU;x86</Platforms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FFmpeg.AutoGen" Version="6.1.0" />
+    <PackageReference Include="MessagePack" Version="2.5.140" />
+    <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="extern_lib\dcmtkcrypto-1_1-x64.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		<TargetPath>dcmtkcrypto-1_1-x64.dll</TargetPath>
+	</None>
+    <None Update="extern_lib\dcmtkssl-1_1-x64.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		<TargetPath>dcmtkssl-1_1-x64.dll</TargetPath>
+	</None>
+    <None Update="extern_lib\DXMediaCap.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		<TargetPath>DXMediaCap.dll</TargetPath>
+	</None>
+    <None Update="extern_lib\DXMediaCap.lib">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		<TargetPath>DXMediaCap.lib</TargetPath>
+	</None>
+    <None Update="extern_lib\libx264-148.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		<TargetPath>libx264-148.dll</TargetPath>
+	</None>
+    <None Update="extern_lib\MP4Repair.exe">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		<TargetPath>MP4Repair.exe</TargetPath>
+	</None>
+    <None Update="extern_lib\NetMedia.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		<TargetPath>NetMedia.dll</TargetPath>
+	</None>
+    <None Update="extern_lib\OSDLib.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  <TargetPath>OSDLib.dll</TargetPath>
+	</None>
+    <None Update="extern_lib\SDL2.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>SDL2.dll</TargetPath>
+	</None>
+    <None Update="extern_lib\StreamControl.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>StreamControl.dll</TargetPath>
+	</None>
+  </ItemGroup>
+
+</Project>

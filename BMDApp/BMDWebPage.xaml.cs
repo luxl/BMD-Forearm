@@ -35,6 +35,7 @@ namespace BMDApp
 
             BmdWeb.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
             BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
+            
             BmdWeb.CoreProcessFailed += (webView, arg) =>
             {
                 Trace.WriteLine($"BmdWeb.CoreProcessFailed : FailKind > {arg.ProcessFailedKind}  Reason > {arg.Reason}");
