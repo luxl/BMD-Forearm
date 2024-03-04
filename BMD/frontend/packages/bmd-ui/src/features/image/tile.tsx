@@ -1816,7 +1816,7 @@ export const TileComponent = ({
             image.meta,
           )
           const a = new Float32Array(image.buffer)
-          const i = Math.round(index[0] * image.meta.shape[1] + index[1])
+          const i = Math.round(index[0] * image.meta.shape[2] + index[1])
           const v = a[i] ? a[i] : NaN
           setQaCurrentPoint((p) => ({
             ...p,
