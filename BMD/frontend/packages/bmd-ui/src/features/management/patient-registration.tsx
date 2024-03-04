@@ -122,7 +122,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     return () => {
       s.unsubscribe()
     }
-  }, [hisPatientInfo$])
+  }, [hisPatientInfo$, open])
 
   useEffect(() => {
     return () => {
