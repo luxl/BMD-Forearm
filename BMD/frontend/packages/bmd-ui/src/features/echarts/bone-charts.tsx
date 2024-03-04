@@ -295,8 +295,8 @@ export const BoneCharts: FC<{}> = () => {
     let chart: echarts.ECharts | undefined
     if (
       chartRef.current &&
-      chartRef.current.clientHeight &&
-      chartRef.current.clientWidth
+      chartRef.current.clientWidth &&
+      chartRef.current.clientHeight
     ) {
       chart = echarts.init(chartRef.current)
     }

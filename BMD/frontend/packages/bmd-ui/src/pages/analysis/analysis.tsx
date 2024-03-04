@@ -409,9 +409,9 @@ const ListenAysState: FC<{
   useEffect(() => {
     const sub = analysisState$.subscribe({
       next(v) {
-        // console.log("analysis-state", v)
-        setScanAnalysisResult((prev) => pipe(prev, D.set(v.ScanId, v)))
-        updateResultByAysState(v.ScanId, v as AnalysisState)
+        console.log("analysis-state", v)
+        setScanAnalysisResult((prev) => pipe(prev, D.set(currentScanId, v)))
+        updateResultByAysState(currentScanId, v as AnalysisState)
         match(v.Kind)
           .with("roi-ays-ok", () => {
             submitParam()

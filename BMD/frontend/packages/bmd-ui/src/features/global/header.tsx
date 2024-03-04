@@ -8,7 +8,6 @@ import {
   ActivationStatusAtom,
   IsAdminAtom,
 } from "@atoms/maintenance/maintenance-atom"
-import { OperatorFilterAtom } from "@atoms/system/system-atom"
 import {
   ChangeUserAtom,
   OperatorAtom,

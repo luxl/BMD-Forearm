@@ -7,4 +7,3 @@ export const OperatorListAtom = atom<OperatorItem[]>([])
 export const IsMachineConnectAtom = atom(false)
 export const IsLoginAtom = atomWithStorage("login", false)
 export const ChangeUserAtom = atom(0)
-
