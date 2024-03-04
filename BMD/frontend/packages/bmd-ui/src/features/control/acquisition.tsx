@@ -273,8 +273,6 @@ const AcquisitionBtns = ({
 
   // 监控摆位
   const onMonitor = () => {
-    setAcquisitionStatus("monitor")
-    setConnectedMonitor(true)
     if (!isMachineConnect) {
       Modal.error({
         centered: true,
@@ -295,6 +293,9 @@ const AcquisitionBtns = ({
           </div>
         ),
       })
+    } else {
+      setAcquisitionStatus("monitor")
+      setConnectedMonitor(true)
     }
   }
 

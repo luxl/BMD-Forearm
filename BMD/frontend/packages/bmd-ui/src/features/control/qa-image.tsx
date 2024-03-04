@@ -172,7 +172,7 @@ export const Image: FC<{ reconState: "default" | "failed" | "success" }> = ({
               .then((img) => {
                 try {
                   const t = doubleEnergyImageToImageState(unpack(img))
-                  console.log("198", t)
+                  // console.log("198", t)
                   const m = t.low?.meta
                   if (m) {
                     setImage(t.low)

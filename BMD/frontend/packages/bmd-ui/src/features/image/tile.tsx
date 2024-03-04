@@ -1726,6 +1726,10 @@ export const TileComponent = ({
     [mouseOnHotzone, mouseEmpowerment, brushSize],
   )
 
+  // useEffect(() => {
+  //   console.log(move)
+  // }, [move])
+
   return (
     <div
       data-tile-id={tileId}

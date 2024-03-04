@@ -23,8 +23,8 @@ export class MPRImageValue {
     textureDataType: DataType,
     currentPoint: vec2,
     setValue?: (u: (x: number) => number) => void,
-  ) => void = () => {}
-  unsubscribe: () => void = () => {}
+  ) => void = () => { }
+  unsubscribe: () => void = () => { }
 
   dataType: DataType
 
@@ -44,7 +44,6 @@ export class MPRImageValue {
       console.error(gl.getShaderInfoLog(vertex))
       gl.deleteShader(vertex)
       return
-      throw new Error(`Failed to compile vertex shader`)
     }
 
     const fragment = gl.createShader(gl.FRAGMENT_SHADER)
@@ -218,7 +217,7 @@ export class MPRImageValue {
         )
 
         const s = new Float32Array(pixels.buffer)
-        console.log("218", pixels, s)
+        // console.log("218", pixels, s)
         setValue(() => s[0]!)
       }
 
