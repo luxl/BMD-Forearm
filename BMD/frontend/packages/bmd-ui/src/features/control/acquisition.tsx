@@ -205,7 +205,7 @@ export const Acquisition: FC<{}> = ({}) => {
               当前点：X {qaCurrentPotion.position[0].toFixed(2)}, Y
               {qaCurrentPotion.position[1].toFixed(2)}
             </div>
-            <div className={style.desc}>灰度值：{qaCurrentPotion.value}</div>
+            {/* <div className={style.desc}>灰度值：{qaCurrentPotion.value}</div> */}
           </div>
         </div>
         {controlStatus === "acquisition" ? (

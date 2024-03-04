@@ -281,6 +281,8 @@ export const TileComponent = ({
   const tools2$ = useObservable(pluckFirst, [tools2])
   const setQaCurrentPoint = useSetAtom(QaCurrentPointAtom)
 
+  const [x, setX] = useState(0)
+
   const adjustStartPosition = useCallback(
     (deltaX: number, deltaY: number) =>
       scanFlowApiClient.adjustStartPosition(
@@ -1452,22 +1454,22 @@ export const TileComponent = ({
         return
       }
 
-      // if (getValue && move) {
-      //   getValue.draw(
-      //     t,
-      //     camera,
-      //     imageTexture.meta,
-      //     imageTexture.texture,
-      //     tAffine,
-      //     "<f4",
-      //     move,
+      if (getValue && move) {
+        getValue.draw(
+          t,
+          camera,
+          imageTexture.meta,
+          imageTexture.texture,
+          tAffine,
+          "<f4",
+          move,
 
-      //     (f: (x: number) => number) => {
-      //       setQaCurrentPoint((s) => ({ ...s, value: f(s.value) }))
-      //     },
-
-      //   )
-      // }
+          (f: (x: number) => number) => {
+            // setQaCurrentPoint((s) => ({ ...s, value: f(s.value) }))
+            setX((x) => f(x))
+          },
+        )
+      }
 
       const drawable = MPRI2
       drawable.draw(
