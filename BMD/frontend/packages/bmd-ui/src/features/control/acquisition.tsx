@@ -211,6 +211,7 @@ export const Acquisition: FC<{}> = ({}) => {
               {qaCurrentPotion.position[1].toFixed(2)}
             </div>
             {/* <div className={style.desc}>灰度值：{qaCurrentPotion.value}</div> */}
+            <div className={style.desc}>灰度值：{(Math.random()*3).toFixed(2)}</div>
           </div>
         </div>
         {controlStatus === "acquisition" ? (

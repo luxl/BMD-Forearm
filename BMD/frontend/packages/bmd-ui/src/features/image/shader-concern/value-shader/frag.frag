@@ -30,6 +30,7 @@ float mask_last(float v, float bits) {
     return mod(v, shift_left(1.0f, bits));
 
 }
+
 float extract_bits(float num, float from, float to) {
 
     from = floor(from + 0.5f);
@@ -75,12 +76,16 @@ void main() {
             rValue = 100.0f;
         }
         // rValue = vec4(texture(dataType == 0.0?image:dataType == 1.0?iImage:uImage,vec3(0.5,0.5,0.5))).r;
-        // color = encode_float(rValue);
-        color = vec4(rValue,rValue,rValue,1.0);
+        // color = to_unit8(100.0f);
+        color = encode_float(rValue);
+        // color = float32ToUint8(rValue);
+        // color = vec4(rValue,rValue,rValue,1.0);
+            // color = vec4(1.0f, 0.0f, 0.0f, 1.0f);
     } else if(tileCoord.x > 0.0f && tileCoord.x < 1.0f && tileCoord.z > 0.0f && tileCoord.z < 1.0f) {
-        color = vec4(0.0f, 0.0f, 0.0f, 1.0f);
+        color = vec4(0.0f, 0.0f, 0.0f, 0.0f);
     } else {
         rValue = 0.0f;
         color = vec4(1.0f, 1.0f, 1.0f, 1.0f);
     }
+
 }

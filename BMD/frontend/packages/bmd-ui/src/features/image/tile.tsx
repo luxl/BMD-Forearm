@@ -674,7 +674,6 @@ export const TileComponent = ({
 
   const imageTexture = useMemo(() => {
     if (gl && image) {
-      console.log("674", image)
       const buffer = image.buffer
 
       return {
@@ -1467,6 +1466,7 @@ export const TileComponent = ({
           (f: (x: number) => number) => {
             // setQaCurrentPoint((s) => ({ ...s, value: f(s.value) }))
             setX((x) => f(x))
+            // setInfoState((s) => ({ ...s, value: f(s.value || 0) }))
           },
         )
       }
@@ -1486,6 +1486,7 @@ export const TileComponent = ({
           opacity: windowColorize.opacity,
         },
         "<f4",
+        move,
       )
       if (
         maskTexture &&
@@ -1725,9 +1726,6 @@ export const TileComponent = ({
     [mouseOnHotzone, mouseEmpowerment, brushSize],
   )
 
-  useEffect(() => {
-    console.log(move)
-  }, [move])
   return (
     <div
       data-tile-id={tileId}
