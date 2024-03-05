@@ -213,16 +213,26 @@ namespace BMD.Forearm.Recon
         //通过实验得出需要以下几帧图像，这里是对应帧的index
         private readonly int[] defAlgRequiredFrame = [41, 42, 43, 44, 88, 89, 90, 91];
         //A temporary dir use to save input params
-        private readonly DirectoryInfo tmpDir = new("./forearm-recon-tmp");
-        private Task<string[]> SaveAndGetDefImagePaths(byte[][] datas) => 
-            Task.WhenAll(defAlgRequiredFrame
-                .Select(async i => {
-                    var path = Path.Combine(tmpDir.FullName, $"{i}.data");
+        private static DirectoryInfo TmpDir(Guid reconId) => new DirectoryInfo(Path.GetTempPath()).CreateSubdirectory("recon").CreateSubdirectory(reconId.ToString());
+        private Task<string[]> SaveAndGetDefImagePaths(DirectoryInfo dir, byte[][] datas) =>/* Task.FromResult<string[]>([
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\0_前臂\\41.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\0_前臂\\42.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\0_前臂\\43.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\0_前臂\\44.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\0_前臂\\88.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\0_前臂\\89.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\0_前臂\\90.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\0_前臂\\91.data"
+            ]);*/
+        Task.WhenAll(defAlgRequiredFrame
+                        .Select(async i =>
+                        {
+                            var path = Path.Combine(dir.FullName, $"{i}.data");
 
-                    await File.WriteAllBytesAsync(path, datas[i]);
+                            await File.WriteAllBytesAsync(path, datas[i]);
 
-                    return path;
-                }));
+                            return path;
+                        }));
 
         private static void Empty(DirectoryInfo directory)
         {
@@ -230,15 +240,15 @@ namespace BMD.Forearm.Recon
             foreach (DirectoryInfo subDirectory in directory.GetDirectories()) subDirectory.Delete(true);
         }
 
-        private void CreateOrEmptyTmpDir()
+/*        private void CreateOrEmptyTmpDir()
         {
             // ensure tmp dir is created
             tmpDir.Create();
             // ensure tmp dir is clean
             Empty(tmpDir);
-        }
+        }*/
 
-        private async Task<ReconAlgParam> GenerateReconAlgParam(BmdDb db, Guid scanId, Guid reconId, DetectorReturn scanDoneParam, CancellationToken cancel)
+        private async Task<ReconAlgParam> GenerateReconAlgParam(BmdDb db, DirectoryInfo dir, Guid scanId, Guid reconId, DetectorReturn scanDoneParam, CancellationToken cancel)
         {
             var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync(cancel);
             return new ReconAlgParam
@@ -255,15 +265,15 @@ namespace BMD.Forearm.Recon
                         PixelSize = scanDoneParam.Image.PixelSize
                     },
                     TubePayload = scanDoneParam.TubePayload,
-                    ImageDataPaths = await SaveAndGetDefImagePaths(scanDoneParam.Image.Data)
+                    ImageDataPaths = await SaveAndGetDefImagePaths(dir, scanDoneParam.Image.Data)
                 },
                 Result = new ReconAlgResultParam
                 {
-                    MetaPath = Path.Combine(tmpDir.FullName, $"result.meta"),
-                    LowAvgImgPath = Path.Combine(tmpDir.FullName, $"low-avg.data"),
-                    HighAvgImgPath = Path.Combine(tmpDir.FullName, $"high-avg.data"),
-                    ImageBMDPath = Path.Combine(tmpDir.FullName, $"result-bmd.data"),
-                    ImageTissuePath = Path.Combine(tmpDir.FullName, $"result-tissue.data")
+                    MetaPath = Path.Combine(dir.FullName, $"result.meta"),
+                    LowAvgImgPath = Path.Combine(dir.FullName, $"low-avg.data"),
+                    HighAvgImgPath = Path.Combine(dir.FullName, $"high-avg.data"),
+                    ImageBMDPath = Path.Combine(dir.FullName, $"result-bmd.data"),
+                    ImageTissuePath = Path.Combine(dir.FullName, $"result-tissue.data")
                 }
             };
         }
@@ -342,11 +352,12 @@ namespace BMD.Forearm.Recon
                 await using var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
 
                 // ensure tmp dir is created and clean
-                CreateOrEmptyTmpDir();
-                var reconInput = await GenerateReconAlgParam(db, scanId, reconId, scanDoneParam, c);
+                //CreateOrEmptyTmpDir();
+                var dir = TmpDir(reconId);
+                var reconInput = await GenerateReconAlgParam(db,dir, scanId, reconId, scanDoneParam, c);
 
                 var jsonInput = JsonConvert.SerializeObject(reconInput);
-                var configPath = Path.Combine(tmpDir.FullName, "config.json");
+                var configPath = Path.Combine(dir.FullName, "config.json");
                 await File.WriteAllTextAsync(configPath, jsonInput, c);
 
                 //TODO:  waiting alg processing

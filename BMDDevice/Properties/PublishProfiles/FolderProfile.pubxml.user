@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+https://go.microsoft.com/fwlink/?LinkID=208121.
+-->
+<Project>
+  <PropertyGroup>
+    <_PublishTargetUrl>C:\Users\abell\source\repos\BMDDevice\BMDDevice\bin\Release\net8.0\publish\</_PublishTargetUrl>
+    <History>True|2024-02-22T06:08:23.3565728Z;True|2024-02-22T14:08:11.3048754+08:00;True|2024-02-22T14:03:12.3208070+08:00;True|2024-02-22T13:58:55.0679635+08:00;True|2024-02-22T13:56:34.2885021+08:00;True|2024-02-22T11:58:45.0224927+08:00;True|2024-02-22T11:57:58.0497006+08:00;True|2024-02-22T11:44:33.1892782+08:00;</History>
+    <LastFailureDetails />
+  </PropertyGroup>
+</Project>
