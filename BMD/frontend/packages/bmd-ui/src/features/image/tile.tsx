@@ -1453,7 +1453,7 @@ export const TileComponent = ({
         return
       }
 
-      if (getValue && move) {
+      if (getValue && move && tileEnableOptions.qa) {
         getValue.draw(
           t,
           camera,
@@ -1566,7 +1566,6 @@ export const TileComponent = ({
         !isMouseOnBrush(mouseEmpowerment) &&
         tileEnableOptions.showRoi
       ) {
-        console.log("tools", tools2)
         Object.keys(tools2).forEach((k) => {
           const model = tools2[k]!
           const color =
@@ -1810,7 +1809,7 @@ export const TileComponent = ({
         )},${world[2].toFixed(2)})`
         setInfoState((s) => ({ ...s, position }))
 
-        if (image) {
+        if (image && tileEnableOptions.qa) {
           const index = worldToImageCoord(
             vec2.fromValues(world[0], world[2]),
             image.meta,
