@@ -24,15 +24,13 @@ export class MPRImage {
     tileAffine: mat4,
     colors: { contrast: number; brightness: number; opacity: number },
     textureDataType: DataType,
+    move?: vec2,
   ) => void = () => {}
   unsubscribe: () => void = () => {}
 
   dataType: DataType
 
-  constructor(
-    gl: WebGL2RenderingContext,
-    dataType: DataType,
-  ) {
+  constructor(gl: WebGL2RenderingContext, dataType: DataType) {
     const ext = gl.getExtension("KHR_parallel_shader_compile")
     // shaders
     this.dataType = dataType
@@ -173,6 +171,7 @@ export class MPRImage {
         opacity: 1,
       },
       textureDataType: DataType,
+      currentPoint?: vec2,
     ) => {
       tile.asDrawTarget()
       const clip2World = camera.clipWorld(tile)
@@ -231,6 +230,23 @@ export class MPRImage {
       gl.uniform1i(dataType === 2 ? imageUniform : uintImageUniform, 3)
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+
+      // const pixels = new Float32Array(4)
+
+      // if (currentPoint) {
+      //   const pixels = new Uint8Array(1 * 1 * 4)
+      //   gl.readPixels(
+      //     currentPoint[0] - tile.canvasRect.left,
+      //     -currentPoint[1] + tile.canvasRect.bottom,
+      //     1,
+      //     1,
+      //     gl.RGBA,
+      //     // gl.FLOAT,
+      //     gl.UNSIGNED_BYTE,
+      //     pixels,
+      //   )
+      //   console.log("245", pixels)
+      // }
 
       // gl.bindVertexArray(null);
       gl.bindBuffer(gl.ARRAY_BUFFER, null)

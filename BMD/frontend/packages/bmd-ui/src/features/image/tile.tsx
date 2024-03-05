@@ -108,6 +108,7 @@ import {
   vec2ApplyMat3,
   world2ToWorld3,
   world3ToWorld2,
+  worldToImageCoord,
 } from "./tool/roi"
 import { HistoryTravel, StateHistory } from "@pages/analysis/analysis.tsx"
 import { ThickLines } from "./shader-concern/thickLine"
@@ -674,7 +675,6 @@ export const TileComponent = ({
 
   const imageTexture = useMemo(() => {
     if (gl && image) {
-      console.log("674", image)
       const buffer = image.buffer
 
       return {
@@ -1466,7 +1466,8 @@ export const TileComponent = ({
 
           (f: (x: number) => number) => {
             // setQaCurrentPoint((s) => ({ ...s, value: f(s.value) }))
-            setX((x) => f(x))
+            // setX((x) => f(x))
+            // setInfoState((s) => ({ ...s, value: f(s.value || 0) }))
           },
         )
       }
@@ -1486,6 +1487,7 @@ export const TileComponent = ({
           opacity: windowColorize.opacity,
         },
         "<f4",
+        // move,
       )
       if (
         maskTexture &&
@@ -1643,14 +1645,12 @@ export const TileComponent = ({
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
     draw(gl)
+    console.log("draw")
   }, [
     gl,
     camera,
     imageTexture,
     MPRI2,
-    // MPRI2CT,
-    // MPRU2SPECT,
-    // MPRU2CT,
     Imagewindow,
     colorMap,
     refreshConcern,
@@ -1751,6 +1751,7 @@ export const TileComponent = ({
       }}
       onPointerLeave={(x) => {
         setMouseOn(false)
+        setQaCurrentPoint((s) => ({ ...s, value: NaN }))
       }}
       onPointerMove={(move) => {
         if (!gl) {
@@ -1791,7 +1792,10 @@ export const TileComponent = ({
           setMouseOnHotzone((s) => (z ? z : "none"))
         }
 
-        setMouseOn(true)
+        if (!mouseOn) {
+          setMouseOn(true)
+        }
+
         setMove(vec2.fromValues(move.clientX, move.clientY))
 
         if (!tileTransform) {
@@ -1806,13 +1810,24 @@ export const TileComponent = ({
         )},${world[2].toFixed(2)})`
         setInfoState((s) => ({ ...s, position }))
 
-        setQaCurrentPoint((p) => ({
-          ...p,
-          position: vec2.fromValues(
-            parseFloat(world[0].toFixed(2)),
-            parseFloat(world[2].toFixed(2)),
-          ),
-        }))
+        if (image) {
+          const index = worldToImageCoord(
+            vec2.fromValues(world[0], world[2]),
+            image.meta,
+          )
+          const a = new Float32Array(image.buffer)
+          const i = Math.round(index[0] * image.meta.shape[2] + index[1])
+          const v = a[i] ? a[i] : NaN
+          setQaCurrentPoint((p) => ({
+            ...p,
+            position: vec2.fromValues(
+              parseFloat(world[0].toFixed(2)),
+              parseFloat(world[2].toFixed(2)),
+            ),
+            value: v!,
+          }))
+          console.log("aa", v, index, i)
+        }
       }}
     >
       {!tileEnableOptions.qa ? infosElement(infoCollection.bottomLeft) : <></>}

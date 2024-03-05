@@ -7,6 +7,7 @@ import { Button, Spin, message } from "antd"
 import { useAtom } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useRef, useState } from "react"
+import csn from "classnames"
 
 // @ts-ignore
 const constraints = (window.constraints = {
@@ -60,7 +61,7 @@ export const Monitor: FC<{}> = () => {
         <div className={style.vertical}></div>
       </div>
       <video
-        className={style.video}
+        className={csn(style.video, "monitor-video")}
         autoPlay
         muted={true}
         ref={videoRef}

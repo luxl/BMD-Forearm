@@ -199,10 +199,11 @@ export class MPRImageValue {
       gl.uniform1i(dataType === 2 ? imageUniform : uintImageUniform, 3)
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+      console.log(image, texture)
 
       if (currentPoint && setValue) {
-        // const pixels = new Uint8Array(1 * 1 * 4)
-        const pixels = new Float32Array(4)
+        const pixels = new Uint8Array(1 * 1 * 4)
+        // const pixels = new Float32Array(4)
 
         gl.readPixels(
           currentPoint[0] - tile.canvasRect.left,
@@ -210,12 +211,13 @@ export class MPRImageValue {
           1,
           1,
           gl.RGBA,
-          gl.FLOAT,
+          // gl.FLOAT,
+          gl.UNSIGNED_BYTE,
           pixels,
         )
 
         const s = new Float32Array(pixels.buffer)
-        // console.log('218',pixels,s)
+        // console.log("218", pixels, s)
         setValue(() => s[0]!)
       }
 

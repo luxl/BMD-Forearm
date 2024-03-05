@@ -34,6 +34,7 @@ import { ServerScanStateSchema } from "@schema/protocol/scan-schema"
 import { distinctUntilChanged } from "rxjs"
 import { deepEqual } from "fast-equals"
 import { z } from "zod"
+import { MoveInfo } from "./move-info"
 
 const ReconStateSchema = z.object({
   Kind: z.enum(["ERROR", "OK"]),
@@ -50,7 +51,7 @@ export const Acquisition: FC<{}> = ({}) => {
   const [deviationPerCent, setDeviationPerCent] = useState(0)
   const [qaLastResult, setQaLastResult] = useAtom(QaLastResultAtom)
   const qaMsg$ = useServerEventsR("forearm.qa", MeasurementResultSchema)
-  const qaCurrentPotion = useAtomValue(QaCurrentPointAtom)
+  // const qaCurrentPotion = useAtomValue(QaCurrentPointAtom)
   const serverStateEvent$ = useServerEventsR(
     "server-scan-state",
     ServerScanStateSchema,
@@ -193,11 +194,16 @@ export const Acquisition: FC<{}> = ({}) => {
       <div className="flex">
         <div className={style.imageBox}>
           <div className={style.image}>
-            {acquisitionStatus === "monitor" ? (
-              <Monitor />
-            ) : (
+            {acquisitionStatus === "monitor" ? <Monitor /> : <></>}
+            <div
+              style={{
+                width: "100%",
+                height: "100%",
+                display: acquisitionStatus === "monitor" ? "none" : "block",
+              }}
+            >
               <Image reconState={reconState} />
-            )}
+            </div>
           </div>
           <div
             className={csn(
@@ -206,11 +212,7 @@ export const Acquisition: FC<{}> = ({}) => {
               controlStatus === "acquisition" ? "hidden" : "",
             )}
           >
-            <div className={style.desc}>
-              当前点：X {qaCurrentPotion.position[0].toFixed(2)}, Y
-              {qaCurrentPotion.position[1].toFixed(2)}
-            </div>
-            {/* <div className={style.desc}>灰度值：{qaCurrentPotion.value}</div> */}
+            <MoveInfo />
           </div>
         </div>
         {controlStatus === "acquisition" ? (

@@ -1,4 +1,6 @@
+import { QuestionCircleOutlined } from "@ant-design/icons"
 import { filter as doFilter, F as f$ } from "@api/db-filter"
+import { forearmQaApiClient } from "@api/forearm-qa-api"
 import { studyApiClient } from "@api/study-api"
 import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
 import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
@@ -16,16 +18,17 @@ import RightOrthopedicKneeIcon from "@assets/icons/body-parts/RightOrthopedicKne
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import {
   ActivationStatusAtom,
-  IsAdminAtom,
   ExecuteQaDateAtom,
+  IsAdminAtom,
 } from "@atoms/maintenance/maintenance-atom"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
 import { SelectedStudyPageAtom } from "@atoms/study/patient-study-page-atom"
+import { QaFunctionsSettings } from "@atoms/system/system-atom"
+import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
 import { StudyInformation } from "@features/inspect/study-information"
 import { A, F, O, pipe } from "@mobily/ts-belt"
-import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
 import {
   StudyItem,
   StudyProtocolItem,
@@ -42,10 +45,6 @@ import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
 import { useLocation } from "wouter"
 import { PatientChange } from "./patient-change"
-import { QuestionCircleOutlined } from "@ant-design/icons"
-import { qaApiClient } from "@api/qa-api"
-import { QaFunctionsSettings } from "@atoms/system/system-atom"
-import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
 
 type DataType = StudyItem & {
   key: string
@@ -115,11 +114,11 @@ export const PatientRecords: FC<{}> = () => {
 
   useEffect(() => {
     const getQa = async () => {
-      return await qaApiClient.getLatestQaResult()
+      return await forearmQaApiClient.getLastResultQA()
     }
     getQa()
       .then((data) => {
-        setExecuteQaDate(data.qaDate)
+        setExecuteQaDate(data.result.endDate)
       })
       .catch((err) => console.log(err))
   }, [])

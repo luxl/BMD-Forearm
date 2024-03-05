@@ -28,8 +28,8 @@ import { P, match } from "ts-pattern"
 
 const initCornerInfoQa = (): Partial<CornerInfoQa> => {
   return {
-    institutionName: "徐州市第一人民医院",
-    equipment: "Dexa Pro-I",
+    // institutionName: "徐州市第一人民医院",
+    // equipment: "Dexa Pro-I",
     membraneSize: "体膜规格：40*60*80 (mm)",
     membraneName: "铝体膜",
     current: "mA=0.20/0.40",
@@ -83,8 +83,8 @@ export const Image: FC<{ reconState: "default" | "failed" | "success" }> = ({
       acqusitionTime: "",
     },
     topRight: {
-      institutionName: "徐州市第一人民医院",
-      equipment: "Dexa Pro-I",
+      institutionName: "", //"徐州市第一人民医院",
+      equipment: "", // "Dexa Pro-I",
     },
     bottomLeft: { current: "mA=0.20/0.40", voltage: "kV=85/55" },
     bottomRight: { widthLevel: "", shape: "" },
