@@ -199,7 +199,6 @@ export class MPRImageValue {
       gl.uniform1i(dataType === 2 ? imageUniform : uintImageUniform, 3)
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
-      console.log(image, texture)
 
       if (currentPoint && setValue) {
         const pixels = new Uint8Array(1 * 1 * 4)
