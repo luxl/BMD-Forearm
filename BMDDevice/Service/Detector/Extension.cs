@@ -23,6 +23,7 @@ public static class Extension
             return Results.Problem(ex.Message);
         }
     }
+
     public static async Task<IResult> CatchProblem(Func<Task<IResult>> handler)
     {
         try
@@ -34,17 +35,16 @@ public static class Extension
             return Results.Problem(ex.Message);
         }
     }
-    public static IResult StopDetect([FromServices] IDetector<VidDetectorInit, VidDetectorReturn> detector)
-    => 
-        CatchProblem(() =>
-        {
-            detector.StopDetect();
-            return Results.Ok();
-        });
 
+    public static IResult StopDetect([FromServices] IDetector<VidDetectorInit, VidDetectorReturn> detector)
+    => CatchProblem(() =>
+    {
+        detector.StopDetect();
+        return Results.Ok();
+    });
 
     public static Task<IResult> DoVidDetectJson([FromServices] IDetector<VidDetectorInit, VidDetectorReturn> detector, [FromBody] VidDetectorInit initParam)
-    => CatchProblem(async() =>
+    => CatchProblem(async () =>
     {
         var result = await detector.DoDetect(initParam);
         return Results.Ok(result);

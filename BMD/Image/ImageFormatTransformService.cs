@@ -18,10 +18,9 @@ namespace BMD.Image
             {
                 for (int j = 0; j < width; j += 1)
                 {
-                    // 反色，用upperWindow - 当前像素值
-                    var currVal = upperWindow - rawData[i * width + j];
+                    var currVal = rawData[i * width + j];
 
-                    var val = (byte)((currVal - lowerWindow) * 255.0f / (upperWindow - lowerWindow));
+                    var val = (byte) (Math.Min(0.99999,((currVal - lowerWindow) / (upperWindow - lowerWindow))) * 255.0f);
 
                     builder.SetPixel(val, val, val, j, i);
                 }

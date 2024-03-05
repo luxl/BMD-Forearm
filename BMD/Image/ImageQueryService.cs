@@ -264,6 +264,23 @@ public class ImageQueryService
             throw new Exception($"Failed get scan result for ({scanId}) while querying double-energy image", e);
         }
     }
+
+    public async Task<ReconImage> GetLowAvgEnergyImageByScanId(Guid scanId, CancellationToken token = default)
+    {
+        try
+        {
+            var lowAvgImageId = await (
+                from scanResult in _db.Scan.ScanResults
+                join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
+                where scanResult.Id == scanId
+                select image.AvgLowEnergyImageId).SingleAsync(token);
+            return await GetBmdImageByImageId(lowAvgImageId, token);
+        }
+        catch (Exception e)
+        {
+            throw new Exception($"Failed get scan result for ({scanId}) while querying double-energy image", e);
+        }
+    }
 }
 
 public static class StreamExtensions

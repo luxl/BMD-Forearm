@@ -13,23 +13,23 @@ namespace BMD.Forearm.Scan
             return defClient;
         }
 
-        public IObservable<bool> HeartBeatOb
-        {
-            get => Observable.Interval(TimeSpan.FromSeconds(1)).SelectMany(_ => Observable.FromAsync(async c =>
-            {
-                try
+        public IObservable<bool> HeartBeatOb => 
+            Observable
+                .Interval(TimeSpan.FromSeconds(1))
+                .SelectMany(_ => Observable.FromAsync(async c =>
                 {
-                    using var client = GetDeviceClient();
-                    var result = await client.GetAsync("/api/heartbeat", c);
-                    return true;
-                } 
-                catch (Exception e)
-                {
-                    logger.LogError(e.Message);
-                    return false;
-                }
-            }));
-        }
+                    try
+                    {
+                        using var client = GetDeviceClient();
+                        var result = await client.GetAsync("/api/heartbeat", c);
+                        return true;
+                    }
+                    catch (Exception e)
+                    {
+                        logger.LogError(e.Message);
+                        return false;
+                    }
+                }));
 
         public async Task<DetectorReturn> DoDetect(DetectorInit initParam, CancellationToken cancel)
         {
@@ -44,8 +44,8 @@ namespace BMD.Forearm.Scan
             }
 
             var output = await result.Content.ReadAsByteArrayAsync(cancel);
-            var t = MessagePack.MessagePackSerializer.Deserialize<dynamic>(output);
-            return MessagePack.MessagePackSerializer.Deserialize<DetectorReturn>(output);
+            var t = MessagePack.MessagePackSerializer.Deserialize<dynamic>(output, cancellationToken: cancel);
+            return MessagePack.MessagePackSerializer.Deserialize<DetectorReturn>(output, cancellationToken: cancel);
         }
 
         public async Task StopDetect(CancellationToken cancel)
