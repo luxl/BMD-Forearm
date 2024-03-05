@@ -5,7 +5,7 @@ using LinqToDB;
 
 namespace BMD.Activation;
 
-public class ForearmFingerprint(IServiceProvider serviceProvider): IFingerprint
+public class ForearmFingerprint(ILogger<ForearmFingerprint> logger,IServiceProvider serviceProvider): IFingerprint
 {
     public IFingerprintResult FingerprintResult { get; private set; } = new FingerprintFailed
     {
@@ -26,8 +26,9 @@ public class ForearmFingerprint(IServiceProvider serviceProvider): IFingerprint
             };
             return FingerprintResult;
         }
-        catch
+        catch(Exception ex)
         {
+            logger.LogError(ex.Message);
             FingerprintResult = new FingerprintFailed
             {
                 Err = "product-id-err"
