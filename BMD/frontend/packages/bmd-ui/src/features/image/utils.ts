@@ -428,8 +428,10 @@ const parseToImageMeta = (d: BmdImage): ImageMeta => {
 
   const dataType = response.Image.DataType as DataType
   const minMax = {
-    min: d.ImageMinMax?.Min ? d.ImageMinMax?.Min : 0,
-    max: d.ImageMinMax?.Max ? d.ImageMinMax?.Max : 2,
+    // min: d.ImageMinMax?.Min ? d.ImageMinMax?.Min : 0,
+    // max: d.ImageMinMax?.Max ? d.ImageMinMax?.Max : 2,
+    min: 0,
+    max: 300,
   }
   return { shape, affine, pixelSize, dataType, minMax }
 }
