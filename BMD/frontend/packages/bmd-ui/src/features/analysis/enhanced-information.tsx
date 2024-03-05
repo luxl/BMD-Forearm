@@ -69,7 +69,6 @@ export const EnhancedInformation: FC<{}> = () => {
     <div className={style.main}>
       <div className={style.table} style={{ height: "100%", marginTop: 0 }}>
         <Table
-          bordered
           dataSource={data}
           scroll={{ y: "calc(100vh - 64rem)" }}
           columns={match(result[currentScanId]?.Kind)
@@ -96,7 +95,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     render: (BMD) => {
       return (
         <div style={{ textAlign: "right" }}>
-          {Math.floor(BMD * 1000) / 1000 || "-"}
+          {Math.floor(BMD * 100) / 100 || "-"}
         </div>
       )
     },
@@ -106,7 +105,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMC",
     key: "BMC",
     render: (BMC) => {
-      return <div>{Math.floor(BMC * 1000) / 1000 || "-"}</div>
+      return <div>{Math.floor(BMC * 100) / 100 || "-"}</div>
     },
   },
   {
@@ -114,7 +113,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{Math.floor(area * 1000) / 1000 || "-"}</div>
+      return <div>{Math.floor(area * 100) / 100 || "-"}</div>
     },
   },
 ]

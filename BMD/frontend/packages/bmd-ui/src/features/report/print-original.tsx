@@ -236,22 +236,22 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
               <div className={csn(style.list, "flex a-end j-between")} key={i}>
                 <div className={style.td}>{v.name || "-"}</div>
                 <div className={style.td}>
-                  {v.BMD ? Math.floor(v.BMD * 1000) / 1000 : "-"}
+                  {v.BMD ? Math.floor(v.BMD * 100) / 100 : "-"}
                 </div>
                 <div className={isShowBmc ? style.td : "hidden"}>
-                  {v.BMC ? Math.floor(v.BMC * 1000) / 1000 : "-"}
+                  {v.BMC ? Math.floor(v.BMC * 100) / 100 : "-"}
                 </div>
                 <div className={isShowBmc ? style.td : "hidden"}>
-                  {v.Area ? Math.floor(v.Area * 1000) / 1000 : "-"}
+                  {v.Area ? Math.floor(v.Area * 100) / 100 : "-"}
                 </div>
                 <div className={!isShowBmc ? style.td : "hidden"}>
                   {v.Tvalue && !isNaN(v.Tvalue)
-                    ? Math.floor(v.Tvalue * 1000) / 1000
+                    ? Math.floor(v.Tvalue * 100) / 100
                     : "-"}
                 </div>
                 <div className={!isShowBmc ? style.td : "hidden"}>
                   {v.Zvalue && !isNaN(v.Zvalue)
-                    ? Math.floor(v.Zvalue * 1000) / 1000
+                    ? Math.floor(v.Zvalue * 100) / 100
                     : "-"}
                 </div>
               </div>
@@ -358,16 +358,16 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
               <div className={csn(style.list, "flex a-end j-between")} key={i}>
                 <div className={style.td}>{v.name}</div>
                 <div className={style.td}>
-                  {v.BMD ? Math.floor(v.BMD * 1000) / 1000 : "-"}
+                  {v.BMD ? Math.floor(v.BMD * 100) / 100 : "-"}
                 </div>
                 <div className={style.td}>
                   {v.Tvalue && !isNaN(v.Tvalue)
-                    ? Math.floor(v.Tvalue * 1000) / 1000
+                    ? Math.floor(v.Tvalue * 100) / 100
                     : "-"}
                 </div>
                 <div className={style.td}>
                   {v.Zvalue && !isNaN(v.Zvalue)
-                    ? Math.floor(v.Zvalue * 1000) / 1000
+                    ? Math.floor(v.Zvalue * 100) / 100
                     : "-"}
                 </div>
                 {v.ISCD !== 0 ? (

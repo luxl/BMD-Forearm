@@ -166,6 +166,12 @@
           color: $main;
         }
       }
+      &.primary {
+        color: white;
+        &:hover {
+          color: white;
+        }
+      }
     }
   }
 }

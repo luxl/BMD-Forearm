@@ -6,15 +6,13 @@
   padding-right: 0.8rem;
   .home {
     .logo {
-      margin-right: 3.75rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 8px;
+      padding: 9px 8px;
       cursor: pointer;
       img {
         object-fit: contain;
-        width: 10.5rem;
       }
     }
 
