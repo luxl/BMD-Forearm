@@ -59,7 +59,7 @@ export type EntityRoi =
   | RoiLateralSpine
   | RoiWaterMdodel
 
-export const world2ToWorld3 = (w2: vec2) => vec3.fromValues(w2[0], 800, w2[1])
+export const world2ToWorld3 = (w2: vec2) => vec3.fromValues(w2[0], 0, w2[1])
 export const world3ToWorld2 = (w3: vec3) => vec2.fromValues(w3[0], w3[2])
 
 const defaultEntity = new Measureline(

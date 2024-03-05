@@ -282,8 +282,6 @@ export const TileComponent = ({
   const tools2$ = useObservable(pluckFirst, [tools2])
   const setQaCurrentPoint = useSetAtom(QaCurrentPointAtom)
 
-  const [x, setX] = useState(0)
-
   const adjustStartPosition = useCallback(
     (deltaX: number, deltaY: number) =>
       scanFlowApiClient.adjustStartPosition(
@@ -347,6 +345,7 @@ export const TileComponent = ({
             image.meta,
             currentPatient.currentSex,
           )
+          console.log("342", image, currentRoi, roi)
           setTools2((ts) => ({ [roi.id]: roi }))
         }
       },
@@ -1567,6 +1566,7 @@ export const TileComponent = ({
         !isMouseOnBrush(mouseEmpowerment) &&
         tileEnableOptions.showRoi
       ) {
+        console.log("tools", tools2)
         Object.keys(tools2).forEach((k) => {
           const model = tools2[k]!
           const color =
@@ -1622,6 +1622,7 @@ export const TileComponent = ({
               currZone !== "none"
 
             const vertices = vec2ToFloat32Array(points, world2ToWorld3)
+
             LinesDraw.draw(mode)(
               t,
               camera,
@@ -1645,7 +1646,6 @@ export const TileComponent = ({
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
     draw(gl)
-    console.log("draw")
   }, [
     gl,
     camera,
@@ -1826,7 +1826,7 @@ export const TileComponent = ({
             ),
             value: v!,
           }))
-          console.log("aa", v, index, i, camera)
+          // console.log("aa", v, index, i, camera,a)
         }
       }}
     >
