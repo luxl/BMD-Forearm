@@ -244,7 +244,7 @@ export const Acquisition: FC<{}> = ({}) => {
                 体模密度：{Math.floor(densityGPerCm * 100) / 100}g/cm²
               </div>
               <div className={style.result}>
-                计算误差：{Math.floor(deviationPerCent * 100) / 100}%
+                计算误差：{Math.abs(Math.floor(deviationPerCent * 100) / 100)}%
               </div>
             </div>
           </div>
@@ -423,7 +423,7 @@ const MeasurementBtns = ({
     if (
       controlStatus === "measure" &&
       acquisitionStatus === "finished" &&
-      deviationPerCent > 1
+      Math.abs(deviationPerCent) > 1
     ) {
       setOpen(true)
     }
