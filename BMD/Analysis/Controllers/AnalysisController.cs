@@ -64,49 +64,9 @@ public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, A
 
     }
 
-    private record AnalisisStatus
-    {
-        public required string Result { get; set; }
-        public required Guid ImageId { get; set; }
-        public required string? ImageRoi { get; set; }
-        public required AnalisisMask? Mask { get; set; }
-
-    }
-
-    [Obfuscation(Feature = "*dn*+non")]
-    private IQueryable<AnalisisStatus> GetAnalisisStatusQuery(Guid scanId)
-    {
-        return
-            from scanResult in db.Scan.ScanResults
-            join resultEnergyImage in db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals
-                resultEnergyImage.Id
-            join image in db.Image.Images on resultEnergyImage.HighEnergyImageId equals image.Id
-            join scanAnalysis in db.Analysis.ScanAnalyses on scanResult.Id equals scanAnalysis.ScanId
-            join analysisResult in db.Analysis.AnalysisResults on scanAnalysis.AnalysisId equals analysisResult.Id
-            let roi = (from imageRoi in db.Image.ImageRois
-                       where imageRoi.Id == image.Id
-                       select imageRoi.Roi)
-            let mask = from imageMask in db.Image.ImageMasks
-                       join shape in db.Image.ImageShapes on imageMask.MaskId equals shape.Id
-                       where imageMask.ImageId == image.Id
-                       select new { imageMask.MaskId, shape }
-            where scanResult.Id == scanId
-            select new AnalisisStatus
-            {
-                Result = analysisResult.Result,
-                ImageId = image.Id,
-                ImageRoi = roi.SingleOrDefault(),
-                Mask = mask.SingleOrDefault() == null ? null : new AnalisisMask
-                {
-                    MaskId = mask.SingleOrDefault()!.MaskId,
-                    Shape = mask.SingleOrDefault()!.shape
-                }
-            };
-    }
-
     // 获取scan的分析状态
-
     [HttpGet("state/scan-id/{scanId:guid}")]
+    [Obfuscation(Feature = "*dn*+non")]
     public async Task GetAnalysisState(Guid scanId, CancellationToken token)
     {
         Response.Headers.ContentType = "application/stream";
@@ -115,8 +75,6 @@ public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, A
         using var stream = new MemoryStream();
         Response.Headers["content-type"] = "application/json; charset=utf-8";
         await using var sw = new StreamWriter(stream);
-        var writer = new JsonTextWriter(sw);
-        var serializer = new JsonSerializer();
         // get from memory first
         var s = analysisScheduler.GetAnalysisStateByScanId(scanId);
         if (s is not null)
@@ -128,8 +86,32 @@ public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, A
         // get from db from not found
         try
         {
-
-            var result = await GetAnalisisStatusQuery(scanId).SingleAsync(token);
+            var query = from scanResult in db.Scan.ScanResults
+                join resultEnergyImage in db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals
+                    resultEnergyImage.Id
+                join image in db.Image.Images on resultEnergyImage.HighEnergyImageId equals image.Id
+                join scanAnalysis in db.Analysis.ScanAnalyses on scanResult.Id equals scanAnalysis.ScanId
+                join analysisResult in db.Analysis.AnalysisResults on scanAnalysis.AnalysisId equals analysisResult.Id
+                let roi = (from imageRoi in db.Image.ImageRois
+                    where imageRoi.Id == image.Id
+                    select imageRoi.Roi)
+                let mask = from imageMask in db.Image.ImageMasks
+                    join shape in db.Image.ImageShapes on imageMask.MaskId equals shape.Id
+                    where imageMask.ImageId == image.Id
+                    select new { imageMask.MaskId, shape }
+                where scanResult.Id == scanId
+                select new
+                {
+                    analysisResult.Result,
+                    ImageId = image.Id,
+                    ImageRoi = roi.SingleOrDefault(),
+                    Mask = mask.SingleOrDefault() == null ? null : new AnalisisMask
+                    {
+                        MaskId = mask.SingleOrDefault()!.MaskId,
+                        Shape = mask.SingleOrDefault()!.shape
+                    }
+                };
+            var result = await query.SingleAsync(token);
             // not all analysis has mask, and we can not throw exception here
             ImageMask? imageMask = null;
             try
