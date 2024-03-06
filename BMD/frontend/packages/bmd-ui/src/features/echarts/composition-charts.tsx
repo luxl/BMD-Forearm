@@ -37,20 +37,14 @@ export const CompositionCharts: FC<{
     tooltip: {
       show: true,
     },
-
-    toolbox: {
-      feature: {
-        saveAsImage: {},
-      },
-    },
     emphasis: {
       disabled: true,
     },
     grid: {
-      left: "6%",
-      right: "4%",
-      bottom: "9%",
-      containLabel: true,
+      left: "50px",
+      right: "16px",
+      bottom: "40px",
+      top: "45px",
     },
     xAxis: [
       {
@@ -98,7 +92,11 @@ export const CompositionCharts: FC<{
   }
   useEffect(() => {
     let chart: echarts.ECharts | undefined
-    if (chartRef.current) {
+    if (
+      chartRef.current &&
+      chartRef.current.clientWidth &&
+      chartRef.current.clientHeight
+    ) {
       chart = echarts.init(chartRef.current)
     }
     function resizeChart() {

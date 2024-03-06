@@ -100,6 +100,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
   useEffect(() => {
     const s = hisPatientInfo$.subscribe({
       next(v) {
+        if (!open) return
         match(v)
           .with({ Kind: "Error" }, (vv) => {
             message.error({
@@ -121,7 +122,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     return () => {
       s.unsubscribe()
     }
-  }, [hisPatientInfo$])
+  }, [hisPatientInfo$, open])
 
   useEffect(() => {
     return () => {
@@ -202,6 +203,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     setIndeterminate(false)
     setCheckedList([])
     defaultPatientItem.id = uuidv4()
+    defaultRiskFactor.id = uuidv4()
     setFormData(
       Object.assign(
         {},

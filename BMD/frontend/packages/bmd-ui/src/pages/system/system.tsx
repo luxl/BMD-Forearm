@@ -7,7 +7,7 @@ import { OperatorList } from "@features/system/operator-list"
 import { SettingsFunction } from "@features/system/settings-function"
 import { SettingsOther } from "@features/system/settings-other"
 import style from "@styles/pages/system/system.module.scss"
-import { Menu, MenuProps } from "antd"
+import { Menu, MenuProps, message } from "antd"
 import csn from "classnames"
 import { useSetAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
@@ -44,6 +44,7 @@ export const System: FC<{}> = () => {
       })
     return () => {
       refresh()
+      message.destroy()
     }
   }, [])
 
@@ -112,6 +113,6 @@ const items: MenuProps["items"] = [
   ]),
   getItem("帮助", "help", <BulbOutlined />, [
     getItem("使用说明书", "instructions"),
-    getItem("联系我们", "contact-us"),
+    getItem("关于", "contact-us"),
   ]),
 ]

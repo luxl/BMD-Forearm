@@ -69,7 +69,6 @@ export const EnhancedInformation: FC<{}> = () => {
     <div className={style.main}>
       <div className={style.table} style={{ height: "100%", marginTop: 0 }}>
         <Table
-          bordered
           dataSource={data}
           scroll={{ y: "calc(100vh - 64rem)" }}
           columns={match(result[currentScanId]?.Kind)

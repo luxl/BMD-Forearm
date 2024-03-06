@@ -8,7 +8,11 @@ import {
   ActivationStatusAtom,
   IsAdminAtom,
 } from "@atoms/maintenance/maintenance-atom"
-import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
+import {
+  ChangeUserAtom,
+  OperatorAtom,
+  OperatorListAtom,
+} from "@atoms/user-atom"
 import { PatientRegistration } from "@features/management/patient-registration"
 import { HelpInstructions } from "@features/system/help-instructions"
 import { A, F, pipe } from "@mobily/ts-belt"
@@ -37,6 +41,7 @@ export const Header: FC<{}> = () => {
   const setAdminStatus = useSetAtom(IsAdminAtom)
   const QaStatus = useAtomValue(QaStatusAtom)
   const [open, setOpen] = useState(false)
+  const changeUser = useAtomValue(ChangeUserAtom)
 
   useEffect(() => {
     const getOperatorList = async () => {
@@ -64,7 +69,7 @@ export const Header: FC<{}> = () => {
       .catch((err) => {
         setAdminStatus(false)
       })
-  }, [])
+  }, [changeUser])
 
   useEffect(() => {
     const itemChild = pipe(
@@ -231,7 +236,9 @@ export const Header: FC<{}> = () => {
         centered
         width={"90%"}
       >
-        <HelpInstructions />
+        <div style={{ minHeight: "80vh" }}>
+          <HelpInstructions />
+        </div>
       </Modal>
     </div>
   )
