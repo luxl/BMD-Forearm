@@ -370,7 +370,7 @@
           fill: $main;
         }
       }
-      &.primary {
+      &.primary:not(:disabled) {
         svg {
           fill: white;
         }
