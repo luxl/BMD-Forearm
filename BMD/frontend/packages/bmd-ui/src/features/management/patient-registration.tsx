@@ -203,6 +203,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     setIndeterminate(false)
     setCheckedList([])
     defaultPatientItem.id = uuidv4()
+    defaultRiskFactor.id = uuidv4()
     setFormData(
       Object.assign(
         {},
