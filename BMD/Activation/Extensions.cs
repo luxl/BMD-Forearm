@@ -26,7 +26,7 @@
         public static async void InitActivationService(this IServiceProvider service)
         {
             await service.GetRequiredService<IFingerprint>().CalculateFingerprint();
-            await service.GetRequiredService<ActivationService>().CheckActivationStatus();
+            _ = service.GetRequiredService<ActivationService>().CheckActivationHourly();
             // return app;
         }
     }

@@ -14,29 +14,29 @@ namespace BMD.Activation
 
         // CheckActivationHourly();
 
-        // public Task CheckActivationHourly()
-        // {
-        //     return Task.Run(async delegate
-        //     {
-        //         while (true)
-        //         {
-        //             var db = _service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
-        //
-        //             var systemInfo = await db.System.Infos.SingleAsync();
-        //
-        //             if (systemInfo.SystemActivationSecureTimeRecord < DateTimeOffset.Now)
-        //             {
-        //                 systemInfo.SystemActivationSecureTimeRecord = DateTimeOffset.Now;
-        //                 await db.UpdateAsync(systemInfo);
-        //             }
-        //             await db.DisposeAsync();
-        //
-        //             await CheckActivationStatus();
-        //
-        //             Thread.Sleep(TimeSpan.FromHours(1));
-        //         }
-        //     });
-        // }
+        public Task CheckActivationHourly()
+        {
+            return Task.Run(async delegate
+            {
+                while (true)
+                {
+                    var db = service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+        
+                    var systemInfo = await db.System.Infos.SingleAsync();
+        
+                    if (systemInfo.SystemActivationSecureTimeRecord < DateTimeOffset.Now)
+                    {
+                        systemInfo.SystemActivationSecureTimeRecord = DateTimeOffset.Now;
+                        await db.UpdateAsync(systemInfo);
+                    }
+                    await db.DisposeAsync();
+        
+                    await CheckActivationStatus();
+        
+                    Thread.Sleep(TimeSpan.FromHours(1));
+                }
+            });
+        }
 
         public async Task<ActivationStatus> UpdateActivationToken(string token)
         {
