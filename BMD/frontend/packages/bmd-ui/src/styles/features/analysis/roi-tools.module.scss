@@ -370,6 +370,16 @@
           fill: rgba(0, 0, 0, 0.26);
         }
       }
+      &.primary:not(:disabled) {
+        svg {
+          fill: white;
+        }
+        &:hover:not(:disabled) {
+          svg {
+            fill: white;
+          }
+        }
+      }
       &:hover:not(:disabled) {
         svg {
           fill: $main;
