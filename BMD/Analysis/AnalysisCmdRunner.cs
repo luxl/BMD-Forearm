@@ -102,20 +102,9 @@ public record BmdTCalcConfig
     public string Result { get; init; }
 }
 
-public class AnalysisCmdRunner
+public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<AnalysisCmdRunner> logger)
 {
-    private readonly ILogger<AnalysisCmdRunner> _logger;
-    private readonly IServiceProvider _serviceProvider;
     private readonly string _workRootDir = Path.GetTempPath();
-    private readonly ConcurrentDictionary<Guid, AysPatientInfo> _patientCache = new(); // key is patientId
-    private readonly ConcurrentDictionary<Guid, AysScanInfo> _scanCache = new(); // key is scanId
-    private readonly LRUCache<string, BmdTChartResult> _bmdTResultCache = new(20); // key is {patientId}-{scanType}
-
-    public AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<AnalysisCmdRunner> logger)
-    {
-        _serviceProvider = serviceProvider;
-        _logger = logger;
-    }
 
     public async Task<ImageMaskAndRoi> CalcImageMaskAndRoi(BmdAndCompositionImage image, IImageRoi? preRoi, ImageMask? mask, Guid patientId,
         Guid studyId, Guid scanId, Guid aysId, bool hasMask = true)
@@ -208,12 +197,6 @@ public class AnalysisCmdRunner
             return roiResult;
         }
 
-        var cacheResult = _bmdTResultCache.Get($"{patientId}-{scanInfo.Type}");
-        if (cacheResult.IsSome())
-        {
-            return _addBmdTResult(cacheResult.Value, roiResult);
-        }
-
         // cache it after calc done for the same patient
         try
         {
@@ -222,7 +205,7 @@ public class AnalysisCmdRunner
         }
         catch (Exception e)
         {
-            _logger.LogError("BMD-T calc failed: {M}, will return null, ", e.Message);
+            logger.LogError("BMD-T calc failed: {M}, will return null, ", e.Message);
             return roiResult;
         }
     }
@@ -436,14 +419,8 @@ public class AnalysisCmdRunner
 
     private async Task<(AysPatientInfo, AysScanInfo)> _getPatientScanInfo(Guid patientId, Guid studyId, Guid scanId)
     {
-        // try get from cache first
-        if (_patientCache.TryGetValue(patientId, out var patientInfo) && _scanCache.TryGetValue(scanId, out var scanInfo))
-        {
-            return (patientInfo, scanInfo);
-        }
-
         // query database if not found
-        using var scope = _serviceProvider.CreateScope();
+        using var scope = serviceProvider.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
 
         var patient = await db.Patient.Patients.SingleAsync(p => p.Id == patientId);
@@ -451,7 +428,7 @@ public class AnalysisCmdRunner
         var scan = await db.Scan.Scans.SingleAsync(s => s.Id == scanId);
 
         var age = _getPatientAge(patient.Birthday.DateTime, study.CreatedAt.DateTime);
-        patientInfo = new AysPatientInfo
+        var patientInfo = new AysPatientInfo
         {
             Sex = study.PatientSex,
             Age = age,
@@ -459,16 +436,14 @@ public class AnalysisCmdRunner
             Height = study.PatientHeight,
             Race = patient.Race
         };
-        _patientCache.TryAdd(patientId, patientInfo);
 
-        scanInfo = new AysScanInfo
+        var scanInfo = new AysScanInfo
         {
             ScanId = scanId.ToString(),
             Type = scan.ScanType,
             ScanLength = scan.ScanLengthMm,
             ScanWidth = scan.ScanWidthMm
         };
-        _scanCache.TryAdd(scanId, scanInfo);
 
         return (patientInfo, scanInfo);
     }
