@@ -776,7 +776,7 @@ export const RoiTools: FC<{
           disabled={saveDisabled}
         >
           <SearchOutlined className={style.icon} />
-          ScanCheck
+          CheckScan
         </Button>
         <Button
           className={style.btn}
