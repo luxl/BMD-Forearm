@@ -365,14 +365,24 @@
         margin-right: 1rem;
         transition: all 0.2s linear;
       }
-      &:disabled {
-        svg {
-          fill: rgba(0, 0, 0, 0.26);
-        }
-      }
       &:hover:not(:disabled) {
         svg {
           fill: $main;
+        }
+      }
+      &.primary {
+        svg {
+          fill: white;
+        }
+        &:hover:not(:disabled) {
+          svg {
+            fill: white;
+          }
+        }
+      }
+      &:disabled {
+        svg {
+          fill: rgba(0, 0, 0, 0.26);
         }
       }
       &:last-child {
