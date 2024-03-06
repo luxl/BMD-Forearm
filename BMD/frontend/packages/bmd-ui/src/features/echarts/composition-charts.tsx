@@ -37,20 +37,14 @@ export const CompositionCharts: FC<{
     tooltip: {
       show: true,
     },
-
-    toolbox: {
-      feature: {
-        saveAsImage: {},
-      },
-    },
     emphasis: {
       disabled: true,
     },
     grid: {
-      left: "6%",
-      right: "4%",
-      bottom: "9%",
-      containLabel: true,
+      left: "50px",
+      right: "16px",
+      bottom: "40px",
+      top: "45px",
     },
     xAxis: [
       {
