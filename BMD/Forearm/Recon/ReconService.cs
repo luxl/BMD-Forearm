@@ -212,17 +212,17 @@ namespace BMD.Forearm.Recon
         private readonly int[] defAlgRequiredFrame = [41, 42, 43, 44, 88, 89, 90, 91];
         //A temporary dir use to save input params
         private static DirectoryInfo TmpDir(Guid reconId) => new DirectoryInfo(Path.GetTempPath()).CreateSubdirectory("recon").CreateSubdirectory(reconId.ToString());
-        private Task<string[]> SaveAndGetDefImagePaths(DirectoryInfo dir, byte[][] datas) => Task.FromResult<string[]>([
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\41.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\42.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\43.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\44.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\88.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\89.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\90.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\91.data"
-            ]);
-        /*        Task.WhenAll(defAlgRequiredFrame
+        private Task<string[]> SaveAndGetDefImagePaths(DirectoryInfo dir, byte[][] datas) => /*Task.FromResult<string[]>([
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\41.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\42.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\43.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\44.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\88.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\89.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\90.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\91.data"
+            ]);*/
+        Task.WhenAll(defAlgRequiredFrame
                                 .Select(async i =>
                                 {
                                     var path = Path.Combine(dir.FullName, $"{i}.data");
@@ -230,7 +230,7 @@ namespace BMD.Forearm.Recon
                                     await File.WriteAllBytesAsync(path, datas[i]);
 
                                     return path;
-                                }));*/
+                                }));
         private async Task<ReconAlgParam> GenerateReconAlgParam(BmdDb db, DirectoryInfo dir, Guid scanId, Guid reconId, DetectorReturn scanDoneParam, CancellationToken cancel)
         {
             var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync(cancel);

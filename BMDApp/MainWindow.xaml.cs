@@ -36,12 +36,16 @@ namespace BMDApp
             ExtendsContentIntoTitleBar = true;
 
             var bmdProcessPath = ConfigurationManager.AppSettings.Get("BmdExePath");
+            var bmdForearmDetectorDevicePath = ConfigurationManager.AppSettings.Get("BmdDetectorExePath");
+            var bmdForearmComPort = ConfigurationManager.AppSettings.Get("COM");
+
             var bmdUriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("BmdUri"));
             bmdUri = bmdUriBuilder.Uri;
 
             mode = ConfigurationManager.AppSettings.Get("Mode");
             if (mode == "Release")
             {
+                InitDetectorProcess(bmdForearmDetectorDevicePath, bmdForearmComPort);
                 bmdProcess = InitBmdProcess(bmdProcessPath, bmdUri);
                 var timer = this.DispatcherQueue.CreateTimer();
                 timer.Tick += BMDProcessAliveHeartBeat;
@@ -54,9 +58,29 @@ namespace BMDApp
             InitBmd();
         }
 
+        private Process InitDetectorProcess(string bmdDetectorPath, string comPort)
+        {
+            var process = new Process
+            {
+                StartInfo =
+                {
+                    FileName = bmdDetectorPath,
+                    Arguments = $"--urls http://localhost:5000 --BmdTubePort:Name \"{comPort}\"",
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardError = false,
+                    RedirectStandardOutput = false,
+                    WorkingDirectory = System.IO.Path.GetDirectoryName(bmdDetectorPath)
+                }
+            };
+            process.Start();
+
+            ChildProcessTracker.AddProcess(process);
+            return process;
+        }
+
         private Process InitBmdProcess(string bmdPath, Uri uri)
         {
-
             var process = new Process
             {
                 StartInfo =
