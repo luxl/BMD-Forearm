@@ -113,6 +113,6 @@ const items: MenuProps["items"] = [
   ]),
   getItem("帮助", "help", <BulbOutlined />, [
     getItem("使用说明书", "instructions"),
-    getItem("联系我们", "contact-us"),
+    getItem("关于", "contact-us"),
   ]),
 ]
