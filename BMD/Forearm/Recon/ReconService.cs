@@ -18,12 +18,10 @@ namespace BMD.Forearm.Recon
     {
         private readonly IServiceScopeFactory serviceScopeFactory;
         private readonly ILogger<ReconService> logger;
-        //   private readonly ScanService scanService;
         public ReconService(IServiceScopeFactory serviceScopeFactory, ILogger<ReconService> logger, ScanService scanService, IPushImage notificator, EventNotificator eventNotificator)
         {
             this.serviceScopeFactory = serviceScopeFactory;
             this.logger = logger;
-            //this.scanService = scanService;
             SubscribeReconOb(scanService.ScanDataOb, notificator, eventNotificator);
         }
 
@@ -214,40 +212,25 @@ namespace BMD.Forearm.Recon
         private readonly int[] defAlgRequiredFrame = [41, 42, 43, 44, 88, 89, 90, 91];
         //A temporary dir use to save input params
         private static DirectoryInfo TmpDir(Guid reconId) => new DirectoryInfo(Path.GetTempPath()).CreateSubdirectory("recon").CreateSubdirectory(reconId.ToString());
-        private Task<string[]> SaveAndGetDefImagePaths(DirectoryInfo dir, byte[][] datas) =>/* Task.FromResult<string[]>([
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\0_前臂\\41.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\0_前臂\\42.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\0_前臂\\43.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\0_前臂\\44.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\0_前臂\\88.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\0_前臂\\89.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\0_前臂\\90.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\0_前臂\\91.data"
-            ]);*/
-        Task.WhenAll(defAlgRequiredFrame
-                        .Select(async i =>
-                        {
-                            var path = Path.Combine(dir.FullName, $"{i}.data");
+        private Task<string[]> SaveAndGetDefImagePaths(DirectoryInfo dir, byte[][] datas) => Task.FromResult<string[]>([
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\41.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\42.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\43.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\44.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\88.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\89.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\90.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\91.data"
+            ]);
+        /*        Task.WhenAll(defAlgRequiredFrame
+                                .Select(async i =>
+                                {
+                                    var path = Path.Combine(dir.FullName, $"{i}.data");
 
-                            await File.WriteAllBytesAsync(path, datas[i]);
+                                    await File.WriteAllBytesAsync(path, datas[i]);
 
-                            return path;
-                        }));
-
-        private static void Empty(DirectoryInfo directory)
-        {
-            foreach (FileInfo file in directory.GetFiles()) file.Delete();
-            foreach (DirectoryInfo subDirectory in directory.GetDirectories()) subDirectory.Delete(true);
-        }
-
-/*        private void CreateOrEmptyTmpDir()
-        {
-            // ensure tmp dir is created
-            tmpDir.Create();
-            // ensure tmp dir is clean
-            Empty(tmpDir);
-        }*/
-
+                                    return path;
+                                }));*/
         private async Task<ReconAlgParam> GenerateReconAlgParam(BmdDb db, DirectoryInfo dir, Guid scanId, Guid reconId, DetectorReturn scanDoneParam, CancellationToken cancel)
         {
             var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync(cancel);
@@ -344,7 +327,7 @@ namespace BMD.Forearm.Recon
             {
                 throw new NotImplementedException(meta.Meta.DataType);
             }
-        }
+        } 
 
         private IObservable<BmdAndCompositionImage> DoReconObservable(Guid scanId, Guid reconId, DetectorReturn scanDoneParam)
             => Observable.FromAsync(async c =>
@@ -400,17 +383,6 @@ namespace BMD.Forearm.Recon
                     BmdImage = ToReconImage(Guid.NewGuid(), bmdImg, meta, meta.BoneImg),
                     CompositionImage = ToReconImage(Guid.NewGuid(), tissueAvgImg, meta, meta.TissueImg),
                 };
-/*
-                var fakeImg = ToReconImage(scanDoneParam.Image);
-
-                var fake = new BmdAndCompositionImage
-                {
-                    ScanId = scanId,
-                    Low = fakeImg,
-                    High = fakeImg,
-                    BmdImage = fakeImg,
-                    CompositionImage = null
-                };*/
 
                 return result;
             });

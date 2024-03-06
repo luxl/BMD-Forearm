@@ -35,6 +35,7 @@ import { distinctUntilChanged } from "rxjs"
 import { deepEqual } from "fast-equals"
 import { z } from "zod"
 import { MoveInfo } from "./move-info"
+import { LoadingOutlined } from "@ant-design/icons"
 
 const ReconStateSchema = z.object({
   Kind: z.enum(["ERROR", "OK"]),
@@ -243,7 +244,7 @@ export const Acquisition: FC<{}> = ({}) => {
                 体模密度：{Math.floor(densityGPerCm * 100) / 100}g/cm²
               </div>
               <div className={style.result}>
-                计算误差：{Math.floor(deviationPerCent * 100) / 100}%
+                计算误差：{Math.abs(Math.floor(deviationPerCent * 100) / 100)}%
               </div>
             </div>
           </div>
@@ -413,16 +414,16 @@ const MeasurementBtns = ({
   const [controlStatus, setControlStatus] = useAtom(QaStatusAtom)
   const [open, setOpen] = useState(false)
   const [location, setLocation] = useLocation()
-  const [status, setStatus] = useState<"default" | "check" | "notCheck">(
-    "default",
-  )
+  const [status, setStatus] = useState<
+    "default" | "check" | "notCheck" | "loading"
+  >("default")
   const [QaLastResult, setQaLastResult] = useAtom(QaLastResultAtom)
 
   useEffect(() => {
     if (
       controlStatus === "measure" &&
       acquisitionStatus === "finished" &&
-      deviationPerCent > 1
+      Math.abs(deviationPerCent) > 1
     ) {
       setOpen(true)
     }
@@ -515,7 +516,10 @@ const MeasurementBtns = ({
               size="large"
               type="primary"
               onClick={() => {
-                setStatus("check")
+                setStatus("loading")
+                setTimeout(() => {
+                  setStatus("check")
+                }, 2000)
               }}
             >
               是
@@ -548,6 +552,18 @@ const MeasurementBtns = ({
           </div>
           <div className={style.desc}>系统可能存在误差，请谨慎使用</div>
           <div className={style.concat}>请联系英纳瑞售后服务</div>
+        </div>
+        <div
+          className={csn(
+            style.modal,
+            "flex column a-center",
+            status === "loading" ? "" : "hidden",
+          )}
+        >
+          <div className={style.icon}>
+            <LoadingOutlined style={{ fontSize: "4rem", color: "#44A755" }} />
+          </div>
+          <div className={style.desc}>正在校正中，请稍等...</div>
         </div>
       </Modal>
     </div>

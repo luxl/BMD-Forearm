@@ -1,14 +1,21 @@
-﻿using BMD.Forearm.Scan;
+﻿using BMD.Forearm.Recon;
+using BMD.Forearm.Scan;
+using BMD.Recon;
 using BMD.SignalRHub;
 using DataModel;
 using DataModel.Types.Scan;
+using FSharpPlus.Control;
 using LinqToDB;
+using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json;
 using Storage;
+using System.Diagnostics;
+using System.Reactive;
 using System.Reactive.Linq;
 
 namespace BMD.Forearm.QA
 {
-    public class ForearmQaService(IServiceProvider services, ScanService scanService, EventNotificator notificator)
+    public class ForearmQaService(ILogger<ForearmQaService> logger, IServiceProvider services, ScanService scanService, EventNotificator notificator)
     {
         public async Task<QaHistory?> GetLastQa(CancellationToken cancel)
         {
@@ -33,6 +40,90 @@ namespace BMD.Forearm.QA
             };
         }
 
+        private readonly int[] defAlgRequiredFrame = [41, 42, 43, 44, 88, 89, 90, 91];
+        private static DirectoryInfo TmpDir(Guid reconId) => new DirectoryInfo(Path.GetTempPath()).CreateSubdirectory("qa").CreateSubdirectory(reconId.ToString());
+        private Task<string[]> SaveAndGetDefImagePaths(DirectoryInfo dir, byte[][] datas) =>
+            Task.WhenAll(defAlgRequiredFrame
+                            .Select(async i =>
+                            {
+                                var path = Path.Combine(dir.FullName, $"{i}.data");
+
+                                await File.WriteAllBytesAsync(path, datas[i]);
+
+                                return path;
+                            }));
+
+        private async Task<ReconAlgParam> GenerateQaAlgParam(BmdDb db, DirectoryInfo dir, Guid scanId, Guid reconId, DetectorReturn scanDoneParam, CancellationToken cancel)
+        {
+            var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync(cancel);
+            return new ReconAlgParam
+            {
+                ScanId = scanId,
+                ScanType = "QATest",
+                Input = new ReconAlgImageParam
+                {
+                    FrameRate = scanDoneParam.FrameRate,
+                    Meta = new ReconAlgImageMetaParam
+                    {
+                        DataType = scanDoneParam.Image.DataType,
+                        Shape = scanDoneParam.Image.Shape,
+                        PixelSize = scanDoneParam.Image.PixelSize
+                    },
+                    TubePayload = scanDoneParam.TubePayload,
+                    ImageDataPaths = await SaveAndGetDefImagePaths(dir, scanDoneParam.Image.Data)
+                },
+                Result = new ReconAlgResultParam
+                {
+                    MetaPath = Path.Combine(dir.FullName, $"result.meta"),
+                    LowAvgImgPath = Path.Combine(dir.FullName, $"low-avg.data"),
+                    HighAvgImgPath = Path.Combine(dir.FullName, $"high-avg.data"),
+                    ImageBMDPath = Path.Combine(dir.FullName, $"result-bmd.data"),
+                    ImageTissuePath = Path.Combine(dir.FullName, $"result-tissue.data")
+                }
+            };
+        }
+
+        private IObservable<QaOutput> QaCalcObservable(Guid scanId, Guid reconId, DetectorReturn scanDoneParam)
+        => Observable.FromAsync(async c =>
+        {
+            await using var db = services.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+
+            // ensure tmp dir is created and clean
+            //CreateOrEmptyTmpDir();
+            var dir = TmpDir(reconId);
+            var reconInput = await GenerateQaAlgParam(db, dir, scanId, reconId, scanDoneParam, c);
+
+            var jsonInput = JsonConvert.SerializeObject(reconInput);
+            var configPath = Path.Combine(dir.FullName, "config.json");
+            await File.WriteAllTextAsync(configPath, jsonInput, c);
+
+            var algDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "recon");
+            var processInfo = new ProcessStartInfo
+            {
+                FileName = Path.Combine(algDir, "forearm.exe"),
+                WorkingDirectory = algDir,
+                Arguments = configPath,
+                CreateNoWindow = true,
+                UseShellExecute = false,
+                RedirectStandardError = true,
+                RedirectStandardOutput = true,
+            };
+
+            var process = Process.Start(processInfo) ?? throw new Exception("qa alg process is null");
+
+            await process.WaitForExitAsync(c);
+
+            if (process.ExitCode != 0)
+            {
+                throw new Exception($"qa alg process failwith code {process.ExitCode}\nError: {process.StandardError}\nOutput: {process.StandardOutput}");
+            }
+
+            var metaStr = await File.ReadAllTextAsync(reconInput.Result.MetaPath, c);
+            var output = JsonConvert.DeserializeObject<QaOutput>(metaStr) ?? throw new Exception("Deserialize QaOutput failed!");
+
+            return output;
+        });
+
         public async Task<Guid> StartQACapture(Guid qaId, CancellationToken cancel)
         {
             await using var db = services.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
@@ -49,7 +140,7 @@ namespace BMD.Forearm.QA
             var scan = new ScanSchema.Scan
             {
                 Id = Guid.NewGuid(),
-                Name = "QA",
+                Name = "QATest",
                 ScanType = ScanType.WaterModel.ToString(),
                 ScanLengthMm = 40,
                 ScanWidthMm = 60,
@@ -65,80 +156,61 @@ namespace BMD.Forearm.QA
 
             await db.InsertAsync(qaScan, token: cancel);
 
+            scanService
+                .ScanDataOb
+                .Take(1)
+                .Do(_ => logger.LogInformation("do qa"))
+                .SelectMany(p => QaCalcObservable(p.ScanId, p.ReconId, p.Result))
+                .SelectMany(val => Observable.FromAsync(async c =>
+                {
+                    await using var db = services.CreateAsyncScope().ServiceProvider.GetRequiredService<BmdDb>();
+                    var qa = await db.QualityAssurance.QualityAssurances.FindSingleAsync(q => q.Id == qaId, cancel);
+                    await using var trans = await db.BeginTransactionAsync(cancel);
+                    var result = $"{{ \"DensityGPerCm\" : {val.QAResult.Bmd}, \"DeviationPerCent\" : {val.QAResult.Ratio * 100} }}";
+
+                    try
+                    {
+                        var qaResultEntity = new QualityAssuranceSchema.Result
+                        {
+                            Id = qaId,
+                            EndDate = DateTimeOffset.Now,
+                            Result_ = result
+                        };
+                        await db.InsertAsync(qaResultEntity, token: cancel);
+
+                        await notificator.Notify(new QaOkMessage
+                        {
+                            Result = result
+                        });
+
+                        qa.State = "Done";
+                        await qa.UpdateDbAsync(db, cancel);
+
+                        await trans.CommitAsync(cancel);
+                    }
+                    catch (Exception e)
+                    {
+                        logger.LogError($"qa cal fail {e.Message}");
+
+                        await notificator.Notify(new QaErrorMessage
+                        {
+                            Message = e.Message
+                        });
+                    }
+                }))
+                .Subscribe();
+
             //start scan
             await scanService.StartScan(scan.Id, Guid.NewGuid(), DetectorInit.DefaultParam(), cancel);
 
             return scan.Id;
         }
 
-        public async Task StartQACalc(Guid qaId, CancellationToken cancel)
+        public Task StartQACalc(Guid qaId, CancellationToken cancel)
         {
-            await using var db = services.CreateAsyncScope().ServiceProvider.GetRequiredService<BmdDb>();
-            var qa = await db.QualityAssurance.QualityAssurances.FindSingleAsync(q => q.Id == qaId, cancel);
-            qa.State = "Calc";
-            await qa.UpdateDbAsync(db, cancel);
+            // 上面的ob流里了
 
-            var scanId = await
-                db
-                    .QualityAssurance
-                    .QaScans
-                    .Where(s => s.Id == qaId)
-                    .Select(s => s.ScanId)
-                    .SingleAsync(cancel);
-
-            var imgs = await
-                (from res in db.Scan.ScanResults
-                 where res.Id == scanId
-                 join resImg in db.Scan.ResultEnergyImages on res.ResultEnergyImageId equals resImg.Id
-                 select resImg).SingleAsync(cancel);
-
-            var storage = services.CreateScope().ServiceProvider.GetRequiredService<LocalStorage.LocalStorage>();
-
-            var img =
-                await storage.Storage.Image.Find.FindImageByIdAsync(imgs.HighEnergyImageId, cancel);
-
-            var result = await CalcQA(img, cancel);
-
-            await using var trans = await db.BeginTransactionAsync(cancel);
-
-            try
-            {
-                var qaResultEntity = new QualityAssuranceSchema.Result
-                {
-                    Id = qaId,
-                    EndDate = DateTimeOffset.Now,
-                    Result_ = result
-                };
-                await db.InsertAsync(qaResultEntity, token: cancel);
-
-                await notificator.Notify(new QaOkMessage
-                {
-                    Result = result
-                });
-
-                qa.State = "Done";
-                await qa.UpdateDbAsync(db, cancel);
-
-                await trans.CommitAsync(cancel);
-            }
-            catch (Exception e)
-            {
-
-                await notificator.Notify(new QaErrorMessage
-                {
-                    Message = e.Message
-                });
-
-                await trans.RollbackAsync(cancel);
-                throw;
-            }
-        }
-
-        private async Task<string> CalcQA(IStorage.Image.Wrapper img, CancellationToken cancel)
-        {
-            // DoSomeThing here
-            var rnd = new Random();
-            return $"{{ \"DensityGPerCm\" : {rnd.NextDouble()}, \"DeviationPerCent\" : {rnd.Next(3) * 33} }}";
+            return Task.CompletedTask;
         }
 
     }

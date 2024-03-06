@@ -49,8 +49,9 @@ namespace BMD.Forearm.Scan
                     logger.LogError($"ScanDataOb error : {e.Message}");
                     return Observable.Empty<(Guid ScanId, Guid ReconId, DetectorReturn Result)>();
                 }))
-
-                .Do(v => logger.LogInformation("ScanDataOb"));
+                .Do(v => logger.LogInformation("ScanDataOb"))
+                .Publish()
+                .RefCount();
 
             //scanStateOb.Subscribe(s => Debug.WriteLine($"update state : {s}"));
             //ScanDataOb.Subscribe(s => Debug.WriteLine($"data for scan id : {s.ScanId} reconId : {s.ReconId}"));
