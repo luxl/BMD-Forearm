@@ -79,14 +79,14 @@ export const Image: FC<{ reconState: "default" | "failed" | "success" }> = ({
   }>(() => ({
     topLeft: {
       membraneSize: "体膜规格：40*60*80 (mm)",
-      membraneName: "铝体膜",
+      membraneName: "INNO铝体膜",
       acqusitionTime: "",
     },
     topRight: {
       institutionName: "", //"徐州市第一人民医院",
       equipment: "", // "Dexa Pro-I",
     },
-    bottomLeft: { current: "mA=0.20/0.40", voltage: "kV=85/55" },
+    bottomLeft: { current: "mA=0.35/0.45", voltage: "kV=85/55" },
     bottomRight: { widthLevel: "", shape: "" },
   }))
   const infos = useMemo<{
