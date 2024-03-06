@@ -23,9 +23,9 @@
             return services;
         }
 
-        public static void InitActivationService(this IServiceProvider service)
+        public static async void InitActivationService(this IServiceProvider service)
         {
-            service.GetRequiredService<ActivationService>();
+            await service.GetRequiredService<ActivationService>().CheckActivationStatus();
             // return app;
         }
     }
