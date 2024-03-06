@@ -38,6 +38,7 @@ public record SaveAysResultReq
 
 [ApiController]
 [Route("/api/analysis")]
+[Obfuscation(Feature = "*dn*+non")]
 public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, AnalysisScheduler analysisScheduler, ILogger<AnalysisController> logger, IConfiguration config, TenYearFractureAnalysis tenYearFractureAnalysis, IWebHostEnvironment hostEnvironment) : ControllerBase
 {
     /*    private async Task<T> _ParseAysReq<T>(Stream stream, CancellationToken token)
