@@ -1,9 +1,14 @@
 import BoneMineralDensityIcon from "@assets/icons/report/bone-mineral-density.svg"
 import CommonIcon from "@assets/icons/report/common.svg"
+import {
+  FullReportTemplate,
+  FullReportTemplateAtom,
+} from "@atoms/report/report-atom"
 import { ProtocolType, ProtocolTypeZh } from "@atoms/study/protocol-scan-atom"
 import style from "@styles/pages/report/report.module.scss"
 import { Menu, MenuProps } from "antd"
 import Search from "antd/es/input/Search"
+import { useSetAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
 import { match } from "ts-pattern"
 
@@ -15,6 +20,7 @@ export const Template: FC<{ type: string; protocolNames: string }> = ({
 }) => {
   const [selectedKeys, setSelectedKeys] = useState(type)
   const [items, setItems] = useState<MenuItem[]>([])
+  const setFullReportTemplate = useSetAtom(FullReportTemplateAtom)
 
   useEffect(() => {
     let lists: MenuItem[] = [
@@ -26,6 +32,12 @@ export const Template: FC<{ type: string; protocolNames: string }> = ({
     setItems(lists)
     setSelectedKeys("common-1")
   }, [type])
+
+  useEffect(() => {
+    return () => {
+      setFullReportTemplate("FullBody")
+    }
+  }, [])
 
   return (
     <div className={style.template}>
@@ -41,7 +53,14 @@ export const Template: FC<{ type: string; protocolNames: string }> = ({
       <Menu
         openKeys={["common-par"]}
         selectedKeys={[selectedKeys]}
-        onClick={(e) => setSelectedKeys(e.key)}
+        onClick={(e) => {
+          setSelectedKeys(e.key)
+          match(type)
+            .with("FullBody", () => {
+              setFullReportTemplate(e.key as FullReportTemplate)
+            })
+            .otherwise(() => {})
+        }}
         mode="inline"
         items={items}
       />

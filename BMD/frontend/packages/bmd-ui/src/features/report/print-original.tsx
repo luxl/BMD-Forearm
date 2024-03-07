@@ -5,6 +5,7 @@ import SevereOsteoporosisImg from "@assets/imgs/report/severe-osteoporosis.png"
 import {
   CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
+  FullReportTemplateAtom,
   ReportResultAtom,
   ReportTemplateAtom,
 } from "@atoms/report/report-atom"
@@ -73,7 +74,6 @@ export const PrintOriginal: FC<{
   return (
     <div className={csn(style.other, style.original)}>
       <div className={style.contentBox}>
-        <PrintInfo />
         {match(projectType && projectType.length > 0 ? projectType[0] : "")
           .with(
             "LeftFemur",
@@ -83,11 +83,19 @@ export const PrintOriginal: FC<{
             "WaterModel",
             "LeftForearm",
             "RightForearm",
-            () => <AllReport params={params} />,
+            () => (
+              <>
+                <PrintInfo />
+                <AllReport params={params} />
+              </>
+            ),
           )
           .with("FullBody", () => <FullReport params={params} />)
           .otherwise(() => (
-            <NotChartReport params={params} />
+            <>
+              <PrintInfo />
+              <NotChartReport params={params} />
+            </>
           ))}
         <div className={csn(style.remarkBox)}>
           <div
@@ -667,11 +675,23 @@ export const PrintInfo: FC<{}> = () => {
   )
 }
 const DiagnosticResults: FC<{}> = () => {
+  const reportResult = useAtomValue(ReportResultAtom)
+  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
+
+  const scanIds = pipe(
+    currentStudyInfo?.protocols,
+    O.fromNullable,
+    O.flatMap((s) => s.flatMap((v) => v.scans?.flatMap((vv) => vv.id))),
+    F.toMutable,
+  )
+  console.log(currentStudyInfo)
+  console.log(reportResult)
+  console.log(scanIds)
   return (
     <div className={csn(style.imgs, "flex a-center")}>
       <div className={csn(style.item, style.normal)}>
         <img className={style.img} src={NormalImg} />
-        <div className={style.desc}>骨质正常</div>
+        <div className={csn(style.desc, style.normal)}>骨质正常</div>
       </div>
       <div className={csn(style.item)}>
         <img className={style.img} src={OsteopeniaImg} />
@@ -824,6 +844,26 @@ const NotChartReport: FC<{
 const FullReport: FC<{
   params: { remarks: string; signature: string }
 }> = ({ params }) => {
+  const fullReportTemplate = useAtomValue(FullReportTemplateAtom)
+
+  return (
+    <>
+      {match(fullReportTemplate)
+        .with("Sarcopenia", () => <FullSarcopenia params={params} />)
+        .with("VisceralFat", () => <FullVisceralFat params={params} />)
+        .with("FullCheck", () => <FullFullCheck params={params} />)
+        .with("FullScanResult", () => <FullScanResult params={params} />)
+        .otherwise(() => (
+          <FullNormal params={params} />
+        ))}
+    </>
+  )
+}
+
+// 默认全服报告
+const FullNormal: FC<{ params: { remarks: string; signature: string } }> = ({
+  params,
+}) => {
   const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
   const reportResult = useAtomValue(ReportResultAtom)
   const scans = pipe(
@@ -842,6 +882,7 @@ const FullReport: FC<{
 
   return (
     <>
+      <PrintInfo />
       <div className={style.result}>
         <div className={style.title}>检测结果：</div>
         {scans &&
@@ -895,4 +936,28 @@ const FullReport: FC<{
       </div>
     </>
   )
+}
+// 肌少症报告
+const FullSarcopenia: FC<{
+  params: { remarks: string; signature: string }
+}> = ({ params }) => {
+  return <></>
+}
+// 内脏脂肪报告
+const FullVisceralFat: FC<{
+  params: { remarks: string; signature: string }
+}> = ({ params }) => {
+  return <></>
+}
+// 全身检查报告
+const FullFullCheck: FC<{ params: { remarks: string; signature: string } }> = ({
+  params,
+}) => {
+  return <></>
+}
+// 全身扫描结果报告
+const FullScanResult: FC<{
+  params: { remarks: string; signature: string }
+}> = ({ params }) => {
+  return <></>
 }
