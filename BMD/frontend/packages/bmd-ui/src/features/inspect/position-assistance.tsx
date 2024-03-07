@@ -25,6 +25,8 @@ import { useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
 import { P, match } from "ts-pattern"
+import { useServerEventsR } from "src/signalr/server-events-hook"
+import { z } from "zod"
 
 type ScanQueueItem = {
   scanId: string
@@ -165,6 +167,10 @@ const PositionAssistanceItem: FC<{
     </div>
   )
 }
+
+const ReconStateSchema = z.object({
+  Kind: z.enum(["ERROR", "OK"]),
+})
 const CurrentImage: FC<{
   type: string | null
   scanItem: ScanQueueItem
@@ -178,6 +184,29 @@ const CurrentImage: FC<{
   const [percent, setPercent] = useState(0)
   const time = useRef<NodeJS.Timeout | null>(null)
   const currentScanStatus = useAtomValue(CurrentScanStatusAtom)
+  const [reconStatus, setReconStatus] = useState<
+    "default" | "success" | "failed"
+  >("default")
+  const reconState$ = useServerEventsR("recon.state", ReconStateSchema)
+
+  useEffect(() => {
+    const s = reconState$.subscribe({
+      next(v) {
+        match(v)
+          .with({ Kind: "ERROR" }, () => {
+            message.error("重建失败")
+            setReconStatus("failed")
+          })
+          .with({ Kind: "OK" }, () => {
+            setReconStatus("success")
+          })
+          .otherwise(() => {})
+      },
+    })
+    return () => {
+      s.unsubscribe()
+    }
+  }, [reconState$])
 
   const tileAffine = useMemo(() => {
     if (!!image && !!scanItem) {
@@ -189,8 +218,8 @@ const CurrentImage: FC<{
 
   useEffect(() => {
     let count = 0
-    match(scanStatus[currentScanId])
-      .with("scanning", (x) => {
+    match([scanStatus[currentScanId], reconStatus])
+      .with(["scanning", P._], (x) => {
         time.current = setInterval(() => {
           if (count < 99) {
             setPercent((prev) => prev + 1)
@@ -200,27 +229,18 @@ const CurrentImage: FC<{
           }
         }, 190)
       })
-      .with("failed", () => {
+      .with(["failed", P._], ["succeed", "failed"], () => {
         setPercent(100)
         time.current && clearInterval(time.current)
       })
-      .with("succeed", () => {
+      .with(["succeed", "success"], () => {
         setPercent(100)
         time.current && clearInterval(time.current)
-        message.loading({
-          content: "正在重建，请稍等",
-          key: "recon-loading",
-          duration: 0,
-        })
       })
       .otherwise(() => {
         // time.current && clearInterval(time.current)
       })
-  }, [scanStatus, currentScanId])
-
-  useEffect(() => {
-    if (tileAffine) message.destroy("recon-loading")
-  }, [tileAffine])
+  }, [scanStatus, currentScanId, reconStatus])
 
   return (
     <div className={csn(style.main, style.currentImg)}>
@@ -239,15 +259,24 @@ const CurrentImage: FC<{
             <div className={style.processBox}>
               <Progress
                 className={style.process}
-                status={currentScanStatus === "failed" ? "exception" : "active"}
+                status={
+                  currentScanStatus === "failed" || reconStatus === "failed"
+                    ? "exception"
+                    : "active"
+                }
                 percent={percent}
                 size={[492, 20]}
               />
               <div className={style.desc}>
-                {match(currentScanStatus)
-                  .with("scanning", () => " 图像采集中，请稍后...")
-                  .with("succeed", () => "采集完成")
-                  .with("failed", () => "采集失败")
+                {match([currentScanStatus, reconStatus])
+                  .with(
+                    ["scanning", P._],
+                    ["succeed", "default"],
+                    () => " 图像采集中，请稍后...",
+                  )
+                  .with(["succeed", "success"], () => "采集完成")
+                  .with(["succeed", "failed"], () => "重建失败")
+                  .with(["failed", P._], () => "采集失败")
                   .otherwise(() => "")}
               </div>
             </div>
