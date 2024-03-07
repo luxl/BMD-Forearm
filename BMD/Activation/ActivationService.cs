@@ -7,36 +7,12 @@ using System.Text;
 
 namespace BMD.Activation
 {
-    public class ActivationService(IServiceProvider service, IFingerprint fingerprintService)
+    public class ActivationService(IServiceProvider service, IFingerprint fingerprintService) : BackgroundService
     {
         public static ActivationStatus Status { get; private set; } = new();
 
 
         // CheckActivationHourly();
-
-        // public Task CheckActivationHourly()
-        // {
-        //     return Task.Run(async delegate
-        //     {
-        //         while (true)
-        //         {
-        //             var db = _service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
-        //
-        //             var systemInfo = await db.System.Infos.SingleAsync();
-        //
-        //             if (systemInfo.SystemActivationSecureTimeRecord < DateTimeOffset.Now)
-        //             {
-        //                 systemInfo.SystemActivationSecureTimeRecord = DateTimeOffset.Now;
-        //                 await db.UpdateAsync(systemInfo);
-        //             }
-        //             await db.DisposeAsync();
-        //
-        //             await CheckActivationStatus();
-        //
-        //             Thread.Sleep(TimeSpan.FromHours(1));
-        //         }
-        //     });
-        // }
 
         public async Task<ActivationStatus> UpdateActivationToken(string token)
         {
@@ -181,6 +157,26 @@ namespace BMD.Activation
                 db.System.Infos.SingleAsync();
 
             return await CheckActivationStatus(systemInfo);
+        }
+
+        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        {
+            while (!stoppingToken.IsCancellationRequested)
+            {
+                await fingerprintService.CalculateFingerprint();
+                var db = service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+
+                var systemInfo = await db.System.Infos.SingleAsync(token: stoppingToken);
+
+                if (systemInfo.SystemActivationSecureTimeRecord < DateTimeOffset.Now)
+                {
+                    systemInfo.SystemActivationSecureTimeRecord = DateTimeOffset.Now;
+                    await db.UpdateAsync(systemInfo, token: stoppingToken);
+                }
+                await db.DisposeAsync();
+                await CheckActivationStatus();
+                Thread.Sleep(TimeSpan.FromHours(1));
+            }
         }
     }
 }

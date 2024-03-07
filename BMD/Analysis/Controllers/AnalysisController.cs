@@ -11,6 +11,7 @@ using Newtonsoft.Json;
 using Storage;
 using System.Runtime.InteropServices;
 using BMD.Recon;
+using System.Reflection;
 
 namespace BMD.Analysis.Controllers;
 
@@ -37,28 +38,36 @@ public record SaveAysResultReq
 
 [ApiController]
 [Route("/api/analysis")]
+[Obfuscation(Feature = "*dn*+non")]
 public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, AnalysisScheduler analysisScheduler, ILogger<AnalysisController> logger, IConfiguration config, TenYearFractureAnalysis tenYearFractureAnalysis, IWebHostEnvironment hostEnvironment) : ControllerBase
 {
-/*    private async Task<T> _ParseAysReq<T>(Stream stream, CancellationToken token)
-    {
-        // not using System.Text.Json, it sucks!!!
-        var memStream = new MemoryStream();
-        await stream.CopyToAsync(memStream, token);
-        memStream.Position = 0;
-        using var sr = new StreamReader(memStream);
-        await using var reader = new JsonTextReader(sr);
-        var serializer = new Newtonsoft.Json.JsonSerializer();
-        var aysReq = serializer.Deserialize<T>(reader);
-        if (aysReq is null)
+    /*    private async Task<T> _ParseAysReq<T>(Stream stream, CancellationToken token)
         {
-            throw new Exception("Failed to deserialize request");
-        }
+            // not using System.Text.Json, it sucks!!!
+            var memStream = new MemoryStream();
+            await stream.CopyToAsync(memStream, token);
+            memStream.Position = 0;
+            using var sr = new StreamReader(memStream);
+            await using var reader = new JsonTextReader(sr);
+            var serializer = new Newtonsoft.Json.JsonSerializer();
+            var aysReq = serializer.Deserialize<T>(reader);
+            if (aysReq is null)
+            {
+                throw new Exception("Failed to deserialize request");
+            }
 
-        return aysReq;
-    }*/
+            return aysReq;
+        }*/
+    private record AnalisisMask
+    {
+        public required Guid MaskId { get; set; }
+        public required ImageSchema.ImageShape Shape { get; set; }
+
+    }
 
     // 获取scan的分析状态
     [HttpGet("state/scan-id/{scanId:guid}")]
+    [Obfuscation(Feature = "*dn*+non")]
     public async Task GetAnalysisState(Guid scanId, CancellationToken token)
     {
         Response.Headers.ContentType = "application/stream";
@@ -67,8 +76,6 @@ public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, A
         using var stream = new MemoryStream();
         Response.Headers["content-type"] = "application/json; charset=utf-8";
         await using var sw = new StreamWriter(stream);
-        var writer = new JsonTextWriter(sw);
-        var serializer = new JsonSerializer();
         // get from memory first
         var s = analysisScheduler.GetAnalysisStateByScanId(scanId);
         if (s is not null)
@@ -81,23 +88,31 @@ public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, A
         try
         {
             var query = from scanResult in db.Scan.ScanResults
-                        join resultEnergyImage in db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals
-                            resultEnergyImage.Id
-                        join image in db.Image.Images on resultEnergyImage.HighEnergyImageId equals image.Id
-                        join scanAnalysis in db.Analysis.ScanAnalyses on scanResult.Id equals scanAnalysis.ScanId
-                        join analysisResult in db.Analysis.AnalysisResults on scanAnalysis.AnalysisId equals analysisResult.Id
-                        let roi = (from imageRoi in db.Image.ImageRois
-                                   where imageRoi.Id == image.Id
-                                   select imageRoi.Roi)
-                        let mask = from imageMask in db.Image.ImageMasks
-                                   join shape in db.Image.ImageShapes on imageMask.MaskId equals shape.Id
-                                   where imageMask.ImageId == image.Id
-                                   select new { imageMask.MaskId, shape }
-                        where scanResult.Id == scanId
-                        select new { analysisResult.Result, ImageId = image.Id, ImageRoi = roi.SingleOrDefault(), Mask = mask.SingleOrDefault() };
-            var x = await query.ToArrayAsync(token);
+                join resultEnergyImage in db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals
+                    resultEnergyImage.Id
+                join image in db.Image.Images on resultEnergyImage.HighEnergyImageId equals image.Id
+                join scanAnalysis in db.Analysis.ScanAnalyses on scanResult.Id equals scanAnalysis.ScanId
+                join analysisResult in db.Analysis.AnalysisResults on scanAnalysis.AnalysisId equals analysisResult.Id
+                let roi = (from imageRoi in db.Image.ImageRois
+                    where imageRoi.Id == image.Id
+                    select imageRoi.Roi)
+                let mask = from imageMask in db.Image.ImageMasks
+                    join shape in db.Image.ImageShapes on imageMask.MaskId equals shape.Id
+                    where imageMask.ImageId == image.Id
+                    select new { imageMask.MaskId, shape }
+                where scanResult.Id == scanId
+                select new
+                {
+                    analysisResult.Result,
+                    ImageId = image.Id,
+                    ImageRoi = roi.SingleOrDefault(),
+                    Mask = mask.SingleOrDefault() == null ? null : new AnalisisMask
+                    {
+                        MaskId = mask.SingleOrDefault()!.MaskId,
+                        Shape = mask.SingleOrDefault()!.shape
+                    }
+                };
             var result = await query.SingleAsync(token);
-
             // not all analysis has mask, and we can not throw exception here
             ImageMask? imageMask = null;
             try
@@ -115,8 +130,8 @@ public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, A
                 imageMask = new ImageMask
                 {
                     MaskId = result.Mask.MaskId,
-                    Width = result.Mask.shape.X,
-                    Height = result.Mask.shape.Y,
+                    Width = result.Mask.Shape.X,
+                    Height = result.Mask.Shape.Y,
                     Data = maskData
                 };
             }
@@ -144,7 +159,7 @@ public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, A
         }
         catch (Exception e)
         {
-            logger.LogWarning("get analysis state from db failed: {E}", e);
+            logger.LogWarning("get analysis state from db failed: {E} , trace: {T}", e, e.StackTrace);
         }
 
         // return null if both not found

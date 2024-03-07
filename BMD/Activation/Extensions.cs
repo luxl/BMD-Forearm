@@ -11,6 +11,7 @@
         public static IServiceCollection AddActivationService(this IServiceCollection services)
         {
             services.AddSingleton<ActivationService>();
+            services.AddHostedService<ActivationService>(provider => provider.GetRequiredService<ActivationService>());
             //services.AddSingleton<IAuthorizationHandler, NeedActivatedHandler>();
 
             /*            services.AddAuthorization(options =>
@@ -23,9 +24,10 @@
             return services;
         }
 
-        public static void InitActivationService(this IServiceProvider service)
+        public static async void InitActivationService(this IServiceProvider service)
         {
-            service.GetRequiredService<ActivationService>();
+            //await service.GetRequiredService<IFingerprint>().CalculateFingerprint();
+//            _ = service.GetRequiredService<ActivationService>();
             // return app;
         }
     }
