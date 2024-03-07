@@ -23,7 +23,7 @@ public class ForearmQaController(ForearmQaService forearmQa) : ControllerBase
     [HttpPost("{qaId:guid}/calc")]
     public async Task<IActionResult> CalcQa(Guid qaId, CancellationToken cancellationToken)
     {
-        await forearmQa.StartQACalc(qaId, cancellationToken);
+        await forearmQa.StartQACalculate(qaId, cancellationToken);
         return Ok();
     }
 }

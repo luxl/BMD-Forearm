@@ -22,7 +22,12 @@ namespace BMD.Forearm.Recon
         {
             this.serviceScopeFactory = serviceScopeFactory;
             this.logger = logger;
-            SubscribeReconOb(scanService.ScanDataOb, notificator, eventNotificator);
+            SubscribeReconOb(scanService.ScanDataOb.SelectMany(s => s.Catch<(Guid ScanId, Guid ReconId, DetectorReturn Result), Exception>(e =>
+            {
+                logger.LogError($"ScanDataOb error : {e.Message}");
+                //错误就忽略不做重建
+                return Observable.Empty<(Guid ScanId, Guid ReconId, DetectorReturn Result)>();
+            })), notificator, eventNotificator);
         }
 
         private void SubscribeReconOb(IObservable<(Guid ScanId, Guid ReconId, DetectorReturn Result)> rawDataOb, IPushImage notificator, EventNotificator eventNotificator)
@@ -228,7 +233,7 @@ namespace BMD.Forearm.Recon
                                     try
                                     {
                                         var path = Path.Combine(dir.FullName, $"{i}.data");
-                                        logger.LogInformation($"write frame {i} with lenth {data[i].Length} to {path}");
+                                        logger.LogInformation($"write frame {i} with length {data[i].Length} to {path}");
 
                                         await File.WriteAllBytesAsync(path, data[i]);
                                         logger.LogInformation($"write frame {i} done");
