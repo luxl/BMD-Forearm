@@ -244,10 +244,12 @@ export const Image: FC<{ reconState: "default" | "failed" | "success" }> = ({
       .with(["finished", "success"], () => {
         setPercent(100)
         time.current && clearInterval(time.current)
+        time.current = null
       })
       .otherwise(() => {
         setPercent(0)
         time.current && clearInterval(time.current)
+        time.current = null
       })
   }, [acquisitionStatus, reconState])
 
