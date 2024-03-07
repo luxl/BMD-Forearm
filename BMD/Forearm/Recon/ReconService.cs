@@ -237,6 +237,7 @@ namespace BMD.Forearm.Recon
                                     catch(Exception e)
                                     {
                                         logger.LogError($"write frame {i} fail with exception {e.Message}");
+                                        throw;
                                     }
                                 }));
         private async Task<ReconAlgParam> GenerateReconAlgParam(BmdDb db, DirectoryInfo dir, Guid scanId, Guid reconId, DetectorReturn scanDoneParam, CancellationToken cancel)
