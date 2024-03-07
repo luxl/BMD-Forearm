@@ -121,6 +121,9 @@ import { scanFlowApiClient } from "@api/scan-flow"
 import { inRange } from "./common"
 import { QaCurrentPointAtom } from "@atoms/control/forearm-qa-atom"
 import { MPRImageValue } from "./shader-concern/mpr-image-value"
+import Rotate from "/src/assets/icons/analysis/rotate.svg?raw"
+import Scale from "/src/assets/icons/analysis/scale.svg?raw"
+import Move from "/src/assets/icons/analysis/moveRoi.svg?raw"
 
 const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
   new DrawMaskRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
@@ -1675,37 +1678,26 @@ export const TileComponent = ({
             .with(
               P.when((s) => s.toLowerCase().includes("point")),
               () => {
-                return `url("/src/assets/icons/analysis/scale.svg") 10 10, default`
+                return getSvgStr(Scale)
               },
             )
             .with("none", () => "auto")
-            .otherwise(
-              () =>
-                `url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default`,
-            )
+            .otherwise(() => getSvgStr(Move))
         })
         // 感兴趣区旋转
         .with("rotate", () => {
           return mouseOnHotzone.toLowerCase().includes("rotate")
-            ? 'url("/src/assets/icons/analysis/rotate.svg") 10 10, default'
+            ? getSvgStr(Rotate)
             : "auto"
         })
         // 感兴趣区移动整体
         .with("moveAll", () => {
-          return mouseOnHotzone === "moveAll"
-            ? `url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default`
-            : "auto"
+          return mouseOnHotzone === "moveAll" ? getSvgStr(Move) : "auto"
         })
         // 图像查看缩放
-        .with(
-          "scale",
-          () => `url("/src/assets/icons/analysis/scale.svg") 10 10, default`,
-        )
+        .with("scale", () => getSvgStr(Scale))
         // 图像查看移动
-        .with(
-          "move",
-          () => `url("/src/assets/icons/analysis/moveRoi.svg") 10 10, default`,
-        )
+        .with("move", () => getSvgStr(Move))
         // 骨骼区域笔刷图标
         .with(
           P.when((v) => isMouseOnBrush(v)),
@@ -1724,6 +1716,7 @@ export const TileComponent = ({
     [mouseOnHotzone, mouseEmpowerment, brushSize],
   )
 
+  console.log("aaaa", Rotate)
   // useEffect(() => {
   //   console.log(move)
   // }, [move])
@@ -1888,3 +1881,9 @@ const deltaFromWolrdToClient =
     const deltaClient = vec3.distance(startClient, endClient)
     return deltaClient
   }
+
+const getSvgStr = (icon: string) => {
+  const svgStr = icon
+  const dataUrl = "data:image/svg+xml;base64," + btoa(svgStr)
+  return `url(${dataUrl}) 8 8, default`
+}
