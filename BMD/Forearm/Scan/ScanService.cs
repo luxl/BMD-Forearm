@@ -23,7 +23,7 @@ namespace BMD.Forearm.Scan
         private readonly DeviceClient deviceClient; 
         private readonly EventNotificator notificator;
 
-        public IObservable<(Guid ScanId, Guid ReconId, DetectorReturn Result)> ScanDataOb { get; }
+        public IObservable<IObservable<(Guid ScanId, Guid ReconId, DetectorReturn Result)>> ScanDataOb { get; }
         public IObservable<BmdScanState> ScanStateOb { get; }
 
         public ScanService(ILogger<ScanService> logger, IServiceProvider serviceProvider, DeviceClient deviceClient, EventNotificator notificator)
@@ -44,11 +44,13 @@ namespace BMD.Forearm.Scan
                         return Observable.Empty<BmdScanState>();
                     }));
             ScanDataOb = 
-                stateAndDataOb.SelectMany(s => s.DataOb.Catch<(Guid ScanId, Guid ReconId, DetectorReturn Result), Exception>(e =>
+                stateAndDataOb.Select(s => s.DataOb)
+                //这里不能 catch 会下层流（比如qa）会不知道失败了，其实更合理的是用 result 加一个状态管理
+/*                .SelectMany(s => s.DataOb.Catch<(Guid ScanId, Guid ReconId, DetectorReturn Result), Exception>(e =>
                 {
                     logger.LogError($"ScanDataOb error : {e.Message}");
                     return Observable.Empty<(Guid ScanId, Guid ReconId, DetectorReturn Result)>();
-                }))
+                }))*/
                 .Do(v => logger.LogInformation("ScanDataOb"))
                 .Publish()
                 .RefCount();

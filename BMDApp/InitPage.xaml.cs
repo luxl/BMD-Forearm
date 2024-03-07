@@ -34,19 +34,7 @@ namespace BMDApp
             InitializeComponent();
             //ConfigureWindow();
 
-            var uriBuilder = new UriBuilder("https://upload.wikimedia.org/wikipedia/commons/4/49/A_black_image.jpg");
-            ConfigureWeb(uriBuilder.Uri);
         }
 
-        private async void ConfigureWeb(Uri uri)
-        {
-            InitWeb.Source = uri;
-            await InitWeb.EnsureCoreWebView2Async();
-            InitWeb.HorizontalAlignment = HorizontalAlignment.Stretch;
-            InitWeb.VerticalAlignment = VerticalAlignment.Stretch;
-
-            InitWeb.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
-            InitWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
-        }
     }
 }

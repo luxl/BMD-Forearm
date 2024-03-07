@@ -22,7 +22,12 @@ namespace BMD.Forearm.Recon
         {
             this.serviceScopeFactory = serviceScopeFactory;
             this.logger = logger;
-            SubscribeReconOb(scanService.ScanDataOb, notificator, eventNotificator);
+            SubscribeReconOb(scanService.ScanDataOb.SelectMany(s => s.Catch<(Guid ScanId, Guid ReconId, DetectorReturn Result), Exception>(e =>
+            {
+                logger.LogError($"ScanDataOb error : {e.Message}");
+                //错误就忽略不做重建
+                return Observable.FromAsync(c => eventNotificator.Notify(new ReconFailed())).SelectMany(Observable.Empty<(Guid ScanId, Guid ReconId, DetectorReturn Result)>());
+            })), notificator, eventNotificator);
         }
 
         private void SubscribeReconOb(IObservable<(Guid ScanId, Guid ReconId, DetectorReturn Result)> rawDataOb, IPushImage notificator, EventNotificator eventNotificator)
@@ -212,25 +217,34 @@ namespace BMD.Forearm.Recon
         private readonly int[] defAlgRequiredFrame = [41, 42, 43, 44, 88, 89, 90, 91];
         //A temporary dir use to save input params
         private static DirectoryInfo TmpDir(Guid reconId) => new DirectoryInfo(Path.GetTempPath()).CreateSubdirectory("recon").CreateSubdirectory(reconId.ToString());
-        private Task<string[]> SaveAndGetDefImagePaths(DirectoryInfo dir, byte[][] datas) => Task.FromResult<string[]>([
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\41.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\42.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\43.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\44.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\88.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\89.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\90.data",
-            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\liz2\\91.data"
-            ]);
-        /*        Task.WhenAll(defAlgRequiredFrame
+        private Task<string[]> SaveAndGetDefImagePaths(DirectoryInfo dir, byte[][] data) => /*Task.FromResult<string[]>([
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\41.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\42.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\43.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\44.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\88.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\89.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\90.data",
+            "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\91.data"
+            ]);*/
+        Task.WhenAll(defAlgRequiredFrame
                                 .Select(async i =>
                                 {
-                                    var path = Path.Combine(dir.FullName, $"{i}.data");
+                                    try
+                                    {
+                                        var path = Path.Combine(dir.FullName, $"{i}.data");
+                                        logger.LogInformation($"write frame {i} with length {data[i].Length} to {path}");
 
-                                    await File.WriteAllBytesAsync(path, datas[i]);
-
-                                    return path;
-                                }));*/
+                                        await File.WriteAllBytesAsync(path, data[i]);
+                                        logger.LogInformation($"write frame {i} done");
+                                        return path;
+                                    }
+                                    catch(Exception e)
+                                    {
+                                        logger.LogError($"write frame {i} fail with exception {e.Message}");
+                                        throw;
+                                    }
+                                }));
         private async Task<ReconAlgParam> GenerateReconAlgParam(BmdDb db, DirectoryInfo dir, Guid scanId, Guid reconId, DetectorReturn scanDoneParam, CancellationToken cancel)
         {
             var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync(cancel);

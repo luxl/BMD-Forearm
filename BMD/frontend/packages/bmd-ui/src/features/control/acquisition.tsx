@@ -65,6 +65,9 @@ export const Acquisition: FC<{}> = ({}) => {
   const [gatherState, setGatherState] = useState<
     "default" | "success" | "failed"
   >("default")
+  const [measureState, setMeasureState] = useState<
+    "default" | "success" | "failed"
+  >("default")
 
   useEffect(() => {
     if (acquisitionStatus === "recapture") {
@@ -117,27 +120,28 @@ export const Acquisition: FC<{}> = ({}) => {
   }, [reconState$, setReconState])
 
   useEffect(() => {
-    console.log(acquisitionStatus, reconState, gatherState)
-    match([acquisitionStatus, reconState, gatherState])
-      .with(["gather", "success", "success"], () => {
+    console.log(acquisitionStatus, gatherState, reconState, measureState)
+    match([acquisitionStatus, gatherState, reconState, measureState])
+      .with(["gather", "success", "success", "success"], () => {
         setAcquisitionStatus("finished")
       })
       .with(
-        ["gather", "success", "failed"],
-        ["gather", "failed", "success"],
-        ["gather", "failed", "failed"],
-        ["finished", "success", "failed"],
-        ["finished", "failed", "success"],
-        ["finished", "failed", "failed"],
+        ["gather", "failed", P._, P._],
+        ["gather", P._, "failed", P._],
+        ["gather", P._, P._, "failed"],
+        ["finished", "failed", P._, P._],
+        ["finished", P._, "failed", P._],
+        ["finished", P._, P._, "failed"],
         () => {
           setAcquisitionStatus("default")
           setQaId(uuidv4())
           setReconState("default")
           setGatherState("default")
+          setMeasureState("default")
         },
       )
       .otherwise(() => {})
-  }, [acquisitionStatus, reconState, gatherState])
+  }, [acquisitionStatus, reconState, gatherState, measureState])
 
   useEffect(() => {
     const getResult = async () => {
@@ -168,6 +172,7 @@ export const Acquisition: FC<{}> = ({}) => {
       next(v) {
         match(v)
           .with({ Kind: "Ok" }, (vv) => {
+            setMeasureState("success")
             let result = JSON.parse(vv.Result)
             setDensityGPerCm(Math.floor(result.DensityGPerCm * 100) / 100 || 0)
             setDeviationPerCent(
@@ -175,7 +180,9 @@ export const Acquisition: FC<{}> = ({}) => {
             )
           })
           .with({ Kind: "Error" }, (vv) => {
-            message.error("测量错误，" + vv.Message)
+            setMeasureState("failed")
+            message.error("测量失败，请重试")
+            console.log(vv)
           })
           .otherwise(() => {})
       },
@@ -188,6 +195,7 @@ export const Acquisition: FC<{}> = ({}) => {
   const onFresh = () => {
     setReconState("default")
     setGatherState("default")
+    setMeasureState("default")
   }
 
   return (
@@ -203,7 +211,7 @@ export const Acquisition: FC<{}> = ({}) => {
                 display: acquisitionStatus === "monitor" ? "none" : "block",
               }}
             >
-              <Image reconState={reconState} />
+              <Image reconState={reconState} measureState={measureState} />
             </div>
           </div>
           <div

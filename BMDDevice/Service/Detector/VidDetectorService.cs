@@ -120,7 +120,7 @@ namespace BMDDevice.Service.Detector
             Console.WriteLine("OpenPort");
 
             var dateTime = DateTimeOffset.Now;
-            //var dir = Directory.CreateDirectory($"Y:\\Share\\ForearmTestDatas\\{dateTime:yyyyMMddHHmmss}");
+            var dir = Directory.CreateDirectory($"C:\\ProgramData\\Innoray\\BMD\\rawdata\\{dateTime:yyyyMMddHHmmss}");
 
             tubePortControl.OpenPort();
             tubePortControl.Start(initParam.TubePayload);
@@ -135,11 +135,11 @@ namespace BMDDevice.Service.Detector
             DetectorControl.EnsureApiReturnOk("DXStartRawVideoCallback", DxMediaApi.DXStartRawVideoCallback(detectorControl.DeviceHandler, null, cardN));
 
             // need rem
-      /*      for (int i = 0; i < imgs.Length; i++)
+            for (int i = 0; i < imgs.Length; i++)
             {
                 var savePath = Path.Combine(dir.FullName, $"{i}.data");
                 await File.WriteAllBytesAsync(savePath, imgs[i]);
-            }*/
+            }
 
             var res = new VidDetectorReturn
             {
