@@ -2,11 +2,9 @@
 using BMD.Recon;
 using BMD.SignalRHub;
 using DataModel;
-using FluentMigrator.Runner.Generators.Firebird;
 using LinqToDB;
 using Newtonsoft.Json;
 using Storage;
-using System;
 using System.Diagnostics;
 using System.Reactive;
 using System.Reactive.Linq;
@@ -25,7 +23,6 @@ namespace BMD.Forearm.Recon
             SubscribeReconOb(scanService.ScanDataOb.SelectMany(s => s.Catch<(Guid ScanId, Guid ReconId, DetectorReturn Result), Exception>(e =>
             {
                 logger.LogError($"ScanDataOb error : {e.Message}");
-                //错误就忽略不做重建
                 return Observable.FromAsync(c => eventNotificator.Notify(new ReconFailed())).SelectMany(Observable.Empty<(Guid ScanId, Guid ReconId, DetectorReturn Result)>());
             })), notificator, eventNotificator);
         }
@@ -43,7 +40,6 @@ namespace BMD.Forearm.Recon
                 )
             )
             .Subscribe(Observer.Create<Unit>(v => logger.LogInformation("next"), e => logger.LogError($"error: {e}"), () => logger.LogError("complete")));
-
 
         private static async Task UploadBmdImage(ReconImage image, LocalStorage.LocalStorage storage)
         {
@@ -127,16 +123,16 @@ namespace BMD.Forearm.Recon
             {
                 await UploadBmdImage(image.BmdImage, localStorage);
                 await SaveMinMax(image.BmdImage);
-                
+
                 await UploadBmdImage(image.Low, localStorage);
-                await SaveMinMax(image.Low); 
-                
+                await SaveMinMax(image.Low);
+
                 await UploadBmdImage(image.High, localStorage);
                 await SaveMinMax(image.High);
 
                 await UploadBmdImage(image.CompositionImage, localStorage);
                 await SaveMinMax(image.CompositionImage);
-                
+
                 var doubleEnergyId = Guid.NewGuid();
                 await UpdateDb(db, image.ScanId, doubleEnergyId,
                     image.Low.ImageMeta.Image.Id,
@@ -152,14 +148,14 @@ namespace BMD.Forearm.Recon
 
         private static ReconImage ToReconImage(Scan.Image img)
         {
-            static float[] tofloat(byte[] arr)
+            static float[] ToFloat(byte[] arr)
             {
                 var sarr = arr.Select(v => (float)v).ToArray();
                 return sarr;
             }
 
             var imgId = Guid.NewGuid();
-            float[] data = tofloat(img.Data.Last());
+            float[] data = ToFloat(img.Data.Last());
 
             return new ReconImage
             {
@@ -213,7 +209,7 @@ namespace BMD.Forearm.Recon
             };
         }
 
-        //通过实验得出需要以下几帧图像，这里是对应帧的index
+        //通过实验得出需要以下几帧图像，这里是对应帧的 index
         private readonly int[] defAlgRequiredFrame = [41, 42, 43, 44, 88, 89, 90, 91];
         //A temporary dir use to save input params
         private static DirectoryInfo TmpDir(Guid reconId) => new DirectoryInfo(Path.GetTempPath()).CreateSubdirectory("recon").CreateSubdirectory(reconId.ToString());
@@ -239,7 +235,7 @@ namespace BMD.Forearm.Recon
                                         logger.LogInformation($"write frame {i} done");
                                         return path;
                                     }
-                                    catch(Exception e)
+                                    catch (Exception e)
                                     {
                                         logger.LogError($"write frame {i} fail with exception {e.Message}");
                                         throw;
@@ -282,7 +278,8 @@ namespace BMD.Forearm.Recon
                 ImageData = ToFloatArray(data, meta),
                 ImageMinMax = new ImageMinMax
                 {
-                    Min = minmax.Vmin, Max = minmax.Vmax
+                    Min = minmax.Vmin,
+                    Max = minmax.Vmax
                 },
                 ImageMeta = new(
                     image: new()
@@ -330,7 +327,7 @@ namespace BMD.Forearm.Recon
 
         private static float[] ToFloatArray(byte[] array, ReconAlgResultImageMeta meta)
         {
-            if(meta.Meta.DataType == "<f4")
+            if (meta.Meta.DataType == "<f4")
             {
                 float[] floats = new float[array.Length / 4];
                 for (int i = 0; i < floats.Length; i++)
@@ -341,7 +338,7 @@ namespace BMD.Forearm.Recon
             {
                 throw new NotImplementedException(meta.Meta.DataType);
             }
-        } 
+        }
 
         private IObservable<BmdAndCompositionImage> DoReconObservable(Guid scanId, Guid reconId, DetectorReturn scanDoneParam)
             => Observable.FromAsync(async c =>
@@ -351,15 +348,15 @@ namespace BMD.Forearm.Recon
                 // ensure tmp dir is created and clean
                 //CreateOrEmptyTmpDir();
                 var dir = TmpDir(reconId);
-                var reconInput = await GenerateReconAlgParam(db,dir, scanId, reconId, scanDoneParam, c);
+                var reconInput = await GenerateReconAlgParam(db, dir, scanId, reconId, scanDoneParam, c);
 
                 var jsonInput = JsonConvert.SerializeObject(reconInput);
                 var configPath = Path.Combine(dir.FullName, "config.json");
                 await File.WriteAllTextAsync(configPath, jsonInput, c);
 
                 //TODO:  waiting alg processing
-               
-                var algDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"recon");
+
+                var algDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "recon");
                 var processInfo = new ProcessStartInfo
                 {
                     FileName = Path.Combine(algDir, "forearm.exe"),
@@ -376,9 +373,9 @@ namespace BMD.Forearm.Recon
 
                 await process.WaitForExitAsync(c);
 
-                if(process.ExitCode != 0)
+                if (process.ExitCode != 0)
                 {
-                    throw new Exception($"alg process failwith code {process.ExitCode}\nError: {process.StandardError}\nOutput: {process.StandardOutput}");
+                    throw new Exception($"alg process fail with code {process.ExitCode}\nError: {process.StandardError}\nOutput: {process.StandardOutput}");
                 }
 
                 var bmdImg = await File.ReadAllBytesAsync(reconInput.Result.ImageBMDPath, c);
@@ -392,8 +389,8 @@ namespace BMD.Forearm.Recon
                 var result = new BmdAndCompositionImage
                 {
                     ScanId = scanId,
-                    Low = ToReconImage(Guid.NewGuid(),lowAvgImg,meta,meta.LowImg),
-                    High = ToReconImage(Guid.NewGuid(),highAvgImg,meta, meta.HighImg),
+                    Low = ToReconImage(Guid.NewGuid(), lowAvgImg, meta, meta.LowImg),
+                    High = ToReconImage(Guid.NewGuid(), highAvgImg, meta, meta.HighImg),
                     BmdImage = ToReconImage(Guid.NewGuid(), bmdImg, meta, meta.BoneImg),
                     CompositionImage = ToReconImage(Guid.NewGuid(), tissueAvgImg, meta, meta.TissueImg),
                 };

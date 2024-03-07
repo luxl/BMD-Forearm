@@ -8,6 +8,7 @@ namespace BMDDevice.Service.Detector
     }
     public record VidDetectorInit : DetectorInit
     {
+        public required Guid ScanId { get; set; }
         public int? FrameRate { get; set; }
     }
 

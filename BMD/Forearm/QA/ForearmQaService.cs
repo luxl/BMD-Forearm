@@ -210,7 +210,7 @@ namespace BMD.Forearm.QA
                 .Subscribe();
 
             //start scan
-            await scanService.StartScan(scan.Id, Guid.NewGuid(), DetectorInit.DefaultParam(), cancel);
+            await scanService.StartScan(scan.Id, Guid.NewGuid(), DetectorInit.DefaultParam(scan.Id), cancel);
 
             return scan.Id;
         }

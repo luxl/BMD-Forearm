@@ -3,6 +3,8 @@ using DxMediaApiModule;
 
 //using System.Drawing;
 using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace BMDDevice.Service.Detector
 {
@@ -120,7 +122,10 @@ namespace BMDDevice.Service.Detector
             Console.WriteLine("OpenPort");
 
             var dateTime = DateTimeOffset.Now;
-            var dir = Directory.CreateDirectory($"C:\\ProgramData\\Innoray\\BMD\\rawdata\\{dateTime:yyyyMMddHHmmss}");
+            var dir = Directory.CreateDirectory($"C:\\ProgramData\\Innoray\\BMD\\rawdata\\{initParam.ScanId}\\{dateTime:yyyyMMddHHmmss}");
+            var detectConfigJson = JsonSerializer.Serialize(initParam);
+            await File.WriteAllTextAsync(Path.Combine(dir.FullName, "config.json"), detectConfigJson);
+
 
             tubePortControl.OpenPort();
             tubePortControl.Start(initParam.TubePayload);

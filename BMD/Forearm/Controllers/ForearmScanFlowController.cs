@@ -67,7 +67,7 @@ public class ForearmScanFlowController(ScanService scanService, BmdDb db) : Cont
         // because one scan can be re-scan for any times, to identify each scan, using a uuid, and call it reconId
         // the 'reconId' can also be used as the actual recon id if necessary
         var reconId = Guid.NewGuid();
-        await scanService.StartScan(scanId, reconId, DetectorInit.DefaultParam(), cancellationToken);
+        await scanService.StartScan(scanId, reconId, DetectorInit.DefaultParam(scanId), cancellationToken);
         return Ok();
     }
 

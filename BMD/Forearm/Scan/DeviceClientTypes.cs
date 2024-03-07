@@ -97,11 +97,13 @@
     public record DetectorInit
     {
         public required int FrameRate { get; set; }
+        public required Guid ScanId { get; set; }
         public required TubePayload TubePayload { get; set; }
 
-        public static DetectorInit DefaultParam() => new()
+        public static DetectorInit DefaultParam(Guid scanId) => new()
         {
             FrameRate = 20,
+            ScanId = scanId,
             TubePayload = new ()
             {
                 EnergyLowKV = 40,
