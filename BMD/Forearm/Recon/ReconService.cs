@@ -212,7 +212,7 @@ namespace BMD.Forearm.Recon
         private readonly int[] defAlgRequiredFrame = [41, 42, 43, 44, 88, 89, 90, 91];
         //A temporary dir use to save input params
         private static DirectoryInfo TmpDir(Guid reconId) => new DirectoryInfo(Path.GetTempPath()).CreateSubdirectory("recon").CreateSubdirectory(reconId.ToString());
-        private Task<string[]> SaveAndGetDefImagePaths(DirectoryInfo dir, byte[][] datas) => /*Task.FromResult<string[]>([
+        private Task<string[]> SaveAndGetDefImagePaths(DirectoryInfo dir, byte[][] data) => /*Task.FromResult<string[]>([
             "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\41.data",
             "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\42.data",
             "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\data_farm\\ex\\lizihao2\\43.data",
@@ -225,11 +225,19 @@ namespace BMD.Forearm.Recon
         Task.WhenAll(defAlgRequiredFrame
                                 .Select(async i =>
                                 {
-                                    var path = Path.Combine(dir.FullName, $"{i}.data");
+                                    try
+                                    {
+                                        var path = Path.Combine(dir.FullName, $"{i}.data");
+                                        logger.LogInformation($"write frame {i} with lenth {data[i].Length} to {path}");
 
-                                    await File.WriteAllBytesAsync(path, datas[i]);
-
-                                    return path;
+                                        await File.WriteAllBytesAsync(path, data[i]);
+                                        logger.LogInformation($"write frame {i} done");
+                                        return path;
+                                    }
+                                    catch(Exception e)
+                                    {
+                                        logger.LogError($"write frame {i} fail with exception {e.Message}");
+                                    }
                                 }));
         private async Task<ReconAlgParam> GenerateReconAlgParam(BmdDb db, DirectoryInfo dir, Guid scanId, Guid reconId, DetectorReturn scanDoneParam, CancellationToken cancel)
         {
