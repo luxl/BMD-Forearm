@@ -26,7 +26,7 @@ namespace BMD.Forearm.Recon
             {
                 logger.LogError($"ScanDataOb error : {e.Message}");
                 //错误就忽略不做重建
-                return Observable.Empty<(Guid ScanId, Guid ReconId, DetectorReturn Result)>();
+                return Observable.FromAsync(c => eventNotificator.Notify(new ReconFailed())).SelectMany(Observable.Empty<(Guid ScanId, Guid ReconId, DetectorReturn Result)>());
             })), notificator, eventNotificator);
         }
 
