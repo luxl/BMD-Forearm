@@ -271,9 +271,7 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
   type,
 }) => {
   const reportResult = useAtomValue(ReportResultAtom)
-  const [data, setData] = useState<(BMDAnalysisDataType & { ISCD: number })[]>(
-    [],
-  )
+  const [data, setData] = useState<BMDAnalysisDataType[]>([])
   // todo 未完成
   useEffect(() => {
     const rs = pipe(
@@ -282,7 +280,7 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
       O.flatMap((s) => s.flatMap((v) => reportResult[v]?.result)),
     )
     if (rs) {
-      let data: (BMDAnalysisDataType & { ISCD: number })[] = []
+      let data: BMDAnalysisDataType[] = []
       for (let r of rs) {
         if (!r) return
         let list = pipe((r as any).BoneDensity, D.keys) as AllPositionType[]
@@ -326,13 +324,13 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
                 BMC: (r as any).BoneDensity[s].BMC,
                 Tvalue: (r as any).BoneDensity[s].Tvalue,
                 Zvalue: (r as any).BoneDensity[s].Zvalue,
-                ISCD: match([(r as any).Kind, s])
-                  .with(["forearm-result", "UlnaUD"], () => 1.0)
-                  .with(["forearm-result", "Ulna33"], () => -0.9)
-                  .with(["forearm-result", "RadiusUD"], () => 1.0)
-                  .with(["forearm-result", "Radius33"], () => -0.9)
-                  .with(["forearm-result", "All"], () => 1.0)
-                  .otherwise(() => 0),
+                // ISCD: match([(r as any).Kind, s])
+                //   .with(["forearm-result", "UlnaUD"], () => 1.0)
+                //   .with(["forearm-result", "Ulna33"], () => -0.9)
+                //   .with(["forearm-result", "RadiusUD"], () => 1.0)
+                //   .with(["forearm-result", "Radius33"], () => -0.9)
+                //   .with(["forearm-result", "All"], () => 1.0)
+                //   .otherwise(() => 0),
               })
             },
           )
@@ -352,7 +350,7 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
           <div className={style.td}>骨密度值（g/cm²）</div>
           <div className={style.td}>年轻成人T-值评分</div>
           <div className={style.td}>与正常同龄人的Z-值评分</div>
-          <div className={style.td}>ISCD诊断标准</div>
+          {/* <div className={style.td}>ISCD诊断标准</div> */}
         </div>
         <div className={csn(style.body)}>
           {data.map((v, i) => {
@@ -372,7 +370,7 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
                     ? Math.floor(v.Zvalue * 100) / 100
                     : "-"}
                 </div>
-                {v.ISCD !== 0 ? (
+                {/* {v.ISCD !== 0 ? (
                   <div className={style.td}>
                     {v.ISCD !== 0 ? Math.floor(v.ISCD * 10) / 10 : "-"}
                   </div>
@@ -381,7 +379,7 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
                     <div>若z值&gt;-2.0;则骨密度在同龄人范围</div>
                     <div>若z值&lt;=-2.0;则骨密度低于同龄人</div>
                   </div>
-                )}
+                )} */}
               </div>
             )
           })}
@@ -405,6 +403,10 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
             当T值&gt;-2.5，而≤-1时，代表骨量减少，建议患者多食用富含钙的食物；
           </div>
           <div>当T值≤-2.5时，考虑骨质疏松；</div>
+          <div>当T值≤-2.5时，并伴有脆性骨折，为严重骨质疏松</div>
+          <div>
+            当Z值&gt;-2.0时，骨密度值在同龄人范围；当Z值≤-2.0时；则骨密度值低于同龄人
+          </div>
         </div>
       </div>
     </>
@@ -671,7 +673,7 @@ const DiagnosticResults: FC<{}> = () => {
     <div className={csn(style.imgs, "flex a-center")}>
       <div className={csn(style.item, style.normal)}>
         <img className={style.img} src={NormalImg} />
-        <div className={style.desc}>骨质正常</div>
+        <div className={csn(style.desc, style.normal)}>骨质正常</div>
       </div>
       <div className={csn(style.item)}>
         <img className={style.img} src={OsteopeniaImg} />
