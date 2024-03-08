@@ -211,7 +211,11 @@ export const Acquisition: FC<{}> = ({}) => {
                 display: acquisitionStatus === "monitor" ? "none" : "block",
               }}
             >
-              <Image reconState={reconState} measureState={measureState} />
+              <Image
+                gatherState={gatherState}
+                reconState={reconState}
+                measureState={measureState}
+              />
             </div>
           </div>
           <div
@@ -425,41 +429,41 @@ const MeasurementBtns = ({
   const [status, setStatus] = useState<
     "default" | "check" | "notCheck" | "loading"
   >("default")
-  const [QaLastResult, setQaLastResult] = useAtom(QaLastResultAtom)
+  const [isEnd, setEndState] = useState(false)
 
   useEffect(() => {
     if (
+      !isEnd &&
       controlStatus === "measure" &&
       acquisitionStatus === "finished" &&
       Math.abs(deviationPerCent) > 1
     ) {
       setOpen(true)
+      setEndState(true)
     }
-  }, [controlStatus, deviationPerCent])
+  }, [controlStatus, deviationPerCent, isEnd])
 
-  const refresh = () => {
-    const getResult = async () => {
-      return await forearmQaApiClient.getLastResultQA()
-    }
-    getResult()
-      .then(setQaLastResult)
-      .catch((err) => {
-        console.log(err)
-      })
-  }
+  // const refresh = () => {
+  //   const getResult = async () => {
+  //     return await forearmQaApiClient.getLastResultQA()
+  //   }
+  //   getResult()
+  //     .then(setQaLastResult)
+  //     .catch((err) => {
+  //       console.log(err)
+  //     })
+  // }
   useEffect(() => {
     match(status)
       .with("check", () => {
         // todo 选择是否校正，是-自动矫正后关闭
         setTimeout(() => {
           setOpen(false)
-          refresh()
         }, 3000)
       })
       .with("notCheck", () => {
         setTimeout(() => {
           setOpen(false)
-          refresh()
         }, 3000)
       })
       .otherwise(() => {})
