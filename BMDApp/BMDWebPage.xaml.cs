@@ -33,8 +33,8 @@ namespace BMDApp
             BmdWeb.HorizontalAlignment = HorizontalAlignment.Stretch;
             BmdWeb.VerticalAlignment = VerticalAlignment.Stretch;
 
-            BmdWeb.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
-            BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
+            //BmdWeb.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
+            //BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
             
             BmdWeb.CoreProcessFailed += (webView, arg) =>
             {

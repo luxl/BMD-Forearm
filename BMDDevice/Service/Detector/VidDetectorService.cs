@@ -72,7 +72,6 @@ namespace BMDDevice.Service.Detector
             if (convResult != 0)
             {
                 Console.WriteLine($"VideoCallback Error : {convResult}");
-                // TODO
             }
 
             byte[] pData = new byte[width * height * 2];

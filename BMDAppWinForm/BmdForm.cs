@@ -1,0 +1,233 @@
+﻿using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+using System.Configuration;
+using System.Diagnostics;
+
+namespace BMDAppWinForm
+{
+    public partial class BmdForm : Form
+    {
+        private CancellationTokenSource loadingCTS;
+        private readonly Process bmdProcess;
+        private readonly Uri bmdUri;
+        private readonly string mode;
+
+        public BmdForm()
+        {
+            this.Hide();
+            var uri = ConfigurationManager.AppSettings.Get("BmdUri") ?? throw new Exception("BmdUri empty");
+            var bmdUriBuilder = new UriBuilder(uri);
+            bmdUri = bmdUriBuilder.Uri;
+
+            loadingCTS = new CancellationTokenSource();
+            var splash = new SplashScreen(loadingCTS.Token);
+            Task trd = new(() => Application.Run(splash), loadingCTS.Token);
+            trd.Start();
+
+            mode = ConfigurationManager.AppSettings.Get("Mode") ?? "Debug";
+
+            if (mode == "Release")
+            {
+                var bmdProcessPath = ConfigurationManager.AppSettings.Get("BmdExePath") ?? throw new Exception("BmdExePath empty");
+                var bmdForearmDetectorDevicePath = ConfigurationManager.AppSettings.Get("BmdDetectorExePath") ?? throw new Exception("BmdDetectorExePath empty");
+                var bmdForearmComPort = ConfigurationManager.AppSettings.Get("COM") ?? throw new Exception("COM empty");
+
+                InitDetectorProcess(bmdForearmDetectorDevicePath, bmdForearmComPort);
+                bmdProcess = InitBmdProcess(bmdProcessPath, bmdUri);
+
+                Task.Run(async () => await EnsureBMDStart(loadingCTS.Token), loadingCTS.Token);
+            }
+
+            InitBmd();
+            InitializeComponent();
+           
+            loadingCTS.Cancel();
+
+            FormBorderStyle = FormBorderStyle.None;
+            TopMost = true;
+            WindowState = FormWindowState.Maximized;
+/*            this.Activate();
+            this.BringToFront();
+            this.Focus();
+            this.Show();*/
+            
+            ConfigureBmdWeb(bmdUriBuilder.Uri);
+        }
+
+        private async void InitBmd()
+        {
+            var handler = new HttpClientHandler
+            {
+                ClientCertificateOptions = ClientCertificateOption.Manual,
+                ServerCertificateCustomValidationCallback =
+                (httpRequestMessage, cert, cetChain, policyErrors) =>
+                {
+                    return true;
+                }
+            };
+
+            using var client = new HttpClient(handler);
+            client.Timeout = TimeSpan.FromMinutes(5);
+
+            var checkUri = new Uri(bmdUri, "/api/user/check");
+
+            var httpContent = new StringContent("");
+
+            for (int i = 0; i < 10; ++i)
+            {
+                try
+                {
+                    await client.PostAsync(checkUri, httpContent);
+                    break;
+                }
+                catch
+                {
+                    Thread.Sleep(TimeSpan.FromSeconds(3));
+                }
+            }
+            try
+            {
+                await client.PostAsync(checkUri, httpContent);
+            }
+            catch
+            {
+                var errTitle = "错误";
+                var errMsg = "服务异常，请联系工程师。";
+                MessageBox.Show(errMsg, errTitle, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, MessageBoxOptions.DefaultDesktopOnly);
+                throw;
+            }
+        }
+
+        private Task EnsureBMDStart(CancellationToken cancellation)
+        {
+            return new Task(() =>
+            {
+                while (!cancellation.IsCancellationRequested)
+                {
+                    BMDProcessAliveHeartBeat();
+                    Thread.Sleep(TimeSpan.FromSeconds(5));
+                }
+            });
+        }
+
+        private void BMDProcessAliveHeartBeat()
+        {
+            if (bmdProcess.HasExited)
+            {
+                var errTitle = "错误";
+                var errMsg = "程序异常退出，请联系工程师。";
+                MessageBox.Show(errMsg, errTitle, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, MessageBoxOptions.DefaultDesktopOnly);
+                Application.Exit();
+            }
+        }
+
+        private Process InitDetectorProcess(string bmdDetectorPath, string comPort)
+        {
+            var process = new Process
+            {
+                StartInfo =
+                {
+                    FileName = bmdDetectorPath,
+                    Arguments = $"--urls http://localhost:5000 --BmdTubePort:Name \"{comPort}\"",
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardError = false,
+                    RedirectStandardOutput = false,
+                    WorkingDirectory = System.IO.Path.GetDirectoryName(bmdDetectorPath)
+                }
+            };
+            process.Start();
+
+            ChildProcessTracker.AddProcess(process);
+            return process;
+        }
+
+        private Process InitBmdProcess(string bmdPath, Uri uri)
+        {
+            var process = new Process
+            {
+                StartInfo =
+                {
+                    FileName = bmdPath,
+                    Arguments = $"--urls {uri}",
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardError = false,
+                    RedirectStandardOutput = false,
+                    WorkingDirectory = System.IO.Path.GetDirectoryName(bmdPath)
+                }
+            };
+            process.Start();
+
+            ChildProcessTracker.AddProcess(process);
+            return process;
+        }
+
+        private async void ConfigureBmdWeb(Uri uri)
+        {
+            await BmdWeb.EnsureCoreWebView2Async();
+            BmdWeb.Size = this.ClientSize - new Size(BmdWeb.Location);
+
+            BmdWeb.CoreWebView2.Navigate(uri.AbsoluteUri);
+            //BmdWeb.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
+            //BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
+
+            BmdWeb.WebMessageReceived += ReceiveMessage;
+        }
+
+        void ReceiveMessage(object sender, CoreWebView2WebMessageReceivedEventArgs args)
+        {
+            var msg = args.TryGetWebMessageAsString();
+
+            var action = msg switch
+            {
+                "shutdown" => (WebView2 _) => this.Close(),
+                "directory.picker" => PickDirectoryAsync,
+                _ => SendErrorMsg("unknown subject")
+            };
+
+            action(BmdWeb);
+        }
+
+        private static Action<WebView2> SendErrorMsg(string msg) =>
+            (WebView2 sender) => sender.SendErrorResult(msg);
+
+        private static void PickDirectoryAsync(WebView2 sender)
+        {
+            try
+            {
+                using var fbd = new FolderBrowserDialog();
+                var result = fbd.ShowDialog();
+                if (result == DialogResult.OK && !string.IsNullOrWhiteSpace(fbd.SelectedPath))
+                {
+                    sender.PostJsonMessage(new ResultPickerMessage
+                    {
+                        Tag = ResultTag.Ok,
+                        Result = fbd.SelectedPath
+                    });
+                }
+                else
+                {
+                    sender.PostJsonMessage(new ResultPickerMessage
+                    {
+                        Tag = ResultTag.Error,
+                        Result = "folder path is empty"
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                sender.PostJsonMessage(new ResultPickerMessage
+                {
+                    Tag = ResultTag.Error,
+                    Result = ex.Message
+                });
+            }
+        }
+
+        private void BmdWeb_Click(object sender, EventArgs e)
+        {
+
+        }
+    }
+}

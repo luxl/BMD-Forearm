@@ -72,6 +72,7 @@ public static class Extension
         };
         return Results.Ok(new VidDetectorInit
         {
+            ScanId = Guid.NewGuid(),
             FrameRate = 10,
             TubePayload = ex
         });
