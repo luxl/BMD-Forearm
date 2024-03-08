@@ -86,6 +86,9 @@ public record ParamsCalcConfig
     public AysImage ImageBMD { get; init; }
     public AysImage ImageTSU { get; init; }
 
+    public required AysImage ImageLow { get; init; }
+    public required AysImage ImageHigh { get; init; }
+
     public IImageRoi? Roi;
 
     public AysMask? MaskPath { get; init; }
@@ -178,12 +181,15 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
         var workDir = _createAysWorkDir(aysId);
         var bmdInputPath = await WriteImageData(image.BmdImage); // 骨密度图
         var compositionInputPath = await WriteImageData(image.CompositionImage); // 身体成分图
+        var bmdLowInputPath = await WriteImageData(image.Low); // 
+        var bmdHighInputPath = await WriteImageData(image.High); // 
+
         var maskInputPath = (mask is not null) switch { true => await WriteImageMaskData(mask, workDir), false => null };
         var configPath = _generateNewConfigPath(workDir, "param-config.json");
         var paramResultPath = _generateNewResultPath(workDir, "param-result.json");
 
         var config = await _getParamCalcConfig(image, patientId, studyId, scanId, aysId, preRoi, bmdInputPath,
-            compositionInputPath, maskInputPath, paramResultPath);
+            compositionInputPath, bmdLowInputPath, bmdHighInputPath, maskInputPath, paramResultPath);
         var execResult = await _doParamCalc(config, configPath);
         if (!execResult.IsSucceed())
         {
@@ -409,7 +415,8 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
     }
 
     private async Task<ParamsCalcConfig> _getParamCalcConfig(BmdAndCompositionImage images, Guid patientId, Guid studyId, Guid scanId, Guid analysisId, IImageRoi? preRoi,
-        string imageInputPath, string compositionInputPath, string? maskInputPath, string paramResultPath)
+        string imageInputPath, string compositionInputPath, string bmdLowPath, string bmdHighPath,
+        string? maskInputPath, string paramResultPath)
     {
         var (patient, scanInfo) = await _getPatientScanInfo(patientId, studyId, scanId);
         return new ParamsCalcConfig
@@ -419,6 +426,8 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
             Scan = scanInfo,
             ImageBMD = _getAysImage(images.BmdImage, imageInputPath),
             ImageTSU = _getAysImage(images.CompositionImage, compositionInputPath),
+            ImageLow = _getAysImage(images.Low,bmdLowPath),
+            ImageHigh = _getAysImage(images.High,bmdHighPath),
             Roi = preRoi,
             MaskPath = (maskInputPath is null) switch { true => null, false => new AysMask(Guid.Empty.ToString(), maskInputPath) },
             Result = new ParamResult

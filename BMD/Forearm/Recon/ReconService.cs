@@ -30,7 +30,7 @@ namespace BMD.Forearm.Recon
         private void SubscribeReconOb(IObservable<(Guid ScanId, Guid ReconId, DetectorReturn Result)> rawDataOb, IPushImage notificator, EventNotificator eventNotificator)
         => rawDataOb
             .Do(v => logger.LogInformation("do rawDataOb"))
-            .SelectMany(r =>
+            .Select(r =>
                 ReconObservable(r.ScanId, r.ReconId, r.Result)
                 .SelectMany(r => Observable.FromAsync(notificator.PushImage(r).WaitAsync))
                 .SelectMany(_ => Observable.FromAsync(c => eventNotificator.Notify(new ReconDone())))
@@ -39,6 +39,7 @@ namespace BMD.Forearm.Recon
                         .Do(_ => logger.LogError($"SubscribeReconOb Error : {e.Message}"))
                 )
             )
+            .Switch()
             .Subscribe(Observer.Create<Unit>(v => logger.LogInformation("next"), e => logger.LogError($"error: {e}"), () => logger.LogError("complete")));
 
         private static async Task UploadBmdImage(ReconImage image, LocalStorage.LocalStorage storage)
