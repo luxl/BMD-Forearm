@@ -15,6 +15,7 @@ import RoiNotAllowedIcon from "@assets/icons/analysis/roi-not-allowed.svg"
 import RoiRelodingIcon from "@assets/icons/analysis/roi-reloding.svg"
 import SaveIcon from "@assets/icons/analysis/save.svg"
 import {
+  AnalysisResultAtom,
   BrushSizeAtom,
   CurrentAnalysisScanIdAtom,
   CurrentAnalysisScanTypeAtom,
@@ -31,7 +32,6 @@ import {
   IgnoredSpinesAtom,
   IsDrawRoiAtom,
   MaskAtom,
-  AnalysisResultAtom,
   RoiAtom,
   SetCurrentMaskStateAtom,
   showBoneEdgeAtom,
@@ -42,6 +42,7 @@ import {
   IsAdminAtom,
 } from "@atoms/maintenance/maintenance-atom"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
+import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
 import ExcludeRoi from "@features/analysis/excludeRoi.tsx"
 import {
   isMouseOnBrush,
@@ -52,13 +53,11 @@ import { ScanStepItem } from "@features/inspect/scan-queue"
 import { A, AO, D, O, pipe, S } from "@mobily/ts-belt"
 import { HistoryTravel, StateHistory } from "@pages/analysis/analysis"
 import { ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
-import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
 import style from "@styles/features/analysis/roi-tools.module.scss"
 import {
   Button,
   InputNumber,
   message,
-  Modal,
   Popconfirm,
   Radio,
   Slider,
@@ -71,7 +70,6 @@ import { concat, concatAll, from } from "rxjs"
 import { match, P } from "ts-pattern"
 import * as uuid from "uuid"
 import { useLocation } from "wouter"
-import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
 
 export const RoiTools: FC<{
   studyId: string
@@ -129,7 +127,8 @@ export const RoiTools: FC<{
   const activationStatus = useAtomValue(ActivationStatusAtom)
   const isAdmin = useAtomValue(IsAdminAtom)
   const [isDrawRoi, setDrawRoi] = useAtom(IsDrawRoiAtom)
-
+  const [openReport, setOpenReport] = useState(false)
+  const [condition, setCondition] = useState(true)
   const [viewType, setViewType] = useState<"ImageSetting" | "AdvancedSetting">(
     "ImageSetting",
   )
@@ -458,33 +457,6 @@ export const RoiTools: FC<{
     return p
   }
 
-  // const finishedDisabled = useMemo(() => {
-  //   return match([
-  //     currentAysState?.Kind,
-  //     currentMask?.EditState,
-  //     currentRoi?.EditState,
-  //   ])
-  //     .with(
-  //       [
-  //         P.union("full-ays-ok", "roi-ays-ok", "params-ays-ok"),
-  //         "changed",
-  //         P.any,
-  //       ],
-  //       [
-  //         P.union("full-ays-ok", "roi-ays-ok", "params-ays-ok"),
-  //         P.any,
-  //         "changed",
-  //       ],
-  //       [
-  //         P.union("full-ays-fail", "roi-ays-fail", "params-ays-fail"),
-  //         P.any,
-  //         P.any,
-  //       ],
-  //       () => false,
-  //     )
-  //     .otherwise(() => true)
-  // }, [currentAysState, currentMask?.EditState, currentRoi?.EditState])
-
   const finishedDisabled = useMemo(() => {
     return mouseEmpowerment === "default" || !mouseEmpowerment
   }, [mouseEmpowerment])
@@ -560,19 +532,49 @@ export const RoiTools: FC<{
   ])
 
   const cancelTitle = useMemo(() => {
-    return match(allMask[currentScanId]?.EditState)
-      .with("changed", () => "未点击完成，是否结束分析？")
-      .with("updated", () => "未点击保存，是否结束分析？")
-      .otherwise(() => "是否结束分析？")
-  }, [allMask[currentScanId]?.EditState, currentScanId])
+    return match([
+      allMask[currentScanId]?.EditState,
+      allRoi[currentScanId]?.EditState,
+      currentAysState?.Kind,
+    ])
+      .with(
+        ["changed", P._, P._],
+        [P._, "changed", P._],
+        () => "未点击完成，是否结束分析？",
+      )
+      .with(
+        [P._, P._, "full-ays-busy"],
+        [P._, P._, "params-ays-busy"],
+        () => "正在分析中，是否结束分析？",
+      )
+      .otherwise(() => "是否保存结果？")
+  }, [
+    allMask[currentScanId]?.EditState,
+    allRoi[currentScanId]?.EditState,
+    currentScanId,
+    currentAysState?.Kind,
+  ])
 
   const onCancel = () => {
-    // setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
-    setLocation("/patient-list")
+    match([allMask[currentScanId]?.EditState, currentAysState?.Kind])
+      .with(
+        ["changed", P._],
+        [P._, "full-ays-busy"],
+        [P._, "params-ays-busy"],
+        () => {
+          setLocation("/patient-list")
+        },
+      )
+      .otherwise(() => {
+        saveAnalysis().then(() => {
+          setLocation("/patient-list")
+        })
+      })
   }
 
   useEffect(() => {
     if (!isToReport) return
+    if (!condition) return setLocation("/report/" + studyId)
     match([
       currentAysState?.Kind,
       currentMask?.EditState,
@@ -587,22 +589,39 @@ export const RoiTools: FC<{
           setLocation("/report/" + studyId)
         },
       )
-      .with([P._, "changed", P._], [P._, P._, "changed"], () => {
-        submit()
-      })
-      .with([P._, "updated", P._], [P._, P._, "updated"], () => {
-        saveAnalysis()
-      })
+      // 未点击完成提示是否去打印报告，是否，是-打印上一次
+      // .with([P._, "changed", P._], [P._, P._, "changed"], () => {
+      //   submit()
+      // })
+      // .with([P._, "updated", P._], [P._, P._, "updated"], () => {
+      //   saveAnalysis()
+      // })
       .with([P._, "saved", P._], [P._, P._, "saved"], () => {
         setIsToReport(false)
         setTimeout(() => setLocation("/report/" + studyId), 1500)
       })
       .otherwise(() => {
-        setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
-        setIsToReport(false)
-        setLocation("/report/" + studyId)
+        saveAnalysis()
+          .then(() => {
+            setSelectedPatientIds((prev) =>
+              pipe(prev, D.set("isAnalysed", true)),
+            )
+            setIsToReport(false)
+            setLocation("/report/" + studyId)
+          })
+          .catch((err) => console.log(err))
       })
   }, [currentAysState?.Kind, currentMask, currentRoi, isToReport])
+
+  useEffect(() => {
+    match([currentMask?.EditState, currentRoi?.EditState])
+      .with([P._, "changed"], ["changed", P._], () => {
+        setCondition(false)
+      })
+      .otherwise(() => {
+        setCondition(true)
+      })
+  }, [currentMask, currentRoi, isToReport])
 
   const saveDisabled = useMemo(() => {
     return match([
@@ -786,14 +805,41 @@ export const RoiTools: FC<{
           <SaveIcon />
           保存结果
         </Button>
-        <Button
-          type="primary"
-          className={csn(style.btn, style.primary)}
-          onClick={() => setIsToReport(true)}
+        <Popconfirm
+          title={"未点击完成，是否去打印报告？"}
+          open={openReport}
+          onConfirm={() => {
+            setIsToReport(true)
+            setOpenReport(false)
+          }}
+          onCancel={() => {
+            setOpenReport(false)
+          }}
+          onOpenChange={(newOpen) => {
+            if (!newOpen) {
+              setOpenReport(newOpen)
+              return
+            }
+            if (condition) {
+              setIsToReport(true)
+            } else {
+              setOpenReport(newOpen)
+            }
+          }}
+          okText="确认"
+          cancelText="取消"
         >
-          <ReportIcon />
-          打印报告
-        </Button>
+          <Button
+            type="primary"
+            className={csn(style.btn, style.primary)}
+            disabled={match(currentAysState?.Kind)
+              .with("full-ays-busy", "params-ays-busy", () => true)
+              .otherwise(() => false)}
+          >
+            <ReportIcon />
+            打印报告
+          </Button>
+        </Popconfirm>
         <Popconfirm
           title={cancelTitle}
           onConfirm={onCancel}
