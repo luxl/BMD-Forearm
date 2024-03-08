@@ -37,7 +37,7 @@ export const BMI: FC<{ arm: number }> = ({ arm }) => {
               : { display: "none" }
           }
         >
-          <ArmIcon />
+          <ArmIcons height={24} width={11} />
         </div>
         <div className={style.list}>
           {[13, 18.5, 25, 30, 35].map((v, i) => {
@@ -70,5 +70,23 @@ export const BMI: FC<{ arm: number }> = ({ arm }) => {
         </div>
       </div>
     </div>
+  )
+}
+
+const ArmIcons = ({ height = 24, width = 11 }) => {
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox="0 0 11 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M4.52297 3.09094L1.56066 6.05324L0.500003 4.99258L4.74264 0.749944C5.03554 0.45705 5.51041 0.45705 5.8033 0.749944L10.0459 4.99258L8.98528 6.05324L6.02297 3.09093L6.02299 14.0082L6.02298 20.6828L8.98528 17.7205L10.0459 18.7812L5.8033 23.0238C5.51041 23.3167 5.03554 23.3167 4.74264 23.0238L0.5 18.7812L1.56066 17.7205L4.52297 20.6828L4.523 14.0082L4.52297 3.09094Z"
+        fill="black"
+        fill-opacity="0.9"
+      />
+    </svg>
   )
 }
