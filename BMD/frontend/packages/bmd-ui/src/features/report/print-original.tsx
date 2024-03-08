@@ -994,8 +994,8 @@ const FullSarcopenia: FC<{
       </div>
       <div className={style.group}>
         <div className={style.fullTheme}>体重指数（BMI）</div>
-        <div className={csn(style.bmi, "flex a-center j-between")}>
-          <div className={style.left}>
+        <div className={csn(style.bmi, "flex a-center a-center")}>
+          <div className={style.bmiLeft}>
             <div className={csn(style.item, "flex a-center")}>
               <div className={style.title}>体重指数（BMI）:</div>22.8 kg/m²
             </div>
@@ -1006,17 +1006,44 @@ const FullSarcopenia: FC<{
               <div className={style.title}>脂肪百分比:</div>32.4%
             </div>
           </div>
-          <div className={style.right}>
+          <div className={style.bmiRight}>
             <div className={style.desc}>
               体重指数(BMI)是根据身高和体重对身体脂肪进行的估算值。
               虽然该值通常是精确的，但对于运动员或其他大块头、肌肉发达的人而言，
               BMI 可能读数会过高。
               同样，对于身体虚弱缺少肌肉的老年人而言，此读数严重偏低。
             </div>
-            <BMI arm={22.5} />
-            <div className={style.desc}>体重(kg)比身高 = 154.0 cm</div>
+            <BMI arm={22.5} type={"fine"} />
+            <div className={style.weight}>体重(kg)比身高 = 154.0 cm</div>
           </div>
         </div>
+      </div>
+      <div className={style.group}>
+        <div className={style.fullTheme}>相对肌肉指数（RSMI）</div>
+        <div className={csn(style.rsmi, "flex a-center")}>
+          <div className={csn(style.rsmiLeft, "flex a-center")}>
+            <div className={style.title}>数值:</div>-59.19 kg/m²
+          </div>
+          <div className={style.rsmiRight}>
+            <div className={style.item}>
+              基于 Baumgartner 等式的 RSMI（相对骨骼肌肉指数）。
+            </div>
+            <div className={style.item}>
+              RSMI =（手臂无脂肪肉质重 [kg] + 腿部无脂肪肉质重 [kg]）/（身高
+              [m]）2
+            </div>
+            <div className={csn(style.item, style.segmentation)}>
+              当RSMI低于青年对照组2个标准差以上或
+            </div>
+            <div className={style.item}>
+              男性 RSMI&lt;7.26 kg/m2、女性RSMI&lt;5.45 kg/m2时，
+            </div>
+            <div className={style.item}> 即可判定为肌肉衰减症。</div>
+          </div>
+        </div>
+      </div>
+      <div className={style.group}>
+        <div className={style.fullTheme}>2016年亚洲肌少症共识（年龄≥65岁）</div>
       </div>
     </div>
   )

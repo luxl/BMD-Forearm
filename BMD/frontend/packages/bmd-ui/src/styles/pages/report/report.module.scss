@@ -900,6 +900,76 @@
       }
     }
     .bmi {
+      .bmiLeft {
+        width: 22rem;
+        .item {
+          margin-bottom: 0.4rem;
+          .title {
+            width: 12rem;
+            font-weight: 600;
+            margin-right: 0.4rem;
+          }
+        }
+      }
+      .bmiRight {
+        flex: 1;
+        .weight {
+          text-align: center;
+        }
+      }
+    }
+    .rsmi {
+      .rsmiLeft {
+        width: 20rem;
+        .title {
+          font-weight: 600;
+        }
+      }
+      .rsmiRight {
+        .item {
+          text-align: center;
+        }
+        .segmentation {
+          margin-top: 1.6rem;
+        }
+      }
+    }
+  }
+  :global {
+    .bmi {
+      margin-top: 1.6rem;
+      margin-bottom: 0.8rem;
+      .colors {
+        .item {
+          height: 5rem;
+          &:after {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 5rem;
+          }
+          &:nth-child(1) {
+            &::after {
+              content: "体重过轻";
+            }
+          }
+          &:nth-child(2) {
+            &::after {
+              content: "正常";
+            }
+          }
+          &:nth-child(3) {
+            &::after {
+              content: "超重";
+            }
+          }
+          &:nth-child(4) {
+            &::after {
+              content: "肥胖";
+            }
+          }
+        }
+      }
     }
   }
 }
