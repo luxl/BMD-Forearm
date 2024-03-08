@@ -680,9 +680,9 @@ const DiagnosticResults: FC<{}> = () => {
     O.flatMap((s) => s.flatMap((v) => v.scans?.flatMap((vv) => vv.id))),
     F.toMutable,
   )
-  console.log(currentStudyInfo)
-  console.log(reportResult)
-  console.log(scanIds)
+  // console.log(currentStudyInfo)
+  // console.log(reportResult)
+  // console.log(scanIds)
   return (
     <div className={csn(style.imgs, "flex a-center")}>
       <div className={csn(style.item, style.normal)}>
