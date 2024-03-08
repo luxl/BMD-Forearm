@@ -230,14 +230,16 @@ export const Image: FC<{
       })
       .catch((e) => console.error(e))
   }, [])
+
   useEffect(() => {
     let count = 0
+    console.log(acquisitionStatus, gatherState, reconState, measureState)
     match([acquisitionStatus, reconState, measureState, gatherState])
       .with(["gather", P._, P._, P._], (x) => {
         time.current = setInterval(() => {
-          if (count < 99) {
-            setPercent((prev) => prev + 1)
+          if (percent < 99) {
             count++
+            setPercent((prev) => prev + 1)
           } else {
             time.current && clearInterval(time.current)
           }
@@ -246,10 +248,24 @@ export const Image: FC<{
       .with(["finished", "success", "success", "success"], () => {
         setPercent(100)
         time.current && clearInterval(time.current)
-        time.current = null
       })
-      .otherwise(() => {})
-  }, [acquisitionStatus, reconState, measureState, gatherState])
+      .with(
+        [P._, "failed", P._, P._],
+        [P._, P._, "failed", P._],
+        [P._, P._, P._, "failed"],
+        () => {
+          setPercent(0)
+          time.current && clearInterval(time.current)
+        },
+      )
+      .otherwise(() => {
+        setPercent(0)
+        time.current && clearInterval(time.current)
+      })
+    return () => {
+      time.current && clearInterval(time.current)
+    }
+  }, [acquisitionStatus, reconState, measureState, gatherState, percent])
 
   useEffect(() => {
     return () => {

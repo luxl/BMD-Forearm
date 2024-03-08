@@ -33,6 +33,7 @@ import { distinctUntilChanged } from "rxjs"
 import { P, match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
+import { InspectReconStatusAtom } from "@atoms/forearm-inspect/inspect-atom.ts"
 
 const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
@@ -163,6 +164,7 @@ const ScanFinishedGroup: FC = () => {
   const allScanStatus = useAtomValue(ScanStatusAtom)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
   const tableState = useAtomValue(BedArmMovingStatusAtom)
+  const [reconStatus, setReconStatus] = useAtom(InspectReconStatusAtom)
 
   const isDisabled = match([currentScanStatus, tableState])
     .with(["scanning", P.any], () => true)
@@ -202,6 +204,7 @@ const ScanFinishedGroup: FC = () => {
         size="large"
         icon={<ControlPositionIcon />}
         onClick={async () => {
+          setReconStatus("default")
           await scanFlowApiClient
             .scanFlowStop(undefined, { params: { scanId: currentScanId } })
             .then(() => setScanStatus("relocating"))
@@ -216,14 +219,9 @@ const ScanFinishedGroup: FC = () => {
   )
 }
 const ScanScanningGroup: FC = () => {
-  const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
   const selectedScanId = useAtomValue(SelectedScanIdAtom)
   const [currentScanStatus, setScanStatus] = useAtom(CurrentScanStatusAtom)
-  const setSelectedScanId = useSetAtom(SelectedScanIdAtom)
-  const allScanStatus = useAtomValue(ScanStatusAtom)
-  const protocolDetails = useAtomValue(ProtocolDetailsAtom)
-  const tableState = useAtomValue(BedArmMovingStatusAtom)
-
+  const [reconStatus, setReconStatus] = useAtom(InspectReconStatusAtom)
   return (
     <>
       <Button
@@ -231,6 +229,11 @@ const ScanScanningGroup: FC = () => {
         type="primary"
         size="large"
         icon={<PlayCircleOutlined />}
+        disabled={
+          currentScanStatus === "succeed" && reconStatus === "default"
+            ? true
+            : false
+        }
         onClick={async () => {
           await scanFlowApiClient
             .scanFlowStop(undefined, {
@@ -254,6 +257,7 @@ export const ControlBtns: FC<{}> = () => {
   const [connectedMonitor, setConnectedMonitor] = useAtom(
     IsConnectedMonitorAtom,
   )
+  const [reconStatus, setReconStatus] = useAtom(InspectReconStatusAtom)
 
   // use backend scan state as our ui state, to make sure they are the same
   const serverStateEvent$ = useServerEventsR(
@@ -296,12 +300,19 @@ export const ControlBtns: FC<{}> = () => {
 
   return (
     <div className={style.controlBtns}>
-      {match(currentScanStatus)
-        .with("monitor", "locating", "relocating", () => (
+      {match([currentScanStatus, reconStatus])
+        .with(["monitor", P._], ["locating", P._], ["relocating", P._], () => (
           <PreScanGroup type={"primary"} />
         ))
-        .with("scanning", () => <ScanScanningGroup />)
-        .with("succeed", "failed", () => <ScanFinishedGroup />)
+        .with(["scanning", "default"], ["succeed", "default"], () => (
+          <ScanScanningGroup />
+        ))
+        .with(
+          ["succeed", "success"],
+          ["succeed", "failed"],
+          ["failed", P._],
+          () => <ScanFinishedGroup />,
+        )
         .otherwise(() => "")}
       <div className={csn(style.btn, style.camera, "flex a-center")}>
         <div className={style.title}>质控摆位</div>

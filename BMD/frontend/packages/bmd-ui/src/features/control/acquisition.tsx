@@ -120,7 +120,7 @@ export const Acquisition: FC<{}> = ({}) => {
   }, [reconState$, setReconState])
 
   useEffect(() => {
-    console.log(acquisitionStatus, gatherState, reconState, measureState)
+    // console.log(acquisitionStatus, gatherState, reconState, measureState)
     match([acquisitionStatus, gatherState, reconState, measureState])
       .with(["gather", "success", "success", "success"], () => {
         setAcquisitionStatus("finished")

@@ -1716,7 +1716,7 @@ export const TileComponent = ({
     [mouseOnHotzone, mouseEmpowerment, brushSize],
   )
 
-  console.log("aaaa", Rotate)
+  // console.log("aaaa", Rotate)
   // useEffect(() => {
   //   console.log(move)
   // }, [move])

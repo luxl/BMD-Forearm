@@ -21,12 +21,13 @@ import { useDebounceEffect } from "ahooks"
 import { Empty, Progress, message } from "antd"
 import csn from "classnames"
 import { vec2 } from "gl-matrix"
-import { useAtomValue, useSetAtom } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import { useRealtimeImage } from "src/signalr/realtime-image-hook"
 import { P, match } from "ts-pattern"
 import { useServerEventsR } from "src/signalr/server-events-hook"
 import { z } from "zod"
+import { InspectReconStatusAtom } from "@atoms/forearm-inspect/inspect-atom"
 
 type ScanQueueItem = {
   scanId: string
@@ -184,9 +185,7 @@ const CurrentImage: FC<{
   const [percent, setPercent] = useState(0)
   const time = useRef<NodeJS.Timeout | null>(null)
   const currentScanStatus = useAtomValue(CurrentScanStatusAtom)
-  const [reconStatus, setReconStatus] = useState<
-    "default" | "success" | "failed"
-  >("default")
+  const [reconStatus, setReconStatus] = useAtom(InspectReconStatusAtom)
   const reconState$ = useServerEventsR("recon.state", ReconStateSchema)
 
   useEffect(() => {
@@ -241,6 +240,12 @@ const CurrentImage: FC<{
         // time.current && clearInterval(time.current)
       })
   }, [scanStatus, currentScanId, reconStatus])
+
+  useEffect(() => {
+    return () => {
+      setReconStatus("default")
+    }
+  }, [])
 
   return (
     <div className={csn(style.main, style.currentImg)}>
