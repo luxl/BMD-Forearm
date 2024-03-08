@@ -31,7 +31,7 @@ export const HelpContactUs: FC<{}> = () => {
         <h4 className={style.title}>版本信息</h4>
         <div className={style.item}>设备名称：双能X射线骨密度仪</div>
         <div className={style.item}>设备型号：INNO E</div>
-        <div className={style.item}>软件版本：V1.0</div>
+        <div className={style.item}>软件发布版本：1，完整版本：1.0.0.0</div>
         <div className={style.item}>制造商：英纳瑞医疗科技（上海）有限公司</div>
       </div>
     </div>
