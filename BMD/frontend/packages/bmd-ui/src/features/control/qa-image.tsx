@@ -58,9 +58,10 @@ interface BottomRight {
 }
 
 export const Image: FC<{
+  gatherState: "default" | "failed" | "success"
   reconState: "default" | "failed" | "success"
   measureState: "default" | "failed" | "success"
-}> = ({ reconState, measureState }) => {
+}> = ({ reconState, measureState, gatherState }) => {
   const [percent, setPercent] = useState(0)
   const [acquisitionStatus, setAcquisitionStatus] = useAtom(
     AcquisitionStatusAtom,
@@ -231,8 +232,8 @@ export const Image: FC<{
   }, [])
   useEffect(() => {
     let count = 0
-    match([acquisitionStatus, reconState, measureState])
-      .with(["gather", P._, P._], (x) => {
+    match([acquisitionStatus, reconState, measureState, gatherState])
+      .with(["gather", P._, P._, P._], (x) => {
         time.current = setInterval(() => {
           if (count < 99) {
             setPercent((prev) => prev + 1)
@@ -242,17 +243,20 @@ export const Image: FC<{
           }
         }, 190)
       })
-      .with(["finished", "success", "success"], () => {
+      .with(["finished", "success", "success", "success"], () => {
         setPercent(100)
         time.current && clearInterval(time.current)
         time.current = null
       })
-      .otherwise(() => {
-        setPercent(0)
-        time.current && clearInterval(time.current)
-        time.current = null
-      })
-  }, [acquisitionStatus, reconState, measureState])
+      .otherwise(() => {})
+  }, [acquisitionStatus, reconState, measureState, gatherState])
+
+  useEffect(() => {
+    return () => {
+      setPercent(0)
+      time.current && clearInterval(time.current)
+    }
+  }, [])
 
   return (
     <div className={style.main}>
