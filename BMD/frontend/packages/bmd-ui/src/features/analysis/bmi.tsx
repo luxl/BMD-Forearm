@@ -25,12 +25,12 @@ export const BMI: FC<{ arm: number }> = ({ arm }) => {
     return num
   }, [arm])
   return (
-    <div className={style.bmi}>
+    <div className={csn(style.bmi, "bmi")}>
       <div className={style.title}>世界卫生组织BMI分类</div>
       <div className={style.desc}> BMI={arm}（kg/m²）</div>
       <div className={style.group}>
         <div
-          className={style.arm}
+          className={csn(style.arm, "arm")}
           style={
             left >= 0
               ? { left: "calc(" + left + "% - 5.5px)" }
@@ -48,11 +48,11 @@ export const BMI: FC<{ arm: number }> = ({ arm }) => {
             )
           })}
         </div>
-        <div className={csn(style.colors, "flex a-center")}>
+        <div className={csn(style.colors, "flex a-center colors")}>
           {["#B4EEB4", "#64CD65", "#FFEE8C", "#F36F6E"].map((v, i) => {
             return (
               <div
-                className={style.item}
+                className={csn(style.item, "item")}
                 key={i}
                 style={{ background: v }}
               ></div>

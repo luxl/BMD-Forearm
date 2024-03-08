@@ -46,6 +46,7 @@ import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
+import LogoImg from "@assets/imgs/black-logo.png"
 
 export const PrintOriginal: FC<{
   params: { remarks: string; signature: string }
@@ -933,11 +934,92 @@ const FullNormal: FC<{ params: { remarks: string; signature: string } }> = ({
     </>
   )
 }
+
+const FullHeader: FC<{}> = () => {
+  const fullReportTemplate = useAtomValue(FullReportTemplateAtom)
+  return (
+    <div className={csn(style.fullHeader, "flex a-center j-between")}>
+      <div className={style.headerLogo}>
+        <img src={LogoImg} />
+      </div>
+      <div className={style.headerTheme}>
+        <div className={style.title}>医院名称</div>
+        <div className={style.desc}>
+          {match(fullReportTemplate)
+            .with("Sarcopenia", () => "肌少症诊断报告")
+            .with("VisceralFat", () => "内脏报告脂肪")
+            .with("FullCheck", () => "全身扫描报告结果")
+            .with("FullScanResult", () => "全身扫描报告结果")
+            .otherwise(() => "双能X射线骨密度检测报告单")}
+        </div>
+      </div>
+      <div className={style.headerLogo}></div>
+    </div>
+  )
+}
+const FullBasicInfo: FC<{}> = () => {
+  return (
+    <div className={csn(style.fullBasicInfo)}>
+      <div className={style.fullTheme}>患者基本信息</div>
+      <div className={csn(style.list, "flex a-center")}>
+        {[1, 2, 3, 4, 5, 6].map((v, k) => {
+          return (
+            <div className={style.item} key={k}>
+              <div className={style.title}>姓名</div>
+              <div className={style.desc}>Steven</div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 // 肌少症报告
 const FullSarcopenia: FC<{
   params: { remarks: string; signature: string }
 }> = ({ params }) => {
-  return <></>
+  return (
+    <div className={style.fullSarcopenia}>
+      <FullHeader />
+      <FullBasicInfo />
+      <div className={style.group}>
+        <div className={style.fullTheme}>静止代谢率（RMR）</div>
+        <div className={csn(style.rmr, "flex a-center j-between")}>
+          <div className={style.title}>RMR:</div>
+          <div className={style.num}>1085 卡/日</div>
+          <div className={style.desc}>
+            静止代谢率（RMR）与静止能量消耗（REE）的意义相同，是指您在静止时卡路里消耗量的估测值。它代表维持体温、心率和呼吸率所需的最低能量。
+          </div>
+        </div>
+      </div>
+      <div className={style.group}>
+        <div className={style.fullTheme}>体重指数（BMI）</div>
+        <div className={csn(style.bmi, "flex a-center j-between")}>
+          <div className={style.left}>
+            <div className={csn(style.item, "flex a-center")}>
+              <div className={style.title}>体重指数（BMI）:</div>22.8 kg/m²
+            </div>
+            <div className={csn(style.item, "flex a-center")}>
+              <div className={style.title}>世界卫生组织分类:</div>正常
+            </div>
+            <div className={csn(style.item, "flex a-center")}>
+              <div className={style.title}>脂肪百分比:</div>32.4%
+            </div>
+          </div>
+          <div className={style.right}>
+            <div className={style.desc}>
+              体重指数(BMI)是根据身高和体重对身体脂肪进行的估算值。
+              虽然该值通常是精确的，但对于运动员或其他大块头、肌肉发达的人而言，
+              BMI 可能读数会过高。
+              同样，对于身体虚弱缺少肌肉的老年人而言，此读数严重偏低。
+            </div>
+            <BMI arm={22.5} />
+            <div className={style.desc}>体重(kg)比身高 = 154.0 cm</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
 }
 // 内脏脂肪报告
 const FullVisceralFat: FC<{
