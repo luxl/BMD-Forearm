@@ -50,7 +50,7 @@
             // 
             AutoScaleDimensions = new SizeF(6F, 12F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(686, 318);
+            ClientSize = new Size(687, 318);
             ControlBox = false;
             Controls.Add(BmdWeb);
             Font = new Font("楷体", 9F, FontStyle.Regular, GraphicsUnit.Point, 134);

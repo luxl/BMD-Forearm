@@ -38,23 +38,47 @@ namespace BMDAppWinForm
                 Task.Run(async () => await EnsureBMDStart(loadingCTS.Token), loadingCTS.Token);
             }
 
-            InitBmd();
+            InitBmd(bmdUri).Wait();
+
+
             InitializeComponent();
-           
+            Load += FormLoad;
+
             loadingCTS.Cancel();
 
-            FormBorderStyle = FormBorderStyle.None;
-            TopMost = true;
-            WindowState = FormWindowState.Maximized;
+            //FormBorderStyle = FormBorderStyle.None;
+            //TopMost = true;
+            //WindowState = FormWindowState.Maximized;
+            ConfigureBmdWeb(bmdUriBuilder.Uri);
+
 /*            this.Activate();
             this.BringToFront();
             this.Focus();
             this.Show();*/
-            
-            ConfigureBmdWeb(bmdUriBuilder.Uri);
+
+        }
+        private void FormLoad(object? sender, EventArgs e)
+        {
+            this.WindowState = FormWindowState.Maximized;
+            this.FormBorderStyle = FormBorderStyle.None;
+
+            // full screen
+            this.WindowState = FormWindowState.Normal;
+            this.Location = new Point(0, 0);
+            Screen currentScreen = Screen.FromHandle(this.Handle);
+            this.Size = new System.Drawing.Size(currentScreen.Bounds.Width, currentScreen.Bounds.Height);
+            this.BackColor = Color.FromArgb(15, 40, 66);
+            //this.TopMost = true;
+
+            BmdWeb.Location = new Point(0, 0);
+            BmdWeb.BackColor = Color.FromArgb(15, 40, 66);
+            BmdWeb.Location = new Point(0, 0);
+            BmdWeb.BackColor = Color.FromArgb(16, 37, 63);
+            BmdWeb.Size = this.Size;
+            BmdWeb.Size = this.Size;
         }
 
-        private async void InitBmd()
+        private static async Task InitBmd(Uri bmdUri)
         {
             var handler = new HttpClientHandler
             {
@@ -75,9 +99,10 @@ namespace BMDAppWinForm
 
             for (int i = 0; i < 10; ++i)
             {
+                Trace.WriteLine(i);
                 try
                 {
-                    await client.PostAsync(checkUri, httpContent);
+                    await client.PostAsync(checkUri, httpContent).ConfigureAwait(false);
                     break;
                 }
                 catch

@@ -10,7 +10,6 @@ namespace BMDAppWinForm
 
             InitializeComponent();
             FormBorderStyle = FormBorderStyle.None;
-            ConfigureImage();
 
             Task trd = new (() =>
             {
@@ -31,9 +30,5 @@ namespace BMDAppWinForm
             trd.Start();
         }
 
-        public void ConfigureImage()
-        {
-            InitImage.Size = this.ClientSize - new Size(InitImage.Location);
-        }
     }
 }
