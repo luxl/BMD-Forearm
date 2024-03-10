@@ -28,11 +28,29 @@ public class ImagePusher
         _serviceProvider = serviceProvider;
         _config = config;
         _imageCache = imageCache;
+        
+        // 根据配置决定推送高能图还是骨密度图
+        var useHighImg = BMD.Utils.IsShowHighImg(config);
 
         async void OnImage(((Guid, ScanContext), BmdAndCompositionImage) imgTuple)
         {
-            await _notificator.PushImage(imgTuple.Item2);
+            var imgs = imgTuple.Item2;
+            if (useHighImg)
+            {
+                await _notificator.PushImage(new BmdAndCompositionImage
+                {
+                    ScanId = imgs.ScanId,
+                    BmdImage = imgs.HighImg ?? imgs.BmdImage,
+                    CompositionImage = imgs.LowImg ?? imgs.CompositionImage,
+                });
+            }
+            else
+            {
+                await _notificator.PushImage(imgTuple.Item2);
+            }
         }
+        
+        
         
         // save image when recon done
         _reconService.BmdImageStream().Subscribe(async imgTuple =>
@@ -53,6 +71,7 @@ public class ImagePusher
                 if ((rowNum != scanContext.ScanParam.RowScanPositions.Count - 1) && (!isSimulator))
                 {
                     _logger.LogInformation("scan end early, need to crop image");
+                    // calculate corp buff size
                     var actualX = img.BmdImage.ImageMeta.Shape.X;
                     var actualY = img.BmdImage.ImageMeta.Shape.Z;
                     var pixelSize = img.BmdImage.ImageMeta.Affine.M33 / actualY;
@@ -63,7 +82,6 @@ public class ImagePusher
                                                                scanContext.ScanParam.RowScanPositions.First().YPos) + x) /
                                                      pixelSize);
                     var dataLength = actualX * targetY;
-                    var bmdBuf = new float[dataLength];
                     // copy from end or head depends on scan-type
                     var isDataFromHead = Enum.Parse<ScanType>(scanContext.ScanParam.ScanType) switch
                     {
@@ -75,9 +93,25 @@ public class ImagePusher
                         true => 0,
                         _ => actualX * actualY - dataLength
                     };
+                    
+                    var bmdBuf = new float[dataLength];
                     Buffer.BlockCopy(img.BmdImage.ImageData, startOffset * sizeof(float), bmdBuf, 0, dataLength * sizeof(float));
                     var tsuBuf = new float[dataLength];
                     Buffer.BlockCopy(img.CompositionImage.ImageData, startOffset * sizeof(float), tsuBuf, 0, dataLength * sizeof(float));
+                    float[]? highBuf = null;
+                    float[]? lowBuf = null;
+                    if (img.HighImg is not null)
+                    {
+                        highBuf = new float[dataLength];
+                        Buffer.BlockCopy(img.HighImg.ImageData, startOffset * sizeof(float), highBuf, 0, dataLength * sizeof(float));
+                    }
+
+                    if (img.LowImg is not null)
+                    {
+                        lowBuf = new float[dataLength];
+                        Buffer.BlockCopy(img.LowImg.ImageData, startOffset * sizeof(float), lowBuf, 0, dataLength * sizeof(float));
+                    }
+                    
                     // update meta
                     var newBmdMeta = img.BmdImage.ImageMeta;
                     newBmdMeta.Shape.Z = targetY;
@@ -85,7 +119,30 @@ public class ImagePusher
                     var newTsuMeta = img.CompositionImage.ImageMeta;
                     newTsuMeta.Shape.Z = targetY;
                     newTsuMeta.Affine.M33 = pixelSize * targetY;
-                    img = img with { BmdImage = img.BmdImage with { ImageData = bmdBuf, ImageMeta = newBmdMeta }, CompositionImage = img.CompositionImage with { ImageData = tsuBuf, ImageMeta = newTsuMeta }};
+                    IStorage.Image.ImageMeta? highMeta = null;
+                    if (img.HighImg is not null)
+                    {
+                        highMeta = img.HighImg.ImageMeta;
+                        highMeta.Shape.Z = targetY;
+                        highMeta.Affine.M33 = pixelSize * targetY;
+                    }
+
+                    IStorage.Image.ImageMeta? lowMeta = null;
+                    if (img.LowImg is not null)
+                    {
+                        lowMeta = img.LowImg.ImageMeta;
+                        lowMeta.Shape.Z = targetY;
+                        lowMeta.Affine.M33 = pixelSize * targetY;
+                    }
+
+
+                    img = img with
+                    {
+                        BmdImage = img.BmdImage with { ImageData = bmdBuf, ImageMeta = newBmdMeta },
+                        CompositionImage = img.CompositionImage with { ImageData = tsuBuf, ImageMeta = newTsuMeta },
+                        HighImg = img.HighImg is null ? null : img.HighImg with{ ImageData = highBuf!, ImageMeta = highMeta!},
+                        LowImg = img.LowImg is null ? null : img.LowImg with{ImageData = lowBuf!, ImageMeta = lowMeta!}
+                    };
                 }
                 
                 
@@ -95,8 +152,14 @@ public class ImagePusher
                 // save to cache
                 _imageCache.BmdImageCache.Set(img.CompositionImage.ImageMeta.Image.Id,img.CompositionImage);
                 _imageCache.BmdImageCache.Set(img.BmdImage.ImageMeta.Image.Id, img.BmdImage);
-        
+                if (img.HighImg != null) _imageCache.BmdImageCache.Set(img.HighImg.ImageMeta.Image.Id, img.HighImg);
+                if (img.LowImg != null)
+                {
+                    _imageCache.BmdImageCache.Set(img.LowImg.ImageMeta.Image.Id, img.LowImg);
+                }
+
                 // save to db 
+                // 暂时没有上传高低能图到数据库，不确定这个功能定不定下来，因为还要改数据库
                 await UploadDoubleEnergyImage(db, _config, img);
                 
                 // clean tmp recon dir, in production mode
@@ -161,10 +224,44 @@ public class ImagePusher
                 Max = image.CompositionImage.ImageMinMax.Max
             });
 
+            if (image.HighImg is not null)
+            {
+                await UploadBmdImage(image.HighImg, localStorage);
+                await db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
+                {
+                    Id = image.HighImg.ImageMeta.Image.Id,
+                    Min = image.BmdImage.ImageMinMax.Min,
+                    Max = image.BmdImage.ImageMinMax.Max
+                }, v => new ImageSchema.ImageMinMax
+                {
+                    Id = image.HighImg.ImageMeta.Image.Id,
+                    Min = image.BmdImage.ImageMinMax.Min,
+                    Max = image.BmdImage.ImageMinMax.Max
+                });
+            }
+
+            if (image.LowImg is not null)
+            {
+                await UploadBmdImage(image.LowImg, localStorage);
+                await db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
+                {
+                    Id = image.LowImg.ImageMeta.Image.Id,
+                    Min = image.BmdImage.ImageMinMax.Min,
+                    Max = image.BmdImage.ImageMinMax.Max
+                }, v => new ImageSchema.ImageMinMax
+                {
+                    Id = image.LowImg.ImageMeta.Image.Id,
+                    Min = image.BmdImage.ImageMinMax.Min,
+                    Max = image.BmdImage.ImageMinMax.Max
+                });
+            }
+
             var doubleEnergyId = Guid.NewGuid();
             await UpdateDb(db, image.ScanId, doubleEnergyId, 
                 image.CompositionImage.ImageMeta.Image.Id,
-                image.BmdImage.ImageMeta.Image.Id);
+                image.BmdImage.ImageMeta.Image.Id,
+                image.HighImg?.ImageMeta.Image.Id,
+                image.LowImg?.ImageMeta.Image.Id);
         }
         catch (Exception e)
         {
@@ -198,7 +295,7 @@ public class ImagePusher
         }
     }
 
-    private async Task UpdateDb(BmdDb db, Guid scanId, Guid doubleEnergyId, Guid lowImgId, Guid highImgId)
+    private async Task UpdateDb(BmdDb db, Guid scanId, Guid doubleEnergyId, Guid lowImgId, Guid highImgId, Guid? highId, Guid? lowId)
     {
         try
         {
@@ -207,7 +304,9 @@ public class ImagePusher
             {
                 Id = doubleEnergyId,
                 HighEnergyImageId = highImgId,
-                LowEnergyImageId = lowImgId
+                LowEnergyImageId = lowImgId,
+                HighImgId = highId,
+                LowImgId = lowId
             });
             
             await db.Scan.ScanResults.InsertOrUpdateAsync(() => new ScanSchema.ScanResult
