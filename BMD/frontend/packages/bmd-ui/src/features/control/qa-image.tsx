@@ -232,13 +232,11 @@ export const Image: FC<{
   }, [])
 
   useEffect(() => {
-    let count = 0
     console.log(acquisitionStatus, gatherState, reconState, measureState)
     match([acquisitionStatus, reconState, measureState, gatherState])
       .with(["gather", P._, P._, P._], (x) => {
         time.current = setInterval(() => {
           if (percent < 99) {
-            count++
             setPercent((prev) => prev + 1)
           } else {
             time.current && clearInterval(time.current)
