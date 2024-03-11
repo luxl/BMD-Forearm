@@ -132,7 +132,7 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
 
         var config = await _getRoiCalcConfig(
             image, patientId, studyId, scanId, preRoi, mask, 
-            bmdInputPath, lowInputPath, highInputPath, compositionInputPath, roiResultPath, maskInputPath, maskResultPath);
+            bmdInputPath, compositionInputPath, lowInputPath, highInputPath, roiResultPath, maskInputPath, maskResultPath);
         var execResult = await _doRoiCalc(config, configPath);
         if (!execResult.IsSucceed())
         {

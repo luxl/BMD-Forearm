@@ -194,8 +194,8 @@ namespace BMDAppWinForm
             BmdWeb.Size = this.ClientSize - new Size(BmdWeb.Location);
 
             BmdWeb.CoreWebView2.Navigate(uri.AbsoluteUri);
-            //BmdWeb.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
-            //BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
+            BmdWeb.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
+            BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
 
             BmdWeb.WebMessageReceived += ReceiveMessage;
         }
