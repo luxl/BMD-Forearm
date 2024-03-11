@@ -45,7 +45,7 @@ import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
-import { match } from "ts-pattern"
+import { P, match } from "ts-pattern"
 import LogoImg from "@assets/imgs/black-logo.png"
 import { genStyleHooks } from "antd/es/theme/internal"
 
@@ -844,28 +844,7 @@ const FullReport: FC<{
   params: { remarks: string; signature: string }
 }> = ({ params }) => {
   const fullReportTemplate = useAtomValue(FullReportTemplateAtom)
-  const reportResult = useAtomValue(ReportResultAtom)
-  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
 
-  const scans = pipe(
-    currentStudyInfo?.protocols,
-    O.fromNullable,
-    O.flatMap((s) => s.flatMap((v) => v.scans)),
-    F.toMutable,
-  )
-  const currentScanId = (scans && scans[0]?.id) || ""
-  const result = useMemo(
-    () =>
-      pipe(
-        currentScanId,
-        O.fromNullable,
-        O.flatMap((s) => reportResult[s]?.result),
-        O.getWithDefault(D.makeEmpty()),
-        F.toMutable,
-      ) as FullBodyResult,
-    [currentScanId, reportResult],
-  )
-  console.log(result)
   return (
     <>
       {match(fullReportTemplate)
@@ -1063,6 +1042,7 @@ const FullSarcopenia: FC<{
   params: { remarks: string; signature: string }
 }> = ({ params }) => {
   const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
+  const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
   const reportResult = useAtomValue(ReportResultAtom)
   const scans = pipe(
     currentStudyInfo?.protocols,
@@ -1098,6 +1078,11 @@ const FullSarcopenia: FC<{
       desc: ["无肌少症", "肌少症前期", "肌少症", "严重肌少症"],
     },
   ]
+  const bmi =
+    result && result.Infor && result.Infor.BodyMassIndex
+      ? result.Infor.BodyMassIndex
+      : 0
+
   return (
     <div className={style.fullSarcopenia}>
       <FullHeader />
@@ -1106,7 +1091,12 @@ const FullSarcopenia: FC<{
         <div className={style.fullTheme}>静止代谢率（RMR）</div>
         <div className={csn(style.rmr, "flex a-center j-between")}>
           <div className={style.title}>RMR:</div>
-          <div className={style.num}>1085 卡/日</div>
+          <div className={style.num}>
+            {result.Infor?.RestMetabolicRate
+              ? Math.floor(result.Infor.RestMetabolicRate * 100) / 100
+              : " - "}
+            卡/日
+          </div>
           <div className={style.desc}>
             静止代谢率（RMR）与静止能量消耗（REE）的意义相同，是指您在静止时卡路里消耗量的估测值。它代表维持体温、心率和呼吸率所需的最低能量。
           </div>
@@ -1117,13 +1107,24 @@ const FullSarcopenia: FC<{
         <div className={csn(style.bmi, "flex a-center a-center")}>
           <div className={style.bmiLeft}>
             <div className={csn(style.item, "flex a-center")}>
-              <div className={style.title}>体重指数（BMI）:</div>22.8 kg/m²
+              <div className={style.title}>体重指数（BMI）:</div>
+              {bmi} kg/m²
             </div>
             <div className={csn(style.item, "flex a-center")}>
-              <div className={style.title}>世界卫生组织分类:</div>正常
+              <div className={style.title}>世界卫生组织分类:</div>
+              {match(bmi)
+                .with(P.number.lt(18.5), () => "体重过轻")
+                .with(P.number.between(18.5, 24.9), () => "正常")
+                .with(P.number.between(25, 30), () => "超重")
+                .with(P.number.gt(30), () => "肥胖")
+                .otherwise(() => "暂无")}
             </div>
             <div className={csn(style.item, "flex a-center")}>
-              <div className={style.title}>脂肪百分比:</div>32.4%
+              <div className={style.title}>脂肪百分比:</div>
+              {result.AHA.WB.TissuePerFat
+                ? Math.floor(result.AHA.WB.TissuePerFat * 100) / 100
+                : " - "}
+              %
             </div>
           </div>
           <div className={style.bmiRight}>
@@ -1133,15 +1134,10 @@ const FullSarcopenia: FC<{
               BMI 可能读数会过高。
               同样，对于身体虚弱缺少肌肉的老年人而言，此读数严重偏低。
             </div>
-            <BMI
-              arm={
-                result && result.Infor && result.Infor.BodyMassIndex
-                  ? result.Infor.BodyMassIndex
-                  : 0
-              }
-              type={"fine"}
-            />
-            <div className={style.weight}>体重(kg)比身高 = 154.0 cm</div>
+            <BMI arm={bmi} type={"fine"} />
+            <div className={style.weight}>
+              身体质量指数(BMI) = （体重[kg]） / （身高[m]）²
+            </div>
           </div>
         </div>
       </div>
@@ -1149,7 +1145,11 @@ const FullSarcopenia: FC<{
         <div className={style.fullTheme}>相对肌肉指数（RSMI）</div>
         <div className={csn(style.rsmi, "flex a-center")}>
           <div className={csn(style.rsmiLeft, "flex a-center")}>
-            <div className={style.title}>数值:</div>-59.19 kg/m²
+            <div className={style.title}>数值:</div>
+            {result.Infor?.RelativeSkeletalMuscleIndex
+              ? Math.floor(result.Infor.RelativeSkeletalMuscleIndex * 100) / 100
+              : " - "}
+            kg/m²
           </div>
           <div className={style.rsmiRight}>
             <div className={style.item}>
@@ -1157,13 +1157,13 @@ const FullSarcopenia: FC<{
             </div>
             <div className={style.item}>
               RSMI =（手臂无脂肪肉质重 [kg] + 腿部无脂肪肉质重 [kg]）/（身高
-              [m]）2
+              [m]）²
             </div>
             <div className={csn(style.item, style.segmentation)}>
               当RSMI低于青年对照组2个标准差以上或
             </div>
             <div className={style.item}>
-              男性 RSMI&lt;7.26 kg/m2、女性RSMI&lt;5.45 kg/m2时，
+              男性 RSMI&lt;7.26 kg/m2、女性RSMI&lt;5.45 kg/m²时，
             </div>
             <div className={style.item}> 即可判定为肌肉衰减症。</div>
           </div>

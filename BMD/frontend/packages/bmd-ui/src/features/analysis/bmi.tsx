@@ -67,7 +67,7 @@ export const BMI: FC<{
           })}
         </div>
         <div className={style.list}>
-          {[33, 47, 64, 77, 90].map((v, i) => {
+          {[35, 50, 68, 82, 95].map((v, i) => {
             return (
               <div className={style.item} key={i}>
                 {v}
