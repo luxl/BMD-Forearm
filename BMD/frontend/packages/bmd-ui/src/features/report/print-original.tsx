@@ -47,6 +47,7 @@ import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import LogoImg from "@assets/imgs/black-logo.png"
+import { genStyleHooks } from "antd/es/theme/internal"
 
 export const PrintOriginal: FC<{
   params: { remarks: string; signature: string }
@@ -441,6 +442,7 @@ const TableFull: FC<{ currentScanId: string }> = ({ currentScanId }) => {
       ) as FullBodyResult,
     [currentScanId, reportResult],
   )
+
   useEffect(() => {
     if (!result.AHA) return
     const list = pipe(
@@ -842,7 +844,28 @@ const FullReport: FC<{
   params: { remarks: string; signature: string }
 }> = ({ params }) => {
   const fullReportTemplate = useAtomValue(FullReportTemplateAtom)
+  const reportResult = useAtomValue(ReportResultAtom)
+  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
 
+  const scans = pipe(
+    currentStudyInfo?.protocols,
+    O.fromNullable,
+    O.flatMap((s) => s.flatMap((v) => v.scans)),
+    F.toMutable,
+  )
+  const currentScanId = (scans && scans[0]?.id) || ""
+  const result = useMemo(
+    () =>
+      pipe(
+        currentScanId,
+        O.fromNullable,
+        O.flatMap((s) => reportResult[s]?.result),
+        O.getWithDefault(D.makeEmpty()),
+        F.toMutable,
+      ) as FullBodyResult,
+    [currentScanId, reportResult],
+  )
+  console.log(result)
   return (
     <>
       {match(fullReportTemplate)
@@ -958,15 +981,76 @@ const FullHeader: FC<{}> = () => {
   )
 }
 const FullBasicInfo: FC<{}> = () => {
+  const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
+  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
+  const age = useMemo(() => {
+    const result = pipe(
+      currenPatientStudyInfo,
+      O.fromNullable,
+      O.map((s) =>
+        pipe(s.birthday, (s) =>
+          Math.abs(DateTime.fromISO(s as any).diffNow("year").years),
+        ),
+      ),
+      O.getWithDefault(0),
+      F.toMutable,
+    )
+    return match(result >= 1)
+      .with(true, () => Math.floor(result) + "岁")
+      .otherwise(() => Math.floor(result) + "月")
+  }, [currenPatientStudyInfo])
+  const list: {
+    label: string
+    desc: string
+  }[] = [
+    {
+      label: "姓名",
+      desc: currenPatientStudyInfo?.name || "",
+    },
+    {
+      label: "性别",
+      desc: match(currenPatientStudyInfo?.currentSex)
+        .with("Female", () => "女")
+        .with("Male", () => "男")
+        .otherwise(() => "其他"),
+    },
+    {
+      label: "年龄",
+      desc: age,
+    },
+    {
+      label: "身高",
+      desc: (currenPatientStudyInfo?.currentHeight || "0") + " cm",
+    },
+    {
+      label: "体重",
+      desc: (currenPatientStudyInfo?.currentWeight || "0") + " kg",
+    },
+    {
+      label: "检查时间",
+      desc: currentStudyInfo?.createdAt
+        ? DateTime.fromISO(currentStudyInfo?.createdAt.toString()).toFormat(
+            "yyyy-LL-dd",
+          )
+        : "",
+    },
+    {
+      label: "族裔",
+      desc: match(currenPatientStudyInfo?.race)
+        .with("Yellow", () => "亚洲")
+        .with("White", () => "欧洲")
+        .otherwise(() => "非洲"),
+    },
+  ]
   return (
     <div className={csn(style.fullBasicInfo)}>
       <div className={style.fullTheme}>患者基本信息</div>
       <div className={csn(style.list, "flex a-center")}>
-        {[1, 2, 3, 4, 5, 6].map((v, k) => {
+        {list.map((v, k) => {
           return (
             <div className={style.item} key={k}>
-              <div className={style.title}>姓名</div>
-              <div className={style.desc}>Steven</div>
+              <div className={style.title}>{v.label}</div>
+              <div className={style.desc}>{v.desc}</div>
             </div>
           )
         })}
@@ -978,6 +1062,42 @@ const FullBasicInfo: FC<{}> = () => {
 const FullSarcopenia: FC<{
   params: { remarks: string; signature: string }
 }> = ({ params }) => {
+  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
+  const reportResult = useAtomValue(ReportResultAtom)
+  const scans = pipe(
+    currentStudyInfo?.protocols,
+    O.fromNullable,
+    O.flatMap((s) => s.flatMap((v) => v.scans)),
+    F.toMutable,
+  )
+  const result = pipe(
+    scans && scans[0]?.id,
+    O.fromNullable,
+    O.flatMap((s) => reportResult[s]?.result),
+    O.getWithDefault(D.makeEmpty()),
+    F.toMutable,
+  ) as FullBodyResult
+  const list: {
+    label: string[]
+    desc: string[]
+  }[] = [
+    {
+      label: ["步速：", "≤0.8M/S"],
+      desc: ["正常", "正常", "下降（或）", "下降 "],
+    },
+    {
+      label: ["握力：", "男性≤26Kg", "女性≤18Kg"],
+      desc: ["正常", "正常", "下降（或）", "下降 "],
+    },
+    {
+      label: ["ASMI：", "男性<7.0Kg/m²", "女性<5.4Kg/m²"],
+      desc: ["正常", "下降", "下降", "下降 "],
+    },
+    {
+      label: ["肌少症诊断结果："],
+      desc: ["无肌少症", "肌少症前期", "肌少症", "严重肌少症"],
+    },
+  ]
   return (
     <div className={style.fullSarcopenia}>
       <FullHeader />
@@ -1013,7 +1133,14 @@ const FullSarcopenia: FC<{
               BMI 可能读数会过高。
               同样，对于身体虚弱缺少肌肉的老年人而言，此读数严重偏低。
             </div>
-            <BMI arm={22.5} type={"fine"} />
+            <BMI
+              arm={
+                result && result.Infor && result.Infor.BodyMassIndex
+                  ? result.Infor.BodyMassIndex
+                  : 0
+              }
+              type={"fine"}
+            />
             <div className={style.weight}>体重(kg)比身高 = 154.0 cm</div>
           </div>
         </div>
@@ -1044,6 +1171,7 @@ const FullSarcopenia: FC<{
       </div>
       <div className={style.group}>
         <div className={style.fullTheme}>2016年亚洲肌少症共识（年龄≥65岁）</div>
+        <FullTable list={list} />
       </div>
     </div>
   )
@@ -1052,7 +1180,12 @@ const FullSarcopenia: FC<{
 const FullVisceralFat: FC<{
   params: { remarks: string; signature: string }
 }> = ({ params }) => {
-  return <></>
+  return (
+    <div className={style.fullVisceralFat}>
+      <FullHeader />
+      <FullBasicInfo />
+    </div>
+  )
 }
 // 全身检查报告
 const FullFullCheck: FC<{ params: { remarks: string; signature: string } }> = ({
@@ -1065,4 +1198,32 @@ const FullScanResult: FC<{
   params: { remarks: string; signature: string }
 }> = ({ params }) => {
   return <></>
+}
+
+const FullTable: FC<{
+  list: {
+    label: string[]
+    desc: string[]
+  }[]
+}> = ({ list }) => {
+  return (
+    <div className={csn(style.fullTable, "flex a-stretch")}>
+      {list.map((v, k) => {
+        return (
+          <div className={style.fullTItem} key={k}>
+            <div className={style.fullTheader}>
+              {v.label.map((vv, kk) => {
+                return <div key={kk}>{vv}</div>
+              })}
+            </div>
+            <div className={style.fullTbody}>
+              {v.desc.map((vv, kk) => {
+                return <div key={kk}>{vv}</div>
+              })}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
 }

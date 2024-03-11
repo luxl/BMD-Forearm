@@ -973,3 +973,31 @@
     }
   }
 }
+.fullTable {
+  .fullTItem {
+    flex: 1;
+    border: 1px solid rgba(0, 0, 0, 0.9);
+    border-right: none;
+    &:last-child {
+      border-right: 1px solid rgba(0, 0, 0, 0.9);
+    }
+    font-size: 1.2rem;
+    line-height: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: end;
+    .fullTheader {
+      padding: 0.4rem 0.8rem;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.9);
+      background: #fff1e9;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .fullTbody {
+      padding: 0.4rem 0.8rem;
+    }
+  }
+}
