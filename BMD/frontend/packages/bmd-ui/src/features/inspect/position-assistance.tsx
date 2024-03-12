@@ -145,6 +145,7 @@ export const PositionAssistance: FC<{}> = () => {
   return (
     <>
       {scanItems.map((v, i) => {
+        console.log(v.type)
         if (!scanItems) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
         const isShowPositionAssistance = match(scanStatus[v.scanId])
           .with("relocating", "waiting-scanning", "waiting-locating", (x) => {
@@ -177,6 +178,9 @@ export const PositionAssistance: FC<{}> = () => {
     </>
   )
 }
+
+const backwardScans = ["FullBody", "RightHand", "LeftForearm"]
+const inverseCamera = ["RightHand", "LeftForearm"]
 const PositionAssistanceItem: FC<{
   locatingState: "locating" | "relocating" | "others"
   type: string | null
@@ -265,6 +269,8 @@ const PositionAssistanceItem: FC<{
               tileEnableOptions={{
                 showFov: locatingState === "relocating",
                 editFov: locatingState === "relocating",
+                backwardsScan: backwardScans.includes(scanItem.type),
+                inverseCamera: inverseCamera.includes(scanItem.type),
               }}
             />
           </div>
