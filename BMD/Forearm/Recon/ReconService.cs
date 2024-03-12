@@ -214,7 +214,7 @@ namespace BMD.Forearm.Recon
         private readonly int[] defAlgRequiredFrame = [41, 42, 43, 44, 88, 89, 90, 91];
         //A temporary dir use to save input params
         private static DirectoryInfo TmpDir(Guid reconId) => new DirectoryInfo(Path.GetTempPath()).CreateSubdirectory("recon").CreateSubdirectory(reconId.ToString());
-        private Task<string[]> SaveAndGetDefImagePaths(DirectoryInfo dir, byte[][] data) => Task.FromResult<string[]>([
+        private Task<string[]> SaveAndGetDefImagePaths(DirectoryInfo dir, byte[][] data) => /*Task.FromResult<string[]>([
             "C:\\Users\\abell\\Desktop\\hui\\20240308185221\\41.data",
             "C:\\Users\\abell\\Desktop\\hui\\20240308185221\\42.data",
             "C:\\Users\\abell\\Desktop\\hui\\20240308185221\\43.data",
@@ -223,17 +223,17 @@ namespace BMD.Forearm.Recon
             "C:\\Users\\abell\\Desktop\\hui\\20240308185221\\89.data",
             "C:\\Users\\abell\\Desktop\\hui\\20240308185221\\90.data",
             "C:\\Users\\abell\\Desktop\\hui\\20240308185221\\91.data"
-            ]);
-/*        Task.WhenAll(defAlgRequiredFrame
+            ]);*/
+        Task.WhenAll(defAlgRequiredFrame
                                 .Select(async i =>
                                 {
                                     try
                                     {
                                         var path = Path.Combine(dir.FullName, $"{i}.data");
-                                        logger.LogInformation($"write frame {i} with length {data[i].Length} to {path}");
+        logger.LogInformation($"write frame {i} with length {data[i].Length} to {path}");
 
                                         await File.WriteAllBytesAsync(path, data[i]);
-                                        logger.LogInformation($"write frame {i} done");
+        logger.LogInformation($"write frame {i} done");
                                         return path;
                                     }
                                     catch (Exception e)
@@ -241,8 +241,8 @@ namespace BMD.Forearm.Recon
                                         logger.LogError($"write frame {i} fail with exception {e.Message}");
                                         throw;
                                     }
-                                }));*/
-        private async Task<ReconAlgParam> GenerateReconAlgParam(BmdDb db, DirectoryInfo dir, Guid scanId, Guid reconId, DetectorReturn scanDoneParam, CancellationToken cancel)
+                                }));
+private async Task<ReconAlgParam> GenerateReconAlgParam(BmdDb db, DirectoryInfo dir, Guid scanId, Guid reconId, DetectorReturn scanDoneParam, CancellationToken cancel)
         {
             var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync(cancel);
             return new ReconAlgParam

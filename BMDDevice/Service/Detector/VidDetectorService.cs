@@ -20,14 +20,13 @@ namespace BMDDevice.Service.Detector
         public async Task<VidDetectorReturn> DoDetect(VidDetectorInit initParam)
         {
             Console.WriteLine("DoDetect");
-            detectorControl.ConfigureCurrent(initParam.FrameRate);
+            //detectorControl.ConfigureCurrent(initParam.FrameRate);
             detectorControl.RunDevice();
 
             Console.WriteLine("StartDetect");
 
             try
             {
-
                 Console.WriteLine("StartDetect");
                 var ret = await StartDetect(initParam);
                 return ret;

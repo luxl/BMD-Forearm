@@ -11,24 +11,27 @@ namespace BMDDevice.Service.Detector
         private readonly int cardN = 0;
 
         private readonly Size defSize = new (768,576);
-        public const int defFrameRate = 2;
+        public const int defFrameRate = 20;
         private bool deviceUsing = false;
         private readonly object locker = new ();
-
         public DetectorControl()
         {
             EnsureApiReturnOk("DXInitialize", DxMediaApi.DXInitialize());
             int errorCode = 0;
 
+            Console.WriteLine($"Open");
+
             DeviceHandler = DxMediaApi.DXOpenDevice(cardN, ref errorCode);
+
+            Console.WriteLine($"handler is {DeviceHandler}");
+
             if (errorCode != 0)
             {
                 throw new DetectorException($"Fail to open device with error code {errorCode}");
             }
-
+            // 破SDK有bug，先固定死吧
             EnsureApiReturnOk("DXSetVideoPara", DxMediaApi.DXSetVideoPara(DeviceHandler, (int)DxMediaApi.VideoStandard.PAL, 2, defSize.Width, defSize.Height, defFrameRate));
-            //EnsureApiReturnOk("DXEnableDeinterlace", DxMediaApi.DXEnableDeinterlace(DeviceHandler, 2));
-
+            EnsureApiReturnOk("DXDeviceRun", DxMediaApi.DXDeviceRun(DeviceHandler));
         }
 
         public bool IsUsing() => deviceUsing;
@@ -37,20 +40,34 @@ namespace BMDDevice.Service.Detector
         {
             if (errorCode != 0)
             {
-                throw new DetectorException($"Fail to do {pname} with error code {errorCode}");
+                var msg = $"Fail to do {pname} with error code {errorCode}";
+                Console.WriteLine(msg);
+                throw new DetectorException(msg);
             }
         }
 
-        public void ConfigureCurrent(int? rate, Size? size = null)
+
+        // 破SDK有bug，先固定死吧
+/*        public void ConfigureCurrent(int? rate, Size? size = null)
         {
             if (IsUsing())
             {
                 throw new Exception("device is using, please wait");
             }
+            try
+            {
+                StopDevice();
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"not stop able {e.Message}");
+            }
 
             var s = size ?? defSize;
+            EnsureApiReturnOk("DXDeviceStop", DxMediaApi.DXDeviceStop(DeviceHandler));
             EnsureApiReturnOk("DXSetVideoPara", DxMediaApi.DXSetVideoPara(DeviceHandler, (int)DxMediaApi.VideoStandard.PAL, 2, s.Width,s.Height, rate ?? defFrameRate));
-        }
+            EnsureApiReturnOk("DXDeviceRun", DxMediaApi.DXDeviceRun(DeviceHandler));
+        }*/
 
         public void RunDevice()
         {
@@ -59,12 +76,13 @@ namespace BMDDevice.Service.Detector
                 throw new Exception("device is using, please wait");
             }
 
-            lock (locker)
+
+/*            lock (locker)
             {
                 deviceUsing = true;
             }
 
-            EnsureApiReturnOk("DXDeviceRun", DxMediaApi.DXDeviceRun(DeviceHandler));
+            EnsureApiReturnOk("DXDeviceRun", DxMediaApi.DXDeviceRun(DeviceHandler));*/
         }
 
         public void StopDevice()
@@ -73,7 +91,7 @@ namespace BMDDevice.Service.Detector
             {
                 deviceUsing = false;
             }
-            EnsureApiReturnOk("DXDeviceStop", DxMediaApi.DXDeviceStop(DeviceHandler));
+            //EnsureApiReturnOk("DXDeviceStop", DxMediaApi.DXDeviceStop(DeviceHandler));
         }
     }
 }
