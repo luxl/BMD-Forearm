@@ -81,7 +81,7 @@ export const Login: FC<{}> = () => {
       </div>
       <div className={style.table}>
         <div className={style.box}>
-          <div className={style.theme}>欢迎使用英纳瑞骨密度仪</div>
+          <div className={style.theme}>欢迎使用骨密度仪</div>
           <div className={style.item}>
             <div className={style.title}>用户名</div>
             <Input
