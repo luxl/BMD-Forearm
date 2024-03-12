@@ -911,6 +911,12 @@
           }
         }
       }
+      .bodyMassIndex {
+        width: 22rem;
+        .item {
+          width: 7rem;
+        }
+      }
       .bmiRight {
         flex: 1;
         .weight {
@@ -931,6 +937,120 @@
         }
         .segmentation {
           margin-top: 1.6rem;
+        }
+      }
+    }
+    .abdomen {
+      .abdomenLeft {
+        margin-right: 1.6rem;
+        .img {
+          width: 8.6rem;
+          margin-right: 0.4rem;
+        }
+        .description {
+          .title {
+            margin-bottom: 0.4rem;
+          }
+          .abdomenItem {
+            position: relative;
+            padding-left: 2.6rem;
+            &::before {
+              position: absolute;
+              left: 0;
+              top: 2.5px;
+              content: "1";
+              width: 2.4rem;
+              height: 1.8rem;
+              background: #7371ff;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-weight: 600;
+              color: white;
+            }
+            &:last-child {
+              &::before {
+                content: "2";
+                background: #eb71ff;
+              }
+            }
+          }
+        }
+      }
+      .abdomenRight {
+        flex: 1;
+        .desc {
+          margin-bottom: 1.2rem;
+        }
+      }
+    }
+    .fullBody {
+      .chart {
+        width: 26rem;
+        height: 16.2rem;
+        margin-right: 1.6rem;
+        // background: #f3f3f3;
+      }
+      .emptyChart {
+        width: 26rem;
+        height: 16.2rem;
+        margin-right: 1.6rem;
+        background: #f3f3f3;
+      }
+      .table {
+        flex: 1;
+        .fullTable {
+          .fullTItem {
+            .fullTheader,
+            .fullTbody {
+              text-align: center;
+              padding: 0.4rem 0;
+            }
+          }
+        }
+      }
+    }
+    .images {
+      .imgs {
+        .img {
+          max-width: 13rem;
+          height: 30rem;
+          margin-left: 0.4rem;
+        }
+      }
+      .scanImgs {
+        flex: 1;
+        .img {
+          max-width: 9rem;
+          height: 21rem;
+          margin-left: 0.4rem;
+        }
+      }
+      .charts {
+        flex: 1;
+        height: 30rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .emptyChart {
+        flex: 1;
+        height: 30rem;
+        background: #f3f3f3;
+      }
+    }
+    .quantitativeResult {
+      .desc {
+        span {
+          font-weight: 600;
+        }
+        &.top {
+          margin-top: 1.6rem;
+        }
+        &.illustrate {
+          font-size: 1.2rem;
+          line-height: 1.8rem;
+          color: rgba(0, 0, 0, 0.6);
         }
       }
     }
@@ -987,6 +1107,7 @@
     flex-direction: column;
     align-items: stretch;
     justify-content: end;
+    flex-basis: auto;
     .fullTheader {
       padding: 0.4rem 0.8rem;
       border-bottom: 1px solid rgba(0, 0, 0, 0.9);
