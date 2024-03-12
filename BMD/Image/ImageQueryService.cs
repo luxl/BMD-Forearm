@@ -183,7 +183,15 @@ public class ImageQueryService
         };
     }
 
-    public async Task<BmdAndCompositionImage> GetDoubleEnergyImageByScanId(Guid scanId, CancellationToken token = default)
+    /// <summary>
+    /// 根据ScanId获取对应的一对图像, 默认返回骨密度和体成分。如果需要返回高低能，但是又不存在这些图的话，会返回骨密度和体成分
+    /// </summary>
+    /// <param name="scanId">scanId</param>
+    /// <param name="isHighLowPair">是否为高低能，默认不是，即使用骨密度和体成分对</param>
+    /// <param name="token"></param>
+    /// <returns></returns>
+    /// <exception cref="Exception"></exception>
+    public async Task<BmdAndCompositionImage> GetDoubleEnergyImageByScanId(Guid scanId, bool isHighLowPair = false, CancellationToken token = default)
     {
 
         ValueTuple<Guid,Guid,Guid, Guid?> images;

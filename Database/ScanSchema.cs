@@ -112,6 +112,9 @@ namespace DataModel
             [Column("avg_low_image_id")] public required Guid AvgLowEnergyImageId { get; set; } // uuid
             [Column("high_energy_image_id")] public required Guid HighEnergyImageId { get; set; } // uuid
             [Column("low_energy_image_id")] public required Guid LowEnergyImageId { get; set; } // uuid
+            [Column("high_img_id"), Nullable] public  Guid? HighImgId { get; set; } // uuid
+            [Column("low_img_id"), Nullable] public Guid? LowImgId { get; set; } // uuid
+
         }
 
 

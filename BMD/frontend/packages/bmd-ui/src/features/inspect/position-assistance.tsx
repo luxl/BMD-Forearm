@@ -88,6 +88,7 @@ export const PositionAssistance: FC<{}> = () => {
   return (
     <>
       {scanItems.map((v, i) => {
+        console.log(v.type)
         if (!scanItems) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
         const isShowPositionAssistance = match(scanStatus[v.scanId])
           .with("relocating", "locating", "monitor", (x) => {
@@ -116,6 +117,9 @@ export const PositionAssistance: FC<{}> = () => {
     </>
   )
 }
+
+const backwardScans = ["FullBody", "RightHand", "LeftForearm"]
+const inverseCamera = ["RightHand", "LeftForearm"]
 const PositionAssistanceItem: FC<{
   locatingState: "locating" | "relocating" | "others"
   type: string | null

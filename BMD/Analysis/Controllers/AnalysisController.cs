@@ -443,19 +443,19 @@ public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, A
 
     private async Task<AnalysisRequest> GetFullAysByScan(bool ignoreMaskForRoi, Guid patientId, Guid studyId, Guid scanId, Guid aysId, ScanType scanType, RoiAysReq rReq, CancellationToken token)
     {
-        BmdAndCompositionImage? img = null;
-        try
-        {
-            var scanRecon = await db.Scan.ScanRecons.Where(v => v.ScanId == scanId).SingleAsync(token: token);
-            img = await imageQueryService.GetFixedBmdImage(scanRecon.ScanId, scanRecon.ReconId, scanType);
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine(e);
-        }
-
-        img ??= await imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
-        // var img = await _imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
+        // BmdAndCompositionImage? img = null;
+        // try
+        // {
+        //     var scanRecon = await db.Scan.ScanRecons.Where(v => v.ScanId == scanId).SingleAsync(token: token);
+        //     img = await imageQueryService.GetFixedBmdImage(scanRecon.ScanId, scanRecon.ReconId, scanType);
+        // }
+        // catch (Exception e)
+        // {
+        //     Console.WriteLine(e);
+        // }
+        //
+        // img ??= await imageQueryService.GetDoubleEnergyImageByScanId(scanId, false, token);
+        var img = await imageQueryService.GetDoubleEnergyImageByScanId(scanId, false, token);
         var simple = new FullAnalysisRequest
         {
             PatientId = patientId,
@@ -497,7 +497,7 @@ public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, A
 
     private async Task<AnalysisRequest> GetRoiReqByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, ScanType scanType, RoiAysReq rReq, CancellationToken token)
     {
-        var img = await imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
+        var img = await imageQueryService.GetDoubleEnergyImageByScanId(scanId);
 
         var simple = new MaskAndRoiAnalysisRequest
         {
@@ -536,7 +536,7 @@ public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, A
 
     private async Task<AnalysisRequest> GetParamReqByScan(Guid patientId, Guid studyId, Guid scanId, Guid aysId, ParamAysReq pReq, ScanType scanType, CancellationToken token)
     {
-        var img = await imageQueryService.GetDoubleEnergyImageByScanId(scanId, token);
+        var img = await imageQueryService.GetDoubleEnergyImageByScanId(scanId, false, token);
 
         var imageMaskAndRoi = new ImageMaskAndRoi
         {
