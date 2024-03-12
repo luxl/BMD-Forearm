@@ -180,6 +180,7 @@ export const PositionAssistance: FC<{}> = () => {
 }
 
 const backwardScans = ["FullBody", "RightHand", "LeftForearm"]
+const inverseCamera = ["RightHand", "LeftForearm"]
 const PositionAssistanceItem: FC<{
   locatingState: "locating" | "relocating" | "others"
   type: string | null
@@ -269,6 +270,7 @@ const PositionAssistanceItem: FC<{
                 showFov: locatingState === "relocating",
                 editFov: locatingState === "relocating",
                 backwardsScan: backwardScans.includes(scanItem.type),
+                inverseCamera: inverseCamera.includes(scanItem.type),
               }}
             />
           </div>

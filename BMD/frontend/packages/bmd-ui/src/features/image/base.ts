@@ -91,6 +91,7 @@ export interface TileEnableOptions {
 
   qa?: boolean
   backwardsScan?: boolean
+  inverseCamera?: boolean
 }
 
 export interface CommandHistoryState {
