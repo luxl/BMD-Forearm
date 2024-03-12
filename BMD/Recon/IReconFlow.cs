@@ -31,6 +31,10 @@ public record BmdAndCompositionImage
     public Guid ScanId { get; init; }
     public ReconImage BmdImage { get; init; }
     public ReconImage CompositionImage { get; init; }  // stand for Tissue
+    
+    // 全身骨密度机器，为了作假（效果好看），可能需要显示高能图，而不是骨密度图；但是也有可能不需要显示
+    public ReconImage? HighImg { get; init; }
+    public ReconImage? LowImg { get; init; }
 }
 
 public record ScanContext
