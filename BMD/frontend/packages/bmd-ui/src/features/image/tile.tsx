@@ -1145,12 +1145,24 @@ export const TileComponent = ({
         }
 
         if (f.isUp && originFov) {
+          console.log(tileEnableOptions)
           const origin = boxPoints(originFov.box).map(
             vec2ApplyMat3(originFov.modelMatix),
           ) as [vec2, vec2, vec2, vec2]
 
-          const deltaX = current[0][0] - origin[0][0]
-          const deltaY = current[0][1] - origin[0][1]
+          const originStart = tileEnableOptions.backwardsScan
+            ? vec2.scaleAndAdd(vec2.create(), origin[2], origin[3], -0.5)
+            : vec2.scaleAndAdd(vec2.create(), origin[0], origin[1], 0.5)
+          const currentStart = tileEnableOptions.backwardsScan
+            ? vec2.scaleAndAdd(vec2.create(), current[2], current[3], -0.5)
+            : vec2.scaleAndAdd(vec2.create(), current[0], current[1], 0.5)
+
+          // const deltaX = current[0][0] - origin[0][0]
+          // const deltaY = current[0][1] - origin[0][1]
+          const deltaX = currentStart[0] - originStart[0]
+          const deltaY = currentStart[1] - originStart[1]
+
+          console.log(deltaX, deltaY)
           setOriginFov(f.fov)
           adjustStartPosition(deltaX, deltaY)
             .then((x) => {

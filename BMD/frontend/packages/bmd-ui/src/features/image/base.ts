@@ -90,6 +90,7 @@ export interface TileEnableOptions {
   composition?: boolean
 
   qa?: boolean
+  backwardsScan?: boolean
 }
 
 export interface CommandHistoryState {
