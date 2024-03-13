@@ -7,6 +7,7 @@ import {
   BedArmMovingStatusAtom,
   CurrentScanIdAtom,
   CurrentScanStatusAtom,
+  IsResetCheckAtom,
   ProtocolDetailsAtom,
   ProtocolTemplateIdMap,
   ScanStatusAtom,
@@ -16,7 +17,7 @@ import style from "@styles/features/inspect/check-control.module.scss"
 import { Button, Checkbox, Popconfirm, message } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
-import { FC, useMemo, useState } from "react"
+import { FC, useEffect, useMemo, useState } from "react"
 import { v4 as uuidv4 } from "uuid"
 import { match, P } from "ts-pattern"
 import { useLocation } from "wouter"
@@ -40,6 +41,11 @@ export const ScanControl: FC<{
   const operator = useAtomValue(OperatorAtom)
   const setCurrentStatus = useSetAtom(CurrentScanStatusAtom)
   const [protocolDetails, setProtocolDetails] = useAtom(ProtocolDetailsAtom)
+  const [isResetCheck, setIsResetCheck] = useAtom(IsResetCheckAtom)
+
+  useEffect(() => {
+    setIsResetCheck(false)
+  }, [])
 
   const isScanning = useMemo(() => {
     return match([scanStatus[currentScanId]])
@@ -61,31 +67,27 @@ export const ScanControl: FC<{
           okText="确认"
           cancelText="取消"
           disabled={isScanning}
-          onConfirm={() => {
-            match(scanStatus[currentScanId])
-              .with(
-                P.not(
-                  P.union("locating", "waiting-locating", "locating-failed"),
-                ),
-                async () => {
-                  await scanFlowApiClient
-                    .scanFlowStop(undefined, {
-                      params: { scanId: currentScanId },
-                    })
-                    .catch((err: any) => console.log(err.message))
-                },
-              )
-              .otherwise(() => {})
-            setCurrentStatus("relocating")
-            setProtocolDetails(ADR.makeLoading)
-            const q = AR.make(
-              protocolApiClient.getProtocolDetail({
-                params: { id: protocolId },
-              }),
-            )
-            q.then((r) => {
-              setProtocolDetails(AD.Complete(r))
-            })
+          onConfirm={async () => {
+            try {
+              if (scanStatus[currentScanId] === "scanning") {
+                await scanFlowApiClient
+                  .scanFlowStop(undefined, {
+                    params: { scanId: currentScanId },
+                  })
+                  .catch((err: any) => console.log(err.message))
+              }
+              await studyApiClient
+                .deleteStudy(undefined, { params: { id: studyId } })
+                .then(() => {
+                  // message.success("删除成功")
+                  setLocation("/patient-list")
+                  setIsResetCheck(true)
+                })
+                .catch((err: any) => console.log(err.message))
+              refresh()
+            } catch (err: any) {
+              message.error("删除失败")
+            }
           }}
         >
           <Button

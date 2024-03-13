@@ -1,11 +1,8 @@
 import { CloseCircleFilled } from "@ant-design/icons"
-import { protocolApiClient } from "@api/protocol-api"
 import { scanApiClient } from "@api/scan-api"
 import {
   CurrentScanIdAtom,
   ProtocolDetailsAtom,
-  ScanStatus,
-  ScanStatusAtom,
   SelectedScanIdAtom,
   UpdateProtocolByScanAtom,
   getProtocolDetailFromResult,
@@ -15,7 +12,7 @@ import { ForearmScanQueue } from "@features/inspect/forearm-scan-queue"
 import { PositionAssistance } from "@features/inspect/position-assistance"
 import { ScanControl } from "@features/inspect/scan-control.tsx"
 import { StudyInformation } from "@features/inspect/study-information.tsx"
-import { A, AD, ADR, AR, D, F, O, pipe } from "@mobily/ts-belt"
+import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import { ScanMode } from "@schema/protocol/scan-schema"
 import style from "@styles/pages/inspect/forearm-inspect.module.scss"
 import { Modal, Spin, message } from "antd"
@@ -23,7 +20,6 @@ import csn from "classnames"
 import { useAtom, useSetAtom } from "jotai/react"
 import { FC, useEffect, useState } from "react"
 // import { useDeviceStatusR } from "src/signalr/device-status-hook"
-import { P, match } from "ts-pattern"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
 
 export const ForearmInspect: FC<{
@@ -34,61 +30,12 @@ export const ForearmInspect: FC<{
   const reset = useSetAtom(resetScanAtom)
   const [spinning, setSpinning] = useState(true)
   const [selectedScanId, setSelectedScanId] = useAtom(SelectedScanIdAtom)
-  const [allScanStatus, setAllScanStatus] = useAtom(ScanStatusAtom)
-  const [protocolDetailsInit, setProtocolDetailInit] = useState(false)
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
   const [protocolDetails, setProtocolDetails] = useAtom(ProtocolDetailsAtom)
   const [scanModes, setScanModes] = useState<Record<string, ScanMode[]>>(
     D.makeEmpty,
   )
   const updateProtocolByScan = useSetAtom(UpdateProtocolByScanAtom)
-
-  useEffect(() => {
-    setProtocolDetails(ADR.makeLoading)
-    const q = AR.make(
-      protocolApiClient.getProtocolDetail({ params: { id: protocolId } }),
-    )
-    q.then((r) => {
-      setProtocolDetails(AD.Complete(r))
-    })
-  }, [protocolId, setProtocolDetails])
-
-  // init scan status
-  useEffect(() => {
-    // if param is already init, do not change status anymore
-    if (protocolDetailsInit) {
-      return
-    }
-    match(protocolDetails)
-      .with(ADR.CompleteOk(P.select()), (p) => {
-        const scanStatusArray = pipe(
-          p.scans,
-          A.map((s) => [s.scan.id, "locating"] as [string, ScanStatus]),
-        )
-        const status = pipe(scanStatusArray, D.fromPairs)
-        setAllScanStatus(status)
-        setProtocolDetailInit(true)
-        // set the entry current-scan-id and select-scan-id, they are the same at the beginning
-        const firstNotStartOrScanningId = pipe(
-          scanStatusArray,
-          A.find((s) => s[1] === "locating"),
-          O.getWithDefault<[string, ScanStatus]>(["", "locating"]),
-          (p) => p[0],
-        )
-        setCurrentScanId(firstNotStartOrScanningId)
-        setSelectedScanId(firstNotStartOrScanningId)
-      })
-      .otherwise(() => {})
-  }, [protocolDetails, protocolDetailsInit, setAllScanStatus])
-
-  useEffect(() => {
-    match(protocolDetails)
-      .with(ADR.CompleteError(P.select()), (e) => {
-        message.error("获取扫描信息失败")
-        console.error("error when get protocol-details", e)
-      })
-      .otherwise(F.ignore)
-  }, [protocolDetails])
 
   useEffect(() => {
     // do not query mode if selectedScanId is empty
@@ -109,6 +56,16 @@ export const ForearmInspect: FC<{
       .catch((err) => console.log(err.message))
   }, [selectedScanId, scanModes])
 
+  const scan = pipe(
+    getProtocolDetailFromResult(protocolDetails),
+    O.flatMap((p) =>
+      pipe(
+        p.scans,
+        A.find((s) => s.scan.id === currentScanId),
+        O.map((s) => s.scan),
+      ),
+    ),
+  )
   useEffect(() => {
     pipe(
       scan,
@@ -128,16 +85,6 @@ export const ForearmInspect: FC<{
     )
   }, [scanModes, selectedScanId])
 
-  const scan = pipe(
-    getProtocolDetailFromResult(protocolDetails),
-    O.flatMap((p) =>
-      pipe(
-        p.scans,
-        A.find((s) => s.scan.id === currentScanId),
-        O.map((s) => s.scan),
-      ),
-    ),
-  )
   const [open, setOpen] = useState(false)
   // const status$ = useDeviceStatusR()
 

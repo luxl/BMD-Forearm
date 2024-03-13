@@ -45,6 +45,7 @@ import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
 import { useLocation } from "wouter"
 import { PatientChange } from "./patient-change"
+import { IsResetCheckAtom } from "@atoms/study/protocol-scan-atom"
 
 type DataType = StudyItem & {
   key: string
@@ -70,6 +71,7 @@ export const PatientRecords: FC<{}> = () => {
   const [executeQaDate, setExecuteQaDate] = useAtom(ExecuteQaDateAtom)
   const activateStatusHandler = useActivationWithDefaultFail()
   const [functionSettings] = useAtom(QaFunctionsSettings)
+  const [isResetCheck, setIsResetCheck] = useAtom(IsResetCheckAtom)
 
   const getStudyList = async (page = 1, size = 10) => {
     if (selectedPatientIds && selectedPatientIds.patient_id) {
@@ -88,6 +90,12 @@ export const PatientRecords: FC<{}> = () => {
       return { totalPage: 1, totalCount: 0, value: [] }
     }
   }
+
+  useEffect(() => {
+    if (isResetCheck) {
+      setChangePatient(true)
+    }
+  }, [isResetCheck])
 
   useEffect(() => {
     getStudyList(currentPage, 10)

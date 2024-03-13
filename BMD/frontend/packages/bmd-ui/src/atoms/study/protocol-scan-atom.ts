@@ -235,3 +235,5 @@ export const SelectedScanImageAtom = atom((get) => {
 export type CameraRecord = Record<string, CameraState>
 
 export const CameraRecordAtom = atomWithReset<CameraRecord>({})
+
+export const IsResetCheckAtom = atomWithReset(false)
