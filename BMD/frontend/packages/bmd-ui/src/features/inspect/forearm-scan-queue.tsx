@@ -51,23 +51,12 @@ export const ForearmScanQueue: FC<{
   const setCurrentScanId = useSetAtom(CurrentScanIdAtom)
   const divRef = useRef<HTMLDivElement | null>(null)
 
-  useEffect(() => {
-    setProtocolDetails(ADR.makeLoading)
-    const q = AR.make(
-      protocolApiClient.getProtocolDetail({ params: { id: protocolId } }),
-    )
-    q.then((r) => {
-      setProtocolDetails(AD.Complete(r))
-    })
-  }, [protocolId, setProtocolDetails])
-
   // init scan status
   useEffect(() => {
     // if param is already init, do not change status anymore
     if (protocolDetailsInit) {
       return
     }
-
     match(protocolDetails)
       .with(ADR.CompleteOk(P.select()), (p) => {
         const scanStatusArray = pipe(
