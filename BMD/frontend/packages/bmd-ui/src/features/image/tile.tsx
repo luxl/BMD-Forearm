@@ -716,7 +716,9 @@ export const TileComponent = ({
           return pipe(
             get(CurrentMaskAtom),
             O.map((v) => {
-              return Int16Array.from(v.ImageMask.Data)
+              return v.ImageMask?.Data
+                ? Int16Array.from(v.ImageMask.Data)
+                : new Int16Array()
             }),
             O.getWithDefault(new Int16Array()),
           )
