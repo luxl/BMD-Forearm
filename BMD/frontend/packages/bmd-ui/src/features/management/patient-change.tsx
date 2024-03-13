@@ -4,6 +4,7 @@ import { studyApiClient } from "@api/study-api"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
 import {
+  IsResetCheckAtom,
   ProtocolTemplateIdMap,
   ProtocolType,
 } from "@atoms/study/protocol-scan-atom"
@@ -83,6 +84,7 @@ export const PatientChange: FC<{
   const [inspectType, setInspectType] = useState<ProtocolType>("RightForearm")
   const [isEditPatientInfo, setIsEditPatientInfo] = useState(false)
   const [selectedPatientIds] = useAtom(SelectedPatientStudyAtom)
+  const [isResetCheck, setIsResetCheck] = useAtom(IsResetCheckAtom)
 
   const [operator] = useAtom(OperatorAtom)
 
@@ -202,6 +204,7 @@ export const PatientChange: FC<{
           message.error("修改失败")
         })
     }
+    setIsResetCheck(false)
   }
   const createInspect = () => {
     const studyId = uuidv4()
@@ -245,6 +248,7 @@ export const PatientChange: FC<{
   const handleCancel = (e: React.MouseEvent<HTMLElement>) => {
     setOpen(false)
     setChangeId("")
+    setIsResetCheck(false)
   }
   return (
     <div className={style.main}>
