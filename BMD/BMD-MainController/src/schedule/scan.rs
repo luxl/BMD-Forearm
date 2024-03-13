@@ -685,6 +685,7 @@ impl ScanScheduler {
                                     row_scan_result_tx, scan_result_tx, pause_rx, stop_rx, resume_rx, state_tx, state_rx, state_clone, buff) => {
                                 // enable keypad
                                 *self_scan_state.lock().await = ScanState::Idle;
+                                
                                 let _ = upper_cmd_tx2.set_keypad_lock_unlock(false).await;
                                 let _ = upper_cmd_tx2.set_x_ray_on_off(false).await;
                                 let _ = upper_cmd_tx2.stop_acquisition().await;
@@ -692,6 +693,7 @@ impl ScanScheduler {
                             },
                             // if fatal error happened during scan, need to stop scan
                             _ = error_stream.next() => {
+                                *self_scan_state.lock().await = ScanState::Idle;
                                 // enable keypad
                                 let _ = upper_cmd_tx2.set_keypad_lock_unlock(false).await;
 
@@ -752,7 +754,7 @@ impl ScanScheduler {
                     desc: "row scan success".to_string(),
                     row_num: index as i32,
                 })
-                .unwrap();
+                    .unwrap();
             }
             Err(e) => {
                 tx.send(RowScanFinished {
@@ -764,7 +766,7 @@ impl ScanScheduler {
                     desc: e.msg,
                     row_num: index as i32,
                 })
-                .unwrap();
+                    .unwrap();
             }
         }
     }
@@ -830,7 +832,8 @@ impl ScanScheduler {
         tokio::join!(
             async move {
                 while let Ok(s) = state_rx.recv().await {
-                    *state_clone.lock().await = s;
+                    let mut ss = state_clone.lock().await;
+                    *ss = s;
                 }
             },
             async move {
@@ -1422,7 +1425,7 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
                 limit_value: pos,
             }),
         )
-        .await?;
+            .await?;
         tokio::select! {
             _ = reached_stream.next() => {
                 Ok(())
@@ -1465,7 +1468,7 @@ impl AdvancedMotorOperations for mpsc::Sender<UpperCmdMsg> {
                 limit_value: pos,
             }),
         )
-        .await?;
+            .await?;
         tokio::select! {
             _ = reached_stream.next() => {
                 Ok(())
@@ -1561,7 +1564,7 @@ impl AdvancedDetectorOperations for mpsc::Sender<UpperCmdMsg> {
             bin3: true,
             bin4: false,
         })
-        .await?;
+            .await?;
         for bin_value in bin_values {
             self.set_detector_bin_value(bin_value.id, bin_value.value)
                 .await?;

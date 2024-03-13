@@ -183,7 +183,15 @@ public class ImageQueryService
         };
     }
 
-    public async Task<BmdAndCompositionImage> GetDoubleEnergyImageByScanId(Guid scanId, CancellationToken token = default)
+    /// <summary>
+    /// 根据ScanId获取对应的一对图像, 默认返回骨密度和体成分。如果需要返回高低能，但是又不存在这些图的话，会返回骨密度和体成分
+    /// </summary>
+    /// <param name="scanId">scanId</param>
+    /// <param name="isHighLowPair">是否为高低能，默认不是，即使用骨密度和体成分对</param>
+    /// <param name="token"></param>
+    /// <returns></returns>
+    /// <exception cref="Exception"></exception>
+    public async Task<BmdAndCompositionImage> GetDoubleEnergyImageByScanId(Guid scanId, bool isHighLowPair = false, CancellationToken token = default)
     {
 
         ValueTuple<Guid, Guid> images;
@@ -192,9 +200,14 @@ public class ImageQueryService
             var q = from scanResult in _db.Scan.ScanResults
                     join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
                     where scanResult.Id == scanId
-                    select new { image.HighEnergyImageId, image.LowEnergyImageId };
+                    select new { BmdId = image.HighEnergyImageId, TsuId = image.LowEnergyImageId, HighId = image.HighImgId, LowId = image.LowImgId };
             var qq = await q.SingleAsync(token);
-            images = new ValueTuple<Guid, Guid>(qq.HighEnergyImageId, qq.LowEnergyImageId);
+
+
+            // fallback to bmd/tsu image id if high/low is not found
+            images = isHighLowPair
+                ? new ValueTuple<Guid, Guid>(qq.HighId ?? qq.BmdId, qq.LowId ?? qq.TsuId)
+                : new ValueTuple<Guid, Guid>(qq.BmdId, qq.TsuId);
         }
         catch (Exception e)
         {
