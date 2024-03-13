@@ -954,7 +954,8 @@ const FullNormal: FC<{ params: { remarks: string; signature: string } }> = ({
           <TableFull currentScanId={(scans && scans[0]?.id) || ""} />
         </div>
       </div>
-      <div className={style.result}>
+      <div className={style.result} style={{ marginTop: "1.2rem" }}>
+        <div className={style.desc}>BMI指数：</div>
         <BMI
           arm={
             result && result.Infor && result.Infor.BodyMassIndex
@@ -1662,7 +1663,7 @@ const FullFullCheck: FC<{ params: { remarks: string; signature: string } }> = ({
             <ReportCharts
               currentScanId={currentScanId || ""}
               typeName={"全身"}
-              width="90%"
+              width="500px"
               height="85%"
             />
           </div>

@@ -912,9 +912,12 @@
         }
       }
       .bodyMassIndex {
-        width: 22rem;
+        width: 20rem;
         .item {
-          width: 7rem;
+          width: 18rem;
+          .title {
+            width: 7rem;
+          }
         }
       }
       .bmiRight {
