@@ -1,3 +1,6 @@
+import { analysisApiClient } from "@api/analysis-api"
+import LogoImg from "@assets/imgs/black-logo.png"
+import AbdomenImg from "@assets/imgs/report/adipose-tissue.png"
 import NormalImg from "@assets/imgs/report/normal.png"
 import OsteopeniaImg from "@assets/imgs/report/osteopenia.png"
 import OsteoporosisImg from "@assets/imgs/report/osteoporosis.png"
@@ -5,6 +8,7 @@ import SevereOsteoporosisImg from "@assets/imgs/report/severe-osteoporosis.png"
 import {
   CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
+  FullBodyHistoryListAtom,
   FullReportTemplateAtom,
   ReportResultAtom,
   ReportTemplateAtom,
@@ -23,6 +27,7 @@ import {
   ForearmPositionType,
   ForearmPositionTypeMap,
   FullBodyAHAKeysMap,
+  FullBodyBMD_T_Map,
   FullBodyPositionType,
   FullBodyPositionTypeMap,
   FullBodyResult,
@@ -45,7 +50,9 @@ import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
-import { match } from "ts-pattern"
+import { P, match } from "ts-pattern"
+import { CompositionTrendCharts } from "./composition-trend-charts"
+import { VisceralAdiposeTissueCharts } from "./visceral-adipose-tissue-charts"
 
 export const PrintOriginal: FC<{
   params: { remarks: string; signature: string }
@@ -53,6 +60,7 @@ export const PrintOriginal: FC<{
   const [reportResult, setReportResult] = useAtom(ReportResultAtom)
   const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
   const template = useAtomValue(ReportTemplateAtom)
+  const [, setFullBodyHistoryList] = useAtom(FullBodyHistoryListAtom)
 
   const projectType = useMemo(() => {
     return pipe(
@@ -70,7 +78,31 @@ export const PrintOriginal: FC<{
     O.flatMap((s) => s.filter((v) => v !== undefined)),
     F.toMutable,
   )
+  useEffect(() => {
+    if (!currentStudyInfo) return
+    const getData = async () => {
+      return await analysisApiClient.getFollowUpComparison({
+        params: {
+          patientId: currentStudyInfo.patientId,
+        },
+      })
+    }
+    getData()
+      .then((res) => {
+        if (!res.analyzeResults) return
+        const list = res.analyzeResults.filter((s) => s.type === "FullBody")
+        const handleRes = {
+          ...res,
+          analyzeResults: list?.map((item) => ({
+            ...item,
+            result: JSON.parse(item.result),
+          })),
+        }
 
+        setFullBodyHistoryList(handleRes)
+      })
+      .catch((e) => console.error(e.message))
+  }, [currentStudyInfo])
   return (
     <div className={csn(style.other, style.original)}>
       <div className={style.contentBox}>
@@ -440,6 +472,7 @@ const TableFull: FC<{ currentScanId: string }> = ({ currentScanId }) => {
       ) as FullBodyResult,
     [currentScanId, reportResult],
   )
+
   useEffect(() => {
     if (!result.AHA) return
     const list = pipe(
@@ -921,7 +954,8 @@ const FullNormal: FC<{ params: { remarks: string; signature: string } }> = ({
           <TableFull currentScanId={(scans && scans[0]?.id) || ""} />
         </div>
       </div>
-      <div className={style.result}>
+      <div className={style.result} style={{ marginTop: "1.2rem" }}>
+        <div className={style.desc}>BMI指数：</div>
         <BMI
           arm={
             result && result.Infor && result.Infor.BodyMassIndex
@@ -933,27 +967,1131 @@ const FullNormal: FC<{ params: { remarks: string; signature: string } }> = ({
     </>
   )
 }
+
+const FullHeader: FC<{}> = () => {
+  const fullReportTemplate = useAtomValue(FullReportTemplateAtom)
+  return (
+    <div className={csn(style.fullHeader, "flex a-center j-between")}>
+      <div className={style.headerLogo}>
+        <img src={LogoImg} />
+      </div>
+      <div className={style.headerTheme}>
+        <div className={style.title}>医院名称</div>
+        <div className={style.desc}>
+          {match(fullReportTemplate)
+            .with("Sarcopenia", () => "肌少症诊断报告")
+            .with("VisceralFat", () => "内脏报告脂肪")
+            .with("FullCheck", () => "全身扫描报告结果")
+            .with("FullScanResult", () => "全身扫描报告结果")
+            .otherwise(() => "双能X射线骨密度检测报告单")}
+        </div>
+      </div>
+      <div className={style.headerLogo}></div>
+    </div>
+  )
+}
+const FullBasicInfo: FC<{}> = () => {
+  const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
+  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
+  const age = useMemo(() => {
+    const result = pipe(
+      currenPatientStudyInfo,
+      O.fromNullable,
+      O.map((s) =>
+        pipe(s.birthday, (s) =>
+          Math.abs(DateTime.fromISO(s as any).diffNow("year").years),
+        ),
+      ),
+      O.getWithDefault(0),
+      F.toMutable,
+    )
+    return match(result >= 1)
+      .with(true, () => Math.floor(result) + "岁")
+      .otherwise(() => Math.floor(result) + "月")
+  }, [currenPatientStudyInfo])
+  const list: {
+    label: string
+    desc: string
+  }[] = [
+    {
+      label: "姓名",
+      desc: currenPatientStudyInfo?.name || "",
+    },
+    {
+      label: "性别",
+      desc: match(currenPatientStudyInfo?.currentSex)
+        .with("Female", () => "女")
+        .with("Male", () => "男")
+        .otherwise(() => "其他"),
+    },
+    {
+      label: "年龄",
+      desc: age,
+    },
+    {
+      label: "身高",
+      desc: (currenPatientStudyInfo?.currentHeight || "0") + " cm",
+    },
+    {
+      label: "体重",
+      desc: (currenPatientStudyInfo?.currentWeight || "0") + " kg",
+    },
+    {
+      label: "检查时间",
+      desc: currentStudyInfo?.createdAt
+        ? DateTime.fromISO(currentStudyInfo?.createdAt.toString()).toFormat(
+            "yyyy-LL-dd",
+          )
+        : "",
+    },
+    {
+      label: "族裔",
+      desc: match(currenPatientStudyInfo?.race)
+        .with("Yellow", () => "亚洲")
+        .with("White", () => "欧洲")
+        .otherwise(() => "非洲"),
+    },
+  ]
+  return (
+    <div className={csn(style.fullBasicInfo)}>
+      <div className={style.fullTheme}>患者基本信息</div>
+      <div className={csn(style.list, "flex a-center")}>
+        {list.map((v, k) => {
+          return (
+            <div className={style.item} key={k}>
+              <div className={style.title}>{v.label}</div>
+              <div className={style.desc}>{v.desc}</div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 // 肌少症报告
 const FullSarcopenia: FC<{
   params: { remarks: string; signature: string }
 }> = ({ params }) => {
-  return <></>
+  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
+  const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
+  const reportResult = useAtomValue(ReportResultAtom)
+  const scans = pipe(
+    currentStudyInfo?.protocols,
+    O.fromNullable,
+    O.flatMap((s) => s.flatMap((v) => v.scans)),
+    F.toMutable,
+  )
+  const result = pipe(
+    scans && scans[0]?.id,
+    O.fromNullable,
+    O.flatMap((s) => reportResult[s]?.result),
+    O.getWithDefault(D.makeEmpty()),
+    F.toMutable,
+  ) as FullBodyResult
+  const list: {
+    label: string[]
+    desc: string[]
+  }[] = [
+    {
+      label: ["步速：", "≤0.8M/S"],
+      desc: ["正常", "正常", "下降（或）", "下降 "],
+    },
+    {
+      label: ["握力：", "男性≤26Kg", "女性≤18Kg"],
+      desc: ["正常", "正常", "下降（或）", "下降 "],
+    },
+    {
+      label: ["ASMI：", "男性<7.0Kg/m²", "女性<5.4Kg/m²"],
+      desc: ["正常", "下降", "下降", "下降 "],
+    },
+    {
+      label: ["肌少症诊断结果："],
+      desc: ["无肌少症", "肌少症前期", "肌少症", "严重肌少症"],
+    },
+  ]
+  const bmi =
+    result && result.Infor && result.Infor.BodyMassIndex
+      ? result.Infor.BodyMassIndex
+      : 0
+
+  return (
+    <div className={style.fullSarcopenia}>
+      <FullHeader />
+      <FullBasicInfo />
+      <div className={style.group}>
+        <div className={style.fullTheme}>静止代谢率（RMR）</div>
+        <div className={csn(style.rmr, "flex a-center j-between")}>
+          <div className={style.title}>RMR:</div>
+          <div className={style.num}>
+            {result.Infor?.RestMetabolicRate
+              ? Math.floor(result.Infor.RestMetabolicRate * 100) / 100
+              : " - "}
+            卡/日
+          </div>
+          <div className={style.desc}>
+            静止代谢率（RMR）与静止能量消耗（REE）的意义相同，是指您在静止时卡路里消耗量的估测值。它代表维持体温、心率和呼吸率所需的最低能量。
+          </div>
+        </div>
+      </div>
+      <div className={style.group}>
+        <div className={style.fullTheme}>体重指数（BMI）</div>
+        <div className={csn(style.bmi, "flex a-center a-center")}>
+          <div className={style.bmiLeft}>
+            <div className={csn(style.item, "flex a-center")}>
+              <div className={style.title}>体重指数（BMI）:</div>
+              {bmi} kg/m²
+            </div>
+            <div className={csn(style.item, "flex a-center")}>
+              <div className={style.title}>世界卫生组织分类:</div>
+              {match(bmi)
+                .with(P.number.lt(18.5), () => "体重过轻")
+                .with(P.number.between(18.5, 24.9), () => "正常")
+                .with(P.number.between(25, 30), () => "超重")
+                .with(P.number.gt(30), () => "肥胖")
+                .otherwise(() => "暂无")}
+            </div>
+            <div className={csn(style.item, "flex a-center")}>
+              <div className={style.title}>脂肪百分比:</div>
+              {result.AHA.WB.TissuePerFat
+                ? Math.floor(result.AHA.WB.TissuePerFat * 100) / 100
+                : " - "}
+              %
+            </div>
+          </div>
+          <div className={style.bmiRight}>
+            <div className={style.desc}>
+              体重指数(BMI)是根据身高和体重对身体脂肪进行的估算值。
+              虽然该值通常是精确的，但对于运动员或其他大块头、肌肉发达的人而言，
+              BMI 可能读数会过高。
+              同样，对于身体虚弱缺少肌肉的老年人而言，此读数严重偏低。
+            </div>
+            <BMI arm={bmi} type={"fine"} />
+            <div className={style.weight}>
+              身体质量指数(BMI) = （体重[kg]） / （身高[m]）²
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className={style.group}>
+        <div className={style.fullTheme}>相对肌肉指数（RSMI）</div>
+        <div className={csn(style.rsmi, "flex a-center")}>
+          <div className={csn(style.rsmiLeft, "flex a-center")}>
+            <div className={style.title}>数值:</div>
+            {result.Infor?.RelativeSkeletalMuscleIndex
+              ? Math.floor(result.Infor.RelativeSkeletalMuscleIndex * 100) / 100
+              : " - "}
+            kg/m²
+          </div>
+          <div className={style.rsmiRight}>
+            <div className={style.item}>
+              基于 Baumgartner 等式的 RSMI（相对骨骼肌肉指数）。
+            </div>
+            <div className={style.item}>
+              RSMI =（手臂无脂肪肉质重 [kg] + 腿部无脂肪肉质重 [kg]）/（身高
+              [m]）²
+            </div>
+            <div className={csn(style.item, style.segmentation)}>
+              当RSMI低于青年对照组2个标准差以上或
+            </div>
+            <div className={style.item}>
+              男性 RSMI&lt;7.26 kg/m2、女性RSMI&lt;5.45 kg/m²时，
+            </div>
+            <div className={style.item}> 即可判定为肌肉衰减症。</div>
+          </div>
+        </div>
+      </div>
+      <div className={style.group}>
+        <div className={style.fullTheme}>2016年亚洲肌少症共识（年龄≥65岁）</div>
+        <FullTable list={list} />
+      </div>
+    </div>
+  )
 }
 // 内脏脂肪报告
 const FullVisceralFat: FC<{
   params: { remarks: string; signature: string }
 }> = ({ params }) => {
-  return <></>
+  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
+  const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
+  const reportResult = useAtomValue(ReportResultAtom)
+  const historyList = useAtomValue(FullBodyHistoryListAtom)
+  const scans = pipe(
+    currentStudyInfo?.protocols,
+    O.fromNullable,
+    O.flatMap((s) => s.flatMap((v) => v.scans)),
+    F.toMutable,
+  )
+  const result = pipe(
+    scans && scans[0]?.id,
+    O.fromNullable,
+    O.flatMap((s) => reportResult[s]?.result),
+    O.getWithDefault(D.makeEmpty()),
+    F.toMutable,
+  ) as FullBodyResult
+
+  const age = useMemo(() => {
+    const result = pipe(
+      currenPatientStudyInfo,
+      O.fromNullable,
+      O.map((s) =>
+        pipe(s.birthday, (s) =>
+          Math.abs(DateTime.fromISO(s as any).diffNow("year").years),
+        ),
+      ),
+      O.getWithDefault(0),
+      F.toMutable,
+    )
+    return match(result >= 1)
+      .with(true, () => Math.floor(result) + "岁")
+      .otherwise(() => Math.floor(result) + "月")
+  }, [currenPatientStudyInfo])
+
+  const fullList: { label: string[]; desc: string[] }[] = [
+    {
+      label: ["日期"],
+      desc: [
+        currentStudyInfo?.createdAt
+          ? DateTime.fromISO(currentStudyInfo?.createdAt.toString()).toFormat(
+              "yyyy-LL-dd",
+            )
+          : "-",
+      ],
+    },
+    {
+      label: ["年龄"],
+      desc: [age],
+    },
+    {
+      label: ["总质量(kg)"],
+      desc: [
+        result.AHA.WB.Weight
+          ? (Math.floor(result.AHA.WB.Weight * 100) / 100).toString()
+          : "-",
+      ],
+    },
+    {
+      label: ["全部肌肉(g)"],
+      desc: [
+        result.AHA.WB.Lean
+          ? (Math.floor(result.AHA.WB.Lean * 100) / 100).toString()
+          : "-",
+      ],
+    },
+    {
+      label: ["全部脂肪(g)"],
+      desc: [
+        result.AHA.WB.Fat
+          ? (Math.floor(result.AHA.WB.Fat * 100) / 100).toString()
+          : "-",
+      ],
+    },
+  ]
+  const androidList: { label: string[]; desc: string[] }[] = [
+    {
+      label: ["区域"],
+      desc: ["质量合计(kg)"],
+    },
+    {
+      label: ["上肢"],
+      desc: [
+        result.AHA.WB.Fat
+          ? (Math.floor(result.AHA.Limb.Fat * 100) / 100).toString()
+          : "-",
+      ],
+    },
+    {
+      label: ["大腿"],
+      desc: [
+        result.AHA.Leg.Fat
+          ? (Math.floor(result.AHA.Leg.Fat * 100) / 100).toString()
+          : "-",
+      ],
+    },
+    {
+      label: ["躯干"],
+      desc: [
+        result.AHA.Trunk.Fat
+          ? (Math.floor(result.AHA.Trunk.Fat * 100) / 100).toString()
+          : "-",
+      ],
+    },
+    {
+      label: ["Android"],
+      desc: [
+        result.AHA.Android.Fat
+          ? (Math.floor(result.AHA.Android.Fat * 100) / 100).toString()
+          : "-",
+      ],
+    },
+    {
+      label: ["Gynoid"],
+      desc: [
+        result.AHA.Gynoid.Fat
+          ? (Math.floor(result.AHA.Gynoid.Fat * 100) / 100).toString()
+          : "-",
+      ],
+    },
+    {
+      label: ["全身"],
+      desc: [
+        result.AHA.WB.Fat
+          ? (Math.floor(result.AHA.WB.Fat * 100) / 100).toString()
+          : "-",
+      ],
+    },
+  ]
+  const visceralFatList: { label: string[]; desc: string[] }[] = [
+    {
+      label: ["日期"],
+      desc: [
+        currentStudyInfo?.createdAt
+          ? DateTime.fromISO(currentStudyInfo?.createdAt.toString()).toFormat(
+              "yyyy-LL-dd",
+            )
+          : "-",
+      ],
+    },
+    {
+      label: ["年龄"],
+      desc: [age],
+    },
+    {
+      label: ["全部脂肪(g)"],
+      desc: [
+        result.Infor.VisceraFatMass
+          ? (Math.floor(result.Infor.VisceraFatMass * 100) / 100).toString()
+          : "-",
+      ],
+    },
+    {
+      label: ["体积(cm³)"],
+      desc: [
+        result.Infor.VisceraFatVolume
+          ? (Math.floor(result.Infor.VisceraFatVolume * 100) / 100).toString()
+          : "-",
+      ],
+    },
+  ]
+
+  const fullBodyChartsData = useMemo(() => {
+    if (!historyList || !historyList.analyzeResults) return null
+    let xData = historyList.analyzeResults.map((s) =>
+      calculateAge(historyList.patientBirthday, s.scanTime),
+    )
+    let y1Data = historyList.analyzeResults.map((s) =>
+      s.result.AHA.WB.Weight
+        ? Math.floor(s.result.AHA.WB.Weight * 100) / 100
+        : 0,
+    )
+    let y2Data = historyList.analyzeResults.map((s) =>
+      s.result.AHA.WB.Lean ? Math.floor(s.result.AHA.WB.Lean * 100) / 100 : 0,
+    )
+    let y3Data = historyList.analyzeResults.map((s) =>
+      s.result.AHA.WB.Fat ? Math.floor(s.result.AHA.WB.Fat * 100) / 100 : 0,
+    )
+    return { xData, y1Data, y2Data, y3Data }
+  }, [historyList])
+
+  const androidChartsData = useMemo(() => {
+    if (!historyList || !historyList.analyzeResults) return null
+    let xData = historyList.analyzeResults.map((s) =>
+      calculateAge(historyList.patientBirthday, s.scanTime),
+    )
+    let y1Data = historyList.analyzeResults.map((s) =>
+      s.result.AHA.Android.Weight
+        ? Math.floor(s.result.AHA.Android.Weight * 100) / 100
+        : 0,
+    )
+    let y2Data = historyList.analyzeResults.map((s) =>
+      s.result.AHA.Android.Lean
+        ? Math.floor(s.result.AHA.Android.Lean * 100) / 100
+        : 0,
+    )
+    let y3Data = historyList.analyzeResults.map((s) =>
+      s.result.AHA.Android.Fat
+        ? Math.floor(s.result.AHA.Android.Fat * 100) / 100
+        : 0,
+    )
+    return { xData, y1Data, y2Data, y3Data }
+  }, [historyList])
+
+  const VisceralChartsData = useMemo(() => {
+    if (!historyList || !historyList.analyzeResults) return null
+    let xData = historyList.analyzeResults.map((s) =>
+      calculateAge(historyList.patientBirthday, s.scanTime),
+    )
+    let yData = historyList.analyzeResults.map((s) =>
+      s.result.Infor.VisceraFatMass
+        ? Math.floor(s.result.Infor.VisceraFatMass * 100) / 100
+        : 0,
+    )
+    return { xData, yData }
+  }, [historyList])
+
+  return (
+    <div className={style.fullSarcopenia}>
+      <FullHeader />
+      <FullBasicInfo />
+      <div className={style.group}>
+        <div className={style.fullTheme}>腹部组成</div>
+        <div className={csn(style.abdomen, "flex a-center")}>
+          <div className={csn(style.abdomenLeft, "flex a-center j-center")}>
+            <img className={style.img} src={AbdomenImg} />
+            <div className={style.description}>
+              <div className={style.title}>脂肪组织</div>
+              <div className={style.abdomenItem}>内脏</div>
+              <div className={style.abdomenItem}>皮下</div>
+            </div>
+          </div>
+          <div className={style.abdomenRight}>
+            <div className={style.desc}>
+              男性形态区是腹部，通常在此部位堆积脂肪，该体型常被形容为“苹果形”。
+              女性形态区是臀部周围与大腿，通常在这些部位堆积脂肪，该体型常被形容为“梨形”。
+              了解身体内积存脂肪的部位已被视为肥胖对健康潜在风险的重要预测。
+            </div>
+            <div className={style.desc}>
+              CoreScan 可评估男性形态区内的 VAT （内脏脂肪组织）容量，VAT
+              是一种特殊的脂肪，与多种代谢疾病相关，例如，肥胖症、代谢综合症以及
+              2 型糖尿病。 CoreScan 结果已在 18-90 岁，以及 BMI 为18.5-40
+              的成年人中得到验证。
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className={style.group}>
+        <div className={style.fullTheme}>全身</div>
+        <div className={csn(style.fullBody, "flex a-center j-center")}>
+          <div className={style.chart}>
+            {fullBodyChartsData ? (
+              <CompositionTrendCharts
+                chartsData={fullBodyChartsData}
+                type="全身"
+              />
+            ) : (
+              <div className={style.emptyChart}></div>
+            )}
+          </div>
+          <div className={style.table}>
+            <FullTable list={fullList} />
+          </div>
+        </div>
+      </div>
+      <div className={style.group}>
+        <div className={style.fullTheme}>Android / Gynoid</div>
+        <div className={csn(style.fullBody, "flex a-center j-center")}>
+          <div className={style.chart}>
+            {androidChartsData ? (
+              <CompositionTrendCharts
+                chartsData={androidChartsData}
+                type="Android"
+              />
+            ) : (
+              <div className={style.emptyChart}></div>
+            )}
+          </div>
+          <div className={style.table}>
+            <FullTable list={androidList} />
+          </div>
+        </div>
+      </div>
+      <div className={style.group}>
+        <div className={style.fullTheme}>
+          预计的内脏脂肪组织（内脏脂肪组织）
+        </div>
+        <div className={csn(style.fullBody, "flex a-center j-center")}>
+          <div className={style.chart}>
+            {VisceralChartsData ? (
+              <VisceralAdiposeTissueCharts chartsData={VisceralChartsData} />
+            ) : (
+              <div className={style.emptyChart}></div>
+            )}
+          </div>
+          <div className={style.table}>
+            <FullTable list={visceralFatList} />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
 }
 // 全身检查报告
 const FullFullCheck: FC<{ params: { remarks: string; signature: string } }> = ({
   params,
 }) => {
-  return <></>
+  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
+  const reportResult = useAtomValue(ReportResultAtom)
+  const currentScanId = pipe(
+    currentStudyInfo?.protocols,
+    O.fromNullable,
+    O.flatMap((s) => s.flatMap((v) => v.scans)),
+    O.flatMap(A.head),
+    O.flatMap((s) => s?.id),
+    F.toMutable,
+  )
+  const result = pipe(
+    currentScanId,
+    O.fromNullable,
+    O.flatMap((s) => reportResult[s]?.result),
+    O.getWithDefault(D.makeEmpty()),
+    F.toMutable,
+  ) as FullBodyResult
+
+  const fullList: { label: string[]; desc: string[] }[] = [
+    {
+      label: ["区域"],
+      desc: ["头", "上肢", "大腿", "躯干", "肋骨", "脊柱", "骨盆", "全身"],
+    },
+    {
+      label: ["骨密度(g/cm²)"],
+      desc: [
+        result.BoneDensity.Head.BMD
+          ? (Math.floor(result.BoneDensity.Head.BMD * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Limb.BMD
+          ? (Math.floor(result.BoneDensity.Limb.BMD * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Leg.BMD
+          ? (Math.floor(result.BoneDensity.Leg.BMD * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Trunk.BMD
+          ? (Math.floor(result.BoneDensity.Trunk.BMD * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Rib.BMD
+          ? (Math.floor(result.BoneDensity.Rib.BMD * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Spine.BMD
+          ? (Math.floor(result.BoneDensity.Spine.BMD * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Pelvis.BMD
+          ? (Math.floor(result.BoneDensity.Pelvis.BMD * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.WB.BMD
+          ? (Math.floor(result.BoneDensity.WB.BMD * 100) / 100).toString()
+          : "-",
+      ],
+    },
+    {
+      label: ["YA T值"],
+      desc: [
+        result.BoneDensity.Head.Tvalue
+          ? (Math.floor(result.BoneDensity.Head.Tvalue * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Limb.Tvalue
+          ? (Math.floor(result.BoneDensity.Limb.Tvalue * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Leg.Tvalue
+          ? (Math.floor(result.BoneDensity.Leg.Tvalue * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Trunk.Tvalue
+          ? (Math.floor(result.BoneDensity.Trunk.Tvalue * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Rib.Tvalue
+          ? (Math.floor(result.BoneDensity.Rib.Tvalue * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Spine.Tvalue
+          ? (Math.floor(result.BoneDensity.Spine.Tvalue * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Pelvis.Tvalue
+          ? (
+              Math.floor(result.BoneDensity.Pelvis.Tvalue * 100) / 100
+            ).toString()
+          : "-",
+        result.BoneDensity.WB.Tvalue
+          ? (Math.floor(result.BoneDensity.WB.Tvalue * 100) / 100).toString()
+          : "-",
+      ],
+    },
+    {
+      label: ["全部肌肉(g)AM Z值"],
+      desc: [
+        result.BoneDensity.Head.Zvalue
+          ? (Math.floor(result.BoneDensity.Head.Zvalue * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Limb.Zvalue
+          ? (Math.floor(result.BoneDensity.Limb.Zvalue * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Leg.Zvalue
+          ? (Math.floor(result.BoneDensity.Leg.Zvalue * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Trunk.Zvalue
+          ? (Math.floor(result.BoneDensity.Trunk.Zvalue * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Rib.Zvalue
+          ? (Math.floor(result.BoneDensity.Rib.Zvalue * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Spine.Zvalue
+          ? (Math.floor(result.BoneDensity.Spine.Zvalue * 100) / 100).toString()
+          : "-",
+        result.BoneDensity.Pelvis.Zvalue
+          ? (
+              Math.floor(result.BoneDensity.Pelvis.Zvalue * 100) / 100
+            ).toString()
+          : "-",
+        result.BoneDensity.WB.Zvalue
+          ? (Math.floor(result.BoneDensity.WB.Zvalue * 100) / 100).toString()
+          : "-",
+      ],
+    },
+  ]
+
+  return (
+    <div className={style.fullSarcopenia}>
+      <FullHeader />
+      <FullBasicInfo />
+      <div className={style.group}>
+        <div className={style.fullTheme}>全身</div>
+        <div className={csn(style.images, "flex a-center j-center")}>
+          <div className={csn(style.imgs, "flex a-center")}>
+            <img
+              className={style.img}
+              src={
+                "/api/ImageFormatTransform/scan/" +
+                currentScanId +
+                "/high-energy/png"
+              }
+            />
+            <img
+              className={style.img}
+              src={
+                "/api/ImageFormatTransform/scan/" +
+                currentScanId +
+                "/high-energy/png"
+              }
+            />
+          </div>
+          <div className={style.charts}>
+            <ReportCharts
+              currentScanId={currentScanId || ""}
+              typeName={"全身"}
+              width="500px"
+              height="85%"
+            />
+          </div>
+        </div>
+      </div>
+      <div className={style.group}>
+        <div className={style.fullTheme}>骨密度仪：中国（增强分析）</div>
+        <div className={csn(style.table)} style={{ textAlign: "center" }}>
+          <FullTable list={fullList} />
+        </div>
+      </div>
+      <div className={style.group}>
+        <div className={style.fullTheme}>定量结果（RESULT）</div>
+        <div className={csn(style.quantitativeResult)}>
+          <div className={style.desc}>
+            全身骨密度定量评估, 其骨密度值(BMD)为:
+            <span>
+              .
+              {result.BoneDensity.WB.BMD
+                ? (Math.floor(result.BoneDensity.WB.BMD * 100) / 100).toString()
+                : "-"}{" "}
+              g/cm².
+            </span>
+          </div>
+          <div className={style.desc}>
+            Baseline Densitometric Assessment of whole body BMD was discloses to
+            be
+            <span>
+              .{" "}
+              {result.BoneDensity.WB.BMD
+                ? (Math.floor(result.BoneDensity.WB.BMD * 100) / 100).toString()
+                : "-"}{" "}
+              g/cm².
+            </span>
+          </div>
+          <div className={csn(style.desc, style.top)}>说明：</div>
+          <div className={csn(style.desc, style.illustrate)}>
+            DXA骨密度检测是临床和科研最常用的骨密度测量方法，可用于骨质疏松症的诊断、骨折风险性预测和药物疗效评估，也是流行病学研究常用的骨量评估方法。目前国内、外公认的骨质疏松症诊断标准是基于DXA测量的结果。目前，我国已经将骨密度检测项目纳入40岁以上人群常规体检内容。
+          </div>
+        </div>
+      </div>
+    </div>
+  )
 }
 // 全身扫描结果报告
 const FullScanResult: FC<{
   params: { remarks: string; signature: string }
 }> = ({ params }) => {
-  return <></>
+  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
+  const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
+  const reportResult = useAtomValue(ReportResultAtom)
+  const scans = pipe(
+    currentStudyInfo?.protocols,
+    O.fromNullable,
+    O.flatMap((s) => s.flatMap((v) => v.scans)),
+    F.toMutable,
+  )
+  const result = pipe(
+    scans && scans[0]?.id,
+    O.fromNullable,
+    O.flatMap((s) => reportResult[s]?.result),
+    O.getWithDefault(D.makeEmpty()),
+    F.toMutable,
+  ) as FullBodyResult
+
+  const currentScanId = pipe(
+    currentStudyInfo?.protocols,
+    O.fromNullable,
+    O.flatMap((s) => s.flatMap((v) => v.scans)),
+    O.flatMap(A.head),
+    O.flatMap((s) => s?.id),
+    F.toMutable,
+  )
+  const bmi =
+    result && result.Infor && result.Infor.BodyMassIndex
+      ? result.Infor.BodyMassIndex
+      : 0
+
+  const bmdList: { label: string[]; desc: string[] }[] = [
+    {
+      label: ["区域"],
+      desc: ["全身"],
+    },
+    {
+      label: ["骨密度值(BMD值)"],
+      desc: [
+        result.BoneDensity.WB.BMD
+          ? (Math.floor(result.BoneDensity.WB.BMD * 100) / 100).toString()
+          : "-",
+      ],
+    },
+    {
+      label: ["与年轻成人峰值比较(T-值评分)"],
+      desc: [
+        result.BoneDensity.WB.Tvalue
+          ? (Math.floor(result.BoneDensity.WB.Tvalue * 100) / 100).toString()
+          : "-",
+      ],
+    },
+    {
+      label: ["与年轻成人峰值比较(Z-值评分)"],
+      desc: [
+        result.BoneDensity.WB.Zvalue
+          ? (Math.floor(result.BoneDensity.WB.Zvalue * 100) / 100).toString()
+          : "-",
+      ],
+    },
+  ]
+
+  const fullList: { label: string[]; desc: string[] }[] = [
+    {
+      label: ["区域"],
+      desc: [
+        "组织脂肪比（%）",
+        "质量合计（kg）",
+        "区域脂肪比（%）",
+        "组织（g）",
+        "脂肪（g）",
+        "肌肉（g）",
+        "骨矿盐含量（g）",
+      ],
+    },
+    {
+      label: ["上肢"],
+      desc: [
+        result.AHA.Limb.TissuePerFat
+          ? (Math.floor(result.AHA.Limb.TissuePerFat * 100) / 100).toString()
+          : "-",
+        result.AHA.Limb.Weight
+          ? (Math.floor(result.AHA.Limb.Weight * 100) / 100).toString()
+          : "-",
+        result.AHA.Limb.AreaPerFat
+          ? (Math.floor(result.AHA.Limb.AreaPerFat * 100) / 100).toString()
+          : "-",
+        result.AHA.Limb.Tissue
+          ? (Math.floor(result.AHA.Limb.Tissue * 100) / 100).toString()
+          : "-",
+        result.AHA.Limb.Fat
+          ? (Math.floor(result.AHA.Limb.Fat * 100) / 100).toString()
+          : "-",
+        result.AHA.Limb.Lean
+          ? (Math.floor(result.AHA.Limb.Lean * 100) / 100).toString()
+          : "-",
+        result.AHA.Limb.BMC
+          ? (Math.floor(result.AHA.Limb.BMC * 100) / 100).toString()
+          : "-",
+      ],
+    },
+    {
+      label: ["大腿"],
+      desc: [
+        result.AHA.Leg.TissuePerFat
+          ? (Math.floor(result.AHA.Leg.TissuePerFat * 100) / 100).toString()
+          : "-",
+        result.AHA.Leg.Weight
+          ? (Math.floor(result.AHA.Leg.Weight * 100) / 100).toString()
+          : "-",
+        result.AHA.Leg.AreaPerFat
+          ? (Math.floor(result.AHA.Leg.AreaPerFat * 100) / 100).toString()
+          : "-",
+        result.AHA.Leg.Tissue
+          ? (Math.floor(result.AHA.Leg.Tissue * 100) / 100).toString()
+          : "-",
+        result.AHA.Leg.Fat
+          ? (Math.floor(result.AHA.Leg.Fat * 100) / 100).toString()
+          : "-",
+        result.AHA.Leg.Lean
+          ? (Math.floor(result.AHA.Leg.Lean * 100) / 100).toString()
+          : "-",
+        result.AHA.Leg.BMC
+          ? (Math.floor(result.AHA.Leg.BMC * 100) / 100).toString()
+          : "-",
+      ],
+    },
+    {
+      label: ["躯干"],
+      desc: [
+        result.AHA.Trunk.TissuePerFat
+          ? (Math.floor(result.AHA.Trunk.TissuePerFat * 100) / 100).toString()
+          : "-",
+        result.AHA.Trunk.Weight
+          ? (Math.floor(result.AHA.Trunk.Weight * 100) / 100).toString()
+          : "-",
+        result.AHA.Trunk.AreaPerFat
+          ? (Math.floor(result.AHA.Trunk.AreaPerFat * 100) / 100).toString()
+          : "-",
+        result.AHA.Trunk.Tissue
+          ? (Math.floor(result.AHA.Trunk.Tissue * 100) / 100).toString()
+          : "-",
+        result.AHA.Trunk.Fat
+          ? (Math.floor(result.AHA.Trunk.Fat * 100) / 100).toString()
+          : "-",
+        result.AHA.Trunk.Lean
+          ? (Math.floor(result.AHA.Trunk.Lean * 100) / 100).toString()
+          : "-",
+        result.AHA.Trunk.BMC
+          ? (Math.floor(result.AHA.Trunk.BMC * 100) / 100).toString()
+          : "-",
+      ],
+    },
+    {
+      label: ["Android"],
+      desc: [
+        result.AHA.Android.TissuePerFat
+          ? (Math.floor(result.AHA.Android.TissuePerFat * 100) / 100).toString()
+          : "-",
+        result.AHA.Android.Weight
+          ? (Math.floor(result.AHA.Android.Weight * 100) / 100).toString()
+          : "-",
+        result.AHA.Android.AreaPerFat
+          ? (Math.floor(result.AHA.Android.AreaPerFat * 100) / 100).toString()
+          : "-",
+        result.AHA.Android.Tissue
+          ? (Math.floor(result.AHA.Android.Tissue * 100) / 100).toString()
+          : "-",
+        result.AHA.Android.Fat
+          ? (Math.floor(result.AHA.Android.Fat * 100) / 100).toString()
+          : "-",
+        result.AHA.Android.Lean
+          ? (Math.floor(result.AHA.Android.Lean * 100) / 100).toString()
+          : "-",
+        result.AHA.Android.BMC
+          ? (Math.floor(result.AHA.Android.BMC * 100) / 100).toString()
+          : "-",
+      ],
+    },
+    {
+      label: ["Gynoid"],
+      desc: [
+        result.AHA.Gynoid.TissuePerFat
+          ? (Math.floor(result.AHA.Gynoid.TissuePerFat * 100) / 100).toString()
+          : "-",
+        result.AHA.Gynoid.Weight
+          ? (Math.floor(result.AHA.Gynoid.Weight * 100) / 100).toString()
+          : "-",
+        result.AHA.Gynoid.AreaPerFat
+          ? (Math.floor(result.AHA.Gynoid.AreaPerFat * 100) / 100).toString()
+          : "-",
+        result.AHA.Gynoid.Tissue
+          ? (Math.floor(result.AHA.Gynoid.Tissue * 100) / 100).toString()
+          : "-",
+        result.AHA.Gynoid.Fat
+          ? (Math.floor(result.AHA.Gynoid.Fat * 100) / 100).toString()
+          : "-",
+        result.AHA.Gynoid.Lean
+          ? (Math.floor(result.AHA.Gynoid.Lean * 100) / 100).toString()
+          : "-",
+        result.AHA.Gynoid.BMC
+          ? (Math.floor(result.AHA.Gynoid.BMC * 100) / 100).toString()
+          : "-",
+      ],
+    },
+    {
+      label: ["全身"],
+      desc: [
+        result.AHA.WB.TissuePerFat
+          ? (Math.floor(result.AHA.WB.TissuePerFat * 100) / 100).toString()
+          : "-",
+        result.AHA.WB.Weight
+          ? (Math.floor(result.AHA.WB.Weight * 100) / 100).toString()
+          : "-",
+        result.AHA.WB.AreaPerFat
+          ? (Math.floor(result.AHA.WB.AreaPerFat * 100) / 100).toString()
+          : "-",
+        result.AHA.WB.Tissue
+          ? (Math.floor(result.AHA.WB.Tissue * 100) / 100).toString()
+          : "-",
+        result.AHA.WB.Fat
+          ? (Math.floor(result.AHA.WB.Fat * 100) / 100).toString()
+          : "-",
+        result.AHA.WB.Lean
+          ? (Math.floor(result.AHA.WB.Lean * 100) / 100).toString()
+          : "-",
+        result.AHA.WB.BMC
+          ? (Math.floor(result.AHA.WB.BMC * 100) / 100).toString()
+          : "-",
+      ],
+    },
+  ]
+  return (
+    <div className={style.fullSarcopenia}>
+      <FullHeader />
+      <FullBasicInfo />
+      <div className={style.group}>
+        <div className={style.fullTheme}>全身扫描</div>
+        <div className={csn(style.images, "flex a-center j-center")}>
+          <div className={csn(style.scanImgs, "flex a-center")}>
+            <img
+              className={style.img}
+              src={
+                "/api/ImageFormatTransform/scan/" +
+                currentScanId +
+                "/high-energy/png"
+              }
+            />
+            <img
+              className={style.img}
+              src={
+                "/api/ImageFormatTransform/scan/" +
+                currentScanId +
+                "/high-energy/png"
+              }
+            />
+            <img
+              className={style.img}
+              src={
+                "/api/ImageFormatTransform/scan/" +
+                currentScanId +
+                "/high-energy/png"
+              }
+            />
+            <img
+              className={style.img}
+              src={
+                "/api/ImageFormatTransform/scan/" +
+                currentScanId +
+                "/high-energy/png"
+              }
+            />
+          </div>
+          <div
+            className={style.charts}
+            style={{ height: "20rem", width: "100%", flex: "auto" }}
+          >
+            <ReportCharts
+              currentScanId={currentScanId || ""}
+              typeName={"全身"}
+              width="90%"
+              height="90%"
+            />
+          </div>
+        </div>
+      </div>
+      <div className={style.group}>
+        <div className={style.fullTheme}>全身骨密度</div>
+        <div className={csn(style.table)} style={{ textAlign: "center" }}>
+          <FullTable list={bmdList} />
+        </div>
+      </div>
+      <div className={style.group}>
+        <div className={style.fullTheme}>全身成分分析</div>
+        <div className={csn(style.table)} style={{ textAlign: "center" }}>
+          <FullTable list={fullList} />
+        </div>
+      </div>
+      <div className={style.group}>
+        <div className={style.fullTheme}>体重指数（BMI）</div>
+        <div className={csn(style.bmi, "flex a-center a-center")}>
+          <div className={csn(style.bmiLeft, style.bodyMassIndex)}>
+            <div className={csn(style.item, "flex a-center")}>
+              <div className={style.title}>BMI分类:</div>
+              {match(bmi)
+                .with(P.number.lt(18.5), () => "体重过轻")
+                .with(P.number.between(18.5, 24.9), () => "正常")
+                .with(P.number.between(25, 30), () => "超重")
+                .with(P.number.gt(30), () => "肥胖")
+                .otherwise(() => "暂无")}
+            </div>
+            <div className={csn(style.item, "flex a-center")}>
+              <div className={style.title}>BMI指数:</div>
+              {bmi} kg/m²
+            </div>
+            <div className={csn(style.item, "flex a-center")}>
+              <div className={style.title}>FMI指数:</div>
+              {bmi} kg/m²
+            </div>
+            <div className={csn(style.item, "flex a-center")}>
+              <div className={style.title}>A / G比 : </div>
+              {result.AHA.WB.TissuePerFat
+                ? Math.floor(result.AHA.WB.TissuePerFat * 100) / 100
+                : " - "}
+              %
+            </div>
+          </div>
+          <div className={style.bmiRight}>
+            <BMI arm={bmi} type={"fine"} />
+            <div className={style.weight}>
+              身体质量指数(BMI) = （体重[kg]） / （身高[m]）²
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const FullTable: FC<{
+  list: {
+    label: string[]
+    desc: string[]
+  }[]
+}> = ({ list }) => {
+  return (
+    <div className={csn(style.fullTable, "flex a-stretch")}>
+      {list.map((v, k) => {
+        return (
+          <div className={style.fullTItem} key={k}>
+            <div className={style.fullTheader}>
+              {v.label.map((vv, kk) => {
+                return <div key={kk}>{vv}</div>
+              })}
+            </div>
+            <div className={style.fullTbody}>
+              {v.desc.map((vv, kk) => {
+                return <div key={kk}>{vv}</div>
+              })}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+// 计算年龄
+const calculateAge = (birthday: string, scanTime: string | null) => {
+  if (!birthday || !scanTime) return 0
+  const ageDifMs = new Date(scanTime).getTime() - new Date(birthday).getTime()
+  const ageDate = new Date(ageDifMs)
+  const year = Math.abs(ageDate.getFullYear() - 1970)
+  let monthDiff =
+    new Date(scanTime).getUTCMonth() - new Date(birthday).getUTCMonth()
+  const dayDiff =
+    new Date(scanTime).getUTCDate() - new Date(birthday).getUTCDate()
+  if (monthDiff < 0) {
+    monthDiff = (dayDiff > 0 ? monthDiff : monthDiff - 1) + 12
+  } else {
+    monthDiff = dayDiff > 0 ? monthDiff : monthDiff - 1
+  }
+  const transformMonth = Math.floor((monthDiff / 12) * 10) / 10
+  return year + transformMonth
 }

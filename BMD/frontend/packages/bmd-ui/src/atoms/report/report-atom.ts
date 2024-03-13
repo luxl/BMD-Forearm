@@ -1,5 +1,6 @@
 import { D, O } from "@mobily/ts-belt"
 import { AnalysisResult, ScanType } from "@schema/analysis/analysis-result-schema"
+import { FollowUpComparisonHistoryType } from "@schema/analysis/analysis-state-schema"
 import { PatientStudyItem } from "@schema/patient/patient-item-schema"
 import { StudyItem } from "@schema/study/study-item-schema"
 import { ReportTemplate } from "@schema/system/system-schema"
@@ -29,3 +30,6 @@ export const FullReportTemplateSchema = z.enum(["FullBody", "Sarcopenia", "Visce
 export type FullReportTemplate = z.infer<typeof FullReportTemplateSchema>
 
 export const FullReportTemplateAtom = atomWithReset<FullReportTemplate>("FullBody")
+
+export const FullBodyHistoryListAtom =
+  atom<FollowUpComparisonHistoryType | null>(null)
