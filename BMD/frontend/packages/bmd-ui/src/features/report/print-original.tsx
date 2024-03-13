@@ -1,3 +1,6 @@
+import { analysisApiClient } from "@api/analysis-api"
+import LogoImg from "@assets/imgs/black-logo.png"
+import AbdomenImg from "@assets/imgs/report/adipose-tissue.png"
 import NormalImg from "@assets/imgs/report/normal.png"
 import OsteopeniaImg from "@assets/imgs/report/osteopenia.png"
 import OsteoporosisImg from "@assets/imgs/report/osteoporosis.png"
@@ -22,6 +25,7 @@ import {
   ForearmPositionType,
   ForearmPositionTypeMap,
   FullBodyAHAKeysMap,
+  FullBodyBMD_T_Map,
   FullBodyPositionType,
   FullBodyPositionTypeMap,
   FullBodyResult,
@@ -44,7 +48,9 @@ import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
-import { match } from "ts-pattern"
+import { P, match } from "ts-pattern"
+import { CompositionTrendCharts } from "./composition-trend-charts"
+import { VisceralAdiposeTissueCharts } from "./visceral-adipose-tissue-charts"
 
 export const PrintOriginal: FC<{
   params: { remarks: string; signature: string }
@@ -60,15 +66,6 @@ export const PrintOriginal: FC<{
       F.toMutable,
     )
   }, [currentStudyInfo])
-
-  const scanIds = pipe(
-    currentStudyInfo?.protocols,
-    O.fromNullable,
-    O.flatMap((s) => s.flatMap((v) => v.scans)),
-    O.flatMap((s) => s.flatMap((v) => v?.id)),
-    O.flatMap((s) => s.filter((v) => v !== undefined)),
-    F.toMutable,
-  )
 
   return (
     <div className={csn(style.other, style.original)}>
@@ -438,6 +435,7 @@ const TableFull: FC<{ currentScanId: string }> = ({ currentScanId }) => {
       ) as FullBodyResult,
     [currentScanId, reportResult],
   )
+
   useEffect(() => {
     if (!result.AHA) return
     const list = pipe(
@@ -898,7 +896,8 @@ const FullReport: FC<{
           <TableFull currentScanId={(scans && scans[0]?.id) || ""} />
         </div>
       </div>
-      <div className={style.result}>
+      <div className={style.result} style={{ marginTop: "1.2rem" }}>
+        <div className={style.desc}>BMI指数：</div>
         <BMI
           arm={
             result && result.Infor && result.Infor.BodyMassIndex

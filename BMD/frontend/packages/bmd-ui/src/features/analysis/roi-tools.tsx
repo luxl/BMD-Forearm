@@ -826,8 +826,8 @@ export const RoiTools: FC<{
               setOpenReport(newOpen)
             }
           }}
-          okText="确认"
-          cancelText="取消"
+          okText="是"
+          cancelText="否"
         >
           <Button
             type="primary"

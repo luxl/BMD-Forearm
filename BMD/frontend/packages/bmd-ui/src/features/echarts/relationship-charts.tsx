@@ -141,7 +141,7 @@ export const RelationshipCharts: FC<{ width?: string; height?: string }> = ({
       chartRef.current.clientHeight &&
       chartRef.current.clientWidth
     ) {
-      chart = echarts.init(chartRef.current)
+       chart = echarts.init(chartRef.current, null, { devicePixelRatio: 2.5 })
     }
     function resizeChart() {
       chart?.resize()

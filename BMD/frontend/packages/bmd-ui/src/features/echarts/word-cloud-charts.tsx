@@ -66,7 +66,7 @@ export const WordCloudCharts: FC<{}> = () => {
       chartRef.current.clientHeight &&
       chartRef.current.clientWidth
     ) {
-      chart = echarts.init(chartRef.current)
+       chart = echarts.init(chartRef.current, null, { devicePixelRatio: 2.5 })
     }
     function resizeChart() {
       chart?.resize()
