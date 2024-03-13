@@ -729,7 +729,9 @@ export const TileComponent = ({
           return pipe(
             get(CurrentMaskAtom),
             O.map((v) => {
-              return Int16Array.from(v.ImageMask.Data)
+              return v.ImageMask?.Data
+                ? Int16Array.from(v.ImageMask.Data)
+                : new Int16Array()
             }),
             O.getWithDefault(new Int16Array()),
           )
@@ -747,10 +749,16 @@ export const TileComponent = ({
           }
         },
       ),
-    [tileId],
+    [CurrentMaskAtom],
   )
 
   const [mask, setMask] = useAtom(CurrentTileMaskAtom)
+
+  // const masks = useAtomValue(MaskAtom)
+  // const currentmas
+  // useEffect(() => {
+  //   console.log("756", mask)
+  // }, [mask])
   // const maskSubject = useMemo(() => new ReplaySubject<ImageMeta>(), [])
   const mask$ = useObservable(pluckFirst, [mask])
 
