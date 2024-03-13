@@ -156,7 +156,7 @@ export const FollowUpComparison: FC<{
 
     // 去重当前的分析结果和保存之后的分析结果
     const analyzeData = pipe(
-      [...analyzeResultsData, ...currAnalyzeResultsData],
+      [...analyzeResultsData],
       A.uniqBy((x) => x.scanTime),
     )
 

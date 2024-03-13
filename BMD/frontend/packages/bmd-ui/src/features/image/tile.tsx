@@ -1158,9 +1158,9 @@ export const TileComponent = ({
         const scanWidthMm = Math.abs(current[0][0] - current[1][0])
 
         if (
-          Math.abs(scanLengthMm - (scanSize ? scanSize.scanLengthMm : 0)) <
+          Math.abs(scanLengthMm - (scanSize ? scanSize.scanLengthMm : 0)) >=
             0.01 ||
-          Math.abs(scanWidthMm - (scanSize ? scanSize.scanWidthMm : 0)) < 0.01
+          Math.abs(scanWidthMm - (scanSize ? scanSize.scanWidthMm : 0)) >= 0.01
         ) {
           updateProtocolByScanParital(tileId, { scanLengthMm, scanWidthMm })
         }
@@ -1172,11 +1172,27 @@ export const TileComponent = ({
           ) as [vec2, vec2, vec2, vec2]
 
           const originStart = tileEnableOptions.backwardsScan
-            ? vec2.scaleAndAdd(vec2.create(), origin[2], origin[3], 0.5)
-            : vec2.scaleAndAdd(vec2.create(), origin[0], origin[1], 0.5)
+            ? vec2.scale(
+                vec2.create(),
+                vec2.add(vec2.create(), origin[0], origin[1]),
+                0.5,
+              )
+            : vec2.scale(
+                vec2.create(),
+                vec2.add(vec2.create(), origin[2], origin[3]),
+                0.5,
+              )
           const currentStart = tileEnableOptions.backwardsScan
-            ? vec2.scaleAndAdd(vec2.create(), current[2], current[3], 0.5)
-            : vec2.scaleAndAdd(vec2.create(), current[0], current[1], 0.5)
+            ? vec2.scale(
+                vec2.create(),
+                vec2.add(vec2.create(), current[0], current[1]),
+                0.5,
+              )
+            : vec2.scale(
+                vec2.create(),
+                vec2.add(vec2.create(), current[2], current[3]),
+                0.5,
+              )
 
           // const deltaX = current[0][0] - origin[0][0]
           // const deltaY = current[0][1] - origin[0][1]

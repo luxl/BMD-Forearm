@@ -74,6 +74,7 @@ namespace BMD.Controllers.Analyze
                 join scanProcess in db.Process.ScanProcesses on scan.Id equals scanProcess.ScanId
                 join process in db.Process.Processes on scanProcess.Id equals process.Id
                 join analyzeResult in db.Analysis.AnalysisResults on scanAnalyses.AnalysisId equals analyzeResult.Id
+                orderby process.StartTime.Value descending
                 select new SubHttpPatientAnalyzeHistory
                 {
                     Type = scan.ScanType,
