@@ -4,7 +4,6 @@ using DxMediaApiModule;
 //using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace BMDDevice.Service.Detector
 {
@@ -15,7 +14,7 @@ namespace BMDDevice.Service.Detector
         private readonly int height = 576;
         private static DxMediaApi.TfnRawVideoCallback AliveVideoCallback;
 
-        private static byte[][] imgs = [];
+        private static List<byte[]> imgs = [];
 
         public async Task<VidDetectorReturn> DoDetect(VidDetectorInit initParam)
         {
@@ -77,9 +76,10 @@ namespace BMDDevice.Service.Detector
 
             Console.WriteLine($"copy");
             Marshal.Copy(grayBuf, pData, 0, pData.Length);
-
             Console.WriteLine($"dataHander");
             dataHander(pData);
+
+            Marshal.FreeHGlobal(grayBuf);
         }
 
         private void EnergyCall(
@@ -94,7 +94,7 @@ namespace BMDDevice.Service.Detector
                 Console.WriteLine(MessageStr(null));
 
                 Console.WriteLine(MessageStr($"Detected low  {data.Length} bytes"));
-                imgs = [.. imgs, data];
+                imgs.Add(data);
 
                 Console.WriteLine(MessageStr(null));
             });
@@ -124,7 +124,6 @@ namespace BMDDevice.Service.Detector
             var detectConfigJson = JsonSerializer.Serialize(initParam);
             await File.WriteAllTextAsync(Path.Combine(dir.FullName, "config.json"), detectConfigJson);
 
-
             tubePortControl.OpenPort();
             tubePortControl.Start(initParam.TubePayload);
 
@@ -138,7 +137,7 @@ namespace BMDDevice.Service.Detector
             DetectorControl.EnsureApiReturnOk("DXStartRawVideoCallback", DxMediaApi.DXStartRawVideoCallback(detectorControl.DeviceHandler, null, cardN));
 
             // need rem
-            for (int i = 0; i < imgs.Length; i++)
+            for (int i = 0; i < imgs.Count; i++)
             {
                 var savePath = Path.Combine(dir.FullName, $"{i}.data");
                 await File.WriteAllBytesAsync(savePath, imgs[i]);
@@ -154,7 +153,7 @@ namespace BMDDevice.Service.Detector
                     {
                         X = width,
                         Y = height,
-                        Z = imgs.Length
+                        Z = imgs.Count
                     },
                     PixelSize = new ImagePixelSize
                     {
@@ -170,11 +169,11 @@ namespace BMDDevice.Service.Detector
                         M44 = 1
                     },
                     DataType = "<u1",
-                    Data = imgs
+                    Data = [.. imgs]
                 }
             };
 
-            imgs = [];
+            imgs.Clear();
 
             return res;
         }
