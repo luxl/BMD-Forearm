@@ -8,6 +8,8 @@ import {
   AnalysisResult,
   ForearmBMD_T_Map,
   ForearmPositionTypeMap,
+  FullBodyBMD_T_Map,
+  FullBodyPositionTypeMap,
   LeftFemurBMD_T_Map,
   LeftFemurPositionTypeMap,
   OrthopedicHipPositionTypeMap,
@@ -51,10 +53,12 @@ type EChartsOption = echarts.ComposeOption<
   ScatterSeriesOption | LineSeriesOption
 >
 
-export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
-  currentScanId,
-  typeName,
-}) => {
+export const ReportCharts: FC<{
+  currentScanId: string
+  typeName: string
+  width?: string
+  height?: string
+}> = ({ currentScanId, typeName, width, height }) => {
   const reportResult = useAtomValue(ReportResultAtom)
   const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
 
@@ -103,13 +107,15 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
           "orthostatic-spine-result",
           () => OrthostaticSpineBMD_T_Map["L1L4"],
         )
-        .with("forearm-result", () => ForearmBMD_T_Map["Radius33"])
-        .otherwise(() => () => LeftFemurBMD_T_Map["Neck"])
+        .with("forearm-result", () => ForearmBMD_T_Map["All"])
+        .with("full-body-result", () => FullBodyBMD_T_Map["WB"])
+        .otherwise(() => () => LeftFemurBMD_T_Map["All"])
       return s.filter((v) => v.Label === num)
     }),
     O.flatMap(A.head),
     F.toMutable,
   )
+
   const scanBmd = pipe(
     reportResult[currentScanId],
     O.fromNullable,
@@ -126,9 +132,12 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
           pipe((s as any).BoneDensity, D.get("L1L4")),
         )
         .with("forearm-result", () =>
-          pipe((s as any).BoneDensity, D.get("Radius33")),
+          pipe((s as any).BoneDensity, D.get("All")),
         )
-        .otherwise(() => () => pipe((s as any).BoneDensity, D.get("Neck")))
+        .with("full-body-result", () =>
+          pipe((s as any).BoneDensity, D.get("WB")),
+        )
+        .otherwise(() => () => pipe((s as any).BoneDensity, D.get("All")))
       return b.BMD
     }),
     O.getWithDefault(0),
@@ -207,11 +216,9 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
                   "orthostatic-spine-result",
                   () => OrthostaticSpinePositionTypeMap["L1L4"],
                 )
-                .with(
-                  "forearm-result",
-                  () => ForearmPositionTypeMap["Radius33"],
-                )
-                .otherwise(() => () => "") +
+                .with("forearm-result", () => ForearmPositionTypeMap["All"])
+                .with("full-body-result", () => FullBodyPositionTypeMap["WB"])
+                .otherwise(() => () => "All") +
               "（骨密度）",
             left: "center",
             textStyle: {
@@ -364,7 +371,7 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
       chartRef.current.clientWidth &&
       chartRef.current.clientHeight
     ) {
-      chart = echarts.init(chartRef.current)
+      chart = echarts.init(chartRef.current, null, { devicePixelRatio: 2.5 })
     }
     function resizeChart() {
       chart?.resize()
@@ -390,16 +397,16 @@ export const ReportCharts: FC<{ currentScanId: string; typeName: string }> = ({
       {bmdTChart ? (
         <div
           style={{
-            width: "200px",
-            height: "160px",
+            width: width || "200px",
+            height: height || "160px",
           }}
           ref={chartRef}
         ></div>
       ) : (
         <div
           style={{
-            width: "200px",
-            height: "160px",
+            width: width || "200px",
+            height: height || "160px",
             background: "#eee",
             marginTop: "2.1rem",
           }}

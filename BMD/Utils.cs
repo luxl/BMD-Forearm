@@ -11,4 +11,14 @@ public static class Utils
             _ => (bool)useSimulator
         };
     }
+
+    public static bool IsShowHighImg(IConfiguration configuration)
+    {
+        var useHigh = configuration.GetValue<bool?>("ShowHighImg");
+        return useHigh switch
+        {
+            null => false,
+            _ => (bool)useHigh
+        };
+    }
 }

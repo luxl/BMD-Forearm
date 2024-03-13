@@ -832,3 +832,296 @@
     }
   }
 }
+.fullHeader {
+  padding-top: 1rem;
+  margin-bottom: 2.4rem;
+  .headerLogo {
+    min-width: 11.2rem;
+    img {
+      width: 100%;
+    }
+  }
+  .headerTheme {
+    flex: 1;
+    text-align: center;
+    .title {
+      font-size: 1.8rem;
+      margin-bottom: 0.4rem;
+      line-height: 2.4rem;
+    }
+    .desc {
+      font-size: 1.4rem;
+      line-height: 2.2rem;
+    }
+  }
+}
+.fullTheme {
+  border-top: 1px solid #254b34;
+  background: #c6f3d7;
+  font-size: 1.4rem;
+  line-height: 2.2rem;
+  color: rgba(0, 0, 0, 0.9);
+  margin-bottom: 0.8rem;
+  padding-left: 0.8rem;
+}
+.fullBasicInfo {
+  margin-bottom: 1.2rem;
+  .list {
+    justify-content: space-between;
+    .item {
+      margin-right: 0.2rem;
+      flex: 1;
+      text-align: center;
+      &:last-child {
+        margin-right: 0;
+      }
+      .title {
+        background: #ebf4f1;
+        margin-bottom: 0.4rem;
+      }
+    }
+  }
+}
+.fullSarcopenia {
+  .group {
+    font-size: 1.4rem;
+    line-height: 2.2rem;
+    margin-bottom: 1.2rem;
+    .rmr {
+      .title {
+        font-weight: 600;
+      }
+      .num {
+        margin-left: 0.2rem;
+        margin-right: 1.6rem;
+      }
+      .desc {
+        flex: 1;
+      }
+    }
+    .bmi {
+      .bmiLeft {
+        width: 22rem;
+        .item {
+          margin-bottom: 0.4rem;
+          .title {
+            width: 12rem;
+            font-weight: 600;
+            margin-right: 0.4rem;
+          }
+        }
+      }
+      .bodyMassIndex {
+        width: 20rem;
+        .item {
+          width: 18rem;
+          .title {
+            width: 7rem;
+          }
+        }
+      }
+      .bmiRight {
+        flex: 1;
+        .weight {
+          text-align: center;
+        }
+      }
+    }
+    .rsmi {
+      .rsmiLeft {
+        width: 23rem;
+        .title {
+          font-weight: 600;
+        }
+      }
+      .rsmiRight {
+        .item {
+          text-align: center;
+        }
+        .segmentation {
+          margin-top: 1.6rem;
+        }
+      }
+    }
+    .abdomen {
+      .abdomenLeft {
+        margin-right: 1.6rem;
+        .img {
+          width: 8.6rem;
+          margin-right: 0.4rem;
+        }
+        .description {
+          .title {
+            margin-bottom: 0.4rem;
+          }
+          .abdomenItem {
+            position: relative;
+            padding-left: 2.6rem;
+            &::before {
+              position: absolute;
+              left: 0;
+              top: 2.5px;
+              content: "1";
+              width: 2.4rem;
+              height: 1.8rem;
+              background: #7371ff;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-weight: 600;
+              color: white;
+            }
+            &:last-child {
+              &::before {
+                content: "2";
+                background: #eb71ff;
+              }
+            }
+          }
+        }
+      }
+      .abdomenRight {
+        flex: 1;
+        .desc {
+          margin-bottom: 1.2rem;
+        }
+      }
+    }
+    .fullBody {
+      .chart {
+        width: 26rem;
+        height: 16.2rem;
+        margin-right: 1.6rem;
+        // background: #f3f3f3;
+      }
+      .emptyChart {
+        width: 26rem;
+        height: 16.2rem;
+        margin-right: 1.6rem;
+        background: #f3f3f3;
+      }
+      .table {
+        flex: 1;
+        .fullTable {
+          .fullTItem {
+            .fullTheader,
+            .fullTbody {
+              text-align: center;
+              padding: 0.4rem 0;
+            }
+          }
+        }
+      }
+    }
+    .images {
+      .imgs {
+        .img {
+          max-width: 13rem;
+          height: 30rem;
+          margin-left: 0.4rem;
+        }
+      }
+      .scanImgs {
+        flex: 1;
+        .img {
+          max-width: 9rem;
+          height: 21rem;
+          margin-left: 0.4rem;
+        }
+      }
+      .charts {
+        flex: 1;
+        height: 30rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .emptyChart {
+        flex: 1;
+        height: 30rem;
+        background: #f3f3f3;
+      }
+    }
+    .quantitativeResult {
+      .desc {
+        span {
+          font-weight: 600;
+        }
+        &.top {
+          margin-top: 1.6rem;
+        }
+        &.illustrate {
+          font-size: 1.2rem;
+          line-height: 1.8rem;
+          color: rgba(0, 0, 0, 0.6);
+        }
+      }
+    }
+  }
+  :global {
+    .bmi {
+      margin-top: 1.6rem;
+      margin-bottom: 0.8rem;
+      .colors {
+        .item {
+          height: 5rem;
+          &:after {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 5rem;
+          }
+          &:nth-child(1) {
+            &::after {
+              content: "体重过轻";
+            }
+          }
+          &:nth-child(2) {
+            &::after {
+              content: "正常";
+            }
+          }
+          &:nth-child(3) {
+            &::after {
+              content: "超重";
+            }
+          }
+          &:nth-child(4) {
+            &::after {
+              content: "肥胖";
+            }
+          }
+        }
+      }
+    }
+  }
+}
+.fullTable {
+  .fullTItem {
+    flex: 1;
+    border: 1px solid rgba(0, 0, 0, 0.9);
+    border-right: none;
+    &:last-child {
+      border-right: 1px solid rgba(0, 0, 0, 0.9);
+    }
+    font-size: 1.2rem;
+    line-height: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: end;
+    flex-basis: auto;
+    .fullTheader {
+      padding: 0.4rem 0.8rem;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.9);
+      background: #fff1e9;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .fullTbody {
+      padding: 0.4rem 0.8rem;
+    }
+  }
+}

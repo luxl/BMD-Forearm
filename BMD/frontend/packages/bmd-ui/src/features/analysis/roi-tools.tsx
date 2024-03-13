@@ -826,8 +826,8 @@ export const RoiTools: FC<{
               setOpenReport(newOpen)
             }
           }}
-          okText="确认"
-          cancelText="取消"
+          okText="是"
+          cancelText="否"
         >
           <Button
             type="primary"
@@ -843,8 +843,9 @@ export const RoiTools: FC<{
         <Popconfirm
           title={cancelTitle}
           onConfirm={onCancel}
-          okText="确认"
-          cancelText="取消"
+          onCancel={() => setLocation("/patient-list")}
+          okText="是"
+          cancelText="否"
         >
           <Button className={style.btn}>
             <EndIcon />
