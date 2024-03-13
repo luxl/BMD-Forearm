@@ -970,13 +970,22 @@ const FullNormal: FC<{ params: { remarks: string; signature: string } }> = ({
 
 const FullHeader: FC<{}> = () => {
   const fullReportTemplate = useAtomValue(FullReportTemplateAtom)
+  const template = useAtomValue(ReportTemplateAtom)
+  const settingOther = useAtomValue(SettingOtherAtom)
+
   return (
     <div className={csn(style.fullHeader, "flex a-center j-between")}>
       <div className={style.headerLogo}>
         <img src={LogoImg} />
       </div>
       <div className={style.headerTheme}>
-        <div className={style.title}>医院名称</div>
+        <div className={style.title}>
+          {template.hospital_name
+            ? template.hospital_name
+            : settingOther?.systemParameters?.hospitalName
+              ? settingOther.systemParameters.hospitalName
+              : "医院"}
+        </div>
         <div className={style.desc}>
           {match(fullReportTemplate)
             .with("Sarcopenia", () => "肌少症诊断报告")
@@ -1642,22 +1651,26 @@ const FullFullCheck: FC<{ params: { remarks: string; signature: string } }> = ({
         <div className={style.fullTheme}>全身</div>
         <div className={csn(style.images, "flex a-center j-center")}>
           <div className={csn(style.imgs, "flex a-center")}>
-            <img
-              className={style.img}
-              src={
-                "/api/ImageFormatTransform/scan/" +
-                currentScanId +
-                "/high-energy/png"
-              }
-            />
-            <img
-              className={style.img}
-              src={
-                "/api/ImageFormatTransform/scan/" +
-                currentScanId +
-                "/high-energy/png"
-              }
-            />
+            <div className={style.imgBox}>
+              <img
+                className={style.img}
+                src={
+                  "/api/ImageFormatTransform/scan/" +
+                  currentScanId +
+                  "/high-energy/png"
+                }
+              />
+            </div>
+            <div className={style.imgBox}>
+              <img
+                className={style.img}
+                src={
+                  "/api/ImageFormatTransform/scan/" +
+                  currentScanId +
+                  "/high-energy/png"
+                }
+              />
+            </div>
           </div>
           <div className={style.charts}>
             <ReportCharts
@@ -1951,38 +1964,47 @@ const FullScanResult: FC<{
         <div className={style.fullTheme}>全身扫描</div>
         <div className={csn(style.images, "flex a-center j-center")}>
           <div className={csn(style.scanImgs, "flex a-center")}>
-            <img
-              className={style.img}
-              src={
-                "/api/ImageFormatTransform/scan/" +
-                currentScanId +
-                "/high-energy/png"
-              }
-            />
-            <img
-              className={style.img}
-              src={
-                "/api/ImageFormatTransform/scan/" +
-                currentScanId +
-                "/high-energy/png"
-              }
-            />
-            <img
-              className={style.img}
-              src={
-                "/api/ImageFormatTransform/scan/" +
-                currentScanId +
-                "/high-energy/png"
-              }
-            />
-            <img
-              className={style.img}
-              src={
-                "/api/ImageFormatTransform/scan/" +
-                currentScanId +
-                "/high-energy/png"
-              }
-            />
+            <div className={style.imgBox}>
+              <img
+                className={style.img}
+                src={
+                  "/api/ImageFormatTransform/scan/" +
+                  currentScanId +
+                  "/high-energy/png"
+                }
+              />
+            </div>
+            <div className={style.imgBox}>
+              <img
+                className={style.img}
+                src={
+                  "/api/ImageFormatTransform/scan/" +
+                  currentScanId +
+                  "/high-energy/png"
+                }
+              />
+            </div>
+            <div className={style.imgBox}>
+              <img
+                className={style.img}
+                src={
+                  "/api/ImageFormatTransform/scan/" +
+                  currentScanId +
+                  "/high-energy/png"
+                }
+              />
+            </div>
+
+            <div className={style.imgBox}>
+              <img
+                className={style.img}
+                src={
+                  "/api/ImageFormatTransform/scan/" +
+                  currentScanId +
+                  "/high-energy/png"
+                }
+              />
+            </div>
           </div>
           <div
             className={style.charts}
@@ -1991,7 +2013,7 @@ const FullScanResult: FC<{
             <ReportCharts
               currentScanId={currentScanId || ""}
               typeName={"全身"}
-              width="90%"
+              width="404px"
               height="90%"
             />
           </div>
@@ -2063,12 +2085,12 @@ const FullTable: FC<{
           <div className={style.fullTItem} key={k}>
             <div className={style.fullTheader}>
               {v.label.map((vv, kk) => {
-                return <div key={kk}>{vv}</div>
+                return <div key={kk}>{vv || "-"}</div>
               })}
             </div>
             <div className={style.fullTbody}>
               {v.desc.map((vv, kk) => {
-                return <div key={kk}>{vv}</div>
+                return <div key={kk}>{vv || "-"}</div>
               })}
             </div>
           </div>
