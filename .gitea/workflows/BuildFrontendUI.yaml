@@ -9,12 +9,10 @@ jobs:
   build:
     runs-on:  win
     steps:
-      - name: Private actions checkout
-        uses: daspn/private-actions-checkout@v2
-        with:
-          app_id: a044c07a-f49c-4b33-b773-4b4ff86a967d
-          app_private_key: gto_xskakzpnp25dh3nfpmbhyz4a2vavsxgyf36tl426mttmp5tlqltq
-        
+      - uses: actions/checkout@v4
+        with: 
+          token: '806663c3c11fe67c7fea3a0fc5ebe0696c7276a8'
+      
       - name: Set up Node.js
         uses: actions/setup-node@v3
         with:
