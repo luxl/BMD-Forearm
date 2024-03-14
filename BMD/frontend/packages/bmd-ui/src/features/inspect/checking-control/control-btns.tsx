@@ -104,7 +104,6 @@ const PreScanGroup: FC<{ type: ButtonType }> = ({ type }) => {
               ),
             ),
           )
-          console.log("11111111", scan)
           if (scan && scan.scanMode) {
             const updateScan = AR.make(
               scanApiClient.setScan({

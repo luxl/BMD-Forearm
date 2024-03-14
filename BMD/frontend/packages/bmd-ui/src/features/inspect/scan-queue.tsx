@@ -51,15 +51,15 @@ export const ScanQueue: FC<{
   const setCurrentScanId = useSetAtom(CurrentScanIdAtom)
   const divRef = useRef<HTMLDivElement | null>(null)
 
-  useEffect(() => {
-    setProtocolDetails(ADR.makeLoading)
-    const q = AR.make(
-      protocolApiClient.getProtocolDetail({ params: { id: protocolId } }),
-    )
-    q.then((r) => {
-      setProtocolDetails(AD.Complete(r))
-    })
-  }, [protocolId, setProtocolDetails])
+  // useEffect(() => {
+  //   setProtocolDetails(ADR.makeLoading)
+  //   const q = AR.make(
+  //     protocolApiClient.getProtocolDetail({ params: { id: protocolId } }),
+  //   )
+  //   q.then((r) => {
+  //     setProtocolDetails(AD.Complete(r))
+  //   })
+  // }, [protocolId, setProtocolDetails])
 
   // init scan status
   useEffect(() => {
