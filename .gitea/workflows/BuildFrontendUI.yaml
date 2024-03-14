@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: 
-          token: '806663c3c11fe67c7fea3a0fc5ebe0696c7276a8'
+          token: ${{ secrets.Access_Token }}
       
       - name: Set up Node.js
         uses: actions/setup-node@v3
