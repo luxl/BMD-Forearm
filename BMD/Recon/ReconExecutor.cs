@@ -204,10 +204,22 @@ public class ReconExecutor(
         var tsuImg = await _readReconImage(tsuImgPath, rr, tsuImgId, scanContext, false);
         // 读取高低能图，这里有一个假设，高能图的路径是在骨密度图上加".1"后缀，低能图的路径是在体成分图上加“.2”后缀
         // 我知道这样子做很丑，先这样吧，也是为了迁就算法要加的功能（要是算法的骨密度图比较好，就不需要高低能图了）
+        // 高低能图不一定存在，需要考虑这种情况
+        ReconImage? highImg = null;
+        ReconImage? lowImg = null;
+        
         var highId = Guid.NewGuid();
         var lowId = Guid.NewGuid();
-        var highImg = await _readReconImage(bmdImgPath + ".1", rr, highId, scanContext, true);
-        var lowImg = await _readReconImage(tsuImgPath + ".2", rr, lowId, scanContext, false);
+        var highPath = bmdImgPath + ".1";
+        var lowPath = tsuImgPath + ".2";
+        if (File.Exists(highPath))
+        {
+            highImg = await _readReconImage(highPath, rr, highId, scanContext, true, true);
+        }
+        if (File.Exists(lowPath))
+        {
+            lowImg = await _readReconImage(lowPath, rr, lowId, scanContext, false, true);
+        }
         
         return new BmdAndCompositionImage
         {
@@ -409,12 +421,12 @@ public class ReconExecutor(
         };
     }
 
-    private async Task<ReconImage> _readReconImage(string imgPath, ReconResultMeta resultMeta, Guid imgId, ScanContext scanContext, bool isBmdImg)
+    private async Task<ReconImage> _readReconImage(string imgPath, ReconResultMeta resultMeta, Guid imgId, ScanContext scanContext, bool isBmdImg, bool isHighLow = false)
     {
         var imageData = await _readResultBin(imgPath);
-        // if meta's min-max is null, then recalculate it; or just use meta value
+        // if meta's min-max is null, or it is high-low image, then recalculate it; or just use meta value
         ImageMinMax minMax;
-        if (resultMeta.TissueThreshold is null || resultMeta.BoneThreshold is null)
+        if (isHighLow || resultMeta.TissueThreshold is null || resultMeta.BoneThreshold is null)
         {
             minMax = FindMinMax(imageData);
         }
