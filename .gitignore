@@ -36,3 +36,4 @@ frontend/*.sln
 /BMDApp/Properties/PublishProfiles
 /BMD/forearm-recon-tmp
 /BMDDevice/Properties/PublishProfiles
+/BMDAppWinForm/Properties
