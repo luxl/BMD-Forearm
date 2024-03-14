@@ -230,13 +230,13 @@ public class ImagePusher
                 await db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
                 {
                     Id = image.HighImg.ImageMeta.Image.Id,
-                    Min = image.BmdImage.ImageMinMax.Min,
-                    Max = image.BmdImage.ImageMinMax.Max
+                    Min = image.HighImg.ImageMinMax.Min,
+                    Max = image.HighImg.ImageMinMax.Max
                 }, v => new ImageSchema.ImageMinMax
                 {
                     Id = image.HighImg.ImageMeta.Image.Id,
-                    Min = image.BmdImage.ImageMinMax.Min,
-                    Max = image.BmdImage.ImageMinMax.Max
+                    Min = image.HighImg.ImageMinMax.Min,
+                    Max = image.HighImg.ImageMinMax.Max
                 });
             }
 
@@ -246,13 +246,13 @@ public class ImagePusher
                 await db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
                 {
                     Id = image.LowImg.ImageMeta.Image.Id,
-                    Min = image.BmdImage.ImageMinMax.Min,
-                    Max = image.BmdImage.ImageMinMax.Max
+                    Min = image.LowImg.ImageMinMax.Min,
+                    Max = image.LowImg.ImageMinMax.Max
                 }, v => new ImageSchema.ImageMinMax
                 {
                     Id = image.LowImg.ImageMeta.Image.Id,
-                    Min = image.BmdImage.ImageMinMax.Min,
-                    Max = image.BmdImage.ImageMinMax.Max
+                    Min = image.LowImg.ImageMinMax.Min,
+                    Max = image.LowImg.ImageMinMax.Max
                 });
             }
 
