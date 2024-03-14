@@ -1,0 +1,21 @@
+ # Build Fronted code
+
+name:  build-frontend-code
+on: push
+defaults:
+  run:
+    working-directory: BMD/BMD/frontend/packages/bmd-ui/
+jobs:
+  build:
+    runs-on:  win
+    steps:
+      - uses:  actions/checkout@v4
+
+      - name: Run install
+        uses:  borales/actions-yarn@v4
+        with:
+          cmd: install
+      - name: Build production bundle
+        uses: borales/actions-yarn@v4
+        with:
+          cmd: build:prod
