@@ -19,8 +19,8 @@ export const ForearmTemplate: FC<{ type: string; protocolNames: string }> = ({
   useEffect(() => {
     let lists: MenuItem[] = [
       getItem("常用模板", "common-par", <CommonIcon />, [
-        getItem(`前臂检查报告1`, "common-1"),
-        getItem(`前臂检查报告2`, "common-2"),
+        getItem(`前臂检查报告`, "common-1"),
+        // getItem(`前臂检查报告2`, "common-2"),
       ]),
     ]
     setItems(lists)
