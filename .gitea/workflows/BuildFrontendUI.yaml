@@ -4,7 +4,7 @@ name:  build-frontend-code
 on: push
 defaults:
   run:
-    working-directory: ./BMD/BMD/frontend/packages/bmd-ui/
+    working-directory: ./BMD/frontend/packages/bmd-ui/
 jobs:
   build:
     runs-on:  win
@@ -22,11 +22,13 @@ jobs:
         uses: Borales/actions-yarn@v5.0.0
         with:
           cmd: install
+          dir: ./BMD/frontend/packages/bmd-ui/
           
       - name: Build production bundle
         uses: Borales/actions-yarn@v5.0.0
         with:
           cmd: build
+          dir: ./BMD/frontend/packages/bmd-ui/
           
       - name: Sleep Action
         uses: juliangruber/sleep-action@v2
