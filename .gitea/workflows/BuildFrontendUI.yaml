@@ -2,9 +2,6 @@
 
 name:  build-frontend-code
 on: push
-defaults:
-  run:
-    working-directory: ./BMD/frontend/packages/bmd-ui/
 jobs:
   build:
     runs-on:  win
@@ -22,13 +19,19 @@ jobs:
         uses: Borales/actions-yarn@v5.0.0
         with:
           cmd: install
-          dir: ./BMD/frontend/packages/bmd-ui/
+          dir: ./BMD/frontend
           
-      - name: Build production bundle
+      - name: Build imagew
         uses: Borales/actions-yarn@v5.0.0
         with:
-          cmd: build
-          dir: ./BMD/frontend/packages/bmd-ui/
+          cmd: workspace @chongming/imagew build
+          dir: ./BMD/frontend
+          
+      - name: Build Production Bundle
+        uses: Borales/actions-yarn@v5.0.0
+        with:
+          cmd: workspace bmd-ui build
+          dir: ./BMD/frontend
           
       - name: Sleep Action
         uses: juliangruber/sleep-action@v2
