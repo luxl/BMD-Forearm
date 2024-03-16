@@ -21,6 +21,12 @@ jobs:
           cmd: install
           dir: ./BMD/frontend
           
+      - name: Build fp
+        uses: Borales/actions-yarn@v5.0.0
+        with:
+          cmd: workspace @chongming/fp build
+          dir: ./BMD/frontend
+          
       - name: Build imagew
         uses: Borales/actions-yarn@v5.0.0
         with:
