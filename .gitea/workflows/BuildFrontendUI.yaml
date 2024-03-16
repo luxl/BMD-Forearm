@@ -20,10 +20,12 @@ jobs:
 
       - name: Run install
         uses: Borales/actions-yarn@v5.0.0
+        working-directory: ./BMD/BMD/frontend/packages/bmd-ui/
 
         with:
           cmd: install
       - name: Build production bundle
         uses: Borales/actions-yarn@v5.0.0
+        working-directory: ./BMD/BMD/frontend/packages/bmd-ui/
         with:
           cmd: build:prod
