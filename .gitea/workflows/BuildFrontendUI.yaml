@@ -20,12 +20,15 @@ jobs:
 
       - name: Run install
         uses: Borales/actions-yarn@v5.0.0
-        working-directory: ./BMD/BMD/frontend/packages/bmd-ui/
-
         with:
           cmd: install
+          
       - name: Build production bundle
         uses: Borales/actions-yarn@v5.0.0
-        working-directory: ./BMD/BMD/frontend/packages/bmd-ui/
         with:
-          cmd: build:prod
+          cmd: build
+          
+      - name: Sleep Action
+        uses: juliangruber/sleep-action@v2
+        with:
+          time: 500s
