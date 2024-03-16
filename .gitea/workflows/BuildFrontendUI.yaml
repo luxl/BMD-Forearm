@@ -4,7 +4,7 @@ name:  build-frontend-code
 on: push
 defaults:
   run:
-    working-directory: ./BMD/frontend/packages/bmd-ui/
+    working-directory: ./BMD/BMD/frontend/packages/bmd-ui/
 jobs:
   build:
     runs-on:  win
