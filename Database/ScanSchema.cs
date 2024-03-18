@@ -114,7 +114,12 @@ namespace DataModel
             [Column("low_energy_image_id")] public required Guid LowEnergyImageId { get; set; } // uuid
             [Column("high_img_id"), Nullable] public  Guid? HighImgId { get; set; } // uuid
             [Column("low_img_id"), Nullable] public Guid? LowImgId { get; set; } // uuid
-
+			[Column("fat_image_id"), Nullable] public Guid? FatImageId { get; set; } // uuid
+			[Column("lean_image_id"), Nullable] public Guid? LeanImageId { get; set; } // uuid
+			[Column("bone_png_id"), Nullable] public Guid? BonePngId { get; set; } // uuid
+			[Column("tissue_png_id"), Nullable] public Guid? TissuePngId { get; set; } // uuid
+			[Column("tsu_per_fat_png_id"), Nullable] public Guid? TsuPerFatPngId { get; set; } // uuid
+			[Column("bone_tsu_png_id"), Nullable] public Guid? BoneTsuPngId { get; set; } // uuid
         }
 
 

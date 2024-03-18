@@ -25,6 +25,41 @@ public record ReconImage
     //public required double Scale { get; init; }
 }
 
+public record PngImage
+{
+    public Guid Id { get; init; }
+    public byte[] Data { get; init; }
+}
+
+// extra recon images for full body scan
+public record FullBodyExtraImage
+{
+    /// <summary>
+    /// 脂肪图像，二进制格式�?用于后续算法分析
+    /// </summary>
+    public required ReconImage FatImage { get; init; }
+    /// <summary>
+    /// 肌肉图像，二进制格式�?用于后续算法分析
+    /// </summary>
+    public required ReconImage LeanImage { get; init; }
+    /// <summary>
+    /// 骨骼图， PNG
+    /// </summary>
+    public PngImage BonePng { get; init; }
+    /// <summary>
+    /// 组织图， PNG
+    /// </summary>
+    public PngImage TissuePng { get; init; }
+    /// <summary>
+    /// 组织%脂肪图， PNG
+    /// </summary>
+    public PngImage TsuPerFatPng { get; init; }
+    /// <summary>
+    /// 骨骼脂肪合成图，PNG
+    /// </summary>
+    public PngImage BoneTsuPng { get; init; }
+}
+
 [SignalRSubject("double-energy-image")]
 public record BmdAndCompositionImage
 {

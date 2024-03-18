@@ -145,6 +145,13 @@ export type DoubleEnergyImage = {
   Low?: BmdImage
 }
 
+export type FullBodyExtraPngImage = {
+  BonePng: ArrayBuffer
+  TissuePng: ArrayBuffer
+  TsuPerFatPng: ArrayBuffer
+  BoneTsuPng: ArrayBuffer
+}
+
 export const ScanResultSchema = z.object({
   ScanId: z.string().uuid(),
   Code: z.number(),
