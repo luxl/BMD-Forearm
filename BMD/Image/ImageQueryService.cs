@@ -222,26 +222,6 @@ public class ImageQueryService
         };
     }
     
-    public async Task<FullBodyExtraPngImage> GetFullBodyExtraPngImageByScanId(Guid scanId, CancellationToken token = default)
-    {
-        var q = from scanResult in _db.Scan.ScanResults
-                join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
-                where scanResult.Id == scanId
-                select new { image.BonePngId, image.TissuePngId, image.TsuPerFatPngId, image.BoneTsuPngId };
-        var qq = await q.SingleAsync(token);
-        var bonePng = await GetPngImageByImageId(qq.BonePngId, token);
-        var tissuePng = await GetPngImageByImageId(qq.TissuePngId, token);
-        var tsuPerFatPng = await GetPngImageByImageId(qq.TsuPerFatPngId, token);
-        var boneTsuPng = await GetPngImageByImageId(qq.BoneTsuPngId, token);
-        return new FullBodyExtraPngImage
-        {
-            BonePng = bonePng,
-            TissuePng = tissuePng,
-            TsuPerFatPng = tsuPerFatPng,
-            BoneTsuPng = boneTsuPng
-        };
-    }
-    
     public async Task<byte[]> GetPngImageByImageId(Guid? imageId, CancellationToken token = default)
     {
         if (imageId is null)
