@@ -25,6 +25,41 @@ public record ReconImage
     //public required double Scale { get; init; }
 }
 
+public record PngImage
+{
+    public Guid Id { get; init; }
+    public byte[] Data { get; init; }
+}
+
+// extra recon images for full body scan
+public record FullBodyExtraImage
+{
+    /// <summary>
+    /// 脂肪图像，二进制格式， 用于后续算法分析
+    /// </summary>
+    public required ReconImage FatImage { get; init; }
+    /// <summary>
+    /// 肌肉图像，二进制格式， 用于后续算法分析
+    /// </summary>
+    public required ReconImage LeanImage { get; init; }
+    /// <summary>
+    /// 骨骼图， PNG
+    /// </summary>
+    public PngImage BonePng { get; init; }
+    /// <summary>
+    /// 组织图， PNG
+    /// </summary>
+    public PngImage TissuePng { get; init; }
+    /// <summary>
+    /// 组织%脂肪图， PNG
+    /// </summary>
+    public PngImage TsuPerFatPng { get; init; }
+    /// <summary>
+    /// 骨骼脂肪合成图，PNG
+    /// </summary>
+    public PngImage BoneTsuPng { get; init; }
+}
+
 [SignalRSubject("double-energy-image")]
 public record BmdAndCompositionImage
 {
@@ -35,6 +70,15 @@ public record BmdAndCompositionImage
     // 全身骨密度机器，为了作假（效果好看），可能需要显示高能图，而不是骨密度图；但是也有可能不需要显示
     public ReconImage? HighImg { get; init; }
     public ReconImage? LowImg { get; init; }
+    public FullBodyExtraImage? FullBodyExtraImage { get; init; }
+}
+
+public record FullBodyExtraPngImage
+{
+    public byte[] BonePng { get; init; }
+    public byte[] TissuePng { get; init; }
+    public byte[] TsuPerFatPng { get; init; }
+    public byte[] BoneTsuPng { get; init; }
 }
 
 public record ScanContext

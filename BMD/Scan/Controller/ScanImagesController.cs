@@ -18,4 +18,11 @@ public class ScanImagesController(ImageQueryService imageQueryService, IConfigur
         var img = await imageQueryService.GetDoubleEnergyImageByScanId(scanId, useHighImg, token);
         await MessagePackSerializer.SerializeAsync(Response.Body, img, MessagePack.Resolvers.ContractlessStandardResolver.Options, token);
     }
+    
+    [HttpGet("scan-id/{scanId:guid}/full-body-extra-png-image")]
+    public async Task GetFullBodyExtraPngImageByScanId(Guid scanId, CancellationToken token)
+    {
+        var img = await imageQueryService.GetFullBodyExtraPngImageByScanId(scanId, token);
+        await MessagePackSerializer.SerializeAsync(Response.Body, img, MessagePack.Resolvers.ContractlessStandardResolver.Options, token);
+    }
 }

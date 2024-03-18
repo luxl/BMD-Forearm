@@ -10,6 +10,8 @@ using System.Runtime.InteropServices;
 using DataModel.Types.Scan;
 using LinqToDB;
 using Microsoft.Extensions.FileProviders;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Processing;
 
 namespace BMD.Recon;
 
@@ -49,6 +51,21 @@ public record ResultConfig
     public string MetaPath { get; init; }
     public ImgConfig ImageBMD { get; init; }
     public ImgConfig ImageTSU { get; init; }
+}
+
+public record FullBodyPngConfig
+{
+    public string BoneImg { get; init; }
+    public string TissueImg { get; init; }
+    public string TsuPerFatImg { get; init; }
+    public string BoneTsuImg { get; init; }
+}
+
+public record FullBodyResultConfig: ResultConfig
+{
+    public ImgConfig ImageFat { get; init; }
+    public ImgConfig ImageLean { get; init; }
+    public FullBodyPngConfig FullBodyImg { get; init; }
 }
 
 public record OriginPoint
@@ -179,10 +196,43 @@ public class ReconExecutor(
         // generate config for recon
         var bmdImgId = Guid.NewGuid();
         var tsuImgId = Guid.NewGuid();
+        var fatId = Guid.NewGuid();
+        var leanId = Guid.NewGuid();
         var metaPath = Path.Join(workDir, $"meta-{reconId}");
         var bmdImgPath = Path.Join(workDir, $"bmd-img-{bmdImgId}");
         var tsuImgPath = Path.Join(workDir, $"tsu-img-{tsuImgId}");
-        var config = _generateReconConfig(reconId, scanContext, rawDataPath, metaPath, bmdImgPath, tsuImgPath);
+        var resultConfig = Enum.Parse<ScanType>(scanContext.ScanParam.ScanType) switch
+        {
+            ScanType.FullBody => new FullBodyResultConfig
+            {
+                MetaPath = metaPath,
+                ImageBMD = new ImgConfig { DataPath = bmdImgPath },
+                ImageTSU = new ImgConfig { DataPath = tsuImgPath },
+                ImageFat = new ImgConfig { DataPath = Path.Join(workDir, $"fat-img-{fatId}") },
+                ImageLean = new ImgConfig { DataPath = Path.Join(workDir, $"lean-img-{leanId}") },
+                FullBodyImg = new FullBodyPngConfig
+                {
+                    BoneImg = Path.Join(workDir, "bone.png"),
+                    TissueImg = Path.Join(workDir, "tissue.png"),
+                    TsuPerFatImg = Path.Join(workDir, "tsu-per-fat.png"),
+                    BoneTsuImg = Path.Join(workDir, "bone-tsu.png")
+                }
+            },
+            _ => new ResultConfig
+            {
+                MetaPath = metaPath,
+                ImageBMD = new ImgConfig
+                {
+                    DataPath = bmdImgPath
+                },
+                ImageTSU = new ImgConfig
+                {
+                    DataPath = tsuImgPath
+                }
+            },
+        };
+        
+        var config = _generateReconConfig(reconId, scanContext, rawDataPath, resultConfig);
         var configPath = Path.Join(workDir, "recon-config.json");
 
         // call recon program, handling recon exception
@@ -221,14 +271,59 @@ public class ReconExecutor(
             lowImg = await _readReconImage(lowPath, rr, lowId, scanContext, false, true);
         }
         
+        // read extra images for full body scan
+        FullBodyExtraImage? extraImage = null;
+        if (resultConfig is FullBodyResultConfig bodyResultConfig)
+        {
+            var fatImg = await _readReconImage(bodyResultConfig.ImageFat.DataPath, rr, fatId, scanContext, false, true);
+            var leanImg = await _readReconImage(bodyResultConfig.ImageLean.DataPath, rr, leanId, scanContext, false, true);
+            
+            extraImage = new FullBodyExtraImage
+            {
+                FatImage = fatImg,
+                LeanImage = leanImg,
+                BonePng = new PngImage
+                {
+                    Id = Guid.NewGuid(),
+                    Data = await ReadAndFlipPngImage(bodyResultConfig.FullBodyImg.BoneImg)
+                } ,
+                TissuePng = new PngImage
+                {
+                    Id = Guid.NewGuid(),
+                    Data = await ReadAndFlipPngImage(bodyResultConfig.FullBodyImg.TissueImg)
+                },
+                TsuPerFatPng = new PngImage
+                {
+                    Id = Guid.NewGuid(),
+                    Data = await ReadAndFlipPngImage(bodyResultConfig.FullBodyImg.TsuPerFatImg)
+                },
+                BoneTsuPng = new PngImage
+                {
+                    Id = Guid.NewGuid(),
+                    Data = await ReadAndFlipPngImage(bodyResultConfig.FullBodyImg.BoneTsuImg)
+                }
+            };
+        }
+        
         return new BmdAndCompositionImage
         {
             ScanId = Guid.Parse(scanContext.ScanParam.ScanId),
             BmdImage = bmdImg,
             CompositionImage = tsuImg,
             HighImg = highImg,
-            LowImg = lowImg
+            LowImg = lowImg,
+            FullBodyExtraImage = extraImage
         };
+    }
+    
+    private async Task<byte[]> ReadAndFlipPngImage(string path)
+    {
+        var img = await SixLabors.ImageSharp.Image.LoadAsync(path);
+        img.Mutate(x => x.Flip(FlipMode.Horizontal));
+        img.Mutate(x => x.Flip(FlipMode.Vertical));
+        await using var ms = new MemoryStream();
+        await img.SaveAsPngAsync(ms);
+        return ms.ToArray();
     }
 
     public ((Guid, ScanContext), BmdAndCompositionImage) MergeNewRowImage(((Guid, ScanContext), BmdAndCompositionImage) pre, ((Guid, ScanContext), BmdAndCompositionImage) curr)
@@ -306,8 +401,7 @@ public class ReconExecutor(
         await src.CopyToAsync(targetStream);
     }
 
-    private ReconConfig _generateReconConfig(Guid reconId, ScanContext scanContext, string rawDataPath, string metaPath,
-        string bmdImgPath, string tsuImagePath)
+    private ReconConfig _generateReconConfig(Guid reconId, ScanContext scanContext, string rawDataPath, ResultConfig resultConfig)
     {
         return new ReconConfig
         {
@@ -337,18 +431,7 @@ public class ReconExecutor(
                 Length = scanContext.ScanParam.ScanLength,
                 Width = scanContext.ScanParam.ScanWidth
             },
-            Result = new ResultConfig
-            {
-                MetaPath = metaPath,
-                ImageBMD = new ImgConfig
-                {
-                    DataPath = bmdImgPath
-                },
-                ImageTSU = new ImgConfig
-                {
-                    DataPath = tsuImagePath
-                }
-            },
+            Result = resultConfig,
             Origin = _getReconOriginPoint(scanContext)
         };
     }
