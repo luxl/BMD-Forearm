@@ -1,4 +1,19 @@
 import { protocolApiClient } from "@api/protocol-api.ts"
+import { scanApiClient } from "@api/scan-api"
+import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
+import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
+import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
+import HandIcon from "@assets/icons/body-parts/Hand.svg"
+import LateralSpineIcon from "@assets/icons/body-parts/LateralSpine.svg"
+import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
+import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
+import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
+import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
+import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
+import RightHandIcon from "@assets/icons/body-parts/RightHand.svg"
+import RightOrthopedicHipIcon from "@assets/icons/body-parts/RightOrthopedicHip.svg"
+import RightOrthopedicKneeIcon from "@assets/icons/body-parts/RightOrthopedicKnee.svg"
+import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import PendingIcon from "@assets/icons/inspect/pending.svg"
 import PositionIcon from "@assets/icons/inspect/scan-flow-position.svg"
 import ScanIcon from "@assets/icons/inspect/scan-flow-scan.svg"
@@ -10,30 +25,19 @@ import {
   ScanStatus,
   ScanStatusAtom,
   SelectedScanIdAtom,
+  UpdateProtocolByScanAtom,
+  getProtocolDetailFromResult,
+  scanModesAtom,
 } from "@atoms/study/protocol-scan-atom.ts"
 import { A, AD, ADR, AR, D, F, O, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/inspect/step-line.module.scss"
 import { Empty, message } from "antd"
 import csn from "classnames"
+import { deepEqual } from "fast-equals"
 import { useSetAtom } from "jotai"
 import { useAtom } from "jotai/react"
-import { FC, useEffect, useMemo, useRef, useState } from "react"
+import { FC, useEffect, useRef, useState } from "react"
 import { P, match } from "ts-pattern"
-import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
-import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
-import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
-import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
-import BiFemurIcon from "@assets/icons/body-parts/BiFemur.svg"
-import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
-import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
-import HandIcon from "@assets/icons/body-parts/Hand.svg"
-import RightHandIcon from "@assets/icons/body-parts/RightHand.svg"
-import LateralSpineIcon from "@assets/icons/body-parts/LateralSpine.svg"
-import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
-import RightOrthopedicHipIcon from "@assets/icons/body-parts/RightOrthopedicHip.svg"
-import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
-import RightOrthopedicKneeIcon from "@assets/icons/body-parts/RightOrthopedicKnee.svg"
-import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 
 export type ScanQueueItem = {
   scanId: string
@@ -51,6 +55,8 @@ export const ScanQueue: FC<{
   const [protocolDetailsInit, setProtocolDetailInit] = useState(false)
   const setCurrentScanId = useSetAtom(CurrentScanIdAtom)
   const divRef = useRef<HTMLDivElement | null>(null)
+  const [scanModes, setScanModes] = useAtom(scanModesAtom)
+  const updateProtocolByScan = useSetAtom(UpdateProtocolByScanAtom)
 
   useEffect(() => {
     setProtocolDetails(ADR.makeLoading)
@@ -60,7 +66,69 @@ export const ScanQueue: FC<{
     q.then((r) => {
       setProtocolDetails(AD.Complete(r))
     })
-  }, [protocolId, setProtocolDetails])
+  }, [protocolId])
+
+  const scan = pipe(
+    getProtocolDetailFromResult(protocolDetails),
+    O.flatMap((p) =>
+      pipe(
+        p.scans,
+        A.find((s) => s.scan.id === selectedScanId),
+        O.map((s) => s.scan),
+      ),
+    ),
+  )
+
+  useEffect(() => {
+    if (!selectedScanId) return
+    const getScanModes = async () => {
+      return await scanApiClient.getScanMode({
+        params: { scanId: selectedScanId },
+      })
+    }
+    getScanModes()
+      .then((data) => {
+        setScanModes(D.set(selectedScanId, data))
+        pipe(
+          scan,
+          O.match((s) => {
+            const defaults = pipe(
+              data,
+              O.flatMap((s) =>
+                s.length > 1 ? s.filter((v) => v.name === "Normal") : s,
+              ),
+              O.flatMap(A.head),
+            )
+            s.scanMode = pipe(
+              O.fromNullable(s.scanMode),
+              O.getWithDefault(O.toNullable(defaults)),
+            )
+            match(s.scanType)
+              .with("SmallAnimal", () => {
+                match(s.scanMode?.name)
+                  .with("Thin", () => {
+                    s.scanLengthMm = 75.8
+                    s.scanWidthMm = 25.0
+                  })
+                  .with("Normal", () => {
+                    s.scanLengthMm = 101.1
+                    s.scanWidthMm = 40.0
+                  })
+                  .with("Fat", () => {
+                    s.scanLengthMm = 184.7
+                    s.scanWidthMm = 65.3
+                  })
+                  .otherwise(() => "")
+              })
+              .otherwise(() => {})
+            if (deepEqual(s, protocolDetails)) return
+            updateProtocolByScan(s)
+            console.log(s)
+          }, F.ignore),
+        )
+      })
+      .catch((err) => console.log(err.message))
+  }, [selectedScanId, scan])
 
   // init scan status
   useEffect(() => {
