@@ -1,5 +1,4 @@
 import { CloseCircleFilled } from "@ant-design/icons"
-import { scanApiClient } from "@api/scan-api"
 import {
   CurrentScanIdAtom,
   ProtocolDetailsAtom,
@@ -22,6 +21,9 @@ import { FC, useEffect, useState } from "react"
 // import { useDeviceStatusR } from "src/signalr/device-status-hook"
 import { FollowUpImage } from "../../features/inspect/follow-up-image"
 import { protocolApiClient } from "@api/protocol-api"
+import { scanApiClient } from "@api/scan-api"
+import { match } from "ts-pattern"
+import { deepEqual } from "fast-equals"
 
 export const ForearmInspect: FC<{
   protocolId: string
@@ -46,15 +48,21 @@ export const ForearmInspect: FC<{
     q.then((r) => {
       setProtocolDetails(AD.Complete(r))
     })
-  }, [protocolId, setProtocolDetails])
+  }, [protocolId])
+
+  const scan = pipe(
+    getProtocolDetailFromResult(protocolDetails),
+    O.flatMap((p) =>
+      pipe(
+        p.scans,
+        A.find((s) => s.scan.id === selectedScanId),
+        O.map((s) => s.scan),
+      ),
+    ),
+  )
 
   useEffect(() => {
-    // do not query mode if selectedScanId is empty
-    if (!selectedScanId || selectedScanId === "") return
-    const modeExist = pipe(scanModes, D.get(selectedScanId), O.isSome)
-    if (modeExist) {
-      return
-    }
+    if (!selectedScanId) return
     const getScanModes = async () => {
       return await scanApiClient.getScanMode({
         params: { scanId: selectedScanId },
@@ -63,38 +71,46 @@ export const ForearmInspect: FC<{
     getScanModes()
       .then((data) => {
         setScanModes(D.set(selectedScanId, data))
+        pipe(
+          scan,
+          O.match((s) => {
+            const defaults = pipe(
+              data,
+              O.flatMap((s) =>
+                s.length > 1 ? s.filter((v) => v.name === "Normal") : s,
+              ),
+              O.flatMap(A.head),
+            )
+            s.scanMode = pipe(
+              O.fromNullable(s.scanMode),
+              O.getWithDefault(O.toNullable(defaults)),
+            )
+            match(s.scanType)
+              .with("SmallAnimal", () => {
+                match(s.scanMode?.name)
+                  .with("Thin", () => {
+                    s.scanLengthMm = 75.8
+                    s.scanWidthMm = 25.0
+                  })
+                  .with("Normal", () => {
+                    s.scanLengthMm = 101.1
+                    s.scanWidthMm = 40.0
+                  })
+                  .with("Fat", () => {
+                    s.scanLengthMm = 184.7
+                    s.scanWidthMm = 65.3
+                  })
+                  .otherwise(() => "")
+              })
+              .otherwise(() => {})
+            if (deepEqual(s, protocolDetails)) return
+            updateProtocolByScan(s)
+            console.log(s)
+          }, F.ignore),
+        )
       })
       .catch((err) => console.log(err.message))
-  }, [selectedScanId, scanModes])
-
-  const scan = pipe(
-    getProtocolDetailFromResult(protocolDetails),
-    O.flatMap((p) =>
-      pipe(
-        p.scans,
-        A.find((s) => s.scan.id === currentScanId),
-        O.map((s) => s.scan),
-      ),
-    ),
-  )
-  useEffect(() => {
-    pipe(
-      scan,
-      O.match((s) => {
-        const defaultMode = pipe(
-          scanModes,
-          D.get(selectedScanId),
-          O.flatMap(A.head),
-        )
-        s.scanMode = pipe(
-          O.fromNullable(s.scanMode),
-          O.getWithDefault(O.toNullable(defaultMode)),
-        )
-        updateProtocolByScan({ ...s })
-        return s
-      }, F.ignore),
-    )
-  }, [scanModes, selectedScanId])
+  }, [selectedScanId, scan])
 
   const [open, setOpen] = useState(false)
   // const status$ = useDeviceStatusR()
