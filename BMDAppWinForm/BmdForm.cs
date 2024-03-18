@@ -51,10 +51,10 @@ namespace BMDAppWinForm
             //WindowState = FormWindowState.Maximized;
             ConfigureBmdWeb(bmdUriBuilder.Uri);
 
-/*            this.Activate();
-            this.BringToFront();
-            this.Focus();
-            this.Show();*/
+            /*            this.Activate();
+                        this.BringToFront();
+                        this.Focus();
+                        this.Show();*/
 
         }
         private void FormLoad(object? sender, EventArgs e)

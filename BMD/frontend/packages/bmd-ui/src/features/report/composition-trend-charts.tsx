@@ -75,11 +75,16 @@ export const CompositionTrendCharts: FC<{
       {
         name: "年龄(岁)",
         type: "category",
-        boundaryGap: false,
+        boundaryGap: true,
         nameLocation: "middle",
         position: "bottom",
         nameTextStyle: {
           padding: [8, 0, 0, 0],
+        },
+        axisLabel: {
+          show: true,
+          interval: 0,
+          // rotate: chartsData.xData.length > 5 ? 35 : 0,
         },
         data: chartsData.xData,
       },

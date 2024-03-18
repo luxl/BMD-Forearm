@@ -3,7 +3,7 @@ import { RESET, atomWithReset } from "jotai/utils"
 import { atom } from "jotai/vanilla"
 import { A, ADR, D, O, pipe } from "@mobily/ts-belt"
 import { match, P } from "ts-pattern"
-import { ScanItem, TableMovingState } from "@schema/protocol/scan-schema.ts"
+import { ScanItem, ScanMode, TableMovingState } from "@schema/protocol/scan-schema.ts"
 import { CameraState } from "@features/image/common"
 import { ImageState, ImageWindow } from "@features/image/base.ts"
 import { z } from "zod"
@@ -209,14 +209,6 @@ export const updateProtocolByScanParitalAtom = atom(
 
 export const AllProtocolTemplateAtom = atom<ProtocolItem[]>([])
 
-export const resetScanAtom = atom(null, (get, set) => {
-  set(SelectedScanIdAtom, RESET)
-  set(CurrentScanIdAtom, RESET)
-  set(ScanStatusAtom, RESET)
-  set(ProtocolDetailsAtom, RESET)
-  set(ImageDataAtom, RESET)
-  set(BedArmMovingStatusAtom, RESET)
-})
 
 export type ImageData = Record<
   string,
@@ -237,3 +229,17 @@ export type CameraRecord = Record<string, CameraState>
 export const CameraRecordAtom = atomWithReset<CameraRecord>({})
 
 export const IsResetCheckAtom = atomWithReset(false)
+
+export const scanModesAtom = atomWithReset<Record<string, ScanMode[]>>(
+  D.makeEmpty()
+)
+
+export const resetScanAtom = atom(null, (get, set) => {
+  set(SelectedScanIdAtom, RESET)
+  set(CurrentScanIdAtom, RESET)
+  set(ScanStatusAtom, RESET)
+  set(ProtocolDetailsAtom, RESET)
+  set(ImageDataAtom, RESET)
+  set(BedArmMovingStatusAtom, RESET)
+  set(scanModesAtom, RESET)
+})

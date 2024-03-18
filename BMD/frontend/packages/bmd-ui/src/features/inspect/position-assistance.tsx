@@ -117,8 +117,8 @@ export const PositionAssistance: FC<{}> = () => {
   )
 }
 
-const backwardScans = ["FullBody", "RightHand", "LeftForearm"]
-const inverseCamera = ["RightHand", "LeftForearm"]
+const backwardScans = ["FullBody", "LeftForearm", "RightForearm"]
+const inverseCamera: string[] = []
 const PositionAssistanceItem: FC<{
   locatingState: "locating" | "relocating" | "others"
   type: string | null
