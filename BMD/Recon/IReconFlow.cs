@@ -73,6 +73,14 @@ public record BmdAndCompositionImage
     public FullBodyExtraImage? FullBodyExtraImage { get; init; }
 }
 
+public record FullBodyExtraPngImage
+{
+    public byte[] BonePng { get; init; }
+    public byte[] TissuePng { get; init; }
+    public byte[] TsuPerFatPng { get; init; }
+    public byte[] BoneTsuPng { get; init; }
+}
+
 public record ScanContext
 {
     public StartScanReq ScanParam { get; init; }
