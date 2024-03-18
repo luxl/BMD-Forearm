@@ -20,8 +20,8 @@ public class FullBodyFingerprint(FullBodyDeviceControl deviceControl, IServicePr
         DevId fpgaId;
         try
         {
-            linuxId = await deviceControl.GetLinuxId(null);
-            fpgaId = await deviceControl.GetFpgaId(null);
+            linuxId = await deviceControl.GetLinuxId(new CancellationTokenSource(50).Token);
+            fpgaId = await deviceControl.GetFpgaId(new CancellationTokenSource(50).Token);
         }
         catch
         {
