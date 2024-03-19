@@ -51,6 +51,8 @@ public record ResultConfig
     public string MetaPath { get; init; }
     public ImgConfig ImageBMD { get; init; }
     public ImgConfig ImageTSU { get; init; }
+    public ImgConfig ImageFat { get; init; }
+    public ImgConfig ImageLean { get; init; }
 }
 
 public record FullBodyPngConfig
@@ -63,8 +65,6 @@ public record FullBodyPngConfig
 
 public record FullBodyResultConfig: ResultConfig
 {
-    public ImgConfig ImageFat { get; init; }
-    public ImgConfig ImageLean { get; init; }
     public FullBodyPngConfig FullBodyImg { get; init; }
 }
 
@@ -228,7 +228,9 @@ public class ReconExecutor(
                 ImageTSU = new ImgConfig
                 {
                     DataPath = tsuImgPath
-                }
+                },
+                ImageFat = new ImgConfig { DataPath = Path.Join(workDir, $"fat-img-{fatId}") },
+                ImageLean = new ImgConfig { DataPath = Path.Join(workDir, $"lean-img-{leanId}") },
             },
         };
         
@@ -271,17 +273,17 @@ public class ReconExecutor(
             lowImg = await _readReconImage(lowPath, rr, lowId, scanContext, false, true);
         }
         
+        var fatImg = await _readReconImage(resultConfig.ImageFat.DataPath, rr, fatId, scanContext, false, true);
+        var leanImg = await _readReconImage(resultConfig.ImageLean.DataPath, rr, leanId, scanContext, false, true);
+        
         // read extra images for full body scan
         FullBodyExtraImage? extraImage = null;
         if (resultConfig is FullBodyResultConfig bodyResultConfig)
         {
-            var fatImg = await _readReconImage(bodyResultConfig.ImageFat.DataPath, rr, fatId, scanContext, false, true);
-            var leanImg = await _readReconImage(bodyResultConfig.ImageLean.DataPath, rr, leanId, scanContext, false, true);
-            
             extraImage = new FullBodyExtraImage
             {
-                FatImage = fatImg,
-                LeanImage = leanImg,
+                // FatImage = fatImg,
+                // LeanImage = leanImg,
                 BonePng = new PngImage
                 {
                     Id = Guid.NewGuid(),
@@ -312,6 +314,8 @@ public class ReconExecutor(
             CompositionImage = tsuImg,
             HighImg = highImg,
             LowImg = lowImg,
+            FatImg = fatImg,
+            LeanImg = leanImg,
             FullBodyExtraImage = extraImage
         };
     }

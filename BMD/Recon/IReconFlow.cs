@@ -34,14 +34,14 @@ public record PngImage
 // extra recon images for full body scan
 public record FullBodyExtraImage
 {
-    /// <summary>
-    /// 脂肪图像，二进制格式， 用于后续算法分析
-    /// </summary>
-    public required ReconImage FatImage { get; init; }
-    /// <summary>
-    /// 肌肉图像，二进制格式， 用于后续算法分析
-    /// </summary>
-    public required ReconImage LeanImage { get; init; }
+    // /// <summary>
+    // /// 脂肪图像，二进制格式， 用于后续算法分析
+    // /// </summary>
+    // public required ReconImage FatImage { get; init; }
+    // /// <summary>
+    // /// 肌肉图像，二进制格式， 用于后续算法分析
+    // /// </summary>
+    // public required ReconImage LeanImage { get; init; }
     /// <summary>
     /// 骨骼图， PNG
     /// </summary>
@@ -70,6 +70,8 @@ public record BmdAndCompositionImage
     // 全身骨密度机器，为了作假（效果好看），可能需要显示高能图，而不是骨密度图；但是也有可能不需要显示
     public ReconImage? HighImg { get; init; }
     public ReconImage? LowImg { get; init; }
+    public ReconImage? FatImg { get; init; }
+    public ReconImage? LeanImg { get; init; }
     public FullBodyExtraImage? FullBodyExtraImage { get; init; }
 }
 
