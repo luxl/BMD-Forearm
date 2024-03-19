@@ -10,9 +10,11 @@ import { PatientRecords } from "@features/management/patient-records"
 import { PatientTable } from "@features/management/patient-table"
 import { O } from "@mobily/ts-belt"
 import style from "@styles/pages/management/patient-list.module.scss"
+import { usePrevious } from "ahooks"
 import { Button, message } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { DateTime } from "luxon"
 import { FC, useEffect, useState } from "react"
 
 export const PatientList: FC<{}> = () => {
@@ -22,7 +24,19 @@ export const PatientList: FC<{}> = () => {
   const activationStatus = useAtomValue(ActivationStatusAtom)
 
   useEffect(() => {
-    let curr = activationStatus.expirationTime
+    if (!activationStatus.expirationTime) return
+    let curr = DateTime.fromISO(activationStatus.expirationTime.toString())
+    let now = DateTime.now()
+    let diff = curr.diff(now, "days").days
+    if (diff > 0 && diff < 8) {
+      message.warning({
+        content:
+          "骨密度仪到期时间还有" +
+          Math.floor(diff) +
+          "天，请尽快联系售后工程师",
+        duration: 3.5,
+      })
+    }
   }, [activationStatus])
 
   useEffect(() => {
