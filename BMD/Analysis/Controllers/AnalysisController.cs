@@ -140,7 +140,6 @@ public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, A
                 logger.LogWarning("mask not found, it will be empty");
             }
 
-
             var roiObj = JsonConvert.DeserializeObject<IImageRoi>(result.ImageRoi == String.Empty ? null : result.ImageRoi);
             var aysResult = JsonConvert.DeserializeObject<IAnalysisResult>(result.Result);
 
