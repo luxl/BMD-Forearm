@@ -51,6 +51,7 @@ import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
 import { CompositionTrendCharts } from "./composition-trend-charts"
 import { VisceralAdiposeTissueCharts } from "./visceral-adipose-tissue-charts"
+import { getFullBodyExtraPngImage } from "@api/image-api"
 
 export const PrintOriginal: FC<{
   params: { remarks: string; signature: string }
