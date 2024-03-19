@@ -53,6 +53,7 @@ import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
 import { CompositionTrendCharts } from "./composition-trend-charts"
 import { VisceralAdiposeTissueCharts } from "./visceral-adipose-tissue-charts"
+import { getFullBodyExtraPngImage } from "@api/image-api"
 
 export const PrintOriginal: FC<{
   params: { remarks: string; signature: string }
@@ -1654,6 +1655,7 @@ const FullFullCheck: FC<{ params: { remarks: string; signature: string } }> = ({
             <div className={style.imgBox}>
               <img
                 className={style.img}
+                title="骨密度影像"
                 src={
                   "/api/ImageFormatTransform/scan/" +
                   currentScanId +
@@ -1663,11 +1665,12 @@ const FullFullCheck: FC<{ params: { remarks: string; signature: string } }> = ({
             </div>
             <div className={style.imgBox}>
               <img
+                title="组织影像"
                 className={style.img}
                 src={
                   "/api/ImageFormatTransform/scan/" +
                   currentScanId +
-                  "/high-energy/png"
+                  "/low-energy/png"
                 }
               />
             </div>
@@ -1728,6 +1731,10 @@ const FullScanResult: FC<{
   const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
   const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
   const reportResult = useAtomValue(ReportResultAtom)
+  const [bonePng, setBonePng] = useState("")
+  const [boneTsuPng, setBoneTsuPng] = useState("")
+  const [tissuePng, setTissuePng] = useState("")
+  const [tsuPerFatPng, setTsuPerFatPng] = useState("")
   const scans = pipe(
     currentStudyInfo?.protocols,
     O.fromNullable,
@@ -1956,6 +1963,42 @@ const FullScanResult: FC<{
       ],
     },
   ]
+
+  useEffect(() => {
+    const scanId = pipe(
+      scans,
+      O.fromNullable,
+      O.flatMap(A.get(0)),
+      O.flatMap((s) => s?.id),
+      O.getWithDefault(""),
+      F.toMutable,
+    )
+    console.log(scanId)
+    // if (scanId) {
+    //   getFullBodyExtraPngImage(scanId)
+    //     .then((data) => {
+    //       if (!data) return
+    //       let bonePngBlob = new Blob([data.BonePng], { type: "image/jpeg" })
+    //       let boneTsuPngBlob = new Blob([data.BoneTsuPng], {
+    //         type: "image/jpeg",
+    //       })
+    //       let tissuePngBlob = new Blob([data.TissuePng], { type: "image/jpeg" })
+    //       let tsuPerFatPngBlob = new Blob([data.TsuPerFatPng], {
+    //         type: "image/jpeg",
+    //       })
+    //       let bonePng = URL.createObjectURL(bonePngBlob)
+    //       let boneTsuPng = URL.createObjectURL(boneTsuPngBlob)
+    //       let tissuePng = URL.createObjectURL(tissuePngBlob)
+    //       let tsuPerFatPng = URL.createObjectURL(tsuPerFatPngBlob)
+    //       setBonePng(bonePng)
+    //       setBoneTsuPng(boneTsuPng)
+    //       setTissuePng(tissuePng)
+    //       setTsuPerFatPng(tsuPerFatPng)
+    //     })
+    //     .catch((err) => console.log(err))
+    // }
+  }, [scans])
+
   return (
     <div className={style.fullSarcopenia}>
       <FullHeader />
@@ -1965,45 +2008,17 @@ const FullScanResult: FC<{
         <div className={csn(style.images, "flex a-center j-center")}>
           <div className={csn(style.scanImgs, "flex a-center")}>
             <div className={style.imgBox}>
-              <img
-                className={style.img}
-                src={
-                  "/api/ImageFormatTransform/scan/" +
-                  currentScanId +
-                  "/high-energy/png"
-                }
-              />
+              <img className={style.img} src={bonePng} />
             </div>
             <div className={style.imgBox}>
-              <img
-                className={style.img}
-                src={
-                  "/api/ImageFormatTransform/scan/" +
-                  currentScanId +
-                  "/high-energy/png"
-                }
-              />
+              <img className={style.img} src={boneTsuPng} />
             </div>
             <div className={style.imgBox}>
-              <img
-                className={style.img}
-                src={
-                  "/api/ImageFormatTransform/scan/" +
-                  currentScanId +
-                  "/high-energy/png"
-                }
-              />
+              <img className={style.img} src={tissuePng} />
             </div>
 
             <div className={style.imgBox}>
-              <img
-                className={style.img}
-                src={
-                  "/api/ImageFormatTransform/scan/" +
-                  currentScanId +
-                  "/high-energy/png"
-                }
-              />
+              <img className={style.img} src={tsuPerFatPng} />
             </div>
           </div>
           <div
