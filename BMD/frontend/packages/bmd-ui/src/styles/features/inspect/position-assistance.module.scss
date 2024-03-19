@@ -84,6 +84,15 @@
     .ant-spin {
       left: calc(50% - 14px) !important;
     }
+
+    .crosshair {
+      .horizontal {
+        top: 20rem;
+      }
+      .vertical {
+        left: calc(50% - 21px);
+      }
+    }
   }
 }
 .image {

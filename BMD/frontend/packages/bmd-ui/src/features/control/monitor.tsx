@@ -56,9 +56,9 @@ export const Monitor: FC<{}> = () => {
         spinning={loading}
         style={{ position: "absolute", top: "50%", left: "48.5%" }}
       />
-      <div className={style.crosshair}>
-        <div className={style.horizontal}></div>
-        <div className={style.vertical}></div>
+      <div className={csn(style.crosshair, "crosshair")}>
+        <div className={csn(style.horizontal, "horizontal")}></div>
+        <div className={csn(style.vertical, "vertical")}></div>
       </div>
       <video
         className={csn(style.video, "monitor-video")}
