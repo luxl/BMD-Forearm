@@ -1,6 +1,7 @@
 import { DoubleLeftOutlined, DoubleRightOutlined } from "@ant-design/icons"
 import { operatorApiClient } from "@api/operator-api"
 import { systemApiClient } from "@api/system-api"
+import { ActivationStatusAtom } from "@atoms/maintenance/maintenance-atom"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import { QaFunctionsSettings } from "@atoms/system/system-atom"
 import { OperatorListAtom } from "@atoms/user-atom"
@@ -11,13 +12,18 @@ import { O } from "@mobily/ts-belt"
 import style from "@styles/pages/management/patient-list.module.scss"
 import { Button, message } from "antd"
 import csn from "classnames"
-import { useAtom, useSetAtom } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
 
 export const PatientList: FC<{}> = () => {
   const [open, setOpen] = useState(false)
   const [operatorList, setOperatorList] = useAtom(OperatorListAtom)
   const [, setFunctionSettings] = useAtom(QaFunctionsSettings)
+  const activationStatus = useAtomValue(ActivationStatusAtom)
+
+  useEffect(() => {
+    let curr = activationStatus.expirationTime
+  }, [activationStatus])
 
   useEffect(() => {
     if (operatorList.length === 0) {
