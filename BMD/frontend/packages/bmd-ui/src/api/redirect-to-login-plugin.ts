@@ -1,9 +1,8 @@
-import {ZodiosPlugin} from "@zodios/core";
+import { ZodiosPlugin } from "@zodios/core";
 // import {HttpStatusCode} from "axios";
-import {match, P} from "ts-pattern";
-import {AxiosError, AxiosResponse, isAxiosError} from "axios";
+import { AxiosError, isAxiosError } from "axios";
 
-export function RedirectToLoginPlugin (redirectPath: string): ZodiosPlugin  {
+export function RedirectToLoginPlugin(redirectPath: string): ZodiosPlugin {
   return {
     name: "redirect to login page if auth failed",
     error: async (api, config, error) => {

@@ -1964,15 +1964,15 @@ const FullScanResult: FC<{
     },
   ]
 
+  const scanId = pipe(
+    scans,
+    O.fromNullable,
+    O.flatMap(A.get(0)),
+    O.flatMap((s) => s?.id),
+    O.getWithDefault(""),
+    F.toMutable,
+  )
   useEffect(() => {
-    const scanId = pipe(
-      scans,
-      O.fromNullable,
-      O.flatMap(A.get(0)),
-      O.flatMap((s) => s?.id),
-      O.getWithDefault(""),
-      F.toMutable,
-    )
     if (scanId) {
       let bonePng = ""
       let boneTsuPng = ""
@@ -2000,7 +2000,7 @@ const FullScanResult: FC<{
       if (tissuePng) setTissuePng(tissuePng)
       if (tsuPerFatPng) setTsuPerFatPng(tsuPerFatPng)
     }
-  }, [scans])
+  }, [scanId])
 
   return (
     <div className={style.fullSarcopenia}>
