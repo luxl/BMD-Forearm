@@ -1973,30 +1973,33 @@ const FullScanResult: FC<{
       O.getWithDefault(""),
       F.toMutable,
     )
-    console.log(scanId)
-    // if (scanId) {
-    //   getFullBodyExtraPngImage(scanId)
-    //     .then((data) => {
-    //       if (!data) return
-    //       let bonePngBlob = new Blob([data.BonePng], { type: "image/jpeg" })
-    //       let boneTsuPngBlob = new Blob([data.BoneTsuPng], {
-    //         type: "image/jpeg",
-    //       })
-    //       let tissuePngBlob = new Blob([data.TissuePng], { type: "image/jpeg" })
-    //       let tsuPerFatPngBlob = new Blob([data.TsuPerFatPng], {
-    //         type: "image/jpeg",
-    //       })
-    //       let bonePng = URL.createObjectURL(bonePngBlob)
-    //       let boneTsuPng = URL.createObjectURL(boneTsuPngBlob)
-    //       let tissuePng = URL.createObjectURL(tissuePngBlob)
-    //       let tsuPerFatPng = URL.createObjectURL(tsuPerFatPngBlob)
-    //       setBonePng(bonePng)
-    //       setBoneTsuPng(boneTsuPng)
-    //       setTissuePng(tissuePng)
-    //       setTsuPerFatPng(tsuPerFatPng)
-    //     })
-    //     .catch((err) => console.log(err))
-    // }
+    if (scanId) {
+      let bonePng = ""
+      let boneTsuPng = ""
+      let tissuePng = ""
+      let tsuPerFatPng = ""
+      getFullBodyExtraPngImage(scanId)
+        .then((data) => {
+          if (!data) return
+          let bonePngBlob = new Blob([data.BonePng], { type: "image/jpeg" })
+          let boneTsuPngBlob = new Blob([data.BoneTsuPng], {
+            type: "image/jpeg",
+          })
+          let tissuePngBlob = new Blob([data.TissuePng], { type: "image/jpeg" })
+          let tsuPerFatPngBlob = new Blob([data.TsuPerFatPng], {
+            type: "image/jpeg",
+          })
+          bonePng = URL.createObjectURL(bonePngBlob)
+          boneTsuPng = URL.createObjectURL(boneTsuPngBlob)
+          tissuePng = URL.createObjectURL(tissuePngBlob)
+          tsuPerFatPng = URL.createObjectURL(tsuPerFatPngBlob)
+        })
+        .catch((err) => console.log(err))
+      if (bonePng) setBonePng(bonePng)
+      if (boneTsuPng) setBoneTsuPng(boneTsuPng)
+      if (tissuePng) setTissuePng(tissuePng)
+      if (tsuPerFatPng) setTsuPerFatPng(tsuPerFatPng)
+    }
   }, [scans])
 
   return (
@@ -2008,17 +2011,32 @@ const FullScanResult: FC<{
         <div className={csn(style.images, "flex a-center j-center")}>
           <div className={csn(style.scanImgs, "flex a-center")}>
             <div className={style.imgBox}>
-              <img className={style.img} src={bonePng} />
+              {bonePng ? (
+                <img className={style.img} src={bonePng} />
+              ) : (
+                <Empty />
+              )}
             </div>
             <div className={style.imgBox}>
-              <img className={style.img} src={boneTsuPng} />
+              {boneTsuPng ? (
+                <img className={style.img} src={boneTsuPng} />
+              ) : (
+                <Empty />
+              )}
             </div>
             <div className={style.imgBox}>
-              <img className={style.img} src={tissuePng} />
+              {tissuePng ? (
+                <img className={style.img} src={tissuePng} />
+              ) : (
+                <Empty />
+              )}
             </div>
-
             <div className={style.imgBox}>
-              <img className={style.img} src={tsuPerFatPng} />
+              {tsuPerFatPng ? (
+                <img className={style.img} src={tsuPerFatPng} />
+              ) : (
+                <Empty />
+              )}
             </div>
           </div>
           <div
