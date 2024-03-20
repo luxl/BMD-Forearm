@@ -1989,16 +1989,17 @@ const FullScanResult: FC<{
           let tsuPerFatPngBlob = new Blob([data.TsuPerFatPng], {
             type: "image/jpeg",
           })
+          console.log(bonePngBlob.size)
           bonePng = URL.createObjectURL(bonePngBlob)
           boneTsuPng = URL.createObjectURL(boneTsuPngBlob)
           tissuePng = URL.createObjectURL(tissuePngBlob)
           tsuPerFatPng = URL.createObjectURL(tsuPerFatPngBlob)
+          if (bonePngBlob.size > 0) setBonePng(bonePng)
+          if (boneTsuPngBlob.size > 0) setBoneTsuPng(boneTsuPng)
+          if (tissuePngBlob.size > 0) setTissuePng(tissuePng)
+          if (tsuPerFatPngBlob.size > 0) setTsuPerFatPng(tsuPerFatPng)
         })
         .catch((err) => console.log(err))
-      if (bonePng) setBonePng(bonePng)
-      if (boneTsuPng) setBoneTsuPng(boneTsuPng)
-      if (tissuePng) setTissuePng(tissuePng)
-      if (tsuPerFatPng) setTsuPerFatPng(tsuPerFatPng)
     }
   }, [scanId])
 
@@ -2014,28 +2015,28 @@ const FullScanResult: FC<{
               {bonePng ? (
                 <img className={style.img} src={bonePng} />
               ) : (
-                <Empty />
+                <div className={style.empty}>暂无图像</div>
               )}
             </div>
             <div className={style.imgBox}>
               {boneTsuPng ? (
                 <img className={style.img} src={boneTsuPng} />
               ) : (
-                <Empty />
+                <div className={style.empty}>暂无图像</div>
               )}
             </div>
             <div className={style.imgBox}>
               {tissuePng ? (
                 <img className={style.img} src={tissuePng} />
               ) : (
-                <Empty />
+                <div className={style.empty}>暂无图像</div>
               )}
             </div>
             <div className={style.imgBox}>
               {tsuPerFatPng ? (
                 <img className={style.img} src={tsuPerFatPng} />
               ) : (
-                <Empty />
+                <div className={style.empty}>暂无图像</div>
               )}
             </div>
           </div>
