@@ -31,7 +31,7 @@
     "fast-equals": "^5.0.1",
     "gl-matrix": "^3.4.3",
     "html2canvas": "^1.4.1",
-    "jotai": "^2.6.4",
+    "jotai": "^2.7.1",
     "jotai-optics": "^0.3.2",
     "jspdf": "^2.5.1",
     "luxon": "^3.3.0",

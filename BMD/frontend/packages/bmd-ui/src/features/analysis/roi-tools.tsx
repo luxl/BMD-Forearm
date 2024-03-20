@@ -66,7 +66,7 @@ import {
 import csn from "classnames"
 import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { concat, concatAll, from } from "rxjs"
+import { concat, concatAll, from, lastValueFrom } from "rxjs"
 import { match, P } from "ts-pattern"
 import * as uuid from "uuid"
 import { useLocation } from "wouter"
@@ -469,39 +469,42 @@ export const RoiTools: FC<{
       (v) => concat(v).pipe(concatAll()),
     )
 
-    lx.subscribe({
-      next: (v) => {
-        if (O.isNone(v)) {
-          message.error("保存失败", 3)
-          // 修改了点击保存进行分析后修改状态为saved
-        } else {
-          message.success("保存成功", 3)
-          setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
-          if (allRoi && allRoi[currentScanId]?.EditState === "updated") {
-            setAllRoi((prev) =>
-              pipe(
+    const v = await lastValueFrom(lx)
+    if (O.isNone(v)) {
+      await message.error("保存失败", 0.5)
+      // 修改了点击保存进行分析后修改状态为saved
+    } else {
+      await message.success("保存成功", 0.5)
+      setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
+      if (allRoi && allRoi[currentScanId]?.EditState === "updated") {
+        setAllRoi((prev) =>
+          pipe(
+            prev,
+            D.set(currentScanId, {
+              ImageRoi: pipe(
                 prev,
-                D.set(currentScanId, {
-                  ImageRoi: prev[currentScanId]?.ImageRoi,
-                  EditState: "saved",
-                }),
+                D.get(currentScanId),
+                O.fromNullable,
+                O.map((v) => v.ImageRoi),
+                O.getWithDefault({}),
               ),
-            )
-          }
-          if (allMask && allMask[currentScanId]?.EditState === "updated") {
-            setAllMask((prev) =>
-              pipe(
-                prev,
-                D.set(currentScanId, {
-                  ImageMask: prev[currentScanId]?.ImageMask,
-                  EditState: "saved",
-                }),
-              ),
-            )
-          }
-        }
-      },
-    })
+              EditState: "saved",
+            }),
+          ),
+        )
+      }
+      if (allMask && allMask[currentScanId]?.EditState === "updated") {
+        setAllMask((prev) =>
+          pipe(
+            prev,
+            D.set(currentScanId, {
+              ImageMask: prev[currentScanId]?.ImageMask,
+              EditState: "saved",
+            }),
+          ),
+        )
+      }
+    }
   }
 
   // first analysis and saved

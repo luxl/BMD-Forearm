@@ -78,13 +78,8 @@ public class ImagePusher
                         CompositionImage = CropReconImage(cropMeta, img.CompositionImage),
                         HighImg = img.HighImg is null ? null : CropReconImage(cropMeta, img.HighImg),
                         LowImg = img.LowImg is null ? null : CropReconImage(cropMeta, img.LowImg),
-                        FullBodyExtraImage = img.FullBodyExtraImage is null
-                            ? null
-                            : img.FullBodyExtraImage with
-                            {
-                                FatImage = CropReconImage(cropMeta, img.FullBodyExtraImage.FatImage),
-                                LeanImage = CropReconImage(cropMeta, img.FullBodyExtraImage.LeanImage)
-                            }
+                        FatImg = img.FatImg is null ? null : CropReconImage(cropMeta, img.FatImg),
+                        LeanImg = img.LeanImg is null ? null : CropReconImage(cropMeta, img.LeanImg),
                     };
                 }
                 
@@ -280,33 +275,41 @@ public class ImagePusher
                 });
             }
 
+            if (image.FatImg is not null)
+            {
+                await UploadReconImage(image.FatImg, localStorage);
+                await db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
+                {
+                    Id = image.FatImg.ImageMeta.Image.Id,
+                    Min = image.FatImg.ImageMinMax.Min,
+                    Max = image.FatImg.ImageMinMax.Max
+                }, v => new ImageSchema.ImageMinMax
+                {
+                    Id = image.FatImg.ImageMeta.Image.Id,
+                    Min = image.FatImg.ImageMinMax.Min,
+                    Max = image.FatImg.ImageMinMax.Max
+                });
+            }
+
+            if (image.LeanImg is not null)
+            {
+                await UploadReconImage(image.LeanImg, localStorage);
+                await db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
+                {
+                    Id = image.LeanImg.ImageMeta.Image.Id,
+                    Min = image.LeanImg.ImageMinMax.Min,
+                    Max = image.LeanImg.ImageMinMax.Max
+                }, v => new ImageSchema.ImageMinMax
+                {
+                    Id = image.LeanImg.ImageMeta.Image.Id,
+                    Min = image.LeanImg.ImageMinMax.Min,
+                    Max = image.LeanImg.ImageMinMax.Max
+                });
+            }
+
             if (image.FullBodyExtraImage is not null)
             {
-                await UploadReconImage(image.FullBodyExtraImage.FatImage, localStorage);
-                await db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
-                {
-                    Id = image.FullBodyExtraImage.FatImage.ImageMeta.Image.Id,
-                    Min = image.FullBodyExtraImage.FatImage.ImageMinMax.Min,
-                    Max = image.FullBodyExtraImage.FatImage.ImageMinMax.Max
-                }, v => new ImageSchema.ImageMinMax
-                {
-                    Id = image.FullBodyExtraImage.FatImage.ImageMeta.Image.Id,
-                    Min = image.FullBodyExtraImage.FatImage.ImageMinMax.Min,
-                    Max = image.FullBodyExtraImage.FatImage.ImageMinMax.Max
-                });
-                
-                await UploadReconImage(image.FullBodyExtraImage.LeanImage, localStorage);
-                await db.Image.ImageMinMaxes.InsertOrUpdateAsync(() => new ImageSchema.ImageMinMax
-                {
-                    Id = image.FullBodyExtraImage.LeanImage.ImageMeta.Image.Id,
-                    Min = image.FullBodyExtraImage.LeanImage.ImageMinMax.Min,
-                    Max = image.FullBodyExtraImage.LeanImage.ImageMinMax.Max
-                }, v => new ImageSchema.ImageMinMax
-                {
-                    Id = image.FullBodyExtraImage.LeanImage.ImageMeta.Image.Id,
-                    Min = image.FullBodyExtraImage.LeanImage.ImageMinMax.Min,
-                    Max = image.FullBodyExtraImage.LeanImage.ImageMinMax.Max
-                });
+
                 
                 // upload png images as blob
                 await UploadBlob(image.FullBodyExtraImage.BonePng.Id, image.FullBodyExtraImage.BonePng.Data,
@@ -387,8 +390,8 @@ public class ImagePusher
                 LowEnergyImageId = image.CompositionImage.ImageMeta.Image.Id,
                 HighImgId = image.HighImg == null ? null : image.HighImg.ImageMeta.Image.Id,
                 LowImgId = image.LowImg == null ? null : image.LowImg.ImageMeta.Image.Id,
-                FatImageId = image.FullBodyExtraImage == null ? null : image.FullBodyExtraImage.FatImage.ImageMeta.Image.Id,
-                LeanImageId = image.FullBodyExtraImage == null ? null : image.FullBodyExtraImage.LeanImage.ImageMeta.Image.Id,
+                FatImageId = image.FatImg == null ? null : image.FatImg.ImageMeta.Image.Id,
+                LeanImageId = image.LeanImg == null ? null : image.LeanImg.ImageMeta.Image.Id,
                 BonePngId = image.FullBodyExtraImage == null ? null : image.FullBodyExtraImage.BonePng.Id,
                 TissuePngId = image.FullBodyExtraImage == null ? null : image.FullBodyExtraImage.TissuePng.Id,
                 TsuPerFatPngId = image.FullBodyExtraImage == null ? null : image.FullBodyExtraImage.TsuPerFatPng.Id,
