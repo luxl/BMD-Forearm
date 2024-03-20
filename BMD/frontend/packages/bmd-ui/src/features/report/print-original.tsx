@@ -1989,7 +1989,6 @@ const FullScanResult: FC<{
           let tsuPerFatPngBlob = new Blob([data.TsuPerFatPng], {
             type: "image/jpeg",
           })
-          console.log(bonePngBlob.size)
           bonePng = URL.createObjectURL(bonePngBlob)
           boneTsuPng = URL.createObjectURL(boneTsuPngBlob)
           tissuePng = URL.createObjectURL(tissuePngBlob)

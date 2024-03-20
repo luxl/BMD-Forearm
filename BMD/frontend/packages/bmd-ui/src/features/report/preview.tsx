@@ -22,6 +22,7 @@ import {
 import { P, match } from "ts-pattern"
 import { A, pipe } from "@mobily/ts-belt"
 import { concat, concatAll, from } from "rxjs"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 
 export const Preview: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
@@ -37,6 +38,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
   const [open, setOpen] = useState(false)
   const operator = useAtomValue(OperatorAtom)
   const SettingOther = useAtomValue(SettingOtherAtom)
+  const selectedPatientStudy = useAtomValue(SelectedPatientStudyAtom)
   // const [imgs, setImgs] = useState<string[]>([])
 
   const handlePrint = useReactToPrint({
@@ -84,8 +86,10 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
           }
         }
         const data = pdf.output("arraybuffer")
+        let id = selectedPatientStudy?.protocol_id
+        if (!id) return message.error("保存失败，请重试")
         const save = async () => {
-          return await reportApiClient.saveReport(data)
+          return await reportApiClient.saveReport(data, { params: { id } })
         }
         save().catch((err) => {
           console.log(err)
