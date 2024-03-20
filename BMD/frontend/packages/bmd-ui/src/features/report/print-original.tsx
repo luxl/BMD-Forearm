@@ -766,10 +766,10 @@ const AllReport: FC<{ params: { remarks: string; signature: string } }> = ({
           />
         </div>
       </div>
-      <div className={style.result}>
+      {/* <div className={style.result}>
         <div className={style.title}>骨密度诊断结果：</div>
         <DiagnosticResults />
-      </div>
+      </div> */}
     </>
   )
 }
