@@ -223,6 +223,36 @@ public class ImageQueryService
             CompositionImage = low
         };
     }
+    
+    public async Task<FullBodyExtraPngImage> GetFullBodyExtraPngImageByScanId(Guid scanId, CancellationToken token = default)
+    {
+        var q = from scanResult in _db.Scan.ScanResults
+                join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
+                where scanResult.Id == scanId
+                select new { image.BonePngId, image.TissuePngId, image.TsuPerFatPngId, image.BoneTsuPngId };
+        var qq = await q.SingleAsync(token);
+        var bonePng = await GetPngImageByImageId(qq.BonePngId, token);
+        var tissuePng = await GetPngImageByImageId(qq.TissuePngId, token);
+        var tsuPerFatPng = await GetPngImageByImageId(qq.TsuPerFatPngId, token);
+        var boneTsuPng = await GetPngImageByImageId(qq.BoneTsuPngId, token);
+        return new FullBodyExtraPngImage
+        {
+            BonePng = bonePng,
+            TissuePng = tissuePng,
+            TsuPerFatPng = tsuPerFatPng,
+            BoneTsuPng = boneTsuPng
+        };
+    }
+    
+    public async Task<byte[]> GetPngImageByImageId(Guid? imageId, CancellationToken token = default)
+    {
+        if (imageId is null)
+        {
+            return [];
+        }
+        var wrapper = await _storage.Storage.Blob.Find.FindBinaryDataOnlyAsync(imageId.Value, token);
+        return await wrapper.ToArrayAsync(token);
+    }
 
     public async Task<BmdAndCompositionImage> GetFixedBmdImage(Guid scanId, Guid reconId, ScanType scanType)
     {
@@ -251,7 +281,7 @@ public class ImageQueryService
         };
     }
 
-    public async Task<ValueTuple<Guid, Guid>> GetDoubleEnergyImageIdByScanId(Guid scanId, CancellationToken token = default)
+    public async Task<ValueTuple<Guid, Guid>> GetDoubleEnergyImageIdByScanId(Guid scanId, bool isHighLowPair = false, CancellationToken token = default)
     {
         var q = from scanResult in _db.Scan.ScanResults
                 join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
@@ -260,11 +290,11 @@ public class ImageQueryService
         var qq = await q.SingleAsync(token);
         return new ValueTuple<Guid, Guid>(qq.HighEnergyImageId, qq.LowEnergyImageId);
     }
-    public async Task<ReconImage> GetHighEnergyImageByScanId(Guid scanId, CancellationToken token = default)
+    public async Task<ReconImage> GetHighEnergyImageByScanId(Guid scanId, bool isHighLowPair, CancellationToken token = default)
     {
         try
         {
-            var images = await GetDoubleEnergyImageIdByScanId(scanId,token);
+            var images = await GetDoubleEnergyImageIdByScanId(scanId, isHighLowPair, token);
             return await GetBmdImageByImageId(images.Item1, token);
         }
         catch (Exception e)

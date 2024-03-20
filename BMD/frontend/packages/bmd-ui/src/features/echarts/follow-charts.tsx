@@ -160,7 +160,7 @@ const female = {
   ],
 }
 
-// 随访对比
+// 成分
 export const FollowCharts: FC<{ arm: number }> = ({ arm }) => {
   const chartRef = useRef<HTMLDivElement>(null)
   const age = useAtomValue(CurrentAgeAtom)

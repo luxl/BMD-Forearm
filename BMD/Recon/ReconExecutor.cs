@@ -10,6 +10,8 @@ using System.Runtime.InteropServices;
 using DataModel.Types.Scan;
 using LinqToDB;
 using Microsoft.Extensions.FileProviders;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Processing;
 
 namespace BMD.Recon;
 
@@ -49,6 +51,21 @@ public record ResultConfig
     public string MetaPath { get; init; }
     public ImgConfig ImageBMD { get; init; }
     public ImgConfig ImageTSU { get; init; }
+    public ImgConfig ImageFat { get; init; }
+    public ImgConfig ImageLean { get; init; }
+}
+
+public record FullBodyPngConfig
+{
+    public string BoneImg { get; init; }
+    public string TissueImg { get; init; }
+    public string TsuPerFatImg { get; init; }
+    public string BoneTsuImg { get; init; }
+}
+
+public record FullBodyResultConfig: ResultConfig
+{
+    public FullBodyPngConfig FullBodyImg { get; init; }
 }
 
 public record OriginPoint
@@ -179,10 +196,45 @@ public class ReconExecutor(
         // generate config for recon
         var bmdImgId = Guid.NewGuid();
         var tsuImgId = Guid.NewGuid();
+        var fatId = Guid.NewGuid();
+        var leanId = Guid.NewGuid();
         var metaPath = Path.Join(workDir, $"meta-{reconId}");
         var bmdImgPath = Path.Join(workDir, $"bmd-img-{bmdImgId}");
         var tsuImgPath = Path.Join(workDir, $"tsu-img-{tsuImgId}");
-        var config = _generateReconConfig(reconId, scanContext, rawDataPath, metaPath, bmdImgPath, tsuImgPath);
+        var resultConfig = Enum.Parse<ScanType>(scanContext.ScanParam.ScanType) switch
+        {
+            ScanType.FullBody => new FullBodyResultConfig
+            {
+                MetaPath = metaPath,
+                ImageBMD = new ImgConfig { DataPath = bmdImgPath },
+                ImageTSU = new ImgConfig { DataPath = tsuImgPath },
+                ImageFat = new ImgConfig { DataPath = Path.Join(workDir, $"fat-img-{fatId}") },
+                ImageLean = new ImgConfig { DataPath = Path.Join(workDir, $"lean-img-{leanId}") },
+                FullBodyImg = new FullBodyPngConfig
+                {
+                    BoneImg = Path.Join(workDir, "bone.png"),
+                    TissueImg = Path.Join(workDir, "tissue.png"),
+                    TsuPerFatImg = Path.Join(workDir, "tsu-per-fat.png"),
+                    BoneTsuImg = Path.Join(workDir, "bone-tsu.png")
+                }
+            },
+            _ => new ResultConfig
+            {
+                MetaPath = metaPath,
+                ImageBMD = new ImgConfig
+                {
+                    DataPath = bmdImgPath
+                },
+                ImageTSU = new ImgConfig
+                {
+                    DataPath = tsuImgPath
+                },
+                ImageFat = new ImgConfig { DataPath = Path.Join(workDir, $"fat-img-{fatId}") },
+                ImageLean = new ImgConfig { DataPath = Path.Join(workDir, $"lean-img-{leanId}") },
+            },
+        };
+        
+        var config = _generateReconConfig(reconId, scanContext, rawDataPath, resultConfig);
         var configPath = Path.Join(workDir, "recon-config.json");
 
         // call recon program, handling recon exception
@@ -204,10 +256,56 @@ public class ReconExecutor(
         var tsuImg = await _readReconImage(tsuImgPath, rr, tsuImgId, scanContext, false);
         // 读取高低能图，这里有一个假设，高能图的路径是在骨密度图上加".1"后缀，低能图的路径是在体成分图上加“.2”后缀
         // 我知道这样子做很丑，先这样吧，也是为了迁就算法要加的功能（要是算法的骨密度图比较好，就不需要高低能图了）
+        // 高低能图不一定存在，需要考虑这种情况
+        ReconImage? highImg = null;
+        ReconImage? lowImg = null;
+        
         var highId = Guid.NewGuid();
         var lowId = Guid.NewGuid();
-        var highImg = await _readReconImage(bmdImgPath + ".1", rr, highId, scanContext, true);
-        var lowImg = await _readReconImage(tsuImgPath + ".2", rr, lowId, scanContext, false);
+        var highPath = bmdImgPath + ".1";
+        var lowPath = tsuImgPath + ".2";
+        if (File.Exists(highPath))
+        {
+            highImg = await _readReconImage(highPath, rr, highId, scanContext, true, true);
+        }
+        if (File.Exists(lowPath))
+        {
+            lowImg = await _readReconImage(lowPath, rr, lowId, scanContext, false, true);
+        }
+        
+        var fatImg = await _readReconImage(resultConfig.ImageFat.DataPath, rr, fatId, scanContext, false, true);
+        var leanImg = await _readReconImage(resultConfig.ImageLean.DataPath, rr, leanId, scanContext, false, true);
+        
+        // read extra images for full body scan
+        FullBodyExtraImage? extraImage = null;
+        if (resultConfig is FullBodyResultConfig bodyResultConfig)
+        {
+            extraImage = new FullBodyExtraImage
+            {
+                // FatImage = fatImg,
+                // LeanImage = leanImg,
+                BonePng = new PngImage
+                {
+                    Id = Guid.NewGuid(),
+                    Data = await ReadAndFlipPngImage(bodyResultConfig.FullBodyImg.BoneImg)
+                } ,
+                TissuePng = new PngImage
+                {
+                    Id = Guid.NewGuid(),
+                    Data = await ReadAndFlipPngImage(bodyResultConfig.FullBodyImg.TissueImg)
+                },
+                TsuPerFatPng = new PngImage
+                {
+                    Id = Guid.NewGuid(),
+                    Data = await ReadAndFlipPngImage(bodyResultConfig.FullBodyImg.TsuPerFatImg)
+                },
+                BoneTsuPng = new PngImage
+                {
+                    Id = Guid.NewGuid(),
+                    Data = await ReadAndFlipPngImage(bodyResultConfig.FullBodyImg.BoneTsuImg)
+                }
+            };
+        }
         
         return new BmdAndCompositionImage
         {
@@ -215,8 +313,21 @@ public class ReconExecutor(
             BmdImage = bmdImg,
             CompositionImage = tsuImg,
             HighImg = highImg,
-            LowImg = lowImg
+            LowImg = lowImg,
+            FatImg = fatImg,
+            LeanImg = leanImg,
+            FullBodyExtraImage = extraImage
         };
+    }
+    
+    private async Task<byte[]> ReadAndFlipPngImage(string path)
+    {
+        var img = await SixLabors.ImageSharp.Image.LoadAsync(path);
+        img.Mutate(x => x.Flip(FlipMode.Horizontal));
+        img.Mutate(x => x.Flip(FlipMode.Vertical));
+        await using var ms = new MemoryStream();
+        await img.SaveAsPngAsync(ms);
+        return ms.ToArray();
     }
 
     public ((Guid, ScanContext), BmdAndCompositionImage) MergeNewRowImage(((Guid, ScanContext), BmdAndCompositionImage) pre, ((Guid, ScanContext), BmdAndCompositionImage) curr)
@@ -294,8 +405,7 @@ public class ReconExecutor(
         await src.CopyToAsync(targetStream);
     }
 
-    private ReconConfig _generateReconConfig(Guid reconId, ScanContext scanContext, string rawDataPath, string metaPath,
-        string bmdImgPath, string tsuImagePath)
+    private ReconConfig _generateReconConfig(Guid reconId, ScanContext scanContext, string rawDataPath, ResultConfig resultConfig)
     {
         return new ReconConfig
         {
@@ -325,18 +435,7 @@ public class ReconExecutor(
                 Length = scanContext.ScanParam.ScanLength,
                 Width = scanContext.ScanParam.ScanWidth
             },
-            Result = new ResultConfig
-            {
-                MetaPath = metaPath,
-                ImageBMD = new ImgConfig
-                {
-                    DataPath = bmdImgPath
-                },
-                ImageTSU = new ImgConfig
-                {
-                    DataPath = tsuImagePath
-                }
-            },
+            Result = resultConfig,
             Origin = _getReconOriginPoint(scanContext)
         };
     }
@@ -409,12 +508,12 @@ public class ReconExecutor(
         };
     }
 
-    private async Task<ReconImage> _readReconImage(string imgPath, ReconResultMeta resultMeta, Guid imgId, ScanContext scanContext, bool isBmdImg)
+    private async Task<ReconImage> _readReconImage(string imgPath, ReconResultMeta resultMeta, Guid imgId, ScanContext scanContext, bool isBmdImg, bool isHighLow = false)
     {
         var imageData = await _readResultBin(imgPath);
-        // if meta's min-max is null, then recalculate it; or just use meta value
+        // if meta's min-max is null, or it is high-low image, then recalculate it; or just use meta value
         ImageMinMax minMax;
-        if (resultMeta.TissueThreshold is null || resultMeta.BoneThreshold is null)
+        if (isHighLow || resultMeta.TissueThreshold is null || resultMeta.BoneThreshold is null)
         {
             minMax = FindMinMax(imageData);
         }

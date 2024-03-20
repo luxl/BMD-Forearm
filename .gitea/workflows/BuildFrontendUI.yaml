@@ -1,0 +1,45 @@
+ # Build Fronted code
+
+name:  build-frontend-code
+on: push
+jobs:
+  build:
+    runs-on:  win
+    steps:
+      - uses: actions/checkout@v4
+        with: 
+          token: ${{ secrets.Access_Token }}
+      
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+
+      - name: Run install
+        uses: Borales/actions-yarn@v5.0.0
+        with:
+          cmd: install
+          dir: ./BMD/frontend
+          
+      - name: Build fp
+        uses: Borales/actions-yarn@v5.0.0
+        with:
+          cmd: workspace @chongming/fp build
+          dir: ./BMD/frontend
+          
+      - name: Build imagew
+        uses: Borales/actions-yarn@v5.0.0
+        with:
+          cmd: workspace @chongming/imagew build
+          dir: ./BMD/frontend
+          
+      - name: Build Production Bundle
+        uses: Borales/actions-yarn@v5.0.0
+        with:
+          cmd: workspace bmd-ui build
+          dir: ./BMD/frontend
+          
+      - name: Sleep Action
+        uses: juliangruber/sleep-action@v2
+        with:
+          time: 500s

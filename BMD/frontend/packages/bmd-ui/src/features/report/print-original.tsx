@@ -53,6 +53,7 @@ import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
 import { CompositionTrendCharts } from "./composition-trend-charts"
 import { VisceralAdiposeTissueCharts } from "./visceral-adipose-tissue-charts"
+import { getFullBodyExtraPngImage } from "@api/image-api"
 
 export const PrintOriginal: FC<{
   params: { remarks: string; signature: string }
@@ -970,13 +971,22 @@ const FullNormal: FC<{ params: { remarks: string; signature: string } }> = ({
 
 const FullHeader: FC<{}> = () => {
   const fullReportTemplate = useAtomValue(FullReportTemplateAtom)
+  const template = useAtomValue(ReportTemplateAtom)
+  const settingOther = useAtomValue(SettingOtherAtom)
+
   return (
     <div className={csn(style.fullHeader, "flex a-center j-between")}>
       <div className={style.headerLogo}>
         <img src={LogoImg} />
       </div>
       <div className={style.headerTheme}>
-        <div className={style.title}>医院名称</div>
+        <div className={style.title}>
+          {template.hospital_name
+            ? template.hospital_name
+            : settingOther?.systemParameters?.hospitalName
+              ? settingOther.systemParameters.hospitalName
+              : "医院报告"}
+        </div>
         <div className={style.desc}>
           {match(fullReportTemplate)
             .with("Sarcopenia", () => "肌少症诊断报告")
@@ -1642,22 +1652,28 @@ const FullFullCheck: FC<{ params: { remarks: string; signature: string } }> = ({
         <div className={style.fullTheme}>全身</div>
         <div className={csn(style.images, "flex a-center j-center")}>
           <div className={csn(style.imgs, "flex a-center")}>
-            <img
-              className={style.img}
-              src={
-                "/api/ImageFormatTransform/scan/" +
-                currentScanId +
-                "/high-energy/png"
-              }
-            />
-            <img
-              className={style.img}
-              src={
-                "/api/ImageFormatTransform/scan/" +
-                currentScanId +
-                "/high-energy/png"
-              }
-            />
+            <div className={style.imgBox}>
+              <img
+                className={style.img}
+                title="骨密度影像"
+                src={
+                  "/api/ImageFormatTransform/scan/" +
+                  currentScanId +
+                  "/high-energy/png"
+                }
+              />
+            </div>
+            <div className={style.imgBox}>
+              <img
+                title="组织影像"
+                className={style.img}
+                src={
+                  "/api/ImageFormatTransform/scan/" +
+                  currentScanId +
+                  "/low-energy/png"
+                }
+              />
+            </div>
           </div>
           <div className={style.charts}>
             <ReportCharts
@@ -1715,6 +1731,10 @@ const FullScanResult: FC<{
   const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
   const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
   const reportResult = useAtomValue(ReportResultAtom)
+  const [bonePng, setBonePng] = useState("")
+  const [boneTsuPng, setBoneTsuPng] = useState("")
+  const [tissuePng, setTissuePng] = useState("")
+  const [tsuPerFatPng, setTsuPerFatPng] = useState("")
   const scans = pipe(
     currentStudyInfo?.protocols,
     O.fromNullable,
@@ -1943,6 +1963,46 @@ const FullScanResult: FC<{
       ],
     },
   ]
+
+  const scanId = pipe(
+    scans,
+    O.fromNullable,
+    O.flatMap(A.get(0)),
+    O.flatMap((s) => s?.id),
+    O.getWithDefault(""),
+    F.toMutable,
+  )
+  useEffect(() => {
+    if (scanId) {
+      let bonePng = ""
+      let boneTsuPng = ""
+      let tissuePng = ""
+      let tsuPerFatPng = ""
+      getFullBodyExtraPngImage(scanId)
+        .then((data) => {
+          if (!data) return
+          let bonePngBlob = new Blob([data.BonePng], { type: "image/jpeg" })
+          let boneTsuPngBlob = new Blob([data.BoneTsuPng], {
+            type: "image/jpeg",
+          })
+          let tissuePngBlob = new Blob([data.TissuePng], { type: "image/jpeg" })
+          let tsuPerFatPngBlob = new Blob([data.TsuPerFatPng], {
+            type: "image/jpeg",
+          })
+          console.log(bonePngBlob.size)
+          bonePng = URL.createObjectURL(bonePngBlob)
+          boneTsuPng = URL.createObjectURL(boneTsuPngBlob)
+          tissuePng = URL.createObjectURL(tissuePngBlob)
+          tsuPerFatPng = URL.createObjectURL(tsuPerFatPngBlob)
+          if (bonePngBlob.size > 0) setBonePng(bonePng)
+          if (boneTsuPngBlob.size > 0) setBoneTsuPng(boneTsuPng)
+          if (tissuePngBlob.size > 0) setTissuePng(tissuePng)
+          if (tsuPerFatPngBlob.size > 0) setTsuPerFatPng(tsuPerFatPng)
+        })
+        .catch((err) => console.log(err))
+    }
+  }, [scanId])
+
   return (
     <div className={style.fullSarcopenia}>
       <FullHeader />
@@ -1951,38 +2011,34 @@ const FullScanResult: FC<{
         <div className={style.fullTheme}>全身扫描</div>
         <div className={csn(style.images, "flex a-center j-center")}>
           <div className={csn(style.scanImgs, "flex a-center")}>
-            <img
-              className={style.img}
-              src={
-                "/api/ImageFormatTransform/scan/" +
-                currentScanId +
-                "/high-energy/png"
-              }
-            />
-            <img
-              className={style.img}
-              src={
-                "/api/ImageFormatTransform/scan/" +
-                currentScanId +
-                "/high-energy/png"
-              }
-            />
-            <img
-              className={style.img}
-              src={
-                "/api/ImageFormatTransform/scan/" +
-                currentScanId +
-                "/high-energy/png"
-              }
-            />
-            <img
-              className={style.img}
-              src={
-                "/api/ImageFormatTransform/scan/" +
-                currentScanId +
-                "/high-energy/png"
-              }
-            />
+            <div className={style.imgBox}>
+              {bonePng ? (
+                <img className={style.img} src={bonePng} />
+              ) : (
+                <div className={style.empty}>暂无图像</div>
+              )}
+            </div>
+            <div className={style.imgBox}>
+              {boneTsuPng ? (
+                <img className={style.img} src={boneTsuPng} />
+              ) : (
+                <div className={style.empty}>暂无图像</div>
+              )}
+            </div>
+            <div className={style.imgBox}>
+              {tissuePng ? (
+                <img className={style.img} src={tissuePng} />
+              ) : (
+                <div className={style.empty}>暂无图像</div>
+              )}
+            </div>
+            <div className={style.imgBox}>
+              {tsuPerFatPng ? (
+                <img className={style.img} src={tsuPerFatPng} />
+              ) : (
+                <div className={style.empty}>暂无图像</div>
+              )}
+            </div>
           </div>
           <div
             className={style.charts}
@@ -1991,7 +2047,7 @@ const FullScanResult: FC<{
             <ReportCharts
               currentScanId={currentScanId || ""}
               typeName={"全身"}
-              width="90%"
+              width="404px"
               height="90%"
             />
           </div>
@@ -2063,12 +2119,12 @@ const FullTable: FC<{
           <div className={style.fullTItem} key={k}>
             <div className={style.fullTheader}>
               {v.label.map((vv, kk) => {
-                return <div key={kk}>{vv}</div>
+                return <div key={kk}>{vv || "-"}</div>
               })}
             </div>
             <div className={style.fullTbody}>
               {v.desc.map((vv, kk) => {
-                return <div key={kk}>{vv}</div>
+                return <div key={kk}>{vv || "-"}</div>
               })}
             </div>
           </div>

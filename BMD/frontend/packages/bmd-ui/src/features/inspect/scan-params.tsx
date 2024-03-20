@@ -1,29 +1,24 @@
-import { scanApiClient } from "@api/scan-api"
 import {
   getProtocolDetailFromResult,
   ProtocolDetailsAtom,
+  scanModesAtom,
   ScanStatusAtom,
   SelectedScanIdAtom,
   UpdateProtocolByScanAtom,
 } from "@atoms/study/protocol-scan-atom"
-import { A, ADR, D, F, O, pipe } from "@mobily/ts-belt"
-import { ScanMode } from "@schema/protocol/scan-schema"
+import { A, D, O, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/inspect/checking-params.module.scss"
-import { Input, InputNumber, Select, TimePicker } from "antd"
+import { Input, InputNumber, Select } from "antd"
 import csn from "classnames"
-import { useAtomValue, useSetAtom } from "jotai"
-import { FC, useCallback, useEffect, useMemo, useState } from "react"
-import { match, P } from "ts-pattern"
-import dayjs from "dayjs"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { FC, useCallback, useMemo, useState } from "react"
+import { match } from "ts-pattern"
 
 export const ScanParams: FC<{}> = () => {
   const selectedScanId = useAtomValue(SelectedScanIdAtom)
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
   const updateProtocolByScan = useSetAtom(UpdateProtocolByScanAtom)
-  const [scanModes, setScanModes] = useState<Record<string, ScanMode[]>>(
-    D.makeEmpty,
-  )
-  const [scanModeId, setScanModeId] = useState("")
+  const [scanModes, setScanModes] = useAtom(scanModesAtom)
   const scanStatus = useAtomValue(ScanStatusAtom)
 
   const scan = useMemo(
@@ -41,65 +36,6 @@ export const ScanParams: FC<{}> = () => {
     [protocolDetails, selectedScanId],
   )
 
-  useEffect(() => {
-    // do not query mode if selectedScanId is empty
-    if (!selectedScanId || selectedScanId === "") return
-    const modeExist = pipe(scanModes, D.get(selectedScanId), O.isSome)
-    if (modeExist) {
-      return
-    }
-    const getScanModes = async () => {
-      return await scanApiClient.getScanMode({
-        params: { scanId: selectedScanId },
-      })
-    }
-    getScanModes()
-      .then((data) => {
-        setScanModes(D.set(selectedScanId, data))
-      })
-      .catch((err) => console.log(err.message))
-  }, [selectedScanId, scanModes])
-
-  useEffect(() => {
-    pipe(
-      scan,
-      O.match((s) => {
-        const defaults = pipe(
-          scanModes,
-          D.get(selectedScanId),
-          O.flatMap((s) =>
-            s.length > 1 ? s.filter((v) => v.name === "Normal") : s,
-          ),
-          O.flatMap(A.head),
-        )
-        s.scanMode = pipe(
-          O.fromNullable(s.scanMode),
-          O.getWithDefault(O.toNullable(defaults)),
-        )
-        match(s.scanType)
-          .with("SmallAnimal", () => {
-            match(s.scanMode?.name)
-              .with("Thin", () => {
-                s.scanLengthMm = 75.8
-                s.scanWidthMm = 25.0
-              })
-              .with("Normal", () => {
-                s.scanLengthMm = 101.1
-                s.scanWidthMm = 40.0
-              })
-              .with("Fat", () => {
-                s.scanLengthMm = 184.7
-                s.scanWidthMm = 65.3
-              })
-              .otherwise(() => "")
-          })
-          .otherwise(() => {})
-        updateProtocolByScan({ ...s })
-        return s
-      }, F.ignore),
-    )
-  }, [scanModes, selectedScanId])
-
   const getTime = useCallback(() => {
     const width = scan?.scanWidthMm || 0
     const height = scan?.scanLengthMm || 0
@@ -109,13 +45,6 @@ export const ScanParams: FC<{}> = () => {
       Math.floor(date / 60) + ":" + ((date % 60) / 100).toFixed(2).slice(-2)
     )
   }, [scan?.scanLengthMm, scan?.scanWidthMm, scan])
-
-  const getDose = useCallback(
-    (voltage = 0, current = 0) => {
-      return voltage + current + 1
-    },
-    [scanModeId],
-  )
 
   const isLocating = useMemo(() => {
     return match(scanStatus[selectedScanId])
