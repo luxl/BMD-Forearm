@@ -1,6 +1,7 @@
 import { DoubleLeftOutlined, DoubleRightOutlined } from "@ant-design/icons"
 import { operatorApiClient } from "@api/operator-api"
 import { systemApiClient } from "@api/system-api"
+import { ActivationStatusAtom } from "@atoms/maintenance/maintenance-atom"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import { QaFunctionsSettings } from "@atoms/system/system-atom"
 import { OperatorListAtom } from "@atoms/user-atom"
@@ -9,15 +10,34 @@ import { PatientRecords } from "@features/management/patient-records"
 import { PatientTable } from "@features/management/patient-table"
 import { O } from "@mobily/ts-belt"
 import style from "@styles/pages/management/patient-list.module.scss"
+import { usePrevious } from "ahooks"
 import { Button, message } from "antd"
 import csn from "classnames"
-import { useAtom, useSetAtom } from "jotai"
+import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { DateTime } from "luxon"
 import { FC, useEffect, useState } from "react"
 
 export const PatientList: FC<{}> = () => {
   const [open, setOpen] = useState(false)
   const [operatorList, setOperatorList] = useAtom(OperatorListAtom)
   const [, setFunctionSettings] = useAtom(QaFunctionsSettings)
+  const activationStatus = useAtomValue(ActivationStatusAtom)
+
+  useEffect(() => {
+    if (!activationStatus.expirationTime) return
+    let curr = DateTime.fromISO(activationStatus.expirationTime.toString())
+    let now = DateTime.now()
+    let diff = curr.diff(now, "days").days
+    if (diff > 0 && diff < 8) {
+      message.warning({
+        content:
+          "骨密度仪到期时间还有" +
+          Math.floor(diff) +
+          "天，请尽快联系售后工程师",
+        duration: 3.5,
+      })
+    }
+  }, [activationStatus])
 
   useEffect(() => {
     if (operatorList.length === 0) {
