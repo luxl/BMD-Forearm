@@ -76,6 +76,8 @@
 .sketchMap {
   height: calc(100vh - 47.6rem);
   margin: 1.4rem;
+  border: 1px solid #dcdcdc;
+  overflow: hidden;
   .video {
     position: relative;
   }
