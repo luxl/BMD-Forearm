@@ -86,14 +86,17 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
           }
         }
         const data = pdf.output("arraybuffer")
-        let id = selectedPatientStudy?.protocol_id
-        if (!id) return message.error("保存失败，请重试")
-        const save = async () => {
-          return await reportApiClient.saveReport(data, { params: { id } })
+        let id = selectedPatientStudy?.protocol_id || ""
+        if (id) {
+          const save = async () => {
+            return await reportApiClient.saveReport(data, { params: { id } })
+          }
+          save().catch((err) => {
+            console.log(err)
+          })
+        } else {
+          message.error("保存失败，请重试")
         }
-        save().catch((err) => {
-          console.log(err)
-        })
       })
     }
   }
