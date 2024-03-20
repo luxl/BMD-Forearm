@@ -107,7 +107,7 @@ export const ReportCharts: FC<{
           "orthostatic-spine-result",
           () => OrthostaticSpineBMD_T_Map["L1L4"],
         )
-        .with("forearm-result", () => ForearmBMD_T_Map["RadiusAll"])
+        .with("forearm-result", () => ForearmBMD_T_Map["Radius33"])
         .with("full-body-result", () => FullBodyBMD_T_Map["WB"])
         .otherwise(() => () => LeftFemurBMD_T_Map["All"])
       return s.filter((v) => v.Label === num)
@@ -132,7 +132,7 @@ export const ReportCharts: FC<{
           pipe((s as any).BoneDensity, D.get("L1L4")),
         )
         .with("forearm-result", () =>
-          pipe((s as any).BoneDensity, D.get("RadiusAll")),
+          pipe((s as any).BoneDensity, D.get("Radius33")),
         )
         .with("full-body-result", () =>
           pipe((s as any).BoneDensity, D.get("WB")),
@@ -218,7 +218,7 @@ export const ReportCharts: FC<{
                 )
                 .with(
                   "forearm-result",
-                  () => ForearmPositionTypeMap["RadiusAll"],
+                  () => ForearmPositionTypeMap["Radius33"],
                 )
                 .with("full-body-result", () => FullBodyPositionTypeMap["WB"])
                 .otherwise(() => () => "All") +
