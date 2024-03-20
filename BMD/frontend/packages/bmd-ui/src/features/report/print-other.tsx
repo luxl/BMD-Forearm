@@ -696,7 +696,7 @@ const DiagnosticResults: FC<{}> = () => {
     <div className={csn(style.imgs, "flex a-center")}>
       <div className={csn(style.item, style.normal)}>
         <img className={style.img} src={NormalImg} />
-        <div className={style.desc}>骨质正常</div>
+        <div className={csn(style.desc, style.normal)}>骨质正常</div>
       </div>
       <div className={csn(style.item)}>
         <img className={style.img} src={OsteopeniaImg} />

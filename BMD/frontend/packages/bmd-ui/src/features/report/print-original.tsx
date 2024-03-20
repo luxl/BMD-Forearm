@@ -985,7 +985,7 @@ const FullHeader: FC<{}> = () => {
             ? template.hospital_name
             : settingOther?.systemParameters?.hospitalName
               ? settingOther.systemParameters.hospitalName
-              : "医院"}
+              : "医院报告"}
         </div>
         <div className={style.desc}>
           {match(fullReportTemplate)
