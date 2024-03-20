@@ -1993,12 +1993,12 @@ const FullScanResult: FC<{
           boneTsuPng = URL.createObjectURL(boneTsuPngBlob)
           tissuePng = URL.createObjectURL(tissuePngBlob)
           tsuPerFatPng = URL.createObjectURL(tsuPerFatPngBlob)
+          if (bonePng) setBonePng(bonePng)
+          if (boneTsuPng) setBoneTsuPng(boneTsuPng)
+          if (tissuePng) setTissuePng(tissuePng)
+          if (tsuPerFatPng) setTsuPerFatPng(tsuPerFatPng)
         })
         .catch((err) => console.log(err))
-      if (bonePng) setBonePng(bonePng)
-      if (boneTsuPng) setBoneTsuPng(boneTsuPng)
-      if (tissuePng) setTissuePng(tissuePng)
-      if (tsuPerFatPng) setTsuPerFatPng(tsuPerFatPng)
     }
   }, [scanId])
 
