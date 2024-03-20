@@ -1036,11 +1036,20 @@
           content: "影像不用于诊断";
           bottom: 2px;
           text-align: center;
+
           font-size: 8px;
           line-height: 1rem;
           color: #a64f21;
           left: 2.8%;
           width: 100%;
+        }
+        .empty {
+          background: #f3f3f3;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          height: 100%;
+          color: rgba(0, 0, 0, 0.6);
         }
       }
       .scanImgs {

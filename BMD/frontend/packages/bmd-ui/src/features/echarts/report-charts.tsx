@@ -107,7 +107,7 @@ export const ReportCharts: FC<{
           "orthostatic-spine-result",
           () => OrthostaticSpineBMD_T_Map["L1L4"],
         )
-        .with("forearm-result", () => ForearmBMD_T_Map["All"])
+        .with("forearm-result", () => ForearmBMD_T_Map["RadiusAll"])
         .with("full-body-result", () => FullBodyBMD_T_Map["WB"])
         .otherwise(() => () => LeftFemurBMD_T_Map["All"])
       return s.filter((v) => v.Label === num)
@@ -394,7 +394,7 @@ export const ReportCharts: FC<{
 
   return (
     <>
-      {bmdTChart ? (
+      {bmdTChart && scanBmd ? (
         <div
           style={{
             width: width || "200px",

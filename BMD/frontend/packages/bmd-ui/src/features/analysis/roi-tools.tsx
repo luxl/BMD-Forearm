@@ -1038,7 +1038,9 @@ const BonesSetting = ({
               value: mouseEmpowermentOnBrushMap[k]!.type,
               disabled:
                 mouseEmpowermentOnBrushMap[k]!.type !== "others" &&
-                currentRoi?.ImageRoi.Kind === "full-body-roi", // 全身扫描时，只能使用异物的笔刷
+                (currentRoi
+                  ? currentRoi.ImageRoi.Kind === "full-body-roi"
+                  : false), // 全身扫描时，只能使用异物的笔刷
             }))}
           />
         </div>
