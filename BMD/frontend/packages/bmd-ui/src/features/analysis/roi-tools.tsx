@@ -478,11 +478,18 @@ export const RoiTools: FC<{
           message.success("保存成功", 3)
           setSelectedPatientIds((prev) => pipe(prev, D.set("isAnalysed", true)))
           if (allRoi && allRoi[currentScanId]?.EditState === "updated") {
+            debugger
             setAllRoi((prev) =>
               pipe(
                 prev,
                 D.set(currentScanId, {
-                  ImageRoi: prev[currentScanId]?.ImageRoi,
+                  ImageRoi: pipe(
+                    prev,
+                    D.get(currentScanId),
+                    O.fromNullable,
+                    O.map((v) => v.ImageRoi),
+                    O.getWithDefault({}),
+                  ),
                   EditState: "saved",
                 }),
               ),

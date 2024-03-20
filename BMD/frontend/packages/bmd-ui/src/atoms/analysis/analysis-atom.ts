@@ -86,10 +86,14 @@ export type ValueState = "init" | "changed" | "updated" | "saved"
 
 export const RoiAtom = atom<
   Record<string, { ImageRoi: ImageRoi; EditState: ValueState }>
->({})
+>(D.makeEmpty<Record<string, { ImageRoi: ImageRoi; EditState: ValueState }>>())
 export const MaskAtom = atom<
   Record<string, { ImageMask: ImageMask; EditState: ValueState }>
->({})
+>(
+  D.makeEmpty<
+    Record<string, { ImageMask: ImageMask; EditState: ValueState }>
+  >(),
+)
 export const AnalysisResultAtom = atom<Record<string, AnalysisResult>>({})
 export const IgnoredSpinesAtom = atom<CheckboxValueType[]>([])
 
@@ -209,7 +213,7 @@ export const resetAnalysisAtom = atom(null, (get, set) => {
   set(IsDrawRoiAtom, RESET)
   set(ScanAnalysisResultAtom, {})
   set(MaskAtom, {})
-  set(RoiAtom, {})
+  set(RoiAtom, D.makeEmpty())
   set(selectedRowDataAtom, RESET)
   set(currentAnalysisPatientAtom, RESET)
   set(SettingFunctionAtom, RESET)
