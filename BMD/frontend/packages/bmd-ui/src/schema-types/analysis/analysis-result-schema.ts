@@ -330,12 +330,12 @@ export enum OrthostaticSpineBMD_T_Map {
   "L3L4" = 31,
 }
 // 前臂
-const ForearmBMD_TTypeEnum = z.enum(["RadiusUD", "Radius33", "All"])
+const ForearmBMD_TTypeEnum = z.enum(["RadiusUD", "Radius33", "RadiusAll"])
 export type ForearmBMD_TType = z.infer<typeof ForearmBMD_TTypeEnum>
 export enum ForearmBMD_T_Map {
   "RadiusUD" = 1,
   "Radius33" = 3,
-  "All" = 27,
+  "RadiusAll" = 27,
 }
 // 全身
 const FullBodyBMD_TTypeEnum = z.enum(["WB"])
