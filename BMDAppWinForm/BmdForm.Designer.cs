@@ -57,8 +57,6 @@
             Icon = (Icon)resources.GetObject("$this.Icon");
             Margin = new Padding(3, 2, 3, 2);
             Name = "BmdForm";
-            ShowIcon = false;
-            ShowInTaskbar = false;
             Text = "英纳瑞骨密度仪";
             ((System.ComponentModel.ISupportInitialize)BmdWeb).EndInit();
             ResumeLayout(false);
