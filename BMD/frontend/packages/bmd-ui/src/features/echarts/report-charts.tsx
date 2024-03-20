@@ -132,7 +132,7 @@ export const ReportCharts: FC<{
           pipe((s as any).BoneDensity, D.get("L1L4")),
         )
         .with("forearm-result", () =>
-          pipe((s as any).BoneDensity, D.get("All")),
+          pipe((s as any).BoneDensity, D.get("RadiusAll")),
         )
         .with("full-body-result", () =>
           pipe((s as any).BoneDensity, D.get("WB")),
@@ -216,7 +216,10 @@ export const ReportCharts: FC<{
                   "orthostatic-spine-result",
                   () => OrthostaticSpinePositionTypeMap["L1L4"],
                 )
-                .with("forearm-result", () => ForearmPositionTypeMap["All"])
+                .with(
+                  "forearm-result",
+                  () => ForearmPositionTypeMap["RadiusAll"],
+                )
                 .with("full-body-result", () => FullBodyPositionTypeMap["WB"])
                 .otherwise(() => () => "All") +
               "（骨密度）",
