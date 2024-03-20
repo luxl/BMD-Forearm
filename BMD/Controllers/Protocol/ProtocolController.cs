@@ -240,7 +240,11 @@ public class ProtocolController(BmdDb db) : ControllerBase
 
         var now = DateTimeOffset.Now;
 
-        var path = Path.Combine(saveDir, $"{now:yyyy-MM-dd}", $"{patientName}-p-{id}.pdf");
+        var dateDir = Path.Combine(saveDir, $"{now:yyyy-MM-dd}");
+
+        Directory.CreateDirectory( dateDir );
+
+        var path = Path.Combine(dateDir, $"{patientName}-p-{id}.pdf");
 
         using var fileStream = QualityAssuranceControllerHelper.CreateFile(path);
         await body.CopyToAsync(fileStream, cancel);

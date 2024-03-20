@@ -47,15 +47,15 @@ public record FullBodyExtraImage
     /// </summary>
     public PngImage BonePng { get; init; }
     /// <summary>
-    /// 组织图， PNG
+    /// 缁勭粐鍥撅紝 PNG
     /// </summary>
     public PngImage TissuePng { get; init; }
     /// <summary>
-    /// 组织%脂肪图， PNG
+    /// 缁勭�?鑴傝偑鍥撅紝 PNG
     /// </summary>
     public PngImage TsuPerFatPng { get; init; }
     /// <summary>
-    /// 骨骼脂肪合成图，PNG
+    /// 楠ㄩ鑴傝偑鍚堟垚鍥撅紝PNG
     /// </summary>
     public PngImage BoneTsuPng { get; init; }
 }

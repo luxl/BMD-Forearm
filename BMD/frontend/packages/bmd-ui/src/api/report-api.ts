@@ -18,7 +18,7 @@ const getReportTemplateEndpoint = makeEndpoint({
 const saveEndPoint = makeEndpoint({
   method: "post",
   alias: "saveReport",
-  path: "/api/qa/save/report",
+  path: "/api/Protocol/:id/report/save",
   requestFormat: "binary",
   parameters: [
     {
