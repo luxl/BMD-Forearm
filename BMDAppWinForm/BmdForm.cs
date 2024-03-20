@@ -2,6 +2,7 @@
 using Microsoft.Web.WebView2.WinForms;
 using System.Configuration;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 
 namespace BMDAppWinForm
 {
@@ -72,6 +73,10 @@ namespace BMDAppWinForm
             BmdWeb.BackColor = Color.FromArgb(16, 37, 63);
             BmdWeb.Size = this.Size;
             BmdWeb.Size = this.Size;
+        }
+        private async void ClearBrowserCache()
+        {
+            await this.BmdWeb.CoreWebView2.Profile.ClearBrowsingDataAsync();
         }
 
         private static async Task InitBmd(Uri bmdUri)
@@ -162,12 +167,84 @@ namespace BMDAppWinForm
             ChildProcessTracker.AddProcess(process);
             return process;
         }
+        #region Win32 API
+        [DllImport("user32.dll")]
+        static extern IntPtr GetDC(IntPtr ptr);
+        [DllImport("gdi32.dll")]
+        static extern int GetDeviceCaps(
+        IntPtr hdc, // handle to DC
+        int nIndex // index of capability
+        );
+        [DllImport("user32.dll", EntryPoint = "ReleaseDC")]
+        static extern IntPtr ReleaseDC(IntPtr hWnd, IntPtr hDc);
+        #endregion
+        #region DeviceCaps常量
+        const int HORZRES = 8;
+        const int VERTRES = 10;
+        const int LOGPIXELSX = 88;
+        const int LOGPIXELSY = 90;
+        const int DESKTOPVERTRES = 117;
+        const int DESKTOPHORZRES = 118;
+        #endregion
+
+        #region 属性
+        /// <summary>
+        /// 获取屏幕分辨率当前物理大小
+        /// </summary>
+        public static Size WorkingArea
+        {
+            get
+            {
+                IntPtr hdc = GetDC(IntPtr.Zero);
+                Size size = new Size();
+                size.Width = GetDeviceCaps(hdc, HORZRES);
+                size.Height = GetDeviceCaps(hdc, VERTRES);
+                ReleaseDC(IntPtr.Zero, hdc);
+                return size;
+            }
+        }
+        /// <summary>
+        /// 当前系统DPI_X 大小 一般为96
+        /// </summary>
+        public static int DpiX
+        {
+            get
+            {
+                IntPtr hdc = GetDC(IntPtr.Zero);
+                int DpiX = GetDeviceCaps(hdc, LOGPIXELSX);
+                ReleaseDC(IntPtr.Zero, hdc);
+                return DpiX;
+            }
+        }
+        /// <summary>
+        /// 当前系统DPI_Y 大小 一般为96
+        /// </summary>
+        public static int DpiY
+        {
+            get
+            {
+                IntPtr hdc = GetDC(IntPtr.Zero);
+                int DpiY = GetDeviceCaps(hdc, LOGPIXELSY);
+                ReleaseDC(IntPtr.Zero, hdc);
+                return DpiY;
+            }
+        }
+
+        #endregion
 
         private async void ConfigureBmdWeb(Uri uri)
         {
             await BmdWeb.EnsureCoreWebView2Async();
-            BmdWeb.Size = this.ClientSize - new Size(BmdWeb.Location);
+            ClearBrowserCache();
+            //1920*1080
+            //var physicalScreenHeight = GetDeviceCaps(desktop, 117);//硬件显示器分辨率实际设置的高
+            //var physicalScreenWidth = GetDeviceCaps(desktop, 118);//硬件显示器分辨率实际设置的宽
 
+            double hScale = 1080 * 96 / (double)(this.ClientSize.Height * DpiY);
+            double wScale = 1920 * 96 / (double)(this.ClientSize.Width * DpiX);
+
+            BmdWeb.Size = this.ClientSize - new Size(BmdWeb.Location);
+            BmdWeb.ZoomFactor = ClientSize.Width * DpiX * hScale <= 1920 * 96 ? hScale : wScale;
             BmdWeb.CoreWebView2.Navigate(uri.AbsoluteUri);
             BmdWeb.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
             BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
