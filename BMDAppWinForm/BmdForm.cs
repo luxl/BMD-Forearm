@@ -31,6 +31,7 @@ namespace BMDAppWinForm
             {
                 var bmdProcessPath = ConfigurationManager.AppSettings.Get("BmdExePath") ?? throw new Exception("BmdExePath empty");
                 bmdProcess = InitBmdProcess(bmdProcessPath, bmdUri);
+                this.FormClosed += FormHandler;
 
                 Task.Run(async () => await EnsureBMDStart(loadingCTS.Token), loadingCTS.Token);
             }
@@ -48,12 +49,17 @@ namespace BMDAppWinForm
             //WindowState = FormWindowState.Maximized;
             ConfigureBmdWeb(bmdUriBuilder.Uri);
 
-/*            this.Activate();
-            this.BringToFront();
-            this.Focus();
-            this.Show();*/
+            /*            this.Activate();
+                        this.BringToFront();
+                        this.Focus();
+                        this.Show();*/
 
         }
+        protected void FormHandler(object sender, FormClosedEventArgs e)
+        {
+            bmdProcess.Close();
+        }
+
         private void FormLoad(object? sender, EventArgs e)
         {
             this.WindowState = FormWindowState.Maximized;
