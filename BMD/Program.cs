@@ -38,6 +38,7 @@ using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.Json.Serialization;
+using System.Threading;
 
 // var builder = WebApplication.CreateBuilder(args);
 
@@ -180,7 +181,8 @@ if (connStr == null)
 {
     var server = new MysticMind.PostgresEmbed.PgServer("15.3.0", "bbmmdd-admin", appPath, Guid.Parse("8af78e6c-f928-4630-8ba4-81880a2c3524"));
     Log.Logger.Information($"PSQL PORT {server.PgPort}");
-
+    server.Stop();
+    server.Start();
     builder.Services.AddHostedService(_ => new EmbeddedPsqlServerHostService(server));
 
     connStr = $"Server=localhost;Port={server.PgPort};User Id={server.PgUser};Database=postgres";
