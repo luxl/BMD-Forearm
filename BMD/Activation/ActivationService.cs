@@ -175,7 +175,7 @@ namespace BMD.Activation
                 }
                 await db.DisposeAsync();
                 await CheckActivationStatus();
-                Thread.Sleep(TimeSpan.FromHours(1));
+                await Task.Delay(TimeSpan.FromHours(1), stoppingToken);
             }
         }
     }
