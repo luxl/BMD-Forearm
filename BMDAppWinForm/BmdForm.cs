@@ -57,7 +57,10 @@ namespace BMDAppWinForm
         }
         protected void FormHandler(object sender, FormClosedEventArgs e)
         {
-            bmdProcess.Close();
+            if (mode == "Release")
+            {
+                bmdProcess.Close();
+            }
         }
 
         private void FormLoad(object? sender, EventArgs e)
