@@ -186,10 +186,12 @@ var connStr = builder.Configuration.GetConnectionString("BMD");// ?? throw new E
 if (connStr == null)
 {
     var server = new MysticMind.PostgresEmbed.PgServer("15.3.0", "bbmmdd-admin", appPath, Guid.Parse("8af78e6c-f928-4630-8ba4-81880a2c3524"));
-    Console.WriteLine($"PSQL PORT {server.PgPort}");
+    Log.Logger.Information($"PSQL PORT {server.PgPort}");
     server.Stop();
     server.Start();
     connStr = $"Server=localhost;Port={server.PgPort};User Id={server.PgUser};Database=postgres";
+
+    builder.Services.AddSingleton(server);
 }
 
 Func<DataOptions, DataOptions> dbConfig = new((options) =>
