@@ -9,8 +9,7 @@ namespace BMD.Tools
 
         protected override async Task ExecuteAsync(CancellationToken cancellationToken)
         {
-            await server.StopAsync(cancellationToken);
-            await server.StartAsync(cancellationToken);
+
 
         }
         public override async Task StopAsync(CancellationToken cancellationToken)
