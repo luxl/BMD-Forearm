@@ -11,6 +11,7 @@ namespace BMDAppWinForm
     {
         private CancellationTokenSource loadingCTS;
         private readonly Process bmdProcess;
+        private readonly Process detectorProcess;
         private readonly Uri bmdUri;
         private readonly string mode;
 
@@ -62,6 +63,7 @@ namespace BMDAppWinForm
         protected void FormHandler(object sender, FormClosedEventArgs e)
         {
             bmdProcess.Close();
+            detectorProcess.Close();
         }
 
         private void FormLoad(object? sender, EventArgs e)
