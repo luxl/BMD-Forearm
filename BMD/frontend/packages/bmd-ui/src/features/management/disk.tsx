@@ -79,7 +79,7 @@ export const Disk: FC<{}> = () => {
           <Button className={style.btn}>添加新的数据来源</Button>
         </div>
       </div>
-      <div className={csn(style.btns, "flex a-center j-between")}>
+      <div className={csn(style.btns, "flex a-center j-center")}>
         <Button
           className={style.btn}
           onClick={() => {
@@ -91,7 +91,7 @@ export const Disk: FC<{}> = () => {
         >
           数据刷新
         </Button>
-        <Button className={style.btn}>数据导出</Button>
+        {/* <Button className={style.btn}>数据导出</Button> */}
       </div>
     </div>
   )
