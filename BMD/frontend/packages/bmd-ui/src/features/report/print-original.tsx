@@ -2083,12 +2083,15 @@ const FullScanResult: FC<{
             </div>
             <div className={csn(style.item, "flex a-center")}>
               <div className={style.title}>FMI指数:</div>
-              {bmi} kg/m²
+              {result.Infor.FatMassIndex
+                ? Math.floor(result.Infor.FatMassIndex * 100) / 100
+                : " - "}{" "}
+              kg/m²
             </div>
             <div className={csn(style.item, "flex a-center")}>
               <div className={style.title}>A / G比 : </div>
-              {result.AHA.WB.TissuePerFat
-                ? Math.floor(result.AHA.WB.TissuePerFat * 100) / 100
+              {result.Infor.AGRatio
+                ? Math.floor(result.Infor.AGRatio * 100) / 100
                 : " - "}
               %
             </div>
