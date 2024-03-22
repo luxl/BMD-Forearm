@@ -690,6 +690,8 @@ export const FullBodyInfor = z.object({
   AvgTissueThickness: z.number(),
   TissuePerFat: z.number(),
   BodyMassIndex: z.number(),
+  FatMassIndex: z.number(),
+  AGRatio: z.number(),
   VisceraFatMass: z.number(),
   VisceraFatVolume: z.number(),
   TrunkPerFat: z.number().or(z.nan()),
