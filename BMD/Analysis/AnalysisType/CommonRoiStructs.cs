@@ -69,6 +69,8 @@ public record FullBodyInfor
     public double AvgTissueThickness { get; init; }
     public double TissuePerFat { get; init; }
     public double BodyMassIndex { get; init; }
+    public double FatMassIndex { get; init; }
+    public double AGRatio { get; init; }
     public double VisceraFatMass { get; init; }
     public double VisceraFatVolume { get; init; }
     public double TrunkPerFat { get; init; }
