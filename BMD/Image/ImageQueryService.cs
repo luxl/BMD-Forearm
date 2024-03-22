@@ -195,13 +195,30 @@ public class ImageQueryService
     {
 
         ValueTuple<Guid, Guid> images;
+        var qq = new
+        {
+            BmdId = (Guid)default,
+            TsuId = (Guid)default,
+            HighId = (Guid?)null,
+            LowId = (Guid?)null,
+            FatId = (Guid?)null,
+            LeanId = (Guid?)null
+        };
         try
         {
             var q = from scanResult in _db.Scan.ScanResults
                     join image in _db.Scan.ResultEnergyImages on scanResult.ResultEnergyImageId equals image.Id
                     where scanResult.Id == scanId
-                    select new { BmdId = image.HighEnergyImageId, TsuId = image.LowEnergyImageId, HighId = image.HighImgId, LowId = image.LowImgId };
-            var qq = await q.SingleAsync(token);
+                    select new
+                    {
+                        BmdId = image.HighEnergyImageId, 
+                        TsuId = image.LowEnergyImageId, 
+                        HighId = image.HighImgId, 
+                        LowId = image.LowImgId,
+                        FatId = image.FatImageId,
+                        LeanId = image.LeanImageId
+                    };
+            qq = await q.SingleAsync(token);
 
 
             // fallback to bmd/tsu image id if high/low is not found
@@ -216,11 +233,15 @@ public class ImageQueryService
 
         var high = await GetBmdImageByImageId(images.Item1, token);
         var low = await GetBmdImageByImageId(images.Item2, token);
+        var fat = qq.FatId is null ? null : await GetBmdImageByImageId(qq.FatId ?? default, token);
+        var lean = qq.LeanId is null ? null : await GetBmdImageByImageId(qq.LeanId ?? default, token);
         return new BmdAndCompositionImage
         {
             ScanId = scanId,
             BmdImage = high,
-            CompositionImage = low
+            CompositionImage = low,
+            FatImg = fat,
+            LeanImg = lean
         };
     }
     
