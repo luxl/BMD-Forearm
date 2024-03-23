@@ -38,11 +38,11 @@ jobs:
         with:
           aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws_region: 'vplus-f-4'
+          aws_region: 'vplus-f-2'
           aws_bucket: 'gitstorage'
           endpoint: 'https://s3.vplustech.com'
           source: 'BMD/bmd.pdf'
-          target: './BMD/frontend/packages/bmd-ui/src/assets/imgs/bmd.pdf'
+          target: './BMD/frontend/packages/bmd-ui/src/assets/imgs/system/bmd.pdf'
       
       - name: Build Production Bundle
         uses: Borales/actions-yarn@v5.0.0
@@ -56,7 +56,7 @@ jobs:
           AWS_SECRET_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           BUCKET_NAME: 'gitstorage'
-          AWS_REGION: 'vplus-f-4'
+          AWS_REGION: 'vplus-f-2'
           S3_ENDPOINT: 'https://s3.vplustech.com'
           SOURCE_PATH: './BMD/frontend_ui_dist/'
           DEST_FILE: 'BMD/test-dist.zip'
