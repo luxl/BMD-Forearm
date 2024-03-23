@@ -33,13 +33,35 @@ jobs:
           cmd: workspace @chongming/imagew build
           dir: ./BMD/frontend
           
+      - name: Download required build files
+        uses: joutvhu/download-s3@v1
+        with: 
+          aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws_region: 'vplus-f-4'
+          aws_bucket: 'gitstorage'
+          source: 'BMD/bmd.pdf'
+          target: './BMD/frontend/packages/bmd-ui/src/assets/imgs/bmd.pdf'
+      
       - name: Build Production Bundle
         uses: Borales/actions-yarn@v5.0.0
         with:
           cmd: workspace bmd-ui build
           dir: ./BMD/frontend
           
+      - name: Upload build files
+        uses: NotCoffee418/s3-zip-upload@v1.4
+        env:
+          AWS_SECRET_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          BUCKET_NAME: 'gitstorage'
+          AWS_REGION: 'vplus-f-4'
+          S3_ENDPOINT: 'https://s3.vplustech.com'
+          SOURCE_PATH: './BMD/frontend_ui_dist/'
+          DEST_FILE: 'BMD/test-dist.zip'
+        
+          
       - name: Sleep Action
         uses: juliangruber/sleep-action@v2
         with:
-          time: 500s
+          time: 120s
