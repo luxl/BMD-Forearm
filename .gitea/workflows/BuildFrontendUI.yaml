@@ -34,13 +34,13 @@ jobs:
           dir: ./BMD/frontend
           
       - name: Download required build files
-        uses: joutvhu/download-s3@v1
-        with: 
+        uses: prewk/s3-cp-action@v2
+        with:
           aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws_region: 'vplus-f-4'
-          aws_bucket: 'gitstorage'
-          source: 'BMD/bmd.pdf'
+          aws_s3_endpoint: 's3.vplustech.com'
+          source: 's3://gitstorage/BMD/bmd.pdf'
           target: './BMD/frontend/packages/bmd-ui/src/assets/imgs/bmd.pdf'
       
       - name: Build Production Bundle
