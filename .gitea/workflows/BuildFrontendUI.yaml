@@ -40,11 +40,11 @@ jobs:
       - name: Sleep Action
         uses: juliangruber/sleep-action@v2
         with:
-          time: 10s
+          time: 3s
 
       - name: Unzip BMD analysis program
         run: |
-          7z.exe x bmd-ays.zip -obuild\Service
+          Expand-Archive -Path ./bmd-ays.zip -DestinationPath ./build/Service
 
       - name: Build BMD Winform App
         run: |
