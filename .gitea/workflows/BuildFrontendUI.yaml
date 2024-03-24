@@ -24,7 +24,7 @@ jobs:
           dotnet publish BMD -c Release -o ./build/Service --artifacts-path ./artifacts/backend --self-contained -r win-x64
 
       - name: Fetch BMD analysis programme
-        uses: luxl/download-s3-with-endpoint@v0.2
+        uses: luxl/download-s3-with-endpoint@v0.2.2
         with:
           aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -57,7 +57,7 @@ jobs:
 #          dir: ./BMD/frontend
 #          
 #      - name: Download required build files
-#        uses: luxl/download-s3-with-endpoint@v0.2
+#        uses: luxl/download-s3-with-endpoint@v0.2.2
 #        with:
 #          aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
 #          aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
