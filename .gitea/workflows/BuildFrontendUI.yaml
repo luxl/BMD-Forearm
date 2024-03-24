@@ -37,6 +37,11 @@ jobs:
           source: 'BMD/algorithm-dist/bmd-ays.zip'
           target: './bmd-ays.zip'
 
+      - name: Sleep Action
+        uses: juliangruber/sleep-action@v2
+        with:
+          time: 10s
+
       - name: Unzip BMD analysis program
         run: |
           7z.exe x bmd-ays.zip -obuild\Service
