@@ -34,7 +34,7 @@ jobs:
           aws_region: 'vplus-f-2'
           aws_bucket: 'gitstorage'
           endpoint: 'https://s3.vplustech.com'
-          source: 'BMD/bmd-ays.zip'
+          source: 'BMD/algorithm-dist/bmd-ays.zip'
           target: './bmd-ays.zip'
 
       - name: Sleep Action
