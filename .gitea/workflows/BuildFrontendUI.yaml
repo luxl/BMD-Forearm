@@ -36,7 +36,7 @@ jobs:
           
       - name: Unzip BMD analysis programme
         run: |
-          Expand-Archive -Path ./bmd-ays.zip -DestinationPath ./build/Service
+          7z x .\bmd-ays.zip -obuild/Service
 
 #      - name: Run install
 #        uses: Borales/actions-yarn@v5.0.0
