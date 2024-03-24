@@ -26,7 +26,7 @@ jobs:
           source: 'BMD/bmd.pdf'
           target: './bmd.pdf'
 
-      - name: Fetch BMD analysis programme
+      - name: Fetch BMD analysis program
         uses: luxl/download-s3-with-endpoint@v0.2.2
         with:
           aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
@@ -37,9 +37,9 @@ jobs:
           source: 'BMD/algorithm-dist/bmd-ays.zip'
           target: './bmd-ays.zip'
 
-      - name: Unzip BMD analysis programme
+      - name: Unzip BMD analysis program
         run: |
-          7z x .\bmd-ays.zip -obuild/Service
+          7z.exe x bmd-ays.zip -obuild\Service
 
       - name: Build BMD Winform App
         run: |
