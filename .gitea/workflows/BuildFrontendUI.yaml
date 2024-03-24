@@ -14,14 +14,17 @@ jobs:
         uses: actions/setup-node@v3
         with:
           node-version: '20'
-
-      - name: Build BMD Winform App
-        run: |
-          dotnet publish BMDAppWinForm -c Release -o ./build --artifacts-path ./artifacts/winform --self-contained -r win-x64
       
-      - name: Build BMD Backend
-        run: |
-          dotnet publish BMD -c Release -o ./build/Service --artifacts-path ./artifacts/backend --self-contained -r win-x64
+      - name: Download required build files
+        uses: luxl/download-s3-with-endpoint@v0.2.2
+        with:
+          aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws_region: 'vplus-f-2'
+          aws_bucket: 'gitstorage'
+          endpoint: 'https://s3.vplustech.com'
+          source: 'BMD/bmd.pdf'
+          target: './bmd.pdf'
 
       - name: Fetch BMD analysis programme
         uses: luxl/download-s3-with-endpoint@v0.2.2
@@ -33,15 +36,23 @@ jobs:
           endpoint: 'https://s3.vplustech.com'
           source: 'BMD/algorithm-dist/bmd-ays.zip'
           target: './bmd-ays.zip'
-          
+
       - name: Sleep Action
         uses: juliangruber/sleep-action@v2
         with:
-          time: 30s
-          
+          time: 300s
+
       - name: Unzip BMD analysis programme
         run: |
           7z x .\bmd-ays.zip -obuild/Service
+
+      - name: Build BMD Winform App
+        run: |
+          dotnet publish BMDAppWinForm -c Release -o ./build --artifacts-path ./artifacts/winform --self-contained -r win-x64
+      
+      - name: Build BMD Backend
+        run: |
+          dotnet publish BMD -c Release -o ./build/Service --artifacts-path ./artifacts/backend --self-contained -r win-x64
 
 #      - name: Run install
 #        uses: Borales/actions-yarn@v5.0.0
