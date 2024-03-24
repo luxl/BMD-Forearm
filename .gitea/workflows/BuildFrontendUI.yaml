@@ -23,6 +23,21 @@ jobs:
         run: |
           dotnet publish BMD -c Release -o ./build/Service --artifacts-path ./artifacts/backend --self-contained -r win-x64
 
+      - name: Fetch BMD analysis programme
+        uses: luxl/download-s3-with-endpoint@v0.2
+        with:
+          aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws_region: 'vplus-f-2'
+          aws_bucket: 'gitstorage'
+          endpoint: 'https://s3.vplustech.com'
+          source: 'BMD/algorithm-dist/bmd-ays.zip'
+          target: './bmd-ays.zip'
+          
+      - name: Unzip BMD analysis programme
+        run: |
+          Expand-Archive -Path ./bmd-ays.zip -DestinationPath ./build/Service
+
 #      - name: Run install
 #        uses: Borales/actions-yarn@v5.0.0
 #        with:
@@ -67,7 +82,7 @@ jobs:
 #          AWS_REGION: 'vplus-f-2'
 #          S3_ENDPOINT: 'https://s3.vplustech.com'
 #          SOURCE_PATH: './BMD/frontend_ui_dist/'
-#          DEST_FILE: 'BMD/test-dist.zip'
+#          DEST_FILE: 'BMD/fullbody-dist-inno/test-dist.zip'
         
           
       - name: Sleep Action
