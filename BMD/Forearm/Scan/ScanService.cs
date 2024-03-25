@@ -1,12 +1,8 @@
 ﻿using BMD.Forearm.Tool;
 using BMD.Scan;
 using BMD.SignalRHub;
-using BMDControlClient;
 using DataModel;
-using FSharpPlus.Control;
 using LinqToDB;
-using Microsoft.FSharp.Data.UnitSystems.SI.UnitNames;
-using System.Diagnostics;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
@@ -15,12 +11,12 @@ namespace BMD.Forearm.Scan
 {
     public class ScanService : IForearmScanService
     {
-        private readonly Subject<(Guid ScanId, Guid ReconId, DetectorInit ScanInitParam)>  startScanSubject = new();
+        private readonly Subject<(Guid ScanId, Guid ReconId, DetectorInit ScanInitParam)> startScanSubject = new();
 
         private readonly Subject<Unit> stopScanSubject = new();
         private readonly ILogger<ScanService> logger;
         private readonly IServiceProvider serviceProvider;
-        private readonly DeviceClient deviceClient; 
+        private readonly DeviceClient deviceClient;
         private readonly EventNotificator notificator;
 
         public IObservable<IObservable<(Guid ScanId, Guid ReconId, DetectorReturn Result)>> ScanDataOb { get; }
@@ -36,21 +32,21 @@ namespace BMD.Forearm.Scan
             var stateAndDataOb = GetScanStateAndDataOb();
             stateAndDataOb.Subscribe();
 
-            ScanStateOb = 
+            ScanStateOb =
                 stateAndDataOb.SelectMany(s => s.StateOb
-                    .Catch<BmdScanState,Exception>(e =>
+                    .Catch<BmdScanState, Exception>(e =>
                     {
                         logger.LogError($"scanStateOb error : {e.Message}");
                         return Observable.Empty<BmdScanState>();
                     }));
-            ScanDataOb = 
+            ScanDataOb =
                 stateAndDataOb.Select(s => s.DataOb)
                 //这里不能 catch 会下层流（比如qa）会不知道失败了，其实更合理的是用 result 加一个状态管理
-/*                .SelectMany(s => s.DataOb.Catch<(Guid ScanId, Guid ReconId, DetectorReturn Result), Exception>(e =>
-                {
-                    logger.LogError($"ScanDataOb error : {e.Message}");
-                    return Observable.Empty<(Guid ScanId, Guid ReconId, DetectorReturn Result)>();
-                }))*/
+                /*                .SelectMany(s => s.DataOb.Catch<(Guid ScanId, Guid ReconId, DetectorReturn Result), Exception>(e =>
+                                {
+                                    logger.LogError($"ScanDataOb error : {e.Message}");
+                                    return Observable.Empty<(Guid ScanId, Guid ReconId, DetectorReturn Result)>();
+                                }))*/
                 .Do(v => logger.LogInformation("ScanDataOb"))
                 .Publish()
                 .RefCount();
@@ -90,24 +86,24 @@ namespace BMD.Forearm.Scan
                         .Concat(
                             initOb
                             .Select(_ => scanStateTmp.ToScanningState())
-                            //.CatchReuturnFail(scanStateTmp)
+                        //.CatchReuturnFail(scanStateTmp)
                         )
                         .Concat(
                             dataOb
                             .Select(_ => scanStateTmp.ToScanningState())
-                            //.CatchReuturnFail(scanStateTmp)
+                        //.CatchReuturnFail(scanStateTmp)
                         )
                         .Concat(Observable.Return(scanStateTmp.ToScanSucceedState()))
                         .CatchReuturnFail(scanStateTmp)
                         .TakeUntil(stopScanSubject.Select(_ => scanStateTmp.ToStopState()));
 
-                    return 
+                    return
                         Observable
                             .Return((stateOb, dataOb));
                 }).Publish().RefCount();
 
-        private void SubscribeScanStateNotificator() 
-            => 
+        private void SubscribeScanStateNotificator()
+            =>
                 ScanStateOb
                 .Do(s => Console.WriteLine($"try notify {s.GetType().FullName}"))
                 .SelectMany(s => Observable.FromAsync(c => notificator.NotifyScanState(s)))
@@ -123,7 +119,7 @@ namespace BMD.Forearm.Scan
                     await deviceClient.StopDetect(c);
                 }))
                 .Do(_ => logger.LogInformation("stop scan done"))
-                .Catch<Unit,Exception>(e =>
+                .Catch<Unit, Exception>(e =>
                 {
                     logger.LogError($"stop detector failed with msg {e.Message}");
                     return Observable.Empty<Unit>();
@@ -145,7 +141,7 @@ namespace BMD.Forearm.Scan
                 .UpdateAsync(token);
         }
 
-        private static async Task InstertScanProcess(BmdDb db, Guid scanId, CancellationToken token)
+        private static async Task InsertScanProcess(BmdDb db, Guid scanId, CancellationToken token)
         {
             var processId = Guid.NewGuid();
             await db.InsertAsync(new ProcessSchema.Process
@@ -180,7 +176,7 @@ namespace BMD.Forearm.Scan
                 }
                 else
                 {
-                    await InstertScanProcess(db, scanId, token);
+                    await InsertScanProcess(db, scanId, token);
                 }
                 await trans.CommitAsync(token);
             }
@@ -211,7 +207,7 @@ namespace BMD.Forearm.Scan
 
             startScanSubject.OnNext((scanId, reconId, scanInitParam));
         }
- 
+
         public Task StopCurrentScan(Guid scanId)
         {
             stopScanSubject.OnNext(Unit.Default);

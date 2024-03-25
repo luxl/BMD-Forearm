@@ -5,7 +5,7 @@
         public static TimeSpan ReturnIfTimeIsValid(TimeSpan checkTime, string paramName) =>
             checkTime < TimeSpan.FromMilliseconds(25600) && checkTime.Milliseconds >= TimeSpan.Zero.Milliseconds
             ? checkTime
-            : throw new ArgumentException("Argumante out of tube protocol time range [0,256)", paramName);
+            : throw new ArgumentException("Argument out of tube protocol time range [0,256)", paramName);
 
         public static double ReturnIfEnergyParamValid(double energy, string paramName) =>
             energy >= 36 && energy <= 90

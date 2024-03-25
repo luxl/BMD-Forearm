@@ -14,8 +14,6 @@ namespace BMD.Forearm.QA
 {
     public class ForearmQaService(ILogger<ForearmQaService> logger, IServiceProvider services, ScanService scanService, EventNotificator notificator)
     {
-        
-
         private readonly ISubject<Unit> qaCaptureDoneSubject = new Subject<Unit>();
 
         public async Task<QaHistory?> GetLastQa(CancellationToken cancel)
