@@ -181,10 +181,10 @@ namespace BMDDevice.Service.Detector
         public void StopDetect()
         {
             Console.WriteLine("StopDetect");
-            imgs.Clear();
             detectorControl.StopDevice();
             tubePortControl.Stop();
             tubePortControl.ClosePort();
+            imgs.Clear();
         }
     }
 }
