@@ -68,6 +68,17 @@ jobs:
           endpoint: 'https://s3.vplustech.com'
           source: 'BMD/algorithm-dist/bmd-ays.zip'
           target: './bmd-ays.zip'
+          
+      - name: Fetch BMD embedded database
+        uses: luxl/download-s3-with-endpoint@v0.2.2
+        with:
+          aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws_region: 'vplus-f-2'
+          aws_bucket: 'gitstorage'
+          endpoint: 'https://s3.vplustech.com'
+          source: 'BMD/embedded-postgres-binaries-windows-amd64-15.3.0.jar'
+          target: './build/Service/pg_embed/binaries/embedded-postgres-binaries-windows-amd64-15.3.0.jar'
 
       - name: Sleep Action
         uses: juliangruber/sleep-action@v2
@@ -88,8 +99,3 @@ jobs:
           S3_ENDPOINT: 'https://s3.vplustech.com'
           SOURCE_PATH: './build'
           DEST_FILE: 'BMD/fullbody-dist-inno/fullbody-dist.zip'
-        
-      - name: Sleep Action
-        uses: juliangruber/sleep-action@v2
-        with:
-          time: 10s
