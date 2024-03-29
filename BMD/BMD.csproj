@@ -4,7 +4,6 @@
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <ServerGarbageCollection>false</ServerGarbageCollection>
-        <SignAssembly>True</SignAssembly>
         <AssemblyOriginatorKeyFile>\\192.168.1.79\PeiYuan-NAS\Share\强命名key\keyPair.snk</AssemblyOriginatorKeyFile>
 	</PropertyGroup>
 
