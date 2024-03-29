@@ -63,8 +63,6 @@ public record RoiCalcConfig
 
     public AysImage ImageBMD { get; init; }
     public AysImage ImageTSU { get; init; }
-    public required AysImage ImageLow { get; init; }
-    public required AysImage ImageHigh { get; init; }
 
     public IImageRoi? Roi { get; init; }
     public AysMask? MaskPath { get; init; }
@@ -85,9 +83,6 @@ public record ParamsCalcConfig
 
     public AysImage ImageBMD { get; init; }
     public AysImage ImageTSU { get; init; }
-
-    public required AysImage ImageLow { get; init; }
-    public required AysImage ImageHigh { get; init; }
 
     public IImageRoi? Roi;
 
@@ -117,10 +112,6 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
         var workDir = _createAysWorkDir(aysId);
         var bmdInputPath = await WriteImageData(image.BmdImage); // 骨密度图
         var compositionInputPath = await WriteImageData(image.CompositionImage); // 身体成分图
-
-        var lowInputPath = await WriteImageData(image.Low); // 低能图
-        var highInputPath = await WriteImageData(image.High); // 高能图
-
         var maskInputPath = await WriteImageMaskData(mask, workDir);
         var configPath = _generateNewConfigPath(workDir, "roi-config.json");
         var roiResultPath = _generateNewResultPath(workDir, "roi-out.json");
@@ -130,9 +121,7 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
             false => null
         };
 
-        var config = await _getRoiCalcConfig(
-            image, patientId, studyId, scanId, preRoi, mask, 
-            bmdInputPath, compositionInputPath, lowInputPath, highInputPath, roiResultPath, maskInputPath, maskResultPath);
+        var config = await _getRoiCalcConfig(image, patientId, studyId, scanId, preRoi, mask, bmdInputPath, compositionInputPath, roiResultPath, maskInputPath, maskResultPath);
         var execResult = await _doRoiCalc(config, configPath);
         if (!execResult.IsSucceed())
         {
@@ -181,15 +170,12 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
         var workDir = _createAysWorkDir(aysId);
         var bmdInputPath = await WriteImageData(image.BmdImage); // 骨密度图
         var compositionInputPath = await WriteImageData(image.CompositionImage); // 身体成分图
-        var bmdLowInputPath = await WriteImageData(image.Low); // 
-        var bmdHighInputPath = await WriteImageData(image.High); // 
-
         var maskInputPath = (mask is not null) switch { true => await WriteImageMaskData(mask, workDir), false => null };
         var configPath = _generateNewConfigPath(workDir, "param-config.json");
         var paramResultPath = _generateNewResultPath(workDir, "param-result.json");
 
         var config = await _getParamCalcConfig(image, patientId, studyId, scanId, aysId, preRoi, bmdInputPath,
-            compositionInputPath, bmdLowInputPath, bmdHighInputPath, maskInputPath, paramResultPath);
+            compositionInputPath, maskInputPath, paramResultPath);
         var execResult = await _doParamCalc(config, configPath);
         if (!execResult.IsSucceed())
         {
@@ -392,16 +378,13 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
             new ImageShape(image.ImageMeta.Shape.X, image.ImageMeta.Shape.Z));
     }
     private async Task<RoiCalcConfig> _getRoiCalcConfig(BmdAndCompositionImage images, Guid patientId, Guid studyId, Guid scanId, IImageRoi? preRoi,
-        ImageMask? mask, string imageInputPath, string compositionInputPath, string lowPath, string highPath,
-        string roiResultPath, string? maskInputPath, string? maskResultPath)
+        ImageMask? mask, string imageInputPath, string compositionInputPath, string roiResultPath, string? maskInputPath, string? maskResultPath)
     {
         var (patient, scanInfo) = await _getPatientScanInfo(patientId, studyId, scanId);
         return new RoiCalcConfig
         {
             Patient = patient,
             Scan = scanInfo,
-            ImageLow = _getAysImage(images.Low, lowPath),
-            ImageHigh = _getAysImage(images.High, highPath),
             ImageBMD = _getAysImage(images.BmdImage, imageInputPath),
             ImageTSU = _getAysImage(images.CompositionImage, compositionInputPath),
             Roi = preRoi,
@@ -415,8 +398,7 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
     }
 
     private async Task<ParamsCalcConfig> _getParamCalcConfig(BmdAndCompositionImage images, Guid patientId, Guid studyId, Guid scanId, Guid analysisId, IImageRoi? preRoi,
-        string imageInputPath, string compositionInputPath, string bmdLowPath, string bmdHighPath,
-        string? maskInputPath, string paramResultPath)
+        string imageInputPath, string compositionInputPath, string? maskInputPath, string paramResultPath)
     {
         var (patient, scanInfo) = await _getPatientScanInfo(patientId, studyId, scanId);
         return new ParamsCalcConfig
@@ -426,8 +408,6 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
             Scan = scanInfo,
             ImageBMD = _getAysImage(images.BmdImage, imageInputPath),
             ImageTSU = _getAysImage(images.CompositionImage, compositionInputPath),
-            ImageLow = _getAysImage(images.Low,bmdLowPath),
-            ImageHigh = _getAysImage(images.High,bmdHighPath),
             Roi = preRoi,
             MaskPath = (maskInputPath is null) switch { true => null, false => new AysMask(Guid.Empty.ToString(), maskInputPath) },
             Result = new ParamResult
