@@ -665,6 +665,19 @@ export const PrintInfo: FC<{}> = () => {
               template?.patient_detail?.birthday ? "" : "hidden",
             )}
           >
+            检查日期：
+            {currentStudyInfo?.createdAt
+              ? DateTime.fromISO(
+                  currentStudyInfo.createdAt.toString(),
+                ).toFormat("yyyy-LL-dd")
+              : ""}
+          </div>
+          <div
+            className={csn(
+              style.item,
+              template?.patient_detail?.birthday ? "" : "hidden",
+            )}
+          >
             出生日期：
             {currenPatientStudyInfo?.birthday
               ? DateTime.fromISO(
