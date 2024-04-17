@@ -870,10 +870,14 @@ impl ScanScheduler {
                     700
                 );
                 let bin_values = vec![
-                    detector::SetBinValue { value: 205, id: 0 },
-                    detector::SetBinValue { value: 350, id: 1 },
-                    detector::SetBinValue { value: 420, id: 2 },
-                    detector::SetBinValue { value: 580, id: 3 },
+                    // detector::SetBinValue { value: 205, id: 0 },
+                    // detector::SetBinValue { value: 350, id: 1 },
+                    // detector::SetBinValue { value: 420, id: 2 },
+                    // detector::SetBinValue { value: 580, id: 3 },
+                    detector::SetBinValue { value: 160, id: 0 },
+                    detector::SetBinValue { value: 250, id: 1 },
+                    detector::SetBinValue { value: 270, id: 2 },
+                    detector::SetBinValue { value: 600, id: 3 },
                     detector::SetBinValue { value: 0, id: 4 },
                 ];
                 let r = upper_cmd_tx
