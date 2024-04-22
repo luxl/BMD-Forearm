@@ -360,9 +360,9 @@ private async Task<ReconAlgParam> GenerateReconAlgParam(BmdDb db, DirectoryInfo 
                 var algDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "recon");
                 var processInfo = new ProcessStartInfo
                 {
-                    FileName = Path.Combine(algDir, "forearm.exe"),
+                    FileName = $"\"{Path.Combine(algDir, "forearm.exe")}\"",
                     WorkingDirectory = algDir,
-                    Arguments = configPath,
+                    Arguments = $"\"{configPath}\"",
                     CreateNoWindow = true,
                     UseShellExecute = false,
                     RedirectStandardError = true,
@@ -370,13 +370,14 @@ private async Task<ReconAlgParam> GenerateReconAlgParam(BmdDb db, DirectoryInfo 
                 };
 
                 var process = Process.Start(processInfo) ?? throw new Exception("alg process is null");
-                //
+                var errorOutPut = await process.StandardError.ReadToEndAsync(c);
+                var stdOutput = await process.StandardOutput.ReadToEndAsync(c);
 
                 await process.WaitForExitAsync(c);
 
                 if (process.ExitCode != 0)
                 {
-                    throw new Exception($"alg process fail with code {process.ExitCode}\nError: {process.StandardError}\nOutput: {process.StandardOutput}");
+                    throw new Exception($"alg process fail with code {process.ExitCode}\nError: {errorOutPut}\nOutput: {stdOutput}");
                 }
 
                 var bmdImg = await File.ReadAllBytesAsync(reconInput.Result.ImageBMDPath, c);
