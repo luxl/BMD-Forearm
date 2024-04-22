@@ -340,7 +340,7 @@ public class ReconExecutor(
     {
         await _writeConfig(config, configPath);
 
-        var args = $"bmd-recon {configPath}";
+        var args = $"bmd-recon \"{configPath}\""; // must add \" to avoid space in path
         var processPath = Utils.ReconProgramPath();
         return await _startAndWaitProcessExit(workDir, processPath, args);
     }

@@ -14,32 +14,88 @@ jobs:
         uses: actions/setup-node@v3
         with:
           node-version: '20'
-
+      
       - name: Run install
         uses: Borales/actions-yarn@v5.0.0
         with:
           cmd: install
           dir: ./BMD/frontend
-          
+
       - name: Build fp
         uses: Borales/actions-yarn@v5.0.0
         with:
           cmd: workspace @chongming/fp build
           dir: ./BMD/frontend
-          
+
       - name: Build imagew
         uses: Borales/actions-yarn@v5.0.0
         with:
           cmd: workspace @chongming/imagew build
           dir: ./BMD/frontend
-          
+
+      - name: Download required build files for frontend
+        uses: luxl/download-s3-with-endpoint@v0.2.2
+        with:
+          aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws_region: 'vplus-f-2'
+          aws_bucket: 'gitstorage'
+          endpoint: 'https://s3.vplustech.com'
+          source: 'BMD/bmd.pdf'
+          target: './BMD/frontend/packages/bmd-ui/src/assets/imgs/system/bmd.pdf'
+
       - name: Build Production Bundle
         uses: Borales/actions-yarn@v5.0.0
         with:
           cmd: workspace bmd-ui build
           dir: ./BMD/frontend
+
+      - name: Build BMD Winform App
+        run: |
+          dotnet publish BMDAppWinForm -c Release -o ./build --artifacts-path ./artifacts/winform --self-contained -r win-x64
+
+      - name: Build BMD Backend
+        run: |
+          dotnet publish BMD -c Release -o ./build/Service --artifacts-path ./artifacts/backend --self-contained -r win-x64
+
+      - name: Fetch BMD analysis program
+        uses: luxl/download-s3-with-endpoint@v0.2.2
+        with:
+          aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws_region: 'vplus-f-2'
+          aws_bucket: 'gitstorage'
+          endpoint: 'https://s3.vplustech.com'
+          source: 'BMD/algorithm-dist/bmd-ays.zip'
+          target: './bmd-ays.zip'
           
+      - name: Fetch BMD embedded database
+        uses: luxl/download-s3-with-endpoint@v0.2.2
+        with:
+          aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws_region: 'vplus-f-2'
+          aws_bucket: 'gitstorage'
+          endpoint: 'https://s3.vplustech.com'
+          source: 'BMD/embedded-postgres-binaries-windows-amd64-15.3.0.jar'
+          target: './build/Service/pg_embed/binaries/embedded-postgres-binaries-windows-amd64-15.3.0.jar'
+
       - name: Sleep Action
         uses: juliangruber/sleep-action@v2
         with:
-          time: 500s
+          time: 3s
+
+      - name: Unzip BMD analysis program
+        run: |
+          Expand-Archive -Path ./bmd-ays.zip -DestinationPath ./build/Service
+
+      - name: Upload build files
+        uses: NotCoffee418/s3-zip-upload@v1.4
+        env:
+          AWS_SECRET_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          BUCKET_NAME: 'gitstorage'
+          AWS_REGION: 'vplus-f-2'
+          S3_ENDPOINT: 'https://s3.vplustech.com'
+          SOURCE_PATH: './build'
+          DEST_FILE: 'BMD/fullbody-dist-inno/fullbody-dist.zip'
