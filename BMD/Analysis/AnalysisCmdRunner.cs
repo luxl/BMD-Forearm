@@ -280,7 +280,7 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
         }
 
         await Task.Delay(10);
-        var args = $"calc-t-bmd-chart {configPath}";
+        var args = $"calc-t-bmd-chart \"{configPath}\"";// must add \" to avoid space in path
         var processPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmd-ays.exe" : "bmd-ays";
         var execResult = await _startAndWaitProcessExit(processPath, args);
         if (!execResult.IsSucceed())
@@ -357,7 +357,7 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
         await Task.Delay(10);
 
         // create process args
-        var args = $"calc-roi {configPath}";
+        var args = $"calc-roi \"{configPath}\"";
         var processPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmd-ays.exe" : "bmd-ays";
         return await _startAndWaitProcessExit(processPath, args);
     }
@@ -381,7 +381,7 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
         await Task.Delay(10);
 
         // create process args
-        var args = $"calc-param {configPath}";
+        var args = $"calc-param \"{configPath}\"";
         var processPath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "bmd-ays.exe" : "bmd-ays";
         return await _startAndWaitProcessExit(processPath, args);
     }
