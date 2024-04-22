@@ -360,7 +360,7 @@ private async Task<ReconAlgParam> GenerateReconAlgParam(BmdDb db, DirectoryInfo 
                 var algDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "recon");
                 var processInfo = new ProcessStartInfo
                 {
-                    FileName = $"\"{Path.Combine(algDir, "forearm.exe")}\"",
+                    FileName = Path.Combine(algDir, "forearm.exe"),
                     WorkingDirectory = algDir,
                     Arguments = $"\"{configPath}\"",
                     CreateNoWindow = true,
