@@ -36,6 +36,7 @@ import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
+import { useDebounceCallback } from "usehooks-ts"
 
 export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
   const [location, setLocation] = useLocation()
@@ -174,6 +175,44 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
       F.toMutable,
     )
   }, [protocolList])
+
+  const onStart = () => {
+    if (!operatorId) return message.info("请选择医师")
+    const addStudy = async () => {
+      return await studyApiClient.addStudyInspect({
+        id: studyId,
+        operatorId,
+        patientId,
+      })
+    }
+    addStudy()
+      .then(async () => {
+        await protocolApiClient
+          .bindProtocolAndStudy(undefined, {
+            params: { id: studyId, protocolId },
+          })
+          .then((p) => {
+            setLocation(
+              "/inspect/patient/" +
+                patientId +
+                "/study/" +
+                studyId +
+                "/protocol/" +
+                p.id,
+            )
+          })
+          .catch((err) => {
+            setStudyId(uuidv4())
+            console.log(err.message)
+            message.error("绑定失败")
+          })
+      })
+      .catch((err) => {
+        console.log(err.message)
+        message.error("绑定检查失败")
+      })
+  }
+  const onStartDebounced = useDebounceCallback(onStart, 300)
 
   return (
     <Spin
@@ -397,42 +436,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
               size="large"
               type="primary"
               disabled={protocolId === ""}
-              onClick={() => {
-                if (!operatorId) return message.info("请选择医师")
-                const addStudy = async () => {
-                  return await studyApiClient.addStudyInspect({
-                    id: studyId,
-                    operatorId,
-                    patientId,
-                  })
-                }
-                addStudy()
-                  .then(async () => {
-                    await protocolApiClient
-                      .bindProtocolAndStudy(undefined, {
-                        params: { id: studyId, protocolId },
-                      })
-                      .then((p) => {
-                        setLocation(
-                          "/inspect/patient/" +
-                            patientId +
-                            "/study/" +
-                            studyId +
-                            "/protocol/" +
-                            p.id,
-                        )
-                      })
-                      .catch((err) => {
-                        setStudyId(uuidv4())
-                        console.log(err.message)
-                        message.error("绑定失败")
-                      })
-                  })
-                  .catch((err) => {
-                    console.log(err.message)
-                    message.error("绑定检查失败")
-                  })
-              }}
+              onClick={onStartDebounced}
             >
               开始检查
             </Button>
