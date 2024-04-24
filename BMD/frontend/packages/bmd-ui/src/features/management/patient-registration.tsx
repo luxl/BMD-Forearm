@@ -42,6 +42,7 @@ import { useServerEventsR } from "../../signalr/server-events-hook.ts"
 import { HipJointAxisLength } from "@schema/analysis/analysis-result-schema.ts"
 import { CheckActivation } from "@features/activation/check-activation.ts"
 import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
+import { useDebounceCallback } from "usehooks-ts"
 
 const CheckboxGroup = Checkbox.Group
 const defaultRiskFactor: RiskFactor = {
@@ -196,6 +197,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         })
     }
   }
+  const handleOkDebounced = useDebounceCallback(handleOk, 300)
 
   const handleCancel = (e: React.MouseEvent<HTMLElement>) => {
     setHasHis(false)
@@ -238,6 +240,8 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         console.log(err)
       })
   }
+  const onSearchHisDebounced = useDebounceCallback(onSearchHis, 300)
+
   const setData = (data: HisPatientQueryOk | null) => {
     if (data) {
       if (data.Id) setHasHis(true)
@@ -350,7 +354,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         open={open}
         centered={position ? false : true}
         mask={position ? false : true}
-        onOk={handleOk}
+        onOk={handleOkDebounced}
         onCancel={handleCancel}
         maskClosable={false}
       >
@@ -376,7 +380,11 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                   }}
                 />
               </div>
-              <Button className="btn" type="primary" onClick={onSearchHis}>
+              <Button
+                className="btn"
+                type="primary"
+                onClick={onSearchHisDebounced}
+              >
                 查找
               </Button>
             </div>

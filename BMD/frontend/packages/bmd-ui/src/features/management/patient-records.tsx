@@ -46,6 +46,7 @@ import { P, match } from "ts-pattern"
 import { useLocation } from "wouter"
 import { PatientChange } from "./patient-change"
 import { IsResetCheckAtom } from "@atoms/study/protocol-scan-atom"
+import { useDebounceCallback } from "usehooks-ts"
 
 type DataType = StudyItem & {
   key: string
@@ -487,6 +488,8 @@ export const PatientRecords: FC<{}> = () => {
     activateStatusHandler((s) => f()).catch(console.error)
   }
 
+  const onInspectDebounced = useDebounceCallback(onInspect, 300)
+
   const onExport = () => {
     const studyId = selectedPatientIds?.study_id
     if (!studyId) return
@@ -556,7 +559,7 @@ export const PatientRecords: FC<{}> = () => {
                 onClick={() => {
                   if (v.url) {
                     match(v.url)
-                      .with("/inspect", () => onInspect(v.url))
+                      .with("/inspect", () => onInspectDebounced(v.url))
                       .with("/analysis", () => {
                         const path =
                           v.url +

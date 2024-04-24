@@ -23,6 +23,7 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { jsPDF } from "jspdf"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
+import { useDebounceCallback } from "usehooks-ts"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 
@@ -82,6 +83,7 @@ export const ControlProcess: FC<{
       })
       .catch((err) => console.log(err))
   }
+  const onPreparationQaDebounced = useDebounceCallback(onPreparationQa, 300)
 
   // 开始qa
   const onStart = () => {
@@ -101,6 +103,7 @@ export const ControlProcess: FC<{
         console.log(err)
       })
   }
+  const onStartDebounced = useDebounceCallback(onStart, 300)
 
   // 退出
   const onBack = () => {
@@ -189,11 +192,15 @@ export const ControlProcess: FC<{
         console.log(err)
       })
   }
+  const onPauseDebounced = useDebounceCallback(onPause, 300)
 
   return (
     <div className={csn(style.controlProcess, "flex  column")}>
       {qaStatus === "init" || qaStatus === "finished" ? (
-        <InfoComponent onBack={onBack} onPreparationQa={onPreparationQa} />
+        <InfoComponent
+          onBack={onBack}
+          onPreparationQa={onPreparationQaDebounced}
+        />
       ) : (
         <FiringComponent
           onPausePrompt={onPausePrompt}
@@ -218,7 +225,11 @@ export const ControlProcess: FC<{
             <Button className={style.btn} onClick={() => setPauseOpen(false)}>
               取消
             </Button>
-            <Button className={style.btn} type="primary" onClick={onPause}>
+            <Button
+              className={style.btn}
+              type="primary"
+              onClick={onPauseDebounced}
+            >
               确认
             </Button>
           </div>
@@ -239,7 +250,7 @@ export const ControlProcess: FC<{
             key="ok"
             className={style.btn}
             type="primary"
-            onClick={onStart}
+            onClick={onStartDebounced}
           >
             确认
           </Button>,

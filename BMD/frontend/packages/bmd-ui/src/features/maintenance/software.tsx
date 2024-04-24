@@ -17,6 +17,7 @@ import { DateTime } from "luxon"
 import { match } from "ts-pattern"
 import { ActivationStatusAtom } from "@atoms/maintenance/maintenance-atom"
 import { useAtom } from "jotai"
+import { useDebounceCallback } from "usehooks-ts"
 
 export const Software: FC<{}> = () => {
   const [activationStatus, setActivationStatus] = useAtom(ActivationStatusAtom)
@@ -79,6 +80,7 @@ export const Software: FC<{}> = () => {
         console.log(err)
       })
   }
+  const onActivationDebounced = useDebounceCallback(onActivation, 300)
 
   return (
     <div className={style.main}>
@@ -176,7 +178,7 @@ export const Software: FC<{}> = () => {
           type="primary"
           size="large"
           disabled={activationStatus.state === "Activated"}
-          onClick={onActivation}
+          onClick={onActivationDebounced}
         >
           激活
         </Button>

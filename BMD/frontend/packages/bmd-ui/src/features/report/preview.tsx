@@ -23,6 +23,7 @@ import { P, match } from "ts-pattern"
 import { A, pipe } from "@mobily/ts-belt"
 import { concat, concatAll, from } from "rxjs"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
+import { useDebounceCallback } from "usehooks-ts"
 
 export const Preview: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
@@ -103,6 +104,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
       })
     }
   }
+  const autoSaveReportDebounced = useDebounceCallback(autoSaveReport, 300)
 
   const createImg = async (s: (v: any) => void, j: (v: any) => void) => {
     if (!printRef.current) return
@@ -169,6 +171,8 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
         console.log(err)
       })
   }
+  const updatePacsDebounced = useDebounceCallback(updatePacs, 300)
+
   const uploadFailedMsg = () => {
     message.destroy("update-pacs")
     message.info("上传失败，请重试")
@@ -297,7 +301,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
             className={csn(style.btn)}
             onClick={() => {
               handlePrint()
-              autoSaveReport()
+              autoSaveReportDebounced()
             }}
           >
             打印
@@ -307,9 +311,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
             size="large"
             disabled={isUpdatePacs}
             className={csn(style.btn)}
-            onClick={() => {
-              updatePacs()
-            }}
+            onClick={updatePacsDebounced}
           >
             上传PACS
           </Button>
