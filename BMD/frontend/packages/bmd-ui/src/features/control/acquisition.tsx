@@ -36,6 +36,8 @@ import { deepEqual } from "fast-equals"
 import { z } from "zod"
 import { MoveInfo } from "./move-info"
 import { LoadingOutlined } from "@ant-design/icons"
+import { useRequest } from "ahooks"
+import { useDebounceCallback } from "usehooks-ts"
 
 const ReconStateSchema = z.object({
   Kind: z.enum(["ERROR", "OK"]),
@@ -360,7 +362,10 @@ const AcquisitionBtns = ({
       })
       .catch((err) => console.log(err))
   }
-
+  const onMonitorDebounced = useDebounceCallback(onMonitor, 300)
+  const onStartDebounced = useDebounceCallback(onStart, 300)
+  const onStopDebounced = useDebounceCallback(onStop, 300)
+  const onFinishedDebounced = useDebounceCallback(onFinished, 300)
   return (
     <div className={style.btns}>
       <Button
@@ -369,7 +374,9 @@ const AcquisitionBtns = ({
         disabled={match(acquisitionStatus)
           .with(P.union("default", "recapture"), () => false)
           .otherwise(() => true)}
-        onClick={() => onMonitor()}
+        onClick={() => {
+          onMonitorDebounced()
+        }}
       >
         <MonitorIcon />
         测试
@@ -383,7 +390,7 @@ const AcquisitionBtns = ({
         disabled={match([acquisitionStatus, isMachineConnect])
           .with(P.union(["monitor", true]), () => false)
           .otherwise(() => true)}
-        onClick={() => onStart()}
+        onClick={() => onStartDebounced()}
       >
         <StartIcon />
         采集
@@ -394,7 +401,7 @@ const AcquisitionBtns = ({
         disabled={match(acquisitionStatus)
           .with(P.union("gather"), () => false)
           .otherwise(() => true)}
-        onClick={onStop}
+        onClick={onStopDebounced}
       >
         <StopIcon />
         停止
@@ -405,7 +412,7 @@ const AcquisitionBtns = ({
         disabled={match([acquisitionStatus, reconState])
           .with([P.union("finished"), "success"], () => false)
           .otherwise(() => true)}
-        onClick={onFinished}
+        onClick={onFinishedDebounced}
       >
         <GatherFinishedIcon />
         完成
