@@ -55,6 +55,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
       console.log(e)
     },
   })
+  const handlePrintDebounced = useDebounceCallback(handlePrint, 300)
 
   const autoSaveReport = async () => {
     if (printRef.current) {
@@ -299,8 +300,9 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
             type="primary"
             size="large"
             className={csn(style.btn)}
+            disabled={loading}
             onClick={() => {
-              handlePrint()
+              handlePrintDebounced()
               autoSaveReportDebounced()
             }}
           >
