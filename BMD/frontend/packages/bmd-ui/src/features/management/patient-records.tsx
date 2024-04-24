@@ -45,6 +45,7 @@ import { QuestionCircleOutlined } from "@ant-design/icons"
 import { qaApiClient } from "@api/qa-api"
 import { QaFunctionsSettings } from "@atoms/system/system-atom"
 import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
+import { useDebounceCallback } from "usehooks-ts"
 
 type DataType = StudyItem & {
   key: string
@@ -475,6 +476,8 @@ export const PatientRecords: FC<{}> = () => {
     activateStatusHandler((s) => f()).catch(console.error)
   }
 
+  const onInspectDebounced = useDebounceCallback(onInspect, 300)
+
   const onExport = () => {
     const studyId = selectedPatientIds?.study_id
     if (!studyId) return
@@ -544,7 +547,7 @@ export const PatientRecords: FC<{}> = () => {
                 onClick={() => {
                   if (v.url) {
                     match(v.url)
-                      .with("/inspect", () => onInspect(v.url))
+                      .with("/inspect", () => onInspectDebounced(v.url))
                       .with("/analysis", () => {
                         const path =
                           v.url +

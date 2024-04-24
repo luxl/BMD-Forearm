@@ -7,6 +7,7 @@ import { Button, Checkbox, Input, InputNumber, message } from "antd"
 import csn from "classnames"
 import { useAtom } from "jotai"
 import { FC, useEffect, useMemo, useState } from "react"
+import { useDebounceCallback } from "usehooks-ts"
 
 export const SettingsOther: FC<{}> = () => {
   const [settingOther, setSettingOther] = useAtom(SettingOtherAtom)
@@ -44,6 +45,7 @@ export const SettingsOther: FC<{}> = () => {
         console.log(err)
       })
   }
+  const onSaveDebounced = useDebounceCallback(onSave, 300)
 
   const onCheckPacs = () => {
     if (!data.dicomSettings.host) return message.info("TCP/IP地址不能为空")
@@ -410,7 +412,7 @@ export const SettingsOther: FC<{}> = () => {
           type="primary"
           size="large"
           className={style.btn}
-          onClick={onSave}
+          onClick={onSaveDebounced}
         >
           确认
         </Button>

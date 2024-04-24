@@ -12,6 +12,7 @@ import { FC, useEffect } from "react"
 import { SettingsAnalysis } from "./settings-analysis"
 import { SettingsProtocolTemplate } from "./settings-protocol-template"
 import { SettingsReport } from "./settings-report"
+import { useDebounceCallback } from "usehooks-ts"
 
 export const SettingsFunction: FC<{}> = () => {
   const [functions, setFunctions] = useAtom(FunctionAtom)
@@ -43,6 +44,7 @@ export const SettingsFunction: FC<{}> = () => {
         console.log(err)
       })
   }
+  const onSaveDebounced = useDebounceCallback(onSave, 300)
 
   const onReset = () => {
     getProtocolTemplate()
@@ -52,11 +54,12 @@ export const SettingsFunction: FC<{}> = () => {
       })
       .catch((err) => console.log(err))
   }
+  const onResetDebounced = useDebounceCallback(onReset, 300)
 
   return (
     <div className={style.main}>
       <div className={style.group}>
-        <SettingsProtocolTemplate onRefresh={onReset} />
+        <SettingsProtocolTemplate onRefresh={onResetDebounced} />
       </div>
       <div className={style.group}>
         <SettingsAnalysis />
@@ -69,7 +72,7 @@ export const SettingsFunction: FC<{}> = () => {
           type="default"
           size="large"
           className={style.btn}
-          onClick={onReset}
+          onClick={onResetDebounced}
         >
           重置
         </Button>
@@ -77,7 +80,7 @@ export const SettingsFunction: FC<{}> = () => {
           type="primary"
           size="large"
           className={style.btn}
-          onClick={onSave}
+          onClick={onSaveDebounced}
         >
           保存
         </Button>
