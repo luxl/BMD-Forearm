@@ -504,6 +504,7 @@ export const PatientRecords: FC<{}> = () => {
         await writable.close()
       })
   }
+  const onExportDebounced = useDebounceCallback(onExport, 300)
 
   return (
     <div className={style.main}>
@@ -559,7 +560,7 @@ export const PatientRecords: FC<{}> = () => {
                           selectedPatientIds?.protocol_id
                         setLocation(path)
                       })
-                      .with("/export", () => onExport())
+                      .with("/export", () => onExportDebounced())
                       .otherwise(() => {
                         const path = v.url + "/" + selectedPatientIds?.study_id
                         setLocation(path)
