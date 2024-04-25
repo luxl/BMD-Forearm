@@ -14,6 +14,7 @@ import { Button, Input, message } from "antd"
 import csn from "classnames"
 import { useAtom } from "jotai"
 import { FC, useEffect, useState } from "react"
+import { useDebounceCallback } from "usehooks-ts"
 import { useLocation } from "wouter"
 
 export const Login: FC<{}> = () => {
@@ -73,6 +74,7 @@ export const Login: FC<{}> = () => {
         }, 0.3)
       })
   }
+  const enterLoadingDebounced = useDebounceCallback(enterLoading, 300)
 
   return (
     <div className={csn(style.main, "flex a-center")}>
@@ -113,7 +115,7 @@ export const Login: FC<{}> = () => {
               size="large"
               icon={<PoweroffOutlined />}
               loading={loadings}
-              onClick={() => enterLoading(true)}
+              onClick={() => enterLoadingDebounced(true)}
             >
               登录
             </Button>

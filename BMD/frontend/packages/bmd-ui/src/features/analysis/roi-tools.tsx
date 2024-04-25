@@ -68,6 +68,7 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai"
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { concat, concatAll, from, lastValueFrom } from "rxjs"
 import { match, P } from "ts-pattern"
+import { useDebounceCallback } from "usehooks-ts"
 import * as uuid from "uuid"
 import { useLocation } from "wouter"
 
@@ -666,6 +667,8 @@ export const RoiTools: FC<{
     setDrawRoi(true)
   }, [mouseEmpowerment])
 
+  const saveAnalysisDebounced = useDebounceCallback(saveAnalysis, 300)
+
   return (
     <div className={csn(style.main, "flex a-center")}>
       <div className={csn(style.left)}>
@@ -802,7 +805,7 @@ export const RoiTools: FC<{
         </Button>
         <Button
           className={style.btn}
-          onClick={saveAnalysis}
+          onClick={saveAnalysisDebounced}
           disabled={saveDisabled}
         >
           <SaveIcon />
