@@ -1,6 +1,7 @@
 import BulbIcon from "@assets/icons/global/bulb.svg"
 import LogoffIcon from "@assets/icons/global/logoff.svg"
 import LogoutIcon from "@assets/icons/global/logout.svg"
+import PoweroffOutlinedIcon from "@assets/icons/global/poweroffOutlined.svg"
 import NetworkIcon from "@assets/icons/global/network.svg"
 import SickbedIcon from "@assets/icons/global/sickbed.svg"
 import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
@@ -60,8 +61,53 @@ export const Footer: FC<{}> = () => {
       icon: <LogoffIcon />,
       onClick: () => logout(),
     },
+    {
+      key: "2",
+      label: "设备关机",
+      icon: <PoweroffOutlinedIcon />,
+      onClick: () => deviceShutdown(),
+    },
   ]
   const logout = () => {
+    handleClickOutside()
+    const modal = Modal.confirm({
+      title: "",
+      width: 560,
+      centered: true,
+      icon: <div></div>,
+      className: "logoutModalBox",
+      content: (
+        <div className={"logoutModal"} style={{ padding: "5.2rem 0" }}>
+          <div className={"logoutTitle"}>是否退出系统</div>
+          <div className={"logoutDesc"}></div>
+          <div className={csn(style.btns, "flex a-center j-center logoutBtns")}>
+            <Button
+              className={"btn"}
+              type="default"
+              onClick={() => {
+                modal.destroy()
+              }}
+            >
+              取消
+            </Button>
+            <Button
+              className={"btn primary"}
+              type="primary"
+              onClick={() => {
+                modal.destroy()
+                // @ts-ignore
+                window.chrome.webview.postMessage("shutdown")
+              }}
+            >
+              确认
+            </Button>
+          </div>
+        </div>
+      ),
+      footer: null,
+    })
+  }
+  const deviceShutdown = () => {
     handleClickOutside()
     const modal = Modal.confirm({
       title: "",
@@ -90,8 +136,7 @@ export const Footer: FC<{}> = () => {
               type="primary"
               onClick={() => {
                 modal.destroy()
-                // @ts-ignore
-                window.chrome.webview.postMessage("shutdown")
+                console.log("设备关机")
               }}
             >
               关机
