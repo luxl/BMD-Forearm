@@ -71,7 +71,10 @@ export const Footer: FC<{}> = () => {
       className: "logoutModalBox",
       content: (
         <div className={"logoutModal"}>
-          <div className={"logoutTitle"}>是否退出系统？</div>
+          <div className={"logoutTitle"}>即将关闭骨密度仪控制系统</div>
+          <div className={"logoutDesc"}>
+            注意：系统关闭后，探测器与球管将断电
+          </div>
           <div className={csn(style.btns, "flex a-center j-center logoutBtns")}>
             <Button
               className={"btn"}
@@ -91,7 +94,7 @@ export const Footer: FC<{}> = () => {
                 window.chrome.webview.postMessage("shutdown")
               }}
             >
-              确认
+              关机
             </Button>
           </div>
         </div>

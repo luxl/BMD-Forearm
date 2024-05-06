@@ -33,7 +33,7 @@ export function useActivationWithDefaultFail() {
         centered: true,
         okText: "确认",
         cancelText: "取消",
-        onCancel: () => {},
+        onCancel: () => { },
         onOk: () => {
           if (isAdmin) {
             setLocation("/maintenance/software")
