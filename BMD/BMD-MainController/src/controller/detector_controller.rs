@@ -1,8 +1,5 @@
 use crate::controller::bmd_control::detector_server::Detector;
-use crate::controller::bmd_control::{
-    CmdResp, DetectorBinEnable, DetectorBinValue, DetectorParam, DetectorSetParam, DetectorStart,
-    DetectorState,
-};
+use crate::controller::bmd_control::{CmdResp, DetectorBinEnable, DetectorBinValue, DetectorHighVoltage, DetectorParam, DetectorSetParam, DetectorStart, DetectorState};
 use crate::device::GrpcRequest;
 use async_trait::async_trait;
 use tokio::sync::mpsc::Sender;
@@ -128,6 +125,21 @@ impl Detector for DetectorController {
         self.tx
             .send(GrpcRequest::DetectorSetBinValue {
                 value: request.get_ref().clone(),
+                resp_tx: tx,
+            })
+            .await
+            .unwrap();
+        match rx.await {
+            Ok(s) => Ok(Response::new(s)),
+            Err(_) => Err(Status::deadline_exceeded("rx recv error")),
+        }
+    }
+
+    async fn set_detector_high_voltage(&self, request: Request<DetectorHighVoltage>) -> Result<Response<CmdResp>, Status> {
+        let (tx, rx) = oneshot::channel();
+        self.tx
+            .send(GrpcRequest::DetectorSetHighVoltage {
+                voltage: request.get_ref().high_voltage,
                 resp_tx: tx,
             })
             .await
