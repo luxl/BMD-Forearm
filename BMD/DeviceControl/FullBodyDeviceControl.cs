@@ -185,13 +185,12 @@ public class FullBodyDeviceControl : BackgroundService
                 _keypadClient = new Keypad.KeypadClient(_channel);
                 _logClient = new Log.LogClient(_channel);
                 _hwIdClient = new DeviceId.DeviceIdClient(_channel);
-
-                // turn on device if reconnected
-                await TurnOnDeviceIfNeeded(token);
             });
 
         await policy.ExecuteAsync(async cancellationToken =>
         {
+            // turn on device if reconnected
+            await TurnOnDeviceIfNeeded(token);
             var x = _statusClient
                 .ListenStatus(new Empty(), cancellationToken: cancellationToken).ResponseStream
                 .ReadAllAsync(cancellationToken);
@@ -403,7 +402,7 @@ public class FullBodyDeviceControl : BackgroundService
         await ResetDetector();
         // 球管电源的关闭需要先释放电压
         await _tubeClient.StopExposureAsync(new StopExposureReq(), cancellationToken: cancellationToken);
-        await Task.Delay(TimeSpan.FromSeconds(1.5), cancellationToken);
+        await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
         await SetTubePower(new PowerControl { IsOn = false });
         await SetMotorPower(new PowerControl { IsOn = false });
     }
