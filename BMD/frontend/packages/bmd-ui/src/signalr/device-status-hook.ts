@@ -51,6 +51,7 @@ const MotorStatus = z.object({
   ]),
   TablePosition: z.number(),
   TableSpeed: z.number(),
+  IsResetOk: z.boolean(),
 })
 
 const TubeStatus = z.object({

@@ -1,5 +1,6 @@
 using BMD.DeviceControl;
 using System.Reactive.Linq;
+using BMDControlClient;
 using DataModel;
 using LinqToDB;
 
@@ -78,6 +79,12 @@ public class XRayQualityAssurance(FullBodyDeviceControl fullBodyDeviceControl, I
 
     private async Task CheckTube()
     {
+        // turn of tube power
+        var r = await fullBodyDeviceControl.SetTubePower(new PowerControl { IsOn = true });
+        if (!r.IsSucceed())
+        {
+            throw new Exception("Failed to turn on tube power");
+        }
         var s = await fullBodyDeviceControl.GetDeviceStatus(new CancellationToken());
         if (s.Tube.State != "ok")
         {

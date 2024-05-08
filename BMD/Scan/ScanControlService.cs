@@ -230,6 +230,9 @@ public class ScanControlService : IScanFlow
             await _deviceControl.CancelScan(new CancelScanReq());
         }
         
+        // check device power, turn on if it is off
+        await _deviceControl.TurnOnDeviceIfNeeded(token);
+        
         // insert or update scan-process to db
         var tablePosition = s.Table?.TablePosition;
         using var scope = _serviceProvider.CreateScope();

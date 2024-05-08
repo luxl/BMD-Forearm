@@ -372,7 +372,6 @@ app.InitHISClient<HisClient>();
 var fingerprint = app.Services.GetRequiredService<IFingerprint>();
 await fingerprint.CalculateFingerprint();
 app.MapControllers().RequireAuthorization(p => p.AddRequirements(new EnsureUserNotNullRequierement()));
-
 var apiRoute =
     app
         .MapGroup("api")

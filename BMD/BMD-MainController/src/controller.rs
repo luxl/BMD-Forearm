@@ -47,6 +47,7 @@ mod scan_arm_controller;
 pub mod scan_controller;
 pub mod scan_table_controller;
 pub mod tube_controller;
+mod power_controller;
 
 pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::error::Error>> {
     let mut server = Server::builder();
@@ -107,7 +108,7 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
                 row_scan_result_out_tx,
                 device_status_tx2,
             )
-            .await;
+                .await;
         });
 
         let (event_tx, mut event_rx) = broadcast::channel::<HwResp>(2);
@@ -152,6 +153,7 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
         let row_result_tx = scan_scheduler.get_row_scan_result_tx();
         let scan_result_tx = scan_scheduler.get_scan_result_tx();
         let scan_state_tx = scan_scheduler.get_scan_state_tx();
+        let motor_state_tx = scan_scheduler.get_motor_reset_state_tx();
 
         let (log_grpc_tx, log_grpc_rx) = mpsc::channel::<GrpcRequest>(2);
         let mut log_guard = LogGuard::new(cmd_tx.clone(), log_brd_tx.clone(), log_grpc_rx);
@@ -167,6 +169,7 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
             cmd_tx,
             event_brd_tx.clone(),
             scan_state_tx,
+            motor_state_tx,
             self_check_state_tx,
         );
         let status_grpc_tx = status_watcher.get_grpc_req_tx();

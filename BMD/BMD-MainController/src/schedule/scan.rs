@@ -1,8 +1,6 @@
-use crate::controller::bmd_control::{
-    CmdResp, RowScanFinished, RowScanPosition, ScanResult, StartScanReq,
-};
+use crate::controller::bmd_control::{CmdResp, DevicePowerState, RowScanFinished, RowScanPosition, ScanResult, StartScanReq};
 use crate::device::bmd_device::UpperCmdMsg;
-use crate::device::GrpcRequest;
+use crate::device::{DeviceComponent, GrpcRequest};
 use crate::hw_comm::bmd_frames::motor::{Direction, StableSpeedParam};
 use crate::hw_comm::bmd_frames::{detector, motor, HwResp, RespFlag, RpConnError};
 use crate::hw_comm::{
@@ -38,6 +36,7 @@ pub struct ScanScheduler {
     stop_scan_tx: broadcast::Sender<()>,
     stop_scan_rx: broadcast::Receiver<()>,
     scan_state: Arc<Mutex<ScanState>>,
+    // motor_reset_state: Arc<Mutex<MotorResetState>>,
     row_scan_result_tx: broadcast::Sender<RowScanFinished>,
     row_scan_result_rx: broadcast::Receiver<RowScanFinished>,
     scan_result_tx: broadcast::Sender<ScanResult>,
@@ -45,6 +44,8 @@ pub struct ScanScheduler {
     data_buff: Arc<Mutex<BytesMut>>,
     scan_state_tx: broadcast::Sender<ScanState>,
     scan_state_rx: broadcast::Receiver<ScanState>,
+    motor_reset_state_tx: broadcast::Sender<MotorResetState>,
+    motor_reset_state_rx: broadcast::Receiver<MotorResetState>,
 }
 
 impl ScanScheduler {
@@ -60,6 +61,7 @@ impl ScanScheduler {
         let (row_scan_result_tx, row_scan_result_rx) = broadcast::channel(2);
         let (scan_result_tx, scan_result_rx) = broadcast::channel(2);
         let (scan_state_tx, scan_state_rx) = broadcast::channel(2);
+        let (motor_reset_state_tx, motor_reset_state_rx) = broadcast::channel(2);
         Self {
             grpc_req_tx,
             grpc_req_rx,
@@ -73,6 +75,7 @@ impl ScanScheduler {
             stop_scan_tx,
             stop_scan_rx,
             scan_state: Arc::new(Mutex::new(ScanState::Idle)),
+            // motor_reset_state: Arc::new(Mutex::new(MotorResetState { arm_reset_ok: false, table_reset_ok: false })),
             row_scan_result_tx,
             row_scan_result_rx,
             scan_result_tx,
@@ -80,6 +83,8 @@ impl ScanScheduler {
             data_buff: Arc::new(Mutex::new(BytesMut::with_capacity(1024))),
             scan_state_tx,
             scan_state_rx,
+            motor_reset_state_tx,
+            motor_reset_state_rx,
         }
     }
 
@@ -89,6 +94,10 @@ impl ScanScheduler {
 
     pub fn get_scan_state_tx(&self) -> broadcast::Sender<ScanState> {
         self.scan_state_tx.clone()
+    }
+
+    pub fn get_motor_reset_state_tx(&self) -> broadcast::Sender<MotorResetState> {
+        self.motor_reset_state_tx.clone()
     }
 
     pub fn get_row_scan_result_tx(&self) -> broadcast::Sender<RowScanFinished> {
@@ -159,11 +168,55 @@ impl ScanScheduler {
                 async move { while (self.row_scan_result_rx.recv().await).is_ok() {} },
                 async move { while (self.scan_result_rx.recv().await).is_ok() {} },
                 async move { while self.scan_state_rx.recv().await.is_ok() {} },
+                async move { while self.motor_reset_state_rx.recv().await.is_ok() {} },
             );
         });
 
         while let Some(grpc_req) = self.grpc_req_rx.recv().await {
             match grpc_req {
+                GrpcRequest::PowerState { resp_tx } => {
+                    log::info!("get power state request");
+                    let r = self.upper_cmd_tx.get_power_state().await;
+                    match r {
+                        Ok(s) => {
+                            resp_tx.send(DevicePowerState {
+                                is_laser_on: s.laser_on,
+                                is_x_motor_on: s.x_motor_on,
+                                is_y_motor_on: s.y_motor_on,
+                                is_tube_on: s.tube_on,
+                            }).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("get power state failed: {}", e);
+                        }
+                    }
+                }
+                GrpcRequest::PowerControl { component, is_on, resp_tx } => {
+                    log::info!("get power control request");
+                    let r = match component {
+                        DeviceComponent::Motor => {
+                            let _ = self.motor_reset_state_tx.send(MotorResetState {
+                                arm_reset_ok: false,
+                                table_reset_ok: false,
+                            });
+                            self.upper_cmd_tx.set_motor_power(is_on).await
+                        }
+                        DeviceComponent::Tube => self.upper_cmd_tx.set_tube_power(is_on).await,
+                        DeviceComponent::Detector => Ok(()),
+                        DeviceComponent::Laser => self.upper_cmd_tx.set_laser_power(is_on).await,
+                        DeviceComponent::Keypad => Ok(()),
+                    };
+
+                    match r {
+                        Ok(_) => {
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("set power failed: {}", e);
+                            resp_tx.send(e.into()).unwrap();
+                        }
+                    }
+                }
                 GrpcRequest::KeypadLock { lock, resp_tx } => {
                     log::info!("get keypad-lock-unlock request");
                     let r = self.upper_cmd_tx.set_keypad_lock_unlock(lock).await;
@@ -585,6 +638,17 @@ impl ScanScheduler {
                     }
                     resp_tx.send(().into()).unwrap();
                 }
+                GrpcRequest::DetectorSetHighVoltage { voltage, resp_tx } => {
+                    match self.upper_cmd_tx.set_detector_high_voltage(voltage).await {
+                        Ok(_) => {
+                            resp_tx.send(().into()).unwrap();
+                        }
+                        Err(e) => {
+                            log::error!("set detector high voltage failed: {}", e);
+                            resp_tx.send(e.into()).unwrap();
+                        }
+                    }
+                }
                 GrpcRequest::DetectorReset { resp_tx } => {
                     match self.upper_cmd_tx.reset_detector().await {
                         Ok(_) => {
@@ -874,10 +938,10 @@ impl ScanScheduler {
                     // detector::SetBinValue { value: 350, id: 1 },
                     // detector::SetBinValue { value: 420, id: 2 },
                     // detector::SetBinValue { value: 580, id: 3 },
-                    detector::SetBinValue { value: 160, id: 0 },
-                    detector::SetBinValue { value: 250, id: 1 },
-                    detector::SetBinValue { value: 270, id: 2 },
-                    detector::SetBinValue { value: 600, id: 3 },
+                    detector::SetBinValue { value: 180, id: 0 },
+                    detector::SetBinValue { value: 340, id: 1 },
+                    detector::SetBinValue { value: 420, id: 2 },
+                    detector::SetBinValue { value: 580, id: 3 },
                     detector::SetBinValue { value: 0, id: 4 },
                 ];
                 let r = upper_cmd_tx
@@ -1274,6 +1338,12 @@ impl ScanState {
     pub fn is_scanning(&self) -> bool {
         !matches!(self, ScanState::Idle)
     }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct MotorResetState {
+    pub arm_reset_ok: bool,
+    pub table_reset_ok: bool,
 }
 
 #[async_trait]
