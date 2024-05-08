@@ -179,12 +179,12 @@ impl ScanScheduler {
                     let r = self.upper_cmd_tx.get_power_state().await;
                     match r {
                         Ok(s) => {
-                            resp_tx.send(DevicePowerState {
+                            let _ = resp_tx.send(DevicePowerState {
                                 is_laser_on: s.laser_on,
                                 is_x_motor_on: s.x_motor_on,
                                 is_y_motor_on: s.y_motor_on,
                                 is_tube_on: s.tube_on,
-                            }).unwrap();
+                            });
                         }
                         Err(e) => {
                             log::error!("get power state failed: {}", e);
@@ -209,11 +209,11 @@ impl ScanScheduler {
 
                     match r {
                         Ok(_) => {
-                            resp_tx.send(().into()).unwrap();
+                            let _ = resp_tx.send(().into());
                         }
                         Err(e) => {
                             log::error!("set power failed: {}", e);
-                            resp_tx.send(e.into()).unwrap();
+                            let _ = resp_tx.send(e.into());
                         }
                     }
                 }
@@ -222,11 +222,11 @@ impl ScanScheduler {
                     let r = self.upper_cmd_tx.set_keypad_lock_unlock(lock).await;
                     match r {
                         Ok(_) => {
-                            resp_tx.send(().into()).unwrap();
+                            let _ = resp_tx.send(().into());
                         }
                         Err(e) => {
                             log::error!("set keypad lock-unlock failed");
-                            resp_tx.send(e.into()).unwrap();
+                            let _ = resp_tx.send(e.into());
                         }
                     }
                 }
@@ -235,11 +235,11 @@ impl ScanScheduler {
                     let r = self.upper_cmd_tx.set_laser_power(on).await;
                     match r {
                         Ok(_) => {
-                            resp_tx.send(().into()).unwrap();
+                            let _ = resp_tx.send(().into());
                         }
                         Err(e) => {
                             log::error!("set laser-power failed");
-                            resp_tx.send(e.into()).unwrap();
+                            let _ = resp_tx.send(e.into());
                         }
                     }
                 }
@@ -255,14 +255,14 @@ impl ScanScheduler {
                             match wait_resp {
                                 Ok(_) => {
                                     log::info!("reset and wait Y motor success");
-                                    resp_tx.send(().into()).unwrap();
+                                    let _ = resp_tx.send(().into());
                                 }
                                 Err(e) => {
                                     log::error!(
                                         "reset and wait Y motor failed with error: {}",
                                         e.msg
                                     );
-                                    resp_tx.send(e.into()).unwrap();
+                                    let _ = resp_tx.send(e.into());
                                 }
                             };
                         });
@@ -275,11 +275,11 @@ impl ScanScheduler {
                     match r1 {
                         Ok(_) => {
                             log::info!("reset Y motor success");
-                            resp_tx.send(().into()).unwrap();
+                            let _ = resp_tx.send(().into());
                         }
                         Err(e) => {
                             log::error!("reset Y motor failed with error: {}", e.msg);
-                            resp_tx.send(e.into()).unwrap();
+                            let _ = resp_tx.send(e.into());
                         }
                     }
                 }
@@ -300,11 +300,11 @@ impl ScanScheduler {
                             match wait_resp {
                                 Ok(_) => {
                                     log::info!("move and wait Y success");
-                                    resp_tx.send(().into()).unwrap();
+                                    let _ = resp_tx.send(().into());
                                 }
                                 Err(e) => {
                                     log::error!("move and wait Y failed with error: {}", e.msg);
-                                    resp_tx.send(e.into()).unwrap();
+                                    let _ = resp_tx.send(e.into());
                                 }
                             };
                         });
@@ -327,11 +327,11 @@ impl ScanScheduler {
                     match r0 {
                         Ok(_) => {
                             log::info!("set Y motor position and speed success");
-                            resp_tx.send(().into()).unwrap();
+                            let _ = resp_tx.send(().into());
                         }
                         Err(e) => {
                             log::error!("set Y motor position failed with error: {}", e.msg);
-                            resp_tx.send(e.into()).unwrap();
+                            let _ = resp_tx.send(e.into());
                         }
                     }
                 }
@@ -344,11 +344,11 @@ impl ScanScheduler {
                     match r {
                         Ok(_) => {
                             log::info!("stop Y motor command send success");
-                            resp_tx.send(().into()).unwrap();
+                            let _ = resp_tx.send(().into());
                         }
                         Err(e) => {
                             log::error!("stop Y motor command send failed with error: {}", e.msg);
-                            resp_tx.send(().into()).unwrap();
+                            let _ = resp_tx.send(().into());
                         }
                     }
                 }
@@ -364,14 +364,14 @@ impl ScanScheduler {
                             match wait_resp {
                                 Ok(_) => {
                                     log::info!("reset and wait X motor success");
-                                    resp_tx.send(().into()).unwrap();
+                                    let _ = resp_tx.send(().into());
                                 }
                                 Err(e) => {
                                     log::error!(
                                         "reset and wait X motor failed with error: {}",
                                         e.msg
                                     );
-                                    resp_tx.send(e.into()).unwrap();
+                                    let _ = resp_tx.send(e.into());
                                 }
                             };
                         });
@@ -384,11 +384,11 @@ impl ScanScheduler {
                     match r1 {
                         Ok(_) => {
                             log::info!("reset X motor success");
-                            resp_tx.send(().into()).unwrap();
+                            let _ = resp_tx.send(().into());
                         }
                         Err(e) => {
                             log::error!("reset X motor failed with error: {}", e.msg);
-                            resp_tx.send(e.into()).unwrap();
+                            let _ = resp_tx.send(e.into());
                         }
                     }
                 }
@@ -409,11 +409,11 @@ impl ScanScheduler {
                             match wait_resp {
                                 Ok(_) => {
                                     log::info!("move and wait X success");
-                                    resp_tx.send(().into()).unwrap();
+                                    let _ = resp_tx.send(().into());
                                 }
                                 Err(e) => {
                                     log::error!("move and wait X failed with error: {}", e.msg);
-                                    resp_tx.send(e.into()).unwrap();
+                                    let _ = resp_tx.send(e.into());
                                 }
                             };
                         });
@@ -427,11 +427,11 @@ impl ScanScheduler {
                     match r1 {
                         Ok(_) => {
                             log::info!("set X motor position success");
-                            resp_tx.send(().into()).unwrap();
+                            let _ = resp_tx.send(().into());
                         }
                         Err(e) => {
                             log::error!("set X motor position failed with error: {}", e.msg);
-                            resp_tx.send(e.into()).unwrap();
+                            let _ = resp_tx.send(e.into());
                         }
                     }
                 }
@@ -444,11 +444,11 @@ impl ScanScheduler {
                     match r {
                         Ok(_) => {
                             log::info!("stop X motor command send success");
-                            resp_tx.send(().into()).unwrap();
+                            let _ = resp_tx.send(().into());
                         }
                         Err(e) => {
                             log::error!("stop X motor command send failed: {}", e.msg);
-                            resp_tx.send(e.into()).unwrap();
+                            let _ = resp_tx.send(e.into());
                         }
                     }
                 }
@@ -465,17 +465,17 @@ impl ScanScheduler {
                     {
                         Ok(_) => match self.upper_cmd_tx.set_x_ray_on_off(true).await {
                             Ok(_) => {
-                                resp_tx.send(().into()).unwrap();
+                                let _ = resp_tx.send(().into());
                             }
                             Err(e) => {
                                 log::error!("set x-ray ON failed: {}", e);
-                                resp_tx.send(e.into()).unwrap();
+                                let _ = resp_tx.send(e.into());
                                 continue;
                             }
                         },
                         Err(e) => {
                             log::error!("set tube current-voltage failed: {}", e);
-                            resp_tx.send(e.into()).unwrap();
+                            let _ = resp_tx.send(e.into());
                             continue;
                         }
                     }
@@ -489,7 +489,7 @@ impl ScanScheduler {
                     match r {
                         Ok(_) => {
                             log::info!("stop x-ray send success");
-                            resp_tx.send(().into()).unwrap();
+                            let _ = resp_tx.send(().into());
                         }
                         Err(e) => {
                             log::error!("{}", format!("stop x-ray failed: {}", e.msg));
@@ -502,15 +502,14 @@ impl ScanScheduler {
                 GrpcRequest::DetectorGetState { resp_tx } => {
                     match self.upper_cmd_tx.get_detector_state().await {
                         Ok(r) => {
-                            resp_tx
+                            let _ = resp_tx
                                 .send(bmd_control::DetectorState {
                                     state: r.state.to_string(),
                                     pfb_temp: r.pfb_temp,
                                     pcm0_temp: r.pcm0_temp,
                                     pcm1_temp: r.pcm1_temp,
                                     high_voltage: r.high_vol,
-                                })
-                                .unwrap();
+                                });
                         }
                         Err(e) => {
                             log::error!("get detector state with error: {}", e);
@@ -529,23 +528,22 @@ impl ScanScheduler {
                         .await;
                     match r {
                         Ok(_) => {
-                            resp_tx.send(().into()).unwrap();
+                            let _ = resp_tx.send(().into());
                         }
                         Err(e) => {
                             log::error!("prepare detector failed: {}", e);
-                            resp_tx.send(e.into()).unwrap();
+                            let _ = resp_tx.send(e.into());
                         }
                     }
                 }
                 GrpcRequest::DetectorGetParam { resp_tx } => {
                     match self.upper_cmd_tx.get_detector_param().await {
                         Ok(r) => {
-                            resp_tx
+                            let _ = resp_tx
                                 .send(bmd_control::DetectorParam {
                                     sum_time: r.sum_time_us,
                                     dead_time: r.dead_time_us,
-                                })
-                                .unwrap();
+                                });
                         }
                         Err(e) => {
                             log::error!("get detector param failed: {}", e);
@@ -555,22 +553,22 @@ impl ScanScheduler {
                 GrpcRequest::DetectorStart { count, resp_tx } => {
                     match self.upper_cmd_tx.set_detector_start(count as u32).await {
                         Ok(_) => {
-                            resp_tx.send(().into()).unwrap();
+                            let _ = resp_tx.send(().into());
                         }
                         Err(e) => {
                             log::error!("set detector start failed: {}", e);
-                            resp_tx.send(e.into()).unwrap();
+                            let _ = resp_tx.send(e.into());
                         }
                     }
                 }
                 GrpcRequest::DetectorStop { resp_tx } => {
                     match self.upper_cmd_tx.stop_acquisition().await {
                         Ok(_) => {
-                            resp_tx.send(().into()).unwrap();
+                            let _ = resp_tx.send(().into());
                         }
                         Err(e) => {
                             log::error!("set detector stop failed: {}", e);
-                            resp_tx.send(e.into()).unwrap();
+                            let _ = resp_tx.send(e.into());
                         }
                     }
                 }
@@ -587,11 +585,11 @@ impl ScanScheduler {
                         .await
                     {
                         Ok(_) => {
-                            resp_tx.send(().into()).unwrap();
+                            let _ = resp_tx.send(().into());
                         }
                         Err(e) => {
                             log::error!("set detector bin enable failed: {}", e);
-                            resp_tx.send(e.into()).unwrap();
+                            let _ = resp_tx.send(e.into());
                         }
                     }
                 }
@@ -601,7 +599,7 @@ impl ScanScheduler {
                         .set_detector_bin_value(0, value.bin0)
                         .await;
                     if let Err(e) = r0 {
-                        resp_tx.send(e.into()).unwrap();
+                        let _ = resp_tx.send(e.into());
                         continue;
                     }
                     let r1 = self
@@ -609,7 +607,7 @@ impl ScanScheduler {
                         .set_detector_bin_value(1, value.bin0)
                         .await;
                     if let Err(e) = r1 {
-                        resp_tx.send(e.into()).unwrap();
+                        let _ = resp_tx.send(e.into());
                         continue;
                     }
                     let r2 = self
@@ -617,7 +615,7 @@ impl ScanScheduler {
                         .set_detector_bin_value(2, value.bin0)
                         .await;
                     if let Err(e) = r2 {
-                        resp_tx.send(e.into()).unwrap();
+                        let _ = resp_tx.send(e.into());
                         continue;
                     }
                     let r3 = self
@@ -625,7 +623,7 @@ impl ScanScheduler {
                         .set_detector_bin_value(3, value.bin0)
                         .await;
                     if let Err(e) = r3 {
-                        resp_tx.send(e.into()).unwrap();
+                        let _ = resp_tx.send(e.into());
                         continue;
                     }
                     let r4 = self
@@ -633,30 +631,30 @@ impl ScanScheduler {
                         .set_detector_bin_value(4, value.bin0)
                         .await;
                     if let Err(e) = r4 {
-                        resp_tx.send(e.into()).unwrap();
+                        let _ = resp_tx.send(e.into());
                         continue;
                     }
-                    resp_tx.send(().into()).unwrap();
+                    let _ = resp_tx.send(().into());
                 }
                 GrpcRequest::DetectorSetHighVoltage { voltage, resp_tx } => {
                     match self.upper_cmd_tx.set_detector_high_voltage(voltage).await {
                         Ok(_) => {
-                            resp_tx.send(().into()).unwrap();
+                            let _ = resp_tx.send(().into());
                         }
                         Err(e) => {
                             log::error!("set detector high voltage failed: {}", e);
-                            resp_tx.send(e.into()).unwrap();
+                            let _ = resp_tx.send(e.into());
                         }
                     }
                 }
                 GrpcRequest::DetectorReset { resp_tx } => {
                     match self.upper_cmd_tx.reset_detector().await {
                         Ok(_) => {
-                            resp_tx.send(().into()).unwrap();
+                            let _ = resp_tx.send(().into());
                         }
                         Err(e) => {
                             log::error!("reset detector failed: {}", e);
-                            resp_tx.send(e.into()).unwrap();
+                            let _ = resp_tx.send(e.into());
                         }
                     }
                 }
@@ -771,10 +769,10 @@ impl ScanScheduler {
                                 let _ = upper_cmd_tx2.stop_acquisition().await;
 
                                 // scan state to idle
-                                state_tx2.send(ScanState::Idle).unwrap();
+                                let  _ = state_tx2.send(ScanState::Idle);
 
                                 // send scan result
-                                scan_result_tx2.send(ScanResult{scan_id: scan_id_clone, code: -1}).unwrap();
+                                let  _ = scan_result_tx2.send(ScanResult{scan_id: scan_id_clone, code: -1});
                             }
                         }
                     });
@@ -782,17 +780,17 @@ impl ScanScheduler {
                 GrpcRequest::PauseScan { resp_tx } => {
                     log::info!("get pause scan request");
                     self.pause_scan_tx.send(()).unwrap();
-                    resp_tx.send(().into()).unwrap();
+                    let _ = resp_tx.send(().into());
                 }
                 GrpcRequest::ResumeScan { resp_tx } => {
                     log::info!("get resume scan request");
                     self.resume_scan_tx.send(()).unwrap();
-                    resp_tx.send(().into()).unwrap();
+                    let _ = resp_tx.send(().into());
                 }
                 GrpcRequest::StopScan { resp_tx } => {
                     log::info!("get stop scan request");
                     self.stop_scan_tx.send(()).unwrap();
-                    resp_tx.send(().into()).unwrap();
+                    let _ = resp_tx.send(().into());
                 }
                 _ => {}
             }
