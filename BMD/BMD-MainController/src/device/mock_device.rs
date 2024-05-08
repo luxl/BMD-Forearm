@@ -53,9 +53,9 @@ pub struct MockDevice {
     is_scanning: bool,
     is_emergency_stop: bool,
     scan_result_tx: tokio::sync::broadcast::Sender<ScanResult>, // sender: Sender<CmdMsg>,
-                                                                // recv: Receiver<CmdMsg>,
-                                                                // image_data_rx: Receiver<Bytes>,
-                                                                // row_scan_result_rx: Receiver<i32>,
+    // recv: Receiver<CmdMsg>,
+    // image_data_rx: Receiver<Bytes>,
+    // row_scan_result_rx: Receiver<i32>,
 }
 
 impl MockDevice {
@@ -452,11 +452,13 @@ impl MockDevice {
                 state: "connected".to_string(),
                 table_position: arm.current_position(),
                 table_speed: arm.current_speed(),
+                is_reset_ok: true,
             }),
             table: Some(device_status::Motor {
                 state: "connected".to_string(),
                 table_position: table.current_position(),
                 table_speed: table.current_speed(),
+                is_reset_ok: true,
             }),
             tube: Some(device_status::Tube {
                 state: "ok".to_string(),

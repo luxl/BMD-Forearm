@@ -1,7 +1,4 @@
-use crate::controller::bmd_control::{
-    CmdResp, DetectorBinEnable, DetectorBinValue, DetectorParam, DetectorState, DeviceStatus,
-    StartScanReq,
-};
+use crate::controller::bmd_control::{CmdResp, DetectorBinEnable, DetectorBinValue, DetectorParam, DetectorState, DevicePowerState, DeviceStatus, StartScanReq};
 use crate::hw_comm::bmd_frames::RpConnError;
 use async_trait::async_trait;
 use bytes::Bytes;
@@ -16,6 +13,15 @@ pub type RespSender = oneshot::Sender<CmdResp>;
 pub enum HwIdType {
     Fpga,
     Linux,
+}
+
+#[derive(Debug)]
+pub enum DeviceComponent {
+    Motor,
+    Tube,
+    Detector,
+    Laser,
+    Keypad,
 }
 
 #[derive(Debug)]
@@ -103,6 +109,10 @@ pub enum GrpcRequest {
         value: DetectorBinValue,
         resp_tx: RespSender,
     },
+    DetectorSetHighVoltage {
+        voltage: f64,
+        resp_tx: RespSender,
+    },
     DetectorReset {
         resp_tx: RespSender,
     },
@@ -124,5 +134,13 @@ pub enum GrpcRequest {
     HwId {
         id_type: HwIdType,
         resp_tx: oneshot::Sender<Result<Bytes, RpConnError>>,
+    },
+    PowerState {
+        resp_tx: oneshot::Sender<DevicePowerState>,
+    },
+    PowerControl {
+        component: DeviceComponent,
+        is_on: bool,
+        resp_tx: RespSender,
     },
 }
