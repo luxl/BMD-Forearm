@@ -1,23 +1,28 @@
+import { deviceApiClient } from "@api/devide-api"
 import { patientApiClient } from "@api/patient-api"
 import { protocolApiClient } from "@api/protocol-api"
 import { studyApiClient } from "@api/study-api"
 import AtypicalFemurFractureIcon from "@assets/icons/body-parts/AtypicalFemurFracture.svg"
+import BiFemurIcon from "@assets/icons/body-parts/BiFemur.svg"
 import ForearmIcon from "@assets/icons/body-parts/Forearm.svg"
 import FullBodyIcon from "@assets/icons/body-parts/FullBody.svg"
 import HandIcon from "@assets/icons/body-parts/Hand.svg"
-import RightHandIcon from "@assets/icons/body-parts/RightHand.svg"
 import LateralSpineIcon from "@assets/icons/body-parts/LateralSpine.svg"
 import LeftFemurIcon from "@assets/icons/body-parts/LeftFemur.svg"
 import OrthopedicHipIcon from "@assets/icons/body-parts/OrthopedicHip.svg"
-import RightOrthopedicHipIcon from "@assets/icons/body-parts/RightOrthopedicHip.svg"
 import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
-import RightOrthopedicKneeIcon from "@assets/icons/body-parts/RightOrthopedicKnee.svg"
 import OrthostaticSpineIcon from "@assets/icons/body-parts/OrthostaticSpine.svg"
 import RightFemurIcon from "@assets/icons/body-parts/RightFemur.svg"
-import BiFemurIcon from "@assets/icons/body-parts/BiFemur.svg"
+import RightHandIcon from "@assets/icons/body-parts/RightHand.svg"
+import RightOrthopedicHipIcon from "@assets/icons/body-parts/RightOrthopedicHip.svg"
+import RightOrthopedicKneeIcon from "@assets/icons/body-parts/RightOrthopedicKnee.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import { AllProtocolTemplateAtom } from "@atoms/study/protocol-scan-atom"
-import { OperatorAtom, OperatorListAtom } from "@atoms/user-atom"
+import {
+  IsMachineResetAtom,
+  OperatorAtom,
+  OperatorListAtom,
+} from "@atoms/user-atom"
 import { ProtocolSelect } from "@features/inspect/create-inspect/protocol-select"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue.tsx"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
@@ -28,15 +33,15 @@ import {
 } from "@schema/patient/patient-item-schema"
 import { protocolTemplate } from "@schema/protocol/protocol-schema"
 import style from "@styles/pages/inspect/create-inspect.module.scss"
-import { Button, Empty, Select, Spin, message } from "antd"
+import { Button, Empty, Modal, Select, Spin, message } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
+import { useDebounceCallback } from "usehooks-ts"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
-import { useDebounceCallback } from "usehooks-ts"
 
 export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
   const [location, setLocation] = useLocation()
@@ -49,6 +54,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
   const operatorList = useAtomValue(OperatorListAtom)
   const [allProtocol, setAllProtocol] = useAtom(AllProtocolTemplateAtom)
   const operator = useAtomValue(OperatorAtom)
+  const isMachineReset = useAtomValue(IsMachineResetAtom)
 
   useEffect(() => {
     operator?.id && setOperatorId(operator.id)
@@ -176,6 +182,38 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
     )
   }, [protocolList])
 
+  const onCheckReset = () => {
+    match(isMachineReset)
+      .with(false, () => {
+        Modal.confirm({
+          title: "即将进行设备复位",
+          width: 560,
+          centered: true,
+          className: "logoutModalBox resetModalBox",
+          content: "注意：执行复位操作前请保证设备周围无人员或障碍物",
+          okText: "复位",
+          onOk: () => {
+            return new Promise((resolve, reject) => {
+              setTimeout(() => {
+                deviceApiClient
+                  .resetTableAndArm(undefined)
+                  .then(() => {
+                    resolve("复位成功")
+                  })
+                  .catch(reject)
+              }, 2000)
+            })
+              .then(() => {
+                message.success("复位成功，开始检查！")
+                onStart()
+              })
+              .catch(() => message.error("复位失败，请重试"))
+          },
+          onCancel: () => {},
+        })
+      })
+      .otherwise(onStart)
+  }
   const onStart = () => {
     if (!operatorId) return message.info("请选择医师")
     const addStudy = async () => {
@@ -212,7 +250,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
         message.error("绑定检查失败")
       })
   }
-  const onStartDebounced = useDebounceCallback(onStart, 300)
+  const onStartDebounced = useDebounceCallback(onCheckReset, 300)
 
   return (
     <Spin

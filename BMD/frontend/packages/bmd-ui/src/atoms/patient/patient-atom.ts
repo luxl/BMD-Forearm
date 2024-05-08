@@ -107,7 +107,7 @@ export const PatientAsyncAtom = atom(
           message.error("刷新失败")
           return { totalPage: 1, value: [] }
         }
-        message.error(e.message)
+        message.error("查询失败")
       }
       return { totalPage: 1, value: [] }
     }
