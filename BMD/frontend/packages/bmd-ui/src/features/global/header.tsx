@@ -1,3 +1,4 @@
+import { PoweroffOutlined } from "@ant-design/icons"
 import { maintenanceApiClient } from "@api/maintenance-api"
 import { operatorApiClient } from "@api/operator-api"
 import { userApiClient } from "@api/user-api"
@@ -18,6 +19,7 @@ import { HelpInstructions } from "@features/system/help-instructions"
 import { A, F, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/global/header.module.scss"
 import {
+  Button,
   Dropdown,
   MenuProps,
   Modal,
@@ -42,6 +44,7 @@ export const Header: FC<{}> = () => {
   const QaStatus = useAtomValue(QaStatusAtom)
   const [open, setOpen] = useState(false)
   const changeUser = useAtomValue(ChangeUserAtom)
+  const [resetLoading, setResetLoading] = useState(false)
 
   useEffect(() => {
     const getOperatorList = async () => {
@@ -190,6 +193,33 @@ export const Header: FC<{}> = () => {
         ) : (
           ""
         )}
+        <div
+          className={style.help}
+          onClick={() => {
+            Modal.confirm({
+              width: 560,
+              centered: true,
+              className: "logoutModalBox resetModalBox",
+              title: "即将进行设备复位",
+              content: " 注意：执行复位操作前请保证设备周围无人员或障碍物",
+              okText: "复位",
+              onOk: () => {
+                return new Promise((resolve, reject) => {
+                  const value = Math.random()
+                  console.log(value)
+                  setTimeout(() => {
+                    value > 0.5 ? resolve("a") : reject("b")
+                  }, 5000)
+                })
+                  .then(console.log)
+                  .catch(() => console.log("Oops errors!"))
+              },
+              onCancel: () => {},
+            })
+          }}
+        >
+          复位测试
+        </div>
         <div
           className={style.help}
           onClick={() => {
