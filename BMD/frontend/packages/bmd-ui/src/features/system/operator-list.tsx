@@ -29,6 +29,7 @@ import { useAtom, useSetAtom } from "jotai"
 import { DateTime } from "luxon"
 import { FC, RefObject, useEffect, useRef, useState } from "react"
 import { match } from "ts-pattern"
+import { useDebounceCallback } from "usehooks-ts"
 import * as uuid from "uuid"
 import { z } from "zod"
 
@@ -230,6 +231,7 @@ export const OperatorList: FC<{}> = () => {
         })
     }
   }
+  const onFinishDebounced = useDebounceCallback(onFinish, 300)
 
   const onReset = () => {
     formRef.current?.resetFields()
@@ -426,7 +428,7 @@ export const OperatorList: FC<{}> = () => {
         type={type}
         open={open}
         formRef={formRef}
-        onFinish={onFinish}
+        onFinish={onFinishDebounced}
         onReset={onReset}
       />
     </div>

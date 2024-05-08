@@ -36,6 +36,7 @@ import { distinctUntilChanged } from "rxjs"
 import { P, match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
+import { useDebounceCallback } from "usehooks-ts"
 
 const PreScanGroup: FC = () => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
@@ -73,6 +74,67 @@ const PreScanGroup: FC = () => {
     return currentScanId === selectedScanId
   }, [currentScanId, selectedScanId])
 
+  const onStart = async () => {
+    if (!isMachineConnect) return message.info("设备未连接，无法扫描")
+    setImages((prev) => {
+      return pipe(prev, D.deleteKey(currentScanId))
+    })
+    const scan = pipe(
+      getProtocolDetailFromResult(protocolDetails),
+      O.flatMap((p) =>
+        pipe(
+          p.scans,
+          A.find((s) => s.scan.id === currentScanId),
+          O.map((s) => s.scan),
+        ),
+      ),
+    )
+    if (scan && scan.scanMode) {
+      const updateScan = AR.make(
+        scanApiClient.setScan({
+          id: scan.id,
+          name: scan.name,
+          description: scan.description,
+          scanType: scan.scanType,
+          //todo: UI unit is cm, while backend is mm, need to do transformation
+          scanLengthMm: scan.scanLengthMm,
+          scanWidthMm: scan.scanWidthMm,
+          finalScanModeId: scan.scanMode.id,
+        }),
+      )
+
+      const s = pipe(
+        updateScan,
+        AR.flatMap(() =>
+          AR.make(
+            scanFlowApiClient.scanFlowStart(undefined, {
+              params: { scanId: currentScanId },
+            }),
+          ),
+        ),
+      )
+
+      const x = await s
+      pipe(
+        x,
+        R.match(
+          (_) => {},
+          (err) => {
+            message.error({
+              key: "scan_error",
+              content: "开始扫描失败: " + (err as AxiosError).response?.data,
+              duration: 3,
+            })
+          },
+        ),
+      )
+    } else {
+      message.error("扫描模式为空")
+    }
+  }
+
+  const onStartDebounced = useDebounceCallback(onStart, 300)
+
   return (
     <>
       <Button
@@ -81,65 +143,7 @@ const PreScanGroup: FC = () => {
         type="primary"
         size="large"
         icon={<PlayCircleOutlined />}
-        onClick={async () => {
-          if (!isMachineConnect) return message.info("设备未连接，无法扫描")
-          setImages((prev) => {
-            return pipe(prev, D.deleteKey(currentScanId))
-          })
-          const scan = pipe(
-            getProtocolDetailFromResult(protocolDetails),
-            O.flatMap((p) =>
-              pipe(
-                p.scans,
-                A.find((s) => s.scan.id === currentScanId),
-                O.map((s) => s.scan),
-              ),
-            ),
-          )
-          if (scan && scan.scanMode) {
-            const updateScan = AR.make(
-              scanApiClient.setScan({
-                id: scan.id,
-                name: scan.name,
-                description: scan.description,
-                scanType: scan.scanType,
-                //todo: UI unit is cm, while backend is mm, need to do transformation
-                scanLengthMm: scan.scanLengthMm,
-                scanWidthMm: scan.scanWidthMm,
-                finalScanModeId: scan.scanMode.id,
-              }),
-            )
-
-            const s = pipe(
-              updateScan,
-              AR.flatMap(() =>
-                AR.make(
-                  scanFlowApiClient.scanFlowStart(undefined, {
-                    params: { scanId: currentScanId },
-                  }),
-                ),
-              ),
-            )
-
-            const x = await s
-            pipe(
-              x,
-              R.match(
-                (_) => {},
-                (err) => {
-                  message.error({
-                    key: "scan_error",
-                    content:
-                      "开始扫描失败: " + (err as AxiosError).response?.data,
-                    duration: 3,
-                  })
-                },
-              ),
-            )
-          } else {
-            message.error("扫描模式为空")
-          }
-        }}
+        onClick={onStartDebounced}
       >
         开始扫描
       </Button>
@@ -155,6 +159,16 @@ const ScanningGroup: FC = () => {
     return currentScanId === selectedScanId
   }, [currentScanId, selectedScanId])
 
+  const onSuspend = async () => {
+    await scanFlowApiClient
+      .scanFlowPause(undefined, { params: { scanId: currentScanId } })
+      .catch((err) => {
+        message.error("暂停扫描错误")
+      })
+  }
+
+  const onSuspendDebounced = useDebounceCallback(onSuspend, 300)
+
   return (
     <>
       <Button
@@ -163,14 +177,7 @@ const ScanningGroup: FC = () => {
         size="large"
         disabled={!isCurrentScanId}
         icon={<PauseCircleOutlined />}
-        onClick={async () => {
-          // setScanStatus("paused")
-          await scanFlowApiClient
-            .scanFlowPause(undefined, { params: { scanId: currentScanId } })
-            .catch((err) => {
-              message.error("暂停扫描错误")
-            })
-        }}
+        onClick={onSuspendDebounced}
       >
         暂停扫描
       </Button>
@@ -190,6 +197,34 @@ const ScanPausedGroup: FC = () => {
     return currentScanId === selectedScanId
   }, [currentScanId, selectedScanId])
 
+  const onContinue = async () => {
+    await scanFlowApiClient
+      .scanFlowResume(undefined, { params: { scanId: currentScanId } })
+      .catch((err) => {
+        message.error("继续扫描错误")
+      })
+  }
+
+  const onRepositioning = async () => {
+    await scanFlowApiClient
+      .scanFlowStop(undefined, { params: { scanId: currentScanId } })
+      .then(() => setScanStatus("relocating"))
+      .catch((err) => {
+        message.error("重新定位错误")
+      })
+  }
+  const onFinished = async () => {
+    await scanFlowApiClient
+      .scanFlowStop(undefined, { params: { scanId: currentScanId } })
+      .catch((err) => {
+        message.error("完成扫描错误")
+      })
+  }
+
+  const onContinueDebounced = useDebounceCallback(onContinue, 300)
+  const onRepositioningDebounced = useDebounceCallback(onRepositioning, 300)
+  const onFinishedDebounced = useDebounceCallback(onFinished, 300)
+
   return (
     <>
       <Button
@@ -198,14 +233,7 @@ const ScanPausedGroup: FC = () => {
         size="large"
         icon={<PlayCircleOutlined />}
         disabled={disableWhilePausing || !isCurrentScanId}
-        onClick={async () => {
-          // setScanStatus("scanning")
-          await scanFlowApiClient
-            .scanFlowResume(undefined, { params: { scanId: currentScanId } })
-            .catch((err) => {
-              message.error("继续扫描错误")
-            })
-        }}
+        onClick={onContinueDebounced}
       >
         继续扫描
       </Button>
@@ -216,14 +244,7 @@ const ScanPausedGroup: FC = () => {
         size="large"
         icon={<ControlPositionIcon />}
         disabled={!isCurrentScanId}
-        onClick={async () => {
-          await scanFlowApiClient
-            .scanFlowStop(undefined, { params: { scanId: currentScanId } })
-            .then(() => setScanStatus("relocating"))
-            .catch((err) => {
-              message.error("重新定位错误")
-            })
-        }}
+        onClick={onRepositioningDebounced}
       >
         重新定位
       </Button>
@@ -234,14 +255,7 @@ const ScanPausedGroup: FC = () => {
         size="large"
         disabled={!isCurrentScanId}
         icon={<ScanFinishIcon />}
-        onClick={async () => {
-          // setScanStatus("succeed")
-          await scanFlowApiClient
-            .scanFlowStop(undefined, { params: { scanId: currentScanId } })
-            .catch((err) => {
-              message.error("完成扫描错误")
-            })
-        }}
+        onClick={onFinishedDebounced}
       >
         完成扫描
       </Button>
@@ -287,6 +301,17 @@ const ScanFinishedGroup: FC = () => {
     return currentScanId === selectedScanId
   }, [currentScanId, selectedScanId])
 
+  const onRepositioning = async () => {
+    await scanFlowApiClient
+      .scanFlowStop(undefined, { params: { scanId: currentScanId } })
+      .then(() => setScanStatus("relocating"))
+      .catch((err) => {
+        message.error("重新定位错误")
+      })
+  }
+
+  const onRepositioningDebounced = useDebounceCallback(onRepositioning, 300)
+
   return (
     <>
       <Button
@@ -295,19 +320,7 @@ const ScanFinishedGroup: FC = () => {
         type="default"
         size="large"
         icon={<ControlPositionIcon />}
-        onClick={async () => {
-          // clear current scan image
-          // setImages((prev) => {
-          //   return pipe(prev, D.deleteKey(currentScanId))
-          // })
-          // setScanStatus("locating")
-          await scanFlowApiClient
-            .scanFlowStop(undefined, { params: { scanId: currentScanId } })
-            .then(() => setScanStatus("relocating"))
-            .catch((err) => {
-              message.error("重新定位错误")
-            })
-        }}
+        onClick={onRepositioningDebounced}
       >
         重新定位
       </Button>

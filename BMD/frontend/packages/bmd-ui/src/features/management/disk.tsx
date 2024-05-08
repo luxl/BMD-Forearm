@@ -1,19 +1,20 @@
-import { FC, useEffect, useState } from "react"
-import style from "@styles/features/management/disk.module.scss"
-import csn from "classnames"
-import { Button, Progress } from "antd"
+import { diskApiClient } from "@api/disk-api"
 import DiskIcon from "@assets/icons/management/disk.svg"
-import { useAtom, useSetAtom } from "jotai/react"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import {
   PatientFilterAtom,
   RefreshImageManagementPageAtom,
   emptyFilter,
 } from "@atoms/patient/patient-filter-atoms"
-import { diskApiClient } from "@api/disk-api"
-import { DiskInfo } from "@schema/disk-schema"
 import { SelectedPatientPageAtom } from "@atoms/study/patient-study-page-atom"
-import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import { D } from "@mobily/ts-belt"
+import { DiskInfo } from "@schema/disk-schema"
+import style from "@styles/features/management/disk.module.scss"
+import { Button, Progress } from "antd"
+import csn from "classnames"
+import { useSetAtom } from "jotai/react"
+import { FC, useEffect, useState } from "react"
+import { useDebounceCallback } from "usehooks-ts"
 
 export const Disk: FC<{}> = () => {
   const refresh = useSetAtom(RefreshImageManagementPageAtom)
@@ -30,6 +31,13 @@ export const Disk: FC<{}> = () => {
       .then(setDisk)
       .catch((err) => console.log(err.message))
   }, [])
+
+  const refreshDebounced = useDebounceCallback(() => {
+    setFilter(emptyFilter())
+    refresh()
+    setCurrentPage(1)
+    setSelectedPatientIds(D.makeEmpty())
+  }, 300)
 
   return (
     <div className={csn(style.main, "flex column")}>
@@ -80,15 +88,7 @@ export const Disk: FC<{}> = () => {
         </div>
       </div>
       <div className={csn(style.btns, "flex a-center j-center")}>
-        <Button
-          className={style.btn}
-          onClick={() => {
-            setFilter(emptyFilter())
-            refresh()
-            setCurrentPage(1)
-            setSelectedPatientIds(D.makeEmpty())
-          }}
-        >
+        <Button className={style.btn} onClick={refreshDebounced}>
           数据刷新
         </Button>
         {/* <Button className={style.btn}>数据导出</Button> */}
