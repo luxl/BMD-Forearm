@@ -161,6 +161,9 @@
         margin-right: 1.6rem;
         width: 8rem;
         height: 4rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         &:hover:not(.primary) {
           border-color: $main;
           color: $main;

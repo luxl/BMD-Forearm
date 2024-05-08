@@ -196,33 +196,6 @@ export const Header: FC<{}> = () => {
         <div
           className={style.help}
           onClick={() => {
-            Modal.confirm({
-              width: 560,
-              centered: true,
-              className: "logoutModalBox resetModalBox",
-              title: "即将进行设备复位",
-              content: " 注意：执行复位操作前请保证设备周围无人员或障碍物",
-              okText: "复位",
-              onOk: () => {
-                return new Promise((resolve, reject) => {
-                  const value = Math.random()
-                  console.log(value)
-                  setTimeout(() => {
-                    value > 0.5 ? resolve("a") : reject("b")
-                  }, 5000)
-                })
-                  .then(console.log)
-                  .catch(() => console.log("Oops errors!"))
-              },
-              onCancel: () => {},
-            })
-          }}
-        >
-          复位测试
-        </div>
-        <div
-          className={style.help}
-          onClick={() => {
             setOpen(true)
             // setLocation("/system/instructions")
           }}

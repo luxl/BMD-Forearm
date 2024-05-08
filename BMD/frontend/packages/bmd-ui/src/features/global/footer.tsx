@@ -1,10 +1,11 @@
+import { deviceApiClient } from "@api/devide-api.ts"
 import BulbIcon from "@assets/icons/global/bulb.svg"
 import LogoffIcon from "@assets/icons/global/logoff.svg"
 import LogoutIcon from "@assets/icons/global/logout.svg"
-import PoweroffOutlinedIcon from "@assets/icons/global/poweroffOutlined.svg"
 import NetworkIcon from "@assets/icons/global/network.svg"
+import PoweroffOutlinedIcon from "@assets/icons/global/poweroffOutlined.svg"
 import SickbedIcon from "@assets/icons/global/sickbed.svg"
-import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
+import { IsMachineConnectAtom, IsMachineResetAtom } from "@atoms/user-atom.ts"
 import { O, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/global/footer.module.scss"
 import { Button, Modal, Popover } from "antd"
@@ -109,42 +110,30 @@ export const Footer: FC<{}> = () => {
   }
   const deviceShutdown = () => {
     handleClickOutside()
-    const modal = Modal.confirm({
-      title: "",
+    Modal.confirm({
+      title: "即将关闭骨密度仪控制系统",
       width: 560,
       centered: true,
-      icon: <div></div>,
-      className: "logoutModalBox",
-      content: (
-        <div className={"logoutModal"}>
-          <div className={"logoutTitle"}>即将关闭骨密度仪控制系统</div>
-          <div className={"logoutDesc"}>
-            注意：系统关闭后，探测器与球管将断电
-          </div>
-          <div className={csn(style.btns, "flex a-center j-center logoutBtns")}>
-            <Button
-              className={"btn"}
-              type="default"
-              onClick={() => {
-                modal.destroy()
-              }}
-            >
-              取消
-            </Button>
-            <Button
-              className={"btn primary"}
-              type="primary"
-              onClick={() => {
-                modal.destroy()
-                console.log("设备关机")
-              }}
-            >
-              关机
-            </Button>
-          </div>
-        </div>
-      ),
-      footer: null,
+      className: "logoutModalBox resetModalBox",
+      content: "注意：系统关闭后，探测器与球管将断电",
+      okText: "关机",
+      onOk: () => {
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            deviceApiClient
+              .postShutdown(undefined)
+              .then(() => {
+                // @ts-ignore
+                window.chrome.webview.postMessage("shutdown")
+                resolve("关机成功")
+              })
+              .catch(reject)
+          }, 2000)
+        })
+          .then(console.log)
+          .catch(() => console.log("关机失败!"))
+      },
+      onCancel: () => {},
     })
   }
 
@@ -199,6 +188,7 @@ export const Footer: FC<{}> = () => {
 export const StatusWatcher: FC = () => {
   const [status, setStatus] = useState<DeviceStatus>()
   const [isMachineConnect, setMachineConnect] = useAtom(IsMachineConnectAtom)
+  const [isMachineReset, setMachineReset] = useAtom(IsMachineResetAtom)
   const status$ = useDeviceStatusR()
   const isExposure = match(status?.Tube)
     .with({ IsTubeOn: true }, () => true)
@@ -208,6 +198,11 @@ export const StatusWatcher: FC = () => {
     const s = status$.subscribe({
       next(v) {
         setStatus(v)
+        if (v.Arm?.IsResetOk && v.Table?.IsResetOk) {
+          setMachineReset(true)
+        } else {
+          setMachineReset(false)
+        }
       },
     })
     const sec = interval(1000)
@@ -238,12 +233,19 @@ export const StatusWatcher: FC = () => {
     .with("disconnected", "fault", () => true)
     .otherwise(() => false)
 
-  const isMovement = pipe(
+  const isTableMovement = pipe(
     O.fromNullable(status),
     O.flatMap((s) => O.fromNullable(s.Table?.TableSpeed)),
     O.map((s) => (Math.abs(s) > 0.5 ? true : false)),
     O.getWithDefault(false),
   )
+  const isArmMovement = pipe(
+    O.fromNullable(status),
+    O.flatMap((s) => O.fromNullable(s.Arm?.TableSpeed)),
+    O.map((s) => (Math.abs(s) > 0.5 ? true : false)),
+    O.getWithDefault(false),
+  )
+  const isMovement = isTableMovement || isArmMovement
 
   return (
     <>

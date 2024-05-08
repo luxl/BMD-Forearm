@@ -18,7 +18,7 @@ import {
   SelectedScanIdAtom,
   getProtocolDetailFromResult,
 } from "@atoms/study/protocol-scan-atom"
-import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
+import { IsMachineConnectAtom, IsMachineResetAtom } from "@atoms/user-atom.ts"
 import { A, AR, D, O, R, pipe } from "@mobily/ts-belt"
 import {
   ServerScanStateSchema,
@@ -26,7 +26,7 @@ import {
   TableMovingState,
 } from "@schema/protocol/scan-schema.ts"
 import style from "@styles/features/inspect/check-control.module.scss"
-import { Button, message } from "antd"
+import { Button, message, Modal } from "antd"
 import { AxiosError } from "axios"
 import csn from "classnames"
 import { deepEqual } from "fast-equals"
@@ -37,6 +37,7 @@ import { P, match } from "ts-pattern"
 import * as uuid from "uuid"
 import { useServerEventsR } from "../../../signalr/server-events-hook.ts"
 import { useDebounceCallback } from "usehooks-ts"
+import { deviceApiClient } from "@api/devide-api.ts"
 
 const PreScanGroup: FC = () => {
   const [currentScanId, setCurrentScanId] = useAtom(CurrentScanIdAtom)
@@ -46,6 +47,7 @@ const PreScanGroup: FC = () => {
   const protocolDetails = useAtomValue(ProtocolDetailsAtom)
   const [images, setImages] = useAtom(ImageDataAtom)
   const isMachineConnect = useAtomValue(IsMachineConnectAtom)
+  const isMachineReset = useAtomValue(IsMachineResetAtom)
 
   const [tableState, setTableState] = useState<TableMovingState>()
   const serverTableMovingState$ = useServerEventsR(
@@ -73,6 +75,39 @@ const PreScanGroup: FC = () => {
   const isCurrentScanId = useMemo(() => {
     return currentScanId === selectedScanId
   }, [currentScanId, selectedScanId])
+
+  const onCheckReset = () => {
+    match(isMachineReset)
+      .with(false, () => {
+        Modal.confirm({
+          title: "即将进行设备复位",
+          width: 560,
+          centered: true,
+          className: "logoutModalBox resetModalBox",
+          content: "注意：执行复位操作前请保证设备周围无人员或障碍物",
+          okText: "复位",
+          onOk: () => {
+            return new Promise((resolve, reject) => {
+              setTimeout(() => {
+                deviceApiClient
+                  .resetTableAndArm(undefined)
+                  .then(() => {
+                    resolve("复位成功")
+                  })
+                  .catch(reject)
+              }, 2000)
+            })
+              .then(() => {
+                message.success("复位成功，开始扫描！")
+                onStart()
+              })
+              .catch(() => message.error("复位失败，请重试"))
+          },
+          onCancel: () => {},
+        })
+      })
+      .otherwise(onStart)
+  }
 
   const onStart = async () => {
     if (!isMachineConnect) return message.info("设备未连接，无法扫描")
@@ -122,7 +157,7 @@ const PreScanGroup: FC = () => {
           (err) => {
             message.error({
               key: "scan_error",
-              content: "开始扫描失败: " + (err as AxiosError).response?.data,
+              content: "开始扫描失败，请检查设备",
               duration: 3,
             })
           },
@@ -133,7 +168,7 @@ const PreScanGroup: FC = () => {
     }
   }
 
-  const onStartDebounced = useDebounceCallback(onStart, 300)
+  const onStartDebounced = useDebounceCallback(onCheckReset, 300)
 
   return (
     <>
