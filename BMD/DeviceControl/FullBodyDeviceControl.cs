@@ -185,6 +185,7 @@ public class FullBodyDeviceControl : BackgroundService
                 _keypadClient = new Keypad.KeypadClient(_channel);
                 _logClient = new Log.LogClient(_channel);
                 _hwIdClient = new DeviceId.DeviceIdClient(_channel);
+                _powerClient = new Power.PowerClient(_channel);
             });
 
         await policy.ExecuteAsync(async cancellationToken =>
