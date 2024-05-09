@@ -190,7 +190,8 @@ public class FullBodyDeviceControl : BackgroundService
         await policy.ExecuteAsync(async cancellationToken =>
         {
             // turn on device if reconnected
-            await TurnOnDeviceIfNeeded(token);
+            // await Task.Delay(TimeSpan.FromMilliseconds(200), cancellationToken);
+            // await TurnOnDeviceIfNeeded(token);
             var x = _statusClient
                 .ListenStatus(new Empty(), cancellationToken: cancellationToken).ResponseStream
                 .ReadAllAsync(cancellationToken);
@@ -199,7 +200,7 @@ public class FullBodyDeviceControl : BackgroundService
             {
                 _deviceStatusSub.OnNext(ss);
                 if (!isFirst) continue;
-                await _channelWriter.WriteAsync(FullBodyConnState.Connected);
+                await _channelWriter.WriteAsync(FullBodyConnState.Connected, cancellationToken);
                 _logger.LogInformation("connected to device");
                 isFirst = false;
                 // await _statusChannel.Writer.WriteAsync(ss, cancellationToken);
@@ -414,6 +415,7 @@ public class FullBodyDeviceControl : BackgroundService
     
     public async Task TurnOnDeviceIfNeeded(CancellationToken cancellationToken)
     {
+        Console.WriteLine("device power turned on");
         var state = await GetDevicePowerState(cancellationToken);
         if (!state.IsTubeOn)
         {
