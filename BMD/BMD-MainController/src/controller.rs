@@ -33,6 +33,8 @@ use std::sync::Arc;
 use tokio::join;
 use tokio::sync::{broadcast, mpsc, Mutex};
 use tonic::transport::Server;
+use crate::controller::bmd_control::power_server::PowerServer;
+use crate::controller::power_controller::PowerController;
 
 pub mod bmd_control {
     tonic::include_proto!("bmd_control");
@@ -181,6 +183,8 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
         let table_controller = ScanTableController::new(grpc_tx.clone());
         let detector_controller = DetectorController::new(grpc_tx.clone());
         let tube_controller = TubeController::new(grpc_tx.clone());
+        let power_controller = PowerController::new(grpc_tx.clone());
+
         let keypad_controller = KeypadController::new(grpc_tx);
         let status_controller =
             DeviceStatusController::new(status_grpc_tx, status_tx, event_brd_tx.clone());
@@ -228,6 +232,7 @@ pub async fn serve(addr: SocketAddr, is_mock: bool) -> Result<(), Box<dyn std::e
             .add_service(ScanTableServer::new(table_controller))
             .add_service(TubeServer::new(tube_controller))
             .add_service(DetectorServer::new(detector_controller))
+            .add_service(PowerServer::new(power_controller))
             .add_service(KeypadServer::new(keypad_controller))
             .add_service(LogServer::new(log_controller))
             .add_service(DeviceIdServer::new(hw_id_controller))

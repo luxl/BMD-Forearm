@@ -113,11 +113,19 @@ public class MachineryQualityAssurance(FullBodyDeviceControl fullBodyDeviceContr
 
     private async Task XMoveTest()
     {
-        await fullBodyDeviceControl.ResetScanArm();
+        var status = await fullBodyDeviceControl.GetDeviceStatus(null);
+        if (!status.Arm.IsResetOk)
+        {
+            await fullBodyDeviceControl.ResetScanArm();
+        }
     }
 
     private async Task YMoveTest()
     {
-        await fullBodyDeviceControl.ResetScanTable();
+        var status = await fullBodyDeviceControl.GetDeviceStatus(null);
+        if (!status.Table.IsResetOk)
+        {
+            await fullBodyDeviceControl.ResetScanTable();
+        }
     }
 }

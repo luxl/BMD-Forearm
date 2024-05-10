@@ -7,6 +7,7 @@ using Storage;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using BMD.QualityAssurance;
 using DataModel.Types.Scan;
 using LinqToDB;
 using Microsoft.Extensions.FileProviders;
@@ -74,12 +75,19 @@ public record OriginPoint
     public double Y { get; init; }
 }
 
+public record ScanCurrentAndSpeed
+{
+    public double Current { get; init; }
+    public double Speed { get; init; }
+}
+
 public record ReconConfig
 {
     public string ScanId { get; init; }
     public required string ScanType { get; init; }
     public string ReconId { get; init; }
     public RawDataConfig RawData { get; init; }
+    public required ScanCurrentAndSpeed Scan {get; init; }
     public GeometryConfig Geometry { get; init; }
     public required OriginPoint Origin { get; init; }
     public FovConfig FOV { get; init; }
@@ -191,7 +199,11 @@ public class ReconExecutor(
             Directory.CreateDirectory(workDir);
         }
 
-        await WriteDefaultTableDataIfNotExist();
+        // 根据扫描的电流和X方向速度，获取床位数据模式
+        var tableDataMode =
+            QualityAssurance.Utils.GetTableDataScanCurrentAndSpeedByScanParam(scanContext.ScanParam.TubeCurrent,
+                scanContext.ScanParam.RowScanPositions[0].XSpeed);
+        await WriteDefaultTableDataIfNotExist(tableDataMode);
 
         // generate config for recon
         var bmdImgId = Guid.NewGuid();
@@ -234,7 +246,7 @@ public class ReconExecutor(
             },
         };
         
-        var config = _generateReconConfig(reconId, scanContext, rawDataPath, resultConfig);
+        var config = _generateReconConfig(reconId, scanContext, tableDataMode, rawDataPath, resultConfig);
         var configPath = Path.Join(workDir, "recon-config.json");
 
         // call recon program, handling recon exception
@@ -364,9 +376,9 @@ public class ReconExecutor(
         };
     }
 
-    private async Task WriteDefaultTableDataIfNotExist()
+    private async Task WriteDefaultTableDataIfNotExist(TableDataScanCurrentAndSpeed tableDataMode)
     {
-        var f = new FileInfo(QualityAssurance.Utils.LatestQaTableDataPath());
+        var f = new FileInfo(QualityAssurance.Utils.LatestQaTableDataPath(tableDataMode));
         if (f is { Exists: true, Length: > 0 })
         {
             return;
@@ -375,17 +387,28 @@ public class ReconExecutor(
         await using var db = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
         try
         {
-            // use latest table data from db
-            var latest = await db.QualityAssurance.QaTableScanResults.OrderByDescending(v => v.EndDate).Select(v => v.DataBin)
-                .FirstOrDefaultAsync();
+            // 根据tableDataMode，从数据库中获取最新的table data
+            var latest = tableDataMode switch
+            {
+                TableDataScanCurrentAndSpeed.Current1_25Speed50 => await db.QualityAssurance.QaTableScanResults
+                    .OrderByDescending(v => v.EndDate).Select(v => v.DataBinCurrent125Speed50).SingleAsync(),
+                TableDataScanCurrentAndSpeed.Current1_25Speed150 => await db.QualityAssurance.QaTableScanResults
+                    .OrderByDescending(v => v.EndDate).Select(v => v.DataBinCurrent125Speed150).SingleAsync(),
+                TableDataScanCurrentAndSpeed.Current0_625Speed50 => await db.QualityAssurance.QaTableScanResults
+                    .OrderByDescending(v => v.EndDate).Select(v => v.DataBinCurrent0625Speed50).SingleAsync(),
+                TableDataScanCurrentAndSpeed.Current0_625Speed150 => await db.QualityAssurance.QaTableScanResults
+                    .OrderByDescending(v => v.EndDate).Select(v => v.DataBinCurrent0625Speed150).SingleAsync(),
+                _ => throw new ArgumentOutOfRangeException(nameof(tableDataMode), tableDataMode, null)
+            };
+            
             if (latest is null)
             {
                 logger.LogWarning("table data not found in DB, fallback to default table-data");
-                await WriteFallbackTableData();
+                await WriteFallbackTableData(tableDataMode);
                 return;
             }
             logger.LogInformation("using table data queried from DB");
-            var targetPath = QualityAssurance.Utils.LatestQaTableDataPath();
+            var targetPath = QualityAssurance.Utils.LatestQaTableDataPath(tableDataMode);
             await using var targetStream = File.Create(targetPath);
             await targetStream.WriteAsync(latest);
         }
@@ -396,16 +419,23 @@ public class ReconExecutor(
 
     }
 
-    private async Task WriteFallbackTableData()
+    private async Task WriteFallbackTableData(TableDataScanCurrentAndSpeed tableDataMode)
     {
         var embedFile = new EmbeddedFileProvider(Assembly.GetExecutingAssembly());
-        var targetPath = QualityAssurance.Utils.LatestQaTableDataPath();
+        var targetPath = QualityAssurance.Utils.LatestQaTableDataPath(tableDataMode);
         await using var targetStream = File.Create(targetPath);
-        await using var src = embedFile.GetFileInfo("Resources/default-table-data.s").CreateReadStream();
+        await using var src = tableDataMode switch
+        {
+            TableDataScanCurrentAndSpeed.Current1_25Speed50 => embedFile.GetFileInfo("table-data-1_25-50.s").CreateReadStream(),
+            TableDataScanCurrentAndSpeed.Current1_25Speed150 => embedFile.GetFileInfo("table-data-1_25-150.s").CreateReadStream(),
+            TableDataScanCurrentAndSpeed.Current0_625Speed50 => embedFile.GetFileInfo("table-data-0_625-50.s").CreateReadStream(),
+            TableDataScanCurrentAndSpeed.Current0_625Speed150 => embedFile.GetFileInfo("table-data-0_625-150.s").CreateReadStream(),
+            _ => throw new ArgumentOutOfRangeException(nameof(tableDataMode), tableDataMode, null)
+        };
         await src.CopyToAsync(targetStream);
     }
 
-    private ReconConfig _generateReconConfig(Guid reconId, ScanContext scanContext, string rawDataPath, ResultConfig resultConfig)
+    private ReconConfig _generateReconConfig(Guid reconId, ScanContext scanContext, TableDataScanCurrentAndSpeed tableDataMode,string rawDataPath, ResultConfig resultConfig)
     {
         return new ReconConfig
         {
@@ -415,7 +445,12 @@ public class ReconExecutor(
             RawData = new RawDataConfig
             {
                 DataPath = rawDataPath,
-                TableDataPath = QualityAssurance.Utils.LatestQaTableDataPath()
+                TableDataPath = QualityAssurance.Utils.LatestQaTableDataPath(tableDataMode)
+            },
+            Scan = new ScanCurrentAndSpeed
+            {
+                Current = scanContext.ScanParam.TubeCurrent,
+                Speed = scanContext.ScanParam.RowScanPositions[0].XSpeed
             },
             Geometry = new GeometryConfig
             {
@@ -436,7 +471,7 @@ public class ReconExecutor(
                 Width = scanContext.ScanParam.ScanWidth
             },
             Result = resultConfig,
-            Origin = _getReconOriginPoint(scanContext)
+            Origin = _getReconOriginPoint(scanContext),
         };
     }
 

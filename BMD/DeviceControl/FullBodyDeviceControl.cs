@@ -185,13 +185,14 @@ public class FullBodyDeviceControl : BackgroundService
                 _keypadClient = new Keypad.KeypadClient(_channel);
                 _logClient = new Log.LogClient(_channel);
                 _hwIdClient = new DeviceId.DeviceIdClient(_channel);
-
-                // turn on device if reconnected
-                await TurnOnDeviceIfNeeded(token);
+                _powerClient = new Power.PowerClient(_channel);
             });
 
         await policy.ExecuteAsync(async cancellationToken =>
         {
+            // turn on device if reconnected
+            // await Task.Delay(TimeSpan.FromMilliseconds(200), cancellationToken);
+            // await TurnOnDeviceIfNeeded(token);
             var x = _statusClient
                 .ListenStatus(new Empty(), cancellationToken: cancellationToken).ResponseStream
                 .ReadAllAsync(cancellationToken);
@@ -200,7 +201,7 @@ public class FullBodyDeviceControl : BackgroundService
             {
                 _deviceStatusSub.OnNext(ss);
                 if (!isFirst) continue;
-                await _channelWriter.WriteAsync(FullBodyConnState.Connected);
+                await _channelWriter.WriteAsync(FullBodyConnState.Connected, cancellationToken);
                 _logger.LogInformation("connected to device");
                 isFirst = false;
                 // await _statusChannel.Writer.WriteAsync(ss, cancellationToken);
@@ -403,7 +404,7 @@ public class FullBodyDeviceControl : BackgroundService
         await ResetDetector();
         // 球管电源的关闭需要先释放电压
         await _tubeClient.StopExposureAsync(new StopExposureReq(), cancellationToken: cancellationToken);
-        await Task.Delay(TimeSpan.FromSeconds(1.5), cancellationToken);
+        await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
         await SetTubePower(new PowerControl { IsOn = false });
         await SetMotorPower(new PowerControl { IsOn = false });
     }
@@ -415,6 +416,7 @@ public class FullBodyDeviceControl : BackgroundService
     
     public async Task TurnOnDeviceIfNeeded(CancellationToken cancellationToken)
     {
+        Console.WriteLine("device power turned on");
         var state = await GetDevicePowerState(cancellationToken);
         if (!state.IsTubeOn)
         {

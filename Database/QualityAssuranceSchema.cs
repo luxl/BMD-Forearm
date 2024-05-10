@@ -85,7 +85,13 @@ namespace DataModel
 			[Column("end_date", CanBeNull = false)] 
 			public required DateTimeOffset EndDate { get; set; }
 			[Column("data_bin", CanBeNull = false, DataType = DataType.VarBinary)] 
-			public required byte[] DataBin { get; set; }
+			public required byte[] DataBinCurrent125Speed50 { get; set; } // 电流1.25mA 速度50mm/s
+			[Column("data_bin_1-25_150", CanBeNull = false, DataType = DataType.VarBinary)] 
+			public byte[]? DataBinCurrent125Speed150 { get; set; } // 电流1.25mA 速度150mm/s
+			[Column("data_bin_0-625_50", CanBeNull = false, DataType = DataType.VarBinary)] 
+			public byte[]? DataBinCurrent0625Speed50 { get; set; } // 电流0.625mA 速度50mm/s
+			[Column("data_bin_0-625_150", CanBeNull = false, DataType = DataType.VarBinary)] 
+			public byte[]? DataBinCurrent0625Speed150 { get; set; }   // 电流0.625mA 速度150mm/s
 		}
 
         #region Table Extensions
