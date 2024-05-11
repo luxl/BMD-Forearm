@@ -9,7 +9,7 @@ public enum FullBodyConnState
     Disconnected
 }
 
-public class FullBodyDevConnectStateHandler(ChannelReader<FullBodyConnState> _channelReader, FullBodyDeviceControl fullBodyDeviceControl, IFingerprint fingerprint): BackgroundService
+public class FullBodyDevConnectStateHandler(ChannelReader<FullBodyConnState> _channelReader, FullBodyDeviceControl fullBodyDeviceControl, IFingerprint fingerprint, ILogger<FullBodyDevConnectStateHandler> _logger): BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -19,8 +19,16 @@ public class FullBodyDevConnectStateHandler(ChannelReader<FullBodyConnState> _ch
             switch (state)
             {
                 case FullBodyConnState.Connected:
-                    await fullBodyDeviceControl.TurnOnDeviceIfNeeded(stoppingToken);
-                    await fingerprint.CalculateFingerprint();
+                    try
+                    {
+                        await fullBodyDeviceControl.TurnOnDeviceIfNeeded(stoppingToken);
+                        await fingerprint.CalculateFingerprint();
+                    }
+                    catch (Exception e)
+                    {
+                        _logger.LogError("{E}", e.ToString());
+                    }
+
                     break;
                 default:
                     break;
