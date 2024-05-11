@@ -101,17 +101,17 @@ public class ImagePusher
                 await UploadDoubleEnergyImage(db, _config, img);
                 
                 // clean tmp recon dir, in production mode
-                if (!hostEnvironment.IsProduction()) return;
-                var reconDir = Utils.GenerateReconWorkDir(reconId);
-                try
-                {
-                    _logger.LogInformation("clean recon dir");
-                    Directory.Delete(reconDir, true);
-                }
-                catch (Exception e)
-                {
-                    _logger.LogError("clean recon dir({Dir}) failed: {E}", reconDir, e.Message);
-                }
+                // if (!hostEnvironment.IsProduction()) return;
+                // var reconDir = Utils.GenerateReconWorkDir(reconId);
+                // try
+                // {
+                //     _logger.LogInformation("clean recon dir");
+                //     Directory.Delete(reconDir, true);
+                // }
+                // catch (Exception e)
+                // {
+                //     _logger.LogError("clean recon dir({Dir}) failed: {E}", reconDir, e.Message);
+                // }
             }, 
             e =>
             {

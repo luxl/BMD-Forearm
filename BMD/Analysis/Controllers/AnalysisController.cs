@@ -424,21 +424,21 @@ public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, A
         var aysIds = await db.Analysis.ScanAnalyses.Where(v => v.ScanId == scanId).ToArrayAsync(token);
         
         // clean analysis working directory, only in production mode
-        if (hostEnvironment.IsProduction())
-        {
-            var aysPaths = aysIds.Select(v => AnalysisCmdRunner.GetAysWorkPath(v.AnalysisId)) ;
-            try
-            {
-                foreach (var aysPath in aysPaths)
-                {
-                    Directory.Delete(aysPath, true);
-                }
-            }
-            catch (Exception e)
-            {
-                throw new Exception("clean analysis dir failed", e);
-            }
-        }
+        // if (hostEnvironment.IsProduction())
+        // {
+        //     var aysPaths = aysIds.Select(v => AnalysisCmdRunner.GetAysWorkPath(v.AnalysisId)) ;
+        //     try
+        //     {
+        //         foreach (var aysPath in aysPaths)
+        //         {
+        //             Directory.Delete(aysPath, true);
+        //         }
+        //     }
+        //     catch (Exception e)
+        //     {
+        //         throw new Exception("clean analysis dir failed", e);
+        //     }
+        // }
     }
 
     private async Task<AnalysisRequest> GetFullAysByScan(bool ignoreMaskForRoi, Guid patientId, Guid studyId, Guid scanId, Guid aysId, ScanType scanType, RoiAysReq rReq, CancellationToken token)
