@@ -71,23 +71,6 @@ export const StudyInformation: FC<{
       .catch((err) => console.log(err.message))
   }, [study])
 
-  const age = useMemo(() => {
-    const result = pipe(
-      patient,
-      O.fromNullable,
-      O.map((s) =>
-        pipe(s.birthday, (s) =>
-          Math.abs(DateTime.fromISO(s as any).diffNow("year").years),
-        ),
-      ),
-      O.getWithDefault(0),
-      F.toMutable,
-    )
-    return match(result >= 1)
-      .with(true, () => Math.floor(result) + "（year）")
-      .otherwise(() => Math.floor(result) + "（month）")
-  }, [patient])
-
   useEffect(() => {
     const result = pipe(
       patient,
@@ -143,27 +126,33 @@ export const StudyInformation: FC<{
         <div className={csn(style.item, "flex")}>
           <div className={style.title}>性别</div>
           <div className={style.desc}>
-            {patient?.currentSex === "Male"
+            {study?.patientSex === "Male"
               ? "男"
-              : patient?.currentSex === "Female"
+              : study?.patientSex === "Female"
                 ? "女"
                 : "其他"}
           </div>
         </div>
         <div className={csn(style.item, "flex")}>
           <div className={style.title}>年龄</div>
-          <div className={style.desc}>{age}</div>
+          <div className={style.desc}>{study?.patientAge}</div>
         </div>
         <div className={csn(style.item, "flex")}>
           <div className={style.title}>身高</div>
           <div className={style.desc}>
-            {Math.floor(patient?.currentHeight * 100) / 100 || " - "}（cm）
+            {study?.patientHeight
+              ? Math.floor(study?.patientHeight * 100) / 100
+              : " - "}
+            （cm）
           </div>
         </div>
         <div className={csn(style.item, "flex")}>
           <div className={style.title}>体重</div>
           <div className={style.desc}>
-            {Math.floor(patient?.currentWeight * 100) / 100 || " - "}（kg）
+            {study?.patientWeight
+              ? Math.floor(study?.patientWeight * 100) / 100
+              : " - "}
+            （kg）
           </div>
         </div>
       </div>
