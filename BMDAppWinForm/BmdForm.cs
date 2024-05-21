@@ -64,8 +64,8 @@ namespace BMDAppWinForm
         {
             if (mode == "Release")
             {
-                bmdProcess.Close();
-                detectorProcess.Close();
+                bmdProcess?.Close();
+                detectorProcess?.Close();
             }
         }
 
