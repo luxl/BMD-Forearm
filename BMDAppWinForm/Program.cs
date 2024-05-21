@@ -3,7 +3,7 @@ namespace BMDAppWinForm
     internal static class Program
     {
         // single instance application
-        static Mutex mutex = new Mutex(true, "bmd-fullbody-app");
+        static Mutex mutex = new Mutex(true, "bmd-forearm-app");
 
         /// <summary>
         ///  The main entry point for the application.
