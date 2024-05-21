@@ -52,14 +52,14 @@ namespace Database.Migrations._0._0._0._0
                                 TubeCurrentMa = 1.25,
                                 TubeVoltageKv = 80
                             },
-                            new ScanSchema.ScanMode
-                            {
-                                Id = scanModeFatId,
-                                Name = "Fat",
-                                ScanSpeedMmPerSec = 25,
-                                TubeCurrentMa = 1.25,
-                                TubeVoltageKv = 80
-                            },
+                            // new ScanSchema.ScanMode
+                            // {
+                            //     Id = scanModeFatId,
+                            //     Name = "Fat",
+                            //     ScanSpeedMmPerSec = 25,
+                            //     TubeCurrentMa = 1.25,
+                            //     TubeVoltageKv = 80
+                            // },
                         }
             };
         private static ScanScanMode OrthopedicHip(LeftOrRight leftOrRight, Guid scanId, Guid scanModeThinId, Guid scanModeNormalId, Guid scanModeFatId)
@@ -102,14 +102,14 @@ namespace Database.Migrations._0._0._0._0
                     TubeCurrentMa = 1.25,
                     TubeVoltageKv = 80
                 },
-                new ScanSchema.ScanMode
-                {
-                    Id = scanModeFatId,
-                    Name = "Fat",
-                    ScanSpeedMmPerSec = 25,
-                    TubeCurrentMa = 1.25,
-                    TubeVoltageKv = 80,
-                },
+                // new ScanSchema.ScanMode
+                // {
+                //     Id = scanModeFatId,
+                //     Name = "Fat",
+                //     ScanSpeedMmPerSec = 25,
+                //     TubeCurrentMa = 1.25,
+                //     TubeVoltageKv = 80,
+                // },
             }
         };
         private static ScanScanMode OrthopedicKnee(LeftOrRight leftOrRight, Guid scanId, Guid scanModeNormalId)
@@ -178,14 +178,14 @@ namespace Database.Migrations._0._0._0._0
                                 TubeCurrentMa = 1.25,
                                 TubeVoltageKv = 80,
                             },
-                            new ScanSchema.ScanMode
-                            {
-                                Id =scanModeFatId,
-                                Name = "Fat",
-                                ScanSpeedMmPerSec = 50,
-                                TubeCurrentMa = 1.25,
-                                TubeVoltageKv = 80,
-                            },
+                            // new ScanSchema.ScanMode
+                            // {
+                            //     Id =scanModeFatId,
+                            //     Name = "Fat",
+                            //     ScanSpeedMmPerSec = 50,
+                            //     TubeCurrentMa = 1.25,
+                            //     TubeVoltageKv = 80,
+                            // },
                         }
             };
 
@@ -217,7 +217,7 @@ namespace Database.Migrations._0._0._0._0
                         Id = scanModeNormalId,
                         Name = "Normal",
                         ScanSpeedMmPerSec = 50,
-                        TubeCurrentMa = 0.3,
+                        TubeCurrentMa = 0.625,
                         TubeVoltageKv = 80,
                     }
                 }
@@ -251,7 +251,7 @@ namespace Database.Migrations._0._0._0._0
                         Id = scanModeNormalId,
                         Name = "Normal",
                         ScanSpeedMmPerSec = 50,
-                        TubeCurrentMa = 0.188,
+                        TubeCurrentMa = 0.625,
                         TubeVoltageKv = 80
                     }
                 }
@@ -309,7 +309,7 @@ namespace Database.Migrations._0._0._0._0
                                 Id = Guid.Parse("453d6615-eaf5-4627-9321-63869678ec98"),
                                 Name = "Thin",
                                 ScanSpeedMmPerSec = 150,
-                                TubeCurrentMa = 0.3,
+                                TubeCurrentMa = 0.625,
                                 TubeVoltageKv = 80,
                             },
                             new ScanSchema.ScanMode
@@ -317,17 +317,17 @@ namespace Database.Migrations._0._0._0._0
                                 Id = Guid.Parse("9fee5726-ffd6-4956-b5dc-54c04d255a4d"),
                                 Name = "Normal",
                                 ScanSpeedMmPerSec = 150,
-                                TubeCurrentMa = 0.625,
+                                TubeCurrentMa = 1.25,
                                 TubeVoltageKv = 80,
                             },
-                            new ScanSchema.ScanMode
-                            {
-                                Id = Guid.Parse("94ab43aa-bace-462c-a903-2c5e944ddc72"),
-                                Name = "Fat",
-                                ScanSpeedMmPerSec = 150,
-                                TubeCurrentMa = 0.625,
-                                TubeVoltageKv = 80,
-                            },
+                            // new ScanSchema.ScanMode
+                            // {
+                            //     Id = Guid.Parse("94ab43aa-bace-462c-a903-2c5e944ddc72"),
+                            //     Name = "Fat",
+                            //     ScanSpeedMmPerSec = 150,
+                            //     TubeCurrentMa = 0.625,
+                            //     TubeVoltageKv = 80,
+                            // },
                         }
                     }
                 }
@@ -459,14 +459,14 @@ namespace Database.Migrations._0._0._0._0
                                 TubeCurrentMa = 1.25,
                                 TubeVoltageKv = 80
                             },
-                            new ScanSchema.ScanMode
-                            {
-                                Id = Guid.Parse("28f82969-e4a0-445b-bcd7-6e50047d8f52"),
-                                Name = "Fat",
-                                ScanSpeedMmPerSec = 25,
-                                TubeCurrentMa = 1.25,
-                                TubeVoltageKv = 80
-                            },
+                            // new ScanSchema.ScanMode
+                            // {
+                            //     Id = Guid.Parse("28f82969-e4a0-445b-bcd7-6e50047d8f52"),
+                            //     Name = "Fat",
+                            //     ScanSpeedMmPerSec = 25,
+                            //     TubeCurrentMa = 1.25,
+                            //     TubeVoltageKv = 80
+                            // },
                         }
                     }
                 }
@@ -498,7 +498,7 @@ namespace Database.Migrations._0._0._0._0
                             {
                                 Id = Guid.Parse("06a50510-19d8-4d37-aadf-c64c490d3220"),
                                 Name = "Normal",
-                                ScanSpeedMmPerSec = 25,
+                                ScanSpeedMmPerSec = 50,
                                 TubeCurrentMa = 1.25,
                                 TubeVoltageKv = 80,
                             }
@@ -594,14 +594,14 @@ namespace Database.Migrations._0._0._0._0
                                 TubeCurrentMa = 1.25,
                                 TubeVoltageKv = 80
                             },
-                            new ScanSchema.ScanMode
-                            {
-                                Id = Guid.Parse("9be5aa97-0238-4dd6-b080-1a1be732fd53"),
-                                Name = "Fat",
-                                ScanSpeedMmPerSec = 25,
-                                TubeCurrentMa = 1.25,
-                                TubeVoltageKv = 80,
-                            },
+                            // new ScanSchema.ScanMode
+                            // {
+                            //     Id = Guid.Parse("9be5aa97-0238-4dd6-b080-1a1be732fd53"),
+                            //     Name = "Fat",
+                            //     ScanSpeedMmPerSec = 25,
+                            //     TubeCurrentMa = 1.25,
+                            //     TubeVoltageKv = 80,
+                            // },
                         }
                     }
                 }
@@ -634,7 +634,7 @@ namespace Database.Migrations._0._0._0._0
                                 Id = Guid.Parse("7990c508-3b31-4e88-a2dd-d04726bb2ef9"),
                                 Name = "Thin",
                                     ScanSpeedMmPerSec = 150,
-                                TubeCurrentMa = 0.3,
+                                TubeCurrentMa = 1.25,
                                 TubeVoltageKv = 80,
                             },
                             new ScanSchema.ScanMode
@@ -642,17 +642,17 @@ namespace Database.Migrations._0._0._0._0
                                 Id = Guid.Parse("266addfd-8101-432f-a35c-e3c0befb8f6a"),
                                 Name = "Normal",
                                 ScanSpeedMmPerSec = 150,
-                                TubeCurrentMa = 0.3,
+                                TubeCurrentMa = 1.25,
                                 TubeVoltageKv = 80,
                             },
-                            new ScanSchema.ScanMode
-                            {
-                                Id = Guid.Parse("95e9ccc8-1394-4f30-9082-4575e70d53f0"),
-                                Name = "Fat",
-                                ScanSpeedMmPerSec = 150,
-                                TubeCurrentMa = 0.3,
-                                TubeVoltageKv = 80,
-                            },
+                            // new ScanSchema.ScanMode
+                            // {
+                            //     Id = Guid.Parse("95e9ccc8-1394-4f30-9082-4575e70d53f0"),
+                            //     Name = "Fat",
+                            //     ScanSpeedMmPerSec = 150,
+                            //     TubeCurrentMa = 0.3,
+                            //     TubeVoltageKv = 80,
+                            // },
                         }
                     }
                 }
@@ -685,7 +685,7 @@ namespace Database.Migrations._0._0._0._0
                                 Id = Guid.Parse("d1598607-889e-4860-84e3-628a27faa96f"),
                                 Name = "Thin",
                                 ScanSpeedMmPerSec = 50,
-                                TubeCurrentMa = 0.3,
+                                TubeCurrentMa = 0.625,
                                 TubeVoltageKv = 80,
                             },
                             new ScanSchema.ScanMode
@@ -693,17 +693,17 @@ namespace Database.Migrations._0._0._0._0
                                 Id = Guid.Parse("ffd5549f-cbf6-4dc0-a230-8f48760dd36b"),
                                 Name = "Normal",
                                 ScanSpeedMmPerSec = 50,
-                                TubeCurrentMa = 0.3,
+                                TubeCurrentMa = 1.25,
                                 TubeVoltageKv = 80
                             },
-                            new ScanSchema.ScanMode
-                            {
-                                Id = Guid.Parse("c7aa181f-f551-4f34-bc2c-693f26e42dd9"),
-                                Name = "Fat",
-                                ScanSpeedMmPerSec = 50,
-                                TubeCurrentMa = 0.3,
-                                TubeVoltageKv = 80,
-                            },
+                            // new ScanSchema.ScanMode
+                            // {
+                            //     Id = Guid.Parse("c7aa181f-f551-4f34-bc2c-693f26e42dd9"),
+                            //     Name = "Fat",
+                            //     ScanSpeedMmPerSec = 50,
+                            //     TubeCurrentMa = 0.3,
+                            //     TubeVoltageKv = 80,
+                            // },
                         }
                     }
                 }

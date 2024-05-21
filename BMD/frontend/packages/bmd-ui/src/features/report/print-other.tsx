@@ -540,23 +540,6 @@ export const PrintInfo: FC<{ name?: string }> = ({ name }) => {
   const template = useAtomValue(ReportTemplateAtom)
   const settingOther = useAtomValue(SettingOtherAtom)
 
-  const age = useMemo(() => {
-    const result = pipe(
-      currenPatientStudyInfo,
-      O.fromNullable,
-      O.map((s) =>
-        pipe(s.birthday, (s) =>
-          Math.abs(DateTime.fromISO(s as any).diffNow("year").years),
-        ),
-      ),
-      O.getWithDefault(0),
-      F.toMutable,
-    )
-    return match(result >= 1)
-      .with(true, () => Math.floor(result) + "岁")
-      .otherwise(() => Math.floor(result) + "月")
-  }, [currenPatientStudyInfo])
-
   const riskFactorList = useMemo(() => {
     return pipe(
       currenPatientStudyInfo?.riskFactor,
@@ -621,9 +604,9 @@ export const PrintInfo: FC<{ name?: string }> = ({ name }) => {
             )}
           >
             性别：
-            {currenPatientStudyInfo?.currentSex === "Female"
+            {currentStudyInfo?.patientSex === "Female"
               ? "女"
-              : currenPatientStudyInfo?.currentSex === "Male"
+              : currentStudyInfo?.patientSex === "Male"
                 ? "男"
                 : "其他"}
           </div>
@@ -646,7 +629,7 @@ export const PrintInfo: FC<{ name?: string }> = ({ name }) => {
               template?.patient_detail?.age ? "" : "hidden",
             )}
           >
-            年龄：{age}
+            年龄：{currentStudyInfo?.patientAge || "0"}
           </div>
           <div
             className={csn(

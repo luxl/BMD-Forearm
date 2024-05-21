@@ -1,5 +1,6 @@
 using System.Reactive.Linq;
 using BMD.DeviceControl;
+using BMDControlClient;
 using DataModel;
 using LinqToDB;
 
@@ -107,16 +108,24 @@ public class MachineryQualityAssurance(FullBodyDeviceControl fullBodyDeviceContr
 
     private async Task XRayStop()
     {
-        await Task.Delay(TimeSpan.FromMilliseconds(1000));
+        await fullBodyDeviceControl.StopExposure(new StopExposureReq());
     }
 
     private async Task XMoveTest()
     {
-        await Task.Delay(TimeSpan.FromMilliseconds(1000));
+        var status = await fullBodyDeviceControl.GetDeviceStatus(null);
+        if (!status.Arm.IsResetOk)
+        {
+            await fullBodyDeviceControl.ResetScanArm();
+        }
     }
 
     private async Task YMoveTest()
     {
-        await Task.Delay(TimeSpan.FromMicroseconds(1000));
+        var status = await fullBodyDeviceControl.GetDeviceStatus(null);
+        if (!status.Table.IsResetOk)
+        {
+            await fullBodyDeviceControl.ResetScanTable();
+        }
     }
 }

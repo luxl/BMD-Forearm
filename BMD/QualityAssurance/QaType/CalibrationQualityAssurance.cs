@@ -35,6 +35,14 @@ public record TableDataConfig
     public TableRawOutput Result { get; init; }
 }
 
+// 病床数据扫描的配置，4套，电流和速度不同
+public record TableScanConfig
+{
+    public required TableDataScanCurrentAndSpeed CurrentAndSpeed { get; init; }
+    public required double Current { get; init; }
+    public required double Speed { get; init; }
+}
+
 public record QaScan
 {
     public Guid ID { get; init; }
@@ -137,7 +145,7 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
     private readonly CancellationTokenSource _tokenSource = new();
     private readonly Guid _qaScanId = Guid.NewGuid();
     private readonly Guid _qaReconId = Guid.NewGuid();
-    private readonly Guid _tableScanId = Guid.NewGuid();
+    // private readonly Guid _tableScanId = Guid.NewGuid();
 
     private readonly ILogger<CalibrationQualityAssurance> _logger = serviceScopeFactory.CreateScope().ServiceProvider
         .GetService<ILogger<CalibrationQualityAssurance>>()!;
@@ -207,21 +215,74 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
         await fullBodyDeviceControl.SetLaserPower(false);
         
         _logger.LogInformation("get table data begin");
-        // get table data first
-        var tableData = await GetTableCaliData(_tableScanId, qaId);
-        if (tableData.Length == 0)
+        // get table data first, there are 4 group table data, we need to get them all
+        var tableScanConfigs = new TableScanConfig[]
         {
-            throw new Exception("table data size can not be 0, calc table data failed");
+            // first one must be 1.25mA 50mm/s, can not change!
+            new TableScanConfig
+            {
+                CurrentAndSpeed = TableDataScanCurrentAndSpeed.Current1_25Speed50,
+                Current = 1.25,
+                Speed = 50
+            },
+            new TableScanConfig
+            {
+                CurrentAndSpeed = TableDataScanCurrentAndSpeed.Current1_25Speed150,
+                Current = 1.25,
+                Speed = 150
+            },
+            new TableScanConfig
+            {
+                CurrentAndSpeed = TableDataScanCurrentAndSpeed.Current0_625Speed50,
+                Current = 0.625,
+                Speed = 50
+            },
+            new TableScanConfig
+            {
+                CurrentAndSpeed = TableDataScanCurrentAndSpeed.Current0_625Speed150,
+                Current = 0.625,
+                Speed = 150
+            }
+        };
+        for (int i = 0; i < tableScanConfigs.Length; i++)
+        {
+            var tableScanId = Guid.NewGuid();
+            var tableData = await GetOneTableCaliData(tableScanId, qaId, tableScanConfigs[i]);
+            if (tableData.Length == 0)
+            {
+                throw new Exception($"table data size can not be 0, calc table data [{i + 1}] failed");
+            }
+
+            switch (tableScanConfigs[i].CurrentAndSpeed)
+            {
+                // insert table data to db, what is table data? It is used by recon program as an input.
+                case TableDataScanCurrentAndSpeed.Current1_25Speed50:
+                    await db.QualityAssurance.QaTableScanResults.InsertAsync(() => new QualityAssuranceSchema.QaTableScanResult
+                    {
+                        Id = qaId,
+                        EndDate = DateTimeOffset.Now,
+                        DataBinCurrent125Speed50 = tableData
+                    });
+                    break;
+                case TableDataScanCurrentAndSpeed.Current1_25Speed150:
+                    await db.QualityAssurance.QaTableScanResults.Where(q => q.Id == qaId)
+                        .Set(q => q.DataBinCurrent125Speed150, tableData).UpdateAsync();
+                    break;
+                case TableDataScanCurrentAndSpeed.Current0_625Speed50:
+                    await db.QualityAssurance.QaTableScanResults.Where(q => q.Id == qaId)
+                        .Set(q => q.DataBinCurrent0625Speed50, tableData).UpdateAsync();
+                    break;
+                case TableDataScanCurrentAndSpeed.Current0_625Speed150:
+                    await db.QualityAssurance.QaTableScanResults.Where(q => q.Id == qaId)
+                        .Set(q => q.DataBinCurrent0625Speed150, tableData).UpdateAsync();
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException("QA table scan config out of range");
+            }
+
+            // write latest table data to disk at the same path, then recon program just using it, instead of always querying
+            await WriteBytes(tableData, Utils.LatestQaTableDataPath(tableScanConfigs[i].CurrentAndSpeed));
         }
-        // insert table data to db, what is table data? It is used by recon program as an input.
-        await db.QualityAssurance.QaTableScanResults.InsertAsync(() => new QualityAssuranceSchema.QaTableScanResult
-        {
-            Id = qaId,
-            EndDate = DateTimeOffset.Now,
-            DataBin = tableData
-        });
-        // write latest table data to disk at the same path, then recon program just using it, instead of always querying
-        await WriteBytes(tableData, Utils.LatestQaTableDataPath());
         _logger.LogInformation("get table data success");
         
         _logger.LogInformation("start scan QA model");
@@ -329,6 +390,8 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
         
         return (qaParamResult, maskResult);
     }
+    
+    
 
     private async Task<ProcessExitResult> CalcQaParam(BmdAndCompositionImage image, Guid qaId, double length, double width,
         string configPath, string paramResultPath, string maskResultPath)
@@ -460,26 +523,26 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
             ScanLength = length,
             ScanWidth = width,
             ScanType = ScanType.QAPhantom.ToString(),
-            DetectorSumTime = 2,
+            DetectorSumTime = 4,
         };
     }
 
-    private async Task<byte[]> GetTableCaliData(Guid scanId, Guid qaId)
+    private async Task<byte[]> GetOneTableCaliData(Guid scanId, Guid qaId, TableScanConfig scanConfig)
     {
-        var req = await GetTableScanReq(scanId);
+        var req = await GetTableScanReq(scanId, scanConfig);
         // connect scan to qa-table-scan
-        await using (var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>())
-        {
-            await db.QualityAssurance.QaTableScans.InsertAsync(() => new QualityAssuranceSchema.QaTableScan
-            {
-                Id = qaId,
-                ScanId = scanId
-            });
-        }
+        // await using (var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>())
+        // {
+        //     await db.QualityAssurance.QaTableScans.InsertAsync(() => new QualityAssuranceSchema.QaTableScan
+        //     {
+        //         Id = qaId,
+        //         ScanId = scanId
+        //     });
+        // }
         
         // start QA table scan
         var reconId = Guid.NewGuid();
-        await scanControlService.StartScan(_tableScanId, reconId, req, _tokenSource.Token);
+        await scanControlService.StartScan(scanId, reconId, req, _tokenSource.Token);
         // also call recon, but do not care its recon result, only the raw data it saved.
         await reconService.BmdImageStream().Take(1).ToTask(_tokenSource.Token);
 
@@ -533,11 +596,17 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
     }
 
     // 床板数据的扫描，在重建之前做
-    private async Task<StartScanReq> GetTableScanReq(Guid scanId)
+    private async Task<StartScanReq> GetTableScanReq(Guid scanId, TableScanConfig scanConfig)
     {
         const int voltage = 80;
-        const double current = 1.25;
+        var current = scanConfig.Current;
         await using var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+        
+        var startPos = new Position(ConstVars.TableDataPosX, ConstVars.TableDataPosY);
+        var rowScanPositions = scanReqCreator.GeneratePositionsForQa(startPos, scanId, ScanType.QAPhantom,
+            ConstVars.TableDataScanLength,
+            ConstVars.TableDataScanWidth, scanConfig.Speed, 100);
+        
         // insert scan info into db
         await db.Scan.Scans.InsertAsync(() => new ScanSchema.Scan
         {
@@ -548,13 +617,10 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
             ScanLengthMm = ConstVars.TableDataScanLength,
             ScanWidthMm = ConstVars.TableDataScanWidth,
             FinalScanModeId = null,
-            TableStartPosition = 0,
-            ArmStartPosition = 0
+            TableStartPosition = (float)rowScanPositions[0].XStartPos,
+            ArmStartPosition = (float)rowScanPositions[0].YPos
         });
-        var startPos = new Position(ConstVars.TableDataPosX, ConstVars.TableDataPosY);
-        var rowScanPositions = scanReqCreator.GeneratePositionsForQa(startPos, scanId, ScanType.QAPhantom,
-            ConstVars.TableDataScanLength,
-            ConstVars.TableDataScanWidth, ConstVars.TableDataScanSpeed, 100);
+
         
         return new StartScanReq
         {
@@ -565,7 +631,7 @@ public class CalibrationQualityAssurance(IScanFlow scanControlService, ScanReqCr
             ScanLength = ConstVars.TableDataScanLength,
             ScanWidth = ConstVars.TableDataScanWidth,
             ScanType = ScanType.QAPhantom.ToString(),
-            DetectorSumTime = 2,
+            DetectorSumTime = 4,
         };
     }
     

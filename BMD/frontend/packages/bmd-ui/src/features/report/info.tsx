@@ -7,9 +7,9 @@ import { F, O, pipe } from "@mobily/ts-belt"
 import { OperatorItem } from "@schema/operator/operator-schema"
 import style from "@styles/pages/report/report.module.scss"
 import csn from "classnames"
-import { useAtom, useAtomValue } from "jotai"
+import { useAtomValue } from "jotai"
 import { DateTime } from "luxon"
-import { FC, useEffect, useState, useMemo } from "react"
+import { FC, useEffect, useMemo, useState } from "react"
 
 export const PatientInfo: FC<{}> = () => {
   const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)

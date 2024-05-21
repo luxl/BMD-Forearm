@@ -77,8 +77,8 @@ pub const MOTOR_EVENT_FAULT: CmdId = 0x422;
 pub const MOTOR_XY_GAP: CmdId = 0x100;
 pub const POWER_PING: CmdId = 0x600;
 pub const POWER_STATE: CmdId = 0x601;
-pub const POWER_TUBE: CmdId = 0x603;
-pub const POWER_MOTOR: CmdId = 0x604;
+pub const POWER_TUBE: CmdId = 0x604;
+pub const POWER_MOTOR: CmdId = 0x603;
 pub const POWER_LASER: CmdId = 0x605;
 pub const POWER_EVENT_EMERGENCY_STOP: CmdId = 0x612;
 pub const POWER_EVENT_EMERGENCY_STOP_CANCEL: CmdId = 0x613;
@@ -187,15 +187,15 @@ pub trait SendAndWaitResp {
         cmd: T,
         err_msg: String,
     ) -> Result<V, RpConnError>
-    where
-        T: Send + Into<ReqCmd>,
-        V: TryFrom<HwResp, Error = RpConnError>;
+        where
+            T: Send + Into<ReqCmd>,
+            V: TryFrom<HwResp, Error=RpConnError>;
 }
 
 pub trait PcConnLostEvents {
     fn pc_conn_lost_events(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = pc::PcConnLostEvent> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=pc::PcConnLostEvent> + Send + 'static>>;
 }
 
 #[async_trait]
@@ -204,26 +204,26 @@ pub trait TubeRawInstructions {
     async fn get_tube_state(&self) -> Result<tube::TubeState, RpConnError>;
     async fn get_tube_param(&self) -> Result<tube::TubeParam, RpConnError>;
     async fn set_tube_voltage_current(&self, voltage: f64, current: f64)
-        -> Result<(), RpConnError>;
+                                      -> Result<(), RpConnError>;
     async fn set_x_ray_on_off(&self, is_on: bool) -> Result<(), RpConnError>;
 }
 
 pub trait TubeEvents {
     fn tube_connected_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = tube::EventTubeConnected> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=tube::EventTubeConnected> + Send + 'static>>;
     fn tube_disconnected_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = tube::EventConnLost> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=tube::EventConnLost> + Send + 'static>>;
     fn tube_unable_connect_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = tube::EventUnableConnect> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=tube::EventUnableConnect> + Send + 'static>>;
     fn tube_runtime_error_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = tube::EventRuntimeError> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=tube::EventRuntimeError> + Send + 'static>>;
     fn tube_fatal_error_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = tube::EventTubeErr> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=tube::EventTubeErr> + Send + 'static>>;
 }
 
 #[async_trait]
@@ -247,16 +247,16 @@ pub trait DetectorRawInstructions {
 pub trait DetectorEvents {
     fn detector_connected_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = detector::EventConnected> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=detector::EventConnected> + Send + 'static>>;
     fn detector_disconnected_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = detector::ErrConnLost> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=detector::ErrConnLost> + Send + 'static>>;
     fn detector_acquisition_done(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = detector::EventScanDone> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=detector::EventScanDone> + Send + 'static>>;
     fn detector_acquisition_aborted(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = detector::EventScanAborted> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=detector::EventScanAborted> + Send + 'static>>;
 }
 
 #[async_trait]
@@ -289,22 +289,22 @@ pub trait MotorRawInstructions {
 pub trait MotorEvents {
     fn get_x_position_reached_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventXPositionReached> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=motor::EventXPositionReached> + Send + 'static>>;
     fn get_y_position_reached_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventYPositionReached> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=motor::EventYPositionReached> + Send + 'static>>;
     fn get_x_stable_speed_move_done_event(
         &self,
-    ) -> Pin<Box<dyn Stream<Item = motor::EventXStableSpeedMoveDone> + Send + 'static>>;
+    ) -> Pin<Box<dyn Stream<Item=motor::EventXStableSpeedMoveDone> + Send + 'static>>;
     fn get_y_stable_speed_move_done_event(
         &self,
-    ) -> Pin<Box<dyn Stream<Item = motor::EventYStableSpeedMoveDone> + Send + 'static>>;
+    ) -> Pin<Box<dyn Stream<Item=motor::EventYStableSpeedMoveDone> + Send + 'static>>;
     fn get_x_position_unreachable_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventXPositionUnreachable> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=motor::EventXPositionUnreachable> + Send + 'static>>;
     fn get_y_position_unreachable_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventYPositionUnreachable> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=motor::EventYPositionUnreachable> + Send + 'static>>;
     // fn get_x_torque_too_high_event(
     //     &self,
     // ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventXTorqueTooHigh> + Send + 'static>>;
@@ -313,28 +313,28 @@ pub trait MotorEvents {
     // ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventYTorqueTooHigh> + Send + 'static>>;
     fn get_x_reset_done_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventXResetDone> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=motor::EventXResetDone> + Send + 'static>>;
     fn get_y_reset_done_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventYResetDone> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=motor::EventYResetDone> + Send + 'static>>;
     fn get_x_connected_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventXConnected> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=motor::EventXConnected> + Send + 'static>>;
     fn get_y_connected_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventYConnected> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=motor::EventYConnected> + Send + 'static>>;
     fn get_x_disconnect_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventXDisconnect> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=motor::EventXDisconnect> + Send + 'static>>;
     fn get_y_disconnect_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventYDisconnect> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=motor::EventYDisconnect> + Send + 'static>>;
     fn get_x_fault_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventXFault> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=motor::EventXFault> + Send + 'static>>;
     fn get_y_fault_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = motor::EventYFault> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=motor::EventYFault> + Send + 'static>>;
 }
 
 #[async_trait]
@@ -349,13 +349,13 @@ pub trait PowerRawInstructions {
 pub trait PowerEvents {
     fn emergency_stop_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = power::EventEmergencyStop> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=power::EventEmergencyStop> + Send + 'static>>;
     fn emergency_stop_removed_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = power::EventEmergencyStopCancel> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=power::EventEmergencyStopCancel> + Send + 'static>>;
     fn laser_state_event(
         &self,
-    ) -> Pin<Box<dyn tokio_stream::Stream<Item = power::EventLaserState> + Send + 'static>>;
+    ) -> Pin<Box<dyn tokio_stream::Stream<Item=power::EventLaserState> + Send + 'static>>;
 }
 
 #[async_trait]
@@ -478,6 +478,6 @@ pub trait RowScanControl {
     async fn pause_row_scan(&mut self) -> ReturnCode;
     async fn resume_row_scan(&mut self) -> ReturnCode;
     async fn cancel_row_scan(&mut self) -> ReturnCode;
-    async fn image_data(&self) -> Pin<Box<dyn futures_core::Stream<Item = RawImageData>>>;
+    async fn image_data(&self) -> Pin<Box<dyn futures_core::Stream<Item=RawImageData>>>;
     async fn row_scan_finished(&self) -> ReturnCode;
 }

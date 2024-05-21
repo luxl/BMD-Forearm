@@ -39,6 +39,8 @@ public class FullBodyDeviceControl : BackgroundService
     private Keypad.KeypadClient _keypadClient;
     private Log.LogClient _logClient;
     private DeviceId.DeviceIdClient _hwIdClient;
+    private Power.PowerClient _powerClient;
+    private Detector.DetectorClient _detectorClient;
     private GrpcChannel _channel;
 
     private readonly Subject<RawImageData> _imageDataSub = new();
@@ -61,6 +63,8 @@ public class FullBodyDeviceControl : BackgroundService
         _keypadClient = new Keypad.KeypadClient(_channel);
         _logClient = new Log.LogClient(_channel);
         _hwIdClient = new DeviceId.DeviceIdClient(_channel);
+        _powerClient = new Power.PowerClient(_channel);
+        _detectorClient = new Detector.DetectorClient(_channel);
         ImageDataObservable = InitImageDataObservable();
         RowScanFinishedObservable = InitRowScanFinished();
         ScanResultObservable = InitScanResult();
@@ -181,10 +185,14 @@ public class FullBodyDeviceControl : BackgroundService
                 _keypadClient = new Keypad.KeypadClient(_channel);
                 _logClient = new Log.LogClient(_channel);
                 _hwIdClient = new DeviceId.DeviceIdClient(_channel);
+                _powerClient = new Power.PowerClient(_channel);
             });
 
         await policy.ExecuteAsync(async cancellationToken =>
         {
+            // turn on device if reconnected
+            // await Task.Delay(TimeSpan.FromMilliseconds(200), cancellationToken);
+            // await TurnOnDeviceIfNeeded(token);
             var x = _statusClient
                 .ListenStatus(new Empty(), cancellationToken: cancellationToken).ResponseStream
                 .ReadAllAsync(cancellationToken);
@@ -193,7 +201,7 @@ public class FullBodyDeviceControl : BackgroundService
             {
                 _deviceStatusSub.OnNext(ss);
                 if (!isFirst) continue;
-                await _channelWriter.WriteAsync(FullBodyConnState.Connected);
+                await _channelWriter.WriteAsync(FullBodyConnState.Connected, cancellationToken);
                 _logger.LogInformation("connected to device");
                 isFirst = false;
                 // await _statusChannel.Writer.WriteAsync(ss, cancellationToken);
@@ -369,5 +377,54 @@ public class FullBodyDeviceControl : BackgroundService
     {
         var t = token ?? new CancellationToken();
         return await _hwIdClient.GetFpgaDevIdAsync(new Empty(), cancellationToken: t);
+    }
+    
+    public async Task<CmdResp> SetDetectorHighVoltage(DetectorHighVoltage req)
+    {
+        return await _detectorClient.SetDetectorHighVoltageAsync(req);
+    }
+    
+    public async Task<CmdResp> ResetDetector()
+    {
+        return await _detectorClient.ResetDetectorAsync(new Empty());
+    }
+    
+    public async Task<CmdResp> SetTubePower(PowerControl req)
+    {
+        return await _powerClient.SetTubePowerAsync(req);
+    }
+    
+    public async Task<CmdResp> SetMotorPower(PowerControl req)
+    {
+        return await _powerClient.SetMotorPowerAsync(req);
+    }
+    
+    public async Task ShutdownDevice(CancellationToken cancellationToken)
+    {
+        await ResetDetector();
+        // 球管电源的关闭需要先释放电压
+        await _tubeClient.StopExposureAsync(new StopExposureReq(), cancellationToken: cancellationToken);
+        await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+        await SetTubePower(new PowerControl { IsOn = false });
+        await SetMotorPower(new PowerControl { IsOn = false });
+    }
+    
+    public async Task<DevicePowerState> GetDevicePowerState(CancellationToken cancellationToken)
+    {
+        return await _powerClient.GetDevicePowerStateAsync(new Empty(), cancellationToken: cancellationToken);
+    }
+    
+    public async Task TurnOnDeviceIfNeeded(CancellationToken cancellationToken)
+    {
+        Console.WriteLine("device power turned on");
+        var state = await GetDevicePowerState(cancellationToken);
+        if (!state.IsTubeOn)
+        {
+            await SetTubePower(new PowerControl { IsOn = true });
+        }
+        if (!state.IsXMotorOn || ! state.IsYMotorOn)
+        {
+            await SetMotorPower(new PowerControl { IsOn = true });
+        }
     }
 }

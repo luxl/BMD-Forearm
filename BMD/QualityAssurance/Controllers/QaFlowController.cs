@@ -71,8 +71,16 @@ public class QaFlowController(FullBodyDeviceControl fullBodyDeviceControl, BmdDb
     }
 
     [HttpPost("prepare-table")]
-    public async Task PrepareTableForQa()
+    public async Task PrepareTableForQa(CancellationToken token)
     {
+        // reset table if it is not reset-ok
+        var tableStatus = await fullBodyDeviceControl.GetDeviceStatus(token);
+        if (!tableStatus.Table.IsResetOk || !tableStatus.Arm.IsResetOk)
+        {
+            await fullBodyDeviceControl.ResetScanTable();
+            await fullBodyDeviceControl.ResetScanArm();
+        }
+        
         // move table to specific position
         var xPos = ConstVars.QaPosX;
         var yPos = ConstVars.QaPosY;

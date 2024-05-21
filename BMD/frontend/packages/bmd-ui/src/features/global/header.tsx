@@ -1,3 +1,4 @@
+import { PoweroffOutlined } from "@ant-design/icons"
 import { maintenanceApiClient } from "@api/maintenance-api"
 import { operatorApiClient } from "@api/operator-api"
 import { userApiClient } from "@api/user-api"
@@ -18,6 +19,7 @@ import { HelpInstructions } from "@features/system/help-instructions"
 import { A, F, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/global/header.module.scss"
 import {
+  Button,
   Dropdown,
   MenuProps,
   Modal,
@@ -42,6 +44,7 @@ export const Header: FC<{}> = () => {
   const QaStatus = useAtomValue(AcquisitionStatusAtom)
   const [open, setOpen] = useState(false)
   const changeUser = useAtomValue(ChangeUserAtom)
+  const [resetLoading, setResetLoading] = useState(false)
 
   useEffect(() => {
     const getOperatorList = async () => {

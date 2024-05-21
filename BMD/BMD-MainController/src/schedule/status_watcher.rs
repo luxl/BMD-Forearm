@@ -5,7 +5,7 @@ use crate::hw_comm::bmd_frames::detector::DetectorState;
 use crate::hw_comm::bmd_frames::motor::{Direction, MotorState};
 use crate::hw_comm::bmd_frames::tube::TubeState;
 use crate::hw_comm::bmd_frames::{detector, motor, tube, HwResp, RpConnError};
-use crate::hw_comm::{DetectorRawInstructions, MotorRawInstructions, TubeRawInstructions};
+use crate::hw_comm::{DetectorRawInstructions, MotorEvents, MotorRawInstructions, PowerEvents, TubeRawInstructions};
 use crate::schedule::scan::ScanState;
 use crate::schedule::self_check::{MachineState, SelfCheck};
 use crate::schedule::{scan, self_check};
@@ -14,6 +14,7 @@ use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::{broadcast, mpsc, Mutex};
 use tokio::time;
+use tokio_stream::StreamExt;
 
 pub struct StatusWatcher {
     grpc_req_tx: mpsc::Sender<GrpcRequest>,
@@ -23,11 +24,13 @@ pub struct StatusWatcher {
     upper_cmd_tx: mpsc::Sender<UpperCmdMsg>,
     event_broadcast_tx: broadcast::Sender<HwResp>,
     scan_state_tx: broadcast::Sender<scan::ScanState>,
+    motor_reset_state_tx: broadcast::Sender<scan::MotorResetState>,
     self_check_state_tx: broadcast::Sender<self_check::MachineState>,
     table_state: Arc<Mutex<Option<device_status::Motor>>>,
     arm_state: Arc<Mutex<Option<device_status::Motor>>>,
     tube_state: Arc<Mutex<Option<device_status::Tube>>>,
     scan_state: Arc<Mutex<Option<device_status::Scan>>>,
+    motor_reset_state: Arc<Mutex<scan::MotorResetState>>,
     machine_state: Arc<Mutex<Option<device_status::Machine>>>,
     detector_state: Arc<Mutex<Option<device_status::Detector>>>,
 }
@@ -37,6 +40,7 @@ impl StatusWatcher {
         upper_cmd_tx: mpsc::Sender<UpperCmdMsg>,
         event_broadcast_tx: broadcast::Sender<HwResp>,
         scan_state_tx: broadcast::Sender<scan::ScanState>,
+        motor_reset_state_tx: broadcast::Sender<scan::MotorResetState>,
         self_check_state_tx: broadcast::Sender<self_check::MachineState>,
     ) -> Self {
         let (grpc_req_tx, grpc_req_rx) = mpsc::channel(8);
@@ -49,6 +53,7 @@ impl StatusWatcher {
             upper_cmd_tx,
             event_broadcast_tx,
             scan_state_tx,
+            motor_reset_state_tx,
             self_check_state_tx,
             table_state: Arc::new(Mutex::new(None)),
             arm_state: Arc::new(Mutex::new(None)),
@@ -56,6 +61,7 @@ impl StatusWatcher {
             scan_state: Arc::new(Mutex::new(Some(device_status::Scan {
                 state: "idle".to_string(),
             }))),
+            motor_reset_state: Arc::new(Mutex::new(scan::MotorResetState { arm_reset_ok: false, table_reset_ok: false })),
             machine_state: Arc::new(Mutex::new(Some(device_status::Machine {
                 machine_state: "not-init".to_string(),
             }))),
@@ -98,7 +104,27 @@ impl StatusWatcher {
         // listen machine and scan state
         let machine_clone = self.machine_state.clone();
         let scan_clone = self.scan_state.clone();
+        let motor_reset_state_clone = self.motor_reset_state.clone();
+        let motor_reset_state_clone2 = self.motor_reset_state.clone();
+        let motor_reset_state_clone3 = self.motor_reset_state.clone();
+        let motor_reset_state_clone4 = self.motor_reset_state.clone();
+        let motor_reset_state_clone5 = self.motor_reset_state.clone();
+
+
         let check_state_tx_clone = self.self_check_state_tx.clone();
+        let mut arm_reset_done_event = self.event_broadcast_tx.get_x_reset_done_event();
+        let mut table_reset_done_event = self.event_broadcast_tx.get_y_reset_done_event();
+
+        let x_fault_event = self.event_broadcast_tx.get_x_fault_event().map(|e| ());
+        let x_disconnect_event = self.event_broadcast_tx.get_x_disconnect_event().map(|e| ());
+        let x_emergency_stop = self.event_broadcast_tx.emergency_stop_event().map(|e| ());
+
+        let y_fault_event = self.event_broadcast_tx.get_y_fault_event().map(|e| ());
+        let y_disconnect_event = self.event_broadcast_tx.get_y_disconnect_event().map(|e| ());
+        let y_emergency_stop = self.event_broadcast_tx.emergency_stop_event().map(|e| ());
+        let mut arm_error_stream = x_fault_event.merge(x_disconnect_event).merge(x_emergency_stop);
+        let mut table_error_stream = y_fault_event.merge(y_disconnect_event).merge(y_emergency_stop);
+
         tokio::spawn(async move {
             tokio::join!(
                 async move { while self.status_rx.recv().await.is_ok() {} },
@@ -113,7 +139,33 @@ impl StatusWatcher {
                     while let Ok(s) = scan_state_rx.recv().await {
                         *scan_clone.lock().await = Some(s.into());
                     }
-                }
+                },
+                async move {
+                    let mut motor_reset_state_rx = self.motor_reset_state_tx.subscribe();
+                    while let Ok(s) = motor_reset_state_rx.recv().await {
+                        *motor_reset_state_clone.lock().await = s;
+                    }
+                },
+                async move {
+                    while let Some(_) = arm_reset_done_event.next().await {
+                        (*motor_reset_state_clone2.lock().await).arm_reset_ok = true;
+                    }
+                },
+                async move {
+                    while let Some(_) = table_reset_done_event.next().await {
+                        (*motor_reset_state_clone3.lock().await).table_reset_ok = true;
+                    }
+                },
+                async move {
+                    while let Some(_) = arm_error_stream.next().await {
+                        (*motor_reset_state_clone4.lock().await).arm_reset_ok = false;
+                    }
+                },
+                async move {
+                    while let Some(_) = table_error_stream.next().await {
+                        (*motor_reset_state_clone5.lock().await).table_reset_ok = false;
+                    }
+                },
             );
         });
 
@@ -123,7 +175,10 @@ impl StatusWatcher {
             let arm_state = self.upper_cmd_tx.get_motor_state(Direction::X).await;
             match arm_state {
                 Ok(s) => {
-                    *self.arm_state.lock().await = Some(s.into());
+                    let mut arm_state: device_status::Motor = s.into();
+                    let arm_reset_state = *self.motor_reset_state.lock().await;
+                    arm_state.is_reset_ok = arm_reset_state.arm_reset_ok;
+                    *self.arm_state.lock().await = Some(arm_state);
                 }
                 Err(e) => {
                     state_ok = false;
@@ -135,7 +190,10 @@ impl StatusWatcher {
             let table_state = self.upper_cmd_tx.get_motor_state(Direction::Y).await;
             match table_state {
                 Ok(s) => {
-                    *self.table_state.lock().await = Some(s.into());
+                    let mut table_state: device_status::Motor = s.into();
+                    let table_reset_state = *self.motor_reset_state.lock().await;
+                    table_state.is_reset_ok = table_reset_state.table_reset_ok;
+                    *self.table_state.lock().await = Some(table_state);
                 }
                 Err(e) => {
                     state_ok = false;
@@ -193,6 +251,7 @@ impl From<motor::MotorState> for device_status::Motor {
             state: value.state.to_string(),
             table_position: value.current_pos,
             table_speed: value.current_speed,
+            is_reset_ok: false,
         }
     }
 }

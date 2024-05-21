@@ -241,8 +241,7 @@ impl SelfCheck {
         direction: motor::Direction,
     ) -> Result<(), RpConnError> {
         // do auto-reset, wait for reset ok event; also need to listen related events in case error occurs during the process
-        // todo: do not auto reset during debug
-        log::warn!("\tdo not auto reset during debug, do not do this in production");
+        // log::warn!("\tdo not auto reset during debug, do not do this in production");
         // log::info!("\twait motor auto reset...");
         // cmd_tx.motor_auto_reset(direction).await?;
         // let x_reset_done = event.get_x_reset_done_event().map(|e| ());
@@ -278,6 +277,8 @@ impl SelfCheck {
         //         return Err(RpConnError{code: -401, msg: "motor auto reset timeout".to_string()});
         //     }
         // }
+
+        // do not auto reset motor, just check state
 
         // enable keypad
         let _ = cmd_tx.set_keypad_lock_unlock(false).await;

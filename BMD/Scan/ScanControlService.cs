@@ -7,6 +7,8 @@ using LinqToDB;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using System.Runtime.InteropServices;
+using BMD.Recon;
+using DataModel.Types.Scan;
 
 namespace BMD.Scan;
 
@@ -212,6 +214,25 @@ public class ScanControlService : IScanFlow
         }
         _autoPosEvents.OnNext((scanId, scanType));
     }
+    
+    private OriginPoint _getReconOriginPoint(StartScanReq scanParam)
+    {
+        var scanType = Enum.Parse<ScanType>(scanParam.ScanType);
+        return Scan.Utils.IsHeadToFootScan(scanType) switch
+        {   
+            true => new OriginPoint
+            {
+                X = scanParam.RowScanPositions.Last().XEndPos < scanParam.RowScanPositions.Last().XStartPos ? 
+                    scanParam.RowScanPositions.Last().XEndPos: scanParam.RowScanPositions.Last().XStartPos,
+                Y = scanParam.RowScanPositions.Last().YPos
+            },
+            _ => new OriginPoint
+            {
+                X = scanParam.RowScanPositions.First().XEndPos,
+                Y = scanParam.RowScanPositions.First().YPos
+            },
+        };
+    }
 
     public async Task StartScan(Guid scanId, Guid reconId, StartScanReq scanParams, CancellationToken token)
     {
@@ -230,12 +251,31 @@ public class ScanControlService : IScanFlow
             await _deviceControl.CancelScan(new CancelScanReq());
         }
         
+        // check device power, turn on if it is off
+        await _deviceControl.TurnOnDeviceIfNeeded(token);
+        
         // insert or update scan-process to db
         var tablePosition = s.Table?.TablePosition;
         using var scope = _serviceProvider.CreateScope();
         await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
         await UpsertScanProcess(db, scanId, tablePosition ?? 0.0, token);
         _logger.LogInformation("upsert scan process into db succeed");
+        
+        // update arm-start-position and table-start-position to db
+        try
+        {
+            var origin = _getReconOriginPoint(scanParams);
+            await db.GetTable<ScanSchema.Scan>()
+                .Where(scan => scan.Id == scanId)
+                .Set(scan => scan.ArmStartPosition, origin.X)
+                .Set(scan => scan.TableStartPosition, origin.Y)
+                .UpdateAsync(token);
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("Failed to update arm-start-position and table-start-position to db: {E}", e.Message);
+        }
+
         
         // insert study start time if it is null
         await UpdateStudyStartDateIfNotExist(db, scanId);
