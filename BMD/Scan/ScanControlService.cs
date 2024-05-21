@@ -215,24 +215,24 @@ public class ScanControlService : IScanFlow
         _autoPosEvents.OnNext((scanId, scanType));
     }
     
-    private OriginPoint _getReconOriginPoint(StartScanReq scanParam)
-    {
-        var scanType = Enum.Parse<ScanType>(scanParam.ScanType);
-        return Scan.Utils.IsHeadToFootScan(scanType) switch
-        {   
-            true => new OriginPoint
-            {
-                X = scanParam.RowScanPositions.Last().XEndPos < scanParam.RowScanPositions.Last().XStartPos ? 
-                    scanParam.RowScanPositions.Last().XEndPos: scanParam.RowScanPositions.Last().XStartPos,
-                Y = scanParam.RowScanPositions.Last().YPos
-            },
-            _ => new OriginPoint
-            {
-                X = scanParam.RowScanPositions.First().XEndPos,
-                Y = scanParam.RowScanPositions.First().YPos
-            },
-        };
-    }
+    // private OriginPoint _getReconOriginPoint(StartScanReq scanParam)
+    // {
+    //     var scanType = Enum.Parse<ScanType>(scanParam.ScanType);
+    //     return Scan.Utils.IsHeadToFootScan(scanType) switch
+    //     {   
+    //         true => new OriginPoint
+    //         {
+    //             X = scanParam.RowScanPositions.Last().XEndPos < scanParam.RowScanPositions.Last().XStartPos ? 
+    //                 scanParam.RowScanPositions.Last().XEndPos: scanParam.RowScanPositions.Last().XStartPos,
+    //             Y = scanParam.RowScanPositions.Last().YPos
+    //         },
+    //         _ => new OriginPoint
+    //         {
+    //             X = scanParam.RowScanPositions.First().XEndPos,
+    //             Y = scanParam.RowScanPositions.First().YPos
+    //         },
+    //     };
+    // }
 
     public async Task StartScan(Guid scanId, Guid reconId, StartScanReq scanParams, CancellationToken token)
     {
@@ -261,20 +261,20 @@ public class ScanControlService : IScanFlow
         await UpsertScanProcess(db, scanId, tablePosition ?? 0.0, token);
         _logger.LogInformation("upsert scan process into db succeed");
         
-        // update arm-start-position and table-start-position to db
-        try
-        {
-            var origin = _getReconOriginPoint(scanParams);
-            await db.GetTable<ScanSchema.Scan>()
-                .Where(scan => scan.Id == scanId)
-                .Set(scan => scan.ArmStartPosition, origin.X)
-                .Set(scan => scan.TableStartPosition, origin.Y)
-                .UpdateAsync(token);
-        }
-        catch (Exception e)
-        {
-            _logger.LogError("Failed to update arm-start-position and table-start-position to db: {E}", e.Message);
-        }
+        // // update arm-start-position and table-start-position to db
+        // try
+        // {
+        //     var origin = _getReconOriginPoint(scanParams);
+        //     await db.GetTable<ScanSchema.Scan>()
+        //         .Where(scan => scan.Id == scanId)
+        //         .Set(scan => scan.ArmStartPosition, origin.X)
+        //         .Set(scan => scan.TableStartPosition, origin.Y)
+        //         .UpdateAsync(token);
+        // }
+        // catch (Exception e)
+        // {
+        //     _logger.LogError("Failed to update arm-start-position and table-start-position to db: {E}", e.Message);
+        // }
 
         
         // insert study start time if it is null
