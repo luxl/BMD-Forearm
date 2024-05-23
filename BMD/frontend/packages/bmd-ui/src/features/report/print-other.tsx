@@ -415,7 +415,7 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
         <div className={style.tipTitle}>ISCD诊断标准</div>
         <div className={style.list}>
           <div>
-            当T值&gt;-1;代表骨密度是正常的，建议患者保持日常的饮食和运动即可；
+            当T值&gt;-1，代表骨密度是正常的，建议患者保持日常的饮食和运动即可；
           </div>
           <div>
             当T值&gt;-2.5，而≤-1时，代表骨量减少，建议患者多食用富含钙的食物；
@@ -423,7 +423,7 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
           <div>当T值≤-2.5时，考虑骨质疏松；</div>
           <div>当T值&lt;-2.5时，并伴有脆性骨折，为严重骨质疏松；</div>
           <div>若Z值&gt;-2.0，则骨密度在同龄人范围；</div>
-          <div>若Z值≤-2.0，则骨密度低于同龄人；</div>
+          <div>若Z值≤-2.0，则骨密度低于同龄人。</div>
         </div>
       </div>
     </>
