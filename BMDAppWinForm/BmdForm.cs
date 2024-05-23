@@ -109,7 +109,8 @@ namespace BMDAppWinForm
             using var client = new HttpClient(handler);
             client.Timeout = TimeSpan.FromMinutes(5);
 
-            var checkUri = new Uri(bmdUri, "/api/user/check");
+            var localHostUri = new Uri(bmdUri.ToString().Replace("0.0.0.0", "localhost"));
+            var checkUri = new Uri(localHostUri, "/api/user/check");
 
             var httpContent = new StringContent("");
 
