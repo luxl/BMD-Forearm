@@ -30,6 +30,7 @@ public class FullBodyDevConnectStateHandler(ChannelReader<FullBodyConnState> _ch
                     }
 
                     break;
+                case FullBodyConnState.Disconnected:
                 default:
                     break;
             }
