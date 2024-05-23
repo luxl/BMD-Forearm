@@ -424,6 +424,9 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
             当T值&gt;-2.5，而≤-1时，代表骨量减少，建议患者多食用富含钙的食物；
           </div>
           <div>当T值≤-2.5时，考虑骨质疏松；</div>
+          <div>当T值&lt;-2.5时，并伴有脆性骨折，为严重骨质疏松；</div>
+          <div>若Z值&gt;-2.0，则骨密度在同龄人范围；</div>
+          <div>若Z值≤-2.0，则骨密度低于同龄人；</div>
         </div>
       </div>
     </>
@@ -760,10 +763,10 @@ const AllReport: FC<{
           />
         </div>
       </div>
-      <div className={style.result}>
+      {/* <div className={style.result}>
         <div className={style.title}>骨密度诊断结果：</div>
         <DiagnosticResults />
-      </div>
+      </div> */}
     </>
   )
 }
