@@ -103,7 +103,8 @@ namespace BMDAppWinForm
             using var client = new HttpClient(handler);
             client.Timeout = TimeSpan.FromMinutes(5);
 
-            var checkUri = new Uri(bmdUri, "/api/user/check");
+            var localHostUri = new Uri(bmdUri.ToString().Replace("0.0.0.0", "localhost"));
+            var checkUri = new Uri(localHostUri, "/api/user/check");
 
             var httpContent = new StringContent("");
 
@@ -243,6 +244,7 @@ namespace BMDAppWinForm
 
         private async void ConfigureBmdWeb(Uri uri)
         {
+            var localHostUri = new Uri(uri.ToString().Replace("0.0.0.0", "localhost"));
             await BmdWeb.EnsureCoreWebView2Async();
             ClearBrowserCache();
             //1920*1080
@@ -254,7 +256,7 @@ namespace BMDAppWinForm
 
             BmdWeb.Size = this.ClientSize - new Size(BmdWeb.Location);
             BmdWeb.ZoomFactor = ClientSize.Width * DpiX * hScale <= 1920 * 96 ? hScale : wScale;
-            BmdWeb.CoreWebView2.Navigate(uri.AbsoluteUri);
+            BmdWeb.CoreWebView2.Navigate(localHostUri.AbsoluteUri);
             BmdWeb.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
             BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
 
