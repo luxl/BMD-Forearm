@@ -426,10 +426,10 @@ public class ReconExecutor(
         await using var targetStream = File.Create(targetPath);
         await using var src = tableDataMode switch
         {
-            TableDataScanCurrentAndSpeed.Current1_25Speed50 => embedFile.GetFileInfo("table-data-1_25-50.s").CreateReadStream(),
-            TableDataScanCurrentAndSpeed.Current1_25Speed150 => embedFile.GetFileInfo("table-data-1_25-150.s").CreateReadStream(),
-            TableDataScanCurrentAndSpeed.Current0_625Speed50 => embedFile.GetFileInfo("table-data-0_625-50.s").CreateReadStream(),
-            TableDataScanCurrentAndSpeed.Current0_625Speed150 => embedFile.GetFileInfo("table-data-0_625-150.s").CreateReadStream(),
+            TableDataScanCurrentAndSpeed.Current1_25Speed50 => embedFile.GetFileInfo("Resources/table-data-1_25-50.s").CreateReadStream(),
+            TableDataScanCurrentAndSpeed.Current1_25Speed150 => embedFile.GetFileInfo("Resources/table-data-1_25-150.s").CreateReadStream(),
+            TableDataScanCurrentAndSpeed.Current0_625Speed50 => embedFile.GetFileInfo("Resources/table-data-0_625-50.s").CreateReadStream(),
+            TableDataScanCurrentAndSpeed.Current0_625Speed150 => embedFile.GetFileInfo("Resources/table-data-0_625-150.s").CreateReadStream(),
             _ => throw new ArgumentOutOfRangeException(nameof(tableDataMode), tableDataMode, null)
         };
         await src.CopyToAsync(targetStream);
