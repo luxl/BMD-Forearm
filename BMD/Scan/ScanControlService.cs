@@ -267,8 +267,8 @@ public class ScanControlService : IScanFlow
             var origin = _getReconOriginPoint(scanParams);
             await db.GetTable<ScanSchema.Scan>()
                 .Where(scan => scan.Id == scanId)
-                .Set(scan => scan.ArmStartPosition, origin.X)
-                .Set(scan => scan.TableStartPosition, origin.Y)
+                .Set(scan => scan.ArmStartPosition, (float) origin.X)
+                .Set(scan => scan.TableStartPosition, (float) origin.Y)
                 .UpdateAsync(token);
         }
         catch (Exception e)
