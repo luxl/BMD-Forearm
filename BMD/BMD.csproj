@@ -79,6 +79,7 @@
       <EmbeddedResource Include="Resources\default-table-data.s" />
       <EmbeddedResource Include="Resources\FakeImages\**" />
       <EmbeddedResource Include="Resources\Cert\**" />
+      <EmbeddedResource Include="Resources\**" />
       <EmbeddedResource Include="frontend_ui_dist\**" />
     </ItemGroup>
 
