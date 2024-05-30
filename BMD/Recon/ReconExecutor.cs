@@ -391,13 +391,13 @@ public class ReconExecutor(
             var latest = tableDataMode switch
             {
                 TableDataScanCurrentAndSpeed.Current1_25Speed50 => await db.QualityAssurance.QaTableScanResults
-                    .OrderByDescending(v => v.EndDate).Select(v => v.DataBinCurrent125Speed50).SingleAsync(),
+                    .OrderByDescending(v => v.EndDate).Select(v => v.DataBinCurrent125Speed50).SingleOrDefaultAsync(),
                 TableDataScanCurrentAndSpeed.Current1_25Speed150 => await db.QualityAssurance.QaTableScanResults
-                    .OrderByDescending(v => v.EndDate).Select(v => v.DataBinCurrent125Speed150).SingleAsync(),
+                    .OrderByDescending(v => v.EndDate).Select(v => v.DataBinCurrent125Speed150).SingleOrDefaultAsync(),
                 TableDataScanCurrentAndSpeed.Current0_625Speed50 => await db.QualityAssurance.QaTableScanResults
-                    .OrderByDescending(v => v.EndDate).Select(v => v.DataBinCurrent0625Speed50).SingleAsync(),
+                    .OrderByDescending(v => v.EndDate).Select(v => v.DataBinCurrent0625Speed50).SingleOrDefaultAsync(),
                 TableDataScanCurrentAndSpeed.Current0_625Speed150 => await db.QualityAssurance.QaTableScanResults
-                    .OrderByDescending(v => v.EndDate).Select(v => v.DataBinCurrent0625Speed150).SingleAsync(),
+                    .OrderByDescending(v => v.EndDate).Select(v => v.DataBinCurrent0625Speed150).SingleOrDefaultAsync(),
                 _ => throw new ArgumentOutOfRangeException(nameof(tableDataMode), tableDataMode, null)
             };
             
