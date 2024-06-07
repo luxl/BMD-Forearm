@@ -52,6 +52,7 @@ namespace BMD.Forearm.Recon
     public class ReconAlgParam
     {
         public required Guid ScanId { get; set; }
+        public required string PatientName { get; init; }
         public required string ScanType { get; set; }
         public required ReconAlgImageParam Input { get; set; }
         public required ReconAlgResultParam Result { get; set; }

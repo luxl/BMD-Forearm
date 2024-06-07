@@ -78,16 +78,23 @@ namespace BMD.Forearm.QA
                         PixelSize = scanDoneParam.Image.PixelSize
                     },
                     TubePayload = scanDoneParam.TubePayload,
-                    ImageDataPaths = await SaveAndGetDefImagePaths(dir, scanDoneParam.Image.Data)
+                    ImageDataPaths = await SaveAndGetDefImagePaths(dir,
+                        scanDoneParam.Image.Data)
                 },
                 Result = new ReconAlgResultParam
                 {
-                    MetaPath = Path.Combine(dir.FullName, $"result.meta"),
-                    LowAvgImgPath = Path.Combine(dir.FullName, $"low-avg.data"),
-                    HighAvgImgPath = Path.Combine(dir.FullName, $"high-avg.data"),
-                    ImageBMDPath = Path.Combine(dir.FullName, $"result-bmd.data"),
-                    ImageTissuePath = Path.Combine(dir.FullName, $"result-tissue.data")
-                }
+                    MetaPath = Path.Combine(dir.FullName,
+                        $"result.meta"),
+                    LowAvgImgPath = Path.Combine(dir.FullName,
+                        $"low-avg.data"),
+                    HighAvgImgPath = Path.Combine(dir.FullName,
+                        $"high-avg.data"),
+                    ImageBMDPath = Path.Combine(dir.FullName,
+                        $"result-bmd.data"),
+                    ImageTissuePath = Path.Combine(dir.FullName,
+                        $"result-tissue.data")
+                },
+                PatientName = "QATest"
             };
         }
 

@@ -242,35 +242,51 @@ namespace BMD.Forearm.Recon
                                         throw;
                                     }
                                 }));
-private async Task<ReconAlgParam> GenerateReconAlgParam(BmdDb db, DirectoryInfo dir, Guid scanId, Guid reconId, DetectorReturn scanDoneParam, CancellationToken cancel)
+    private async Task<ReconAlgParam> GenerateReconAlgParam(BmdDb db, DirectoryInfo dir, Guid scanId, Guid reconId, DetectorReturn scanDoneParam, CancellationToken cancel)
+    {  
+        var patientQuery = from protocolScan in db.Scan.ProtocolScans
+            join studyProtocol in db.GetTable<ProtocolSchema.StudyProtocol>() on protocolScan.ProtocolId equals
+                studyProtocol.ProtocolId
+            join study in db.GetTable<StudySchema.Study>() on studyProtocol.StudyId equals study.Id
+            join patient in db.GetTable<PatientSchema.Patient>() on study.PatientId equals patient.Id
+            where protocolScan.ScanId == scanId
+            select patient;
+        var p = await patientQuery.FirstOrDefaultAsync(cancel);
+        
+        var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync(cancel);
+        return new ReconAlgParam
         {
-            var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync(cancel);
-            return new ReconAlgParam
+            ScanId = scanId,
+            ScanType = scanType,
+            Input = new ReconAlgImageParam
             {
-                ScanId = scanId,
-                ScanType = scanType,
-                Input = new ReconAlgImageParam
+                FrameRate = scanDoneParam.FrameRate,
+                Meta = new ReconAlgImageMetaParam
                 {
-                    FrameRate = scanDoneParam.FrameRate,
-                    Meta = new ReconAlgImageMetaParam
-                    {
-                        DataType = scanDoneParam.Image.DataType,
-                        Shape = scanDoneParam.Image.Shape,
-                        PixelSize = scanDoneParam.Image.PixelSize
-                    },
-                    TubePayload = scanDoneParam.TubePayload,
-                    ImageDataPaths = await SaveAndGetDefImagePaths(dir, scanDoneParam.Image.Data)
+                    DataType = scanDoneParam.Image.DataType,
+                    Shape = scanDoneParam.Image.Shape,
+                    PixelSize = scanDoneParam.Image.PixelSize
                 },
-                Result = new ReconAlgResultParam
-                {
-                    MetaPath = Path.Combine(dir.FullName, $"result.meta"),
-                    LowAvgImgPath = Path.Combine(dir.FullName, $"low-avg.data"),
-                    HighAvgImgPath = Path.Combine(dir.FullName, $"high-avg.data"),
-                    ImageBMDPath = Path.Combine(dir.FullName, $"result-bmd.data"),
-                    ImageTissuePath = Path.Combine(dir.FullName, $"result-tissue.data")
-                }
-            };
-        }
+                TubePayload = scanDoneParam.TubePayload,
+                ImageDataPaths = await SaveAndGetDefImagePaths(dir,
+                    scanDoneParam.Image.Data)
+            },
+            Result = new ReconAlgResultParam
+            {
+                MetaPath = Path.Combine(dir.FullName,
+                    $"result.meta"),
+                LowAvgImgPath = Path.Combine(dir.FullName,
+                    $"low-avg.data"),
+                HighAvgImgPath = Path.Combine(dir.FullName,
+                    $"high-avg.data"),
+                ImageBMDPath = Path.Combine(dir.FullName,
+                    $"result-bmd.data"),
+                ImageTissuePath = Path.Combine(dir.FullName,
+                    $"result-tissue.data")
+            },
+            PatientName = p?.Name ?? "Null"
+        };
+    }
 
         private static ReconImage ToReconImage(Guid imgId, byte[] data, ReconAlgResultImageMeta meta, ReconAlgResultBoneThreshold minmax)
         {
