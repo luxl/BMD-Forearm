@@ -116,6 +116,8 @@ namespace BMDDevice.Service.Detector
         public async Task<VidDetectorReturn> StartDetect(VidDetectorInit initParam)
         {
             //Thread.Sleep(TimeSpan.FromSeconds(10));
+            
+            var isEnableTube = initParam.IsEnableTube ?? true;
 
             Console.WriteLine("OpenPort");
 
@@ -124,14 +126,19 @@ namespace BMDDevice.Service.Detector
             var detectConfigJson = JsonSerializer.Serialize(initParam);
             await File.WriteAllTextAsync(Path.Combine(dir.FullName, "config.json"), detectConfigJson);
 
-            tubePortControl.OpenPort();
-            tubePortControl.Start(initParam.TubePayload);
+            if (isEnableTube)
+            {
+                tubePortControl.OpenPort();
+                tubePortControl.Start(initParam.TubePayload);
+            }
 
             Console.WriteLine("EnergyCall");
             AliveVideoCallback = new DxMediaApi.TfnRawVideoCallback(EnergyCall);
             DetectorControl.EnsureApiReturnOk("DXStartRawVideoCallback", DxMediaApi.DXStartRawVideoCallback(detectorControl.DeviceHandler, AliveVideoCallback, cardN));
 
-            Thread.Sleep(initParam.TubePayload.EnergyLowExplosureTime + initParam.TubePayload.EnergySwitchTime + initParam.TubePayload.EnergyHighExplosureTime + TimeSpan.FromSeconds(2));
+            await Task.Delay(initParam.TubePayload.EnergyLowExplosureTime + initParam.TubePayload.EnergySwitchTime +
+                             initParam.TubePayload.EnergyHighExplosureTime + TimeSpan.FromSeconds(2));
+            // Thread.Sleep(initParam.TubePayload.EnergyLowExplosureTime + initParam.TubePayload.EnergySwitchTime + initParam.TubePayload.EnergyHighExplosureTime + TimeSpan.FromSeconds(2));
 
             Console.WriteLine("done");
             DetectorControl.EnsureApiReturnOk("DXStartRawVideoCallback", DxMediaApi.DXStartRawVideoCallback(detectorControl.DeviceHandler, null, cardN));
