@@ -21,7 +21,10 @@ import {
   ExecuteQaDateAtom,
   IsAdminAtom,
 } from "@atoms/maintenance/maintenance-atom"
-import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
+import {
+  RefreshAtom,
+  SelectedPatientStudyAtom,
+} from "@atoms/patient/patient-atom"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
 import { SelectedStudyPageAtom } from "@atoms/study/patient-study-page-atom"
 import { QaFunctionsSettings } from "@atoms/system/system-atom"
@@ -39,7 +42,7 @@ import { Button, Modal, Popconfirm, Table, Tooltip, message } from "antd"
 import { ColumnsType } from "antd/es/table"
 import { PaginationProps } from "antd/lib/pagination"
 import csn from "classnames"
-import { useAtom, useAtomValue } from "jotai/react"
+import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
@@ -73,6 +76,7 @@ export const PatientRecords: FC<{}> = () => {
   const activateStatusHandler = useActivationWithDefaultFail()
   const [functionSettings] = useAtom(QaFunctionsSettings)
   const [isResetCheck, setIsResetCheck] = useAtom(IsResetCheckAtom)
+  const patientRefresh = useAtomValue(RefreshAtom)
 
   const getStudyList = async (page = 1, size = 10) => {
     if (selectedPatientIds && selectedPatientIds.patient_id) {
@@ -119,7 +123,7 @@ export const PatientRecords: FC<{}> = () => {
       .catch((err) => {
         console.log(err.message)
       })
-  }, [selectedPatientIds?.patient_id, refresh])
+  }, [selectedPatientIds?.patient_id, refresh, patientRefresh])
 
   useEffect(() => {
     const getQa = async () => {
