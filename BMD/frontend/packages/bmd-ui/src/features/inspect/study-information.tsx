@@ -156,26 +156,28 @@ export const StudyInformation: FC<{
           </div>
         </div>
       </div>
-      <div className={csn(style.risk, "flex")}>
-        <div className={style.title}>风险因素</div>
-        <div className={csn(style.list, "flex wrap")}>
-          {riskFactorList
-            ? riskFactorList.map((v, i) => {
-                return (
-                  <div className={style.item} key={i}>
-                    {v}
-                  </div>
-                )
-              })
-            : ""}
-          {riskFactorList && riskFactorList.length === 0 ? (
-            <Empty
-              className={style.empty}
-              image={Empty.PRESENTED_IMAGE_SIMPLE}
-            />
-          ) : (
-            ""
-          )}
+      <div className={style.riskBox}>
+        <div className={csn(style.risk)} style={{ minHeight: "5rem" }}>
+          <div className={style.title}>风险因素</div>
+          <div className={csn(style.list, "flex wrap")}>
+            {riskFactorList
+              ? riskFactorList.map((v, i) => {
+                  return (
+                    <div className={style.item} key={i}>
+                      {v}
+                    </div>
+                  )
+                })
+              : ""}
+            {riskFactorList && riskFactorList.length === 0 ? (
+              <Empty
+                className={style.empty}
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+              />
+            ) : (
+              ""
+            )}
+          </div>
         </div>
       </div>
       <div className={csn(style.info, style.check, "flex wrap")}>
