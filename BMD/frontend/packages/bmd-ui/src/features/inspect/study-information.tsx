@@ -6,6 +6,7 @@ import {
   CurrentSexAtom,
   currentAnalysisPatientAtom,
 } from "@atoms/analysis/analysis-atom"
+import { RefreshAtom } from "@atoms/patient/patient-atom"
 import { ProtocolType, ProtocolTypeZh } from "@atoms/study/protocol-scan-atom"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import { OperatorItem } from "@schema/operator/operator-schema"
@@ -18,7 +19,7 @@ import { StudyItem } from "@schema/study/study-item-schema"
 import style from "@styles/features/inspect/checking-information.module.scss"
 import { Empty } from "antd"
 import csn from "classnames"
-import { useAtom } from "jotai"
+import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
@@ -32,6 +33,7 @@ export const StudyInformation: FC<{
   const [operator, setOperator] = useState<OperatorItem>()
   const [, setCurrentAge] = useAtom(CurrentAgeAtom)
   const [, setCurrentSex] = useAtom(CurrentSexAtom)
+  const patientRefresh = useAtomValue(RefreshAtom)
 
   useEffect(() => {
     const getStudyItem = async () => {
@@ -46,6 +48,20 @@ export const StudyInformation: FC<{
   }, [studyId])
 
   useEffect(() => {
+    if (!study?.operatorId) return
+    const getOperatorItem = async () => {
+      return await operatorApiClient.getOperator({
+        params: { id: study.operatorId },
+      })
+    }
+    getOperatorItem()
+      .then((data) => {
+        setOperator(data)
+      })
+      .catch((err) => console.log(err.message))
+  }, [study])
+
+  useEffect(() => {
     if (!study?.patientId) return
     const getPatientItem = async () => {
       return await patientApiClient.getPatient({
@@ -58,18 +74,7 @@ export const StudyInformation: FC<{
         setCurrentSex(data.currentSex)
       })
       .catch((err) => console.log(err.message))
-
-    const getOperatorItem = async () => {
-      return await operatorApiClient.getOperator({
-        params: { id: study.operatorId },
-      })
-    }
-    getOperatorItem()
-      .then((data) => {
-        setOperator(data)
-      })
-      .catch((err) => console.log(err.message))
-  }, [study])
+  }, [study, patientRefresh])
 
   useEffect(() => {
     const result = pipe(
