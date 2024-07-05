@@ -64,12 +64,12 @@ public class ScanControlService : IScanFlow
         try
         {
             var q = from protocolScan in db.Scan.ProtocolScans
-                join studyProtocol in db.Protocol.StudyProtocols on protocolScan.ProtocolId equals studyProtocol
-                    .ProtocolId
-                join studyProcess in db.Process.StudyProcesses on studyProtocol.StudyId equals studyProcess.StudyId
-                join process in db.Process.Processes on studyProcess.Id equals process.Id 
-                where protocolScan.ScanId == scanId
-                select process;
+                    join studyProtocol in db.Protocol.StudyProtocols on protocolScan.ProtocolId equals studyProtocol
+                        .ProtocolId
+                    join studyProcess in db.Process.StudyProcesses on studyProtocol.StudyId equals studyProcess.StudyId
+                    join process in db.Process.Processes on studyProcess.Id equals process.Id
+                    where protocolScan.ScanId == scanId
+                    select process;
             await q.Where(p => p.StartTime == null).UpdateAsync(prev => new ProcessSchema.Process
             {
                 Id = prev.Id,
@@ -80,7 +80,7 @@ public class ScanControlService : IScanFlow
                 Status = prev.Status,
                 Description = prev.Description
             });
-            
+
             await transaction.CommitAsync();
         }
         catch (Exception e)
@@ -106,7 +106,7 @@ public class ScanControlService : IScanFlow
                     .Set(p => p.Status, value: null)
                     .UpdateAsync(token);
 
-                
+
                 await db.Process.ScanProcesses.Where(process => process.ScanId == scanId)
                     .Set(p => p.StartProsition, startPosition)
                     .Set(p => p.ResultCode, value: null)
@@ -161,7 +161,7 @@ public class ScanControlService : IScanFlow
             // "RightForearm" => (330, 1220),
             // "LeftHand" => (330, 1220),
             // "RightHand" => (330, 1370),
-            
+
             // real position
             "OrthostaticSpine" or "LateralSpine" or "WaterModel" => (300, 1220),
             "FullBody" or "SmallAnimal" or "Kid" => (325 - 25, 1800 + 60),
@@ -214,15 +214,15 @@ public class ScanControlService : IScanFlow
         }
         _autoPosEvents.OnNext((scanId, scanType));
     }
-    
+
     // private OriginPoint _getReconOriginPoint(StartScanReq scanParam)
     // {
     //     var scanType = Enum.Parse<ScanType>(scanParam.ScanType);
     //     return Scan.Utils.IsHeadToFootScan(scanType) switch
-    //     {   
+    //     {
     //         true => new OriginPoint
     //         {
-    //             X = scanParam.RowScanPositions.Last().XEndPos < scanParam.RowScanPositions.Last().XStartPos ? 
+    //             X = scanParam.RowScanPositions.Last().XEndPos < scanParam.RowScanPositions.Last().XStartPos ?
     //                 scanParam.RowScanPositions.Last().XEndPos: scanParam.RowScanPositions.Last().XStartPos,
     //             Y = scanParam.RowScanPositions.Last().YPos
     //         },
@@ -243,24 +243,24 @@ public class ScanControlService : IScanFlow
             _logger.LogError("Unable to start scan, current state is {S}", x.ToString());
             throw new Exception("scan state is not idle, can't start new scan");
         }
-        
+
         // stop bmd machine scan if it is not in 'idle' state
         var s = await _deviceControl.GetDeviceStatus(token);
         if (s.Scan.State != "idle")
         {
             await _deviceControl.CancelScan(new CancelScanReq());
         }
-        
+
         // check device power, turn on if it is off
         await _deviceControl.TurnOnDeviceIfNeeded(token);
-        
+
         // insert or update scan-process to db
         var tablePosition = s.Table?.TablePosition;
         using var scope = _serviceProvider.CreateScope();
         await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
         await UpsertScanProcess(db, scanId, tablePosition ?? 0.0, token);
         _logger.LogInformation("upsert scan process into db succeed");
-        
+
         // // update arm-start-position and table-start-position to db
         // try
         // {
@@ -276,7 +276,7 @@ public class ScanControlService : IScanFlow
         //     _logger.LogError("Failed to update arm-start-position and table-start-position to db: {E}", e.Message);
         // }
 
-        
+
         // insert study start time if it is null
         await UpdateStudyStartDateIfNotExist(db, scanId);
 
@@ -361,7 +361,7 @@ public class ScanControlService : IScanFlow
                                 acc.Add(curr);
                                 return acc;
                             }
-                            
+
                             // validate check-sum
                             var x = curr.Data.Span;
                             var z = MemoryMarshal.Cast<byte, ushort>(x[32..]);
@@ -527,7 +527,7 @@ public class ScanControlService : IScanFlow
                                 return resp.IsSucceed() switch
                                 {
                                     true => new WaitingMachineStopState
-                                        { ScanId = state.ScanId, ReconId = state.ReconId },
+                                    { ScanId = state.ScanId, ReconId = state.ReconId },
                                     _ => state
                                 };
                             })
@@ -548,14 +548,14 @@ public class ScanControlService : IScanFlow
                         }
 
                         return new ScanFailedState
-                        { 
+                        {
                             ReconId = reconId,
                             ScanId = scanId,
                             Code = r.Code,
                             ErrMsg = "Scan failed"
                         };
                     }).Publish().RefCount();
-                
+
                 return s1
                     .Merge(pause)
                     .Merge(resume)
@@ -626,16 +626,16 @@ public class ScanControlService : IScanFlow
                         throw new Exception($"move y to pos failed with code {resps[1].Code}");
                     }
 
-                    return new ResetDoneState{ScanId = p} as TableMovingState;
+                    return new ResetDoneState { ScanId = p } as TableMovingState;
                 })
                 .Timeout(TimeSpan.FromSeconds(100))
-                .StartWith(new ResettingState{ScanId = p})
+                .StartWith(new ResettingState { ScanId = p })
                 .GroupBy(p => p.ScanId)
                 .Switch()
                 .Catch((Exception e) =>
                 {
                     _logger.LogError("reset table failed: {E}", e.Message);
-                    return Observable.Return(new ResetFailedState{ScanId = p});
+                    return Observable.Return(new ResetFailedState { ScanId = p });
                 });
         }).Switch().Publish().RefCount();
 
@@ -647,7 +647,7 @@ public class ScanControlService : IScanFlow
                     Console.WriteLine("准备自动定位...");
                     await DoAutoPrepareXYPosition(p.Item1, p.Item2);
                     Console.WriteLine("自动定位完成");
-                    return new AutoPositionDoneState{ScanId = scanId} as TableMovingState;
+                    return new AutoPositionDoneState { ScanId = scanId } as TableMovingState;
                 })
                 .StartWith(new AutoPositioningState
                 {
@@ -659,7 +659,7 @@ public class ScanControlService : IScanFlow
                 .Catch((Exception e) =>
                 {
                     _logger.LogError("auto position failed: {Message}", e.Message);
-                    return Observable.Return(new AutoPositionFailed{ScanId = scanId});
+                    return Observable.Return(new AutoPositionFailed { ScanId = scanId });
                 });
             return s;
         }).Switch().Publish().RefCount();

@@ -81,7 +81,7 @@
       <EmbeddedResource Remove="frontend\**" />
       <EmbeddedResource Remove="BMD-MainController\**" />
       <EmbeddedResource Remove="Recon\Controller\**" />
-      <EmbeddedResource Include="Resources\default-table-data.s" />
+      <EmbeddedResource Include="Resources\*" />
       <EmbeddedResource Include="Resources\FakeImages\**" />
       <EmbeddedResource Include="Resources\Cert\**" />
       <EmbeddedResource Include="frontend_ui_dist\**" />
