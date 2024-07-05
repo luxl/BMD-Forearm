@@ -1,6 +1,5 @@
 import IconImg from "@assets/imgs/echarts/echarts-icon.png"
 import {
-  CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
   ReportResultAtom,
 } from "@atoms/report/report-atom"
