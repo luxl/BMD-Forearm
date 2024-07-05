@@ -1,18 +1,17 @@
 import IconImg from "@assets/imgs/echarts/echarts-icon.png"
 import {
   CurrentPatientInfoAtom,
+  CurrentStudyInfoAtom,
   ReportResultAtom,
 } from "@atoms/report/report-atom"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import {
-  AnalysisResult,
   ForearmBMD_T_Map,
   ForearmPositionTypeMap,
   FullBodyBMD_T_Map,
   FullBodyPositionTypeMap,
   LeftFemurBMD_T_Map,
   LeftFemurPositionTypeMap,
-  OrthopedicHipPositionTypeMap,
   OrthostaticSpineBMD_T_Map,
   OrthostaticSpinePositionTypeMap,
 } from "@schema/analysis/analysis-result-schema"
@@ -33,7 +32,6 @@ import * as echarts from "echarts/core"
 import { UniversalTransition } from "echarts/features"
 import { CanvasRenderer } from "echarts/renderers"
 import { useAtomValue } from "jotai"
-import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useRef } from "react"
 import { match } from "ts-pattern"
 
@@ -60,24 +58,9 @@ export const ReportCharts: FC<{
   height?: string
 }> = ({ currentScanId, typeName, width, height }) => {
   const reportResult = useAtomValue(ReportResultAtom)
-  const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
+  const currenStudyInfo = useAtomValue(CurrentStudyInfoAtom)
 
-  const age = useMemo(() => {
-    const result = pipe(
-      currenPatientStudyInfo,
-      O.fromNullable,
-      O.map((s) =>
-        pipe(s.birthday, (s) =>
-          Math.abs(DateTime.fromISO(s as any).diffNow("year").years),
-        ),
-      ),
-      O.getWithDefault(0),
-      F.toMutable,
-    )
-    return match(result >= 1)
-      .with(true, () => Math.floor(result))
-      .otherwise(() => 0)
-  }, [currenPatientStudyInfo])
+  const age = currenStudyInfo?.patientAge || 0
 
   const bmdTChart = pipe(
     reportResult[currentScanId],

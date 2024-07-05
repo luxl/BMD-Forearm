@@ -1,4 +1,5 @@
 import { analysisApiClient } from "@api/analysis-api"
+import { getFullBodyExtraPngImage } from "@api/image-api"
 import LogoImg from "@assets/imgs/black-logo.png"
 import AbdomenImg from "@assets/imgs/report/adipose-tissue.png"
 import NormalImg from "@assets/imgs/report/normal.png"
@@ -27,7 +28,6 @@ import {
   ForearmPositionType,
   ForearmPositionTypeMap,
   FullBodyAHAKeysMap,
-  FullBodyBMD_T_Map,
   FullBodyPositionType,
   FullBodyPositionTypeMap,
   FullBodyResult,
@@ -53,7 +53,6 @@ import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
 import { CompositionTrendCharts } from "./composition-trend-charts"
 import { VisceralAdiposeTissueCharts } from "./visceral-adipose-tissue-charts"
-import { getFullBodyExtraPngImage } from "@api/image-api"
 
 export const PrintOriginal: FC<{
   params: { remarks: string; signature: string }
