@@ -314,6 +314,13 @@ builder.Services.AddScoped<LocalStorage.LocalStorage>(p => new LocalStorage.Loca
 
 var app = builder.Build();
 
+// add no cache header to response
+app.Use(async (context, next) =>
+{
+    context.Response.Headers.Append("Cache-Control", "no-cache");
+    await next();
+});
+
 app.UseResponseCompression();
 
 if (app.Environment.IsProduction())
@@ -328,6 +335,7 @@ if (app.Environment.IsProduction())
     app.UseStaticFiles(new StaticFileOptions
     {
         FileProvider = wwwRootFiles,
+        OnPrepareResponse = context => { context.Context.Response.Headers.Append("Cache-Control", "no-cache"); }
     });
 
     // this line is important, or the page will be 404 if you refresh pages when serving static files in wwwroot

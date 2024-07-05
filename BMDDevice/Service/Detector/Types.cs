@@ -5,6 +5,10 @@ namespace BMDDevice.Service.Detector
     public record DetectorInit
     {
         public required TubePayload TubePayload { get; set; }
+        /// <summary>
+        /// 控制是否曝光，如果为null, 表示默认曝光
+        /// </summary>
+        public bool? IsEnableTube { get; set; }
     }
     public record VidDetectorInit : DetectorInit
     {

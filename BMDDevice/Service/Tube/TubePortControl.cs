@@ -64,13 +64,17 @@ namespace BMD.Forearm.Tube
 
         public void Stop()
         {
+            if (!ComDevice.IsOpen) return;
             var commandBytes = TubeProtocol.EndCommand();
             SendData(commandBytes);
         }
 
         public void ClosePort()
         {
-            ComDevice.Close();
+            if (ComDevice.IsOpen)
+            {
+                ComDevice.Close();
+            }
         }
     }
 }
