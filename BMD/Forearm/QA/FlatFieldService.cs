@@ -169,7 +169,7 @@ public class FlatFieldService
             var lightScanProgress = Observable.Interval(TimeSpan.FromMilliseconds(100)).Select(i => i switch
             {
                 < 50 => (int)i + 50,
-                _ => 100
+                _ => 99
             }).Select(i => new LightFieldScanState
             {
                 ScanId = id,
