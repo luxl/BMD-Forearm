@@ -88,6 +88,7 @@ export const Calibration: FC<{}> = () => {
               onClick={() => {
                 Modal.destroyAll()
                 setLoading(false)
+                setCalibrated(false)
               }}
             >
               否
