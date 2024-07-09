@@ -89,7 +89,16 @@ public static class FlatFieldDataManager
     
     public static async Task<FlatFieldDataPath> WriteFlatFieldDataToFile(BmdDb db)
     {
-        var current = await db.QualityAssurance.CurrentUsedFlatFields.SingleAsync();
+        var current = await db.QualityAssurance.CurrentUsedFlatFields.SingleOrDefaultAsync();
+        if (current is null)
+        {
+            // use default
+            var defaultFlatField = await db.QualityAssurance.FlatFieldScanResults.Where(f => f.IsDefault == true).FirstAsync();
+            current = new QualityAssuranceSchema.CurrentUsedFlatField
+            {
+                Id = defaultFlatField.Id
+            };
+        }
         var flatFieldData = await db.QualityAssurance.FlatFieldScanResults.Where(f => f.Id == current.Id).FirstAsync();
         
         // generate path for three data, base on temp path

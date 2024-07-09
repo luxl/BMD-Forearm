@@ -4,7 +4,7 @@ using FluentMigrator;
 namespace Database.Migrations._202407;
 
 [Migration(202407091043)]
-public class _202407091043InsertDefaultFlatFieldData: AutoReversingMigration {
+public class _202407091043InsertDefaultFlatFieldData: Migration {
     public override void Up()
     {
         var allZero = Enumerable.Repeat((float)0, 576 * 768).ToArray();
@@ -24,5 +24,17 @@ public class _202407091043InsertDefaultFlatFieldData: AutoReversingMigration {
                 start_time = DateTime.Now,
                 end_time = DateTime.Now
             });
+        
+        Delete.FromTable("current_used_flat_field").InSchema("quality_assurance").AllRows();
+        
+        Insert.IntoTable("current_used_flat_field").InSchema("quality_assurance")
+            .Row(new {
+                id = "c5fc9e44-e7df-4341-9fa2-3d55ee151a77"
+            });
+    }
+
+    public override void Down()
+    {
+        throw new NotImplementedException();
     }
 }

@@ -210,6 +210,8 @@ public class FlatFieldService
                 // use current flat field data
                 await FlatFieldDataManager.SetNewCurrentFlatFieldData(db, id);
                 _logger.LogInformation("light scan done");
+                
+                await deviceClient.RemoveRawData(id, c);
 
                 return new FlatFieldFinishedState
                 {
