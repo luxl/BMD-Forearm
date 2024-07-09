@@ -124,8 +124,8 @@ public class FlatFieldService
                     {
                         EnergyLowKV = 40,
                         EnergyHighKV = 70,
-                        EnergyLowExplosureTime = TimeSpan.FromSeconds(5),
-                        EnergyHighExplosureTime = TimeSpan.FromSeconds(5),
+                        EnergyLowExplosureTime = TimeSpan.FromSeconds(25),
+                        EnergyHighExplosureTime = TimeSpan.FromSeconds(25),
                         EnergySwitchTime = TimeSpan.Zero,
                         EnergyLowElectricCurrentMA = 0.45,
                         EnergyHighElectricCurrentMA = 0.25
