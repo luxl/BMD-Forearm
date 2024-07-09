@@ -73,7 +73,7 @@ namespace BMD.Forearm.Scan
             {
                 var error = await result.Content.ReadAsStringAsync(cancel);
                 logger.LogError("RemoveRawData client http failed with code {StatusCode} and message : {Error}", result.StatusCode, error);
-                throw new Exception($"DoDetect client http failed with code {result.StatusCode} and message : {error}");
+                // throw new Exception($"DoDetect client http failed with code {result.StatusCode} and message : {error}");
             }
         }
     }

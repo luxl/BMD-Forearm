@@ -15,8 +15,13 @@ public static class FlatFieldDataManager
 {
     public static async Task SetNewCurrentFlatFieldData(BmdDb db, Guid scanId)
     {
+        
         // make sure only one flat field data is used
         await db.QualityAssurance.CurrentUsedFlatFields.DeleteAsync();
+        // delete any other scan data
+        await db.QualityAssurance.FlatFieldScanResults
+            .Where(f => f.Id != scanId && f.IsDefault == false)
+            .DeleteAsync();
         await db.QualityAssurance.CurrentUsedFlatFields.InsertAsync(() => new QualityAssuranceSchema.CurrentUsedFlatField
         {
             Id = scanId

@@ -124,8 +124,8 @@ public class FlatFieldService
                     {
                         EnergyLowKV = 40,
                         EnergyHighKV = 70,
-                        EnergyLowExplosureTime = TimeSpan.FromSeconds(25),
-                        EnergyHighExplosureTime = TimeSpan.FromSeconds(25),
+                        EnergyLowExplosureTime = TimeSpan.FromSeconds(5),
+                        EnergyHighExplosureTime = TimeSpan.FromSeconds(5),
                         EnergySwitchTime = TimeSpan.Zero,
                         EnergyLowElectricCurrentMA = 0.45,
                         EnergyHighElectricCurrentMA = 0.25
@@ -219,7 +219,11 @@ public class FlatFieldService
                     Progress = 100
                 };
             });
-            var lightAcq = lightScanProgress.TakeUntil(lightScan);
+            var lightAcq = lightScanProgress.TakeUntil(lightScan).Concat(Observable.Return(new FlatFieldFinishedState
+            {
+                ScanId = id,
+                Progress = 100,
+            }));
 
             var stopScan = _stopFlatFieldScanSubject.Select(_ =>
             {
