@@ -26,11 +26,26 @@ namespace BMD.Forearm.Recon
         public required ImagePixelSize PixelSize { get; set; }
     }
 
+    public class FlatFieldMeta
+    {
+        public required string DataType { get; set; }
+        public required ImageShape Shape { get; set; }
+    }
+    
+    public class FlatFieldInfo
+    {
+        public string? DarkImg { get; init; }
+        public string? LightLowImg { get; init; }
+        public string? LightHighImg { get; init; }
+        public required FlatFieldMeta Meta { get; init; }
+    }
+
     public class ReconAlgImageParam
     {
         public required int FrameRate { get; set; }
         public required string[] ImageDataPaths { get; set; }
         public required ReconAlgImageMetaParam Meta { get; set; }
+        public required FlatFieldInfo FlatField { get; set; }
         public required TubePayload TubePayload { get; set; }
     }
 

@@ -1,3 +1,4 @@
+using BMD.Forearm.QA;
 using BMD.Forearm.Scan;
 using BMD.Scan;
 
@@ -18,6 +19,7 @@ public static class Extension
         app.Services.GetRequiredService<DeviceClient>();
 
         app.Services.GetRequiredService<ScanService>();
+        app.Services.GetRequiredService<FlatFieldService>();
 
         return app;
     }

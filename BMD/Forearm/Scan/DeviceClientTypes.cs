@@ -99,6 +99,7 @@
         public required int FrameRate { get; set; }
         public required Guid ScanId { get; set; }
         public required TubePayload TubePayload { get; set; }
+        public bool? IsEnableTube { get; set; }
 
         public static DetectorInit DefaultParam(Guid scanId) => new()
         {
