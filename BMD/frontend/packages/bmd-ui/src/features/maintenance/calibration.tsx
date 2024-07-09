@@ -1,20 +1,15 @@
-import { FC, useEffect, useState } from "react"
-import style from "@styles/features/maintenance/calibration.module.scss"
-import csn from "classnames"
-import { Button, message, Modal, Progress, Spin } from "antd"
-import {
-  SyncOutlined,
-  CheckCircleOutlined,
-  CloseCircleOutlined,
-} from "@ant-design/icons"
-import { useServerEventsR } from "src/signalr/server-events-hook"
-import { z } from "zod"
-import { distinctUntilChanged } from "rxjs"
-import { deepEqual } from "fast-equals"
+import { CheckCircleOutlined, CloseCircleOutlined } from "@ant-design/icons"
 import { calibrationApiClient } from "@api/calibration-api"
-import { v4 as uuidv4 } from "uuid"
 import { FlatFieldScanStateSchema } from "@schema/maintenance/calibration-schema"
+import style from "@styles/features/maintenance/calibration.module.scss"
+import { Button, Modal, Progress } from "antd"
+import csn from "classnames"
+import { deepEqual } from "fast-equals"
+import { FC, useEffect, useState } from "react"
+import { distinctUntilChanged } from "rxjs"
+import { useServerEventsR } from "src/signalr/server-events-hook"
 import { match } from "ts-pattern"
+import { v4 as uuidv4 } from "uuid"
 
 export const Calibration: FC<{}> = () => {
   const [loading, setLoading] = useState(false)
@@ -23,7 +18,6 @@ export const Calibration: FC<{}> = () => {
   const calibration$ = useServerEventsR(
     "FlatFieldScanState",
     FlatFieldScanStateSchema,
-    // z.any()
   )
   const [scanId, setScanId] = useState(uuidv4())
   const [progress, setProgress] = useState(0)
@@ -36,6 +30,7 @@ export const Calibration: FC<{}> = () => {
       .catch((e) => {
         setCalibrated(true)
         onError("校正失败！")
+        setScanId(uuidv4())
       })
   }
   const onSuccess = (title: string) => {
@@ -51,6 +46,7 @@ export const Calibration: FC<{}> = () => {
         setLoading(false)
         setCalibrated(false)
         close()
+        setScanId(uuidv4())
       },
       content: (
         <div className={style.success}>
@@ -73,6 +69,7 @@ export const Calibration: FC<{}> = () => {
         setLoading(false)
         setCalibrated(false)
         close()
+        setScanId(uuidv4())
       },
       content: (
         <div className={csn(style.success, style.error)}>
