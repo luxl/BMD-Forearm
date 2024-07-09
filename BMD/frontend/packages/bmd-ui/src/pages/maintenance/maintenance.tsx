@@ -1,6 +1,7 @@
-import { BulbOutlined, SettingOutlined } from "@ant-design/icons"
+import { BulbOutlined, ToolOutlined } from "@ant-design/icons"
 import { resetScanAtom } from "@atoms/system/system-atom"
 import { Page404 } from "@features/global/404"
+import { Calibration } from "@features/maintenance/calibration"
 import { Functions } from "@features/maintenance/functions"
 import { Software } from "@features/maintenance/software"
 import style from "@styles/pages/system/system.module.scss"
@@ -21,8 +22,12 @@ export const Maintenance: FC<{}> = () => {
   useEffect(() => {
     match(location)
       .with(
-        P.when((s) => s.match("software")),
-        () => setSelectedKeys("software"),
+        P.when((s) => s.match("functions")),
+        () => setSelectedKeys("functions"),
+      )
+      .with(
+        P.when((s) => s.match("parameter")),
+        () => setSelectedKeys("parameter"),
       )
       .otherwise(() => {
         setSelectedKeys("software")
@@ -31,7 +36,7 @@ export const Maintenance: FC<{}> = () => {
       refresh()
       message.destroy()
     }
-  }, [])
+  }, [location])
 
   return (
     <div className={csn(style.main, "flex a-center")}>
@@ -42,7 +47,7 @@ export const Maintenance: FC<{}> = () => {
             setSelectedKeys(e.key)
             setLocation("/" + e.key)
           }}
-          defaultOpenKeys={["version", "settings"]}
+          defaultOpenKeys={["version", "settings", "calibration"]}
           selectedKeys={[selectedKeys]}
           mode="inline"
           items={items}
@@ -55,6 +60,9 @@ export const Maintenance: FC<{}> = () => {
           </Route>
           <Route path="/functions">
             <Functions />
+          </Route>
+          <Route path="/parameter">
+            <Calibration />
           </Route>
           <Route>
             <Page404 />
@@ -112,5 +120,13 @@ const items: MenuProps["items"] = [
       <SettingIcon />
     </div>,
     [getItem("功能设置", "functions")],
+  ),
+  getItem(
+    "维护",
+    "calibration",
+    <div>
+      <ToolOutlined />
+    </div>,
+    [getItem("参数校准", "parameter")],
   ),
 ]
