@@ -23,6 +23,14 @@ public class ForearmFlatFieldController(FlatFieldService flatFieldService): Cont
         return Ok();
     }
     
+    // reset to default flat field data
+    [HttpPost("reset")]
+    public async Task<IActionResult> ResetToDefaultFlatFieldData(CancellationToken cancellationToken)
+    {
+        await flatFieldService.ResetToDefaultFieldScanData();
+        return Ok();
+    }
+    
     // get current flat field scan state
     [HttpGet("{scanId}/state")]
     public IActionResult GetFlatFieldScanState(Guid scanId)
