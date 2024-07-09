@@ -35,6 +35,14 @@ public class _202407091043InsertDefaultFlatFieldData: Migration {
 
     public override void Down()
     {
-        throw new NotImplementedException();
+        Delete.FromTable("flat_field_scan_result").InSchema("quality_assurance")
+            .Row(new {
+                id = "c5fc9e44-e7df-4341-9fa2-3d55ee151a77"
+            });
+        
+        Delete.FromTable("current_used_flat_field").InSchema("quality_assurance")
+            .Row(new {
+                id = "c5fc9e44-e7df-4341-9fa2-3d55ee151a77"
+            });
     }
 }
