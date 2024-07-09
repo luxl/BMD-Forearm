@@ -177,6 +177,7 @@ public class FlatFieldService
             } as FlatFieldScanStateBase);
             var lightScan = Observable.FromAsync(async c =>
             {
+                await deviceClient.RemoveRawData(id, c);
                 _logger.LogInformation("do light scan");
                 var scanParam = DetectorInit.DefaultParam(id) with { IsEnableTube = true };
                 var scanResult = await deviceClient.DoDetect(scanParam, c);
@@ -221,7 +222,7 @@ public class FlatFieldService
             var stopScan = _stopFlatFieldScanSubject.Select(_ =>
             {
                 deviceClient.StopDetect(CancellationToken.None).Wait();
-                _logger.LogInformation("stop flatfield scan");
+                _logger.LogInformation("stop flat field scan");
                 // delete raw data
                 
                 // use default flat field data

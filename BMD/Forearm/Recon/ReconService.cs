@@ -280,7 +280,12 @@ namespace BMD.Forearm.Recon
                     Meta = new FlatFieldMeta
                     {
                         DataType = "<f4",
-                        Shape = scanDoneParam.Image.Shape
+                        Shape = new ImageShape
+                        {
+                            X = 576,
+                            Y = 768,
+                            Z = 1
+                        }
                     }
                 }
             },
@@ -389,7 +394,7 @@ namespace BMD.Forearm.Recon
                 var algDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "recon");
                 var processInfo = new ProcessStartInfo
                 {
-                    FileName = Path.Combine(algDir, "forearm.exe"),
+                    FileName = Path.Combine(algDir, RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ?  "forearm.exe" : "forearm"),
                     WorkingDirectory = algDir,
                     Arguments = $"\"{configPath}\"",
                     CreateNoWindow = true,

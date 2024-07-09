@@ -40,6 +40,7 @@ namespace BMD.Forearm.Scan
             if (!result.IsSuccessStatusCode)
             {
                 var error = await result.Content.ReadAsStringAsync(cancel);
+                logger.LogError("DoDetect client http failed with code {StatusCode} and message : {Error}", result.StatusCode, error);
                 throw new Exception($"DoDetect client http failed with code {result.StatusCode} and message : {error}");
             }
 
@@ -57,6 +58,21 @@ namespace BMD.Forearm.Scan
             if (!result.IsSuccessStatusCode)
             {
                 var error = await result.Content.ReadAsStringAsync(cancel);
+                logger.LogError("StopDetect client http failed with code {StatusCode} and message : {Error}", result.StatusCode, error);
+                throw new Exception($"DoDetect client http failed with code {result.StatusCode} and message : {error}");
+            }
+        }
+        
+        public async Task RemoveRawData(Guid scanId, CancellationToken cancel)
+        {
+            using var client = GetDeviceClient();
+
+            var result = await client.PostAsync($"/api/detector/remove/{scanId}", null, cancellationToken: cancel);
+
+            if (!result.IsSuccessStatusCode)
+            {
+                var error = await result.Content.ReadAsStringAsync(cancel);
+                logger.LogError("RemoveRawData client http failed with code {StatusCode} and message : {Error}", result.StatusCode, error);
                 throw new Exception($"DoDetect client http failed with code {result.StatusCode} and message : {error}");
             }
         }

@@ -43,6 +43,14 @@ public static class Extension
         return Results.Ok();
     });
 
+    public static IResult RemoveRawData([FromRoute] Guid scanId) => CatchProblem(() =>
+    {
+        var dir = Directory.CreateDirectory($"C:\\ProgramData\\Innoray\\BMD\\rawdata\\{scanId}");
+        dir.Delete(true);
+        
+        return Results.Ok();
+    });
+
     public static Task<IResult> DoVidDetectJson([FromServices] IDetector<VidDetectorInit, VidDetectorReturn> detector, [FromBody] VidDetectorInit initParam)
     => CatchProblem(async () =>
     {
@@ -86,6 +94,7 @@ public static class Extension
         app.MapPost("/api/vid/detector/do/json", DoVidDetectJson);
         app.MapPost("/api/vid/detector/do", DoVidDetect);
 
+        app.MapPost("/api/detector/remove/{scanId}", RemoveRawData);
         app.MapPost("/api/detector/close", StopDetect);
         app.MapPost("/api/detector/example", Example);
         return app;
