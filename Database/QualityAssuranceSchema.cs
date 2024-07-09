@@ -29,6 +29,8 @@ namespace DataModel
 			public ITable<QaScan> QaScans => _dataContext.GetTable<QaScan>();
 			public ITable<QaTableScan> QaTableScans => _dataContext.GetTable<QaTableScan>();
 			public ITable<QaTableScanResult> QaTableScanResults => _dataContext.GetTable<QaTableScanResult>();
+			public ITable<FlatFieldScanResult> FlatFieldScanResults => _dataContext.GetTable<FlatFieldScanResult>();
+			public ITable<CurrentUsedFlatField> CurrentUsedFlatFields => _dataContext.GetTable<CurrentUsedFlatField>();
 
 			public DataContext(IDataContext dataContext)
 			{
@@ -92,6 +94,32 @@ namespace DataModel
 			public byte[]? DataBinCurrent0625Speed50 { get; set; } // 电流0.625mA 速度50mm/s
 			[Column("data_bin_0-625_150", CanBeNull = false, DataType = DataType.VarBinary)] 
 			public byte[]? DataBinCurrent0625Speed150 { get; set; }   // 电流0.625mA 速度150mm/s
+		}
+
+		[Table("flat_field_scan_result", Schema = "quality_assurance")]
+		public record FlatFieldScanResult
+		{
+			[Column("id", IsPrimaryKey = true)]
+			public required Guid Id { get; init; }
+			[Column("is_default", CanBeNull = false)]
+			public required bool IsDefault { get; init; }
+			[Column("dark_data", CanBeNull = true, DataType = DataType.VarBinary)]
+			public byte[]? DarkData { get; init; }
+			[Column("light_low_energy_data", CanBeNull = true, DataType = DataType.VarBinary)]
+			public byte[]? LightLowEnergyData { get; init; }
+			[Column("light_high_energy_data", CanBeNull = true, DataType = DataType.VarBinary)]
+			public byte[]? LightHighEnergyData { get; init; }
+			[Column("start_time", CanBeNull = true)]
+			public DateTimeOffset? StartTime { get; init; }
+			[Column("end_time", CanBeNull = true)]
+			public DateTimeOffset? EndTime { get; init; }
+		}
+
+		[Table("current_used_flat_field", Schema = "quality_assurance")]
+		public record CurrentUsedFlatField
+		{
+			[Column("id", IsPrimaryKey = true)]
+			public required Guid Id { get; init; }
 		}
 
         #region Table Extensions

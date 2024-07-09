@@ -9,6 +9,7 @@ using System.Diagnostics;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Runtime.InteropServices;
+using BMD.Forearm.QA;
 
 namespace BMD.Forearm.Recon
 {
@@ -254,6 +255,7 @@ namespace BMD.Forearm.Recon
         var p = await patientQuery.FirstOrDefaultAsync(cancel);
         
         var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync(cancel);
+        var flatFieldPath = await FlatFieldDataManager.WriteFlatFieldDataToFile(db);
         return new ReconAlgParam
         {
             ScanId = scanId,
@@ -269,7 +271,18 @@ namespace BMD.Forearm.Recon
                 },
                 TubePayload = scanDoneParam.TubePayload,
                 ImageDataPaths = await SaveAndGetDefImagePaths(dir,
-                    scanDoneParam.Image.Data)
+                    scanDoneParam.Image.Data),
+                FlatField = new FlatFieldInfo
+                {
+                    DarkImg = flatFieldPath.DarkDataPath,
+                    LightLowImg = flatFieldPath.LightLowEnergyDataPath,
+                    LightHighImg = flatFieldPath.LightHighEnergyDataPath,
+                    Meta = new FlatFieldMeta
+                    {
+                        DataType = "<f4",
+                        Shape = scanDoneParam.Image.Shape
+                    }
+                }
             },
             Result = new ReconAlgResultParam
             {

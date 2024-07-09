@@ -79,7 +79,8 @@ namespace BMD.Forearm.QA
                     },
                     TubePayload = scanDoneParam.TubePayload,
                     ImageDataPaths = await SaveAndGetDefImagePaths(dir,
-                        scanDoneParam.Image.Data)
+                        scanDoneParam.Image.Data),
+                    FlatField = null
                 },
                 Result = new ReconAlgResultParam
                 {
