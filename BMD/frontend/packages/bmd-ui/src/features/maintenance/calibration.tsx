@@ -177,7 +177,6 @@ export const Calibration: FC<{}> = () => {
           className={csn(style.progress, calibrated ? "hidden" : "")}
           type="circle"
           percent={progress}
-          status="active"
           size={80}
         />
         <div className={csn(style.tip, calibrated ? "hidden" : "")}>
