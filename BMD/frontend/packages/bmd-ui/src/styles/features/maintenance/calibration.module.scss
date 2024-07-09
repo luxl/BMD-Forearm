@@ -46,6 +46,16 @@
     }
   }
 }
+.progress {
+  :global {
+    .ant-progress-text {
+      color: white !important;
+    }
+    .ant-progress-circle-trail {
+      stroke: rgba(255, 255, 255, 0.35);
+    }
+  }
+}
 .success {
   width: calc(100% + 34px);
   height: 21.6rem;
