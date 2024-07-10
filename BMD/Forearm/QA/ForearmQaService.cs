@@ -64,6 +64,7 @@ namespace BMD.Forearm.QA
         private async Task<ReconAlgParam> GenerateQaAlgParam(BmdDb db, DirectoryInfo dir, Guid scanId, Guid reconId, DetectorReturn scanDoneParam, CancellationToken cancel)
         {
             var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync(cancel);
+            var flatFieldPath = await FlatFieldDataManager.WriteFlatFieldDataToFile(db);
             return new ReconAlgParam
             {
                 ScanId = scanId,
@@ -80,7 +81,22 @@ namespace BMD.Forearm.QA
                     TubePayload = scanDoneParam.TubePayload,
                     ImageDataPaths = await SaveAndGetDefImagePaths(dir,
                         scanDoneParam.Image.Data),
-                    FlatField = null
+                    FlatField = new FlatFieldInfo
+                    {
+                        DarkImg = flatFieldPath.DarkDataPath,
+                        LightLowImg = flatFieldPath.LightLowEnergyDataPath,
+                        LightHighImg = flatFieldPath.LightHighEnergyDataPath,
+                        Meta = new FlatFieldMeta
+                        {
+                            DataType = "<f4",
+                            Shape = new ImageShape
+                            {
+                                X = 576,
+                                Y = 768,
+                                Z = 1
+                            }
+                        }
+                    }
                 },
                 Result = new ReconAlgResultParam
                 {
