@@ -52,8 +52,8 @@ export const ForearmControl: FC<{}> = () => {
 }
 
 const items: MenuProps["items"] = [
-  getItem("质控", "allegation", <TeamOutlined />, [
-    getItem("质控采集", "acquisition"),
-    getItem("质控测量", "measure"),
+  getItem("校准", "allegation", <TeamOutlined />, [
+    getItem("校准采集", "acquisition"),
+    getItem("校准测量", "measure"),
   ]),
 ]

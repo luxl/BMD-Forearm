@@ -232,7 +232,7 @@ export const Acquisition: FC<{}> = ({}) => {
         </div>
         {controlStatus === "acquisition" ? (
           <div className={style.gather}>
-            <div className={style.theme}>质控采集</div>
+            <div className={style.theme}>校准采集</div>
             <AcquisitionBtns
               onFresh={onFresh}
               qaId={qaId}
@@ -248,7 +248,7 @@ export const Acquisition: FC<{}> = ({}) => {
           </div>
         ) : (
           <div className={style.measure}>
-            <div className={style.theme}>质控测量</div>
+            <div className={style.theme}>校准测量</div>
             <MeasurementBtns
               setQaId={setQaId}
               deviationPerCent={deviationPerCent}
@@ -492,7 +492,7 @@ const MeasurementBtns = ({
         }}
       >
         <ReQaIcon />
-        重新质控
+        重新校准
       </Button>
       <Button
         className={csn(style.btn, style.default)}
@@ -500,7 +500,7 @@ const MeasurementBtns = ({
         onClick={() => onFinished()}
       >
         <MeasureIcon />
-        质控完成
+        校准完成
       </Button>
       <Modal
         open={open}
@@ -556,7 +556,7 @@ const MeasurementBtns = ({
             <FinishedIcon />
           </div>
           <div className={style.desc}>
-            校正已完成，建议重新质控，已确认设备符合标准
+            校正已完成，建议重新校准，已确认设备符合标准
           </div>
         </div>
         <div

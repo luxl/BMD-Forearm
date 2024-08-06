@@ -172,7 +172,7 @@ export const Header: FC<{}> = () => {
                       message.error("禁止跳转，请按照扫描步骤结束检查")
                     })
                     .with(P.string.includes("/control"), () => {
-                      message.error("禁止跳转，请按照质控流程结束质控")
+                      message.error("禁止跳转，请按照校准流程结束校准")
                     })
                     .otherwise(() => "")
                 },

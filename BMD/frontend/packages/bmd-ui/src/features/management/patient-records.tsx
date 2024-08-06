@@ -467,7 +467,7 @@ export const PatientRecords: FC<{}> = () => {
                     setLocation("/control")
                   }}
                 >
-                  前往质控
+                  前往校准
                 </Button>
                 {functionSettings.functionalSettings.enforceQaDaily ? (
                   ""
