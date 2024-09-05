@@ -144,15 +144,15 @@ namespace BMD.Activation
 
                 return Status;
             }
-            catch (SecurityTokenExpiredException)
+            catch (SecurityTokenExpiredException e)
             {
-                logger.LogWarning("Activation failed, token is expired");
+                logger.LogWarning(e, "Activation failed, token is expired");
                 Status = getStatus(ActivationState.Expired, []);
                 return Status;
             }
-            catch (SecurityTokenMalformedException)
+            catch (SecurityTokenMalformedException e)
             {
-                logger.LogWarning("Activation failed, token is malformed");
+                logger.LogWarning(e, "Activation failed, token is malformed");
                 Status = getStatus(ActivationState.InvalidToken, []);
                 return Status;
             }
