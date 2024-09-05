@@ -7,7 +7,7 @@ using System.Text;
 
 namespace BMD.Activation
 {
-    public class ActivationService(IServiceProvider service, IFingerprint fingerprintService) : BackgroundService
+    public class ActivationService(IServiceProvider service, IFingerprint fingerprintService, ILogger<ActivationService> logger) : BackgroundService
     {
         public static ActivationStatus Status { get; private set; } = new();
 
@@ -56,6 +56,7 @@ namespace BMD.Activation
             // check fingerprint state first
             if (!fingerprintService.FingerprintResult.IsOk())
             {
+                logger.LogWarning("Activation failed, Fingerprint is not ready");
                 Status = new ActivationStatus { State = ActivationState.Blocked };
                 return Status;
             }
@@ -76,6 +77,10 @@ namespace BMD.Activation
 
             if (systemInfo.SystemActivationSecureTimeRecord > DateTimeOffset.Now)
             {
+                logger.LogWarning(
+                    "Invalid activation toke due to system time record {SystemInfoSystemActivationSecureTimeRecord} is greater than current time {Now}",
+                    systemInfo.SystemActivationSecureTimeRecord, DateTimeOffset.Now);
+                logger.LogWarning("activation code is {SystemInfoActivationCode}", systemInfo.ActivationCode);
                 Status = new ActivationStatus { State = ActivationState.InvalidToken };
                 return Status;
             }
@@ -120,11 +125,17 @@ namespace BMD.Activation
                 // Attention: now the product-serial-id is not from Db, just use the IFingerprint service 
                 if (tokenSerialNumber == null || fingerprint.Value != tokenSerialNumber.Value)
                 {
+                    logger.LogWarning(
+                        "Activation failed due to serial number and fingerprint mismatch, fingerprint is {FingerprintValue}, token is {Value}",
+                        fingerprint.Value, tokenSerialNumber?.Value);
                     Status = getStatus(ActivationState.InvalidToken, advanceFunctionalities);
                     return Status;
                 }
                 if (readToken.ValidFrom > DateTime.Now)
                 {
+                    logger.LogWarning(
+                        "Activation failed due to token not valid before {ReadTokenValidFrom}, current time is {Now}",
+                        readToken.ValidFrom, DateTime.Now);
                     Status = getStatus(ActivationState.Blocked, advanceFunctionalities);
                     return Status;
                 }
@@ -135,16 +146,19 @@ namespace BMD.Activation
             }
             catch (SecurityTokenExpiredException)
             {
+                logger.LogWarning("Activation failed, token is expired");
                 Status = getStatus(ActivationState.Expired, []);
                 return Status;
             }
             catch (SecurityTokenMalformedException)
             {
+                logger.LogWarning("Activation failed, token is malformed");
                 Status = getStatus(ActivationState.InvalidToken, []);
                 return Status;
             }
-            catch (SecurityTokenException)
+            catch (SecurityTokenException e)
             {
+                logger.LogWarning(e, "Activation failed, token is invalid");
                 Status = getStatus(ActivationState.InvalidToken, []);
                 return Status;
             }
