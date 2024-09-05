@@ -791,7 +791,7 @@ export const RoiTools: FC<{
         </div>
       </div>
       <div className={csn(style.right, "flex a-center column j-center")}>
-        <Button
+        {/* <Button
           className={style.btn}
           onClick={() => {
             setTimeout(() => {
@@ -802,7 +802,7 @@ export const RoiTools: FC<{
         >
           <SearchOutlined className={style.icon} />
           CheckScan
-        </Button>
+        </Button> */}
         <Button
           className={style.btn}
           onClick={saveAnalysisDebounced}

@@ -452,7 +452,7 @@ export const PatientRecords: FC<{}> = () => {
           content: (
             <div className={csn(style.qa, "flex a-center j-center column")}>
               <QuestionCircleOutlined className={style.icon} />
-              <div className={style.title}>进行检查前，请进行每日QA检测</div>
+              <div className={style.title}>进行检查前，请进行每日校准</div>
               <div className={csn(style.btns, "flex a-center")}>
                 <Button
                   className={csn(
@@ -467,7 +467,7 @@ export const PatientRecords: FC<{}> = () => {
                     setLocation("/control")
                   }}
                 >
-                  前往质控
+                  前往校准
                 </Button>
                 {functionSettings.functionalSettings.enforceQaDaily ? (
                   ""

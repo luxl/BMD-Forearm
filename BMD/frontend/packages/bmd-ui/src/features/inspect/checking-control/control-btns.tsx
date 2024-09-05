@@ -325,7 +325,7 @@ export const ControlBtns: FC<{}> = () => {
         )
         .otherwise(() => "")}
       <div className={csn(style.btn, style.camera, "flex a-center")}>
-        <div className={style.title}>质控摆位</div>
+        <div className={style.title}>校准摆位</div>
         <Switch
           size="small"
           defaultChecked

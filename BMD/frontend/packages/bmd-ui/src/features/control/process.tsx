@@ -166,7 +166,7 @@ export const ControlProcess: FC<{
     reset()
   }
 
-  // 质控完成，不保存报告退出
+  // 校准完成，不保存报告退出
   const onCancelFinish = () => {
     setQaStatus("init")
   }

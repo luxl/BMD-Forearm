@@ -46,10 +46,10 @@ export const Functions: FC<{}> = () => {
   return (
     <div className={style.main}>
       <div className={style.group}>
-        <div className={style.theme}>质控设置</div>
+        <div className={style.theme}>校准设置</div>
         <div className={style.item}>
           <Checkbox checked={qaChecked} onChange={onChange}>
-            每次检查前必须进行质控
+            每次检查前必须进行校准
           </Checkbox>
         </div>
       </div>
