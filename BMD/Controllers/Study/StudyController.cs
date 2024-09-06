@@ -246,7 +246,7 @@ public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> user
             }
             catch (Exception)
             {
-                await trans.DisposeAsync();
+                await trans.RollbackAsync(cancel);
                 throw;
             }
         }
