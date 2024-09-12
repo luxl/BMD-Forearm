@@ -1865,14 +1865,14 @@ export const TileComponent = ({
       {!tileEnableOptions.qa ? infosElement(infoCollection.bottomLeft) : <></>}
       {/* {infosElement(infoCollection.bottomRight)} */}
 
-      <div
+      {/* <div
         style={{
           display: !tileEnableOptions.qa && mouseOn ? "block" : "none",
           userSelect: "none",
         }}
       >
         {infosElement(infoCollection.bottom)}
-      </div>
+      </div> */}
     </div>
   )
 }
