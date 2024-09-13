@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using DataModel;
 using LinqToDB;
 
@@ -105,6 +106,10 @@ public static class FlatFieldDataManager
             };
         }
         var flatFieldData = await db.QualityAssurance.FlatFieldScanResults.Where(f => f.Id == current.Id).FirstAsync();
+        
+        // kill any running forearm process
+        Process.GetProcessesByName("forearm").ToList().ForEach(p => p.Kill());
+        Process.GetProcessesByName("forearm.exe").ToList().ForEach(p => p.Kill());
         
         // generate path for three data, base on temp path
         string? darkPath = null;
