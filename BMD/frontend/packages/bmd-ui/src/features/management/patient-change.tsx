@@ -81,7 +81,7 @@ export const PatientChange: FC<{
   const [checkAll, setCheckAll] = useState(false)
   const [formData, setFormData] = useState<PatientStudyItem>(defaultPatientItem)
   const refresh = useSetAtom(RefreshImageManagementPageAtom)
-  const [inspectType, setInspectType] = useState<ProtocolType>("RightForearm")
+  const [inspectType, setInspectType] = useState<ProtocolType>("LeftForearm")
   const [isEditPatientInfo, setIsEditPatientInfo] = useState(false)
   const [selectedPatientIds] = useAtom(SelectedPatientStudyAtom)
   const [isResetCheck, setIsResetCheck] = useAtom(IsResetCheckAtom)
