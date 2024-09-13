@@ -93,8 +93,9 @@ public static class FlatFieldDataManager
         await db.InsertAsync(flatFieldScanResult);
     }
     
-    public static async Task<FlatFieldDataPath> WriteFlatFieldDataToFile(BmdDb db)
+    public static async Task<FlatFieldDataPath> WriteFlatFieldDataToFile(BmdDb db, ILogger logger)
     {
+        logger.LogInformation("begin write flat field data");
         var current = await db.QualityAssurance.CurrentUsedFlatFields.SingleOrDefaultAsync();
         if (current is null)
         {
@@ -107,9 +108,19 @@ public static class FlatFieldDataManager
         }
         var flatFieldData = await db.QualityAssurance.FlatFieldScanResults.Where(f => f.Id == current.Id).FirstAsync();
         
+        logger.LogInformation("begin kill forearm process");
         // kill any running forearm process
-        Process.GetProcessesByName("forearm").ToList().ForEach(p => p.Kill());
-        Process.GetProcessesByName("forearm.exe").ToList().ForEach(p => p.Kill());
+        Process.GetProcessesByName("forearm").ToList().ForEach(p =>
+        {
+            logger.LogInformation($"found forearm process with pid: {p.Id}");
+            p.Kill();
+        });
+        Process.GetProcessesByName("forearm.exe").ToList().ForEach(p =>
+        {
+            logger.LogInformation($"found forearm process with pid: {p.Id}");
+            p.Kill();
+        });
+        logger.LogInformation("forearm process killed");
         
         // generate path for three data, base on temp path
         string? darkPath = null;
@@ -119,17 +130,29 @@ public static class FlatFieldDataManager
         if (flatFieldData.DarkData is not null)
         {
             darkPath = Path.Join(Path.GetTempPath(), "dark.data");
-            await File.WriteAllBytesAsync(darkPath, flatFieldData.DarkData);
+            if (!File.Exists(darkPath))
+            {
+                await File.WriteAllBytesAsync(darkPath, flatFieldData.DarkData);
+            }
+            logger.LogInformation("dark data written to {DarkPath}", darkPath);
         }
         if (flatFieldData.LightLowEnergyData is not null)
         {
             lightLowEnergyPath = Path.Join(Path.GetTempPath(), "light_low_energy.data");
-            await File.WriteAllBytesAsync(lightLowEnergyPath, flatFieldData.LightLowEnergyData);
+            if (!File.Exists(lightLowEnergyPath))
+            {
+                await File.WriteAllBytesAsync(lightLowEnergyPath, flatFieldData.LightLowEnergyData);
+            }
+            logger.LogInformation("light low energy data written to {LightLowEnergyPath}", lightLowEnergyPath);
         }
         if (flatFieldData.LightHighEnergyData is not null)
         {
             lightHighEnergyPath = Path.Join(Path.GetTempPath(), "light_high_energy.data");
-            await File.WriteAllBytesAsync(lightHighEnergyPath, flatFieldData.LightHighEnergyData);
+            if (!File.Exists(lightHighEnergyPath))
+            {
+                await File.WriteAllBytesAsync(lightHighEnergyPath, flatFieldData.LightHighEnergyData);
+            }
+            logger.LogInformation("light high energy data written to {LightHighEnergyPath}", lightHighEnergyPath);
         }
         
         return new FlatFieldDataPath

@@ -37,7 +37,7 @@ namespace BMD.Forearm.Recon
                 .SelectMany(_ => Observable.FromAsync(c => eventNotificator.Notify(new ReconDone())))
                 .Catch<Unit, Exception>(e =>
                     Observable.FromAsync(c => eventNotificator.Notify(new ReconFailed()))
-                        .Do(_ => logger.LogError($"SubscribeReconOb Error : {e.Message}"))
+                        .Do(_ => logger.LogError(e, $"SubscribeReconOb Error : {e.Message}"))
                 )
             )
             .Switch()
@@ -245,6 +245,7 @@ namespace BMD.Forearm.Recon
                                 }));
     private async Task<ReconAlgParam> GenerateReconAlgParam(BmdDb db, DirectoryInfo dir, Guid scanId, Guid reconId, DetectorReturn scanDoneParam, CancellationToken cancel)
     {  
+        logger.LogInformation("start generate recon alg param");
         var patientQuery = from protocolScan in db.Scan.ProtocolScans
             join studyProtocol in db.GetTable<ProtocolSchema.StudyProtocol>() on protocolScan.ProtocolId equals
                 studyProtocol.ProtocolId
@@ -255,7 +256,8 @@ namespace BMD.Forearm.Recon
         var p = await patientQuery.FirstOrDefaultAsync(cancel);
         
         var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync(cancel);
-        var flatFieldPath = await FlatFieldDataManager.WriteFlatFieldDataToFile(db);
+        var flatFieldPath = await FlatFieldDataManager.WriteFlatFieldDataToFile(db, logger);
+        logger.LogInformation("generate recon alg param done");
         return new ReconAlgParam
         {
             ScanId = scanId,
@@ -391,6 +393,7 @@ namespace BMD.Forearm.Recon
 
                 //TODO:  waiting alg processing
 
+                logger.LogInformation("start forearm recon process");
                 var algDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "recon");
                 var processInfo = new ProcessStartInfo
                 {
@@ -408,6 +411,7 @@ namespace BMD.Forearm.Recon
                 var stdOutput = await process.StandardOutput.ReadToEndAsync(c);
 
                 await process.WaitForExitAsync(c);
+                logger.LogInformation($"forearm recon process exited with code: {process.ExitCode}");
 
                 if (process.ExitCode != 0)
                 {
