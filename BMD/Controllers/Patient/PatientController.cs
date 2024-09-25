@@ -13,7 +13,7 @@ namespace BMD.Controllers.Patient;
 
 [ApiController]
 [Route("api/[controller]")]
-public class PatientController(BmdDb db, IHisService hisService) : ControllerBase
+public class PatientController(BmdDb db, IHisService hisService, ILogger<PatientController> logger) : ControllerBase
 {
     private IQueryable<RegisterPatientEntity> GetRegisterPatient()
     {
@@ -133,8 +133,9 @@ public class PatientController(BmdDb db, IHisService hisService) : ControllerBas
             await trans.CommitAsync(cancel);
             return Ok(patient);
         }
-        catch
+        catch(Exception e)
         {
+            logger.LogError(e, $"register patient failed, patient: {posPatient}");
             await trans.RollbackAsync(cancel);
             throw;
         }

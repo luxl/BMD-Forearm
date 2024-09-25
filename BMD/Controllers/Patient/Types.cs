@@ -139,7 +139,7 @@ namespace BMD.Controllers.Patient
             new PatientSchema.Patient
             {
                 Id = posPatient.Id,
-                ExternalId = posPatient.ExternalId,
+                ExternalId = posPatient.ExternalId == "" ? posPatient.Id.ToString(): posPatient.ExternalId,
                 Name = posPatient.Name,
                 CurrentSex = posPatient.CurrentSex.ToString(),
                 CurrentHeight = posPatient.CurrentHeight,
