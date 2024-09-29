@@ -74,7 +74,7 @@ const defaultPatientItem: PatientStudyItem = {
   currentHeight: 0,
   contactPhoneNumber: "",
   updateTime: null,
-  riskFactor: defaultRiskFactor,
+  riskFactor: Object.assign({}, { ...defaultRiskFactor }),
   studies: null,
 }
 export const PatientRegistration: FC<{ position?: "inspect" }> = ({

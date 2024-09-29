@@ -51,7 +51,7 @@ const defaultPatientItem: PatientStudyItem = {
   externalId: "",
   updateTime: null,
   studies: null,
-  riskFactor: {
+  riskFactor: Object.assign({
     id: "",
     reportDate: null,
     lumbarSpineFracture: false,
@@ -65,7 +65,7 @@ const defaultPatientItem: PatientStudyItem = {
     exerciseRegularly: false,
     longTermCoffeeIntake: false,
     useHormoneDrugs: false,
-  },
+  }),
 }
 // 患者修改
 export const PatientChange: FC<{
@@ -79,7 +79,9 @@ export const PatientChange: FC<{
   const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([])
   const [indeterminate, setIndeterminate] = useState(false) //半选
   const [checkAll, setCheckAll] = useState(false)
-  const [formData, setFormData] = useState<PatientStudyItem>(defaultPatientItem)
+  const [formData, setFormData] = useState<PatientStudyItem>({
+    ...defaultPatientItem,
+  })
   const refresh = useSetAtom(RefreshImageManagementPageAtom)
   const [inspectType, setInspectType] = useState<ProtocolType>("LeftForearm")
   const [isEditPatientInfo, setIsEditPatientInfo] = useState(false)
@@ -249,6 +251,7 @@ export const PatientChange: FC<{
     setOpen(false)
     setChangeId("")
     setIsResetCheck(false)
+    setFormData({ ...defaultPatientItem })
   }
   return (
     <div className={style.main}>
