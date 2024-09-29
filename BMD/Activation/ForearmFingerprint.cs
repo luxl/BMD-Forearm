@@ -24,6 +24,7 @@ public class ForearmFingerprint(ILogger<ForearmFingerprint> logger,IServiceProvi
             {
                 Value = hash
             };
+            logger.LogInformation($"Fingerprint: {hash}");
             return FingerprintResult;
         }
         catch(Exception ex)
