@@ -18,7 +18,7 @@ public class ForearmFingerprint(ILogger<ForearmFingerprint> logger,IServiceProvi
         {
             await using var db = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
             var sysInfo = await db.System.Infos.SingleAsync();
-            var pcInfo = IFingerprint.PcInfo(sysInfo.ProductUniqueNumber.ToString());
+            var pcInfo = IFingerprint.PcInfo(sysInfo.ProductUniqueNumber.ToString(), logger);
             var hash = GetHash(pcInfo);
             FingerprintResult = new FingerprintOk
             {

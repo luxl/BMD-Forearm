@@ -41,7 +41,7 @@ public interface IFingerprint
     public Task<IFingerprintResult> CalculateFingerprint();
 
     private static string? pcInfoCache;
-    private static void InitPcInfo(string productId)
+    private static void InitPcInfo(string productId, ILogger logger)
     {
         var cpuId = CpuId();
         var biosId = BiosId();
@@ -55,6 +55,7 @@ public interface IFingerprint
                            $"VideoId: {videoId}\n" +
                            $"ProductId: {productId}\n" +
                            $"==================================================\n";
+        logger.LogInformation(hardwareInfo);
         pcInfoCache = "CPU >> " + cpuId +
                "\nBIOS >> " + biosId +
                "\nBASE >> " + baseId +
@@ -65,11 +66,11 @@ public interface IFingerprint
                "\nPRODUCT >> " + productId;
     }
 
-    public static string PcInfo(string productId)
+    public static string PcInfo(string productId, ILogger logger)
     {
         if(pcInfoCache == null)
         {
-            InitPcInfo(productId);
+            InitPcInfo(productId, logger);
         }
         return pcInfoCache ?? throw new Exception("pcInfoCache not inited");
     }
