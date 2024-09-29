@@ -43,11 +43,23 @@ public interface IFingerprint
     private static string? pcInfoCache;
     private static void InitPcInfo(string productId)
     {
-        pcInfoCache = "CPU >> " + CpuId() +
-               "\nBIOS >> " + BiosId() +
-               "\nBASE >> " + BaseId() +
+        var cpuId = CpuId();
+        var biosId = BiosId();
+        var baseId = BaseId();
+        var videoId = VideoId();
+        
+        var hardwareInfo = $"================= Hardware Info ===================\n" +
+                           $"CpuId: {cpuId}\n" +
+                           $"BiosId: {biosId}\n" +
+                           $"BaseId: {baseId}\n" +
+                           $"VideoId: {videoId}\n" +
+                           $"ProductId: {productId}\n" +
+                           $"==================================================\n";
+        pcInfoCache = "CPU >> " + cpuId +
+               "\nBIOS >> " + biosId +
+               "\nBASE >> " + baseId +
                //+"\nDISK >> "+ diskId() +
-               "\nVIDEO >> " + VideoId() +
+               "\nVIDEO >> " + videoId +
                //"\nMAC >> " + macId() +
                //generate a unique id
                "\nPRODUCT >> " + productId;
@@ -131,7 +143,7 @@ public interface IFingerprint
                     retVal = Identifier("Win32_Processor", "Manufacturer");
                 }
                 //Add clock speed for extra security
-                retVal += Identifier("Win32_Processor", "MaxClockSpeed");
+                // retVal += Identifier("Win32_Processor", "MaxClockSpeed");
             }
         }
         return retVal;
@@ -140,11 +152,11 @@ public interface IFingerprint
     private static string BiosId()
     {
         return Identifier("Win32_BIOS", "Manufacturer")
-               + Identifier("Win32_BIOS", "SMBIOSBIOSVersion")
+               // + Identifier("Win32_BIOS", "SMBIOSBIOSVersion")
                + Identifier("Win32_BIOS", "IdentificationCode")
-               + Identifier("Win32_BIOS", "SerialNumber")
-               + Identifier("Win32_BIOS", "ReleaseDate")
-               + Identifier("Win32_BIOS", "Version");
+               + Identifier("Win32_BIOS", "SerialNumber");
+        // + Identifier("Win32_BIOS", "ReleaseDate")
+        // + Identifier("Win32_BIOS", "Version");
     }
 
 /*    private static string DiskId()
@@ -159,14 +171,15 @@ public interface IFingerprint
     {
         return Identifier("Win32_BaseBoard", "Model")
                + Identifier("Win32_BaseBoard", "Manufacturer")
-               + Identifier("Win32_BaseBoard", "Name")
-               + Identifier("Win32_BaseBoard", "SerialNumber");
+               + Identifier("Win32_BaseBoard", "Name");
+        // + Identifier("Win32_BaseBoard", "SerialNumber");
     }
 
     private static string VideoId()
     {
-        return Identifier("Win32_VideoController", "DriverVersion")
-               + Identifier("Win32_VideoController", "Name");
+        return Identifier("Win32_VideoController", "Name");
+        // return Identifier("Win32_VideoController", "DriverVersion")
+        //        + Identifier("Win32_VideoController", "Name");
     }
 
 /*    private static string EthMacAddr()
