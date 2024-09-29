@@ -133,6 +133,18 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
 
   const onChange = (list: CheckboxValueType[]) => {
     setCheckedList(list)
+    setCheckedList(list)
+    setFormData({
+      ...formData,
+      riskFactor: {
+        ...formData.riskFactor,
+        lumbarSpineFracture: list.includes("lumbarSpineFracture")
+          ? true
+          : false,
+        hipJointFracture: list.includes("hipJointFracture") ? true : false,
+        forearmFracture: list.includes("forearmFracture") ? true : false,
+      } as RiskFactor,
+    })
     setIndeterminate(!!list.length && list.length < fragilityFractures.length)
     setCheckAll(list.length === fragilityFractures.length)
   }
