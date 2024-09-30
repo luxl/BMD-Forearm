@@ -205,7 +205,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         })
         .catch((err) => {
           console.log(err)
-          message.error("登记失败")
+          message.error("登记失败，请检查ID是否重复")
         })
     }
   }
