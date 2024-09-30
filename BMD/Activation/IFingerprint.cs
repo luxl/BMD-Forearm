@@ -46,13 +46,13 @@ public interface IFingerprint
         var cpuId = CpuId();
         var biosId = BiosId();
         var baseId = BaseId();
-        var videoId = VideoId();
+        // var videoId = VideoId();
         
         var hardwareInfo = $"================= Hardware Info ===================\n" +
                            $"CpuId: {cpuId}\n" +
                            $"BiosId: {biosId}\n" +
                            $"BaseId: {baseId}\n" +
-                           $"VideoId: {videoId}\n" +
+                           // $"VideoId: {videoId}\n" +
                            $"ProductId: {productId}\n" +
                            $"==================================================\n";
         logger.LogInformation(hardwareInfo);
@@ -60,7 +60,7 @@ public interface IFingerprint
                "\nBIOS >> " + biosId +
                "\nBASE >> " + baseId +
                //+"\nDISK >> "+ diskId() +
-               "\nVIDEO >> " + videoId +
+               // "\nVIDEO >> " + videoId +
                //"\nMAC >> " + macId() +
                //generate a unique id
                "\nPRODUCT >> " + productId;
