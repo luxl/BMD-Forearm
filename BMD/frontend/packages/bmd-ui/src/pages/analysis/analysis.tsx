@@ -476,6 +476,7 @@ export const Analysis: FC<{
   studyId: string
   protocolId: string
 }> = ({ patientId, studyId, protocolId }) => {
+  const [showSpin, setShowSpin] = useState(true)
   const [protocolDetail, setProtocolDetail] = useAtom(CurrentProtocolDetailAtom)
   const [currentScanId, setCurrentScanId] = useAtom(CurrentAnalysisScanIdAtom)
   const [currentScanType, setCurrentScanType] = useAtom(
@@ -539,12 +540,18 @@ export const Analysis: FC<{
           F.toMutable,
         )
         setProtocolDetail(data)
+        setShowSpin(false)
         setCurrentScanId(currentScanId)
         setCurrentScanType(currentScanType as ProtocolType)
       })
-      .catch((err) => console.log(err.message))
+      .catch((err) => {
+        setProtocolDetail(null)
+        setShowSpin(false)
+        console.log(err.message)
+      })
     return () => {
       setProtocolDetail(null)
+      setShowSpin(false)
       message.destroy()
     }
   }, [])
@@ -709,11 +716,16 @@ export const Analysis: FC<{
   }, [protocolDetail, scanIds])
 
   return (
-    <Spin size="large" tip="加载中..." spinning={!protocolDetail}>
+    <Spin size="large" tip="加载中..." spinning={!protocolDetail && showSpin}>
       <CleanUp scanIds={stepList.map((v) => v.id)} />
       <div className={csn(style.main, "flex")}>
         <div className={csn(style.left, "flex column")}>
-          <StudyInformation studyId={studyId} closeSpin={() => {}} />
+          <StudyInformation
+            studyId={studyId}
+            closeSpin={() => {
+              setShowSpin(false)
+            }}
+          />
           <div className={style.imageList}>
             <div className={style.theme}>影像列表</div>
             <div className={csn(style.step, "step")}>

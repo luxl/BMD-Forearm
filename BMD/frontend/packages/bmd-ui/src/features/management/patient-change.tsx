@@ -11,6 +11,7 @@ import {
 import { OperatorAtom } from "@atoms/user-atom"
 import {
   PatientStudyItem,
+  RiskFactor,
   RiskFactorItem,
 } from "@schema/patient/patient-item-schema"
 import style from "@styles/features/management/patient-registration.module.scss"
@@ -51,7 +52,7 @@ const defaultPatientItem: PatientStudyItem = {
   externalId: "",
   updateTime: null,
   studies: null,
-  riskFactor: {
+  riskFactor: Object.assign({
     id: "",
     reportDate: null,
     lumbarSpineFracture: false,
@@ -65,7 +66,7 @@ const defaultPatientItem: PatientStudyItem = {
     exerciseRegularly: false,
     longTermCoffeeIntake: false,
     useHormoneDrugs: false,
-  },
+  }),
 }
 // 患者修改
 export const PatientChange: FC<{
@@ -79,9 +80,11 @@ export const PatientChange: FC<{
   const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([])
   const [indeterminate, setIndeterminate] = useState(false) //半选
   const [checkAll, setCheckAll] = useState(false)
-  const [formData, setFormData] = useState<PatientStudyItem>(defaultPatientItem)
+  const [formData, setFormData] = useState<PatientStudyItem>({
+    ...defaultPatientItem,
+  })
   const refresh = useSetAtom(RefreshImageManagementPageAtom)
-  const [inspectType, setInspectType] = useState<ProtocolType>("RightForearm")
+  const [inspectType, setInspectType] = useState<ProtocolType>("LeftForearm")
   const [isEditPatientInfo, setIsEditPatientInfo] = useState(false)
   const [selectedPatientIds] = useAtom(SelectedPatientStudyAtom)
   const [isResetCheck, setIsResetCheck] = useAtom(IsResetCheckAtom)
@@ -112,16 +115,22 @@ export const PatientChange: FC<{
             setIndeterminate(true)
           })
           .otherwise(() => {})
+        const list = []
+        if (data.riskFactor?.lumbarSpineFracture) {
+          list.push("lumbarSpineFracture")
+        }
+        if (data.riskFactor?.hipJointFracture) {
+          list.push("hipJointFracture")
+        }
+        if (data.riskFactor?.forearmFracture) {
+          list.push("forearmFracture")
+        }
         match([
           data.riskFactor?.lumbarSpineFracture,
           data.riskFactor?.hipJointFracture,
           data.riskFactor?.forearmFracture,
         ])
           .with([true, true, true], () => {
-            checkedList.push("lumbarSpineFracture")
-            checkedList.push("hipJointFracture")
-            checkedList.push("forearmFracture")
-            setCheckedList([...checkedList])
             setCheckAll(true)
             setIndeterminate(false)
           })
@@ -131,6 +140,7 @@ export const PatientChange: FC<{
           .otherwise(() => {
             setCheckAll(false)
           })
+        setCheckedList(list)
       })
       .catch((err) => {
         console.log(err)
@@ -145,6 +155,17 @@ export const PatientChange: FC<{
   const onChange = (list: CheckboxValueType[]) => {
     setIsEditPatientInfo(true)
     setCheckedList(list)
+    setFormData({
+      ...formData,
+      riskFactor: {
+        ...formData.riskFactor,
+        lumbarSpineFracture: list.includes("lumbarSpineFracture")
+          ? true
+          : false,
+        hipJointFracture: list.includes("hipJointFracture") ? true : false,
+        forearmFracture: list.includes("forearmFracture") ? true : false,
+      } as RiskFactor,
+    })
     setIndeterminate(!!list.length && list.length < fragilityFractures.length)
     setCheckAll(list.length === fragilityFractures.length)
   }
@@ -245,10 +266,12 @@ export const PatientChange: FC<{
         message.error("创建检查失败，请重试")
       })
   }
+
   const handleCancel = (e: React.MouseEvent<HTMLElement>) => {
     setOpen(false)
     setChangeId("")
     setIsResetCheck(false)
+    setFormData({ ...defaultPatientItem })
   }
   return (
     <div className={style.main}>

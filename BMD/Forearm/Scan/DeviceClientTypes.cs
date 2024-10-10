@@ -99,6 +99,7 @@
         public required int FrameRate { get; set; }
         public required Guid ScanId { get; set; }
         public required TubePayload TubePayload { get; set; }
+        public required int[] InterestedFrameNumber { get; set; }
         public bool? IsEnableTube { get; set; }
 
         public static DetectorInit DefaultParam(Guid scanId) => new()
@@ -114,7 +115,8 @@
                 EnergyHighExplosureTime = TimeSpan.FromSeconds(2.4),
                 EnergyLowElectricCurrentMA = 0.45,
                 EnergyHighElectricCurrentMA = 0.25
-            }
+            },
+            InterestedFrameNumber = [41, 42, 43, 44, 88, 89, 90, 91]
         };
     }
 

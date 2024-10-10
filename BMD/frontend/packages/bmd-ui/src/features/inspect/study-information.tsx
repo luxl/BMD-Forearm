@@ -17,7 +17,7 @@ import {
 } from "@schema/patient/patient-item-schema"
 import { StudyItem } from "@schema/study/study-item-schema"
 import style from "@styles/features/inspect/checking-information.module.scss"
-import { Empty } from "antd"
+import { Empty, message } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
@@ -44,7 +44,11 @@ export const StudyInformation: FC<{
         setStudy(data)
         closeSpin()
       })
-      .catch((err) => console.log(err.message))
+      .catch((err) => {
+        closeSpin()
+        message.error("获取病人信息失败", 2)
+        console.log(err.message)
+      })
   }, [studyId])
 
   useEffect(() => {

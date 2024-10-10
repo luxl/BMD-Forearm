@@ -74,7 +74,7 @@ const defaultPatientItem: PatientStudyItem = {
   currentHeight: 0,
   contactPhoneNumber: "",
   updateTime: null,
-  riskFactor: defaultRiskFactor,
+  riskFactor: Object.assign({}, { ...defaultRiskFactor }),
   studies: null,
 }
 export const PatientRegistration: FC<{ position?: "inspect" }> = ({
@@ -133,6 +133,18 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
 
   const onChange = (list: CheckboxValueType[]) => {
     setCheckedList(list)
+    setCheckedList(list)
+    setFormData({
+      ...formData,
+      riskFactor: {
+        ...formData.riskFactor,
+        lumbarSpineFracture: list.includes("lumbarSpineFracture")
+          ? true
+          : false,
+        hipJointFracture: list.includes("hipJointFracture") ? true : false,
+        forearmFracture: list.includes("forearmFracture") ? true : false,
+      } as RiskFactor,
+    })
     setIndeterminate(!!list.length && list.length < fragilityFractures.length)
     setCheckAll(list.length === fragilityFractures.length)
   }
@@ -193,7 +205,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         })
         .catch((err) => {
           console.log(err)
-          message.error("登记失败")
+          message.error("登记失败，请检查ID是否重复")
         })
     }
   }

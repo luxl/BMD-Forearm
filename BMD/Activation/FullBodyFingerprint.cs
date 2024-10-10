@@ -7,7 +7,7 @@ using LinqToDB;
 
 namespace BMD.Activation;
 
-public class FullBodyFingerprint(FullBodyDeviceControl deviceControl, IServiceProvider serviceProvider): IFingerprint
+public class FullBodyFingerprint(FullBodyDeviceControl deviceControl, IServiceProvider serviceProvider, ILogger<FullBodyFingerprint> logger): IFingerprint
 {
     public IFingerprintResult FingerprintResult { get; private set; } = new FingerprintFailed
     {
@@ -36,7 +36,7 @@ public class FullBodyFingerprint(FullBodyDeviceControl deviceControl, IServicePr
         {*/
             await using var db = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
             var sysInfo = await db.System.Infos.SingleAsync();
-            var pcInfo = IFingerprint.PcInfo(sysInfo.ProductUniqueNumber.ToString());
+            var pcInfo = IFingerprint.PcInfo(sysInfo.ProductUniqueNumber.ToString(), logger);
             var hash = GetHash(pcInfo, linuxId.Id.ToByteArray(), fpgaId.Id.ToByteArray());
             FingerprintResult = new FingerprintOk
             {

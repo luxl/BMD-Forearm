@@ -288,6 +288,14 @@ namespace BMDAppWinForm
             BmdWeb.CoreWebView2.Navigate(localHostUri.AbsoluteUri);
             BmdWeb.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
             BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
+            BmdWeb.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
+            BmdWeb.CoreWebView2.PermissionRequested += (sender, args) =>
+            {
+                var def = args.GetDeferral();
+                args.Handled = true;
+                args.State = CoreWebView2PermissionState.Allow;
+                def.Complete();
+            };
 
             BmdWeb.WebMessageReceived += ReceiveMessage;
         }

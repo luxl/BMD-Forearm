@@ -13,29 +13,29 @@ public class AddQuickViewMode: Migration
             {
                 id = Guid.Parse("2ed64dca-2911-4e81-b697-2237621f74b1"),
                 tube_voltage_kv = 80,
-                tube_current_ma = 0.5,
+                tube_current_ma = 0.625,
                 name = "QuickView",
                 description = "股骨QuickView",
-                scan_speed_mm_per_sec = 80
+                scan_speed_mm_per_sec = 150
             })
             .Row(new
             {
                 id = Guid.Parse("bd8adf3f-9cb9-404a-84a8-4cae42b70c77"),
                 tube_voltage_kv = 80,
-                tube_current_ma = 0.5,
+                tube_current_ma = 0.625,
                 name = "QuickView",
                 description = "脊柱QuickView",
-                scan_speed_mm_per_sec = 80
+                scan_speed_mm_per_sec = 150
             })
             // 左侧股骨 Protocol
             .Row(new
             {
                 id = Guid.Parse("c0349954-b2b8-478b-be00-20e4b149c348"),
                 tube_voltage_kv = 80,
-                tube_current_ma = 0.5,
+                tube_current_ma = 0.625,
                 name = "QuickView",
                 description = "股骨QuickView",
-                scan_speed_mm_per_sec = 80
+                scan_speed_mm_per_sec = 150
             })
             
             // 右侧股骨 Protocol
@@ -43,10 +43,10 @@ public class AddQuickViewMode: Migration
             {
                 id = Guid.Parse("acd1e4a9-2086-4380-ade7-1907b588df60"),
                 tube_voltage_kv = 80,
-                tube_current_ma = 0.5,
+                tube_current_ma = 0.625,
                 name = "QuickView",
                 description = "股骨QuickView",
-                scan_speed_mm_per_sec = 80
+                scan_speed_mm_per_sec = 150
             })
             
             // 双股骨 Protocol
@@ -54,19 +54,19 @@ public class AddQuickViewMode: Migration
             {
                 id = Guid.Parse("b9792324-f79d-4bc7-a0df-5dabbbda9815"),
                 tube_voltage_kv = 80,
-                tube_current_ma = 0.5,
+                tube_current_ma = 0.625,
                 name = "QuickView",
                 description = "股骨QuickView",
-                scan_speed_mm_per_sec = 80
+                scan_speed_mm_per_sec = 150
             })
             .Row(new
             {
                 id = Guid.Parse("e424c690-2a03-465b-9905-f3a8d53bdf7b"),
                 tube_voltage_kv = 80,
-                tube_current_ma = 0.5,
+                tube_current_ma = 0.625,
                 name = "QuickView",
                 description = "股骨QuickView",
-                scan_speed_mm_per_sec = 80
+                scan_speed_mm_per_sec = 150
             })
             
             // 正位脊柱 Protocol
@@ -74,10 +74,10 @@ public class AddQuickViewMode: Migration
             {
                 id = Guid.Parse("79bd424f-0474-4221-b9f1-2f34e41240ce"),
                 tube_voltage_kv = 80,
-                tube_current_ma = 0.5,
+                tube_current_ma = 0.625,
                 name = "QuickView",
                 description = "脊柱QuickView",
-                scan_speed_mm_per_sec = 80
+                scan_speed_mm_per_sec = 150
             })
             ;
 
@@ -195,29 +195,29 @@ public class AddQuickViewMode: Migration
             {
                 id = Guid.Parse("2ed64dca-2911-4e81-b697-2237621f74b1"),
                 tube_voltage_kv = 80,
-                tube_current_ma = 0.5,
+                tube_current_ma = 0.625,
                 name = "QuickView",
                 description = "股骨QuickView",
-                scan_speed_mm_per_sec = 80
+                scan_speed_mm_per_sec = 150
             })
             .Row(new
             {
                 id = Guid.Parse("bd8adf3f-9cb9-404a-84a8-4cae42b70c77"),
                 tube_voltage_kv = 80,
-                tube_current_ma = 0.5,
+                tube_current_ma = 0.625,
                 name = "QuickView",
                 description = "脊柱QuickView",
-                scan_speed_mm_per_sec = 80
+                scan_speed_mm_per_sec = 150
             })
             // 左侧股骨 Protocol
             .Row(new
             {
                 id = Guid.Parse("c0349954-b2b8-478b-be00-20e4b149c348"),
                 tube_voltage_kv = 80,
-                tube_current_ma = 0.5,
+                tube_current_ma = 0.625,
                 name = "QuickView",
                 description = "股骨QuickView",
-                scan_speed_mm_per_sec = 80
+                scan_speed_mm_per_sec = 150
             })
             
             // 右侧股骨 Protocol
@@ -225,10 +225,10 @@ public class AddQuickViewMode: Migration
             {
                 id = Guid.Parse("acd1e4a9-2086-4380-ade7-1907b588df60"),
                 tube_voltage_kv = 80,
-                tube_current_ma = 0.5,
+                tube_current_ma = 0.625,
                 name = "QuickView",
                 description = "股骨QuickView",
-                scan_speed_mm_per_sec = 80
+                scan_speed_mm_per_sec = 150
             })
             
             // 双股骨 Protocol
@@ -236,19 +236,19 @@ public class AddQuickViewMode: Migration
             {
                 id = Guid.Parse("b9792324-f79d-4bc7-a0df-5dabbbda9815"),
                 tube_voltage_kv = 80,
-                tube_current_ma = 0.5,
+                tube_current_ma = 0.625,
                 name = "QuickView",
                 description = "股骨QuickView",
-                scan_speed_mm_per_sec = 80
+                scan_speed_mm_per_sec = 150
             })
             .Row(new
             {
                 id = Guid.Parse("e424c690-2a03-465b-9905-f3a8d53bdf7b"),
                 tube_voltage_kv = 80,
-                tube_current_ma = 0.5,
+                tube_current_ma = 0.625,
                 name = "QuickView",
                 description = "股骨QuickView",
-                scan_speed_mm_per_sec = 80
+                scan_speed_mm_per_sec = 150
             })
             
             // 正位脊柱 Protocol
@@ -256,10 +256,10 @@ public class AddQuickViewMode: Migration
             {
                 id = Guid.Parse("79bd424f-0474-4221-b9f1-2f34e41240ce"),
                 tube_voltage_kv = 80,
-                tube_current_ma = 0.5,
+                tube_current_ma = 0.625,
                 name = "QuickView",
                 description = "脊柱QuickView",
-                scan_speed_mm_per_sec = 80
+                scan_speed_mm_per_sec = 150
             });
     }
 }

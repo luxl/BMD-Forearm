@@ -146,6 +146,7 @@ namespace BMDDevice.Service.Detector
             // need rem
             for (int i = 0; i < imgs.Count; i++)
             {
+                if (!initParam.InterestedFrameNumber.Contains(i)) continue;
                 var savePath = Path.Combine(dir.FullName, $"{i}.data");
                 await File.WriteAllBytesAsync(savePath, imgs[i]);
             }

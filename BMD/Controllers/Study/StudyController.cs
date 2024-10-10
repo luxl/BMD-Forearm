@@ -18,7 +18,7 @@ namespace BMD.Controllers.Study;
 
 [ApiController]
 [Route("api/[controller]")]
-public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> userManager, ScanService scanControlService) : ControllerBase
+public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> userManager, ScanService scanControlService, ILogger<StudyController> logger) : ControllerBase
 {
     private IQueryable<HttpStudy> GetHttpStudys(bool containScanResult) => db.Study.Studies.GetHttpStudys(db, containScanResult);
 
@@ -206,6 +206,7 @@ public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> user
     [HttpPut("{id}/end")]
     public async Task<StudyEndResult?> EndStudy([FromRoute] Guid id, CancellationToken cancel)
     {
+        logger.LogInformation("Start EndStudy {Id}", id);
         // stop study scan
         var scanQuery = from st in db.Study.Studies
                         join stProtols in db.Protocol.StudyProtocols on st.Id equals stProtols.StudyId
@@ -234,11 +235,13 @@ public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> user
         var scanResults = await q.ToArrayAsync(cancel);
         if (scanResults.Length == 0)
         {
+            logger.LogInformation("Begin Delete Study {Id} due to no scan-results found", id);
             await using var trans = await db.BeginTransactionAsync(cancel);
             try
             {
                 await study.FullDeleteDbAsync(db, cancel);
                 await trans.CommitAsync(cancel);
+                logger.LogInformation("Delete Study {Id} done", id);
                 return new StudyEndResult
                 {
                     IsDeleted = true
@@ -246,6 +249,7 @@ public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> user
             }
             catch (Exception)
             {
+                logger.LogError("Delete Study {Id} failed", id);
                 await trans.RollbackAsync(cancel);
                 throw;
             }
@@ -269,6 +273,7 @@ public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> user
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteStudy([FromRoute] Guid id, CancellationToken cancel)
     {
+        logger.LogInformation("Start DeleteStudy {Id}", id);
         // stop study scan
         var scanQuery = from st in db.Study.Studies
                         join stProtols in db.Protocol.StudyProtocols on st.Id equals stProtols.StudyId
@@ -285,12 +290,14 @@ public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> user
 
         if (study == null)
         {
+            logger.LogInformation("Study {Id} not found", id);
             return NotFound();
         }
 
         using var transaction = await db.BeginTransactionAsync(cancel);
 
         await study.FullDeleteDbAsync(db, cancel);
+        logger.LogInformation("Delete Study {Id} done", id);
 
         await transaction.CommitAsync(cancel);
         return Ok();

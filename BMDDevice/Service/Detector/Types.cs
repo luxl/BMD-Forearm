@@ -14,6 +14,7 @@ namespace BMDDevice.Service.Detector
     {
         public required Guid ScanId { get; set; }
         public int? FrameRate { get; set; }
+        public required int[] InterestedFrameNumber { get; set; }
     }
 
     [MessagePack.MessagePackObject(true)]

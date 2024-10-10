@@ -55,7 +55,6 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
       console.log(e)
     },
   })
-  const handlePrintDebounced = useDebounceCallback(handlePrint, 300)
 
   const autoSaveReport = async () => {
     if (printRef.current) {
@@ -181,10 +180,14 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
 
   const isUpdatePacs = useMemo(() => {
     return match([
-      SettingOther.dicomSettings?.host !== (null || ""),
-      SettingOther.dicomSettings?.port !== (null || 0),
-      SettingOther.dicomSettings?.serverAETitle !== (null || ""),
-      SettingOther.dicomSettings?.serverName !== (null || ""),
+      SettingOther.dicomSettings?.host !== null ||
+        SettingOther.dicomSettings?.host !== "",
+      SettingOther.dicomSettings?.port !== null ||
+        SettingOther.dicomSettings?.port !== 0,
+      SettingOther.dicomSettings?.serverAETitle !== null ||
+        SettingOther.dicomSettings?.serverAETitle !== "",
+      SettingOther.dicomSettings?.serverName !== null ||
+        SettingOther.dicomSettings?.serverName !== "",
     ])
       .with([true, true, true, true], () => false)
       .otherwise(() => true)
@@ -300,9 +303,8 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
             type="primary"
             size="large"
             className={csn(style.btn)}
-            disabled={loading}
             onClick={() => {
-              handlePrintDebounced()
+              handlePrint()
               autoSaveReportDebounced()
             }}
           >

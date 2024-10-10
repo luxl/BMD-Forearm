@@ -64,7 +64,7 @@ namespace BMD.Forearm.QA
         private async Task<ReconAlgParam> GenerateQaAlgParam(BmdDb db, DirectoryInfo dir, Guid scanId, Guid reconId, DetectorReturn scanDoneParam, CancellationToken cancel)
         {
             var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync(cancel);
-            var flatFieldPath = await FlatFieldDataManager.WriteFlatFieldDataToFile(db);
+            var flatFieldPath = await FlatFieldDataManager.WriteFlatFieldDataToFile(db, logger);
             return new ReconAlgParam
             {
                 ScanId = scanId,
@@ -118,17 +118,21 @@ namespace BMD.Forearm.QA
         private IObservable<QaOutput> QaCalculateObservable(Guid scanId, Guid reconId, DetectorReturn scanDoneParam)
         => Observable.FromAsync(async c =>
         {
+            logger.LogInformation("begin QA calculate");
             await using var db = services.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
 
             // ensure tmp dir is created and clean
             //CreateOrEmptyTmpDir();
             var dir = TmpDir(reconId);
             var reconInput = await GenerateQaAlgParam(db, dir, scanId, reconId, scanDoneParam, c);
+            logger.LogInformation("QA param generate done");
 
             var jsonInput = JsonConvert.SerializeObject(reconInput);
             var configPath = Path.Combine(dir.FullName, "config.json");
             await File.WriteAllTextAsync(configPath, jsonInput, c);
+            logger.LogInformation("QA config write done");
 
+            logger.LogInformation("begin QA alg process");
             var algDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "recon");
             var processInfo = new ProcessStartInfo
             {
@@ -145,6 +149,7 @@ namespace BMD.Forearm.QA
             var errorOutPut = await process.StandardError.ReadToEndAsync(c);
             var stdOutput = await process.StandardOutput.ReadToEndAsync(c);
             await process.WaitForExitAsync(c);
+            logger.LogInformation("QA alg process exited with code {Code}", process.ExitCode);
 
             if (process.ExitCode != 0)
             {
@@ -153,6 +158,7 @@ namespace BMD.Forearm.QA
 
             var metaStr = await File.ReadAllTextAsync(reconInput.Result.MetaPath, c);
             var output = JsonConvert.DeserializeObject<QaOutput>(metaStr) ?? throw new Exception("Deserialize QaOutput failed!");
+            logger.LogInformation("Get QA output done");
 
             return output;
         });

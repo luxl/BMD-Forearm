@@ -82,7 +82,8 @@ public static class Extension
         {
             ScanId = Guid.NewGuid(),
             FrameRate = 10,
-            TubePayload = ex
+            TubePayload = ex,
+            InterestedFrameNumber = [41, 42, 43, 44, 88, 89, 90, 91]
         });
     }
 
