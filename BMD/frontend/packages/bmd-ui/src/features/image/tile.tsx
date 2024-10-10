@@ -1139,7 +1139,7 @@ export const TileComponent = ({
     if (image) {
       const w = image.meta.minMax.max - image.meta.minMax.min
       const min = image.meta.minMax.min
-      const max = image.meta.minMax.max - 0.2 * w
+      const max = image.meta.minMax.max
 
       setTileWindowLevel((v) => ({
         ...v,

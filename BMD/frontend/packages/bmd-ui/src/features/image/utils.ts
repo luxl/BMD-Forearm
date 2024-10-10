@@ -427,12 +427,20 @@ const parseToImageMeta = (d: BmdImage): ImageMeta => {
   vec3.divide(pixelSize, size, shape)
 
   const dataType = response.Image.DataType as DataType
-  const minMax = {
-    // min: d.ImageMinMax?.Min ? d.ImageMinMax?.Min : 0,
-    // max: d.ImageMinMax?.Max ? d.ImageMinMax?.Max : 2,
-    min: 0,
-    max: 300,
-  }
+  // const minMax = {
+  //   // min: d.ImageMinMax?.Min ? d.ImageMinMax?.Min : 0,
+  //   // max: d.ImageMinMax?.Max ? d.ImageMinMax?.Max : 2,
+  //   min: 0,
+  //   max: 300,
+  // }
+
+
+  const wlToMinMax = (a: { WindowWidth: number; WindowLevel: number }) => ({
+    min: a.WindowLevel - a.WindowWidth * 0.5,
+    max: a.WindowLevel + a.WindowWidth * 0.5,
+  })
+  const minMax = wlToMinMax(d.Window)
+
   return { shape, affine, pixelSize, dataType, minMax }
 }
 
