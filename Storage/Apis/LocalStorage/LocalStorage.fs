@@ -1,7 +1,7 @@
 ﻿namespace Storage.Apis.LocalStorage
 
-open HQLHttpLibrary.Route
-open HQLHttpLibrary.Route.RoutePath
+open VFCore.Restful.Utils
+open VFCore.Restful.RestfulOperators
 open Storage.IStorage
 open Storage.LocalStorage
 open Microsoft.AspNetCore.Routing
@@ -14,35 +14,35 @@ module LocalStorage =
         let imgEnds = Image.registerImageEndpoints
 
         let api =
-             "local-storage" >=> [
-                "disk" >=> [ 
-                    "info" >=> [ route diskEnds.GetDiskInfo ]
+             "local-storage" >-> [
+                "disk" >-> [ 
+                    "info" >-> [ withUrl diskEnds.GetDiskInfo ]
                 ]
-                "blob" >=> [
-                    guid "id" >=> [
-                        route blobEnds.SaveBlob
-                        route blobEnds.DeleteBlob
-                        "data" >=> [ route blobEnds.GetBlobData ]
-                        "meta" >=> [ route blobEnds.GetBlobMeta ]
+                "blob" >-> [
+                    guidParam "id" >-> [
+                        withUrl blobEnds.SaveBlob
+                        withUrl blobEnds.DeleteBlob
+                        "data" >-> [ withUrl blobEnds.GetBlobData ]
+                        "meta" >-> [ withUrl blobEnds.GetBlobMeta ]
                     ]
                 ]
-                "image" >=> [
-                    guid "id" >=> [
-                        route imgEnds.DeleteImage
-                        "data" >=> [
-                            route imgEnds.GetImageData
-                            route imgEnds.SaveImageData
+                "image" >-> [
+                    guidParam "id" >-> [
+                        withUrl imgEnds.DeleteImage
+                        "data" >-> [
+                            withUrl imgEnds.GetImageData
+                            withUrl imgEnds.SaveImageData
                         ]
-                        "meta" >=> [
-                            route imgEnds.GetImageMeta
-                            route imgEnds.SaveImageMeta
+                        "meta" >-> [
+                            withUrl imgEnds.GetImageMeta
+                            withUrl imgEnds.SaveImageMeta
                         ]
-                        "roi" >=> [
-                            route imgEnds.GetImageRoi
-                            string "roiType" >=> [ route imgEnds.SaveImageRoi ]
+                        "roi" >-> [
+                            withUrl imgEnds.GetImageRoi
+                            string "roiType" >-> [ withUrl imgEnds.SaveImageRoi ]
                         ]
                     ]
                 ]
-             ] <~ tag "Local Storage"
+             ] <-- withTag "Local Storage"
              
-        do app |> applyRoutes api 
+        do app |> useRoutes api 

@@ -12,7 +12,6 @@ using BMD.Controllers.Analyze;
 using BMD.Controllers.Operator;
 using LinqToDB;
 using DataModel.Types.Analyze;
-using HQLHttpLibrary;
 
 namespace BMD.Tests
 {

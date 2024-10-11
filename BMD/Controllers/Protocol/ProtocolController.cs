@@ -3,7 +3,6 @@ using BMD.Controllers.QualityAssurance;
 using BMD.Controllers.Tool;
 using Database.Tools;
 using DataModel;
-using HQLHttpLibrary;
 using LinqToDB;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Dynamic.Core;

@@ -6,11 +6,10 @@ open System.Net.Mime
 open Microsoft.AspNetCore.Http
 open Microsoft.AspNetCore.Builder
 open Microsoft.AspNetCore.Routing
-open HQLHttpLibrary.HttpHandler
-open HQLHttpLibrary.Parser
-open HQLHttpLibrary.DB
-open HQLHttpLibrary.Route
-open HQLHttpLibrary.UploadedFile
+open VFCore.Restful.Validation
+open VFCore.Restful.DbHelpers
+open VFCore.Restful.RestfulOperators
+open VFCore.Restful.FileHelpers
 open DataModel
 open DataModel.Types
 open Common
@@ -18,29 +17,29 @@ open Storage.IStorage
 
 module Image =
     let getImageMeta =
-        handler {
+        RestfulHandlerCE() {
             let! localStorage = localStorage
 
             let! imgId =
-                fromRoute "id" guid
-                |> required (fun () -> Results.BadRequest("Failed to parse image id into guid"))
+                fromRoute "id" toGuid
+                |> mustHave (fun () -> Results.BadRequest("Failed to parse image id into guid"))
 
             let! meta = 
                 fromAsync(fun c -> 
                     localStorage.Storage.Image.Find.FindImageMetaAndBlobMetaByIdAsync(imgId,Nullable c)
                 )
-                |> catch (fun () -> Results.NotFound())
+                |> handleExp (fun () -> Results.NotFound())
 
             return Results.Json(meta)
         }
 
     let getImageData =
-        handler {
+        RestfulHandlerCE() {
             let! localStorage = localStorage
             
             let! imgId =
-                fromRoute "id" guid
-                |> required (fun () -> Results.BadRequest("Failed to parse image id into guid"))
+                fromRoute "id" toGuid
+                |> mustHave (fun () -> Results.BadRequest("Failed to parse image id into guid"))
 
 
             let! stream = 
@@ -54,47 +53,47 @@ module Image =
                                 .FindImageDataByIdAsync(imgId,Nullable c)                        
                     }
                 )
-                |> catch (fun () -> Results.NotFound())
+                |> handleExp (fun () -> Results.NotFound())
 
             return Results.Stream(stream)
         }
 
     let getImageRoi =
-        handler {
+        RestfulHandlerCE() {
             let! localStorage = localStorage
 
             let! imgId =
-                fromRoute "id" guid
-                |> required (fun () -> Results.BadRequest("Failed to parse image id into guid"))
+                fromRoute "id" toGuid
+                |> mustHave (fun () -> Results.BadRequest("Failed to parse image id into guid"))
 
             let! roi = 
                 fromAsync(fun c -> 
                     localStorage.Storage.Image.Find.FindImageRoiByIdAsync(imgId,Nullable c)
                 )
-                |> catch (fun () -> Results.NotFound())
+                |> handleExp (fun () -> Results.NotFound())
 
             return Results.Json(roi)
         }
 
     let saveImageMeta =
-        handler {
+        RestfulHandlerCE() {
             let! localStorage = localStorage
             
             let! imgId =
-                fromRoute "id" guid
-                |> required (fun () -> Results.BadRequest("Failed to parse image id into guid"))
+                fromRoute "id" toGuid
+                |> mustHave (fun () -> Results.BadRequest("Failed to parse image id into guid"))
 
-            let! body = requestBody
-            let! bodyContent = readSingleFileFromStream body
+            let! body = reqBody
+            let! bodyContent = readFile body
 
             let! imageMeta =
                 bodyContent
-                |> jsonStrToObj<Image.ImageMeta>
+                |> toObjFromJson<Image.ImageMeta>
                 |> result
-                |> required (fun () -> Results.BadRequest("Cannot parse body content to ImageMeta!"))
+                |> mustHave (fun () -> Results.BadRequest("Cannot parse body content to ImageMeta!"))
 
 
-            let! db = databaseConnection
+            let! db = dbConnection
 
             use! transaction = fromAsync(fun c -> task {
                     let! trans = db.BeginTransactionAsync(c)
@@ -112,7 +111,7 @@ module Image =
                                 .SaveImageMetaAsync(imageMeta,Nullable c)
                     }
                 )
-                |> catch (fun () -> Results.Problem("cannot save image meta"))
+                |> handleExp (fun () -> Results.Problem("cannot save image meta"))
 
 
             let! commit = fromAsync(fun c -> task { return! transaction.CommitAsync(c) })
@@ -120,24 +119,24 @@ module Image =
         }
 
     let saveImageData =
-        handler {
+        RestfulHandlerCE() {
             let! localStorage = localStorage
             
             let! imgId =
-                fromRoute "id" guid
-                |> required (fun () -> Results.BadRequest("Failed to parse image id into guid"))
+                fromRoute "id" toGuid
+                |> mustHave (fun () -> Results.BadRequest("Failed to parse image id into guid"))
 
             let! cl =
                 contentLength
-                |> required (fun () -> Results.BadRequest("Content-Length is required"))
+                |> mustHave (fun () -> Results.BadRequest("Content-Length is required"))
 
             let! ct =
                 contentType
-                |> required (fun () -> Results.BadRequest("Content-Type is required"))      
+                |> mustHave (fun () -> Results.BadRequest("Content-Type is required"))      
                 
-            let! body = requestBody
+            let! body = reqBody
 
-            let! db = databaseConnection
+            let! db = dbConnection
 
             use! transaction = fromAsync(fun c -> task {
                     let! trans = db.BeginTransactionAsync(c)
@@ -164,34 +163,34 @@ module Image =
                                 ,Nullable c)
                     }
                 )
-                |> catch (fun () -> Results.Problem("cannot save image data"))
+                |> handleExp (fun () -> Results.Problem("cannot save image data"))
 
             let! commit = fromAsync(fun c -> task { return! transaction.CommitAsync(c) })
             return Results.Json(saveBlobResult)
         }
 
     let saveImageRoi =
-        handler {
+        RestfulHandlerCE() {
             let! localStorage = localStorage
             
             let! imgId =
-                fromRoute "id" guid
-                |> required (fun () -> Results.BadRequest("Failed to parse image id into guid"))
+                fromRoute "id" toGuid
+                |> mustHave (fun () -> Results.BadRequest("Failed to parse image id into guid"))
 
             let! roiType =
-                fromRoute "roiType" enum<Image.RoiType>
-                |> required (fun () -> Results.BadRequest("Failed to parse roiType into ImageRoiType"))
+                fromRoute "roiType" toEnum<Image.RoiType>
+                |> mustHave (fun () -> Results.BadRequest("Failed to parse roiType into ImageRoiType"))
 
-            let! body = requestBody
-            let! roiContent = readSingleFileFromStream body
+            let! body = reqBody
+            let! roiContent = readFile body
 
             let! roiJson =
                 roiContent
-                |> json
+                |> toJsonToken
                 |> result
-                |> required (fun () -> Results.BadRequest("Cannot parse body content to json!"))
+                |> mustHave (fun () -> Results.BadRequest("Cannot parse body content to json!"))
 
-            let! db = databaseConnection
+            let! db = dbConnection
 
             use! transaction = fromAsync(fun c -> task {
                     let! trans = db.BeginTransactionAsync(c)
@@ -213,19 +212,19 @@ module Image =
                                 },Nullable c)
                     }
                 )
-                |> catch (fun () -> Results.Problem("cannot save image roi"))
+                |> handleExp (fun () -> Results.Problem("cannot save image roi"))
 
             let! commit = fromAsync(fun c -> task { return! transaction.CommitAsync(c) })
             return Results.Json(saveImageRoi)
         }
 
     let deleteImage =
-        handler {
+        RestfulHandlerCE() {
             let! localStorage = localStorage
             
             let! imgId =
-                fromRoute "id" guid
-                |> required (fun () -> Results.BadRequest("Failed to parse blob id into guid"))
+                fromRoute "id" toGuid
+                |> mustHave (fun () -> Results.BadRequest("Failed to parse blob id into guid"))
 
             let! imageContext = imageContext
             let! storageContext = storageContext
@@ -241,19 +240,19 @@ module Image =
                                 .DeleteByIdAsync(imgId ,Nullable c)                        
                     }
                 )
-                |> catch (fun () -> Results.Problem("cannot delete image blob"))
+                |> handleExp (fun () -> Results.Problem("cannot delete image blob"))
 
             return Results.Ok()
         }
 
     type ImageApi<'a when 'a :> IEndpointRouteBuilder and 'a :> IEndpointConventionBuilder> = {
-        GetImageMeta : RouteReader<'a>
-        GetImageData : RouteReader<'a>
-        GetImageRoi : RouteReader<'a>
-        SaveImageMeta: RouteReader<'a>
-        SaveImageData: RouteReader<'a>
-        SaveImageRoi : RouteReader<'a>
-        DeleteImage : RouteReader<'a>
+        GetImageMeta : UrlBuilder<'a>
+        GetImageData : UrlBuilder<'a>
+        GetImageRoi : UrlBuilder<'a>
+        SaveImageMeta: UrlBuilder<'a>
+        SaveImageData: UrlBuilder<'a>
+        SaveImageRoi : UrlBuilder<'a>
+        DeleteImage : UrlBuilder<'a>
     }
 
     let registerImageEndpoints<'a when 'a :> IEndpointRouteBuilder and 'a :> IEndpointConventionBuilder> : ImageApi<'a> =            
@@ -261,46 +260,46 @@ module Image =
             { 
                 GetImageData = 
                     fun app -> 
-                        get |> routeHandler "/" getImageData app 
-                        |> name "getImageData" 
+                        get |> urlHandler "/" getImageData app 
+                        |> withName "getImageData" 
                         |> produces<byte[]> StatusCodes.Status206PartialContent
                 
                 GetImageMeta =
                     fun app -> 
-                        get |> routeHandler "/" getImageMeta app 
-                        |> name "getImageMeta" 
+                        get |> urlHandler "/" getImageMeta app 
+                        |> withName "getImageMeta" 
                         |> produces<Image.ImageMeta> StatusCodes.Status200OK
 
                 GetImageRoi =
                     fun app -> 
-                        get |> routeHandler "/" getImageRoi app 
-                        |> name "getImageRoi" 
+                        get |> urlHandler"/" getImageRoi app 
+                        |> withName "getImageRoi" 
                         |> produces<ImageSchema.ImageRoi> StatusCodes.Status200OK
 
                 SaveImageMeta =
                     fun app -> 
-                        post |> routeHandler "/" saveImageMeta app 
-                        |> name "saveImageMeta" 
+                        post |> urlHandler "/" saveImageMeta app 
+                        |> withName "saveImageMeta" 
                         |> accepts<Image.ImageMeta> MediaTypeNames.Application.Json
                         |> produces<Image.ImageMeta> StatusCodes.Status200OK
 
                 SaveImageData =
                     fun app -> 
-                        post |> routeHandler "/" saveImageData app 
-                        |> name "saveImageData"
+                        post |> urlHandler "/" saveImageData app 
+                        |> withName "saveImageData"
                         |> produces<StorageSchema.Blob> StatusCodes.Status200OK
 
                 SaveImageRoi =
                     fun app -> 
-                        post |> routeHandler "/" saveImageRoi app 
-                        |> name "saveImageRoi" 
+                        post |> urlHandler "/" saveImageRoi app 
+                        |> withName "saveImageRoi" 
                         |> accepts<string> MediaTypeNames.Application.Json
                         |> produces<ImageSchema.ImageRoi> StatusCodes.Status200OK
 
                 DeleteImage = 
                     fun app -> 
-                        delete |> routeHandler "/" deleteImage app 
-                        |> name "deleteImage" 
+                        delete |> urlHandler "/" deleteImage app 
+                        |> withName "deleteImage" 
             }
         
         endPoints
