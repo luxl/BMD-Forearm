@@ -10,7 +10,7 @@ import {
 } from "./base"
 import { mat4, vec2, vec3 } from "gl-matrix"
 import { BmdImage, DoubleEnergyImage } from "@schema/protocol/scan-schema"
-import { SampleCamera } from "@chongming/imagew/dist/camera"
+import { SampleCamera } from "@features/inkstone"
 import { v2ToV3 } from "./points"
 import { Fov, FovZone } from "./fov"
 import { O, pipe } from "@mobily/ts-belt"
@@ -433,7 +433,6 @@ const parseToImageMeta = (d: BmdImage): ImageMeta => {
   //   min: 0,
   //   max: 300,
   // }
-
 
   const wlToMinMax = (a: { WindowWidth: number; WindowLevel: number }) => ({
     min: a.WindowLevel - a.WindowWidth * 0.5,

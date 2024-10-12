@@ -1,5 +1,5 @@
-import { DrawTargetTile } from "@chongming/imagew"
-import { SampleCamera } from "@chongming/imagew/dist/camera"
+import { DrawableTile, SampleCamera } from "@features/inkstone"
+
 import { mat4, vec2, vec3 } from "gl-matrix"
 
 // 目前的图像类型
@@ -50,7 +50,7 @@ export interface TileTransform {
   worldClip: mat4
   worldClient: mat4
   clientWorld: mat4
-  tile: DrawTargetTile
+  tile: DrawableTile
 }
 // export const initialTileTransform = (): TileTransform => ({
 //   clipClient: mat4.create(),

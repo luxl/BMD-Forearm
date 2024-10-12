@@ -1,4 +1,4 @@
-import { DrawTargetTile, texture$ } from "@chongming/imagew"
+import { DrawableTile, texture$ } from "@features/inkstone"
 import { ColorMapType, colorize } from "./colormap"
 import {
   CommandHistoryState,
@@ -16,7 +16,7 @@ import {
   ViewWindowColorizeAtom,
   ViewImageWindowAtom,
 } from "@atoms/viewing/view-template-atoms"
-import { RadonCamera, SampleCamera } from "@chongming/imagew/dist/camera"
+import { RadonCamera, SampleCamera } from "@features/inkstone"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
@@ -377,7 +377,7 @@ export const TileComponent = ({
           if (!camera) {
             return undefined
           }
-          const t = DrawTargetTile.fromId(gl, tileId)
+          const t = DrawableTile.fromId(gl, tileId)
           if (!t) {
             return undefined
           }
@@ -489,7 +489,7 @@ export const TileComponent = ({
           if (!i[0] || !i[1] || !i[2]) {
             return { f: (x: number) => x }
           }
-          const t = DrawTargetTile.fromId(i[0], i[2])
+          const t = DrawableTile.fromId(i[0], i[2])
           if (!t || t.height === 0 || t.width === 0) {
             return { f: (x: number) => x }
           }
@@ -1476,7 +1476,7 @@ export const TileComponent = ({
     if (!gl) {
       return
     }
-    const t = DrawTargetTile.fromId(gl, tileId)
+    const t = DrawableTile.fromId(gl, tileId)
     if (!t || t.height === 0 || t.width === 0) {
       return
     }
@@ -1789,7 +1789,7 @@ export const TileComponent = ({
         if (!gl) {
           return
         }
-        const t = DrawTargetTile.fromId(gl, tileId)
+        const t = DrawableTile.fromId(gl, tileId)
         if (!t || t.height === 0 || t.width === 0) {
           return
         }
@@ -1878,7 +1878,7 @@ export const TileComponent = ({
 }
 
 const deltaFromClientToWorld =
-  (tile: DrawTargetTile, camera: RadonCamera | SampleCamera) =>
+  (tile: DrawableTile, camera: RadonCamera | SampleCamera) =>
   (deltaClient: number) => {
     // return (deltaClient * camera.size[1]) / tile.height
     const start = vec3.fromValues(0, 0, 0)
@@ -1898,7 +1898,7 @@ const deltaFromClientToWorld =
   }
 
 const deltaFromWolrdToClient =
-  (tile: DrawTargetTile, camera: RadonCamera | SampleCamera) =>
+  (tile: DrawableTile, camera: RadonCamera | SampleCamera) =>
   (deltaWorld: number) => {
     const start = vec3.fromValues(0, 0, 0)
     const end = vec3.fromValues(deltaWorld, 0, 0)

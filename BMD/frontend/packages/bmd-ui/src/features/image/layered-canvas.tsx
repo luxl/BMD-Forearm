@@ -1,5 +1,5 @@
 import { css } from "emotion"
-import { tuple2 } from "@chongming/fp"
+import { tuple2 } from "@features/inkstone"
 import { ReactNode, useCallback, useEffect } from "react"
 import { FC, useState } from "react"
 

@@ -16,7 +16,7 @@ import {
 import { Point, generalPointSize } from "./geometry2d/point"
 import { Line, generalLineWidth } from "./geometry2d/line"
 import { pipe } from "@mobily/ts-belt"
-import { fcompose } from "@chongming/fp"
+import { fcompose } from "@features/inkstone"
 import { BaseModel, GeneralZones, isOnModel } from "./geometry2d/base"
 import { updateClass } from "./geometry2d/utils"
 import { Drag } from "./geometry2d/drag"

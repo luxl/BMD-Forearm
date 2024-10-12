@@ -1,4 +1,4 @@
-import { SampleCamera } from "@chongming/imagew/dist/camera"
+import { SampleCamera } from "@features/inkstone"
 import { vec2, vec3 } from "gl-matrix"
 
 export type CameraState = SampleCamera

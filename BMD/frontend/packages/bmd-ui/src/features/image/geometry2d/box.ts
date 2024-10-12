@@ -1,7 +1,7 @@
 import { mat3, mat4, vec2 } from "gl-matrix"
 import { P, match } from "ts-pattern"
 import { isInRange } from "./utils"
-import { fcompose } from "@chongming/fp"
+import { fcompose } from "@features/inkstone"
 
 export class BoxCenterSize {
   readonly tag = "centerSize"

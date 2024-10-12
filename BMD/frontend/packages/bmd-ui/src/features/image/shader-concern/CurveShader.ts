@@ -1,6 +1,6 @@
 import { vec4 } from "gl-matrix"
 
-import { camera$, DrawTargetTile } from "@chongming/imagew"
+import { camera$, DrawableTile } from "@features/inkstone"
 
 const vertexSource = `#version 300 es
 precision highp float;
@@ -30,7 +30,7 @@ uniform vec4 roiColor;
 
 export class DrawCurve {
   draw: (
-    tile: DrawTargetTile,
+    tile: DrawableTile,
     camera: camera$.RadonCamera | camera$.SampleCamera,
     vertexs: Float32Array,
     roiColor: vec4,
@@ -114,7 +114,7 @@ export class DrawCurve {
     gl.useProgram(null)
 
     this.draw = (
-      tile: DrawTargetTile,
+      tile: DrawableTile,
       camera: camera$.RadonCamera | camera$.SampleCamera,
       vertexs: Float32Array,
       roiColor: vec4,

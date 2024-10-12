@@ -1,4 +1,4 @@
-import { camera$, DrawTargetTile } from "@chongming/imagew"
+import { camera$, DrawableTile } from "@features/inkstone"
 import { DataType, ImageMeta, ImageWindow, OutsideBodyValue } from "../base"
 import { mat4, vec2 } from "gl-matrix"
 import vertexShaderSource from "./mpr-shader/vertex.vert?raw"
@@ -15,7 +15,7 @@ export class MPRImage {
    *   with tile, recon camera,planeModelMatrix,recon image
    */
   draw: (
-    tile: DrawTargetTile,
+    tile: DrawableTile,
     camera: camera$.SampleCamera,
     image: ImageMeta,
     window: ImageWindow,
@@ -157,7 +157,7 @@ export class MPRImage {
     gl.useProgram(null)
 
     this.draw = (
-      tile: DrawTargetTile,
+      tile: DrawableTile,
       camera: camera$.SampleCamera,
       image: ImageMeta,
       window: ImageWindow,

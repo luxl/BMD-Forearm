@@ -11,16 +11,9 @@ import {
   boxToCenterSize,
   boxToDiagonal,
 } from "../geometry2d/box"
-import { Point } from "../geometry2d/point"
-import { Line } from "../geometry2d/line"
 import { pipe } from "@mobily/ts-belt"
-import { fcompose } from "@chongming/fp"
-import {
-  BaseModel,
-  GeneralZones,
-  getPointRotation,
-  isOnModel,
-} from "../geometry2d/base"
+import { fcompose } from "@features/inkstone"
+import { BaseModel, GeneralZones } from "../geometry2d/base"
 import { updateClass } from "../geometry2d/utils"
 import { Drag } from "../geometry2d/drag"
 import {
@@ -44,7 +37,7 @@ export type RoiZone = TextInputOhterZone | GeneralZones
 
 export const getRowsAndColumns = (
   value: string,
-  maxLenghtperCols: number = 10
+  maxLenghtperCols: number = 10,
 ) => {
   const l = value.length + 1
   const rows = Math.floor(value.length / maxLenghtperCols) + 1
@@ -65,7 +58,7 @@ export class TextInput extends Entity2d {
     public readonly hovering = false,
     public readonly editing = false,
     public readonly drawing: DrawingState = 0,
-    public readonly color: vec4 = defaultColor
+    public readonly color: vec4 = defaultColor,
   ) {
     super(base, id, index, modelMatrix, hovering, editing, drawing, color)
   }
@@ -76,7 +69,7 @@ export class TextInput extends Entity2d {
       .with(P.instanceOf(BoxLRTB), (b) => boxLRTBToCenterSize(b).center)
       .with(
         P.instanceOf(BoxDiagonal),
-        (b) => pipe(b, boxDiagonalToLRTB, boxLRTBToCenterSize).center
+        (b) => pipe(b, boxDiagonalToLRTB, boxLRTBToCenterSize).center,
       )
       .exhaustive()
   }
@@ -87,7 +80,7 @@ export class TextInput extends Entity2d {
       .with(P.instanceOf(BoxLRTB), boxLRTBPoints)
       .with(
         P.instanceOf(BoxDiagonal),
-        fcompose(boxDiagonalToLRTB, boxLRTBPoints)
+        fcompose(boxDiagonalToLRTB, boxLRTBPoints),
       )
       .exhaustive()
   }
@@ -109,8 +102,8 @@ export class TextInput extends Entity2d {
           x.hovering,
           x.editing,
           x.drawing,
-          x.color
-        )
+          x.color,
+        ),
     )
     return update(this, o)
   }
@@ -123,7 +116,7 @@ export class TextInput extends Entity2d {
       this.hovering,
       this.editing,
       this.drawing,
-      this.color
+      this.color,
     )
   }
 
@@ -132,7 +125,7 @@ export class TextInput extends Entity2d {
     const current = vec2.transformMat3(
       vec2.create(),
       drag.current,
-      mat3.invert(mat3.create(), this.modelMatrix)
+      mat3.invert(mat3.create(), this.modelMatrix),
     )
     return match(hotZone)
       .with("point1", () =>
@@ -141,7 +134,7 @@ export class TextInput extends Entity2d {
             ...this.base,
             box: new BoxDiagonal(current, b.rightBottom),
           },
-        })
+        }),
       )
       .with("point2", () =>
         this.setOptions({
@@ -149,10 +142,10 @@ export class TextInput extends Entity2d {
             ...this.base,
             box: new BoxDiagonal(
               vec2.fromValues(b.leftTop[0], current[1]),
-              vec2.fromValues(current[0], b.rightBottom[1])
+              vec2.fromValues(current[0], b.rightBottom[1]),
             ),
           },
-        })
+        }),
       )
       .with("point3", () =>
         this.setOptions({
@@ -160,7 +153,7 @@ export class TextInput extends Entity2d {
             ...this.base,
             box: new BoxDiagonal(b.leftTop, current),
           },
-        })
+        }),
       )
       .with("point4", () =>
         this.setOptions({
@@ -168,10 +161,10 @@ export class TextInput extends Entity2d {
             ...this.base,
             box: new BoxDiagonal(
               vec2.fromValues(current[0], b.leftTop[1]),
-              vec2.fromValues(b.rightBottom[0], current[1])
+              vec2.fromValues(b.rightBottom[0], current[1]),
             ),
           },
-        })
+        }),
       )
 
       .with("line12", () =>
@@ -180,10 +173,10 @@ export class TextInput extends Entity2d {
             ...this.base,
             box: new BoxDiagonal(
               vec2.fromValues(b.leftTop[0], current[1]),
-              b.rightBottom
+              b.rightBottom,
             ),
           },
-        })
+        }),
       )
       .with("line23", () =>
         this.setOptions({
@@ -191,10 +184,10 @@ export class TextInput extends Entity2d {
             ...this.base,
             box: new BoxDiagonal(
               b.leftTop,
-              vec2.fromValues(current[0], b.rightBottom[1])
+              vec2.fromValues(current[0], b.rightBottom[1]),
             ),
           },
-        })
+        }),
       )
       .with("line34", () =>
         this.setOptions({
@@ -202,10 +195,10 @@ export class TextInput extends Entity2d {
             ...this.base,
             box: new BoxDiagonal(
               b.leftTop,
-              vec2.fromValues(b.rightBottom[0], current[1])
+              vec2.fromValues(b.rightBottom[0], current[1]),
             ),
           },
-        })
+        }),
       )
       .with("line41", () =>
         this.setOptions({
@@ -213,10 +206,10 @@ export class TextInput extends Entity2d {
             ...this.base,
             box: new BoxDiagonal(
               vec2.fromValues(current[0], b.leftTop[1]),
-              b.rightBottom
+              b.rightBottom,
             ),
           },
-        })
+        }),
       )
       .with("move", () => this.editOnMoveOnMove(drag))
       .with("rotate", () => this.editOnRotationOnMove(drag))
@@ -230,7 +223,7 @@ export class TextInput extends Entity2d {
     const d = vec2.transformMat3(
       vec2.create(),
       drag.origin,
-      mat3.invert(mat3.create(), this.modelMatrix)
+      mat3.invert(mat3.create(), this.modelMatrix),
     )
     // const box = boxToDiagonal(this.base.box)
     const { rows, cols, size } = getRowsAndColumns(this.base.value)

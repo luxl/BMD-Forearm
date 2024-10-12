@@ -1,9 +1,9 @@
-import { Endo } from "@chongming/fp";
-import { camera$, DrawTargetTile } from "@chongming/imagew";
-import { vec2 } from "gl-matrix";
-import { DataType, ImageMeta, OutsideBodyValue } from "./base";
+import { Endo } from "@features/inkstone"
+import { camera$, DrawableTile } from "@features/inkstone"
+import { vec2 } from "gl-matrix"
+import { DataType, ImageMeta, OutsideBodyValue } from "./base"
 
-type Sampler2D = "usampler2D" | "isampler2D" | "sampler2D";
+type Sampler2D = "usampler2D" | "isampler2D" | "sampler2D"
 
 const vertexSource2DForScout = `#version 300 es
 in vec4 position;
@@ -14,10 +14,10 @@ void main() {
   gl_Position = position;
   local_coord = position;
 }
-`;
+`
 export const fragmentSource2DForScout = (
   sampler: Sampler2D,
-  outsideBodyValue: OutsideBodyValue
+  outsideBodyValue: OutsideBodyValue,
 ) => `#version 300 es
 precision highp float;
 in vec4 local_coord;
@@ -221,152 +221,152 @@ vec4 encode_float( float val ) {
 
     color =  encode_float(rValue);
   }
-`;
+`
 
 export class ScoutImage2DCorrectGetValue {
   draw: (
-    tile: DrawTargetTile,
+    tile: DrawableTile,
     camera: camera$.RadonCamera,
     image: ImageMeta,
     texture: WebGLTexture,
     position: vec2,
-    setValue: (u: Endo<number>) => void
-  ) => void;
-  unsubscribe: () => void;
+    setValue: (u: Endo<number>) => void,
+  ) => void
+  unsubscribe: () => void
 
   // dataType: ArrayType;
 
   constructor(
     gl: WebGL2RenderingContext,
     dataType: DataType,
-    outsideBodyValue: OutsideBodyValue
+    outsideBodyValue: OutsideBodyValue,
   ) {
     // shaders
 
-    const vertex = gl.createShader(gl.VERTEX_SHADER);
+    const vertex = gl.createShader(gl.VERTEX_SHADER)
     if (!vertex) {
-      throw new Error(`Failed to create vertex shader`);
+      throw new Error(`Failed to create vertex shader`)
     }
-    gl.shaderSource(vertex, vertexSource2DForScout);
-    gl.compileShader(vertex);
+    gl.shaderSource(vertex, vertexSource2DForScout)
+    gl.compileShader(vertex)
     if (!gl.getShaderParameter(vertex, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(vertex));
-      throw new Error(`Failed to compile vertex shader`);
+      console.error(gl.getShaderInfoLog(vertex))
+      throw new Error(`Failed to compile vertex shader`)
     }
 
-    const fragment = gl.createShader(gl.FRAGMENT_SHADER);
+    const fragment = gl.createShader(gl.FRAGMENT_SHADER)
 
     if (!fragment) {
-      throw new Error(`Failed to create fragment shader`);
+      throw new Error(`Failed to create fragment shader`)
     }
     gl.shaderSource(
       fragment,
       fragmentSource2DForScout(
         getSampler2DFromArrayType(dataType),
-        outsideBodyValue
-      )
+        outsideBodyValue,
+      ),
       // fragmentSource2,
-    );
-    gl.compileShader(fragment);
+    )
+    gl.compileShader(fragment)
     if (!gl.getShaderParameter(fragment, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(fragment));
-      throw new Error(`Failed to compile fragment shader`);
+      console.error(gl.getShaderInfoLog(fragment))
+      throw new Error(`Failed to compile fragment shader`)
     }
 
     // program
-    const program = gl.createProgram();
+    const program = gl.createProgram()
     if (!program) {
-      throw new Error(`Failed to create program`);
+      throw new Error(`Failed to create program`)
     }
-    gl.attachShader(program, vertex);
-    gl.attachShader(program, fragment);
-    gl.linkProgram(program);
+    gl.attachShader(program, vertex)
+    gl.attachShader(program, fragment)
+    gl.linkProgram(program)
 
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       class WebGL2ProgramLinkError extends Error {
         constructor(msg: string | null) {
-          super(msg ?? "");
-          this.name = "WebGL2ProgramLinkErrorPlane2D";
+          super(msg ?? "")
+          this.name = "WebGL2ProgramLinkErrorPlane2D"
         }
       }
-      throw new WebGL2ProgramLinkError(gl.getProgramInfoLog(program));
+      throw new WebGL2ProgramLinkError(gl.getProgramInfoLog(program))
     }
 
-    gl.useProgram(program);
+    gl.useProgram(program)
 
     // vertices buffer
-    const positionBuffer = gl.createBuffer();
+    const positionBuffer = gl.createBuffer()
     if (!positionBuffer) {
-      throw Error(`Failed to create buffer`);
+      throw Error(`Failed to create buffer`)
     }
-    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer)
     gl.bufferData(
       gl.ARRAY_BUFFER,
       // new Float32Array([-0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5, 0.5]),
       new Float32Array([-1, -1, -1, 1, 1, -1, 1, 1]),
-      gl.STATIC_DRAW
-    );
+      gl.STATIC_DRAW,
+    )
 
     // const positionIndex = gl.getAttribLocation(program, "position");
-    const positionIndex = 2;
-    gl.enableVertexAttribArray(positionIndex);
-    gl.vertexAttribPointer(positionIndex, 2, gl.FLOAT, false, 0, 0);
+    const positionIndex = 2
+    gl.enableVertexAttribArray(positionIndex)
+    gl.vertexAttribPointer(positionIndex, 2, gl.FLOAT, false, 0, 0)
 
     // gl.bindVertexArray(null);
 
-    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, null)
     // uniforms
 
-    const clipWorldUniform = gl.getUniformLocation(program, "clip_world");
+    const clipWorldUniform = gl.getUniformLocation(program, "clip_world")
     if (!clipWorldUniform) {
-      console.error(gl.getError());
-      console.error(gl.getProgramInfoLog(program));
-      throw Error(`Failed to get location`);
+      console.error(gl.getError())
+      console.error(gl.getProgramInfoLog(program))
+      throw Error(`Failed to get location`)
     }
 
-    const imageUniform = gl.getUniformLocation(program, "image");
+    const imageUniform = gl.getUniformLocation(program, "image")
     if (!imageUniform) {
     }
-    const imageAffineUniform = gl.getUniformLocation(program, "image_affine");
+    const imageAffineUniform = gl.getUniformLocation(program, "image_affine")
     if (!imageAffineUniform) {
-      console.error(gl.getError());
-      console.error(gl.getProgramInfoLog(program));
-      throw Error(`Failed to get location`);
+      console.error(gl.getError())
+      console.error(gl.getProgramInfoLog(program))
+      throw Error(`Failed to get location`)
     }
 
-    const pixelSizeUniform = gl.getUniformLocation(program, "pixelSize");
-    gl.useProgram(null);
+    const pixelSizeUniform = gl.getUniformLocation(program, "pixelSize")
+    gl.useProgram(null)
 
     this.draw = (
-      tile: DrawTargetTile,
+      tile: DrawableTile,
       camera: camera$.RadonCamera,
       image: ImageMeta,
       texture: WebGLTexture,
       position: vec2,
-      setValue: (u: Endo<number>) => void
+      setValue: (u: Endo<number>) => void,
     ) => {
-      tile.asDrawTarget();
+      tile.asDrawTarget()
 
-      const clip2World = camera.clipWorld(tile);
+      const clip2World = camera.clipWorld(tile)
 
-      const imageAffine = image.affine;
-      gl.useProgram(program);
-      gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
-      gl.uniformMatrix4fv(clipWorldUniform, false, clip2World);
-      gl.uniformMatrix4fv(imageAffineUniform, false, imageAffine);
+      const imageAffine = image.affine
+      gl.useProgram(program)
+      gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer)
+      gl.uniformMatrix4fv(clipWorldUniform, false, clip2World)
+      gl.uniformMatrix4fv(imageAffineUniform, false, imageAffine)
 
       gl.uniform3f(
         pixelSizeUniform,
         image.pixelSize[0],
         image.pixelSize[1],
-        image.pixelSize[2]
-      );
-      gl.uniform1i(imageUniform, 0);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.disable(gl.BLEND);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      const pixels = new Uint8Array(1 * 1 * 4);
+        image.pixelSize[2],
+      )
+      gl.uniform1i(imageUniform, 0)
+      gl.activeTexture(gl.TEXTURE0)
+      gl.bindTexture(gl.TEXTURE_2D, texture)
+      gl.disable(gl.BLEND)
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+      const pixels = new Uint8Array(1 * 1 * 4)
       gl.readPixels(
         position[0] - tile.canvasRect.left,
         -position[1] + tile.canvasRect.bottom,
@@ -374,37 +374,37 @@ export class ScoutImage2DCorrectGetValue {
         1,
         gl.RGBA,
         gl.UNSIGNED_BYTE,
-        pixels
-      );
-      const s = new Float32Array(pixels.buffer);
-      setValue(() => s[0]!);
-      gl.enable(gl.BLEND);
-      gl.clearColor(0, 0, 0, 1);
-      gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
-      gl.bindBuffer(gl.ARRAY_BUFFER, null);
-      gl.useProgram(null);
-    };
+        pixels,
+      )
+      const s = new Float32Array(pixels.buffer)
+      setValue(() => s[0]!)
+      gl.enable(gl.BLEND)
+      gl.clearColor(0, 0, 0, 1)
+      gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT)
+      gl.bindBuffer(gl.ARRAY_BUFFER, null)
+      gl.useProgram(null)
+    }
 
     this.unsubscribe = () => {
       // gl.deleteBuffer(positionBuffer);
-      gl.deleteProgram(program);
-      gl.deleteShader(fragment);
-      gl.deleteShader(vertex);
+      gl.deleteProgram(program)
+      gl.deleteShader(fragment)
+      gl.deleteShader(vertex)
       // gl.deleteTexture(texture);
-    };
+    }
   }
 }
 
 const getSampler2DFromArrayType = (type: DataType) => {
   switch (type) {
     case "<f4":
-      return "sampler2D";
+      return "sampler2D"
     case "<i2":
-      return "isampler2D";
+      return "isampler2D"
 
     case "<u2":
-      return "usampler2D";
+      return "usampler2D"
     default:
-      return "sampler2D";
+      return "sampler2D"
   }
-};
+}

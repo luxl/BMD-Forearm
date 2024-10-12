@@ -22,7 +22,7 @@ import {
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom.ts"
 import { ImageData, ProtocolType } from "@atoms/study/protocol-scan-atom"
 import { OperatorAtom } from "@atoms/user-atom.ts"
-import { SampleCamera } from "@chongming/imagew/dist/camera"
+import { SampleCamera } from "@features/inkstone"
 import { CurrentAnalysis } from "@features/analysis/current-analysis"
 import { CurrentImage } from "@features/analysis/current-image"
 import { Params } from "@features/analysis/params"

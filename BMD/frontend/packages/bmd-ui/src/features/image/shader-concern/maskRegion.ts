@@ -1,4 +1,4 @@
-import { camera$, DrawTargetTile } from "@chongming/imagew"
+import { camera$, DrawableTile } from "@features/inkstone"
 import { DataType, ImageMeta, ImageWindow, OutsideBodyValue } from "../base"
 import { mat4, vec4 } from "gl-matrix"
 import { getSamplerFromArrayType, Sampler } from "./utils"
@@ -79,7 +79,7 @@ export class DrawMaskRegion {
    *   with tile, recon camera,planeModelMatrix,recon image
    */
   draw: (
-    tile: DrawTargetTile,
+    tile: DrawableTile,
     camera: camera$.SampleCamera,
     image: ImageMeta,
     texture: WebGLTexture,
@@ -202,7 +202,7 @@ export class DrawMaskRegion {
     gl.useProgram(null)
 
     this.draw = (
-      tile: DrawTargetTile,
+      tile: DrawableTile,
       camera: camera$.SampleCamera,
       image: ImageMeta,
       texture: WebGLTexture,

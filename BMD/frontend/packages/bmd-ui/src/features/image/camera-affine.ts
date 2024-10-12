@@ -1,10 +1,9 @@
-import { camera$, DrawTargetTile } from "@chongming/imagew"
+import { camera$, DrawableTile, Endo } from "@features/inkstone"
 import { mat4, ReadonlyVec3, vec2, vec3 } from "gl-matrix"
 import { MouseEvent, PointerEvent, WheelEvent } from "react"
 import { InitialDirection } from "@atoms/viewing/view-template-atoms"
 import { match } from "ts-pattern"
 import { ImageMeta, ImageOrder } from "./base"
-import { Endo } from "@chongming/fp"
 import { createDragByDown } from "./geometry2d/drag"
 
 const radonCameraScale = 1.1
@@ -176,7 +175,7 @@ export const deltaFromWheelEvent = (e: WheelEvent<HTMLDivElement>) => {
 }
 export const CameraScaleByDeltaAndOrigin = (
   c: camera$.RadonCamera,
-  t: DrawTargetTile,
+  t: DrawableTile,
   delta: number,
   origin: vec2,
 ) => {
@@ -254,156 +253,156 @@ export const CameraScaleByDeltaAndOrigin = (
 
 export const CameraTranslateOnPointerDown =
   (
-    t: DrawTargetTile,
+    t: DrawableTile,
     e: PointerEvent<HTMLDivElement>,
     camera: camera$.RadonCamera,
   ) =>
-    (foo: (u: Endo<camera$.RadonCamera>) => void) => {
-      const clientClip = mat4.create()
-      mat4.invert(clientClip, t.clipClientMatrix())
+  (foo: (u: Endo<camera$.RadonCamera>) => void) => {
+    const clientClip = mat4.create()
+    mat4.invert(clientClip, t.clipClientMatrix())
 
-      const clientWorld = mat4.create()
-      mat4.mul(clientWorld, camera.clipWorld(t), clientClip)
+    const clientWorld = mat4.create()
+    mat4.mul(clientWorld, camera.clipWorld(t), clientClip)
 
-      const downClient = vec2.fromValues(e.clientX, e.clientY)
-      const downWorld = vec3.create()
-      vec3.transformMat4(
-        downWorld,
-        vec3.fromValues(downClient[0], downClient[1], 0.0),
-        clientWorld,
-      )
+    const downClient = vec2.fromValues(e.clientX, e.clientY)
+    const downWorld = vec3.create()
+    vec3.transformMat4(
+      downWorld,
+      vec3.fromValues(downClient[0], downClient[1], 0.0),
+      clientWorld,
+    )
 
-      const s = createDragByDown(downClient).subscribe({
-        next: (move) => {
-          const moveClient = move.current
-          const moveWorld = vec3.create()
-          vec3.transformMat4(
-            moveWorld,
-            vec3.fromValues(moveClient[0], moveClient[1], 0.0),
-            clientWorld,
-          )
+    const s = createDragByDown(downClient).subscribe({
+      next: (move) => {
+        const moveClient = move.current
+        const moveWorld = vec3.create()
+        vec3.transformMat4(
+          moveWorld,
+          vec3.fromValues(moveClient[0], moveClient[1], 0.0),
+          clientWorld,
+        )
 
-          const deltaWorld = vec3.create()
-          vec3.sub(deltaWorld, moveWorld, downWorld)
+        const deltaWorld = vec3.create()
+        vec3.sub(deltaWorld, moveWorld, downWorld)
 
-          const deltaClient = vec2.create()
-          vec2.mul(deltaClient, move.last, vec2.fromValues(-1, -1))
-          vec2.add(deltaClient, deltaClient, move.current)
+        const deltaClient = vec2.create()
+        vec2.mul(deltaClient, move.last, vec2.fromValues(-1, -1))
+        vec2.add(deltaClient, deltaClient, move.current)
 
-          const newCameraMatrix = mat4.create()
-          const cameraDeltaWorld = vec3.create()
-          vec3.mul(cameraDeltaWorld, deltaWorld, vec3.fromValues(-1, -1, -1))
-          mat4.fromTranslation(newCameraMatrix, cameraDeltaWorld)
-          mat4.mul(newCameraMatrix, newCameraMatrix, camera.camera)
+        const newCameraMatrix = mat4.create()
+        const cameraDeltaWorld = vec3.create()
+        vec3.mul(cameraDeltaWorld, deltaWorld, vec3.fromValues(-1, -1, -1))
+        mat4.fromTranslation(newCameraMatrix, cameraDeltaWorld)
+        mat4.mul(newCameraMatrix, newCameraMatrix, camera.camera)
 
-          foo(
-            (u) =>
-              camera.updateCameraMatrix(newCameraMatrix) as camera$.RadonCamera,
-          )
-          return
-        },
-        error: (e) => {
-          console.error(e)
-        },
-      })
-    }
+        foo(
+          (u) =>
+            camera.updateCameraMatrix(newCameraMatrix) as camera$.RadonCamera,
+        )
+        return
+      },
+      error: (e) => {
+        console.error(e)
+      },
+    })
+  }
 
 const rotateX = { axis: [1, 0, 0] }
 
 export const CameraRotationOnPointerDown =
   (
-    t: DrawTargetTile,
+    t: DrawableTile,
     e: PointerEvent<HTMLDivElement>,
     camera: camera$.RadonCamera,
     rotationPoint: vec3,
     rotationAxis: ReadonlyVec3 = [0, 1, 0],
   ) =>
-    (foo: (u: Endo<camera$.RadonCamera>) => void) => {
-      const clientClip = mat4.create()
-      mat4.invert(clientClip, t.clipClientMatrix())
+  (foo: (u: Endo<camera$.RadonCamera>) => void) => {
+    const clientClip = mat4.create()
+    mat4.invert(clientClip, t.clipClientMatrix())
 
-      const clientWorld = mat4.create()
-      mat4.mul(clientWorld, camera.clipWorld(t), clientClip)
+    const clientWorld = mat4.create()
+    mat4.mul(clientWorld, camera.clipWorld(t), clientClip)
 
-      const downClient = vec2.fromValues(e.clientX, e.clientY)
-      const downWorld = vec3.create()
-      vec3.transformMat4(
-        downWorld,
-        vec3.fromValues(downClient[0], downClient[1], 0.0),
-        clientWorld,
-      )
+    const downClient = vec2.fromValues(e.clientX, e.clientY)
+    const downWorld = vec3.create()
+    vec3.transformMat4(
+      downWorld,
+      vec3.fromValues(downClient[0], downClient[1], 0.0),
+      clientWorld,
+    )
 
-      const s = createDragByDown(downClient).subscribe({
-        next: (move) => {
-          // const currentClient = move.current;
-          const currentClient = downClient
-          const currentWorld = vec3.create()
-          vec3.transformMat4(
-            currentWorld,
-            vec3.fromValues(currentClient[0], currentClient[1], 0.0),
-            clientWorld,
-          )
+    const s = createDragByDown(downClient).subscribe({
+      next: (move) => {
+        // const currentClient = move.current;
+        const currentClient = downClient
+        const currentWorld = vec3.create()
+        vec3.transformMat4(
+          currentWorld,
+          vec3.fromValues(currentClient[0], currentClient[1], 0.0),
+          clientWorld,
+        )
 
-          const lastClient = move.last
-          const lastWorld = vec3.create()
-          vec3.transformMat4(
-            lastWorld,
-            vec3.fromValues(lastClient[0], lastClient[1], 0.0),
-            clientWorld,
-          )
+        const lastClient = move.last
+        const lastWorld = vec3.create()
+        vec3.transformMat4(
+          lastWorld,
+          vec3.fromValues(lastClient[0], lastClient[1], 0.0),
+          clientWorld,
+        )
 
-          const deltaWorld = vec3.create()
-          vec3.sub(deltaWorld, currentWorld, downWorld)
+        const deltaWorld = vec3.create()
+        vec3.sub(deltaWorld, currentWorld, downWorld)
 
-          const currentBeam = vec3.clone(currentWorld)
-          vec3.sub(currentBeam, currentBeam, rotationPoint)
+        const currentBeam = vec3.clone(currentWorld)
+        vec3.sub(currentBeam, currentBeam, rotationPoint)
 
-          const currentAngle =
-            Math.atan2(-currentBeam[2], -currentBeam[0]) + Math.PI
+        const currentAngle =
+          Math.atan2(-currentBeam[2], -currentBeam[0]) + Math.PI
 
-          const lastBeam = vec3.clone(lastWorld)
-          vec3.sub(lastBeam, lastBeam, rotationPoint)
+        const lastBeam = vec3.clone(lastWorld)
+        vec3.sub(lastBeam, lastBeam, rotationPoint)
 
-          const lastAngle = Math.atan2(-lastBeam[2], -lastBeam[0]) + Math.PI
+        const lastAngle = Math.atan2(-lastBeam[2], -lastBeam[0]) + Math.PI
 
-          // const angle = vec3.angle(currentBeam, lastBeam);
-          const angle = lastAngle - currentAngle
+        // const angle = vec3.angle(currentBeam, lastBeam);
+        const angle = lastAngle - currentAngle
 
-          const rotation = mat4.fromRotation(mat4.create(), angle, rotationAxis)
-          const translation = mat4.fromTranslation(
-            mat4.create(),
-            vec3.fromValues(
-              -rotationPoint[0],
-              -rotationPoint[1],
-              -rotationPoint[2],
-            ),
-          )
+        const rotation = mat4.fromRotation(mat4.create(), angle, rotationAxis)
+        const translation = mat4.fromTranslation(
+          mat4.create(),
+          vec3.fromValues(
+            -rotationPoint[0],
+            -rotationPoint[1],
+            -rotationPoint[2],
+          ),
+        )
 
-          const transInverse = mat4.invert(mat4.create(), translation)
-          const affine = mat4.create()
-          mat4.multiply(affine, transInverse, rotation)
-          mat4.multiply(affine, affine, translation)
-          mat4.multiply(affine, affine, camera.camera)
+        const transInverse = mat4.invert(mat4.create(), translation)
+        const affine = mat4.create()
+        mat4.multiply(affine, transInverse, rotation)
+        mat4.multiply(affine, affine, translation)
+        mat4.multiply(affine, affine, camera.camera)
 
-          foo((u) => camera.updateCameraMatrix(affine) as camera$.RadonCamera)
-          return
-        },
-        error: (e) => {
-          console.error(e)
-        },
-      })
-    }
+        foo((u) => camera.updateCameraMatrix(affine) as camera$.RadonCamera)
+        return
+      },
+      error: (e) => {
+        console.error(e)
+      },
+    })
+  }
 
 export const CameraScaleOnPointerDown =
-  (t: DrawTargetTile, origin: vec2) =>
-    (foo: (u: Endo<camera$.RadonCamera>) => void) => {
-      const s = createDragByDown(origin).subscribe({
-        next(d) {
-          const delta = d.current[0] - d.last[0]
-          foo((u) => CameraScaleByDeltaAndOrigin(u, t, delta, origin))
-        },
-        error(e) {
-          console.error(e)
-        },
-      })
-    }
+  (t: DrawableTile, origin: vec2) =>
+  (foo: (u: Endo<camera$.RadonCamera>) => void) => {
+    const s = createDragByDown(origin).subscribe({
+      next(d) {
+        const delta = d.current[0] - d.last[0]
+        foo((u) => CameraScaleByDeltaAndOrigin(u, t, delta, origin))
+      },
+      error(e) {
+        console.error(e)
+      },
+    })
+  }

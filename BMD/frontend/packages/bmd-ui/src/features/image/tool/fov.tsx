@@ -14,7 +14,7 @@ import {
 import { Point } from "../geometry2d/point"
 import { Line } from "../geometry2d/line"
 import { pipe } from "@mobily/ts-belt"
-import { fcompose } from "@chongming/fp"
+import { fcompose } from "@features/inkstone"
 import { BaseModel, GeneralZones, isOnModel } from "../geometry2d/base"
 import { updateClass } from "../geometry2d/utils"
 import { Drag } from "../geometry2d/drag"
@@ -39,7 +39,7 @@ export class Fov extends Entity2d {
     public readonly hovering = false,
     public readonly editing = false,
     public readonly drawing: DrawingState = 0,
-    public readonly color: vec4 = defaultColor
+    public readonly color: vec4 = defaultColor,
   ) {
     super(base, id, index, modelMatrix, hovering, editing, drawing, color)
   }
@@ -50,7 +50,7 @@ export class Fov extends Entity2d {
       .with(P.instanceOf(BoxLRTB), (b) => boxLRTBToCenterSize(b).center)
       .with(
         P.instanceOf(BoxDiagonal),
-        (b) => pipe(b, boxDiagonalToLRTB, boxLRTBToCenterSize).center
+        (b) => pipe(b, boxDiagonalToLRTB, boxLRTBToCenterSize).center,
       )
       .exhaustive()
   }
@@ -60,7 +60,7 @@ export class Fov extends Entity2d {
       .with(P.instanceOf(BoxLRTB), boxLRTBPoints)
       .with(
         P.instanceOf(BoxDiagonal),
-        fcompose(boxDiagonalToLRTB, boxLRTBPoints)
+        fcompose(boxDiagonalToLRTB, boxLRTBPoints),
       )
       .exhaustive()
   }
@@ -84,14 +84,14 @@ export class Fov extends Entity2d {
     const position = vec2.transformMat3(
       vec2.create(),
       p,
-      mat3.invert(mat3.create(), this.modelMatrix)
+      mat3.invert(mat3.create(), this.modelMatrix),
     )
     return baseModels
       .map((m) => ({ isOn: isOnModel(m.model)(position), zone: m.zone }))
       .reduce(
         (pre: FovZone, cur) =>
           pre !== "none" ? pre : cur.isOn ? cur.zone : "none",
-        "none"
+        "none",
       )
   }
   setOptions(o: Partial<Fov>) {
@@ -105,8 +105,8 @@ export class Fov extends Entity2d {
           x.hovering,
           x.editing,
           x.drawing,
-          x.color
-        )
+          x.color,
+        ),
     )
     return update(this, o)
   }
@@ -119,7 +119,7 @@ export class Fov extends Entity2d {
       this.hovering,
       this.editing,
       this.drawing,
-      this.color
+      this.color,
     )
   }
   editOnMoveOnMove(drag: Drag) {
@@ -133,7 +133,7 @@ export class Fov extends Entity2d {
     const current = vec2.transformMat3(
       vec2.create(),
       drag.current,
-      mat3.invert(mat3.create(), this.modelMatrix)
+      mat3.invert(mat3.create(), this.modelMatrix),
     )
     return match(hotZone)
       .with("point1", () =>
@@ -142,7 +142,7 @@ export class Fov extends Entity2d {
             name: this.base.name,
             box: new BoxDiagonal(current, b.rightBottom),
           },
-        })
+        }),
       )
       .with("point2", () =>
         this.setOptions({
@@ -150,10 +150,10 @@ export class Fov extends Entity2d {
             name: this.base.name,
             box: new BoxDiagonal(
               vec2.fromValues(b.leftTop[0], current[1]),
-              vec2.fromValues(current[0], b.rightBottom[1])
+              vec2.fromValues(current[0], b.rightBottom[1]),
             ),
           },
-        })
+        }),
       )
       .with("point3", () =>
         this.setOptions({
@@ -161,7 +161,7 @@ export class Fov extends Entity2d {
             name: this.base.name,
             box: new BoxDiagonal(b.leftTop, current),
           },
-        })
+        }),
       )
       .with("point4", () =>
         this.setOptions({
@@ -169,10 +169,10 @@ export class Fov extends Entity2d {
             name: this.base.name,
             box: new BoxDiagonal(
               vec2.fromValues(current[0], b.leftTop[1]),
-              vec2.fromValues(b.rightBottom[0], current[1])
+              vec2.fromValues(b.rightBottom[0], current[1]),
             ),
           },
-        })
+        }),
       )
       .with("line12", () =>
         this.setOptions({
@@ -180,10 +180,10 @@ export class Fov extends Entity2d {
             name: this.base.name,
             box: new BoxDiagonal(
               vec2.fromValues(b.leftTop[0], current[1]),
-              b.rightBottom
+              b.rightBottom,
             ),
           },
-        })
+        }),
       )
       .with("line23", () =>
         this.setOptions({
@@ -191,10 +191,10 @@ export class Fov extends Entity2d {
             name: this.base.name,
             box: new BoxDiagonal(
               b.leftTop,
-              vec2.fromValues(current[0], b.rightBottom[1])
+              vec2.fromValues(current[0], b.rightBottom[1]),
             ),
           },
-        })
+        }),
       )
       .with("line34", () =>
         this.setOptions({
@@ -202,10 +202,10 @@ export class Fov extends Entity2d {
             name: this.base.name,
             box: new BoxDiagonal(
               b.leftTop,
-              vec2.fromValues(b.rightBottom[0], current[1])
+              vec2.fromValues(b.rightBottom[0], current[1]),
             ),
           },
-        })
+        }),
       )
       .with("line41", () =>
         this.setOptions({
@@ -213,10 +213,10 @@ export class Fov extends Entity2d {
             name: this.base.name,
             box: new BoxDiagonal(
               vec2.fromValues(current[0], b.leftTop[1]),
-              b.rightBottom
+              b.rightBottom,
             ),
           },
-        })
+        }),
       )
       .with("move", () => this.editOnMoveOnMove(drag))
       .with(P.union("none", "rotate", "scale"), () => this as Fov)

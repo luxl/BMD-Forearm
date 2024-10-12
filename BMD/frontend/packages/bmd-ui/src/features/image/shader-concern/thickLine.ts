@@ -1,6 +1,6 @@
 import { vec4 } from "gl-matrix"
 
-import { camera$, DrawTargetTile } from "@chongming/imagew"
+import { camera$, DrawableTile } from "@features/inkstone"
 
 const vertexSource = `#version 300 es
 precision highp float;
@@ -29,7 +29,7 @@ export class ThickLines {
   draw: (
     mode: number,
   ) => (
-    tile: DrawTargetTile,
+    tile: DrawableTile,
     camera: camera$.RadonCamera | camera$.SampleCamera,
     vertexs: Float32Array,
     indices: number[],
@@ -118,7 +118,7 @@ export class ThickLines {
     this.draw =
       (mode: number) =>
       (
-        tile: DrawTargetTile,
+        tile: DrawableTile,
         camera: camera$.RadonCamera | camera$.SampleCamera,
         vertexs: Float32Array,
         indices: number[],

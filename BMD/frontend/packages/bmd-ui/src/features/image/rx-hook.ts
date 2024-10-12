@@ -1,4 +1,4 @@
-import { tuple2 } from "@chongming/fp"
+import { tuple2 }  from "@features/inkstone"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Observable, Subject } from "rxjs"
 export function useWebGL2RenderingContext(
