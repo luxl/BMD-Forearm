@@ -1,7 +1,7 @@
 import { ReactNode, useCallback, useEffect, useRef } from "react"
 import { FC, useState } from "react"
 import { useSize } from "ahooks"
-import style from "@styles/features/inkstone/DawableCanvas.module.scss"
+import style from "@styles/features/inkstone/DrawableCanvas.module.scss"
 import { tuple2 } from "./fp"
 
 export const DrawableCanvas: FC<{
