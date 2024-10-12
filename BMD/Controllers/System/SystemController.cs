@@ -6,7 +6,6 @@ using Database.Tools;
 using DataModel;
 using DataModel.Types.Scan;
 using HIS;
-using HQLHttpLibrary;
 using LinqToDB;
 using LinqToDB.Data;
 using Microsoft.AspNetCore.Authorization;

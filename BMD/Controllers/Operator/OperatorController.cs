@@ -3,7 +3,6 @@ using BMD.Controllers.Operator;
 using BMD.Controllers.Tool;
 using Database.Tools;
 using DataModel;
-using HQLHttpLibrary;
 using LinqToDB;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

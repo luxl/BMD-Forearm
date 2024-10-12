@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+        <Compile Include="Restful\Utils.fs" />
+        <Compile Include="Restful\Validation.fs" />
+        <Compile Include="Restful\RestfulOperators.fs" />
+        <Compile Include="Restful\DbHelpers.fs" />
+        <Compile Include="Restful\FileHelpers.fs" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="FSharpPlus" Version="1.6.1" />
+      <PackageReference Include="linq2db" Version="5.4.1" />
+      <PackageReference Include="linq2db.AspNet" Version="5.4.1" />
+      <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.10" />
+      <PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
+      <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+      <PackageReference Include="System.Net.Http" Version="4.3.4" />
+      <PackageReference Include="System.Reactive" Version="6.0.1" />
+      <PackageReference Include="System.Reactive.Linq" Version="6.0.1" />
+      <PackageReference Update="FSharp.Core" Version="8.0.401" />
+    </ItemGroup>
+
+</Project>

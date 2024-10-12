@@ -5,7 +5,7 @@ open System
 open System.IO
 open System.Threading
 open DataModel
-open HQLHttpLibrary.Raise
+open VFCore.Restful.Utils
 open System.Security.Cryptography
 open System.Threading.Tasks
 
@@ -103,7 +103,7 @@ module LocalStorage =
                         with
                         | e -> 
                             do File.Delete fileToWriteTo
-                            return raise' e
+                            return throwExp e
                     }
             }
 

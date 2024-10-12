@@ -1,31 +1,31 @@
 ﻿namespace Storage.Apis.LocalStorage
 
 open Microsoft.Extensions.Configuration
-open HQLHttpLibrary.HttpHandler
-open HQLHttpLibrary.DB
+open VFCore.Restful.DbHelpers
+open VFCore.Restful.RestfulOperators
 open Storage.IStorage
 open Storage.LocalStorage
 open System.IO
 open DataModel
 
 module Common =
-    let storageDb = databaseConnection<BmdDb>
+    let storageDb = dbConnection<BmdDb>
 
     let imageContext =        
-        handler {
+        RestfulHandlerCE() {
             let! db = storageDb
             return db.Image
         }
         
     let storageContext =        
-        handler {
+        RestfulHandlerCE() {
             let! db = storageDb
             return db.Storage
         }
 
     let localStorage =
-        handler {
-            let! db = databaseConnection
+        RestfulHandlerCE() {
+            let! db = dbConnection
             let! config = configuration
             let storageDefPath = 
                 config
