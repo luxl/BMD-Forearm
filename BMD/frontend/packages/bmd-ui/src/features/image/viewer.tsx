@@ -12,10 +12,11 @@ import { mat4, vec2, vec3 } from "gl-matrix"
 import { css } from "emotion"
 import { CameraRecord, CameraRecordAtom } from "@atoms/study/protocol-scan-atom"
 import { useWebGL2RenderingContext } from "./rx-hook"
-import { LayeredCanvas } from "./layered-canvas"
+
 import { ImageState, TileEnableOptions } from "./base"
 import { TileComponent } from "./tile"
 import { HistoryTravel, StateHistory } from "@pages/analysis/analysis.tsx"
+import { DrawableCanvas } from "@features/inkstone"
 
 const GLInit = (gl: WebGL2RenderingContext) => {
   gl.enable(gl.SCISSOR_TEST)
@@ -153,7 +154,7 @@ export const Viewer: FC<{
       data-tile-id={ViewerKey}
       style={{ height: "100%", width: "100%" }}
     >
-      <LayeredCanvas setCanvas={setCanvas}>
+      <DrawableCanvas setCanvas={setCanvas}>
         <div
           ref={tileAreaRef}
           className={csn("item", Layout(1, width ?? 0, height ?? 0, 1))}
@@ -175,7 +176,7 @@ export const Viewer: FC<{
             ></TileComponent>
           </div>
         </div>
-      </LayeredCanvas>
+      </DrawableCanvas>
     </div>
   )
 }

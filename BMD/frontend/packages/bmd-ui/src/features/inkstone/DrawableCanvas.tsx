@@ -2,7 +2,7 @@ import { ReactNode, useCallback, useEffect, useRef } from "react"
 import { FC, useState } from "react"
 import { useSize } from "ahooks"
 import style from "@styles/features/inkstone/DawableCanvas.module.scss"
-import { tuple2 } from "./Function"
+import { tuple2 } from "./fp"
 
 export const DrawableCanvas: FC<{
   setCanvas?: (u: HTMLCanvasElement | null) => void
@@ -23,7 +23,7 @@ export const DrawableCanvas: FC<{
 }
 
 export function useWebGL2RenderingContext(
-  init?: (gl: WebGL2RenderingContext) => void
+  init?: (gl: WebGL2RenderingContext) => void,
 ) {
   const [gl, setGl] = useState<WebGL2RenderingContext | null>(null)
   const setCanvas = useCallback(
@@ -43,7 +43,7 @@ export function useWebGL2RenderingContext(
       }
       setGl(gl)
     },
-    [setGl, init]
+    [setGl, init],
   )
   return tuple2(gl, setCanvas)
 }

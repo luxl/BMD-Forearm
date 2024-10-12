@@ -1,4 +1,3 @@
-import { LayeredCanvas } from "@features/image/layered-canvas"
 import { useWebGL2RenderingContext } from "@features/image/rx-hook"
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Cloudy } from "./shader/cloudy"
@@ -6,6 +5,7 @@ import { pluckFirst, useObservable, useObservableState } from "observable-hooks"
 import { EMPTY, Observable, fromEvent, map, switchMap } from "rxjs"
 import { vec2 } from "gl-matrix"
 import { FxaaDemo } from "./shader/fxaa"
+import { DrawableCanvas } from "@features/inkstone"
 
 const GLInit = (gl: WebGL2RenderingContext) => {
   gl.enable(gl.SCISSOR_TEST)
@@ -83,7 +83,7 @@ export const ImagePlayground: FC<{}> = ({}) => {
   }, [cloudyDraw, gl, move, time, isOn])
 
   return (
-    <LayeredCanvas setCanvas={setCanvas}>
+    <DrawableCanvas setCanvas={setCanvas}>
       <div
         ref={ref}
         onClick={(e) => {}}
@@ -99,6 +99,6 @@ export const ImagePlayground: FC<{}> = ({}) => {
           width: "100%",
         }}
       ></div>
-    </LayeredCanvas>
+    </DrawableCanvas>
   )
 }
