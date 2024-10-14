@@ -1768,6 +1768,7 @@ export const TileComponent = ({
         position: "relative",
         height: "100%",
         cursor,
+        zIndex: 15,
       }}
       ref={ref}
       onClick={() => {
