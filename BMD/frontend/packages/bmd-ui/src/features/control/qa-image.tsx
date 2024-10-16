@@ -6,12 +6,13 @@ import {
   QaStatusAtom,
 } from "@atoms/control/forearm-qa-atom"
 import { ImageState } from "@features/image/base"
-import { CornerInfoQa } from "@features/image/corner-info/cornor-info"
+import { CornerInfoQa } from "@features/image/corner-info/cornorInfo"
 import {
-  InfoPositon,
+  InfoLocation,
   Infos,
-  InfosElement2,
-} from "@features/image/corner-info/info-position"
+  InfosComponent,
+} from "@features/image/corner-info/infoLocation"
+
 import { doubleEnergyImageToImageState } from "@features/image/utils"
 import { Viewer } from "@features/image/viewer"
 import { F, O, pipe } from "@mobily/ts-belt"
@@ -110,28 +111,28 @@ export const Image: FC<{
       ]
         .filter((x) => x !== "")
         .map((x) => ({ text: x, color })),
-      position: InfoPositon.topLeft,
+      position: InfoLocation.topLeft,
       display: true,
     }
     const tr = {
       info: [is.topRight.institutionName, is.topRight.equipment]
         .filter((x) => x !== "")
         .map((x) => ({ text: x, color })),
-      position: InfoPositon.topRight,
+      position: InfoLocation.topRight,
       display: true,
     }
     const bl = {
       info: [is.bottomLeft.current, is.bottomLeft.voltage]
         .filter((x) => x !== "")
         .map((x) => ({ text: x, color })),
-      position: InfoPositon.bottomLeft,
+      position: InfoLocation.bottomLeft,
       display: true,
     }
     const br = {
       info: [is.bottomRight.widthLevel, is.bottomRight.shape]
         .filter((x) => x !== "")
         .map((x) => ({ text: x, color })),
-      position: InfoPositon.bottomRight,
+      position: InfoLocation.bottomRight,
       display: true,
     }
     return { tl, tr, bl, br }
@@ -318,10 +319,10 @@ export const Image: FC<{
           />
         </div>
       )}
-      {controlStatus === "measure" ? <InfosElement2 infos={infos.tl} /> : ""}
-      {controlStatus === "measure" ? <InfosElement2 infos={infos.tr} /> : ""}
-      {controlStatus === "measure" ? <InfosElement2 infos={infos.bl} /> : ""}
-      {controlStatus === "measure" ? <InfosElement2 infos={infos.br} /> : ""}
+      {controlStatus === "measure" ? <InfosComponent infos={infos.tl} /> : ""}
+      {controlStatus === "measure" ? <InfosComponent infos={infos.tr} /> : ""}
+      {controlStatus === "measure" ? <InfosComponent infos={infos.bl} /> : ""}
+      {controlStatus === "measure" ? <InfosComponent infos={infos.br} /> : ""}
     </div>
   )
 }

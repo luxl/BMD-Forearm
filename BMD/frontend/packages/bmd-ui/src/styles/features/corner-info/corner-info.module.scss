@@ -1,12 +1,53 @@
 $margin: 8px;
 $mid: 50%;
 
+
+.topLeft {
+  top: $margin;
+  left: $margin;
+  text-align: left;
+}
+
+
 .gap {
   gap: 2px;
 }
 
-.topLeft {
+
+
+.top {
   top: $margin;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+
+.left {
+  top: $mid;
+  left: $margin;
+  text-align: left;
+}
+
+.right {
+  top: $mid;
+  right: $margin;
+  text-align: right;
+}
+
+
+.common {
+  pointer-events: none;
+  font-size: 14px;
+  line-height: 22px;
+  color: rgba(255, 255, 255, 0.9);
+  position: absolute;
+}
+
+
+
+.bottomLeft {
+  bottom: $margin;
   left: $margin;
   text-align: left;
 }
@@ -17,17 +58,6 @@ $mid: 50%;
   text-align: right;
 }
 
-.bottomLeft {
-  bottom: $margin;
-  left: $margin;
-  text-align: left;
-}
-
-.bottomRight {
-  bottom: $margin;
-  right: $margin;
-  text-align: right;
-}
 
 .bottom {
   bottom: $margin;
@@ -36,31 +66,17 @@ $mid: 50%;
   text-align: center;
 }
 
-.top {
-  top: $margin;
-  left: 0;
-  right: 0;
-  text-align: center;
-}
 
-.right {
-  top: $mid;
+.bottomRight {
+  bottom: $margin;
   right: $margin;
   text-align: right;
 }
 
-.left {
-  top: $mid;
-  left: $margin;
-  text-align: left;
-}
 
-.common {
-  pointer-events: none;
-  font-size: 14px;
-  line-height: 22px;
-  color: rgba(255, 255, 255, 0.9);
-  position: absolute;
+.inputDispaly {
+  color: #ffffffe5;
+  display: none;
 }
 
 .inputPlaceHolder {
@@ -76,7 +92,74 @@ $mid: 50%;
   text-decoration: underline;
 }
 
-.inputDispaly {
+.inputVisible {
+  box-sizing: border-box;
+  position: absolute;
+  background: none;
+  display: inline;
+  font-size: inherit;
+  font-family: inherit;
+  height: 24px;
+  width: 100%;
+  max-width: 72px;
+  text-align: left;
+  outline: none;
+  border: 0;
+}
+
+.displayHidden {
+  display: none;
+}
+
+.input {
+
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+  }
+}
+
+.inputDisable {
+  box-sizing: border-box;
+  visibility: hidden;
+  position: absolute;
+  background: none;
+  display: inline;
+  font-size: inherit;
+  font-family: inherit;
+  height: 24px;
+  width: 100%;
+  max-width: 78px;
+  text-align: left;
+  outline: none;
+  border: 0;
+}
+
+.display {
+  display: inline-flex;
+  font-size: inherit;
+  line-height: normal;
+  visibility: visible;
+  font-family: inherit;
+  text-align: right;
+  max-width: 78px;
+  padding: 0 2px;
   color: #ffffffe5;
+  overflow: hidden;
+  text-decoration: underline;
+  color: #00c2ff;
+}
+
+.placeHolder {
+  display: inline-flex;
+  font-size: inherit;
+  line-height: normal;
+  font-family: inherit;
+  text-align: right;
+  max-width: 72px;
+  padding: 0 2px;
+  color: #ffffffe5;
+  overflow: hidden;
+  text-decoration: underline;
   display: none;
 }

@@ -36,9 +36,9 @@ import {
   tap,
   withLatestFrom,
 } from "rxjs"
-import { CornerInfo, initCornerInfoSPECT } from "./corner-info/cornor-info"
-import { getInfoCollection } from "./corner-info/utils"
-import { infosElement } from "./corner-info/info-position"
+import { CornerInfo, initialSPECTInfo } from "./corner-info/cornorInfo"
+import { getInfoPackage } from "./corner-info/infoPacakge"
+import { InfosComponent } from "./corner-info/infoLocation"
 import { useDrawable } from "./rx-hook"
 import {
   CameraRecordAtom,
@@ -1433,13 +1433,9 @@ export const TileComponent = ({
     return currentTileWindow
   }, [tileWindowLevel])
 
-  const [infoState, setInfoState] = useState<Partial<CornerInfo>>(
-    initCornerInfoSPECT(),
-  )
-  const infoCollection = useMemo(
-    () => getInfoCollection(infoState),
-    [infoState],
-  )
+  const [infoState, setInfoState] =
+    useState<Partial<CornerInfo>>(initialSPECTInfo())
+  const infoCollection = useMemo(() => getInfoPackage(infoState), [infoState])
 
   useEffect(() => {
     setInfoState((s) => ({ ...s, instance: "影像不用于诊断" }))
@@ -1863,7 +1859,11 @@ export const TileComponent = ({
         }
       }}
     >
-      {!tileEnableOptions.qa ? infosElement(infoCollection.bottomLeft) : <></>}
+      {!tileEnableOptions.qa ? (
+        InfosComponent({ infos: infoCollection.bottomLeft })
+      ) : (
+        <></>
+      )}
       {/* {infosElement(infoCollection.bottomRight)} */}
 
       {/* <div
