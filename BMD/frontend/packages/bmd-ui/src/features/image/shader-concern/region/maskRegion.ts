@@ -1,72 +1,8 @@
 import { camera$, DrawableTile } from "@features/inkstone"
-import { DataType, ImageMeta, ImageWindow, OutsideBodyValue } from "../base"
+import { DataType, ImageMeta, ImageWindow, OutsideBodyValue } from "../../base"
 import { mat4, vec4 } from "gl-matrix"
-import { getSamplerFromArrayType, Sampler } from "./utils"
-
-const vertexSource = `#version 300 es
-in vec4 position;
-
-out vec4 local_coord;
-
-void main() {
-  gl_Position = position;
-  local_coord = position;
-}
-`
-
-export const fragmentSource = (
-  sampler: Sampler,
-  outsideBodyValue: OutsideBodyValue,
-) => `#version 300 es
-precision highp float;
-in vec4 local_coord;
-out vec4 color;
-
-uniform mat4 image_affine;
-uniform mat4 tile_affine;
-uniform mat4 clip_world;
-uniform vec4 color1;
-uniform highp ${sampler} image; // need isampler/usampler
-uniform float region_value;
-uniform float showEdge;
-uniform float showRegion;
-
-  void main() {
-
-    vec3 worldCoord = (clip_world * vec4(local_coord.xyz,1.0)).xyz;
-    vec3 texcoords = (inverse(image_affine) * vec4(worldCoord,1.0)).xyz + 0.5;
-    vec3 tileCoord = (inverse(tile_affine) * vec4(worldCoord,1.0)).xyz + 0.5;
-
-    float rValue = 0.0;
-    if(texcoords.x>=0.0 && texcoords.y>=0.0 &&texcoords.z>=0.0
-      && texcoords.x<=1.0 && texcoords.y<=1.0 &&texcoords.z<=1.0)  {
-
-        vec2 uv = texcoords.xz;
-        vec2 uvStep = uv / gl_FragCoord.xy;
-        rValue= vec4(texture(image,texcoords)).r;
-        // color = vec4(0.5,1.0,0.5,0.6);
-
-        // color =  color1;
-      } else if(tileCoord.x > 0.0 && tileCoord.x< 1.0 && tileCoord.z > 0.0 
-      && tileCoord.z < 1.0) {
-
-      } else {
-        rValue = 0.0;
-
-      }
-
-        if((region_value >rValue- 0.000001) && ((region_value < rValue + 0.000001))  ) {
-          if(showRegion == 1.0) 
-            {
-              color = color1;
-            }
-          
-        }
-        if(rValue == 100.0 && showEdge == 1.0) {
-          color = vec4(198.0/255.0,195.0/255.0,0.0,1.0);
-        }
-  }
-`
+import vertexSource from "./vertex.vert"
+import fragmentSource from "./frag.frag"
 
 // TODO: 从Image的数据结构中删去data字段
 
@@ -125,7 +61,7 @@ export class DrawMaskRegion {
     }
     gl.shaderSource(
       fragment,
-      fragmentSource(getSamplerFromArrayType(dataType), outsideBodyValue),
+      fragmentSource,
       // fragmentSource2,
     )
     gl.compileShader(fragment)
@@ -191,13 +127,21 @@ export class DrawMaskRegion {
     const clipWorldUniform = gl.getUniformLocation(program, "clip_world")
 
     const imageUniform = gl.getUniformLocation(program, "image")
+    const intImageUniform = gl.getUniformLocation(program, "iImage")
+    const uintImageUniform = gl.getUniformLocation(program, "uImage")
+
+    const t1 = gl.createTexture()
+    const t2 = gl.createTexture()
 
     const imageAffineUniform = gl.getUniformLocation(program, "image_affine")
+
     const tileAffineUnitform = gl.getUniformLocation(program, "tile_affine")
     const color1Uniform = gl.getUniformLocation(program, "color1")
     const regionValueUniform = gl.getUniformLocation(program, "region_value")
     const shownEdgeUniform = gl.getUniformLocation(program, "showEdge")
     const shownRegionUniform = gl.getUniformLocation(program, "showRegion")
+
+    const dataTypeUniform = gl.getUniformLocation(program, "dataType")
 
     gl.useProgram(null)
 
@@ -219,7 +163,8 @@ export class DrawMaskRegion {
 
       gl.useProgram(program)
       // gl.bindVertexArray(vao);
-
+      const dataType =
+        image.dataType === "<f4" ? 0 : image.dataType === "<i2" ? 1 : 2
       gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer)
       gl.uniformMatrix4fv(clipWorldUniform, false, clip2World)
 
@@ -229,12 +174,29 @@ export class DrawMaskRegion {
       gl.uniform1f(regionValueUniform, regionValue)
       gl.uniform1f(shownEdgeUniform, showEdge ? 1.0 : 0.0)
       gl.uniform1f(shownRegionUniform, showRegion ? 1.0 : 0.0)
-
-      gl.activeTexture(gl.TEXTURE0)
-      gl.bindTexture(gl.TEXTURE_3D, texture)
-      gl.uniform1i(imageUniform, 0)
+      gl.uniform1f(dataTypeUniform, dataType)
 
       gl.activeTexture(gl.TEXTURE1)
+      gl.bindTexture(gl.TEXTURE_3D, texture)
+
+      gl.uniform1i(
+        dataType === 0
+          ? imageUniform
+          : dataType === 1
+            ? intImageUniform
+            : uintImageUniform,
+        1,
+      )
+
+      gl.activeTexture(gl.TEXTURE2)
+      gl.bindTexture(gl.TEXTURE_3D, t1)
+
+      gl.uniform1i(dataType === 1 ? imageUniform : intImageUniform, 2)
+
+      gl.activeTexture(gl.TEXTURE3)
+      gl.bindTexture(gl.TEXTURE_3D, t2)
+
+      gl.uniform1i(dataType === 2 ? imageUniform : uintImageUniform, 3)
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       // gl.bindVertexArray(null);

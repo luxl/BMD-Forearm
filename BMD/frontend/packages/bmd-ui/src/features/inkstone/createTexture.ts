@@ -1,8 +1,5 @@
 import { vec2, vec3, vec4 } from "gl-matrix"
-
-export function isMultipleOfFour(num: number): boolean {
-  return num % 4 === 0
-}
+import { floatToIntByBit } from "./math"
 
 export const needShape3Align = (shape: vec3) => {
   return !(
@@ -11,6 +8,11 @@ export const needShape3Align = (shape: vec3) => {
     isMultipleOfFour(shape[2])
   )
 }
+
+export function isMultipleOfFour(num: number): boolean {
+  return num % 4 === 0
+}
+
 export const needShape2Align = (shape: vec2) => {
   return isMultipleOfFour(shape[0]) && isMultipleOfFour(shape[1])
 }
@@ -70,7 +72,7 @@ export function uint16ToData3DWithMipmap(
 
   const f16DataInU16Array = new Uint16Array(data.length)
   for (let i = 0; i < f16DataInU16Array.length; i++) {
-    f16DataInU16Array[i] = toHalf(data[i]!)
+    f16DataInU16Array[i] = floatToIntByBit(data[i]!)
   }
 
   gl.bindTexture(gl.TEXTURE_3D, texture)
@@ -119,7 +121,7 @@ export function int16ToData3DWithMipmap(
 
   const f16DataInU16Array = new Uint16Array(data.length)
   for (let i = 0; i < f16DataInU16Array.length; i++) {
-    f16DataInU16Array[i] = toHalf(data[i]!)
+    f16DataInU16Array[i] = floatToIntByBit(data[i]!)
   }
 
   gl.bindTexture(gl.TEXTURE_3D, texture)
@@ -202,7 +204,7 @@ export function uint16ToData2DWithMipmap(
 
   const f16DataInU16Array = new Uint16Array(data.length)
   for (let i = 0; i < f16DataInU16Array.length; i++) {
-    f16DataInU16Array[i] = toHalf(data[i]!)
+    f16DataInU16Array[i] = floatToIntByBit(data[i]!)
   }
 
   gl.bindTexture(gl.TEXTURE_2D, texture)
@@ -248,7 +250,7 @@ export function int16ToData2DWithMipmap(
   }
   const f16DataInU16Array = new Uint16Array(data.length)
   for (let i = 0; i < f16DataInU16Array.length; i++) {
-    f16DataInU16Array[i] = toHalf(data[i]!)
+    f16DataInU16Array[i] = floatToIntByBit(data[i]!)
   }
   gl.bindTexture(gl.TEXTURE_2D, texture)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_BASE_LEVEL, 0)
@@ -488,53 +490,6 @@ export function float32ToData2D(
   return texture
 }
 
-export const toHalf = (function () {
-  const floatView = new Float32Array(1)
-  const int32View = new Int32Array(floatView.buffer)
-
-  /* This method is faster than the OpenEXR implementation (very often
-   * used, eg. in Ogre), with the additional benefit of rounding, inspired
-   * by James Tursa?s half-precision code. */
-  return function toHalf(val: number) {
-    floatView[0] = val
-    var x = int32View[0]!
-
-    var bits = (x >> 16) & 0x8000 /* Get the sign */
-    var m = (x >> 12) & 0x07ff /* Keep one extra bit for rounding */
-    var e = (x >> 23) & 0xff /* Using int is faster here */
-
-    /* If zero, or denormal, or exponent underflows too much for a denormal
-     * half, return signed zero. */
-    if (e < 103) {
-      return bits
-    }
-
-    /* If NaN, return NaN. If Inf or exponent overflow, return Inf. */
-    if (e > 142) {
-      bits |= 0x7c00
-      /* If exponent was 0xff and one mantissa bit was set, it means NaN,
-       * not Inf, so make sure we set one mantissa bit too. */
-      bits |= (e == 255 ? 0 : 1) && x & 0x007fffff
-      return bits
-    }
-
-    /* If exponent underflows but not too much, return a denormal */
-    if (e < 113) {
-      m |= 0x0800
-      /* Extra rounding may overflow and set mantissa to 0 and exponent
-       * to 1, which is OK. */
-      bits |= (m >> (114 - e)) + ((m >> (113 - e)) & 1)
-      return bits
-    }
-
-    bits |= ((e - 112) << 10) | (m >> 1)
-    /* Extra rounding. An overflow will set mantissa to 0 and increment
-     * the exponent, which is OK. */
-    bits += m & 1
-    return bits
-  }
-})()
-
 export const uint16ToFloat32 = (int16Array: Uint16Array) => {
   const float32Array = new Float32Array(int16Array.length).fill(0)
   for (let i = 0; i < int16Array.length; i++) {
@@ -592,21 +547,6 @@ export function uint16Tofloat32Data3D(
     type,
     uint16ToFloat32(data),
   )
-
-  // gl.texImage3D(
-  //   gl.TEXTURE_3D,
-  //   0,
-  //   gl.R16I,
-  //   shape[0],
-  //   shape[1],
-  //   shape[2],
-  //   0,
-  //   gl.RED_INTEGER,
-  //   gl.SHORT,
-  //   data,
-  // )
-  // gl.generateMipmap(gl.TEXTURE_3D);
-
   gl.bindTexture(gl.TEXTURE_3D, null)
 
   return texture
@@ -669,20 +609,6 @@ export function int16Tofloat32Data3D(
     type,
     int16ToFloat32(data),
   )
-
-  // gl.texImage3D(
-  //   gl.TEXTURE_3D,
-  //   0,
-  //   gl.R16I,
-  //   shape[0],
-  //   shape[1],
-  //   shape[2],
-  //   0,
-  //   gl.RED_INTEGER,
-  //   gl.SHORT,
-  //   data,
-  // )
-  // gl.generateMipmap(gl.TEXTURE_3D);
 
   gl.bindTexture(gl.TEXTURE_3D, null)
 

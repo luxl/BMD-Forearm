@@ -7,7 +7,7 @@ import { ImageMeta, ImageOrder } from "./base"
 import { createDragByDown } from "./geometry2d/drag"
 
 const radonCameraScale = 1.1
-export const addCameraPositionSlice =
+export const addSlice =
   (directionNormal: vec3) => (cameraMatrix: mat4) => (add: number) => {
     const a = directionNormal
 

@@ -1,40 +1,15 @@
 import { vec4 } from "gl-matrix"
-
 import { camera$, DrawableTile } from "@features/inkstone"
+import vertexSource from "./vertex.vert"
+import fragmentSource from "./frag.frag"
 
-const vertexSource = `#version 300 es
-precision highp float;
-in vec4 position;
-uniform mat4 world_clip;
-out vec4 local_coord;
-
-void main() {
-  vec4 p = world_clip* position;
-  gl_Position = p;
-
-}
-`
-
-export const fragmentSource = `#version 300 es
-precision highp float;
-out vec4 color;
-uniform vec4 roiColor;
-
-  void main() {
-    color = roiColor;
-  }
-`
-
-export class ThickLines {
+export class DrawCurve {
   draw: (
-    mode: number,
-  ) => (
     tile: DrawableTile,
     camera: camera$.RadonCamera | camera$.SampleCamera,
     vertexs: Float32Array,
-    indices: number[],
     roiColor: vec4,
-  ) => void = () => () => {}
+  ) => void = () => {}
   unsubscribe: () => void = () => {}
 
   constructor(gl: WebGL2RenderingContext) {
@@ -80,8 +55,6 @@ export class ThickLines {
     // program
     const program = gl.createProgram()
     if (!program) {
-      console.error(`Failed to create program`)
-      return
       throw new Error(`Failed to create program`)
     }
     gl.attachShader(program, vertex)
@@ -115,66 +88,57 @@ export class ThickLines {
     const colorUniform = gl.getUniformLocation(program, "roiColor")
     gl.useProgram(null)
 
-    this.draw =
-      (mode: number) =>
-      (
-        tile: DrawableTile,
-        camera: camera$.RadonCamera | camera$.SampleCamera,
-        vertexs: Float32Array,
-        indices: number[],
-        roiColor: vec4,
-      ) => {
-        tile.asDrawTarget()
-
-        const vao = gl.createVertexArray()
-        if (!vao) {
-          console.error(`Failed to create Vertex Array Object`)
-          return
-          throw Error(`Failed to create Vertex Array Object`)
-        }
-        gl.bindVertexArray(vao)
-
-        // vertices buffer
-        const positionBuffer = gl.createBuffer()
-        if (!positionBuffer) {
-          console.error(`Failed to create buffer`)
-          return
-          throw Error(`Failed to create buffer`)
-        }
-        gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer)
-        gl.bufferData(gl.ARRAY_BUFFER, vertexs, gl.STATIC_DRAW)
-
-        // indices buffer
-        const indexBuffer = gl.createBuffer()
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer)
-        gl.bufferData(
-          gl.ELEMENT_ARRAY_BUFFER,
-          new Uint16Array(indices),
-          gl.STATIC_DRAW,
-        )
-
-        gl.vertexAttribPointer(positionIndex, 3, gl.FLOAT, false, 0, 0)
-        gl.enableVertexAttribArray(positionIndex)
-        gl.bindVertexArray(null)
-
-        gl.bindBuffer(gl.ARRAY_BUFFER, null)
-        const world2Clip = camera.worldClip(tile)
-
-        gl.useProgram(program)
-        gl.uniformMatrix4fv(worldClipUniform, false, world2Clip)
-        gl.uniform4f(
-          colorUniform,
-          roiColor[0] / 255,
-          roiColor[1] / 255,
-          roiColor[2] / 255,
-          roiColor[3],
-        )
-        gl.bindVertexArray(vao)
-        gl.drawElements(mode, indices.length, gl.UNSIGNED_SHORT, 0)
-        gl.bindVertexArray(null)
-        gl.bindBuffer(gl.ARRAY_BUFFER, null)
-        gl.useProgram(null)
+    this.draw = (
+      tile: DrawableTile,
+      camera: camera$.RadonCamera | camera$.SampleCamera,
+      vertexs: Float32Array,
+      roiColor: vec4,
+    ) => {
+      tile.asDrawTarget()
+      const vao = gl.createVertexArray()
+      if (!vao) {
+        console.error(`Failed to create Vertex Array Object`)
+        return
+        throw Error(`Failed to create Vertex Array Object`)
       }
+      gl.bindVertexArray(vao)
+      const positionBuffer = gl.createBuffer()
+      if (!positionBuffer) {
+        console.error(`Failed to create buffer`)
+        return
+        throw Error(`Failed to create buffer`)
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer)
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        // new Float32Array([-0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5, 0.5]),
+        vertexs,
+        gl.STATIC_DRAW,
+      )
+
+      gl.vertexAttribPointer(positionIndex, 3, gl.FLOAT, false, 0, 0)
+      gl.enableVertexAttribArray(positionIndex)
+      gl.bindVertexArray(null)
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, null)
+      const world2Clip = camera.worldClip(tile)
+
+      gl.useProgram(program)
+      gl.uniformMatrix4fv(worldClipUniform, false, world2Clip)
+      gl.uniform4f(
+        colorUniform,
+        roiColor[0] / 255,
+        roiColor[1] / 255,
+        roiColor[2] / 255,
+        roiColor[3],
+      )
+      gl.bindVertexArray(vao)
+      gl.lineWidth(5)
+      gl.drawArrays(gl.LINES, 0, vertexs.length / 3)
+      gl.bindVertexArray(null)
+      gl.bindBuffer(gl.ARRAY_BUFFER, null)
+      gl.useProgram(null)
+    }
 
     this.unsubscribe = () => {
       // gl.deleteBuffer(positionBuffer);

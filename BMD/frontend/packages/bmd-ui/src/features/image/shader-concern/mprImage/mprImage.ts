@@ -1,19 +1,14 @@
 import { camera$, DrawableTile } from "@features/inkstone"
-import { DataType, ImageMeta, ImageWindow, OutsideBodyValue } from "../base"
+import { DataType, ImageMeta, ImageWindow, OutsideBodyValue } from "../../base"
 import { mat4, vec2 } from "gl-matrix"
-import vertexShaderSource from "./mpr-shader/vertex.vert?raw"
-import fragShaderSource from "./mpr-shader/frag.frag?raw"
-
-// TODO: 从Image的数据结构中删去data字段
+import vertexShaderSource from "./vertex.vert"
+import fragShaderSource from "./frag.frag"
 
 export class MPRImage {
   /**
    *  目前仅支持f4,i2,u2
    */
 
-  /**
-   *   with tile, recon camera,planeModelMatrix,recon image
-   */
   draw: (
     tile: DrawableTile,
     camera: camera$.SampleCamera,

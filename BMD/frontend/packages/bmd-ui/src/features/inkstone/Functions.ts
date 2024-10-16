@@ -1,16 +1,10 @@
-// 基础辅助类型、函数等，为了使用方便，本模块中的函数是直接export的
-
 export type Fn<A, B> = (a: A) => B
 export type Fn2<A, B, C> = (a: A, b: B) => C
 
-/**
- * 恒等函数，返回输入本身
- */
 export function id<A>(x: A): A {
   return x
 }
 
-// invokeBy 更好的名字是 apply，取这个名字是为了区分Apply Functor的模块，引入的时候可以更方便
 export const invokeBy =
   <A>(x: A) =>
   <B>(f: Fn<A, B>): B =>
@@ -49,12 +43,6 @@ export const fcompose =
   (a: A): C =>
     g(f(a))
 
-/**
- * 柯里化的函数符合，从右到左顺序，即
- * ```
- * compose(g)(f) === x => f(g(x))
- * ```
- */
 export function compose<B, C>(g: Fn<B, C>): <A>(f: Fn<A, B>) => Fn<A, C> {
   return (f) => (a) => g(f(a))
 }

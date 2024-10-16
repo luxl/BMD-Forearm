@@ -1,11 +1,10 @@
-import { useWebGL2RenderingContext } from "@features/image/rx-hook"
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Cloudy } from "./shader/cloudy"
 import { pluckFirst, useObservable, useObservableState } from "observable-hooks"
 import { EMPTY, Observable, fromEvent, map, switchMap } from "rxjs"
 import { vec2 } from "gl-matrix"
 import { FxaaDemo } from "./shader/fxaa"
-import { DrawableCanvas } from "@features/inkstone"
+import { DrawableCanvas, useWebGL2RenderingContext } from "@features/inkstone"
 
 const GLInit = (gl: WebGL2RenderingContext) => {
   gl.enable(gl.SCISSOR_TEST)

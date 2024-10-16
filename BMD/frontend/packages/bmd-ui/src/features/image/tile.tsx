@@ -5,7 +5,6 @@ import {
   ImageMeta,
   ImageOrder,
   ImageState,
-  OutsideBodyValue,
   TileEnableOptions,
   TileTransform,
   orderNumberToOther,
@@ -20,33 +19,27 @@ import { RadonCamera, SampleCamera } from "@features/inkstone"
 import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
-import { initialSampleCamera } from "./camera-affine"
+import { initialSampleCamera } from "./cameraAffine"
 import {
   EMPTY,
   Observable,
   filter,
-  identity,
   map,
   of,
   scan,
   share,
-  shareReplay,
-  startWith,
   switchMap,
-  tap,
   withLatestFrom,
 } from "rxjs"
 import { CornerInfo, initialSPECTInfo } from "./corner-info/cornorInfo"
 import { getInfoPackage } from "./corner-info/infoPacakge"
 import { InfosComponent } from "./corner-info/infoLocation"
-import { useDrawable } from "./rx-hook"
 import {
   CameraRecordAtom,
   ProtocolDetailsAtom,
   getProtocolDetailFromResult,
   updateProtocolByScanParitalAtom,
 } from "@atoms/study/protocol-scan-atom"
-import { DrawCurve } from "./shader-concern/CurveShader"
 import { pointsToIndices } from "./points"
 import { Fov, FovZone } from "./fov"
 import {
@@ -56,8 +49,7 @@ import {
   boxPoints,
   boxToDiagonal,
 } from "./geometry2d/box"
-import { MPRImage } from "./shader-concern/mpr-image"
-import { DrawMaskRegion } from "./shader-concern/maskRegion"
+import { MPRImage } from "./shader-concern/mprImage/mprImage"
 import {
   BrushSizeAtom,
   CurrentMaskAtom,
@@ -111,31 +103,20 @@ import {
   worldToImageCoord,
 } from "./tool/roi"
 import { HistoryTravel, StateHistory } from "@pages/analysis/analysis.tsx"
-import { ThickLines } from "./shader-concern/thickLine"
 import { ImageRoi } from "@schema/analysis/analysis-roi-schema.ts"
 import { boxToCenterSize } from "./geometry2d/box"
 import { error } from "console"
 import { atom } from "jotai"
 import { pointToIndices } from "./geometry2d/point"
 import { scanFlowApiClient } from "@api/scan-flow"
-import { inRange } from "./common"
+import { DrawMaskRegion } from "./shader-concern/region/maskRegion"
+import { DrawCurve } from "./shader-concern/curve/CurveShader"
+import { ThickLines } from "./shader-concern/lines/thickLine"
 import { QaCurrentPointAtom } from "@atoms/control/forearm-qa-atom"
 import { MPRImageValue } from "./shader-concern/mpr-image-value"
 import Rotate from "/src/assets/icons/analysis/rotate.svg?raw"
 import Scale from "/src/assets/icons/analysis/scale.svg?raw"
 import Move from "/src/assets/icons/analysis/moveRoi.svg?raw"
-
-const roiRegionDrawable = (gl: WebGL2RenderingContext) =>
-  new DrawMaskRegion(gl, "<i2", OutsideBodyValue.OutSideBodyCtvalue)
-
-const MPRImageI2Drawable = (gl: WebGL2RenderingContext) =>
-  new MPRImage(gl, "<i2")
-
-const MPRImageGetValueDrawable = (gl: WebGL2RenderingContext) =>
-  new MPRImageValue(gl, "<i2")
-
-const fovDrawable = (gl: WebGL2RenderingContext) => new DrawCurve(gl)
-const LinesDrawable = (gl: WebGL2RenderingContext) => new ThickLines(gl)
 
 const colormapUrl = (name: ColorMapType) => {
   const u = colorize.find((c) => c.name === name)!.url
@@ -178,35 +159,14 @@ const texture = (
         vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),
       ),
     )
-    .with(
-      ["<i2", "single"],
-      () =>
-        // int16ToData2D(
-        //   gl,
-        //   new Int16Array(image[1]),
-        //   vec2.fromValues(image[0].shape[o[0]!], image[0].shape[o[1]!])
-        // )
-        // int16ToData3D(
-        //   gl,
-        //   new Int16Array(buffer),
-        //   vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),
-        // ),
-        texture$.int16Tofloat32Data3D(
-          gl,
-          new Int16Array(buffer),
-          vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),
-        ),
-      // int16Tofloat32Data3D
-      //   texture$.int16ToData3DWithMipmap(gl,
-      //     new Int16Array(buffer),
-      //     vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),)
+    .with(["<i2", "single"], () =>
+      texture$.int16Tofloat32Data3D(
+        gl,
+        new Int16Array(buffer),
+        vec3.fromValues(meta.shape[0], meta.shape[1], meta.shape[2]),
+      ),
     )
     .with(["<u2", "single"], () =>
-      // texture$.uint16ToData2D(
-      //   gl,
-      //   new Uint16Array(buffer),
-      //   vec2.fromValues(meta.shape[o[0]!], meta.shape[o[1]!]),
-      // ),
       texture$.uint16Tofloat32Data3D(
         gl,
         new Uint16Array(buffer),
@@ -236,6 +196,7 @@ export const TileComponent = ({
   viewStateHistory,
   boneStateHistory,
   interestStateHistory,
+  drawable,
 }: {
   gl: WebGL2RenderingContext | null
   tileId: string
@@ -249,15 +210,16 @@ export const TileComponent = ({
   viewStateHistory?: HistoryTravel<StateHistory>
   boneStateHistory?: HistoryTravel<StateHistory>
   interestStateHistory?: HistoryTravel<StateHistory>
+  drawable:
+    | {
+        MPRI2: MPRImage
+        region: DrawMaskRegion
+        fov: DrawCurve
+        lines: ThickLines
+        getValue: MPRImageValue
+      }
+    | undefined
 }) => {
-  // const MPRU2SPECT = useDrawable(gl, MPRImageU2DrawableSpect)
-  const MPRI2 = useDrawable(gl, MPRImageI2Drawable)
-  const getValue = useDrawable(gl, MPRImageGetValueDrawable)
-  // const MPRU2CT = useDrawable(gl, MPRImageU2DrawableCT)
-  // const MPRI2CT = useDrawable(gl, MPRImageI2DrawableCT)
-  const fovDraw = useDrawable(gl, fovDrawable)
-  const LinesDraw = useDrawable(gl, LinesDrawable)
-  const maskRegionDraw = useDrawable(gl, roiRegionDrawable)
   const [mouseOn, setMouseOn] = useState<boolean>(false)
   const [move, setMove] = useState<vec2>()
   const [mouseEmpowerment, setMouseEmpowerment] = useAtom(
@@ -1481,7 +1443,7 @@ export const TileComponent = ({
       //   return
       // }
       if (
-        !MPRI2 ||
+        !drawable ||
         !imageTexture ||
         !imageTexture.texture ||
         !camera ||
@@ -1492,8 +1454,8 @@ export const TileComponent = ({
         return
       }
 
-      if (getValue && move && tileEnableOptions.qa) {
-        getValue.draw(
+      if (move && tileEnableOptions.qa) {
+        drawable.getValue.draw(
           t,
           camera,
           imageTexture.meta,
@@ -1510,8 +1472,8 @@ export const TileComponent = ({
         )
       }
 
-      const drawable = MPRI2
-      drawable.draw(
+      const MPRI2 = drawable.MPRI2
+      MPRI2.draw(
         t,
         camera,
         imageTexture.meta,
@@ -1527,12 +1489,7 @@ export const TileComponent = ({
         "<f4",
         // move,
       )
-      if (
-        maskTexture &&
-        maskRegionDraw &&
-        tileEnableOptions.showMask &&
-        maskTexture.texture
-      ) {
+      if (maskTexture && tileEnableOptions.showMask && maskTexture.texture) {
         const isOnBrush = isMouseOnBrush(mouseEmpowerment)
         const color = isOnBrush
           ? brushColor(mouseEmpowerment as MouseOnBrush)
@@ -1540,7 +1497,7 @@ export const TileComponent = ({
         const value = isOnBrush
           ? brushValue(mouseEmpowerment as MouseOnBrush)
           : -1
-        maskRegionDraw.draw(
+        drawable.region.draw(
           t,
           camera,
           maskTexture.meta,
@@ -1554,13 +1511,7 @@ export const TileComponent = ({
         )
       }
 
-      if (
-        tileEnableOptions.showFov &&
-        fovDraw &&
-        fov &&
-        tileTransform &&
-        LinesDraw
-      ) {
+      if (tileEnableOptions.showFov && fov && tileTransform) {
         // const ps = fov
         //   .getPoints()
         //   .map((p) => vec2.transformMat3(vec2.create(), p, fov.modelMatix))
@@ -1589,7 +1540,7 @@ export const TileComponent = ({
         const indices = x.indices
 
         const vertices = vec2ToFloat32Array(points, world2ToWorld3)
-        LinesDraw.draw(gl.TRIANGLES)(
+        drawable.lines.draw(gl.TRIANGLES)(
           t,
           camera,
           vertices,
@@ -1599,8 +1550,6 @@ export const TileComponent = ({
       }
 
       if (
-        fovDraw &&
-        LinesDraw &&
         tileTransform &&
         !isMouseOnBrush(mouseEmpowerment) &&
         tileEnableOptions.showRoi
@@ -1660,8 +1609,7 @@ export const TileComponent = ({
               currZone !== "none"
 
             const vertices = vec2ToFloat32Array(points, world2ToWorld3)
-
-            LinesDraw.draw(mode)(
+            drawable.lines.draw(mode)(
               t,
               camera,
               vertices,
@@ -1688,14 +1636,15 @@ export const TileComponent = ({
     gl,
     camera,
     imageTexture,
-    MPRI2,
-    Imagewindow,
+    drawable,
+    // MPRI2CT,
+    // MPRU2SPECT,
+    // MPRU2CT,
     colorMap,
     refreshConcern,
     fov,
     tileTransform,
     tileEnableOptions,
-    fovDraw,
     tAffine,
     maskTexture,
     mouseEmpowerment,

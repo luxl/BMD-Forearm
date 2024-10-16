@@ -11,12 +11,17 @@ import { ReplaySubject } from "rxjs"
 import { mat4, vec2, vec3 } from "gl-matrix"
 import { css } from "emotion"
 import { CameraRecord, CameraRecordAtom } from "@atoms/study/protocol-scan-atom"
-import { useWebGL2RenderingContext } from "./rx-hook"
-
-import { ImageState, TileEnableOptions } from "./base"
+import { useWebGL2RenderingContext } from "./drawableHook"
+import { ImageState, OutsideBodyValue, TileEnableOptions } from "./base"
 import { TileComponent } from "./tile"
 import { HistoryTravel, StateHistory } from "@pages/analysis/analysis.tsx"
 import { DrawableCanvas } from "@features/inkstone"
+
+import { MPRImage } from "./shader-concern/mprImage/mprImage"
+import { DrawMaskRegion } from "./shader-concern/region/maskRegion"
+import { DrawCurve } from "./shader-concern/curve/CurveShader"
+import { ThickLines } from "./shader-concern/lines/thickLine"
+import { MPRImageValue } from "./shader-concern/mpr-image-value"
 
 const GLInit = (gl: WebGL2RenderingContext) => {
   gl.enable(gl.SCISSOR_TEST)
@@ -106,6 +111,24 @@ export const Viewer: FC<{
 }) => {
   const [gl, setCanvas] = useWebGL2RenderingContext(GLInit)
 
+  const drawable = useMemo(
+    () =>
+      gl
+        ? {
+            MPRI2: new MPRImage(gl, "<i2"),
+            region: new DrawMaskRegion(
+              gl,
+              "<i2",
+              OutsideBodyValue.OutSideBodyCtvalue,
+            ),
+            fov: new DrawCurve(gl),
+            lines: new ThickLines(gl),
+            getValue: new MPRImageValue(gl, "<i2"),
+          }
+        : undefined,
+    [gl],
+  )
+
   const [cameras, setCameras] = useAtom(CameraRecordAtom)
   const windowRebuild = useAtomValue(ViewWindowRebuildAtom)
 
@@ -168,6 +191,7 @@ export const Viewer: FC<{
               defaultDirection={"Y"}
               refreshConcern={refreshConcern}
               initialCameraScale={initialCameraScale}
+              drawable={drawable}
               // initialFovEnable={initalFovEnable}
               tileEnableOptions={tileEnableOptions}
               viewStateHistory={viewStateHistory}
