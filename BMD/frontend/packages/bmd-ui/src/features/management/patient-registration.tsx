@@ -35,7 +35,7 @@ import dayjs from "dayjs"
 import { useAtomValue, useSetAtom } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useState } from "react"
-import { match } from "ts-pattern"
+import { match, P } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
@@ -335,10 +335,27 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
           setCheckAll(true)
           setIndeterminate(false)
         })
-        .with([false, false, false], () => {
-          setIndeterminate(false)
+        .with([true, P._, P._], [P._, true, P._], [P._, P._, true], () => {
+          setIndeterminate(true)
+          setCheckAll(false)
+          match(data.RiskFactor?.LumbarSpineFracture)
+            .with(true, () => {
+              checkedList.push("lumbarSpineFracture")
+            })
+            .otherwise(() => {})
+          match(data.RiskFactor?.HipJointFracture)
+            .with(true, () => {
+              checkedList.push("hipJointFracture")
+            })
+            .otherwise(() => {})
+          match(data.RiskFactor?.ForearmFracture)
+            .with(true, () => {
+              checkedList.push("forearmFracture")
+            })
+            .otherwise(() => {})
         })
         .otherwise(() => {
+          setIndeterminate(false)
           setCheckAll(false)
         })
     } else {
