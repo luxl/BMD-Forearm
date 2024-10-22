@@ -209,13 +209,26 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         })
     }
   }
+
   const handleOkDebounced = useDebounceCallback(handleOk, 300)
 
+  useEffect(() => {
+    if (open) {
+      defaultPatientItem.id = uuidv4()
+      defaultRiskFactor.id = uuidv4()
+      setFormData(
+        Object.assign(
+          {
+            ...defaultPatientItem,
+            riskFactor: Object.assign({}, defaultRiskFactor),
+          },
+          { externalId: formData.externalId },
+        ),
+      )
+    }
+  }, [open])
+
   const handleCancel = (e: React.MouseEvent<HTMLElement>) => {
-    setHasHis(false)
-    setCheckAll(false)
-    setIndeterminate(false)
-    setCheckedList([])
     defaultPatientItem.id = uuidv4()
     defaultRiskFactor.id = uuidv4()
     setFormData(
@@ -227,6 +240,10 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         },
       ),
     )
+    setHasHis(false)
+    setCheckAll(false)
+    setIndeterminate(false)
+    setCheckedList([])
     setOpen(false)
   }
 
