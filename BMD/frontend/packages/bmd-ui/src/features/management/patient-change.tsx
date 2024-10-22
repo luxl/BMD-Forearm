@@ -101,31 +101,25 @@ export const PatientChange: FC<{
     data()
       .then((data) => {
         setFormData(data)
+        const list: string[] = []
         match(data.riskFactor?.lumbarSpineFracture)
           .with(true, () => {
             setIndeterminate(true)
+            list.push("lumbarSpineFracture")
           })
           .otherwise(() => {})
         match(data.riskFactor?.hipJointFracture)
           .with(true, () => {
+            list.push("hipJointFracture")
             setIndeterminate(true)
           })
           .otherwise(() => {})
         match(data.riskFactor?.forearmFracture)
           .with(true, () => {
+            list.push("forearmFracture")
             setIndeterminate(true)
           })
           .otherwise(() => {})
-        const list = []
-        if (data.riskFactor?.lumbarSpineFracture) {
-          list.push("lumbarSpineFracture")
-        }
-        if (data.riskFactor?.hipJointFracture) {
-          list.push("hipJointFracture")
-        }
-        if (data.riskFactor?.forearmFracture) {
-          list.push("forearmFracture")
-        }
         match([
           data.riskFactor?.lumbarSpineFracture,
           data.riskFactor?.hipJointFracture,
@@ -133,9 +127,6 @@ export const PatientChange: FC<{
         ])
           .with([true, true, true], () => {
             setCheckAll(true)
-            setIndeterminate(false)
-          })
-          .with([false, false, false], () => {
             setIndeterminate(false)
           })
           .otherwise(() => {
@@ -147,9 +138,6 @@ export const PatientChange: FC<{
         console.log(err)
       })
     return () => {
-      setCheckAll(false)
-      setIndeterminate(false)
-      setCheckedList([])
       defaultPatientItem.id = ""
       defaultRiskFactor.id = ""
       setFormData(
@@ -161,6 +149,9 @@ export const PatientChange: FC<{
           },
         ),
       )
+      setCheckAll(false)
+      setIndeterminate(false)
+      setCheckedList([])
     }
   }, [id, open])
 
