@@ -307,21 +307,6 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         formData.riskFactor = Object.assign({}, defaultRiskFactor)
       }
       setFormData({ ...formData })
-      match(data.RiskFactor?.LumbarSpineFracture)
-        .with(true, () => {
-          setIndeterminate(true)
-        })
-        .otherwise(() => {})
-      match(data.RiskFactor?.HipJointFracture)
-        .with(true, () => {
-          setIndeterminate(true)
-        })
-        .otherwise(() => {})
-      match(data.RiskFactor?.ForearmFracture)
-        .with(true, () => {
-          setIndeterminate(true)
-        })
-        .otherwise(() => {})
       match([
         data.RiskFactor?.LumbarSpineFracture,
         data.RiskFactor?.HipJointFracture,
