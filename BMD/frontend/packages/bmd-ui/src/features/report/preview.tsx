@@ -1,29 +1,22 @@
 import { QuestionCircleOutlined } from "@ant-design/icons"
+import { systemApiClient } from "@api/dicom-api"
+import { reportApiClient } from "@api/report-api"
+import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
+import { SettingOtherAtom } from "@atoms/system/system-atom"
+import { OperatorAtom } from "@atoms/user-atom"
+import { encode } from "@msgpack/msgpack"
 import style from "@styles/pages/report/report.module.scss"
 import { Button, Input, InputRef, Modal, Slider, message } from "antd"
 import csn from "classnames"
+import html2canvas from "html2canvas"
+import { useAtomValue } from "jotai"
+import jsPDF from "jspdf"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import { useReactToPrint } from "react-to-print"
+import { P, match } from "ts-pattern"
+import { useDebounceCallback } from "usehooks-ts"
 import { useLocation } from "wouter"
 import { ReportTemplate } from "./print"
-import { OperatorAtom } from "@atoms/user-atom"
-import { useAtomValue } from "jotai"
-import html2canvas from "html2canvas"
-import jsPDF from "jspdf"
-import { reportApiClient } from "@api/report-api"
-import { encode } from "@msgpack/msgpack"
-import { set } from "ts-pattern/dist/patterns"
-import { systemApiClient } from "@api/dicom-api"
-import { ImageRoiSchema } from "@schema/analysis/analysis-roi-schema"
-import {
-  AddSettingTemplateAtom,
-  SettingOtherAtom,
-} from "@atoms/system/system-atom"
-import { P, match } from "ts-pattern"
-import { A, pipe } from "@mobily/ts-belt"
-import { concat, concatAll, from } from "rxjs"
-import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
-import { useDebounceCallback } from "usehooks-ts"
 
 export const Preview: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
@@ -63,6 +56,15 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
         height: printRef.current.scrollHeight,
         useCORS: true,
         scale: window.devicePixelRatio * 2,
+        onclone: (doc) => {
+          if (
+            doc &&
+            doc.getElementById("print-parent") &&
+            doc.getElementById("print-parent")?.style.zoom
+          ) {
+            doc.getElementById("print-parent")!.style.zoom = "1"
+          }
+        },
       }).then((x) => {
         let contentWidth = x.width
         let contentHeight = x.height
@@ -219,7 +221,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
       </div> */}
       <div className={style.previewComponent}>
         <div className={style.pageBox}>
-          <div className={style.page} style={{ zoom: zoom }}>
+          <div className={style.page} style={{ zoom: zoom }} id="print-parent">
             <div className={style.pageContent}>
               <ReportTemplate
                 studyId={studyId}
@@ -304,8 +306,8 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
             size="large"
             className={csn(style.btn)}
             onClick={() => {
-              handlePrint()
               autoSaveReportDebounced()
+              handlePrint()
             }}
           >
             打印

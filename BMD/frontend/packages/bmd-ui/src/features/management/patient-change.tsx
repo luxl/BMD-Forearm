@@ -37,6 +37,21 @@ import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 
 const CheckboxGroup = Checkbox.Group
+const defaultRiskFactor: RiskFactor = {
+  id: "",
+  reportDate: null,
+  lumbarSpineFracture: false,
+  hipJointFracture: false,
+  forearmFracture: false,
+  excessiveSmoking: false,
+  chronicAlcoholism: false,
+  frequentCarbonatedDrinks: false,
+  oftenStayUpLate: false,
+  menopausalWomen: false,
+  exerciseRegularly: false,
+  longTermCoffeeIntake: false,
+  useHormoneDrugs: false,
+}
 const defaultPatientItem: PatientStudyItem = {
   id: "",
   name: null,
@@ -52,21 +67,7 @@ const defaultPatientItem: PatientStudyItem = {
   externalId: "",
   updateTime: null,
   studies: null,
-  riskFactor: Object.assign({
-    id: "",
-    reportDate: null,
-    lumbarSpineFracture: false,
-    hipJointFracture: false,
-    forearmFracture: false,
-    excessiveSmoking: false,
-    chronicAlcoholism: false,
-    frequentCarbonatedDrinks: false,
-    oftenStayUpLate: false,
-    menopausalWomen: false,
-    exerciseRegularly: false,
-    longTermCoffeeIntake: false,
-    useHormoneDrugs: false,
-  }),
+  riskFactor: Object.assign({}, { ...defaultRiskFactor }),
 }
 // 患者修改
 export const PatientChange: FC<{
@@ -80,9 +81,9 @@ export const PatientChange: FC<{
   const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([])
   const [indeterminate, setIndeterminate] = useState(false) //半选
   const [checkAll, setCheckAll] = useState(false)
-  const [formData, setFormData] = useState<PatientStudyItem>({
-    ...defaultPatientItem,
-  })
+  const [formData, setFormData] = useState<PatientStudyItem>(
+    Object.assign({}, defaultPatientItem),
+  )
   const refresh = useSetAtom(RefreshImageManagementPageAtom)
   const [inspectType, setInspectType] = useState<ProtocolType>("LeftForearm")
   const [isEditPatientInfo, setIsEditPatientInfo] = useState(false)
@@ -100,31 +101,25 @@ export const PatientChange: FC<{
     data()
       .then((data) => {
         setFormData(data)
+        const list: string[] = []
         match(data.riskFactor?.lumbarSpineFracture)
           .with(true, () => {
             setIndeterminate(true)
+            list.push("lumbarSpineFracture")
           })
           .otherwise(() => {})
         match(data.riskFactor?.hipJointFracture)
           .with(true, () => {
+            list.push("hipJointFracture")
             setIndeterminate(true)
           })
           .otherwise(() => {})
         match(data.riskFactor?.forearmFracture)
           .with(true, () => {
+            list.push("forearmFracture")
             setIndeterminate(true)
           })
           .otherwise(() => {})
-        const list = []
-        if (data.riskFactor?.lumbarSpineFracture) {
-          list.push("lumbarSpineFracture")
-        }
-        if (data.riskFactor?.hipJointFracture) {
-          list.push("hipJointFracture")
-        }
-        if (data.riskFactor?.forearmFracture) {
-          list.push("forearmFracture")
-        }
         match([
           data.riskFactor?.lumbarSpineFracture,
           data.riskFactor?.hipJointFracture,
@@ -132,9 +127,6 @@ export const PatientChange: FC<{
         ])
           .with([true, true, true], () => {
             setCheckAll(true)
-            setIndeterminate(false)
-          })
-          .with([false, false, false], () => {
             setIndeterminate(false)
           })
           .otherwise(() => {
@@ -146,6 +138,17 @@ export const PatientChange: FC<{
         console.log(err)
       })
     return () => {
+      defaultPatientItem.id = ""
+      defaultRiskFactor.id = ""
+      setFormData(
+        Object.assign(
+          {},
+          {
+            ...defaultPatientItem,
+            riskFactor: Object.assign({}, defaultRiskFactor),
+          },
+        ),
+      )
       setCheckAll(false)
       setIndeterminate(false)
       setCheckedList([])
@@ -204,7 +207,6 @@ export const PatientChange: FC<{
         register()
           .then((e) => {
             message.success("修改成功")
-            setOpen(false)
             refresh()
           })
           .catch((err) => {
@@ -247,6 +249,7 @@ export const PatientChange: FC<{
             params: { id: studyId, protocolId },
           })
           .then((p) => {
+            handleCancel()
             setLocation(
               "/inspect/patient/" +
                 patientId +
@@ -267,11 +270,21 @@ export const PatientChange: FC<{
       })
   }
 
-  const handleCancel = (e: React.MouseEvent<HTMLElement>) => {
+  const handleCancel = () => {
     setOpen(false)
     setChangeId("")
     setIsResetCheck(false)
-    setFormData({ ...defaultPatientItem })
+    defaultPatientItem.id = ""
+    defaultRiskFactor.id = ""
+    setFormData(
+      Object.assign(
+        {},
+        {
+          ...defaultPatientItem,
+          riskFactor: Object.assign({}, { ...defaultRiskFactor }),
+        },
+      ),
+    )
   }
   return (
     <div className={style.main}>
