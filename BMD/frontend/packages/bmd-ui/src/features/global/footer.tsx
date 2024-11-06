@@ -8,9 +8,10 @@ import { O, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/global/footer.module.scss"
 import { Button, Modal, Popover } from "antd"
 import csn from "classnames"
-import { useAtom } from "jotai"
+import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useRef, useState } from "react"
+import BackIcon from "@assets/icons/back.svg"
 import {
   count,
   distinctUntilChanged,
@@ -19,7 +20,7 @@ import {
   mergeAll,
   window as windowRxjs,
 } from "rxjs"
-import { match } from "ts-pattern"
+import { match, P } from "ts-pattern"
 import { useOnClickOutside } from "usehooks-ts"
 import { useLocation } from "wouter"
 import {
@@ -27,6 +28,11 @@ import {
   // useDeviceStatusR,
 } from "../../signalr/device-status-hook.ts"
 import { useForearmDeviceStatusR } from "../../signalr/forearm-device-status-hook.ts"
+import { AcquisitionStatusAtom } from "@atoms/control/forearm-qa-atom.ts"
+import {
+  CurrentMaskAtom,
+  CurrentRoiAtom,
+} from "@atoms/analysis/analysis-atom.ts"
 
 export const Footer: FC<{}> = () => {
   const [dateTime, setDateTime] = useState(DateTime.now())
@@ -152,42 +158,15 @@ export const Footer: FC<{}> = () => {
 export const StatusWatcher: FC = () => {
   const [status, setStatus] = useState<DeviceStatus>()
   const [isMachineConnect, setMachineConnect] = useAtom(IsMachineConnectAtom)
-  // const status$ = useDeviceStatusR()
   const machineConnect$ = useForearmDeviceStatusR()
+  const [location, setLocation] = useLocation()
+  const QaStatus = useAtomValue(AcquisitionStatusAtom)
+  const currentRoi = useAtomValue(CurrentRoiAtom)
+  const currentMask = useAtomValue(CurrentMaskAtom)
+
   const isExposure = match(status?.Tube)
     .with({ IsTubeOn: true }, () => true)
     .otherwise(() => false)
-
-  // useEffect(() => {
-  //   const s = status$.subscribe({
-  //     next(v) {
-  //       setStatus(v)
-  //       console.log()
-  //     },
-  //   })
-  //   const sec = interval(1000)
-  //   const result = status$
-  //     .pipe(
-  //       windowRxjs(sec),
-  //       map((win) => win.pipe(count())),
-  //       mergeAll(),
-  //     )
-  //     .pipe(distinctUntilChanged())
-  //   const c = result.subscribe({
-  //     next(v) {
-  //       if (v === 0) {
-  //         setStatus(undefined)
-  //         setMachineConnect(false)
-  //       } else {
-  //         setMachineConnect(true)
-  //       }
-  //     },
-  //   })
-  //   return () => {
-  //     c.unsubscribe()
-  //     s.unsubscribe()
-  //   }
-  // }, [status$])
 
   useEffect(() => {
     const s = machineConnect$.subscribe({
@@ -195,29 +174,44 @@ export const StatusWatcher: FC = () => {
         setMachineConnect(v)
       },
     })
-    // const sec = interval(1000)
-    // const result = machineConnect$
-    //   .pipe(
-    //     windowRxjs(sec),
-    //     map((win) => win.pipe(count())),
-    //     mergeAll(),
-    //   )
-    //   .pipe(distinctUntilChanged())
     return () => {
       s.unsubscribe()
     }
   }, [machineConnect$])
 
-  const isArmFault = match(status?.Arm?.State)
-    .with("disconnected", "fault", () => true)
+  const backDisable = match([location, QaStatus])
+    .with(
+      [P.string.includes("/login"), P._],
+      [P.string.includes("/home"), P._],
+      [P.string.includes("/inspect/patient/"), P._],
+      [
+        P.string.includes("/control"),
+        P.union("gather", "stopping", "finished"),
+      ],
+      () => true,
+    )
+    .with([P.string.includes("/analysis/patient/"), P._], () => {
+      return match([currentRoi?.EditState, currentMask?.EditState])
+        .with(["init", "init"], ["saved", "saved"], () => false)
+        .otherwise(() => true)
+    })
     .otherwise(() => false)
 
-  const isMovement = pipe(
-    O.fromNullable(status),
-    O.flatMap((s) => O.fromNullable(s.Table?.TableSpeed)),
-    O.map((s) => (Math.abs(s) > 0.5 ? true : false)),
-    O.getWithDefault(false),
-  )
+  const onBack = () => {
+    match(location)
+      .with(
+        P.string.includes("/patient-list"),
+        P.string.includes("/control"),
+        P.string.includes("/maintenance"),
+        P.string.includes("/system"),
+        () => {
+          setLocation("/home", { replace: true })
+        },
+      )
+      .otherwise(() => {
+        setLocation("/patient-list", { replace: true })
+      })
+  }
 
   return (
     <>
@@ -281,13 +275,21 @@ export const StatusWatcher: FC = () => {
             <SickbedIcon />
           </div>
         </Popover> */}
-        <Popover>
+        <Button
+          type="text"
+          disabled={backDisable}
+          className={csn(style.item, style.back)}
+          onClick={() => onBack()}
+        >
+          <BackIcon />
+        </Button>
+        {/* <Popover>
           <div
             className={csn(style.item, !isMachineConnect ? style.error : "")}
           >
             <NetworkIcon />
           </div>
-        </Popover>
+        </Popover> */}
       </div>
     </>
   )

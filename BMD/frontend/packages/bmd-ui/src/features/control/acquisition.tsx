@@ -258,6 +258,11 @@ export const Acquisition: FC<{}> = ({}) => {
                 体模密度：{Math.floor(densityGPerCm * 100) / 100}g/cm²
               </div>
               <div className={style.result}>
+                测试密度：
+                {Math.floor(deviationPerCent * 100) / 100}
+                g/cm²
+              </div>
+              <div className={style.result}>
                 计算误差：{Math.abs(Math.floor(deviationPerCent * 100) / 100)}%
               </div>
             </div>
