@@ -145,6 +145,10 @@ public class FlatFieldService
                     var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
                     await FlatFieldDataManager.InsertFlatFieldScanResult(db, id, mergeImage, null, null);
                     _logger.LogInformation("dark scan done");
+                    
+                    // write to disk
+                    var darkPath = Path.Join(Path.GetTempPath(), "dark.data");
+                    await File.WriteAllBytesAsync(darkPath, mergeImage, c);
 
                     return new DarkFieldScanDoneState
                     {
@@ -206,6 +210,12 @@ public class FlatFieldService
                 using var scope = _serviceProvider.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
                 await FlatFieldDataManager.InsertFlatFieldScanResult(db, id, null, mergeLowEnergyImage, mergeHighEnergyImage);
+                
+                // write to disk
+                var lowPath = Path.Join(Path.GetTempPath(), "light_low_energy.data");
+                var highPath = Path.Join(Path.GetTempPath(), "high_low_energy.data");
+                await File.WriteAllBytesAsync(lowPath, mergeLowEnergyImage, c);
+                await File.WriteAllBytesAsync(highPath, mergeHighEnergyImage, c);
                 
                 // use current flat field data
                 await FlatFieldDataManager.SetNewCurrentFlatFieldData(db, id);
