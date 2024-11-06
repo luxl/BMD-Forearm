@@ -1,12 +1,6 @@
-import {
-  EyeInvisibleOutlined,
-  EyeTwoTone,
-  LockOutlined,
-  PoweroffOutlined,
-  UserOutlined,
-} from "@ant-design/icons"
+import { LockOutlined, PoweroffOutlined, UserOutlined } from "@ant-design/icons"
 import { userApiClient } from "@api/user-api"
-import loginImg from "@assets/imgs/login/login.jpg"
+import loginLogo from "@assets/imgs/login/logo.png"
 import { sleep } from "@atoms/patient/patient-atom"
 import { IsLoginAtom } from "@atoms/user-atom"
 import style from "@styles/pages/login.module.scss"
@@ -21,8 +15,8 @@ export const Login: FC<{}> = () => {
   const [visible, setVisible] = useState(false)
   const [loadings, setLoadings] = useState<boolean>(false)
   // TODO default
-  const [name, setName] = useState("Admin")
-  const [pwd, setPwd] = useState("Admin123!")
+  const [name, setName] = useState("")
+  const [pwd, setPwd] = useState("")
   const [location, setLocation] = useLocation()
   const [, setLoginState] = useAtom(IsLoginAtom)
 
@@ -79,7 +73,8 @@ export const Login: FC<{}> = () => {
   return (
     <div className={csn(style.main, "flex a-center")}>
       <div className={style.img}>
-        <img src={loginImg} />
+        <img src={loginLogo} />
+        <div className={style.version}>版本号：1.1.0</div>
       </div>
       <div className={style.table}>
         <div className={style.box}>
@@ -100,12 +95,11 @@ export const Login: FC<{}> = () => {
               className={style.input}
               placeholder="请输入密码"
               prefix={<LockOutlined />}
-              iconRender={(visible) =>
-                visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
-              }
+              visibilityToggle={false}
               onClick={() => setVisible(!visible)}
               value={pwd}
               onChange={(e) => setPwd(e.target.value)}
+              onPressEnter={() => enterLoadingDebounced(true)}
             />
           </div>
           <div className={style.item}>

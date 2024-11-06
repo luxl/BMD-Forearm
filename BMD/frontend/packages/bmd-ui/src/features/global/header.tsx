@@ -182,7 +182,7 @@ export const Header: FC<{}> = () => {
               })
           }}
         >
-          <Tooltip
+          {/* <Tooltip
             title="返回首页"
             color={"white"}
             overlayInnerStyle={{
@@ -190,9 +190,9 @@ export const Header: FC<{}> = () => {
               fontSize: "1.6rem",
               padding: "0.8rem 2.4rem",
             }}
-          >
-            <img src={LogoImg} />
-          </Tooltip>
+          > */}
+          <img src={LogoImg} />
+          {/* </Tooltip> */}
         </div>
       </div>
       <div className={csn(style.right, "flex a-center")}>
