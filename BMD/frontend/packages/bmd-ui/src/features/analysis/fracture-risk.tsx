@@ -176,7 +176,7 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
             Zvalue: bmdLeft?.Zvalue || 0,
             desc:
               bmdLeft && bmdLeft?.BMD
-                ? Math.floor(bmdLeft.BMD * 100) / 100 + " g/cm²"
+                ? Math.floor(bmdLeft.BMD * 1000) / 1000 + " g/cm²"
                 : "正在计算中",
             isDisabled: bmdLeft && bmdLeft?.BMD ? false : true,
           },
@@ -194,7 +194,7 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
             Zvalue: bmdRight?.Zvalue || 0,
             desc:
               bmdRight && bmdRight?.BMD
-                ? Math.floor(bmdRight?.BMD * 100) / 100 + " g/cm²"
+                ? Math.floor(bmdRight?.BMD * 1000) / 1000 + " g/cm²"
                 : "正在计算中",
             isDisabled: bmdRight && bmdRight?.BMD ? false : true,
           },
@@ -409,13 +409,13 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>髋关节</div>
             <div className={style.desc}>
-              {Math.floor(fractureResult.hipFracture * 100) / 100 || "0.0"}%
+              {Math.floor(fractureResult.hipFracture * 1000) / 1000 || "0.0"}%
             </div>
           </div>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>原发性骨质疏松骨折</div>
             <div className={style.desc}>
-              {Math.floor(fractureResult.majorOsteoporotic * 100) / 100 ||
+              {Math.floor(fractureResult.majorOsteoporotic * 1000) / 1000 ||
                 "0.0"}
               %
             </div>

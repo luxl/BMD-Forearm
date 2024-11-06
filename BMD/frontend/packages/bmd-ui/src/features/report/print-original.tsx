@@ -276,22 +276,22 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
               <div className={csn(style.list, "flex a-end j-between")} key={i}>
                 <div className={style.td}>{v.name || "-"}</div>
                 <div className={style.td}>
-                  {v.BMD ? Math.floor(v.BMD * 100) / 100 : "-"}
+                  {v.BMD ? Math.floor(v.BMD * 1000) / 1000 : "-"}
                 </div>
                 <div className={isShowBmc ? style.td : "hidden"}>
-                  {v.BMC ? Math.floor(v.BMC * 100) / 100 : "-"}
+                  {v.BMC ? Math.floor(v.BMC * 1000) / 1000 : "-"}
                 </div>
                 <div className={isShowBmc ? style.td : "hidden"}>
-                  {v.Area ? Math.floor(v.Area * 100) / 100 : "-"}
+                  {v.Area ? Math.floor(v.Area * 1000) / 1000 : "-"}
                 </div>
                 <div className={!isShowBmc ? style.td : "hidden"}>
                   {v.Tvalue && !isNaN(v.Tvalue)
-                    ? Math.floor(v.Tvalue * 100) / 100
+                    ? Math.floor(v.Tvalue * 1000) / 1000
                     : "-"}
                 </div>
                 <div className={!isShowBmc ? style.td : "hidden"}>
                   {v.Zvalue && !isNaN(v.Zvalue)
-                    ? Math.floor(v.Zvalue * 100) / 100
+                    ? Math.floor(v.Zvalue * 1000) / 1000
                     : "-"}
                 </div>
               </div>
@@ -398,16 +398,16 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
               <div className={csn(style.list, "flex a-end j-between")} key={i}>
                 <div className={style.td}>{v.name}</div>
                 <div className={style.td}>
-                  {v.BMD ? Math.floor(v.BMD * 100) / 100 : "-"}
+                  {v.BMD ? Math.floor(v.BMD * 1000) / 1000 : "-"}
                 </div>
                 <div className={style.td}>
                   {v.Tvalue && !isNaN(v.Tvalue)
-                    ? Math.floor(v.Tvalue * 100) / 100
+                    ? Math.floor(v.Tvalue * 1000) / 1000
                     : "-"}
                 </div>
                 <div className={style.td}>
                   {v.Zvalue && !isNaN(v.Zvalue)
-                    ? Math.floor(v.Zvalue * 100) / 100
+                    ? Math.floor(v.Zvalue * 1000) / 1000
                     : "-"}
                 </div>
                 {/* {v.ISCD !== 0 ? (
@@ -1132,7 +1132,7 @@ const FullSarcopenia: FC<{
           <div className={style.title}>RMR:</div>
           <div className={style.num}>
             {result.Infor?.RestMetabolicRate
-              ? Math.floor(result.Infor.RestMetabolicRate * 100) / 100
+              ? Math.floor(result.Infor.RestMetabolicRate * 1000) / 1000
               : " - "}
             卡/日
           </div>
@@ -1161,7 +1161,7 @@ const FullSarcopenia: FC<{
             <div className={csn(style.item, "flex a-center")}>
               <div className={style.title}>脂肪百分比:</div>
               {result.AHA.WB.TissuePerFat
-                ? Math.floor(result.AHA.WB.TissuePerFat * 100) / 100
+                ? Math.floor(result.AHA.WB.TissuePerFat * 1000) / 1000
                 : " - "}
               %
             </div>
@@ -1186,7 +1186,8 @@ const FullSarcopenia: FC<{
           <div className={csn(style.rsmiLeft, "flex a-center")}>
             <div className={style.title}>数值:</div>
             {result.Infor?.RelativeSkeletalMuscleIndex
-              ? Math.floor(result.Infor.RelativeSkeletalMuscleIndex * 100) / 100
+              ? Math.floor(result.Infor.RelativeSkeletalMuscleIndex * 1000) /
+                1000
               : " - "}
             kg/m²
           </div>
@@ -1273,7 +1274,7 @@ const FullVisceralFat: FC<{
       label: ["总质量(kg)"],
       desc: [
         result.AHA.WB.Weight
-          ? (Math.floor(result.AHA.WB.Weight * 100) / 100).toString()
+          ? (Math.floor(result.AHA.WB.Weight * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1281,7 +1282,7 @@ const FullVisceralFat: FC<{
       label: ["全部肌肉(g)"],
       desc: [
         result.AHA.WB.Lean
-          ? (Math.floor(result.AHA.WB.Lean * 100) / 100).toString()
+          ? (Math.floor(result.AHA.WB.Lean * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1289,7 +1290,7 @@ const FullVisceralFat: FC<{
       label: ["全部脂肪(g)"],
       desc: [
         result.AHA.WB.Fat
-          ? (Math.floor(result.AHA.WB.Fat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.WB.Fat * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1303,7 +1304,7 @@ const FullVisceralFat: FC<{
       label: ["上肢"],
       desc: [
         result.AHA.WB.Fat
-          ? (Math.floor(result.AHA.Limb.Fat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Limb.Fat * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1311,7 +1312,7 @@ const FullVisceralFat: FC<{
       label: ["大腿"],
       desc: [
         result.AHA.Leg.Fat
-          ? (Math.floor(result.AHA.Leg.Fat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Leg.Fat * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1319,7 +1320,7 @@ const FullVisceralFat: FC<{
       label: ["躯干"],
       desc: [
         result.AHA.Trunk.Fat
-          ? (Math.floor(result.AHA.Trunk.Fat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Trunk.Fat * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1327,7 +1328,7 @@ const FullVisceralFat: FC<{
       label: ["Android"],
       desc: [
         result.AHA.Android.Fat
-          ? (Math.floor(result.AHA.Android.Fat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Android.Fat * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1335,7 +1336,7 @@ const FullVisceralFat: FC<{
       label: ["Gynoid"],
       desc: [
         result.AHA.Gynoid.Fat
-          ? (Math.floor(result.AHA.Gynoid.Fat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Gynoid.Fat * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1343,7 +1344,7 @@ const FullVisceralFat: FC<{
       label: ["全身"],
       desc: [
         result.AHA.WB.Fat
-          ? (Math.floor(result.AHA.WB.Fat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.WB.Fat * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1367,7 +1368,7 @@ const FullVisceralFat: FC<{
       label: ["全部脂肪(g)"],
       desc: [
         result.Infor.VisceraFatMass
-          ? (Math.floor(result.Infor.VisceraFatMass * 100) / 100).toString()
+          ? (Math.floor(result.Infor.VisceraFatMass * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1375,7 +1376,7 @@ const FullVisceralFat: FC<{
       label: ["体积(cm³)"],
       desc: [
         result.Infor.VisceraFatVolume
-          ? (Math.floor(result.Infor.VisceraFatVolume * 100) / 100).toString()
+          ? (Math.floor(result.Infor.VisceraFatVolume * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1388,14 +1389,14 @@ const FullVisceralFat: FC<{
     )
     let y1Data = historyList.analyzeResults.map((s) =>
       s.result.AHA.WB.Weight
-        ? Math.floor(s.result.AHA.WB.Weight * 100) / 100
+        ? Math.floor(s.result.AHA.WB.Weight * 1000) / 1000
         : 0,
     )
     let y2Data = historyList.analyzeResults.map((s) =>
-      s.result.AHA.WB.Lean ? Math.floor(s.result.AHA.WB.Lean * 100) / 100 : 0,
+      s.result.AHA.WB.Lean ? Math.floor(s.result.AHA.WB.Lean * 1000) / 1000 : 0,
     )
     let y3Data = historyList.analyzeResults.map((s) =>
-      s.result.AHA.WB.Fat ? Math.floor(s.result.AHA.WB.Fat * 100) / 100 : 0,
+      s.result.AHA.WB.Fat ? Math.floor(s.result.AHA.WB.Fat * 1000) / 1000 : 0,
     )
     return { xData, y1Data, y2Data, y3Data }
   }, [historyList])
@@ -1407,17 +1408,17 @@ const FullVisceralFat: FC<{
     )
     let y1Data = historyList.analyzeResults.map((s) =>
       s.result.AHA.Android.Weight
-        ? Math.floor(s.result.AHA.Android.Weight * 100) / 100
+        ? Math.floor(s.result.AHA.Android.Weight * 1000) / 1000
         : 0,
     )
     let y2Data = historyList.analyzeResults.map((s) =>
       s.result.AHA.Android.Lean
-        ? Math.floor(s.result.AHA.Android.Lean * 100) / 100
+        ? Math.floor(s.result.AHA.Android.Lean * 1000) / 1000
         : 0,
     )
     let y3Data = historyList.analyzeResults.map((s) =>
       s.result.AHA.Android.Fat
-        ? Math.floor(s.result.AHA.Android.Fat * 100) / 100
+        ? Math.floor(s.result.AHA.Android.Fat * 1000) / 1000
         : 0,
     )
     return { xData, y1Data, y2Data, y3Data }
@@ -1430,7 +1431,7 @@ const FullVisceralFat: FC<{
     )
     let yData = historyList.analyzeResults.map((s) =>
       s.result.Infor.VisceraFatMass
-        ? Math.floor(s.result.Infor.VisceraFatMass * 100) / 100
+        ? Math.floor(s.result.Infor.VisceraFatMass * 1000) / 1000
         : 0,
     )
     return { xData, yData }
@@ -1553,28 +1554,28 @@ const FullFullCheck: FC<{ params: { remarks: string; signature: string } }> = ({
       label: ["骨密度(g/cm²)"],
       desc: [
         result.BoneDensity.Head.BMD
-          ? (Math.floor(result.BoneDensity.Head.BMD * 100) / 100).toString()
+          ? (Math.floor(result.BoneDensity.Head.BMD * 1000) / 1000).toString()
           : "-",
         result.BoneDensity.Limb.BMD
-          ? (Math.floor(result.BoneDensity.Limb.BMD * 100) / 100).toString()
+          ? (Math.floor(result.BoneDensity.Limb.BMD * 1000) / 1000).toString()
           : "-",
         result.BoneDensity.Leg.BMD
-          ? (Math.floor(result.BoneDensity.Leg.BMD * 100) / 100).toString()
+          ? (Math.floor(result.BoneDensity.Leg.BMD * 1000) / 1000).toString()
           : "-",
         result.BoneDensity.Trunk.BMD
-          ? (Math.floor(result.BoneDensity.Trunk.BMD * 100) / 100).toString()
+          ? (Math.floor(result.BoneDensity.Trunk.BMD * 1000) / 1000).toString()
           : "-",
         result.BoneDensity.Rib.BMD
-          ? (Math.floor(result.BoneDensity.Rib.BMD * 100) / 100).toString()
+          ? (Math.floor(result.BoneDensity.Rib.BMD * 1000) / 1000).toString()
           : "-",
         result.BoneDensity.Spine.BMD
-          ? (Math.floor(result.BoneDensity.Spine.BMD * 100) / 100).toString()
+          ? (Math.floor(result.BoneDensity.Spine.BMD * 1000) / 1000).toString()
           : "-",
         result.BoneDensity.Pelvis.BMD
-          ? (Math.floor(result.BoneDensity.Pelvis.BMD * 100) / 100).toString()
+          ? (Math.floor(result.BoneDensity.Pelvis.BMD * 1000) / 1000).toString()
           : "-",
         result.BoneDensity.WB.BMD
-          ? (Math.floor(result.BoneDensity.WB.BMD * 100) / 100).toString()
+          ? (Math.floor(result.BoneDensity.WB.BMD * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1582,30 +1583,38 @@ const FullFullCheck: FC<{ params: { remarks: string; signature: string } }> = ({
       label: ["YA T值"],
       desc: [
         result.BoneDensity.Head.Tvalue
-          ? (Math.floor(result.BoneDensity.Head.Tvalue * 100) / 100).toString()
+          ? (
+              Math.floor(result.BoneDensity.Head.Tvalue * 1000) / 1000
+            ).toString()
           : "-",
         result.BoneDensity.Limb.Tvalue
-          ? (Math.floor(result.BoneDensity.Limb.Tvalue * 100) / 100).toString()
+          ? (
+              Math.floor(result.BoneDensity.Limb.Tvalue * 1000) / 1000
+            ).toString()
           : "-",
         result.BoneDensity.Leg.Tvalue
-          ? (Math.floor(result.BoneDensity.Leg.Tvalue * 100) / 100).toString()
+          ? (Math.floor(result.BoneDensity.Leg.Tvalue * 1000) / 1000).toString()
           : "-",
         result.BoneDensity.Trunk.Tvalue
-          ? (Math.floor(result.BoneDensity.Trunk.Tvalue * 100) / 100).toString()
+          ? (
+              Math.floor(result.BoneDensity.Trunk.Tvalue * 1000) / 1000
+            ).toString()
           : "-",
         result.BoneDensity.Rib.Tvalue
-          ? (Math.floor(result.BoneDensity.Rib.Tvalue * 100) / 100).toString()
+          ? (Math.floor(result.BoneDensity.Rib.Tvalue * 1000) / 1000).toString()
           : "-",
         result.BoneDensity.Spine.Tvalue
-          ? (Math.floor(result.BoneDensity.Spine.Tvalue * 100) / 100).toString()
+          ? (
+              Math.floor(result.BoneDensity.Spine.Tvalue * 1000) / 1000
+            ).toString()
           : "-",
         result.BoneDensity.Pelvis.Tvalue
           ? (
-              Math.floor(result.BoneDensity.Pelvis.Tvalue * 100) / 100
+              Math.floor(result.BoneDensity.Pelvis.Tvalue * 1000) / 1000
             ).toString()
           : "-",
         result.BoneDensity.WB.Tvalue
-          ? (Math.floor(result.BoneDensity.WB.Tvalue * 100) / 100).toString()
+          ? (Math.floor(result.BoneDensity.WB.Tvalue * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1613,30 +1622,38 @@ const FullFullCheck: FC<{ params: { remarks: string; signature: string } }> = ({
       label: ["全部肌肉(g)AM Z值"],
       desc: [
         result.BoneDensity.Head.Zvalue
-          ? (Math.floor(result.BoneDensity.Head.Zvalue * 100) / 100).toString()
+          ? (
+              Math.floor(result.BoneDensity.Head.Zvalue * 1000) / 1000
+            ).toString()
           : "-",
         result.BoneDensity.Limb.Zvalue
-          ? (Math.floor(result.BoneDensity.Limb.Zvalue * 100) / 100).toString()
+          ? (
+              Math.floor(result.BoneDensity.Limb.Zvalue * 1000) / 1000
+            ).toString()
           : "-",
         result.BoneDensity.Leg.Zvalue
-          ? (Math.floor(result.BoneDensity.Leg.Zvalue * 100) / 100).toString()
+          ? (Math.floor(result.BoneDensity.Leg.Zvalue * 1000) / 1000).toString()
           : "-",
         result.BoneDensity.Trunk.Zvalue
-          ? (Math.floor(result.BoneDensity.Trunk.Zvalue * 100) / 100).toString()
+          ? (
+              Math.floor(result.BoneDensity.Trunk.Zvalue * 1000) / 1000
+            ).toString()
           : "-",
         result.BoneDensity.Rib.Zvalue
-          ? (Math.floor(result.BoneDensity.Rib.Zvalue * 100) / 100).toString()
+          ? (Math.floor(result.BoneDensity.Rib.Zvalue * 1000) / 1000).toString()
           : "-",
         result.BoneDensity.Spine.Zvalue
-          ? (Math.floor(result.BoneDensity.Spine.Zvalue * 100) / 100).toString()
+          ? (
+              Math.floor(result.BoneDensity.Spine.Zvalue * 1000) / 1000
+            ).toString()
           : "-",
         result.BoneDensity.Pelvis.Zvalue
           ? (
-              Math.floor(result.BoneDensity.Pelvis.Zvalue * 100) / 100
+              Math.floor(result.BoneDensity.Pelvis.Zvalue * 1000) / 1000
             ).toString()
           : "-",
         result.BoneDensity.WB.Zvalue
-          ? (Math.floor(result.BoneDensity.WB.Zvalue * 100) / 100).toString()
+          ? (Math.floor(result.BoneDensity.WB.Zvalue * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1697,7 +1714,9 @@ const FullFullCheck: FC<{ params: { remarks: string; signature: string } }> = ({
             <span>
               .
               {result.BoneDensity.WB.BMD
-                ? (Math.floor(result.BoneDensity.WB.BMD * 100) / 100).toString()
+                ? (
+                    Math.floor(result.BoneDensity.WB.BMD * 1000) / 1000
+                  ).toString()
                 : "-"}{" "}
               g/cm².
             </span>
@@ -1708,7 +1727,9 @@ const FullFullCheck: FC<{ params: { remarks: string; signature: string } }> = ({
             <span>
               .{" "}
               {result.BoneDensity.WB.BMD
-                ? (Math.floor(result.BoneDensity.WB.BMD * 100) / 100).toString()
+                ? (
+                    Math.floor(result.BoneDensity.WB.BMD * 1000) / 1000
+                  ).toString()
                 : "-"}{" "}
               g/cm².
             </span>
@@ -1769,7 +1790,7 @@ const FullScanResult: FC<{
       label: ["骨密度值(BMD值)"],
       desc: [
         result.BoneDensity.WB.BMD
-          ? (Math.floor(result.BoneDensity.WB.BMD * 100) / 100).toString()
+          ? (Math.floor(result.BoneDensity.WB.BMD * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1777,7 +1798,7 @@ const FullScanResult: FC<{
       label: ["与年轻成人峰值比较(T-值评分)"],
       desc: [
         result.BoneDensity.WB.Tvalue
-          ? (Math.floor(result.BoneDensity.WB.Tvalue * 100) / 100).toString()
+          ? (Math.floor(result.BoneDensity.WB.Tvalue * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1785,7 +1806,7 @@ const FullScanResult: FC<{
       label: ["与年轻成人峰值比较(Z-值评分)"],
       desc: [
         result.BoneDensity.WB.Zvalue
-          ? (Math.floor(result.BoneDensity.WB.Zvalue * 100) / 100).toString()
+          ? (Math.floor(result.BoneDensity.WB.Zvalue * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1808,25 +1829,25 @@ const FullScanResult: FC<{
       label: ["上肢"],
       desc: [
         result.AHA.Limb.TissuePerFat
-          ? (Math.floor(result.AHA.Limb.TissuePerFat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Limb.TissuePerFat * 1000) / 1000).toString()
           : "-",
         result.AHA.Limb.Weight
-          ? (Math.floor(result.AHA.Limb.Weight * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Limb.Weight * 1000) / 1000).toString()
           : "-",
         result.AHA.Limb.AreaPerFat
-          ? (Math.floor(result.AHA.Limb.AreaPerFat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Limb.AreaPerFat * 1000) / 1000).toString()
           : "-",
         result.AHA.Limb.Tissue
-          ? (Math.floor(result.AHA.Limb.Tissue * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Limb.Tissue * 1000) / 1000).toString()
           : "-",
         result.AHA.Limb.Fat
-          ? (Math.floor(result.AHA.Limb.Fat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Limb.Fat * 1000) / 1000).toString()
           : "-",
         result.AHA.Limb.Lean
-          ? (Math.floor(result.AHA.Limb.Lean * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Limb.Lean * 1000) / 1000).toString()
           : "-",
         result.AHA.Limb.BMC
-          ? (Math.floor(result.AHA.Limb.BMC * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Limb.BMC * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1834,25 +1855,25 @@ const FullScanResult: FC<{
       label: ["大腿"],
       desc: [
         result.AHA.Leg.TissuePerFat
-          ? (Math.floor(result.AHA.Leg.TissuePerFat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Leg.TissuePerFat * 1000) / 1000).toString()
           : "-",
         result.AHA.Leg.Weight
-          ? (Math.floor(result.AHA.Leg.Weight * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Leg.Weight * 1000) / 1000).toString()
           : "-",
         result.AHA.Leg.AreaPerFat
-          ? (Math.floor(result.AHA.Leg.AreaPerFat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Leg.AreaPerFat * 1000) / 1000).toString()
           : "-",
         result.AHA.Leg.Tissue
-          ? (Math.floor(result.AHA.Leg.Tissue * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Leg.Tissue * 1000) / 1000).toString()
           : "-",
         result.AHA.Leg.Fat
-          ? (Math.floor(result.AHA.Leg.Fat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Leg.Fat * 1000) / 1000).toString()
           : "-",
         result.AHA.Leg.Lean
-          ? (Math.floor(result.AHA.Leg.Lean * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Leg.Lean * 1000) / 1000).toString()
           : "-",
         result.AHA.Leg.BMC
-          ? (Math.floor(result.AHA.Leg.BMC * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Leg.BMC * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1860,25 +1881,25 @@ const FullScanResult: FC<{
       label: ["躯干"],
       desc: [
         result.AHA.Trunk.TissuePerFat
-          ? (Math.floor(result.AHA.Trunk.TissuePerFat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Trunk.TissuePerFat * 1000) / 1000).toString()
           : "-",
         result.AHA.Trunk.Weight
-          ? (Math.floor(result.AHA.Trunk.Weight * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Trunk.Weight * 1000) / 1000).toString()
           : "-",
         result.AHA.Trunk.AreaPerFat
-          ? (Math.floor(result.AHA.Trunk.AreaPerFat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Trunk.AreaPerFat * 1000) / 1000).toString()
           : "-",
         result.AHA.Trunk.Tissue
-          ? (Math.floor(result.AHA.Trunk.Tissue * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Trunk.Tissue * 1000) / 1000).toString()
           : "-",
         result.AHA.Trunk.Fat
-          ? (Math.floor(result.AHA.Trunk.Fat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Trunk.Fat * 1000) / 1000).toString()
           : "-",
         result.AHA.Trunk.Lean
-          ? (Math.floor(result.AHA.Trunk.Lean * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Trunk.Lean * 1000) / 1000).toString()
           : "-",
         result.AHA.Trunk.BMC
-          ? (Math.floor(result.AHA.Trunk.BMC * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Trunk.BMC * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1886,25 +1907,27 @@ const FullScanResult: FC<{
       label: ["Android"],
       desc: [
         result.AHA.Android.TissuePerFat
-          ? (Math.floor(result.AHA.Android.TissuePerFat * 100) / 100).toString()
+          ? (
+              Math.floor(result.AHA.Android.TissuePerFat * 1000) / 1000
+            ).toString()
           : "-",
         result.AHA.Android.Weight
-          ? (Math.floor(result.AHA.Android.Weight * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Android.Weight * 1000) / 1000).toString()
           : "-",
         result.AHA.Android.AreaPerFat
-          ? (Math.floor(result.AHA.Android.AreaPerFat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Android.AreaPerFat * 1000) / 1000).toString()
           : "-",
         result.AHA.Android.Tissue
-          ? (Math.floor(result.AHA.Android.Tissue * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Android.Tissue * 1000) / 1000).toString()
           : "-",
         result.AHA.Android.Fat
-          ? (Math.floor(result.AHA.Android.Fat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Android.Fat * 1000) / 1000).toString()
           : "-",
         result.AHA.Android.Lean
-          ? (Math.floor(result.AHA.Android.Lean * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Android.Lean * 1000) / 1000).toString()
           : "-",
         result.AHA.Android.BMC
-          ? (Math.floor(result.AHA.Android.BMC * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Android.BMC * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1912,25 +1935,27 @@ const FullScanResult: FC<{
       label: ["Gynoid"],
       desc: [
         result.AHA.Gynoid.TissuePerFat
-          ? (Math.floor(result.AHA.Gynoid.TissuePerFat * 100) / 100).toString()
+          ? (
+              Math.floor(result.AHA.Gynoid.TissuePerFat * 1000) / 1000
+            ).toString()
           : "-",
         result.AHA.Gynoid.Weight
-          ? (Math.floor(result.AHA.Gynoid.Weight * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Gynoid.Weight * 1000) / 1000).toString()
           : "-",
         result.AHA.Gynoid.AreaPerFat
-          ? (Math.floor(result.AHA.Gynoid.AreaPerFat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Gynoid.AreaPerFat * 1000) / 1000).toString()
           : "-",
         result.AHA.Gynoid.Tissue
-          ? (Math.floor(result.AHA.Gynoid.Tissue * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Gynoid.Tissue * 1000) / 1000).toString()
           : "-",
         result.AHA.Gynoid.Fat
-          ? (Math.floor(result.AHA.Gynoid.Fat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Gynoid.Fat * 1000) / 1000).toString()
           : "-",
         result.AHA.Gynoid.Lean
-          ? (Math.floor(result.AHA.Gynoid.Lean * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Gynoid.Lean * 1000) / 1000).toString()
           : "-",
         result.AHA.Gynoid.BMC
-          ? (Math.floor(result.AHA.Gynoid.BMC * 100) / 100).toString()
+          ? (Math.floor(result.AHA.Gynoid.BMC * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -1938,25 +1963,25 @@ const FullScanResult: FC<{
       label: ["全身"],
       desc: [
         result.AHA.WB.TissuePerFat
-          ? (Math.floor(result.AHA.WB.TissuePerFat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.WB.TissuePerFat * 1000) / 1000).toString()
           : "-",
         result.AHA.WB.Weight
-          ? (Math.floor(result.AHA.WB.Weight * 100) / 100).toString()
+          ? (Math.floor(result.AHA.WB.Weight * 1000) / 1000).toString()
           : "-",
         result.AHA.WB.AreaPerFat
-          ? (Math.floor(result.AHA.WB.AreaPerFat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.WB.AreaPerFat * 1000) / 1000).toString()
           : "-",
         result.AHA.WB.Tissue
-          ? (Math.floor(result.AHA.WB.Tissue * 100) / 100).toString()
+          ? (Math.floor(result.AHA.WB.Tissue * 1000) / 1000).toString()
           : "-",
         result.AHA.WB.Fat
-          ? (Math.floor(result.AHA.WB.Fat * 100) / 100).toString()
+          ? (Math.floor(result.AHA.WB.Fat * 1000) / 1000).toString()
           : "-",
         result.AHA.WB.Lean
-          ? (Math.floor(result.AHA.WB.Lean * 100) / 100).toString()
+          ? (Math.floor(result.AHA.WB.Lean * 1000) / 1000).toString()
           : "-",
         result.AHA.WB.BMC
-          ? (Math.floor(result.AHA.WB.BMC * 100) / 100).toString()
+          ? (Math.floor(result.AHA.WB.BMC * 1000) / 1000).toString()
           : "-",
       ],
     },
@@ -2082,14 +2107,14 @@ const FullScanResult: FC<{
             <div className={csn(style.item, "flex a-center")}>
               <div className={style.title}>FMI指数:</div>
               {result.Infor.FatMassIndex
-                ? Math.floor(result.Infor.FatMassIndex * 100) / 100
+                ? Math.floor(result.Infor.FatMassIndex * 1000) / 1000
                 : " - "}{" "}
               kg/m²
             </div>
             <div className={csn(style.item, "flex a-center")}>
               <div className={style.title}>A / G比 : </div>
               {result.Infor.AGRatio
-                ? Math.floor(result.Infor.AGRatio * 100) / 100
+                ? Math.floor(result.Infor.AGRatio * 1000) / 1000
                 : " - "}
               %
             </div>

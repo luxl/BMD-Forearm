@@ -383,7 +383,7 @@ const WaterModelColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "BMD",
     width: "25%",
     render: (BMD) => {
-      return <div>{Math.floor(BMD * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(BMD * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -394,7 +394,7 @@ const WaterModelColumns: ColumnsType<BMDAnalysisDataType> = [
     render: (BMC) => {
       return (
         <div style={{ textAlign: "left" }}>
-          {Math.floor(BMC * 100) / 100 || "-"}
+          {Math.floor(BMC * 1000) / 1000 || "-"}
         </div>
       )
     },
@@ -407,7 +407,7 @@ const WaterModelColumns: ColumnsType<BMDAnalysisDataType> = [
     render: (area) => {
       return (
         <div style={{ textAlign: "left" }}>
-          {Math.floor(area * 100) / 100 || "-"}
+          {Math.floor(area * 1000) / 1000 || "-"}
         </div>
       )
     },
@@ -436,7 +436,7 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMD",
     key: "BMD",
     render: (BMD) => {
-      return <div>{Math.floor(BMD * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(BMD * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -444,7 +444,7 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMC",
     key: "BMC",
     render: (BMC) => {
-      return <div>{Math.floor(BMC * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(BMC * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -452,7 +452,7 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{Math.floor(area * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(area * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -462,7 +462,7 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "Tvalue",
 
     render: (t) => {
-      return <div>{Math.floor(t * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(t * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -471,7 +471,7 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Zvalue",
     key: "Zvalue",
     render: (z) => {
-      return <div>{Math.floor(z * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(z * 1000) / 1000 || "-"}</div>
     },
   },
 ]
@@ -498,7 +498,7 @@ const OrthostaticSpineColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMD",
     key: "BMD",
     render: (BMD) => {
-      return <div>{Math.floor(BMD * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(BMD * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -506,7 +506,7 @@ const OrthostaticSpineColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMC",
     key: "BMC",
     render: (BMC) => {
-      return <div>{Math.floor(BMC * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(BMC * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -514,7 +514,7 @@ const OrthostaticSpineColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{Math.floor(area * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(area * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -523,7 +523,7 @@ const OrthostaticSpineColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Tvalue",
     key: "Tvalue",
     render: (t) => {
-      return <div>{Math.floor(t * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(t * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -533,7 +533,7 @@ const OrthostaticSpineColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "Zvalue",
 
     render: (z) => {
-      return <div>{Math.floor(z * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(z * 1000) / 1000 || "-"}</div>
     },
   },
 ]
@@ -560,7 +560,7 @@ const FullBodyColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMD",
     key: "BMD",
     render: (BMD) => {
-      return <div>{Math.floor(BMD * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(BMD * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -569,7 +569,7 @@ const FullBodyColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "BMC",
 
     render: (BMC) => {
-      return <div>{Math.floor(BMC * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(BMC * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -577,7 +577,7 @@ const FullBodyColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{Math.floor(area * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(area * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -587,7 +587,7 @@ const FullBodyColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "Tvalue",
 
     render: (t) => {
-      return <div>{Math.floor(t * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(t * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -596,7 +596,7 @@ const FullBodyColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Zvalue",
     key: "Zvalue",
     render: (z) => {
-      return <div>{Math.floor(z * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(z * 1000) / 1000 || "-"}</div>
     },
   },
 ]
@@ -623,7 +623,7 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMD",
     key: "BMD",
     render: (BMD) => {
-      return <div>{Math.floor(BMD * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(BMD * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -632,7 +632,7 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "BMC",
 
     render: (BMC) => {
-      return <div>{Math.floor(BMC * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(BMC * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -640,7 +640,7 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{Math.floor(area * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(area * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -650,7 +650,7 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "Tvalue",
 
     render: (t) => {
-      return <div>{Math.floor(t * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(t * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -659,7 +659,7 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Zvalue",
     key: "Zvalue",
     render: (z) => {
-      return <div>{Math.floor(z * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(z * 1000) / 1000 || "-"}</div>
     },
   },
 ]
@@ -686,7 +686,7 @@ const LateralColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMD",
     key: "BMD",
     render: (BMD) => {
-      return <div>{Math.floor(BMD * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(BMD * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -694,7 +694,7 @@ const LateralColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMC",
     key: "BMC",
     render: (BMC) => {
-      return <div>{Math.floor(BMC * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(BMC * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -702,7 +702,7 @@ const LateralColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{Math.floor(area * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(area * 1000) / 1000 || "-"}</div>
     },
   },
 ]
@@ -718,7 +718,7 @@ const OrthopedicKneeColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMD",
     key: "BMD",
     render: (BMD) => {
-      return <div>{Math.floor(BMD * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(BMD * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -726,7 +726,7 @@ const OrthopedicKneeColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMC",
     key: "BMC",
     render: (BMC) => {
-      return <div>{Math.floor(BMC * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(BMC * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -734,7 +734,7 @@ const OrthopedicKneeColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{Math.floor(area * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(area * 1000) / 1000 || "-"}</div>
     },
   },
 ]
@@ -750,7 +750,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMD",
     key: "BMD",
     render: (BMD) => {
-      return <div>{Math.floor(BMD * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(BMD * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -758,7 +758,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMC",
     key: "BMC",
     render: (BMC) => {
-      return <div>{Math.floor(BMC * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(BMC * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -766,7 +766,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{Math.floor(area * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(area * 1000) / 1000 || "-"}</div>
     },
   },
 ]

@@ -95,7 +95,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     render: (BMD) => {
       return (
         <div style={{ textAlign: "right" }}>
-          {Math.floor(BMD * 100) / 100 || "-"}
+          {Math.floor(BMD * 1000) / 1000 || "-"}
         </div>
       )
     },
@@ -105,7 +105,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMC",
     key: "BMC",
     render: (BMC) => {
-      return <div>{Math.floor(BMC * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(BMC * 1000) / 1000 || "-"}</div>
     },
   },
   {
@@ -113,7 +113,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{Math.floor(area * 100) / 100 || "-"}</div>
+      return <div>{Math.floor(area * 1000) / 1000 || "-"}</div>
     },
   },
 ]

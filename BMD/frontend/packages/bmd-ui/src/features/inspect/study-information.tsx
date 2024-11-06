@@ -150,7 +150,7 @@ export const StudyInformation: FC<{
           <div className={style.title}>身高</div>
           <div className={style.desc}>
             {study?.patientHeight
-              ? Math.floor(study?.patientHeight * 100) / 100
+              ? Math.floor(study?.patientHeight * 10) / 10
               : " - "}
             （cm）
           </div>
@@ -159,7 +159,7 @@ export const StudyInformation: FC<{
           <div className={style.title}>体重</div>
           <div className={style.desc}>
             {study?.patientWeight
-              ? Math.floor(study?.patientWeight * 100) / 100
+              ? Math.floor(study?.patientWeight * 10) / 10
               : " - "}
             （kg）
           </div>

@@ -41,19 +41,19 @@ export const EnhancedAnalysis: FC<{}> = () => {
           <div className={style.item}>
             <div className={style.label}>躯干脂肪重量/全身脂肪重量</div>
             <div className={style.desc}>
-              {Math.floor(infor?.TrunkPerFat! * 100 * 100) / 100 || " - "}%
+              {Math.floor(infor?.TrunkPerFat! * 100 * 1000) / 1000 || " - "}%
             </div>
           </div>
           <div className={style.item}>
             <div className={style.label}>腿部脂肪重量/全身脂肪重量</div>
             <div className={style.desc}>
-              {Math.floor(infor?.LegPerFat! * 100 * 100) / 100 || " - "}%
+              {Math.floor(infor?.LegPerFat! * 100 * 1000) / 1000 || " - "}%
             </div>
           </div>
           <div className={style.item}>
             <div className={style.label}>四肢脂肪重量/躯干脂肪重量</div>
             <div className={style.desc}>
-              {Math.floor(infor?.LimbsPerFat! * 100 * 100) / 100 || " - "}%
+              {Math.floor(infor?.LimbsPerFat! * 100 * 1000) / 1000 || " - "}%
             </div>
           </div>
         </div>
@@ -65,7 +65,7 @@ export const EnhancedAnalysis: FC<{}> = () => {
             <div className={style.label}>体积</div>
             <div className={style.desc}>
               {infor?.VisceraFatVolume
-                ? Math.floor(infor.VisceraFatVolume * 100) / 100
+                ? Math.floor(infor.VisceraFatVolume * 1000) / 1000
                 : " - "}
               cm^3
             </div>
@@ -74,7 +74,7 @@ export const EnhancedAnalysis: FC<{}> = () => {
             <div className={style.label}>质量</div>
             <div className={style.desc}>
               {infor?.VisceraFatMass
-                ? Math.floor(infor.VisceraFatMass * 100) / 100
+                ? Math.floor(infor.VisceraFatMass * 1000) / 1000
                 : " - "}
               g
             </div>
@@ -86,7 +86,7 @@ export const EnhancedAnalysis: FC<{}> = () => {
         <div className={csn(style.trim, "flex a-center")}>
           <div className={style.label}>
             {infor?.RestMetabolicRate
-              ? Math.floor(infor.RestMetabolicRate * 100) / 100
+              ? Math.floor(infor.RestMetabolicRate * 1000) / 1000
               : " - "}
             卡/日
           </div>
@@ -98,7 +98,7 @@ export const EnhancedAnalysis: FC<{}> = () => {
         <div className={csn(style.trim, "flex a-center")}>
           <div className={style.label}>
             {infor?.RelativeSkeletalMuscleIndex
-              ? Math.floor(infor.RelativeSkeletalMuscleIndex * 100) / 100
+              ? Math.floor(infor.RelativeSkeletalMuscleIndex * 1000) / 1000
               : " - "}
             kg/m^2
           </div>
@@ -112,7 +112,7 @@ export const EnhancedAnalysis: FC<{}> = () => {
             <div className={style.label}>全身含水量（TBW）</div>
             <div className={style.desc}>
               {infor?.TotalBodyWater
-                ? Math.floor(infor.TotalBodyWater * 100) / 100
+                ? Math.floor(infor.TotalBodyWater * 1000) / 1000
                 : " - "}
               kg
             </div>
@@ -121,7 +121,7 @@ export const EnhancedAnalysis: FC<{}> = () => {
             <div className={style.label}>细胞内液</div>
             <div className={style.desc}>
               {infor?.IntracellularWater
-                ? Math.floor(infor.IntracellularWater * 100) / 100
+                ? Math.floor(infor.IntracellularWater * 1000) / 1000
                 : " - "}
               kg
             </div>
@@ -130,7 +130,7 @@ export const EnhancedAnalysis: FC<{}> = () => {
             <div className={style.label}>细胞外液</div>
             <div className={style.desc}>
               {infor?.ExtracellularWater
-                ? Math.floor(infor.ExtracellularWater * 100) / 100
+                ? Math.floor(infor.ExtracellularWater * 1000) / 1000
                 : " - "}
               kg
             </div>

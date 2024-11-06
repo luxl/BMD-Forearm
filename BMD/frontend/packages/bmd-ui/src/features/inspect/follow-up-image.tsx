@@ -398,7 +398,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
       width: "19%",
       ellipsis: true,
       render: (patientHeight) => {
-        return <div>{patientHeight + "cm"}</div>
+        return <div>{Math.floor(patientHeight * 10) / 10 || "-"}</div>
       },
     },
     {
@@ -408,7 +408,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
       width: "19%",
       ellipsis: true,
       render: (patientWeight) => {
-        return <div>{patientWeight + "kg"}</div>
+        return <div>{Math.floor(patientWeight * 10) / 10 || "-"}</div>
       },
     },
   ]
