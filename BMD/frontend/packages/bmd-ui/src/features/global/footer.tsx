@@ -163,6 +163,7 @@ export const StatusWatcher: FC = () => {
   const QaStatus = useAtomValue(AcquisitionStatusAtom)
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
+  // const status$ = useDeviceStatusR()
 
   const isExposure = match(status?.Tube)
     .with({ IsTubeOn: true }, () => true)
@@ -179,6 +180,47 @@ export const StatusWatcher: FC = () => {
     }
   }, [machineConnect$])
 
+  // useEffect(() => {
+  //   const s = status$.subscribe({
+  //     next(v) {
+  //       setStatus(v)
+  //       console.log()
+  //     },
+  //   })
+  //   const sec = interval(1000)
+  //   const result = status$
+  //     .pipe(
+  //       windowRxjs(sec),
+  //       map((win) => win.pipe(count())),
+  //       mergeAll(),
+  //     )
+  //     .pipe(distinctUntilChanged())
+  //   const c = result.subscribe({
+  //     next(v) {
+  //       if (v === 0) {
+  //         setStatus(undefined)
+  //         setMachineConnect(false)
+  //       } else {
+  //         setMachineConnect(true)
+  //       }
+  //     },
+  //   })
+  //   return () => {
+  //     c.unsubscribe()
+  //     s.unsubscribe()
+  //   }
+  // }, [status$])
+
+  // const isArmFault = match(status?.Arm?.State)
+  //   .with("disconnected", "fault", () => true)
+  //   .otherwise(() => false)
+
+  // const isMovement = pipe(
+  //   O.fromNullable(status),
+  //   O.flatMap((s) => O.fromNullable(s.Table?.TableSpeed)),
+  //   O.map((s) => (Math.abs(s) > 0.5 ? true : false)),
+  //   O.getWithDefault(false),
+  // )
   const backDisable = match([location, QaStatus])
     .with(
       [P.string.includes("/login"), P._],

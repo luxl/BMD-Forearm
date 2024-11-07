@@ -60,8 +60,10 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
           if (
             doc &&
             doc.getElementById("print-parent") &&
+            // @ts-ignore
             doc.getElementById("print-parent")?.style.zoom
           ) {
+            // @ts-ignore
             doc.getElementById("print-parent")!.style.zoom = "1"
           }
         },
