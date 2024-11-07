@@ -1,4 +1,3 @@
-import { PoweroffOutlined } from "@ant-design/icons"
 import { maintenanceApiClient } from "@api/maintenance-api"
 import { operatorApiClient } from "@api/operator-api"
 import { userApiClient } from "@api/user-api"
@@ -19,7 +18,6 @@ import { HelpInstructions } from "@features/system/help-instructions"
 import { A, F, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/global/header.module.scss"
 import {
-  Button,
   Dropdown,
   MenuProps,
   Modal,
@@ -158,31 +156,31 @@ export const Header: FC<{}> = () => {
       <div className={csn(style.home, "flex a-center j-center")}>
         <div
           className={style.logo}
-          // onClick={(e) => {
-          //   match([location, QaStatus])
-          //     .with(
-          //       [P.string.includes("/inspect/patient/"), P._],
-          //       [
-          //         P.string.includes("/control"),
-          //         P.union("gather", "stopping", "finished"),
-          //       ],
-          //       () => {
-          //         match(location)
-          //           .with(P.string.includes("/inspect/patient/"), () => {
-          //             message.error("禁止跳转，请按照扫描步骤结束检查")
-          //           })
-          //           .with(P.string.includes("/control"), () => {
-          //             message.error("禁止跳转，请按照校准流程结束校准")
-          //           })
-          //           .otherwise(() => "")
-          //       },
-          //     )
-          //     .otherwise(() => {
-          //       setLocation("/home")
-          //     })
-          // }}
+          onClick={(e) => {
+            match([location, QaStatus])
+              .with(
+                [P.string.includes("/inspect/patient/"), P._],
+                [
+                  P.string.includes("/control"),
+                  P.union("gather", "stopping", "finished"),
+                ],
+                () => {
+                  match(location)
+                    .with(P.string.includes("/inspect/patient/"), () => {
+                      message.error("禁止跳转，请按照扫描步骤结束检查")
+                    })
+                    .with(P.string.includes("/control"), () => {
+                      message.error("禁止跳转，请按照校准流程结束校准")
+                    })
+                    .otherwise(() => "")
+                },
+              )
+              .otherwise(() => {
+                setLocation("/home")
+              })
+          }}
         >
-          {/* <Tooltip
+          <Tooltip
             title="返回首页"
             color={"white"}
             overlayInnerStyle={{
@@ -190,9 +188,9 @@ export const Header: FC<{}> = () => {
               fontSize: "1.6rem",
               padding: "0.8rem 2.4rem",
             }}
-          > */}
-          <img src={LogoImg} />
-          {/* </Tooltip> */}
+          >
+            <img src={LogoImg} />
+          </Tooltip>
         </div>
       </div>
       <div className={csn(style.right, "flex a-center")}>
