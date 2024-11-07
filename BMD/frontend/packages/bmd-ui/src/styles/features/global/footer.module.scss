@@ -86,6 +86,11 @@
           fill: $error;
         }
       }
+      &.bulb {
+        svg {
+          fill: $main;
+        }
+      }
       &:hover:not(.error):not(.breathe):not(.breatheSickbed) {
         svg {
           fill: $main;

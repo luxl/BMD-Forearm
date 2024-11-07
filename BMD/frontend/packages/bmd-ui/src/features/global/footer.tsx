@@ -286,7 +286,13 @@ export const StatusWatcher: FC = () => {
             </div>
           }
         >
-          <div className={csn(style.item, isExposure ? style.breathe : "")}>
+          <div
+            className={csn(
+              style.item,
+              style.bulb,
+              isExposure ? style.breathe : "",
+            )}
+          >
             <BulbIcon />
           </div>
         </Popover>
