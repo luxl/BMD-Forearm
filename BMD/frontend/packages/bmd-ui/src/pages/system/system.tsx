@@ -6,6 +6,7 @@ import { HelpInstructions } from "@features/system/help-instructions"
 import { OperatorList } from "@features/system/operator-list"
 import { SettingsFunction } from "@features/system/settings-function"
 import { SettingsOther } from "@features/system/settings-other"
+import { SettingsResetPwd } from "@features/system/settings-reset-pwd"
 import style from "@styles/pages/system/system.module.scss"
 import { Menu, MenuProps, message } from "antd"
 import csn from "classnames"
@@ -26,6 +27,10 @@ export const System: FC<{}> = () => {
       .with(
         P.when((s) => s.match("function")),
         () => setSelectedKeys("function"),
+      )
+      .with(
+        P.when((s) => s.match("reset-pwd")),
+        () => setSelectedKeys("reset-pwd"),
       )
       .with(
         P.when((s) => s.match("other")),
@@ -71,6 +76,9 @@ export const System: FC<{}> = () => {
           <Route path="/function">
             <SettingsFunction />
           </Route>
+          <Route path="/reset-pwd">
+            <SettingsResetPwd />
+          </Route>
           <Route path="/other">
             <SettingsOther />
           </Route>
@@ -109,6 +117,7 @@ const items: MenuProps["items"] = [
   ]),
   getItem("设置", "settings", <SettingOutlined />, [
     getItem("功能设置", "function"),
+    getItem("更改密码", "reset-pwd"),
     getItem("其他", "other"),
   ]),
   getItem("帮助", "help", <BulbOutlined />, [

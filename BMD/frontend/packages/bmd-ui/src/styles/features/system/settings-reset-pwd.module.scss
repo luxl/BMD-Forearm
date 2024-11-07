@@ -1,0 +1,26 @@
+@import "../../global/colors.scss";
+.main {
+  position: relative;
+  font-size: 1.6rem;
+  color: rgba(0, 0, 0, 0.9);
+  .group {
+    background: white;
+    padding: 3.2rem;
+    background: white;
+    margin-bottom: 1.6rem;
+    .title {
+      font-size: 2rem;
+      line-height: 2.8rem;
+      margin-bottom: 3.2rem;
+      flex: 1;
+    }
+  }
+  .form {
+    width: 500px;
+  }
+  :global {
+    .ant-form-item .ant-form-item-label > label {
+      font-size: 1.6rem;
+    }
+  }
+}
