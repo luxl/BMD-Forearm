@@ -7,11 +7,23 @@ import SystemIcon from "@assets/icons/home/system.svg"
 import { OperatorAtom } from "@atoms/user-atom"
 import { D, pipe } from "@mobily/ts-belt"
 import style from "@styles/pages/home.module.scss"
-import { Popover, message } from "antd"
+import { Form, Input, Modal, Popover, message } from "antd"
 import csn from "classnames"
 import { useAtomValue } from "jotai"
+import { DateTime } from "luxon"
 import { FC, ReactNode, useEffect, useState } from "react"
+import { set } from "ts-pattern/dist/patterns"
+import { useDebounceCallback } from "usehooks-ts"
 import { useLocation } from "wouter"
+
+const formItemLayout = {
+  labelCol: {
+    span: 6,
+  },
+  wrapperCol: {
+    span: 18,
+  },
+}
 
 interface Item {
   key: string
@@ -22,6 +34,7 @@ interface Item {
   hasFault: boolean //发生故障
   url: string
 }
+
 const initList: Item[] = [
   {
     key: "device",
@@ -60,10 +73,13 @@ const initList: Item[] = [
     url: "/system/operate-list",
   },
 ]
+
 export const Home: FC<{}> = () => {
   const [list, setList] = useState(initList)
   const [_, setLocation] = useLocation()
   const operator = useAtomValue(OperatorAtom)
+  const [form] = Form.useForm()
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     // 判断是否为管理员，设置权限
@@ -84,6 +100,27 @@ export const Home: FC<{}> = () => {
       message.destroy()
     }
   }, [])
+
+  useEffect(() => {
+    const dateToCheck = DateTime.fromISO("2024-07-08")
+    const currentDate = DateTime.now()
+
+    const sixMonthsAgo = currentDate.minus({ months: 6 })
+    if (dateToCheck < sixMonthsAgo) {
+      console.log("该密码修改日期超过半年了。")
+      setOpen(true)
+    } else {
+      console.log("该日期该密码修改日期未超过半年。")
+    }
+  }, [])
+
+  const handleCancel = () => {
+    setOpen(false)
+  }
+
+  const handleOk = () => {}
+
+  const handleOkDebounced = useDebounceCallback(handleOk, 300)
 
   return (
     <div className={style.main}>
@@ -135,6 +172,94 @@ export const Home: FC<{}> = () => {
           )
         })}
       </div>
+      <Modal
+        className={style.resetPwd}
+        width={"500px"}
+        title={"修改密码"}
+        open={open}
+        centered={true}
+        onOk={handleOkDebounced}
+        onCancel={handleCancel}
+        maskClosable={false}
+      >
+        <div className={style.tips}>由于您半年未修改密码，请及时修改！</div>
+        <Form
+          className={style.form}
+          {...formItemLayout}
+          form={form}
+          name="reset-pwd"
+          size="large"
+        >
+          <Form.Item
+            name="initPassword"
+            label="旧密码"
+            help=""
+            rules={[
+              {
+                required: true,
+                whitespace: true,
+                message: "请输入旧密码！",
+              },
+            ]}
+          >
+            <Input.Password placeholder="请输入旧密码" />
+          </Form.Item>
+          <Form.Item
+            name="newPassword"
+            label="新密码"
+            dependencies={["initPassword"]}
+            rules={[
+              {
+                required: true,
+                whitespace: true,
+                message: "由8~20位大小写字母+数字组成",
+              },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (value && getFieldValue("initPassword") === value) {
+                    return Promise.reject(
+                      new Error("设置的新密码与旧密码一致，请重新设置新密码"),
+                    )
+                  }
+                  if (
+                    value &&
+                    value.match(
+                      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,20}$/,
+                    ) === null
+                  ) {
+                    return Promise.reject(new Error("输入密码格式不正确"))
+                  }
+                  return Promise.resolve()
+                },
+              }),
+            ]}
+          >
+            <Input.Password placeholder="由8~20位大小写字母+数字组成" />
+          </Form.Item>
+          <Form.Item
+            name="confirmPassword"
+            label="确认密码"
+            dependencies={["newPassword"]}
+            rules={[
+              {
+                required: true,
+                whitespace: true,
+                message: "请输入确认密码",
+              },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value || getFieldValue("newPassword") === value) {
+                    return Promise.resolve()
+                  }
+                  return Promise.reject(new Error("两次密码不一致！"))
+                },
+              }),
+            ]}
+          >
+            <Input.Password placeholder="请输入确认密码" />
+          </Form.Item>
+        </Form>
+      </Modal>
     </div>
   )
 }
