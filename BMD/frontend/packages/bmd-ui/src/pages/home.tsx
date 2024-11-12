@@ -79,7 +79,7 @@ export const Home: FC<{}> = () => {
   const [_, setLocation] = useLocation()
   const operator = useAtomValue(OperatorAtom)
   const [form] = Form.useForm()
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     // 判断是否为管理员，设置权限
@@ -118,7 +118,9 @@ export const Home: FC<{}> = () => {
     setOpen(false)
   }
 
-  const handleOk = () => {}
+  const handleOk = () => {
+    console.log(form.getFieldsValue())
+  }
 
   const handleOkDebounced = useDebounceCallback(handleOk, 300)
 
@@ -179,8 +181,12 @@ export const Home: FC<{}> = () => {
         open={open}
         centered={true}
         onOk={handleOkDebounced}
-        onCancel={handleCancel}
+        cancelText={"重置"}
+        onCancel={() => {
+          form.resetFields()
+        }}
         maskClosable={false}
+        closeIcon={null}
       >
         <div className={style.tips}>由于您半年未修改密码，请及时修改！</div>
         <Form

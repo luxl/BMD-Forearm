@@ -3,10 +3,10 @@ import LogoffIcon from "@assets/icons/global/logoff.svg"
 import LogoutIcon from "@assets/icons/global/logout.svg"
 import NetworkIcon from "@assets/icons/global/network.svg"
 import SickbedIcon from "@assets/icons/global/sickbed.svg"
-import { IsMachineConnectAtom } from "@atoms/user-atom.ts"
+import { IsLoginAtom, IsMachineConnectAtom } from "@atoms/user-atom.ts"
 import { O, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/global/footer.module.scss"
-import { Button, Modal, Popover } from "antd"
+import { Button, message, Modal, Popover } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
@@ -33,12 +33,14 @@ import {
   CurrentMaskAtom,
   CurrentRoiAtom,
 } from "@atoms/analysis/analysis-atom.ts"
+import { userApiClient } from "@api/user-api.ts"
 
 export const Footer: FC<{}> = () => {
   const [dateTime, setDateTime] = useState(DateTime.now())
   const [logoutState, setLogoutState] = useState(false)
   const [isClickLogout, setClickLogoutState] = useState(true)
-  const [location] = useLocation()
+  const [location, setLocation] = useLocation()
+  const [, setIsLogin] = useAtom(IsLoginAtom)
   const ref = useRef(null)
 
   useEffect(() => {
@@ -63,7 +65,7 @@ export const Footer: FC<{}> = () => {
   const items = [
     {
       key: "1",
-      label: "系统注销",
+      label: "退出登录",
       icon: <LogoffIcon />,
       onClick: () => logout(),
     },
@@ -78,7 +80,7 @@ export const Footer: FC<{}> = () => {
       className: "logoutModalBox",
       content: (
         <div className={"logoutModal"}>
-          <div className={"logoutTitle"}>是否退出系统？</div>
+          <div className={"logoutTitle"}>是否退出登录？</div>
           <div className={csn(style.btns, "flex a-center j-center logoutBtns")}>
             <Button
               className={"btn"}
@@ -93,9 +95,20 @@ export const Footer: FC<{}> = () => {
               className={"btn primary"}
               type="primary"
               onClick={() => {
-                modal.destroy()
+                // modal.destroy()
                 // @ts-ignore
-                window.chrome.webview.postMessage("shutdown")
+                // window.chrome.webview.postMessage("shutdown")
+                userApiClient
+                  .logout(undefined)
+                  .then(() => {
+                    setLocation("/login", { replace: true })
+                    setIsLogin(false)
+                    modal.destroy()
+                    message.success("退出登录失败 ")
+                  })
+                  .catch(() => {
+                    message.error("退出登录失败 ")
+                  })
               }}
             >
               确认

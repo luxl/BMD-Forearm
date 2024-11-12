@@ -322,13 +322,15 @@ const columns: ColumnsType<DataType> = [
     dataIndex: "relative",
     key: "relative",
     align: "left",
-    render: (text) => text || "-",
+    render: (text) =>
+      (text && (Math.floor(text * 1000) / 1000).toFixed(3)) || "-",
   },
   {
     title: "相对变化（%）",
     dataIndex: "relativePercentage",
     key: "relativePercentage",
     align: "left",
-    render: (text) => text || "-",
+    render: (text) =>
+      (text && (Math.floor(text * 1000) / 1000).toFixed(3)) || "-",
   },
 ]

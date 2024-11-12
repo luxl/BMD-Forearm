@@ -8,7 +8,7 @@ export const MoveInfo: FC<{}> = () => {
   const [qaCurrentPotion, setQaCurrentPoint] = useAtom(QaCurrentPointAtom)
   return (
     <>
-      <div
+      {/* <div
         onClick={(e) => {
           setQaCurrentPoint((s) => s)
         }}
@@ -22,8 +22,7 @@ export const MoveInfo: FC<{}> = () => {
         {!qaCurrentPotion.value || Number.isNaN(qaCurrentPotion.value)
           ? ""
           : qaCurrentPotion.value.toFixed(2)}
-        {/* {(Math.random() * 3).toFixed(2)} */}
-      </div>
+      </div> */}
     </>
   )
 }
