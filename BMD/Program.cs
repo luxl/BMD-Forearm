@@ -367,7 +367,7 @@ app.MapHub<ServerEventsHub>("/events").AllowAnonymous();
 app.MapHub<ForeDeviceStatusStreamHub>("/forearm/device-status").AllowAnonymous();
 
 app.MapHub<BmdImageHub>("/bmd-image").AllowAnonymous();
-app.MapHub<BmdVideoHub>("/camera").AllowAnonymous();
+app.MapHub<CameraHub>("/camera").AllowAnonymous();
 
 // 'UseEndpoints' should be put before 'UseSpa'
 app.UseEndpoints(e =>
