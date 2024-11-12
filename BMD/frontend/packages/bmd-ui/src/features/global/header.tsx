@@ -122,7 +122,7 @@ export const Header: FC<{}> = () => {
               logout()
             }}
           >
-            退出登录
+            退出医生登录
           </div>
         ),
       },
@@ -136,7 +136,7 @@ export const Header: FC<{}> = () => {
         message.error("禁止跳转，请按照扫描步骤结束检查", 2000)
       })
       .otherwise(() => {
-        message.success("退出登录成功")
+        message.success("退出医生登录成功")
         setOperator(null)
       })
   }

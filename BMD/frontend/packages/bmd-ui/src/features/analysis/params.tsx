@@ -110,11 +110,15 @@ export const Params: FC<{
       },
       {
         label: "宽度",
-        value: Math.floor((scan?.scanWidthMm / 10) * 1000) / 1000 + "（cm）",
+        value: !isNaN(scan.scanWidthMm)
+          ? (scan?.scanWidthMm / 10).toFixed(3) + "（cm）"
+          : "-",
       },
       {
         label: "长度",
-        value: Math.floor((scan?.scanLengthMm / 10) * 1000) / 1000 + "（cm）",
+        value: !isNaN(scan.scanLengthMm)
+          ? (scan?.scanLengthMm / 10).toFixed(3) + "（cm）"
+          : "-",
       },
     ]
   }, [scan])

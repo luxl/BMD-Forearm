@@ -208,24 +208,28 @@ export const PrintHasTZ: FC<{
                             >
                               <div className={style.td}>{s?.name || "-"}</div>
                               <div className={style.td}>
-                                {s?.BMD ? Math.floor(s.BMD * 1000) / 1000 : "-"}
-                              </div>
-                              <div className={notTz ? style.td : "hidden"}>
-                                {s.Tvalue && !isNaN(s.Tvalue)
-                                  ? Math.floor(s.Tvalue * 1000) / 1000
+                                {s?.BMD && !isNaN(s?.BMD)
+                                  ? s?.BMD.toFixed(3)
                                   : "-"}
                               </div>
                               <div className={notTz ? style.td : "hidden"}>
-                                {s.Zvalue && !isNaN(s.Zvalue)
-                                  ? Math.floor(s.Zvalue * 1000) / 1000
+                                {s?.Tvalue && !isNaN(s.Tvalue)
+                                  ? s.Tvalue.toFixed(2)
+                                  : "-"}
+                              </div>
+                              <div className={notTz ? style.td : "hidden"}>
+                                {s?.Zvalue && !isNaN(s.Zvalue)
+                                  ? s.Zvalue.toFixed(2)
                                   : "-"}
                               </div>
                               <div className={!notTz ? style.td : "hidden"}>
-                                {s.BMC ? Math.floor(s.BMC * 1000) / 1000 : "-"}
+                                {s?.BMC && !isNaN(s.BMC)
+                                  ? s.BMC.toFixed(3)
+                                  : "-"}
                               </div>
                               <div className={!notTz ? style.td : "hidden"}>
-                                {s.Area
-                                  ? Math.floor(s.Area * 1000) / 1000
+                                {s?.Area && !isNaN(s.Area)
+                                  ? s.Area.toFixed(3)
                                   : "-"}
                               </div>
                             </div>

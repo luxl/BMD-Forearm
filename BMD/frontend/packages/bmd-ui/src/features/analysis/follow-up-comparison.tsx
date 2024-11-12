@@ -314,7 +314,7 @@ const columns: ColumnsType<DataType> = [
     key: "bmd",
     align: "left",
     render: (bmd) => {
-      return <div>{Math.floor(bmd * 1000) / 1000 || "-"}</div>
+      return <div>{bmd && !isNaN(bmd) ? bmd.toFixed(3) : "-"}</div>
     },
   },
   {
@@ -322,13 +322,15 @@ const columns: ColumnsType<DataType> = [
     dataIndex: "relative",
     key: "relative",
     align: "left",
-    render: (text) => text || "-",
+    render: (text) =>
+      !isNaN(parseFloat(text)) ? parseFloat(text).toFixed(3) : "-",
   },
   {
     title: "相对变化（%）",
     dataIndex: "relativePercentage",
     key: "relativePercentage",
     align: "left",
-    render: (text) => text || "-",
+    render: (text) =>
+      !isNaN(parseFloat(text)) ? parseFloat(text).toFixed(3) : "-",
   },
 ]

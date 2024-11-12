@@ -398,7 +398,9 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
       width: "19%",
       ellipsis: true,
       render: (patientHeight) => {
-        return <div>{Math.floor(patientHeight * 10) / 10 || "-"}</div>
+        return (
+          <div>{!isNaN(patientHeight) ? patientHeight.toFixed(1) : "-"}</div>
+        )
       },
     },
     {
@@ -408,7 +410,9 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
       width: "19%",
       ellipsis: true,
       render: (patientWeight) => {
-        return <div>{Math.floor(patientWeight * 10) / 10 || "-"}</div>
+        return (
+          <div>{!isNaN(patientWeight) ? patientWeight.toFixed(1) : "-"}</div>
+        )
       },
     },
   ]

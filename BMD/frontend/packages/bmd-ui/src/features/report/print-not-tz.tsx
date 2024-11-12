@@ -176,14 +176,18 @@ export const PrintNotTZ: FC<{
                             >
                               <div className={style.td}>{v.name || "-"}</div>
                               <div className={style.td}>
-                                {v.BMD ? Math.floor(v.BMD * 1000) / 1000 : "-"}
+                                {v?.BMD && !isNaN(v?.BMD)
+                                  ? v?.BMD.toFixed(3)
+                                  : "-"}
                               </div>
                               <div className={style.td}>
-                                {v.BMC ? Math.floor(v.BMC * 1000) / 1000 : "-"}
+                                {v?.BMC && !isNaN(v?.BMC)
+                                  ? v?.BMC.toFixed(3)
+                                  : "-"}
                               </div>
                               <div className={style.td}>
-                                {v.Area
-                                  ? Math.floor(v.Area * 1000) / 1000
+                                {v?.Area && !isNaN(v?.Area)
+                                  ? v?.Area.toFixed(3)
                                   : "-"}
                               </div>
                             </div>

@@ -41,19 +41,25 @@ export const EnhancedAnalysis: FC<{}> = () => {
           <div className={style.item}>
             <div className={style.label}>躯干脂肪重量/全身脂肪重量</div>
             <div className={style.desc}>
-              {Math.floor(infor?.TrunkPerFat! * 100 * 1000) / 1000 || " - "}%
+              {infor?.TrunkPerFat && !isNaN(infor?.TrunkPerFat)
+                ? (infor?.TrunkPerFat! * 100).toFixed(3) + "%"
+                : "-"}
             </div>
           </div>
           <div className={style.item}>
             <div className={style.label}>腿部脂肪重量/全身脂肪重量</div>
             <div className={style.desc}>
-              {Math.floor(infor?.LegPerFat! * 100 * 1000) / 1000 || " - "}%
+              {infor?.LegPerFat && !isNaN(infor?.LegPerFat)
+                ? (infor?.LegPerFat! * 100).toFixed(3) + "%"
+                : "-"}
             </div>
           </div>
           <div className={style.item}>
             <div className={style.label}>四肢脂肪重量/躯干脂肪重量</div>
             <div className={style.desc}>
-              {Math.floor(infor?.LimbsPerFat! * 100 * 1000) / 1000 || " - "}%
+              {infor?.LimbsPerFat && !isNaN(infor?.LimbsPerFat)
+                ? (infor?.LimbsPerFat! * 100).toFixed(3) + "%"
+                : "-"}
             </div>
           </div>
         </div>
@@ -64,19 +70,17 @@ export const EnhancedAnalysis: FC<{}> = () => {
           <div className={style.item}>
             <div className={style.label}>体积</div>
             <div className={style.desc}>
-              {infor?.VisceraFatVolume
-                ? Math.floor(infor.VisceraFatVolume * 1000) / 1000
-                : " - "}
-              cm^3
+              {infor?.VisceraFatVolume && !isNaN(infor?.VisceraFatVolume)
+                ? (infor?.VisceraFatVolume).toFixed(3) + "g"
+                : "-"}
             </div>
           </div>
           <div className={style.item}>
             <div className={style.label}>质量</div>
             <div className={style.desc}>
-              {infor?.VisceraFatMass
-                ? Math.floor(infor.VisceraFatMass * 1000) / 1000
-                : " - "}
-              g
+              {infor?.VisceraFatMass && !isNaN(infor?.VisceraFatMass)
+                ? (infor?.VisceraFatMass).toFixed(3) + "g"
+                : "-"}
             </div>
           </div>
         </div>
@@ -85,10 +89,9 @@ export const EnhancedAnalysis: FC<{}> = () => {
         <div className={style.title}>静息代谢率（RMR）：</div>
         <div className={csn(style.trim, "flex a-center")}>
           <div className={style.label}>
-            {infor?.RestMetabolicRate
-              ? Math.floor(infor.RestMetabolicRate * 1000) / 1000
-              : " - "}
-            卡/日
+            {infor?.RestMetabolicRate && !isNaN(infor?.RestMetabolicRate)
+              ? (infor?.RestMetabolicRate).toFixed(3) + "卡/日"
+              : "-"}
           </div>
           {/*<div className={style.desc}>Mifflin-St Jeor</div>*/}
         </div>
@@ -97,10 +100,10 @@ export const EnhancedAnalysis: FC<{}> = () => {
         <div className={style.title}>相对骨骼肌肉指数（RSMI）</div>
         <div className={csn(style.trim, "flex a-center")}>
           <div className={style.label}>
-            {infor?.RelativeSkeletalMuscleIndex
-              ? Math.floor(infor.RelativeSkeletalMuscleIndex * 1000) / 1000
-              : " - "}
-            kg/m^2
+            {infor?.RelativeSkeletalMuscleIndex &&
+            !isNaN(infor?.RelativeSkeletalMuscleIndex)
+              ? (infor?.RelativeSkeletalMuscleIndex).toFixed(3) + " kg/m^2"
+              : "-"}
           </div>
           {/*<div className={style.desc}>Baumgartner</div>*/}
         </div>
@@ -111,28 +114,25 @@ export const EnhancedAnalysis: FC<{}> = () => {
           <div className={style.item}>
             <div className={style.label}>全身含水量（TBW）</div>
             <div className={style.desc}>
-              {infor?.TotalBodyWater
-                ? Math.floor(infor.TotalBodyWater * 1000) / 1000
-                : " - "}
-              kg
+              {infor?.TotalBodyWater && !isNaN(infor?.TotalBodyWater)
+                ? (infor?.TotalBodyWater).toFixed(3) + " kg"
+                : "-"}
             </div>
           </div>
           <div className={style.item}>
             <div className={style.label}>细胞内液</div>
             <div className={style.desc}>
-              {infor?.IntracellularWater
-                ? Math.floor(infor.IntracellularWater * 1000) / 1000
-                : " - "}
-              kg
+              {infor?.IntracellularWater && !isNaN(infor?.IntracellularWater)
+                ? (infor?.IntracellularWater).toFixed(3) + " kg"
+                : "-"}
             </div>
           </div>
           <div className={style.item}>
             <div className={style.label}>细胞外液</div>
             <div className={style.desc}>
-              {infor?.ExtracellularWater
-                ? Math.floor(infor.ExtracellularWater * 1000) / 1000
-                : " - "}
-              kg
+              {infor?.ExtracellularWater && !isNaN(infor?.ExtracellularWater)
+                ? (infor?.ExtracellularWater).toFixed(3) + " kg"
+                : "-"}
             </div>
           </div>
         </div>
