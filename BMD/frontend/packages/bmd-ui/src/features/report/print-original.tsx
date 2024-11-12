@@ -393,18 +393,12 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
             return (
               <div className={csn(style.list, "flex a-end j-between")} key={i}>
                 <div className={style.td}>{v.name}</div>
+                <div className={style.td}>{v.BMD ? v.BMD.toFixed(3) : "-"}</div>
                 <div className={style.td}>
-                  {v.BMD ? Math.floor(v.BMD * 1000) / 1000 : "-"}
+                  {v.Tvalue ? v.Tvalue.toFixed(3) : "-"}
                 </div>
                 <div className={style.td}>
-                  {v.Tvalue && !isNaN(v.Tvalue)
-                    ? Math.floor(v.Tvalue * 1000) / 1000
-                    : "-"}
-                </div>
-                <div className={style.td}>
-                  {v.Zvalue && !isNaN(v.Zvalue)
-                    ? Math.floor(v.Zvalue * 1000) / 1000
-                    : "-"}
+                  {v.Zvalue && !isNaN(v.Zvalue) ? v.Zvalue.toFixed(3) : "-"}
                 </div>
                 {/* {v.ISCD !== 0 ? (
                   <div className={style.td}>

@@ -80,7 +80,9 @@ export const Footer: FC<{}> = () => {
       className: "logoutModalBox",
       content: (
         <div className={"logoutModal"}>
-          <div className={"logoutTitle"}>是否退出登录？</div>
+          <div className={"logoutTitle"} style={{ marginBottom: "32px" }}>
+            是否退出登录？
+          </div>
           <div className={csn(style.btns, "flex a-center j-center logoutBtns")}>
             <Button
               className={"btn"}

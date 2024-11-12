@@ -323,7 +323,7 @@ const columns: ColumnsType<DataType> = [
     key: "relative",
     align: "left",
     render: (text) =>
-      (text && (Math.floor(text * 1000) / 1000).toFixed(3)) || "-",
+      !isNaN(parseFloat(text)) ? parseFloat(text).toFixed(3) : "-",
   },
   {
     title: "相对变化（%）",
@@ -331,6 +331,6 @@ const columns: ColumnsType<DataType> = [
     key: "relativePercentage",
     align: "left",
     render: (text) =>
-      (text && (Math.floor(text * 1000) / 1000).toFixed(3)) || "-",
+      !isNaN(parseFloat(text)) ? parseFloat(text).toFixed(3) : "-",
   },
 ]

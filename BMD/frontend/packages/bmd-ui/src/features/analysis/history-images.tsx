@@ -450,7 +450,9 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
       width: "19%",
       ellipsis: true,
       render: (patientHeight) => {
-        return <div>{Math.floor(patientHeight * 10) / 10 || "-"}cm</div>
+        return (
+          <div>{!isNaN(patientHeight) ? patientHeight.toFixed(1) : "-"}cm</div>
+        )
       },
     },
     {
@@ -460,7 +462,9 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
       width: "19%",
       ellipsis: true,
       render: (patientWeight) => {
-        return <div>{Math.floor(patientWeight * 10) / 10 || "-"}kg</div>
+        return (
+          <div>{!isNaN(patientWeight) ? patientWeight.toFixed(1) : "-"}kg</div>
+        )
       },
     },
   ]
