@@ -314,7 +314,7 @@ const columns: ColumnsType<DataType> = [
     key: "bmd",
     align: "left",
     render: (bmd) => {
-      return <div>{Math.floor(bmd * 1000) / 1000 || "-"}</div>
+      return <div>{bmd && !isNaN(bmd) ? bmd.toFixed(3) : "-"}</div>
     },
   },
   {

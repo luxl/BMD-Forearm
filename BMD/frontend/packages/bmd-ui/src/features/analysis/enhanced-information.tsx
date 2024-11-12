@@ -95,7 +95,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     render: (BMD) => {
       return (
         <div style={{ textAlign: "right" }}>
-          {Math.floor(BMD * 1000) / 1000 || "-"}
+          {BMD && !isNaN(BMD) ? BMD.toFixed(3) : "-"}
         </div>
       )
     },
@@ -105,7 +105,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMC",
     key: "BMC",
     render: (BMC) => {
-      return <div>{Math.floor(BMC * 1000) / 1000 || "-"}</div>
+      return <div>{BMC && !isNaN(BMC) ? BMC.toFixed(3) : "-"}</div>
     },
   },
   {
@@ -113,7 +113,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{Math.floor(area * 1000) / 1000 || "-"}</div>
+      return <div>{area && !isNaN(area) ? area.toFixed(3) : "-"}</div>
     },
   },
 ]

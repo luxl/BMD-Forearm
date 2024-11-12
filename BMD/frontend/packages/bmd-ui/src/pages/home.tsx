@@ -79,7 +79,7 @@ export const Home: FC<{}> = () => {
   const [_, setLocation] = useLocation()
   const operator = useAtomValue(OperatorAtom)
   const [form] = Form.useForm()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(true)
 
   useEffect(() => {
     // 判断是否为管理员，设置权限

@@ -258,7 +258,7 @@ export const StatusWatcher: FC = () => {
   return (
     <>
       <div className={csn(style.list, "flex a-center j-center")}>
-        <Popover
+        {/* <Popover
           content={
             <div style={{ minWidth: 80 }}>
               <div className={"footer-popover"}>
@@ -285,17 +285,17 @@ export const StatusWatcher: FC = () => {
               </div>
             </div>
           }
+        > */}
+        <div
+          className={csn(
+            style.item,
+            style.bulb,
+            isExposure ? style.breathe : "",
+          )}
         >
-          <div
-            className={csn(
-              style.item,
-              style.bulb,
-              isExposure ? style.breathe : "",
-            )}
-          >
-            <BulbIcon />
-          </div>
-        </Popover>
+          <BulbIcon />
+        </div>
+        {/* </Popover> */}
         {/* <Popover
           content={
             <div

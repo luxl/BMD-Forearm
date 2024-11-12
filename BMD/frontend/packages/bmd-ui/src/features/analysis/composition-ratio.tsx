@@ -173,7 +173,7 @@ const columns: ColumnsType<DataType> = [
     dataIndex: "Limb",
     key: "Limb",
     render: (data) => {
-      return <div>{Math.floor(data * 1000) / 1000 || "-"}</div>
+      return <div>{data && !isNaN(data) ? data.toFixed(3) : "-"}</div>
     },
   },
   {
@@ -181,7 +181,7 @@ const columns: ColumnsType<DataType> = [
     dataIndex: "Leg",
     key: "Leg",
     render: (data) => {
-      return <div>{Math.floor(data * 1000) / 1000 || "-"}</div>
+      return <div>{data && !isNaN(data) ? data.toFixed(3) : "-"}</div>
     },
   },
   {
@@ -189,7 +189,7 @@ const columns: ColumnsType<DataType> = [
     dataIndex: "Trunk",
     key: "Trunk",
     render: (data) => {
-      return <div>{Math.floor(data * 1000) / 1000 || "-"}</div>
+      return <div>{data && !isNaN(data) ? data.toFixed(3) : "-"}</div>
     },
   },
   {
@@ -197,7 +197,7 @@ const columns: ColumnsType<DataType> = [
     dataIndex: "Android",
     key: "Android",
     render: (data) => {
-      return <div>{Math.floor(data * 1000) / 1000 || "-"}</div>
+      return <div>{data && !isNaN(data) ? data.toFixed(3) : "-"}</div>
     },
   },
   {
@@ -205,7 +205,7 @@ const columns: ColumnsType<DataType> = [
     dataIndex: "Gynoid",
     key: "Gynoid",
     render: (data) => {
-      return <div>{Math.floor(data * 1000) / 1000 || "-"}</div>
+      return <div>{data && !isNaN(data) ? data.toFixed(3) : "-"}</div>
     },
   },
   {
@@ -213,7 +213,7 @@ const columns: ColumnsType<DataType> = [
     dataIndex: "WB",
     key: "WB",
     render: (data) => {
-      return <div>{Math.floor(data * 1000) / 1000 || "-"}</div>
+      return <div>{data && !isNaN(data) ? data.toFixed(3) : "-"}</div>
     },
   },
 ]
