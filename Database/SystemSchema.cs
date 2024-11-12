@@ -133,6 +133,13 @@ namespace DataModel
         {
             [Column("id", IsPrimaryKey = true)] public required Guid Id { get; set; } // uuid
         }
+        
+        [Table("led_light_level", Schema = "system")]
+        public class LedLightLevel
+        {
+            [Column("level", CanBeNull = false)]
+            public required int Level { get; set; }
+        }
 
         #region Table Extensions
         public static AnalyzeSetting? Find(this ITable<AnalyzeSetting> table, Guid id)
