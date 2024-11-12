@@ -395,10 +395,10 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
                 <div className={style.td}>{v.name}</div>
                 <div className={style.td}>{v.BMD ? v.BMD.toFixed(3) : "-"}</div>
                 <div className={style.td}>
-                  {v.Tvalue ? v.Tvalue.toFixed(3) : "-"}
+                  {v.Tvalue ? v.Tvalue.toFixed(2) : "-"}
                 </div>
                 <div className={style.td}>
-                  {v.Zvalue && !isNaN(v.Zvalue) ? v.Zvalue.toFixed(3) : "-"}
+                  {v.Zvalue ? v.Zvalue.toFixed(2) : "-"}
                 </div>
                 {/* {v.ISCD !== 0 ? (
                   <div className={style.td}>
