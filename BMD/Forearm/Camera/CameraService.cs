@@ -5,7 +5,7 @@ using AForge.Video.DirectShow;
 
 namespace BMD.Forearm.Camera;
 
-public class CameraService(ChannelWriter<byte[]> channelWriter) : ICamera
+public class CameraService(ChannelWriter<byte[]> channelWriter, ILogger<CameraService> logger) : ICamera
 {
     private VideoCaptureDevice? _videoCaptureDevice = null;
     private MemoryStream _rawImgStream = new();
@@ -45,10 +45,12 @@ public class CameraService(ChannelWriter<byte[]> channelWriter) : ICamera
     {
         try
         {
+            logger.LogInformation("open camera");
             _videoCaptureDevice?.Start();
         }
         catch (Exception e)
         {
+            logger.LogError(e, "open camera error: {EMessage}", e.Message);
             _videoCaptureDevice = null;
             throw;
         }
@@ -56,6 +58,7 @@ public class CameraService(ChannelWriter<byte[]> channelWriter) : ICamera
 
     public void CloseCamera()
     {
+        logger.LogInformation("close camera");
         _videoCaptureDevice?.SignalToStop();
         _videoCaptureDevice?.WaitForStop();
     }
