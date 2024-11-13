@@ -135,7 +135,7 @@ export type BmdImage = {
   ImageMeta: BmdImageMeta
   ImageMinMax: { Min: number; Max: number }
   ImageData: ArrayBuffer
-  Window: { WindowWidth: number; WindowLevel: number }
+  Window: { WindowWidth: number; WindowLevel: number } | undefined
 }
 
 export type DoubleEnergyImage = {
