@@ -50,11 +50,11 @@ public class LedService(ILogger<LedService> logger)
         }
     }
 
-    public void SetLightLevel(ushort level)
+    public async Task SetLightLevel(ushort level, CancellationToken token)
     {
         try
         {
-            _usart?.SetLightLevel(level);
+            await _usart?.SetLightLevel(level, token);
         }
         catch (Exception e)
         {
@@ -89,7 +89,6 @@ public class LedService(ILogger<LedService> logger)
                 {
                     _serialPort.Close();
                 }
-                _serialPort.Open();
                 _usart = new Usart(_serialPort);
                 var deviceInfo = await _usart.ReadDeviceInfo(token);
                 if (deviceInfo is not null)

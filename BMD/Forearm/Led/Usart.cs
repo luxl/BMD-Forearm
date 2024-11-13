@@ -11,6 +11,11 @@ public class Usart(SerialPort serialPort)
     
     public async Task<DeviceInfo?> ReadDeviceInfo(CancellationToken token)
     {
+        if (!serialPort.IsOpen)
+        {
+            serialPort.Open();
+            await Task.Delay(TimeSpan.FromMilliseconds(10), token);
+        }
         Array.Clear(_respBytes);
         Console.Write("Send: ");
         PrintBytesHex(_readInfoCmd);
@@ -18,14 +23,20 @@ public class Usart(SerialPort serialPort)
         serialPort.Write(_readInfoCmd, 0, _readInfoCmd.Length);
         await Task.Delay(TimeSpan.FromMilliseconds(50));
         serialPort.Read(_respBytes, 0, _respBytes.Length);
+        serialPort.Close();
         return ParseDeviceInfo();
     }
 
-    public void SetLightLevel(ushort level)
+    public async Task SetLightLevel(ushort level, CancellationToken token)
     {
         if (level > 100)
         {
             throw new Exception("LED light max value is 100");
+        }
+        if (!serialPort.IsOpen)
+        {
+            serialPort.Open();
+            await Task.Delay(TimeSpan.FromMilliseconds(10), token);
         }
 
         BinaryPrimitives.WriteUInt16BigEndian(_setLightLevelCmd.AsSpan(4, 2), level);
@@ -35,6 +46,7 @@ public class Usart(SerialPort serialPort)
         Console.Write("set light level send: ");
         PrintBytesHex(_setLightLevelCmd);
         serialPort.Write(_setLightLevelCmd, 0, _setLightLevelCmd.Length);
+        serialPort.Close();
     }
 
     private DeviceInfo? ParseDeviceInfo()

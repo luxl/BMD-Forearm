@@ -26,13 +26,13 @@ public class LedController(LedService ledService, BmdDb db): ControllerBase
     {
         var level = await db.GetTable<SystemSchema.LedLightLevel>().Select(s => s.Level).SingleAsync(token);
         
-        ledService.SetLightLevel((ushort)level);
+        await ledService.SetLightLevel((ushort)level, token);
     }
 
     [HttpPost("turn-off")]
-    public void TurnOffLed()
+    public async Task TurnOffLed(CancellationToken token)
     {
-        ledService.SetLightLevel(0);
+        await ledService.SetLightLevel(0, token);
     }
     
     [HttpPost("set-level")]
@@ -41,6 +41,6 @@ public class LedController(LedService ledService, BmdDb db): ControllerBase
         await db.GetTable<SystemSchema.LedLightLevel>().Set(s => s.Level, level)
             .UpdateAsync(token);
         
-        ledService.SetLightLevel(level);
+        await ledService.SetLightLevel(level, token);
     }
 }
