@@ -1,7 +1,9 @@
 ﻿using System.Drawing;
 using System.Drawing.Imaging;
+using System.Linq.Dynamic.Core;
 using System.Threading.Channels;
 using AForge.Video.DirectShow;
+using SharpCompress;
 
 namespace BMD.Forearm.Camera;
 
@@ -21,17 +23,31 @@ public class CameraService(ChannelWriter<byte[]> channelWriter, ILogger<CameraSe
         {
             if (_videoCaptureDevice is null)
             {
+                logger.LogInformation("camera is null, try to find one");
                 var devices = new FilterInfoCollection(FilterCategory.VideoInputDevice);
                 if (devices.Count == 0)
                 {
                     await Task.Delay(TimeSpan.FromSeconds(1), token);
                     continue;
                 }
-                var device = devices[0];
+
+                FilterInfo[] deviceArray = new FilterInfo[devices.Count];
+                for (int i = 0; i < devices.Count; i++)
+                {
+                    deviceArray[i] = devices[i];
+                }
+
+                var device = deviceArray.FirstOrDefault(d => d.MonikerString.Contains("usb"), null);
+                if (device is null)
+                {
+                    logger.LogInformation("no usb camera found");
+                    await Task.Delay(TimeSpan.FromSeconds(1), token);
+                    continue;
+                }
+                logger.LogInformation("use camera: {DeviceName}, moniker: {Moniker}", device.Name, device.MonikerString);
                 
                 _videoCaptureDevice = new AdvancedVideoCaptureDevice(device.MonikerString);
                 _videoCaptureDevice.NewFrame += CaptureDevice_NewFrame;
-                
             }
             else
             {
@@ -353,6 +369,18 @@ public class CameraService(ChannelWriter<byte[]> channelWriter, ILogger<CameraSe
         try
         {
             logger.LogInformation("open camera");
+            var devices = new FilterInfoCollection(FilterCategory.VideoInputDevice);
+            if (devices.Count == 0)
+            {
+                _videoCaptureDevice = null;
+                throw new Exception("No video device found");
+            }
+
+            if (devices[0].MonikerString != _videoCaptureDevice?.Source)
+            {
+                _videoCaptureDevice = null;
+                throw new Exception("Device changed");
+            }
             _videoCaptureDevice?.Start();
         }
         catch (Exception e)
