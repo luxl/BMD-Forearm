@@ -4,6 +4,7 @@ import { Page404 } from "@features/global/404"
 import { HelpContactUs } from "@features/system/help-contact-us"
 import { HelpInstructions } from "@features/system/help-instructions"
 import { OperatorList } from "@features/system/operator-list"
+import { SettingsCamera } from "@features/system/settings-camera"
 import { SettingsFunction } from "@features/system/settings-function"
 import { SettingsOther } from "@features/system/settings-other"
 import { SettingsResetPwd } from "@features/system/settings-reset-pwd"
@@ -27,6 +28,10 @@ export const System: FC<{}> = () => {
       .with(
         P.when((s) => s.match("function")),
         () => setSelectedKeys("function"),
+      )
+      .with(
+        P.when((s) => s.match("camera")),
+        () => setSelectedKeys("camera"),
       )
       .with(
         P.when((s) => s.match("reset-pwd")),
@@ -76,6 +81,9 @@ export const System: FC<{}> = () => {
           <Route path="/function">
             <SettingsFunction />
           </Route>
+          <Route path="/camera">
+            <SettingsCamera />
+          </Route>
           <Route path="/reset-pwd">
             <SettingsResetPwd />
           </Route>
@@ -117,6 +125,7 @@ const items: MenuProps["items"] = [
   ]),
   getItem("设置", "settings", <SettingOutlined />, [
     getItem("功能设置", "function"),
+    getItem("相机设置", "camera"),
     getItem("更改密码", "reset-pwd"),
     getItem("其他", "other"),
   ]),
