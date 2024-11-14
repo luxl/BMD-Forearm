@@ -375,8 +375,14 @@ public class CameraService(ChannelWriter<byte[]> channelWriter, ILogger<CameraSe
                 _videoCaptureDevice = null;
                 throw new Exception("No video device found");
             }
+            
+            FilterInfo[] deviceArray = new FilterInfo[devices.Count];
+            for (int i = 0; i < devices.Count; i++)
+            {
+                deviceArray[i] = devices[i];
+            }
 
-            if (devices[0].MonikerString != _videoCaptureDevice?.Source)
+            if (deviceArray.First(s => s.MonikerString.Contains("usb")).MonikerString != _videoCaptureDevice?.Source)
             {
                 _videoCaptureDevice = null;
                 throw new Exception("Device changed");
