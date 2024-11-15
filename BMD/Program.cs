@@ -403,7 +403,7 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSpa(spa =>
     {
-        spa.UseProxyToSpaDevelopmentServer("http://10.20.22.238:6600");
+        spa.UseProxyToSpaDevelopmentServer("http://localhost:6600");
     });
 }
 else

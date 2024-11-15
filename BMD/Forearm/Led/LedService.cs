@@ -2,7 +2,7 @@ using System.IO.Ports;
 
 namespace BMD.Forearm.Led;
 
-public class LedService(ILogger<LedService> logger)
+public class LedService(ILogger<LedService> logger, IConfiguration config)
 {
     private SerialPort? _serialPort;
     private Usart? _usart;
@@ -76,45 +76,42 @@ public class LedService(ILogger<LedService> logger)
 
     private async Task FindLedPort(CancellationToken token)
     {
-        var ports = SerialPort.GetPortNames();
-        foreach (var port in ports)
+        try
+        {
+            var port = config.GetSection("Camera").GetValue<string>("LedPort");
+            logger.LogInformation("try connect to port {Port}", port);
+            _serialPort = new SerialPort(port, 19200);
+            _serialPort.ReadTimeout = 1000;
+            _serialPort.WriteTimeout = 1000;
+            if (_serialPort.IsOpen)
+            {
+                _serialPort.Close();
+            }
+            _usart = new Usart(_serialPort);
+            var deviceInfo = await _usart.ReadDeviceInfo(token);
+            if (deviceInfo is not null)
+            {
+                logger.LogInformation("Find led device on port {Port}", port);
+                return;
+            }
+            _serialPort.Close();
+            _serialPort = null;
+            _usart = null;
+        }
+        catch (Exception e)
         {
             try
             {
-                logger.LogInformation("try connect to port {Port}", port);
-                _serialPort = new SerialPort(port, 19200);
-                _serialPort.ReadTimeout = 1000;
-                _serialPort.WriteTimeout = 1000;
-                if (_serialPort.IsOpen)
-                {
-                    _serialPort.Close();
-                }
-                _usart = new Usart(_serialPort);
-                var deviceInfo = await _usart.ReadDeviceInfo(token);
-                if (deviceInfo is not null)
-                {
-                    logger.LogInformation("Find led device on port {Port}", port);
-                    return;
-                }
-                _serialPort.Close();
-                _serialPort = null;
-                _usart = null;
+                _serialPort?.Close();
             }
-            catch (Exception e)
+            catch (Exception exception)
             {
-                try
-                {
-                    _serialPort?.Close();
-                }
-                catch (Exception exception)
-                {
-                    // ignore
-                }
-                _serialPort = null;
-                _usart = null;
+                // ignore
             }
-
-            await Task.Delay(TimeSpan.FromMilliseconds(100), token);
+            _serialPort = null;
+            _usart = null;
         }
+
+        await Task.Delay(TimeSpan.FromMilliseconds(100), token);
     }
 }
