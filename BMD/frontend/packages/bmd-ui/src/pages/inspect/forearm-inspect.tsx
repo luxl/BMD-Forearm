@@ -19,11 +19,12 @@ import csn from "classnames"
 import { useAtom, useSetAtom } from "jotai/react"
 import { FC, useEffect, useState } from "react"
 // import { useDeviceStatusR } from "src/signalr/device-status-hook"
-import { FollowUpImage } from "../../features/inspect/follow-up-image"
 import { protocolApiClient } from "@api/protocol-api"
 import { scanApiClient } from "@api/scan-api"
-import { match } from "ts-pattern"
+import { systemApiClient } from "@api/system-api"
 import { deepEqual } from "fast-equals"
+import { match } from "ts-pattern"
+import { FollowUpImage } from "../../features/inspect/follow-up-image"
 
 export const ForearmInspect: FC<{
   protocolId: string
@@ -134,9 +135,16 @@ export const ForearmInspect: FC<{
   // }, [status$])
 
   useEffect(() => {
+    systemApiClient.turnOnLed(undefined).catch((err) => {
+      message.error({ content: "打开LED失败", key: "camera" })
+      console.log(err)
+    })
     return () => {
+      systemApiClient.turnOffLed(undefined).catch((err) => {
+        message.error({ content: "关闭LED失败", key: "camera" })
+        console.log(err)
+      })
       reset()
-      message.destroy()
     }
   }, [])
 

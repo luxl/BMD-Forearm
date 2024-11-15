@@ -1,421 +1,163 @@
 import { systemApiClient } from "@api/system-api"
-import { SettingOtherAtom } from "@atoms/system/system-atom"
+import { Monitor } from "@features/control/monitor"
 import { D, pipe } from "@mobily/ts-belt"
-import { SettingOther } from "@schema/system/system-schema"
-import style from "@styles/features/system/settings-other.module.scss"
-import { Button, Checkbox, Input, InputNumber, message } from "antd"
+import {
+  CameraParamsTypeMap,
+  CameraParamsTypeSmallHump,
+  CameraParamsTypeSwitch,
+  CameraSettingParams,
+  CameraSettingSingleParams,
+} from "@schema/system/system-schema"
+import style from "@styles/features/system/settings-camera.module.scss"
+import { message, Radio, Slider, Switch } from "antd"
 import csn from "classnames"
-import { useAtom } from "jotai"
-import { FC, useEffect, useMemo, useState } from "react"
-import { useDebounceCallback } from "usehooks-ts"
+import { FC, useEffect, useState } from "react"
 
 export const SettingsCamera: FC<{}> = () => {
-  const [settingOther, setSettingOther] = useAtom(SettingOtherAtom)
-  const [data, setData] = useState<SettingOther>(D.makeEmpty())
-  const [path, setPath] = useState<"qaAutoPath" | "dicomPath">(D.makeEmpty())
+  const [cameraSetting, setCameraSetting] =
+    useState<CameraSettingParams | null>(null)
+  const [led, setLed] = useState(0)
 
-  const getSetting = async () => {
-    return await systemApiClient.getSettingOther()
-  }
   useEffect(() => {
-    getSetting()
-      .then((data) => {
-        setSettingOther(data)
-        setData(data)
+    systemApiClient
+      .getLedParams()
+      .then(setLed)
+      .catch((err) => {
+        console.log(err)
       })
-      .catch((err) => console.log(err))
+    systemApiClient
+      .getCameraProperty()
+      .then(setCameraSetting)
+      .catch((err) => {
+        console.log(err)
+      })
+    systemApiClient.turnOnLed(undefined).catch((err) => {
+      message.error({ content: "打开LED失败", key: "camera" })
+      console.log(err)
+    })
+    return () => {
+      systemApiClient.turnOffLed(undefined).catch((err) => {
+        message.error({ content: "关闭LED失败", key: "camera" })
+        console.log(err)
+      })
+    }
   }, [])
 
-  const onSave = () => {
-    const addSetting = async () => {
-      return await systemApiClient.putSettingOther(data)
-    }
-    addSetting()
+  const onSetLed = (value: number) => {
+    systemApiClient
+      .setLedLevel(value, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
       .then(() => {
-        message.success("设置成功")
-        getSetting()
-          .then((data) => {
-            setSettingOther(data)
-            setData(data)
-          })
-          .catch((err) => console.log(err))
+        setLed(value)
       })
       .catch((err) => {
-        message.error("设置失败")
-        console.log(err)
-      })
-  }
-  const onSaveDebounced = useDebounceCallback(onSave, 300)
-
-  const onCheckPacs = () => {
-    if (!data.dicomSettings.host) return message.info("TCP/IP地址不能为空")
-    if (!data.dicomSettings.port) return message.info("端口不能为空")
-    if (!data.dicomSettings.serverAETitle)
-      return message.info("PACS服务端连接AE标题不能为空")
-    if (!data.dicomSettings.serverName)
-      return message.info("PACS服务端连接名称不能为空")
-    const check = async () => {
-      return systemApiClient.checkPacsConnection({
-        host: data.dicomSettings.host,
-        port: data.dicomSettings.port as number,
-        serverAETitle: data.dicomSettings.serverAETitle,
-        serverName: data.dicomSettings.serverName,
-        clientName: data.dicomSettings.clientName || "",
-        clientAETitle: data.dicomSettings.clientAETitle || "",
-      })
-    }
-    check()
-      .then((data) => {
-        if (data) {
-          message.success("测试通过")
-        } else {
-          message.error("测试失败")
-        }
-      })
-      .catch((err) => {
+        message.error({ content: "设置失败，请重试", key: "camera" })
         console.log(err)
       })
   }
 
-  useEffect(() => {
-    const handleClick = (event: any) => {
-      if (event.data.Tag === "Ok") {
-        if (path === "qaAutoPath") {
-          setData((prev) =>
-            pipe(
-              prev,
-              D.set("systemParameters", {
-                ...data.systemParameters,
-                qaLogSavePath: event.data.Result,
-              }),
-            ),
-          )
-        } else {
-          setData((prev) =>
-            pipe(
-              prev,
-              D.set("dicomSettings", {
-                ...data.dicomSettings,
-                dicomSavePath: event.data.Result,
-              }),
-            ),
-          )
-        }
-      } else {
-        message.error("选择文件夹失败，请重试")
-      }
-    }
-    // @ts-ignore
-    window.chrome.webview?.addEventListener("message", handleClick)
-    return () => {
-      // @ts-ignore
-      window.chrome.webview?.removeEventListener("message", handleClick)
-    }
-  }, [path, data])
+  const onSetProperty = (
+    key: CameraParamsTypeSmallHump,
+    value: CameraSettingSingleParams,
+  ) => {
+    systemApiClient
+      .setCameraProperty(value, {
+        params: { property: CameraParamsTypeSwitch[key] },
+      })
+      .then(() => {
+        setCameraSetting(
+          (prev) =>
+            prev && {
+              ...prev,
+              [key]: value,
+            },
+        )
+      })
+      .catch((err) => {
+        message.error({ content: "设置失败，请重试", key: "camera" })
+        console.log(err)
+      })
+  }
 
   return (
-    <div className={style.main}>
-      <div className={style.group}>
-        <div className={style.theme}>系统参数设置</div>
-        <div className={csn(style.list, "flex a-center")}>
-          <div className={csn(style.item, "flex a-center")}>
-            <div className={style.label}>医院名称</div>
-            <div className={style.desc}>
-              <Input
-                size="large"
-                value={data.systemParameters?.hospitalName || ""}
-                onChange={(e) => {
-                  setData((prev) =>
-                    pipe(
-                      prev,
-                      D.set("systemParameters", {
-                        ...data.systemParameters,
-                        hospitalName: e.target.value,
-                      }),
-                    ),
-                  )
-                }}
-              />
-            </div>
-          </div>
-        </div>
-        <div className={csn(style.title, "hidden")}>QA</div>
-        <div className={csn(style.list, "hidden")}>
-          <div className={csn(style.item, style.qa, "flex a-center")}>
-            <Checkbox
-              className={style.checkbox}
-              checked={data.systemParameters?.autoQaReportPrint}
-              onChange={(e) => {
-                setData((prev) =>
-                  pipe(
-                    prev,
-                    D.set("systemParameters", {
-                      ...data.systemParameters,
-                      autoQaReportPrint: e.target.checked,
-                    }),
-                  ),
-                )
-              }}
-            >
-              自动打印QA报告
-            </Checkbox>
-          </div>
-          <div className={csn(style.item, "flex a-center")}>
-            <Checkbox
-              className={style.checkbox}
-              checked={data.systemParameters?.autoQaLogSave}
-              onChange={(e) => {
-                setData((prev) =>
-                  pipe(
-                    prev,
-                    D.set("systemParameters", {
-                      ...data.systemParameters,
-                      autoQaLogSave: e.target.checked,
-                    }),
-                  ),
-                )
-              }}
-            >
-              自动保存QA日志
-            </Checkbox>
-            <Input
-              disabled={!data.systemParameters?.autoQaLogSave}
-              className={style.input}
-              size="large"
-              value={data.systemParameters?.qaLogSavePath || ""}
-              onChange={(e) => {
-                setData((prev) =>
-                  pipe(
-                    prev,
-                    D.set("systemParameters", {
-                      ...data.systemParameters,
-                      qaLogSavePath: e.target.value,
-                    }),
-                  ),
-                )
-              }}
-            />
-            <Button
-              type="primary"
-              size="large"
-              disabled={!data.systemParameters?.autoQaLogSave}
-              onClick={() => {
-                if (!data.systemParameters?.autoQaLogSave) return
-                setPath("qaAutoPath")
-                // @ts-ignore
-                chrome.webview.postMessage("directory.picker")
-              }}
-            >
-              选择
-            </Button>
-          </div>
-        </div>
+    <div className={csn(style.main, "flex a-center")}>
+      <div className={style.left}>
+        <Monitor />
       </div>
-      <div className={style.group}>
-        <div className={style.theme}>HIS设置</div>
-        <div className={csn(style.list, "flex a-center")}>
-          <div className={csn(style.item, "flex a-center")}>
-            <div className={style.label}>连接字符串</div>
-            <div className={style.desc}>
-              <Input
-                className={style.input}
-                size="large"
-                value={data.hisSettings?.connectionString || ""}
-                onChange={(e) => {
-                  setData((prev) =>
-                    pipe(
-                      prev,
-                      D.set("hisSettings", {
-                        ...data.hisSettings,
-                        connectionString: e.target.value,
-                      }),
-                    ),
-                  )
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className={style.group}>
-        <div className={style.theme}>DICOM设置</div>
-        <div className={csn(style.list, "flex a-center")}>
-          <div className={csn(style.item, "flex a-center")}>
-            <div className={style.label}>DICOM保存路径</div>
-            <Input
-              className={style.input}
-              size="large"
-              value={data.dicomSettings?.dicomSavePath || ""}
-              onChange={(e) => {
-                setData((prev) =>
-                  pipe(
-                    prev,
-                    D.set("dicomSettings", {
-                      ...data.dicomSettings,
-                      dicomSavePath: e.target.value,
-                    }),
-                  ),
+      <div className={style.right}>
+        <div className={style.group}>
+          <div className={style.theme}>相机参数设置</div>
+          <div className={csn(style.list)}>
+            {cameraSetting &&
+              pipe(cameraSetting, D.keys).map((k, _) => {
+                return (
+                  <div className={csn(style.item)} key={k}>
+                    <div className={csn(style.title, "flex a-center")}>
+                      <div className={style.label}>
+                        {CameraParamsTypeMap[k]}
+                      </div>
+                      <Radio.Group
+                        className={style.radio}
+                        value={cameraSetting[k].flag}
+                        disabled={!cameraSetting[k].isEnabled}
+                        onChange={(e) => {
+                          onSetProperty(k, {
+                            ...cameraSetting[k],
+                            flag: e.target.value,
+                          })
+                        }}
+                        options={[
+                          { label: "自动", value: 1 },
+                          { label: "手动", value: 2 },
+                        ]}
+                      />
+                      <Slider
+                        disabled={
+                          cameraSetting[k].flag === 1
+                            ? true
+                            : false || !cameraSetting[k].isEnabled
+                        }
+                        className={style.slider}
+                        min={cameraSetting[k].range?.min}
+                        max={cameraSetting[k].range?.max}
+                        step={cameraSetting[k].range?.step}
+                        value={cameraSetting[k].value}
+                        onChange={(v) => {
+                          onSetProperty(k, {
+                            ...cameraSetting[k],
+                            value: v,
+                          })
+                        }}
+                      />
+                    </div>
+                  </div>
                 )
-              }}
-            />
-            <Button
-              type="primary"
-              size="large"
-              onClick={() => {
-                setPath("dicomPath")
-                // @ts-ignore
-                chrome.webview.postMessage("directory.picker")
-              }}
-            >
-              选择
-            </Button>
+              })}
           </div>
         </div>
-        <div className={csn(style.list)}>
-          <div className={style.title}>PACS服务端连接设置</div>
-          <div className={csn(style.item, "flex a-center wrap")}>
-            <div className={csn(style.trim, "flex a-center")}>
-              <div className={style.label}>AE标题</div>
-              <Input
-                className={style.input}
-                size="large"
-                value={data.dicomSettings?.serverAETitle || ""}
-                onChange={(e) => {
-                  setData((prev) =>
-                    pipe(
-                      prev,
-                      D.set("dicomSettings", {
-                        ...data.dicomSettings,
-                        serverAETitle: e.target.value,
-                      }),
-                    ),
-                  )
-                }}
-              />
-            </div>
-            <div className={csn(style.trim, "flex a-center")}>
-              <div className={style.label}>名称</div>
-              <Input
-                className={style.input}
-                size="large"
-                value={data.dicomSettings?.serverName || ""}
-                onChange={(e) => {
-                  setData((prev) =>
-                    pipe(
-                      prev,
-                      D.set("dicomSettings", {
-                        ...data.dicomSettings,
-                        serverName: e.target.value,
-                      }),
-                    ),
-                  )
-                }}
-              />
-            </div>
-            <div className={csn(style.trim, "flex a-center")}>
-              <div className={style.label}>端口</div>
-              <InputNumber
-                className={style.input}
-                size="large"
-                value={data.dicomSettings?.port || ""}
-                onChange={(e) => {
-                  setData((prev) =>
-                    pipe(
-                      prev,
-                      D.set("dicomSettings", {
-                        ...data.dicomSettings,
-                        port: e,
-                      }),
-                    ),
-                  )
-                }}
-              />
-            </div>
-            <div className={csn(style.trim, "flex a-center")}>
-              <div className={style.label}>TCP/IP地址</div>
-              <Input
-                className={style.input}
-                size="large"
-                value={data.dicomSettings?.host || ""}
-                onChange={(e) => {
-                  setData((prev) =>
-                    pipe(
-                      prev,
-                      D.set("dicomSettings", {
-                        ...data.dicomSettings,
-                        host: e.target.value,
-                      }),
-                    ),
-                  )
-                }}
-              />
-              <Button type="primary" size="large" onClick={onCheckPacs}>
-                测试链接
-              </Button>
+        <div className={style.group}>
+          <div className={style.theme}>LED参数设置</div>
+          <div className={csn(style.list)}>
+            <div className={csn(style.item)}>
+              <div className={csn(style.title, "flex a-center")}>
+                <div className={style.label}>亮度</div>
+                <Slider
+                  className={style.slider}
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={led}
+                  onChange={(v) => {
+                    onSetLed(v)
+                  }}
+                />
+              </div>
             </div>
           </div>
         </div>
-        <div className={csn(style.list)}>
-          <div className={style.title}>PACS本机设置</div>
-          <div className={csn(style.item, "flex a-center wrap")}>
-            <div className={csn(style.trim, "flex a-center")}>
-              <div className={style.label}>AE标题</div>
-              <Input
-                className={style.input}
-                size="large"
-                value={data.dicomSettings?.clientAETitle || ""}
-                onChange={(e) => {
-                  setData((prev) =>
-                    pipe(
-                      prev,
-                      D.set("dicomSettings", {
-                        ...data.dicomSettings,
-                        clientAETitle: e.target.value,
-                      }),
-                    ),
-                  )
-                }}
-              />
-            </div>
-            <div className={csn(style.trim, "flex a-center")}>
-              <div className={style.label}>名称</div>
-              <Input
-                className={style.input}
-                size="large"
-                value={data.dicomSettings?.clientName || ""}
-                onChange={(e) => {
-                  setData((prev) =>
-                    pipe(
-                      prev,
-                      D.set("dicomSettings", {
-                        ...data.dicomSettings,
-                        clientName: e.target.value,
-                      }),
-                    ),
-                  )
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className={csn(style.btns, "flex a-center j-end")}>
-        <Button
-          type="default"
-          size="large"
-          className={style.btn}
-          onClick={() => setData(settingOther)}
-        >
-          重置
-        </Button>
-        <Button
-          type="primary"
-          size="large"
-          className={style.btn}
-          onClick={onSaveDebounced}
-        >
-          确认
-        </Button>
       </div>
     </div>
   )

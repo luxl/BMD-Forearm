@@ -1,6 +1,7 @@
 import { ProtocolTypeEnum } from "@atoms/study/protocol-scan-atom"
 import { z } from "zod"
 import { luxonDate } from "../custom-schema"
+import { flat } from "@mobily/ts-belt/dist/types/Array"
 
 export const ProtocolTemplatesSettingSchema = z.object({
   protocol: z.object({
@@ -121,3 +122,103 @@ export const FunctionalSettingsSchema = z.object({
 })
 
 export type FunctionalSettings = z.infer<typeof FunctionalSettingsSchema>
+
+export const CameraSettingSingleParamsSchema = z.object({
+  isEnabled: z.boolean(),
+  value: z.number(),
+  flag: z.number(),
+  range: z.object({
+    min: z.number(),
+    max: z.number(),
+    step: z.number(),
+    default: z.number(),
+    flat: z.number(),
+  }).nullable(),
+})
+
+export type CameraSettingSingleParams = z.infer<typeof CameraSettingSingleParamsSchema>
+
+export const CameraSettingParamsSchema = z.object({
+  brightness: CameraSettingSingleParamsSchema,
+  contrast: CameraSettingSingleParamsSchema,
+  hue: CameraSettingSingleParamsSchema,
+  saturation: CameraSettingSingleParamsSchema,
+  sharpness: CameraSettingSingleParamsSchema,
+  gamma: CameraSettingSingleParamsSchema,
+  whiteBalance: CameraSettingSingleParamsSchema,
+  backlightCompensation: CameraSettingSingleParamsSchema,
+  gain: CameraSettingSingleParamsSchema,
+  exposure: CameraSettingSingleParamsSchema,
+  zoom: CameraSettingSingleParamsSchema,
+  iris: CameraSettingSingleParamsSchema,
+  focus: CameraSettingSingleParamsSchema,
+})
+export type CameraSettingParams = z.infer<typeof CameraSettingParamsSchema>
+
+export const CameraParamsTypeEnum = z.enum([
+  "Brightness",//亮度
+  "Contrast",//对比度
+  "Hue",//色调
+  "Saturation",//饱和度
+  "Sharpness",  // 清晰度
+  "Gamma",       // 伽马
+  "WhiteBalance", // 白平衡
+  "BacklightCompensation", // 逆光对比
+  "Gain", // 增益
+  "Exposure", // 曝光
+  "Zoom", // 变焦
+  "Iris", // 光圈
+  "Focus", // 焦距
+])
+
+export type CameraParamsType = z.infer<typeof CameraParamsTypeEnum>
+
+export const CameraParamsTypeSmallHumpEnum = z.enum([
+  "brightness",//亮度
+  "contrast",//对比度
+  "hue",//色调
+  "saturation",//饱和度
+  "sharpness",  // 清晰度
+  "gamma",       // 伽马
+  "whiteBalance", // 白平衡
+  "backlightCompensation", // 逆光对比
+  "gain", // 增益
+  "exposure", // 曝光
+  "zoom", // 变焦
+  "iris", // 光圈
+  "focus", // 焦距
+])
+
+export type CameraParamsTypeSmallHump = z.infer<typeof CameraParamsTypeSmallHumpEnum>
+
+export const CameraParamsTypeMap: Record<CameraParamsTypeSmallHump, string> = {
+  brightness: "亮度",
+  contrast: "对比度",
+  hue: "色调",
+  saturation: "饱和度",
+  sharpness: "清晰度",
+  gamma: "伽马",
+  whiteBalance: "白平衡",
+  backlightCompensation: "逆光对比",
+  gain: "增益",
+  exposure: "曝光",
+  zoom: "变焦",
+  iris: "光圈",
+  focus: "焦距",
+}
+
+export const CameraParamsTypeSwitch: Record<CameraParamsTypeSmallHump, CameraParamsType> = {
+  brightness: "Brightness",
+  contrast: "Contrast",
+  hue: "Hue",
+  saturation: "Saturation",
+  sharpness: "Sharpness",
+  gamma: "Gamma",
+  whiteBalance: "WhiteBalance",
+  backlightCompensation: "BacklightCompensation",
+  gain: "Gain",
+  exposure: "Exposure",
+  zoom: "Zoom",
+  iris: "Iris",
+  focus: "Focus",
+}

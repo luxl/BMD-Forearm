@@ -1,0 +1,52 @@
+@import "../../global/colors.scss";
+.main {
+  font-size: 1.6rem;
+  padding: 1.6rem 3.2rem;
+  background: white;
+  height: 100%;
+  .left {
+    width: 71.8rem;
+    height: 71.8rem;
+    border: 1px solid #dcdcdc;
+  }
+  .right {
+    margin-left: 3.2rem;
+    flex: 1;
+    height: 100%;
+    padding-top: 2.4rem;
+    overflow-y: auto;
+  }
+  .group {
+    border-radius: 6px;
+    margin-bottom: 2.4rem;
+    .theme {
+      font-size: 2rem;
+      line-height: 2.8rem;
+      margin-bottom: 2.4rem;
+    }
+    .list {
+      .item {
+        margin-right: 3.2rem;
+        margin-bottom: 1.6rem;
+        border-bottom: 1px solid #efefef;
+        padding-bottom: 1.2rem;
+        &:last-child {
+          border-bottom: none;
+        }
+        .title {
+          .label {
+            width: 8rem;
+            font-size: 1.8rem;
+          }
+        }
+        .radio {
+          margin-right: 1.6rem;
+        }
+        .slider {
+          flex: 1;
+          margin-left: 0.8rem;
+        }
+      }
+    }
+  }
+}
