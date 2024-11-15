@@ -112,7 +112,7 @@
                 EnergyHighKV = 70,
                 EnergyLowExplosureTime = TimeSpan.FromSeconds(2.6),
                 EnergySwitchTime = TimeSpan.Zero,
-                EnergyHighExplosureTime = TimeSpan.FromSeconds(2.4),
+                EnergyHighExplosureTime = TimeSpan.FromSeconds(3.4),
                 EnergyLowElectricCurrentMA = 0.45,
                 EnergyHighElectricCurrentMA = 0.25
             },
