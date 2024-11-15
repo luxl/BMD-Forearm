@@ -212,7 +212,7 @@ namespace BMD.Forearm.Recon
         }
 
         //通过实验得出需要以下几帧图像，这里是对应帧的 index
-        private readonly int[] defAlgRequiredFrame = [41, 42, 43, 44, 88, 89, 90, 91];
+        private readonly int[] defAlgRequiredFrame = [50, 51, 52, 53, 96, 97, 98, 99];
         //A temporary dir use to save input params
         private static DirectoryInfo TmpDir(Guid reconId) => new DirectoryInfo(Path.GetTempPath()).CreateSubdirectory("recon").CreateSubdirectory(reconId.ToString());
         private Task<string[]> SaveAndGetDefImagePaths(DirectoryInfo dir, byte[][] data) => /*Task.FromResult<string[]>([

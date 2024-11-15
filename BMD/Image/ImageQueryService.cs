@@ -122,6 +122,14 @@ public class ImageQueryService
                 imgBinData = MemoryMarshal.Cast<byte,  float>(imgBytes).ToArray();
             }
 
+            Console.WriteLine($"===image-id:{imageId}==");
+            for (int i = 0; i < 50; i++)
+            {
+                Console.Write(imgBinData[i]);
+                Console.Write(", ");
+            }
+            Console.WriteLine("=====");
+
             var minMax = await GetImageMinMax(imageId, imgBinData);
             wrapper.Image.Image.DataType = "<f4";
             var bmdImage = new ReconImage
