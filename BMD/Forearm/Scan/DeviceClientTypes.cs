@@ -116,7 +116,7 @@
                 EnergyLowElectricCurrentMA = 0.45,
                 EnergyHighElectricCurrentMA = 0.25
             },
-            InterestedFrameNumber = [41, 42, 43, 44, 88, 89, 90, 91]
+            InterestedFrameNumber = [50, 51, 52, 53, 96, 97, 98, 99]
         };
     }
 
