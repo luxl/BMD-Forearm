@@ -1,6 +1,7 @@
 import { systemApiClient } from "@api/system-api"
 import { Monitor } from "@features/control/monitor"
 import { D, pipe } from "@mobily/ts-belt"
+import { flat } from "@mobily/ts-belt/dist/types/Array"
 import {
   CameraParamsTypeMap,
   CameraParamsTypeSmallHump,
@@ -63,8 +64,12 @@ export const SettingsCamera: FC<{}> = () => {
     key: CameraParamsTypeSmallHump,
     value: CameraSettingSingleParams,
   ) => {
+    const v = value
+    if (v.flag === 1 && v.range?.default) {
+      v.value = v.range.default || 0
+    }
     systemApiClient
-      .setCameraProperty(value, {
+      .setCameraProperty(v, {
         params: { property: CameraParamsTypeSwitch[key] },
       })
       .then(() => {
@@ -72,7 +77,7 @@ export const SettingsCamera: FC<{}> = () => {
           (prev) =>
             prev && {
               ...prev,
-              [key]: value,
+              [key]: v,
             },
         )
       })

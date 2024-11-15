@@ -132,7 +132,7 @@ export const CameraSettingSingleParamsSchema = z.object({
     max: z.number(),
     step: z.number(),
     default: z.number(),
-    flat: z.number(),
+    flag: z.number(),
   }).nullable(),
 })
 
