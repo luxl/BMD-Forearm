@@ -316,7 +316,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
               ) {
                 message.warning({
                   key: "print",
-                  content: "移动端不支持打印功能，请在客户端端打印",
+                  content: "移动端不支持打印功能，请在客户端打印",
                 })
               } else {
                 autoSaveReportDebounced()
