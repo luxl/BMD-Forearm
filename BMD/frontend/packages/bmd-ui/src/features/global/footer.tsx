@@ -1,39 +1,26 @@
+import { userApiClient } from "@api/user-api.ts"
+import BackIcon from "@assets/icons/back.svg"
 import BulbIcon from "@assets/icons/global/bulb.svg"
 import LogoffIcon from "@assets/icons/global/logoff.svg"
 import LogoutIcon from "@assets/icons/global/logout.svg"
-import NetworkIcon from "@assets/icons/global/network.svg"
-import SickbedIcon from "@assets/icons/global/sickbed.svg"
-import { IsLoginAtom, IsMachineConnectAtom } from "@atoms/user-atom.ts"
-import { O, pipe } from "@mobily/ts-belt"
-import style from "@styles/features/global/footer.module.scss"
-import { Button, message, Modal, Popover } from "antd"
-import csn from "classnames"
-import { useAtom, useAtomValue } from "jotai"
-import { DateTime } from "luxon"
-import { FC, useEffect, useRef, useState } from "react"
-import BackIcon from "@assets/icons/back.svg"
-import {
-  count,
-  distinctUntilChanged,
-  interval,
-  map,
-  mergeAll,
-  window as windowRxjs,
-} from "rxjs"
-import { match, P } from "ts-pattern"
-import { useOnClickOutside } from "usehooks-ts"
-import { useLocation } from "wouter"
-import {
-  DeviceStatus,
-  // useDeviceStatusR,
-} from "../../signalr/device-status-hook.ts"
-import { useForearmDeviceStatusR } from "../../signalr/forearm-device-status-hook.ts"
-import { AcquisitionStatusAtom } from "@atoms/control/forearm-qa-atom.ts"
+import ShutdownIcon from "@assets/icons/global/shutdown.svg"
 import {
   CurrentMaskAtom,
   CurrentRoiAtom,
 } from "@atoms/analysis/analysis-atom.ts"
-import { userApiClient } from "@api/user-api.ts"
+import { AcquisitionStatusAtom } from "@atoms/control/forearm-qa-atom.ts"
+import { IsLoginAtom, IsMachineConnectAtom } from "@atoms/user-atom.ts"
+import style from "@styles/features/global/footer.module.scss"
+import { Button, message, Modal } from "antd"
+import csn from "classnames"
+import { useAtom, useAtomValue } from "jotai"
+import { DateTime } from "luxon"
+import { FC, useEffect, useRef, useState } from "react"
+import { match, P } from "ts-pattern"
+import { useOnClickOutside } from "usehooks-ts"
+import { useLocation } from "wouter"
+import { DeviceStatus } from "../../signalr/device-status-hook.ts"
+import { useForearmDeviceStatusR } from "../../signalr/forearm-device-status-hook.ts"
 
 export const Footer: FC<{}> = () => {
   const [dateTime, setDateTime] = useState(DateTime.now())
@@ -68,6 +55,12 @@ export const Footer: FC<{}> = () => {
       label: "退出登录",
       icon: <LogoffIcon />,
       onClick: () => logout(),
+    },
+    {
+      key: "2",
+      label: "设备关机",
+      icon: <ShutdownIcon />,
+      onClick: () => shutdown(),
     },
   ]
   const logout = () => {
@@ -111,6 +104,46 @@ export const Footer: FC<{}> = () => {
                   .catch(() => {
                     message.error("退出登录失败 ")
                   })
+              }}
+            >
+              确认
+            </Button>
+          </div>
+        </div>
+      ),
+      footer: null,
+    })
+  }
+  const shutdown = () => {
+    handleClickOutside()
+    const modal = Modal.confirm({
+      title: "",
+      width: 560,
+      centered: true,
+      icon: <div></div>,
+      className: "logoutModalBox",
+      content: (
+        <div className={"logoutModal"}>
+          <div className={"logoutTitle"} style={{ marginBottom: "32px" }}>
+            是否退出设备？
+          </div>
+          <div className={csn(style.btns, "flex a-center j-center logoutBtns")}>
+            <Button
+              className={"btn"}
+              type="default"
+              onClick={() => {
+                modal.destroy()
+              }}
+            >
+              取消
+            </Button>
+            <Button
+              className={"btn primary"}
+              type="primary"
+              onClick={() => {
+                // @ts-ignore
+                window.chrome.webview.postMessage("shutdown")
+                modal.destroy()
               }}
             >
               确认
