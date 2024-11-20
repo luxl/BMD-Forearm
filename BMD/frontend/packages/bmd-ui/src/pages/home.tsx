@@ -108,7 +108,7 @@ export const Home: FC<{}> = () => {
     const sixMonthsAgo = currentDate.minus({ months: 6 })
     if (dateToCheck < sixMonthsAgo) {
       console.log("该密码修改日期超过半年了。")
-      setOpen(true)
+      // setOpen(true)
     } else {
       console.log("该日期该密码修改日期未超过半年。")
     }
