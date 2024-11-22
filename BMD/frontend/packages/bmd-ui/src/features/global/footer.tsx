@@ -21,6 +21,7 @@ import { useOnClickOutside } from "usehooks-ts"
 import { useLocation } from "wouter"
 import { DeviceStatus } from "../../signalr/device-status-hook.ts"
 import { useForearmDeviceStatusR } from "../../signalr/forearm-device-status-hook.ts"
+import { Electricity } from "./electricity.tsx"
 
 export const Footer: FC<{}> = () => {
   const [dateTime, setDateTime] = useState(DateTime.now())
@@ -211,6 +212,7 @@ export const StatusWatcher: FC = () => {
   const QaStatus = useAtomValue(AcquisitionStatusAtom)
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
+
   // const status$ = useDeviceStatusR()
 
   const isExposure = match(status?.Tube)
@@ -371,6 +373,8 @@ export const StatusWatcher: FC = () => {
             <SickbedIcon />
           </div>
         </Popover> */}
+
+        <Electricity />
         <Button
           type="text"
           disabled={backDisable}
