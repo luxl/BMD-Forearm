@@ -239,3 +239,80 @@
     }
   }
 }
+.charge {
+  height: 1.8rem;
+  padding: 3px;
+  column-gap: 2px;
+  border: 2px solid $main;
+  display: flex;
+  align-items: center;
+  border-radius: 2px;
+  position: relative;
+  &::after {
+    position: absolute;
+    content: "";
+    width: 2px;
+    height: 8px;
+    background: $main;
+    right: -4px;
+    top: 3px;
+  }
+  .chargeItem {
+    width: 2px;
+    height: 100%;
+    background: $main;
+    opacity: 0;
+  }
+  &.active {
+    .chargeItem {
+      animation: chargeAnimation ease-in-out forwards;
+      background: $main;
+      &:nth-child(1) {
+        animation-delay: 0s;
+      }
+      &:nth-child(2) {
+        animation-delay: 0.8s;
+      }
+      &:nth-child(3) {
+        animation-delay: 1.6s;
+      }
+      &:nth-child(4) {
+        animation-delay: 2.4s;
+      }
+      &:nth-child(5) {
+        animation-delay: 3.2s;
+      }
+    }
+  }
+  &.power {
+    .powerItem {
+      opacity: 1;
+    }
+  }
+  &.warning {
+    border-color: #faad14;
+    &::after {
+      background-color: #faad14;
+    }
+    .chargeItem {
+      background-color: #faad14;
+    }
+  }
+  &.low {
+    border-color: #ff4747;
+    &::after {
+      background-color: #ff4747;
+    }
+    .chargeItem {
+      background-color: #ff4747;
+    }
+  }
+}
+@keyframes chargeAnimation {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
