@@ -368,6 +368,7 @@ app.MapHub<ForeDeviceStatusStreamHub>("/forearm/device-status").AllowAnonymous()
 
 app.MapHub<BmdImageHub>("/bmd-image").AllowAnonymous();
 app.MapHub<CameraHub>("/camera").AllowAnonymous();
+app.MapHub<ForearmBatteryInfoHub>("/forearm-battery-info");
 
 // 'UseEndpoints' should be put before 'UseSpa'
 app.UseEndpoints(e =>
