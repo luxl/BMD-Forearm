@@ -37,7 +37,7 @@ export const Electricity = () => {
   }, [status])
 
   useEffect(() => {
-    if (status === "init") return
+    if (status === "init" || status === "charge") return
     if (electricity < 20 && electricity > 10) {
       Modal.confirm({
         title: "电量低于20%，请尽快充电！",
