@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react"
 import csn from "classnames"
 import { Timeout } from "ahooks/lib/useRequest/src/types"
 import { match, P } from "ts-pattern"
-import { clear } from "console"
 
 export const Electricity = () => {
   const ref = useRef<HTMLDivElement>(null)
@@ -38,6 +37,7 @@ export const Electricity = () => {
   }, [status])
 
   useEffect(() => {
+    if (status === "init") return
     if (electricity <= 20 && electricity > 10) {
       Modal.confirm({
         title: "电量低于20%，请尽快充电！",
@@ -52,41 +52,11 @@ export const Electricity = () => {
         footer: null,
       })
     } else if (electricity <= 10) {
-      let count = 30
-      const timer = setInterval(() => {
-        count -= 1
-        instance.update({
-          content: (
-            <div className="" style={{ paddingTop: 16 }}>
-              <div>{count}s 后将自动关机</div>
-              <div className="flex a-center j-end">
-                <Button
-                  type="primary"
-                  style={{
-                    marginTop: 16,
-                  }}
-                  onClick={() => {
-                    Modal.destroyAll()
-                    clearInterval(timer)
-                    // @ts-ignore
-                    window.chrome.webview.postMessage("shutdown")
-                  }}
-                >
-                  知道了
-                </Button>
-              </div>
-            </div>
-          ),
-        })
-        if (count <= 0) {
-          clearInterval(timer)
-        }
-      }, 1000)
       const instance = Modal.confirm({
         title: "电池即将耗尽，系统将自动关机",
         content: (
           <div className="" style={{ paddingTop: 16 }}>
-            <div>{count}s 后将自动关机</div>
+            <div>30s 后将自动关机</div>
             <div className="flex a-center j-end">
               <Button
                 type="primary"
@@ -106,12 +76,39 @@ export const Electricity = () => {
         centered: true,
         footer: null,
       })
-      setTimeout(() => {
-        clearInterval(timer)
-        instance.destroy()
-      }, 30 * 1000)
+      let count = 30
+      const timer = setInterval(() => {
+        count -= 1
+        instance.update({
+          content: (
+            <div className="" style={{ paddingTop: 16 }}>
+              <div>{count}s 后将自动关机</div>
+              <div className="flex a-center j-end">
+                <Button
+                  type="primary"
+                  style={{
+                    marginTop: 16,
+                  }}
+                  onClick={() => {
+                    Modal.destroyAll()
+                    clearInterval(timer)
+                  }}
+                >
+                  知道了
+                </Button>
+              </div>
+            </div>
+          ),
+        })
+        if (count <= 0) {
+          clearInterval(timer)
+          Modal.destroyAll()
+          // @ts-ignore
+          window.chrome.webview.postMessage("shutdown")
+        }
+      }, 1000)
     }
-  }, [electricity])
+  }, [electricity, status])
 
   return (
     <Popover
