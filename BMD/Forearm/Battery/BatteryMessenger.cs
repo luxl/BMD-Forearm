@@ -1,48 +1,57 @@
+using System.IO.Ports;
 using FluentModbus;
 
 namespace BMD.Forearm.Battery;
 
 public class BatteryMessenger(string port): IDisposable
 {
-    private readonly ModbusRtuClient _rtuClient = new ModbusRtuClient();
+    private readonly ModbusRtuClient _rtuClient = new ModbusRtuClient
+    {
+        Parity = Parity.None,
+        BaudRate = 9600,
+        StopBits = StopBits.One,
+        ReadTimeout = 1000,
+        WriteTimeout = 1000
+    };
+    private const int UnitIdentifier = 0x81;
     
     public void Connect()
     {
         _rtuClient.Connect(port, ModbusEndianness.BigEndian);
+        Console.WriteLine("modbus connected");
     }
 
     /// <summary>
     /// 获取电池总电压
     /// </summary>
-    /// <returns></returns>
     public async Task<double> GetTotalVoltage()
     {
-        var r = await _rtuClient.ReadHoldingRegistersAsync<ushort>(0x00, 0x38, 1);
+        var r = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x38, 1);
         return r.Span[0] / 10.0;
     }
 
     public async Task<double> GetTotalCurrent()
     {
-        var r = await _rtuClient.ReadHoldingRegistersAsync<ushort>(0, 0x39, 1);
+        var r = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x39, 1);
         return (r.Span[0] - 3000) / 10.0;
     }
 
     public async Task<(int, double[])> GetAllBatteryTemps()
     {
-        var r = await _rtuClient.ReadHoldingRegistersAsync<ushort>(0, 0x30, 8);
-        var r2 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(0, 0x3C, 1);
+        var r = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x30, 8);
+        var r2 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x3C, 1);
         return (r2.Span[0], r.Span.ToArray().Select(ConvertTemp).ToArray());
     }
 
     public async Task<double> GetSoc()
     {
-        var r = await _rtuClient.ReadHoldingRegistersAsync<ushort>(0, 0x3A, 1);
+        var r = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x3A, 1);
         return r.Span[0] / 1000.0;
     }
 
     public async Task<BatteryBasicInfo> GetBasicInfo()
     {
-        var b1 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(0, 0x48, 5);
+        var b1 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x48, 5);
         var chargingState = b1.Span[0] switch
         {
             0 => "Idle",
@@ -55,17 +64,17 @@ public class BatteryMessenger(string port): IDisposable
         var remainCapacity = b1.Span[3] * 0.1;
         var cycleCount = b1.Span[4];
 
-        var b2 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(0, 0x57, 3);
+        var b2 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x57, 3);
         var averageVoltage = b2.Span[0];
         var watts = b2.Span[1];
         var energy = b2.Span[2];
 
-        var b3 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(0, 0x5A, 3);
+        var b3 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x5A, 3);
         var mosTemp = ConvertTemp(b3.Span[0]);
         var environmentTemp = ConvertTemp(b3.Span[1]);
         var heatingTemp = ConvertTemp(b3.Span[2]);
 
-        var b4 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(0, 0x64, 1);
+        var b4 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x64, 1);
         var remainingChargeTime = b4.Span[0];
 
         var (batteryCount, allTemps) = await GetAllBatteryTemps();
@@ -90,7 +99,7 @@ public class BatteryMessenger(string port): IDisposable
 
     public async Task<BatteryErrorInfo> GetErrorInfo()
     {
-        var r = await _rtuClient.ReadHoldingRegistersAsync<byte>(0x00, 0x6D, 14);
+        var r = await _rtuClient.ReadHoldingRegistersAsync<byte>(UnitIdentifier, 0x6D, 7);
         var overVoltageLevel = GetBit0To2(r.Span[1]);
         var underVoltageLevel = GetBit3To5(r.Span[1]);
         var isAiChargedConnected = GetBit6Equal1(r.Span[1]);

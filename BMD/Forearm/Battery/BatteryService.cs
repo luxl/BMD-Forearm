@@ -18,19 +18,26 @@ public class BatteryService(IConfiguration configuration, ILogger<BatteryService
                     logger.LogWarning("No battery com port configured, quit reading battery info");
                     return;
                 }
+                Console.WriteLine("battery com port: {0}", port);
                 using var messenger = new BatteryMessenger(port);
                 messenger.Connect();
 
-                var basicInfo = await messenger.GetBasicInfo();
-                var errInfo = await messenger.GetErrorInfo();
-                BatteryInfoSubject.OnNext(new BatteryInfo
-                {
-                    BasicInfo = basicInfo,
-                    ErrorInfo = errInfo
-                });
+                var voltage = await messenger.GetTotalVoltage();
+                Console.WriteLine($"voltage: {voltage}");
+
+                // var basicInfo = await messenger.GetBasicInfo();
+                // var errInfo = await messenger.GetErrorInfo();
+                // Console.WriteLine(basicInfo);
+                // Console.WriteLine(errInfo);
+                // BatteryInfoSubject.OnNext(new BatteryInfo
+                // {
+                //     BasicInfo = basicInfo,
+                //     ErrorInfo = errInfo
+                // });
             }
             catch (Exception e)
             {
+                Console.WriteLine("battery com port read or write failed: {0}", e.Message);
                 // ignore
                 await Task.Delay(TimeSpan.FromSeconds(3), token);
             }

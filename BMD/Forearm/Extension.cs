@@ -1,3 +1,4 @@
+using BMD.Forearm.Battery;
 using BMD.Forearm.Camera;
 using BMD.Forearm.Detector;
 using BMD.Forearm.Led;
@@ -12,6 +13,7 @@ public static class Extension
     {
         services.AddCameraService();
         // services.AddLedService();
+        services.AddBatteryService();
         services.AddForearmScanService();
         services.AddForearmReconService();
         services.AddForearmQaService();

@@ -17,6 +17,7 @@ public class CameraService(ChannelWriter<byte[]> channelWriter, ILogger<CameraSe
         // 仅支持Windows系统
         if (!OperatingSystem.IsWindows())
         {
+            await Task.Delay(TimeSpan.FromHours(24), token);
             return;
         }
         while (!token.IsCancellationRequested)
