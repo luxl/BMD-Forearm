@@ -1,19 +1,42 @@
-import { Button, Modal, Popover } from "antd"
+import { D, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/global/footer.module.scss"
-import { useEffect, useRef, useState } from "react"
-import csn from "classnames"
 import { Timeout } from "ahooks/lib/useRequest/src/types"
+import { Button, Modal, Popover } from "antd"
+import csn from "classnames"
+import { useEffect, useRef, useState } from "react"
+import { useForearmBatteryInfoR } from "src/signalr/forearm-battery-info-hook"
 import { match, P } from "ts-pattern"
 
 export const Electricity = () => {
   const ref = useRef<HTMLDivElement>(null)
-  const [status, setStatus] = useState<"power" | "init" | "charge">("power")
-  const [electricity, setElectricity] = useState(10)
+  const [status, setStatus] = useState<"Idle" | "Charging" | "Discharging">(
+    "Idle",
+  )
+  const [electricity, setElectricity] = useState(100)
+  const batteryInfoConnect$ = useForearmBatteryInfoR()
+
+  useEffect(() => {
+    const s = batteryInfoConnect$.subscribe({
+      next(v) {
+        match(pipe(v.BasicInfo, D.isNotEmpty))
+          .with(true, () => {
+            setStatus(v.BasicInfo.ChargingState)
+            setElectricity(v.BasicInfo.StateOfCharge * 100)
+          })
+          .otherwise(() => {
+            setStatus("Idle")
+          })
+      },
+    })
+    return () => {
+      s.unsubscribe()
+    }
+  }, [batteryInfoConnect$])
 
   useEffect(() => {
     let count = 0
     let timer: Timeout | null = null
-    if (status === "charge") {
+    if (status === "Charging") {
       timer = setInterval(() => {
         if (ref.current) {
           count += 1
@@ -37,7 +60,7 @@ export const Electricity = () => {
   }, [status])
 
   useEffect(() => {
-    if (status === "init" || status === "charge") return
+    if (status === "Idle" || status === "Charging") return
     if (electricity < 20 && electricity > 10) {
       Modal.confirm({
         title: "电量低于20%，请尽快充电！",
@@ -115,11 +138,11 @@ export const Electricity = () => {
       className={csn("footer-popover flex j-center")}
       content={<div>{electricity}%</div>}
     >
-      <div className={csn(style.item, status === "init" ? "hidden" : "")}>
+      <div className={csn(style.item, status === "Idle" ? "hidden" : "")}>
         <div
           className={csn(
             style.charge,
-            status === "power" ? style.power : "",
+            status === "Discharging" ? style.power : "",
             electricity <= 20 && electricity > 10 ? style.warning : "",
             electricity <= 10 ? style.low : "",
           )}
