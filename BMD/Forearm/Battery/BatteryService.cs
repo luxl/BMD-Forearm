@@ -22,18 +22,15 @@ public class BatteryService(IConfiguration configuration, ILogger<BatteryService
                 using var messenger = new BatteryMessenger(port);
                 messenger.Connect();
 
-                var voltage = await messenger.GetTotalVoltage();
-                Console.WriteLine($"voltage: {voltage}");
-
-                // var basicInfo = await messenger.GetBasicInfo();
-                // var errInfo = await messenger.GetErrorInfo();
-                // Console.WriteLine(basicInfo);
-                // Console.WriteLine(errInfo);
-                // BatteryInfoSubject.OnNext(new BatteryInfo
-                // {
-                //     BasicInfo = basicInfo,
-                //     ErrorInfo = errInfo
-                // });
+                var basicInfo = await messenger.GetBasicInfo();
+                var errInfo = await messenger.GetErrorInfo();
+                Console.WriteLine(basicInfo);
+                Console.WriteLine(errInfo);
+                BatteryInfoSubject.OnNext(new BatteryInfo
+                {
+                    BasicInfo = basicInfo,
+                    ErrorInfo = errInfo
+                });
             }
             catch (Exception e)
             {

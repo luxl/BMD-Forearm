@@ -33,10 +33,10 @@ public class BatteryMessenger(string port): IDisposable
     public async Task<double> GetTotalCurrent()
     {
         var r = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x39, 1);
-        return (r.Span[0] - 3000) / 10.0;
+        return (r.Span[0] - 30000) / 10.0;
     }
 
-    public async Task<(int, double[])> GetAllBatteryTemps()
+    public async Task<(int, double?[])> GetAllBatteryTemps()
     {
         var r = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x30, 8);
         var r2 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x3C, 1);
@@ -51,6 +51,7 @@ public class BatteryMessenger(string port): IDisposable
 
     public async Task<BatteryBasicInfo> GetBasicInfo()
     {
+        Console.WriteLine("read 1");
         var b1 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x48, 5);
         var chargingState = b1.Span[0] switch
         {
@@ -63,43 +64,64 @@ public class BatteryMessenger(string port): IDisposable
         var hasLoad = b1.Span[2] == 1;
         var remainCapacity = b1.Span[3] * 0.1;
         var cycleCount = b1.Span[4];
-
+        await Task.Delay(TimeSpan.FromMilliseconds(50));
+        
+        Console.WriteLine("read 2");
         var b2 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x57, 3);
         var averageVoltage = b2.Span[0];
         var watts = b2.Span[1];
         var energy = b2.Span[2];
+        await Task.Delay(TimeSpan.FromMilliseconds(50));
 
+        Console.WriteLine("read 3");
         var b3 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x5A, 3);
+        Console.WriteLine($"b3: {b3.Span[0]}, {b3.Span[1]}, {b3.Span[2]}");
         var mosTemp = ConvertTemp(b3.Span[0]);
         var environmentTemp = ConvertTemp(b3.Span[1]);
         var heatingTemp = ConvertTemp(b3.Span[2]);
+        await Task.Delay(TimeSpan.FromMilliseconds(50));
 
+        Console.WriteLine("read 4");
         var b4 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x64, 1);
         var remainingChargeTime = b4.Span[0];
+        await Task.Delay(TimeSpan.FromMilliseconds(50));
 
+        Console.WriteLine("read 5");
         var (batteryCount, allTemps) = await GetAllBatteryTemps();
+        
+        Console.WriteLine("read 6");
+        var soc = await GetSoc();
+        
+        Console.WriteLine("read 7");
+        var totalVoltage = await GetTotalVoltage();
+        
+        Console.WriteLine("read 8");
+        var current = await GetTotalCurrent();
+        
         return new BatteryBasicInfo
         {
-            StateOfCharge = await GetSoc(),
+            StateOfCharge = soc,
             Temperature = allTemps,
-            TotalVoltage = await GetTotalVoltage(),
-            Current = await GetTotalCurrent(),
+            TotalVoltage = totalVoltage,
+            Current = current,
             RemainingCapacity = remainCapacity,
             ChargingState = chargingState,
             HasCharger = hasCharger,
             HasLoad = hasLoad,
             AverageVoltage = averageVoltage,
-            AverageWatts = watts,
+            Watts = watts,
             EnvironmentTemperature = environmentTemp,
             RemainingChargeTime = remainingChargeTime,
             CycleCount = cycleCount,
-            BatteryCount = batteryCount
+            BatteryCount = batteryCount,
+            MosTemperature = mosTemp,
+            HeatingTemperature = heatingTemp
         };
     }
 
     public async Task<BatteryErrorInfo> GetErrorInfo()
     {
-        var r = await _rtuClient.ReadHoldingRegistersAsync<byte>(UnitIdentifier, 0x6D, 7);
+        var r = await _rtuClient.ReadHoldingRegistersAsync<byte>(UnitIdentifier, 0x6D, 14);
         var overVoltageLevel = GetBit0To2(r.Span[1]);
         var underVoltageLevel = GetBit3To5(r.Span[1]);
         var isAiChargedConnected = GetBit6Equal1(r.Span[1]);
@@ -237,8 +259,12 @@ public class BatteryMessenger(string port): IDisposable
     {
         return (value & 0x80) == 0x80;
     }
-    private double ConvertTemp(ushort temp)
+    private double? ConvertTemp(ushort temp)
     {
+        if (temp > 140)
+        {
+            return null;
+        }
         return (temp - 40);
     }
 
