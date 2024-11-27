@@ -3,9 +3,13 @@ import style from "@styles/features/global/footer.module.scss"
 import { Timeout } from "ahooks/lib/useRequest/src/types"
 import { Button, Modal, Popover } from "antd"
 import csn from "classnames"
+import { atom, useAtom } from "jotai"
+import { DateTime } from "luxon"
 import { useEffect, useRef, useState } from "react"
 import { useForearmBatteryInfoR } from "src/signalr/forearm-battery-info-hook"
 import { match, P } from "ts-pattern"
+
+const ReminderTimeAtom = atom<DateTime | null>(DateTime.now())
 
 export const Electricity = () => {
   const ref = useRef<HTMLDivElement>(null)
@@ -14,6 +18,7 @@ export const Electricity = () => {
   )
   const [electricity, setElectricity] = useState(100)
   const batteryInfoConnect$ = useForearmBatteryInfoR()
+  const [reminderTime, setReminderTime] = useAtom(ReminderTimeAtom)
 
   useEffect(() => {
     const s = batteryInfoConnect$.subscribe({
@@ -60,13 +65,21 @@ export const Electricity = () => {
   }, [status])
 
   useEffect(() => {
-    if (status === "Idle" || status === "Charging") return
+    if (status === "Charging") return
+    if (reminderTime && DateTime.now().diff(reminderTime).as("seconds") < 180)
+      return
     if (electricity < 20 && electricity > 10) {
       Modal.confirm({
         title: "电量低于20%，请尽快充电！",
         content: (
           <div className="flex a-center j-end" style={{ paddingTop: 16 }}>
-            <Button type="primary" onClick={() => Modal.destroyAll()}>
+            <Button
+              type="primary"
+              onClick={() => {
+                Modal.destroyAll()
+                setReminderTime(DateTime.now())
+              }}
+            >
               知道了
             </Button>
           </div>
@@ -88,6 +101,7 @@ export const Electricity = () => {
                 }}
                 onClick={() => {
                   instance.destroy()
+                  setReminderTime(DateTime.now())
                   clearInterval(timer)
                 }}
               >
@@ -131,7 +145,7 @@ export const Electricity = () => {
         }
       }, 1000)
     }
-  }, [electricity, status])
+  }, [electricity, status, reminderTime])
 
   return (
     <Popover
