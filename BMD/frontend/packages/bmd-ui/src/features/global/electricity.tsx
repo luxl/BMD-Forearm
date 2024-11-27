@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react"
 import { useForearmBatteryInfoR } from "src/signalr/forearm-battery-info-hook"
 import { match, P } from "ts-pattern"
 
-const ReminderTimeAtom = atom<DateTime | null>(DateTime.now())
+const ReminderTimeAtom = atom<DateTime | null>(null)
 
 export const Electricity = () => {
   const ref = useRef<HTMLDivElement>(null)
