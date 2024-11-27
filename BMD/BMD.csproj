@@ -123,6 +123,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Database\Database.csproj" />
+      <ProjectReference Include="..\FluentModbus\FluentModbus.csproj" />
       <ProjectReference Include="..\HQLCache\HQLCache.csproj" />
       <ProjectReference Include="..\Storage\Storage.fsproj" />
     </ItemGroup>
