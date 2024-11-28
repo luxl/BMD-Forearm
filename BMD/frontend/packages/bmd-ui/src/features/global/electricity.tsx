@@ -8,6 +8,7 @@ import { DateTime } from "luxon"
 import { useEffect, useRef, useState } from "react"
 import { useForearmBatteryInfoR } from "src/signalr/forearm-battery-info-hook"
 import { match, P } from "ts-pattern"
+import { useInterval } from "usehooks-ts"
 
 const ReminderTimeAtom = atom<DateTime | null>(null)
 
@@ -19,14 +20,18 @@ export const Electricity = () => {
   const [electricity, setElectricity] = useState(100)
   const batteryInfoConnect$ = useForearmBatteryInfoR()
   const [reminderTime, setReminderTime] = useAtom(ReminderTimeAtom)
+  const [time, setTime] = useState(DateTime.now())
 
   useEffect(() => {
     const s = batteryInfoConnect$.subscribe({
       next(v) {
+        console.log(v)
+        setTime(DateTime.now())
         match(pipe(v.BasicInfo, D.isNotEmpty))
           .with(true, () => {
             setStatus(v.BasicInfo.ChargingState)
-            setElectricity(v.BasicInfo.StateOfCharge * 100)
+            v.BasicInfo.StateOfCharge &&
+              setElectricity(Math.floor(v.BasicInfo.StateOfCharge * 1000) / 10)
           })
           .otherwise(() => {
             setStatus("Idle")
@@ -37,6 +42,18 @@ export const Electricity = () => {
       s.unsubscribe()
     }
   }, [batteryInfoConnect$])
+
+  useInterval(
+    () => {
+      console.log(
+        "断开链接时间：",
+        DateTime.now().diff(time).as("seconds"),
+        " s",
+      )
+      setStatus("Idle")
+    },
+    DateTime.now().diff(time).as("seconds") > 5 ? 1000 : null,
+  )
 
   // 充电特效
   useEffect(() => {
