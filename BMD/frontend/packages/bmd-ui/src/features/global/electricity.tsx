@@ -38,6 +38,7 @@ export const Electricity = () => {
     }
   }, [batteryInfoConnect$])
 
+  // 充电特效
   useEffect(() => {
     let count = 0
     let timer: Timeout | null = null
@@ -64,6 +65,7 @@ export const Electricity = () => {
     }
   }, [status])
 
+  // 电量低提醒
   useEffect(() => {
     if (status === "Charging") return
     if (reminderTime && DateTime.now().diff(reminderTime).as("seconds") < 180)
