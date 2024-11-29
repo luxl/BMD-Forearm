@@ -50,7 +50,7 @@
             _frameBuffer.Writer.Write(crc);
             frameLength = (int)_frameBuffer.Writer.BaseStream.Position;
 
-            Console.WriteLine($"send: {BitConverter.ToString(_frameBuffer.Buffer.AsSpan()[..frameLength].ToArray())}");
+            // Console.WriteLine($"send: {BitConverter.ToString(_frameBuffer.Buffer.AsSpan()[..frameLength].ToArray())}");
             // send request
             await _serialPort!.Value.Value.WriteAsync(_frameBuffer.Buffer, 0, frameLength, cancellationToken).ConfigureAwait(false);
 

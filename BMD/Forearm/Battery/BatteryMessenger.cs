@@ -18,7 +18,6 @@ public class BatteryMessenger(string port): IDisposable
     public void Connect()
     {
         _rtuClient.Connect(port, ModbusEndianness.BigEndian);
-        Console.WriteLine("modbus connected");
     }
 
     /// <summary>
@@ -51,7 +50,6 @@ public class BatteryMessenger(string port): IDisposable
 
     public async Task<BatteryBasicInfo> GetBasicInfo()
     {
-        Console.WriteLine("read 1");
         var b1 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x48, 5);
         var chargingState = b1.Span[0] switch
         {
@@ -66,14 +64,12 @@ public class BatteryMessenger(string port): IDisposable
         var cycleCount = b1.Span[4];
         await Task.Delay(TimeSpan.FromMilliseconds(50));
         
-        Console.WriteLine("read 2");
         var b2 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x57, 3);
         var averageVoltage = b2.Span[0];
         var watts = b2.Span[1];
         var energy = b2.Span[2];
         await Task.Delay(TimeSpan.FromMilliseconds(50));
 
-        Console.WriteLine("read 3");
         var b3 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x5A, 3);
         Console.WriteLine($"b3: {b3.Span[0]}, {b3.Span[1]}, {b3.Span[2]}");
         var mosTemp = ConvertTemp(b3.Span[0]);
@@ -81,21 +77,16 @@ public class BatteryMessenger(string port): IDisposable
         var heatingTemp = ConvertTemp(b3.Span[2]);
         await Task.Delay(TimeSpan.FromMilliseconds(50));
 
-        Console.WriteLine("read 4");
         var b4 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x64, 1);
         var remainingChargeTime = b4.Span[0];
         await Task.Delay(TimeSpan.FromMilliseconds(50));
 
-        Console.WriteLine("read 5");
         var (batteryCount, allTemps) = await GetAllBatteryTemps();
         
-        Console.WriteLine("read 6");
         var soc = await GetSoc();
         
-        Console.WriteLine("read 7");
         var totalVoltage = await GetTotalVoltage();
         
-        Console.WriteLine("read 8");
         var current = await GetTotalCurrent();
         
         return new BatteryBasicInfo

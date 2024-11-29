@@ -18,7 +18,6 @@ public class BatteryService(IConfiguration configuration, ILogger<BatteryService
                     logger.LogWarning("No battery com port configured, quit reading battery info");
                     return;
                 }
-                Console.WriteLine("battery com port: {0}", port);
                 using var messenger = new BatteryMessenger(port);
                 messenger.Connect();
 

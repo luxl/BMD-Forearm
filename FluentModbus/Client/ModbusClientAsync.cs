@@ -72,7 +72,7 @@ namespace FluentModbus
 
             var x = buffer.ToArray();
             // print x in hex string
-            Console.WriteLine($"recv: {BitConverter.ToString(x)}");
+            // Console.WriteLine($"recv: {BitConverter.ToString(x)}");
 
             if (buffer.Length < quantity * 2 + 2)
                 throw new ModbusException(ErrorMessage.ModbusClient_InvalidResponseMessageLength);
