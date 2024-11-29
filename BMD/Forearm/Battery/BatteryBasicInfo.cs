@@ -31,7 +31,7 @@ public record BatteryBasicInfo
     /// </summary>
     public required double RemainingCapacity { get; init; }
     /// <summary>
-    /// 充放电状态，Idle, Charging, Discharging
+    /// 充放电状态，Idle, Charging, DisCharging
     /// </summary>
     public required string ChargingState { get; init; }
     /// <summary>

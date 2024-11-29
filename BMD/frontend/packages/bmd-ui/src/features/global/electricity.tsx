@@ -14,7 +14,7 @@ const ReminderTimeAtom = atom<DateTime | null>(null)
 
 export const Electricity = () => {
   const ref = useRef<HTMLDivElement>(null)
-  const [status, setStatus] = useState<"Idle" | "Charging" | "Discharging">(
+  const [status, setStatus] = useState<"Idle" | "Charging" | "DisCharging">(
     "Idle",
   )
   const [electricity, setElectricity] = useState(100)
@@ -25,7 +25,7 @@ export const Electricity = () => {
   useEffect(() => {
     const s = batteryInfoConnect$.subscribe({
       next(v) {
-        console.log(v)
+        // console.log(v)
         setTime(DateTime.now())
         match(pipe(v.BasicInfo, D.isNotEmpty))
           .with(true, () => {
@@ -45,11 +45,11 @@ export const Electricity = () => {
 
   useInterval(
     () => {
-      console.log(
-        "断开链接时间：",
-        DateTime.now().diff(time).as("seconds"),
-        " s",
-      )
+      // console.log(
+      //   "断开链接时间：",
+      //   DateTime.now().diff(time).as("seconds"),
+      //   " s",
+      // )
       setStatus("Idle")
     },
     DateTime.now().diff(time).as("seconds") > 5 ? 1000 : null,
@@ -175,7 +175,7 @@ export const Electricity = () => {
         <div
           className={csn(
             style.charge,
-            status === "Discharging" ? style.power : "",
+            status === "DisCharging" ? style.power : "",
             electricity <= 20 && electricity > 10 ? style.warning : "",
             electricity <= 10 ? style.low : "",
           )}
