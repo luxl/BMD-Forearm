@@ -117,6 +117,7 @@ namespace BMDDevice.Service.Detector
         {
             //Thread.Sleep(TimeSpan.FromSeconds(10));
             
+            // 默认曝光
             var isEnableTube = initParam.IsEnableTube ?? true;
 
             Console.WriteLine("OpenPort");
