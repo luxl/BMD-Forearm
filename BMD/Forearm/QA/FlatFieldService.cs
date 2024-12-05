@@ -58,6 +58,7 @@ public record FlatFieldScanErrorState : FlatFieldScanStateBase
 
 public class FlatFieldService
 {
+    private readonly IConfiguration _configuration;
     private readonly IServiceProvider _serviceProvider;
     private readonly DeviceClient deviceClient;
     private readonly EventNotificator _notificator;
@@ -70,12 +71,13 @@ public class FlatFieldService
         ScanId = Guid.Empty,
     };
 
-    public FlatFieldService(DeviceClient deviceClient, EventNotificator notificator, IServiceProvider serviceProvider, ILogger<FlatFieldService> logger)
+    public FlatFieldService(DeviceClient deviceClient, EventNotificator notificator, IServiceProvider serviceProvider, IConfiguration configuration, ILogger<FlatFieldService> logger)
     {
         this.deviceClient = deviceClient;
         _notificator = notificator;
         _serviceProvider = serviceProvider;
         _logger = logger;
+        _configuration = configuration;
         FlatFieldScanState().Subscribe(s =>
         {
             CurrentState = s;
@@ -106,6 +108,11 @@ public class FlatFieldService
 
     public IObservable<FlatFieldScanStateBase> FlatFieldScanState()
     {
+        var lowEnergyInterestedFrames = _configuration.GetSection("InterestedFrames").GetSection("Low").Get<int[]>()!;
+        var highEnergyInterestedFrames = _configuration.GetSection("InterestedFrames").GetSection("High").Get<int[]>()!;
+        var interestedFrames = lowEnergyInterestedFrames.Concat(highEnergyInterestedFrames).ToArray();
+
+        _logger.LogInformation($"interested frames: {String.Join(", ", lowEnergyInterestedFrames)}; {String.Join(", ", highEnergyInterestedFrames)}");
         var r = _startFlatFieldScanSubject.Select(id =>
         {
             var darkScanProgress = Observable.Interval(TimeSpan.FromSeconds(1)).Select(i => i switch
@@ -183,25 +190,13 @@ public class FlatFieldService
             {
                 await deviceClient.RemoveRawData(id, c);
                 _logger.LogInformation("do light scan");
-                var scanParam = DetectorInit.DefaultParam(id) with { IsEnableTube = true };
+                var scanParam = DetectorInit.DefaultParam(id) with { IsEnableTube = true, InterestedFrameNumber = interestedFrames};
                 var scanResult = await deviceClient.DoDetect(scanParam, c);
                 // calculate light field
-                var lowEnergyImages = new byte[][]
-                {
-                    scanResult.Image.Data[41],
-                    scanResult.Image.Data[42],
-                    scanResult.Image.Data[43],
-                    scanResult.Image.Data[44],
-                };
+                var lowEnergyImages = lowEnergyInterestedFrames.Select(i => scanResult.Image.Data[i]).ToArray();
                 var mergeLowEnergyImage = MergeImageTool.MergeImageToFloatForUInt8(scanResult.Image.Shape.X,
                     scanResult.Image.Shape.Y, lowEnergyImages);
-                var highEnergyImages = new byte[][]
-                {
-                    scanResult.Image.Data[88],
-                    scanResult.Image.Data[89],
-                    scanResult.Image.Data[90],
-                    scanResult.Image.Data[91],
-                };
+                var highEnergyImages = highEnergyInterestedFrames.Select(i => scanResult.Image.Data[i]).ToArray();
                 var mergeHighEnergyImage = MergeImageTool.MergeImageToFloatForUInt8(scanResult.Image.Shape.X,
                     scanResult.Image.Shape.Y, highEnergyImages);
                 // delete raw data
