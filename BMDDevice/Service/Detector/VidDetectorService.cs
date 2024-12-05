@@ -51,14 +51,14 @@ namespace BMDDevice.Service.Detector
             nint context,
             Action<byte[]> dataHander)
         {
-            Console.WriteLine($"start VideoCall");
+            // Console.WriteLine($"start VideoCall");
 
             var buffSize = width * height * 2;
 
-            Console.WriteLine($"gray buff alloc");
+            // Console.WriteLine($"gray buff alloc");
             nint grayBuf = Marshal.AllocHGlobal(buffSize);
 
-            Console.WriteLine($"convResult");
+            // Console.WriteLine($"convResult");
 
             var convResult = DxMediaApi.DXYuy2Gray(
                 buffer,
@@ -74,9 +74,9 @@ namespace BMDDevice.Service.Detector
 
             byte[] pData = new byte[width * height * 2];
 
-            Console.WriteLine($"copy");
+            // Console.WriteLine($"copy");
             Marshal.Copy(grayBuf, pData, 0, pData.Length);
-            Console.WriteLine($"dataHander");
+            // Console.WriteLine($"dataHander");
             dataHander(pData);
 
             Marshal.FreeHGlobal(grayBuf);
@@ -91,12 +91,12 @@ namespace BMDDevice.Service.Detector
             nint context)
             => VideoCall(buffer, colorSpaceValue, width, height, bytesWidthValue, context, data =>
             {
-                Console.WriteLine(MessageStr(null));
+                // Console.WriteLine(MessageStr(null));
 
-                Console.WriteLine(MessageStr($"Detected low  {data.Length} bytes"));
+                // Console.WriteLine(MessageStr($"Detected low  {data.Length} bytes"));
                 imgs.Add(data);
 
-                Console.WriteLine(MessageStr(null));
+                // Console.WriteLine(MessageStr(null));
             });
 
         private static string MessageStr(string? msg)
