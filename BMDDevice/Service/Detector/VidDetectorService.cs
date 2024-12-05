@@ -130,13 +130,11 @@ namespace BMDDevice.Service.Detector
             if (isEnableTube)
             {
                 tubePortControl.OpenPort();
-                await Task.Delay(TimeSpan.FromMilliseconds(50));
                 tubePortControl.Start(initParam.TubePayload);
-                await Task.Delay(TimeSpan.FromMilliseconds(50));
             }
 
             // attention! 因为好像会延迟，所以这里要等一下
-            await Task.Delay(TimeSpan.FromSeconds(3));
+            // await Task.Delay(TimeSpan.FromSeconds(3));
 
             Console.WriteLine("EnergyCall");
             AliveVideoCallback = new DxMediaApi.TfnRawVideoCallback(EnergyCall);
