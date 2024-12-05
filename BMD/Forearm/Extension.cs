@@ -12,7 +12,7 @@ public static class Extension
     public static IServiceCollection AddForearmService(this IServiceCollection services)
     {
         services.AddCameraService();
-        // services.AddLedService();
+        services.AddLedService();
         services.AddBatteryService();
         services.AddForearmScanService();
         services.AddForearmReconService();

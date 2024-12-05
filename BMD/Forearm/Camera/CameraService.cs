@@ -24,7 +24,6 @@ public class CameraService(ChannelWriter<byte[]> channelWriter, ILogger<CameraSe
         {
             if (_videoCaptureDevice is null)
             {
-                logger.LogInformation("camera is null, try to find one");
                 var devices = new FilterInfoCollection(FilterCategory.VideoInputDevice);
                 if (devices.Count == 0)
                 {
@@ -41,8 +40,7 @@ public class CameraService(ChannelWriter<byte[]> channelWriter, ILogger<CameraSe
                 var device = deviceArray.FirstOrDefault(d => d.MonikerString.Contains("usb"), null);
                 if (device is null)
                 {
-                    logger.LogInformation("no usb camera found");
-                    await Task.Delay(TimeSpan.FromSeconds(1), token);
+                    await Task.Delay(TimeSpan.FromSeconds(3), token);
                     continue;
                 }
                 logger.LogInformation("use camera: {DeviceName}, moniker: {Moniker}", device.Name, device.MonikerString);
