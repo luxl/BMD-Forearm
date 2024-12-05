@@ -134,7 +134,7 @@ namespace BMDDevice.Service.Detector
             }
 
             // attention! 因为好像会延迟，所以这里要等一下
-            // await Task.Delay(TimeSpan.FromSeconds(3));
+            await Task.Delay(TimeSpan.FromMilliseconds(800));
 
             Console.WriteLine("EnergyCall");
             AliveVideoCallback = new DxMediaApi.TfnRawVideoCallback(EnergyCall);
