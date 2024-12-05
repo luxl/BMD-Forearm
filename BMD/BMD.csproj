@@ -7,6 +7,11 @@
         <AssemblyOriginatorKeyFile>\\192.168.1.79\PeiYuan-NAS\Share\强命名key\keyPair.snk</AssemblyOriginatorKeyFile>
 	</PropertyGroup>
 
+    <PropertyGroup Condition="'$(Configuration)'=='Release'">
+        <DebugSymbols>False</DebugSymbols>
+        <DebugType>None</DebugType>
+    </PropertyGroup>
+
     <ItemGroup>
         <PackageReference Include="AForgeCore.Imaging" Version="1.0.0" />
         <PackageReference Include="AForgeCore.Math" Version="1.0.0" />
