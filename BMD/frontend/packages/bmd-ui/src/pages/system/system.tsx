@@ -125,7 +125,7 @@ const items: MenuProps["items"] = [
   ]),
   getItem("设置", "settings", <SettingOutlined />, [
     getItem("功能设置", "function"),
-    // getItem("相机设置", "camera"),
+    getItem("相机设置", "camera"),
     getItem("更改密码", "reset-pwd"),
     getItem("其他", "other"),
   ]),
