@@ -12,7 +12,7 @@ using System.Reactive.Subjects;
 
 namespace BMD.Forearm.QA
 {
-    public class ForearmQaService(ILogger<ForearmQaService> logger, IServiceProvider services, ScanService scanService, EventNotificator notificator)
+    public class ForearmQaService(ILogger<ForearmQaService> logger, IConfiguration configuration, IServiceProvider services, ScanService scanService, EventNotificator notificator)
     {
         private readonly ISubject<Unit> qaCaptureDoneSubject = new Subject<Unit>();
 
@@ -39,10 +39,12 @@ namespace BMD.Forearm.QA
             };
         }
 
-        private readonly int[] defAlgRequiredFrame = [41, 42, 43, 44, 88, 89, 90, 91];
+        // private readonly int[] defAlgRequiredFrame = [41, 42, 43, 44, 88, 89, 90, 91];
+        private readonly int[] lowEnergyInterestedFrames = configuration.GetSection("InterestedFrames").GetSection("Low").Get<int[]>()!;
+        private readonly int[]  highEnergyInterestedFrames = configuration.GetSection("InterestedFrames").GetSection("High").Get<int[]>()!;
         private static DirectoryInfo TmpDir(Guid reconId) => new DirectoryInfo(Path.GetTempPath()).CreateSubdirectory("qa").CreateSubdirectory(reconId.ToString());
-        private Task<string[]> SaveAndGetDefImagePaths(DirectoryInfo dir, byte[][] data) =>
-            Task.WhenAll(defAlgRequiredFrame
+        private Task<string[]> SaveAndGetDefImagePaths(int[] interestedFrames, DirectoryInfo dir, byte[][] data) =>
+            Task.WhenAll(interestedFrames
                                 .Select(async i =>
                                 {
                                     try
@@ -65,6 +67,8 @@ namespace BMD.Forearm.QA
         {
             var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync(cancel);
             var flatFieldPath = await FlatFieldDataManager.WriteFlatFieldDataToFile(db, logger);
+            var interestedFrames = lowEnergyInterestedFrames.Concat(highEnergyInterestedFrames).ToArray();
+            
             return new ReconAlgParam
             {
                 ScanId = scanId,
@@ -79,7 +83,7 @@ namespace BMD.Forearm.QA
                         PixelSize = scanDoneParam.Image.PixelSize
                     },
                     TubePayload = scanDoneParam.TubePayload,
-                    ImageDataPaths = await SaveAndGetDefImagePaths(dir,
+                    ImageDataPaths = await SaveAndGetDefImagePaths(interestedFrames, dir,
                         scanDoneParam.Image.Data),
                     FlatField = new FlatFieldInfo
                     {
