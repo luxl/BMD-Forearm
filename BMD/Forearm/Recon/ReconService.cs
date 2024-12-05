@@ -15,12 +15,19 @@ namespace BMD.Forearm.Recon
 {
     public class ReconService
     {
+        private readonly IConfiguration _configuration;
         private readonly IServiceScopeFactory serviceScopeFactory;
         private readonly ILogger<ReconService> logger;
-        public ReconService(IServiceScopeFactory serviceScopeFactory, ILogger<ReconService> logger, ScanService scanService, IPushImage notificator, EventNotificator eventNotificator)
+        private readonly int[] defAlgRequiredFrame;
+        public ReconService(IServiceScopeFactory serviceScopeFactory, ILogger<ReconService> logger, ScanService scanService, IPushImage notificator, EventNotificator eventNotificator, IConfiguration configuration)
         {
             this.serviceScopeFactory = serviceScopeFactory;
             this.logger = logger;
+            _configuration = configuration;
+            var lowEnergyInterestedFrames = _configuration.GetSection("InterestedFrames").GetSection("Low").Get<int[]>()!;
+            var highEnergyInterestedFrames = _configuration.GetSection("InterestedFrames").GetSection("High").Get<int[]>()!;
+            //通过实验得出需要以下几帧图像，这里是对应帧的 index
+            defAlgRequiredFrame = lowEnergyInterestedFrames.Concat(highEnergyInterestedFrames).ToArray();
             SubscribeReconOb(scanService.ScanDataOb.SelectMany(s => s.Catch<(Guid ScanId, Guid ReconId, DetectorReturn Result), Exception>(e =>
             {
                 logger.LogError($"ScanDataOb error : {e.Message}");
@@ -210,9 +217,7 @@ namespace BMD.Forearm.Recon
                     })
             };
         }
-
-        //通过实验得出需要以下几帧图像，这里是对应帧的 index
-        private readonly int[] defAlgRequiredFrame = [50, 51, 52, 53, 96, 97, 98, 99];
+        
         //A temporary dir use to save input params
         private static DirectoryInfo TmpDir(Guid reconId) => new DirectoryInfo(Path.GetTempPath()).CreateSubdirectory("recon").CreateSubdirectory(reconId.ToString());
         private Task<string[]> SaveAndGetDefImagePaths(DirectoryInfo dir, byte[][] data) => /*Task.FromResult<string[]>([
