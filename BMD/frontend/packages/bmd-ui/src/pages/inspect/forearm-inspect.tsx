@@ -135,15 +135,15 @@ export const ForearmInspect: FC<{
   // }, [status$])
 
   useEffect(() => {
-    // systemApiClient.turnOnLed(undefined).catch((err) => {
-    //   message.error({ content: "打开LED失败", key: "camera" })
-    //   console.log(err)
-    // })
+    systemApiClient.turnOnLed(undefined).catch((err) => {
+      message.error({ content: "打开LED失败", key: "camera" })
+      console.log(err)
+    })
     return () => {
-      // systemApiClient.turnOffLed(undefined).catch((err) => {
-      //   message.error({ content: "关闭LED失败", key: "camera" })
-      //   console.log(err)
-      // })
+      systemApiClient.turnOffLed(undefined).catch((err) => {
+        message.error({ content: "关闭LED失败", key: "camera" })
+        console.log(err)
+      })
       reset()
     }
   }, [])
