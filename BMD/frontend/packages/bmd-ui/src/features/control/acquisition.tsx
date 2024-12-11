@@ -262,7 +262,8 @@ export const Acquisition: FC<{}> = ({}) => {
               </div>
               <div className={style.result}>
                 计算误差：
-                {!isNaN(deviationPerCent) ? Math.abs(deviationPerCent) : "0"}%
+                {deviationPerCent ? Math.abs(deviationPerCent).toFixed(2) : "0"}
+                %
               </div>
             </div>
           </div>
