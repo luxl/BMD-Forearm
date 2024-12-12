@@ -22,6 +22,7 @@ import { useLocation } from "wouter"
 import { DeviceStatus } from "../../signalr/device-status-hook.ts"
 import { useForearmDeviceStatusR } from "../../signalr/forearm-device-status-hook.ts"
 import { Electricity } from "./electricity.tsx"
+import { CurrentScanStatusAtom } from "@atoms/study/protocol-scan-atom.ts"
 
 export const Footer: FC<{}> = () => {
   const [dateTime, setDateTime] = useState(DateTime.now())
@@ -212,11 +213,16 @@ export const StatusWatcher: FC = () => {
   const QaStatus = useAtomValue(AcquisitionStatusAtom)
   const currentRoi = useAtomValue(CurrentRoiAtom)
   const currentMask = useAtomValue(CurrentMaskAtom)
+  const currentScanStatus = useAtomValue(CurrentScanStatusAtom)
 
   // const status$ = useDeviceStatusR()
 
-  const isExposure = match(status?.Tube)
-    .with({ IsTubeOn: true }, () => true)
+  // const isExposure = match(status?.Tube)
+  //   .with({ IsTubeOn: true }, () => true)
+  //   .otherwise(() => false)
+
+  const isExposure = match([currentScanStatus, QaStatus])
+    .with(["scanning", P._], [P._, "gather"], () => true)
     .otherwise(() => false)
 
   useEffect(() => {
