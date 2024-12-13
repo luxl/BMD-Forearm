@@ -8,7 +8,7 @@ namespace BMD.Scan.Controller;
 
 [ApiController]
 [Route("/api/scan")]
-public class ForearmScanFlowController(ScanService scanService, BmdDb db) : ControllerBase
+public class ForearmScanFlowController(ScanService scanService, BmdDb db, IConfiguration configuration) : ControllerBase
 {
     [HttpPost("{scanId:guid}/start")]
     public async Task<IActionResult> StartScan(Guid scanId, CancellationToken cancellationToken)
@@ -67,7 +67,7 @@ public class ForearmScanFlowController(ScanService scanService, BmdDb db) : Cont
         // because one scan can be re-scan for any times, to identify each scan, using a uuid, and call it reconId
         // the 'reconId' can also be used as the actual recon id if necessary
         var reconId = Guid.NewGuid();
-        await scanService.StartScan(scanId, reconId, DetectorInit.DefaultParam(scanId), cancellationToken);
+        await scanService.StartScan(scanId, reconId, DetectorInit.DefaultParam(scanId, configuration), cancellationToken);
         return Ok();
     }
 

@@ -127,7 +127,7 @@ public class FlatFieldService
             var darkScan = Observable.FromAsync(async c =>
             {
                 _logger.LogInformation("do dark scan");
-                var scanParam = DetectorInit.DefaultParam(id) with { IsEnableTube = false, TubePayload = new TubePayload
+                var scanParam = DetectorInit.DefaultParam(id, _configuration) with { IsEnableTube = false, TubePayload = new TubePayload
                     {
                         EnergyLowKV = 40,
                         EnergyHighKV = 70,
@@ -190,7 +190,7 @@ public class FlatFieldService
             {
                 await deviceClient.RemoveRawData(id, c);
                 _logger.LogInformation("do light scan");
-                var scanParam = DetectorInit.DefaultParam(id) with { IsEnableTube = true, InterestedFrameNumber = interestedFrames};
+                var scanParam = DetectorInit.DefaultParam(id, _configuration) with { IsEnableTube = true, InterestedFrameNumber = interestedFrames};
                 var scanResult = await deviceClient.DoDetect(scanParam, c);
                 // calculate light field
                 var lowEnergyImages = lowEnergyInterestedFrames.Select(i => scanResult.Image.Data[i]).ToArray();
