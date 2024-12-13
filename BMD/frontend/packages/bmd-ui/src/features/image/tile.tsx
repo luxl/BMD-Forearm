@@ -1652,6 +1652,7 @@ export const TileComponent = ({
     showBoneEdge,
     windowColorize,
     move,
+    Imagewindow
   ])
 
   const cursor = useMemo(
