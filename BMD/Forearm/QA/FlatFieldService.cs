@@ -208,7 +208,7 @@ public class FlatFieldService
                 
                 // write to disk
                 var lowPath = Path.Join(Path.GetTempPath(), "light_low_energy.data");
-                var highPath = Path.Join(Path.GetTempPath(), "high_low_energy.data");
+                var highPath = Path.Join(Path.GetTempPath(), "light_high_energy.data");
                 await File.WriteAllBytesAsync(lowPath, mergeLowEnergyImage, c);
                 await File.WriteAllBytesAsync(highPath, mergeHighEnergyImage, c);
                 
