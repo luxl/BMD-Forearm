@@ -443,7 +443,7 @@ const parseToImageMeta = (d: BmdImage): ImageMeta => {
         max: a.WindowLevel + a.WindowWidth * 0.5,
       }
     }
-    return { min: 100 - 320 * 0.5, max: 100 + 320 * 0.5 }
+    return { min: 160 - 320 * 0.5, max: 160 + 320 * 0.5 }
   }
   const minMax = wlToMinMax(d.Window)
 
