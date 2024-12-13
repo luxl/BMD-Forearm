@@ -1,3 +1,5 @@
+using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using BMD.Forearm.Led;
 using DataModel;
 using LinqToDB;
@@ -38,9 +40,10 @@ public class LedController(LedService ledService, BmdDb db): ControllerBase
     [HttpPost("set-level")]
     public async Task SetLightLevel([FromBody] ushort level, CancellationToken token)
     {
-        await db.GetTable<SystemSchema.LedLightLevel>().Set(s => s.Level, level)
-            .UpdateAsync(token);
-        
-        await ledService.SetLightLevel(level, token);
+        // await db.GetTable<SystemSchema.LedLightLevel>().Set(s => s.Level, level)
+        //     .UpdateAsync(token);
+        //
+        // await ledService.SetLightLevel(level, token);
+        await ledService.SetLightLevelWithUpdateDb(level, token);
     }
 }

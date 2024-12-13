@@ -1,11 +1,53 @@
 using System.IO.Ports;
+using System.Reactive.Linq;
+using System.Reactive.Subjects;
+using DataModel;
+using LinqToDB;
 
 namespace BMD.Forearm.Led;
 
-public class LedService(ILogger<LedService> logger, IConfiguration config)
+public class LedService
 {
+    private readonly ILogger<LedService> logger;
+    private readonly IConfiguration config;
+    
     private SerialPort? _serialPort;
     private Usart? _usart;
+    private readonly Subject<ushort> lightLevelSubject = new();
+
+    public LedService(ILogger<LedService> logger, IConfiguration config, IServiceProvider serviceProvider)
+    {
+        this.logger = logger;
+        this.config = config;
+        
+        lightLevelSubject
+            .SelectMany(s => Observable.FromAsync(async cancel =>
+            {
+                await this.SetLightLevel(s, cancel);
+                return s;
+            }))
+            .Window(TimeSpan.FromMilliseconds(50))
+            .Select(s => s.TakeLast(1))
+            .Merge()
+            .SelectMany(v => Observable.FromAsync(async cancel =>
+            {
+                try
+                {
+                    using var scope = serviceProvider.CreateScope();
+                    var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+                    await db.GetTable<SystemSchema.LedLightLevel>().Set(s => s.Level, v)
+                        .UpdateAsync(cancel);
+                }
+                catch (Exception e)
+                {
+                    Console.WriteLine($"update led level to db failed: {e.ToString()}");
+                }
+
+            }))
+            .Retry()
+            .Subscribe(_ => { });
+    }
+
 
     public async Task Run(CancellationToken token)
     {
@@ -48,6 +90,11 @@ public class LedService(ILogger<LedService> logger, IConfiguration config)
             _usart = null;
             return null;
         }
+    }
+
+    public async Task SetLightLevelWithUpdateDb(ushort level, CancellationToken token)
+    {
+        lightLevelSubject.OnNext(level);
     }
 
     public async Task SetLightLevel(ushort level, CancellationToken token)
