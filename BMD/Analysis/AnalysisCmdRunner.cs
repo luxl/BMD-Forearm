@@ -442,10 +442,10 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
         // query database if not found
         using var scope = serviceProvider.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
-
-        var patient = await db.Patient.Patients.SingleAsync(p => p.Id == patientId);
+        
         var study = await db.Study.Studies.SingleAsync(s => s.Id == studyId);
         var scan = await db.Scan.Scans.SingleAsync(s => s.Id == scanId);
+        var patient = await db.Patient.Patients.SingleAsync(p => p.Id == study.PatientId);
 
         var age = _getPatientAge(patient.Birthday.DateTime, study.CreatedAt.DateTime);
         var patientInfo = new AysPatientInfo
@@ -468,11 +468,30 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
         return (patientInfo, scanInfo);
     }
 
-    private double _getPatientAge(DateTime birthday, DateTime currentTime)
+    private double _getPatientAge(DateTime birthDate, DateTime currentDate)
     {
-        var x = currentTime - birthday;
-        var monthes = x.TotalDays / 30;
-        return Math.Round(monthes / 12 + 0.05, 1, MidpointRounding.AwayFromZero);
+        // 计算年龄，不满一年的部分按天换算成小数
+        // 计算整数年份
+        int years = currentDate.Year - birthDate.Year;
+
+        // 调整年份（如果当前日期还未到生日）
+        if (currentDate.Month < birthDate.Month || (currentDate.Month == birthDate.Month && currentDate.Day < birthDate.Day))
+        {
+            years--;
+        }
+
+        // 计算不满一年的部分
+        DateTime nextBirthday = birthDate.AddYears(years);
+        if (nextBirthday > currentDate)
+        {
+            nextBirthday = nextBirthday.AddYears(-1);
+        }
+
+        TimeSpan remainingDays = currentDate - nextBirthday;
+        double fractionalYear = remainingDays.TotalDays / 365.0;
+
+        // 返回总年龄
+        return years + fractionalYear;
     }
 
     private async Task<string> WriteImageData(ReconImage image)
