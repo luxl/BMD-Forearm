@@ -71,7 +71,8 @@ export const Software: FC<{}> = () => {
         getActivationStatus()
           .then((data) => {
             setActivationStatus(data)
-            message.info(ActivationStateEnumMap[data.state])
+            setActivationNumber("")
+            message.success(ActivationStateEnumMap[data.state])
           })
           .catch((err) => console.log(err))
       })
@@ -167,7 +168,7 @@ export const Software: FC<{}> = () => {
             className={style.textArea}
             placeholder="请输入"
             value={activationNumber}
-            disabled={activationStatus.state === "Activated"}
+            // disabled={activationStatus.state === "Activated"}
             onChange={(e) => {
               setActivationNumber(e.target.value)
             }}
@@ -177,7 +178,7 @@ export const Software: FC<{}> = () => {
           className={style.btn}
           type="primary"
           size="large"
-          disabled={activationStatus.state === "Activated"}
+          // disabled={activationStatus.state === "Activated"}
           onClick={onActivationDebounced}
         >
           激活
