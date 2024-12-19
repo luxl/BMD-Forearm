@@ -25,7 +25,7 @@ export const HelpContactUs: FC<{}> = () => {
         <div className={style.item}>
           公司地址：中国（上海）自由贸易试验区临港新片新杨公路1666
         </div>
-        <div className={style.item}>服务电话：400-1866-126</div>
+        <div className={style.item}>服务电话：4001-866-126</div>
         <div className={style.item}>公司网址：innoray- healthcare.com</div>
         <div className={style.item}>企业邮箱：postmaster@inno-ray.cn</div>
         <h4 className={style.title}>版本信息</h4>

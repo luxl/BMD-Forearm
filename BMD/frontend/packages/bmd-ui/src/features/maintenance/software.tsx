@@ -102,12 +102,12 @@ export const Software: FC<{}> = () => {
         </div>
         <div className={style.info}>
           <div className={style.title}>激活码</div>
-          <div className={csn(style.item, "flex a-center")}>
+          {/* <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>签发目标：</div>
             <div className={style.desc}>
               {activationStatus.subject || "**医院"}
             </div>
-          </div>
+          </div> */}
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>开始时间：</div>
             <div className={style.desc}>
@@ -183,7 +183,7 @@ export const Software: FC<{}> = () => {
           激活
         </Button>
       </div>
-      <div className={style.contact}>联系工程师：00000000</div>
+      <div className={style.contact}>售后服务热线：4001-866-126</div>
     </div>
   )
 }
