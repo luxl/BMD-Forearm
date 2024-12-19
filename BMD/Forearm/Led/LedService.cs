@@ -21,14 +21,14 @@ public class LedService
         this.config = config;
         
         lightLevelSubject
+            .Window(TimeSpan.FromMilliseconds(60))
+            .Select(s => s.TakeLast(1))
+            .Merge()
             .SelectMany(s => Observable.FromAsync(async cancel =>
             {
                 await this.SetLightLevel(s, cancel);
                 return s;
             }))
-            .Window(TimeSpan.FromMilliseconds(50))
-            .Select(s => s.TakeLast(1))
-            .Merge()
             .SelectMany(v => Observable.FromAsync(async cancel =>
             {
                 try
