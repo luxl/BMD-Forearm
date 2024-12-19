@@ -61,6 +61,8 @@ export const Software: FC<{}> = () => {
   }, [])
 
   const onActivation = () => {
+    if (!activationNumber)
+      return message.warning({ key: "activation", content: "请输入激活码" })
     const activation = async () => {
       return await maintenanceApiClient.postActivation({
         token: activationNumber,
@@ -72,12 +74,22 @@ export const Software: FC<{}> = () => {
           .then((data) => {
             setActivationStatus(data)
             setActivationNumber("")
-            message.success(ActivationStateEnumMap[data.state])
+            if (data.state === "Activated") {
+              message.success({ key: "activation", content: "软件激活成功" })
+            } else {
+              message.info({
+                key: "activation",
+                content: ActivationStateEnumMap[data.state],
+              })
+            }
           })
           .catch((err) => console.log(err))
       })
       .catch((err) => {
-        message.error("激活失败，请检查激活码是否正确")
+        message.error({
+          key: "activation",
+          content: "激活失败，请检查激活码是否正确",
+        })
         console.log(err)
       })
   }
