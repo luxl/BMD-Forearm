@@ -38,6 +38,7 @@ import { MoveInfo } from "./move-info"
 import { LoadingOutlined } from "@ant-design/icons"
 import { useRequest } from "ahooks"
 import { useDebounceCallback } from "usehooks-ts"
+import { systemApiClient } from "@api/system-api"
 
 const ReconStateSchema = z.object({
   Kind: z.enum(["ERROR", "OK"]),
@@ -317,8 +318,25 @@ const AcquisitionBtns = ({
     } else {
       setAcquisitionStatus("monitor")
       setConnectedMonitor(true)
+      openLed()
     }
   }
+
+  const openLed = () => {
+    systemApiClient.turnOnLed(undefined).catch((err) => {
+      message.error({ content: "打开LED失败", key: "camera" })
+      console.log(err)
+    })
+  }
+
+  useEffect(() => {
+    return () => {
+      systemApiClient.turnOffLed(undefined).catch((err) => {
+        message.error({ content: "关闭LED失败", key: "camera" })
+        console.log(err)
+      })
+    }
+  }, [])
 
   // 开始扫描
   const onStart = () => {
