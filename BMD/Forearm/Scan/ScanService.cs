@@ -39,6 +39,8 @@ namespace BMD.Forearm.Scan
                         logger.LogError($"scanStateOb error : {e.Message}");
                         return Observable.Empty<BmdScanState>();
                     }));
+            ScanStateOb.Subscribe();  // make observable hot
+            
             ScanDataOb =
                 stateAndDataOb.Select(s => s.DataOb)
                 //这里不能 catch 会下层流（比如qa）会不知道失败了，其实更合理的是用 result 加一个状态管理
@@ -50,6 +52,7 @@ namespace BMD.Forearm.Scan
                 .Do(v => logger.LogInformation("ScanDataOb"))
                 .Publish()
                 .RefCount();
+            ScanDataOb.Subscribe(); // make observable hot
 
             //scanStateOb.Subscribe(s => Debug.WriteLine($"update state : {s}"));
             //ScanDataOb.Subscribe(s => Debug.WriteLine($"data for scan id : {s.ScanId} reconId : {s.ReconId}"));

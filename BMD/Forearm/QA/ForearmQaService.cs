@@ -12,9 +12,16 @@ using System.Reactive.Subjects;
 
 namespace BMD.Forearm.QA
 {
-    public class ForearmQaService(ILogger<ForearmQaService> logger, IConfiguration configuration, IServiceProvider services, ScanService scanService, EventNotificator notificator)
+    public class ForearmQaService
     {
+        private readonly ILogger<ForearmQaService> logger;
+        private readonly IConfiguration configuration;
+        private readonly IServiceProvider services;
+        private readonly ScanService scanService;
+        private readonly EventNotificator notificator;
+        
         private readonly ISubject<Unit> qaCaptureDoneSubject = new Subject<Unit>();
+        private readonly Subject<Guid> startQaCaptureSubject = new();
 
         public async Task<QaHistory?> GetLastQa(CancellationToken cancel)
         {
@@ -40,8 +47,73 @@ namespace BMD.Forearm.QA
         }
 
         // private readonly int[] defAlgRequiredFrame = [41, 42, 43, 44, 88, 89, 90, 91];
-        private readonly int[] lowEnergyInterestedFrames = configuration.GetSection("InterestedFrames").GetSection("Low").Get<int[]>()!;
-        private readonly int[]  highEnergyInterestedFrames = configuration.GetSection("InterestedFrames").GetSection("High").Get<int[]>()!;
+        private readonly int[] lowEnergyInterestedFrames;
+        private readonly int[]  highEnergyInterestedFrames ;
+
+        public ForearmQaService(ILogger<ForearmQaService> logger, IConfiguration configuration, IServiceProvider services, ScanService scanService, EventNotificator notificator)
+        {
+            this.logger = logger;
+            this.configuration = configuration;
+            this.services = services;
+            this.scanService = scanService;
+            this.notificator = notificator;
+            
+            lowEnergyInterestedFrames = configuration.GetSection("InterestedFrames").GetSection("Low").Get<int[]>()!;
+            highEnergyInterestedFrames = configuration.GetSection("InterestedFrames").GetSection("High").Get<int[]>()!;
+            
+            startQaCaptureSubject.Select(qaId =>
+                {
+                    return scanService
+                        .ScanDataOb
+                        .Merge()
+                        .Merge(qaCaptureDoneSubject.SelectMany(_ =>
+                            //如果采集完成还没 data 出来肯定有问题
+                            Observable.Throw<(Guid ScanId, Guid ReconId, DetectorReturn Result)>(
+                                new Exception("ScanDataOb has no data given before capture done")))
+                        )
+                        .Take(1)
+                        .Do(_ => logger.LogInformation("do qa"))
+                        .SelectMany(p => QaCalculateObservable(p.ScanId, p.ReconId, p.Result))
+                        .SelectMany(val => Observable.FromAsync(async c =>
+                        {
+                            await using var db = services.CreateAsyncScope().ServiceProvider
+                                .GetRequiredService<BmdDb>();
+                            var qa = await db.QualityAssurance.QualityAssurances.FindSingleAsync(q => q.Id == qaId, c);
+                            await using var trans = await db.BeginTransactionAsync(c);
+                            var result =
+                                $"{{ \"DensityGPerCm\" : {val.QAResult.Bmd}, \"DeviationPerCent\" : {val.QAResult.Ratio * 100} }}";
+                            var qaResultEntity = new QualityAssuranceSchema.Result
+                            {
+                                Id = qaId,
+                                EndDate = DateTimeOffset.Now,
+                                Result_ = result
+                            };
+                            await db.InsertAsync(qaResultEntity, token: c);
+
+                            await notificator.Notify(new QaOkMessage
+                            {
+                                Result = result
+                            });
+
+                            qa.State = "Done";
+                            await qa.UpdateDbAsync(db, c);
+
+                            await trans.CommitAsync(c);
+                        }))
+                        .Catch<Unit, Exception>(e => Observable.FromAsync(async c =>
+                        {
+                            logger.LogError($"qa cal fail {e.Message}");
+
+                            await notificator.Notify(new QaErrorMessage
+                            {
+                                Message = e.Message
+                            });
+                        }));
+                })
+                .Switch()
+                .Subscribe();
+        }
+
         private static DirectoryInfo TmpDir(Guid reconId) => new DirectoryInfo(Path.GetTempPath()).CreateSubdirectory("qa").CreateSubdirectory(reconId.ToString());
         private Task<string[]> SaveAndGetDefImagePaths(int[] interestedFrames, DirectoryInfo dir, byte[][] data) =>
             Task.WhenAll(interestedFrames
@@ -198,51 +270,8 @@ namespace BMD.Forearm.QA
             };
 
             await db.InsertAsync(qaScan, token: cancel);
-
-            scanService
-                .ScanDataOb
-                .Merge()
-                .Merge(qaCaptureDoneSubject.SelectMany(_ => 
-                    //如果采集完成还没 data 出来肯定有问题
-                    Observable.Throw<(Guid ScanId, Guid ReconId, DetectorReturn Result)>(new Exception("ScanDataOb has no data given before capture done")))
-                )
-                .Take(1)
-                .Do(_ => logger.LogInformation("do qa"))
-                .SelectMany(p => QaCalculateObservable(p.ScanId, p.ReconId, p.Result))
-                .SelectMany(val => Observable.FromAsync(async c =>
-                {
-                    await using var db = services.CreateAsyncScope().ServiceProvider.GetRequiredService<BmdDb>();
-                    var qa = await db.QualityAssurance.QualityAssurances.FindSingleAsync(q => q.Id == qaId, cancel);
-                    await using var trans = await db.BeginTransactionAsync(cancel);
-                    var result = $"{{ \"DensityGPerCm\" : {val.QAResult.Bmd}, \"DeviationPerCent\" : {val.QAResult.Ratio * 100} }}";
-                    var qaResultEntity = new QualityAssuranceSchema.Result
-                    {
-                        Id = qaId,
-                        EndDate = DateTimeOffset.Now,
-                        Result_ = result
-                    };
-                    await db.InsertAsync(qaResultEntity, token: cancel);
-
-                    await notificator.Notify(new QaOkMessage
-                    {
-                        Result = result
-                    });
-
-                    qa.State = "Done";
-                    await qa.UpdateDbAsync(db, cancel);
-
-                    await trans.CommitAsync(cancel);
-                }))
-                .Catch<Unit, Exception>(e => Observable.FromAsync(async c =>
-                {
-                    logger.LogError($"qa cal fail {e.Message}");
-
-                    await notificator.Notify(new QaErrorMessage
-                    {
-                        Message = e.Message
-                    });
-                }))
-                .Subscribe();
+            
+            startQaCaptureSubject.OnNext(qaId);
 
             //start scan
             await scanService.StartScan(scan.Id, Guid.NewGuid(), DetectorInit.DefaultParam(scan.Id, configuration), cancel);
