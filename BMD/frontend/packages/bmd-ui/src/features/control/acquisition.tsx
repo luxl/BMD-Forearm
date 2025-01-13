@@ -255,7 +255,7 @@ export const Acquisition: FC<{}> = ({}) => {
               deviationPerCent={deviationPerCent}
             />
             <div className={csn(style.results, "flex a-center")}>
-              <div className={style.result}>体模密度：0.7g/cm²</div>
+              <div className={style.result}>体模密度：0.8g/cm²</div>
               <div className={style.result}>
                 测试密度：
                 {densityGPerCm ? densityGPerCm.toFixed(2) : "0"}
