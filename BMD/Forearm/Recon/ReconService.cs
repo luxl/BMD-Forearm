@@ -332,7 +332,7 @@ namespace BMD.Forearm.Recon
                     affine: new ImageSchema.ImageAffine
                     {
                         Id = imgId,
-                        M11 = meta.Meta.Shape.X * meta.Meta.PixelSize.X,
+                        M11 = (float)(meta.Meta.Shape.X * meta.Meta.PixelSize.X),
                         M12 = 0,
                         M13 = 0,
                         M14 = 0,
@@ -345,7 +345,7 @@ namespace BMD.Forearm.Recon
                         M31 = 0,
                         M32 = 0,
                         // !
-                        M33 = meta.Meta.Shape.Y * meta.Meta.PixelSize.Y,
+                        M33 = (float)(meta.Meta.Shape.Y * meta.Meta.PixelSize.Y),
                         M34 = 0,
                         M41 = 0,
                         M42 = 0,

@@ -156,9 +156,9 @@
     [MessagePack.MessagePackObject(true)]
     public record ImagePixelSize
     {
-        public required int X { get; set; }
-        public required int Y { get; set; }
-        public required int Z { get; set; }
+        public required double X { get; set; }
+        public required double Y { get; set; }
+        public required double Z { get; set; }
     }
 
     [MessagePack.MessagePackObject(true)]
