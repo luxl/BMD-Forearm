@@ -33,6 +33,7 @@ namespace BMD.Forearm.Scan
 
         public async Task<DetectorReturn> DoDetect(DetectorInit initParam, CancellationToken cancel)
         {
+            Console.WriteLine("---- Begin send DoDetect request ----");
             using var client = GetDeviceClient();
 
             var result = await client.PostAsJsonAsync("/api/vid/detector/do", initParam, cancel);
@@ -51,6 +52,7 @@ namespace BMD.Forearm.Scan
 
         public async Task StopDetect(CancellationToken cancel)
         {
+            Console.WriteLine("----- Begin send StopDetect request -----");
             using var client = GetDeviceClient();
 
             var result = await client.PostAsync("/api/detector/close", null, cancellationToken: cancel);

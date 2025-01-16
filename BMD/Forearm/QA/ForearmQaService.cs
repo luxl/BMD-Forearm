@@ -65,12 +65,13 @@ namespace BMD.Forearm.QA
                 {
                     return scanService
                         .ScanDataOb
-                        .Merge()
+                        .Switch()
                         .Merge(qaCaptureDoneSubject.SelectMany(_ =>
                             //如果采集完成还没 data 出来肯定有问题
                             Observable.Throw<(Guid ScanId, Guid ReconId, DetectorReturn Result)>(
                                 new Exception("ScanDataOb has no data given before capture done")))
                         )
+                        .Where(s => s.Result.Image.Data.Length > 0)
                         .Take(1)
                         .Do(_ => logger.LogInformation("do qa"))
                         .SelectMany(p => QaCalculateObservable(p.ScanId, p.ReconId, p.Result))
@@ -119,6 +120,7 @@ namespace BMD.Forearm.QA
             Task.WhenAll(interestedFrames
                                 .Select(async i =>
                                 {
+                                    Console.WriteLine($"data length: {data.Length}");
                                     try
                                     {
                                         var path = Path.Combine(dir.FullName, $"{i}.data");
@@ -130,7 +132,7 @@ namespace BMD.Forearm.QA
                                     }
                                     catch (Exception e)
                                     {
-                                        logger.LogError($"write frame {i} fail with exception {e.Message}");
+                                        logger.LogError($"write frame {i} fail with exception {e.Message}, data-length: {data.Length}");
                                         throw;
                                     }
                                 }));

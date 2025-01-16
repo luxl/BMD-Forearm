@@ -28,7 +28,7 @@ namespace BMD.Forearm.Recon
             var highEnergyInterestedFrames = _configuration.GetSection("InterestedFrames").GetSection("High").Get<int[]>()!;
             //通过实验得出需要以下几帧图像，这里是对应帧的 index
             defAlgRequiredFrame = lowEnergyInterestedFrames.Concat(highEnergyInterestedFrames).ToArray();
-            SubscribeReconOb(scanService.ScanDataOb.SelectMany(s => s.Catch<(Guid ScanId, Guid ReconId, DetectorReturn Result), Exception>(e =>
+            SubscribeReconOb(scanService.ScanDataOb.SelectMany(s => s.Where(s => s.Result.Image.Data.Length > 0).Catch<(Guid ScanId, Guid ReconId, DetectorReturn Result), Exception>(e =>
             {
                 logger.LogError($"ScanDataOb error : {e.Message}");
                 return Observable.FromAsync(c => eventNotificator.Notify(new ReconFailed())).SelectMany(Observable.Empty<(Guid ScanId, Guid ReconId, DetectorReturn Result)>());
@@ -244,7 +244,7 @@ namespace BMD.Forearm.Recon
                                     }
                                     catch (Exception e)
                                     {
-                                        logger.LogError($"write frame {i} fail with exception {e.Message}");
+                                        logger.LogError($"write frame {i} fail with exception {e.Message} in recon service, data-length: {data.Length}");
                                         throw;
                                     }
                                 }));

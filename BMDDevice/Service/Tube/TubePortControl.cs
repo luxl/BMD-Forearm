@@ -42,7 +42,10 @@ namespace BMD.Forearm.Tube
 
         public void OpenPort()
         {
-            ComDevice.Open();
+            if (!ComDevice.IsOpen)
+            {
+                ComDevice.Open();
+            }
         }
 
         public void SendData(byte[] data)

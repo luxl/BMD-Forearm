@@ -72,6 +72,8 @@ namespace BMD.Forearm.Scan
 
                     var dataOb = Observable.FromAsync(async c =>
                     {
+                        // stop any previous scan
+                        await deviceClient.StopDetect(c);
                         var result = await deviceClient.DoDetect(p.ScanInitParam, c);
                         return (p.ScanId, p.ReconId, result);
                     })

@@ -91,6 +91,7 @@ namespace BMDDevice.Service.Detector
             {
                 deviceUsing = false;
             }
+            EnsureApiReturnOk("DXStopRawVideoCallback", DxMediaApi.DXStopRawVideoCallback(DeviceHandler));            
             //EnsureApiReturnOk("DXDeviceStop", DxMediaApi.DXDeviceStop(DeviceHandler));
         }
     }
