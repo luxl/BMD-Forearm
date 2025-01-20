@@ -258,12 +258,12 @@ export const Acquisition: FC<{}> = ({}) => {
               <div className={style.result}>体模密度：0.8g/cm²</div>
               <div className={style.result}>
                 测试密度：
-                {densityGPerCm ? densityGPerCm.toFixed(2) : "0"}
+                {densityGPerCm ? densityGPerCm.toFixed(3) : "0"}
                 g/cm²
               </div>
               <div className={style.result}>
                 计算误差：
-                {deviationPerCent ? Math.abs(deviationPerCent).toFixed(2) : "0"}
+                {deviationPerCent ? Math.abs(deviationPerCent).toFixed(1) : "0"}
                 %
               </div>
             </div>

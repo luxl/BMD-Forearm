@@ -1,19 +1,20 @@
-import style from "@styles/features/system/settings-help-instructions.module.scss"
-import { Pagination, Spin } from "antd"
-import { FC, useCallback, useEffect, useState } from "react"
 import PdfSrc from "@assets/imgs/system/bmd.pdf"
-import { Document, Outline, Page, Thumbnail, pdfjs } from "react-pdf"
+import style from "@styles/features/system/settings-help-instructions.module.scss"
+import { Button, Pagination, Slider, Spin } from "antd"
 import csn from "classnames"
-import "react-pdf/dist/esm/Page/AnnotationLayer.css"
-import "react-pdf/dist/esm/Page/TextLayer.css"
 import * as pdfJS from "pdfjs-dist"
 import pdfJSWorkerURL from "pdfjs-dist/build/pdf.worker?url"
+import { FC, useCallback, useState } from "react"
+import { Document, Outline, Page } from "react-pdf"
+import "react-pdf/dist/esm/Page/AnnotationLayer.css"
+import "react-pdf/dist/esm/Page/TextLayer.css"
 pdfJS.GlobalWorkerOptions.workerSrc = pdfJSWorkerURL
 
 export const HelpInstructions: FC<{}> = () => {
   const [totalPages, setTotalPage] = useState(0)
   const [currentPage, setCurrentPage] = useState(1)
   const [render, setRender] = useState(true)
+  const [scale, setScale] = useState(1)
 
   const onDocumentLoadSuccess = useCallback(
     ({ numPages }: any) => {
@@ -49,26 +50,53 @@ export const HelpInstructions: FC<{}> = () => {
             }}
           />
         ) : null}
-        {Array(2)
+        {/* {Array(2)
           .fill(0)
           .map((ele, i) => {
             const page = currentPage * 2 + i - 1
             if (page > totalPages || page < 1)
               return <div style={{ flex: 1, border: "none" }} key={i + 1}></div>
-            return (
-              <Page
-                className={csn(style.page)}
-                key={i + 1}
-                pageNumber={page}
-                width={600}
-                loading={
-                  <div className={csn(style.lading, "flex a-center j-center")}>
-                    <Spin size="large" />
-                  </div>
-                }
-              />
-            )
-          })}
+            return ( */}
+        <div className={style.sliderBoxPar}>
+          <div className={csn(style.sliderBox, "flex a-center")}>
+            <div className={style.title}>比例</div>
+            <div className={style.desc}>{(scale * 100).toFixed(0)}%</div>
+            <Slider
+              className={style.slider}
+              value={scale}
+              max={2}
+              min={1}
+              step={0.1}
+              tooltip={{ formatter: null }}
+              onChange={(e) => {
+                setScale(e)
+              }}
+            />
+            <Button
+              className={style.btn}
+              type="primary"
+              onClick={() => {
+                setScale(1)
+              }}
+            >
+              重置
+            </Button>
+          </div>
+          <Page
+            className={csn(style.page)}
+            key={currentPage}
+            pageNumber={currentPage}
+            width={600}
+            scale={scale}
+            loading={
+              <div className={csn(style.lading, "flex a-center j-center")}>
+                <Spin size="large" />
+              </div>
+            }
+          />
+        </div>
+        {/* )
+          })} */}
       </Document>
       <Pagination
         className={style.pagination}

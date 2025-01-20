@@ -13,14 +13,58 @@
     overflow: hidden;
     height: calc(100% - 8.5rem);
   }
+  .sliderBoxPar {
+    position: relative;
+    flex: 1;
+  }
+  .sliderBox {
+    position: fixed;
+    height: 4.8rem;
+    z-index: 100;
+    width: 28.8rem;
+    right: 7rem;
+    top: 11rem;
+    background: #f3f3f3;
+    padding: 0.8rem 1.6rem;
+    border-radius: 0.6rem;
+    .title {
+      font-size: 1.6rem;
+      margin-right: 0.8rem;
+    }
+    .desc {
+      border: 1px solid #dcdcdc;
+      width: 6rem;
+      height: 3.2rem;
+      line-height: 3.2rem;
+      text-align: center;
+    }
+    .slider {
+      width: 8rem;
+      margin: 0 1.6rem;
+    }
+    .btn {
+      width: 4.4rem;
+      height: 3rem;
+      font-size: 1.4rem;
+      padding: 0;
+    }
+  }
   .page {
     flex: 1;
     position: relative;
-    border: 1px solid #ccc;
+    // border: 1px solid #ccc;
     margin-right: 1.6rem;
+    canvas {
+      border: 1px solid #ccc;
+      position: absolute;
+      top: 0;
+    }
     &:last-child {
       margin-right: 0;
       height: 85rem;
+      min-height: initial !important;
+      max-height: initial;
+      overflow: auto;
       display: flex;
       align-items: center;
       justify-content: center;
