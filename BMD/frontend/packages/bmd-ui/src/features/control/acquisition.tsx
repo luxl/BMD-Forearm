@@ -177,9 +177,15 @@ export const Acquisition: FC<{}> = ({}) => {
           .with({ Kind: "Ok" }, (vv) => {
             setMeasureState("success")
             let result = JSON.parse(vv.Result)
-            setDensityGPerCm(Math.floor(result.DensityGPerCm * 100) / 100 || 0)
+            setDensityGPerCm(
+              result.DensityGPerCm
+                ? Math.floor(result.DensityGPerCm * 1000) / 1000
+                : 0,
+            )
             setDeviationPerCent(
-              Math.floor(result.DeviationPerCent * 100) / 100 || 0,
+              result.DeviationPerCent
+                ? Math.floor(Math.abs(result.DeviationPerCent) * 10) / 10
+                : 0,
             )
           })
           .with({ Kind: "Error" }, (vv) => {
@@ -258,13 +264,12 @@ export const Acquisition: FC<{}> = ({}) => {
               <div className={style.result}>体模密度：0.8g/cm²</div>
               <div className={style.result}>
                 测试密度：
-                {densityGPerCm ? densityGPerCm.toFixed(3) : "0"}
+                {densityGPerCm ? densityGPerCm : "0"}
                 g/cm²
               </div>
               <div className={style.result}>
                 计算误差：
-                {deviationPerCent ? Math.abs(deviationPerCent).toFixed(1) : "0"}
-                %
+                {deviationPerCent ? deviationPerCent : "0"}%
               </div>
             </div>
           </div>
