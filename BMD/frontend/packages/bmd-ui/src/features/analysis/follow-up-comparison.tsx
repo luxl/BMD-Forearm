@@ -12,6 +12,7 @@ import {
   FollowUpComparisonDataAtom,
   AnalysisResultAtom,
   ScanAnalysisResultAtom,
+  Numerical,
 } from "@atoms/analysis/analysis-atom"
 import { D, O, pipe, A } from "@mobily/ts-belt"
 import {
@@ -314,7 +315,7 @@ const columns: ColumnsType<DataType> = [
     key: "bmd",
     align: "left",
     render: (bmd) => {
-      return <div>{bmd && !isNaN(bmd) ? bmd.toFixed(3) : "-"}</div>
+      return <div>{Numerical(bmd)}</div>
     },
   },
   {
@@ -322,15 +323,13 @@ const columns: ColumnsType<DataType> = [
     dataIndex: "relative",
     key: "relative",
     align: "left",
-    render: (text) =>
-      text && !isNaN(parseFloat(text)) ? parseFloat(text).toFixed(3) : "-",
+    render: (text) => Numerical(text),
   },
   {
     title: "相对变化（%）",
     dataIndex: "relativePercentage",
     key: "relativePercentage",
     align: "left",
-    render: (text) =>
-      text && !isNaN(parseFloat(text)) ? parseFloat(text).toFixed(3) : "-",
+    render: (text) => Numerical(text),
   },
 ]

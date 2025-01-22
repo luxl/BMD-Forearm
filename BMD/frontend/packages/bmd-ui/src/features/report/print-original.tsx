@@ -53,6 +53,7 @@ import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
 import { CompositionTrendCharts } from "./composition-trend-charts"
 import { VisceralAdiposeTissueCharts } from "./visceral-adipose-tissue-charts"
+import { Numerical } from "@atoms/analysis/analysis-atom"
 
 export const PrintOriginal: FC<{
   params: { remarks: string; signature: string }
@@ -275,20 +276,18 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
             return (
               <div className={csn(style.list, "flex a-end j-between")} key={i}>
                 <div className={style.td}>{v.name || "-"}</div>
-                <div className={style.td}>
-                  {v?.BMD && !isNaN(v?.BMD) ? v?.BMD.toFixed(3) : "-"}
+                <div className={style.td}>{Numerical(v?.BMD)}</div>
+                <div className={isShowBmc ? style.td : "hidden"}>
+                  {Numerical(v?.BMC)}
                 </div>
                 <div className={isShowBmc ? style.td : "hidden"}>
-                  {v?.BMC && !isNaN(v?.BMC) ? v?.BMC.toFixed(3) : "-"}
-                </div>
-                <div className={isShowBmc ? style.td : "hidden"}>
-                  {v?.Area && !isNaN(v?.Area) ? v?.Area.toFixed(3) : "-"}
+                  {Numerical(v?.Area)}
                 </div>
                 <div className={!isShowBmc ? style.td : "hidden"}>
-                  {v?.Tvalue && !isNaN(v?.Tvalue) ? v?.Tvalue.toFixed(2) : "-"}
+                  {Numerical(v?.Tvalue, 2)}
                 </div>
                 <div className={!isShowBmc ? style.td : "hidden"}>
-                  {v?.Zvalue && !isNaN(v?.Zvalue) ? v?.Zvalue.toFixed(2) : "-"}
+                  {Numerical(v?.Zvalue, 2)}
                 </div>
               </div>
             )
@@ -393,13 +392,9 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
             return (
               <div className={csn(style.list, "flex a-end j-between")} key={i}>
                 <div className={style.td}>{v.name}</div>
-                <div className={style.td}>{v.BMD ? v.BMD.toFixed(3) : "-"}</div>
-                <div className={style.td}>
-                  {v.Tvalue ? v.Tvalue.toFixed(2) : "-"}
-                </div>
-                <div className={style.td}>
-                  {v.Zvalue ? v.Zvalue.toFixed(2) : "-"}
-                </div>
+                <div className={style.td}>{Numerical(v.BMD)}</div>
+                <div className={style.td}>{Numerical(v.Tvalue, 2)}</div>
+                <div className={style.td}>{Numerical(v.Zvalue, 2)}</div>
                 {/* {v.ISCD !== 0 ? (
                   <div className={style.td}>
                     {v.ISCD !== 0 ? Math.floor(v.ISCD * 10) / 10 : "-"}

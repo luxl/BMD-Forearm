@@ -24,6 +24,7 @@ import {
   ViewImageWindowAtom,
   ViewWindowColorizeAtom,
 } from "@atoms/viewing/view-template-atoms"
+import { match } from "ts-pattern"
 
 export const CurrentProtocolDetailAtom = atomWithReset<ProtocolItem | null>(
   null,
@@ -113,9 +114,9 @@ export const CurrentRoiAtom = atom(
       prev: { ImageRoi: ImageRoi; EditState: ValueState } | undefined | null,
     ) =>
       | {
-          ImageRoi: ImageRoi
-          EditState: ValueState
-        }
+        ImageRoi: ImageRoi
+        EditState: ValueState
+      }
       | undefined
       | null,
   ) => {
@@ -227,3 +228,25 @@ export const showBoneEdgeAtom = atom(true)
 // 记住当前男女，年龄
 export const CurrentAgeAtom = atom(0)
 export const CurrentSexAtom = atom<"Male" | "Female" | "Other">("Male")
+
+// 数值处理
+export const Numerical = (val: null | undefined | string | number, bit = 3) => {
+  if (val === 0) {
+    return 0
+  } else if (val) {
+    const v = typeof val === "string" ? Number(parseFloat(val)) : val
+    const num = match(bit)
+      .with(0, () => 1)
+      .with(1, () => 10)
+      .with(2, () => 100)
+      .otherwise(() => 1000)
+    const result = Math.sign(v as number) > 0 ?
+      Math.floor(v as number * num) / num
+      :
+      -Math.floor(Math.abs(v as number) * num) / num
+
+    return result ? result.toFixed(bit) : "-"
+  } else {
+    return "-"
+  }
+}

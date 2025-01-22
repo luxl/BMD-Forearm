@@ -5,6 +5,7 @@ import {
   CurrentAnalysisScanTypeAtom,
   RoiAtom,
   ValueState,
+  Numerical,
 } from "@atoms/analysis/analysis-atom"
 import { BMDAnalysisChartsBox } from "@features/echarts/bmd-analysis-charts"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
@@ -383,7 +384,7 @@ const WaterModelColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "BMD",
     width: "25%",
     render: (BMD) => {
-      return <div>{BMD && !isNaN(BMD) ? BMD.toFixed(3) : "-"}</div>
+      return <div>{Numerical(BMD)}</div>
     },
   },
   {
@@ -392,11 +393,7 @@ const WaterModelColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "BMC",
     width: "25%",
     render: (BMC) => {
-      return (
-        <div style={{ textAlign: "left" }}>
-          {BMC && !isNaN(BMC) ? BMC.toFixed(3) : "-"}
-        </div>
-      )
+      return <div style={{ textAlign: "left" }}>{Numerical(BMC)}</div>
     },
   },
   {
@@ -405,11 +402,7 @@ const WaterModelColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "Area",
     width: "25%",
     render: (area) => {
-      return (
-        <div style={{ textAlign: "left" }}>
-          {area && !isNaN(area) ? area.toFixed(3) : "-"}
-        </div>
-      )
+      return <div style={{ textAlign: "left" }}>{Numerical(area)}</div>
     },
   },
 ]
@@ -436,7 +429,7 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMD",
     key: "BMD",
     render: (BMD) => {
-      return <div>{BMD && !isNaN(BMD) ? BMD.toFixed(3) : "-"}</div>
+      return <div>{Numerical(BMD)}</div>
     },
   },
   {
@@ -444,7 +437,7 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMC",
     key: "BMC",
     render: (BMC) => {
-      return <div>{BMC && !isNaN(BMC) ? BMC.toFixed(3) : "-"}</div>
+      return <div>{Numerical(BMC)}</div>
     },
   },
   {
@@ -452,7 +445,7 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{area && !isNaN(area) ? area.toFixed(3) : "-"}</div>
+      return <div>{Numerical(area)}</div>
     },
   },
   {
@@ -462,7 +455,7 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "Tvalue",
 
     render: (t) => {
-      return <div>{t && !isNaN(t) ? t.toFixed(2) : "-"}</div>
+      return <div>{Numerical(t)}</div>
     },
   },
   {
@@ -471,7 +464,7 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Zvalue",
     key: "Zvalue",
     render: (z) => {
-      return <div>{z && !isNaN(z) ? z.toFixed(3) : "-"}</div>
+      return <div>{Numerical(z)}</div>
     },
   },
 ]
@@ -498,7 +491,7 @@ const OrthostaticSpineColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMD",
     key: "BMD",
     render: (BMD) => {
-      return <div>{BMD && !isNaN(BMD) ? BMD.toFixed(3) : "-"}</div>
+      return <div>{Numerical(BMD)}</div>
     },
   },
   {
@@ -506,7 +499,7 @@ const OrthostaticSpineColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMC",
     key: "BMC",
     render: (BMC) => {
-      return <div>{BMC && !isNaN(BMC) ? BMC.toFixed(3) : "-"}</div>
+      return <div>{Numerical(BMC)}</div>
     },
   },
   {
@@ -514,7 +507,7 @@ const OrthostaticSpineColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{area && !isNaN(area) ? area.toFixed(3) : "-"}</div>
+      return <div>{Numerical(area)}</div>
     },
   },
   {
@@ -523,7 +516,7 @@ const OrthostaticSpineColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Tvalue",
     key: "Tvalue",
     render: (t) => {
-      return <div>{t && !isNaN(t) ? t.toFixed(2) : "-"}</div>
+      return <div>{Numerical(t, 2)}</div>
     },
   },
   {
@@ -533,7 +526,7 @@ const OrthostaticSpineColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "Zvalue",
 
     render: (z) => {
-      return <div>{z && !isNaN(z) ? z.toFixed(2) : "-"}</div>
+      return <div>{Numerical(z, 2)}</div>
     },
   },
 ]
@@ -560,7 +553,7 @@ const FullBodyColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMD",
     key: "BMD",
     render: (BMD) => {
-      return <div>{BMD && !isNaN(BMD) ? BMD.toFixed(3) : "-"}</div>
+      return <div>{Numerical(BMD)}</div>
     },
   },
   {
@@ -569,7 +562,7 @@ const FullBodyColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "BMC",
 
     render: (BMC) => {
-      return <div>{BMC && !isNaN(BMC) ? BMC.toFixed(3) : "-"}</div>
+      return <div>{Numerical(BMC)}</div>
     },
   },
   {
@@ -577,7 +570,7 @@ const FullBodyColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{area && !isNaN(area) ? area.toFixed(3) : "-"}</div>
+      return <div>{Numerical(area)}</div>
     },
   },
   {
@@ -587,7 +580,7 @@ const FullBodyColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "Tvalue",
 
     render: (t) => {
-      return <div>{t && !isNaN(t) ? t.toFixed(2) : "-"}</div>
+      return <div>{Numerical(t, 2)}</div>
     },
   },
   {
@@ -596,7 +589,7 @@ const FullBodyColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Zvalue",
     key: "Zvalue",
     render: (z) => {
-      return <div>{z && !isNaN(z) ? z.toFixed(2) : "-"}</div>
+      return <div>{Numerical(z, 2)}</div>
     },
   },
 ]
@@ -623,7 +616,7 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMD",
     key: "BMD",
     render: (BMD) => {
-      return <div>{BMD && !isNaN(BMD) ? BMD.toFixed(3) : "-"}</div>
+      return <div>{Numerical(BMD)}</div>
     },
   },
   {
@@ -632,7 +625,7 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "BMC",
 
     render: (BMC) => {
-      return <div>{BMC && !isNaN(BMC) ? BMC.toFixed(3) : "-"}</div>
+      return <div>{Numerical(BMC)}</div>
     },
   },
   {
@@ -640,7 +633,7 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{area && !isNaN(area) ? area.toFixed(3) : "-"}</div>
+      return <div>{Numerical(area)}</div>
     },
   },
   {
@@ -650,7 +643,7 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "Tvalue",
 
     render: (t) => {
-      return <div>{t && !isNaN(t) ? t.toFixed(2) : "-"}</div>
+      return <div>{Numerical(t, 2)}</div>
     },
   },
   {
@@ -659,7 +652,7 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Zvalue",
     key: "Zvalue",
     render: (z) => {
-      return <div>{z && !isNaN(z) ? z.toFixed(2) : "-"}</div>
+      return <div>{Numerical(z, 2)}</div>
     },
   },
 ]
@@ -686,7 +679,7 @@ const LateralColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMD",
     key: "BMD",
     render: (BMD) => {
-      return <div>{BMD && !isNaN(BMD) ? BMD.toFixed(3) : "-"}</div>
+      return <div>{Numerical(BMD)}</div>
     },
   },
   {
@@ -694,7 +687,7 @@ const LateralColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMC",
     key: "BMC",
     render: (BMC) => {
-      return <div>{BMC && !isNaN(BMC) ? BMC.toFixed(3) : "-"}</div>
+      return <div>{Numerical(BMC)}</div>
     },
   },
   {
@@ -702,7 +695,7 @@ const LateralColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{area && !isNaN(area) ? area.toFixed(3) : "-"}</div>
+      return <div>{Numerical(area)}</div>
     },
   },
 ]
@@ -718,7 +711,7 @@ const OrthopedicKneeColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMD",
     key: "BMD",
     render: (BMD) => {
-      return <div>{BMD && !isNaN(BMD) ? BMD.toFixed(3) : "-"}</div>
+      return <div>{Numerical(BMD)}</div>
     },
   },
   {
@@ -726,7 +719,7 @@ const OrthopedicKneeColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMC",
     key: "BMC",
     render: (BMC) => {
-      return <div>{BMC && !isNaN(BMC) ? BMC.toFixed(3) : "-"}</div>
+      return <div>{Numerical(BMC)}</div>
     },
   },
   {
@@ -734,7 +727,7 @@ const OrthopedicKneeColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{area && !isNaN(area) ? area.toFixed(3) : "-"}</div>
+      return <div>{Numerical(area)}</div>
     },
   },
 ]
@@ -750,7 +743,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMD",
     key: "BMD",
     render: (BMD) => {
-      return <div>{BMD && !isNaN(BMD) ? BMD.toFixed(3) : "-"}</div>
+      return <div>{Numerical(BMD)}</div>
     },
   },
   {
@@ -758,7 +751,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMC",
     key: "BMC",
     render: (BMC) => {
-      return <div>{BMC && !isNaN(BMC) ? BMC.toFixed(3) : "-"}</div>
+      return <div>{Numerical(BMC)}</div>
     },
   },
   {
@@ -766,7 +759,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{area && !isNaN(area) ? area.toFixed(3) : "-"}</div>
+      return <div>{Numerical(area)}</div>
     },
   },
 ]

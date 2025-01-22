@@ -2,6 +2,7 @@ import {
   CurrentAnalysisScanIdAtom,
   AnalysisResultAtom,
   selectedRowDataAtom,
+  Numerical,
 } from "@atoms/analysis/analysis-atom"
 import { D, O, pipe } from "@mobily/ts-belt"
 import {
@@ -93,11 +94,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMD",
     key: "BMD",
     render: (BMD) => {
-      return (
-        <div style={{ textAlign: "right" }}>
-          {BMD && !isNaN(BMD) ? BMD.toFixed(3) : "-"}
-        </div>
-      )
+      return <div style={{ textAlign: "right" }}>{Numerical(BMD)}</div>
     },
   },
   {
@@ -105,7 +102,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMC",
     key: "BMC",
     render: (BMC) => {
-      return <div>{BMC && !isNaN(BMC) ? BMC.toFixed(3) : "-"}</div>
+      return <div>{Numerical(BMC)}</div>
     },
   },
   {
@@ -113,7 +110,7 @@ const OtherColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Area",
     key: "Area",
     render: (area) => {
-      return <div>{area && !isNaN(area) ? area.toFixed(3) : "-"}</div>
+      return <div>{Numerical(area)}</div>
     },
   },
 ]

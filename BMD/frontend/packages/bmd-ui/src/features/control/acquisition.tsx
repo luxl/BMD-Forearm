@@ -1,5 +1,7 @@
+import { LoadingOutlined } from "@ant-design/icons"
 import { forearmQaApiClient } from "@api/forearm-qa-api"
 import { scanFlowApiClient } from "@api/scan-flow"
+import { systemApiClient } from "@api/system-api"
 import FinishedIcon from "@assets/icons/control/finished.svg"
 import GatherFinishedIcon from "@assets/icons/control/gather-finished.svg"
 import MeasureIcon from "@assets/icons/control/measure.svg"
@@ -11,34 +13,28 @@ import WarningIcon from "@assets/icons/control/warning.svg"
 import {
   AcquisitionStatusAtom,
   IsConnectedMonitorAtom,
-  QaCurrentPointAtom,
   QaLastResultAtom,
   QaStatusAtom,
 } from "@atoms/control/forearm-qa-atom"
+import { IsMachineConnectAtom } from "@atoms/user-atom"
 import { MeasurementResultSchema } from "@schema/control/qa-schema"
+import { ServerScanStateSchema } from "@schema/protocol/scan-schema"
 import style from "@styles/features/control/acquisition.module.scss"
 import { Button, Modal, message } from "antd"
-import { ButtonType } from "antd/es/button"
 import csn from "classnames"
-import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { deepEqual } from "fast-equals"
+import { useAtom, useAtomValue } from "jotai"
 import { FC, useEffect, useState } from "react"
+import { distinctUntilChanged } from "rxjs"
 import { useServerEventsR } from "src/signalr/server-events-hook"
 import { P, match } from "ts-pattern"
+import { useDebounceCallback } from "usehooks-ts"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
-import { Monitor } from "./monitor"
-import { IsMachineConnectAtom } from "@atoms/user-atom"
-import { DateTime } from "luxon"
-import { Image } from "./qa-image"
-import { ServerScanStateSchema } from "@schema/protocol/scan-schema"
-import { distinctUntilChanged } from "rxjs"
-import { deepEqual } from "fast-equals"
 import { z } from "zod"
+import { Monitor } from "./monitor"
 import { MoveInfo } from "./move-info"
-import { LoadingOutlined } from "@ant-design/icons"
-import { useRequest } from "ahooks"
-import { useDebounceCallback } from "usehooks-ts"
-import { systemApiClient } from "@api/system-api"
+import { Image } from "./qa-image"
 
 const ReconStateSchema = z.object({
   Kind: z.enum(["ERROR", "OK"]),

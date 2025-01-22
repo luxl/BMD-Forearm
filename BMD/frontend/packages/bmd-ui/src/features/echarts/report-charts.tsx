@@ -1,4 +1,5 @@
 import IconImg from "@assets/imgs/echarts/echarts-icon.png"
+import { Numerical } from "@atoms/analysis/analysis-atom"
 import {
   CurrentStudyInfoAtom,
   ReportResultAtom,
@@ -271,7 +272,7 @@ export const ReportCharts: FC<{
               data: bmd?.BMD,
               axisLabel: {
                 formatter: (value: number) => {
-                  return value.toFixed(2)
+                  return Numerical(value, 2)
                 },
               },
             },

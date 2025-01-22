@@ -8,6 +8,7 @@ import { useAtomValue } from "jotai"
 import {
   CurrentAnalysisScanIdAtom,
   AnalysisResultAtom,
+  Numerical,
 } from "@atoms/analysis/analysis-atom"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import { match } from "ts-pattern"
@@ -173,7 +174,7 @@ const columns: ColumnsType<DataType> = [
     dataIndex: "Limb",
     key: "Limb",
     render: (data) => {
-      return <div>{data && !isNaN(data) ? data.toFixed(3) : "-"}</div>
+      return <div>{Numerical(data)}</div>
     },
   },
   {
@@ -181,7 +182,7 @@ const columns: ColumnsType<DataType> = [
     dataIndex: "Leg",
     key: "Leg",
     render: (data) => {
-      return <div>{data && !isNaN(data) ? data.toFixed(3) : "-"}</div>
+      return <div>{Numerical(data)}</div>
     },
   },
   {
@@ -189,7 +190,7 @@ const columns: ColumnsType<DataType> = [
     dataIndex: "Trunk",
     key: "Trunk",
     render: (data) => {
-      return <div>{data && !isNaN(data) ? data.toFixed(3) : "-"}</div>
+      return <div>{Numerical(data)}</div>
     },
   },
   {
@@ -197,7 +198,7 @@ const columns: ColumnsType<DataType> = [
     dataIndex: "Android",
     key: "Android",
     render: (data) => {
-      return <div>{data && !isNaN(data) ? data.toFixed(3) : "-"}</div>
+      return <div>{Numerical(data)}</div>
     },
   },
   {
@@ -205,7 +206,7 @@ const columns: ColumnsType<DataType> = [
     dataIndex: "Gynoid",
     key: "Gynoid",
     render: (data) => {
-      return <div>{data && !isNaN(data) ? data.toFixed(3) : "-"}</div>
+      return <div>{Numerical(data)}</div>
     },
   },
   {
@@ -213,7 +214,7 @@ const columns: ColumnsType<DataType> = [
     dataIndex: "WB",
     key: "WB",
     render: (data) => {
-      return <div>{data && !isNaN(data) ? data.toFixed(3) : "-"}</div>
+      return <div>{Numerical(data)}</div>
     },
   },
 ]

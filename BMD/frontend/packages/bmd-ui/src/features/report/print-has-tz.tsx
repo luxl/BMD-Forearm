@@ -18,6 +18,7 @@ import { useAtom, useAtomValue } from "jotai"
 import { FC, useMemo } from "react"
 import { match } from "ts-pattern"
 import { PrintInfo } from "./print-other"
+import { Numerical } from "@atoms/analysis/analysis-atom"
 
 export const PrintHasTZ: FC<{
   params: { remarks: string; signature: string }
@@ -208,29 +209,19 @@ export const PrintHasTZ: FC<{
                             >
                               <div className={style.td}>{s?.name || "-"}</div>
                               <div className={style.td}>
-                                {s?.BMD && !isNaN(s?.BMD)
-                                  ? s?.BMD.toFixed(3)
-                                  : "-"}
+                                {Numerical(s?.BMD)}
                               </div>
                               <div className={notTz ? style.td : "hidden"}>
-                                {s?.Tvalue && !isNaN(s.Tvalue)
-                                  ? s.Tvalue.toFixed(2)
-                                  : "-"}
+                                {Numerical(s.Tvalue, 2)}
                               </div>
                               <div className={notTz ? style.td : "hidden"}>
-                                {s?.Zvalue && !isNaN(s.Zvalue)
-                                  ? s.Zvalue.toFixed(2)
-                                  : "-"}
+                                {Numerical(s.Zvalue, 2)}
                               </div>
                               <div className={!notTz ? style.td : "hidden"}>
-                                {s?.BMC && !isNaN(s.BMC)
-                                  ? s.BMC.toFixed(3)
-                                  : "-"}
+                                {Numerical(s.BMC)}
                               </div>
                               <div className={!notTz ? style.td : "hidden"}>
-                                {s?.Area && !isNaN(s.Area)
-                                  ? s.Area.toFixed(3)
-                                  : "-"}
+                                {Numerical(s.Area)}
                               </div>
                             </div>
                           )
