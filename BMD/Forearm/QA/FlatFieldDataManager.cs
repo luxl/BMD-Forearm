@@ -114,11 +114,7 @@ public static class FlatFieldDataManager
         {
             logger.LogInformation($"found forearm process with pid: {p.Id}");
             p.Kill();
-        });
-        Process.GetProcessesByName("forearm.exe").ToList().ForEach(p =>
-        {
-            logger.LogInformation($"found forearm process with pid: {p.Id}");
-            p.Kill();
+            p.WaitForExit();
         });
         logger.LogInformation("forearm process killed");
         

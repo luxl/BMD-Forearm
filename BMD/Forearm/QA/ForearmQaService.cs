@@ -227,7 +227,7 @@ namespace BMD.Forearm.QA
             var errorOutPut = await process.StandardError.ReadToEndAsync(c);
             var stdOutput = await process.StandardOutput.ReadToEndAsync(c);
             await process.WaitForExitAsync(c);
-            logger.LogInformation("QA alg process exited with code {Code}", process.ExitCode);
+            logger.LogInformation($"QA alg process exited with code {process.ExitCode}");
 
             if (process.ExitCode != 0)
             {
