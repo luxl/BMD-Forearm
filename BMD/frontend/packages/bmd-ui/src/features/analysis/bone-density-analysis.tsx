@@ -455,7 +455,7 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "Tvalue",
 
     render: (t) => {
-      return <div>{Numerical(t)}</div>
+      return <div>{Numerical(t, 2)}</div>
     },
   },
   {
@@ -464,7 +464,7 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Zvalue",
     key: "Zvalue",
     render: (z) => {
-      return <div>{Numerical(z)}</div>
+      return <div>{Numerical(z, 2)}</div>
     },
   },
 ]
