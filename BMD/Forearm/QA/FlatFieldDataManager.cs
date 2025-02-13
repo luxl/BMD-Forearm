@@ -108,15 +108,15 @@ public static class FlatFieldDataManager
         }
         var flatFieldData = await db.QualityAssurance.FlatFieldScanResults.Where(f => f.Id == current.Id).FirstAsync();
         
-        logger.LogInformation("begin kill forearm process");
-        // kill any running forearm process
-        Process.GetProcessesByName("forearm").ToList().ForEach(p =>
-        {
-            logger.LogInformation($"found forearm process with pid: {p.Id}");
-            p.Kill();
-            p.WaitForExit();
-        });
-        logger.LogInformation("forearm process killed");
+        // logger.LogInformation("begin kill forearm process");
+        // // kill any running forearm process
+        // Process.GetProcessesByName("forearm").ToList().ForEach(p =>
+        // {
+        //     logger.LogInformation($"found forearm process with pid: {p.Id}");
+        //     p.Kill();
+        //     p.WaitForExit();
+        // });
+        // logger.LogInformation("forearm process killed");
         
         // generate path for three data, base on temp path
         string? darkPath = null;
