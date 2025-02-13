@@ -455,7 +455,7 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
     key: "Tvalue",
 
     render: (t) => {
-      return <div>{Numerical(t)}</div>
+      return <div>{Numerical(t, 2)}</div>
     },
   },
   {
@@ -464,7 +464,7 @@ const LeftFemurColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "Zvalue",
     key: "Zvalue",
     render: (z) => {
-      return <div>{Numerical(z)}</div>
+      return <div>{Numerical(z, 2)}</div>
     },
   },
 ]
@@ -615,8 +615,10 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
     title: "骨密度值（g/cm²）",
     dataIndex: "BMD",
     key: "BMD",
-    render: (BMD) => {
-      return <div>{Numerical(BMD)}</div>
+    render: (BMD, record) => {
+      return (
+        <div>{!record.Area || record.Area === 0 ? "-" : Numerical(BMD)}</div>
+      )
     },
   },
   {
@@ -624,16 +626,20 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
     dataIndex: "BMC",
     key: "BMC",
 
-    render: (BMC) => {
-      return <div>{Numerical(BMC)}</div>
+    render: (BMC, record) => {
+      return (
+        <div>{!record.Area || record.Area === 0 ? "-" : Numerical(BMC)}</div>
+      )
     },
   },
   {
     title: "面积（cm²）",
     dataIndex: "Area",
     key: "Area",
-    render: (area) => {
-      return <div>{Numerical(area)}</div>
+    render: (area, record) => {
+      return (
+        <div>{!record.Area || record.Area === 0 ? "-" : Numerical(area)}</div>
+      )
     },
   },
   {
@@ -641,9 +647,10 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
     width: 80,
     dataIndex: "Tvalue",
     key: "Tvalue",
-
-    render: (t) => {
-      return <div>{Numerical(t, 2)}</div>
+    render: (t, record) => {
+      return (
+        <div>{!record.Area || record.Area === 0 ? "-" : Numerical(t, 2)}</div>
+      )
     },
   },
   {
@@ -651,8 +658,10 @@ const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
     width: 80,
     dataIndex: "Zvalue",
     key: "Zvalue",
-    render: (z) => {
-      return <div>{Numerical(z, 2)}</div>
+    render: (z, record) => {
+      return (
+        <div>{!record.Area || record.Area === 0 ? "-" : Numerical(z, 2)}</div>
+      )
     },
   },
 ]
