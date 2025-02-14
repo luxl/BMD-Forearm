@@ -197,7 +197,8 @@ export const Acquisition: FC<{}> = ({}) => {
     setMeasureState("default")
   }
 
-  const initDeviationPerCent =
+  // 计算误差
+  const countDeviationPerCent =
     densityGPerCm && densityGPerCm > 0
       ? Math.floor(
           Math.abs((Number(Numerical(densityGPerCm, 3, "0")) - 0.8) / 0.8) *
@@ -263,12 +264,12 @@ export const Acquisition: FC<{}> = ({}) => {
               <div className={style.result}>体模密度：0.8g/cm²</div>
               <div className={style.result}>
                 测试密度：
-                {densityGPerCm ? Numerical(densityGPerCm) : "0"}
+                {densityGPerCm ? Numerical(densityGPerCm, 3, "0") : "0"}
                 g/cm²
               </div>
               <div className={style.result}>
                 计算误差：
-                {initDeviationPerCent ? initDeviationPerCent : "0"}%
+                {countDeviationPerCent ? countDeviationPerCent : "0"}%
               </div>
             </div>
           </div>
