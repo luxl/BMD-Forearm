@@ -103,7 +103,8 @@ export const Acquisition: FC<{}> = ({}) => {
       next(v) {
         match(v)
           .with({ Kind: "ERROR" }, () => {
-            message.error("重建失败")
+            console.error("重建失败 in QA")
+            // message.error("重建失败")
             setReconState("failed")
           })
           .with({ Kind: "OK" }, () => {
@@ -127,10 +128,10 @@ export const Acquisition: FC<{}> = ({}) => {
       })
       .with(
         ["gather", "failed", P._, P._],
-        ["gather", P._, "failed", P._],
+        // ["gather", P._, "failed", P._], // don't care whether recon failed
         ["gather", P._, P._, "failed"],
         ["finished", "failed", P._, P._],
-        ["finished", P._, "failed", P._],
+        // ["finished", P._, "failed", P._],
         ["finished", P._, P._, "failed"],
         () => {
           setAcquisitionStatus("default")
