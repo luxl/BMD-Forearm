@@ -1,8 +1,9 @@
-import { LoadingOutlined } from "@ant-design/icons"
+import { CloseCircleOutlined, LoadingOutlined } from "@ant-design/icons"
 import { forearmQaApiClient } from "@api/forearm-qa-api"
 import { scanFlowApiClient } from "@api/scan-flow"
 import { systemApiClient } from "@api/system-api"
 import FinishedIcon from "@assets/icons/control/finished.svg"
+import FailedIcon from "@assets/icons/control/failed.svg"
 import GatherFinishedIcon from "@assets/icons/control/gather-finished.svg"
 import MeasureIcon from "@assets/icons/control/measure.svg"
 import MonitorIcon from "@assets/icons/control/monitor.svg"
@@ -43,6 +44,7 @@ const ReconStateSchema = z.object({
 
 // 图像采集
 export const Acquisition: FC<{}> = ({}) => {
+  const density = 0.56 //日检密度
   const controlStatus = useAtomValue(QaStatusAtom)
   const [acquisitionStatus, setAcquisitionStatus] = useAtom(
     AcquisitionStatusAtom,
@@ -201,7 +203,9 @@ export const Acquisition: FC<{}> = ({}) => {
   const countDeviationPerCent =
     densityGPerCm && densityGPerCm > 0
       ? Math.floor(
-          Math.abs((Number(Numerical(densityGPerCm, 3, "0")) - 0.8) / 0.8) *
+          Math.abs(
+            (Number(Numerical(densityGPerCm, 3, "0")) - density) / density,
+          ) *
             100 *
             10,
         ) / 10
@@ -258,10 +262,10 @@ export const Acquisition: FC<{}> = ({}) => {
             <div className={style.theme}>校准测量</div>
             <MeasurementBtns
               setQaId={setQaId}
-              deviationPerCent={deviationPerCent}
+              deviationPerCent={countDeviationPerCent}
             />
             <div className={csn(style.results, "flex a-center")}>
-              <div className={style.result}>体模密度：0.8g/cm²</div>
+              <div className={style.result}>体模密度：{density}g/cm²</div>
               <div className={style.result}>
                 测试密度：
                 {densityGPerCm ? Numerical(densityGPerCm, 3, "0") : "0"}
@@ -448,6 +452,7 @@ const AcquisitionBtns = ({
     </div>
   )
 }
+
 const MeasurementBtns = ({
   deviationPerCent,
   setQaId,
@@ -462,41 +467,33 @@ const MeasurementBtns = ({
   const [open, setOpen] = useState(false)
   const [location, setLocation] = useLocation()
   const [status, setStatus] = useState<
-    "default" | "check" | "notCheck" | "loading"
+    "default" | "check" | "notCheck" | "loading" | "success" | "failed"
   >("default")
-  const [isEnd, setEndState] = useState(false)
 
   useEffect(() => {
-    if (
-      !isEnd &&
-      controlStatus === "measure" &&
-      acquisitionStatus === "finished" &&
-      Math.abs(deviationPerCent) > 1
-    ) {
-      setOpen(true)
-      setEndState(true)
+    const perCent = Math.abs(deviationPerCent)
+    if (controlStatus === "measure" && acquisitionStatus === "finished") {
+      match(perCent)
+        .with(P.number.between(5, 25), () => {
+          setStatus("default")
+          setOpen(true)
+        })
+        .with(P.number.lt(5), () => {
+          setStatus("success")
+          setOpen(true)
+        })
+        .with(P.number.gt(25), () => {
+          setStatus("failed")
+          setOpen(true)
+        })
+        .otherwise(() => {})
     }
-  }, [controlStatus, deviationPerCent, isEnd])
+  }, [controlStatus, acquisitionStatus, deviationPerCent])
 
-  // const refresh = () => {
-  //   const getResult = async () => {
-  //     return await forearmQaApiClient.getLastResultQA()
-  //   }
-  //   getResult()
-  //     .then(setQaLastResult)
-  //     .catch((err) => {
-  //       console.log(err)
-  //     })
-  // }
   useEffect(() => {
     match(status)
-      .with("check", () => {
+      .with("check", "notCheck", "success", "failed", () => {
         // todo 选择是否校正，是-自动矫正后关闭
-        setTimeout(() => {
-          setOpen(false)
-        }, 3000)
-      })
-      .with("notCheck", () => {
         setTimeout(() => {
           setOpen(false)
         }, 3000)
@@ -538,6 +535,7 @@ const MeasurementBtns = ({
         closeIcon={null}
         className={style.modalBox}
       >
+        {/* 是否矫正 */}
         <div
           className={csn(
             style.modal,
@@ -573,6 +571,7 @@ const MeasurementBtns = ({
             </Button>
           </div>
         </div>
+        {/* 矫正完成 */}
         <div
           className={csn(
             style.modal,
@@ -587,6 +586,7 @@ const MeasurementBtns = ({
             校正已完成，建议重新校准，已确认设备符合标准
           </div>
         </div>
+        {/* 不矫正提示误差 */}
         <div
           className={csn(
             style.modal,
@@ -600,6 +600,7 @@ const MeasurementBtns = ({
           <div className={style.desc}>系统可能存在误差，请谨慎使用</div>
           <div className={style.concat}>请联系英纳瑞售后服务</div>
         </div>
+        {/* 矫正中 */}
         <div
           className={csn(
             style.modal,
@@ -611,6 +612,32 @@ const MeasurementBtns = ({
             <LoadingOutlined style={{ fontSize: "4rem", color: "#44A755" }} />
           </div>
           <div className={style.desc}>正在校正中，请稍等...</div>
+        </div>
+        {/* 日检成功 */}
+        <div
+          className={csn(
+            style.modal,
+            "flex column a-center",
+            status === "success" ? "" : "hidden",
+          )}
+        >
+          <div className={style.icon}>
+            <FinishedIcon />
+          </div>
+          <div className={style.desc}>日检成功</div>
+        </div>
+        {/* 日检失败 */}
+        <div
+          className={csn(
+            style.modal,
+            "flex column a-center",
+            status === "failed" ? "" : "hidden",
+          )}
+        >
+          <div className={style.icon}>
+            <FailedIcon />
+          </div>
+          <div className={style.desc}>日检失败，请联系售后工程师或重新日检</div>
         </div>
       </Modal>
     </div>
