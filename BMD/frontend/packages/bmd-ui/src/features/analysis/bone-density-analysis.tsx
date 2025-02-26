@@ -137,7 +137,9 @@ export const BoneDensityAnalysis: FC<{}> = () => {
 
     if (r) {
       if (r[0]) {
-        setRow(r[0])
+        // todo 选中列表桡骨33%
+        const row = r.filter((s) => s.name === "桡骨33%")[0]
+        row && setRow(row)
       }
       setData(r)
     } else {

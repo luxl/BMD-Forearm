@@ -364,32 +364,8 @@ export const BMDAnalysisChartsBox: FC<{}> = ({}) => {
       // todo 未完成
       let num = match(type)
         .with(
-          "left-femur-result",
-          () => LeftFemurBMD_T_Map[row.key as LeftFemurBMD_TType],
-        )
-        .with(
-          "right-femur-result",
-          () => LeftFemurBMD_T_Map[row.key as LeftFemurBMD_TType],
-        )
-        // .with(
-        //   "biFemur-result",
-        //   () => LeftFemurBMD_T_Map[row.key as LeftFemurBMD_TType],
-        // )
-        .with(
-          "orthostatic-spine-result",
-          () => OrthostaticSpineBMD_T_Map[row.key as OrthostaticSpineBMD_TType],
-        )
-        .with(
           "forearm-result",
           () => ForearmBMD_T_Map[row.key as ForearmBMD_TType],
-        )
-        .with(
-          "full-body-result",
-          () => FullBodyBMD_T_Map[row.key as FullBodyBMD_TType],
-        )
-        .with(
-          "lateral-spine-result",
-          () => LateralSpineBMD_T_Map[row.key as LateralSpineBMD_TType],
         )
         .otherwise(
           () => () => LeftFemurBMD_T_Map[row.key as LeftFemurBMD_TType],

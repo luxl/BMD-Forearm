@@ -338,20 +338,19 @@
         position: relative;
         width: 100%;
         margin-right: 0;
+        align-items: baseline;
         .riskDesc {
           flex: 1;
           position: relative;
-          border-bottom: 1px solid rgba(0, 0, 0, 0.9);
-          line-height: 2.8rem;
-          &::before {
-            position: absolute;
-            content: "";
-            width: 100%;
-            left: 0;
-            top: 0;
-            height: 2.8rem;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.9);
-          }
+          line-height: 2rem;
+          background: linear-gradient(
+            to bottom,
+            transparent calc(100% - 1px),
+            #000 0
+          );
+          background-position-y: -1px;
+          background-size: 100% 2rem;
+          background-repeat: repeat-y;
           &.riskEmpty {
             &::before {
               border-bottom: none;
@@ -1155,6 +1154,25 @@
     }
     .fullTbody {
       padding: 0.4rem 0.8rem;
+    }
+  }
+}
+.fracture {
+  font-size: 1.4rem;
+  margin-top: 1.6rem;
+  .title {
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+  }
+  .list {
+    column-gap: 2.4rem;
+    .desc {
+      min-width: 8rem;
+      margin-left: 0.8rem;
+      border: 1px solid #dedede;
+      background-color: #eeee;
+      padding: 0 0.4rem;
+      border-radius: 3px;
     }
   }
 }

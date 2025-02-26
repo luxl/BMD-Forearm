@@ -104,24 +104,30 @@ export const PrintOriginal: FC<{
       })
       .catch((e) => console.error(e.message))
   }, [currentStudyInfo])
+
   return (
     <div className={csn(style.other, style.original)}>
       <div className={style.contentBox}>
         {match(projectType && projectType.length > 0 ? projectType[0] : "")
-          .with(
-            "LeftFemur",
-            "RightFemur",
-            "OrthostaticSpine",
-            "LeftForearm",
-            "RightForearm",
-            () => (
-              <>
-                <PrintInfo />
-                <AllReport params={params} />
-              </>
-            ),
-          )
-          .with("FullBody", () => <FullReport params={params} />)
+          .with("LeftForearm", "RightForearm", () => (
+            <>
+              <PrintInfo />
+              <AllReport params={params} />
+              <div className={style.fracture}>
+                <div className={style.title}>10年骨折概率</div>
+                <div className={csn("flex a-center", style.list)}>
+                  <div className={csn("flex a-center", style.item)}>
+                    <div>髋关节</div>
+                    <div className={style.desc}>25.9%</div>
+                  </div>
+                  <div className={csn("flex a-center", style.item)}>
+                    <div>原发性骨质疏松骨折</div>
+                    <div className={style.desc}>7.9%</div>
+                  </div>
+                </div>
+              </div>
+            </>
+          ))
           .otherwise(() => (
             <>
               <PrintInfo />
@@ -163,22 +169,10 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
       O.flatMap(D.get("result")),
       O.map((s) => {
         return match<AnalysisResult, BMDAnalysisDataType[]>(s)
-          .with({ Kind: "orthostatic-spine-result" }, (v) =>
+          .with({ Kind: "forearm-result" }, (v) =>
             pipe(
               v.BoneDensity,
               D.keys,
-              A.filter((a) => {
-                // filter ignored spines
-                if (!v.IgnoredSpines) {
-                  return true
-                }
-                return pipe(
-                  v.IgnoredSpines,
-                  A.reduce(true, (acc, curr) =>
-                    a === curr ? acc : !a.includes(curr) && acc,
-                  ),
-                )
-              }),
               A.map((a) => ({ Kind: v.Kind, vv: a })),
               A.map(({ Kind, vv }) => {
                 return toAysDataType(
@@ -188,53 +182,9 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
                   v.BoneDensity[vv],
                 )
               }),
+              A.filter((s) => s.name === "桡骨33%"),
               F.toMutable,
             ),
-          )
-          .with({ Kind: "full-body-result" }, (v) =>
-            pipe(
-              v.BoneDensity,
-              D.keys,
-              A.map((a) => ({ Kind: v.Kind, vv: a })),
-              A.filter((a) => a.vv === "WB"),
-              A.map(({ Kind, vv }) => {
-                return toAysDataType(
-                  Kind,
-                  vv,
-                  s.BmdTChartResult,
-                  v.BoneDensity[vv],
-                )
-              }),
-              F.toMutable,
-            ),
-          )
-          .with(
-            { Kind: "left-femur-result" },
-            { Kind: "right-femur-result" },
-            { Kind: "forearm-result" },
-            { Kind: "lateral-spine-result" },
-            { Kind: "hand-result" },
-            { Kind: "kid-result" },
-            { Kind: "orthopedic-hip-result" },
-            { Kind: "orthopedic-knee-result" },
-            { Kind: "small-animal-result" },
-            { Kind: "atypical-femur-result" },
-            { Kind: "water-model-result" },
-            (v) =>
-              pipe(
-                v.BoneDensity,
-                D.keys,
-                A.map((a) => ({ Kind: v.Kind, vv: a })),
-                A.map(({ Kind, vv }) => {
-                  return toAysDataType(
-                    Kind,
-                    vv,
-                    s.BmdTChartResult,
-                    v.BoneDensity[vv],
-                  )
-                }),
-                F.toMutable,
-              ),
           )
           .otherwise(() => [])
       }),
@@ -679,7 +629,7 @@ export const PrintInfo: FC<{}> = () => {
                 riskFactorList?.length === 0 ? style.riskEmpty : "",
               )}
             >
-              {riskFactorList?.join(" + ")}
+              {riskFactorList?.join(" + ")}{" "}
             </div>
           </div>
         </div>
@@ -687,42 +637,7 @@ export const PrintInfo: FC<{}> = () => {
     </>
   )
 }
-const DiagnosticResults: FC<{}> = () => {
-  const reportResult = useAtomValue(ReportResultAtom)
-  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
 
-  const scanIds = pipe(
-    currentStudyInfo?.protocols,
-    O.fromNullable,
-    O.flatMap((s) => s.flatMap((v) => v.scans?.flatMap((vv) => vv.id))),
-    F.toMutable,
-  )
-  // console.log(currentStudyInfo)
-  // console.log(reportResult)
-  // console.log(scanIds)
-  return (
-    <div className={csn(style.imgs, "flex a-center")}>
-      <div className={csn(style.item, style.normal)}>
-        <img className={style.img} src={NormalImg} />
-        <div className={csn(style.desc, style.normal)}>骨质正常</div>
-      </div>
-      <div className={csn(style.item)}>
-        <img className={style.img} src={OsteopeniaImg} />
-        <div className={csn(style.desc, style.osteopenia)}>骨质减少</div>
-      </div>
-      <div className={csn(style.item)}>
-        <img className={style.img} src={OsteoporosisImg} />
-        <div className={csn(style.desc, style.osteoporosis)}>骨质疏松</div>
-      </div>
-      <div className={csn(style.item)}>
-        <img className={style.img} src={SevereOsteoporosisImg} />
-        <div className={csn(style.desc, style.severeOsteoporosis)}>
-          严重骨质疏松
-        </div>
-      </div>
-    </div>
-  )
-}
 const AllReport: FC<{ params: { remarks: string; signature: string } }> = ({
   params,
 }) => {
@@ -851,24 +766,6 @@ const NotChartReport: FC<{
           />
         </div>
       </div>
-    </>
-  )
-}
-const FullReport: FC<{
-  params: { remarks: string; signature: string }
-}> = ({ params }) => {
-  const fullReportTemplate = useAtomValue(FullReportTemplateAtom)
-
-  return (
-    <>
-      {match(fullReportTemplate)
-        .with("Sarcopenia", () => <FullSarcopenia params={params} />)
-        .with("VisceralFat", () => <FullVisceralFat params={params} />)
-        .with("FullCheck", () => <FullFullCheck params={params} />)
-        .with("FullScanResult", () => <FullScanResult params={params} />)
-        .otherwise(() => (
-          <FullNormal params={params} />
-        ))}
     </>
   )
 }

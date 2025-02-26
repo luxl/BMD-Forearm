@@ -83,15 +83,7 @@ export const ReportCharts: FC<{
     O.flatMap(D.get("BMD_T")),
     O.flatMap((s) => {
       let num = match(type)
-        .with("left-femur-result", () => LeftFemurBMD_T_Map["Neck"])
-        .with("right-femur-result", () => LeftFemurBMD_T_Map["Neck"])
-        // .with("biFemur-result", () => LeftFemurBMD_T_Map["Neck"])
-        .with(
-          "orthostatic-spine-result",
-          () => OrthostaticSpineBMD_T_Map["L1L4"],
-        )
         .with("forearm-result", () => ForearmBMD_T_Map["Radius33"])
-        .with("full-body-result", () => FullBodyBMD_T_Map["WB"])
         .otherwise(() => () => LeftFemurBMD_T_Map["All"])
       return s.filter((v) => v.Label === num)
     }),
