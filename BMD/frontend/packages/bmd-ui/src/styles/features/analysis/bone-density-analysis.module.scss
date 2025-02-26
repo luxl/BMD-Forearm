@@ -16,7 +16,7 @@
   }
   .table {
     margin-top: 1.6rem;
-    height: calc(100% - 23rem);
+    height: calc(100% - 34.5rem);
     font-size: 1.4rem;
     color: rgba(0, 0, 0, 0.9);
     :global {
@@ -29,6 +29,9 @@
         font-weight: 400;
         background: transparent;
         padding-left: 8px;
+      }
+      .ant-empty-normal {
+        margin-block: 15px;
       }
       .ant-table-wrapper tr > td {
         text-align: left;
@@ -67,6 +70,31 @@
             background-color: transparent !important;
           }
         }
+      }
+    }
+  }
+  .fractureRate {
+    font-size: 1.4rem;
+    color: rgba(0, 0, 0, 0.9);
+    margin-top: 1.6rem;
+    .title {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .item {
+      width: calc(100% / 3);
+      padding-left: 2.4rem;
+      .label {
+        margin-right: 0.8rem;
+      }
+      .desc {
+        padding: 0 0.4rem;
+        font-size: 1.2rem;
+        color: rgba(0, 0, 0, 0.6);
+        background: #eeeeee;
+        line-height: 2rem;
+        border-radius: 3px;
+        border: 1px solid #dcdcdc;
       }
     }
   }
