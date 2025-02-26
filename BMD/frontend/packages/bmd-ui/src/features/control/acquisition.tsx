@@ -624,7 +624,7 @@ const MeasurementBtns = ({
           <div className={style.icon}>
             <FinishedIcon />
           </div>
-          <div className={style.desc}>日检成功</div>
+          <div className={style.desc}>质控成功</div>
         </div>
         {/* 日检失败 */}
         <div
@@ -637,7 +637,7 @@ const MeasurementBtns = ({
           <div className={style.icon}>
             <FailedIcon />
           </div>
-          <div className={style.desc}>日检失败，请联系售后工程师或重新日检</div>
+          <div className={style.desc}>质控失败，请联系售后工程师或重新质控</div>
         </div>
       </Modal>
     </div>
