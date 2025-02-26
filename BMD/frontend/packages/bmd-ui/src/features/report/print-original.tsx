@@ -113,7 +113,7 @@ export const PrintOriginal: FC<{
             <>
               <PrintInfo />
               <AllReport params={params} />
-              <div className={style.fracture}>
+              {/* <div className={style.fracture}>
                 <div className={style.title}>10年骨折概率</div>
                 <div className={csn("flex a-center", style.list)}>
                   <div className={csn("flex a-center", style.item)}>
@@ -125,7 +125,7 @@ export const PrintOriginal: FC<{
                     <div className={style.desc}>7.9%</div>
                   </div>
                 </div>
-              </div>
+              </div> */}
             </>
           ))
           .otherwise(() => (

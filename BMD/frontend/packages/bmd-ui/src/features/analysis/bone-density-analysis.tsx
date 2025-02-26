@@ -180,7 +180,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
           rowClassName={setRowClassName}
         />
       </div>
-      <div className={style.fractureRate}>
+      {/* <div className={style.fractureRate}>
         <div className={style.title}>10年骨折概率</div>
         <div className={csn("flex a-center")}>
           <div className={csn(style.item, "flex a-center")}>
@@ -192,7 +192,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
             <div className={style.desc}>7.9%</div>
           </div>
         </div>
-      </div>
+      </div> */}
     </div>
   )
 }
