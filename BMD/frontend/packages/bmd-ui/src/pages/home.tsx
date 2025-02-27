@@ -39,7 +39,7 @@ const initList: Item[] = [
   {
     key: "device",
     icon: <DeviceIcon />,
-    name: "设备控制",
+    name: "设备校准",
     detail: "机械测试、X射线检测、模体校准",
     disabled: false,
     hasFault: false,
