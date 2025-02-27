@@ -97,20 +97,8 @@ export const ReportCharts: FC<{
     O.flatMap(D.get("result")),
     O.flatMap((s) => {
       let b = match(type)
-        .with("left-femur-result", () =>
-          pipe((s as any).BoneDensity, D.get("Neck")),
-        )
-        .with("right-femur-result", () =>
-          pipe((s as any).BoneDensity, D.get("Neck")),
-        )
-        .with("orthostatic-spine-result", () =>
-          pipe((s as any).BoneDensity, D.get("L1L4")),
-        )
         .with("forearm-result", () =>
           pipe((s as any).BoneDensity, D.get("Radius33")),
-        )
-        .with("full-body-result", () =>
-          pipe((s as any).BoneDensity, D.get("WB")),
         )
         .otherwise(() => () => pipe((s as any).BoneDensity, D.get("All")))
       return b.BMD
@@ -180,22 +168,9 @@ export const ReportCharts: FC<{
               "：" +
               match(type)
                 .with(
-                  "left-femur-result",
-                  () => LeftFemurPositionTypeMap["Neck"],
-                )
-                .with(
-                  "right-femur-result",
-                  () => LeftFemurPositionTypeMap["Neck"],
-                )
-                .with(
-                  "orthostatic-spine-result",
-                  () => OrthostaticSpinePositionTypeMap["L1L4"],
-                )
-                .with(
                   "forearm-result",
                   () => ForearmPositionTypeMap["Radius33"],
                 )
-                .with("full-body-result", () => FullBodyPositionTypeMap["WB"])
                 .otherwise(() => () => "All") +
               "（骨密度）",
             left: "center",
@@ -375,16 +350,16 @@ export const ReportCharts: FC<{
       {bmdTChart && scanBmd ? (
         <div
           style={{
-            width: width || "200px",
-            height: height || "160px",
+            width: width || "436px",
+            height: height || "280px",
           }}
           ref={chartRef}
         ></div>
       ) : (
         <div
           style={{
-            width: width || "200px",
-            height: height || "160px",
+            width: width || "436px",
+            height: height || "280px",
             background: "#eee",
             marginTop: "2.1rem",
           }}

@@ -493,7 +493,6 @@ const MeasurementBtns = ({
   useEffect(() => {
     match(status)
       .with("check", "notCheck", "success", "failed", () => {
-        // todo 选择是否校正，是-自动矫正后关闭
         setTimeout(() => {
           setOpen(false)
         }, 3000)

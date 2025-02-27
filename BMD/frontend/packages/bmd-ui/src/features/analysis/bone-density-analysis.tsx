@@ -172,7 +172,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
       <BMDAnalysisChartsBox />
       <div className={style.table}>
         <Table
-          scroll={isShowCharts ? { x: "100%", y: "calc(100vh - 87rem)" } : {}}
+          // scroll={isShowCharts ? { x: "100%", y: "calc(100vh - 87rem)" } : {}}
           dataSource={data}
           columns={ForearmColumns}
           pagination={false}

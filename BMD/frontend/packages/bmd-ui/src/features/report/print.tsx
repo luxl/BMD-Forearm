@@ -76,66 +76,10 @@ export const ReportTemplate: FC<{
       .catch((err) => console.log(err))
   }, [protocolId])
 
-  const isShowMoreFour = useMemo(() => {
-    return pipe(
-      currentStudyInfo?.protocols,
-      O.flatMap((s) => s.flatMap((v) => v.scans)),
-      O.flatMap(A.length),
-      (s) => (s && s > 4 ? true : false),
-    )
-  }, [currentStudyInfo, template.is_original])
-
-  const isShowOriginal = useMemo(() => {
-    if (template.is_original) {
-      return true
-    } else {
-      return false
-    }
-  }, [currentStudyInfo, template.is_original])
-
-  const isHasTz = useMemo(() => {
-    let list = pipe(
-      currentStudyInfo?.protocols,
-      O.fromNullable,
-      O.map((s) => s.flatMap((v) => v.scans)),
-      O.flatMap((s) =>
-        s.filter((v) => {
-          return match(v?.type)
-            .with(
-              "LeftHand",
-              "RightHand",
-              "LeftOrthopedicKnee",
-              "RightOrthopedicKnee",
-              "LeftOrthopedicHip",
-              "RightOrthopedicHip",
-              "LateralSpine",
-              () => false,
-            )
-            .otherwise(() => true)
-        }),
-      ),
-    )
-    return match(list && list?.length > 0)
-      .with(true, () => true)
-      .otherwise(() => false)
-  }, [currentStudyInfo])
-
   return (
     <Spin className={style.spin} size="large" tip="Loading" spinning={loading}>
       <div className={style.reportTemplate} ref={printRef}>
-        {isShowOriginal ? (
-          <PrintOriginal params={params} />
-        ) : isShowMoreFour ? (
-          <PrintOther params={params} />
-        ) : (
-          <>
-            {isHasTz ? (
-              <PrintHasTZ params={params} />
-            ) : (
-              <PrintNotTZ params={params} />
-            )}
-          </>
-        )}
+        <PrintOriginal params={params} />
       </div>
     </Spin>
   )

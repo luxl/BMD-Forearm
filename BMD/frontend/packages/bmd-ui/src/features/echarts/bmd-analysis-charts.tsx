@@ -361,7 +361,6 @@ export const BMDAnalysisChartsBox: FC<{}> = ({}) => {
     O.fromNullable,
     O.flatMap(D.get("BMD_T")),
     O.flatMap((s) => {
-      // todo 未完成
       let num = match(type)
         .with(
           "forearm-result",
