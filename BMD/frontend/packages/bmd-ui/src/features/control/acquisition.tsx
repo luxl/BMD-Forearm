@@ -37,6 +37,7 @@ import { Monitor } from "./monitor"
 import { MoveInfo } from "./move-info"
 import { Image } from "./qa-image"
 import { Numerical } from "@atoms/analysis/analysis-atom"
+import * as mathjs from "mathjs"
 
 const ReconStateSchema = z.object({
   Kind: z.enum(["ERROR", "OK"]),
@@ -202,13 +203,17 @@ export const Acquisition: FC<{}> = ({}) => {
   // 计算误差
   const countDeviationPerCent =
     densityGPerCm && densityGPerCm > 0
-      ? Math.floor(
+      ? (
           Math.abs(
-            (Number(Numerical(densityGPerCm, 3, "0")) - density) / density,
-          ) *
-            100 *
-            10,
-        ) / 10
+            mathjs.divide(
+              mathjs.subtract(
+                Math.abs(Number(Numerical(densityGPerCm, 3, "0"))),
+                density,
+              ),
+              density,
+            ),
+          ) * 100
+        ).toFixed(1)
       : 0
 
   return (
@@ -262,7 +267,7 @@ export const Acquisition: FC<{}> = ({}) => {
             <div className={style.theme}>校准测量</div>
             <MeasurementBtns
               setQaId={setQaId}
-              deviationPerCent={countDeviationPerCent}
+              deviationPerCent={Number(countDeviationPerCent)}
             />
             <div className={csn(style.results, "flex a-center")}>
               <div className={style.result}>体模密度：{density}g/cm²</div>
@@ -478,7 +483,7 @@ const MeasurementBtns = ({
           setStatus("default")
           setOpen(true)
         })
-        .with(P.number.lt(5), () => {
+        .with(P.number.lt(1), () => {
           setStatus("success")
           setOpen(true)
         })
@@ -623,7 +628,7 @@ const MeasurementBtns = ({
           <div className={style.icon}>
             <FinishedIcon />
           </div>
-          <div className={style.desc}>质控成功</div>
+          <div className={style.desc}>校准成功</div>
         </div>
         {/* 日检失败 */}
         <div
@@ -636,7 +641,7 @@ const MeasurementBtns = ({
           <div className={style.icon}>
             <FailedIcon />
           </div>
-          <div className={style.desc}>质控失败，请联系售后工程师或重新质控</div>
+          <div className={style.desc}>校准失败，请联系售后工程师或重新校准</div>
         </div>
       </Modal>
     </div>
