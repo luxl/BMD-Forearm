@@ -26,8 +26,8 @@ const FemoralNeck = z.object({
 const Patient = z.object({
   Sex: z.string(),
   Age: z.number(),
-  Weight: z.number(),
-  Height: z.number(),
+  Weight: z.number().nullable(),
+  Height: z.number().nullable(),
   Race: z.string(),
   Country: z.string(),
 })

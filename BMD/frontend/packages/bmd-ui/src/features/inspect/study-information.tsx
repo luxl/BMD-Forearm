@@ -149,15 +149,17 @@ export const StudyInformation: FC<{
         <div className={csn(style.item, "flex")}>
           <div className={style.title}>身高</div>
           <div className={style.desc}>
-            {study?.patientHeight ? study?.patientHeight.toFixed(1) : " - "}
-            （cm）
+            {study?.patientHeight
+              ? study?.patientHeight.toFixed(1) + "（cm）"
+              : " - "}
           </div>
         </div>
         <div className={csn(style.item, "flex")}>
           <div className={style.title}>体重</div>
           <div className={style.desc}>
-            {study?.patientWeight ? study?.patientWeight.toFixed(1) : " - "}
-            （kg）
+            {study?.patientWeight
+              ? study?.patientWeight.toFixed(1) + "（kg）"
+              : " - "}
           </div>
         </div>
       </div>

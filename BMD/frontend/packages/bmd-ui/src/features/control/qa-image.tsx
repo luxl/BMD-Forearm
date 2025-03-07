@@ -159,7 +159,9 @@ export const Image: FC<{
   }, [realTimeImage])
 
   useEffect(() => {
-    const t = qaLastResult?.qa.startDate.toString()
+    const t = qaLastResult?.qa?.startDate
+      ? qaLastResult?.qa.startDate.toString()
+      : null
     t
       ? setIs((s) => ({ ...s, topLeft: { ...s.topLeft, acqusitionTime: t } }))
       : null

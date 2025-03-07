@@ -451,7 +451,7 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
       width: "19%",
       ellipsis: true,
       render: (patientHeight) => {
-        return <div>{Numerical(patientHeight, 1)}cm</div>
+        return <div>{Numerical(patientHeight, 1, "-", " cm")}</div>
       },
     },
     {
@@ -461,7 +461,7 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
       width: "19%",
       ellipsis: true,
       render: (patientWeight) => {
-        return <div>{Numerical(patientWeight, 1)}kg</div>
+        return <div>{Numerical(patientWeight, 1, "-", " kg")}</div>
       },
     },
   ]

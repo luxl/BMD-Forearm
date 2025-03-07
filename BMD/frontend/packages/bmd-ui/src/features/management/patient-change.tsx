@@ -61,8 +61,8 @@ const defaultPatientItem: PatientStudyItem = {
   inspectTime: null,
   currentSex: "Male",
   race: "Yellow",
-  currentWeight: 0,
-  currentHeight: 0,
+  currentWeight: null,
+  currentHeight: null,
   contactPhoneNumber: "",
   externalId: "",
   updateTime: null,
@@ -196,8 +196,8 @@ export const PatientChange: FC<{
   const handleOk = () => {
     if (!formData.name) return message.info("请输入姓名！")
     if (!formData.birthday) return message.info("请选择出生日期！")
-    if (!formData.currentHeight) return message.info("请输入身高！")
-    if (!formData.currentWeight) return message.info("请输入体重！")
+    // if (!formData.currentHeight) return message.info("请输入身高！")
+    // if (!formData.currentWeight) return message.info("请输入体重！")
     const register = async () => {
       // @ts-ignore
       return await patientApiClient.changePatient(formData)
@@ -382,7 +382,7 @@ export const PatientChange: FC<{
             <div className={csn("item flex")}>
               <div className={csn("title flex a-center")}>
                 <div className={"name"}>身高</div>
-                <div className={"tips"}>*</div>
+                <div className={"tips"}> </div>
               </div>
               <div className={"detail"}>
                 <InputNumber
@@ -391,7 +391,6 @@ export const PatientChange: FC<{
                   placeholder="请输入身高"
                   value={formData.currentHeight}
                   onChange={(e) => {
-                    if (!e) return
                     setIsEditPatientInfo(true)
                     formData.currentHeight = e
                     setFormData({ ...formData })
@@ -403,7 +402,7 @@ export const PatientChange: FC<{
             <div className={csn("item flex")}>
               <div className={csn("title flex a-center rightWidth")}>
                 <div className={"name"}>体重</div>
-                <div className={"tips"}>*</div>
+                <div className={"tips"}> </div>
               </div>
               <div className={"detail"}>
                 <InputNumber
@@ -412,7 +411,6 @@ export const PatientChange: FC<{
                   min={0}
                   placeholder="请输入身高"
                   onChange={(e) => {
-                    if (!e) return
                     setIsEditPatientInfo(true)
                     formData.currentWeight = e
                     setFormData({ ...formData })

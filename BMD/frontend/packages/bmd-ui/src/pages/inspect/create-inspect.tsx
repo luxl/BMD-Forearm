@@ -390,18 +390,18 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
                   <div className={style.title}>身高</div>
                   <div className={style.desc}>
                     {patientData?.currentHeight
-                      ? Math.floor(patientData.currentHeight * 10) / 10
-                      : 0}{" "}
-                    （cm）
+                      ? Math.floor(patientData.currentHeight * 10) / 10 +
+                        "（cm）"
+                      : "-"}
                   </div>
                 </div>
                 <div className={csn(style.item, "flex a-center j-between")}>
                   <div className={style.title}>体重</div>
                   <div className={style.desc}>
                     {patientData?.currentWeight
-                      ? Math.floor(patientData.currentWeight * 10) / 10
-                      : 0}{" "}
-                    （kg）
+                      ? Math.floor(patientData.currentWeight * 10) / 10 +
+                        "（kg）"
+                      : "-"}
                   </div>
                 </div>
               </div>

@@ -832,11 +832,11 @@ const FullBasicInfo: FC<{}> = () => {
     },
     {
       label: "身高",
-      desc: (currenPatientStudyInfo?.currentHeight || "0") + " cm",
+      desc: currenPatientStudyInfo?.currentHeight + " cm" || "-",
     },
     {
       label: "体重",
-      desc: (currenPatientStudyInfo?.currentWeight || "0") + " kg",
+      desc: currenPatientStudyInfo?.currentWeight + " kg" || "-",
     },
     {
       label: "检查时间",

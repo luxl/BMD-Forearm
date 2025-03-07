@@ -70,8 +70,8 @@ const defaultPatientItem: PatientStudyItem = {
   inspectTime: null,
   currentSex: "Male",
   race: "Yellow",
-  currentWeight: 0,
-  currentHeight: 0,
+  currentWeight: null,
+  currentHeight: null,
   contactPhoneNumber: "",
   updateTime: null,
   riskFactor: Object.assign({}, { ...defaultRiskFactor }),
@@ -172,10 +172,10 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
   const handleOk = () => {
     if (!formData.name) return message.info("请输入姓名")
     if (!formData.birthday) return message.info("请选择出生日期")
-    if (!formData.currentHeight) return message.info("请输入身高")
-    if (!formData.currentWeight) return message.info("请输入体重")
-    if (formData.currentHeight > 300) return message.error("身高限制300cm以下")
-    if (formData.currentWeight > 500) return message.error("体重限制500kg以下")
+    // if (!formData.currentHeight) return message.info("请输入身高")
+    // if (!formData.currentWeight) return message.info("请输入体重")
+    // if (formData.currentHeight > 300) return message.error("身高限制300cm以下")
+    // if (formData.currentWeight > 500) return message.error("体重限制500kg以下")
     const register = async () => {
       // @ts-ignore
       return await patientApiClient.registerPatient(formData)
@@ -465,12 +465,14 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
             <div className={csn("item flex")}>
               <div className={csn("title flex a-center")}>
                 <div className={"name"}>身高</div>
-                <div className={"tips"}>*</div>
+                <div className={"tips"}> </div>
               </div>
               <div className={"detail"}>
                 <InputNumber
                   className={csn(
-                    formData.currentHeight > 300 ? "validation-error" : "",
+                    formData.currentHeight && formData.currentHeight > 300
+                      ? "validation-error"
+                      : "",
                     "input",
                   )}
                   precision={2}
@@ -478,7 +480,6 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                   placeholder="请输入身高 （300cm以下）"
                   value={formData.currentHeight || null}
                   onChange={(e) => {
-                    if (!e) return
                     formData.currentHeight = e
                     setFormData({ ...formData })
                   }}
@@ -489,12 +490,14 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
             <div className={csn("item flex")}>
               <div className={csn("title flex a-center rightWidth")}>
                 <div className={"name"}>体重</div>
-                <div className={"tips"}>*</div>
+                <div className={"tips"}> </div>
               </div>
               <div className={"detail"}>
                 <InputNumber
                   className={csn(
-                    formData.currentWeight > 500 ? "validation-error" : "",
+                    formData.currentWeight && formData.currentWeight > 500
+                      ? "validation-error"
+                      : "",
                     "input",
                   )}
                   precision={2}
@@ -502,7 +505,6 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                   value={formData.currentWeight || null}
                   placeholder="请输入体重 （500kg以下）"
                   onChange={(e) => {
-                    if (!e) return
                     formData.currentWeight = e
                     setFormData({ ...formData })
                   }}
