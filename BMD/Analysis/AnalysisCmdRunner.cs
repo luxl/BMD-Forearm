@@ -29,8 +29,8 @@ public record AysPatientInfo
 {
     public string Sex { get; init; }
     public double Age { get; init; }
-    public double Weight { get; init; }
-    public double Height { get; init; }
+    public double? Weight { get; init; }
+    public double? Height { get; init; }
     public string Race { get; init; }
     public string Country { get => "CHINA_SFLB"; }
 }
@@ -259,7 +259,7 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
             Kind = scanInfo.Type,
             Sex = patient.Sex,
             SearchKey = innerSearchKey,
-            Weight = patient.Weight,
+            Weight = patient.Weight ?? 0,
             Tvalue = innerTValue,
             Result = bmdTResultPath
         };

@@ -33,7 +33,6 @@ public class BatteryService(IConfiguration configuration, ILogger<BatteryService
             }
             catch (Exception e)
             {
-                Console.WriteLine("battery com port read or write failed: {0}", e.Message);
                 // ignore
                 await Task.Delay(TimeSpan.FromSeconds(3), token);
             }

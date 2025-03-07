@@ -46,8 +46,8 @@ namespace BMD.Controllers.Patient
         public required string Name { get; init; }
         public required string CurrentSex { get; init; }
         //public required DataModel.Types.Patient.Sex CurrentSex { get; init; }
-        public required float CurrentHeight { get; init; }
-        public required float CurrentWeight { get; init; }
+        public float? CurrentHeight { get; init; }
+        public float? CurrentWeight { get; init; }
 
         private DateTimeOffset _birthday;
         public required DateTimeOffset Birthday
