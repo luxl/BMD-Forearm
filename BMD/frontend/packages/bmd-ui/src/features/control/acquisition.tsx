@@ -202,7 +202,7 @@ export const Acquisition: FC<{}> = ({}) => {
 
   // 计算误差
   const countDeviationPerCent =
-    densityGPerCm && densityGPerCm > 0
+    !isNaN(densityGPerCm) && densityGPerCm >= 0
       ? (
           Math.abs(
             mathjs.divide(
@@ -214,7 +214,7 @@ export const Acquisition: FC<{}> = ({}) => {
             ),
           ) * 100
         ).toFixed(1)
-      : 0
+      : 100
 
   return (
     <div className={csn(style.main)}>
