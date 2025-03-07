@@ -75,8 +75,8 @@ namespace BMD.Controllers.Patient
         public required Guid Id { get; init; }
         public required string ExternalId { get; init; }
         public required string Name { get; init; }
-        public required float CurrentHeight { get; init; }
-        public required float CurrentWeight { get; init; }
+        public float? CurrentHeight { get; init; }
+        public float? CurrentWeight { get; init; }
 
         private DateTimeOffset _birthday;
         public required DateTimeOffset Birthday
