@@ -235,11 +235,7 @@ export const Numerical = (val: null | undefined | string | number, bit = 3, else
     return 0 + (unit ? unit : "")
   } else if (val) {
     const v = typeof val === "string" ? Number(parseFloat(val)) : val
-    const num = match(bit)
-      .with(0, () => 1)
-      .with(1, () => 10)
-      .with(2, () => 100)
-      .otherwise(() => 1000)
+    const num = Math.pow(10, bit)
     const result = Math.sign(v as number) > 0 ?
       Math.floor(v as number * num) / num
       :
