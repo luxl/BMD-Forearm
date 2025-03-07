@@ -201,20 +201,25 @@ export const Acquisition: FC<{}> = ({}) => {
   }
 
   // 计算误差
-  const countDeviationPerCent =
-    !isNaN(densityGPerCm) && densityGPerCm >= 0
-      ? (
-          Math.abs(
-            mathjs.divide(
-              mathjs.subtract(
-                Math.abs(Number(Numerical(densityGPerCm, 3, "0"))),
+  const countDeviationPerCent = match(densityGPerCm)
+    .with(P.number, (p) => {
+      return match(p)
+        .with(0, () => 100)
+        .otherwise((p) =>
+          (
+            Math.abs(
+              mathjs.divide(
+                mathjs.subtract(
+                  Math.abs(Number(Numerical(p, 3, "0"))),
+                  density,
+                ),
                 density,
               ),
-              density,
-            ),
-          ) * 100
-        ).toFixed(1)
-      : 100
+            ) * 100
+          ).toFixed(1),
+        )
+    })
+    .otherwise(() => 100)
 
   return (
     <div className={csn(style.main)}>
