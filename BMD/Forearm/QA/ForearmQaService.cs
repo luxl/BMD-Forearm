@@ -27,7 +27,7 @@ namespace BMD.Forearm.QA
         {
             await using var db = services.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
 
-            var qaResult = await db.QualityAssurance.Results.OrderByDescending(q => q.EndDate).FirstAsync(cancel);
+            var qaResult = await db.QualityAssurance.Results.OrderByDescending(q => q.EndDate).FirstOrDefaultAsync(cancel);
             if (qaResult == null)
             {
                 return null;
