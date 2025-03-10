@@ -204,7 +204,7 @@ export const Acquisition: FC<{}> = ({}) => {
   const countDeviationPerCent = match(densityGPerCm)
     .with(P.number, (p) => {
       return match(p)
-        .with(0, () => 100)
+        .with(P.number.lte(0), () => 100)
         .otherwise((p) =>
           (
             Math.abs(
