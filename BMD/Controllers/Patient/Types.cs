@@ -1,4 +1,7 @@
-﻿using DataModel;
+﻿using System.Text.Json;
+using System.Text.Json.Serialization;
+using Database.Migrations._0._0._0._0._202503;
+using DataModel;
 using MessagePack;
 using static DataModel.PatientSchema;
 
@@ -10,28 +13,7 @@ namespace BMD.Controllers.Patient
         public required Guid? Id { get; init; } // uuid
         [Key("reportDate")]
         public DateTimeOffset? ReportDate { get; init; }
-        [Key("lumbarSpineFracture")]
-        public required bool LumbarSpineFracture { get; init; }
-        [Key("hipJointFracture")]
-        public required bool HipJointFracture { get; init; }
-        [Key("forearmFracture")]
-        public required bool ForearmFracture { get; init; }
-        [Key("excessiveSmoking")]
-        public required bool ExcessiveSmoking { get; init; }
-        [Key("chronicAlcoholism")]
-        public required bool ChronicAlcoholism { get; init; }
-        [Key("frequentCarbonatedDrinks")]
-        public required bool FrequentCarbonatedDrinks { get; init; }
-        [Key("oftenStayUpLate")]
-        public required bool OftenStayUpLate { get; init; }
-        [Key("menopausalWomen")]
-        public required bool MenopausalWomen { get; init; }
-        [Key("exerciseRegularly")]
-        public required bool ExerciseRegularly { get; init; }
-        [Key("longTermCoffeeIntake")]
-        public required bool LongTermCoffeeIntake { get; init; }
-        [Key("useHormoneDrugs")]
-        public required bool UseHormoneDrugs { get; init; }
+        public DbRiskFactors RiskFactors { get; init; }
     }
 
     public record PatientStudyInfo
@@ -96,43 +78,29 @@ namespace BMD.Controllers.Patient
         public required HttpRiskFactor? RiskFactor { get; init; }
     }
 
+
     public static class Types
     {
-        public static RiskFactor ToRiskFactor(this HttpRiskFactor httpRiskFactor, Guid patientId) =>
-                new RiskFactor
-                {
-                    Id = httpRiskFactor.Id ?? Guid.NewGuid(),
-                    PatientId = patientId,
-                    ReportDate = httpRiskFactor.ReportDate ?? DateTimeOffset.Now,
-                    LumbarSpineFracture = httpRiskFactor.LumbarSpineFracture,
-                    HipJointFracture = httpRiskFactor.HipJointFracture,
-                    ForearmFracture = httpRiskFactor.ForearmFracture,
-                    ExcessiveSmoking = httpRiskFactor.ExcessiveSmoking,
-                    ChronicAlcoholism = httpRiskFactor.ChronicAlcoholism,
-                    FrequentCarbonatedDrinks = httpRiskFactor.FrequentCarbonatedDrinks,
-                    OftenStayUpLate = httpRiskFactor.OftenStayUpLate,
-                    MenopausalWomen = httpRiskFactor.MenopausalWomen,
-                    ExerciseRegularly = httpRiskFactor.ExerciseRegularly,
-                    LongTermCoffeeIntake = httpRiskFactor.LongTermCoffeeIntake,
-                    UseHormoneDrugs = httpRiskFactor.UseHormoneDrugs
-                };
+        public static RiskFactor ToRiskFactor(this HttpRiskFactor hr, Guid patientId)
+        {
+            var factors = hr.RiskFactors;
+
+            return new RiskFactor
+            {
+                Id = hr.Id ?? Guid.NewGuid(),
+                PatientId = patientId,
+                ReportDate = hr.ReportDate ?? DateTimeOffset.Now,
+                RiskFactors = JsonSerializer.Serialize(factors, new JsonSerializerOptions(){PropertyNamingPolicy = null})
+            };
+        }
+                
 
         public static HttpRiskFactor ToHttpRiskFactor(this RiskFactor riskFactor) =>
             new HttpRiskFactor
             {
                 Id = riskFactor.Id,
                 ReportDate = riskFactor.ReportDate,
-                LumbarSpineFracture = riskFactor.LumbarSpineFracture,
-                HipJointFracture = riskFactor.HipJointFracture,
-                ForearmFracture = riskFactor.ForearmFracture,
-                ExcessiveSmoking = riskFactor.ExcessiveSmoking,
-                ChronicAlcoholism = riskFactor.ChronicAlcoholism,
-                FrequentCarbonatedDrinks = riskFactor.FrequentCarbonatedDrinks,
-                OftenStayUpLate = riskFactor.OftenStayUpLate,
-                MenopausalWomen = riskFactor.MenopausalWomen,
-                ExerciseRegularly = riskFactor.ExerciseRegularly,
-                LongTermCoffeeIntake = riskFactor.LongTermCoffeeIntake,
-                UseHormoneDrugs = riskFactor.UseHormoneDrugs
+                RiskFactors = JsonSerializer.Deserialize<DbRiskFactors>(riskFactor.RiskFactors, new JsonSerializerOptions(){PropertyNamingPolicy = null})!
             };
 
         public static PatientSchema.Patient ToPatient(this RegisterPatientEntity posPatient) =>

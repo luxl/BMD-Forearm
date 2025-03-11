@@ -2,8 +2,8 @@ using FluentMigrator;
 
 namespace Database.Migrations._0._0._0._0._202503;
 
-[Migration(2025031627)]
-public class _2025031627AllowNullHeightWeight:Migration {
+[Migration(202503041627)]
+public class _202503041627AllowNullHeightWeight:Migration {
     public override void Up()
     {
         // 将patient表中的current_height和current_weight改成nullable
