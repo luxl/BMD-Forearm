@@ -194,10 +194,10 @@ export const PatientChange: FC<{
     setCheckAll(e.target.checked)
   }
   const handleOk = () => {
-    if (!formData.name) return message.info("请输入姓名！")
-    if (!formData.birthday) return message.info("请选择出生日期！")
-    // if (!formData.currentHeight) return message.info("请输入身高！")
-    // if (!formData.currentWeight) return message.info("请输入体重！")
+    if (!formData.name) return message.info("请输入姓名")
+    if (!formData.birthday) return message.info("请选择出生日期")
+    if (!formData.currentHeight) return message.info("请输入身高")
+    if (!formData.currentWeight) return message.info("请输入体重")
     const register = async () => {
       // @ts-ignore
       return await patientApiClient.changePatient(formData)
@@ -382,7 +382,7 @@ export const PatientChange: FC<{
             <div className={csn("item flex")}>
               <div className={csn("title flex a-center")}>
                 <div className={"name"}>身高</div>
-                <div className={"tips"} style={{ width: "6px" }}></div>
+                <div className={"tips"}>*</div>
               </div>
               <div className={"detail"}>
                 <InputNumber
@@ -402,7 +402,7 @@ export const PatientChange: FC<{
             <div className={csn("item flex")}>
               <div className={csn("title flex a-center rightWidth")}>
                 <div className={"name"}>体重</div>
-                <div className={"tips"} style={{ width: "6px" }}></div>
+                <div className={"tips"}>*</div>
               </div>
               <div className={"detail"}>
                 <InputNumber
