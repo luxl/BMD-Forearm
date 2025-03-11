@@ -342,14 +342,14 @@
         .riskDesc {
           flex: 1;
           position: relative;
-          line-height: 2rem;
+          line-height: 2.3rem;
           background: linear-gradient(
             to bottom,
             transparent calc(100% - 1px),
             #000 0
           );
           background-position-y: -1px;
-          background-size: 100% 2rem;
+          background-size: 100% 2.3rem;
           background-repeat: repeat-y;
           &.riskEmpty {
             &::before {

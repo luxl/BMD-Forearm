@@ -97,7 +97,7 @@ export const StudyInformation: FC<{
 
   const riskFactorList = useMemo(() => {
     return pipe(
-      patient?.riskFactor,
+      patient?.riskFactor?.riskFactors,
       O.fromNullable,
       O.map((s) =>
         pipe(

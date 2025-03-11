@@ -480,7 +480,7 @@ export const PrintInfo: FC<{}> = () => {
 
   const riskFactorList = useMemo(() => {
     return pipe(
-      currenPatientStudyInfo?.riskFactor,
+      currenPatientStudyInfo?.riskFactor?.riskFactors,
       O.fromNullable,
       O.map((s) =>
         pipe(

@@ -6,25 +6,34 @@ export type Sex = z.infer<typeof Sex>
 export const Race = z.enum(["White", "Yellow", "Black"])
 export type Race = z.infer<typeof Race>
 
-const riskFactorSchema = z
+
+export const RiskFactorKindEnum = z.enum(["DbRiskFactorsV1",])
+
+export const DbRiskFactorsV1Schema = z.object({
+  Kind: RiskFactorKindEnum.extract(["DbRiskFactorsV1"]),
+  chronicAlcoholism: z.boolean().nullish(),//酒
+  parentFracturedHip: z.boolean().nullish(),// 家族病史，父母髋部骨折
+  glucocorticoids: z.boolean().nullish(),//糖皮质激素
+  previousFracture: z.boolean().nullish(),//骨折史
+  secondaryOsteoporosis: z.boolean().nullish(),//继发性骨质疏松
+  rheumatoidArthritis: z.boolean().nullish(),//风湿性关节炎
+  currentSmoking: z.boolean().nullish(),//吸烟者
+})
+
+const riskFactorSchema = z.discriminatedUnion("Kind", [
+  DbRiskFactorsV1Schema,
+])
+
+
+const riskFactorsSchema = z
   .object({
     id: z.string().uuid().nullable(),
     reportDate: luxonDate.nullable(),
-    lumbarSpineFracture: z.boolean(),
-    hipJointFracture: z.boolean(),
-    forearmFracture: z.boolean(),
-    excessiveSmoking: z.boolean(),
-    chronicAlcoholism: z.boolean(),
-    frequentCarbonatedDrinks: z.boolean(),
-    oftenStayUpLate: z.boolean(),
-    menopausalWomen: z.boolean(),
-    exerciseRegularly: z.boolean(),
-    longTermCoffeeIntake: z.boolean(),
-    useHormoneDrugs: z.boolean(),
+    riskFactors: riskFactorSchema
   })
   .nullable()
 
-export type RiskFactor = z.infer<typeof riskFactorSchema>
+export type RiskFactor = z.infer<typeof riskFactorsSchema>
 
 export const patientItemSchema = z.object({
   id: z.string().uuid(),
@@ -40,7 +49,7 @@ export const patientItemSchema = z.object({
   address: z.string().nullable(),
   registerTime: luxonDate.nullable(),
   updateTime: luxonDate.nullable(),
-  riskFactor: riskFactorSchema,
+  riskFactor: riskFactorsSchema,
   studies: z
     .array(
       z.object({
@@ -82,23 +91,24 @@ export const HisPatientQueryErrSchema = z.object({
 // })
 // export type PatientHisItem = z.infer<typeof patientHisItemSchema>
 
+
 const hisRiskFactorSchema = z
   .object({
-    Id: z.string().uuid().nullish(),
-    ReportDate: luxonDate.nullable(),
-    LumbarSpineFracture: z.boolean().nullish(),
-    HipJointFracture: z.boolean().nullish(),
-    ForearmFracture: z.boolean().nullish(),
-    ExcessiveSmoking: z.boolean().nullish(),
-    ChronicAlcoholism: z.boolean().nullish(),
-    FrequentCarbonatedDrinks: z.boolean().nullish(),
-    OftenStayUpLate: z.boolean().nullish(),
-    MenopausalWomen: z.boolean().nullish(),
-    ExerciseRegularly: z.boolean().nullish(),
-    LongTermCoffeeIntake: z.boolean().nullish(),
-    UseHormoneDrugs: z.boolean().nullish(),
+    id: z.string().uuid().nullable(),
+    reportDate: luxonDate.nullable(),
+    riskFactors: z.object({
+      Kind: RiskFactorKindEnum.extract(["DbRiskFactorsV1"]),
+      chronicAlcoholism: z.boolean().nullish(),//酒
+      parentFracturedHip: z.boolean().nullish(),// 家族病史，父母髋部骨折
+      glucocorticoids: z.boolean().nullish(),//糖皮质激素
+      previousFracture: z.boolean().nullish(),//骨折史
+      secondaryOsteoporosis: z.boolean().nullish(),//继发性骨质疏松
+      rheumatoidArthritis: z.boolean().nullish(),//风湿性关节炎
+      currentSmoking: z.boolean().nullish(),//吸烟者
+    }).nullish()
   })
   .nullable()
+
 export const HisPatientQueryOkSchema = z.object({
   Kind: HisQueryStateSchema.extract(["Successful"]),
   Id: z.string().uuid().nullable(),
@@ -126,32 +136,24 @@ export const HisPatientInfoSchema = z.discriminatedUnion("Kind", [
 export type HisPatientInfo = z.infer<typeof HisPatientInfoSchema>
 
 const riskFactorItemSchema = z.enum([
-  "lumbarSpineFracture",
-  "hipJointFracture",
-  "forearmFracture",
-  "excessiveSmoking",
   "chronicAlcoholism",
-  "frequentCarbonatedDrinks",
-  "oftenStayUpLate",
-  "menopausalWomen",
-  "exerciseRegularly",
-  "longTermCoffeeIntake",
-  "useHormoneDrugs",
+  "parentFracturedHip",
+  "glucocorticoids",//糖皮质激素
+  "previousFracture",//骨折史
+  "secondaryOsteoporosis",//继发性骨质疏松
+  "rheumatoidArthritis",//风湿性关节炎
+  "currentSmoking",//吸烟者
 ])
 export type RiskFactorItem = z.infer<typeof riskFactorItemSchema>
 
 export const riskFactorItemMap: Record<RiskFactorItem, string> = {
-  lumbarSpineFracture: "腰椎",
-  hipJointFracture: "髋关节",
-  forearmFracture: "前臂",
-  excessiveSmoking: "超量吸烟(超过20支/天)",
-  chronicAlcoholism: "长期酗酒",
-  frequentCarbonatedDrinks: "经常喝碳酸饮料",
-  oftenStayUpLate: "经常熬夜",
-  menopausalWomen: "绝经期女性",
-  exerciseRegularly: "经常锻炼身体",
-  longTermCoffeeIntake: "长期大量摄入咖啡",
-  useHormoneDrugs: "使用激素类药物",
+  chronicAlcoholism: "酒(每天30毫升纯酒精以上)",
+  parentFracturedHip: "家族病史(父母髋部骨折)",
+  glucocorticoids: "糖皮质激素(慢性)",
+  previousFracture: "骨折史(成人)",
+  secondaryOsteoporosis: "继发性骨质疏松",
+  rheumatoidArthritis: "风湿性关节炎",
+  currentSmoking: "吸烟者(目前吸烟者)",
 }
 
 export const PatientFilterResponseSchema = z.object({
