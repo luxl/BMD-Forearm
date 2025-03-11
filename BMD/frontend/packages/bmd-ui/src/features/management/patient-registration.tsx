@@ -172,10 +172,10 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
   const handleOk = () => {
     if (!formData.name) return message.info("请输入姓名")
     if (!formData.birthday) return message.info("请选择出生日期")
-    // if (!formData.currentHeight) return message.info("请输入身高")
-    // if (!formData.currentWeight) return message.info("请输入体重")
-    // if (formData.currentHeight > 300) return message.error("身高限制300cm以下")
-    // if (formData.currentWeight > 500) return message.error("体重限制500kg以下")
+    if (!formData.currentHeight) return message.info("请输入身高")
+    if (!formData.currentWeight) return message.info("请输入体重")
+    if (formData.currentHeight > 300) return message.error("身高限制300cm以下")
+    if (formData.currentWeight > 500) return message.error("体重限制500kg以下")
     const register = async () => {
       // @ts-ignore
       return await patientApiClient.registerPatient(formData)
@@ -465,7 +465,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
             <div className={csn("item flex")}>
               <div className={csn("title flex a-center")}>
                 <div className={"name"}>身高</div>
-                <div className={"tips"} style={{ width: "6px" }}></div>
+                <div className={"tips"}>*</div>
               </div>
               <div className={"detail"}>
                 <InputNumber
@@ -490,7 +490,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
             <div className={csn("item flex")}>
               <div className={csn("title flex a-center rightWidth")}>
                 <div className={"name"}>体重</div>
-                <div className={"tips"} style={{ width: "6px" }}></div>
+                <div className={"tips"}>*</div>
               </div>
               <div className={"detail"}>
                 <InputNumber
