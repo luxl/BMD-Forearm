@@ -24,6 +24,8 @@ const riskFactorSchema = z.discriminatedUnion("Kind", [
   DbRiskFactorsV1Schema,
 ])
 
+export type RiskFactors = z.infer<typeof riskFactorSchema>
+
 
 const riskFactorsSchema = z
   .object({
