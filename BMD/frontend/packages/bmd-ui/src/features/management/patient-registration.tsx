@@ -14,6 +14,7 @@ import {
   PatientStudyItem,
   RiskFactorItem,
   RiskFactor,
+  RiskFactors,
 } from "@schema/patient/patient-item-schema"
 import style from "@styles/features/management/patient-registration.module.scss"
 import {
@@ -44,20 +45,20 @@ import { CheckActivation } from "@features/activation/check-activation.ts"
 import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
 import { useDebounceCallback } from "usehooks-ts"
 
-const CheckboxGroup = Checkbox.Group
+const defaultRiskFactorItem: RiskFactors = {
+  chronicAlcoholism: false,
+  currentSmoking: false,
+  glucocorticoids: false,
+  Kind: "DbRiskFactorsV1",
+  parentFracturedHip: false,
+  previousFracture: false,
+  rheumatoidArthritis: false,
+  secondaryOsteoporosis: false,
+}
 const defaultRiskFactor: RiskFactor = {
   id: uuidv4(),
   reportDate: null,
-  riskFactors: {
-    chronicAlcoholism: false,
-    currentSmoking: false,
-    glucocorticoids: false,
-    Kind: "DbRiskFactorsV1",
-    parentFracturedHip: false,
-    previousFracture: false,
-    rheumatoidArthritis: false,
-    secondaryOsteoporosis: false,
-  },
+  riskFactors: Object.assign({}, { ...defaultRiskFactorItem }),
 }
 const defaultPatientItem: PatientStudyItem = {
   id: uuidv4(),
@@ -219,7 +220,13 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         Object.assign(
           {
             ...defaultPatientItem,
-            riskFactor: Object.assign({}, defaultRiskFactor),
+            riskFactor: Object.assign(
+              {},
+              {
+                ...defaultRiskFactor,
+                riskFactors: { ...defaultRiskFactorItem },
+              },
+            ),
           },
           { externalId: formData.externalId },
         ),
@@ -235,7 +242,13 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         {},
         {
           ...defaultPatientItem,
-          riskFactor: Object.assign({}, defaultRiskFactor),
+          riskFactor: Object.assign(
+            {},
+            {
+              ...defaultRiskFactor,
+              riskFactors: { ...defaultRiskFactorItem },
+            },
+          ),
         },
       ),
     )
@@ -308,7 +321,13 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
           },
         }
       } else {
-        formData.riskFactor = Object.assign({}, defaultRiskFactor)
+        formData.riskFactor = Object.assign(
+          {},
+          {
+            ...defaultRiskFactor,
+            riskFactors: { ...defaultRiskFactorItem },
+          },
+        )
       }
       setFormData({ ...formData })
       // match([
@@ -355,7 +374,13 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         Object.assign(
           {
             ...defaultPatientItem,
-            riskFactor: Object.assign({}, defaultRiskFactor),
+            riskFactor: Object.assign(
+              {},
+              {
+                ...defaultRiskFactor,
+                riskFactors: { ...defaultRiskFactorItem },
+              },
+            ),
           },
           { externalId: formData.externalId },
         ),
