@@ -4,13 +4,13 @@ import { Button, Pagination, Slider, Spin } from "antd"
 import csn from "classnames"
 import * as pdfJS from "pdfjs-dist"
 import pdfJSWorkerURL from "pdfjs-dist/build/pdf.worker?url"
-import { FC, useCallback, useState } from "react"
+import { FC, useCallback, useEffect, useState } from "react"
 import { Document, Outline, Page } from "react-pdf"
 import "react-pdf/dist/esm/Page/AnnotationLayer.css"
 import "react-pdf/dist/esm/Page/TextLayer.css"
 pdfJS.GlobalWorkerOptions.workerSrc = pdfJSWorkerURL
 
-export const HelpInstructions: FC<{}> = () => {
+export const HelpInstructions: FC<{ refresh?: number }> = ({ refresh }) => {
   const [totalPages, setTotalPage] = useState(0)
   const [currentPage, setCurrentPage] = useState(1)
   const [render, setRender] = useState(true)
@@ -23,6 +23,11 @@ export const HelpInstructions: FC<{}> = () => {
     },
     [setTotalPage],
   )
+
+  useEffect(() => {
+    setScale(1)
+    setCurrentPage(1)
+  }, [refresh])
 
   return (
     <div className={csn(style.main, "flex column")}>
