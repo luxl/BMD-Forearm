@@ -23,7 +23,7 @@ export const HelpContactUs: FC<{}> = () => {
           公司致力关爱每一个中国人的骨健康，从骨质疏松筛查诊断，随访药物疗效评估，康复治疗评估和家用骨痛治疗方案等五大板块，建立并完善中国人的骨质疏松数据库。
         </div>
         <div className={style.item}>
-          公司地址：中国（上海）自由贸易试验区临港新片新杨公路1666
+          公司地址：中国（上海）自由贸易试验区临港新片区新杨公路1666号2幢305室
         </div>
         <div className={style.item}>服务电话：4001-866-126</div>
         <div className={style.item}>公司网址：innoray-healthcare.com</div>
