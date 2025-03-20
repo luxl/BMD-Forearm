@@ -324,9 +324,13 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
         var fraxConfig = new FractureAysConfig
         {
             RiskFactors = riskFactors,
-            NofIscd = null,
+            NofIscd = new NOF_ISCD
+            {
+                InTreatment = false,
+                IsFracture = false
+            },
             FemoralNeck = null,
-            FRAX = null,
+            FRAX = "China",
             Patient = patient,
             Result = null
         };
