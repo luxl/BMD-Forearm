@@ -224,7 +224,7 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
             try
             {
                 var frax = await _calcFraxResult(patientId, studyId, scanId, aysId);
-                _addFraxResult(frax, aysResult);
+                aysResult = _addFraxResult(frax, aysResult);
             }
             catch (Exception e)
             {
