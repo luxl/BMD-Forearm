@@ -450,7 +450,6 @@ const AllReport: FC<{ params: { remarks: string; signature: string } }> = ({
                     <ReportCharts
                       currentScanId={(v && v.id) || ""}
                       typeName={v ? v.name + "" : ""}
-                      height={"90%"}
                     />
                   </div>
                 </div>
