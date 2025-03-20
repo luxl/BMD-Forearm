@@ -251,7 +251,7 @@ export const ReportCharts: FC<{
               },
               data: bmdTChart?.Tvalue,
               min: bmdTChart ? Math.min(...bmdTChart.Tvalue) : -5,
-              max: bmdTChart ? Math.max(...bmdTChart.Tvalue) : 2,
+              max: bmdTChart ? Math.max(...bmdTChart.Tvalue) : 3,
               splitNumber: bmd?.BMD.length,
               type: "value",
               position: "right",
