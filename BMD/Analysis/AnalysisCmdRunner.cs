@@ -10,7 +10,10 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text.Json;
+using Database.Migrations._0._0._0._0._202503;
 using DataModel.Types.Scan;
+using JsonSerializer = Newtonsoft.Json.JsonSerializer;
 
 namespace BMD.Analysis;
 
@@ -284,16 +287,47 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
         };
     }
 
+    private Patient ConvertToPatient(AysPatientInfo patientInfo)
+    {
+        return new Patient
+        {
+            Sex = patientInfo.Sex,
+            Age = patientInfo.Age,
+            Weight = patientInfo.Weight ?? 0.0,
+            Height = patientInfo.Height ?? 0.0,
+            Race = patientInfo.Race
+        };
+    }
+
     private async Task<FractureRiskResult> _calcFraxResult(Guid patientId, Guid studyId, Guid scanId, Guid aysId)
     {
         // todo: 填入值
+        var riskFactors = await _getRiskFactorsInfo(studyId) switch
+        {
+            DbRiskFactorsV1 v1 => new RiskFactors
+            {
+                PreviousFracture = v1.PreviousFracture,
+                ParentFracturedHip = v1.ParentFracturedHip,
+                CurrentSmoking = v1.CurrentSmoking,
+                ChronicAlcoholism = v1.ChronicAlcoholism,
+                Glucocorticoids = v1.Glucocorticoids,
+                RheumatoidArthritis = v1.RheumatoidArthritis,
+                SecondaryOsteoporosis = v1.SecondaryOsteoporosis,
+            },
+            _ => throw new NotImplementedException("unknown risk factors type")
+        };
+
+        var patientinfo = await _getPatientScanInfo(patientId, studyId, scanId);
+        AysPatientInfo patientAys = patientinfo.Item1;
+        Patient patient = ConvertToPatient(patientAys);
+        
         var fraxConfig = new FractureAysConfig
         {
-            RiskFactors = null,
+            RiskFactors = riskFactors,
             NofIscd = null,
             FemoralNeck = null,
             FRAX = null,
-            Patient = null,
+            Patient = patient,
             Result = null
         };
         var result = await new TenYearFractureAnalysis().CalcFractureProbability(fraxConfig);        
@@ -525,7 +559,21 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
 
         return (patientInfo, scanInfo);
     }
-
+    
+    private async Task<DbRiskFactors> _getRiskFactorsInfo(Guid studyID)
+    {
+        using var scope = serviceProvider.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+        
+        var query = from study in db.GetTable<StudySchema.Study>()
+            join riskFactor in db.GetTable<PatientSchema.RiskFactor>() on study.RiskFactorId equals riskFactor.Id 
+            where study.Id == studyID
+                select riskFactor.RiskFactors;
+        var riskFactorString = await query.SingleAsync();
+        var riskFactors = System.Text.Json.JsonSerializer.Deserialize<DbRiskFactors>(riskFactorString, new JsonSerializerOptions(){PropertyNamingPolicy = null} );
+        return riskFactors;
+    }
+    
     private double _getPatientAge(DateTime birthDate, DateTime currentDate)
     {
         // 计算年龄，不满一年的部分按天换算成小数
