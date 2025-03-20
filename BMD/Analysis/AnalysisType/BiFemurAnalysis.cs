@@ -22,6 +22,7 @@ public record BiFemurAysResult : IAnalysisResult
     public new string Kind { get; init; } = ResultKindTypes.BiFemur;
     public Guid AnalysisId { get; init; }
     public BmdTChartResult? BmdTChartResult { get; init; }
+    public FractureRiskResult? FractureRisk { get; init; }
 }
 
 public record BiFemurRoi : IImageRoi

@@ -25,6 +25,7 @@ public record HandAysResult : IAnalysisResult
     public new string Kind { get; init; } = ResultKindTypes.Hand;
     public Guid AnalysisId { get; init; }
     public BmdTChartResult? BmdTChartResult { get; init; }
+    public FractureRiskResult? FractureRisk { get; init; }
     public HandBoneDensity BoneDensity { get; init; }
     public Infor Infor { get; init; }
 }

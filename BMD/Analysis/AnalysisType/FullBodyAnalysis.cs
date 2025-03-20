@@ -74,6 +74,7 @@ public record FullBodyAysResult : IAnalysisResult
     public string Kind { get; init; } = ResultKindTypes.FullBody;
     public Guid AnalysisId { get; init; }
     public BmdTChartResult? BmdTChartResult { get; init; }
+    public FractureRiskResult? FractureRisk { get; init; }
     public FullBodyBoneDensity BoneDensity { get; init; }
     public FullBodyAHA AHA { get; init; }
     public FullBodyInfor Infor { get; init; }

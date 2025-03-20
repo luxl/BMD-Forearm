@@ -53,6 +53,7 @@ public record WaterModelAysResult: IAnalysisResult
     public string Kind { get; init; } = ResultKindTypes.WaterModel;
     public Guid AnalysisId { get; init; }
     public BmdTChartResult? BmdTChartResult { get; init; }
+    public FractureRiskResult? FractureRisk { get; init; }
     public StraightLine[] SpineLines { get; init; } = new StraightLine[5];
     public SpineHeight SpineHeight { get; init; }
     public WaterModelBoneDensity BoneDensity { get; init; }

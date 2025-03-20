@@ -196,7 +196,7 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
             throw new Exception($"param calc error: {execResult.OutputMessage}");
         }
 
-        var roiResult = await _readResultJson<IAnalysisResult>(paramResultPath);
+        var aysResult = await _readResultJson<IAnalysisResult>(paramResultPath);
 
         // read bmd-t from cache first, if not found, do the calculation
         // not all scan has bmd-t chart, if no, then skip calc
@@ -208,20 +208,59 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
         };
         if (!needCalcT)
         {
-            return roiResult;
+            return aysResult;
+        }
+
+        var needCalcFracture = scanInfo.Type switch
+        {
+            "Forearm" or "LeftForearm" or "RightForearm" => true,
+            _ => false
+        };
+        if (needCalcFracture)
+        {
+            try
+            {
+                var frax = await _calcFraxResult(patientId, studyId, scanId, aysId);
+                _addFraxResult(frax, aysResult);
+            }
+            catch (Exception e)
+            {
+                logger.LogError("Frax calc failed: {M}, will return null, ", e.Message);
+            }
         }
 
         // cache it after calc done for the same patient
         try
         {
             var bmdTResult = await _calcBmdTChartResult(patientId, studyId, scanId, aysId);
-            return _addBmdTResult(bmdTResult, roiResult);
+            return _addBmdTResult(bmdTResult, aysResult);
         }
         catch (Exception e)
         {
             logger.LogError("BMD-T calc failed: {M}, will return null, ", e.Message);
-            return roiResult;
+            return aysResult;
         }
+    }
+
+    private IAnalysisResult _addFraxResult(FractureRiskResult result, IAnalysisResult rr)
+    {
+        return rr switch
+        {
+            AtypicalFemurFractureAysResult r => r with { FractureRisk = result },
+            BiFemurAysResult r => r with { FractureRisk = result },
+            ForearmAysResult r => r with { FractureRisk = result },
+            FullBodyAysResult r => r with { FractureRisk = result },
+            HandAysResult r => r with { FractureRisk = result },
+            KidAysResult r => r with { FractureRisk = result },
+            LateralSpineAysResult r => r with { FractureRisk = result },
+            LeftFemurAysResult r => r with { FractureRisk = result },
+            OrthopedicHipAysResult r => r with { FractureRisk = result },
+            OrthopedicKneeAysResult r => r with { FractureRisk = result },
+            OrthostaticSpineAysResult r => r with { FractureRisk = result },
+            RightFemurAysResult r => r with { FractureRisk = result },
+            SmallAnimalAysResult r => r with { FractureRisk = result },
+            _ => throw new NotImplementedException("unable to add Fracture data to result, unknown result type")
+        };
     }
 
     private IAnalysisResult _addBmdTResult(BmdTChartResult result, IAnalysisResult rr)
@@ -242,6 +281,25 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
             RightFemurAysResult r => r with { BmdTChartResult = result },
             SmallAnimalAysResult r => r with { BmdTChartResult = result },
             _ => throw new NotImplementedException("unable to add BMD-T data to result, unknown result type")
+        };
+    }
+
+    private async Task<FractureRiskResult> _calcFraxResult(Guid patientId, Guid studyId, Guid scanId, Guid aysId)
+    {
+        // todo: 填入值
+        var fraxConfig = new FractureAysConfig
+        {
+            RiskFactors = null,
+            NofIscd = null,
+            FemoralNeck = null,
+            FRAX = null,
+            Patient = null,
+            Result = null
+        };
+        var result = await new TenYearFractureAnalysis().CalcFractureProbability(fraxConfig);        
+        return new FractureRiskResult
+        {
+            TenYearFractureProbability = result
         };
     }
 
