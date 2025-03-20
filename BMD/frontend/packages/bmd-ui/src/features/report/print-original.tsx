@@ -1,36 +1,22 @@
 import { analysisApiClient } from "@api/analysis-api"
-import { getFullBodyExtraPngImage } from "@api/image-api"
-import LogoImg from "@assets/imgs/black-logo.png"
-import AbdomenImg from "@assets/imgs/report/adipose-tissue.png"
-import NormalImg from "@assets/imgs/report/normal.png"
-import OsteopeniaImg from "@assets/imgs/report/osteopenia.png"
-import OsteoporosisImg from "@assets/imgs/report/osteoporosis.png"
-import SevereOsteoporosisImg from "@assets/imgs/report/severe-osteoporosis.png"
+import { Numerical } from "@atoms/analysis/analysis-atom"
 import {
   CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
   FullBodyHistoryListAtom,
-  FullReportTemplateAtom,
   ReportResultAtom,
   ReportTemplateAtom,
 } from "@atoms/report/report-atom"
 import { SettingOtherAtom } from "@atoms/system/system-atom"
-import { BMI } from "@features/analysis/bmi"
-import {
-  BMDAnalysisDataType,
-  toAysDataType,
-} from "@features/analysis/bone-density-analysis"
+import { BMDAnalysisDataType } from "@features/analysis/bone-density-analysis"
 import { ReportCharts } from "@features/echarts/report-charts"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import {
   AllPositionType,
-  AnalysisResult,
   ForearmPositionType,
   ForearmPositionTypeMap,
-  FullBodyAHAKeysMap,
   FullBodyPositionType,
   FullBodyPositionTypeMap,
-  FullBodyResult,
   LateralSpinePositionType,
   LateralSpinePositionTypeMap,
   LeftFemurPositionType,
@@ -45,15 +31,11 @@ import {
   riskFactorItemMap,
 } from "@schema/patient/patient-item-schema"
 import style from "@styles/pages/report/report.module.scss"
-import { Empty } from "antd"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
-import { P, match } from "ts-pattern"
-import { CompositionTrendCharts } from "./composition-trend-charts"
-import { VisceralAdiposeTissueCharts } from "./visceral-adipose-tissue-charts"
-import { Numerical } from "@atoms/analysis/analysis-atom"
+import { match } from "ts-pattern"
 
 export const PrintOriginal: FC<{
   params: { remarks: string; signature: string }
@@ -63,22 +45,6 @@ export const PrintOriginal: FC<{
   const template = useAtomValue(ReportTemplateAtom)
   const [, setFullBodyHistoryList] = useAtom(FullBodyHistoryListAtom)
 
-  const projectType = useMemo(() => {
-    return pipe(
-      currentStudyInfo?.protocols,
-      O.flatMap((s) => s.flatMap((v) => v.scans?.flatMap((i) => i.type))),
-      F.toMutable,
-    )
-  }, [currentStudyInfo])
-
-  const scanIds = pipe(
-    currentStudyInfo?.protocols,
-    O.fromNullable,
-    O.flatMap((s) => s.flatMap((v) => v.scans)),
-    O.flatMap((s) => s.flatMap((v) => v?.id)),
-    O.flatMap((s) => s.filter((v) => v !== undefined)),
-    F.toMutable,
-  )
   useEffect(() => {
     if (!currentStudyInfo) return
     const getData = async () => {
@@ -131,100 +97,6 @@ export const PrintOriginal: FC<{
   )
 }
 
-const TableCom: FC<{ currentScanId: string; type: string }> = ({
-  currentScanId,
-  type,
-}) => {
-  const reportResult = useAtomValue(ReportResultAtom)
-  const [data, setData] = useState<BMDAnalysisDataType[]>([])
-
-  useEffect(() => {
-    const rr = pipe(
-      reportResult,
-      D.get(currentScanId),
-      O.flatMap(D.get("result")),
-      O.map((s) => {
-        return match<AnalysisResult, BMDAnalysisDataType[]>(s)
-          .with({ Kind: "forearm-result" }, (v) =>
-            pipe(
-              v.BoneDensity,
-              D.keys,
-              A.map((a) => ({ Kind: v.Kind, vv: a })),
-              A.map(({ Kind, vv }) => {
-                return toAysDataType(
-                  Kind,
-                  vv,
-                  s.BmdTChartResult,
-                  v.BoneDensity[vv],
-                )
-              }),
-              A.filter((s) => s.name === "桡骨33%"),
-              F.toMutable,
-            ),
-          )
-          .otherwise(() => [])
-      }),
-      O.toNullable,
-    )
-    if (rr) {
-      setData(rr)
-    }
-  }, [reportResult, currentScanId])
-
-  const isShowBmc = match(type)
-    .with(
-      "LeftHand",
-      "RightHand",
-      "LeftOrthopedicKnee",
-      "RightOrthopedicKnee",
-      "LeftOrthopedicHip",
-      "RightOrthopedicHip",
-      "LateralSpine",
-      "WaterModel",
-      () => true,
-    )
-    .otherwise(() => false)
-  return (
-    <div className={style.table}>
-      <div className={csn(style.header, "flex a-end j-between")}>
-        <div className={style.td}>区域</div>
-        <div className={style.td}>骨密度值（g/cm²）</div>
-        <div className={isShowBmc ? style.td : "hidden"}>骨矿含量BMC</div>
-        <div className={isShowBmc ? style.td : "hidden"}>面积</div>
-        <div className={!isShowBmc ? style.td : "hidden"}>年轻成人T-值评分</div>
-        <div className={!isShowBmc ? style.td : "hidden"}>
-          与正常同龄人的Z-值评分
-        </div>
-      </div>
-      <div className={csn(style.body)}>
-        {data.length > 0 ? (
-          data.map((v, i) => {
-            return (
-              <div className={csn(style.list, "flex a-end j-between")} key={i}>
-                <div className={style.td}>{v.name || "-"}</div>
-                <div className={style.td}>{Numerical(v?.BMD)}</div>
-                <div className={isShowBmc ? style.td : "hidden"}>
-                  {Numerical(v?.BMC)}
-                </div>
-                <div className={isShowBmc ? style.td : "hidden"}>
-                  {Numerical(v?.Area)}
-                </div>
-                <div className={!isShowBmc ? style.td : "hidden"}>
-                  {Numerical(v?.Tvalue, 2)}
-                </div>
-                <div className={!isShowBmc ? style.td : "hidden"}>
-                  {Numerical(v?.Zvalue, 2)}
-                </div>
-              </div>
-            )
-          })
-        ) : (
-          <Empty />
-        )}
-      </div>
-    </div>
-  )
-}
 const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
   currentScanIdList,
   type,
@@ -233,6 +105,11 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
   const [data, setData] = useState<(BMDAnalysisDataType & { ISCD: number })[]>(
     [],
   )
+  const [majorOsteoporotic, setMajorOsteoporotic] = useState<number | null>(
+    null,
+  )
+  const [hipFracture, setHipFracture] = useState<number | null>(null)
+
   useEffect(() => {
     const rs = pipe(
       currentScanIdList,
@@ -241,9 +118,16 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
     )
     if (rs) {
       let data: (BMDAnalysisDataType & { ISCD: number })[] = []
+
       for (let r of rs) {
         if (!r) return
         let list = pipe((r as any).BoneDensity, D.keys) as AllPositionType[]
+        r.FractureRisk &&
+          setHipFracture(r.FractureRisk.TenYearFractureProbability.HipFracture)
+        r.FractureRisk &&
+          setMajorOsteoporotic(
+            r.FractureRisk.TenYearFractureProbability.MajorOsteoporotic,
+          )
         for (let s of list) {
           // todo  只显示桡骨33%
           match(s).with(
@@ -311,7 +195,6 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
           <div className={style.td}>骨密度值（g/cm²）</div>
           <div className={style.td}>年轻成人T-值评分</div>
           <div className={style.td}>与正常同龄人的Z-值评分</div>
-          {/* <div className={style.td}>ISCD诊断标准</div> */}
         </div>
         <div className={csn(style.body)}>
           {data.map((v, i) => {
@@ -321,35 +204,30 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
                 <div className={style.td}>{Numerical(v.BMD)}</div>
                 <div className={style.td}>{Numerical(v.Tvalue, 2)}</div>
                 <div className={style.td}>{Numerical(v.Zvalue, 2)}</div>
-                {/* {v.ISCD !== 0 ? (
-                  <div className={style.td}>
-                    {v.ISCD !== 0 ? Math.floor(v.ISCD * 10) / 10 : "-"}
-                  </div>
-                ) : (
-                  <div className={style.iscd}>
-                    <div>若z值&gt;-2.0;则骨密度在同龄人范围</div>
-                    <div>若z值&lt;=-2.0;则骨密度低于同龄人</div>
-                  </div>
-                )} */}
               </div>
             )
           })}
         </div>
       </div>
-      {/* todo 10年骨折概率 */}
-      {/* <div className={style.fracture}>
+      <div className={style.fracture}>
         <div className={style.title}>10年骨折概率</div>
         <div className={csn("flex a-center", style.list)}>
           <div className={csn("flex a-center", style.item)}>
             <div>髋关节</div>
-            <div className={style.desc}>25.9%</div>
+            <div className={style.desc}>
+              {" "}
+              {Numerical(hipFracture, 1, "-", "%")}
+            </div>
           </div>
           <div className={csn("flex a-center", style.item)}>
             <div>原发性骨质疏松骨折</div>
-            <div className={style.desc}>7.9%</div>
+            <div className={style.desc}>
+              {" "}
+              {Numerical(majorOsteoporotic, 1, "-", "%")}
+            </div>
           </div>
         </div>
-      </div> */}
+      </div>
       <div
         className={
           type === "LeftForearm" || type === "RightForearm"
@@ -375,103 +253,6 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
   )
 }
 
-interface FullTable {
-  Area: string
-  TissuePerFat: number
-  Weight: number
-  AreaPerFat: number
-  Tissue: number
-  Fat: number
-  Lean: number
-  BMC: number
-}
-const TableFull: FC<{ currentScanId: string }> = ({ currentScanId }) => {
-  const reportResult = useAtomValue(ReportResultAtom)
-  const [data, setData] = useState<FullTable[]>([])
-
-  const result = useMemo(
-    () =>
-      pipe(
-        currentScanId,
-        O.fromNullable,
-        O.flatMap((s) => reportResult[s]?.result),
-        O.getWithDefault(D.makeEmpty()),
-        F.toMutable,
-      ) as FullBodyResult,
-    [currentScanId, reportResult],
-  )
-
-  useEffect(() => {
-    if (!result.AHA) return
-    const list = pipe(
-      result.AHA,
-      O.fromNullable,
-      O.flatMap(D.keys),
-      O.flatMap(
-        A.intersection([
-          "Limb",
-          "Leg",
-          "Trunk",
-          "Android",
-          "Gynoid",
-          "WB",
-        ] as FullBodyAHAKeysMap[]),
-      ),
-      O.flatMap(
-        A.map((s) => ({
-          Area: match(s)
-            .with("Limb", () => "上肢")
-            .with("Leg", () => "大腿")
-            .with("Trunk", () => "躯干")
-            .with("Android", () => "Android")
-            .with("Gynoid", () => "Gynoid")
-            .with("WB", () => "全身")
-            .otherwise(() => ""),
-          TissuePerFat: result.AHA[s].TissuePerFat,
-          Weight: result.AHA[s].Weight,
-          AreaPerFat: result.AHA[s].AreaPerFat,
-          Tissue: result.AHA[s].Tissue,
-          Fat: result.AHA[s].Fat,
-          Lean: result.AHA[s].Lean,
-          BMC: result.AHA[s].BMC,
-        })),
-      ),
-      O.getWithDefault(D.makeEmpty()),
-      F.toMutable,
-    )
-    setData(list)
-  }, [result])
-  return (
-    <div className={csn(style.tableFull)}>
-      <div className={csn(style.header, "flex a-end j-between")}>
-        <div className={style.td}>区域</div>
-        <div className={style.td}>组织脂肪比(%)</div>
-        <div className={style.td}>质量合计(kg)</div>
-        <div className={style.td}>区域脂肪比(%)</div>
-        <div className={style.td}>组织(g)</div>
-        <div className={style.td}>脂肪(g)</div>
-        <div className={style.td}>肌肉(g)</div>
-        <div className={style.td}>骨矿盐含量(g)</div>
-      </div>
-      <div className={csn(style.body)}>
-        {data.map((v, i) => {
-          return (
-            <div className={csn(style.list, "flex a-end j-between")} key={i}>
-              <div className={style.td}>{v.Area}</div>
-              <div className={style.td}>{v.TissuePerFat}</div>
-              <div className={style.td}>{v.Weight}</div>
-              <div className={style.td}>{v.AreaPerFat}</div>
-              <div className={style.td}>{v.Tissue}</div>
-              <div className={style.td}>{v.Fat}</div>
-              <div className={style.td}>{v.Lean}</div>
-              <div className={style.td}>{v.BMC}</div>
-            </div>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
 export const PrintInfo: FC<{}> = () => {
   const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
   const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
@@ -672,13 +453,6 @@ const AllReport: FC<{ params: { remarks: string; signature: string } }> = ({
                     />
                   </div>
                 </div>
-                {/* <div className={csn(style.tableBox)}>
-                  <div className={style.title}>{v && v.name}（骨密度）</div>
-                  <TableCom
-                    currentScanId={(v && v.id) || ""}
-                    type={(scans && scans[0]?.type) || ""}
-                  />
-                </div> */}
               </div>
             )
           })}
@@ -692,227 +466,6 @@ const AllReport: FC<{ params: { remarks: string; signature: string } }> = ({
           />
         </div>
       </div>
-      {/* <div className={style.result}>
-        <div className={style.title}>骨密度诊断结果：</div>
-        <DiagnosticResults />
-      </div> */}
     </>
   )
-}
-const NotChartReport: FC<{
-  params: { remarks: string; signature: string }
-}> = ({ params }) => {
-  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
-
-  const scans = pipe(
-    currentStudyInfo?.protocols,
-    O.fromNullable,
-    O.flatMap((s) => s.flatMap((v) => v.scans)),
-    F.toMutable,
-  )
-  return (
-    <>
-      <div className={style.result}>
-        <div className={style.title}>检测结果：</div>
-        {scans &&
-          scans.map((v, i) => {
-            return (
-              <div className={csn(style.item, "flex a-start")} key={i}>
-                <div
-                  className={csn(style.itemLeft, "flex a-center")}
-                  style={{ width: "100%", height: "300px" }}
-                >
-                  <div
-                    className={style.img}
-                    style={{ width: "100%", height: "100%" }}
-                  >
-                    {v && v.result ? (
-                      <div className={style.imgBox} style={{ paddingTop: "0" }}>
-                        <img
-                          style={{ maxHeight: "100%", maxWidth: "100%" }}
-                          alt="暂无图片"
-                          src={
-                            "/api/ImageFormatTransform/scan/" +
-                            v.id +
-                            "/high-energy/png"
-                          }
-                        />
-                        <div className={style.tips}>影像不用于诊断</div>
-                      </div>
-                    ) : (
-                      <div className={style.emptyImg}>暂无影像</div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )
-          })}
-        <div
-          className={csn(style.tableBox, style.tableHidden)}
-          style={{ marginTop: "1.2rem" }}
-        >
-          <TableCom
-            currentScanId={(scans && scans[0]?.id) || ""}
-            type={(scans && scans[0]?.type) || ""}
-          />
-        </div>
-      </div>
-    </>
-  )
-}
-
-const FullHeader: FC<{}> = () => {
-  const fullReportTemplate = useAtomValue(FullReportTemplateAtom)
-  const template = useAtomValue(ReportTemplateAtom)
-  const settingOther = useAtomValue(SettingOtherAtom)
-
-  return (
-    <div className={csn(style.fullHeader, "flex a-center j-between")}>
-      <div className={style.headerLogo}>
-        <img src={LogoImg} />
-      </div>
-      <div className={style.headerTheme}>
-        <div className={style.title}>
-          {template.hospital_name
-            ? template.hospital_name
-            : settingOther?.systemParameters?.hospitalName
-              ? settingOther.systemParameters.hospitalName
-              : "医院报告"}
-        </div>
-        <div className={style.desc}>
-          {match(fullReportTemplate)
-            .with("Sarcopenia", () => "肌少症诊断报告")
-            .with("VisceralFat", () => "内脏报告脂肪")
-            .with("FullCheck", () => "全身扫描报告结果")
-            .with("FullScanResult", () => "全身扫描报告结果")
-            .otherwise(() => "双能X射线骨密度检测报告单")}
-        </div>
-      </div>
-      <div className={style.headerLogo}></div>
-    </div>
-  )
-}
-const FullBasicInfo: FC<{}> = () => {
-  const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)
-  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
-  const age = useMemo(() => {
-    const result = pipe(
-      currenPatientStudyInfo,
-      O.fromNullable,
-      O.map((s) =>
-        pipe(s.birthday, (s) =>
-          Math.abs(DateTime.fromISO(s as any).diffNow("year").years),
-        ),
-      ),
-      O.getWithDefault(0),
-      F.toMutable,
-    )
-    return match(result >= 1)
-      .with(true, () => Math.floor(result) + "岁")
-      .otherwise(() => Math.floor(result) + "月")
-  }, [currenPatientStudyInfo])
-  const list: {
-    label: string
-    desc: string
-  }[] = [
-    {
-      label: "姓名",
-      desc: currenPatientStudyInfo?.name || "",
-    },
-    {
-      label: "性别",
-      desc: match(currenPatientStudyInfo?.currentSex)
-        .with("Female", () => "女")
-        .with("Male", () => "男")
-        .otherwise(() => "其他"),
-    },
-    {
-      label: "年龄",
-      desc: age,
-    },
-    {
-      label: "身高",
-      desc: currenPatientStudyInfo?.currentHeight + " cm" || "-",
-    },
-    {
-      label: "体重",
-      desc: currenPatientStudyInfo?.currentWeight + " kg" || "-",
-    },
-    {
-      label: "检查时间",
-      desc: currentStudyInfo?.createdAt
-        ? DateTime.fromISO(currentStudyInfo?.createdAt.toString()).toFormat(
-            "yyyy-LL-dd",
-          )
-        : "",
-    },
-    {
-      label: "族裔",
-      desc: match(currenPatientStudyInfo?.race)
-        .with("Yellow", () => "亚洲")
-        .with("White", () => "欧洲")
-        .otherwise(() => "非洲"),
-    },
-  ]
-  return (
-    <div className={csn(style.fullBasicInfo)}>
-      <div className={style.fullTheme}>患者基本信息</div>
-      <div className={csn(style.list, "flex a-center")}>
-        {list.map((v, k) => {
-          return (
-            <div className={style.item} key={k}>
-              <div className={style.title}>{v.label}</div>
-              <div className={style.desc}>{v.desc}</div>
-            </div>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
-const FullTable: FC<{
-  list: {
-    label: string[]
-    desc: string[]
-  }[]
-}> = ({ list }) => {
-  return (
-    <div className={csn(style.fullTable, "flex a-stretch")}>
-      {list.map((v, k) => {
-        return (
-          <div className={style.fullTItem} key={k}>
-            <div className={style.fullTheader}>
-              {v.label.map((vv, kk) => {
-                return <div key={kk}>{vv || "-"}</div>
-              })}
-            </div>
-            <div className={style.fullTbody}>
-              {v.desc.map((vv, kk) => {
-                return <div key={kk}>{vv || "-"}</div>
-              })}
-            </div>
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-// 计算年龄
-const calculateAge = (birthday: string, scanTime: string | null) => {
-  if (!birthday || !scanTime) return 0
-  const ageDifMs = new Date(scanTime).getTime() - new Date(birthday).getTime()
-  const ageDate = new Date(ageDifMs)
-  const year = Math.abs(ageDate.getFullYear() - 1970)
-  let monthDiff =
-    new Date(scanTime).getUTCMonth() - new Date(birthday).getUTCMonth()
-  const dayDiff =
-    new Date(scanTime).getUTCDate() - new Date(birthday).getUTCDate()
-  if (monthDiff < 0) {
-    monthDiff = (dayDiff > 0 ? monthDiff : monthDiff - 1) + 12
-  } else {
-    monthDiff = dayDiff > 0 ? monthDiff : monthDiff - 1
-  }
-  const transformMonth = Math.floor((monthDiff / 12) * 10) / 10
-  return year + transformMonth
 }

@@ -104,6 +104,10 @@ export const BoneDensityAnalysis: FC<{}> = () => {
   const [row, setRow] = useAtom(selectedRowDataAtom)
   const [currentScanType] = useAtom(CurrentAnalysisScanTypeAtom)
   const [allRoi] = useAtom(RoiAtom)
+  const [majorOsteoporotic, setMajorOsteoporotic] = useState<number | null>(
+    null,
+  )
+  const [hipFracture, setHipFracture] = useState<number | null>(null)
 
   useEffect(() => {
     const colors = ["#F36F6E", "#F1B580", "#FFEE8C", "#B4EEB4", "#64CD65"]
@@ -112,8 +116,16 @@ export const BoneDensityAnalysis: FC<{}> = () => {
       D.get(currentScanId),
       O.map((s) => {
         return match<AnalysisResult, BMDAnalysisDataType[]>(s)
-          .with({ Kind: "forearm-result" }, (v) =>
-            pipe(
+          .with({ Kind: "forearm-result" }, (v) => {
+            v.FractureRisk &&
+              setMajorOsteoporotic(
+                v.FractureRisk.TenYearFractureProbability.MajorOsteoporotic,
+              )
+            v.FractureRisk &&
+              setHipFracture(
+                v.FractureRisk.TenYearFractureProbability.HipFracture,
+              )
+            return pipe(
               v.BoneDensity,
               D.keys,
               A.map((a) => ({ Kind: v.Kind, vv: a })),
@@ -128,8 +140,8 @@ export const BoneDensityAnalysis: FC<{}> = () => {
               // todo 只显示桡骨33%
               A.filter((s) => s.name === "桡骨33%"),
               F.toMutable,
-            ),
-          )
+            )
+          })
           .otherwise(() => [])
       }),
       O.toNullable,
@@ -181,19 +193,23 @@ export const BoneDensityAnalysis: FC<{}> = () => {
           rowClassName={setRowClassName}
         />
       </div>
-      {/* <div className={style.fractureRate}>
+      <div className={style.fractureRate}>
         <div className={style.title}>10年骨折概率</div>
         <div className={csn("flex a-center")}>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>髋关节</div>
-            <div className={style.desc}>25.8%</div>
+            <div className={style.desc}>
+              {Numerical(hipFracture, 1, "-", "%")}
+            </div>
           </div>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>原发性骨质疏松骨折</div>
-            <div className={style.desc}>7.9%</div>
+            <div className={style.desc}>
+              {Numerical(majorOsteoporotic, 1, "-", "%")}
+            </div>
           </div>
         </div>
-      </div> */}
+      </div>
     </div>
   )
 }

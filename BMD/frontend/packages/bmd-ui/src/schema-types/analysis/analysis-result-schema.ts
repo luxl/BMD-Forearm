@@ -383,9 +383,17 @@ export const BmdTChartResultSchema = z.object({
 export type BmdTValue = z.infer<typeof BmdTValueSchema>
 export type BmdTChartResult = z.infer<typeof BmdTChartResultSchema>
 
+const FractureRiskSchema = z.object({
+  TenYearFractureProbability: z.object({
+    MajorOsteoporotic: z.number(),
+    HipFracture: z.number(),
+  }),
+})
+
 const _BaseResult = z.object({
   AnalysisId: z.string().uuid(),
   BmdTChartResult: BmdTChartResultSchema.nullable().optional(),
+  FractureRisk: FractureRiskSchema.nullable()
 })
 
 export const AnalysisResultKindSchema = z.enum([

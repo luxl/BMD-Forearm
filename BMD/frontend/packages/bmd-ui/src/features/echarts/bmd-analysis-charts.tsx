@@ -388,7 +388,7 @@ export const BMDAnalysisChartsBox: FC<{}> = ({}) => {
         style={
           isShowTips
             ? {
-                height: "20vh",
+                height: "23.5vh",
                 background: "#F3F3F3",
                 color: "rgba(0, 0, 0, 0.26)",
               }
@@ -410,7 +410,7 @@ export const BMDAnalysisChartsBox: FC<{}> = ({}) => {
       </div>
       <div
         ref={chartBoxRef}
-        style={bmd ? { height: "20vh" } : { height: "0", overflow: "hidden" }}
+        style={bmd ? { height: "23.5vh" } : { height: "0", overflow: "hidden" }}
       >
         <BMDAnalysisCharts
           bmd={bmd || undefined}
