@@ -77,16 +77,17 @@ export const FollowUpComparison: FC<{
     CurrentProtocolDetailAtom,
   )
   const [tableData, setTableData] = useState<DataType[]>()
-  const [areaList, setAreaList] = useState<
-    { label: string; value: AllPositionType }[]
-  >([])
-  const [currArea, setCurrArea] = useState<AllPositionType>()
+  // const [areaList, setAreaList] = useState<
+  //   { label: string; value: AllPositionType }[]
+  // >([])
+  // const [currArea, setCurrArea] = useState<AllPositionType>()
   const [currVariable, setCurrVariable] = useState<
     "bmd" | "relativePercentage"
   >("bmd")
 
   const chartsData: ChartsDataType | null = useMemo(() => {
-    if (!tableData) return null
+    if (!tableData?.length) return null
+
     return {
       xData: tableData.map(({ age }) => age),
       yData: tableData.map((item, index) => {
@@ -131,7 +132,10 @@ export const FollowUpComparison: FC<{
 
   // getFollowUpComparisonData
   useEffect(() => {
-    if (!currArea || !followUpComparisonData) return
+    if (!followUpComparisonData) return
+
+    // 只有一个区域 桡骨33%
+    const currArea = "Radius33"
     // 分析结果
     const analyzeResultsData =
       followUpComparisonData.analyzeResults?.filter(
@@ -193,36 +197,36 @@ export const FollowUpComparison: FC<{
       }) ?? []
 
     setTableData(historyData)
-  }, [followUpComparisonData, currArea])
+  }, [followUpComparisonData])
 
-  useEffect(() => {
-    const r = pipe(
-      result,
-      O.fromNullable,
-      O.flatMap(D.get(currentScanId)),
-    ) as any
-    if (r && r.BoneDensity) {
-      let list = pipe(r.BoneDensity, D.keys) as AllPositionType[]
-      let area: { label: string; value: AllPositionType }[] = list.map(
-        (s, i) => ({
-          value: s,
-          label:
-            LeftFemurPositionTypeMap[s as LeftFemurPositionType] ||
-            OrthostaticSpinePositionTypeMap[
-              s as OrthostaticSpinePositionType
-            ] ||
-            ForearmPositionTypeMap[s as ForearmPositionType] ||
-            FullBodyPositionTypeMap[s as FullBodyPositionType] ||
-            LateralSpinePositionTypeMap[s as LateralSpinePositionType] ||
-            OrthopedicHipPositionTypeMap[s as OrthopedicHipPositionType] ||
-            OrthopedicKneePositionTypeMap[s as OrthopedicKneePositionType],
-        }),
-      )
-      setAreaList(area)
-      // 区域 默认选中第一个
-      if (area?.length) setCurrArea(area?.[0]?.value)
-    }
-  }, [result, currentScanId])
+  // useEffect(() => {
+  //   const r = pipe(
+  //     result,
+  //     O.fromNullable,
+  //     O.flatMap(D.get(currentScanId)),
+  //   ) as any
+  //   if (r && r.BoneDensity) {
+  //     let list = pipe(r.BoneDensity, D.keys) as AllPositionType[]
+  //     let area: { label: string; value: AllPositionType }[] = list.map(
+  //       (s, i) => ({
+  //         value: s,
+  //         label:
+  //           LeftFemurPositionTypeMap[s as LeftFemurPositionType] ||
+  //           OrthostaticSpinePositionTypeMap[
+  //             s as OrthostaticSpinePositionType
+  //           ] ||
+  //           ForearmPositionTypeMap[s as ForearmPositionType] ||
+  //           FullBodyPositionTypeMap[s as FullBodyPositionType] ||
+  //           LateralSpinePositionTypeMap[s as LateralSpinePositionType] ||
+  //           OrthopedicHipPositionTypeMap[s as OrthopedicHipPositionType] ||
+  //           OrthopedicKneePositionTypeMap[s as OrthopedicKneePositionType],
+  //       }),
+  //     )
+  //     setAreaList(area)
+  //     // 区域 默认选中第一个
+  //     if (area?.length) setCurrArea(area?.[0]?.value)
+  //   }
+  // }, [result, currentScanId])
 
   const calculateAge = (birthday: string, scanTime: string | null) => {
     if (!birthday || !scanTime) return 0
@@ -258,13 +262,14 @@ export const FollowUpComparison: FC<{
         <div className={csn(style.filter, "flex a-center")}>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.title}>区域</div>
-            <Select
+            {/* <Select
               placeholder="请选择"
               value={currArea}
               className={style.select}
               onChange={(e) => setCurrArea(e)}
               options={areaList}
-            />
+            /> */}
+            <div className={style.area}>桡骨33%</div>
           </div>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.title}>变量</div>
@@ -281,7 +286,7 @@ export const FollowUpComparison: FC<{
           </div>
         </div>
         <Table
-          scroll={{ y: "calc(100vh - 91rem)" }}
+          // scroll={{ y: "calc(100vh - 91rem)" }}
           dataSource={tableData}
           columns={columns}
           pagination={false}

@@ -173,6 +173,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
       <div className={style.table}>
         <Table
           // scroll={isShowCharts ? { x: "100%", y: "calc(100vh - 87rem)" } : {}}
+          bordered
           dataSource={data}
           columns={ForearmColumns}
           pagination={false}

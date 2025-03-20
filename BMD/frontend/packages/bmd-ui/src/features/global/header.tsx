@@ -33,7 +33,6 @@ import { useLocation } from "wouter"
 
 export const Header: FC<{}> = () => {
   const [location, setLocation] = useLocation()
-  const [api, contextHolder] = notification.useNotification()
   const [operator, setOperator] = useAtom(OperatorAtom)
   const [operatorList, setOperatorList] = useAtom(OperatorListAtom)
   const [menuItems, setMenuItems] = useState<MenuProps["items"]>([])
@@ -42,7 +41,7 @@ export const Header: FC<{}> = () => {
   const QaStatus = useAtomValue(AcquisitionStatusAtom)
   const [open, setOpen] = useState(false)
   const changeUser = useAtomValue(ChangeUserAtom)
-  const [resetLoading, setResetLoading] = useState(false)
+  const [refreshDocument, setRefreshDocument] = useState(1)
 
   useEffect(() => {
     const getOperatorList = async () => {
@@ -242,13 +241,16 @@ export const Header: FC<{}> = () => {
       </div>
       <Modal
         footer={null}
-        onCancel={() => setOpen(false)}
+        onCancel={() => {
+          setOpen(false)
+          setRefreshDocument((prev) => prev + 1)
+        }}
         open={open}
         centered
         width={"90%"}
       >
         <div style={{ minHeight: "80vh" }}>
-          <HelpInstructions />
+          <HelpInstructions refresh={refreshDocument} />
         </div>
       </Modal>
     </div>

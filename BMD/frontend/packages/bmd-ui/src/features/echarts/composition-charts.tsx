@@ -28,7 +28,7 @@ export const CompositionCharts: FC<{
   let option: EChartsOption
   option = {
     title: {
-      text: "Trend: L1-L4 (BMD)",
+      text: "桡骨33% (BMD)",
       left: "center",
       textStyle: {
         fontSize: 14,
