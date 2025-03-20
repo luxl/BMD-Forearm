@@ -351,7 +351,7 @@ export const ReportCharts: FC<{
         <div
           style={{
             width: width || "436px",
-            height: height || "280px",
+            height: height || "260px",
           }}
           ref={chartRef}
         ></div>
