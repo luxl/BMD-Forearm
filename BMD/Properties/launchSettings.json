@@ -74,7 +74,7 @@
       "commandName": "Project",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=juice;Password=123456;Database=bmd-forearm",
+        "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=juice;Password=123456;Database=bmd-forearm1",
         "BmdGrpc__addr": "http://localhost:9900",
         "Storage__LocalStoragePath": "C:\\juice\\project-map\\BMD\\local-storage"
       },
