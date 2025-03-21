@@ -109,6 +109,7 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
     null,
   )
   const [hipFracture, setHipFracture] = useState<number | null>(null)
+  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
 
   useEffect(() => {
     const rs = pipe(
@@ -187,6 +188,8 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
     }
   }, [reportResult, currentScanIdList])
 
+  const age = Number(Numerical(currentStudyInfo?.patientAge, 1, "0"))
+
   return (
     <>
       <div className={csn(style.tableISCD, data.length > 0 ? "" : "hidden")}>
@@ -227,6 +230,9 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
             </div>
           </div>
         </div>
+        {(age < 40 || age > 90) && (
+          <div className={style.fraxDesc}>FRAX分析年龄范围为40~90岁</div>
+        )}
       </div>
       <div
         className={

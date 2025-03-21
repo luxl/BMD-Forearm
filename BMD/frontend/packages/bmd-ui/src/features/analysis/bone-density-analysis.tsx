@@ -1,11 +1,13 @@
 import {
   AnalysisResultAtom,
+  currentAnalysisPatientAtom,
   CurrentAnalysisScanIdAtom,
   CurrentAnalysisScanTypeAtom,
   Numerical,
   RoiAtom,
   selectedRowDataAtom,
 } from "@atoms/analysis/analysis-atom"
+import { CurrentStudyInfoAtom } from "@atoms/report/report-atom"
 import { BMDAnalysisChartsBox } from "@features/echarts/bmd-analysis-charts"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import {
@@ -25,6 +27,7 @@ import { Table } from "antd"
 import { ColumnsType } from "antd/es/table"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
+import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 
@@ -103,7 +106,9 @@ export const BoneDensityAnalysis: FC<{}> = () => {
   const [data, setData] = useState<BMDAnalysisDataType[]>([])
   const [row, setRow] = useAtom(selectedRowDataAtom)
   const [currentScanType] = useAtom(CurrentAnalysisScanTypeAtom)
+  const currentAnalysisPatient = useAtomValue(currentAnalysisPatientAtom)
   const [allRoi] = useAtom(RoiAtom)
+  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
   const [majorOsteoporotic, setMajorOsteoporotic] = useState<number | null>(
     null,
   )
@@ -171,14 +176,7 @@ export const BoneDensityAnalysis: FC<{}> = () => {
       },
     }
   }
-
-  const isShowCharts = useMemo(() => {
-    const r = pipe(result, O.fromNullable, O.flatMap(D.get(currentScanId)))
-    return match(r?.Kind)
-      .with("forearm-result", () => true)
-      .otherwise(() => false)
-  }, [result, currentScanId])
-
+  const age = Number(Numerical(currentStudyInfo?.patientAge, 1, "0"))
   return (
     <div className={style.main}>
       <BMDAnalysisChartsBox />
@@ -209,6 +207,11 @@ export const BoneDensityAnalysis: FC<{}> = () => {
             </div>
           </div>
         </div>
+        {age < 40 || age > 90 ? (
+          <div className={style.fraxTips}>FRAX分析年龄范围为40~90岁</div>
+        ) : (
+          ""
+        )}
       </div>
     </div>
   )

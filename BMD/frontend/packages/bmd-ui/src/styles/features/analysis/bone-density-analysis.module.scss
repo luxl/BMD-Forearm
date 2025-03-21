@@ -30,7 +30,10 @@
         background: transparent;
       }
       .ant-empty-normal {
-        margin-block: 15px;
+        margin-block: 8px;
+        .ant-empty-description {
+          display: none;
+        }
       }
       .ant-table-wrapper tr > td {
         text-align: center;
@@ -75,6 +78,12 @@
     .title {
       font-weight: 600;
       margin-bottom: 8px;
+    }
+    .fraxTips {
+      font-size: 1.4rem;
+      color: rgba(0, 0, 0, 0.6);
+      padding-left: 2.4rem;
+      margin-top: 0.8rem;
     }
     .item {
       width: calc(100% / 3);
