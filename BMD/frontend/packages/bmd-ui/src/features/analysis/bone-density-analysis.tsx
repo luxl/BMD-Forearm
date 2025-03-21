@@ -1,11 +1,13 @@
 import {
   AnalysisResultAtom,
+  currentAnalysisPatientAtom,
   CurrentAnalysisScanIdAtom,
   CurrentAnalysisScanTypeAtom,
   Numerical,
   RoiAtom,
   selectedRowDataAtom,
 } from "@atoms/analysis/analysis-atom"
+import { CurrentStudyInfoAtom } from "@atoms/report/report-atom"
 import { BMDAnalysisChartsBox } from "@features/echarts/bmd-analysis-charts"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import {
@@ -25,6 +27,7 @@ import { Table } from "antd"
 import { ColumnsType } from "antd/es/table"
 import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
+import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 
@@ -103,7 +106,9 @@ export const BoneDensityAnalysis: FC<{}> = () => {
   const [data, setData] = useState<BMDAnalysisDataType[]>([])
   const [row, setRow] = useAtom(selectedRowDataAtom)
   const [currentScanType] = useAtom(CurrentAnalysisScanTypeAtom)
+  const currentAnalysisPatient = useAtomValue(currentAnalysisPatientAtom)
   const [allRoi] = useAtom(RoiAtom)
+  const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
   const [majorOsteoporotic, setMajorOsteoporotic] = useState<number | null>(
     null,
   )
@@ -172,12 +177,8 @@ export const BoneDensityAnalysis: FC<{}> = () => {
     }
   }
 
-  const isShowCharts = useMemo(() => {
-    const r = pipe(result, O.fromNullable, O.flatMap(D.get(currentScanId)))
-    return match(r?.Kind)
-      .with("forearm-result", () => true)
-      .otherwise(() => false)
-  }, [result, currentScanId])
+  const age = currentStudyInfo?.patientAge || 0
+  const isShowFrax = age >= 40 && age <= 90
 
   return (
     <div className={style.main}>
@@ -199,16 +200,21 @@ export const BoneDensityAnalysis: FC<{}> = () => {
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>髋关节</div>
             <div className={style.desc}>
-              {Numerical(hipFracture, 1, "-", "%")}
+              {isShowFrax ? Numerical(hipFracture, 1, "-", "%") : "-"}
             </div>
           </div>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>原发性骨质疏松骨折</div>
             <div className={style.desc}>
-              {Numerical(majorOsteoporotic, 1, "-", "%")}
+              {isShowFrax ? Numerical(majorOsteoporotic, 1, "-", "%") : "-"}
             </div>
           </div>
         </div>
+        {!isShowFrax ? (
+          <div className={style.fraxTips}>FRAX分析年龄范围为40~90岁</div>
+        ) : (
+          ""
+        )}
       </div>
     </div>
   )

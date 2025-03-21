@@ -230,18 +230,19 @@ export const CurrentAgeAtom = atom(0)
 export const CurrentSexAtom = atom<"Male" | "Female" | "Other">("Male")
 
 // 数值处理
-export const Numerical = (val: null | undefined | string | number, bit = 3, elseReplace = "-", unit?: string) => {
+export const Numerical = (
+  val: null | undefined | string | number,
+  bit = 3,//小数位数
+  elseReplace = "-",//替换值
+  unit?: string,//单位
+) => {
   if (val === 0) {
     return 0 + (unit ? unit : "")
   } else if (val) {
     const v = typeof val === "string" ? Number(parseFloat(val)) : val
     const num = Math.pow(10, bit)
-    const result = Math.sign(v as number) > 0 ?
-      Math.floor(v as number * num) / num
-      :
-      -Math.floor(Math.abs(v as number) * num) / num
-
-    return result ? result.toFixed(bit) + (unit ? unit : "") : elseReplace
+    const result = Math.sign(v as number) > 0 ? Math.round(v * num) / num : -Math.round(Math.abs(v) * num) / num
+    return !isNaN(result) ? result.toFixed(bit) + (unit ? unit : "") : elseReplace
   } else {
     return elseReplace
   }

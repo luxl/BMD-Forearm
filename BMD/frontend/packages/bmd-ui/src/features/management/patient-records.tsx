@@ -131,7 +131,7 @@ export const PatientRecords: FC<{}> = () => {
     }
     getQa()
       .then((data) => {
-        setExecuteQaDate(data.result.endDate)
+        data && data.result.endDate && setExecuteQaDate(data.result.endDate)
       })
       .catch((err) => console.log(err))
   }, [])

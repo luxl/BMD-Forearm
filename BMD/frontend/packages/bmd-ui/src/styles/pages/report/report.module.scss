@@ -500,7 +500,7 @@
       .tableISCD {
         padding: 0 0.6rem;
         border: 1px solid rgba(0, 0, 0, 0.9);
-        min-height: 5.2rem;
+        min-height: 4.8rem;
         .header {
           border-bottom: 1px solid rgba(0, 0, 0, 0.9);
           .td {
@@ -509,25 +509,16 @@
             font-size: 1.2rem;
             text-align: center;
             margin-bottom: 0.1rem;
-            min-width: calc(calc(100% - 20rem) / 4);
-            &:first-child {
-              min-width: 7rem;
-            }
-            &:last-child {
-              min-width: 18.6rem;
-            }
+            min-width: 25%;
           }
         }
         .body {
           .td {
             line-height: 1.8rem;
-            min-width: calc(calc(100% - 20rem) / 4);
+            min-width: 25%;
             text-align: center;
             font-size: 1.2rem;
             margin-bottom: 0.1rem;
-            &:first-child {
-              min-width: 7rem;
-            }
           }
           .list {
             .iscd {
@@ -1183,5 +1174,9 @@
       padding: 0 0.4rem;
       border-radius: 3px;
     }
+  }
+  .fraxDesc {
+    font-size: 1.2rem;
+    color: rgba(0, 0, 0, 0.6);
   }
 }
