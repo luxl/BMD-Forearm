@@ -28,6 +28,8 @@ Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "VFCore", "VFCore\VFCore.fsp
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FluentModbus", "FluentModbus\FluentModbus.csproj", "{0CB3EAAA-32C0-4CBC-9E4F-F225FA30C296}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MysticMind.PostgresEmbed", "MysticMind.PostgresEmbed\MysticMind.PostgresEmbed.csproj", "{D3431708-4108-4483-A2E7-CFE5EE677072}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -208,6 +210,22 @@ Global
 		{0CB3EAAA-32C0-4CBC-9E4F-F225FA30C296}.Release|x64.Build.0 = Release|Any CPU
 		{0CB3EAAA-32C0-4CBC-9E4F-F225FA30C296}.Release|x86.ActiveCfg = Release|Any CPU
 		{0CB3EAAA-32C0-4CBC-9E4F-F225FA30C296}.Release|x86.Build.0 = Release|Any CPU
+		{D3431708-4108-4483-A2E7-CFE5EE677072}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D3431708-4108-4483-A2E7-CFE5EE677072}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D3431708-4108-4483-A2E7-CFE5EE677072}.Debug|ARM64.ActiveCfg = Debug|Any CPU
+		{D3431708-4108-4483-A2E7-CFE5EE677072}.Debug|ARM64.Build.0 = Debug|Any CPU
+		{D3431708-4108-4483-A2E7-CFE5EE677072}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D3431708-4108-4483-A2E7-CFE5EE677072}.Debug|x64.Build.0 = Debug|Any CPU
+		{D3431708-4108-4483-A2E7-CFE5EE677072}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D3431708-4108-4483-A2E7-CFE5EE677072}.Debug|x86.Build.0 = Debug|Any CPU
+		{D3431708-4108-4483-A2E7-CFE5EE677072}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D3431708-4108-4483-A2E7-CFE5EE677072}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D3431708-4108-4483-A2E7-CFE5EE677072}.Release|ARM64.ActiveCfg = Release|Any CPU
+		{D3431708-4108-4483-A2E7-CFE5EE677072}.Release|ARM64.Build.0 = Release|Any CPU
+		{D3431708-4108-4483-A2E7-CFE5EE677072}.Release|x64.ActiveCfg = Release|Any CPU
+		{D3431708-4108-4483-A2E7-CFE5EE677072}.Release|x64.Build.0 = Release|Any CPU
+		{D3431708-4108-4483-A2E7-CFE5EE677072}.Release|x86.ActiveCfg = Release|Any CPU
+		{D3431708-4108-4483-A2E7-CFE5EE677072}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
