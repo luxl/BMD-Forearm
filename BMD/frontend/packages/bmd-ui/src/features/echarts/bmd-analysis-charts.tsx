@@ -99,18 +99,21 @@ export const BMDAnalysisCharts: FC<{
     bmd?.MiddlePoint,
     O.fromNullable,
     O.flatMap(D.values),
+    O.flatMap(A.filter((s) => s !== null)),
     O.map((s) => s.map((v) => [v.X, v.Y])),
   )
   let heighPoint = pipe(
     bmd?.MiddlePoint,
     O.fromNullable,
     O.flatMap(D.values),
+    O.flatMap(A.filter((s) => s !== null)),
     O.map((s) => s.map((v) => [v.X, v.Y + difference])),
   )
   let lowPoint = pipe(
     bmd?.MiddlePoint,
     O.fromNullable,
     O.flatMap(D.values),
+    O.flatMap(A.filter((s) => s !== null)),
     O.map((s) => s.map((v) => [v.X, v.Y - difference])),
   )
   let colors = ["#F36F6E", "#F1B580", "#FFEE8C", "#B4EEB4", "#64CD65"]
