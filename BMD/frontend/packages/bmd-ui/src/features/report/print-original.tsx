@@ -213,6 +213,9 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
           })}
         </div>
       </div>
+      <div className={csn(style.tableISCDTip, data.length > 0 ? "" : "hidden")}>
+        以上T/Z值计算参考来源为NHANES Ⅲ数据库
+      </div>
       <div className={style.fracture}>
         <div className={style.title}>10年骨折概率</div>
         <div className={csn("flex a-center", style.list)}>

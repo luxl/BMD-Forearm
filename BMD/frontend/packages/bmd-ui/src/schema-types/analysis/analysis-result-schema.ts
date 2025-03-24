@@ -370,6 +370,10 @@ export const BmdTValueSchema = z.object({
     P2: MiddlePointSchema,
     P3: MiddlePointSchema,
     P4: MiddlePointSchema,
+    P5: MiddlePointSchema,
+    P6: MiddlePointSchema,
+    P7: MiddlePointSchema,
+    P8: MiddlePointSchema,
   }),
 })
 
