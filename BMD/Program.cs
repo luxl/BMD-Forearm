@@ -8,7 +8,6 @@ using BMD.Forearm;
 using BMD.His;
 using BMD.Image;
 using BMD.Initial;
-using BMD.QualityAssurance;
 using BMD.Scan;
 using BMD.SignalRHub;
 using BMD.Tools;
@@ -270,7 +269,6 @@ builder.Services.AddScoped<LocalStorage.LocalStorage>(p => new LocalStorage.Loca
             .GetSection("Storage")
             .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null"))
     )));
-builder.Services.AddQaService();
 builder.Services.AddHisService();
 
 builder.Services.AddSingleton<ImageFormatTransformService>();
@@ -382,9 +380,7 @@ app.Services.GetService<InitialCheck>();
 // warm up services
 //app.Services.GetService<ImagePusher>();
 app.Services.GetService<ScanEventPusher>();
-app.Services.GetService<ScanDataHandler>();
 app.Services.GetService<AnalysisStatePusher>();
-app.Services.GetService<IQaStatePusher>();
 app.InitForearmService();
 app.Services.InitActivationService();
 await app.Services.InitHisServiceAsync();
