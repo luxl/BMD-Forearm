@@ -164,6 +164,10 @@ public record BmdTMiddlePoint
     public BmdTMiddlePointValue P2 { get; init; }
     public BmdTMiddlePointValue P3 { get; init; }
     public BmdTMiddlePointValue P4 { get; init; }
+    public BmdTMiddlePointValue P5 { get; init; }
+    public BmdTMiddlePointValue P6 { get; init; }
+    public BmdTMiddlePointValue P7 { get; init; }
+    public BmdTMiddlePointValue P8 { get; init; }
 }
 
 public record BmdTValue
