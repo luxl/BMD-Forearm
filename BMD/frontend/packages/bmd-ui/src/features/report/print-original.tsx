@@ -254,8 +254,8 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
       </div>
       <div className={style.fracture}>
         <div className={style.title}>10年骨折概率</div>
-        <div className={csn("flex a-center", style.list)}>
-          <div className={csn("flex a-center", style.item)}>
+        <div className={csn("flex a-center j-center", style.list)}>
+          <div className={csn("flex a-center ", style.item)}>
             <div>髋关节</div>
             <div className={style.desc}>
               {" "}
@@ -271,7 +271,9 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
           </div>
         </div>
         {!isShowFrax && (
-          <div className={style.fraxDesc}>FRAX分析年龄范围为40~90岁</div>
+          <div className={csn(style.fraxDesc, "flex a-center j-center")}>
+            FRAX分析年龄范围为40~90岁
+          </div>
         )}
       </div>
       {/* <div

@@ -1196,9 +1196,11 @@
     .item {
       font-size: 1.2rem;
       margin-bottom: 0;
+      &:last-child {
+        margin-left: 1.2rem;
+      }
     }
     .desc {
-      min-width: 8rem;
       margin-left: 0.8rem;
       // border: 1px solid #dedede;
       // background-color: #eeee;
