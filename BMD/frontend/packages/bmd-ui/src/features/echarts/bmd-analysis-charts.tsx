@@ -175,7 +175,7 @@ export const BMDAnalysisCharts: FC<{
         },
       },
       xAxis: {
-        min: bmd?.Xrange[0] || 20,
+        min: bmd?.Xrange[0] || 0,
         max: bmd?.Xrange[1] || 100,
         type: "value",
         nameLocation: "middle",
