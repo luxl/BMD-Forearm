@@ -213,8 +213,44 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
           })}
         </div>
       </div>
-      <div className={csn(style.tableISCDTip, data.length > 0 ? "" : "hidden")}>
-        注：以上T/Z值计算参考来源为NHANES Ⅲ数据库。
+      <div className={data.length > 0 ? "" : "hidden"}>
+        <div className={csn(style.tableISCDTip)}>
+          注：
+          <br />
+          1. 以上T/Z值计算参考来源为NHANES Ⅲ数据库。
+          <br />
+          2. T/Z值的解读请参见下方ISCD官方立场。
+        </div>
+        <div className={csn(style.tableISCDStandard)}>
+          <div className={style.title}>ISCD(国际临床骨密度学会)官方立场</div>
+          <div className={csn(style.header, "flex a-end j-between")}>
+            <div className={style.td}>类型</div>
+            <div className={style.td}>Z 值</div>
+            <div className={style.td}>T 值</div>
+          </div>
+          <div className={csn(style.body)}>
+            {ISCDData.map((v, i) => {
+              return (
+                <div
+                  className={csn(style.list, "flex a-end j-between")}
+                  key={i}
+                >
+                  <div className={style.td}>{v.name}</div>
+                  <div className={style.td}>
+                    {v.zValue.map((s, k) => (
+                      <div key={k}>{s}</div>
+                    ))}
+                  </div>
+                  <div className={style.td}>
+                    {v.tValue.map((s, k) => (
+                      <div key={k}>{s}</div>
+                    ))}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
       </div>
       <div className={style.fracture}>
         <div className={style.title}>10年骨折概率</div>
@@ -238,7 +274,7 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
           <div className={style.fraxDesc}>FRAX分析年龄范围为40~90岁</div>
         )}
       </div>
-      <div
+      {/* <div
         className={
           type === "LeftForearm" || type === "RightForearm"
             ? style.tip
@@ -258,10 +294,40 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
           <div>若Z值&gt;-2.0，则骨密度在同龄人范围；</div>
           <div>若Z值≤-2.0，则骨密度低于同龄人。</div>
         </div>
-      </div>
+      </div> */}
     </>
   )
 }
+
+const ISCDData: {
+  name: string
+  zValue: string[]
+  tValue: string[]
+}[] = [
+  {
+    name: "适用人群",
+    zValue: ["绝经前女性；", "<50岁的男性"],
+    tValue: ["绝经后女性；", "≥50岁的男性"],
+  },
+  {
+    name: "意义",
+    zValue: ["被检者与正常同性别同龄人之间骨密度值进行比较"],
+    tValue: ["被检者与同性别的健康青年人的骨密度平均值进行比较"],
+  },
+  {
+    name: "分类",
+    zValue: [
+      "Z>-2.0：骨密度在同龄人期望值范围内；",
+      "Z≤-2.0：骨密度低于同龄人期望值",
+    ],
+    tValue: [
+      "T>-1.0：骨密度正常；",
+      "-2.5<T≤-1.0：骨量减少；",
+      "T≤-2.5：骨质疏松；",
+      "T≤-2.5，伴有脆性骨折：严重骨质疏松",
+    ],
+  },
+]
 
 export const PrintInfo: FC<{}> = () => {
   const currenPatientStudyInfo = useAtomValue(CurrentPatientInfoAtom)

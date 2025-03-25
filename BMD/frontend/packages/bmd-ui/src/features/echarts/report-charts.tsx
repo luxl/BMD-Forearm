@@ -110,9 +110,6 @@ export const ReportCharts: FC<{
     return bmd && bmd.BMD[1] && bmd.BMD[0] ? bmd.BMD[1] - bmd.BMD[0] : 0
   }, [bmd])
 
-  // todo delete
-  console.log(bmd)
-
   let middlePoint = pipe(
     bmd?.MiddlePoint,
     O.fromNullable,
