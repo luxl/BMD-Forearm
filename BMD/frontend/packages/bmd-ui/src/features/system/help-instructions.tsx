@@ -51,7 +51,7 @@ export const HelpInstructions: FC<{ refresh?: number }> = ({ refresh }) => {
           <Outline
             className={csn(style.outline, "custom-classname-outline")}
             onItemClick={({ dest, pageIndex, pageNumber }) => {
-              setCurrentPage(Math.ceil(pageNumber / 2))
+              setCurrentPage(Math.ceil(pageNumber))
             }}
           />
         ) : null}

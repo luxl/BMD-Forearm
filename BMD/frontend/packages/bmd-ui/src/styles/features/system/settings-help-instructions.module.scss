@@ -88,5 +88,21 @@
     .ant-pagination .ant-pagination-total-text {
       flex: 1;
     }
+    .textLayer,
+    .annotationLayer {
+      margin: 0 auto;
+    }
+    .annotationLayer {
+      position: relative;
+    }
+    .annotationLayer
+      :is(.linkAnnotation, .buttonWidgetAnnotation.pushButton)
+      > a {
+      cursor: default;
+      &:hover {
+        background: transparent;
+        box-shadow: none;
+      }
+    }
   }
 }
