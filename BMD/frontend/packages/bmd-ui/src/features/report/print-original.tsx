@@ -475,7 +475,7 @@ export const PrintInfo: FC<{}> = () => {
             <div
               className={csn(
                 style.riskDesc,
-                riskFactorList?.length === 0 ? style.riskEmpty : "",
+                riskFactorList?.length! > 5 ? style.more : "",
               )}
             >
               {riskFactorList?.join(" + ")}{" "}
