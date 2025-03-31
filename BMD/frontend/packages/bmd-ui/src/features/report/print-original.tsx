@@ -197,8 +197,8 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
         <div className={csn(style.header, "flex a-end j-between")}>
           <div className={style.td}>区域</div>
           <div className={style.td}>骨密度值（g/cm²）</div>
-          <div className={style.td}>年轻成人T-值评分</div>
-          <div className={style.td}>与正常同龄人的Z-值评分</div>
+          <div className={style.td}>年轻成人T值评分</div>
+          <div className={style.td}>与正常同龄人的Z值评分</div>
         </div>
         <div className={csn(style.body)}>
           {data.map((v, i) => {
@@ -206,7 +206,9 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
               <div className={csn(style.list, "flex a-end j-between")} key={i}>
                 <div className={style.td}>{v.name}</div>
                 <div className={style.td}>{Numerical(v.BMD)}</div>
-                <div className={style.td}>{Numerical(v.Tvalue, 2)}</div>
+                <div className={style.td}>
+                  {age >= 20 ? Numerical(v.Tvalue, 2) : "-"}
+                </div>
                 <div className={style.td}>{Numerical(v.Zvalue, 2)}</div>
               </div>
             )

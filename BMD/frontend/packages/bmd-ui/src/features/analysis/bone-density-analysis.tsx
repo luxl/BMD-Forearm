@@ -180,6 +180,85 @@ export const BoneDensityAnalysis: FC<{}> = () => {
   const age = currentStudyInfo?.patientAge || 0
   const isShowFrax = age >= 40 && age <= 90
 
+  const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
+    {
+      title: "",
+      key: "color",
+      dataIndex: "color",
+      width: 36,
+      render: (color) => {
+        return (
+          <div className={csn(style.color)} style={{ background: color }}></div>
+        )
+      },
+    },
+    {
+      title: "区域",
+      width: 80,
+      dataIndex: "name",
+      key: "name",
+    },
+    {
+      title: "骨密度值（g/cm²）",
+      dataIndex: "BMD",
+      key: "BMD",
+      render: (BMD, record) => {
+        return (
+          <div>{!record.Area || record.Area === 0 ? "-" : Numerical(BMD)}</div>
+        )
+      },
+    },
+    {
+      title: "骨矿盐含量（BMC）",
+      dataIndex: "BMC",
+      key: "BMC",
+
+      render: (BMC, record) => {
+        return (
+          <div>{!record.Area || record.Area === 0 ? "-" : Numerical(BMC)}</div>
+        )
+      },
+    },
+    {
+      title: "面积（cm²）",
+      dataIndex: "Area",
+      key: "Area",
+      render: (area, record) => {
+        return (
+          <div>{!record.Area || record.Area === 0 ? "-" : Numerical(area)}</div>
+        )
+      },
+    },
+    {
+      title: "T值",
+      width: 80,
+      dataIndex: "Tvalue",
+      key: "Tvalue",
+      render: (t, record) => {
+        return (
+          <div>
+            {age >= 20
+              ? !record.Area || record.Area === 0
+                ? "-"
+                : Numerical(t, 2)
+              : "-"}
+          </div>
+        )
+      },
+    },
+    {
+      title: "Z值",
+      width: 80,
+      dataIndex: "Zvalue",
+      key: "Zvalue",
+      render: (z, record) => {
+        return (
+          <div>{!record.Area || record.Area === 0 ? "-" : Numerical(z, 2)}</div>
+        )
+      },
+    },
+  ]
+
   return (
     <div className={style.main}>
       <BMDAnalysisChartsBox />
@@ -219,76 +298,3 @@ export const BoneDensityAnalysis: FC<{}> = () => {
     </div>
   )
 }
-
-const ForearmColumns: ColumnsType<BMDAnalysisDataType> = [
-  {
-    title: "",
-    key: "color",
-    dataIndex: "color",
-    width: 36,
-    render: (color) => {
-      return (
-        <div className={csn(style.color)} style={{ background: color }}></div>
-      )
-    },
-  },
-  {
-    title: "区域",
-    width: 80,
-    dataIndex: "name",
-    key: "name",
-  },
-  {
-    title: "骨密度值（g/cm²）",
-    dataIndex: "BMD",
-    key: "BMD",
-    render: (BMD, record) => {
-      return (
-        <div>{!record.Area || record.Area === 0 ? "-" : Numerical(BMD)}</div>
-      )
-    },
-  },
-  {
-    title: "骨矿盐含量（BMC）",
-    dataIndex: "BMC",
-    key: "BMC",
-
-    render: (BMC, record) => {
-      return (
-        <div>{!record.Area || record.Area === 0 ? "-" : Numerical(BMC)}</div>
-      )
-    },
-  },
-  {
-    title: "面积（cm²）",
-    dataIndex: "Area",
-    key: "Area",
-    render: (area, record) => {
-      return (
-        <div>{!record.Area || record.Area === 0 ? "-" : Numerical(area)}</div>
-      )
-    },
-  },
-  {
-    title: "T值",
-    width: 80,
-    dataIndex: "Tvalue",
-    key: "Tvalue",
-    render: (t, record) => {
-      return (
-        <div>{!record.Area || record.Area === 0 ? "-" : Numerical(t, 2)}</div>
-      )
-    },
-  },
-  {
-    title: "Z值",
-    width: 80,
-    dataIndex: "Zvalue",
-    key: "Zvalue",
-    render: (z, record) => {
-      return (
-        <div>{!record.Area || record.Area === 0 ? "-" : Numerical(z, 2)}</div>
-      )
-    },
-  },
-]
