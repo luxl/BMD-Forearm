@@ -91,11 +91,13 @@ namespace BMD.Forearm.Scan
                         .Concat(
                             initOb
                             .Select(_ => scanStateTmp.ToScanningState())
+                            .Delay(TimeSpan.FromMilliseconds(50))
                         //.CatchReuturnFail(scanStateTmp)
                         )
                         .Concat(
                             dataOb
                             .Select(_ => scanStateTmp.ToScanningState())
+                            .Do(_ => Console.WriteLine("Scanning state after data"))
                         //.CatchReuturnFail(scanStateTmp)
                         )
                         .Concat(Observable.Return(scanStateTmp.ToScanSucceedState()))
@@ -196,7 +198,7 @@ namespace BMD.Forearm.Scan
         public IObservable<Unit> InitScan(Guid scanId, Guid reconId, DetectorInit scanInitParam)
          => Observable.Using(serviceProvider.CreateScope, scope => Observable.FromAsync(async c =>
          {
-             logger.LogInformation("Get start scan request, scan-id: {}, recon-id: {}", scanId, reconId);
+             logger.LogInformation("InitScan, scan-id: {S}, recon-id: {R}", scanId, reconId);
              await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
              await SaveScanProcess(db, scanId, c);
              logger.LogInformation("upsert scan process into db succeed");
@@ -204,7 +206,7 @@ namespace BMD.Forearm.Scan
 
         public async Task StartScan(Guid scanId, Guid reconId, DetectorInit scanInitParam, CancellationToken token)
         {
-            logger.LogInformation("Get start scan request, scan-id: {}, recon-id: {}", scanId, reconId);
+            logger.LogInformation("Get start scan request, scan-id: {S}, recon-id: {R}", scanId, reconId);
             using var scope = serviceProvider.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
             await SaveScanProcess(db, scanId, token);
