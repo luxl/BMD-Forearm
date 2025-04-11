@@ -208,7 +208,7 @@ export const ReportCharts: FC<{
             },
           },
           grid: {
-            left: "35px",
+            left: "40px",
             right: "20px",
             bottom: "20px",
             top: "50px",
@@ -242,7 +242,7 @@ export const ReportCharts: FC<{
               data: bmd?.BMD,
               axisLabel: {
                 formatter: (value: number) => {
-                  return Numerical(value, 2)
+                  return Numerical(value, 3)
                 },
               },
             },
