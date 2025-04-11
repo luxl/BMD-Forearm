@@ -91,7 +91,12 @@ namespace BMD.Forearm.Scan
                         .Concat(
                             initOb
                             .Select(_ => scanStateTmp.ToScanningState())
-                            .Delay(TimeSpan.FromMilliseconds(50))
+                            .SelectMany(s =>
+                            {
+                                var arr = new BmdScanState[] { s, s, s, s, s };
+                                return Observable.Concat(arr.Select(Observable.Return));
+                            })
+                            .Delay(TimeSpan.FromMilliseconds(10))
                         //.CatchReuturnFail(scanStateTmp)
                         )
                         .Concat(
