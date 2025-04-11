@@ -286,6 +286,8 @@ namespace BMDAppWinForm
             BmdWeb.Size = this.ClientSize - new Size(BmdWeb.Location);
             BmdWeb.ZoomFactor = ClientSize.Width * DpiX * hScale <= 1920 * 96 ? hScale : wScale;
             BmdWeb.CoreWebView2.Navigate(localHostUri.AbsoluteUri);
+            BmdWeb.CoreWebView2.Settings.IsPinchZoomEnabled = false;
+            BmdWeb.CoreWebView2.Settings.IsZoomControlEnabled = false;
             BmdWeb.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
             BmdWeb.CoreWebView2.Settings.AreDevToolsEnabled = false;
             BmdWeb.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
