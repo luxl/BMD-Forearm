@@ -30,7 +30,7 @@ namespace BMD.Forearm.Scan
             this.notificator = notificator;
 
             var stateAndDataOb = GetScanStateAndDataOb();
-            stateAndDataOb.Subscribe();
+            // stateAndDataOb.Subscribe();
 
             ScanStateOb =
                 stateAndDataOb.SelectMany(s => s.StateOb
@@ -88,15 +88,24 @@ namespace BMD.Forearm.Scan
 
                     var stateOb =
                         Observable.Return<BmdScanState>(scanStateTmp.ToStartState())
-                        .Concat(
-                            initOb
-                            .Select(_ => scanStateTmp.ToScanningState())
+                        .Concat(Observable.Return(scanStateTmp.ToScanningState())                            
                             .SelectMany(s =>
                             {
                                 var arr = new BmdScanState[] { s, s, s, s, s };
                                 return Observable.Concat(arr.Select(Observable.Return));
                             })
-                            .Delay(TimeSpan.FromMilliseconds(10))
+                            .Delay(TimeSpan.FromMilliseconds(5))
+                        )
+                        .Concat(
+                            initOb
+                            .Select(_ => scanStateTmp.ToScanningState())
+                            .SelectMany(s =>
+                            {
+                                var arr = new BmdScanState[] {s, s};
+                                Console.WriteLine("initOb in concat");
+                                return Observable.Concat(arr.Select(Observable.Return));
+                            })
+                            .Delay(TimeSpan.FromMilliseconds(5))
                         //.CatchReuturnFail(scanStateTmp)
                         )
                         .Concat(
@@ -107,7 +116,8 @@ namespace BMD.Forearm.Scan
                         )
                         .Concat(Observable.Return(scanStateTmp.ToScanSucceedState()))
                         .CatchReuturnFail(scanStateTmp)
-                        .TakeUntil(stopScanSubject.Select(_ => scanStateTmp.ToStopState()));
+                        .TakeUntil(stopScanSubject.Select(_ => scanStateTmp.ToStopState()))
+                        .Publish().RefCount();
 
                     return
                         Observable
