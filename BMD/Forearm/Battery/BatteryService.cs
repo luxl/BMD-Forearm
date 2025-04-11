@@ -23,13 +23,12 @@ public class BatteryService(IConfiguration configuration, ILogger<BatteryService
 
                 var basicInfo = await messenger.GetBasicInfo();
                 var errInfo = await messenger.GetErrorInfo();
-                Console.WriteLine(basicInfo);
-                Console.WriteLine(errInfo);
                 BatteryInfoSubject.OnNext(new BatteryInfo
                 {
                     BasicInfo = basicInfo,
                     ErrorInfo = errInfo
                 });
+                await Task.Delay(TimeSpan.FromSeconds(2), token);
             }
             catch (Exception e)
             {

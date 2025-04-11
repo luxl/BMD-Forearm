@@ -71,7 +71,7 @@ public class BatteryMessenger(string port): IDisposable
         await Task.Delay(TimeSpan.FromMilliseconds(50));
 
         var b3 = await _rtuClient.ReadHoldingRegistersAsync<ushort>(UnitIdentifier, 0x5A, 3);
-        Console.WriteLine($"b3: {b3.Span[0]}, {b3.Span[1]}, {b3.Span[2]}");
+        // Console.WriteLine($"b3: {b3.Span[0]}, {b3.Span[1]}, {b3.Span[2]}");
         var mosTemp = ConvertTemp(b3.Span[0]);
         var environmentTemp = ConvertTemp(b3.Span[1]);
         var heatingTemp = ConvertTemp(b3.Span[2]);
