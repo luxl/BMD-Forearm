@@ -90,7 +90,7 @@ export const PrintOriginal: FC<{
               {params.remarks}
             </div>
           </div>
-          <div className={style.name}>姓名：{params.signature}</div>
+          <div className={style.name}>签名：{params.signature}</div>
         </div>
       </div>
     </div>
