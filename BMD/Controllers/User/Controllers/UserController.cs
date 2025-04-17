@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using BMD.Activation;
 using DataModel;
+using LinqToDB;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -96,9 +97,18 @@ public class UserController : ControllerBase
         public required bool RememberMe { get; init; }
     }
 
+    public record LoginResponse
+    {
+        public required DateTimeOffset PwdUpdatedAt { get; init; }
+        public required string[] UserRoles { get; init; }
+    }
+
     [HttpPost("login")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type=typeof(LoginResponse))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [AllowAnonymous]
-    public async Task<IActionResult> Login([FromForm] LoginUser input)
+    public async Task<IActionResult> Login([FromForm] LoginUser input, BmdDb db)
     {
 
         // This doesn't count login failures towards account lockout
@@ -111,7 +121,15 @@ public class UserController : ControllerBase
             var user = await _userManager.FindByNameAsync(input.UserName) ?? throw new Exception("_userManager.FindByNameAsync is null");
 
             var role = await _userManager.GetRolesAsync(user);
-            return Ok(role);
+            var pwdUpdatedAt = db.User.IdentityUsers.Where(x => x.Id == user.Id)
+                .Select(x => x.PwdUpdatedAt).First();
+
+            var loginResponse = new LoginResponse()
+            {
+                PwdUpdatedAt = pwdUpdatedAt,
+                UserRoles = role.ToArray()
+            };
+            return Ok(loginResponse);
         }
         if (result.IsLockedOut)
         {

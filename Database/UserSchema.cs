@@ -145,6 +145,7 @@ namespace DataModel
             [Column("lockout_end")] public override DateTimeOffset? LockoutEnd { get; set; } // timestamp (6) with time zone
             [Column("lockout_enabled")] public override bool LockoutEnabled { get; set; } // boolean
             [Column("access_failed_count")] public override int AccessFailedCount { get; set; } // smallint
+            [Column("pwd_updated_at")] public DateTimeOffset PwdUpdatedAt { get; set; } // dateTimeOffset
         }
 
         /// <summary>
