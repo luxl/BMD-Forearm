@@ -17,15 +17,17 @@ public class UserController : ControllerBase
     private readonly SignInManager<UserSchema.IdentityUser> _signInManager;
     private readonly UserManager<UserSchema.IdentityUser> _userManager;
     private readonly ILogger<UserController> _logger;
+    private readonly BmdDb _db;
 
     public UserController(
         SignInManager<UserSchema.IdentityUser> signInManager,
         UserManager<UserSchema.IdentityUser> userManager,
-        ActivationService activationService, ILogger<UserController> logger)
+        ActivationService activationService, ILogger<UserController> logger, BmdDb db)
     {
         _signInManager = signInManager;
         _userManager = userManager;
         _logger = logger;
+        _db = db;
         ExternalLogins = _signInManager.GetExternalAuthenticationSchemesAsync().Result.ToList();
     }
 
@@ -179,6 +181,10 @@ public class UserController : ControllerBase
             _logger.LogError($"change pwd failed: {result.Errors.First().Description}");
             return BadRequest(result.Errors.First().Description);
         }
+        
+        // 更新密码修改时间
+        await _db.GetTable<UserSchema.IdentityUser>().Where(s => s.Id == user.Id)
+            .Set(p => p.PwdUpdatedAt, DateTimeOffset.UtcNow).UpdateAsync(token: token);
 
         await _signInManager.RefreshSignInAsync(user);
         
