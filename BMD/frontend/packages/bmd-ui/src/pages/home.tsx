@@ -4,12 +4,12 @@ import DeviceIcon from "@assets/icons/home/device.svg"
 import InspectIcon from "@assets/icons/home/inspect.svg"
 import MaintenanceIcon from "@assets/icons/home/maintenance.svg"
 import SystemIcon from "@assets/icons/home/system.svg"
-import { OperatorAtom } from "@atoms/user-atom"
+import { OperatorAtom, PwdUpdatedAtAtom } from "@atoms/user-atom"
 import { D, pipe } from "@mobily/ts-belt"
 import style from "@styles/pages/home.module.scss"
 import { Button, Form, Input, Modal, Popover, Space, message } from "antd"
 import csn from "classnames"
-import { useAtomValue } from "jotai"
+import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { FC, ReactNode, useEffect, useState } from "react"
 import { set } from "ts-pattern/dist/patterns"
@@ -80,6 +80,7 @@ export const Home: FC<{}> = () => {
   const operator = useAtomValue(OperatorAtom)
   const [form] = Form.useForm()
   const [open, setOpen] = useState(false)
+  const [pwdUpdatedAt, setPwdUpdatedAt] = useAtom(PwdUpdatedAtAtom)
 
   useEffect(() => {
     // 判断是否为管理员，设置权限
@@ -102,15 +103,16 @@ export const Home: FC<{}> = () => {
   }, [])
 
   useEffect(() => {
-    const dateToCheck = DateTime.fromISO("2024-07-08")
+    const dateToCheck = pwdUpdatedAt
+      ? DateTime.fromISO(pwdUpdatedAt.toString())
+      : null
     const currentDate = DateTime.now()
-
     const sixMonthsAgo = currentDate.minus({ months: 6 })
-    if (dateToCheck < sixMonthsAgo) {
+    if (dateToCheck && dateToCheck < sixMonthsAgo) {
       console.log("密码修改日期超过半年了。")
       setOpen(true)
     }
-  }, [])
+  }, [pwdUpdatedAt])
 
   const onReset = () => {
     form.resetFields()
@@ -123,6 +125,9 @@ export const Home: FC<{}> = () => {
       .changePassword({ oldPassword, newPassword })
       .then(() => {
         message.success({ key: "changePassword", content: "密码修改成功" })
+        setOpen(false)
+
+        setPwdUpdatedAt(DateTime.now())
       })
       .catch((e) => {
         console.log(e)
@@ -238,7 +243,7 @@ export const Home: FC<{}> = () => {
                   if (
                     value &&
                     value.match(
-                      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,20}$/,
+                      /^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z\d\W_]{8,20}$/,
                     ) === null
                   ) {
                     return Promise.reject(new Error("输入密码格式不正确"))
