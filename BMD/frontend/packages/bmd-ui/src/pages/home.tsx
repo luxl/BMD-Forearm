@@ -128,7 +128,8 @@ export const Home: FC<{}> = () => {
         console.log(e)
         message.error({
           key: "changePassword",
-          content: "密码修改失败，请重试",
+          content: "密码修改失败: " + e.response.data,
+          duration: 5,
         })
       })
   }
