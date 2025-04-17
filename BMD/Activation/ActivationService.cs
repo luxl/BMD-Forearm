@@ -16,7 +16,8 @@ namespace BMD.Activation
 
         public async Task<ActivationStatus> UpdateActivationToken(string token)
         {
-            await using var db = service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+            using var scope = service.CreateScope();
+            await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
             var systemInfo = await db.System.Infos.SingleAsync();
             systemInfo.ActivationCode = token;
 
@@ -166,7 +167,8 @@ namespace BMD.Activation
 
         public async Task<ActivationStatus> CheckActivationStatus()
         {
-            await using var db = service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+            using var scope = service.CreateScope();
+            await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
             var systemInfo = await
                 db.System.Infos.SingleAsync();
 
@@ -178,7 +180,8 @@ namespace BMD.Activation
             while (!stoppingToken.IsCancellationRequested)
             {
                 await fingerprintService.CalculateFingerprint();
-                var db = service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+                using var scope = service.CreateScope();
+                await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
 
                 var systemInfo = await db.System.Infos.SingleAsync(token: stoppingToken);
 
@@ -187,7 +190,6 @@ namespace BMD.Activation
                     systemInfo.SystemActivationSecureTimeRecord = DateTimeOffset.Now;
                     await db.UpdateAsync(systemInfo, token: stoppingToken);
                 }
-                await db.DisposeAsync();
                 await CheckActivationStatus();
                 await Task.Delay(TimeSpan.FromHours(1), stoppingToken);
             }

@@ -385,7 +385,8 @@ namespace BMD.Forearm.Recon
         private IObservable<BmdAndCompositionImage> DoReconObservable(Guid scanId, Guid reconId, DetectorReturn scanDoneParam)
             => Observable.FromAsync(async c =>
             {
-                await using var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+                using var scope = serviceScopeFactory.CreateScope();
+                await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
 
                 // ensure tmp dir is created and clean
                 //CreateOrEmptyTmpDir();
@@ -446,8 +447,12 @@ namespace BMD.Forearm.Recon
         private IObservable<BmdAndCompositionImage> ReconObservable(Guid scanId, Guid reconId, DetectorReturn scanDoneParam)
             =>
                 DoReconObservable(scanId, reconId, scanDoneParam)
-                .SelectMany(result => Observable.Using(serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>,
-                    db => Observable.FromAsync(UploadDoubleEnergyImage(db, result).WaitAsync).Select(_ => result)
-                ));
+                .SelectMany(result => Observable.Using(serviceScopeFactory.CreateScope,
+                    scope =>
+                    {
+                        using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+                        return Observable.FromAsync(UploadDoubleEnergyImage(db, result).WaitAsync);
+                    }).Select(_ => result)
+                );
     }
 }

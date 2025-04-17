@@ -25,7 +25,8 @@ namespace BMD.Forearm.QA
 
         public async Task<QaHistory?> GetLastQa(CancellationToken cancel)
         {
-            await using var db = services.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+            using var scope = services.CreateScope();
+            await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
 
             var qaResult = await db.QualityAssurance.Results.OrderByDescending(q => q.EndDate).FirstOrDefaultAsync(cancel);
             if (qaResult == null)
@@ -77,7 +78,8 @@ namespace BMD.Forearm.QA
                         .SelectMany(p => QaCalculateObservable(p.ScanId, p.ReconId, p.Result))
                         .SelectMany(val => Observable.FromAsync(async c =>
                         {
-                            await using var db = services.CreateAsyncScope().ServiceProvider
+                            using var scope = services.CreateScope();
+                            await using var db = scope.ServiceProvider
                                 .GetRequiredService<BmdDb>();
                             var qa = await db.QualityAssurance.QualityAssurances.FindSingleAsync(q => q.Id == qaId, c);
                             await using var trans = await db.BeginTransactionAsync(c);
@@ -197,7 +199,8 @@ namespace BMD.Forearm.QA
         => Observable.FromAsync(async c =>
         {
             logger.LogInformation("begin QA calculate");
-            await using var db = services.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+            using var scope = services.CreateScope();
+            await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
 
             // ensure tmp dir is created and clean
             //CreateOrEmptyTmpDir();
@@ -243,7 +246,8 @@ namespace BMD.Forearm.QA
 
         public async Task<Guid> StartQACapture(Guid qaId, CancellationToken cancel)
         {
-            await using var db = services.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+            using var scope = services.CreateScope();
+            await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
 
             var qa = new QualityAssuranceSchema.QualityAssurance
             {
