@@ -16,14 +16,16 @@ public class UserController : ControllerBase
 {
     private readonly SignInManager<UserSchema.IdentityUser> _signInManager;
     private readonly UserManager<UserSchema.IdentityUser> _userManager;
+    private readonly ILogger<UserController> _logger;
 
     public UserController(
         SignInManager<UserSchema.IdentityUser> signInManager,
         UserManager<UserSchema.IdentityUser> userManager,
-        ActivationService activationService)
+        ActivationService activationService, ILogger<UserController> logger)
     {
         _signInManager = signInManager;
         _userManager = userManager;
+        _logger = logger;
         ExternalLogins = _signInManager.GetExternalAuthenticationSchemesAsync().Result.ToList();
     }
 
@@ -157,7 +159,7 @@ public class UserController : ControllerBase
     }
     
     [HttpPost("change-password")]
-    public async Task<IActionResult> ChangeUserPassword(ChangePasswordDto changePasswordDto, CancellationToken token)
+    public async Task<IActionResult> ChangeUserPassword([FromBody] ChangePasswordDto changePasswordDto, CancellationToken token)
     {
         var userId = HttpContext.User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
         if (userId == null)
@@ -174,7 +176,8 @@ public class UserController : ControllerBase
         var result = await _userManager.ChangePasswordAsync(user, changePasswordDto.OldPassword, changePasswordDto.NewPassword);
         if (!result.Succeeded)
         {
-            return BadRequest("failed_to_change_password");
+            _logger.LogError($"change pwd failed: {result.Errors.First().Description}");
+            return BadRequest(result.Errors.First().Description);
         }
 
         await _signInManager.RefreshSignInAsync(user);
