@@ -155,6 +155,8 @@ public class LedService
             {
                 // ignore
             }
+
+            await Task.Delay(TimeSpan.FromSeconds(2));
             _serialPort = null;
             _usart = null;
         }

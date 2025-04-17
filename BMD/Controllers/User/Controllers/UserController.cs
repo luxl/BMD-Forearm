@@ -1,4 +1,5 @@
-﻿using BMD.Activation;
+﻿using System.Security.Claims;
+using BMD.Activation;
 using DataModel;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -129,6 +130,38 @@ public class UserController : ControllerBase
         await _signInManager.SignOutAsync();
 
         return Ok();
+    }
+
+    public record ChangePasswordDto
+    {
+        public required string OldPassword { get; init; }
+        public required string NewPassword { get; init; }
+    }
+    
+    [HttpPost("change-password")]
+    public async Task<IActionResult> ChangeUserPassword(ChangePasswordDto changePasswordDto, CancellationToken token)
+    {
+        var userId = HttpContext.User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
+        if (userId == null)
+        {
+            return Unauthorized("User not found");
+        }
+        
+        var user = await _userManager.FindByIdAsync(userId.Value);
+        if (user == null)
+        {
+            return BadRequest("User not found");
+        }
+        
+        var result = await _userManager.ChangePasswordAsync(user, changePasswordDto.OldPassword, changePasswordDto.NewPassword);
+        if (!result.Succeeded)
+        {
+            return BadRequest("failed_to_change_password");
+        }
+
+        await _signInManager.RefreshSignInAsync(user);
+        
+        return Ok("Password changed successfully.");
     }
 }
 
