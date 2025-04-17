@@ -265,7 +265,7 @@ builder.Services.AddActivationService();
 //builder.Services.AddQaService();
 
 builder.Services.AddForearmService();
-builder.Services.AddScoped<LocalStorage.LocalStorage>(p => new LocalStorage.LocalStorage(new IStorage.StorageManagerEnvironment(
+builder.Services.AddSingleton<LocalStorage.LocalStorage>(p => new LocalStorage.LocalStorage(new IStorage.StorageManagerEnvironment(
     dB: p.CreateScope().ServiceProvider.GetRequiredService<BmdDb>(),
     storageDirectory: new DirectoryInfo(p.GetRequiredService<IConfiguration>()
             .GetSection("Storage")
