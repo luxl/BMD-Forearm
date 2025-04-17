@@ -345,7 +345,7 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
         string[]? searchKey = null, int[]? TValue = null)
     {
         var innerSearchKey = searchKey switch { null => new[] { "Age" }, _ => searchKey };
-        var innerTValue = TValue switch { null => Enumerable.Range(-5, 9).ToArray(), _ => TValue };
+        var innerTValue = TValue switch { null => Enumerable.Range(-9, 13).ToArray(), _ => TValue };
         var workDir = _createAysWorkDir(aysId);
         var bmdTResultPath = _generateNewResultPath(workDir, "BMD-T.json");
         // get config
