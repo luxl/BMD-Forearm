@@ -2,7 +2,7 @@ import { LockOutlined, PoweroffOutlined, UserOutlined } from "@ant-design/icons"
 import { userApiClient } from "@api/user-api"
 import loginLogo from "@assets/imgs/login/logo.png"
 import { sleep } from "@atoms/patient/patient-atom"
-import { IsLoginAtom } from "@atoms/user-atom"
+import { IsLoginAtom, PwdUpdatedAtAtom } from "@atoms/user-atom"
 import style from "@styles/pages/login.module.scss"
 import { Button, Input, message } from "antd"
 import csn from "classnames"
@@ -19,6 +19,7 @@ export const Login: FC<{}> = () => {
   const [pwd, setPwd] = useState("")
   const [location, setLocation] = useLocation()
   const [, setLoginState] = useAtom(IsLoginAtom)
+  const [, setPwdUpdatedAtAtom] = useAtom(PwdUpdatedAtAtom)
 
   useEffect(() => {
     userApiClient
@@ -54,6 +55,7 @@ export const Login: FC<{}> = () => {
         message.success("登录成功")
         setLoadings(!loading)
         setLoginState(true)
+        setPwdUpdatedAtAtom(data.pwdUpdatedAt)
         setLocation(
           // document.referrer.includes("login") || document.referrer === ""
           //   ? "/home"

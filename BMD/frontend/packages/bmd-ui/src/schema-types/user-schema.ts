@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { luxonDate } from "./custom-schema";
 
 
 export const loginSchema = z.object({
@@ -10,5 +11,9 @@ export const registerSchema = z.object({
   userName: z.string(),
   password: z.string(),
 })
-export const userInfoSchema = z.array(z.enum(["Admin", "Member"]))
+export const userInfoSchema = z.object({
+  pwdUpdatedAt: luxonDate,
+  userRoles: z.array(z.enum(["Admin", "Member"]))
+})
+
 export type UserInfo = z.infer<typeof userInfoSchema>
