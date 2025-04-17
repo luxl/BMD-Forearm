@@ -19,11 +19,14 @@ namespace BMD.Forearm.Recon
         private readonly IServiceScopeFactory serviceScopeFactory;
         private readonly ILogger<ReconService> logger;
         private readonly int[] defAlgRequiredFrame;
-        public ReconService(IServiceScopeFactory serviceScopeFactory, ILogger<ReconService> logger, ScanService scanService, IPushImage notificator, EventNotificator eventNotificator, IConfiguration configuration)
+        private readonly LocalStorage.LocalStorage localStorage;
+        public ReconService(IServiceScopeFactory serviceScopeFactory, ILogger<ReconService> logger, ScanService scanService,
+            IPushImage notificator, EventNotificator eventNotificator, IConfiguration configuration, LocalStorage.LocalStorage localStorage)
         {
             this.serviceScopeFactory = serviceScopeFactory;
             this.logger = logger;
             _configuration = configuration;
+            this.localStorage = localStorage;
             var lowEnergyInterestedFrames = _configuration.GetSection("InterestedFrames").GetSection("Low").Get<int[]>()!;
             var highEnergyInterestedFrames = _configuration.GetSection("InterestedFrames").GetSection("High").Get<int[]>()!;
             //通过实验得出需要以下几帧图像，这里是对应帧的 index
@@ -112,7 +115,7 @@ namespace BMD.Forearm.Recon
         private async Task UploadDoubleEnergyImage(BmdDb db, BmdAndCompositionImage image)
         {
             logger.LogInformation("Uploading double-energy image...");
-            var localStorage = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<LocalStorage.LocalStorage>();
+            // var localStorage = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<LocalStorage.LocalStorage>();
 
             Task SaveMinMax(ReconImage img)
             {

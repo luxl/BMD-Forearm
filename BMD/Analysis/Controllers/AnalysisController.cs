@@ -39,7 +39,10 @@ public record SaveAysResultReq
 [ApiController]
 [Route("/api/analysis")]
 [Obfuscation(Feature = "*dn*+non")]
-public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, AnalysisScheduler analysisScheduler, ILogger<AnalysisController> logger, IConfiguration config, TenYearFractureAnalysis tenYearFractureAnalysis, IWebHostEnvironment hostEnvironment) : ControllerBase
+public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, AnalysisScheduler analysisScheduler, 
+    ILogger<AnalysisController> logger, IConfiguration config, TenYearFractureAnalysis tenYearFractureAnalysis, 
+    LocalStorage.LocalStorage localStorage,
+    IWebHostEnvironment hostEnvironment) : ControllerBase
 {
     /*    private async Task<T> _ParseAysReq<T>(Stream stream, CancellationToken token)
         {
@@ -320,11 +323,11 @@ public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, A
                 //     Console.WriteLine("previous mask deleted");
                 // }
 
-                var localStorage = new LocalStorage.LocalStorage(
-                    new(
-                        dB: db,
-                        storageDirectory: storeDir
-                    ));
+                // var localStorage = new LocalStorage.LocalStorage(
+                //     new(
+                //         dB: db,
+                //         storageDirectory: storeDir
+                //     ));
                 // upload mask, mask image id equals mask id
                 var hs = MemoryMarshal.Cast<short, byte>(saveReq.ImageMask.Data.AsSpan()).ToArray();
                 await localStorage.SubTodayDateDirectory().SubDirectory("image").Storage.Image.Save.SaveImageAsync(new(

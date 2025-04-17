@@ -305,12 +305,12 @@ builder
 builder.Services.AddSingleton<ImageCacheService>();
 builder.Services.AddForearmService();
 builder.Services.AddSingleton<IAuthorizationHandler, EnsureUserNotNullHandler>();
-builder.Services.AddScoped<LocalStorage.LocalStorage>(p => new LocalStorage.LocalStorage(new IStorage.StorageManagerEnvironment(
-    dB: p.CreateScope().ServiceProvider.GetRequiredService<BmdDb>(),
-    storageDirectory: new DirectoryInfo(p.GetRequiredService<IConfiguration>()
-            .GetSection("Storage")
-            .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null"))
-    )));
+// builder.Services.AddScoped<LocalStorage.LocalStorage>(p => new LocalStorage.LocalStorage(new IStorage.StorageManagerEnvironment(
+//     dB: p.CreateScope().ServiceProvider.GetRequiredService<BmdDb>(),
+//     storageDirectory: new DirectoryInfo(p.GetRequiredService<IConfiguration>()
+//             .GetSection("Storage")
+//             .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null"))
+//     )));
 
 var app = builder.Build();
 
