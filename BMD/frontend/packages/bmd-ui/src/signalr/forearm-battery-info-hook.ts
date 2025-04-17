@@ -36,6 +36,7 @@ interface SignalrStream<T> {
 
 const BatteryBasicInfoSchema = z.object({
   StateOfCharge: z.number(),
+  Current: z.number(),
   ChargingState: z.enum(["Idle", "Charging", "DisCharging"]),
 })
 

@@ -7,7 +7,7 @@ import SystemIcon from "@assets/icons/home/system.svg"
 import { OperatorAtom } from "@atoms/user-atom"
 import { D, pipe } from "@mobily/ts-belt"
 import style from "@styles/pages/home.module.scss"
-import { Form, Input, Modal, Popover, message } from "antd"
+import { Button, Form, Input, Modal, Popover, Space, message } from "antd"
 import csn from "classnames"
 import { useAtomValue } from "jotai"
 import { DateTime } from "luxon"
@@ -108,21 +108,32 @@ export const Home: FC<{}> = () => {
     const sixMonthsAgo = currentDate.minus({ months: 6 })
     if (dateToCheck < sixMonthsAgo) {
       console.log("密码修改日期超过半年了。")
-      // setOpen(true)
-    } else {
-      console.log("密码修改日期未超过半年。")
+      setOpen(true)
     }
   }, [])
 
-  const handleCancel = () => {
-    setOpen(false)
+  const onReset = () => {
+    form.resetFields()
   }
 
-  const handleOk = () => {
-    console.log(form.getFieldsValue())
+  const onFinish = (values: any) => {
+    const oldPassword = values.initPassword
+    const newPassword = values.newPassword
+    userApiClient
+      .changePassword({ oldPassword, newPassword })
+      .then(() => {
+        message.success({ key: "changePassword", content: "密码修改成功" })
+      })
+      .catch((e) => {
+        console.log(e)
+        message.error({
+          key: "changePassword",
+          content: "密码修改失败，请重试",
+        })
+      })
   }
 
-  const handleOkDebounced = useDebounceCallback(handleOk, 300)
+  const onFinishDebounced = useDebounceCallback(onFinish, 300)
 
   return (
     <div className={style.main}>
@@ -180,11 +191,7 @@ export const Home: FC<{}> = () => {
         title={"修改密码"}
         open={open}
         centered={true}
-        onOk={handleOkDebounced}
-        cancelText={"重置"}
-        onCancel={() => {
-          form.resetFields()
-        }}
+        footer={null}
         maskClosable={false}
         closeIcon={null}
       >
@@ -193,13 +200,13 @@ export const Home: FC<{}> = () => {
           className={style.form}
           {...formItemLayout}
           form={form}
+          onFinish={onFinishDebounced}
           name="reset-pwd"
           size="large"
         >
           <Form.Item
             name="initPassword"
             label="旧密码"
-            help=""
             rules={[
               {
                 required: true,
@@ -263,6 +270,16 @@ export const Home: FC<{}> = () => {
             ]}
           >
             <Input.Password placeholder="请输入确认密码" />
+          </Form.Item>
+          <Form.Item wrapperCol={{ offset: 8 }}>
+            <Space size="large">
+              <Button type="primary" htmlType="submit">
+                确定
+              </Button>
+              <Button htmlType="button" onClick={onReset}>
+                重置
+              </Button>
+            </Space>
           </Form.Item>
         </Form>
       </Modal>

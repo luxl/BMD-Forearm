@@ -35,6 +35,18 @@ const userRegisterEndPointer = makeEndpoint({
   parameters: [{ name: "userRegister", type: "Body", schema: registerSchema }],
   response: z.any()
 })
+const changePasswordEndPointer = makeEndpoint({
+  method: "post",
+  alias: "changePassword",
+  path: "/api/User/change-password",
+  parameters: [{
+    name: "changePassword", type: "Body", schema: z.object({
+      oldPassword: z.string().nullable(),
+      newPassword: z.string().nullable()
+    })
+  }],
+  response: z.any()
+})
 
 const userApi = makeApi([
   loginEndPoint,
@@ -42,6 +54,7 @@ const userApi = makeApi([
   checkAdminEndPoint,
   checkLoginEndPointer,
   userRegisterEndPointer,
+  changePasswordEndPointer,
 ])
 
 export const userApiClient = new Zodios(userApi)

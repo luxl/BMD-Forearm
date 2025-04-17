@@ -14,9 +14,12 @@ const ReminderTimeAtom = atom<DateTime | null>(null)
 
 export const Electricity = () => {
   const ref = useRef<HTMLDivElement>(null)
+  // 充放电状态，Idle, Charging, DisCharging
   const [status, setStatus] = useState<"Idle" | "Charging" | "DisCharging">(
     "Idle",
   )
+  // 电流，充电时电流为负值，放电时电流为正值：判断是否是锂电池供电
+  const [current, setCurrent] = useState(0)
   const [electricity, setElectricity] = useState(100)
   const batteryInfoConnect$ = useForearmBatteryInfoR()
   const [reminderTime, setReminderTime] = useAtom(ReminderTimeAtom)
@@ -25,11 +28,12 @@ export const Electricity = () => {
   useEffect(() => {
     const s = batteryInfoConnect$.subscribe({
       next(v) {
-        // console.log(v)
+        // console.log("electricity", v)
         setTime(DateTime.now())
         match(pipe(v.BasicInfo, D.isNotEmpty))
           .with(true, () => {
             setStatus(v.BasicInfo.ChargingState)
+            setCurrent(v.BasicInfo.Current)
             v.BasicInfo.StateOfCharge &&
               setElectricity(Math.floor(v.BasicInfo.StateOfCharge * 1000) / 10)
           })
@@ -85,6 +89,7 @@ export const Electricity = () => {
   // 电量低提醒
   useEffect(() => {
     if (status === "Charging") return
+    if (current < 0.1) return
     if (reminderTime && DateTime.now().diff(reminderTime).as("seconds") < 180)
       return
     if (electricity < 20 && electricity > 10) {
@@ -164,7 +169,7 @@ export const Electricity = () => {
         }
       }, 1000)
     }
-  }, [electricity, status, reminderTime])
+  }, [electricity, status, reminderTime, current])
 
   return (
     <Popover
