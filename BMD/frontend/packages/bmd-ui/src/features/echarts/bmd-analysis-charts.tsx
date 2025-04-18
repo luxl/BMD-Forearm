@@ -44,7 +44,7 @@ import { CanvasRenderer } from "echarts/renderers"
 import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useRef } from "react"
-import { match } from "ts-pattern"
+import { match, P } from "ts-pattern"
 
 echarts.use([
   TitleComponent,
@@ -92,7 +92,10 @@ export const BMDAnalysisCharts: FC<{
   }, [patient])
 
   let difference = useMemo(() => {
-    return bmd && bmd.BMD[1] && bmd.BMD[0] ? bmd.BMD[1] - bmd.BMD[0] : 0
+    const length = bmd?.BMD.length || 0
+    const bmd1 = bmd?.BMD[length - 1]
+    const bmd2 = bmd?.BMD[length - 2]
+    return bmd && bmd1 && bmd2 ? Math.abs(bmd1 - bmd2) : 0
   }, [bmd])
 
   let middlePoint = pipe(
@@ -133,7 +136,13 @@ export const BMDAnalysisCharts: FC<{
               position: i == 0 ? "insideBottomLeft" : "insideLeft",
             },
             itemStyle: {
-              color: colors[i] || "#64CD65",
+              color: match(tValue[i])
+                .with(P.number.lte(-5), () => "#F36F6E")
+                .with(-1, () => "#64CD65")
+                .with(-2, () => "#B4EEB4")
+                .with(-3, () => "#FFEE8C")
+                .with(-4, () => "#F1B580")
+                .otherwise(() => "#64CD65"),
               opacity: 1,
             },
           },
@@ -144,6 +153,8 @@ export const BMDAnalysisCharts: FC<{
     }
     return list
   }, [bmdTChart])
+
+  console.log(difference)
 
   let option: EChartsOption
   // @ts-ignore
@@ -180,7 +191,7 @@ export const BMDAnalysisCharts: FC<{
         type: "value",
         nameLocation: "middle",
         position: "bottom",
-        interval: 10,
+        interval: 20,
         splitLine: {
           show: false,
         },
@@ -206,16 +217,13 @@ export const BMDAnalysisCharts: FC<{
           nameTextStyle: {
             fontSize: 12,
           },
-          min: bmd ? Math.min(...bmd.BMD) : 0,
-          max: bmd ? Math.max(...bmd.BMD) : 0,
-          splitNumber: bmd?.BMD.length,
-          interval: bmd ? difference : 1,
+          min: bmd ? Math.min(...bmd.BMD) : -9,
+          max: bmd ? Math.max(...bmd.BMD) : 3,
+          splitNumber: 5,
+          interval: bmd ? difference : 0.1,
           type: "value",
           splitLine: {
             show: false,
-          },
-          axisLine: {
-            show: true,
           },
           axisPointer: {
             snap: true,
@@ -237,11 +245,12 @@ export const BMDAnalysisCharts: FC<{
             fontSize: 12,
           },
           data: bmdTChart?.Tvalue,
-          min: bmdTChart ? Math.min(...bmdTChart.Tvalue) : -5,
+          min: bmdTChart ? Math.min(...bmdTChart.Tvalue) : -9,
           max: bmdTChart ? Math.max(...bmdTChart.Tvalue) : 3,
-          splitNumber: bmd?.BMD.length,
           type: "value",
           position: "right",
+          splitNumber: 5,
+          interval: 1,
           splitLine: {
             show: false,
           },
@@ -413,7 +422,7 @@ export const BMDAnalysisChartsBox: FC<{}> = ({}) => {
       </div>
       <div
         ref={chartBoxRef}
-        style={bmd ? { height: "23.5vh" } : { height: "0", overflow: "hidden" }}
+        style={bmd ? { height: "28vh" } : { height: "0", overflow: "hidden" }}
       >
         <BMDAnalysisCharts
           bmd={bmd || undefined}

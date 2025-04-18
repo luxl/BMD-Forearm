@@ -106,8 +106,12 @@ export const ReportCharts: FC<{
     O.getWithDefault(0),
     F.toMutable,
   )
+
   let difference = useMemo(() => {
-    return bmd && bmd.BMD[1] && bmd.BMD[0] ? bmd.BMD[1] - bmd.BMD[0] : 0
+    const length = bmd?.BMD.length || 0
+    const bmd1 = bmd?.BMD[length - 1]
+    const bmd2 = bmd?.BMD[length - 2]
+    return bmd && bmd1 && bmd2 ? Math.abs(bmd1 - bmd2) : 0
   }, [bmd])
 
   let middlePoint = pipe(
@@ -223,8 +227,8 @@ export const ReportCharts: FC<{
               },
               min: bmd ? Math.min(...bmd.BMD) : 0,
               max: bmd ? Math.max(...bmd.BMD) : 0,
-              splitNumber: bmd?.BMD.length,
-              interval: bmd ? difference : 1,
+              splitNumber: 5,
+              interval: bmd ? difference : 0.1,
               type: "value",
               splitLine: {
                 show: false,
@@ -253,11 +257,12 @@ export const ReportCharts: FC<{
                 color: "#222",
               },
               data: bmdTChart?.Tvalue,
-              min: bmdTChart ? Math.min(...bmdTChart.Tvalue) : -5,
+              min: bmdTChart ? Math.min(...bmdTChart.Tvalue) : -9,
               max: bmdTChart ? Math.max(...bmdTChart.Tvalue) : 3,
-              splitNumber: bmd?.BMD.length,
               type: "value",
               position: "right",
+              splitNumber: 5,
+              interval: 1,
               splitLine: {
                 show: false,
               },
@@ -354,7 +359,7 @@ export const ReportCharts: FC<{
         <div
           style={{
             width: width || "436px",
-            height: height || "250px",
+            height: height || "280px",
           }}
           ref={chartRef}
         ></div>
@@ -362,7 +367,7 @@ export const ReportCharts: FC<{
         <div
           style={{
             width: width || "436px",
-            height: height || "250px",
+            height: height || "280px",
             background: "#eee",
             marginTop: "2.1rem",
           }}
