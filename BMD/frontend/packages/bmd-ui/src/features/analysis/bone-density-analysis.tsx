@@ -29,7 +29,7 @@ import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
-import { match } from "ts-pattern"
+import { match, P } from "ts-pattern"
 
 type BoneDensityWithColor = {
   color: string
@@ -50,7 +50,6 @@ export const toAysDataType = (
   bmdChartResult: BmdTChartResult | null | undefined,
   boneDensity: BoneDensity,
 ) => {
-  const colors = ["#F36F6E", "#F1B580", "#FFEE8C", "#B4EEB4", "#64CD65"]
   const [num, name] = match(kind)
     .with("forearm-result", () =>
       A.toTuple<[number, string]>([
@@ -74,20 +73,33 @@ export const toAysDataType = (
   )
 
   let color = ""
-  for (let i = 0; i < bmd.length; i++) {
+  const bmds =
+    (bmd.length > 0 &&
+      bmdChartResult?.Tvalue.map((s, k) => ({
+        value: bmd[k],
+        color: match(s)
+          .with(P.number.lte(-5), () => "#F36F6E")
+          .with(-1, () => "#64CD65")
+          .with(-2, () => "#B4EEB4")
+          .with(-3, () => "#FFEE8C")
+          .with(-4, () => "#F1B580")
+          .otherwise(() => "#64CD65"),
+      }))) ||
+    []
+  for (let i = 0; i < bmds.length; i++) {
     let curr = bmd[i]
     let next = bmd[i + 1]
     if (bmd[0] && boneDensity.BMD < Math.min(...bmd)) {
-      color = "#FF0000"
+      color = "#F36F6E"
     }
     if (boneDensity.BMD > Math.max(...bmd)) {
-      color = "#008100"
+      color = "#64CD65"
     }
     if (boneDensity.BMD === curr) {
-      color = colors[i] || ""
+      color = bmds[i]?.color || ""
     }
     if (curr && next && boneDensity.BMD > curr && boneDensity.BMD < next) {
-      color = colors[i] || "#64CD65"
+      color = bmds[i]?.color || "#64CD65"
     }
   }
 

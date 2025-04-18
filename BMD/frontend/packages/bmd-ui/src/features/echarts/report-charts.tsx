@@ -33,7 +33,7 @@ import { UniversalTransition } from "echarts/features"
 import { CanvasRenderer } from "echarts/renderers"
 import { useAtomValue } from "jotai"
 import { FC, useEffect, useMemo, useRef } from "react"
-import { match } from "ts-pattern"
+import { match, P } from "ts-pattern"
 
 echarts.use([
   TitleComponent,
@@ -151,7 +151,13 @@ export const ReportCharts: FC<{
               position: i == 0 ? "insideBottomLeft" : "insideLeft",
             },
             itemStyle: {
-              color: colors[i] || "#64CD65",
+              color: match(tValue[i])
+                .with(P.number.lte(-5), () => "#F36F6E")
+                .with(-1, () => "#64CD65")
+                .with(-2, () => "#B4EEB4")
+                .with(-3, () => "#FFEE8C")
+                .with(-4, () => "#F1B580")
+                .otherwise(() => "#64CD65"),
               opacity: 1,
             },
           },
