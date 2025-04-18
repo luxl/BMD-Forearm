@@ -4,7 +4,7 @@
     <DebuggerFlavor>ProjectDebugger</DebuggerFlavor>
   </PropertyGroup>
   <PropertyGroup>
-    <ActiveDebugProfile>DevLiz</ActiveDebugProfile>
+    <ActiveDebugProfile>DevAllen</ActiveDebugProfile>
     <NameOfLastUsedPublishProfile>C:\Users\abell\Desktop\Dev\BMD\BMD\Properties\PublishProfiles\FolderProfile.pubxml</NameOfLastUsedPublishProfile>
   </PropertyGroup>
 </Project>
