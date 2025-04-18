@@ -26,8 +26,8 @@ namespace BMD.Initial
 
         private static async Task InitSystemInfo(IServiceProvider serviceProvider)
         {
-            
-            await using var db = serviceProvider.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+            using var scope = serviceProvider.CreateScope();
+            await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
 
             var checkInfoExist = await db.System.Infos.AnyAsync();
 

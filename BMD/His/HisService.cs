@@ -28,7 +28,8 @@ namespace BMD.His
         {
             logger.LogInformation($"GetPatientEntity {externalId}");
 
-            await using var db = service.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+            using var scope = service.CreateScope();
+            await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
 
             getPatientOb.OnNext(HisMsg.HisFinding());
 

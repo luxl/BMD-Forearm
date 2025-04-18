@@ -308,8 +308,20 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
             size="large"
             className={csn(style.btn)}
             onClick={() => {
-              autoSaveReportDebounced()
-              handlePrint()
+              var userAgent = navigator.userAgent
+              if (
+                /Mobile|Android|iP(ad|hone|od)|BlackBerry|IEMobile|Kindle|NetFront|Silk - Accel|(hpw|web)OS|Fennec|Minimo|Opera M(obi|ini)|Blazer|Dolfin|Dolphin|Skyfire|Zune/gi.test(
+                  userAgent,
+                )
+              ) {
+                message.warning({
+                  key: "print",
+                  content: "移动端不支持打印功能，请在客户端打印",
+                })
+              } else {
+                autoSaveReportDebounced()
+                handlePrint()
+              }
             }}
           >
             打印

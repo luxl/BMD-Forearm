@@ -16,7 +16,7 @@
   }
   .table {
     margin-top: 1.6rem;
-    height: calc(100% - 23rem);
+    // height: calc(100% - 34.5rem);
     font-size: 1.4rem;
     color: rgba(0, 0, 0, 0.9);
     :global {
@@ -25,23 +25,24 @@
         color: rgba(0, 0, 0, 0.4);
         padding: 0;
         height: 3.6rem;
-        text-align: left;
+        text-align: center;
         font-weight: 400;
         background: transparent;
-        padding-left: 8px;
+      }
+      .ant-empty-normal {
+        margin-block: 8px;
+        .ant-empty-description {
+          display: none;
+        }
       }
       .ant-table-wrapper tr > td {
-        text-align: left;
-        text-align: right;
+        text-align: center;
         border-color: #e7e7e7;
-        &:first-child {
-          text-align: left;
-        }
-        &:nth-child(2) {
-          text-align: left;
-        }
       }
 
+      .ant-table-wrapper .ant-table-thead .ant-table-cell {
+        background-color: transparent;
+      }
       .ant-table-wrapper
         .ant-table-thead
         > tr
@@ -70,6 +71,38 @@
       }
     }
   }
+  .fractureRate {
+    font-size: 1.4rem;
+    color: rgba(0, 0, 0, 0.9);
+    margin-top: 1.6rem;
+    .title {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .fraxTips {
+      font-size: 1.4rem;
+      color: rgba(0, 0, 0, 0.6);
+      padding-left: 2.4rem;
+      margin-top: 0.8rem;
+    }
+    .item {
+      width: calc(100% / 3);
+      padding-left: 2.4rem;
+      .label {
+        margin-right: 0.8rem;
+      }
+      .desc {
+        min-width: 8rem;
+        padding: 0 0.4rem;
+        font-size: 1.2rem;
+        color: rgba(0, 0, 0, 0.6);
+        background: #eeeeee;
+        line-height: 2rem;
+        border-radius: 3px;
+        border: 1px solid #dcdcdc;
+      }
+    }
+  }
   .followTable {
     margin-top: 1.6rem;
     height: calc(100% - 19.8rem);
@@ -89,6 +122,12 @@
         }
         .title {
           margin-right: 0.8rem;
+        }
+        .area {
+          margin-left: 0.8rem;
+          padding: 0 0.8rem;
+          flex: 1;
+          border: 1px solid #e7e7e7;
         }
         .select {
           flex: 1;
@@ -127,5 +166,6 @@
   .color {
     width: 1.2rem;
     height: 0.6rem;
+    margin: 0 auto;
   }
 }

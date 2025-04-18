@@ -1,5 +1,7 @@
-﻿using BMD.Activation;
+﻿using System.Security.Claims;
+using BMD.Activation;
 using DataModel;
+using LinqToDB;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -14,14 +16,18 @@ public class UserController : ControllerBase
 {
     private readonly SignInManager<UserSchema.IdentityUser> _signInManager;
     private readonly UserManager<UserSchema.IdentityUser> _userManager;
+    private readonly ILogger<UserController> _logger;
+    private readonly BmdDb _db;
 
     public UserController(
         SignInManager<UserSchema.IdentityUser> signInManager,
         UserManager<UserSchema.IdentityUser> userManager,
-        ActivationService activationService)
+        ActivationService activationService, ILogger<UserController> logger, BmdDb db)
     {
         _signInManager = signInManager;
         _userManager = userManager;
+        _logger = logger;
+        _db = db;
         ExternalLogins = _signInManager.GetExternalAuthenticationSchemesAsync().Result.ToList();
     }
 
@@ -95,9 +101,18 @@ public class UserController : ControllerBase
         public required bool RememberMe { get; init; }
     }
 
+    public record LoginResponse
+    {
+        public required DateTimeOffset PwdUpdatedAt { get; init; }
+        public required string[] UserRoles { get; init; }
+    }
+
     [HttpPost("login")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type=typeof(LoginResponse))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [AllowAnonymous]
-    public async Task<IActionResult> Login([FromForm] LoginUser input)
+    public async Task<IActionResult> Login([FromForm] LoginUser input, BmdDb db)
     {
 
         // This doesn't count login failures towards account lockout
@@ -110,7 +125,15 @@ public class UserController : ControllerBase
             var user = await _userManager.FindByNameAsync(input.UserName) ?? throw new Exception("_userManager.FindByNameAsync is null");
 
             var role = await _userManager.GetRolesAsync(user);
-            return Ok(role);
+            var pwdUpdatedAt = db.User.IdentityUsers.Where(x => x.Id == user.Id)
+                .Select(x => x.PwdUpdatedAt).First();
+
+            var loginResponse = new LoginResponse()
+            {
+                PwdUpdatedAt = pwdUpdatedAt,
+                UserRoles = role.ToArray()
+            };
+            return Ok(loginResponse);
         }
         if (result.IsLockedOut)
         {
@@ -129,6 +152,43 @@ public class UserController : ControllerBase
         await _signInManager.SignOutAsync();
 
         return Ok();
+    }
+
+    public record ChangePasswordDto
+    {
+        public required string OldPassword { get; init; }
+        public required string NewPassword { get; init; }
+    }
+    
+    [HttpPost("change-password")]
+    public async Task<IActionResult> ChangeUserPassword([FromBody] ChangePasswordDto changePasswordDto, CancellationToken token)
+    {
+        var userId = HttpContext.User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier);
+        if (userId == null)
+        {
+            return Unauthorized("User not found");
+        }
+        
+        var user = await _userManager.FindByIdAsync(userId.Value);
+        if (user == null)
+        {
+            return BadRequest("User not found");
+        }
+        
+        var result = await _userManager.ChangePasswordAsync(user, changePasswordDto.OldPassword, changePasswordDto.NewPassword);
+        if (!result.Succeeded)
+        {
+            _logger.LogError($"change pwd failed: {result.Errors.First().Description}");
+            return BadRequest(result.Errors.First().Description);
+        }
+        
+        // 更新密码修改时间
+        await _db.GetTable<UserSchema.IdentityUser>().Where(s => s.Id == user.Id)
+            .Set(p => p.PwdUpdatedAt, DateTimeOffset.UtcNow).UpdateAsync(token: token);
+
+        await _signInManager.RefreshSignInAsync(user);
+        
+        return Ok("Password changed successfully.");
     }
 }
 

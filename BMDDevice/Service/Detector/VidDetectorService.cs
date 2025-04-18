@@ -9,10 +9,12 @@ namespace BMDDevice.Service.Detector
 {
     public class VidDetectorService(ITubePortControl<TubePayload> tubePortControl, DetectorControl detectorControl) : IDetector<VidDetectorInit, VidDetectorReturn>
     {
+        private int index = 0;
         private readonly int cardN = 0;
         private readonly int width = 768;
         private readonly int height = 576;
         private static DxMediaApi.TfnRawVideoCallback AliveVideoCallback;
+        private CancellationTokenSource _cancellationTokenSource = new();
 
         private static List<byte[]> imgs = [];
 
@@ -51,14 +53,14 @@ namespace BMDDevice.Service.Detector
             nint context,
             Action<byte[]> dataHander)
         {
-            Console.WriteLine($"start VideoCall");
+            // Console.WriteLine($"start VideoCall");
 
             var buffSize = width * height * 2;
 
-            Console.WriteLine($"gray buff alloc");
+            // Console.WriteLine($"gray buff alloc");
             nint grayBuf = Marshal.AllocHGlobal(buffSize);
 
-            Console.WriteLine($"convResult");
+            // Console.WriteLine($"convResult");
 
             var convResult = DxMediaApi.DXYuy2Gray(
                 buffer,
@@ -74,9 +76,9 @@ namespace BMDDevice.Service.Detector
 
             byte[] pData = new byte[width * height * 2];
 
-            Console.WriteLine($"copy");
+            // Console.WriteLine($"copy");
             Marshal.Copy(grayBuf, pData, 0, pData.Length);
-            Console.WriteLine($"dataHander");
+            // Console.WriteLine($"dataHander");
             dataHander(pData);
 
             Marshal.FreeHGlobal(grayBuf);
@@ -93,7 +95,8 @@ namespace BMDDevice.Service.Detector
             {
                 Console.WriteLine(MessageStr(null));
 
-                Console.WriteLine(MessageStr($"Detected low  {data.Length} bytes"));
+                index++;
+                Console.WriteLine($"index {index}, Detected low  {data.Length} bytes");
                 imgs.Add(data);
 
                 Console.WriteLine(MessageStr(null));
@@ -115,8 +118,10 @@ namespace BMDDevice.Service.Detector
 
         public async Task<VidDetectorReturn> StartDetect(VidDetectorInit initParam)
         {
+            Console.WriteLine("\n\n");
             //Thread.Sleep(TimeSpan.FromSeconds(10));
             
+            // 默认曝光
             var isEnableTube = initParam.IsEnableTube ?? true;
 
             Console.WriteLine("OpenPort");
@@ -132,16 +137,30 @@ namespace BMDDevice.Service.Detector
                 tubePortControl.Start(initParam.TubePayload);
             }
 
-            Console.WriteLine("EnergyCall");
+            // attention! 因为好像会延迟，所以这里要等一下
+            // await Task.Delay(TimeSpan.FromMilliseconds(800));
+
+            // stop previous callback
+            DetectorControl.EnsureApiReturnOk("DXStopRawVideoCallback", DxMediaApi.DXStopRawVideoCallback(detectorControl.DeviceHandler));
+            imgs.Clear();
+            index = 0;
+            
+            Console.WriteLine($"EnergyCall at {DateTime.Now}");
             AliveVideoCallback = new DxMediaApi.TfnRawVideoCallback(EnergyCall);
             DetectorControl.EnsureApiReturnOk("DXStartRawVideoCallback", DxMediaApi.DXStartRawVideoCallback(detectorControl.DeviceHandler, AliveVideoCallback, cardN));
 
+            if (_cancellationTokenSource.Token.IsCancellationRequested)
+            {
+                _cancellationTokenSource = new CancellationTokenSource();
+            }
+            
             await Task.Delay(initParam.TubePayload.EnergyLowExplosureTime + initParam.TubePayload.EnergySwitchTime +
-                             initParam.TubePayload.EnergyHighExplosureTime + TimeSpan.FromSeconds(2));
+                             initParam.TubePayload.EnergyHighExplosureTime + TimeSpan.FromSeconds(2), _cancellationTokenSource.Token);
             // Thread.Sleep(initParam.TubePayload.EnergyLowExplosureTime + initParam.TubePayload.EnergySwitchTime + initParam.TubePayload.EnergyHighExplosureTime + TimeSpan.FromSeconds(2));
 
-            Console.WriteLine("done");
-            DetectorControl.EnsureApiReturnOk("DXStartRawVideoCallback", DxMediaApi.DXStartRawVideoCallback(detectorControl.DeviceHandler, null, cardN));
+            Console.WriteLine($"done at {DateTime.Now}");
+            DetectorControl.EnsureApiReturnOk("DXStopRawVideoCallback", DxMediaApi.DXStopRawVideoCallback(detectorControl.DeviceHandler));            
+            // DetectorControl.EnsureApiReturnOk("DXStartRawVideoCallback", DxMediaApi.DXStartRawVideoCallback(detectorControl.DeviceHandler, null, cardN));
 
             // need rem
             for (int i = 0; i < imgs.Count; i++)
@@ -188,7 +207,8 @@ namespace BMDDevice.Service.Detector
 
         public void StopDetect()
         {
-            Console.WriteLine("StopDetect");
+            Console.WriteLine("Get StopDetect request");
+            _cancellationTokenSource.Cancel();
             detectorControl.StopDevice();
             tubePortControl.Stop();
             tubePortControl.ClosePort();

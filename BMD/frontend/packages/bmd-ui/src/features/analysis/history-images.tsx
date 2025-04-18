@@ -22,6 +22,7 @@ import {
   CurrentMouseEmpowermentAtom,
   HistorySelectedStudyScanIdAtom,
   MaskAtom,
+  Numerical,
   RoiAtom,
   ValueState,
 } from "@atoms/analysis/analysis-atom"
@@ -450,7 +451,7 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
       width: "19%",
       ellipsis: true,
       render: (patientHeight) => {
-        return <div>{Math.floor(patientHeight * 10) / 10 || "-"}cm</div>
+        return <div>{Numerical(patientHeight, 1, "-", " cm")}</div>
       },
     },
     {
@@ -460,7 +461,7 @@ export const HistoryImages: FC<{ studyId: string }> = ({ studyId }) => {
       width: "19%",
       ellipsis: true,
       render: (patientWeight) => {
-        return <div>{Math.floor(patientWeight * 10) / 10 || "-"}kg</div>
+        return <div>{Numerical(patientWeight, 1, "-", " kg")}</div>
       },
     },
   ]

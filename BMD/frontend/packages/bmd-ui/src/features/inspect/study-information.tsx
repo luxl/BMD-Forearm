@@ -97,7 +97,7 @@ export const StudyInformation: FC<{
 
   const riskFactorList = useMemo(() => {
     return pipe(
-      patient?.riskFactor,
+      patient?.riskFactor?.riskFactors,
       O.fromNullable,
       O.map((s) =>
         pipe(
@@ -150,18 +150,16 @@ export const StudyInformation: FC<{
           <div className={style.title}>身高</div>
           <div className={style.desc}>
             {study?.patientHeight
-              ? Math.floor(study?.patientHeight * 10) / 10
+              ? study?.patientHeight.toFixed(1) + "（cm）"
               : " - "}
-            （cm）
           </div>
         </div>
         <div className={csn(style.item, "flex")}>
           <div className={style.title}>体重</div>
           <div className={style.desc}>
             {study?.patientWeight
-              ? Math.floor(study?.patientWeight * 10) / 10
+              ? study?.patientWeight.toFixed(1) + "（kg）"
               : " - "}
-            （kg）
           </div>
         </div>
       </div>

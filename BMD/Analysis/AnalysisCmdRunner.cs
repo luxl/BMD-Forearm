@@ -10,7 +10,10 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text.Json;
+using Database.Migrations._0._0._0._0._202503;
 using DataModel.Types.Scan;
+using JsonSerializer = Newtonsoft.Json.JsonSerializer;
 
 namespace BMD.Analysis;
 
@@ -29,8 +32,8 @@ public record AysPatientInfo
 {
     public string Sex { get; init; }
     public double Age { get; init; }
-    public double Weight { get; init; }
-    public double Height { get; init; }
+    public double? Weight { get; init; }
+    public double? Height { get; init; }
     public string Race { get; init; }
     public string Country { get => "CHINA_SFLB"; }
 }
@@ -196,7 +199,7 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
             throw new Exception($"param calc error: {execResult.OutputMessage}");
         }
 
-        var roiResult = await _readResultJson<IAnalysisResult>(paramResultPath);
+        var aysResult = await _readResultJson<IAnalysisResult>(paramResultPath);
 
         // read bmd-t from cache first, if not found, do the calculation
         // not all scan has bmd-t chart, if no, then skip calc
@@ -208,20 +211,59 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
         };
         if (!needCalcT)
         {
-            return roiResult;
+            return aysResult;
+        }
+
+        var needCalcFracture = scanInfo.Type switch
+        {
+            "Forearm" or "LeftForearm" or "RightForearm" => true,
+            _ => false
+        };
+        if (needCalcFracture)
+        {
+            try
+            {
+                var frax = await _calcFraxResult(patientId, studyId, scanId, aysId);
+                aysResult = _addFraxResult(frax, aysResult);
+            }
+            catch (Exception e)
+            {
+                logger.LogError("Frax calc failed: {M}, will return null, ", e.Message);
+            }
         }
 
         // cache it after calc done for the same patient
         try
         {
             var bmdTResult = await _calcBmdTChartResult(patientId, studyId, scanId, aysId);
-            return _addBmdTResult(bmdTResult, roiResult);
+            return _addBmdTResult(bmdTResult, aysResult);
         }
         catch (Exception e)
         {
             logger.LogError("BMD-T calc failed: {M}, will return null, ", e.Message);
-            return roiResult;
+            return aysResult;
         }
+    }
+
+    private IAnalysisResult _addFraxResult(FractureRiskResult result, IAnalysisResult rr)
+    {
+        return rr switch
+        {
+            AtypicalFemurFractureAysResult r => r with { FractureRisk = result },
+            BiFemurAysResult r => r with { FractureRisk = result },
+            ForearmAysResult r => r with { FractureRisk = result },
+            FullBodyAysResult r => r with { FractureRisk = result },
+            HandAysResult r => r with { FractureRisk = result },
+            KidAysResult r => r with { FractureRisk = result },
+            LateralSpineAysResult r => r with { FractureRisk = result },
+            LeftFemurAysResult r => r with { FractureRisk = result },
+            OrthopedicHipAysResult r => r with { FractureRisk = result },
+            OrthopedicKneeAysResult r => r with { FractureRisk = result },
+            OrthostaticSpineAysResult r => r with { FractureRisk = result },
+            RightFemurAysResult r => r with { FractureRisk = result },
+            SmallAnimalAysResult r => r with { FractureRisk = result },
+            _ => throw new NotImplementedException("unable to add Fracture data to result, unknown result type")
+        };
     }
 
     private IAnalysisResult _addBmdTResult(BmdTChartResult result, IAnalysisResult rr)
@@ -245,11 +287,65 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
         };
     }
 
+    private Patient ConvertToPatient(AysPatientInfo patientInfo)
+    {
+        return new Patient
+        {
+            Sex = patientInfo.Sex,
+            Age = patientInfo.Age,
+            Weight = patientInfo.Weight ?? 0.0,
+            Height = patientInfo.Height ?? 0.0,
+            Race = patientInfo.Race
+        };
+    }
+
+    private async Task<FractureRiskResult> _calcFraxResult(Guid patientId, Guid studyId, Guid scanId, Guid aysId)
+    {
+        // todo: 填入值
+        var riskFactors = await _getRiskFactorsInfo(studyId) switch
+        {
+            DbRiskFactorsV1 v1 => new RiskFactors
+            {
+                PreviousFracture = v1.PreviousFracture,
+                ParentFracturedHip = v1.ParentFracturedHip,
+                CurrentSmoking = v1.CurrentSmoking,
+                ChronicAlcoholism = v1.ChronicAlcoholism,
+                Glucocorticoids = v1.Glucocorticoids,
+                RheumatoidArthritis = v1.RheumatoidArthritis,
+                SecondaryOsteoporosis = v1.SecondaryOsteoporosis,
+            },
+            _ => throw new NotImplementedException("unknown risk factors type")
+        };
+
+        var patientinfo = await _getPatientScanInfo(patientId, studyId, scanId);
+        AysPatientInfo patientAys = patientinfo.Item1;
+        Patient patient = ConvertToPatient(patientAys);
+        
+        var fraxConfig = new FractureAysConfig
+        {
+            RiskFactors = riskFactors,
+            NofIscd = new NOF_ISCD
+            {
+                InTreatment = false,
+                IsFracture = false
+            },
+            FemoralNeck = null,
+            FRAX = "China",
+            Patient = patient,
+            Result = null
+        };
+        var result = await new TenYearFractureAnalysis().CalcFractureProbability(fraxConfig);        
+        return new FractureRiskResult
+        {
+            TenYearFractureProbability = result
+        };
+    }
+
     private async Task<BmdTChartResult> _calcBmdTChartResult(Guid patientId, Guid studyId, Guid scanId, Guid aysId,
         string[]? searchKey = null, int[]? TValue = null)
     {
         var innerSearchKey = searchKey switch { null => new[] { "Age" }, _ => searchKey };
-        var innerTValue = TValue switch { null => Enumerable.Range(-5, 7).ToArray(), _ => TValue };
+        var innerTValue = TValue switch { null => Enumerable.Range(-9, 13).ToArray(), _ => TValue };
         var workDir = _createAysWorkDir(aysId);
         var bmdTResultPath = _generateNewResultPath(workDir, "BMD-T.json");
         // get config
@@ -259,7 +355,7 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
             Kind = scanInfo.Type,
             Sex = patient.Sex,
             SearchKey = innerSearchKey,
-            Weight = patient.Weight,
+            Weight = patient.Weight ?? 0,
             Tvalue = innerTValue,
             Result = bmdTResultPath
         };
@@ -442,10 +538,10 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
         // query database if not found
         using var scope = serviceProvider.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
-
-        var patient = await db.Patient.Patients.SingleAsync(p => p.Id == patientId);
+        
         var study = await db.Study.Studies.SingleAsync(s => s.Id == studyId);
         var scan = await db.Scan.Scans.SingleAsync(s => s.Id == scanId);
+        var patient = await db.Patient.Patients.SingleAsync(p => p.Id == study.PatientId);
 
         var age = _getPatientAge(patient.Birthday.DateTime, study.CreatedAt.DateTime);
         var patientInfo = new AysPatientInfo
@@ -467,12 +563,45 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
 
         return (patientInfo, scanInfo);
     }
-
-    private double _getPatientAge(DateTime birthday, DateTime currentTime)
+    
+    private async Task<DbRiskFactors> _getRiskFactorsInfo(Guid studyID)
     {
-        var x = currentTime - birthday;
-        var monthes = x.TotalDays / 30;
-        return Math.Round(monthes / 12 + 0.05, 1, MidpointRounding.AwayFromZero);
+        using var scope = serviceProvider.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+        
+        var query = from study in db.GetTable<StudySchema.Study>()
+            join riskFactor in db.GetTable<PatientSchema.RiskFactor>() on study.RiskFactorId equals riskFactor.Id 
+            where study.Id == studyID
+                select riskFactor.RiskFactors;
+        var riskFactorString = await query.SingleAsync();
+        var riskFactors = System.Text.Json.JsonSerializer.Deserialize<DbRiskFactors>(riskFactorString, new JsonSerializerOptions(){PropertyNamingPolicy = null} );
+        return riskFactors;
+    }
+    
+    private double _getPatientAge(DateTime birthDate, DateTime currentDate)
+    {
+        // 计算年龄，不满一年的部分按天换算成小数
+        // 计算整数年份
+        int years = currentDate.Year - birthDate.Year;
+
+        // 调整年份（如果当前日期还未到生日）
+        if (currentDate.Month < birthDate.Month || (currentDate.Month == birthDate.Month && currentDate.Day < birthDate.Day))
+        {
+            years--;
+        }
+
+        // 计算不满一年的部分
+        DateTime nextBirthday = birthDate.AddYears(years);
+        if (nextBirthday > currentDate)
+        {
+            nextBirthday = nextBirthday.AddYears(-1);
+        }
+
+        TimeSpan remainingDays = currentDate - nextBirthday;
+        double fractionalYear = remainingDays.TotalDays / 365.0;
+
+        // 返回总年龄
+        return years + fractionalYear;
     }
 
     private async Task<string> WriteImageData(ReconImage image)

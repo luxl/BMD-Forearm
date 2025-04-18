@@ -25,6 +25,7 @@ public record OrthopedicKneeAysResult : IAnalysisResult
     public new string Kind { get; init; } = ResultKindTypes.OrthopedicKnee;
     public Guid AnalysisId { get; init; }
     public BmdTChartResult? BmdTChartResult { get; init; }
+    public FractureRiskResult? FractureRisk { get; init; }
     public OrthopedicKneeBoneDensity BoneDensity { get; init; }
     public Orthopedic Orthopedic { get; init; }
     public Infor Infor { get; init; }

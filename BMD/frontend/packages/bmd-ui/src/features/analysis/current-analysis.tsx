@@ -1,8 +1,11 @@
+import { patientApiClient } from "@api/patient-api"
+import { studyApiClient } from "@api/study-api"
 import {
   CurrentAnalysisScanTypeAtom,
   IsDrawRoiAtom,
   SettingFunctionAtom,
 } from "@atoms/analysis/analysis-atom"
+import { CurrentStudyInfoAtom } from "@atoms/report/report-atom"
 import style from "@styles/features/analysis/current-image.module.scss"
 import { Empty } from "antd"
 import csn from "classnames"
@@ -12,12 +15,11 @@ import { P, match } from "ts-pattern"
 import { AHA } from "./aha"
 import { BoneDensityAnalysis } from "./bone-density-analysis"
 import { CompositionRatio } from "./composition-ratio"
+import { EnhancedAnalysis } from "./enhanced-analysis"
+import { EnhancedInformation } from "./enhanced-information"
 import { FollowUpComparison } from "./follow-up-comparison"
 import { FractureRisk } from "./fracture-risk"
 import { HistoryImages } from "./history-images"
-import { systemApiClient } from "@api/system-api"
-import { EnhancedInformation } from "./enhanced-information"
-import { EnhancedAnalysis } from "./enhanced-analysis"
 import { WaterModel } from "./water-model"
 
 export const CurrentAnalysis: FC<{
@@ -31,6 +33,7 @@ export const CurrentAnalysis: FC<{
     CurrentAnalysisScanTypeAtom,
   )
   const settingFunction = useAtomValue(SettingFunctionAtom)
+  const setCurrentStudyInfo = useSetAtom(CurrentStudyInfoAtom)
 
   const list: {
     label: string
@@ -138,6 +141,17 @@ export const CurrentAnalysis: FC<{
       setCurrentType("bone-density-analysis")
     }
   }, [currentScanType])
+
+  useEffect(() => {
+    const getStudyItem = async () => {
+      return await studyApiClient.getStudyItem({ params: { id: studyId } })
+    }
+    getStudyItem()
+      .then(async (data) => {
+        setCurrentStudyInfo(data)
+      })
+      .catch((err) => console.log(err.message))
+  }, [studyId])
 
   return (
     <div className={style.main}>

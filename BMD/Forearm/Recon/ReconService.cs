@@ -15,13 +15,23 @@ namespace BMD.Forearm.Recon
 {
     public class ReconService
     {
+        private readonly IConfiguration _configuration;
         private readonly IServiceScopeFactory serviceScopeFactory;
         private readonly ILogger<ReconService> logger;
-        public ReconService(IServiceScopeFactory serviceScopeFactory, ILogger<ReconService> logger, ScanService scanService, IPushImage notificator, EventNotificator eventNotificator)
+        private readonly int[] defAlgRequiredFrame;
+        private readonly LocalStorage.LocalStorage localStorage;
+        public ReconService(IServiceScopeFactory serviceScopeFactory, ILogger<ReconService> logger, ScanService scanService,
+            IPushImage notificator, EventNotificator eventNotificator, IConfiguration configuration, LocalStorage.LocalStorage localStorage)
         {
             this.serviceScopeFactory = serviceScopeFactory;
             this.logger = logger;
-            SubscribeReconOb(scanService.ScanDataOb.SelectMany(s => s.Catch<(Guid ScanId, Guid ReconId, DetectorReturn Result), Exception>(e =>
+            _configuration = configuration;
+            this.localStorage = localStorage;
+            var lowEnergyInterestedFrames = _configuration.GetSection("InterestedFrames").GetSection("Low").Get<int[]>()!;
+            var highEnergyInterestedFrames = _configuration.GetSection("InterestedFrames").GetSection("High").Get<int[]>()!;
+            //通过实验得出需要以下几帧图像，这里是对应帧的 index
+            defAlgRequiredFrame = lowEnergyInterestedFrames.Concat(highEnergyInterestedFrames).ToArray();
+            SubscribeReconOb(scanService.ScanDataOb.SelectMany(s => s.Where(s => s.Result.Image.Data.Length > 0).Catch<(Guid ScanId, Guid ReconId, DetectorReturn Result), Exception>(e =>
             {
                 logger.LogError($"ScanDataOb error : {e.Message}");
                 return Observable.FromAsync(c => eventNotificator.Notify(new ReconFailed())).SelectMany(Observable.Empty<(Guid ScanId, Guid ReconId, DetectorReturn Result)>());
@@ -105,7 +115,7 @@ namespace BMD.Forearm.Recon
         private async Task UploadDoubleEnergyImage(BmdDb db, BmdAndCompositionImage image)
         {
             logger.LogInformation("Uploading double-energy image...");
-            var localStorage = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<LocalStorage.LocalStorage>();
+            // var localStorage = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<LocalStorage.LocalStorage>();
 
             Task SaveMinMax(ReconImage img)
             {
@@ -210,9 +220,7 @@ namespace BMD.Forearm.Recon
                     })
             };
         }
-
-        //通过实验得出需要以下几帧图像，这里是对应帧的 index
-        private readonly int[] defAlgRequiredFrame = [41, 42, 43, 44, 88, 89, 90, 91];
+        
         //A temporary dir use to save input params
         private static DirectoryInfo TmpDir(Guid reconId) => new DirectoryInfo(Path.GetTempPath()).CreateSubdirectory("recon").CreateSubdirectory(reconId.ToString());
         private Task<string[]> SaveAndGetDefImagePaths(DirectoryInfo dir, byte[][] data) => /*Task.FromResult<string[]>([
@@ -239,7 +247,7 @@ namespace BMD.Forearm.Recon
                                     }
                                     catch (Exception e)
                                     {
-                                        logger.LogError($"write frame {i} fail with exception {e.Message}");
+                                        logger.LogError($"write frame {i} fail with exception {e.Message} in recon service, data-length: {data.Length}");
                                         throw;
                                     }
                                 }));
@@ -327,7 +335,7 @@ namespace BMD.Forearm.Recon
                     affine: new ImageSchema.ImageAffine
                     {
                         Id = imgId,
-                        M11 = meta.Meta.Shape.X * meta.Meta.PixelSize.X,
+                        M11 = (float)(meta.Meta.Shape.X * meta.Meta.PixelSize.X),
                         M12 = 0,
                         M13 = 0,
                         M14 = 0,
@@ -340,7 +348,7 @@ namespace BMD.Forearm.Recon
                         M31 = 0,
                         M32 = 0,
                         // !
-                        M33 = meta.Meta.Shape.Y * meta.Meta.PixelSize.Y,
+                        M33 = (float)(meta.Meta.Shape.Y * meta.Meta.PixelSize.Y),
                         M34 = 0,
                         M41 = 0,
                         M42 = 0,
@@ -380,7 +388,8 @@ namespace BMD.Forearm.Recon
         private IObservable<BmdAndCompositionImage> DoReconObservable(Guid scanId, Guid reconId, DetectorReturn scanDoneParam)
             => Observable.FromAsync(async c =>
             {
-                await using var db = serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>();
+                using var scope = serviceScopeFactory.CreateScope();
+                await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
 
                 // ensure tmp dir is created and clean
                 //CreateOrEmptyTmpDir();
@@ -441,8 +450,12 @@ namespace BMD.Forearm.Recon
         private IObservable<BmdAndCompositionImage> ReconObservable(Guid scanId, Guid reconId, DetectorReturn scanDoneParam)
             =>
                 DoReconObservable(scanId, reconId, scanDoneParam)
-                .SelectMany(result => Observable.Using(serviceScopeFactory.CreateScope().ServiceProvider.GetRequiredService<BmdDb>,
-                    db => Observable.FromAsync(UploadDoubleEnergyImage(db, result).WaitAsync).Select(_ => result)
-                ));
+                .SelectMany(result => Observable.Using(serviceScopeFactory.CreateScope,
+                    scope =>
+                    {
+                        using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+                        return Observable.FromAsync(UploadDoubleEnergyImage(db, result).WaitAsync);
+                    }).Select(_ => result)
+                );
     }
 }

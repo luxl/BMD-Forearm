@@ -175,8 +175,8 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
             Tvalue: bmdLeft?.Tvalue || 0,
             Zvalue: bmdLeft?.Zvalue || 0,
             desc:
-              bmdLeft && bmdLeft?.BMD
-                ? Math.floor(bmdLeft.BMD * 1000) / 1000 + " g/cm²"
+              bmdLeft && bmdLeft?.BMD && !isNaN(bmdLeft.BMD)
+                ? bmdLeft.BMD.toFixed(3) + " g/cm²"
                 : "正在计算中",
             isDisabled: bmdLeft && bmdLeft?.BMD ? false : true,
           },
@@ -193,8 +193,8 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
             Tvalue: bmdRight?.Tvalue || 0,
             Zvalue: bmdRight?.Zvalue || 0,
             desc:
-              bmdRight && bmdRight?.BMD
-                ? Math.floor(bmdRight?.BMD * 1000) / 1000 + " g/cm²"
+              bmdRight && bmdRight?.BMD && !isNaN(bmdRight?.BMD)
+                ? bmdRight?.BMD.toFixed(3) + " g/cm²"
                 : "正在计算中",
             isDisabled: bmdRight && bmdRight?.BMD ? false : true,
           },
@@ -409,14 +409,18 @@ export const FractureRisk: FC<{ studyId: string }> = ({ studyId }) => {
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>髋关节</div>
             <div className={style.desc}>
-              {Math.floor(fractureResult.hipFracture * 1000) / 1000 || "0.0"}%
+              {!isNaN(fractureResult.hipFracture)
+                ? fractureResult.hipFracture.toFixed(3)
+                : "-"}
+              %
             </div>
           </div>
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>原发性骨质疏松骨折</div>
             <div className={style.desc}>
-              {Math.floor(fractureResult.majorOsteoporotic * 1000) / 1000 ||
-                "0.0"}
+              {!isNaN(fractureResult.majorOsteoporotic)
+                ? fractureResult.majorOsteoporotic.toFixed(3)
+                : "0.0"}
               %
             </div>
           </div>

@@ -42,6 +42,7 @@ import OrthopedicKneeIcon from "@assets/icons/body-parts/OrthopedicKnee.svg"
 import RightOrthopedicKneeIcon from "@assets/icons/body-parts/RightOrthopedicKnee.svg"
 import SmallAnimalIcon from "@assets/icons/body-parts/SmallAnimal.svg"
 import { ImageState } from "@features/image/base"
+import { Numerical } from "@atoms/analysis/analysis-atom"
 
 type DataType = { key: string } & StudyItem
 type ScanQueueItem = {
@@ -398,7 +399,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
       width: "19%",
       ellipsis: true,
       render: (patientHeight) => {
-        return <div>{Math.floor(patientHeight * 10) / 10 || "-"}</div>
+        return <div>{Numerical(patientHeight, 1)}</div>
       },
     },
     {
@@ -408,7 +409,7 @@ export const FollowUpImage: FC<{ patientId: string; studyId: string }> = ({
       width: "19%",
       ellipsis: true,
       render: (patientWeight) => {
-        return <div>{Math.floor(patientWeight * 10) / 10 || "-"}</div>
+        return <div>{Numerical(patientWeight, 1)}</div>
       },
     },
   ]

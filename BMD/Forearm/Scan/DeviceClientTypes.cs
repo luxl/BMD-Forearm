@@ -102,22 +102,28 @@
         public required int[] InterestedFrameNumber { get; set; }
         public bool? IsEnableTube { get; set; }
 
-        public static DetectorInit DefaultParam(Guid scanId) => new()
+        public static DetectorInit DefaultParam(Guid scanId, IConfiguration configuration)
         {
-            FrameRate = 20,
-            ScanId = scanId,
-            TubePayload = new ()
+            var lowEnergyInterestedFrames = configuration.GetSection("InterestedFrames").GetSection("Low").Get<int[]>()!;
+            var highEnergyInterestedFrames = configuration.GetSection("InterestedFrames").GetSection("High").Get<int[]>()!;
+            
+            return new DetectorInit
             {
-                EnergyLowKV = 40,
-                EnergyHighKV = 70,
-                EnergyLowExplosureTime = TimeSpan.FromSeconds(2.6),
-                EnergySwitchTime = TimeSpan.Zero,
-                EnergyHighExplosureTime = TimeSpan.FromSeconds(2.4),
-                EnergyLowElectricCurrentMA = 0.45,
-                EnergyHighElectricCurrentMA = 0.25
-            },
-            InterestedFrameNumber = [41, 42, 43, 44, 88, 89, 90, 91]
-        };
+                FrameRate = 20,
+                ScanId = scanId,
+                TubePayload = new()
+                {
+                    EnergyLowKV = 40,
+                    EnergyHighKV = 70,
+                    EnergyLowExplosureTime = TimeSpan.FromSeconds(2.6),
+                    EnergySwitchTime = TimeSpan.Zero,
+                    EnergyHighExplosureTime = TimeSpan.FromSeconds(3.4),
+                    EnergyLowElectricCurrentMA = 0.45,
+                    EnergyHighElectricCurrentMA = 0.25
+                },
+                InterestedFrameNumber = lowEnergyInterestedFrames.Concat(highEnergyInterestedFrames).ToArray()
+            };
+        }
     }
 
     [MessagePack.MessagePackObject(true)]
@@ -150,9 +156,9 @@
     [MessagePack.MessagePackObject(true)]
     public record ImagePixelSize
     {
-        public required int X { get; set; }
-        public required int Y { get; set; }
-        public required int Z { get; set; }
+        public required double X { get; set; }
+        public required double Y { get; set; }
+        public required double Z { get; set; }
     }
 
     [MessagePack.MessagePackObject(true)]

@@ -18,6 +18,7 @@ import { useAtom, useAtomValue } from "jotai"
 import { FC, useMemo } from "react"
 import { match } from "ts-pattern"
 import { PrintInfo } from "./print-other"
+import { Numerical } from "@atoms/analysis/analysis-atom"
 
 export const PrintHasTZ: FC<{
   params: { remarks: string; signature: string }
@@ -208,25 +209,19 @@ export const PrintHasTZ: FC<{
                             >
                               <div className={style.td}>{s?.name || "-"}</div>
                               <div className={style.td}>
-                                {s?.BMD ? Math.floor(s.BMD * 1000) / 1000 : "-"}
+                                {Numerical(s?.BMD)}
                               </div>
                               <div className={notTz ? style.td : "hidden"}>
-                                {s.Tvalue && !isNaN(s.Tvalue)
-                                  ? Math.floor(s.Tvalue * 1000) / 1000
-                                  : "-"}
+                                {Numerical(s.Tvalue, 2)}
                               </div>
                               <div className={notTz ? style.td : "hidden"}>
-                                {s.Zvalue && !isNaN(s.Zvalue)
-                                  ? Math.floor(s.Zvalue * 1000) / 1000
-                                  : "-"}
+                                {Numerical(s.Zvalue, 2)}
                               </div>
                               <div className={!notTz ? style.td : "hidden"}>
-                                {s.BMC ? Math.floor(s.BMC * 1000) / 1000 : "-"}
+                                {Numerical(s.BMC)}
                               </div>
                               <div className={!notTz ? style.td : "hidden"}>
-                                {s.Area
-                                  ? Math.floor(s.Area * 1000) / 1000
-                                  : "-"}
+                                {Numerical(s.Area)}
                               </div>
                             </div>
                           )

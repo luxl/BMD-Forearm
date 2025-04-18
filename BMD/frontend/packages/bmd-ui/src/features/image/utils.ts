@@ -434,10 +434,17 @@ const parseToImageMeta = (d: BmdImage): ImageMeta => {
   //   max: 300,
   // }
 
-  const wlToMinMax = (a: { WindowWidth: number; WindowLevel: number }) => ({
-    min: a.WindowLevel - a.WindowWidth * 0.5,
-    max: a.WindowLevel + a.WindowWidth * 0.5,
-  })
+  const wlToMinMax = (
+    a: { WindowWidth: number; WindowLevel: number } | undefined,
+  ) => {
+    if (a) {
+      return {
+        min: a.WindowLevel - a.WindowWidth * 0.5,
+        max: a.WindowLevel + a.WindowWidth * 0.5,
+      }
+    }
+    return { min: 100 - 500 * 0.5, max: 100 + 500 * 0.5 }
+  }
   const minMax = wlToMinMax(d.Window)
 
   return { shape, affine, pixelSize, dataType, minMax }

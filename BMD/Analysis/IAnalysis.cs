@@ -132,6 +132,7 @@ public interface IAnalysisResult
     public string Kind { get; init; }
     public Guid AnalysisId { get; init; }
     public BmdTChartResult? BmdTChartResult { get; init; }
+    public FractureRiskResult? FractureRisk { get; init; }
 }
 
 public record AnalysisResult : IAnalysisResult
@@ -139,6 +140,7 @@ public record AnalysisResult : IAnalysisResult
     public string Kind { get; init; } = "base-result";
     public Guid AnalysisId { get; init; }
     public BmdTChartResult? BmdTChartResult { get; init; }
+    public FractureRiskResult? FractureRisk { get; init; }
 }
 
 public interface IAnalysis
@@ -162,6 +164,10 @@ public record BmdTMiddlePoint
     public BmdTMiddlePointValue P2 { get; init; }
     public BmdTMiddlePointValue P3 { get; init; }
     public BmdTMiddlePointValue P4 { get; init; }
+    public BmdTMiddlePointValue P5 { get; init; }
+    public BmdTMiddlePointValue P6 { get; init; }
+    public BmdTMiddlePointValue P7 { get; init; }
+    public BmdTMiddlePointValue P8 { get; init; }
 }
 
 public record BmdTValue

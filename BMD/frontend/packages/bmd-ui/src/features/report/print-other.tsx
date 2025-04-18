@@ -2,6 +2,7 @@ import NormalImg from "@assets/imgs/report/normal.png"
 import OsteopeniaImg from "@assets/imgs/report/osteopenia.png"
 import OsteoporosisImg from "@assets/imgs/report/osteoporosis.png"
 import SevereOsteoporosisImg from "@assets/imgs/report/severe-osteoporosis.png"
+import { Numerical } from "@atoms/analysis/analysis-atom"
 import {
   CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
@@ -256,24 +257,18 @@ const TableCom: FC<{ currentScanId: string; type: string }> = ({
             return (
               <div className={csn(style.list, "flex a-end j-between")} key={i}>
                 <div className={style.td}>{v.name || "-"}</div>
-                <div className={style.td}>
-                  {v.BMD ? Math.floor(v.BMD * 1000) / 1000 : "-"}
+                <div className={style.td}>{Numerical(v.BMD)}</div>
+                <div className={isShowBmc ? style.td : "hidden"}>
+                  {Numerical(v.BMC)}
                 </div>
                 <div className={isShowBmc ? style.td : "hidden"}>
-                  {v.BMC ? Math.floor(v.BMC * 1000) / 1000 : "-"}
-                </div>
-                <div className={isShowBmc ? style.td : "hidden"}>
-                  {v.Area ? Math.floor(v.Area * 1000) / 1000 : "-"}
+                  {Numerical(v.Area)}
                 </div>
                 <div className={!isShowBmc ? style.td : "hidden"}>
-                  {v.Tvalue && !isNaN(v.Tvalue)
-                    ? Math.floor(v.Tvalue * 1000) / 1000
-                    : "-"}
+                  {Numerical(v.Tvalue, 2)}
                 </div>
                 <div className={!isShowBmc ? style.td : "hidden"}>
-                  {v.Zvalue && !isNaN(v.Zvalue)
-                    ? Math.floor(v.Zvalue * 1000) / 1000
-                    : "-"}
+                  {Numerical(v.Zvalue, 2)}
                 </div>
               </div>
             )
@@ -378,23 +373,11 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
             return (
               <div className={csn(style.list, "flex a-end j-between")} key={i}>
                 <div className={style.td}>{v.name}</div>
-                <div className={style.td}>
-                  {v.BMD ? Math.floor(v.BMD * 1000) / 1000 : "-"}
-                </div>
-                <div className={style.td}>
-                  {v.Tvalue && !isNaN(v.Tvalue)
-                    ? Math.floor(v.Tvalue * 1000) / 1000
-                    : "-"}
-                </div>
-                <div className={style.td}>
-                  {v.Zvalue && !isNaN(v.Zvalue)
-                    ? Math.floor(v.Zvalue * 1000) / 1000
-                    : "-"}
-                </div>
+                <div className={style.td}>{Numerical(v.BMD)}</div>
+                <div className={style.td}>{Numerical(v.Tvalue, 2)}</div>
+                <div className={style.td}>{Numerical(v.Zvalue, 2)}</div>
                 {v.ISCD !== 0 ? (
-                  <div className={style.td}>
-                    {v.ISCD !== 0 ? Math.floor(v.ISCD * 10) / 10 : "-"}
-                  </div>
+                  <div className={style.td}>{Numerical(v.ISCD, 1)}</div>
                 ) : (
                   <div className={style.iscd}>
                     <div>若z值&gt;-2.0;则骨密度在同龄人范围</div>

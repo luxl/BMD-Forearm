@@ -1,0 +1,5 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="32" cy="32" r="30" stroke="#EC5205" stroke-width="4"/>
+<line y1="-2" x2="37.4383" y2="-2" transform="matrix(0.679941 0.733267 -0.679941 0.733267 18 21)" stroke="#EC5205" stroke-width="4"/>
+<line y1="-2" x2="37.4383" y2="-2" transform="matrix(0.679941 -0.733267 0.679941 0.733267 20.0942 48.501)" stroke="#EC5205" stroke-width="4"/>
+</svg>

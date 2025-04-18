@@ -1,4 +1,5 @@
 import IconImg from "@assets/imgs/echarts/echarts-icon.png"
+import { Numerical } from "@atoms/analysis/analysis-atom"
 import {
   CurrentStudyInfoAtom,
   ReportResultAtom,
@@ -82,15 +83,7 @@ export const ReportCharts: FC<{
     O.flatMap(D.get("BMD_T")),
     O.flatMap((s) => {
       let num = match(type)
-        .with("left-femur-result", () => LeftFemurBMD_T_Map["Neck"])
-        .with("right-femur-result", () => LeftFemurBMD_T_Map["Neck"])
-        // .with("biFemur-result", () => LeftFemurBMD_T_Map["Neck"])
-        .with(
-          "orthostatic-spine-result",
-          () => OrthostaticSpineBMD_T_Map["L1L4"],
-        )
         .with("forearm-result", () => ForearmBMD_T_Map["Radius33"])
-        .with("full-body-result", () => FullBodyBMD_T_Map["WB"])
         .otherwise(() => () => LeftFemurBMD_T_Map["All"])
       return s.filter((v) => v.Label === num)
     }),
@@ -104,20 +97,8 @@ export const ReportCharts: FC<{
     O.flatMap(D.get("result")),
     O.flatMap((s) => {
       let b = match(type)
-        .with("left-femur-result", () =>
-          pipe((s as any).BoneDensity, D.get("Neck")),
-        )
-        .with("right-femur-result", () =>
-          pipe((s as any).BoneDensity, D.get("Neck")),
-        )
-        .with("orthostatic-spine-result", () =>
-          pipe((s as any).BoneDensity, D.get("L1L4")),
-        )
         .with("forearm-result", () =>
           pipe((s as any).BoneDensity, D.get("Radius33")),
-        )
-        .with("full-body-result", () =>
-          pipe((s as any).BoneDensity, D.get("WB")),
         )
         .otherwise(() => () => pipe((s as any).BoneDensity, D.get("All")))
       return b.BMD
@@ -133,18 +114,21 @@ export const ReportCharts: FC<{
     bmd?.MiddlePoint,
     O.fromNullable,
     O.flatMap(D.values),
+    O.flatMap(A.filter((s) => s !== null)),
     O.map((s) => s.map((v) => [v.X, v.Y])),
   )
   let heighPoint = pipe(
     bmd?.MiddlePoint,
     O.fromNullable,
     O.flatMap(D.values),
+    O.flatMap(A.filter((s) => s !== null)),
     O.map((s) => s.map((v) => [v.X, v.Y + difference])),
   )
   let lowPoint = pipe(
     bmd?.MiddlePoint,
     O.fromNullable,
     O.flatMap(D.values),
+    O.flatMap(A.filter((s) => s !== null)),
     O.map((s) => s.map((v) => [v.X, v.Y - difference])),
   )
   let colors = ["#F36F6E", "#F1B580", "#FFEE8C", "#B4EEB4", "#64CD65"]
@@ -187,22 +171,9 @@ export const ReportCharts: FC<{
               "：" +
               match(type)
                 .with(
-                  "left-femur-result",
-                  () => LeftFemurPositionTypeMap["Neck"],
-                )
-                .with(
-                  "right-femur-result",
-                  () => LeftFemurPositionTypeMap["Neck"],
-                )
-                .with(
-                  "orthostatic-spine-result",
-                  () => OrthostaticSpinePositionTypeMap["L1L4"],
-                )
-                .with(
                   "forearm-result",
                   () => ForearmPositionTypeMap["Radius33"],
                 )
-                .with("full-body-result", () => FullBodyPositionTypeMap["WB"])
                 .otherwise(() => () => "All") +
               "（骨密度）",
             left: "center",
@@ -218,7 +189,7 @@ export const ReportCharts: FC<{
             },
           },
           xAxis: {
-            min: bmd?.Xrange[0] || 20,
+            min: bmd?.Xrange[0] || 0,
             max: bmd?.Xrange[1] || 100,
             type: "value",
             nameLocation: "middle",
@@ -237,7 +208,7 @@ export const ReportCharts: FC<{
             },
           },
           grid: {
-            left: "35px",
+            left: "40px",
             right: "20px",
             bottom: "20px",
             top: "50px",
@@ -271,7 +242,7 @@ export const ReportCharts: FC<{
               data: bmd?.BMD,
               axisLabel: {
                 formatter: (value: number) => {
-                  return value.toFixed(2)
+                  return Numerical(value, 3)
                 },
               },
             },
@@ -283,7 +254,7 @@ export const ReportCharts: FC<{
               },
               data: bmdTChart?.Tvalue,
               min: bmdTChart ? Math.min(...bmdTChart.Tvalue) : -5,
-              max: bmdTChart ? Math.max(...bmdTChart.Tvalue) : 2,
+              max: bmdTChart ? Math.max(...bmdTChart.Tvalue) : 3,
               splitNumber: bmd?.BMD.length,
               type: "value",
               position: "right",
@@ -382,16 +353,16 @@ export const ReportCharts: FC<{
       {bmdTChart && scanBmd ? (
         <div
           style={{
-            width: width || "200px",
-            height: height || "160px",
+            width: width || "436px",
+            height: height || "250px",
           }}
           ref={chartRef}
         ></div>
       ) : (
         <div
           style={{
-            width: width || "200px",
-            height: height || "160px",
+            width: width || "436px",
+            height: height || "250px",
             background: "#eee",
             marginTop: "2.1rem",
           }}

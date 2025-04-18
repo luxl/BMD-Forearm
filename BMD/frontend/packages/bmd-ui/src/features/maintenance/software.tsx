@@ -61,6 +61,8 @@ export const Software: FC<{}> = () => {
   }, [])
 
   const onActivation = () => {
+    if (!activationNumber)
+      return message.warning({ key: "activation", content: "请输入激活码" })
     const activation = async () => {
       return await maintenanceApiClient.postActivation({
         token: activationNumber,
@@ -71,12 +73,23 @@ export const Software: FC<{}> = () => {
         getActivationStatus()
           .then((data) => {
             setActivationStatus(data)
-            message.info(ActivationStateEnumMap[data.state])
+            setActivationNumber("")
+            if (data.state === "Activated") {
+              message.success({ key: "activation", content: "软件激活成功" })
+            } else {
+              message.info({
+                key: "activation",
+                content: ActivationStateEnumMap[data.state],
+              })
+            }
           })
           .catch((err) => console.log(err))
       })
       .catch((err) => {
-        message.error("激活失败，请检查激活码是否正确")
+        message.error({
+          key: "activation",
+          content: "激活失败，请检查激活码是否正确",
+        })
         console.log(err)
       })
   }
@@ -102,12 +115,12 @@ export const Software: FC<{}> = () => {
         </div>
         <div className={style.info}>
           <div className={style.title}>激活码</div>
-          <div className={csn(style.item, "flex a-center")}>
+          {/* <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>签发目标：</div>
             <div className={style.desc}>
               {activationStatus.subject || "**医院"}
             </div>
-          </div>
+          </div> */}
           <div className={csn(style.item, "flex a-center")}>
             <div className={style.label}>开始时间：</div>
             <div className={style.desc}>
@@ -167,7 +180,7 @@ export const Software: FC<{}> = () => {
             className={style.textArea}
             placeholder="请输入"
             value={activationNumber}
-            disabled={activationStatus.state === "Activated"}
+            // disabled={activationStatus.state === "Activated"}
             onChange={(e) => {
               setActivationNumber(e.target.value)
             }}
@@ -177,13 +190,13 @@ export const Software: FC<{}> = () => {
           className={style.btn}
           type="primary"
           size="large"
-          disabled={activationStatus.state === "Activated"}
+          // disabled={activationStatus.state === "Activated"}
           onClick={onActivationDebounced}
         >
           激活
         </Button>
       </div>
-      <div className={style.contact}>联系工程师：00000000</div>
+      <div className={style.contact}>售后服务热线：4001-866-126</div>
     </div>
   )
 }

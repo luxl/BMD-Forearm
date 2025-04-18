@@ -30,7 +30,7 @@ namespace BMD.Forearm.Scan
             this.notificator = notificator;
 
             var stateAndDataOb = GetScanStateAndDataOb();
-            stateAndDataOb.Subscribe();
+            // stateAndDataOb.Subscribe();
 
             ScanStateOb =
                 stateAndDataOb.SelectMany(s => s.StateOb
@@ -39,6 +39,8 @@ namespace BMD.Forearm.Scan
                         logger.LogError($"scanStateOb error : {e.Message}");
                         return Observable.Empty<BmdScanState>();
                     }));
+            ScanStateOb.Subscribe();  // make observable hot
+            
             ScanDataOb =
                 stateAndDataOb.Select(s => s.DataOb)
                 //这里不能 catch 会下层流（比如qa）会不知道失败了，其实更合理的是用 result 加一个状态管理
@@ -50,6 +52,7 @@ namespace BMD.Forearm.Scan
                 .Do(v => logger.LogInformation("ScanDataOb"))
                 .Publish()
                 .RefCount();
+            ScanDataOb.Subscribe(); // make observable hot
 
             //scanStateOb.Subscribe(s => Debug.WriteLine($"update state : {s}"));
             //ScanDataOb.Subscribe(s => Debug.WriteLine($"data for scan id : {s.ScanId} reconId : {s.ReconId}"));
@@ -69,6 +72,8 @@ namespace BMD.Forearm.Scan
 
                     var dataOb = Observable.FromAsync(async c =>
                     {
+                        // stop any previous scan
+                        await deviceClient.StopDetect(c);
                         var result = await deviceClient.DoDetect(p.ScanInitParam, c);
                         return (p.ScanId, p.ReconId, result);
                     })
@@ -83,19 +88,36 @@ namespace BMD.Forearm.Scan
 
                     var stateOb =
                         Observable.Return<BmdScanState>(scanStateTmp.ToStartState())
+                        .Concat(Observable.Return(scanStateTmp.ToScanningState())                            
+                            .SelectMany(s =>
+                            {
+                                var arr = new BmdScanState[] { s, s, s, s, s };
+                                return Observable.Concat(arr.Select(Observable.Return));
+                            })
+                            .Delay(TimeSpan.FromMilliseconds(5))
+                        )
                         .Concat(
                             initOb
                             .Select(_ => scanStateTmp.ToScanningState())
+                            .SelectMany(s =>
+                            {
+                                var arr = new BmdScanState[] {s, s};
+                                Console.WriteLine("initOb in concat");
+                                return Observable.Concat(arr.Select(Observable.Return));
+                            })
+                            .Delay(TimeSpan.FromMilliseconds(5))
                         //.CatchReuturnFail(scanStateTmp)
                         )
                         .Concat(
                             dataOb
                             .Select(_ => scanStateTmp.ToScanningState())
+                            .Do(_ => Console.WriteLine("Scanning state after data"))
                         //.CatchReuturnFail(scanStateTmp)
                         )
                         .Concat(Observable.Return(scanStateTmp.ToScanSucceedState()))
                         .CatchReuturnFail(scanStateTmp)
-                        .TakeUntil(stopScanSubject.Select(_ => scanStateTmp.ToStopState()));
+                        .TakeUntil(stopScanSubject.Select(_ => scanStateTmp.ToStopState()))
+                        .Publish().RefCount();
 
                     return
                         Observable
@@ -191,7 +213,7 @@ namespace BMD.Forearm.Scan
         public IObservable<Unit> InitScan(Guid scanId, Guid reconId, DetectorInit scanInitParam)
          => Observable.Using(serviceProvider.CreateScope, scope => Observable.FromAsync(async c =>
          {
-             logger.LogInformation("Get start scan request, scan-id: {}, recon-id: {}", scanId, reconId);
+             logger.LogInformation("InitScan, scan-id: {S}, recon-id: {R}", scanId, reconId);
              await using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
              await SaveScanProcess(db, scanId, c);
              logger.LogInformation("upsert scan process into db succeed");
@@ -199,7 +221,7 @@ namespace BMD.Forearm.Scan
 
         public async Task StartScan(Guid scanId, Guid reconId, DetectorInit scanInitParam, CancellationToken token)
         {
-            logger.LogInformation("Get start scan request, scan-id: {}, recon-id: {}", scanId, reconId);
+            logger.LogInformation("Get start scan request, scan-id: {S}, recon-id: {R}", scanId, reconId);
             using var scope = serviceProvider.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
             await SaveScanProcess(db, scanId, token);

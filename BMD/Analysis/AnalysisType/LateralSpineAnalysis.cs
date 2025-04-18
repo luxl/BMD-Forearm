@@ -34,6 +34,7 @@ public record LateralSpineAysResult : IAnalysisResult
     public new string Kind { get; init; } = ResultKindTypes.LateralSpine;
     public Guid AnalysisId { get; init; }
     public BmdTChartResult? BmdTChartResult { get; init; }
+    public FractureRiskResult? FractureRisk { get; init; }
     public LateralSpineBoneDensity BoneDensity { get; init; }
     public Infor Infor { get; init; }
 }

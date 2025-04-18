@@ -26,6 +26,7 @@ import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { FC, useMemo } from "react"
 import { PrintInfo } from "./print-other"
+import { Numerical } from "@atoms/analysis/analysis-atom"
 
 export const PrintNotTZ: FC<{
   params: { remarks: string; signature: string }
@@ -176,15 +177,13 @@ export const PrintNotTZ: FC<{
                             >
                               <div className={style.td}>{v.name || "-"}</div>
                               <div className={style.td}>
-                                {v.BMD ? Math.floor(v.BMD * 1000) / 1000 : "-"}
+                                {Numerical(v?.BMD)}
                               </div>
                               <div className={style.td}>
-                                {v.BMC ? Math.floor(v.BMC * 1000) / 1000 : "-"}
+                                {Numerical(v?.BMC)}
                               </div>
                               <div className={style.td}>
-                                {v.Area
-                                  ? Math.floor(v.Area * 1000) / 1000
-                                  : "-"}
+                                {Numerical(v?.Area)}
                               </div>
                             </div>
                           )

@@ -1,4 +1,4 @@
-{
+﻿{
   "profiles": {
     "BMD": {
       "commandName": "Project",
@@ -31,8 +31,20 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Simulator__Use": "false",
-        "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=allen;Password=1221;Database=bmd-forearm",
+        "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=allen;Password=1221;Database=bmd-forearm;",
         "Storage__LocalStoragePath": "/home/allen/bmd_data/",
+        "BmdDetectorHost": "http://10.20.22.77:5000",
+        "BmdGrpc__addr": "http://10.20.22.56:9900"
+      },
+      "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224"
+    },
+    "DevLiangSaiLan": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Simulator__Use": "false",
+        "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=postgres;Password=yu123456;Database=bmd-forearm",
+        "Storage__LocalStoragePath": "C:\\Users\\liang\\bmd-data",
         "BmdDetectorHost": "http://10.20.22.77:5000",
         "BmdGrpc__addr": "http://10.20.22.56:9900"
       },
@@ -62,7 +74,7 @@
       "commandName": "Project",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=juice;Password=123456;Database=bmd-forearm",
+        "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=juice;Password=123456;Database=bmd-forearm1",
         "BmdGrpc__addr": "http://localhost:9900",
         "Storage__LocalStoragePath": "C:\\juice\\project-map\\BMD\\local-storage"
       },

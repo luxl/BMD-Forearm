@@ -7,6 +7,11 @@
         <AssemblyOriginatorKeyFile>\\192.168.1.79\PeiYuan-NAS\Share\强命名key\keyPair.snk</AssemblyOriginatorKeyFile>
 	</PropertyGroup>
 
+    <PropertyGroup Condition="'$(Configuration)'=='Release'">
+        <DebugSymbols>False</DebugSymbols>
+        <DebugType>None</DebugType>
+    </PropertyGroup>
+
     <ItemGroup>
         <PackageReference Include="AForgeCore.Imaging" Version="1.0.0" />
         <PackageReference Include="AForgeCore.Math" Version="1.0.0" />
@@ -16,6 +21,7 @@
         <PackageReference Include="BigGustave" Version="1.0.6" />
         <PackageReference Include="CommunityToolkit.HighPerformance" Version="8.2.2" />
         <PackageReference Include="FluentMigrator.Runner" Version="3.3.2" />
+        <PackageReference Include="FluentModbus" Version="5.3.0" />
         <PackageReference Include="fo-dicom" Version="5.1.1" />
         <PackageReference Include="Google.Protobuf" Version="3.25.0" />
         <PackageReference Include="Grpc.AspNetCore.Server.ClientFactory" Version="2.59.0" />
@@ -33,10 +39,8 @@
         <PackageReference Include="Microsoft.AspNetCore.SignalR.Protocols.MessagePack" Version="8.0.0" />
         <PackageReference Include="Microsoft.AspNetCore.SpaServices.Extensions" Version="8.0.0" />
         <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="8.0.0" />
-        <PackageReference Include="MysticMind.PostgresEmbed" Version="3.1.0" />
         <PackageReference Include="Serilog.AspNetCore" Version="8.0.1" />
 		<PackageReference Include="Serilog.Extensions.Logging.File" Version="3.0.0" />
-		<PackageReference Include="Parquet.Net" Version="4.19.0" />
         <PackageReference Include="Polly" Version="8.2.1" />
         <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
         <PackageReference Include="SixLabors.ImageSharp" Version="3.1.3" />
@@ -122,7 +126,9 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Database\Database.csproj" />
+      <ProjectReference Include="..\FluentModbus\FluentModbus.csproj" />
       <ProjectReference Include="..\HQLCache\HQLCache.csproj" />
+      <ProjectReference Include="..\MysticMind.PostgresEmbed\MysticMind.PostgresEmbed.csproj" />
       <ProjectReference Include="..\Storage\Storage.fsproj" />
     </ItemGroup>
 

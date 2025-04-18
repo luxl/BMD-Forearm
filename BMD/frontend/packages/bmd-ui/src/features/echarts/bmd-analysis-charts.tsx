@@ -99,18 +99,21 @@ export const BMDAnalysisCharts: FC<{
     bmd?.MiddlePoint,
     O.fromNullable,
     O.flatMap(D.values),
+    O.flatMap(A.filter((s) => s !== null)),
     O.map((s) => s.map((v) => [v.X, v.Y])),
   )
   let heighPoint = pipe(
     bmd?.MiddlePoint,
     O.fromNullable,
     O.flatMap(D.values),
+    O.flatMap(A.filter((s) => s !== null)),
     O.map((s) => s.map((v) => [v.X, v.Y + difference])),
   )
   let lowPoint = pipe(
     bmd?.MiddlePoint,
     O.fromNullable,
     O.flatMap(D.values),
+    O.flatMap(A.filter((s) => s !== null)),
     O.map((s) => s.map((v) => [v.X, v.Y - difference])),
   )
   let colors = ["#F36F6E", "#F1B580", "#FFEE8C", "#B4EEB4", "#64CD65"]
@@ -172,7 +175,7 @@ export const BMDAnalysisCharts: FC<{
         },
       },
       xAxis: {
-        min: bmd?.Xrange[0] || 20,
+        min: bmd?.Xrange[0] || 0,
         max: bmd?.Xrange[1] || 100,
         type: "value",
         nameLocation: "middle",
@@ -235,7 +238,7 @@ export const BMDAnalysisCharts: FC<{
           },
           data: bmdTChart?.Tvalue,
           min: bmdTChart ? Math.min(...bmdTChart.Tvalue) : -5,
-          max: bmdTChart ? Math.max(...bmdTChart.Tvalue) : 2,
+          max: bmdTChart ? Math.max(...bmdTChart.Tvalue) : 3,
           splitNumber: bmd?.BMD.length,
           type: "value",
           position: "right",
@@ -361,35 +364,10 @@ export const BMDAnalysisChartsBox: FC<{}> = ({}) => {
     O.fromNullable,
     O.flatMap(D.get("BMD_T")),
     O.flatMap((s) => {
-      // todo 未完成
       let num = match(type)
-        .with(
-          "left-femur-result",
-          () => LeftFemurBMD_T_Map[row.key as LeftFemurBMD_TType],
-        )
-        .with(
-          "right-femur-result",
-          () => LeftFemurBMD_T_Map[row.key as LeftFemurBMD_TType],
-        )
-        // .with(
-        //   "biFemur-result",
-        //   () => LeftFemurBMD_T_Map[row.key as LeftFemurBMD_TType],
-        // )
-        .with(
-          "orthostatic-spine-result",
-          () => OrthostaticSpineBMD_T_Map[row.key as OrthostaticSpineBMD_TType],
-        )
         .with(
           "forearm-result",
           () => ForearmBMD_T_Map[row.key as ForearmBMD_TType],
-        )
-        .with(
-          "full-body-result",
-          () => FullBodyBMD_T_Map[row.key as FullBodyBMD_TType],
-        )
-        .with(
-          "lateral-spine-result",
-          () => LateralSpineBMD_T_Map[row.key as LateralSpineBMD_TType],
         )
         .otherwise(
           () => () => LeftFemurBMD_T_Map[row.key as LeftFemurBMD_TType],
@@ -413,7 +391,7 @@ export const BMDAnalysisChartsBox: FC<{}> = ({}) => {
         style={
           isShowTips
             ? {
-                height: "20vh",
+                height: "23.5vh",
                 background: "#F3F3F3",
                 color: "rgba(0, 0, 0, 0.26)",
               }
@@ -435,7 +413,7 @@ export const BMDAnalysisChartsBox: FC<{}> = ({}) => {
       </div>
       <div
         ref={chartBoxRef}
-        style={bmd ? { height: "20vh" } : { height: "0", overflow: "hidden" }}
+        style={bmd ? { height: "23.5vh" } : { height: "0", overflow: "hidden" }}
       >
         <BMDAnalysisCharts
           bmd={bmd || undefined}

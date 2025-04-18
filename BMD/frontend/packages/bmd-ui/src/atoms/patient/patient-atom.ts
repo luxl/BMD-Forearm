@@ -99,6 +99,7 @@ export const PatientAsyncAtom = atom(
       if (get(IsFreshAtom)) { message.success("刷新成功") }
       return result
     } catch (e: any) {
+      console.log(e)
       const isOnline = get(IsOnline)
       if (!isOnline) {
         message.error("网络错误")

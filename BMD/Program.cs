@@ -8,7 +8,6 @@ using BMD.Forearm;
 using BMD.His;
 using BMD.Image;
 using BMD.Initial;
-using BMD.QualityAssurance;
 using BMD.Scan;
 using BMD.SignalRHub;
 using BMD.Tools;
@@ -180,7 +179,9 @@ if (connStr == null)
     var server = new MysticMind.PostgresEmbed.PgServer("15.3.0", "bbmmdd-admin", appPath, Guid.Parse("8af78e6c-f928-4630-8ba4-81880a2c3524"));
     Log.Logger.Information($"PSQL PORT {server.PgPort}");
     server.Stop();
+    await Task.Delay(TimeSpan.FromMilliseconds(500));
     server.Start();
+    await Task.Delay(TimeSpan.FromSeconds(3));
     builder.Services.AddHostedService(_ => new EmbeddedPsqlServerHostService(server));
 
     connStr = $"Server=localhost;Port={server.PgPort};User Id={server.PgUser};Database=postgres";
@@ -200,9 +201,9 @@ builder.Services.AddIdentity<UserSchema.IdentityUser, UserSchema.IdentityRole>(o
     // Password settings.
     options.Password.RequireDigit = true;
     options.Password.RequireLowercase = true;
-    options.Password.RequireNonAlphanumeric = true;
+    options.Password.RequireNonAlphanumeric = false;
     options.Password.RequireUppercase = true;
-    options.Password.RequiredLength = 6;
+    options.Password.RequiredLength = 8;
     options.Password.RequiredUniqueChars = 1;
 
     // Lockout settings.
@@ -264,13 +265,12 @@ builder.Services.AddActivationService();
 //builder.Services.AddQaService();
 
 builder.Services.AddForearmService();
-builder.Services.AddScoped<LocalStorage.LocalStorage>(p => new LocalStorage.LocalStorage(new IStorage.StorageManagerEnvironment(
+builder.Services.AddSingleton<LocalStorage.LocalStorage>(p => new LocalStorage.LocalStorage(new IStorage.StorageManagerEnvironment(
     dB: p.CreateScope().ServiceProvider.GetRequiredService<BmdDb>(),
     storageDirectory: new DirectoryInfo(p.GetRequiredService<IConfiguration>()
             .GetSection("Storage")
             .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null"))
     )));
-builder.Services.AddQaService();
 builder.Services.AddHisService();
 
 builder.Services.AddSingleton<ImageFormatTransformService>();
@@ -305,12 +305,12 @@ builder
 builder.Services.AddSingleton<ImageCacheService>();
 builder.Services.AddForearmService();
 builder.Services.AddSingleton<IAuthorizationHandler, EnsureUserNotNullHandler>();
-builder.Services.AddScoped<LocalStorage.LocalStorage>(p => new LocalStorage.LocalStorage(new IStorage.StorageManagerEnvironment(
-    dB: p.CreateScope().ServiceProvider.GetRequiredService<BmdDb>(),
-    storageDirectory: new DirectoryInfo(p.GetRequiredService<IConfiguration>()
-            .GetSection("Storage")
-            .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null"))
-    )));
+// builder.Services.AddScoped<LocalStorage.LocalStorage>(p => new LocalStorage.LocalStorage(new IStorage.StorageManagerEnvironment(
+//     dB: p.CreateScope().ServiceProvider.GetRequiredService<BmdDb>(),
+//     storageDirectory: new DirectoryInfo(p.GetRequiredService<IConfiguration>()
+//             .GetSection("Storage")
+//             .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null"))
+//     )));
 
 var app = builder.Build();
 
@@ -368,6 +368,7 @@ app.MapHub<ForeDeviceStatusStreamHub>("/forearm/device-status").AllowAnonymous()
 
 app.MapHub<BmdImageHub>("/bmd-image").AllowAnonymous();
 app.MapHub<CameraHub>("/camera").AllowAnonymous();
+app.MapHub<ForearmBatteryInfoHub>("/forearm-battery-info");
 
 // 'UseEndpoints' should be put before 'UseSpa'
 app.UseEndpoints(e =>
@@ -381,9 +382,7 @@ app.Services.GetService<InitialCheck>();
 // warm up services
 //app.Services.GetService<ImagePusher>();
 app.Services.GetService<ScanEventPusher>();
-app.Services.GetService<ScanDataHandler>();
 app.Services.GetService<AnalysisStatePusher>();
-app.Services.GetService<IQaStatePusher>();
 app.InitForearmService();
 app.Services.InitActivationService();
 await app.Services.InitHisServiceAsync();

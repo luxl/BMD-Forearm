@@ -15,7 +15,7 @@ public class ImageQueryService
     private readonly LocalStorage.LocalStorage _storage;
     private readonly ImageCacheService _imageCache;
 
-    public ImageQueryService(BmdDb db, IConfiguration config, ImageCacheService imageCache)
+    public ImageQueryService(BmdDb db, IConfiguration config, ImageCacheService imageCache, LocalStorage.LocalStorage storage)
     {
         _db = db;
         _imageCache = imageCache;
@@ -23,11 +23,7 @@ public class ImageQueryService
             .GetSection("Storage")
             .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
         var storeDir = new DirectoryInfo(storePath);
-        _storage = new LocalStorage.LocalStorage(
-            new(
-                dB: db,
-                storageDirectory: storeDir
-            ));
+        _storage = storage;
     }
 
     private async Task<ReconImage> GetFixImg(Guid imageId, Guid reconId, bool isBmd, ScanType scanType)
@@ -121,6 +117,14 @@ public class ImageQueryService
             {
                 imgBinData = MemoryMarshal.Cast<byte,  float>(imgBytes).ToArray();
             }
+
+            Console.WriteLine($"===image-id:{imageId}==");
+            for (int i = 0; i < 50; i++)
+            {
+                Console.Write(imgBinData[i]);
+                Console.Write(", ");
+            }
+            Console.WriteLine("=====");
 
             var minMax = await GetImageMinMax(imageId, imgBinData);
             wrapper.Image.Image.DataType = "<f4";

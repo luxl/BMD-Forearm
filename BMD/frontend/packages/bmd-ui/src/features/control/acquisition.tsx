@@ -1,6 +1,9 @@
+import { CloseCircleOutlined, LoadingOutlined } from "@ant-design/icons"
 import { forearmQaApiClient } from "@api/forearm-qa-api"
 import { scanFlowApiClient } from "@api/scan-flow"
+import { systemApiClient } from "@api/system-api"
 import FinishedIcon from "@assets/icons/control/finished.svg"
+import FailedIcon from "@assets/icons/control/failed.svg"
 import GatherFinishedIcon from "@assets/icons/control/gather-finished.svg"
 import MeasureIcon from "@assets/icons/control/measure.svg"
 import MonitorIcon from "@assets/icons/control/monitor.svg"
@@ -11,33 +14,30 @@ import WarningIcon from "@assets/icons/control/warning.svg"
 import {
   AcquisitionStatusAtom,
   IsConnectedMonitorAtom,
-  QaCurrentPointAtom,
   QaLastResultAtom,
   QaStatusAtom,
 } from "@atoms/control/forearm-qa-atom"
+import { IsMachineConnectAtom } from "@atoms/user-atom"
 import { MeasurementResultSchema } from "@schema/control/qa-schema"
+import { ServerScanStateSchema } from "@schema/protocol/scan-schema"
 import style from "@styles/features/control/acquisition.module.scss"
 import { Button, Modal, message } from "antd"
-import { ButtonType } from "antd/es/button"
 import csn from "classnames"
-import { useAtom, useAtomValue, useSetAtom } from "jotai"
+import { deepEqual } from "fast-equals"
+import { useAtom, useAtomValue } from "jotai"
 import { FC, useEffect, useState } from "react"
+import { distinctUntilChanged } from "rxjs"
 import { useServerEventsR } from "src/signalr/server-events-hook"
 import { P, match } from "ts-pattern"
+import { useDebounceCallback } from "usehooks-ts"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
-import { Monitor } from "./monitor"
-import { IsMachineConnectAtom } from "@atoms/user-atom"
-import { DateTime } from "luxon"
-import { Image } from "./qa-image"
-import { ServerScanStateSchema } from "@schema/protocol/scan-schema"
-import { distinctUntilChanged } from "rxjs"
-import { deepEqual } from "fast-equals"
 import { z } from "zod"
+import { Monitor } from "./monitor"
 import { MoveInfo } from "./move-info"
-import { LoadingOutlined } from "@ant-design/icons"
-import { useRequest } from "ahooks"
-import { useDebounceCallback } from "usehooks-ts"
+import { Image } from "./qa-image"
+import { Numerical } from "@atoms/analysis/analysis-atom"
+import * as mathjs from "mathjs"
 
 const ReconStateSchema = z.object({
   Kind: z.enum(["ERROR", "OK"]),
@@ -45,6 +45,7 @@ const ReconStateSchema = z.object({
 
 // 图像采集
 export const Acquisition: FC<{}> = ({}) => {
+  const density = 0.56 //日检密度
   const controlStatus = useAtomValue(QaStatusAtom)
   const [acquisitionStatus, setAcquisitionStatus] = useAtom(
     AcquisitionStatusAtom,
@@ -105,7 +106,8 @@ export const Acquisition: FC<{}> = ({}) => {
       next(v) {
         match(v)
           .with({ Kind: "ERROR" }, () => {
-            message.error("重建失败")
+            console.error("重建失败 in QA")
+            // message.error("重建失败")
             setReconState("failed")
           })
           .with({ Kind: "OK" }, () => {
@@ -129,10 +131,10 @@ export const Acquisition: FC<{}> = ({}) => {
       })
       .with(
         ["gather", "failed", P._, P._],
-        ["gather", P._, "failed", P._],
+        // ["gather", P._, "failed", P._], // don't care whether recon failed
         ["gather", P._, P._, "failed"],
         ["finished", "failed", P._, P._],
-        ["finished", P._, "failed", P._],
+        // ["finished", P._, "failed", P._],
         ["finished", P._, P._, "failed"],
         () => {
           setAcquisitionStatus("default")
@@ -176,10 +178,8 @@ export const Acquisition: FC<{}> = ({}) => {
           .with({ Kind: "Ok" }, (vv) => {
             setMeasureState("success")
             let result = JSON.parse(vv.Result)
-            setDensityGPerCm(Math.floor(result.DensityGPerCm * 100) / 100 || 0)
-            setDeviationPerCent(
-              Math.floor(result.DeviationPerCent * 100) / 100 || 0,
-            )
+            setDensityGPerCm(result.DensityGPerCm)
+            setDeviationPerCent(result.DeviationPerCent)
           })
           .with({ Kind: "Error" }, (vv) => {
             setMeasureState("failed")
@@ -199,6 +199,27 @@ export const Acquisition: FC<{}> = ({}) => {
     setGatherState("default")
     setMeasureState("default")
   }
+
+  // 计算误差
+  const countDeviationPerCent = match(densityGPerCm)
+    .with(P.number, (p) => {
+      return match(p)
+        .with(P.number.lte(0), () => 100)
+        .otherwise((p) =>
+          (
+            Math.abs(
+              mathjs.divide(
+                mathjs.subtract(
+                  Math.abs(Number(Numerical(p, 3, "0"))),
+                  density,
+                ),
+                density,
+              ),
+            ) * 100
+          ).toFixed(1),
+        )
+    })
+    .otherwise(() => 100)
 
   return (
     <div className={csn(style.main)}>
@@ -251,17 +272,18 @@ export const Acquisition: FC<{}> = ({}) => {
             <div className={style.theme}>校准测量</div>
             <MeasurementBtns
               setQaId={setQaId}
-              deviationPerCent={deviationPerCent}
+              deviationPerCent={Number(countDeviationPerCent)}
             />
             <div className={csn(style.results, "flex a-center")}>
-              <div className={style.result}>体模密度：0.7g/cm²</div>
+              <div className={style.result}>体模密度：{density}g/cm²</div>
               <div className={style.result}>
                 测试密度：
-                {Math.floor(densityGPerCm * 100) / 100}
+                {densityGPerCm ? Numerical(densityGPerCm, 3, "0") : "0"}
                 g/cm²
               </div>
               <div className={style.result}>
-                计算误差：{Math.abs(Math.floor(deviationPerCent * 100) / 100)}%
+                计算误差：
+                {countDeviationPerCent ? countDeviationPerCent : "0"}%
               </div>
             </div>
           </div>
@@ -315,8 +337,25 @@ const AcquisitionBtns = ({
     } else {
       setAcquisitionStatus("monitor")
       setConnectedMonitor(true)
+      openLed()
     }
   }
+
+  const openLed = () => {
+    systemApiClient.turnOnLed(undefined).catch((err) => {
+      message.error({ content: "打开LED失败", key: "camera" })
+      console.log(err)
+    })
+  }
+
+  useEffect(() => {
+    return () => {
+      systemApiClient.turnOffLed(undefined).catch((err) => {
+        message.error({ content: "关闭LED失败", key: "camera" })
+        console.log(err)
+      })
+    }
+  }, [])
 
   // 开始扫描
   const onStart = () => {
@@ -423,6 +462,7 @@ const AcquisitionBtns = ({
     </div>
   )
 }
+
 const MeasurementBtns = ({
   deviationPerCent,
   setQaId,
@@ -437,41 +477,32 @@ const MeasurementBtns = ({
   const [open, setOpen] = useState(false)
   const [location, setLocation] = useLocation()
   const [status, setStatus] = useState<
-    "default" | "check" | "notCheck" | "loading"
+    "default" | "check" | "notCheck" | "loading" | "success" | "failed"
   >("default")
-  const [isEnd, setEndState] = useState(false)
 
   useEffect(() => {
-    if (
-      !isEnd &&
-      controlStatus === "measure" &&
-      acquisitionStatus === "finished" &&
-      Math.abs(deviationPerCent) > 1
-    ) {
-      setOpen(true)
-      setEndState(true)
+    const perCent = Math.abs(deviationPerCent)
+    if (controlStatus === "measure" && acquisitionStatus === "finished") {
+      match(perCent)
+        .with(P.number.between(5, 25), () => {
+          setStatus("default")
+          setOpen(true)
+        })
+        .with(P.number.lt(1), () => {
+          setStatus("success")
+          setOpen(true)
+        })
+        .with(P.number.gt(25), () => {
+          setStatus("failed")
+          setOpen(true)
+        })
+        .otherwise(() => {})
     }
-  }, [controlStatus, deviationPerCent, isEnd])
+  }, [controlStatus, acquisitionStatus, deviationPerCent])
 
-  // const refresh = () => {
-  //   const getResult = async () => {
-  //     return await forearmQaApiClient.getLastResultQA()
-  //   }
-  //   getResult()
-  //     .then(setQaLastResult)
-  //     .catch((err) => {
-  //       console.log(err)
-  //     })
-  // }
   useEffect(() => {
     match(status)
-      .with("check", () => {
-        // todo 选择是否校正，是-自动矫正后关闭
-        setTimeout(() => {
-          setOpen(false)
-        }, 3000)
-      })
-      .with("notCheck", () => {
+      .with("check", "notCheck", "success", "failed", () => {
         setTimeout(() => {
           setOpen(false)
         }, 3000)
@@ -513,6 +544,7 @@ const MeasurementBtns = ({
         closeIcon={null}
         className={style.modalBox}
       >
+        {/* 是否矫正 */}
         <div
           className={csn(
             style.modal,
@@ -548,6 +580,7 @@ const MeasurementBtns = ({
             </Button>
           </div>
         </div>
+        {/* 矫正完成 */}
         <div
           className={csn(
             style.modal,
@@ -562,6 +595,7 @@ const MeasurementBtns = ({
             校正已完成，建议重新校准，已确认设备符合标准
           </div>
         </div>
+        {/* 不矫正提示误差 */}
         <div
           className={csn(
             style.modal,
@@ -575,6 +609,7 @@ const MeasurementBtns = ({
           <div className={style.desc}>系统可能存在误差，请谨慎使用</div>
           <div className={style.concat}>请联系英纳瑞售后服务</div>
         </div>
+        {/* 矫正中 */}
         <div
           className={csn(
             style.modal,
@@ -586,6 +621,32 @@ const MeasurementBtns = ({
             <LoadingOutlined style={{ fontSize: "4rem", color: "#44A755" }} />
           </div>
           <div className={style.desc}>正在校正中，请稍等...</div>
+        </div>
+        {/* 日检成功 */}
+        <div
+          className={csn(
+            style.modal,
+            "flex column a-center",
+            status === "success" ? "" : "hidden",
+          )}
+        >
+          <div className={style.icon}>
+            <FinishedIcon />
+          </div>
+          <div className={style.desc}>校准成功</div>
+        </div>
+        {/* 日检失败 */}
+        <div
+          className={csn(
+            style.modal,
+            "flex column a-center",
+            status === "failed" ? "" : "hidden",
+          )}
+        >
+          <div className={style.icon}>
+            <FailedIcon />
+          </div>
+          <div className={style.desc}>校准失败，请联系售后工程师或重新校准</div>
         </div>
       </Modal>
     </div>

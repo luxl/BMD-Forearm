@@ -1,5 +1,9 @@
+import { userApiClient } from "@api/user-api"
+import { PwdUpdatedAtAtom } from "@atoms/user-atom"
 import style from "@styles/features/system/settings-reset-pwd.module.scss"
-import { Button, Form, Input, Space } from "antd"
+import { Button, Form, Input, message, Space } from "antd"
+import { useSetAtom } from "jotai"
+import { DateTime } from "luxon"
 import { FC, useState } from "react"
 
 const formItemLayout = {
@@ -14,27 +18,32 @@ const formItemLayout = {
 export const SettingsResetPwd: FC<{}> = () => {
   const [form] = Form.useForm()
   const [loading, setLoading] = useState(false)
+  const setPwdUpdatedAt = useSetAtom(PwdUpdatedAtAtom)
 
   const onFinish = (values: any) => {
     setLoading(true)
     const data = {
-      OldPassword: values.initPassword,
-      NewPassword: values.newPassword,
+      oldPassword: values.initPassword,
+      newPassword: values.newPassword,
     }
-    // userApiClient
-    //   .changeCurrentPassword(data)
-    //   .then(() => {
-    //     message.success({
-    //       key: "reset-pwd",
-    //       content: "密码修改成功,请重新登录",
-    //     })
-    //     setLoading(false)
-    //     onLogout()
-    //   })
-    //   .catch(() => {
-    //      setLoading(false)
-    //      message.error({ key: "reset-pwd", content: "密码修改失败" })
-    //    })
+    userApiClient
+      .changePassword(data)
+      .then(() => {
+        message.success({
+          key: "reset-pwd",
+          content: "密码修改成功",
+        })
+        setPwdUpdatedAt(DateTime.now())
+        setLoading(false)
+        form.resetFields()
+      })
+      .catch((e) => {
+        setLoading(false)
+        message.error({
+          key: "reset-pwd",
+          content: "密码修改失败: " + e.response.data,
+        })
+      })
   }
 
   return (
@@ -83,7 +92,7 @@ export const SettingsResetPwd: FC<{}> = () => {
                   if (
                     value &&
                     value.match(
-                      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{8,20}$/,
+                      /^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z\d\W_]{8,20}$/,
                     ) === null
                   ) {
                     return Promise.reject(new Error("输入密码格式不正确"))

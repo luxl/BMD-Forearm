@@ -1,10 +1,12 @@
 import { ProtocolTypeEnum } from "@atoms/study/protocol-scan-atom"
 import {
+  CameraSettingParamsSchema,
+  CameraSettingSingleParamsSchema,
   FunctionSchema,
   FunctionalSettingsSchema,
   SettingInfoSchema,
   SettingOtherSchema,
-  SettingTemplateSchema,
+  SettingTemplateSchema
 } from "@schema/system/system-schema"
 import { Zodios, makeApi, makeEndpoint } from "@zodios/core"
 import { z } from "zod"
@@ -141,6 +143,63 @@ const getSettingInfoEndpoint = makeEndpoint({
   path: "api/System/info",
   response: SettingInfoSchema,
 })
+
+const getLedParamsEndpoint = makeEndpoint({
+  method: "get",
+  alias: "getLedParams",
+  path: "/api/Led/setting",
+  response: z.number(),
+})
+
+const setLedLevelEndpoint = makeEndpoint({
+  method: "post",
+  alias: "setLedLevel",
+  path: "/api/Led/set-level",
+  parameters: [
+    {
+      name: "setLedLevel",
+      type: "Body",
+      schema: z.number(),
+    },
+  ],
+  response: z.any(),
+})
+
+const turnOnLedEndpoint = makeEndpoint({
+  method: "post",
+  alias: "turnOnLed",
+  path: "/api/Led/turn-on",
+  response: z.any(),
+})
+
+const turnOffLedEndpoint = makeEndpoint({
+  method: "post",
+  alias: "turnOffLed",
+  path: "/api/Led/turn-off",
+  response: z.any(),
+})
+
+const getCameraPropertyEndpoint = makeEndpoint({
+  method: "get",
+  alias: "getCameraProperty",
+  path: "/api/Camera/property",
+  response: CameraSettingParamsSchema,
+})
+
+const setCameraPropertyEndpoint = makeEndpoint({
+  method: "post",
+  alias: "setCameraProperty",
+  path: "/api/Camera/set-property/:property",
+  parameters: [
+    {
+      name: "setCameraProperty",
+      type: "Body",
+      schema: CameraSettingSingleParamsSchema,
+    },
+  ],
+  response: z.any(),
+})
+
 const SystemApi = makeApi([
   getFunctionalEndpoint,
   setFunctionalEndpoint,
@@ -155,6 +214,13 @@ const SystemApi = makeApi([
   functionalSettingsEndpoint,
   putFunctionalSettingsEndpoint,
   getSettingInfoEndpoint,
+  getLedParamsEndpoint,
+  setLedLevelEndpoint,
+  turnOnLedEndpoint,
+  turnOffLedEndpoint,
+  getCameraPropertyEndpoint,
+  setCameraPropertyEndpoint,
+
 ])
 
 export const systemApiClient = new Zodios(SystemApi)

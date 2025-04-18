@@ -14,6 +14,7 @@ import {
   PatientStudyItem,
   RiskFactorItem,
   RiskFactor,
+  RiskFactors,
 } from "@schema/patient/patient-item-schema"
 import style from "@styles/features/management/patient-registration.module.scss"
 import {
@@ -44,21 +45,20 @@ import { CheckActivation } from "@features/activation/check-activation.ts"
 import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
 import { useDebounceCallback } from "usehooks-ts"
 
-const CheckboxGroup = Checkbox.Group
+const defaultRiskFactorItem: RiskFactors = {
+  chronicAlcoholism: false,
+  currentSmoking: false,
+  glucocorticoids: false,
+  Kind: "DbRiskFactorsV1",
+  parentFracturedHip: false,
+  previousFracture: false,
+  rheumatoidArthritis: false,
+  secondaryOsteoporosis: false,
+}
 const defaultRiskFactor: RiskFactor = {
   id: uuidv4(),
   reportDate: null,
-  lumbarSpineFracture: false,
-  hipJointFracture: false,
-  forearmFracture: false,
-  excessiveSmoking: false,
-  chronicAlcoholism: false,
-  frequentCarbonatedDrinks: false,
-  oftenStayUpLate: false,
-  menopausalWomen: false,
-  exerciseRegularly: false,
-  longTermCoffeeIntake: false,
-  useHormoneDrugs: false,
+  riskFactors: Object.assign({}, { ...defaultRiskFactorItem }),
 }
 const defaultPatientItem: PatientStudyItem = {
   id: uuidv4(),
@@ -70,8 +70,8 @@ const defaultPatientItem: PatientStudyItem = {
   inspectTime: null,
   currentSex: "Male",
   race: "Yellow",
-  currentWeight: 0,
-  currentHeight: 0,
+  currentWeight: null,
+  currentHeight: null,
   contactPhoneNumber: "",
   updateTime: null,
   riskFactor: Object.assign({}, { ...defaultRiskFactor }),
@@ -145,24 +145,24 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         forearmFracture: list.includes("forearmFracture") ? true : false,
       } as RiskFactor,
     })
-    setIndeterminate(!!list.length && list.length < fragilityFractures.length)
-    setCheckAll(list.length === fragilityFractures.length)
+    // setIndeterminate(!!list.length && list.length < fragilityFractures.length)
+    // setCheckAll(list.length === fragilityFractures.length)
   }
 
   const onCheckAllChange = (e: CheckboxChangeEvent) => {
     const list: string[] = []
-    if (e.target.checked) {
-      fragilityFractures.map((v) => {
-        list.push(v.value)
-      })
-      formData.riskFactor!.lumbarSpineFracture = true
-      formData.riskFactor!.hipJointFracture = true
-      formData.riskFactor!.forearmFracture = true
-    } else {
-      formData.riskFactor!.lumbarSpineFracture = false
-      formData.riskFactor!.hipJointFracture = false
-      formData.riskFactor!.forearmFracture = false
-    }
+    // if (e.target.checked) {
+    //   fragilityFractures.map((v) => {
+    //     list.push(v.value)
+    //   })
+    //   formData.riskFactor!.lumbarSpineFracture = true
+    //   formData.riskFactor!.hipJointFracture = true
+    //   formData.riskFactor!.forearmFracture = true
+    // } else {
+    //   formData.riskFactor!.lumbarSpineFracture = false
+    //   formData.riskFactor!.hipJointFracture = false
+    //   formData.riskFactor!.forearmFracture = false
+    // }
     setFormData({ ...formData })
     setCheckedList(list)
     setIndeterminate(false)
@@ -220,7 +220,13 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         Object.assign(
           {
             ...defaultPatientItem,
-            riskFactor: Object.assign({}, defaultRiskFactor),
+            riskFactor: Object.assign(
+              {},
+              {
+                ...defaultRiskFactor,
+                riskFactors: { ...defaultRiskFactorItem },
+              },
+            ),
           },
           { externalId: formData.externalId },
         ),
@@ -236,7 +242,13 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         {},
         {
           ...defaultPatientItem,
-          riskFactor: Object.assign({}, defaultRiskFactor),
+          riskFactor: Object.assign(
+            {},
+            {
+              ...defaultRiskFactor,
+              riskFactors: { ...defaultRiskFactorItem },
+            },
+          ),
         },
       ),
     )
@@ -288,61 +300,72 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
       if (data.Address) formData.address = data.Address
       if (data.RiskFactor) {
         formData.riskFactor = {
-          id: data.RiskFactor.Id || "",
-          reportDate: data.RiskFactor.ReportDate,
-          lumbarSpineFracture: data.RiskFactor.LumbarSpineFracture || false,
-          hipJointFracture: data.RiskFactor.HipJointFracture || false,
-          forearmFracture: data.RiskFactor.ForearmFracture || false,
-          excessiveSmoking: data.RiskFactor.ExcessiveSmoking || false,
-          chronicAlcoholism: data.RiskFactor.ChronicAlcoholism || false,
-          frequentCarbonatedDrinks:
-            data.RiskFactor.FrequentCarbonatedDrinks || false,
-          oftenStayUpLate: data.RiskFactor.OftenStayUpLate || false,
-          menopausalWomen: data.RiskFactor.MenopausalWomen || false,
-          exerciseRegularly: data.RiskFactor.ExerciseRegularly || false,
-          longTermCoffeeIntake: data.RiskFactor.LongTermCoffeeIntake || false,
-          useHormoneDrugs: data.RiskFactor.UseHormoneDrugs || false,
+          id: data.RiskFactor.id || "",
+          reportDate: data.RiskFactor.reportDate,
+          riskFactors: {
+            Kind: "DbRiskFactorsV1",
+            chronicAlcoholism:
+              data.RiskFactor.riskFactors?.chronicAlcoholism || false,
+            currentSmoking:
+              data.RiskFactor?.riskFactors?.currentSmoking || false,
+            glucocorticoids:
+              data.RiskFactor.riskFactors?.glucocorticoids || false,
+            parentFracturedHip:
+              data.RiskFactor.riskFactors?.parentFracturedHip || false,
+            previousFracture:
+              data.RiskFactor.riskFactors?.previousFracture || false,
+            rheumatoidArthritis:
+              data.RiskFactor.riskFactors?.rheumatoidArthritis || false,
+            secondaryOsteoporosis:
+              data.RiskFactor.riskFactors?.secondaryOsteoporosis || false,
+          },
         }
       } else {
-        formData.riskFactor = Object.assign({}, defaultRiskFactor)
+        formData.riskFactor = Object.assign(
+          {},
+          {
+            ...defaultRiskFactor,
+            riskFactors: { ...defaultRiskFactorItem },
+          },
+        )
       }
       setFormData({ ...formData })
-      match([
-        data.RiskFactor?.LumbarSpineFracture,
-        data.RiskFactor?.HipJointFracture,
-        data.RiskFactor?.ForearmFracture,
-      ])
-        .with([true, true, true], () => {
-          checkedList.push("lumbarSpineFracture")
-          checkedList.push("hipJointFracture")
-          checkedList.push("forearmFracture")
-          setCheckedList([...checkedList])
-          setCheckAll(true)
-          setIndeterminate(false)
-        })
-        .with([true, P._, P._], [P._, true, P._], [P._, P._, true], () => {
-          setIndeterminate(true)
-          setCheckAll(false)
-          match(data.RiskFactor?.LumbarSpineFracture)
-            .with(true, () => {
-              checkedList.push("lumbarSpineFracture")
-            })
-            .otherwise(() => {})
-          match(data.RiskFactor?.HipJointFracture)
-            .with(true, () => {
-              checkedList.push("hipJointFracture")
-            })
-            .otherwise(() => {})
-          match(data.RiskFactor?.ForearmFracture)
-            .with(true, () => {
-              checkedList.push("forearmFracture")
-            })
-            .otherwise(() => {})
-        })
-        .otherwise(() => {
-          setIndeterminate(false)
-          setCheckAll(false)
-        })
+      // match([
+      //   data.RiskFactor?.LumbarSpineFracture,
+      //   data.RiskFactor?.HipJointFracture,
+      //   data.RiskFactor?.ForearmFracture,
+      // ])
+      //   .with([true, true, true], () => {
+      //     checkedList.push("lumbarSpineFracture")
+      //     checkedList.push("hipJointFracture")
+      //     checkedList.push("forearmFracture")
+      //     setCheckedList([...checkedList])
+      //     setCheckAll(true)
+      //     setIndeterminate(false)
+      //   })
+      //   .with([true, P._, P._], [P._, true, P._], [P._, P._, true], () => {
+      //     setIndeterminate(true)
+      //     setCheckAll(false)
+      //     match(data.RiskFactor?.LumbarSpineFracture)
+      //       .with(true, () => {
+      //         checkedList.push("lumbarSpineFracture")
+      //       })
+      //       .otherwise(() => {})
+      //     match(data.RiskFactor?.HipJointFracture)
+      //       .with(true, () => {
+      //         checkedList.push("hipJointFracture")
+      //       })
+      //       .otherwise(() => {})
+      //     match(data.RiskFactor?.ForearmFracture)
+      //       .with(true, () => {
+      //         checkedList.push("forearmFracture")
+      //       })
+      //       .otherwise(() => {})
+      //   })
+      //   .otherwise(() => {
+      //     setIndeterminate(false)
+      //     setCheckAll(false)
+      //   })
     } else {
       setCheckAll(false)
       setIndeterminate(false)
@@ -351,7 +374,13 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         Object.assign(
           {
             ...defaultPatientItem,
-            riskFactor: Object.assign({}, defaultRiskFactor),
+            riskFactor: Object.assign(
+              {},
+              {
+                ...defaultRiskFactor,
+                riskFactors: { ...defaultRiskFactorItem },
+              },
+            ),
           },
           { externalId: formData.externalId },
         ),
@@ -470,7 +499,9 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
               <div className={"detail"}>
                 <InputNumber
                   className={csn(
-                    formData.currentHeight > 300 ? "validation-error" : "",
+                    formData.currentHeight && formData.currentHeight > 300
+                      ? "validation-error"
+                      : "",
                     "input",
                   )}
                   precision={2}
@@ -478,7 +509,6 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                   placeholder="请输入身高 （300cm以下）"
                   value={formData.currentHeight || null}
                   onChange={(e) => {
-                    if (!e) return
                     formData.currentHeight = e
                     setFormData({ ...formData })
                   }}
@@ -494,7 +524,9 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
               <div className={"detail"}>
                 <InputNumber
                   className={csn(
-                    formData.currentWeight > 500 ? "validation-error" : "",
+                    formData.currentWeight && formData.currentWeight > 500
+                      ? "validation-error"
+                      : "",
                     "input",
                   )}
                   precision={2}
@@ -502,7 +534,6 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                   value={formData.currentWeight || null}
                   placeholder="请输入体重 （500kg以下）"
                   onChange={(e) => {
-                    if (!e) return
                     formData.currentWeight = e
                     setFormData({ ...formData })
                   }}
@@ -554,7 +585,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
           <div className={"risk"}>
             <div className={"theme"}>风险因素（多选项）</div>
             <div className={csn("riskList")}>
-              <div className={"item"}>
+              {/* <div className={"item"}>
                 <Checkbox
                   indeterminate={indeterminate}
                   onChange={onCheckAllChange}
@@ -570,24 +601,26 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                     onChange={onChange}
                   />
                 </div>
-              </div>
+              </div> */}
               {risk.map((v, k) => {
                 return (
                   <div className={"item"} key={k}>
                     <Checkbox
                       checked={
-                        formData.riskFactor
-                          ? formData.riskFactor[v.value]
+                        formData.riskFactor?.riskFactors
+                          ? (formData.riskFactor.riskFactors[
+                              v.value
+                            ] as boolean)
                           : false
                       }
                       onChange={(e) => {
                         if (e.target.checked) {
-                          if (formData.riskFactor) {
-                            formData.riskFactor[v.value] = true
+                          if (formData.riskFactor?.riskFactors) {
+                            formData.riskFactor.riskFactors[v.value] = true
                           }
                         } else {
-                          if (formData.riskFactor) {
-                            formData.riskFactor[v.value] = false
+                          if (formData.riskFactor?.riskFactors) {
+                            formData.riskFactor.riskFactors[v.value] = false
                           }
                         }
                         setFormData({ ...formData })
@@ -605,51 +638,47 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
     </div>
   )
 }
-const fragilityFractures: { value: RiskFactorItem; label: string }[] = [
-  {
-    value: "lumbarSpineFracture",
-    label: "腰椎",
-  },
-  {
-    value: "hipJointFracture",
-    label: "髋关节",
-  },
-  {
-    value: "forearmFracture",
-    label: "前臂",
-  },
-]
-const risk: { value: RiskFactorItem; label: string }[] = [
-  {
-    value: "excessiveSmoking",
-    label: "超量吸烟(超过20支/天)",
-  },
+// const fragilityFractures: { value: RiskFactorItem; label: string }[] = [
+//   {
+//     value: "lumbarSpineFracture",
+//     label: "腰椎",
+//   },
+//   {
+//     value: "hipJointFracture",
+//     label: "髋关节",
+//   },
+//   {
+//     value: "forearmFracture",
+//     label: "前臂",
+//   },
+// ]
+export const risk: { value: RiskFactorItem; label: string }[] = [
   {
     value: "chronicAlcoholism",
-    label: "长期酗酒",
+    label: "酒(每天30毫升纯酒精以上)",
   },
   {
-    value: "frequentCarbonatedDrinks",
-    label: "经常喝碳酸饮料",
+    value: "parentFracturedHip",
+    label: "家族病史(父母髋部骨折)",
   },
   {
-    value: "oftenStayUpLate",
-    label: "经常熬夜",
+    value: "glucocorticoids",
+    label: "糖皮质激素(慢性)",
   },
   {
-    value: "menopausalWomen",
-    label: "绝经期女性",
+    value: "previousFracture",
+    label: "骨折史(成人)",
   },
   {
-    value: "exerciseRegularly",
-    label: "经常锻炼身体",
+    value: "secondaryOsteoporosis",
+    label: "继发性骨质疏松",
   },
   {
-    value: "longTermCoffeeIntake",
-    label: "长期大量摄入咖啡",
+    value: "rheumatoidArthritis",
+    label: "风湿性关节炎",
   },
   {
-    value: "useHormoneDrugs",
-    label: "使用激素类药物",
+    value: "currentSmoking",
+    label: "吸烟者(目前吸烟者)",
   },
 ]

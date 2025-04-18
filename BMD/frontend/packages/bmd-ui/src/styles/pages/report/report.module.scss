@@ -338,24 +338,20 @@
         position: relative;
         width: 100%;
         margin-right: 0;
+        align-items: baseline;
         .riskDesc {
           flex: 1;
           position: relative;
-          border-bottom: 1px solid rgba(0, 0, 0, 0.9);
-          line-height: 2.8rem;
-          &::before {
-            position: absolute;
+          line-height: 2.4rem;
+          border-bottom: 1px solid #000;
+          &.more::after {
             content: "";
             width: 100%;
+            height: 1px;
+            position: absolute;
+            border-bottom: 1px solid #000;
             left: 0;
-            top: 0;
-            height: 2.8rem;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.9);
-          }
-          &.riskEmpty {
-            &::before {
-              border-bottom: none;
-            }
+            top: 23px;
           }
         }
         .riskTitle {
@@ -416,21 +412,22 @@
       .itemLeft {
         position: relative;
         align-items: start;
+        width: 100%;
         .img {
           margin-right: 1.2rem;
-          width: 21.5rem;
+          width: 28rem;
           display: flex;
           align-items: center;
           justify-content: center;
           img {
             max-width: 100%;
-            max-height: 21.5rem;
+            max-height: 28rem;
             overflow: hidden;
             object-fit: contain;
           }
           .emptyImg {
-            width: 21.5rem;
-            height: 18rem;
+            width: 28rem;
+            height: 28rem;
             background: rgb(238, 238, 238);
             margin-top: 2.4rem;
             display: flex;
@@ -456,7 +453,6 @@
           }
         }
         .chart {
-          margin-right: 1.2rem;
         }
       }
     }
@@ -500,8 +496,8 @@
       }
       .tableISCD {
         padding: 0 0.6rem;
-        border: 1px solid rgba(0, 0, 0, 0.9);
-        min-height: 9rem;
+        border: 3px solid $main;
+        min-height: 4.8rem;
         .header {
           border-bottom: 1px solid rgba(0, 0, 0, 0.9);
           .td {
@@ -510,25 +506,16 @@
             font-size: 1.2rem;
             text-align: center;
             margin-bottom: 0.1rem;
-            min-width: calc(calc(100% - 20rem) / 4);
-            &:first-child {
-              min-width: 7rem;
-            }
-            &:last-child {
-              min-width: 18.6rem;
-            }
+            min-width: 25%;
           }
         }
         .body {
           .td {
-            line-height: 1.8rem;
-            min-width: calc(calc(100% - 20rem) / 4);
+            line-height: 2.4rem;
+            min-width: 25%;
             text-align: center;
             font-size: 1.2rem;
             margin-bottom: 0.1rem;
-            &:first-child {
-              min-width: 7rem;
-            }
           }
           .list {
             .iscd {
@@ -543,6 +530,33 @@
             }
           }
         }
+      }
+      .tableISCDStandard {
+        border: 1px solid rgba(0, 0, 0, 0.9);
+        .title {
+          font-weight: 600;
+          border-bottom: 1px solid rgba(0, 0, 0, 0.9);
+          margin-bottom: 0;
+        }
+        .header,
+        .body .list {
+          border-bottom: 1px solid rgba(0, 0, 0, 0.9);
+          align-items: stretch;
+          &:last-child {
+            border-bottom: none;
+          }
+          .td {
+            &:first-child {
+              width: 14%;
+            }
+            width: 43%;
+            padding: 4px 8px;
+          }
+        }
+      }
+      .tableISCDTip {
+        color: rgba(0, 0, 0, 0.65);
+        font-size: 1.2rem;
       }
       .tip {
         border: 1px solid rgba(0, 0, 0, 0.9);
@@ -631,8 +645,7 @@
     }
   }
   .name {
-    text-align: right;
-    padding-right: 6rem;
+    text-align: text;
     font-size: 1.4rem;
   }
 }
@@ -1156,5 +1169,39 @@
     .fullTbody {
       padding: 0.4rem 0.8rem;
     }
+  }
+}
+.fracture {
+  font-size: 1.4rem;
+  margin-top: 1.6rem;
+  border: 1px solid black;
+  padding: 0 8px 8px;
+  .title {
+    margin-bottom: 0.8rem !important;
+    border-bottom: 1px solid black;
+    font-weight: 400 !important;
+    text-align: center;
+    font-size: 1.2rem !important;
+  }
+  .list {
+    column-gap: 2.4rem;
+    .item {
+      font-size: 1.2rem;
+      margin-bottom: 0;
+      &:last-child {
+        margin-left: 1.2rem;
+      }
+    }
+    .desc {
+      margin-left: 0.8rem;
+      // border: 1px solid #dedede;
+      // background-color: #eeee;
+      padding: 0 0.4rem;
+      border-radius: 3px;
+    }
+  }
+  .fraxDesc {
+    font-size: 1.2rem;
+    color: rgba(0, 0, 0, 0.6);
   }
 }

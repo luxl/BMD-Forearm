@@ -20,6 +20,7 @@ public record SmallAnimalAysResult : IAnalysisResult
     public string Kind { get; init; } = ResultKindTypes.SmallAnimal;
     public Guid AnalysisId { get; init; }
     public BmdTChartResult? BmdTChartResult { get; init; }
+    public FractureRiskResult? FractureRisk { get; init; }
     public FullBodyBoneDensity BoneDensity { get; init; }
     public FullBodyAHA AHA { get; init; }
     public FullBodyInfor Infor { get; init; }

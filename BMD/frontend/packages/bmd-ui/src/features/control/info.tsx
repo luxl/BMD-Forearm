@@ -43,6 +43,7 @@ import {
   TrendItemBase,
   TrendItemData,
 } from "@features/control/TrendChart.tsx"
+import { Numerical } from "@atoms/analysis/analysis-atom"
 
 interface DataType {
   key: string
@@ -240,32 +241,26 @@ const InfoComponent: FC<{}> = () => {
         </div>
         <div className={style.desc}>
           高骨密度区偏差：
-          {qaResult
-            ? (
-                ((qaResult.qaResult?.BoneDensity.High.BMD - 1.5) / 1.5) *
-                100
-              ).toFixed(2)
-            : " - "}
+          {Numerical(
+            ((qaResult.qaResult?.BoneDensity.High.BMD - 1.5) / 1.5) * 100,
+            2,
+          )}
           %
         </div>
         <div className={style.desc}>
           正常骨密度区偏差：
-          {qaResult
-            ? (
-                ((qaResult.qaResult?.BoneDensity.Median.BMD - 1) / 1) *
-                100
-              ).toFixed(2)
-            : " - "}
+          {Numerical(
+            ((qaResult.qaResult?.BoneDensity.Median.BMD - 1) / 1) * 100,
+            2,
+          )}
           %
         </div>
         <div className={style.desc}>
           低骨密度区偏差：
-          {qaResult
-            ? (
-                ((qaResult.qaResult?.BoneDensity.Low.BMD - 0.5) / 0.5) *
-                100
-              ).toFixed(2)
-            : " - "}
+          {Numerical(
+            ((qaResult.qaResult?.BoneDensity.Low.BMD - 0.5) / 0.5) * 100,
+            2,
+          )}
           %
         </div>
       </div>

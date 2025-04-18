@@ -35,22 +35,21 @@ import { FC, useEffect, useState } from "react"
 import { match } from "ts-pattern"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
+import { risk } from "./patient-registration"
 
-const CheckboxGroup = Checkbox.Group
 const defaultRiskFactor: RiskFactor = {
   id: "",
   reportDate: null,
-  lumbarSpineFracture: false,
-  hipJointFracture: false,
-  forearmFracture: false,
-  excessiveSmoking: false,
-  chronicAlcoholism: false,
-  frequentCarbonatedDrinks: false,
-  oftenStayUpLate: false,
-  menopausalWomen: false,
-  exerciseRegularly: false,
-  longTermCoffeeIntake: false,
-  useHormoneDrugs: false,
+  riskFactors: {
+    chronicAlcoholism: false,
+    currentSmoking: false,
+    glucocorticoids: false,
+    Kind: "DbRiskFactorsV1",
+    parentFracturedHip: false,
+    previousFracture: false,
+    rheumatoidArthritis: false,
+    secondaryOsteoporosis: false,
+  },
 }
 const defaultPatientItem: PatientStudyItem = {
   id: "",
@@ -61,8 +60,8 @@ const defaultPatientItem: PatientStudyItem = {
   inspectTime: null,
   currentSex: "Male",
   race: "Yellow",
-  currentWeight: 0,
-  currentHeight: 0,
+  currentWeight: null,
+  currentHeight: null,
   contactPhoneNumber: "",
   externalId: "",
   updateTime: null,
@@ -100,39 +99,41 @@ export const PatientChange: FC<{
     }
     data()
       .then((data) => {
-        setFormData(data)
-        const list: string[] = []
-        match(data.riskFactor?.lumbarSpineFracture)
-          .with(true, () => {
-            setIndeterminate(true)
-            list.push("lumbarSpineFracture")
-          })
-          .otherwise(() => {})
-        match(data.riskFactor?.hipJointFracture)
-          .with(true, () => {
-            list.push("hipJointFracture")
-            setIndeterminate(true)
-          })
-          .otherwise(() => {})
-        match(data.riskFactor?.forearmFracture)
-          .with(true, () => {
-            list.push("forearmFracture")
-            setIndeterminate(true)
-          })
-          .otherwise(() => {})
-        match([
-          data.riskFactor?.lumbarSpineFracture,
-          data.riskFactor?.hipJointFracture,
-          data.riskFactor?.forearmFracture,
-        ])
-          .with([true, true, true], () => {
-            setCheckAll(true)
-            setIndeterminate(false)
-          })
-          .otherwise(() => {
-            setCheckAll(false)
-          })
-        setCheckedList(list)
+        setFormData({
+          ...data,
+        })
+        // const list: string[] = []
+        // match(data.riskFactor?.lumbarSpineFracture)
+        //   .with(true, () => {
+        //     setIndeterminate(true)
+        //     list.push("lumbarSpineFracture")
+        //   })
+        //   .otherwise(() => {})
+        // match(data.riskFactor?.hipJointFracture)
+        //   .with(true, () => {
+        //     list.push("hipJointFracture")
+        //     setIndeterminate(true)
+        //   })
+        //   .otherwise(() => {})
+        // match(data.riskFactor?.forearmFracture)
+        //   .with(true, () => {
+        //     list.push("forearmFracture")
+        //     setIndeterminate(true)
+        //   })
+        //   .otherwise(() => {})
+        // match([
+        //   data.riskFactor?.lumbarSpineFracture,
+        //   data.riskFactor?.hipJointFracture,
+        //   data.riskFactor?.forearmFracture,
+        // ])
+        //   .with([true, true, true], () => {
+        //     setCheckAll(true)
+        //     setIndeterminate(false)
+        //   })
+        //   .otherwise(() => {
+        //     setCheckAll(false)
+        //   })
+        // setCheckedList(list)
       })
       .catch((err) => {
         console.log(err)
@@ -169,24 +170,24 @@ export const PatientChange: FC<{
         forearmFracture: list.includes("forearmFracture") ? true : false,
       } as RiskFactor,
     })
-    setIndeterminate(!!list.length && list.length < fragilityFractures.length)
-    setCheckAll(list.length === fragilityFractures.length)
+    // setIndeterminate(!!list.length && list.length < fragilityFractures.length)
+    // setCheckAll(list.length === fragilityFractures.length)
   }
 
   const onCheckAllChange = (e: CheckboxChangeEvent) => {
     const list: string[] = []
-    if (e.target.checked) {
-      fragilityFractures.map((v) => {
-        list.push(v.value)
-      })
-      formData.riskFactor!.lumbarSpineFracture = true
-      formData.riskFactor!.hipJointFracture = true
-      formData.riskFactor!.forearmFracture = true
-    } else {
-      formData.riskFactor!.lumbarSpineFracture = false
-      formData.riskFactor!.hipJointFracture = false
-      formData.riskFactor!.forearmFracture = false
-    }
+    // if (e.target.checked) {
+    //   fragilityFractures.map((v) => {
+    //     list.push(v.value)
+    //   })
+    //   formData.riskFactor!.lumbarSpineFracture = true
+    //   formData.riskFactor!.hipJointFracture = true
+    //   formData.riskFactor!.forearmFracture = true
+    // } else {
+    //   formData.riskFactor!.lumbarSpineFracture = false
+    //   formData.riskFactor!.hipJointFracture = false
+    //   formData.riskFactor!.forearmFracture = false
+    // }
     setIsEditPatientInfo(true)
     setFormData({ ...formData })
     setCheckedList(list)
@@ -194,10 +195,12 @@ export const PatientChange: FC<{
     setCheckAll(e.target.checked)
   }
   const handleOk = () => {
-    if (!formData.name) return message.info("请输入姓名！")
-    if (!formData.birthday) return message.info("请选择出生日期！")
-    if (!formData.currentHeight) return message.info("请输入身高！")
-    if (!formData.currentWeight) return message.info("请输入体重！")
+    if (!formData.name) return message.info("请输入姓名")
+    if (!formData.birthday) return message.info("请选择出生日期")
+    if (!formData.currentHeight) return message.info("请输入身高")
+    if (!formData.currentWeight) return message.info("请输入体重")
+    if (formData.currentHeight > 300) return message.error("身高限制300cm以下")
+    if (formData.currentWeight > 500) return message.error("体重限制500kg以下")
     const register = async () => {
       // @ts-ignore
       return await patientApiClient.changePatient(formData)
@@ -286,6 +289,7 @@ export const PatientChange: FC<{
       ),
     )
   }
+
   return (
     <div className={style.main}>
       <Modal
@@ -391,7 +395,6 @@ export const PatientChange: FC<{
                   placeholder="请输入身高"
                   value={formData.currentHeight}
                   onChange={(e) => {
-                    if (!e) return
                     setIsEditPatientInfo(true)
                     formData.currentHeight = e
                     setFormData({ ...formData })
@@ -412,7 +415,6 @@ export const PatientChange: FC<{
                   min={0}
                   placeholder="请输入身高"
                   onChange={(e) => {
-                    if (!e) return
                     setIsEditPatientInfo(true)
                     formData.currentWeight = e
                     setFormData({ ...formData })
@@ -466,7 +468,7 @@ export const PatientChange: FC<{
           <div className={"risk"}>
             <div className={"theme"}>风险因素（多选项）</div>
             <div className={csn("riskList")}>
-              <div className={"item"}>
+              {/* <div className={"item"}>
                 <Checkbox
                   indeterminate={indeterminate}
                   onChange={onCheckAllChange}
@@ -483,25 +485,27 @@ export const PatientChange: FC<{
                     onChange={onChange}
                   />
                 </div>
-              </div>
+              </div> */}
               {risk.map((v, k) => {
                 return (
                   <div className={"item"} key={k}>
                     <Checkbox
                       checked={
-                        formData.riskFactor
-                          ? formData.riskFactor[v.value]
+                        formData.riskFactor?.riskFactors
+                          ? (formData.riskFactor.riskFactors[
+                              v.value
+                            ] as boolean)
                           : false
                       }
                       onChange={(e) => {
                         setIsEditPatientInfo(true)
                         if (e.target.checked) {
-                          if (formData.riskFactor) {
-                            formData.riskFactor[v.value] = true
+                          if (formData.riskFactor?.riskFactors) {
+                            formData.riskFactor.riskFactors[v.value] = true
                           }
                         } else {
-                          if (formData.riskFactor) {
-                            formData.riskFactor[v.value] = false
+                          if (formData.riskFactor?.riskFactors) {
+                            formData.riskFactor.riskFactors[v.value] = false
                           }
                         }
                         setFormData({ ...formData })
@@ -520,51 +524,17 @@ export const PatientChange: FC<{
     </div>
   )
 }
-const fragilityFractures: { value: RiskFactorItem; label: string }[] = [
-  {
-    value: "lumbarSpineFracture",
-    label: "腰椎",
-  },
-  {
-    value: "hipJointFracture",
-    label: "髋关节",
-  },
-  {
-    value: "forearmFracture",
-    label: "前臂",
-  },
-]
-const risk: { value: RiskFactorItem; label: string }[] = [
-  {
-    value: "excessiveSmoking",
-    label: "超量吸烟(超过20支/天)",
-  },
-  {
-    value: "chronicAlcoholism",
-    label: "长期酗酒",
-  },
-  {
-    value: "frequentCarbonatedDrinks",
-    label: "经常喝碳酸饮料",
-  },
-  {
-    value: "oftenStayUpLate",
-    label: "经常熬夜",
-  },
-  {
-    value: "menopausalWomen",
-    label: "绝经期女性",
-  },
-  {
-    value: "exerciseRegularly",
-    label: "经常锻炼身体",
-  },
-  {
-    value: "longTermCoffeeIntake",
-    label: "长期大量摄入咖啡",
-  },
-  {
-    value: "useHormoneDrugs",
-    label: "使用激素类药物",
-  },
-]
+// const fragilityFractures: { value: RiskFactorItem; label: string }[] = [
+//   {
+//     value: "lumbarSpineFracture",
+//     label: "腰椎",
+//   },
+//   {
+//     value: "hipJointFracture",
+//     label: "髋关节",
+//   },
+//   {
+//     value: "forearmFracture",
+//     label: "前臂",
+//   },
+// ]

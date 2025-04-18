@@ -370,6 +370,10 @@ export const BmdTValueSchema = z.object({
     P2: MiddlePointSchema,
     P3: MiddlePointSchema,
     P4: MiddlePointSchema,
+    P5: MiddlePointSchema.nullable(),
+    P6: MiddlePointSchema.nullable(),
+    P7: MiddlePointSchema.nullable(),
+    P8: MiddlePointSchema.nullable(),
   }),
 })
 
@@ -383,9 +387,17 @@ export const BmdTChartResultSchema = z.object({
 export type BmdTValue = z.infer<typeof BmdTValueSchema>
 export type BmdTChartResult = z.infer<typeof BmdTChartResultSchema>
 
+const FractureRiskSchema = z.object({
+  TenYearFractureProbability: z.object({
+    MajorOsteoporotic: z.number(),
+    HipFracture: z.number(),
+  }),
+})
+
 const _BaseResult = z.object({
   AnalysisId: z.string().uuid(),
   BmdTChartResult: BmdTChartResultSchema.nullable().optional(),
+  FractureRisk: FractureRiskSchema.nullable()
 })
 
 export const AnalysisResultKindSchema = z.enum([

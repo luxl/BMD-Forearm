@@ -59,7 +59,7 @@ public record FractureProbability
     public double HipFracture { get; init; }
 }
 
-record InnerFractureRisk
+public record FractureRiskResult
 {
     public FractureProbability TenYearFractureProbability { get; init; }
 }
@@ -128,7 +128,7 @@ public class TenYearFractureAnalysis
             throw new Exception($"calc fracture risk failed: {processResult.OutputMessage}");
         }
 
-        var risk = await _readResultJson<InnerFractureRisk>(riskOutPath);
+        var risk = await _readResultJson<FractureRiskResult>(riskOutPath);
 
         return risk.TenYearFractureProbability;
     }
