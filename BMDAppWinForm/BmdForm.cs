@@ -308,7 +308,7 @@ namespace BMDAppWinForm
 
             var action = msg switch
             {
-                "shutdown" => (WebView2 _) => this.Close(),
+                "shutdown" => (WebView2 _) => ShutDown(),
                 "directory.picker" => PickDirectoryAsync,
                 _ => SendErrorMsg("unknown subject")
             };
@@ -349,6 +349,30 @@ namespace BMDAppWinForm
                     Tag = ResultTag.Error,
                     Result = ex.Message
                 });
+            }
+        }
+
+        private void ShutDown()
+        {
+            ShutDownComputer();
+            this.Close();
+        }
+
+        private void ShutDownComputer()
+        {
+            try
+            {
+                ProcessStartInfo proc = new ProcessStartInfo();
+                proc.FileName = "cmd";
+                proc.WindowStyle = ProcessWindowStyle.Hidden;
+                proc.Arguments = "/C shutdown -s -t 0";
+                Process.Start(proc);
+            }
+            catch (Exception e)
+            {
+                var errTitle = "错误";
+                var errMsg = "关机请求执行失败，请重试。";
+                MessageBox.Show(errMsg, errTitle, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1, MessageBoxOptions.DefaultDesktopOnly);
             }
         }
 
