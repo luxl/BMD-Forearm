@@ -5,6 +5,7 @@ open System
 open System.IO
 open System.Threading
 open DataModel
+open Microsoft.Extensions.DependencyInjection
 open VFCore.Restful.Utils
 open System.Security.Cryptography
 open System.Threading.Tasks
@@ -59,9 +60,13 @@ module LocalStorage =
                         StorageLocation = fileToWriteTo,
                         CreatedAt = DateTimeOffset.UtcNow
                     )
+                    
+                    use scope = readerEnv.DB.CreateScope();
+                    let db = scope.ServiceProvider.GetRequiredService<BmdDb>();
 
-                    let! insertBlobToDB = blobMeta.InsertToDbAsync(readerEnv.DB,cancel.GetValueOrDefault())
+                    let! insertBlobToDB = blobMeta.InsertToDbAsync(db,cancel.GetValueOrDefault())
 
+                    printfn "save blob meta done"
                     return blobMeta
                 }
             { 
@@ -107,34 +112,41 @@ module LocalStorage =
                     }
             }
 
-        let private deleter : Deleter ManagerReader = fun readerEnv -> 
-            let storageContext = new StorageSchema.DataContext(readerEnv.DB)
+        let private deleter : Deleter ManagerReader = fun readerEnv ->
             {
                 new Deleter with
                 member _.DeleteByBlobIdAsync (bid,cancel) =
                     task {
+                        use scope = readerEnv.DB.CreateScope();
+                        let db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+                        let storageContext = new StorageSchema.DataContext(db)
                         let! blob = storageContext.Blobs.FindSingleAsync((fun b -> b.Id = bid), cancel.GetValueOrDefault())
                         
                         do File.Delete(blob.StorageLocation)
             
-                        let! deleteBlobDb = blob.DeleteDbAsync(readerEnv.DB,cancel.GetValueOrDefault())
+                        let! deleteBlobDb = blob.DeleteDbAsync(db,cancel.GetValueOrDefault())
                         return ()
                     }
             }
 
-        let private finder : Finder ManagerReader = fun readerEnv -> 
-            let storageContext = new StorageSchema.DataContext(readerEnv.DB)
+        let private finder : Finder ManagerReader = fun readerEnv ->
             {
                 new Finder with
 
                 member _.FindBlobMetaOnlyAsync (blobId,cancel) =
                     task {
+                        use scope = readerEnv.DB.CreateScope();
+                        let db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+                        let storageContext = new StorageSchema.DataContext(db)
                         let! blob = storageContext.Blobs.FindSingleAsync((fun b -> b.Id = blobId), cancel.GetValueOrDefault())
                         return blob
                     }
 
                 member _.FindBinaryDataOnlyAsync (blobId,cancel) =
                     task {
+                        use scope = readerEnv.DB.CreateScope();
+                        let db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+                        let storageContext = new StorageSchema.DataContext(db)
                         let! blob = storageContext.Blobs.FindSingleAsync((fun b -> b.Id = blobId), cancel.GetValueOrDefault())
                         let aes = getAes blob.Id
                         return 
@@ -144,6 +156,9 @@ module LocalStorage =
 
                 member _.FindBinaryByBlobIdAsync (blobId,cancel) =
                     task {
+                        use scope = readerEnv.DB.CreateScope();
+                        let db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+                        let storageContext = new StorageSchema.DataContext(db)
                         let! blob = storageContext.Blobs.FindSingleAsync((fun b -> b.Id = blobId), cancel.GetValueOrDefault())
                         let aes = getAes blob.Id
                         let fileStream = 
@@ -167,15 +182,18 @@ module LocalStorage =
         open DataModel.Types
 
         let private saver : Saver ManagerReader = fun readerEnv -> 
-            //let storageContext = new StorageSchema.DataContext(readerEnv.DB)
             let blobStorage = Blob.storageManager readerEnv
             let saveImgMetaAsync = fun (meta : ImageMeta) (cancel : CancellationToken Nullable) -> task {
                 let img = meta.Image
                 let affine = meta.Affine
                 let shape = meta.Shape
                 let scale = meta.Scale
+                
+                use scope = readerEnv.DB.CreateScope();
+                let db = scope.ServiceProvider.GetRequiredService<BmdDb>();
 
-                do! img.InsertImageToDbAsync(affine,shape, scale, readerEnv.DB,cancel.GetValueOrDefault())
+                do! img.InsertImageToDbAsync(affine,shape, scale, db,cancel.GetValueOrDefault())
+                printfn "save image meta done"
             }
             {
                 new Saver with
@@ -223,7 +241,9 @@ module LocalStorage =
                             Roi = param.JsonData
                         )
 
-                        let! _ = imgRoi.InsertToDbAsync(readerEnv.DB,cancel.GetValueOrDefault())
+                        use scope = readerEnv.DB.CreateScope();
+                        let db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+                        let! _ = imgRoi.InsertToDbAsync(db,cancel.GetValueOrDefault())
 
                         return imgRoi
                     }
@@ -231,11 +251,13 @@ module LocalStorage =
 
         let private deleter : Deleter ManagerReader = fun readerEnv -> 
             let blobStorage = Blob.storageManager readerEnv
-            let imageContext = new ImageSchema.DataContext(readerEnv.DB)
             {
                 new Deleter with
                 member _.DeleteByIdAsync (imgId,cancel) =
                     task {
+                        use scope = readerEnv.DB.CreateScope();
+                        let db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+                        let imageContext = new ImageSchema.DataContext(db)
                         do! imageContext.Images.FullDeleteDbAsync(imgId, cancel.GetValueOrDefault())
                         do! blobStorage.Delete.DeleteByBlobIdAsync(imgId,cancel)
                         return ()
@@ -244,11 +266,14 @@ module LocalStorage =
 
         let private finder : Finder ManagerReader = fun readerEnv -> 
             let blobStorage = Blob.storageManager readerEnv
-            let imageContext = new ImageSchema.DataContext(readerEnv.DB)
             {
                 new Finder with
                 member _.FindImageByIdAsync (imgId,cancel) =
                     task {
+                        use scope = readerEnv.DB.CreateScope();
+                        let db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+                        let imageContext = new ImageSchema.DataContext(db)
+                        
                         let! blob = blobStorage.Find.FindBinaryByBlobIdAsync(imgId,cancel)
                         let! img = imageContext.Images.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
                         let! affine = imageContext.ImageAffines.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
@@ -276,6 +301,10 @@ module LocalStorage =
                 member _.FindImageMetaAndBlobMetaByIdAsync (imgId,cancel) =
                     task {
                         let! blob = blobStorage.Find.FindBlobMetaOnlyAsync(imgId,cancel)
+                        use scope = readerEnv.DB.CreateScope();
+                        let db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+                        let imageContext = new ImageSchema.DataContext(db)
+                        
                         let! img = imageContext.Images.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
                         let! affine = imageContext.ImageAffines.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
                         let! shape = imageContext.ImageShapes.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
@@ -299,6 +328,10 @@ module LocalStorage =
 
                 member _.FindImageRoiByIdAsync (imgId,cancel) =
                     task {
+                        use scope = readerEnv.DB.CreateScope();
+                        let db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+                        let imageContext = new ImageSchema.DataContext(db)
+            
                         let! roi = imageContext.ImageRois.FindSingleAsync((fun img -> img.Id = imgId), cancel.GetValueOrDefault())
                         return roi
                     }

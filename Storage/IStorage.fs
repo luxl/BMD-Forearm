@@ -10,7 +10,7 @@ open DataModel.Types
 
 module IStorage =
     type StorageManagerEnvironment = {
-        DB : IDataContext
+        DB : IServiceProvider
         StorageDirectory : DirectoryInfo
     }
 

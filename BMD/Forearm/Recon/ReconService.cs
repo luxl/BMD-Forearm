@@ -453,7 +453,7 @@ namespace BMD.Forearm.Recon
                 .SelectMany(result => Observable.Using(serviceScopeFactory.CreateScope,
                     scope =>
                     {
-                        using var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
+                        var db = scope.ServiceProvider.GetRequiredService<BmdDb>();
                         return Observable.FromAsync(UploadDoubleEnergyImage(db, result).WaitAsync);
                     }).Select(_ => result)
                 );

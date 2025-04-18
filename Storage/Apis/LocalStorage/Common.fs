@@ -25,7 +25,7 @@ module Common =
 
     let localStorage =
         RestfulHandlerCE() {
-            let! db = dbConnection
+            let! db = serviceProvider
             let! config = configuration
             let storageDefPath = 
                 config

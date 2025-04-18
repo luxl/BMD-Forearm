@@ -24,11 +24,11 @@ public class TestController : ControllerBase
             .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null");
         var storeDir = new DirectoryInfo(storePath);
 
-        localStorage = new LocalStorage.LocalStorage(
-        new(
-            dB: db,
-            storageDirectory: storeDir
-        ));
+        // localStorage = new LocalStorage.LocalStorage(
+        // new(
+        //     dB: db,
+        //     storageDirectory: storeDir
+        // ));
 
     }
     /*    [HttpPost("cache/{key}/{val}")]

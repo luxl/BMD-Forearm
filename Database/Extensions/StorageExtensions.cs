@@ -5,8 +5,8 @@ namespace DataModel
     public static partial class StorageSchema
     {
         #region Inserts
-        public static Task<int> InsertToDbAsync(this Blob blob, IDataContext db, CancellationToken cancel = default)
-            => db.InsertAsync(blob, token: cancel);
+        public static async Task<int> InsertToDbAsync(this Blob blob, IDataContext db, CancellationToken cancel = default)
+            => await db.InsertAsync(blob, token: cancel);
 
         public static async Task InsertImageBlobToDbAsync(
             this Blob blob,
@@ -30,8 +30,8 @@ namespace DataModel
         #endregion
 
         #region Delete
-        public static Task<int> DeleteDbAsync(this Blob blob, IDataContext db, CancellationToken cancel = default)
-            => db.DeleteAsync(blob, token: cancel);
+        public static async Task<int> DeleteDbAsync(this Blob blob, IDataContext db, CancellationToken cancel = default)
+            => await db.DeleteAsync(blob, token: cancel);
 
         public static Task<int> DeleteByIdAsync(this ITable<Blob> table, Guid bid, CancellationToken cancel = default)
             => table.Where(b => b.Id == bid).DeleteAsync(cancel);

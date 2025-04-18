@@ -39,7 +39,7 @@ public record SaveAysResultReq
 [ApiController]
 [Route("/api/analysis")]
 [Obfuscation(Feature = "*dn*+non")]
-public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, AnalysisScheduler analysisScheduler, 
+public class AnalysisController(BmdDb db, IServiceProvider serviceProvider, ImageQueryService imageQueryService, AnalysisScheduler analysisScheduler, 
     ILogger<AnalysisController> logger, IConfiguration config, TenYearFractureAnalysis tenYearFractureAnalysis, 
     LocalStorage.LocalStorage localStorage,
     IWebHostEnvironment hostEnvironment) : ControllerBase
@@ -126,7 +126,7 @@ public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, A
                 var storeDir = new DirectoryInfo(storePath);
                 var blobManager =
                     LocalStorage.Blob.storageManager(
-                        new IStorage.StorageManagerEnvironment(dB: db, storageDirectory: storeDir));
+                        new IStorage.StorageManagerEnvironment(serviceProvider, storageDirectory: storeDir));
                 await using var maskBlobStream = await blobManager.Find.FindBinaryDataOnlyAsync(result.Mask.MaskId, token); // need to add using!! or the file won't closed
                 var maskBytes = await maskBlobStream.ToArrayAsync(token);
                 var maskData = MemoryMarshal.Cast<byte, short>(maskBytes).ToArray();
@@ -290,7 +290,7 @@ public class AnalysisController(BmdDb db, ImageQueryService imageQueryService, A
                 // delete previous mask first, one image id can only have one mask!!!
                 var prevImageMask = await db.Image.ImageMasks.Where(v => v.ImageId == imageId).ToArrayAsync(token);
                 var imageManager = LocalStorage.Image.storageManager(
-                    new IStorage.StorageManagerEnvironment(dB: db, storageDirectory: storeDir));
+                    new IStorage.StorageManagerEnvironment(serviceProvider, storageDirectory: storeDir));
                 foreach (var imageMask in prevImageMask)
                 {
                     try

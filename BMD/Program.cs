@@ -266,7 +266,7 @@ builder.Services.AddActivationService();
 
 builder.Services.AddForearmService();
 builder.Services.AddSingleton<LocalStorage.LocalStorage>(p => new LocalStorage.LocalStorage(new IStorage.StorageManagerEnvironment(
-    dB: p.CreateScope().ServiceProvider.GetRequiredService<BmdDb>(),
+    dB: p.CreateScope().ServiceProvider,
     storageDirectory: new DirectoryInfo(p.GetRequiredService<IConfiguration>()
             .GetSection("Storage")
             .GetValue<string>("LocalStoragePath") ?? throw new Exception("Storage: LocalStoragePath is null"))
