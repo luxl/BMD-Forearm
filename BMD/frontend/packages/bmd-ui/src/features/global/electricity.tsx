@@ -18,12 +18,13 @@ export const Electricity = () => {
   const [status, setStatus] = useState<"Idle" | "Charging" | "DisCharging">(
     "Idle",
   )
-  // 电流，充电时电流为负值，放电时电流为正值：判断是否是锂电池供电
+  // DisCharging 判断不是锂电池供电
   const [current, setCurrent] = useState(0)
   const [electricity, setElectricity] = useState(100)
   const batteryInfoConnect$ = useForearmBatteryInfoR()
   const [reminderTime, setReminderTime] = useAtom(ReminderTimeAtom)
   const [time, setTime] = useState(DateTime.now())
+  const [isMonitorElectricity, setMonitorElectricity] = useState(0)
 
   useEffect(() => {
     const s = batteryInfoConnect$.subscribe({
@@ -86,9 +87,18 @@ export const Electricity = () => {
     }
   }, [status])
 
+  // 锂电池放点，3分钟电量低提醒
+  useInterval(
+    () => {
+      setMonitorElectricity((prev) => prev + 1)
+    },
+    status === "Idle" && electricity < 20 ? 1000 * 180 : null,
+  )
+
   // 电量低提醒
   useEffect(() => {
-    if (status !== "DisCharging") return
+    if (status === "Charging") return //充电不提示
+    if (status !== "DisCharging") return //不是锂电池放电不提示
     if (reminderTime && DateTime.now().diff(reminderTime).as("seconds") < 180)
       return
     if (electricity < 20 && electricity > 10) {
@@ -169,7 +179,7 @@ export const Electricity = () => {
         }
       }, 1000)
     }
-  }, [electricity, status, reminderTime])
+  }, [electricity, status, reminderTime, isMonitorElectricity])
 
   return (
     <Popover
