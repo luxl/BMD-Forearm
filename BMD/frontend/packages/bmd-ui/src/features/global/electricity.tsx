@@ -88,8 +88,7 @@ export const Electricity = () => {
 
   // 电量低提醒
   useEffect(() => {
-    if (status === "Charging") return
-    if (current <= 0.2) return
+    if (status !== "DisCharging") return
     if (reminderTime && DateTime.now().diff(reminderTime).as("seconds") < 180)
       return
     if (electricity < 20 && electricity > 10) {
@@ -169,7 +168,7 @@ export const Electricity = () => {
         }
       }, 1000)
     }
-  }, [electricity, status, reminderTime, current])
+  }, [status, reminderTime, current])
 
   return (
     <Popover
