@@ -88,7 +88,7 @@ export const Electricity = () => {
 
   // 电量低提醒
   useEffect(() => {
-    if (status === "DisCharging") return
+    if (status !== "DisCharging") return
     if (reminderTime && DateTime.now().diff(reminderTime).as("seconds") < 180)
       return
     if (electricity < 20 && electricity > 10) {
