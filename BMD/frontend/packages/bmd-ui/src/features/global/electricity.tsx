@@ -151,6 +151,7 @@ export const Electricity = () => {
                   }}
                   onClick={() => {
                     Modal.destroyAll()
+                    setReminderTime(DateTime.now())
                     clearInterval(timer)
                   }}
                 >
