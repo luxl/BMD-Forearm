@@ -33,31 +33,31 @@ export const Footer: FC<{}> = () => {
   const [, setIsLogin] = useAtom(IsLoginAtom)
   const ref = useRef(null)
 
-  useEffect(() => {
-    document.addEventListener(
-      "touchstart",
-      function (event) {
-        if (event.touches.length > 1) {
-          event.preventDefault()
-        }
-      },
-      {
-        passive: false,
-      },
-    )
-    let lastTouchEnd = 0
-    document.documentElement.addEventListener(
-      "touchend",
-      function (event) {
-        let now = Date.now()
-        if (now - lastTouchEnd <= 300) {
-          event.preventDefault()
-        }
-        lastTouchEnd = now
-      },
-      false,
-    )
-  }, [])
+  // useEffect(() => {
+  //   document.addEventListener(
+  //     "touchstart",
+  //     function (event) {
+  //       if (event.touches.length > 1) {
+  //         event.preventDefault()
+  //       }
+  //     },
+  //     {
+  //       passive: false,
+  //     },
+  //   )
+  //   let lastTouchEnd = 0
+  //   document.documentElement.addEventListener(
+  //     "touchend",
+  //     function (event) {
+  //       let now = Date.now()
+  //       if (now - lastTouchEnd <= 300) {
+  //         event.preventDefault()
+  //       }
+  //       lastTouchEnd = now
+  //     },
+  //     false,
+  //   )
+  // }, [])
 
   useEffect(() => {
     const timer = setInterval(() => {
