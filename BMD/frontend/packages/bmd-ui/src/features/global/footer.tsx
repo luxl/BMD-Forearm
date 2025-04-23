@@ -45,11 +45,11 @@ export const Footer: FC<{}> = () => {
         passive: false,
       },
     )
-    var lastTouchEnd = 0
+    let lastTouchEnd = 0
     document.documentElement.addEventListener(
       "touchend",
       function (event) {
-        var now = Date.now()
+        let now = Date.now()
         if (now - lastTouchEnd <= 300) {
           event.preventDefault()
         }
