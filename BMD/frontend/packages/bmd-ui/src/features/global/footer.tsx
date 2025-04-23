@@ -34,6 +34,32 @@ export const Footer: FC<{}> = () => {
   const ref = useRef(null)
 
   useEffect(() => {
+    document.addEventListener(
+      "touchstart",
+      function (event) {
+        if (event.touches.length > 1) {
+          event.preventDefault()
+        }
+      },
+      {
+        passive: false,
+      },
+    )
+    var lastTouchEnd = 0
+    document.documentElement.addEventListener(
+      "touchend",
+      function (event) {
+        var now = Date.now()
+        if (now - lastTouchEnd <= 300) {
+          event.preventDefault()
+        }
+        lastTouchEnd = now
+      },
+      false,
+    )
+  }, [])
+
+  useEffect(() => {
     const timer = setInterval(() => {
       setDateTime(DateTime.now())
     }, 1000)
