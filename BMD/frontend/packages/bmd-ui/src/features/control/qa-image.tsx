@@ -321,10 +321,10 @@ export const Image: FC<{
           />
         </div>
       )}
-      {controlStatus === "measure" ? <InfosComponent infos={infos.tl} /> : ""}
+      {/* {controlStatus === "measure" ? <InfosComponent infos={infos.tl} /> : ""}
       {controlStatus === "measure" ? <InfosComponent infos={infos.tr} /> : ""}
       {controlStatus === "measure" ? <InfosComponent infos={infos.bl} /> : ""}
-      {controlStatus === "measure" ? <InfosComponent infos={infos.br} /> : ""}
+      {controlStatus === "measure" ? <InfosComponent infos={infos.br} /> : ""} */}
     </div>
   )
 }
