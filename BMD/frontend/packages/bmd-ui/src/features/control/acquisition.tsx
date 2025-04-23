@@ -508,7 +508,7 @@ const MeasurementBtns = ({
         }, 3000)
       })
       .otherwise(() => {})
-  }, [status])
+  }, [status, open])
 
   const onFinished = () => {
     setLocation("/")
@@ -543,6 +543,22 @@ const MeasurementBtns = ({
         width={496}
         closeIcon={null}
         className={style.modalBox}
+        maskClosable
+        onCancel={() => {
+          match(status)
+            .with(
+              "failed",
+              "check",
+              "failed",
+              "success",
+              "notCheck",
+              "loading",
+              () => {
+                setOpen(false)
+              },
+            )
+            .otherwise(() => {})
+        }}
       >
         {/* 是否矫正 */}
         <div
