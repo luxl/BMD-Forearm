@@ -1,5 +1,6 @@
 import { systemApiClient } from "@api/system-api"
 import { SettingOtherAtom } from "@atoms/system/system-atom"
+import { IsMobileDevice } from "@features/report/preview"
 import { D, pipe } from "@mobily/ts-belt"
 import { SettingOther } from "@schema/system/system-schema"
 import style from "@styles/features/system/settings-other.module.scss"
@@ -105,11 +106,15 @@ export const SettingsOther: FC<{}> = () => {
         message.error("选择文件夹失败，请重试")
       }
     }
-    // @ts-ignore
-    window.chrome.webview?.addEventListener("message", handleClick)
-    return () => {
+    if (!IsMobileDevice()) {
       // @ts-ignore
-      window.chrome.webview?.removeEventListener("message", handleClick)
+      window.chrome?.webview?.addEventListener("message", handleClick)
+    }
+    return () => {
+      if (!IsMobileDevice()) {
+        // @ts-ignore
+        window.chrome?.webview?.removeEventListener("message", handleClick)
+      }
     }
   }, [path, data])
 
@@ -201,9 +206,14 @@ export const SettingsOther: FC<{}> = () => {
               disabled={!data.systemParameters?.autoQaLogSave}
               onClick={() => {
                 if (!data.systemParameters?.autoQaLogSave) return
+                if (IsMobileDevice())
+                  return message.warning({
+                    key: "mobile-device",
+                    content: "移动端不支持选择文件夹",
+                  })
                 setPath("qaAutoPath")
                 // @ts-ignore
-                chrome.webview.postMessage("directory.picker")
+                chrome?.webview.postMessage("directory.picker")
               }}
             >
               选择
@@ -262,9 +272,14 @@ export const SettingsOther: FC<{}> = () => {
               type="primary"
               size="large"
               onClick={() => {
+                if (IsMobileDevice())
+                  return message.warning({
+                    key: "mobile-device",
+                    content: "移动端不支持选择文件夹",
+                  })
                 setPath("dicomPath")
                 // @ts-ignore
-                chrome.webview.postMessage("directory.picker")
+                chrome?.webview.postMessage("directory.picker")
               }}
             >
               选择

@@ -23,6 +23,7 @@ import { DeviceStatus } from "../../signalr/device-status-hook.ts"
 import { useForearmDeviceStatusR } from "../../signalr/forearm-device-status-hook.ts"
 import { Electricity } from "./electricity.tsx"
 import { CurrentScanStatusAtom } from "@atoms/study/protocol-scan-atom.ts"
+import { IsMobileDevice } from "@features/report/preview.tsx"
 
 export const Footer: FC<{}> = () => {
   const [dateTime, setDateTime] = useState(DateTime.now())
@@ -92,9 +93,6 @@ export const Footer: FC<{}> = () => {
               className={"btn primary"}
               type="primary"
               onClick={() => {
-                // modal.destroy()
-                // @ts-ignore
-                // window.chrome.webview.postMessage("shutdown")
                 userApiClient
                   .logout(undefined)
                   .then(() => {
@@ -143,8 +141,15 @@ export const Footer: FC<{}> = () => {
               className={"btn primary"}
               type="primary"
               onClick={() => {
-                // @ts-ignore
-                window.chrome.webview.postMessage("shutdown")
+                if (IsMobileDevice()) {
+                  message.warning({
+                    key: "mobile-device",
+                    content: "移动端不支持关闭设备",
+                  })
+                } else {
+                  // @ts-ignore
+                  window.chrome?.webview.postMessage("shutdown")
+                }
                 modal.destroy()
               }}
             >

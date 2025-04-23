@@ -308,12 +308,7 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
             size="large"
             className={csn(style.btn)}
             onClick={() => {
-              var userAgent = navigator.userAgent
-              if (
-                /Mobile|Android|iP(ad|hone|od)|BlackBerry|IEMobile|Kindle|NetFront|Silk - Accel|(hpw|web)OS|Fennec|Minimo|Opera M(obi|ini)|Blazer|Dolfin|Dolphin|Skyfire|Zune/gi.test(
-                  userAgent,
-                )
-              ) {
+              if (IsMobileDevice()) {
                 message.warning({
                   key: "print",
                   content: "移动端不支持打印功能，请在客户端打印",
@@ -356,4 +351,18 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
       </Modal>
     </>
   )
+}
+
+export const IsMobileDevice = () => {
+  var userAgent = navigator.userAgent
+  if (
+    /Mobile|Android|iP(ad|hone|od)|BlackBerry|IEMobile|Kindle|NetFront|Silk - Accel|(hpw|web)OS|Fennec|Minimo|Opera M(obi|ini)|Blazer|Dolfin|Dolphin|Skyfire|Zune/gi.test(
+      userAgent,
+    )
+  ) {
+    // console.log("移动端")
+    return true
+  } else {
+    return false
+  }
 }

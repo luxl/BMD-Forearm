@@ -1,7 +1,8 @@
+import { IsMobileDevice } from "@features/report/preview"
 import { D, pipe } from "@mobily/ts-belt"
 import style from "@styles/features/global/footer.module.scss"
 import { Timeout } from "ahooks/lib/useRequest/src/types"
-import { Button, Modal, Popover } from "antd"
+import { Button, message, Modal, Popover } from "antd"
 import csn from "classnames"
 import { atom, useAtom } from "jotai"
 import { DateTime } from "luxon"
@@ -18,8 +19,6 @@ export const Electricity = () => {
   const [status, setStatus] = useState<"Idle" | "Charging" | "DisCharging">(
     "Idle",
   )
-  // DisCharging 判断不是锂电池供电
-  const [current, setCurrent] = useState(0)
   const [electricity, setElectricity] = useState(100)
   const batteryInfoConnect$ = useForearmBatteryInfoR()
   const [reminderTime, setReminderTime] = useAtom(ReminderTimeAtom)
@@ -29,12 +28,10 @@ export const Electricity = () => {
   useEffect(() => {
     const s = batteryInfoConnect$.subscribe({
       next(v) {
-        // console.log("electricity", v)
         setTime(DateTime.now())
         match(pipe(v.BasicInfo, D.isNotEmpty))
           .with(true, () => {
             setStatus(v.BasicInfo.ChargingState)
-            setCurrent(v.BasicInfo.Current)
             v.BasicInfo.StateOfCharge &&
               setElectricity(Math.floor(v.BasicInfo.StateOfCharge * 1000) / 10)
           })
@@ -97,8 +94,8 @@ export const Electricity = () => {
 
   // 电量低提醒
   useEffect(() => {
-    if (status === "Charging") return //充电不提示
-    if (status !== "DisCharging") return //不是锂电池放电不提示
+    // DisCharging 判断是否是锂电池供电
+    if (status !== "DisCharging") return
     if (reminderTime && DateTime.now().diff(reminderTime).as("seconds") < 180)
       return
     if (electricity < 20 && electricity > 10) {
@@ -174,8 +171,15 @@ export const Electricity = () => {
         if (count <= 0) {
           clearInterval(timer)
           Modal.destroyAll()
-          // @ts-ignore
-          window.chrome.webview.postMessage("shutdown")
+          if (IsMobileDevice()) {
+            message.warning({
+              key: "mobile-device",
+              content: "移动端不支持关闭设备",
+            })
+          } else {
+            // @ts-ignore
+            window.chrome?.webview?.postMessage("shutdown")
+          }
         }
       }, 1000)
     }

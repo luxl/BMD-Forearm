@@ -5,6 +5,7 @@ import { Button, Input, message } from "antd"
 import { useAtom } from "jotai"
 import { FunctionAtom } from "@atoms/system/system-atom"
 import { D, pipe } from "@mobily/ts-belt"
+import { IsMobileDevice } from "@features/report/preview"
 
 export const SettingsReport: FC<{}> = () => {
   const [functions, setFunctions] = useAtom(FunctionAtom)
@@ -38,7 +39,12 @@ export const SettingsReport: FC<{}> = () => {
           type="primary"
           size="large"
           onClick={() => {
-            window.chrome.webview.addEventListener("message", (event) => {
+            if (IsMobileDevice())
+              return message.warning({
+                key: "mobile-device",
+                content: "移动端不支持选择文件夹",
+              })
+            window.chrome?.webview.addEventListener("message", (event) => {
               if (event.data.Tag === "Ok") {
                 setFunctions((prev) =>
                   pipe(
@@ -54,7 +60,7 @@ export const SettingsReport: FC<{}> = () => {
               }
             })
             // @ts-ignore
-            chrome.webview.postMessage("directory.picker")
+            chrome?.webview.postMessage("directory.picker")
           }}
         >
           选择
