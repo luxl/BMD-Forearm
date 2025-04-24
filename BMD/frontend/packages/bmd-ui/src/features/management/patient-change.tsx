@@ -374,10 +374,19 @@ export const PatientChange: FC<{
                   onChange={(e) => {
                     if (e) {
                       setIsEditPatientInfo(true)
-                      formData.birthday = DateTime.fromISO(
-                        dayjs(e).format("YYYY-MM-DD"),
-                      )
-                      setFormData({ ...formData })
+                      const startDate = dayjs().subtract(100, "year")
+                      if ((e && e > dayjs().endOf("day")) || e < startDate) {
+                        message.warning({
+                          key: "birthday",
+                          content: "出生日期有异常，请重新选择",
+                        })
+                        setFormData({ ...formData, birthday: null })
+                      } else {
+                        formData.birthday = DateTime.fromISO(
+                          dayjs(e).format("YYYY-MM-DD"),
+                        )
+                        setFormData({ ...formData })
+                      }
                     }
                   }}
                 />

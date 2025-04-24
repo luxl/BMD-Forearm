@@ -20,7 +20,7 @@ import {
   SelectedPatientStudy,
 } from "@schema/patient/patient-item-schema"
 import style from "@styles/features/management/patient-table.module.scss"
-import { Button, Popconfirm, Table, Tooltip, message } from "antd"
+import { Button, Popconfirm, Select, Table, Tooltip, message } from "antd"
 import { ColumnsType } from "antd/es/table"
 import { PaginationProps } from "antd/lib/pagination"
 import csn from "classnames"
@@ -326,8 +326,24 @@ export const PatientTableComponent: FC<{}> = () => {
           pageSize: filter.page_size,
           showTotal: (total, range) => `共 ${totalCount} 项数据`,
           showSizeChanger: true,
-          showQuickJumper: true,
+          showQuickJumper: false,
           onChange: pageChange,
+          selectComponentClass: (props) => (
+            <Select
+              style={{ width: "80px" }}
+              {...props}
+              suffixIcon={
+                <div style={{ fontSize: "14px", color: "#333" }}>条/页</div>
+              }
+              getPopupContainer={(trigger) => trigger.parentNode}
+            >
+              {[10, 20, 50, 100].map((option) => (
+                <Select.Option key={option} value={option}>
+                  {option} 条/页
+                </Select.Option>
+              ))}
+            </Select>
+          ),
         }}
       />
       <PatientChange
