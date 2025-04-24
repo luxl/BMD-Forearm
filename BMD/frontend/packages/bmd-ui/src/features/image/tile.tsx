@@ -23,12 +23,14 @@ import { initialSampleCamera } from "./cameraAffine"
 import {
   EMPTY,
   Observable,
+  debounceTime,
   filter,
   map,
   of,
   scan,
   share,
   switchMap,
+  throttleTime,
   withLatestFrom,
 } from "rxjs"
 import { CornerInfo, initialSPECTInfo } from "./corner-info/cornorInfo"
@@ -310,7 +312,6 @@ export const TileComponent = ({
             image.meta,
             currentPatient.currentSex,
           )
-          console.log("342", image, currentRoi, roi)
           setTools2((ts) => ({ [roi.id]: roi }))
         }
       },
@@ -848,6 +849,7 @@ export const TileComponent = ({
                       of(brushValue(mouseEmpowerment as MouseOnBrush)),
                       fixedSize$.pipe(map((x) => x.f)),
                     ),
+                
                     map(editMaskRegion),
                     withLatestFrom(mask$),
                     map((x) => ({
@@ -1769,7 +1771,7 @@ export const TileComponent = ({
             deltaFromClientToWorld(t, camera),
           )(p)?.hotZone(p, mode, deltaFromClientToWorld(t, camera))
 
-          setMouseOnHotzone((s) => (z ? z : "none"))
+          // setMouseOnHotzone((s) => (z ? z : "none"))
         }
 
         if (!mouseOn) {

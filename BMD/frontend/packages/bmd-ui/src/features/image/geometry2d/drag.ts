@@ -136,7 +136,12 @@ export const createDragByDown = (downClient: vec2): Rx.Observable<Drag> => {
     Rx.fromEvent<PointerEvent>(window, "pointerleave"),
   )
   const body$ = pipe(
-    Rx.merge(Rx.fromEvent<PointerEvent>(window, "pointermove"), cancel$),
+    Rx.merge(
+      Rx.fromEvent<PointerEvent>(window, "pointermove").pipe(
+        Ro.throttleTime(40),
+      ),
+      cancel$,
+    ),
     Ro.takeUntil(cancel$),
     Ro.scan(
       (
@@ -292,7 +297,7 @@ export function createSingleDrag(element: HTMLElement): Rx.Observable<Drag> {
     Ro.filter((x) => x.target === element),
   ) as Rx.Observable<MouseEvent>
   const move$ = Rx.fromEvent<MouseEvent>(element, "pointermove").pipe(
-    Ro.debounceTime(20),
+    Ro.throttleTime(40),
   ) as Rx.Observable<MouseEvent>
   const up$ = Rx.fromEvent(window, "pointerup") as Rx.Observable<MouseEvent>
   const leave$ = Rx.fromEvent(
