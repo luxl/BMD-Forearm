@@ -31,7 +31,7 @@ export const ImagePlayground: FC<{}> = ({}) => {
           el.current
             ? (fromEvent(
                 el.current as HTMLDivElement,
-                "mousemove",
+                "pointermove",
               ) as Observable<MouseEvent>)
             : EMPTY,
         ),

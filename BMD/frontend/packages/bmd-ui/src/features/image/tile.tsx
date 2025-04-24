@@ -504,7 +504,7 @@ export const TileComponent = ({
     next: (r) => {
       if (!!r.operationOn && image?.meta) {
         setCurrentRoi((c) => {
-          if (r.tag === "mouseup" || r.tag === "mouseleave") {
+          if (r.tag === "pointerup" || r.tag === "pointerleave") {
             interestStateHistory?.setValue({
               ...interestStateHistory?.value,
               roiTools: entityToRoi(r.operationOn! as EntityRoi, image.meta),
@@ -874,7 +874,7 @@ export const TileComponent = ({
 
   useSubscription(editMaskRegion$, {
     next: (m) => {
-      if (m.tag === "mouseup" || m.tag === "mouseleave") {
+      if (m.tag === "pointerup" || m.tag === "pointerleave") {
         boneStateHistory?.setValue({
           ...boneStateHistory.value,
           mask: m.mask,
@@ -946,7 +946,7 @@ export const TileComponent = ({
   useSubscription(editCamera$, {
     next: (c) => {
       setCameras((cs) => {
-        if (c.tag === "mouseleave" || c.tag === "mouseup") {
+        if (c.tag === "pointerleave" || c.tag === "pointerup") {
           viewStateHistory?.setValue({
             ...viewStateHistory.value,
             camera: c.camera,
@@ -992,11 +992,11 @@ export const TileComponent = ({
                     ],
                   ) => {
                     return match(cur.tag)
-                      .with("mousedown", () => {
+                      .with("pointerdown", () => {
                         const zone = f.hotZone(cur.current, fixed)
                         return { fov: f, zone, isUp: false }
                       })
-                      .with("mousemove", () => {
+                      .with("pointermove", () => {
                         let fov: Fov
                         if (c) {
                           const translation = world3ToWorld2(
@@ -1044,7 +1044,7 @@ export const TileComponent = ({
 
                         return { ...acc, fov, isUp: false }
                       })
-                      .with(P.union("mouseup", "mouseleave"), () => {
+                      .with(P.union("pointerup", "pointerleave"), () => {
                         return { ...acc, isUp: true }
                       })
                       .exhaustive()
@@ -1210,16 +1210,16 @@ export const TileComponent = ({
                 scan(
                   (acc: Fov, cur: Drag) => {
                     return match(cur.tag)
-                      .with("mousedown", () => {
+                      .with("pointerdown", () => {
                         const box = new BoxDiagonal(cur.current, cur.current)
                         return new Fov(box)
                       })
-                      .with("mousemove", () => {
+                      .with("pointermove", () => {
                         const b = boxToDiagonal(acc.box)
                         const box = new BoxDiagonal(b.leftTop, cur.current)
                         return new Fov(box, acc.modelMatix)
                       })
-                      .with(P.union("mouseup", "mouseleave"), () => {
+                      .with(P.union("pointerup", "pointerleave"), () => {
                         return acc
                       })
                       .exhaustive()
@@ -1652,7 +1652,7 @@ export const TileComponent = ({
     showBoneEdge,
     windowColorize,
     move,
-    Imagewindow
+    Imagewindow,
   ])
 
   const cursor = useMemo(
@@ -1715,6 +1715,7 @@ export const TileComponent = ({
         height: "100%",
         cursor,
         zIndex: 15,
+        touchAction: "none",
       }}
       ref={ref}
       onClick={() => {

@@ -74,7 +74,7 @@ export const DeviceDetection: FC<{
   useEventListener("click", () => onCountChange(), buttonRef)
   useEventListener("keydown", onCountChange)
   useEventListener("wheel", onCountChange)
-  useEventListener("mousemove", onCountChange)
+  useEventListener("pointermove", onCountChange)
 
   const logout = async () => {
     try {

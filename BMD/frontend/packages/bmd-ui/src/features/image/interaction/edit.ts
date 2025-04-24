@@ -68,7 +68,7 @@ export const onE =
 //                 [d, es]: [Drag, Tools2],
 //               ) => {
 //                 const mouseOn =
-//                   d.tag === "mousedown" ? onE(es)(d.origin) : acc.mouseOn
+//                   d.tag === "pointerdown" ? onE(es)(d.origin) : acc.mouseOn
 
 //                 return mouseOn &&
 //                   (mouseOn.drawing === "complete" ||
@@ -89,7 +89,7 @@ export const onE =
 //                 cancelOn: undefined,
 //                 finished: false,
 //                 mouseOn: undefined,
-//                 tag: "mousedown",
+//                 tag: "pointerdown",
 //               },
 //             ),
 //             // takeWhile((x) => x.finished === true)
@@ -148,7 +148,7 @@ export const editEntities$ = (
 
                     // console.log(acc.hotZone)
                     const mouseOn =
-                      d.tag === "mousedown"
+                      d.tag === "pointerdown"
                         ? onE(es, mode, f)(d.origin)
                         : acc.mouseOn
 
@@ -175,7 +175,7 @@ export const editEntities$ = (
                     cancelOn: undefined,
                     finished: false,
                     mouseOn: undefined,
-                    tag: "mousedown",
+                    tag: "pointerdown",
                   },
                 ),
               )
@@ -202,7 +202,7 @@ const drawEntity = (
   tag: MouseTag
 } => {
   return match([drag.tag, operationOn === undefined, finished])
-    .with(["mousedown", true, P.union(true, false)], () => {
+    .with(["pointerdown", true, P.union(true, false)], () => {
       const entity = createEntity(name, drag.current)
       return {
         operationOn: entity,
@@ -214,7 +214,7 @@ const drawEntity = (
         tag: drag.tag,
       }
     })
-    .with([P.union("mousemove", "mouseup", "mouseleave"), true, false], () => ({
+    .with([P.union("pointermove", "pointerup", "pointerleave"), true, false], () => ({
       operationOn: undefined,
       last: undefined,
       hotZone: "none",
@@ -223,7 +223,7 @@ const drawEntity = (
       mouseOn: undefined,
       tag: drag.tag,
     }))
-    .with(["mousedown", false, false], () => {
+    .with(["pointerdown", false, false], () => {
       const entity = operationOn!.drawOnDown(drag)
       return {
         operationOn: entity,
@@ -235,7 +235,7 @@ const drawEntity = (
         tag: drag.tag,
       }
     })
-    .with(["mousemove", false, false], () => {
+    .with(["pointermove", false, false], () => {
       const entity = operationOn!.drawOnMove(drag)
       return {
         operationOn: entity,
@@ -247,7 +247,7 @@ const drawEntity = (
         tag: drag.tag,
       }
     })
-    .with([P.union("mouseup", "mouseleave"), false, false], () => {
+    .with([P.union("pointerup", "pointerleave"), false, false], () => {
       const { entity, hitCancel } = operationOn!.drawOnUp(drag)
 
       return {
@@ -290,7 +290,7 @@ const editEntity = (
   tag: MouseTag
 } => {
   return match([drag.tag, operationOn === undefined])
-    .with(["mousedown", true], () => ({
+    .with(["pointerdown", true], () => ({
       operationOn: mouseOn!.setOptions({ editing: true }),
       hotZone: mouseOn!.hotZone(drag.current, mode, fixedSize),
       last: undefined,
@@ -299,7 +299,7 @@ const editEntity = (
       mouseOn,
       tag: drag.tag,
     }))
-    .with(["mousedown", false], () => ({
+    .with(["pointerdown", false], () => ({
       operationOn: mouseOn!.setOptions({ editing: true }),
       hotZone: mouseOn!.hotZone(drag.current, mode, fixedSize),
       last: operationOn?.setOptions({ editing: false }),
@@ -308,7 +308,7 @@ const editEntity = (
       mouseOn,
       tag: drag.tag,
     }))
-    .with(["mousemove", false], () => ({
+    .with(["pointermove", false], () => ({
       operationOn: operationOn?.editOnMove(hotZone, drag),
       hotZone,
       last: undefined,
@@ -317,7 +317,7 @@ const editEntity = (
       mouseOn,
       tag: drag.tag,
     }))
-    .with(["mouseup", false], () => ({
+    .with(["pointerup", false], () => ({
       operationOn: operationOn,
       hotZone,
       last: undefined,
