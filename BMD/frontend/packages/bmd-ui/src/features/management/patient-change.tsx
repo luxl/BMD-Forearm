@@ -378,7 +378,7 @@ export const PatientChange: FC<{
                       if ((e && e > dayjs().endOf("day")) || e < startDate) {
                         message.warning({
                           key: "birthday",
-                          content: "出生日期有异常，请重新选择",
+                          content: "出生日期异常，请重新输入",
                         })
                         setFormData({ ...formData, birthday: null })
                       } else {
