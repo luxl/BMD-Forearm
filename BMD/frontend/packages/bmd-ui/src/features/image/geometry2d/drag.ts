@@ -5,7 +5,11 @@ import * as Rx from "rxjs"
 import * as Ro from "rxjs/operators"
 import { pipe } from "@mobily/ts-belt"
 
-export type MouseTag = "pointerdown" | "pointermove" | "pointerup" | "pointerleave"
+export type MouseTag =
+  | "pointerdown"
+  | "pointermove"
+  | "pointerup"
+  | "pointerleave"
 export interface Drag {
   last: vec2
   origin: vec2
@@ -71,8 +75,14 @@ export function createDragContinuous(
 ) {
   const down$ = fromEvent(element, "pointerdown") as Rx.Observable<MouseEvent>
   const move$ = fromEvent(document, "pointermove") as Rx.Observable<MouseEvent>
-  const up$ = fromEvent(document, "pointerup").pipe() as Rx.Observable<MouseEvent>
-  const leave$ = fromEvent(document, "pointerleave") as Rx.Observable<MouseEvent>
+  const up$ = fromEvent(
+    document,
+    "pointerup",
+  ).pipe() as Rx.Observable<MouseEvent>
+  const leave$ = fromEvent(
+    document,
+    "pointerleave",
+  ) as Rx.Observable<MouseEvent>
   const cancel$ = Rx.merge(up$, leave$)
 
   const body$ = Rx.merge(down$, move$, cancel$)
@@ -212,7 +222,10 @@ export function createContiuouseDrag(
   ) as Rx.Observable<MouseEvent>
   const move$ = Rx.fromEvent(window, "pointermove") as Rx.Observable<MouseEvent>
   const up$ = Rx.fromEvent(window, "pointerup") as Rx.Observable<MouseEvent>
-  const leave$ = Rx.fromEvent(window, "pointerleave") as Rx.Observable<MouseEvent>
+  const leave$ = Rx.fromEvent(
+    window,
+    "pointerleave",
+  ) as Rx.Observable<MouseEvent>
   const cancel$ = Rx.merge(up$, leave$)
 
   const b$ = (d: MouseEvent) =>
@@ -228,7 +241,10 @@ export function createContiuouseDrag(
               cur.type === "pointerdown"
                 ? vec2.fromValues(cur.clientX, cur.clientY)
                 : acc.current,
-            tag: cur.type === "pointerleave" ? "pointerup" : (cur.type as MouseTag),
+            tag:
+              cur.type === "pointerleave"
+                ? "pointerup"
+                : (cur.type as MouseTag),
             current: vec2.fromValues(cur.clientX, cur.clientY),
             second:
               acc.tag === "pointerdown" && cur.type === "pointermove"
@@ -275,9 +291,14 @@ export function createSingleDrag(element: HTMLElement): Rx.Observable<Drag> {
   const down$ = Rx.fromEvent(element, "pointerdown").pipe(
     Ro.filter((x) => x.target === element),
   ) as Rx.Observable<MouseEvent>
-  const move$ = Rx.fromEvent(element, "pointermove") as Rx.Observable<MouseEvent>
+  const move$ = Rx.fromEvent<MouseEvent>(element, "pointermove").pipe(
+    Ro.debounceTime(20),
+  ) as Rx.Observable<MouseEvent>
   const up$ = Rx.fromEvent(window, "pointerup") as Rx.Observable<MouseEvent>
-  const leave$ = Rx.fromEvent(window, "pointerleave") as Rx.Observable<MouseEvent>
+  const leave$ = Rx.fromEvent(
+    window,
+    "pointerleave",
+  ) as Rx.Observable<MouseEvent>
   const cancel$ = Rx.merge(up$, leave$)
 
   const b$ = (d: MouseEvent) =>
@@ -294,7 +315,10 @@ export function createSingleDrag(element: HTMLElement): Rx.Observable<Drag> {
               cur.type === "pointerdown"
                 ? vec2.fromValues(cur.clientX, cur.clientY)
                 : acc.current,
-            tag: cur.type === "pointerleave" ? "pointerup" : (cur.type as MouseTag),
+            tag:
+              cur.type === "pointerleave"
+                ? "pointerup"
+                : (cur.type as MouseTag),
             current: vec2.fromValues(cur.clientX, cur.clientY),
             second:
               acc.tag === "pointerdown" && cur.type === "pointermove"
