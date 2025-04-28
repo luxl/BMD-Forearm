@@ -22,7 +22,7 @@ import {
   PatientStudyItem,
 } from "@schema/patient/patient-item-schema"
 import style from "@styles/features/management/patient-table.module.scss"
-import { Button, Popconfirm, Select, Table, Tooltip, message } from "antd"
+import { Button, Popconfirm, Table, Tooltip, message } from "antd"
 import { ColumnsType } from "antd/es/table"
 import { PaginationProps } from "antd/lib/pagination"
 import csn from "classnames"
@@ -325,22 +325,6 @@ export const PatientTableComponent: FC<{}> = () => {
           showSizeChanger: true,
           showQuickJumper: false,
           onChange: pageChange,
-          selectComponentClass: (props) => (
-            <Select
-              style={{ width: "80px" }}
-              {...props}
-              suffixIcon={
-                <div style={{ fontSize: "14px", color: "#333" }}>条/页</div>
-              }
-              getPopupContainer={(trigger) => trigger.parentNode}
-              options={[
-                { label: "10 条/页", value: 10 },
-                { label: "20 条/页", value: 20 },
-                { label: "50 条/页", value: 50 },
-                { label: "100 条/页", value: 100 },
-              ]}
-            />
-          ),
         }}
       />
       <PatientChange
