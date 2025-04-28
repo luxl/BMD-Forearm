@@ -27,6 +27,7 @@ import {
 } from "@atoms/patient/patient-atom"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
 import { SelectedStudyPageAtom } from "@atoms/study/patient-study-page-atom"
+import { IsResetCheckAtom } from "@atoms/study/protocol-scan-atom"
 import { QaFunctionsSettings } from "@atoms/system/system-atom"
 import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
@@ -50,14 +51,13 @@ import {
 import { ColumnsType } from "antd/es/table"
 import { PaginationProps } from "antd/lib/pagination"
 import csn from "classnames"
-import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
+import { useAtom, useAtomValue } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
+import { useDebounceCallback } from "usehooks-ts"
 import { useLocation } from "wouter"
 import { PatientChange } from "./patient-change"
-import { IsResetCheckAtom } from "@atoms/study/protocol-scan-atom"
-import { useDebounceCallback } from "usehooks-ts"
 
 type DataType = StudyItem & {
   key: string
@@ -639,13 +639,13 @@ export const PatientRecords: FC<{}> = () => {
                   <div style={{ fontSize: "14px", color: "#333" }}>条/页</div>
                 }
                 getPopupContainer={(trigger) => trigger.parentNode}
-              >
-                {[10, 20, 50, 100].map((option) => (
-                  <Select.Option key={option} value={option}>
-                    {option} 条/页
-                  </Select.Option>
-                ))}
-              </Select>
+                options={[
+                  { label: "10 条/页", value: 10 },
+                  { label: "20 条/页", value: 20 },
+                  { label: "50 条/页", value: 50 },
+                  { label: "100 条/页", value: 100 },
+                ]}
+              />
             ),
           }}
         />

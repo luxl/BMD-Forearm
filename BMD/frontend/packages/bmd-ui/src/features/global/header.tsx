@@ -204,7 +204,6 @@ export const Header: FC<{}> = () => {
           className={style.help}
           onClick={() => {
             setOpen(true)
-            // setLocation("/system/instructions")
           }}
         >
           帮助

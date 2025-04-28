@@ -1,9 +1,8 @@
+import { CaretDownOutlined, CaretUpOutlined } from "@ant-design/icons"
 import { patientApiClient } from "@api/patient-api"
-import DownOutlinedIcon from "@assets/icons/management/down-outlined.svg"
 import FemaleIcon from "@assets/icons/management/female.svg"
 import MaleIcon from "@assets/icons/management/male.svg"
 import OtherIcon from "@assets/icons/management/other.svg"
-import UpOutlinedIcon from "@assets/icons/management/up-outlined.svg"
 import {
   PatientAsyncAtom,
   PatientAtom,
@@ -13,11 +12,14 @@ import {
   PatientFilterAtom,
   RefreshImageManagementPageAtom,
 } from "@atoms/patient/patient-filter-atoms"
+import {
+  SelectedPatientPageAtom,
+  SelectedStudyPageAtom,
+} from "@atoms/study/patient-study-page-atom"
 import { A, F, O, pipe } from "@mobily/ts-belt"
 import {
   PatientFilterResponse,
   PatientStudyItem,
-  SelectedPatientStudy,
 } from "@schema/patient/patient-item-schema"
 import style from "@styles/features/management/patient-table.module.scss"
 import { Button, Popconfirm, Select, Table, Tooltip, message } from "antd"
@@ -30,11 +32,6 @@ import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import { PatientChange } from "./patient-change"
-import { CaretUpOutlined, CaretDownOutlined } from "@ant-design/icons"
-import {
-  SelectedPatientPageAtom,
-  SelectedStudyPageAtom,
-} from "@atoms/study/patient-study-page-atom"
 
 type DataType = PatientStudyItem & {
   key: React.Key
@@ -336,13 +333,13 @@ export const PatientTableComponent: FC<{}> = () => {
                 <div style={{ fontSize: "14px", color: "#333" }}>条/页</div>
               }
               getPopupContainer={(trigger) => trigger.parentNode}
-            >
-              {[10, 20, 50, 100].map((option) => (
-                <Select.Option key={option} value={option}>
-                  {option} 条/页
-                </Select.Option>
-              ))}
-            </Select>
+              options={[
+                { label: "10 条/页", value: 10 },
+                { label: "20 条/页", value: 20 },
+                { label: "50 条/页", value: 50 },
+                { label: "100 条/页", value: 100 },
+              ]}
+            />
           ),
         }}
       />
