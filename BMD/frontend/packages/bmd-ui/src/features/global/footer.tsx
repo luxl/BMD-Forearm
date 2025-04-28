@@ -57,16 +57,6 @@ export const Footer: FC<{}> = () => {
       },
       false,
     )
-    document.addEventListener("DOMContentLoaded", function () {
-      let viewport = document.querySelector('meta[name="viewport"]')
-      console.log(viewport)
-      // if (!viewport) {
-      //     viewport = document.createElement('meta');
-      //     viewport.name = 'viewport';
-      //     document.head.appendChild(viewport);
-      // }
-      // viewport.content = 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no';
-    })
   }, [])
 
   useEffect(() => {
