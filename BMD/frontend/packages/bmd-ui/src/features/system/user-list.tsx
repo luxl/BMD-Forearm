@@ -67,6 +67,7 @@ export const UserList: FC<{}> = () => {
           >
             <div className="flex a-center">
               <Input.Password
+                autoComplete="off"
                 size="large"
                 placeholder="请输入"
                 className={style.password}
