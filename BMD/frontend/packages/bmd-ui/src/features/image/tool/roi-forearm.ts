@@ -214,7 +214,7 @@ export class RoiForearm extends Entity2d {
         model: getPointRotation(
           this.base.topLine.point1,
           this.base.topLine.point2,
-          fixedSize(roatePointSize + 5),
+          fixedSize(roatePointSize),
         ),
         zone: "topLineRotate",
         isHiden,

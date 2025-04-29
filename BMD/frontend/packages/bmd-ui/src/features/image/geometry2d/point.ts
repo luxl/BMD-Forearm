@@ -2,7 +2,7 @@ import { vec2 } from "gl-matrix"
 import { in2PI, isInRange } from "./utils"
 export const generalPointSize = 5
 export const generalCircleRadius = 10
-export const hotZoneSize = 5
+export const hotZoneSize = 15
 export class Point {
   readonly tag = "point"
   constructor(
