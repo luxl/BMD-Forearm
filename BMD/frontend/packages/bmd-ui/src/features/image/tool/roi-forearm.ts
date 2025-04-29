@@ -209,6 +209,7 @@ export class RoiForearm extends Entity2d {
     ]
 
     const roatePointSize = generalPointSize + hotZoneSize
+
     const rotateModels: BaseModelResult[] = [
       {
         model: getPointRotation(
@@ -343,7 +344,7 @@ export class RoiForearm extends Entity2d {
       model: new Line(
         this.base.topLine.point1,
         this.base.topLine.point2,
-        fixedSize(generalLineWidth + hotZoneSize),
+        fixedSize(generalLineWidth + hotZoneSize*2),
       ),
       zone: "move",
       group: ["move", "topLineRotate"],
@@ -549,6 +550,7 @@ export class RoiForearm extends Entity2d {
     const ms = match(mode)
       .with("general", () => [...rotateShowModels, ...moveModels])
       .with("move", () => [
+        ...rotateModels,
         ...rotateShowModels.map((m) => ({ ...m, zone: "none" })),
         extraMoveLine,
         ...moveModels.map((m) => ({ ...m, isHiden: false })),
