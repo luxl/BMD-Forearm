@@ -1,6 +1,6 @@
 import { mat3, vec2, vec4 } from "gl-matrix"
 import { P, match } from "ts-pattern"
-import { generalPointSize } from "../geometry2d/point"
+import { generalPointSize, hotZoneSize } from "../geometry2d/point"
 import { generalLineWidth, Line } from "../geometry2d/line"
 import {
   BaseModel,
@@ -93,12 +93,13 @@ export class RoiForearm extends Entity2d {
     )
 
     const isHiden = true
-    const rotateModels: BaseModelResult[] = [
+    const pointSize = generalPointSize
+    const rotateShowModels: BaseModelResult[] = [
       {
         model: getPointRotation(
           this.base.topLine.point1,
           this.base.topLine.point2,
-          fixedSize(generalPointSize),
+          fixedSize(pointSize),
         ),
         zone: "topLineRotate",
         isHiden,
@@ -107,7 +108,122 @@ export class RoiForearm extends Entity2d {
         model: getPointRotation(
           this.base.topLine.point2,
           this.base.topLine.point1,
-          fixedSize(generalPointSize),
+          fixedSize(pointSize),
+        ),
+        zone: "topLineRotate",
+        isHiden,
+      },
+      {
+        model: getPointRotation(udPoints[0], udPoints[1], fixedSize(pointSize)),
+        zone: "udRotate1",
+        isHiden,
+      },
+
+      {
+        model: getPointRotation(udPoints[3], udPoints[0], fixedSize(pointSize)),
+        zone: "udRotate2",
+        isHiden,
+      },
+      {
+        model: getPointRotation(
+          this.base.udDividingLine.point1,
+          this.base.udDividingLine.point2,
+          fixedSize(pointSize),
+        ),
+        zone: "udRotate1",
+        isHiden,
+      },
+      {
+        model: getPointRotation(
+          this.base.udDividingLine.point2,
+          this.base.udDividingLine.point1,
+          fixedSize(pointSize),
+        ),
+        zone: "udRotate1",
+        isHiden,
+      },
+      {
+        model: getPointRotation(udPoints[1], udPoints[2], fixedSize(pointSize)),
+        zone: "udRotate1",
+        isHiden,
+      },
+      {
+        model: getPointRotation(udPoints[2], udPoints[3], fixedSize(pointSize)),
+        zone: "udRotate2",
+        isHiden,
+      },
+      {
+        model: getPointRotation(
+          rectPoints[0],
+          rectPoints[1],
+          fixedSize(pointSize),
+        ),
+        zone: "rectRotate1",
+        isHiden,
+      },
+      {
+        model: getPointRotation(
+          rectPoints[3],
+          rectPoints[0],
+          fixedSize(pointSize),
+        ),
+        zone: "rectRotate2",
+        isHiden,
+      },
+      {
+        model: getPointRotation(
+          this.base.rect33DividingLine.point1,
+          this.base.rect33DividingLine.point2,
+          fixedSize(pointSize),
+        ),
+        zone: "rectRotate1",
+        isHiden,
+      },
+      {
+        model: getPointRotation(
+          this.base.rect33DividingLine.point2,
+          this.base.rect33DividingLine.point1,
+          fixedSize(pointSize),
+        ),
+        zone: "rectRotate1",
+        isHiden,
+      },
+      {
+        model: getPointRotation(
+          rectPoints[1],
+          rectPoints[2],
+          fixedSize(pointSize),
+        ),
+        zone: "rectRotate1",
+        isHiden,
+      },
+      {
+        model: getPointRotation(
+          rectPoints[2],
+          rectPoints[3],
+          fixedSize(pointSize),
+        ),
+        zone: "rectRotate2",
+        isHiden,
+      },
+    ]
+
+    const roatePointSize = generalPointSize + hotZoneSize
+    const rotateModels: BaseModelResult[] = [
+      {
+        model: getPointRotation(
+          this.base.topLine.point1,
+          this.base.topLine.point2,
+          fixedSize(roatePointSize + 5),
+        ),
+        zone: "topLineRotate",
+        isHiden,
+      },
+      {
+        model: getPointRotation(
+          this.base.topLine.point2,
+          this.base.topLine.point1,
+          fixedSize(roatePointSize),
         ),
         zone: "topLineRotate",
         isHiden,
@@ -116,7 +232,7 @@ export class RoiForearm extends Entity2d {
         model: getPointRotation(
           udPoints[0],
           udPoints[1],
-          fixedSize(generalPointSize),
+          fixedSize(roatePointSize),
         ),
         zone: "udRotate1",
         isHiden,
@@ -126,7 +242,7 @@ export class RoiForearm extends Entity2d {
         model: getPointRotation(
           udPoints[3],
           udPoints[0],
-          fixedSize(generalPointSize),
+          fixedSize(roatePointSize),
         ),
         zone: "udRotate2",
         isHiden,
@@ -135,7 +251,7 @@ export class RoiForearm extends Entity2d {
         model: getPointRotation(
           this.base.udDividingLine.point1,
           this.base.udDividingLine.point2,
-          fixedSize(generalPointSize),
+          fixedSize(roatePointSize),
         ),
         zone: "udRotate1",
         isHiden,
@@ -144,7 +260,7 @@ export class RoiForearm extends Entity2d {
         model: getPointRotation(
           this.base.udDividingLine.point2,
           this.base.udDividingLine.point1,
-          fixedSize(generalPointSize),
+          fixedSize(roatePointSize),
         ),
         zone: "udRotate1",
         isHiden,
@@ -153,7 +269,7 @@ export class RoiForearm extends Entity2d {
         model: getPointRotation(
           udPoints[1],
           udPoints[2],
-          fixedSize(generalPointSize),
+          fixedSize(roatePointSize),
         ),
         zone: "udRotate1",
         isHiden,
@@ -162,7 +278,7 @@ export class RoiForearm extends Entity2d {
         model: getPointRotation(
           udPoints[2],
           udPoints[3],
-          fixedSize(generalPointSize),
+          fixedSize(roatePointSize),
         ),
         zone: "udRotate2",
         isHiden,
@@ -171,7 +287,7 @@ export class RoiForearm extends Entity2d {
         model: getPointRotation(
           rectPoints[0],
           rectPoints[1],
-          fixedSize(generalPointSize),
+          fixedSize(roatePointSize),
         ),
         zone: "rectRotate1",
         isHiden,
@@ -180,7 +296,7 @@ export class RoiForearm extends Entity2d {
         model: getPointRotation(
           rectPoints[3],
           rectPoints[0],
-          fixedSize(generalPointSize),
+          fixedSize(roatePointSize),
         ),
         zone: "rectRotate2",
         isHiden,
@@ -189,7 +305,7 @@ export class RoiForearm extends Entity2d {
         model: getPointRotation(
           this.base.rect33DividingLine.point1,
           this.base.rect33DividingLine.point2,
-          fixedSize(generalPointSize),
+          fixedSize(roatePointSize),
         ),
         zone: "rectRotate1",
         isHiden,
@@ -198,7 +314,7 @@ export class RoiForearm extends Entity2d {
         model: getPointRotation(
           this.base.rect33DividingLine.point2,
           this.base.rect33DividingLine.point1,
-          fixedSize(generalPointSize),
+          fixedSize(roatePointSize),
         ),
         zone: "rectRotate1",
         isHiden,
@@ -207,7 +323,7 @@ export class RoiForearm extends Entity2d {
         model: getPointRotation(
           rectPoints[1],
           rectPoints[2],
-          fixedSize(generalPointSize),
+          fixedSize(roatePointSize),
         ),
         zone: "rectRotate1",
         isHiden,
@@ -216,12 +332,23 @@ export class RoiForearm extends Entity2d {
         model: getPointRotation(
           rectPoints[2],
           rectPoints[3],
-          fixedSize(generalPointSize),
+          fixedSize(roatePointSize),
         ),
         zone: "rectRotate2",
         isHiden,
       },
     ]
+
+    const extraMoveLine = {
+      model: new Line(
+        this.base.topLine.point1,
+        this.base.topLine.point2,
+        fixedSize(generalLineWidth + hotZoneSize),
+      ),
+      zone: "move",
+      group: ["move", "topLineRotate"],
+      isHiden,
+    }
     const moveModels: BaseModelResult[] = [
       {
         model: new Line(
@@ -232,23 +359,24 @@ export class RoiForearm extends Entity2d {
         zone: "move",
         group: ["move", "topLineRotate"],
       },
+
       {
-        model: getPoint(udPoints[0], fixedSize(generalPointSize)),
+        model: getPoint(udPoints[0], fixedSize(roatePointSize)),
         zone: "udPoint1",
         isHiden,
       },
       {
-        model: getPoint(udPoints[1], fixedSize(generalPointSize)),
+        model: getPoint(udPoints[1], fixedSize(roatePointSize)),
         zone: "udPoint2",
         isHiden,
       },
       {
-        model: getPoint(udPoints[2], fixedSize(generalPointSize)),
+        model: getPoint(udPoints[2], fixedSize(roatePointSize)),
         zone: "udPoint3",
         isHiden,
       },
       {
-        model: getPoint(udPoints[3], fixedSize(generalPointSize)),
+        model: getPoint(udPoints[3], fixedSize(roatePointSize)),
         zone: "udPoint4",
         isHiden,
       },
@@ -269,22 +397,22 @@ export class RoiForearm extends Entity2d {
         ],
       },
       {
-        model: getPoint(rectPoints[0], fixedSize(generalPointSize)),
+        model: getPoint(rectPoints[0], fixedSize(roatePointSize)),
         zone: "rectPoint1",
         isHiden,
       },
       {
-        model: getPoint(rectPoints[1], fixedSize(generalPointSize)),
+        model: getPoint(rectPoints[1], fixedSize(roatePointSize)),
         zone: "rectPoint2",
         isHiden,
       },
       {
-        model: getPoint(rectPoints[2], fixedSize(generalPointSize)),
+        model: getPoint(rectPoints[2], fixedSize(roatePointSize)),
         zone: "rectPoint3",
         isHiden,
       },
       {
-        model: getPoint(rectPoints[3], fixedSize(generalPointSize)),
+        model: getPoint(rectPoints[3], fixedSize(roatePointSize)),
         zone: "rectPoint4",
         isHiden,
       },
@@ -419,22 +547,24 @@ export class RoiForearm extends Entity2d {
       },
     ]
     const ms = match(mode)
-      .with("general", () => [...rotateModels, ...moveModels])
+      .with("general", () => [...rotateShowModels, ...moveModels])
       .with("move", () => [
-        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        ...rotateShowModels.map((m) => ({ ...m, zone: "none" })),
+        extraMoveLine,
         ...moveModels.map((m) => ({ ...m, isHiden: false })),
       ])
       .with("rotate", () => [
-        ...rotateModels.map((m) => ({ ...m, isHiden: false })),
+        ...rotateModels,
+        ...rotateShowModels.map((m) => ({ ...m, isHiden: false })),
         ...moveModels.map((m) => ({ ...m, zone: "none" })),
         ...highlightModel,
       ])
       .with("shown", () => [
         ...shownModels,
-        ...rotateModels.map((m) => ({ ...m, zone: "none" })),
+        ...rotateShowModels.map((m) => ({ ...m, zone: "none" })),
         ...moveModels.map((m) => ({ ...m, zone: "none" })),
       ])
-      .otherwise(() => [...rotateModels, ...moveModels])
+      .otherwise(() => [...rotateShowModels, ...moveModels])
     return ms
   }
 

@@ -849,7 +849,7 @@ export const TileComponent = ({
                       of(brushValue(mouseEmpowerment as MouseOnBrush)),
                       fixedSize$.pipe(map((x) => x.f)),
                     ),
-                
+
                     map(editMaskRegion),
                     withLatestFrom(mask$),
                     map((x) => ({
@@ -978,7 +978,6 @@ export const TileComponent = ({
                 withLatestFrom(
                   fov$.pipe(filter((f) => f !== undefined)) as Observable<Fov>,
                   fixedSize$.pipe(map((x) => x.f)),
-
                   camera$,
                   t$,
                 ),
