@@ -221,7 +221,7 @@ export const Home: FC<{}> = () => {
               },
             ]}
           >
-            <Input.Password placeholder="请输入旧密码" />
+            <Input.Password autoComplete="off" placeholder="请输入旧密码" />
           </Form.Item>
           <Form.Item
             name="newPassword"
@@ -253,7 +253,10 @@ export const Home: FC<{}> = () => {
               }),
             ]}
           >
-            <Input.Password placeholder="由8~20位大小写字母+数字组成" />
+            <Input.Password
+              autoComplete="off"
+              placeholder="由8~20位大小写字母+数字组成"
+            />
           </Form.Item>
           <Form.Item
             name="confirmPassword"
@@ -275,7 +278,7 @@ export const Home: FC<{}> = () => {
               }),
             ]}
           >
-            <Input.Password placeholder="请输入确认密码" />
+            <Input.Password autoComplete="off" placeholder="请输入确认密码" />
           </Form.Item>
           <Form.Item wrapperCol={{ offset: 8 }}>
             <Space size="large">

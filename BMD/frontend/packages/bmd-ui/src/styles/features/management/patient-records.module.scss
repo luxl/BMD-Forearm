@@ -97,6 +97,9 @@
       top: 0;
       font-size: 1.6rem;
     }
+    .ant-select-selection-search input {
+      display: none;
+    }
     .selectedRow {
       background: $lightMain;
       &:hover {

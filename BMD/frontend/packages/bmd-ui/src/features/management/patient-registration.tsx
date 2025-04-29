@@ -5,15 +5,13 @@ import {
   IsAdminAtom,
 } from "@atoms/maintenance/maintenance-atom"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
-import { HubConnection, HubConnectionBuilder } from "@microsoft/signalr"
-import { ActivationStateEnumMap } from "@schema/maintenance/maintenance-schema"
+import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
 import {
-  HisPatientInfo,
   HisPatientInfoSchema,
   HisPatientQueryOk,
   PatientStudyItem,
-  RiskFactorItem,
   RiskFactor,
+  RiskFactorItem,
   RiskFactors,
 } from "@schema/patient/patient-item-schema"
 import style from "@styles/features/management/patient-registration.module.scss"
@@ -21,12 +19,11 @@ import {
   Button,
   Checkbox,
   DatePicker,
-  Form,
   Input,
   InputNumber,
+  message,
   Modal,
   Radio,
-  message,
 } from "antd"
 import { RangePickerProps } from "antd/es/date-picker"
 import { CheckboxChangeEvent } from "antd/lib/checkbox"
@@ -36,14 +33,11 @@ import dayjs from "dayjs"
 import { useAtomValue, useSetAtom } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useState } from "react"
-import { match, P } from "ts-pattern"
+import { match } from "ts-pattern"
+import { useDebounceCallback } from "usehooks-ts"
 import { v4 as uuidv4 } from "uuid"
 import { useLocation } from "wouter"
 import { useServerEventsR } from "../../signalr/server-events-hook.ts"
-import { HipJointAxisLength } from "@schema/analysis/analysis-result-schema.ts"
-import { CheckActivation } from "@features/activation/check-activation.ts"
-import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
-import { useDebounceCallback } from "usehooks-ts"
 
 const defaultRiskFactorItem: RiskFactors = {
   chronicAlcoholism: false,
@@ -260,7 +254,6 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
   }
 
   const disabledDate: RangePickerProps["disabledDate"] = (current: any) => {
-    // Can not select days before today and today
     return current && current > dayjs().endOf("day")
   }
 
@@ -474,7 +467,7 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                 <DatePicker
                   className={"input"}
                   format={["YYYY-MM-DD", "YYYY/MM/DD", "YYYYMMDD"]}
-                  disabledDate={disabledDate}
+                  // disabledDate={disabledDate}
                   value={
                     formData.birthday
                       ? dayjs(formData.birthday.toString())
@@ -482,10 +475,19 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                   }
                   onChange={(e) => {
                     if (e) {
-                      formData.birthday = DateTime.fromISO(
-                        dayjs(e).format("YYYY-MM-DD"),
-                      )
-                      setFormData({ ...formData })
+                      const startDate = dayjs().subtract(100, "year")
+                      if ((e && e > dayjs().endOf("day")) || e < startDate) {
+                        message.warning({
+                          key: "birthday",
+                          content: "出生日期异常，请重新输入",
+                        })
+                        setFormData({ ...formData, birthday: null })
+                      } else {
+                        formData.birthday = DateTime.fromISO(
+                          dayjs(e).format("YYYY-MM-DD"),
+                        )
+                        setFormData({ ...formData })
+                      }
                     }
                   }}
                 />

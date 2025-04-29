@@ -27,6 +27,7 @@ import {
 } from "@atoms/patient/patient-atom"
 import { RefreshImageManagementPageAtom } from "@atoms/patient/patient-filter-atoms"
 import { SelectedStudyPageAtom } from "@atoms/study/patient-study-page-atom"
+import { IsResetCheckAtom } from "@atoms/study/protocol-scan-atom"
 import { QaFunctionsSettings } from "@atoms/system/system-atom"
 import { useActivationWithDefaultFail } from "@features/activation/activation-hook.ts"
 import { ScanStepItem, StepLine } from "@features/inspect/scan-queue"
@@ -42,14 +43,13 @@ import { Button, Modal, Popconfirm, Table, Tooltip, message } from "antd"
 import { ColumnsType } from "antd/es/table"
 import { PaginationProps } from "antd/lib/pagination"
 import csn from "classnames"
-import { useAtom, useAtomValue, useSetAtom } from "jotai/react"
+import { useAtom, useAtomValue } from "jotai/react"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { P, match } from "ts-pattern"
+import { useDebounceCallback } from "usehooks-ts"
 import { useLocation } from "wouter"
 import { PatientChange } from "./patient-change"
-import { IsResetCheckAtom } from "@atoms/study/protocol-scan-atom"
-import { useDebounceCallback } from "usehooks-ts"
 
 type DataType = StudyItem & {
   key: string
@@ -621,7 +621,7 @@ export const PatientRecords: FC<{}> = () => {
             pageSize: pageSize,
             showTotal: (total, range) => `共 ${totalCount} 项数据`,
             showSizeChanger: true,
-            showQuickJumper: true,
+            showQuickJumper: false,
             onChange: pageChange,
           }}
         />

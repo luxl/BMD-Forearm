@@ -85,6 +85,7 @@ export const Login: FC<{}> = () => {
             <div className={style.title}>用户名</div>
             <Input
               className={style.input}
+              autoComplete="off"
               placeholder="请输入内容"
               prefix={<UserOutlined />}
               value={name}
@@ -96,6 +97,7 @@ export const Login: FC<{}> = () => {
             <Input.Password
               className={style.input}
               placeholder="请输入密码"
+              autoComplete="off"
               prefix={<LockOutlined />}
               visibilityToggle={false}
               onClick={() => setVisible(!visible)}

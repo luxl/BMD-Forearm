@@ -1,9 +1,8 @@
+import { CaretDownOutlined, CaretUpOutlined } from "@ant-design/icons"
 import { patientApiClient } from "@api/patient-api"
-import DownOutlinedIcon from "@assets/icons/management/down-outlined.svg"
 import FemaleIcon from "@assets/icons/management/female.svg"
 import MaleIcon from "@assets/icons/management/male.svg"
 import OtherIcon from "@assets/icons/management/other.svg"
-import UpOutlinedIcon from "@assets/icons/management/up-outlined.svg"
 import {
   PatientAsyncAtom,
   PatientAtom,
@@ -13,11 +12,14 @@ import {
   PatientFilterAtom,
   RefreshImageManagementPageAtom,
 } from "@atoms/patient/patient-filter-atoms"
+import {
+  SelectedPatientPageAtom,
+  SelectedStudyPageAtom,
+} from "@atoms/study/patient-study-page-atom"
 import { A, F, O, pipe } from "@mobily/ts-belt"
 import {
   PatientFilterResponse,
   PatientStudyItem,
-  SelectedPatientStudy,
 } from "@schema/patient/patient-item-schema"
 import style from "@styles/features/management/patient-table.module.scss"
 import { Button, Popconfirm, Table, Tooltip, message } from "antd"
@@ -30,11 +32,6 @@ import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
 import { match } from "ts-pattern"
 import { PatientChange } from "./patient-change"
-import { CaretUpOutlined, CaretDownOutlined } from "@ant-design/icons"
-import {
-  SelectedPatientPageAtom,
-  SelectedStudyPageAtom,
-} from "@atoms/study/patient-study-page-atom"
 
 type DataType = PatientStudyItem & {
   key: React.Key
@@ -326,7 +323,7 @@ export const PatientTableComponent: FC<{}> = () => {
           pageSize: filter.page_size,
           showTotal: (total, range) => `共 ${totalCount} 项数据`,
           showSizeChanger: true,
-          showQuickJumper: true,
+          showQuickJumper: false,
           onChange: pageChange,
         }}
       />
