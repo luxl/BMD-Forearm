@@ -1,3 +1,4 @@
+using System.Globalization;
 using FluentMigrator;
 
 namespace Database.Migrations._0._0._0._0._202504;
@@ -12,7 +13,7 @@ public class _202504171405AddPwdUpdated: Migration {
         
         // 将密码更新时间设置为现在
         Update.Table("identity_user").InSchema("user")
-            .Set(new { pwd_updated_at = DateTime.UtcNow })
+            .Set(new { pwd_updated_at = DateTimeOffset.Now.ToString("yyyy-MM-dd HH:mm:ss.ffffffK") })
             .AllRows();
     }
 
