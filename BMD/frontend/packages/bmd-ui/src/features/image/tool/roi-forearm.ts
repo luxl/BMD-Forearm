@@ -353,16 +353,6 @@ export class RoiForearm extends Entity2d {
     }
     const moveShownModels: BaseModelResult[] = [
       {
-        model: new Line(
-          this.base.topLine.point1,
-          this.base.topLine.point2,
-          fixedSize(generalLineWidth),
-        ),
-        zone: "move",
-        group: ["move", "topLineRotate"],
-      },
-
-      {
         model: getPoint(udPoints[0], fixedSize(pointSize)),
         zone: "udPoint1",
         isHiden,
@@ -450,19 +440,18 @@ export class RoiForearm extends Entity2d {
           "rectPoint4",
         ],
       },
-    ]
-
-    const moveModels: BaseModelResult[] = [
       {
         model: new Line(
           this.base.topLine.point1,
           this.base.topLine.point2,
-          fixedSize(notShownLineWidth),
+          fixedSize(generalLineWidth),
         ),
         zone: "move",
         group: ["move", "topLineRotate"],
       },
+    ]
 
+    const moveModels: BaseModelResult[] = [
       {
         model: getPoint(udPoints[0], fixedSize(notShownPointSize)),
         zone: "udPoint1",
@@ -550,6 +539,15 @@ export class RoiForearm extends Entity2d {
           "rectPoint3",
           "rectPoint4",
         ],
+      },
+      {
+        model: new Line(
+          this.base.topLine.point1,
+          this.base.topLine.point2,
+          fixedSize(notShownLineWidth),
+        ),
+        zone: "move",
+        group: ["move", "topLineRotate"],
       },
     ]
     // sortForearmVec2([])
@@ -654,10 +652,9 @@ export class RoiForearm extends Entity2d {
       .with("move", () => [
         // ...rotateModels.map((m) => ({ ...m, zone: "none" })),
         // ...rotateShowModels.map((m) => ({ ...m, zone: "none" })),
-        extraMoveLine,
+        // extraMoveLine,
         ...moveModels,
         ...moveShownModels.map((m) => ({ ...m, isHiden: false })),
-
       ])
       .with("rotate", () => [
         ...rotateModels,
