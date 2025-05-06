@@ -79,6 +79,7 @@ namespace BMD.Initial
                 Id = Guid.NewGuid(),
                 UserName = "Admin",
                 ConcurrencyStamp = Guid.NewGuid().ToString(),
+                PwdUpdatedAt = DateTimeOffset.Now
             };
             //Ensure you have these values in your appsettings.json file
             string userPWD = "Admin123!";
