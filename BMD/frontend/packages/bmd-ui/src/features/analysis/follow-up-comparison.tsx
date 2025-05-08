@@ -286,7 +286,7 @@ export const FollowUpComparison: FC<{
           </div>
         </div>
         <Table
-          // scroll={{ y: "calc(100vh - 91rem)" }}
+          scroll={{ y: "calc(100vh - 91rem)" }}
           dataSource={tableData}
           columns={columns}
           pagination={false}
