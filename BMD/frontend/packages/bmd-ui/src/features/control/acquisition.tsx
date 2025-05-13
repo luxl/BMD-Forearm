@@ -275,7 +275,9 @@ export const Acquisition: FC<{}> = ({}) => {
               deviationPerCent={Number(countDeviationPerCent)}
             />
             <div className={csn(style.results, "flex a-center")}>
-              <div className={style.result}>体模密度：{density}g/cm²</div>
+              <div className={style.result}>
+                体模密度：{Numerical(density)}g/cm²
+              </div>
               <div className={style.result}>
                 测试密度：
                 {densityGPerCm ? Numerical(densityGPerCm, 3, "0") : "0"}

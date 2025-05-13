@@ -45,6 +45,7 @@ interface DataType {
   relative: number
   relativePercentage: number
   key: React.Key
+  analysisId: string
 }
 
 interface ChartsDataTypeItem {
@@ -67,6 +68,10 @@ export const FollowUpComparison: FC<{
     ScanAnalysisResultAtom,
   )
   const currentScanId = useAtomValue(CurrentAnalysisScanIdAtom)
+  const currAnalysisId = useMemo(
+    () => result?.[currentScanId]?.AnalysisId,
+    [result, currentScanId],
+  )
   const [currentScanType, setCurrentScanType] = useAtom(
     CurrentAnalysisScanTypeAtom,
   )
@@ -88,10 +93,20 @@ export const FollowUpComparison: FC<{
   const chartsData: ChartsDataType | null = useMemo(() => {
     if (!tableData?.length) return null
 
+    // 图按照scantime 升序来排序
+    const tableDataSortByScanTime = tableData.toSorted((a, b) => {
+      if (a.scanTime && b.scanTime) {
+        return DateTime.fromISO(a.scanTime as string)
+          .diff(DateTime.fromISO(b.scanTime as string))
+          .toMillis()
+      }
+      return 0
+    })
+
     return {
-      xData: tableData.map(({ age }) => age),
-      yData: tableData.map((item, index) => {
-        if (index === tableData?.length - 1) {
+      xData: tableDataSortByScanTime.map(({ age }) => age),
+      yData: tableDataSortByScanTime.map((item, index) => {
+        if (item.analysisId === currAnalysisId) {
           return {
             value: item[currVariable],
             symbol: "image://" + IconImg,
@@ -103,7 +118,7 @@ export const FollowUpComparison: FC<{
         }
       }),
     }
-  }, [tableData, currVariable])
+  }, [tableData, currVariable, currAnalysisId])
 
   // getFollowUpComparisonData
   useEffect(() => {
@@ -169,8 +184,9 @@ export const FollowUpComparison: FC<{
       analyzeData.map((curr, index, arr) => {
         const {
           scanTime,
-          result: { BoneDensity },
+          result: { BoneDensity, AnalysisId },
         } = curr
+
         // bmd
         const currValue = handleCalcAccuracy(BoneDensity?.[currArea]?.BMD)
         // 上条记录的BMD值
@@ -193,6 +209,7 @@ export const FollowUpComparison: FC<{
           relative,
           relativePercentage,
           key: index,
+          analysisId: AnalysisId,
         }
       }) ?? []
 

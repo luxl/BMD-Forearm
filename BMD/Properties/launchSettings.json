@@ -50,12 +50,12 @@
       },
       "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224"
     },
-    "DevSunAo": {
+    "DevSun": {
       "commandName": "Project",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Simulator__Use": "true",
-        "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=postgres;Password=123456;Database=bmd",
+        "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=postgres;Password=123456;Database=bmd-forearm",
         "Storage__LocalStoragePath": "C:\\store"
       },
       "applicationUrl": "https://0.0.0.0:5223;"
