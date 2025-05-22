@@ -13,6 +13,7 @@ import style from "@styles/features/system/settings-camera.module.scss"
 import { Button, message, Radio, Slider, Switch } from "antd"
 import csn from "classnames"
 import { FC, useEffect, useState } from "react"
+import { concatMap, from } from "rxjs"
 
 export const SettingsCamera: FC<{}> = () => {
   const [cameraSetting, setCameraSetting] =
@@ -91,6 +92,35 @@ export const SettingsCamera: FC<{}> = () => {
       })
   }
 
+  const onResetProperty = async (key: CameraParamsTypeSmallHump) => {
+    if (cameraSetting === null) return
+    let value = cameraSetting[key]
+    if (value.flag === 2) {
+      value.value = value.range?.default || 0
+    }
+    return await systemApiClient
+      .setCameraProperty(value, {
+        params: { property: CameraParamsTypeSwitch[key] },
+      })
+      .then(() => {
+        setCameraSetting(
+          (prev) =>
+            prev && {
+              ...prev,
+              [key]: value,
+            },
+        )
+      })
+      .catch((err) => {
+        if (value.flag === 0) return
+        message.error({
+          content: CameraParamsTypeMap[key] + "设置失败，请重试",
+          key: "camera",
+        })
+        console.log(err)
+      })
+  }
+
   const onResetCamera = () => {
     if (!cameraSetting)
       return message.warning({ key: "camera", content: "相机参数获取失败" })
@@ -98,9 +128,16 @@ export const SettingsCamera: FC<{}> = () => {
     list.map((s) => {
       const value = cameraSetting[s]
       if (value.flag === 2) {
-        value.flag = 1
+        value.value = value.range?.default || 0
       }
       onSetProperty(s, value)
+    })
+    const editList = from(list).pipe(concatMap((s) => onResetProperty(s)))
+    editList.subscribe({
+      next: () => {},
+      error: (err) => {
+        console.log("相机重置失败：", err)
+      },
     })
   }
 
@@ -148,9 +185,9 @@ export const SettingsCamera: FC<{}> = () => {
                             : false || !cameraSetting[k].isEnabled
                         }
                         className={style.slider}
-                        min={cameraSetting[k].range?.min}
-                        max={cameraSetting[k].range?.max}
-                        step={cameraSetting[k].range?.step}
+                        min={cameraSetting[k].range?.min || 0}
+                        max={cameraSetting[k].range?.max || 1}
+                        step={cameraSetting[k].range?.step || 1}
                         value={cameraSetting[k].value}
                         onChange={(v) => {
                           onSetProperty(k, {
