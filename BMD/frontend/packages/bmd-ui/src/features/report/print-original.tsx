@@ -217,11 +217,7 @@ const TableISCD: FC<{ currentScanIdList: string[]; type: string }> = ({
       </div>
       <div className={data.length > 0 ? "" : "hidden"}>
         <div className={csn(style.tableISCDTip)}>
-          注：
-          <br />
-          1. 以上T/Z值计算参考来源为NHANES Ⅲ数据库。
-          <br />
-          2. T/Z值的解读请参见下方ISCD官方立场。
+          注：T/Z值的解读请参见下方ISCD官方立场。
         </div>
         <div className={csn(style.tableISCDStandard)}>
           <div className={style.title}>ISCD(国际临床骨密度学会)官方立场</div>

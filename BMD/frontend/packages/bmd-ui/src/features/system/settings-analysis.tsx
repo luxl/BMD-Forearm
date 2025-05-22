@@ -28,7 +28,7 @@ export const SettingsAnalysis: FC<{}> = () => {
     { label: string; value: string }[]
   >([
     {
-      label: "中国人数据库2023",
+      label: "中国人群多中心骨表型数据库",
       value: "chinese_2023",
     },
     {

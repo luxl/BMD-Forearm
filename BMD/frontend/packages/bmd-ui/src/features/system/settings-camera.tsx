@@ -1,6 +1,6 @@
 import { systemApiClient } from "@api/system-api"
 import { Monitor } from "@features/control/monitor"
-import { D, pipe } from "@mobily/ts-belt"
+import { A, D, pipe } from "@mobily/ts-belt"
 import { flat } from "@mobily/ts-belt/dist/types/Array"
 import {
   CameraParamsTypeMap,
@@ -10,7 +10,7 @@ import {
   CameraSettingSingleParams,
 } from "@schema/system/system-schema"
 import style from "@styles/features/system/settings-camera.module.scss"
-import { message, Radio, Slider, Switch } from "antd"
+import { Button, message, Radio, Slider, Switch } from "antd"
 import csn from "classnames"
 import { FC, useEffect, useState } from "react"
 
@@ -55,7 +55,7 @@ export const SettingsCamera: FC<{}> = () => {
         setLed(value)
       })
       .catch((err) => {
-        message.error({ content: "设置失败，请重试", key: "camera" })
+        message.error({ content: "LED亮度设置失败，请重试", key: "camera" })
         console.log(err)
       })
   }
@@ -82,9 +82,26 @@ export const SettingsCamera: FC<{}> = () => {
         )
       })
       .catch((err) => {
-        message.error({ content: "设置失败，请重试", key: "camera" })
+        if (v.flag === 0) return
+        message.error({
+          content: CameraParamsTypeMap[key] + "设置失败，请重试",
+          key: "camera",
+        })
         console.log(err)
       })
+  }
+
+  const onResetCamera = () => {
+    if (!cameraSetting)
+      return message.warning({ key: "camera", content: "相机参数获取失败" })
+    const list = pipe(cameraSetting, D.keys)
+    list.map((s) => {
+      const value = cameraSetting[s]
+      if (value.flag === 2) {
+        value.flag = 1
+      }
+      onSetProperty(s, value)
+    })
   }
 
   return (
@@ -94,7 +111,12 @@ export const SettingsCamera: FC<{}> = () => {
       </div>
       <div className={style.right}>
         <div className={style.group}>
-          <div className={style.theme}>相机参数设置</div>
+          <div className={style.theme}>
+            <div>相机参数设置</div>
+            <Button type="primary" onClick={onResetCamera}>
+              重置
+            </Button>
+          </div>
           <div className={csn(style.list)}>
             {cameraSetting &&
               pipe(cameraSetting, D.keys).map((k, _) => {

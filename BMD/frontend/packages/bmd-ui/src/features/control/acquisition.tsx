@@ -513,7 +513,7 @@ const MeasurementBtns = ({
   }, [status, open])
 
   const onFinished = () => {
-    setLocation("/")
+    setLocation("/", { replace: true })
   }
 
   return (

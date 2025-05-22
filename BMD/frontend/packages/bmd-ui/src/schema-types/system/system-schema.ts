@@ -126,7 +126,7 @@ export type FunctionalSettings = z.infer<typeof FunctionalSettingsSchema>
 export const CameraSettingSingleParamsSchema = z.object({
   isEnabled: z.boolean(),
   value: z.number(),
-  flag: z.number(),
+  flag: z.number(), // 0:无  1：自动 2：手动
   range: z.object({
     min: z.number(),
     max: z.number(),

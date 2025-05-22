@@ -310,6 +310,7 @@ export const StatusWatcher: FC = () => {
   // )
   const backDisable = match([location, QaStatus])
     .with(
+      ["/", P._],
       [P.string.includes("/login"), P._],
       [P.string.includes("/home"), P._],
       [P.string.includes("/inspect/patient/"), P._],
