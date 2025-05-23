@@ -106,7 +106,7 @@ export const HelpInstructions: FC<{ refresh?: number }> = ({ refresh }) => {
       <Pagination
         className={style.pagination}
         current={currentPage}
-        pageSize={2}
+        pageSize={1}
         total={totalPages}
         showTotal={(total) => `共  ${total} 项数据`}
         onChange={(e) => {
