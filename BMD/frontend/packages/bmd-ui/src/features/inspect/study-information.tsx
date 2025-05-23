@@ -1,4 +1,3 @@
-import { operatorApiClient } from "@api/operator-api"
 import { patientApiClient } from "@api/patient-api"
 import { studyApiClient } from "@api/study-api"
 import {
@@ -7,11 +6,9 @@ import {
   currentAnalysisPatientAtom,
 } from "@atoms/analysis/analysis-atom"
 import { RefreshAtom } from "@atoms/patient/patient-atom"
-import { ProtocolType, ProtocolTypeZh } from "@atoms/study/protocol-scan-atom"
+import { OperatorAtom } from "@atoms/user-atom"
 import { A, D, F, O, pipe } from "@mobily/ts-belt"
-import { OperatorItem } from "@schema/operator/operator-schema"
 import {
-  PatientStudyItem,
   RiskFactorItem,
   riskFactorItemMap,
 } from "@schema/patient/patient-item-schema"
@@ -22,7 +19,6 @@ import csn from "classnames"
 import { useAtom, useAtomValue } from "jotai"
 import { DateTime } from "luxon"
 import { FC, useEffect, useMemo, useState } from "react"
-import { match } from "ts-pattern"
 
 export const StudyInformation: FC<{
   studyId: string
@@ -30,7 +26,7 @@ export const StudyInformation: FC<{
 }> = ({ studyId, closeSpin }) => {
   const [patient, setPatient] = useAtom(currentAnalysisPatientAtom)
   const [study, setStudy] = useState<StudyItem>()
-  const [operator, setOperator] = useState<OperatorItem>()
+  const operator = useAtomValue(OperatorAtom)
   const [, setCurrentAge] = useAtom(CurrentAgeAtom)
   const [, setCurrentSex] = useAtom(CurrentSexAtom)
   const patientRefresh = useAtomValue(RefreshAtom)
@@ -50,20 +46,6 @@ export const StudyInformation: FC<{
         console.log(err.message)
       })
   }, [studyId])
-
-  useEffect(() => {
-    if (!study?.operatorId) return
-    const getOperatorItem = async () => {
-      return await operatorApiClient.getOperator({
-        params: { id: study.operatorId },
-      })
-    }
-    getOperatorItem()
-      .then((data) => {
-        setOperator(data)
-      })
-      .catch((err) => console.log(err.message))
-  }, [study])
 
   useEffect(() => {
     if (!study?.patientId) return

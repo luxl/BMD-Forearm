@@ -1,33 +1,19 @@
-import { operatorApiClient } from "@api/operator-api"
 import {
   CurrentPatientInfoAtom,
   CurrentStudyInfoAtom,
 } from "@atoms/report/report-atom"
+import { OperatorAtom } from "@atoms/user-atom"
 import { F, O, pipe } from "@mobily/ts-belt"
-import { OperatorItem } from "@schema/operator/operator-schema"
 import style from "@styles/pages/report/report.module.scss"
 import csn from "classnames"
 import { useAtomValue } from "jotai"
 import { DateTime } from "luxon"
-import { FC, useEffect, useMemo, useState } from "react"
+import { FC, useMemo } from "react"
 
 export const PatientInfo: FC<{}> = () => {
   const currentStudyInfo = useAtomValue(CurrentStudyInfoAtom)
   const currentPatientInfo = useAtomValue(CurrentPatientInfoAtom)
-  const [operatorInfo, setOperatorInfo] = useState<OperatorItem | null>(null)
-
-  useEffect(() => {
-    if (currentStudyInfo?.operatorId) {
-      const getOperator = async () => {
-        return await operatorApiClient.getOperator({
-          params: { id: currentStudyInfo.operatorId },
-        })
-      }
-      getOperator()
-        .then(setOperatorInfo)
-        .catch((err) => console.log(err.message))
-    }
-  }, [currentStudyInfo])
+  const operatorInfo = useAtomValue(OperatorAtom)
 
   const projectName = useMemo(() => {
     return pipe(
@@ -69,7 +55,7 @@ export const PatientInfo: FC<{}> = () => {
         </div>
         <div className={csn(style.item, "flex a-center")}>
           <div className={style.title}>检查科室</div>
-          <div className={style.desc}>骨质疏松症诊疗中心</div>
+          <div className={style.desc}>{operatorInfo?.department || "-"}</div>
         </div>
         <div className={csn(style.item, "flex a-center")}>
           <div className={style.title}>检查技师</div>

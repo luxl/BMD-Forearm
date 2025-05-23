@@ -833,6 +833,9 @@
     padding-bottom: 0.8rem;
   }
   &.original {
+    div {
+      line-height: 24px;
+    }
     .result {
       padding-bottom: 0;
     }

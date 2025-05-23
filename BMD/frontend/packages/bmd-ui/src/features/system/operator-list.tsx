@@ -138,6 +138,8 @@ export const OperatorList: FC<{}> = () => {
         setCurrentPage(operatorFilter.current_page)
         setTotalCount(data.totalCount)
         setTotalPage(data.totalPage)
+        const currentOperator = list?.find((v) => v.id === selectedOperate.id)
+        currentOperator && setOperator(currentOperator)
       })
       .catch((err) => console.log(err.message))
   }
@@ -218,10 +220,7 @@ export const OperatorList: FC<{}> = () => {
           message.success("修改成功")
           onReset()
           getOperators()
-          if (
-            values.activeState === "false" &&
-            operator?.name.includes(values.workId)
-          ) {
+          if (values.activeState === "false" && operator) {
             setOperator(D.makeEmpty())
           }
         })
@@ -333,7 +332,7 @@ export const OperatorList: FC<{}> = () => {
             >
               修改
             </Button>
-            <Popconfirm
+            {/* <Popconfirm
               title="是否删除该医生？"
               onConfirm={() => onDelete(record.id)}
               onCancel={() => {}}
@@ -341,7 +340,7 @@ export const OperatorList: FC<{}> = () => {
               cancelText="取消"
             >
               <Button type="link">删除</Button>
-            </Popconfirm>
+            </Popconfirm> */}
           </div>
         )
       },
@@ -461,7 +460,7 @@ const AddEditOperator: FC<{
         }}
       >
         <Form.Item name="workId" label="工作号" rules={[{ required: true }]}>
-          <Input size="large" placeholder="请输入" />
+          <Input size="large" placeholder="请输入" disabled={type === "edit"} />
         </Form.Item>
         <Form.Item name="name" label="用户名" rules={[{ required: true }]}>
           <Input size="large" placeholder="请输入" />

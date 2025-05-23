@@ -87,10 +87,7 @@ export const Header: FC<{}> = () => {
       logout()
     }
     if (operatorList.length === 1 && operatorList[0]) {
-      setOperator({
-        id: operatorList[0].id,
-        name: operatorList[0].name + "-" + operatorList[0].workId,
-      })
+      setOperator(operatorList[0])
     }
     if (operatorList.length === 0) {
       setOperator(null)
@@ -139,16 +136,6 @@ export const Header: FC<{}> = () => {
         setOperator(null)
       })
   }
-
-  const showOperator = useMemo(() => {
-    let src = operator?.name || null
-    if (src) {
-      let index = src.search("-")
-      let name = src.slice(0, index)
-      return name
-    }
-    return ""
-  }, [operator])
 
   return (
     <div className={csn(style.main, "flex a-center j-between")}>
@@ -220,16 +207,16 @@ export const Header: FC<{}> = () => {
                 if (e.key === "add") {
                   setLocation("/system/operate-list")
                 } else if (!e.selectedKeys.includes("logout")) {
-                  setOperator({
-                    id: e.selectedKeys[0] || "",
-                    name: e.domEvent.currentTarget.innerText,
-                  })
+                  const currentOperator = operatorList.find(
+                    (v) => v.id === e.selectedKeys[0],
+                  )
+                  currentOperator && setOperator(currentOperator)
                 }
               },
             }}
           >
             {operator?.id ? (
-              <div className={style.userAvatar}>{showOperator}</div>
+              <div className={style.userAvatar}>{operator.name}</div>
             ) : (
               <div className={style.userIcon}>
                 <UserIcon />
