@@ -76,7 +76,7 @@ export const Login: FC<{}> = () => {
     <div className={csn(style.main, "flex a-center")}>
       <div className={style.img}>
         <img src={loginLogo} />
-        <div className={style.version}>版本号：1.0.0.3</div>
+        <div className={style.version}>版本号：1.0.0.4</div>
       </div>
       <div className={style.table}>
         <div className={style.box}>
