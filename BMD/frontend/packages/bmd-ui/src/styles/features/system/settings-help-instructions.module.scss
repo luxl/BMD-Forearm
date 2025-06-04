@@ -17,7 +17,7 @@
   }
   .sliderBoxPar {
     position: relative;
-    flex: 1;
+    width: calc(100% - 34rem);
   }
   .sliderBox {
     position: absolute;
