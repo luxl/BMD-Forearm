@@ -1,7 +1,10 @@
+using DataModel;
 using Newtonsoft.Json;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using LinqToDB.Async; 
+using LinqToDB;
 
 namespace BMD.Analysis.AnalysisType;
 
@@ -53,16 +56,22 @@ public record FractureAysConfig
     public string? Result { get; init; }
 }
 
+
+//骨质疏松性骨折概率和髋部骨折概率
 public record FractureProbability
 {
     public double MajorOsteoporotic { get; init; }
     public double HipFracture { get; init; }
 }
 
+//十年骨折结果
 public record FractureRiskResult
 {
     public FractureProbability TenYearFractureProbability { get; init; }
 }
+
+
+
 
 public class TenYearFractureAnalysis
 {

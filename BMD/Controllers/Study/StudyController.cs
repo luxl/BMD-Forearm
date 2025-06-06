@@ -302,4 +302,117 @@ public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> user
         await transaction.CommitAsync(cancel);
         return Ok();
     }
+
+
+
+
+    [HttpPost("export/data")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ExportStudyFilter[]))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(string))]
+    public async Task<IActionResult> GetExportStudyDataByTimeRange([FromBody] TimeRangeFilter timeRange, CancellationToken cancel)
+    {
+        try
+        {
+            if (timeRange.Start > timeRange.End)
+            {
+                return BadRequest("开始时间不能大于结束时间");
+            }
+
+            var exportData = await db.Study.Studies
+                .GetExportStudyDataByTimeRange(db, timeRange.Start, timeRange.End)
+                .ToArrayAsync(cancel);
+
+            return Ok(exportData);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error getting export study data by time range");
+            return BadRequest("获取导出数据时发生错误");
+        }
+    }
+    
+
+    [HttpPost("export/excel")]
+    public async Task<IActionResult> ExportStudyAsExcel([FromBody] TimeRangeFilter timeRange, CancellationToken cancel)
+    {
+        try
+        {
+            if (timeRange.Start > timeRange.End)
+            {
+                return BadRequest("开始时间不能大于结束时间");
+            }
+
+            var exportData = await db.Study.Studies
+                .GetExportStudyDataByTimeRange(db, timeRange.Start, timeRange.End)
+                .Where(x => x != null)
+                .ToListAsync(cancel);
+
+            using var workbook = new ClosedXML.Excel.XLWorkbook();
+            var worksheet = workbook.Worksheets.Add("导出数据");
+
+            // 表头
+            worksheet.Cell(1, 2).Value = "医院";
+            worksheet.Cell(1, 1).Value = "患者ID";
+            worksheet.Cell(1, 3).Value = "登记时间";
+            worksheet.Cell(1, 4).Value = "姓名";
+            worksheet.Cell(1, 5).Value = "出生日期";
+            worksheet.Cell(1, 6).Value = "身高";
+            worksheet.Cell(1, 7).Value = "体重";
+            worksheet.Cell(1, 8).Value = "性别";
+            worksheet.Cell(1, 9).Value = "族裔";
+            worksheet.Cell(1, 10).Value = "风险因素";
+            worksheet.Cell(1, 11).Value = "检查部位";
+            worksheet.Cell(1, 12).Value = "检查时间";
+            worksheet.Cell(1, 13).Value = "桡骨33%骨密度值";
+            worksheet.Cell(1, 14).Value = "T值";
+            worksheet.Cell(1, 15).Value = "Z值";
+            worksheet.Cell(1, 16).Value = "十年原发性骨质疏松概率";
+            worksheet.Cell(1, 17).Value = "十年髋关节骨折概率";
+
+
+
+            // 填充数据
+            for (int i = 0; i < exportData.Count; i++)
+            {
+                var item = exportData[i];
+                worksheet.Cell(i + 2, 2).Value = item.HospitalName??"";
+                worksheet.Cell(i + 2, 1).Value = item.PatientId?.ToString();
+                worksheet.Cell(i + 2, 3).Value = item.RegistrationTime?.ToString("yyyy-MM-dd HH:mm");
+                worksheet.Cell(i + 2, 4).Value = item.PatientName;
+                worksheet.Cell(i + 2, 5).Value = item.Birthday?.ToString("yyyy-MM-dd");
+                worksheet.Cell(i + 2, 6).Value = item.PatientHeight;
+                worksheet.Cell(i + 2, 7).Value = item.PatientWeight;
+                worksheet.Cell(i + 2, 8).Value = item.PatientSex;
+                worksheet.Cell(i + 2, 9).Value = item.Race;
+
+                worksheet.Cell(i + 2, 10).Value = item.RiskFactor;
+
+                worksheet.Cell(i + 2, 11).Value = item.ExaminationPart;
+                worksheet.Cell(i + 2, 12).Value = item.ExaminationTime?.ToString("yyyy-MM-dd HH:mm");
+
+                worksheet.Cell(i + 2, 13).Value = item.Radius33BoneDensity;
+                worksheet.Cell(i + 2, 14).Value = item.TValue;
+                worksheet.Cell(i + 2, 15).Value = item.ZValue;
+                worksheet.Cell(i + 2, 16).Value = item.MajorOsteoporotic;
+                worksheet.Cell(i + 2, 17).Value = item.HipFracture;
+            }
+
+            // 导出到内存流
+            using var stream = new MemoryStream();
+            workbook.SaveAs(stream);
+            stream.Seek(0, SeekOrigin.Begin);
+
+            var fileName = $"StudyExport_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+            return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "导出 Excel 失败");
+            return BadRequest("导出失败：" + ex.Message);
+        }
+    }
+
+
+    
+    
 }

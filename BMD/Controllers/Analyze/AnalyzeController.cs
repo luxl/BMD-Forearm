@@ -207,14 +207,9 @@ public class AnalyzeController(BmdDb db) : ControllerBase
             return NotFound();
         }
 
-        var analyzeResult = new AnalysisSchema.AnalysisResult
-        {
-            Id = id,
-            Result = resultJson
-        };
         using var transaction = await db.BeginTransactionAsync(cancel);
 
-        await analyzeResult.UpdateDbAsync(db, cancel);
+        await db.Analysis.AnalysisResults.Set(r => r.Result, resultJson).UpdateAsync(cancel);
 
         var ap = await db.Process.AnalysisProcesses.FindByAnalysisId(id).SingleAsync(cancel);
         await ap.UpdateStatusAsync("Update Result", db, cancel);

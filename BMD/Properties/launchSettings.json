@@ -50,6 +50,18 @@
       },
       "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224"
     },
+    "DevMeow": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Simulator__Use": "false",
+        "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=postgres;Password=246622;Database=bmd_forearm",
+        "Storage__LocalStoragePath": "C:\\Users\\liang\\bmd-data",
+        "BmdDetectorHost": "http://10.20.22.77:5000",
+        "BmdGrpc__addr": "http://10.20.22.56:9900"
+      },
+      "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224"
+    },
     "DevSun": {
       "commandName": "Project",
       "environmentVariables": {

@@ -320,7 +320,7 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
         var patientinfo = await _getPatientScanInfo(patientId, studyId, scanId);
         AysPatientInfo patientAys = patientinfo.Item1;
         Patient patient = ConvertToPatient(patientAys);
-        
+
         var fraxConfig = new FractureAysConfig
         {
             RiskFactors = riskFactors,

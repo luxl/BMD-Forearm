@@ -53,7 +53,7 @@ namespace DataModel
             var analysisResult = new AnalysisResult
             {
                 Id = analysis.Id,
-                Result = resultJson
+                Result = resultJson,
             };
 
             return analysisResult.InsertToDbAsync(db, cancel);
