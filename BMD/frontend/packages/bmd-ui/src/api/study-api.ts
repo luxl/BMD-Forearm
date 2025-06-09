@@ -8,6 +8,7 @@ import { Zodios, makeApi, makeEndpoint } from "@zodios/core"
 import { z } from "zod"
 import { dBFilterSchema } from "./db-filter"
 import { RedirectToLoginPlugin } from "./redirect-to-login-plugin"
+import { luxonDate } from "@schema/custom-schema"
 
 const getStudyByPatientEndPoint = makeEndpoint({
   method: "post",
@@ -62,6 +63,22 @@ const putStudyEndEndPoint = makeEndpoint({
     isDeleted: z.boolean()
   }),
 })
+const exportExcelEndEndPoint = makeEndpoint({
+  method: "post",
+  alias: "exportExcel",
+  path: "/api/Study/export/excel",
+  parameters: [
+    {
+      name: "export-excel",
+      type: "Body",
+      schema: z.object({
+        start: luxonDate,
+        end: luxonDate,
+      }),
+    },
+  ],
+  response: z.any(),
+})
 
 const StudyApi = makeApi([
   getStudyByPatientEndPoint,
@@ -70,6 +87,7 @@ const StudyApi = makeApi([
   getStudyItemEndPoint,
   getStudyImageEndPoint,
   putStudyEndEndPoint,
+  exportExcelEndEndPoint,
 ])
 
 export const studyApiClient = new Zodios(StudyApi)

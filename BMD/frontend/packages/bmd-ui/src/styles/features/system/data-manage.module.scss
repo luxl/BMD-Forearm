@@ -1,0 +1,20 @@
+@import "../../global/colors.scss";
+.main {
+  font-size: 1.6rem;
+  .group {
+    background: white;
+    border-radius: 6px;
+    padding: 1.6rem 3.2rem 3.2rem;
+    margin-bottom: 1.6rem;
+    .theme {
+      font-size: 2rem;
+      line-height: 2.8rem;
+      margin-bottom: 3.2rem;
+    }
+    .list {
+      display: flex;
+      align-items: center;
+      gap: 1.6rem;
+    }
+  }
+}

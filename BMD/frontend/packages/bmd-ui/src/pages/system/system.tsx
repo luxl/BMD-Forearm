@@ -1,6 +1,7 @@
 import { BulbOutlined, SettingOutlined, TeamOutlined } from "@ant-design/icons"
 import { resetScanAtom } from "@atoms/system/system-atom"
 import { Page404 } from "@features/global/404"
+import { DataManage } from "@features/system/data-manage"
 import { HelpContactUs } from "@features/system/help-contact-us"
 import { HelpInstructions } from "@features/system/help-instructions"
 import { OperatorList } from "@features/system/operator-list"
@@ -49,6 +50,10 @@ export const System: FC<{}> = () => {
         P.when((s) => s.match("contact-us")),
         () => setSelectedKeys("contact-us"),
       )
+      .with(
+        P.when((s) => s.match("data-manage")),
+        () => setSelectedKeys("data-manage"),
+      )
       .otherwise(() => {
         setSelectedKeys("operate-list")
       })
@@ -96,6 +101,9 @@ export const System: FC<{}> = () => {
           <Route path="/contact-us">
             <HelpContactUs />
           </Route>
+          <Route path="/data-manage">
+            <DataManage />
+          </Route>
           <Route>
             <Page404 />
           </Route>
@@ -127,6 +135,7 @@ const items: MenuProps["items"] = [
     getItem("功能设置", "function"),
     getItem("相机设置", "camera"),
     getItem("更改密码", "reset-pwd"),
+    getItem("数据管理", "data-manage"),
     getItem("其他", "other"),
   ]),
   getItem("帮助", "help", <BulbOutlined />, [
