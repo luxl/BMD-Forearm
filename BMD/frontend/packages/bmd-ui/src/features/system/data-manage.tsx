@@ -24,7 +24,11 @@ export const DataManage: FC<{}> = () => {
       await window
         .showSaveFilePicker({
           suggestedName:
-            "study-dicom-" + DateTime.now().toFormat("yyyy-MM-dd") + ".zip",
+            "study-dicom " +
+            data[0].toString() +
+            "-" +
+            data[1].toString() +
+            ".zip",
           startIn: "downloads",
           types: [
             {
