@@ -8,7 +8,8 @@ public static class Extension
     public static IServiceCollection AddDetectorService(this IServiceCollection services)
     {
         services.AddSingleton<DetectorControl>();
-        services.AddSingleton<IDetector<VidDetectorInit, VidDetectorReturn>, VidDetectorService>();
+        // services.AddSingleton<IDetector<VidDetectorInit, VidDetectorReturn>, VidDetectorService>();
+        services.AddSingleton<IDetector<VidDetectorInit, VidDetectorReturn>, DetectorV2Service>(); // 二代探测器
         return services;
     }
 
@@ -66,26 +67,26 @@ public static class Extension
         return Results.Bytes(msgpkResult);
     });
 
-    public static IResult Example()
-    {
-        var ex = new TubePayload
-        {
-            EnergyLowKV = 45,
-            EnergyHighKV = 70,
-            EnergySwitchTime = TimeSpan.FromMilliseconds(0),
-            EnergyLowExplosureTime = TimeSpan.FromMilliseconds(2800),
-            EnergyHighExplosureTime = TimeSpan.FromMilliseconds(2200),
-            EnergyLowElectricCurrentMA = 0.45,
-            EnergyHighElectricCurrentMA = 0.25
-        };
-        return Results.Ok(new VidDetectorInit
-        {
-            ScanId = Guid.NewGuid(),
-            FrameRate = 10,
-            TubePayload = ex,
-            InterestedFrameNumber = [41, 42, 43, 44, 88, 89, 90, 91]
-        });
-    }
+    // public static IResult Example()
+    // {
+    //     var ex = new TubePayload
+    //     {
+    //         EnergyLowKV = 45,
+    //         EnergyHighKV = 70,
+    //         EnergySwitchTime = TimeSpan.FromMilliseconds(0),
+    //         EnergyLowExplosureTime = TimeSpan.FromMilliseconds(2800),
+    //         EnergyHighExplosureTime = TimeSpan.FromMilliseconds(2200),
+    //         EnergyLowElectricCurrentMA = 0.45,
+    //         EnergyHighElectricCurrentMA = 0.25
+    //     };
+    //     return Results.Ok(new VidDetectorInit
+    //     {
+    //         ScanId = Guid.NewGuid(),
+    //         FrameRate = 10,
+    //         TubePayload = ex,
+    //         InterestedFrameNumber = [41, 42, 43, 44, 88, 89, 90, 91]
+    //     });
+    // }
 
     public static WebApplication MapDetectorApi(this WebApplication app)
     {
@@ -97,7 +98,7 @@ public static class Extension
 
         app.MapPost("/api/detector/remove/{scanId}", RemoveRawData);
         app.MapPost("/api/detector/close", StopDetect);
-        app.MapPost("/api/detector/example", Example);
+        // app.MapPost("/api/detector/example", Example);
         return app;
     }
 }
