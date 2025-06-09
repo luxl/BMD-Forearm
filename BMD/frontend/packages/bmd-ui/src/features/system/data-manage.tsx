@@ -24,17 +24,17 @@ export const DataManage: FC<{}> = () => {
       await window
         .showSaveFilePicker({
           suggestedName:
-            "study-dicom " +
+            "patient-export " +
             data[0].toString() +
             "-" +
             data[1].toString() +
-            ".zip",
+            ".xlsx",
           startIn: "downloads",
           types: [
             {
               description: "study dicom file",
               accept: {
-                "application/zip": [".zip"],
+                "application/file": [".xlsx"],
               },
             },
           ],
