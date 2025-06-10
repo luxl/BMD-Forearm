@@ -1,4 +1,5 @@
 import { studyApiClient } from "@api/study-api"
+import { IsMobileDevice } from "@features/report/preview"
 import style from "@styles/features/system/data-manage.module.scss"
 import { Button, DatePicker, message } from "antd"
 import csn from "classnames"
@@ -13,6 +14,11 @@ export const DataManage: FC<{}> = () => {
   const [exportLoading, setExportLoading] = useState(false)
 
   const onExport = async () => {
+    if (IsMobileDevice())
+      return message.warning({
+        key: "print",
+        content: "移动端不支持导出功能",
+      })
     if (data[0] && data[1]) {
       setExportLoading(true)
       let start = data[0].toString() + " 00:00:00"
