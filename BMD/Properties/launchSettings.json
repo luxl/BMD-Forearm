@@ -36,7 +36,7 @@
         "BmdDetectorHost": "http://10.20.22.77:5000",
         "BmdGrpc__addr": "http://10.20.22.56:9900"
       },
-      "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224"
+      "applicationUrl": "https://0.0.0.0:5224"
     },
     "DevLiangSaiLan": {
       "commandName": "Project",
@@ -48,7 +48,7 @@
         "BmdDetectorHost": "http://10.20.22.77:5000",
         "BmdGrpc__addr": "http://10.20.22.56:9900"
       },
-      "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224"
+      "applicationUrl": "https://0.0.0.0:5224"
     },
     "DevMeow": {
       "commandName": "Project",
@@ -60,7 +60,7 @@
         "BmdDetectorHost": "http://10.20.22.77:5000",
         "BmdGrpc__addr": "http://10.20.22.56:9900"
       },
-      "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224"
+      "applicationUrl": "https://0.0.0.0:5224"
     },
     "DevSun": {
       "commandName": "Project",
@@ -79,7 +79,7 @@
         "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=postgres;Password=123456;Database=bmdf",
         "Storage__LocalStoragePath": "C:\\Users\\abell\\Desktop\\Dev\\新建文件夹\\bmdStore"
       },
-      "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224",
+      "applicationUrl": "https://0.0.0.0:5224",
       "nativeDebugging": false
     },
     "DevJuice": {
@@ -91,7 +91,7 @@
         "Storage__LocalStoragePath": "C:\\juice\\project-map\\BMD\\local-storage"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224"
+      "applicationUrl": "https://0.0.0.0:5224"
     },
     "DevVince": {
       "commandName": "Project",
@@ -103,7 +103,7 @@
         "Storage__LocalStoragePath": "E:\\data\\bmd"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "https://0.0.0.0:5223;http://0.0.0.0:5224"
+      "applicationUrl": "https://0.0.0.0:5224"
     }
   },
   "$schema": "https://json.schemastore.org/launchsettings.json",
