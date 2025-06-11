@@ -302,14 +302,17 @@ export const PatientChange: FC<{
         maskClosable={false}
       >
         <div className={"patient-registration"}>
-          <div className={csn("list flex a-center wrap")}>
-            <div
-              className={csn(
-                "item  flex",
-                type === "add-inspect" ? "add" : "line",
-              )}
-            >
-              <div className={"title"}>ID</div>
+          <div className={csn("list flex a-center wrap ")}>
+            <div className={csn("item flex")}>
+              <div
+                className={csn(
+                  "title flex a-center ",
+                  type === "add-inspect" ? "rightWidth" : "",
+                )}
+              >
+                <div className={"name"}>ID</div>
+                <div className={"tips"}>*</div>
+              </div>
               <div className={"detail"}>
                 <Input
                   disabled
@@ -317,6 +320,32 @@ export const PatientChange: FC<{
                   value={formData.externalId || ""}
                 />
               </div>
+            </div>
+            <div className={csn("item flex")}>
+              <div
+                className={csn(
+                  "title flex a-center ",
+                  type === "add-inspect" ? "" : "rightWidth",
+                )}
+              >
+                <div className={"name"}>臂长</div>
+                <div className={"tips"}>*</div>
+              </div>
+              <div className={"detail"}>
+                <InputNumber
+                  className={"input"}
+                  min={5}
+                  max={40}
+                  placeholder="请输入臂长"
+                  // value={formData.currentWeight}
+                  // onChange={(e) => {
+                  //   setIsEditPatientInfo(true)
+                  //   formData.currentWeight = e
+                  //   setFormData({ ...formData })
+                  // }}
+                />
+              </div>
+              <div className={"unit"}>cm</div>
             </div>
             {type === "add-inspect" ? (
               <div className={csn("item flex")}>

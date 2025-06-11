@@ -114,7 +114,7 @@ export const CreateInspect: FC<{ patientId: string }> = ({ patientId }) => {
         pipe(
           s,
           D.mapWithKey((k, v) =>
-            v === true ? riskFactorItemMap[k as RiskFactorItem] : null,
+            v ? riskFactorItemMap[k as RiskFactorItem] : null,
           ),
           D.values,
           A.filter((s) => s !== null),

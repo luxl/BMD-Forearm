@@ -322,8 +322,8 @@ export const StatusWatcher: FC = () => {
     )
     .with([P.string.includes("/analysis/patient/"), P._], () => {
       return match([currentRoi?.EditState, currentMask?.EditState])
-        .with(["init", "init"], ["saved", "saved"], () => false)
-        .otherwise(() => true)
+        .with(["changed", P._], [P._, "changed"], () => true)
+        .otherwise(() => false)
     })
     .otherwise(() => false)
 

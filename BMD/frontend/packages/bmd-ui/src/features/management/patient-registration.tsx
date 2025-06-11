@@ -421,8 +421,11 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
         </Button> */}
         <div className={"patient-registration"}>
           <div className={csn("list flex a-center wrap")}>
-            <div className={csn("item line flex")}>
-              <div className={"title"}>ID</div>
+            <div className={csn("item  flex")}>
+              <div className={csn("title flex a-center ")}>
+                <div className={"name"}>ID</div>
+                <div className={"tips"}>*</div>
+              </div>
               <div className={"detail"}>
                 <Input
                   placeholder="请输入ID"
@@ -434,12 +437,34 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                 />
               </div>
               <Button
-                className="btn"
+                className="btn ml-2"
                 type="primary"
                 onClick={onSearchHisDebounced}
               >
                 查找
               </Button>
+            </div>
+            <div className={csn("item flex ")}>
+              <div className={csn("title flex a-center rightWidth")}>
+                <div className={"name"}>臂长</div>
+                <div className={"tips"}>*</div>
+              </div>
+              <div className={"detail"}>
+                <InputNumber
+                  placeholder="请输入臂长"
+                  className={"input"}
+                  min={5}
+                  max={40}
+                  // value={formData?.externalId || ""}
+                  onChange={(e) => {
+                    setFormData({
+                      ...formData,
+                      // externalId: e.target.value
+                    })
+                  }}
+                />
+              </div>
+              <div className={"unit"}>cm</div>
             </div>
             <div className={csn("item flex")}>
               <div className={csn("title flex a-center")}>
