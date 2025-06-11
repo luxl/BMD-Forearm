@@ -16,22 +16,22 @@ namespace BMDDevice.Service.Detector
         private readonly object locker = new ();
         public DetectorControl()
         {
-            EnsureApiReturnOk("DXInitialize", DxMediaApi.DXInitialize());
-            int errorCode = 0;
+            // EnsureApiReturnOk("DXInitialize", DxMediaApi.DXInitialize());
+            // int errorCode = 0;
 
-            Console.WriteLine($"Open");
+            // Console.WriteLine($"Open");
 
-            DeviceHandler = DxMediaApi.DXOpenDevice(cardN, ref errorCode);
+            // DeviceHandler = DxMediaApi.DXOpenDevice(cardN, ref errorCode);
 
-            Console.WriteLine($"handler is {DeviceHandler}");
+            // Console.WriteLine($"handler is {DeviceHandler}");
 
-            if (errorCode != 0)
-            {
-                throw new DetectorException($"Fail to open device with error code {errorCode}");
-            }
-            // 破SDK有bug，先固定死吧
-            EnsureApiReturnOk("DXSetVideoPara", DxMediaApi.DXSetVideoPara(DeviceHandler, (int)DxMediaApi.VideoStandard.PAL, 2, defSize.Width, defSize.Height, defFrameRate));
-            EnsureApiReturnOk("DXDeviceRun", DxMediaApi.DXDeviceRun(DeviceHandler));
+            // if (errorCode != 0)
+            // {
+            //     throw new DetectorException($"Fail to open device with error code {errorCode}");
+            // }
+            // // 破SDK有bug，先固定死吧
+            // EnsureApiReturnOk("DXSetVideoPara", DxMediaApi.DXSetVideoPara(DeviceHandler, (int)DxMediaApi.VideoStandard.PAL, 2, defSize.Width, defSize.Height, defFrameRate));
+            // EnsureApiReturnOk("DXDeviceRun", DxMediaApi.DXDeviceRun(DeviceHandler));
         }
 
         public bool IsUsing() => deviceUsing;

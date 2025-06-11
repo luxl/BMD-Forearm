@@ -7,17 +7,25 @@ using System.Text.Json;
 
 namespace BMDDevice.Service.Detector
 {
+    //原来DxMediaApi使用这个
+    //接收 VidDetectorInit 参数（ScanId.....），返回 VidDetectorReturn 结果,tubePortControl: 控制设备的接口，比如高压开启、曝光等。detectorControl: 控制图像采集设备，如启动/停止视频流、设置参数等。
     public class VidDetectorService(ITubePortControl<TubePayload> tubePortControl, DetectorControl detectorControl) : IDetector<VidDetectorInit, VidDetectorReturn>
     {
+
+        //字段定义部分
         private int index = 0;
+        //采集卡编号为第0个
         private readonly int cardN = 0;
         private readonly int width = 768;
         private readonly int height = 576;
+        //注册视频回调函数
         private static DxMediaApi.TfnRawVideoCallback AliveVideoCallback;
         private CancellationTokenSource _cancellationTokenSource = new();
 
         private static List<byte[]> imgs = [];
 
+
+        //启动设备，执行 StartDetect，停止设备，返回处理结果
         public async Task<VidDetectorReturn> DoDetect(VidDetectorInit initParam)
         {
             Console.WriteLine("DoDetect");
@@ -44,6 +52,7 @@ namespace BMDDevice.Service.Detector
             }
         }
 
+        //处理原始图像（不清楚要不要
         private void VideoCall(
             nint buffer,
             int colorSpaceValue,
@@ -83,7 +92,7 @@ namespace BMDDevice.Service.Detector
 
             Marshal.FreeHGlobal(grayBuf);
         }
-
+        //回调函数
         private void EnergyCall(
             nint buffer,
             int colorSpaceValue,
@@ -120,7 +129,7 @@ namespace BMDDevice.Service.Detector
         {
             Console.WriteLine("\n\n");
             //Thread.Sleep(TimeSpan.FromSeconds(10));
-            
+
             // 默认曝光
             var isEnableTube = initParam.IsEnableTube ?? true;
 
@@ -144,7 +153,7 @@ namespace BMDDevice.Service.Detector
             DetectorControl.EnsureApiReturnOk("DXStopRawVideoCallback", DxMediaApi.DXStopRawVideoCallback(detectorControl.DeviceHandler));
             imgs.Clear();
             index = 0;
-            
+
             Console.WriteLine($"EnergyCall at {DateTime.Now}");
             AliveVideoCallback = new DxMediaApi.TfnRawVideoCallback(EnergyCall);
             DetectorControl.EnsureApiReturnOk("DXStartRawVideoCallback", DxMediaApi.DXStartRawVideoCallback(detectorControl.DeviceHandler, AliveVideoCallback, cardN));
@@ -153,13 +162,13 @@ namespace BMDDevice.Service.Detector
             {
                 _cancellationTokenSource = new CancellationTokenSource();
             }
-            
+
             await Task.Delay(initParam.TubePayload.EnergyLowExplosureTime + initParam.TubePayload.EnergySwitchTime +
                              initParam.TubePayload.EnergyHighExplosureTime + TimeSpan.FromSeconds(2), _cancellationTokenSource.Token);
             // Thread.Sleep(initParam.TubePayload.EnergyLowExplosureTime + initParam.TubePayload.EnergySwitchTime + initParam.TubePayload.EnergyHighExplosureTime + TimeSpan.FromSeconds(2));
 
             Console.WriteLine($"done at {DateTime.Now}");
-            DetectorControl.EnsureApiReturnOk("DXStopRawVideoCallback", DxMediaApi.DXStopRawVideoCallback(detectorControl.DeviceHandler));            
+            DetectorControl.EnsureApiReturnOk("DXStopRawVideoCallback", DxMediaApi.DXStopRawVideoCallback(detectorControl.DeviceHandler));
             // DetectorControl.EnsureApiReturnOk("DXStartRawVideoCallback", DxMediaApi.DXStartRawVideoCallback(detectorControl.DeviceHandler, null, cardN));
 
             // need rem

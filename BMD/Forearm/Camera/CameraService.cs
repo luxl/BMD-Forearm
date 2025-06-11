@@ -46,7 +46,7 @@ public class CameraService(ChannelWriter<byte[]> channelWriter, ILogger<CameraSe
                 logger.LogInformation("use camera: {DeviceName}, moniker: {Moniker}", device.Name, device.MonikerString);
                 
                 _videoCaptureDevice = new AdvancedVideoCaptureDevice(device.MonikerString);
-                _videoCaptureDevice.NewFrame += CaptureDevice_NewFrame;
+                _videoCaptureDevice.NewFrame += CaptureDevice_NewFrame;//参考
             }
             else
             {
@@ -363,6 +363,9 @@ public class CameraService(ChannelWriter<byte[]> channelWriter, ILogger<CameraSe
         return null;
     }
     
+    
+
+    //需要关注使用
     public void OpenCamera()
     {
         try
@@ -374,7 +377,7 @@ public class CameraService(ChannelWriter<byte[]> channelWriter, ILogger<CameraSe
                 _videoCaptureDevice = null;
                 throw new Exception("No video device found");
             }
-            
+
             FilterInfo[] deviceArray = new FilterInfo[devices.Count];
             for (int i = 0; i < devices.Count; i++)
             {

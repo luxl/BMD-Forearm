@@ -17,6 +17,10 @@
     <PackageReference Include="System.IO.Ports" Version="8.0.0" />
   </ItemGroup>
 
+ <ItemGroup>
+    <ProjectReference Include="..\BMD\BMD.csproj" /> 
+  </ItemGroup>
+
   <ItemGroup>
     <None Update="extern_lib\dcmtkcrypto-1_1-x64.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

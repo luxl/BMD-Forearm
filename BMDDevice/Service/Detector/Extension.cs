@@ -62,9 +62,18 @@ public static class Extension
     public static Task<IResult> DoVidDetect([FromServices] IDetector<VidDetectorInit, VidDetectorReturn> detector, [FromBody] VidDetectorInit initParam)
     => CatchProblem(async () =>
     {
-        var result = await detector.DoDetect(initParam);
-        var msgpkResult = MessagePack.MessagePackSerializer.Serialize(result);
-        return Results.Bytes(msgpkResult);
+        try
+        {
+            var result = await detector.DoDetect(initParam);
+            var msgpkResult = MessagePack.MessagePackSerializer.Serialize(result);
+            return Results.Bytes(msgpkResult);
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e.ToString());
+            throw;
+        }
+
     });
 
     // public static IResult Example()
