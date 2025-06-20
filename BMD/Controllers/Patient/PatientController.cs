@@ -114,6 +114,7 @@ public class PatientController(BmdDb db, IHisService hisService, ILogger<Patient
         return Ok(await fuzzyNames);
     }
 
+//注册
     [ActivationAuthorization]
     [HttpPost("register")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(RegisterPatientEntity))]
@@ -141,6 +142,7 @@ public class PatientController(BmdDb db, IHisService hisService, ILogger<Patient
         }
     }
 
+//修改
     [ActivationAuthorization]
     [HttpPut]
     public async Task<IActionResult> UpdatePatient([FromBody] UpdatePatientEntity upPatient, CancellationToken cancel)
@@ -160,6 +162,7 @@ public class PatientController(BmdDb db, IHisService hisService, ILogger<Patient
                 .Set(p => p.CurrentSex, upPatient.CurrentSex)
                 .Set(p => p.CurrentHeight, upPatient.CurrentHeight)
                 .Set(p => p.CurrentWeight, upPatient.CurrentWeight)
+                .Set(p => p.CurrentArmLength, upPatient.CurrentArmLength)
                 .Set(p => p.Birthday, upPatient.Birthday)
                 .Set(p => p.Race, upPatient.Race)
                 .Set(p => p.ContactPhoneNumber, upPatient.ContactPhoneNumber)

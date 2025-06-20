@@ -24,6 +24,7 @@ namespace BMD.Controllers.Study
         //public required DataModel.Types.Patient.Sex? PatientSex { get; init; }
         public float? PatientHeight { get; init; }
         public float? PatientWeight { get; init; }
+        public double? PatientArmLength { get; init; }
         public required Guid OperatorId { get; init; }
         public Guid? RequestingDoctorId { get; init; }
         public Guid? RequestingDepartmentId { get; init; }
@@ -195,6 +196,7 @@ namespace BMD.Controllers.Study
                 PatientSex = study.PatientSex ?? patient.CurrentSex,
                 PatientHeight = study.PatientHeight ?? patient.CurrentHeight,
                 PatientWeight = study.PatientWeight ?? patient.CurrentWeight,
+                PatientArmLength = study.PatientArmLength??patient.CurrentArmLength,
                 OperatorId = study.OperatorId,
                 RequestingDoctorId = study.RequestingDoctorId,
                 RequestingDepartmentId = study.RequestingDepartmentId,
@@ -213,6 +215,7 @@ namespace BMD.Controllers.Study
                 PatientSex = study.PatientSex,
                 PatientHeight = study.PatientHeight,
                 PatientWeight = study.PatientWeight,
+                PatientArmLength = study.PatientWeight,
                 OperatorId = study.OperatorId,
                 RequestingDoctorId = study.RequestingDoctorId,
                 RequestingDepartmentId = study.RequestingDepartmentId,

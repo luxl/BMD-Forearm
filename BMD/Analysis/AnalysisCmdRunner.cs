@@ -36,6 +36,7 @@ public record AysPatientInfo
     public double? Height { get; init; }
     public string Race { get; init; }
     public string Country { get => "CHINA_SFLB"; }
+    public required double? ArmLength { get; init; }
 }
 
 public record AysScanInfo
@@ -550,7 +551,8 @@ public class AnalysisCmdRunner(IServiceProvider serviceProvider, ILogger<Analysi
             Age = age,
             Weight = study.PatientWeight,
             Height = study.PatientHeight,
-            Race = patient.Race
+            Race = patient.Race,
+            ArmLength = study.PatientArmLength
         };
 
         var scanInfo = new AysScanInfo

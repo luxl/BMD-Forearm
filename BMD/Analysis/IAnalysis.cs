@@ -86,7 +86,7 @@ public record BmdParamsAnalysisRequest : AnalysisRequest
 public record FullAnalysisRequest : AnalysisRequest
 {
     public new string Kind => "full";
-    public  bool IgnoreMaskForRoi { get; init; } 
+    public bool IgnoreMaskForRoi { get; init; }
     public IImageRoi? ImageRoi { get; init; }
     public ImageMask? ImageMask { get; init; }
 }

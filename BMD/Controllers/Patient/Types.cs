@@ -30,7 +30,7 @@ namespace BMD.Controllers.Patient
         //public required DataModel.Types.Patient.Sex CurrentSex { get; init; }
         public float? CurrentHeight { get; init; }
         public float? CurrentWeight { get; init; }
-
+        public double? CurrentArmLength { get; init; }//添加手表长度
         private DateTimeOffset _birthday;
         public required DateTimeOffset Birthday
         {
@@ -59,6 +59,7 @@ namespace BMD.Controllers.Patient
         public required string Name { get; init; }
         public float? CurrentHeight { get; init; }
         public float? CurrentWeight { get; init; }
+        public double? CurrentArmLength { get; init; }//添加手表长度
 
         private DateTimeOffset _birthday;
         public required DateTimeOffset Birthday
@@ -112,6 +113,7 @@ namespace BMD.Controllers.Patient
                 CurrentSex = posPatient.CurrentSex.ToString(),
                 CurrentHeight = posPatient.CurrentHeight,
                 CurrentWeight = posPatient.CurrentWeight,
+                CurrentArmLength = posPatient.CurrentArmLength,//添加手臂长度
                 Birthday = posPatient.Birthday,
                 Race = posPatient.Race.ToString(),
                 ContactPhoneNumber = posPatient.ContactPhoneNumber,

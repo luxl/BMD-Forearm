@@ -509,7 +509,7 @@ public class AnalysisController(BmdDb db, IServiceProvider serviceProvider, Imag
             ScanId = scanId,
             Images = img,
             ImageRoi = rReq.ImageRoi,
-            ImageMask = rReq.ImageMask
+            ImageMask = rReq.ImageMask,
         };
 
         return scanType switch
@@ -553,7 +553,7 @@ public class AnalysisController(BmdDb db, IServiceProvider serviceProvider, Imag
             AnalysisId = aysId,
             ScanId = scanId,
             Images = img,
-            ImageMaskAndRoi = imageMaskAndRoi
+            ImageMaskAndRoi = imageMaskAndRoi,
         };
 
         return scanType switch

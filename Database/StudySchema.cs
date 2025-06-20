@@ -42,7 +42,8 @@ namespace DataModel
             [Column("patient_sex"             , CanBeNull    = false)] public required string			PatientSex             { get; set; } = null!; // character varying(8)
 			[Column("patient_height"                                )] public float?			PatientHeight          { get; set; } // real
 			[Column("patient_weight"                                )] public float?			PatientWeight          { get; set; } // real
-			[Column("operator_id"                                   )] public required Guid				OperatorId             { get; set; } // uuid
+			[Column("patient_armlength"                             )] public double?			PatientArmLength       { get; set; } // 添加手臂长度
+			[Column("operator_id"									)] public required Guid				OperatorId             { get; set; } // uuid
 			[Column("requesting_doctor_id"                          )] public required Guid?			RequestingDoctorId     { get; set; } // uuid
 			[Column("requesting_department_id"                      )] public required Guid?			RequestingDepartmentId { get; set; } // uuid
 			[Column("risk_factor_id"                                )] public required Guid?			RiskFactorId           { get; set; } // uuid

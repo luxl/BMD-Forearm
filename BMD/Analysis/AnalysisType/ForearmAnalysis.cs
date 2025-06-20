@@ -34,7 +34,7 @@ public record ForearmInfor
 {
     public double AvgTissueThickness { get; init; }
     public double TissuePerFat { get; init; }
-    public double ForearmLength { get; init; }
+    
 }
 
 public record ForearmAysResult : IAnalysisResult
