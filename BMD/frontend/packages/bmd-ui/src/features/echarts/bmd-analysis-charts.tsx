@@ -154,8 +154,6 @@ export const BMDAnalysisCharts: FC<{
     return list
   }, [bmdTChart])
 
-  console.log(difference)
-
   let option: EChartsOption
   // @ts-ignore
   option = useMemo(() => {
