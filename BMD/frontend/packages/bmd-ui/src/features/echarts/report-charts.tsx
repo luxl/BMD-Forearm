@@ -8,12 +8,7 @@ import { A, D, F, O, pipe } from "@mobily/ts-belt"
 import {
   ForearmBMD_T_Map,
   ForearmPositionTypeMap,
-  FullBodyBMD_T_Map,
-  FullBodyPositionTypeMap,
-  LeftFemurBMD_T_Map,
-  LeftFemurPositionTypeMap,
-  OrthostaticSpineBMD_T_Map,
-  OrthostaticSpinePositionTypeMap,
+  LeftFemurBMD_T_Map
 } from "@schema/analysis/analysis-result-schema"
 import {
   LineChart,
