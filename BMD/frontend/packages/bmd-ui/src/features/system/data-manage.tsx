@@ -2,6 +2,7 @@ import { studyApiClient } from "@api/study-api"
 import { IsMobileDevice } from "@features/report/preview"
 import style from "@styles/features/system/data-manage.module.scss"
 import { Button, DatePicker, message } from "antd"
+import { RangePickerProps } from "antd/es/date-picker"
 import csn from "classnames"
 import dayjs from "dayjs"
 import { DateTime } from "luxon"
@@ -86,6 +87,10 @@ export const DataManage: FC<{}> = () => {
     }
   }
 
+  const disabledDate: RangePickerProps["disabledDate"] = (current) => {
+    return current && current > dayjs().endOf("day")
+  }
+
   return (
     <div className={csn(style.main, "flex column")}>
       <div className={style.group}>
@@ -98,6 +103,8 @@ export const DataManage: FC<{}> = () => {
             onChange={(_: any, dateStrings: string[]) => {
               setData(dateStrings)
             }}
+            disabledDate={disabledDate}
+            maxDate={dayjs()}
           />
           <Button
             type="primary"
