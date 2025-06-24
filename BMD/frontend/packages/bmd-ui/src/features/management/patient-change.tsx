@@ -66,6 +66,7 @@ const defaultPatientItem: PatientStudyItem = {
   externalId: "",
   updateTime: null,
   studies: null,
+  currentArmLength: null,
   riskFactor: Object.assign({}, { ...defaultRiskFactor }),
 }
 // 患者修改
@@ -337,12 +338,12 @@ export const PatientChange: FC<{
                   min={5}
                   max={40}
                   placeholder="请输入臂长"
-                  // value={formData.currentWeight}
-                  // onChange={(e) => {
-                  //   setIsEditPatientInfo(true)
-                  //   formData.currentWeight = e
-                  //   setFormData({ ...formData })
-                  // }}
+                  value={formData.currentArmLength}
+                  onChange={(e) => {
+                    setIsEditPatientInfo(true)
+                    formData.currentArmLength = e
+                    setFormData({ ...formData })
+                  }}
                 />
               </div>
               <div className={"unit"}>cm</div>

@@ -6,32 +6,28 @@ export type Sex = z.infer<typeof Sex>
 export const Race = z.enum(["White", "Yellow", "Black"])
 export type Race = z.infer<typeof Race>
 
-
-export const RiskFactorKindEnum = z.enum(["DbRiskFactorsV1",])
+export const RiskFactorKindEnum = z.enum(["DbRiskFactorsV1"])
 
 export const DbRiskFactorsV1Schema = z.object({
   Kind: RiskFactorKindEnum.extract(["DbRiskFactorsV1"]),
-  chronicAlcoholism: z.boolean().nullish(),//酒
-  parentFracturedHip: z.boolean().nullish(),// 家族病史，父母髋部骨折
-  glucocorticoids: z.boolean().nullish(),//糖皮质激素
-  previousFracture: z.boolean().nullish(),//骨折史
-  secondaryOsteoporosis: z.boolean().nullish(),//继发性骨质疏松
-  rheumatoidArthritis: z.boolean().nullish(),//风湿性关节炎
-  currentSmoking: z.boolean().nullish(),//吸烟者
+  chronicAlcoholism: z.boolean().nullish(), //酒
+  parentFracturedHip: z.boolean().nullish(), // 家族病史，父母髋部骨折
+  glucocorticoids: z.boolean().nullish(), //糖皮质激素
+  previousFracture: z.boolean().nullish(), //骨折史
+  secondaryOsteoporosis: z.boolean().nullish(), //继发性骨质疏松
+  rheumatoidArthritis: z.boolean().nullish(), //风湿性关节炎
+  currentSmoking: z.boolean().nullish(), //吸烟者
 })
 
-const riskFactorSchema = z.discriminatedUnion("Kind", [
-  DbRiskFactorsV1Schema,
-])
+const riskFactorSchema = z.discriminatedUnion("Kind", [DbRiskFactorsV1Schema])
 
 export type RiskFactors = z.infer<typeof riskFactorSchema>
-
 
 const riskFactorsSchema = z
   .object({
     id: z.string().uuid().nullable(),
     reportDate: luxonDate.nullable(),
-    riskFactors: riskFactorSchema
+    riskFactors: riskFactorSchema,
   })
   .nullable()
 
@@ -52,6 +48,7 @@ export const patientItemSchema = z.object({
   registerTime: luxonDate.nullable(),
   updateTime: luxonDate.nullable(),
   riskFactor: riskFactorsSchema,
+  currentArmLength: z.number().nullable(),
   studies: z
     .array(
       z.object({
@@ -93,21 +90,22 @@ export const HisPatientQueryErrSchema = z.object({
 // })
 // export type PatientHisItem = z.infer<typeof patientHisItemSchema>
 
-
 const hisRiskFactorSchema = z
   .object({
     id: z.string().uuid().nullable(),
     reportDate: luxonDate.nullable(),
-    riskFactors: z.object({
-      Kind: RiskFactorKindEnum.extract(["DbRiskFactorsV1"]),
-      chronicAlcoholism: z.boolean().nullish(),//酒
-      parentFracturedHip: z.boolean().nullish(),// 家族病史，父母髋部骨折
-      glucocorticoids: z.boolean().nullish(),//糖皮质激素
-      previousFracture: z.boolean().nullish(),//骨折史
-      secondaryOsteoporosis: z.boolean().nullish(),//继发性骨质疏松
-      rheumatoidArthritis: z.boolean().nullish(),//风湿性关节炎
-      currentSmoking: z.boolean().nullish(),//吸烟者
-    }).nullish()
+    riskFactors: z
+      .object({
+        Kind: RiskFactorKindEnum.extract(["DbRiskFactorsV1"]),
+        chronicAlcoholism: z.boolean().nullish(), //酒
+        parentFracturedHip: z.boolean().nullish(), // 家族病史，父母髋部骨折
+        glucocorticoids: z.boolean().nullish(), //糖皮质激素
+        previousFracture: z.boolean().nullish(), //骨折史
+        secondaryOsteoporosis: z.boolean().nullish(), //继发性骨质疏松
+        rheumatoidArthritis: z.boolean().nullish(), //风湿性关节炎
+        currentSmoking: z.boolean().nullish(), //吸烟者
+      })
+      .nullish(),
   })
   .nullable()
 
@@ -140,11 +138,11 @@ export type HisPatientInfo = z.infer<typeof HisPatientInfoSchema>
 const riskFactorItemSchema = z.enum([
   "chronicAlcoholism",
   "parentFracturedHip",
-  "glucocorticoids",//糖皮质激素
-  "previousFracture",//骨折史
-  "secondaryOsteoporosis",//继发性骨质疏松
-  "rheumatoidArthritis",//风湿性关节炎
-  "currentSmoking",//吸烟者
+  "glucocorticoids", //糖皮质激素
+  "previousFracture", //骨折史
+  "secondaryOsteoporosis", //继发性骨质疏松
+  "rheumatoidArthritis", //风湿性关节炎
+  "currentSmoking", //吸烟者
 ])
 export type RiskFactorItem = z.infer<typeof riskFactorItemSchema>
 
