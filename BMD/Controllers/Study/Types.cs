@@ -227,6 +227,9 @@ namespace BMD.Controllers.Study
 
         public static IQueryable<ExportStudyFilter?> GetExportStudyDataByTimeRange(this IQueryable<StudySchema.Study> studyQuery, BmdDb db, DateTime start, DateTime end)
         {
+            var chinaZone = TimeZoneInfo.FindSystemTimeZoneById("China Standard Time");
+            
+
             var query =
                 from study in studyQuery
                 where study.CreatedAt >= start && study.CreatedAt <= end
@@ -249,26 +252,26 @@ namespace BMD.Controllers.Study
                 orderby study.CreatedAt
                 from analysisResult in arList.DefaultIfEmpty()
 
+                let hospital = db.System.DefaultSettings.FirstOrDefault()//获取医院第一条数据；
 
-                let hospital = db.System.DefaultSettings.FirstOrDefault()//获取医院第一条数据
+            select new
+            {
+                HospitalName = hospital.HospitalName,
+                PatientId = patient.ExternalId,
+                RegistrationTime = patient.RegisterTime,
+                PatientName = patient.Name,
+                Birthday = patient.Birthday,
+                PatientHeight = study.PatientHeight ?? patient.CurrentHeight,
+                PatientWeight = study.PatientWeight ?? patient.CurrentWeight,
+                PatientSex = study.PatientSex ?? patient.CurrentSex,
+                Race = patient.Race,
+                RiskFactor = riskFactor.RiskFactors,
+                ExaminationPart = scan.Name,
+                ExaminationTime = study.CreatedAt,
+                ResultJson = analysisResult != null ? analysisResult.Result : null
+            };
 
-                select new
-                {
-                    HospitalName = hospital.HospitalName,
-                    PatientId = patient.ExternalId,
-                    RegistrationTime = patient.RegisterTime,
-                    PatientName = patient.Name,
-                    Birthday = patient.Birthday,
-                    PatientHeight = study.PatientHeight ?? patient.CurrentHeight,
-                    PatientWeight = study.PatientWeight ?? patient.CurrentWeight,
-                    PatientSex = study.PatientSex ?? patient.CurrentSex,
-                    Race = patient.Race,
-                    RiskFactor = riskFactor.RiskFactors,
-                    ExaminationPart = scan.Name,
-                    ExaminationTime = study.CreatedAt,
-                    ResultJson = analysisResult != null ? analysisResult.Result : null
-                };
-
+            
             // 在内存中处理JSON解析
             var resultList = query.AsEnumerable()
                 .Select(item =>
@@ -336,12 +339,14 @@ namespace BMD.Controllers.Study
                             
                         }
                     }
+                    
 
                     return new ExportStudyFilter
                     {
                         HospitalName = item.HospitalName,
                         PatientId = item.PatientId,
-                        RegistrationTime = item.RegistrationTime,
+                        // RegistrationTime = item.RegistrationTime.AddHours(8),
+                        RegistrationTime = TimeZoneInfo.ConvertTime(item.RegistrationTime, chinaZone),
                         PatientName = item.PatientName,
                         Birthday = item.Birthday,
                         PatientHeight = item.PatientHeight,
@@ -350,7 +355,8 @@ namespace BMD.Controllers.Study
                         Race = item.Race,
                         RiskFactor = riskFactorText,
                         ExaminationPart = item.ExaminationPart,
-                        ExaminationTime = item.ExaminationTime,
+                        // ExaminationTime = item.ExaminationTime.AddHours(8),
+                        ExaminationTime = TimeZoneInfo.ConvertTime(item.ExaminationTime, chinaZone),
                         Radius33BoneDensity = bmd,
                         TValue = tvalue,
                         ZValue = zvalue,
@@ -363,7 +369,7 @@ namespace BMD.Controllers.Study
         }
 
 
-
+        
 
 
     }

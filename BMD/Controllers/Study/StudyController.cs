@@ -337,6 +337,8 @@ public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> user
     {
         try
         {
+            var chinaZone = TimeZoneInfo.FindSystemTimeZoneById("China Standard Time");
+               
             if (timeRange.Start > timeRange.End)
             {
                 return BadRequest("开始时间不能大于结束时间");
@@ -344,6 +346,7 @@ public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> user
 
             var exportData = await db.Study.Studies
                 .GetExportStudyDataByTimeRange(db, timeRange.Start, timeRange.End)
+                // .GetExportStudyDataByTimeRange(db, utcStart, utcEnd)
                 .Where(x => x != null)
                 .ToListAsync(cancel);
 
@@ -357,6 +360,7 @@ public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> user
             worksheet.Cell(1, 4).Value = "姓名";
             worksheet.Cell(1, 5).Value = "出生日期";
             worksheet.Cell(1, 6).Value = "身高";
+            
             worksheet.Cell(1, 7).Value = "体重";
             worksheet.Cell(1, 8).Value = "性别";
             worksheet.Cell(1, 9).Value = "族裔";
@@ -366,10 +370,9 @@ public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> user
             worksheet.Cell(1, 13).Value = "桡骨33%骨密度值";
             worksheet.Cell(1, 14).Value = "T值";
             worksheet.Cell(1, 15).Value = "Z值";
-            worksheet.Cell(1, 16).Value = "十年原发性骨质疏松概率";
-            worksheet.Cell(1, 17).Value = "十年髋关节骨折概率";
-
-
+            worksheet.Cell(1, 16).Value = "十年髋关节骨折概率";
+            worksheet.Cell(1, 17).Value = "十年原发性骨质疏松概率";
+            
 
             // 填充数据
             for (int i = 0; i < exportData.Count; i++)
@@ -393,8 +396,32 @@ public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> user
                 worksheet.Cell(i + 2, 13).Value = item.Radius33BoneDensity;
                 worksheet.Cell(i + 2, 14).Value = item.TValue;
                 worksheet.Cell(i + 2, 15).Value = item.ZValue;
-                worksheet.Cell(i + 2, 16).Value = item.MajorOsteoporotic;
-                worksheet.Cell(i + 2, 17).Value = item.HipFracture;
+                 // 第16\17列：十年髋关节骨折概率（保留一位小数+百分号）
+                if (item.HipFracture.HasValue)
+                {
+
+                    double percentValue = Math.Round(item.HipFracture.Value, 1);
+                    worksheet.Cell(i + 2, 16).Value = percentValue;
+                    worksheet.Cell(i + 2, 16).Style.NumberFormat.Format = "0.0\"%\"";
+                }
+                else
+                {
+                    worksheet.Cell(i + 2, 16).Value = "";
+                }
+
+                if (item.MajorOsteoporotic.HasValue)
+                {
+                    
+                    double percentValue = Math.Round(item.MajorOsteoporotic.Value, 1);
+                    worksheet.Cell(i + 2, 17).Value = percentValue;
+                    worksheet.Cell(i + 2, 17).Style.NumberFormat.Format = "0.0\"%\"";
+                }
+                else
+                {
+                    worksheet.Cell(i + 2, 17).Value = "";
+                }
+
+               
             }
 
             // 导出到内存流
