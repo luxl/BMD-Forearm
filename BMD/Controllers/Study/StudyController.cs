@@ -393,8 +393,30 @@ public class StudyController(BmdDb db, UserManager<UserSchema.IdentityUser> user
                 worksheet.Cell(i + 2, 13).Value = item.Radius33BoneDensity;
                 worksheet.Cell(i + 2, 14).Value = item.TValue;
                 worksheet.Cell(i + 2, 15).Value = item.ZValue;
-                worksheet.Cell(i + 2, 16).Value = item.MajorOsteoporotic;
-                worksheet.Cell(i + 2, 17).Value = item.HipFracture;
+                  // 第16\17列：十年髋关节骨折概率（保留一位小数+百分号）
+                if (item.HipFracture.HasValue)
+                {
+
+                    double percentValue = Math.Round(item.HipFracture.Value, 1);
+                    worksheet.Cell(i + 2, 16).Value = percentValue;
+                    worksheet.Cell(i + 2, 16).Style.NumberFormat.Format = "0.0\"%\"";
+                }
+                else
+                {
+                    worksheet.Cell(i + 2, 16).Value = "";
+                }
+
+                if (item.MajorOsteoporotic.HasValue)
+                {
+                    
+                    double percentValue = Math.Round(item.MajorOsteoporotic.Value, 1);
+                    worksheet.Cell(i + 2, 17).Value = percentValue;
+                    worksheet.Cell(i + 2, 17).Style.NumberFormat.Format = "0.0\"%\"";
+                }
+                else
+                {
+                    worksheet.Cell(i + 2, 17).Value = "";
+                }
             }
 
             // 导出到内存流

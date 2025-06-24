@@ -230,6 +230,7 @@ namespace BMD.Controllers.Study
 
         public static IQueryable<ExportStudyFilter?> GetExportStudyDataByTimeRange(this IQueryable<StudySchema.Study> studyQuery, BmdDb db, DateTime start, DateTime end)
         {
+            var chinaZone = TimeZoneInfo.FindSystemTimeZoneById("China Standard Time");
             var query =
                 from study in studyQuery
                 where study.CreatedAt >= start && study.CreatedAt <= end
@@ -344,7 +345,8 @@ namespace BMD.Controllers.Study
                     {
                         HospitalName = item.HospitalName,
                         PatientId = item.PatientId,
-                        RegistrationTime = item.RegistrationTime,
+                        // RegistrationTime = item.RegistrationTime,
+                        RegistrationTime = TimeZoneInfo.ConvertTime(item.RegistrationTime, chinaZone),
                         PatientName = item.PatientName,
                         Birthday = item.Birthday,
                         PatientHeight = item.PatientHeight,
@@ -353,7 +355,8 @@ namespace BMD.Controllers.Study
                         Race = item.Race,
                         RiskFactor = riskFactorText,
                         ExaminationPart = item.ExaminationPart,
-                        ExaminationTime = item.ExaminationTime,
+                        // ExaminationTime = item.ExaminationTime,
+                        ExaminationTime = TimeZoneInfo.ConvertTime(item.ExaminationTime, chinaZone),
                         Radius33BoneDensity = bmd,
                         TValue = tvalue,
                         ZValue = zvalue,
