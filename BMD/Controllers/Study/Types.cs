@@ -339,7 +339,23 @@ namespace BMD.Controllers.Study
                             
                         }
                     }
+
+                    string sexText = item.PatientSex switch
+                    {
+                        "Male" => "男",
+                        "Female" => "女",
+                        "Other" => "其他",
+                        _ => item.PatientSex 
+                    };
                     
+                    string raceText = item.Race switch
+                    {
+                        "Yellow" => "亚洲",
+                        "White" => "欧洲",
+                        "Black" => "非洲",
+                        _ => item.Race 
+                    };
+
 
                     return new ExportStudyFilter
                     {
@@ -352,8 +368,8 @@ namespace BMD.Controllers.Study
                         Birthday = TimeZoneInfo.ConvertTime(item.Birthday, chinaZone),
                         PatientHeight = item.PatientHeight,
                         PatientWeight = item.PatientWeight,
-                        PatientSex = item.PatientSex,
-                        Race = item.Race,
+                        PatientSex = sexText,
+                        Race = raceText,
                         RiskFactor = riskFactorText,
                         ExaminationPart = item.ExaminationPart,
                         // ExaminationTime = item.ExaminationTime.AddHours(8),
