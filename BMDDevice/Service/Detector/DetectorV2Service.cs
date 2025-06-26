@@ -69,7 +69,7 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
             deviceArray[i] = devices[i];
         }
 
-        var device = deviceArray.FirstOrDefault(d => d.MonikerString.Contains("VID_2AB8&PID_A101"), null);  // todo
+        var device = deviceArray.FirstOrDefault(d => d.MonikerString.Contains("vid_27c2&pid_0530"), null);  // todo
         if (device is null)
         {
             throw new Exception("no available device");
@@ -91,6 +91,16 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
         //     _tubePortControl.OpenPort();
         //     _tubePortControl.Start(payload.TubePayload);
         // }
+
+        foreach (var ss in _videoCaptureDevice.VideoCapabilities)
+        {
+            Console.WriteLine($"resolution: {ss.FrameSize.Width}*{ss.FrameSize.Height}");
+        }
+
+        var wantedResolution =
+            _videoCaptureDevice.VideoCapabilities.First(v => v.FrameSize.Width >= 600 && v.FrameSize.Width <= 700);
+        _videoCaptureDevice.VideoResolution = wantedResolution;
+        
 
         // 设置相机参数
         _videoCaptureDevice.SetCameraProcAmp(VideoProcAmpProperty.Brightness, 128, VideoProcAmpFlags.Manual); // 亮度 0-255
@@ -123,6 +133,7 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
                 await File.WriteAllBytesAsync(savePath, _capturedImages[i]);
             }
         }
+        Console.WriteLine($"captured images count: {_capturedImages.Count}");
 
         // 返回结果
         int width = 0, height = 0;
