@@ -69,7 +69,7 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
             deviceArray[i] = devices[i];
         }
 
-        var device = deviceArray.FirstOrDefault(d => d.MonikerString.Contains("usb"), null);  // todo
+        var device = deviceArray.FirstOrDefault(d => d.MonikerString.Contains("VID_2AB8&PID_A101"), null);  // todo
         if (device is null)
         {
             throw new Exception("no available device");
