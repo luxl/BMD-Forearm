@@ -37,7 +37,7 @@ public class CameraService(ChannelWriter<byte[]> channelWriter, ILogger<CameraSe
                     deviceArray[i] = devices[i];
                 }
 
-                var device = deviceArray.FirstOrDefault(d => d.MonikerString.Contains("VID_27C2&PID_0530"), null);
+                var device = deviceArray.FirstOrDefault(d => d.MonikerString.Contains("vid_2ab8&pid_a101"), null);
                 if (device is null)
                 {
                     await Task.Delay(TimeSpan.FromSeconds(3), token);
@@ -384,7 +384,7 @@ public class CameraService(ChannelWriter<byte[]> channelWriter, ILogger<CameraSe
                 deviceArray[i] = devices[i];
             }
 
-            if (deviceArray.First(s => s.MonikerString.Contains("VID_27C2&PID_0530")).MonikerString != _videoCaptureDevice?.Source)
+            if (deviceArray.First(s => s.MonikerString.Contains("vid_2ab8&pid_a101")).MonikerString != _videoCaptureDevice?.Source)
             {
                 _videoCaptureDevice = null;
                 throw new Exception("Device changed");
