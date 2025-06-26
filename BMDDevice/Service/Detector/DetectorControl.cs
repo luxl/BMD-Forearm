@@ -11,7 +11,7 @@ namespace BMDDevice.Service.Detector
         private readonly int cardN = 0;
 
         private readonly Size defSize = new (768,576);
-        public const int defFrameRate = 20;
+        public const int defFrameRate = 60;
         private bool deviceUsing = false;
         private readonly object locker = new ();
         public DetectorControl()

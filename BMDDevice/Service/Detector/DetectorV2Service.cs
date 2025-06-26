@@ -8,7 +8,7 @@ using BMD.Forearm.Tube;
 using BMD.Forearm.Camera;
 namespace BMDDevice.Service.Detector;
 
-//使用AForge？标准接口即可
+//使用AForge
 public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
 {
     private readonly ITubePortControl<TubePayload> _tubePortControl;
@@ -105,7 +105,7 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
         // 设置相机参数
         _videoCaptureDevice.SetCameraProcAmp(VideoProcAmpProperty.Brightness, 128, VideoProcAmpFlags.Manual); // 亮度 0-255
         _videoCaptureDevice.SetCameraProcAmp(VideoProcAmpProperty.Contrast, 100, VideoProcAmpFlags.Manual);   // 对比度 0-255
-        var x = 1.0 / (payload.FrameRate ?? 20);
+        var x = 1.0 / (payload.FrameRate ?? DetectorControl.defFrameRate);
         _videoCaptureDevice.SetCameraProperty(CameraControlProperty.Exposure, (int)Math.Log2(x), CameraControlFlags.Manual);        // 曝光
 
         // 清空数据并开始捕获
@@ -120,6 +120,7 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
                            TimeSpan.FromSeconds(2);
         await Task.Delay(totalWaitTime);
 
+
         // 停止捕获
         _videoCaptureDevice.SignalToStop();
         _videoCaptureDevice.WaitForStop();
@@ -129,7 +130,7 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
         {
             if (payload.InterestedFrameNumber.Contains(i))
             {
-                var savePath = Path.Combine(dir.FullName, $"{i}.data");
+                var savePath = Path.Combine(dir.FullName, $"{i}.jpg");
                 await File.WriteAllBytesAsync(savePath, _capturedImages[i]);
             }
         }
@@ -195,13 +196,13 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
 
 
 //大致任务完成三个函数实现功能
-//原本调用DxMediaApi，现在改用AForge标准接口,0DetectorControl这个不需要了,是否需要重新构造
+//原本调用DxMediaApi，现在改用AForge标准接口,DetectorControl
 //长宽参数在Bitmap中
 
 //打开球管，开始采集，等待曝光结束停止采集，保存采集数据
 // 设置亮度（范围0-255）
 // 设置对比度（范围0-255）
 // 设置曝光（单位：log base 2秒，-7对应1/128秒）
-// 原来只有设置曝光
+
 
 
