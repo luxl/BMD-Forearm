@@ -85,12 +85,12 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
         await File.WriteAllTextAsync(Path.Combine(dir.FullName, "config.json"), detectConfigJson);
 
         // 球管控制
-        // var isEnableTube = payload.IsEnableTube ?? true;
-        // if (isEnableTube)
-        // {
-        //     _tubePortControl.OpenPort();
-        //     _tubePortControl.Start(payload.TubePayload);
-        // }
+        var isEnableTube = payload.IsEnableTube ?? true;
+        if (isEnableTube)
+        {
+            _tubePortControl.OpenPort();
+            _tubePortControl.Start(payload.TubePayload);
+        }
 
         foreach (var ss in _videoCaptureDevice.VideoCapabilities)
         {
