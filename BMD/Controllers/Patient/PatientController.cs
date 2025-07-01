@@ -54,6 +54,7 @@ public class PatientController(BmdDb db, IHisService hisService, ILogger<Patient
                 CurrentSex = patient.CurrentSex,
                 CurrentHeight = patient.CurrentHeight,
                 CurrentWeight = patient.CurrentWeight,
+                CurrentArmLength = patient.CurrentArmLength,
                 Birthday = patient.Birthday,
                 Race = patient.Race,
                 ContactPhoneNumber = patient.ContactPhoneNumber,
