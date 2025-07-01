@@ -456,12 +456,12 @@ export const PatientRegistration: FC<{ position?: "inspect" }> = ({
                   className={"input"}
                   min={5}
                   max={40}
-                  // value={formData?.externalId || ""}
+                  value={formData?.currentArmLength || ""}
                   onChange={(e) => {
-                    setFormData({
-                      ...formData,
-                      // externalId: e.target.value
-                    })
+                    if (e) {
+                      formData.currentArmLength = Number(e)
+                      setFormData({ ...formData })
+                    }
                   }}
                 />
               </div>

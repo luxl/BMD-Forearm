@@ -2,7 +2,6 @@ import { z } from "zod"
 import { luxonDate } from "../custom-schema"
 import { Sex } from "@schema/patient/patient-item-schema"
 
-
 export const StudyProtocolScanSchema = z.object({
   id: z.string().uuid(),
   name: z.string().nullable(),
@@ -21,8 +20,7 @@ export type StudyProtocolScan = z.infer<typeof StudyProtocolScanSchema>
 export const StudyProtocolItemSchema = z.object({
   protocolId: z.string().uuid(),
   protocolName: z.string(),
-  scans: z.array(StudyProtocolScanSchema)
-    .nullable(),
+  scans: z.array(StudyProtocolScanSchema).nullable(),
 })
 export type StudyProtocolItem = z.infer<typeof StudyProtocolItemSchema>
 
@@ -33,13 +31,14 @@ export const studyItemSchema = z.object({
   patientAge: z.number().nullable(),
   patientHeight: z.number().nullable(),
   patientWeight: z.number().nullable(),
+  patientArmLength: z.number().nullable(),
   operatorId: z.string().uuid(),
   requestingDoctorId: z.string().uuid().nullable(),
   requestingDepartmentId: z.string().uuid().nullable(),
   riskFactorId: z.string().uuid().nullable(),
   createdAt: luxonDate.nullable(),
   protocols: z.array(StudyProtocolItemSchema).nullable(),
-  isAnalysed: z.boolean()
+  isAnalysed: z.boolean(),
 })
 
 export type StudyItem = z.infer<typeof studyItemSchema>

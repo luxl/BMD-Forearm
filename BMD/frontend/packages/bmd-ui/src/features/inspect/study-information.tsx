@@ -144,6 +144,14 @@ export const StudyInformation: FC<{
               : " - "}
           </div>
         </div>
+        <div className={csn(style.item, "flex")}>
+          <div className={style.title}>臂长</div>
+          <div className={style.desc}>
+            {study?.patientArmLength
+              ? study?.patientArmLength.toFixed(1) + "（cm）"
+              : " - "}
+          </div>
+        </div>
       </div>
       <div className={style.riskBox}>
         <div className={csn(style.risk)} style={{ minHeight: "5rem" }}>
