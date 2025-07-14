@@ -276,7 +276,7 @@ namespace BMD.Forearm.Recon
                 Meta = new ReconAlgImageMetaParam
                 {
                     DataType = scanDoneParam.Image.DataType,
-                    Shape = scanDoneParam.Image.Shape,
+                    Shape = scanDoneParam.Image.Shape with {X = scanDoneParam.Image.Shape.Y, Y = scanDoneParam.Image.Shape.X},
                     PixelSize = scanDoneParam.Image.PixelSize
                 },
                 TubePayload = scanDoneParam.TubePayload,

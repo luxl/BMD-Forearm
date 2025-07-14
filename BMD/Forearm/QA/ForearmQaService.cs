@@ -171,8 +171,8 @@ namespace BMD.Forearm.QA
                             DataType = "<f4",
                             Shape = new ImageShape
                             {
-                                X = 576,
-                                Y = 768,
+                                X = scanDoneParam.Image.Shape.Y,
+                                Y = scanDoneParam.Image.Shape.X,
                                 Z = 1
                             }
                         }

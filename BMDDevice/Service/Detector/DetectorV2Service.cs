@@ -98,7 +98,7 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
         }
 
         var wantedResolution =
-            _videoCaptureDevice.VideoCapabilities.First(v => v.FrameSize.Width >= 600 && v.FrameSize.Width <= 700);
+            _videoCaptureDevice.VideoCapabilities.First(v => v.FrameSize.Width == 720 && v.FrameSize.Height == 480);
         _videoCaptureDevice.VideoResolution = wantedResolution;
         
 
@@ -128,7 +128,7 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
         // 保存感兴趣的帧
         for (int i = 0; i < _capturedImages.Count; i++)
         {
-            if (payload.InterestedFrameNumber.Contains(i))
+            // if (payload.InterestedFrameNumber.Contains(i))
             {
                 var savePath = Path.Combine(dir.FullName, $"{i}.jpg");
                 await File.WriteAllBytesAsync(savePath, _capturedImages[i]);
