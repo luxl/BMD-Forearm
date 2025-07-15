@@ -37,6 +37,8 @@
         <PackageReference Include="linq2db" Version="5.4.1" />
         <PackageReference Include="linq2db.AspNet" Version="5.4.1" />
         <PackageReference Include="linq2db.PostgreSQL" Version="5.4.1" />
+        <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.7.0" />
+        <PackageReference Include="Magick.NET.Core" Version="14.7.0" />
         <PackageReference Include="MessagePack" Version="2.5.140" />
         <PackageReference Include="Microsoft.AspNetCore.SignalR.Protocols.MessagePack" Version="8.0.0" />
         <PackageReference Include="Microsoft.AspNetCore.SpaServices.Extensions" Version="8.0.0" />

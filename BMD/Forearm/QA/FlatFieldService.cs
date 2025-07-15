@@ -5,6 +5,7 @@ using BMD.Forearm.Scan;
 using BMD.SignalRHub;
 using DataModel;
 using LinqToDB;
+using ImageMagick;
 
 namespace BMD.Forearm.QA;
 
@@ -131,8 +132,8 @@ public class FlatFieldService
                     {
                         EnergyLowKV = 40,
                         EnergyHighKV = 70,
-                        EnergyLowExplosureTime = TimeSpan.FromSeconds(25),
-                        EnergyHighExplosureTime = TimeSpan.FromSeconds(25),
+                        EnergyLowExplosureTime = TimeSpan.FromSeconds(3),
+                        EnergyHighExplosureTime = TimeSpan.FromSeconds(5),
                         EnergySwitchTime = TimeSpan.Zero,
                         EnergyLowElectricCurrentMA = 0.45,
                         EnergyHighElectricCurrentMA = 0.25
@@ -288,22 +289,33 @@ public class FlatFieldService
 
 public static class MergeImageTool
 {
+    static int index = 0;
     public static byte[] MergeImageToFloatForUInt8(int width, int height, params byte[][] images)
     {
+
         var resultBytes = new byte[width * height * 4];
         var resultBytesSpan = resultBytes.AsSpan();
         var resultFloat = MemoryMarshal.Cast<byte, float>(resultBytesSpan);
 
         foreach (var imageBytes in images)
         {
-            var imageUint8 = MemoryMarshal.Cast<byte, byte>(imageBytes);
-            // only first half image is valid, image type is uint8, not uint16, the second half is 0, stupid design by lizi
-            for (int j = 0; j < imageUint8.Length/2; j++)
+            using (var image = new MagickImage(imageBytes))
             {
-                resultFloat[j] += imageUint8[j];
+
+                image.Grayscale();
+
+                // 转化为灰度图像
+                using var pixels = image.GetPixels();
+                var grayscaleData = pixels.ToArray();
+
+
+                for (int i = 0; i < grayscaleData.Length; i++)
+                {
+                    resultFloat[i] += grayscaleData[i];
+                }
             }
         }
-            
+
         for (int i = 0; i < resultFloat.Length; i++)
         {
             resultFloat[i] /= images.Length;

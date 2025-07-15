@@ -290,12 +290,7 @@ namespace BMD.Forearm.Recon
                     Meta = new FlatFieldMeta
                     {
                         DataType = "<f4",
-                        Shape = new ImageShape
-                        {
-                            X = 576,
-                            Y = 768,
-                            Z = 1
-                        }
+                        Shape = scanDoneParam.Image.Shape with {X = scanDoneParam.Image.Shape.Y, Y = scanDoneParam.Image.Shape.X},
                     }
                 }
             },
