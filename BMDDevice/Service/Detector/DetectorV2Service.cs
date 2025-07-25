@@ -98,7 +98,8 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
         }
 
         var wantedResolution =
-            _videoCaptureDevice.VideoCapabilities.First(v => v.FrameSize.Width == 720 && v.FrameSize.Height == 480);
+        //尺寸按需修改
+            _videoCaptureDevice.VideoCapabilities.First(v => v.FrameSize.Width == 1280 && v.FrameSize.Height == 720);
         _videoCaptureDevice.VideoResolution = wantedResolution;
         
 

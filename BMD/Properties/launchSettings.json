@@ -56,7 +56,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Simulator__Use": "false",
         "ConnectionStrings__BMD": "Host=localhost;Port=5432;Username=postgres;Password=246622;Database=bmd_forearm",
-        "Storage__LocalStoragePath": "C:\\Users\\liang\\bmd-data",
+        "Storage__LocalStoragePath": "C:\\Users\\95752\\bmd-data",
         "BmdDetectorHost": "http://10.20.22.16:5000",
         "BmdGrpc__addr": "http://10.20.22.56:9900"
       },

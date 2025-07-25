@@ -293,34 +293,25 @@ public static class MergeImageTool
     public static byte[] MergeImageToFloatForUInt8(int width, int height, params byte[][] images)
     {
 
-        var resultBytes = new byte[width * height * 4];
-        var resultBytesSpan = resultBytes.AsSpan();
-        var resultFloat = MemoryMarshal.Cast<byte, float>(resultBytesSpan);
-
-        foreach (var imageBytes in images)
+          using (var imageCollection = new MagickImageCollection())
         {
-            using (var image = new MagickImage(imageBytes))
+            foreach (var imageBytes in images)
             {
+                imageCollection.Add(new MagickImage(imageBytes));
+            }
 
-                image.Grayscale();
-
-                // 转化为灰度图像
-                using var pixels = image.GetPixels();
-                var grayscaleData = pixels.ToArray();
-
-
-                for (int i = 0; i < grayscaleData.Length; i++)
+            // 计算平均值
+            using (var result = imageCollection.Evaluate(EvaluateOperator.Mean))
+            {
+                // 将结果图片转换为字节数组
+                using (var memoryStream = new MemoryStream())
                 {
-                    resultFloat[i] += grayscaleData[i];
+                    // 输出格式为 JPG
+                    result.Write(memoryStream, MagickFormat.Jpeg);
+                    return memoryStream.ToArray();
                 }
             }
         }
-
-        for (int i = 0; i < resultFloat.Length; i++)
-        {
-            resultFloat[i] /= images.Length;
-        }
-
-        return resultBytes;
     }
 }
+
