@@ -27,10 +27,15 @@ namespace BMD.Forearm.Recon
             this.logger = logger;
             _configuration = configuration;
             this.localStorage = localStorage;
-            var lowEnergyInterestedFrames = _configuration.GetSection("InterestedFrames").GetSection("Low").Get<int[]>()!;
-            var highEnergyInterestedFrames = _configuration.GetSection("InterestedFrames").GetSection("High").Get<int[]>()!;
-            //通过实验得出需要以下几帧图像，这里是对应帧的 index
-            defAlgRequiredFrame = lowEnergyInterestedFrames.Concat(highEnergyInterestedFrames).ToArray();
+            // var lowEnergyInterestedFrames = _configuration.GetSection("InterestedFrames").GetSection("Low").Get<int[]>()!;
+            // var highEnergyInterestedFrames = _configuration.GetSection("InterestedFrames").GetSection("High").Get<int[]>()!;
+            // //通过实验得出需要以下几帧图像，这里是对应帧的 index
+            // defAlgRequiredFrame = lowEnergyInterestedFrames.Concat(highEnergyInterestedFrames).ToArray();
+            var lowEnergyRelativeIndices = Enumerable.Range(0, 4).ToArray(); // [0, 1, 2, 3]
+            var highEnergyRelativeIndices = Enumerable.Range(4, 4).ToArray(); // [4, 5, 6, 7]
+            // defAlgRequiredFrame 现在存储的就是这些相对索引
+            defAlgRequiredFrame = lowEnergyRelativeIndices.Concat(highEnergyRelativeIndices).ToArray();
+
             SubscribeReconOb(scanService.ScanDataOb.SelectMany(s => s.Where(s => s.Result.Image.Data.Length > 0).Catch<(Guid ScanId, Guid ReconId, DetectorReturn Result), Exception>(e =>
             {
                 logger.LogError($"ScanDataOb error : {e.Message}");

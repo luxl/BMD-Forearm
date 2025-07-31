@@ -194,10 +194,22 @@ public class FlatFieldService
                 var scanParam = DetectorInit.DefaultParam(id, _configuration) with { IsEnableTube = true, InterestedFrameNumber = interestedFrames};
                 var scanResult = await deviceClient.DoDetect(scanParam, c);
                 // calculate light field
-                var lowEnergyImages = lowEnergyInterestedFrames.Select(i => scanResult.Image.Data[i]).ToArray();
+                 int expectedTotalImages = lowEnergyInterestedFrames.Length + highEnergyInterestedFrames.Length;
+                if (scanResult.Image.Data.Length < expectedTotalImages)
+                {
+                    _logger.LogError($"Expected {expectedTotalImages} interested images, but got only {scanResult.Image.Data.Length}. ScanId: {id}");
+                    throw new InvalidOperationException($"Not enough interested images returned from detector. Expected {expectedTotalImages}, got {scanResult.Image.Data.Length}.");
+                }
+
+                // 前 lowEnergyInterestedFrames.Length 张是低能图片
+                var lowEnergyImages = scanResult.Image.Data.Take(lowEnergyInterestedFrames.Length).ToArray();
+                // 后 highEnergyInterestedFrames.Length 张是高能图片 (从低能图片数量的索引开始，取高能图片数量的元素)
+                var highEnergyImages = scanResult.Image.Data.Skip(lowEnergyInterestedFrames.Length).Take(highEnergyInterestedFrames.Length).ToArray();
+
+
+                // calculate light field
                 var mergeLowEnergyImage = MergeImageTool.MergeImageToFloatForUInt8(scanResult.Image.Shape.X,
                     scanResult.Image.Shape.Y, lowEnergyImages);
-                var highEnergyImages = highEnergyInterestedFrames.Select(i => scanResult.Image.Data[i]).ToArray();
                 var mergeHighEnergyImage = MergeImageTool.MergeImageToFloatForUInt8(scanResult.Image.Shape.X,
                     scanResult.Image.Shape.Y, highEnergyImages);
                 // delete raw data
