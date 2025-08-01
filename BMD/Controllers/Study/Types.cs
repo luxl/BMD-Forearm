@@ -215,7 +215,7 @@ namespace BMD.Controllers.Study
                 PatientSex = study.PatientSex,
                 PatientHeight = study.PatientHeight,
                 PatientWeight = study.PatientWeight,
-                PatientArmLength = study.PatientWeight,
+                PatientArmLength = study.PatientArmLength,
                 OperatorId = study.OperatorId,
                 RequestingDoctorId = study.RequestingDoctorId,
                 RequestingDepartmentId = study.RequestingDepartmentId,
