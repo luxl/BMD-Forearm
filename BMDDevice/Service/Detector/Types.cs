@@ -9,12 +9,14 @@ namespace BMDDevice.Service.Detector
         /// 控制是否曝光，如果为null, 表示默认曝光
         /// </summary>
         public bool? IsEnableTube { get; set; }
+        
     }
     public record VidDetectorInit : DetectorInit
     {
         public required Guid ScanId { get; set; }
         public int? FrameRate { get; set; }
         public required int[] InterestedFrameNumber { get; set; }
+        
     }
 
     [MessagePack.MessagePackObject(true)]
@@ -67,6 +69,7 @@ namespace BMDDevice.Service.Detector
     {
         public required TubePayload TubePayload { get; set; }
         public required Image Image { get; set; }
+        public List<string> SavedImagePaths { get; set; } 
     }
 
     [MessagePack.MessagePackObject(true)]

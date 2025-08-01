@@ -20,6 +20,10 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
     private string _rawDataFolder;
     private ILogger<DetectorV2Service> _logger;
 
+    // 添加一个字段来存储保存的感兴趣帧的文件路径列表
+    private readonly List<string> _savedInterestedFramePaths = new();
+
+
 
     //初始化探测器
     public DetectorV2Service(ITubePortControl<TubePayload> tubePortControl, IConfiguration config, ILogger<DetectorV2Service> logger)
@@ -127,24 +131,65 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
         _videoCaptureDevice.WaitForStop();
 
         // 保存感兴趣的帧
-        for (int i = 0; i < _capturedImages.Count; i++)
+        if (payload.InterestedFrameNumber != null && payload.InterestedFrameNumber.Any())
         {
-            // if (payload.InterestedFrameNumber.Contains(i))
+            foreach (var frameNum in payload.InterestedFrameNumber)
             {
-                var savePath = Path.Combine(dir.FullName, $"{i}.jpg");
-                await File.WriteAllBytesAsync(savePath, _capturedImages[i]);
+                if (frameNum >= 0 && frameNum < _capturedImages.Count)
+                {
+                    var savePath = Path.Combine(dir.FullName, $"{frameNum}.jpg");
+                    await File.WriteAllBytesAsync(savePath, _capturedImages[frameNum]);
+                    _savedInterestedFramePaths.Add(savePath); // 记录保存的文件路径
+                }
+                else
+                {
+                    _logger.LogWarning($"Requested interested frame index {frameNum} is out of bounds (0-{_capturedImages.Count - 1}).");
+                }
             }
         }
-        Console.WriteLine($"captured images count: {_capturedImages.Count}");
+        else
+        {
+            _logger.LogInformation("No interested frame numbers specified. No specific frames saved.");
+        }
+
+
+        Console.WriteLine($"Total captured images count: {_capturedImages.Count}");
+        Console.WriteLine($"Saved interested images count: {_savedInterestedFramePaths.Count}");
+
 
         // 返回结果
         int width = 0, height = 0;
-        if (_capturedImages.Count > 0)
+        // 如果有保存的图像，则从第一个图像获取尺寸
+        if (_savedInterestedFramePaths.Any())
         {
-            using var ms = new MemoryStream(_capturedImages[0]);
-            using var bitmap = new Bitmap(ms);
-            width = bitmap.Width;
-            height = bitmap.Height;
+            try
+            {
+                // 从第一个保存的图像文件中读取尺寸
+                using var fileStream = new FileStream(_savedInterestedFramePaths[0], FileMode.Open, FileAccess.Read);
+                using var bitmap = new Bitmap(fileStream);
+                width = bitmap.Width;
+                height = bitmap.Height;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get image dimensions from saved interested frame.");
+                // 此时可以根据实际情况设置默认值或重新抛出异常
+            }
+        }
+        // 如果没有保存的图像，但捕获了帧，也可以从第一帧获取原始尺寸
+        else if (_capturedImages.Any())
+        {
+             try
+            {
+                using var ms = new MemoryStream(_capturedImages[0]);
+                using var bitmap = new Bitmap(ms);
+                width = bitmap.Width;
+                height = bitmap.Height;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get image dimensions from first captured frame.");
+            }
         }
 
         return new VidDetectorReturn
@@ -157,8 +202,15 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
                 PixelSize = new ImagePixelSize { X = 1, Y = 1, Z = 1 },
                 Affine = Tool.ZeroAffine with { M11 = width, M22 = height, M33 = 1, M44 = 1 },
                 DataType = "<u1",
-                Data = [.. _capturedImages]
-            }
+                Data = payload.InterestedFrameNumber != null && payload.InterestedFrameNumber.Any()
+                    ? payload.InterestedFrameNumber
+                        .Where(frameNum => frameNum >= 0 && frameNum < _capturedImages.Count) // 过滤有效索引
+                        .Select(frameNum => _capturedImages[frameNum]) // 从 _capturedImages 中选择数据
+                        .ToArray() // <<-- 将 List<byte[]> 转换为 byte[][]
+                    : Array.Empty<byte[]>() // <<-- 如果没有指定感兴趣的帧，返回空 byte[][]
+                
+            },
+            SavedImagePaths = _savedInterestedFramePaths
         };
     }
 
@@ -179,9 +231,9 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
         _tubePortControl.Stop();
         _tubePortControl.ClosePort();
         _capturedImages.Clear();
+        _savedInterestedFramePaths.Clear();
 
     }
-
 
     private void OnNewFrame(object sender, NewFrameEventArgs eventArgs)
     {
@@ -193,7 +245,6 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
         _frameIndex++;
     }
 }
-
 
 
 //大致任务完成三个函数实现功能
