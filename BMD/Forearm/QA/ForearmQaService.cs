@@ -9,6 +9,7 @@ using System.Diagnostics;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using System.Collections.Generic;
 
 namespace BMD.Forearm.QA
 {
@@ -118,27 +119,43 @@ namespace BMD.Forearm.QA
         }
 
         private static DirectoryInfo TmpDir(Guid reconId) => new DirectoryInfo(Path.GetTempPath()).CreateSubdirectory("qa").CreateSubdirectory(reconId.ToString());
+                //手动改一改
+                private static readonly IReadOnlyDictionary<int, int> FrameIndexMap = new Dictionary<int, int>
+                {
+                    { 140, 0 }, { 141, 1 }, { 142, 2 }, { 143, 3 }, { 296, 4 }, { 297, 5 }, { 298, 6 }, { 299, 7 }
+                };
+
+                
         private Task<string[]> SaveAndGetDefImagePaths(int[] interestedFrames, DirectoryInfo dir, byte[][] data) =>
             Task.WhenAll(interestedFrames
-                                .Select(async i =>
+                                .Select(async originalFrameNumber => 
                                 {
-                                    Console.WriteLine($"data length: {data.Length}");
+                                    Console.WriteLine($"data length: {data.Length}"); 
+
+                                    int dataArrayIndex;
+                                    //使用字典查找实际索引
+                                    if (!FrameIndexMap.TryGetValue(originalFrameNumber, out dataArrayIndex))
+                                    {
+    
+                                        logger.LogError($"原始帧号 {originalFrameNumber} 未在预定义的映射表中找到。请检查 interestedFrames的内容。");
+                                        throw new ArgumentException($"原始帧号 {originalFrameNumber} 未在预期的映射范围内。");
+                                    }
+
                                     try
                                     {
-                                        var path = Path.Combine(dir.FullName, $"{i}.data");
-                                        logger.LogInformation($"write frame {i} with length {data[i].Length} to {path}");
+                                        var path = Path.Combine(dir.FullName, $"{originalFrameNumber}.data"); // 文件名仍使用原始帧号
+                                        logger.LogInformation($"write frame {originalFrameNumber} (data index {dataArrayIndex}) with length {data[dataArrayIndex].Length} to {path}");
 
-                                        await File.WriteAllBytesAsync(path, data[i]);
-                                        logger.LogInformation($"write frame {i} done");
+                                        await File.WriteAllBytesAsync(path, data[dataArrayIndex]); // 使用映射后的索引访问 data 数组
+                                        logger.LogInformation($"write frame {originalFrameNumber} done");
                                         return path;
                                     }
                                     catch (Exception e)
                                     {
-                                        logger.LogError($"write frame {i} fail with exception {e.Message}, data-length: {data.Length}");
+                                        logger.LogError($"write frame {originalFrameNumber} fail with exception {e.Message}, data-length: {data.Length}");
                                         throw;
                                     }
                                 }));
-
         private async Task<ReconAlgParam> GenerateQaAlgParam(BmdDb db, DirectoryInfo dir, Guid scanId, Guid reconId, DetectorReturn scanDoneParam, CancellationToken cancel)
         {
             var scanType = await db.Scan.Scans.Where(s => s.Id == scanId).Select(s => s.ScanType).SingleAsync(cancel);
