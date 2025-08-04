@@ -796,7 +796,7 @@ export const ForearmResultSchema = z
     Infor: z.object({
       AvgTissueThickness: z.number(),
       TissuePerFat: z.number(),
-      ForearmLength: z.number(),
+      // ForearmLength: z.number(),
     }),
   })
   .extend(_BaseResult.shape)
