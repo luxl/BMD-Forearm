@@ -4,8 +4,8 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Text.Json;
 using BMD.Forearm.Tube;
+using BMDDevice.Service.CameraControl;
 
-using BMD.Forearm.Camera;
 namespace BMDDevice.Service.Detector;
 
 //使用AForge
