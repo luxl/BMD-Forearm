@@ -32,7 +32,7 @@ namespace BMDApp
         {
             InitializeComponent();
 
-            Title = "Ó¢ÄÉÈğ¹ÇÃÜ¶ÈÒÇ";
+            Title = "è‹±çº³ç‘éª¨å¯†åº¦ä»ª";
             ExtendsContentIntoTitleBar = true;
 
             var bmdProcessPath = ConfigurationManager.AppSettings.Get("BmdExePath");
@@ -147,8 +147,8 @@ namespace BMDApp
                 DispatcherQueueTimer timer = (DispatcherQueueTimer)sender;
                 timer.Stop();
 
-                var errTitle = "´íÎó";
-                var errMsg = "³ÌĞòÒì³£ÍË³ö£¬ÇëÁªÏµ¹¤³ÌÊ¦¡£";
+                var errTitle = "é”™è¯¯";
+                var errMsg = "ç¨‹åºå¼‚å¸¸é€€å‡ºï¼Œè¯·è”ç³»å·¥ç¨‹å¸ˆã€‚";
                 _ = MessageBoxUI.MessageBox(IntPtr.Zero, errMsg, errTitle, MessageBoxUI.MB_OK | MessageBoxUI.MB_ICONERROR);
                 this.Close();
             }
