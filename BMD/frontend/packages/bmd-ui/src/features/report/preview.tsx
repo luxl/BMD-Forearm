@@ -1,10 +1,8 @@
 import { QuestionCircleOutlined } from "@ant-design/icons"
-import { systemApiClient } from "@api/dicom-api"
 import { reportApiClient } from "@api/report-api"
 import { SelectedPatientStudyAtom } from "@atoms/patient/patient-atom"
 import { SettingOtherAtom } from "@atoms/system/system-atom"
 import { OperatorAtom } from "@atoms/user-atom"
-import { encode } from "@msgpack/msgpack"
 import style from "@styles/pages/report/report.module.scss"
 import { Button, Input, InputRef, Modal, Slider, message } from "antd"
 import csn from "classnames"
@@ -17,6 +15,9 @@ import { P, match } from "ts-pattern"
 import { useDebounceCallback } from "usehooks-ts"
 import { useLocation } from "wouter"
 import { ReportTemplate } from "./print"
+import { systemApiClient } from "@api/dicom-api"
+import { encode } from "@msgpack/msgpack"
+
 
 export const Preview: FC<{ studyId: string; protocolId: string }> = ({
   studyId,
@@ -126,6 +127,15 @@ export const Preview: FC<{ studyId: string; protocolId: string }> = ({
         y: position,
         useCORS: true,
         scale: window.devicePixelRatio * 2,
+         onclone: (doc) => {
+          if (
+            doc &&
+            doc.getElementById("print-parent") &&
+            doc.getElementById("print-parent")?.style.zoom
+          ) {
+            doc.getElementById("print-parent")!.style.zoom = "1"
+          }
+        },
       })
         .then((x) => {
           // imgs.push(x.toDataURL("image/png"))
