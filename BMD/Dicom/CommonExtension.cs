@@ -64,7 +64,7 @@ namespace BMD.Dicom
             var monthAge = DateTimeOffset.Now.Month - patient.Birthday.Month;
             var dayAge = DateTimeOffset.Now.Day - patient.Birthday.Day;
 
-            return
+            var d =
                 dataset
                 .AddOrUpdate(DicomTag.PatientName, patient.Name)
                 .AddOrUpdate(DicomTag.PatientID, patient.ExternalId)
@@ -72,9 +72,18 @@ namespace BMD.Dicom
                 .AddOrUpdate(DicomTag.PatientBirthTime, patient.Birthday.FormatToDicomTime())
                 .AddOrUpdate(DicomTag.PatientAge, yearAge != 0 ? $"{yearAge.ToDicomAgeNum()}Y" : monthAge != 0 ? $"{monthAge.ToDicomAgeNum()}M" : $"{dayAge.ToDicomAgeNum()}D")
                 .AddOrUpdate(DicomTag.PatientSex, study.PatientSex.ToString().ToUpper().First().ToString())
-                .AddOrUpdate(DicomTag.PatientSize, study.PatientHeight)
-                .AddOrUpdate(DicomTag.PatientWeight, study.PatientWeight)
                 .AddOrUpdate(DicomTag.EthnicGroup, patient.Race);
+            if (study.PatientHeight is not null)
+            {
+                d.AddOrUpdate(DicomTag.PatientSize, study.PatientHeight.Value);
+            }
+
+            if (study.PatientWeight is not null)
+            {
+                d.AddOrUpdate(DicomTag.PatientWeight, study.PatientWeight.Value);
+            }
+            
+            return d;
         }
 
         public static DicomDataset AddStudyInfo(this DicomDataset dataset, StudySchema.Study study, ProcessSchema.Process studyProcess)
