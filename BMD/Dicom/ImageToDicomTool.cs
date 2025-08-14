@@ -6,18 +6,21 @@ using LinqToDB;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing;
 using System.Runtime.CompilerServices;
+using SixLabors.ImageSharp.Formats.Jpeg;
 
 namespace BMD.Dicom
 {
     public static class ImageToDicomTool
     {
         private static DicomDataset DefDataset()
-            => new DicomDataset(DicomTransferSyntax.ImplicitVRLittleEndian)
-            .AddOrUpdate(DicomTag.SpecificCharacterSet, "ISO_IR 192")
-            .AddOrUpdate(DicomTag.SOPClassUID, DicomUID.SecondaryCaptureImageStorage)
-            .AddOrUpdate(DicomTag.SOPInstanceUID, DicomUIDGenerator.GenerateDerivedFromUUID())
-            .AddOrUpdate(DicomTag.MediaStorageSOPClassUID, DicomUID.SecondaryCaptureImageStorage)
-            .AddOrUpdate(DicomTag.MediaStorageSOPInstanceUID, DicomUIDGenerator.GenerateDerivedFromUUID());
+            => new DicomDataset(DicomTransferSyntax.JPEGProcess1)
+                .Add(DicomTag.LossyImageCompression, "01")
+                .Add(DicomTag.LossyImageCompressionMethod, "ISO_10918_1")
+                .AddOrUpdate(DicomTag.SpecificCharacterSet, "ISO_IR 192")
+                .AddOrUpdate(DicomTag.SOPClassUID, DicomUID.SecondaryCaptureImageStorage)
+                .AddOrUpdate(DicomTag.SOPInstanceUID, DicomUIDGenerator.GenerateDerivedFromUUID())
+                .AddOrUpdate(DicomTag.MediaStorageSOPClassUID, DicomUID.SecondaryCaptureImageStorage)
+                .AddOrUpdate(DicomTag.MediaStorageSOPInstanceUID, DicomUIDGenerator.GenerateDerivedFromUUID());
 
         public static async Task<DicomFile> ImageToDicom(byte[][] imageDatas, Guid protocolId, BmdDb db, CancellationToken cancel)
         {
@@ -70,27 +73,9 @@ namespace BMD.Dicom
             pixelData.PlanarConfiguration = PlanarConfiguration.Interleaved;
             pixelData.Width = (ushort)width;
             pixelData.Height = (ushort)height;
-
-            // insert every image as a single frame
-            foreach (var imgdata in imageDatas)
-            {
-                using var image = SixLabors.ImageSharp.Image.Load(imgdata);
-
-
-                using var pixelImage = image.CloneAs<Rgb24>();
-
-                // ensure every image has a same width and heigt
-                // 这里会把图片拉伸，有可能以后需要修改这个
-                pixelImage.Mutate(p => p.Resize(width, height));
-
-                //await pixelImage.SaveAsPngAsync($"C:\\Users\\abell\\Desktop\\Dev\\testsr\\x\\{i++}.png");
-
-                var pixelArray = new byte[pixelImage.Width * pixelImage.Height * Unsafe.SizeOf<Rgb24>()];
-
-                pixelImage.CopyPixelDataTo(pixelArray);
-
-                pixelData.AddFrame(new MemoryByteBuffer(pixelArray));
-            }
+            using var s = new MemoryStream();
+            fimage.Save(s, new JpegEncoder());
+            pixelData.AddFrame(new MemoryByteBuffer(s.ToArray()));
 
             var res = new DicomFile(dataset);
             return res;
