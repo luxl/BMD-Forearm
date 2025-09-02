@@ -196,7 +196,7 @@ export const Software: FC<{}> = () => {
           激活
         </Button>
       </div>
-      <div className={style.contact}>售后服务热线：4001-866-126</div>
+      <div className={style.contact}>售后服务热线：400-1866-126</div>
     </div>
   )
 }
