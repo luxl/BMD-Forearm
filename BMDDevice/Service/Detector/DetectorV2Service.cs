@@ -108,10 +108,10 @@ public class DetectorV2Service : IDetector<VidDetectorInit, VidDetectorReturn>
         
 
         // 设置相机参数
-        _videoCaptureDevice.SetCameraProcAmp(VideoProcAmpProperty.Brightness, 128, VideoProcAmpFlags.Manual); // 亮度 0-255
-        _videoCaptureDevice.SetCameraProcAmp(VideoProcAmpProperty.Contrast, 100, VideoProcAmpFlags.Manual);   // 对比度 0-255
-        var x = 1.0 / (payload.FrameRate ?? DetectorControl.defFrameRate);
-        _videoCaptureDevice.SetCameraProperty(CameraControlProperty.Exposure, (int)Math.Log2(x), CameraControlFlags.Manual);        // 曝光
+        // _videoCaptureDevice.SetCameraProcAmp(VideoProcAmpProperty.Brightness, 128, VideoProcAmpFlags.Manual); // 亮度 0-255
+        // _videoCaptureDevice.SetCameraProcAmp(VideoProcAmpProperty.Contrast, 100, VideoProcAmpFlags.Manual);   // 对比度 0-255
+        // var x = 1.0 / (payload.FrameRate ?? DetectorControl.defFrameRate);
+        // _videoCaptureDevice.SetCameraProperty(CameraControlProperty.Exposure, (int)Math.Log2(x), CameraControlFlags.Manual);        // 曝光
 
         // 清空数据并开始捕获
         _capturedImages.Clear();
